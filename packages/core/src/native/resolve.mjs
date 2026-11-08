@@ -3,43 +3,39 @@ import { evaluate } from './expr.mjs';
 export function resolveSpec(spec, { bindingProperties, tokens }) {
   const deferredVariants = new Set(spec.native?.deferred?.variant ?? []);
   const deferredProps = new Set(spec.native?.deferred?.props ?? []);
-  const numbers = numericTokens(tokens.defaults);
+  const darkNumbers = numericTokens(tokens.defaults, 'dark');
+  const lightNumbers = numericTokens(tokens.defaults, 'light');
   const skipped = [];
   const seenSkips = new Set();
-  const variantValues = axisValues(spec, 'variant', deferredVariants);
-  const sizeValues = axisValues(spec, 'size', new Set());
   const states = spec.states?.length ? spec.states : ['default'];
+  const axes = combinationAxes(spec, deferredProps, deferredVariants);
   const combinations = [];
 
-  for (const variant of variantValues ?? [undefined]) {
-    for (const size of sizeValues ?? [undefined]) {
-      const selection = {};
-      if (variant !== undefined) selection.variant = variant;
-      if (size !== undefined) selection.size = size;
-      for (const state of states) {
-        const bindings = [];
-        collect(spec.tokens?.base, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, numbers);
-        for (const [prop, byValue] of Object.entries(spec.tokens?.variants ?? {})) {
-          const value = selection[prop] ?? defaultValue(spec, prop);
-          if (byValue[value]) collect(byValue[value], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, numbers);
+  for (const selection of product(axes)) {
+    for (const state of states) {
+      const bindings = [];
+      collect(spec.tokens?.base, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers);
+      for (const prop of Object.keys(spec.tokens?.variants ?? {}).sort()) {
+        const value = selection[prop] ?? defaultValue(spec, prop);
+        if (spec.tokens.variants[prop][value]) {
+          collect(spec.tokens.variants[prop][value], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers);
         }
-        for (const compound of spec.tokens?.compoundVariants ?? []) {
-          const matches = Object.entries(compound.when).every(([prop, value]) => (selection[prop] ?? defaultValue(spec, prop)) === value);
-          if (matches) collect(compound.bindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, numbers);
-        }
-        if (spec.tokens?.states?.[state]) collect(spec.tokens.states[state], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, numbers);
-        for (const [prop, byValue] of Object.entries(spec.tokens?.variantStates ?? {})) {
-          const value = selection[prop] ?? defaultValue(spec, prop);
-          const forState = byValue[value]?.[state];
-          if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, numbers);
-        }
-        combinations.push({
-          ...(variant !== undefined ? { variant } : {}),
-          ...(size !== undefined ? { size } : {}),
-          state,
-          bindings,
-        });
       }
+      for (const compound of spec.tokens?.compoundVariants ?? []) {
+        const matches = Object.entries(compound.when).every(([prop, value]) => (selection[prop] ?? defaultValue(spec, prop)) === value);
+        if (matches) collect(compound.bindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers);
+      }
+      if (spec.tokens?.states?.[state]) collect(spec.tokens.states[state], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers);
+      for (const prop of Object.keys(spec.tokens?.variantStates ?? {}).sort()) {
+        const value = selection[prop] ?? defaultValue(spec, prop);
+        const forState = spec.tokens.variantStates[prop][value]?.[state];
+        if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers);
+      }
+      const combination = {};
+      for (const name of Object.keys(selection).sort()) combination[name] = selection[name];
+      combination.state = state;
+      combination.bindings = bindings;
+      combinations.push(combination);
     }
   }
 
@@ -72,10 +68,61 @@ function webOnly(prop) {
   return Array.isArray(prop.platforms) && !prop.platforms.some(platform => platform === 'ios' || platform === 'android');
 }
 
-function axisValues(spec, prop, deferred) {
-  const definition = spec.props?.[prop];
-  if (!definition || definition.type !== 'enum' || !Array.isArray(definition.values)) return null;
-  return definition.values.filter(value => !deferred.has(value));
+function combinationAxes(spec, deferredProps, deferredVariants) {
+  const names = new Set([
+    ...Object.keys(spec.tokens?.variants ?? {}),
+    ...(spec.tokens?.compoundVariants ?? []).flatMap(compound => Object.keys(compound.when ?? {})),
+    ...expressionProps(spec),
+  ]);
+  return [...names]
+    .filter(name => !deferredProps.has(name))
+    .sort()
+    .map(name => ({ name, values: valuesFor(spec, name, deferredVariants) }))
+    .filter(axis => axis.values.length > 0);
+}
+
+function expressionProps(spec) {
+  const names = new Set();
+  const visit = (node) => {
+    if (typeof node === 'string' || !node || typeof node !== 'object') return;
+    if (Array.isArray(node)) {
+      node.forEach(visit);
+      return;
+    }
+    if (typeof node.expr === 'string') {
+      for (const match of node.expr.matchAll(/\$\{([A-Za-z][A-Za-z0-9]*)\}/g)) names.add(match[1]);
+    }
+    for (const value of Object.values(node)) visit(value);
+  };
+  visit(spec.tokens);
+  return names;
+}
+
+function valuesFor(spec, name, deferredVariants) {
+  const prop = spec.props?.[name] ?? {};
+  const fromVariants = Object.keys(spec.tokens?.variants?.[name] ?? {});
+  const fromCompounds = [];
+  for (const compound of spec.tokens?.compoundVariants ?? []) {
+    const value = compound.when?.[name];
+    if (value !== undefined && !fromCompounds.includes(value)) fromCompounds.push(value);
+  }
+  const values = Array.isArray(prop.values) && prop.values.length > 0 ? prop.values.map(String) : [...fromVariants];
+  for (const value of fromCompounds) {
+    if (!values.includes(String(value))) values.push(String(value));
+  }
+  return name === 'variant' ? values.filter(value => !deferredVariants.has(value)) : values;
+}
+
+function product(axes) {
+  let rows = [{}];
+  for (const axis of axes) {
+    const next = [];
+    for (const row of rows) {
+      for (const value of axis.values) next.push({ ...row, [axis.name]: value });
+    }
+    rows = next;
+  }
+  return rows;
 }
 
 function defaultValue(spec, prop) {
@@ -94,7 +141,7 @@ function partsFrom(structure) {
   return parts;
 }
 
-function collect(bindings, selection, into, skipped, seenSkips, bindingProperties, defaults, numbers) {
+function collect(bindings, selection, into, skipped, seenSkips, bindingProperties, defaults, darkNumbers, lightNumbers) {
   for (const [part, properties] of Object.entries(bindings ?? {})) {
     for (const [property, raw] of Object.entries(properties ?? {})) {
       const definition = bindingProperties[property];
@@ -110,14 +157,27 @@ function collect(bindings, selection, into, skipped, seenSkips, bindingPropertie
         }
         continue;
       }
-      const value = expr ? evaluate(expr, { tokens: numbers, props: selection }) : present(lookup(token, defaults));
+      const value = expr ? expressionValue(expr, selection, darkNumbers, lightNumbers) : tokenValue(token, defaults);
       into.push({ part, role: definition.role, property, ...(expr ? { expr } : { token }), value });
     }
   }
 }
 
-function lookup(name, defaults) {
+function expressionValue(expr, selection, darkNumbers, lightNumbers) {
+  const dark = evaluate(expr, { tokens: darkNumbers, props: selection });
+  const light = evaluate(expr, { tokens: lightNumbers, props: selection });
+  return same(dark, light) ? dark : { light, dark };
+}
+
+function tokenValue(name, defaults) {
+  const dark = present(pick(name, 'dark', defaults));
+  const light = present(pick(name, 'light', defaults));
+  return same(dark, light) ? dark : { light, dark };
+}
+
+function pick(name, mode, defaults) {
   if (Object.hasOwn(defaults.touch ?? {}, name)) return defaults.touch[name];
+  if (Object.hasOwn(defaults[mode] ?? {}, name)) return defaults[mode][name];
   if (Object.hasOwn(defaults.dark ?? {}, name)) return defaults.dark[name];
   throw new Error(`Unknown token ${name}.`);
 }
@@ -131,11 +191,19 @@ function present(raw) {
   return raw;
 }
 
-function numericTokens(defaults) {
-  const names = new Set([...Object.keys(defaults.dark ?? {}), ...Object.keys(defaults.touch ?? {})]);
+function same(left, right) {
+  return Object.is(left, right);
+}
+
+function numericTokens(defaults, mode) {
+  const names = new Set([
+    ...Object.keys(defaults.dark ?? {}),
+    ...Object.keys(defaults.light ?? {}),
+    ...Object.keys(defaults.touch ?? {}),
+  ]);
   const tokens = {};
   for (const name of names) {
-    const value = present(lookup(name, defaults));
+    const value = present(pick(name, mode, defaults));
     if (typeof value === 'number') tokens[name] = value;
   }
   return tokens;

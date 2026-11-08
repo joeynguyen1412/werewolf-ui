@@ -8,6 +8,7 @@ const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url
 const badge = readJson('./fixtures/native/badge.json');
 const switchSpec = readJson('./fixtures/native/switch.json');
 const label = readJson('./fixtures/native/label.json');
+const tokenSpec = readJson('./fixtures/native/token.json');
 const bindingProperties = readJson('../../../components/binding-properties.json');
 
 const tokens = {
@@ -22,6 +23,10 @@ const tokens = {
       'border-width': '1px',
       'color-background-surface': '#111113',
       'color-accent': '#f5f5f5',
+      'color-danger': '#cc3344',
+      'color-danger-solid': '#991122',
+      'color-text-primary': '#111111',
+      'color-text-on-accent': '#ffffff',
       'z-index-sticky': '40',
     },
     light: {
@@ -42,6 +47,7 @@ const native = createNativeGenerator({
     { name: 'badge', spec: badge },
     { name: 'switch', spec: switchSpec },
     { name: 'label', spec: label },
+    { name: 'token', spec: tokenSpec },
   ],
   bindingProperties,
   tokens,
@@ -51,9 +57,11 @@ test('list returns only specs with a native status for that platform', () => {
   assert.deepEqual(native.list({ platform: 'ios' }), [
     { name: 'badge', status: 'pilot' },
     { name: 'switch', status: 'pilot' },
+    { name: 'token', status: 'pilot' },
   ]);
   assert.deepEqual(native.list({ platform: 'android' }), [
     { name: 'badge', status: 'pilot' },
+    { name: 'token', status: 'pilot' },
   ]);
 });
 
@@ -81,6 +89,8 @@ test('the IR uses touch sizes, evaluates expressions, and drops deferred and ski
   assert.deepEqual(heightBinding(badgeIr, 'md'), { part: 'root', role: 'size', property: 'height', token: 'size-inline-md', value: 24 });
   assert.equal(badgeIr.combinations.some(row => row.variant === 'accent'), false);
   assert.equal(badgeIr.combinations.some(row => row.bindings.some(binding => binding.property === 'z-index')), false);
+  const accent = badgeIr.combinations[0].bindings.find(binding => binding.token === 'color-accent');
+  assert.deepEqual(accent.value, { light: '#111111', dark: '#f5f5f5' });
 
   const switchIr = native.resolve({ name: 'switch' });
   assert.equal(switchIr.props.name, undefined);
@@ -94,6 +104,23 @@ test('the IR uses touch sizes, evaluates expressions, and drops deferred and ski
     const width = row.bindings.find(binding => binding.property === 'width');
     assert.deepEqual(width, { part: 'root', role: 'size', property: 'width', token: 'size-element-md', value: 36 });
   }
+
+  const tokenIr = native.resolve({ name: 'token' });
+  const selections = [];
+  for (const checked of ['false', 'true']) {
+    for (const color of ['neutral', 'danger']) {
+      for (const size of ['sm', 'md']) {
+        for (const variant of ['soft', 'solid']) selections.push({ checked, color, size, variant, state: 'default' });
+      }
+    }
+  }
+  assert.deepEqual(tokenIr.combinations.map(({ bindings, ...rest }) => rest), selections);
+  for (const row of tokenIr.combinations) {
+    const compound = row.bindings.filter(binding => binding.token === 'color-danger-solid');
+    const matches = row.color === 'danger' && row.variant === 'solid';
+    assert.deepEqual(compound.map(binding => binding.property), matches ? ['background-color'] : []);
+  }
+  assert.equal(tokenIr.combinations[0].bindings.find(binding => binding.token === 'size-element-md').value, 36);
 });
 
 test('resolve is deterministic', () => {

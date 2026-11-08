@@ -35,7 +35,10 @@
       },
       "variant": {
         "neutral": {
-          "root": { "background-color": "color-background-surface" }
+          "root": {
+            "background-color": "color-background-surface",
+            "color": "color-accent"
+          }
         },
         "accent": { "root": { "background-color": "color-accent" } }
       }
