@@ -371,10 +371,23 @@ describe("Typography", () => {
   test("section titles are the ones in the copy file", () => {
     expect(typographyDoc("vi", dark, parseSkill()).sections.map((s) => s.title)).toEqual([
       "Font",
+      "Dùng font của bạn",
       "Vai trò chữ",
       "Cỡ chữ trên giao diện",
       "Quy tắc",
     ])
+  })
+
+  test("a custom font goes through the token, keeps a system fallback, and the app's own font wins", () => {
+    const md = docToMarkdown(typographyDoc("en", dark, parseSkill()))
+    expect(md).toContain("--font-family-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;")
+    expect(md).toContain("--font-family-sans: ui-sans-serif, system-ui, sans-serif;")
+    expect(md).toContain("If your app already loads a font, yours wins")
+    const vi = docToMarkdown(typographyDoc("vi", dark, parseSkill()))
+    expect(vi).toContain("--font-family-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;")
+    expect(vi).toContain("font của bạn")
+    expect(vi).not.toContain("\u2014")
+    expect(md).not.toContain("\u2014")
   })
 
   test("the roles are shown in both themes", () => {
@@ -398,6 +411,16 @@ describe("Iconography", () => {
     expect(md).toContain("<IconHome size={20} aria-hidden />")
   })
 
+  test("your own icon library comes first and the swap is explained", () => {
+    const md = docToMarkdown(iconographyDoc("en"))
+    expect(md).toContain("If your app already has an icon library, use it")
+    expect(md).toContain("`leadingIcon`")
+    expect(md).toContain("import { SearchIcon } from \"your-icon-library\"")
+    expect(docToMarkdown(iconographyDoc("vi"))).toContain("your-icon-library")
+    expect(md).not.toContain("\u2014")
+    expect(docToMarkdown(iconographyDoc("vi"))).not.toContain("\u2014")
+  })
+
   test("Vietnamese section titles match the copy file", () => {
     expect(iconographyDoc("vi").sections.map((s) => s.title)).toEqual([
       "Bộ icon",
@@ -405,6 +428,7 @@ describe("Iconography", () => {
       "Kích thước",
       "Màu",
       "Trong code",
+      "Dùng icon của bạn",
     ])
   })
 

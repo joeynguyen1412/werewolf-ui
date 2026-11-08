@@ -152,7 +152,7 @@ const en: Copy = {
       title: "The page background, text and font change",
       problem:
         "Werewolf styles `body`: background `color-background-page`, text `color-text-primary`, the Geist font stack and a 14px body size. Every element also gets `color-border` as its default border color. Text without a size class becomes 14px, and plain `border` classes change color. Werewolf doesn't load the Geist font itself. Without it, the browser shows the system font.",
-      fix: "Keep the new base if you want the Werewolf look. Otherwise, override the parts you need in your own `@layer base` after the Werewolf import; later rules in the same layer win. To show Werewolf's typeface, load Geist in your app (SIL Open Font License); see [Typography](/docs/typography).",
+      fix: "Keep the new base if you want the Werewolf look. Otherwise, override the parts you need in your own `@layer base` after the Werewolf import; later rules in the same layer win. To show Werewolf's typeface, load Geist in your app (SIL Open Font License), or keep your own font by pointing `--font-family-sans` at it; see [Use your own font](/docs/typography).",
       code: BODY_SIZE,
       codeLang: "css",
     },
@@ -339,7 +339,7 @@ const vi: Copy = {
       title: "Nền trang, màu chữ và font thay đổi",
       problem:
         "Werewolf đặt style cho `body`: nền `color-background-page`, chữ `color-text-primary`, bộ font Geist và cỡ chữ 14px. Mọi phần tử còn nhận `color-border` làm màu viền mặc định. Chữ không có class cỡ chữ thành 14px, và class `border` không kèm màu đổi màu. Werewolf không tải file font Geist; nếu không tải, trình duyệt dùng font hệ thống.",
-      fix: "Giữ base mới nếu muốn giao diện Werewolf. Nếu không, ghi đè phần cần trong `@layer base` của bạn, đặt sau import Werewolf; rule CSS viết sau trong cùng layer sẽ được áp dụng. Muốn có font của Werewolf, tự tải Geist vào app (giấy phép SIL Open Font License); xem [Typography](/docs/typography).",
+      fix: "Giữ base mới nếu muốn giao diện Werewolf. Nếu không, ghi đè phần cần trong `@layer base` của bạn, đặt sau import Werewolf; rule CSS viết sau trong cùng layer sẽ được áp dụng. Muốn có font của Werewolf, tự tải Geist vào app (giấy phép SIL Open Font License), hoặc giữ font của bạn bằng cách trỏ `--font-family-sans` tới nó; xem [Dùng font của bạn](/docs/typography).",
       code: BODY_SIZE,
       codeLang: "css",
     },

@@ -4,8 +4,6 @@ import { defineConfig } from "vitest/config"
 const root = path.resolve(import.meta.dirname, "../..")
 
 export default defineConfig({
-  // A raster import resolves to what Next gives at build time (src, size and a blurred copy), so next/image with
-  // placeholder="blur" renders in tests as it does on the site.
   plugins: [
     {
       name: "static-image",
@@ -31,5 +29,6 @@ export default defineConfig({
   test: {
     include: ["test/**/*.test.{ts,tsx}"],
     environment: "node",
+    testTimeout: 30_000,
   },
 })

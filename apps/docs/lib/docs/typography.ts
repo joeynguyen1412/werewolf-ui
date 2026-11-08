@@ -14,6 +14,14 @@ type Copy = {
     head: string[]
     sample: string
   }
+  ownFont: {
+    title: string
+    fallback: string
+    priority: string
+    next: string
+    system: string
+    note: string
+  }
   roles: {
     title: string
     text: string
@@ -39,10 +47,20 @@ const copy: Translated<Copy> = {
     typefaces: {
       title: "Typefaces",
       text: "Geist is the interface font, including Kbd hints. JetBrains Mono is for code, IDs and numbers in tables.",
-      license: "Both are licensed under the SIL Open Font License 1.1.",
+      license: "Both are licensed under the SIL Open Font License 1.1. You can replace either one.",
       family: ["Interface", "Code"],
       head: ["Use", "Stack", "Token"],
       sample: "The quick brown fox jumps over the lazy dog. 0123456789",
+    },
+    ownFont: {
+      title: "Use your own font",
+      fallback:
+        "Geist and JetBrains Mono are defaults, not requirements. Werewolf loads no font file, and each stack ends in `ui-sans-serif, system-ui, sans-serif` (code: `ui-monospace, monospace`). If a font is missing, the browser shows the system font and nothing breaks.",
+      priority:
+        "If your app already loads a font, yours wins. Point the token at it, in your own CSS after the Werewolf import. The page background, `font-sans` and `font-mono` all follow the token, so you change it once and no component needs an edit.",
+      next: "A font from `next/font` or any other provider shows up as a CSS variable. Put that variable first and keep the system keywords last.",
+      system: "To use only the system font, leave the named font out.",
+      note: "A font with different metrics can move line breaks. The type roles and sizes stay the same.",
     },
     roles: {
       title: "Type roles",
@@ -84,10 +102,20 @@ const copy: Translated<Copy> = {
     typefaces: {
       title: "Font",
       text: "Geist là font của giao diện, gồm cả gợi ý phím Kbd. JetBrains Mono dùng cho code, ID và số trong bảng.",
-      license: "Cả hai dùng giấy phép SIL Open Font License 1.1.",
+      license: "Cả hai dùng giấy phép SIL Open Font License 1.1. Bạn có thể thay một trong hai.",
       family: ["Giao diện", "Code"],
       head: ["Dùng cho", "Chuỗi font", "Token"],
       sample: "Quá nhiều khoảng trắng làm chữ khó đọc. 0123456789",
+    },
+    ownFont: {
+      title: "Dùng font của bạn",
+      fallback:
+        "Geist và JetBrains Mono là mặc định, không bắt buộc. Werewolf không tải file font nào, và mỗi chuỗi font kết thúc bằng `ui-sans-serif, system-ui, sans-serif` (code: `ui-monospace, monospace`). Nếu thiếu font, trình duyệt hiện font hệ thống và không có gì hỏng.",
+      priority:
+        "Nếu app của bạn đã tải font, font của bạn được ưu tiên. Trỏ token tới font đó, trong CSS của bạn đặt sau import Werewolf. Nền trang, `font-sans` và `font-mono` đều theo token, nên bạn đổi một lần và không phải sửa component nào.",
+      next: "Font từ `next/font` hoặc nhà cung cấp khác xuất hiện dưới dạng biến CSS. Đặt biến đó đầu tiên và giữ các từ khoá hệ thống ở cuối.",
+      system: "Muốn chỉ dùng font hệ thống, bỏ tên font đi.",
+      note: "Font có số đo khác có thể làm đổi chỗ xuống dòng. Vai trò chữ và các cỡ chữ vẫn giữ nguyên.",
     },
     roles: {
       title: "Vai trò chữ",
@@ -121,6 +149,28 @@ const copy: Translated<Copy> = {
     },
   },
 }
+
+const OWN_FONT_APP = [
+  ":root {",
+  "  --font-family-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;",
+  "  --font-family-mono: var(--font-fira-code), ui-monospace, monospace;",
+  "}",
+].join("\n")
+
+const OWN_FONT_NEXT = [
+  'import { Inter } from "next/font/google"',
+  "",
+  'const inter = Inter({ subsets: ["latin"], variable: "--font-inter" })',
+  "",
+  "<html className={inter.variable}>",
+].join("\n")
+
+const OWN_FONT_SYSTEM = [
+  ":root {",
+  "  --font-family-sans: ui-sans-serif, system-ui, sans-serif;",
+  "  --font-family-mono: ui-monospace, monospace;",
+  "}",
+].join("\n")
 
 /** Skill rules that carry a type rule: sentence case, never change letter spacing, no bold, inline code at 0.9em. */
 export const TYPE_RULES = [2, 3, 4, 5]
@@ -166,6 +216,20 @@ export function typographyDoc(lang: Lang, tokens: Record<string, string>, skill:
           },
           { type: "demo", id: "typefaces", text: c.typefaces.sample },
           { type: "p", text: c.typefaces.license },
+        ],
+      },
+      {
+        id: "own-font",
+        title: c.ownFont.title,
+        blocks: [
+          { type: "p", text: c.ownFont.fallback },
+          { type: "p", text: c.ownFont.priority },
+          { type: "code", lang: "css", code: OWN_FONT_APP },
+          { type: "p", text: c.ownFont.next },
+          { type: "code", lang: "tsx", code: OWN_FONT_NEXT },
+          { type: "p", text: c.ownFont.system },
+          { type: "code", lang: "css", code: OWN_FONT_SYSTEM },
+          { type: "p", text: c.ownFont.note },
         ],
       },
       {
