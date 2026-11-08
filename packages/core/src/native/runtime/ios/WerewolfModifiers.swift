@@ -1,0 +1,83 @@
+// Werewolf native runtime. Hand-written, independent of the seed.
+import SwiftUI
+
+public struct WerewolfMotion: DynamicProperty {
+    @Environment(\.accessibilityReduceMotion) private var systemReduced
+
+    public init() {}
+
+    public var reduced: Bool { systemReduced }
+
+    public func animation(_ easing: WerewolfEasing, duration: TimeInterval) -> Animation? {
+        reduced ? nil : .timingCurve(easing.x1, easing.y1, easing.x2, easing.y2, duration: duration)
+    }
+}
+
+private struct WerewolfOverlayModifier<S: Shape>: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    private let motion = WerewolfMotion()
+    let color: Color
+    let shape: S
+    let active: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(shape.fill(active ? color : Color.clear).allowsHitTesting(false))
+            .animation(motion.animation(theme.easeStandard, duration: theme.durationFast), value: active)
+    }
+}
+
+private struct WerewolfFocusRingModifier<S: InsettableShape>: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    let shape: S
+    let visible: Bool
+
+    func body(content: Content) -> some View {
+        content.overlay(
+            shape
+                .inset(by: -(theme.outlineOffsetFocusRing + theme.outlineWidthFocusRing / 2))
+                .stroke(visible ? theme.colorFocusRing : Color.clear, lineWidth: theme.outlineWidthFocusRing)
+                .allowsHitTesting(false)
+        )
+    }
+}
+
+private struct WerewolfHitAreaModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .frame(minWidth: theme.sizeTargetMin, minHeight: theme.sizeTargetMin)
+            .contentShape(Rectangle())
+    }
+}
+
+private struct WerewolfPressScaleModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    private let motion = WerewolfMotion()
+    let pressed: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(pressed && !motion.reduced ? theme.scalePressed : 1)
+            .animation(motion.animation(theme.easeStandard, duration: theme.durationFast), value: pressed)
+    }
+}
+
+extension View {
+    public func werewolfOverlay<S: Shape>(_ color: Color, in shape: S, active: Bool = true) -> some View {
+        modifier(WerewolfOverlayModifier(color: color, shape: shape, active: active))
+    }
+
+    public func werewolfFocusRing<S: InsettableShape>(_ visible: Bool, in shape: S) -> some View {
+        modifier(WerewolfFocusRingModifier(shape: shape, visible: visible))
+    }
+
+    public func werewolfHitArea() -> some View {
+        modifier(WerewolfHitAreaModifier())
+    }
+
+    public func werewolfPressScale(_ pressed: Bool) -> some View {
+        modifier(WerewolfPressScaleModifier(pressed: pressed))
+    }
+}

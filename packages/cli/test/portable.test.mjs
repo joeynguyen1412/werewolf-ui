@@ -157,7 +157,8 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.equal(exported.command, 'tokens build');
     assert.equal(exported.ok, true);
     assert.deepEqual((await fs.readdir(path.join(consumer, out))).sort(), ['json', platform].sort());
-    assert.equal(exported.data.files.length, platform === 'web' ? 6 : 4);
+    assert.equal(exported.data.files.length, platform === 'web' ? 6 : 5);
+    if (platform !== 'web') assert.ok(exported.data.files.some(file => file.endsWith(platform === 'ios' ? 'ios/WerewolfTokens.swift' : 'android/WerewolfTokens.kt')));
     const mode = JSON.parse(await fs.readFile(path.join(consumer, out, 'json/dark.json'), 'utf8'));
     assert.equal(mode.tokens['radius-element'], '6px');
     if (platform === 'ios') assert.match(await fs.readFile(path.join(consumer, out, 'ios/WerewolfDark.swift'), 'utf8'), /fontSizeInput: CGFloat = 16\n/);
@@ -191,7 +192,7 @@ test('installed tarball runs CLI and core without repository data or private dep
     const violetTheme = core.generateTheme({seed:{accent:'#7c5cff','gray-tint':0.25,'radius-base':'8px'}});
     for (const [name, seed] of [['default', {}], ['violet', violetTheme.seed]]) {
       const built = await core.buildTokens({seed,out:${JSON.stringify(consumer)} + '/tokens-' + name,platforms:['web','ios','android'],colorMode:'dark'});
-      assert.equal(built.files.length, 10);
+      assert.equal(built.files.length, 12);
     }
     const web = await core.buildTokens({seed:{},out:${JSON.stringify(consumer)} + '/web-only',platforms:['web']});
     assert.equal(web.files.length, 6);
