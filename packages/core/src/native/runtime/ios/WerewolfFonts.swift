@@ -41,14 +41,64 @@ public struct WerewolfFonts {
         }
     }
 
-    public func font(_ role: WerewolfFontRole, size: CGFloat, weight: Font.Weight, theme: WerewolfTokens) -> Font {
+    static func textStyle(forSize size: CGFloat) -> UIFont.TextStyle {
+        switch size {
+        case ..<12: return .caption2
+        case ..<13: return .caption1
+        case ..<14: return .footnote
+        case ..<16: return .subheadline
+        case ..<20: return .body
+        case ..<22: return .title3
+        case ..<28: return .title2
+        case ..<34: return .title1
+        default: return .largeTitle
+        }
+    }
+
+    static func category(_ size: DynamicTypeSize) -> UIContentSizeCategory {
+        switch size {
+        case .xSmall: return .extraSmall
+        case .small: return .small
+        case .medium: return .medium
+        case .large: return .large
+        case .xLarge: return .extraLarge
+        case .xxLarge: return .extraExtraLarge
+        case .xxxLarge: return .extraExtraExtraLarge
+        case .accessibility1: return .accessibilityMedium
+        case .accessibility2: return .accessibilityLarge
+        case .accessibility3: return .accessibilityExtraLarge
+        case .accessibility4: return .accessibilityExtraExtraLarge
+        case .accessibility5: return .accessibilityExtraExtraExtraLarge
+        @unknown default: return .large
+        }
+    }
+
+    public func scaledSize(_ size: CGFloat, dynamicTypeSize: DynamicTypeSize) -> CGFloat {
+        UIFontMetrics(forTextStyle: Self.textStyle(forSize: size))
+            .scaledValue(for: size, compatibleWith: UITraitCollection(preferredContentSizeCategory: Self.category(dynamicTypeSize)))
+    }
+
+    public func scaledLineHeight(_ lineHeight: CGFloat, size: CGFloat, dynamicTypeSize: DynamicTypeSize) -> CGFloat {
+        lineHeight * scaledSize(size, dynamicTypeSize: dynamicTypeSize) / size
+    }
+
+    public func font(_ role: WerewolfFontRole, size: CGFloat, weight: Font.Weight, theme: WerewolfTokens, dynamicTypeSize: DynamicTypeSize) -> Font {
+        let scaled = scaledSize(size, dynamicTypeSize: dynamicTypeSize)
         if let family = resolvedFamily(role, theme: theme) {
-            return Font.custom(family, size: size).weight(weight)
+            return Font.custom(family, size: scaled).weight(weight)
         }
         switch role {
-        case .sans: return Font.system(size: size, weight: weight, design: .default)
-        case .mono: return Font.system(size: size, weight: weight, design: .monospaced)
+        case .sans: return Font.system(size: scaled, weight: weight, design: .default)
+        case .mono: return Font.system(size: scaled, weight: weight, design: .monospaced)
         }
+    }
+
+    func naturalLineHeight(_ role: WerewolfFontRole, size: CGFloat, theme: WerewolfTokens) -> CGFloat {
+        if let family = resolvedFamily(role, theme: theme), let font = UIFont(name: family, size: size) {
+            return font.lineHeight
+        }
+        let design: UIFont = role == .mono ? UIFont.monospacedSystemFont(ofSize: size, weight: .regular) : UIFont.systemFont(ofSize: size)
+        return design.lineHeight
     }
 }
 
@@ -66,17 +116,25 @@ extension EnvironmentValues {
 private struct WerewolfFontModifier: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
     @Environment(\.werewolfFonts) private var fonts
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let role: WerewolfFontRole
     let size: CGFloat
     let weight: Font.Weight
+    let lineHeight: CGFloat?
 
     func body(content: Content) -> some View {
-        content.font(fonts.font(role, size: size, weight: weight, theme: theme))
+        let scaled = fonts.scaledSize(size, dynamicTypeSize: dynamicTypeSize)
+        let spacing = lineHeight.map {
+            max(0, fonts.scaledLineHeight($0, size: size, dynamicTypeSize: dynamicTypeSize) - fonts.naturalLineHeight(role, size: scaled, theme: theme))
+        } ?? 0
+        return content
+            .font(fonts.font(role, size: size, weight: weight, theme: theme, dynamicTypeSize: dynamicTypeSize))
+            .lineSpacing(spacing)
     }
 }
 
 extension View {
-    public func werewolfFont(_ role: WerewolfFontRole, size: CGFloat, weight: Font.Weight) -> some View {
-        modifier(WerewolfFontModifier(role: role, size: size, weight: weight))
+    public func werewolfFont(_ role: WerewolfFontRole, size: CGFloat, weight: Font.Weight, lineHeight: CGFloat? = nil) -> some View {
+        modifier(WerewolfFontModifier(role: role, size: size, weight: weight, lineHeight: lineHeight))
     }
 }

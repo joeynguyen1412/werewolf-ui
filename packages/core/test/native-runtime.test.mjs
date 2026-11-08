@@ -21,6 +21,7 @@ for (const [platform, spec] of Object.entries(PLATFORMS)) {
   }
 }
 
+let tokensKotlin = '';
 const tokenNames = {};
 {
   const alias = await readJson(new URL('alias.json', tokensRoot));
@@ -30,6 +31,7 @@ const tokenNames = {};
   const text = (file) => files.find((f) => f.path === file).content;
   const swiftBody = text('ios/WerewolfTokens.swift');
   const kotlinBody = text('android/WerewolfTokens.kt');
+  tokensKotlin = kotlinBody;
   tokenNames.ios = new Set([...swiftBody.slice(swiftBody.indexOf('public struct WerewolfTokens')).matchAll(/^    public let (\w+): /gm)].map((m) => m[1]));
   tokenNames.android = new Set([...kotlinBody.slice(kotlinBody.indexOf('class WerewolfTokens')).matchAll(/^    val (\w+): /gm)].map((m) => m[1]));
 }
@@ -100,10 +102,30 @@ test('SwiftUI fonts: the app font, then Geist or JetBrains Mono when installed, 
   assert.match(code, /theme\.fontFamilyMono/);
   const pick = code.slice(code.indexOf('func resolvedFamily'));
   assert.ok(pick.indexOf('override') < pick.indexOf('isInstalled'), 'the app font is tried before the token family');
-  assert.match(code, /Font\.system\(size: size, weight: weight, design: \.monospaced\)/);
-  assert.match(code, /Font\.system\(size: size, weight: weight, design: \.default\)/);
-  assert.match(code, /Font\.custom\(/);
-  assert.match(code, /theme\.fontWeightMedium|weight\(forToken/);
+  assert.match(code, /Font\.system\(size: scaled, weight: weight, design: \.monospaced\)/);
+  assert.match(code, /Font\.system\(size: scaled, weight: weight, design: \.default\)/);
+  assert.match(code, /Font\.custom\(family, size: scaled\)/);
+  assert.match(code, /weight\(forToken/);
+});
+
+test('SwiftUI fonts scale with Dynamic Type in all three steps, and line height scales by the same factor', () => {
+  const code = sources.ios.WerewolfFonts;
+  assert.match(code, /UIFontMetrics\(forTextStyle: [^\n]*\)\s*\.scaledValue\(for: size, compatibleWith:/);
+  assert.match(code, /@Environment\(\\\.dynamicTypeSize\)/);
+  assert.match(code, /UITraitCollection\(preferredContentSizeCategory:/);
+  const font = code.slice(code.indexOf('public func font('), code.indexOf('private struct WerewolfFontsKey'));
+  assert.match(font, /let scaled = scaledSize\(size, dynamicTypeSize: dynamicTypeSize\)/);
+  assert.ok(!/Font\.custom\([^)]*size: size\)/.test(code), 'a custom font at a fixed size does not scale');
+  assert.ok(!/Font\.system\(size: size/.test(code), 'a system font at a fixed size does not scale');
+  assert.equal((font.match(/size: scaled/g) ?? []).length, 3, 'app font, token family and system font all use the scaled size');
+  assert.match(code, /public func scaledLineHeight\(/);
+  assert.match(code, /lineHeight \* scaledSize\(size, dynamicTypeSize: dynamicTypeSize\) \/ size/);
+  assert.match(code, /\.lineSpacing\(/);
+  assert.match(code, /static func textStyle\(forSize size: CGFloat\) -> UIFont\.TextStyle/);
+  for (const category of ['accessibilityExtraExtraExtraLarge', 'extraSmall', 'large']) {
+    assert.ok(code.includes(`.${category}`), category);
+  }
+  assert.ok(!/\.dynamicTypeSize\(/.test(code), 'no iOS 17 only API');
 });
 
 test('SwiftUI icons: SF Symbol defaults, every glyph replaceable, delivered through the environment', () => {
@@ -145,7 +167,17 @@ test('Compose fonts resolve in the same order: app family, Geist or JetBrains Mo
   assert.match(code, /Font\(resId = /);
   assert.match(code, /WerewolfFontRole\.Sans -> sans \?: registeredSans \?: FontFamily\.Default/);
   assert.match(code, /WerewolfFontRole\.Mono -> mono \?: registeredMono \?: FontFamily\.Monospace/);
+  assert.match(code, /fun textStyle\(role: WerewolfFontRole, size: TextUnit, weight: Float, lineHeight: TextUnit\)/);
+  assert.ok(!/\.dp\b|Dp\b/.test(code.slice(code.indexOf('fun textStyle'))), 'sizes and line heights are in sp, so they follow the font scale');
   assert.match(code, /fun fromResources\(/);
+});
+
+test('Compose line heights are sp tokens, which follow the system font scale', async () => {
+  const body = tokensKotlin;
+  const lines = [...body.matchAll(/^    val (lineHeight\w+|\w+Leading): (\w+) = /gm)];
+  assert.ok(lines.length > 0);
+  for (const [, name, type] of lines) assert.equal(type, 'TextUnit', `${name} is ${type}`);
+  assert.match(body, /val fontSizeMd: TextUnit/);
 });
 
 test('Compose icons: outline glyphs built in code as ImageVector, replaceable, no copied artwork or icon package', () => {
