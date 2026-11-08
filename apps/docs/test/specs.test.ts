@@ -97,6 +97,179 @@ test("stateAttributes accept only plain data attributes and the listed data-[sta
   }
 })
 
+describe("native-ready schema additions", () => {
+  const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema)
+  const base = () => {
+    const spec = structuredClone(read(specDir, "badge.spec.json")) as unknown as Record<string, any>
+    return spec
+  }
+  const accepts = (mutate: (spec: Record<string, any>) => void) => {
+    const spec = base()
+    mutate(spec)
+    validate(spec)
+    return validate.errors ?? []
+  }
+  const rejects = (mutate: (spec: Record<string, any>) => void) => {
+    const spec = base()
+    mutate(spec)
+    return validate(spec) === false
+  }
+  const button = () => ({
+    kind: "box",
+    axis: "horizontal",
+    align: "center",
+    justify: "center",
+    children: [
+      { part: "icon", kind: "slot", slot: "leadingIcon", when: "leadingIcon" },
+      { part: "label", kind: "text", slot: "label" },
+      { part: "icon", kind: "slot", slot: "trailingIcon", when: "trailingIcon" },
+    ],
+  })
+
+  test("the committed specs stay valid with the additions in the schema", () => {
+    for (const { file, spec } of specs) {
+      expect(validate(spec), `${file}: ${JSON.stringify(validate.errors)}`).toBe(true)
+    }
+    expect(specs.length).toBeGreaterThanOrEqual(77)
+  })
+
+  test("structure accepts every kind, repeated parts and every when form", () => {
+    expect(accepts((s) => { s.structure = { root: button() } })).toEqual([])
+    for (const node of [
+      { kind: "box", children: [] },
+      { part: "label", kind: "text", slot: "label" },
+      { part: "icon", kind: "slot", slot: "leadingIcon", when: "leadingIcon" },
+      { part: "track", kind: "shape", shape: "rect" },
+      { part: "thumb", kind: "shape", shape: "circle", when: "size=lg" },
+      { part: "input", kind: "field" },
+      { part: "spinner", kind: "spinner", when: "loading" },
+      { part: "rule", kind: "divider" },
+    ]) {
+      expect(accepts((s) => { s.structure = { root: { kind: "box", children: [node] } } }), JSON.stringify(node)).toEqual([])
+    }
+  })
+
+  test("structure rejects an unknown kind, a bad when, a missing slot or shape and stray keys", () => {
+    expect(rejects((s) => { s.structure = { root: { kind: "grid" } } })).toBe(true)
+    expect(rejects((s) => { s.structure = { root: { kind: "box", children: [{ part: "x", kind: "carousel" }] } } })).toBe(true)
+    expect(rejects((s) => { s.structure = { root: { kind: "box", children: [{ part: "x", kind: "text", when: "not a prop" }] } } })).toBe(true)
+    expect(rejects((s) => { s.structure = { root: { kind: "box", children: [{ part: "x", kind: "slot" }] } } })).toBe(true)
+    expect(rejects((s) => { s.structure = { root: { kind: "box", children: [{ part: "x", kind: "shape" }] } } })).toBe(true)
+    expect(rejects((s) => { s.structure = { root: { kind: "box", children: [{ part: "x", kind: "shape", shape: "star" }] } } })).toBe(true)
+    expect(rejects((s) => { s.structure = { root: { kind: "box", color: "red" } } })).toBe(true)
+    expect(rejects((s) => { s.structure = { label: { kind: "text" } } })).toBe(true)
+    expect(rejects((s) => { s.structure = {} })).toBe(true)
+  })
+
+  test("a binding value is a token name or an { expr } object", () => {
+    expect(accepts((s) => { s.tokens.base.root.height = { expr: "size-element-${size} / 2 + 2 * border-width" } })).toEqual([])
+    expect(accepts((s) => { s.tokens.base.root.height = { expr: "(size-element-md - 4) / 2" } })).toEqual([])
+    expect(accepts((s) => { s.tokens.variants.size.md.root.height = { expr: "size-inline-md + 1.5" } })).toEqual([])
+  })
+
+  test("a binding value rejects a raw number, a raw string value, an empty or unsafe expr and extra keys", () => {
+    expect(rejects((s) => { s.tokens.base.root.height = 24 })).toBe(true)
+    expect(rejects((s) => { s.tokens.base.root.height = "24px" })).toBe(true)
+    expect(rejects((s) => { s.tokens.base.root.height = { expr: "" } })).toBe(true)
+    expect(rejects((s) => { s.tokens.base.root.height = { expr: 12 } })).toBe(true)
+    expect(rejects((s) => { s.tokens.base.root.height = {} })).toBe(true)
+    expect(rejects((s) => { s.tokens.base.root.height = { expr: "size-element-md", extra: true } })).toBe(true)
+    for (const bad of ["size-element-md; alert(1)", "size-element-md % 2", "size-element-md ^ 2", "size-element-md\n+ 1", "size-element-md, 2", "`size`", "size-element-md & 1"]) {
+      expect(rejects((s) => { s.tokens.base.root.height = { expr: bad } }), bad).toBe(true)
+    }
+  })
+
+  test("params describe a function prop and nothing else", () => {
+    expect(accepts((s) => {
+      s.props.onCheckedChange = {
+        type: "function",
+        description: "Called when the value changes.",
+        params: [{ name: "checked", type: "boolean" }, { name: "label", type: "string" }, { name: "count", type: "number" }, { name: "next", type: "variant" }],
+      }
+    })).toEqual([])
+    expect(accepts((s) => { s.props.onPress = { type: "function", description: "Pressed.", platforms: ["ios", "android"], params: [] } })).toEqual([])
+    expect(rejects((s) => { s.props.dot.params = [{ name: "x", type: "boolean" }] })).toBe(true)
+    expect(rejects((s) => { s.props.variant.params = [] })).toBe(true)
+    expect(rejects((s) => { s.props.onPress = { type: "function", description: "x", params: [{ name: "Bad Name", type: "boolean" }] } })).toBe(true)
+    expect(rejects((s) => { s.props.onPress = { type: "function", description: "x", params: [{ name: "ok" }] } })).toBe(true)
+    expect(rejects((s) => { s.props.onPress = { type: "function", description: "x", params: [{ name: "ok", type: "boolean", extra: 1 }] } })).toBe(true)
+  })
+
+  test("behavior accepts each known key and rejects any other", () => {
+    expect(accepts((s) => {
+      s.behavior = {
+        toggle: { prop: "checked", default: "defaultChecked", event: "onCheckedChange", on: "press" },
+        busy: { when: "loading", blocksPress: true, keepsFocus: true },
+        clear: { when: "clearable", part: "groupButton" },
+        reveal: { when: "showPasswordToggle", prop: "secure" },
+      }
+    })).toEqual([])
+    for (const one of [
+      { toggle: { prop: "checked", event: "onCheckedChange" } },
+      { busy: { when: "loading" } },
+      { clear: { when: "clearable", part: "groupButton" } },
+      { reveal: { when: "showPasswordToggle", prop: "secure" } },
+    ]) {
+      expect(accepts((s) => { s.behavior = one }), JSON.stringify(one)).toEqual([])
+    }
+    expect(rejects((s) => { s.behavior = { swipe: { when: "x" } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { toggle: { prop: "checked", event: "onCheckedChange", on: "hover" } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { toggle: { prop: "checked" } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { busy: { when: "loading", blocksPress: "yes" } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { clear: { when: "clearable" } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { busy: { when: "loading", extra: true } } })).toBe(true)
+  })
+
+  test("the native block accepts status, deferred, a11y and examples", () => {
+    expect(accepts((s) => {
+      s.native = {
+        status: { ios: "pilot", android: "pilot" },
+        deferred: { variant: ["glossy", "destructive-glossy"], props: ["asChild", "type"] },
+        a11y: { ios: { traits: ["isButton"], label: "label", hint: null }, android: { role: "Button" } },
+        examples: [
+          { title: "Default", swift: "WerewolfButton(\"Save\") { save() }", kotlin: "WerewolfButton(onClick = { save() }) { Text(\"Save\") }" },
+          { title: "Swift only", description: "Only on iOS.", swift: "WerewolfBadge(\"New\")" },
+        ],
+      }
+    })).toEqual([])
+    for (const status of ["draft", "stable", "pilot", "deprecated"]) {
+      expect(accepts((s) => { s.native = { status: { ios: status } } }), status).toEqual([])
+    }
+    expect(accepts((s) => { s.native = {} })).toEqual([])
+  })
+
+  test("the native block rejects a status outside the lifecycle and unknown shapes", () => {
+    for (const status of ["beta", "none", "Pilot", "", 1]) {
+      expect(rejects((s) => { s.native = { status: { ios: status } } }), String(status)).toBe(true)
+    }
+    expect(rejects((s) => { s.native = { status: { web: "pilot" } } })).toBe(true)
+    expect(rejects((s) => { s.native = { status: { ios: "pilot" }, metrics: { height: 24 } } })).toBe(true)
+    expect(rejects((s) => { s.native = { deferred: { variant: "glossy" } } })).toBe(true)
+    expect(rejects((s) => { s.native = { deferred: { variant: [] } } })).toBe(true)
+    expect(rejects((s) => { s.native = { examples: [{ swift: "x" }] } })).toBe(true)
+    expect(rejects((s) => { s.native = { examples: [{ title: "No code" }] } })).toBe(true)
+    expect(rejects((s) => { s.native = { examples: [{ title: "x", swift: "y", tsx: "z" }] } })).toBe(true)
+    expect(rejects((s) => { s.native = { a11y: { windows: {} } } })).toBe(true)
+    expect(rejects((s) => { s.native = { a11y: { ios: { traits: "isButton" } } } })).toBe(true)
+  })
+
+  test("the schema has no metrics block", () => {
+    expect(JSON.stringify(schema)).not.toMatch(/"metrics"/)
+    expect(rejects((s) => { s.metrics = { height: 24 } })).toBe(true)
+  })
+
+  test("bindingsFor skips expr bindings in the class check and keeps token bindings", () => {
+    const spec = structuredClone(read(specDir, "badge.spec.json")) as unknown as Record<string, any>
+    spec.tokens.base.root.height = { expr: "size-inline-md + 2 * border-width" }
+    spec.tokens.base.root.gap = "spacing-xs"
+    const rows = bindingsFor(spec as unknown as ComponentSpec, { variant: "default", size: "md" })
+    expect(rows.some((b) => b.property === "height" && b.scope === "base")).toBe(false)
+    expect(rows.find((b) => b.property === "gap" && b.scope === "base")?.className).toBe("gap-xs")
+    expect(() => bindingsFor(spec as unknown as ComponentSpec, { variant: "default", size: "sm" })).not.toThrow()
+    expect(bindingsFor(spec as unknown as ComponentSpec, { variant: "default", size: "md" }).every((b) => typeof b.token === "string")).toBe(true)
+  })
+})
+
 describe.each(specs)("$file", ({ file, spec }) => {
   test("validates against spec.schema.json", () => {
     const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema)

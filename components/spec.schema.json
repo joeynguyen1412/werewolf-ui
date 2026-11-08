@@ -131,6 +131,117 @@
         }
       }
     },
+    "structure": {
+      "description": "Machine-readable twin of `anatomy` for native generation: a tree of rendered parts under `root`. A part may appear more than once (leading and trailing icon). Optional.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["root"],
+      "properties": { "root": { "$ref": "#/$defs/structureNode" } }
+    },
+    "behavior": {
+      "description": "Named behaviors with a fixed generator template. A behavior outside this list belongs in native.deferred, not here.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "toggle": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "event"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "on": { "enum": ["press"] }
+          }
+        },
+        "busy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["when"],
+          "properties": {
+            "when": { "$ref": "#/$defs/propName" },
+            "blocksPress": { "type": "boolean" },
+            "keepsFocus": { "type": "boolean" }
+          }
+        },
+        "clear": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["when", "part"],
+          "properties": {
+            "when": { "$ref": "#/$defs/propName" },
+            "part": { "$ref": "#/$defs/propName" }
+          }
+        },
+        "reveal": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["when", "prop"],
+          "properties": {
+            "when": { "$ref": "#/$defs/propName" },
+            "prop": { "$ref": "#/$defs/propName" }
+          }
+        }
+      }
+    },
+    "native": {
+      "description": "What native generation does with this component. Optional. Status per platform uses the spec lifecycle plus `pilot`; `deferred` names the variants and props left out of generation; `a11y` overrides the default mapping from the ARIA role; `examples` replace the TSX ones on native pages.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ios": { "$ref": "#/$defs/nativeStatus" },
+            "android": { "$ref": "#/$defs/nativeStatus" }
+          }
+        },
+        "deferred": {
+          "description": "Prop name -> the values left out, plus `props`: whole props left out.",
+          "type": "object",
+          "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
+          "additionalProperties": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "minLength": 1 } }
+        },
+        "a11y": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "ios": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "traits": { "type": "array", "uniqueItems": true, "items": { "type": "string", "minLength": 1 } },
+                "label": { "type": ["string", "null"] },
+                "hint": { "type": ["string", "null"] }
+              }
+            },
+            "android": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "role": { "type": "string", "minLength": 1 }
+              }
+            }
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["title"],
+            "anyOf": [{ "properties": { "swift": true }, "required": ["swift"] }, { "properties": { "kotlin": true }, "required": ["kotlin"] }],
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "description": { "type": "string" },
+              "swift": { "type": "string", "minLength": 1 },
+              "kotlin": { "type": "string", "minLength": 1 }
+            }
+          }
+        }
+      }
+    },
     "stateAttributes": {
       "description": "States that come from a prop or interaction instead of the browser. State -> the data attribute or selector set on the root or a repeated state-owning part. Bindings read it on that element or with in-data-* on a child part, instead of the default variant.",
       "type": "object",
@@ -166,14 +277,60 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*$"
     },
+    "propName": {
+      "description": "The name of a prop or a part.",
+      "type": "string",
+      "pattern": "^[a-z][a-zA-Z0-9]*$"
+    },
+    "expr": {
+      "description": "Arithmetic over token names: numbers, `+ - * /`, parentheses and `${prop}`, which is replaced by the current value of an enum prop. Never a raw unit value; geometry is a token or an expression over tokens.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["expr"],
+      "properties": {
+        "expr": { "type": "string", "pattern": "^[A-Za-z0-9_ .+*/()${}-]+$", "minLength": 1 }
+      }
+    },
+    "bindingValue": {
+      "description": "A token name, or an { expr } for computed geometry. Raw numbers are never allowed.",
+      "oneOf": [{ "$ref": "#/$defs/tokenName" }, { "$ref": "#/$defs/expr" }]
+    },
+    "structureNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "properties": {
+        "part": { "$ref": "#/$defs/propName" },
+        "kind": { "enum": ["box", "text", "slot", "shape", "field", "spinner", "divider"] },
+        "axis": { "enum": ["horizontal", "vertical", "overlay"] },
+        "align": { "enum": ["start", "center", "end", "stretch"] },
+        "justify": { "enum": ["start", "center", "end", "between"] },
+        "slot": { "$ref": "#/$defs/propName" },
+        "shape": { "enum": ["rect", "circle"] },
+        "when": {
+          "description": "A prop name (truthy) or prop=value.",
+          "type": "string",
+          "pattern": "^[a-z][a-zA-Z0-9]*(=[A-Za-z0-9_-]+)?$"
+        },
+        "children": { "type": "array", "items": { "$ref": "#/$defs/structureNode" } }
+      },
+      "allOf": [
+        { "if": { "properties": { "kind": { "const": "slot" } }, "required": ["kind"] }, "then": { "properties": { "slot": true }, "required": ["slot"] } },
+        { "if": { "properties": { "kind": { "const": "shape" } }, "required": ["kind"] }, "then": { "properties": { "shape": true }, "required": ["shape"] } }
+      ]
+    },
+    "nativeStatus": {
+      "description": "The spec lifecycle plus pilot: a component generated for native as a pilot.",
+      "enum": ["draft", "pilot", "stable", "deprecated"]
+    },
     "partBindings": {
       "type": "object",
       "propertyNames": { "pattern": "^[a-z][a-zA-Z0-9]*$" },
       "additionalProperties": {
-        "description": "CSS-like property -> token. `overlay` means: layer this token on top of the part's fill.",
+        "description": "CSS-like property -> token, or { expr } over tokens. `overlay` means: layer this token on top of the part's fill.",
         "type": "object",
         "propertyNames": { "pattern": "^[a-z][a-z-]*$" },
-        "additionalProperties": { "$ref": "#/$defs/tokenName" }
+        "additionalProperties": { "$ref": "#/$defs/bindingValue" }
       }
     },
     "prop": {
@@ -195,11 +352,33 @@
           "description": "Omit when the prop applies everywhere.",
           "type": "array",
           "items": { "enum": ["web", "ios", "android"] }
+        },
+        "params": {
+          "description": "Arguments of a function prop. A type is boolean, string, number or the name of an enum prop.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "type"],
+            "properties": {
+              "name": { "$ref": "#/$defs/propName" },
+              "type": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" }
+            }
+          }
         }
       },
-      "if": { "properties": { "type": { "const": "enum" } } },
-      "then": { "properties": { "values": true }, "required": ["values"] },
-      "else": { "properties": { "values": false } }
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "enum" } } },
+          "then": { "properties": { "values": true }, "required": ["values"] },
+          "else": { "properties": { "values": false } }
+        },
+        {
+          "if": { "properties": { "type": { "const": "function" } } },
+          "then": { "properties": { "params": true } },
+          "else": { "properties": { "params": false } }
+        }
+      ]
     }
   }
 }
