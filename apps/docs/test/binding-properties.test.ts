@@ -16,6 +16,7 @@ const ROLES = new Set([
   "gap",
   "gloss",
   "inset",
+  "margin",
   "minSize",
   "motion",
   "opacity",
@@ -58,6 +59,7 @@ test("binding properties cover every spec key, with a closed role and a native f
   expect(table.height).toEqual({ role: "size" });
   expect(table["min-height"]).toEqual({ role: "minSize" });
   expect(table["padding-inline"]).toEqual({ role: "inset" });
+  expect(table["margin-bottom"]).toEqual({ role: "margin", native: "skip" });
   expect(table.gap).toEqual({ role: "gap" });
   expect(table["font-size"]).toEqual({ role: "type" });
   expect(table["box-shadow"]).toEqual({ role: "elevation" });
@@ -80,6 +82,7 @@ test("binding properties cover every spec key, with a closed role and a native f
   expect(flagged("skip")).toEqual([
     "animation-duration",
     "filter-blur",
+    "margin-bottom",
     "ring-offset-color",
     "scrollbar-color",
     "z-index",

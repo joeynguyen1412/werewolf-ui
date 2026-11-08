@@ -73,7 +73,7 @@ Because `color-text-accent` equals `color-text-primary` in dark, links must be u
   - SwiftUI and Compose: camelCase, `colorBorder`, one type per mode (`WerewolfDark`, `WerewolfLight`).
   - Tailwind v4 (class naming approved by Joey, 2026-10-05): `web/tailwind.css` declares the same CSS variables (with the same `:root` / theme / `pointer: coarse` split as `werewolf.css`, so touch sizes hold in both themes) and registers utilities that point at them. A color class is the utility plus the token name without `color-` (`bg-background-surface`, `text-text-on-accent`, `border-border`), and each utility only knows the tokens made for its property. Tailwind's default palette and scales are cleared. Hover and pressed are the `overlay-hover` and `overlay-pressed` utilities, layered on the fill. Full rules: AGENTS.md, "Tailwind classes and components".
 - Colors are sRGB hex in all outputs. Alpha colors are 8 digit hex on web, `opacity` in Swift, ARGB in Kotlin.
-- Shadows and easing are web only in v1 for CSS; native files carry them from phase 0 (pending).
+- CSS outputs include shadows and easing; native files gain them in phase 0 (pending).
 
 ## 5. Color
 
@@ -737,7 +737,7 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 | `ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things leaving: accelerates away |
 | `scale-pressed` | 0.96 | Press feedback on buttons and other pressable controls |
 
-Easing is web only in v1. Press feedback is `scale-pressed` with `duration-fast` and `ease-standard`, together with the pressed overlay.
+Native token files carry the shadow layers and the easing curves. Press feedback is `scale-pressed` with `duration-fast` and `ease-standard`, together with the pressed overlay.
 
 Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`. Loops (`animate-pulse`) go behind `motion-safe:` too, so they do not run at all.
 

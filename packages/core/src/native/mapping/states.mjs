@@ -1,0 +1,30 @@
+const prop = { ios: 'prop', android: 'prop' };
+const component = { ios: 'prop or component state', android: 'prop or component state' };
+
+export const states = {
+  default: { ios: 'none', android: 'none' },
+  hover: { ios: 'onHover', android: 'hoverable', touch: 'never' },
+  pressed: { ios: 'ButtonStyle.Configuration.isPressed', iosFallback: 'DragGesture', android: 'collectIsPressedAsState' },
+  'focus-visible': { ios: 'FocusState', android: 'collectIsFocusedAsState', touch: 'never', androidRequires: 'focusable' },
+  disabled: { ios: 'Environment.isEnabled', android: 'enabled' },
+  selected: prop,
+  invalid: prop,
+  open: prop,
+  loading: prop,
+  placeholder: prop,
+  highlighted: component,
+  'read-only': prop,
+  current: component,
+  completed: component,
+  dragging: component,
+  unread: component,
+  checked: prop,
+  indeterminate: prop,
+  'selected+disabled': { ios: 'prop and Environment.isEnabled', android: 'prop and enabled' },
+  'checked+hover': { ios: 'prop and onHover', android: 'prop and hoverable', touch: 'never' },
+  'checked+pressed': { ios: 'prop and ButtonStyle.Configuration.isPressed', android: 'prop and collectIsPressedAsState' },
+  'checked+disabled': { ios: 'prop and Environment.isEnabled', android: 'prop and enabled' },
+  'indeterminate+hover': { ios: 'prop and onHover', android: 'prop and hoverable', touch: 'never' },
+  'indeterminate+pressed': { ios: 'prop and ButtonStyle.Configuration.isPressed', android: 'prop and collectIsPressedAsState' },
+  'indeterminate+disabled': { ios: 'prop and Environment.isEnabled', android: 'prop and enabled' },
+};
