@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "toast",
   "title": "Toast",
-  "description": "A short message about something the user just did, in the corner of the screen: Changes saved, Link copied, Upload failed. It closes on its own after a few seconds. Several at once overlap in a stack, the newest in front, and spread out on hover or focus. Mount one Toaster at the root of the app and call toast({ title }) from an event handler; a Toast element shown with state works too.",
+  "description": "A short message about something the user just did, in a corner or at the top or bottom center of the screen: Changes saved, Link copied, Upload failed. It closes on its own after a few seconds, or when swiped away. Several at once overlap in a stack, the newest in front, and spread out on hover or focus. Mount one Toaster at the root of the app and call toast({ title }) from an event handler; a Toast element shown with state works too.",
   "status": "draft",
   "element": "li",
   "a11y": {
@@ -27,12 +27,12 @@
       "Stacked, the toasts spread out while the pointer is over them or focus is inside, so every action and Dismiss button can be read and reached. The toasts past maxVisible are hidden, from screen readers and Tab too, until a newer one closes; each was announced when it arrived.",
       "A ToastAction needs altText: how to do the same without the toast (Undo from the History panel). A toast can close before anyone reaches it, so the action must also exist elsewhere.",
       "The status icon is decorative; the title says what happened, so the state never relies on color alone.",
-      "It rises in only when the user allows motion, and fades in otherwise. It leaves to the right, the way a swipe dismisses it, and fades out under reduced motion. While swiped it follows the finger; let go too early, it springs back. A stack slides and shrinks into place only when the user allows motion; under reduced motion it changes without moving."
+      "It rises in from its edge only when the user allows motion, and fades in otherwise. A swipe dismisses it: sideways in a corner, toward the edge at the top or bottom center. It follows the finger while swiped; let go too early, it springs back. Under reduced motion it fades out. A stack slides and shrinks into place only when the user allows motion; under reduced motion it changes without moving."
     ]
   },
   "anatomy": {
-    "root": "Toast: the raised surface with a border, radius-container and shadow-med, px-lg py-md, gap-md between its parts.",
-    "viewport": "Toaster: the stack in the end corner at the bottom of the screen, 384px wide at most, p-lg from the edges. Stacked, the toasts overlap, newest in front, and each older one is 5% smaller and peeks out by gap-sm; spread out, gap-sm sits between them. With stack={false} they sit in a column, gap-sm apart.",
+    "root": "Toast: the raised surface with a border, radius-container and shadow-med, px-lg py-md, gap-md between its parts. The icon, text and buttons share its horizontal center line; with a description the icon stays level with the title.",
+    "viewport": "Toaster: the stack in the chosen corner or edge center, 384px wide at most, p-lg from the edges. Stacked, the toasts overlap, newest in front, and each older one is 5% smaller and peeks out by gap-sm, away from the edge; spread out, gap-sm sits between them. With stack={false} they sit in a column, gap-sm apart.",
     "icon": "The status icon for success, danger, warning and info: Tabler icons, 16px, in the status text color, level with the title.",
     "title": "What happened: 14px medium primary text.",
     "description": "Optional second line: 14px secondary text.",
@@ -52,6 +52,19 @@
       ],
       "default": "default",
       "description": "default has no icon. success, danger, warning and info add their status icon; the surface stays neutral."
+    },
+    "position": {
+      "type": "enum",
+      "values": [
+        "bottom-right",
+        "bottom-left",
+        "bottom-center",
+        "top-right",
+        "top-left",
+        "top-center"
+      ],
+      "default": "bottom-right",
+      "description": "Where the toast shows. Set on the Toaster for all its toasts, or on one toast() call. Corners swipe sideways to dismiss; the centers swipe toward their edge."
     },
     "title": {
       "type": "node",
@@ -87,7 +100,7 @@
   },
   "slots": {
     "toaster": {
-      "description": "One Toaster, mounted once at the root of the app. stack (on by default) overlaps the toasts; maxVisible (3 by default) sets how many show at once. labels ({ region, dismiss }) gives the words screen readers hear in the page's language; they default to Notifications and Dismiss.",
+      "description": "One Toaster, mounted once at the root of the app. position (bottom-right by default) picks the corner or edge center; a toast() call can pick another, which adds a stack there. stack (on by default) overlaps the toasts; maxVisible (3 by default) sets how many show at once. labels ({ region, dismiss }) gives the words screen readers hear in the page's language; they default to Notifications and Dismiss.",
       "required": true
     }
   },
@@ -200,26 +213,31 @@
   "examples": [
     {
       "title": "Saved",
-      "description": "Shown with state here; in an app, call toast({ variant: \"success\", title: \"Changes saved\" }).",
-      "code": "<Toaster>\n  <Toast open={open} onOpenChange={setOpen} variant=\"success\" title=\"Changes saved\" />\n</Toaster>"
+      "description": "A button here; pressing it shows the toast on the screen, as toast() does in an app.",
+      "code": "<Button variant=\"secondary\" onClick={() => toast({ variant: \"success\", title: \"Changes saved\" })}>Show toast</Button>"
     },
     {
       "title": "With an action",
-      "description": "A longer duration, since the user has to reach the button. The action also lives in the History panel.",
-      "code": "<Toaster>\n  <Toast\n    open={open}\n    onOpenChange={setOpen}\n    title=\"Project archived\"\n    description=\"It is hidden from your project list.\"\n    duration={8000}\n    action={<ToastAction altText=\"Undo from the History panel\" onClick={undo}>Undo</ToastAction>}\n  />\n</Toaster>"
+      "description": "A longer duration, since the user has to reach the button. The action also lives in the History panel. In an app: toast({ title: \"Project archived\", duration: 8000, action: <ToastAction altText=\"Undo from the History panel\" onClick={undo}>Undo</ToastAction> }).",
+      "code": "<Button variant=\"secondary\" onClick={archiveProject}>Archive project</Button>"
     },
     {
       "title": "Failed",
-      "code": "<Toaster>\n  <Toast open={open} onOpenChange={setOpen} variant=\"danger\" title=\"Upload failed\" description=\"The file is larger than 25 MB.\" />\n</Toaster>"
+      "code": "<Button variant=\"secondary\" onClick={() => toast({ variant: \"danger\", title: \"Upload failed\", description: \"The file is larger than 25 MB.\" })}>Show toast</Button>"
+    },
+    {
+      "title": "Top center",
+      "description": "Pick a corner or an edge center with position. At the top the stack hangs down, and a swipe up dismisses a toast.",
+      "code": "<Button variant=\"secondary\" onClick={() => toast({ variant: \"success\", title: \"Link copied\", position: \"top-center\" })}>Show toast</Button>"
     },
     {
       "title": "Info",
-      "code": "<Toaster>\n  <Toast open={open} onOpenChange={setOpen} variant=\"info\" title=\"Export started\" description=\"The file downloads when it is ready.\" />\n</Toaster>"
+      "code": "<Button variant=\"secondary\" onClick={() => toast({ variant: \"info\", title: \"Export started\", description: \"The file downloads when it is ready.\" })}>Show toast</Button>"
     },
     {
       "title": "Stacked",
-      "description": "Several toasts overlap, the newest in front. Hover or focus the stack to spread it out; only the 3 newest show at once.",
-      "code": "<Toaster maxVisible={3}>\n  <Toast open={open} onOpenChange={setOpen} variant=\"info\" title=\"Upload finished\" />\n  <Toast open={open} onOpenChange={setOpen} title=\"Link copied\" />\n  <Toast open={open} onOpenChange={setOpen} variant=\"success\" title=\"Project archived\" />\n  <Toast open={open} onOpenChange={setOpen} variant=\"success\" title=\"Changes saved\" />\n</Toaster>"
+      "description": "Press the button several times. The toasts overlap, the newest in front; hover or focus the stack to spread it out. Only the 3 newest show at once.",
+      "code": "<Button variant=\"secondary\" onClick={() => toast({ variant: \"success\", title: \"Changes saved\" })}>Show toast</Button>"
     }
   ]
 }

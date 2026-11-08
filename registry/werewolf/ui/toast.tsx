@@ -9,25 +9,68 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 
 // Token bindings mirror components/toast.spec.json. A short message about something the user just did, on the raised
-// surface with a border and a medium shadow, stacked in the corner of the screen. A status shows as an icon in its
-// text color; the surface stays neutral.
-const toastViewportClassName = "fixed end-0 bottom-0 z-toast flex max-h-dvh w-full max-w-panel-md flex-col gap-sm p-lg pb-[calc(var(--spacing-lg)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-lg)+var(--spacing-safe-left))] pr-[calc(var(--spacing-lg)+var(--spacing-safe-right))] outline-hidden"
+// surface with a border and a medium shadow, stacked in a corner or at the top or bottom center of the screen. A status
+// shows as an icon in its text color; the surface stays neutral.
+type ToastPosition = "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"
 
-const toastClassName = [
-  "relative flex w-full items-start gap-md",
+const TOAST_POSITIONS: readonly ToastPosition[] = ["top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right"]
+
+const toastViewportBaseClassName = "fixed z-toast flex max-h-dvh w-full max-w-panel-md flex-col gap-sm p-lg outline-hidden"
+
+const safeBottom = "pb-[calc(var(--spacing-lg)+var(--spacing-safe-bottom))]"
+const safeTop = "pt-[calc(var(--spacing-lg)+var(--spacing-safe-top))]"
+const safeSides = "pl-[calc(var(--spacing-lg)+var(--spacing-safe-left))] pr-[calc(var(--spacing-lg)+var(--spacing-safe-right))]"
+
+const toastViewportPositionClassNames: Record<ToastPosition, string> = {
+  "bottom-right": `end-0 bottom-0 ${safeBottom} ${safeSides}`,
+  "bottom-left": `start-0 bottom-0 ${safeBottom} ${safeSides}`,
+  "bottom-center": `inset-x-0 bottom-0 mx-auto ${safeBottom} ${safeSides}`,
+  "top-right": `end-0 top-0 ${safeTop} ${safeSides}`,
+  "top-left": `start-0 top-0 ${safeTop} ${safeSides}`,
+  "top-center": `inset-x-0 top-0 mx-auto ${safeTop} ${safeSides}`,
+}
+
+const toastViewportClassName = `${toastViewportBaseClassName} ${toastViewportPositionClassNames["bottom-right"]}`
+
+// A toast rises in from the edge it sits on and leaves the way a swipe dismisses it: sideways in a corner, back to the
+// edge at the center. Written out in full so Tailwind finds each class.
+const toastMotionClassNames: Record<ToastPosition, string> = {
+  "bottom-right": "motion-safe:starting:translate-y-full data-[state=closed]:animate-exit-slide-right",
+  "bottom-left": "motion-safe:starting:translate-y-full data-[state=closed]:animate-exit-slide-left",
+  "bottom-center": "motion-safe:starting:translate-y-full data-[state=closed]:animate-exit-slide-bottom",
+  "top-right": "motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-right",
+  "top-left": "motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-left",
+  "top-center": "motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-top",
+}
+
+const SWIPE_DIRECTIONS = {
+  "bottom-right": "right",
+  "top-right": "right",
+  "bottom-left": "left",
+  "top-left": "left",
+  "bottom-center": "down",
+  "top-center": "up",
+} as const satisfies Record<ToastPosition, "right" | "left" | "up" | "down">
+
+const toastBaseClassName = [
+  // Icon, text and buttons share the toast's horizontal center line. With a description the icon stays level with the
+  // title instead.
+  "relative flex w-full items-center has-data-[slot=toast-description]:items-start gap-md",
   "rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] px-lg py-md font-sans text-text-primary shadow-med",
-  // Rises in from the bottom on open, only when the user allows motion; otherwise it fades in. It leaves to the right,
-  // the way a swipe dismisses it, or fades out. While swiped it follows the finger with no transition, and a swipe let
-  // go too early springs back.
+  // Rises in from its edge on open, only when the user allows motion; otherwise it fades in. While swiped it follows the
+  // finger with no transition, and a swipe let go too early springs back.
   // In a stack the toasts also slide and shrink as they move back and forward; under reduced motion they jump instead.
   "transition-[opacity] duration-medium ease-enter motion-safe:transition-[translate,scale,opacity]",
-  "starting:opacity-0 motion-safe:starting:translate-y-full",
-  "data-[swipe=move]:transition-none data-[state=closed]:animate-exit-slide-right",
+  "starting:opacity-0",
+  "data-[swipe=move]:transition-none",
 ].join(" ")
 
-// Stack mode: every toast sits in the same grid cell at the bottom of the Toaster, the newest in front. Each older one
-// shrinks from its top edge and peeks out above the one in front of it.
+const toastClassName = `${toastBaseClassName} ${toastMotionClassNames["bottom-right"]}`
+
+// Stack mode: every toast sits in the same grid cell at the edge of the Toaster, the newest in front. Each older one
+// shrinks from the edge it hangs on and peeks out beyond the one in front of it.
 const toastStackClassName = "grid items-end *:col-start-1 *:row-start-1 *:origin-top"
+const toastStackTopClassName = "grid items-start *:col-start-1 *:row-start-1 *:origin-bottom"
 
 // The status icon sits in a box one title line tall, so it lines up with the first line however the text wraps.
 const toastIconCva = cva("flex h-lh shrink-0 items-center text-sm", {
@@ -67,6 +110,9 @@ const STATUS_ICONS = {
   info: IconInfoCircle,
 } as const
 
+// The position of the Toaster a Toast renders in, so it knows which way it enters, leaves and swipes.
+const ToastPositionContext = React.createContext<ToastPosition>("bottom-right")
+
 type ToastVariant = NonNullable<VariantProps<typeof toastIconCva>["variant"]>
 
 type ToastProps = Omit<React.ComponentProps<typeof ToastPrimitive.Root>, "title" | "type"> & {
@@ -95,16 +141,20 @@ function Toast({
   ...props
 }: ToastProps) {
   const Icon = variant === "default" ? undefined : STATUS_ICONS[variant]
+  const position = React.useContext(ToastPositionContext)
+  const vertical = position.endsWith("center")
   return (
     <ToastPrimitive.Root
       data-slot="toast"
       data-variant={variant}
       type="background"
-      className={cn(toastClassName, className)}
+      className={cn(toastBaseClassName, toastMotionClassNames[position], className)}
       // The toast moves with the swipe. Set on the toast itself, not through a variable its children would inherit.
-      // In a stack it keeps its place in the stack while it moves sideways.
+      // In a stack it keeps its place in the stack while it moves along the swipe axis.
       onSwipeMove={(event) => {
-        event.currentTarget.style.translate = `${event.detail.delta.x}px ${event.currentTarget.dataset.stackY ?? 0}px`
+        const stackY = Number(event.currentTarget.dataset.stackY ?? 0)
+        const { x, y } = event.detail.delta
+        event.currentTarget.style.translate = vertical ? `0 ${stackY + y}px` : `${x}px ${stackY}px`
         onSwipeMove?.(event)
       }}
       onSwipeCancel={(event) => {
@@ -179,6 +229,8 @@ function ToastClose({ className, ...props }: React.ComponentProps<typeof ToastPr
 // One list of open toasts, so a toast can be shown from any event handler. The first mounted Toaster shows them; a
 // second one, such as a preview in a docs page, shows only the toasts it is given as children, because two lists would show each toast twice.
 type ToastOptions = Pick<ToastProps, "variant" | "title" | "description" | "action" | "dismissible" | "duration"> & {
+  /** The corner or edge it shows in. Defaults to the position of the Toaster. */
+  position?: ToastPosition
   /** Reuse an id to replace the toast that has it, such as one Saved toast however often the user saves. */
   id?: string
 }
@@ -267,7 +319,7 @@ const STACK_SCALE_STEP = 0.05
  * the gap between them. Past maxVisible the oldest are hidden, also from assistive technology and Tab, until a newer
  * one closes. Works for toast() toasts and for toasts given as children alike, since both render in the viewport.
  */
-function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabled: boolean, expanded: boolean, maxVisible: number) {
+function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabled: boolean, expanded: boolean, maxVisible: number, edge: "top" | "bottom") {
   React.useLayoutEffect(() => {
     const list = viewport.current
     if (!list) return
@@ -291,10 +343,12 @@ function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabl
       const gap = parseFloat(getComputedStyle(list).rowGap) || 0
       const heights = open.map((item) => item.scrollHeight + (item.offsetHeight - item.clientHeight))
       const front = heights[0] ?? 0
+      // Older toasts peek out away from the edge: up from the bottom, down from the top.
+      const direction = edge === "bottom" ? -1 : 1
       let offset = 0
       open.forEach((item, index) => {
         const hidden = index >= maxVisible
-        const y = index === 0 ? 0 : expanded ? -offset : -index * gap
+        const y = index === 0 ? 0 : direction * (expanded ? offset : index * gap)
         offset += heights[index] + gap
         item.dataset.stackIndex = String(index)
         item.dataset.stackY = String(y)
@@ -340,12 +394,14 @@ function useToastStack(viewport: React.RefObject<HTMLOListElement | null>, enabl
       list.style.minHeight = ""
       list.style.removeProperty("--toast-stack-expanded-height")
     }
-  }, [viewport, enabled, expanded, maxVisible])
+  }, [viewport, enabled, expanded, maxVisible, edge])
 }
 
 type ToasterProps = Omit<React.ComponentProps<typeof ToastPrimitive.Viewport>, "children"> & {
   /** Toasts you show with state instead of toast(). */
   children?: React.ReactNode
+  /** Where the toasts show: a corner, or the center of the top or bottom edge. A toast() call can pick its own. Default "bottom-right". */
+  position?: ToastPosition
   /** Overlap the toasts, newest in front, and spread them out on hover or focus. Off, they sit in a column. */
   stack?: boolean
   /** How many toasts show at once. Older ones wait, hidden, until a newer one closes. */
@@ -354,26 +410,19 @@ type ToasterProps = Omit<React.ComponentProps<typeof ToastPrimitive.Viewport>, "
   labels?: ToasterLabels
 }
 
-// Mount one Toaster at the root of the app. F8 moves focus to the toasts.
-function Toaster({
-  className,
-  children,
-  stack = true,
-  maxVisible = 3,
-  labels,
-  label,
-  ...props
-}: ToasterProps) {
-  const region = labels?.region ?? DEFAULT_LABELS.region
-  const dismiss = labels?.dismiss ?? DEFAULT_LABELS.dismiss
-  const words = React.useMemo(() => ({ region, dismiss }), [region, dismiss])
-  const showsToasts = useShowsToasts()
-  const all = React.useSyncExternalStore(subscribe, () => records, () => NO_TOASTS)
-  const shown = showsToasts ? all : NO_TOASTS
+type ToasterGroupProps = Omit<ToasterProps, "labels"> & {
+  position: ToastPosition
+  words: Required<ToasterLabels>
+  shown: ToastRecord[]
+}
+
+// The toasts of one position: its own provider, viewport and stack, since a viewport sits in one place on the screen.
+function ToasterGroup({ className, children, position, stack = true, maxVisible = 3, words, shown, label, ...props }: ToasterGroupProps) {
   const viewport = React.useRef<HTMLOListElement>(null)
   const [hovered, setHovered] = React.useState(false)
   const [focused, setFocused] = React.useState(false)
   const expanded = stack && (hovered || focused)
+  const edge = position.startsWith("top") ? "top" : "bottom"
   // Spread out while the pointer is over the stack or focus is in it: F8, Tab, or a tap on a toast. Listened to on the
   // element: the toasts render into it through a portal, so their events never reach its React handlers.
   React.useEffect(() => {
@@ -396,11 +445,11 @@ function Toaster({
       list.removeEventListener("focusout", focusOut)
     }
   }, [])
-  useToastStack(viewport, stack, expanded, Math.max(1, maxVisible))
+  useToastStack(viewport, stack, expanded, Math.max(1, maxVisible), edge)
   return (
-    <ToastLabelsContext.Provider value={words}>
-      <ToastPrimitive.Provider label={words.region} swipeDirection="right">
-        {shown.map(({ id, key, open, ...options }) => (
+    <ToastPositionContext.Provider value={position}>
+      <ToastPrimitive.Provider label={words.region} swipeDirection={SWIPE_DIRECTIONS[position]}>
+        {shown.map(({ id, key, open, position: _position, ...options }) => (
           <Toast
             key={key}
             {...options}
@@ -414,13 +463,48 @@ function Toaster({
         <ToastPrimitive.Viewport
           ref={viewport}
           data-slot="toast-viewport"
+          data-position={position}
           data-stack={stack || undefined}
           data-expanded={expanded || undefined}
-          className={cn(toastViewportClassName, stack && toastStackClassName, className)}
+          className={cn(
+            toastViewportBaseClassName,
+            toastViewportPositionClassNames[position],
+            stack ? (edge === "top" ? toastStackTopClassName : toastStackClassName) : edge === "top" && "flex-col-reverse",
+            className,
+          )}
           label={label ?? `${words.region} ({hotkey})`}
           {...props}
         />
       </ToastPrimitive.Provider>
+    </ToastPositionContext.Provider>
+  )
+}
+
+// Mount one Toaster at the root of the app. F8 moves focus to the toasts.
+function Toaster({ children, position = "bottom-right", labels, ...props }: ToasterProps) {
+  const region = labels?.region ?? DEFAULT_LABELS.region
+  const dismiss = labels?.dismiss ?? DEFAULT_LABELS.dismiss
+  const words = React.useMemo(() => ({ region, dismiss }), [region, dismiss])
+  const showsToasts = useShowsToasts()
+  const all = React.useSyncExternalStore(subscribe, () => records, () => NO_TOASTS)
+  const shown = showsToasts ? all : NO_TOASTS
+  // The Toaster's own position always has a viewport, for its children and the F8 hotkey. A toast() call that picks
+  // another position adds a viewport there for as long as it has toasts.
+  const used = new Set(shown.map((record) => record.position ?? position))
+  const positions = TOAST_POSITIONS.filter((p) => p === position || used.has(p))
+  return (
+    <ToastLabelsContext.Provider value={words}>
+      {positions.map((p) => (
+        <ToasterGroup
+          key={p}
+          {...props}
+          position={p}
+          words={words}
+          shown={shown.filter((record) => (record.position ?? position) === p)}
+        >
+          {p === position ? children : undefined}
+        </ToasterGroup>
+      ))}
     </ToastLabelsContext.Provider>
   )
 }
@@ -438,12 +522,16 @@ export {
   toastDescriptionClassName,
   toastIconVariants,
   toastStackClassName,
+  toastStackTopClassName,
+  toastMotionClassNames,
   toastTextClassName,
   toastTitleClassName,
   toastViewportClassName,
+  TOAST_POSITIONS,
   type ToastActionProps,
   type ToastOptions,
   type ToastProps,
   type ToasterLabels,
   type ToasterProps,
+  type ToastPosition,
 }

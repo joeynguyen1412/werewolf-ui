@@ -7,8 +7,8 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/components/toast", useR
 window.matchMedia ??= ((query: string) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} })) as unknown as typeof window.matchMedia
 
 import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
-import { localizeCode } from "@/lib/dictionaries/samples"
 import { SPECS } from "@/lib/specs"
+import { Toaster } from "@/registry/werewolf/ui/toast"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -35,41 +35,32 @@ afterEach(async () => {
   container.remove()
 })
 
-/** What a screen reader hears from the demo Toasters: each region's name and each close button. */
-async function toastWords(lang: "en" | "vi") {
-  await act(async () => root.render(<ComponentDoc spec={SPECS.toast} lang={lang} />))
-  const regions = [...document.querySelectorAll('[role="region"]')].filter((region) => region.querySelector('[data-slot="toast-viewport"]'))
-  const closes = [...document.querySelectorAll('[data-slot="toast-close"]')]
-  return {
-    regions: regions.map((region) => region.getAttribute("aria-label") ?? ""),
-    closes: closes.map((button) => button.textContent ?? ""),
-  }
-}
+const showButtons = () => [...document.querySelectorAll("button")].filter((b) => b.textContent === "Show toast" || b.textContent === "Archive project")
 
 describe("toast demos on the component page", () => {
-  test("a Vietnamese page names every demo Toaster and close button in Vietnamese", async () => {
-    const { regions, closes } = await toastWords("vi")
-    expect(regions.length).toBeGreaterThan(1)
-    expect(closes.length).toBeGreaterThan(1)
-    for (const label of regions) expect(label).toBe("Thông báo (F8)")
-    for (const label of closes) expect(label).toBe("Đóng thông báo")
-    const heard = [...regions, ...closes].join(" ")
-    expect(heard).not.toMatch(/Dismiss|Notifications/)
+  test.each(["en", "vi"] as const)("%s page: demos are buttons, with no toast or Toaster inside the page", async (lang) => {
+    await act(async () => root.render(<ComponentDoc spec={SPECS.toast} lang={lang} />))
+    expect(showButtons().length).toBeGreaterThan(1)
+    expect(document.querySelectorAll('[data-slot="toast-viewport"], [data-slot="toast"]')).toHaveLength(0)
   })
 
-  test("an English page keeps Notifications and Dismiss", async () => {
-    const { regions, closes } = await toastWords("en")
-    expect(regions.length).toBeGreaterThan(1)
-    for (const label of regions) expect(label).toBe("Notifications (F8)")
-    for (const label of closes) expect(label).toBe("Dismiss")
+  test("pressing a demo button shows a real toast in the site's Toaster", async () => {
+    await act(async () =>
+      root.render(
+        <>
+          <Toaster labels={{ region: "Thông báo", dismiss: "Đóng thông báo" }} />
+          <ComponentDoc spec={SPECS.toast} lang="vi" />
+        </>
+      )
+    )
+    await act(async () => showButtons()[0].click())
+    const shown = [...document.querySelectorAll('[data-slot="toast"]')]
+    expect(shown).toHaveLength(1)
+    expect(container.contains(shown[0]) && container.querySelector('[data-slot="toast-viewport"]')?.contains(shown[0])).toBe(true)
+    expect(shown[0].querySelector('[data-slot="toast-close"]')!.textContent).toBe("Đóng thông báo")
   })
 
-  test("the printed Vietnamese code passes the labels it renders, once", () => {
-    for (const example of SPECS.toast.examples) {
-      const code = localizeCode(example.code, "vi")
-      expect(code).toContain('labels={{ region: "Thông báo", dismiss: "Đóng thông báo" }}')
-      expect(localizeCode(code, "vi").match(/labels=/g)).toHaveLength(1)
-      expect(localizeCode(example.code, "en")).not.toContain("labels=")
-    }
+  test("the printed code of every example is a button that calls toast()", () => {
+    for (const example of SPECS.toast.examples) expect(example.code).toMatch(/^<Button .*onClick=\{(\(\) => toast\(|archiveProject)/)
   })
 })

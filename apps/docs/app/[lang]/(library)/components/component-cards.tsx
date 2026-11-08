@@ -36,10 +36,9 @@ function CardPreview({ name, lang, showAgain }: { name: string; lang: Lang; show
   const spec = SPECS[name]
   if (!spec || !hasPreview(name)) return null
   const values = defaultValues(controlsFor(spec))
-  // A toast dismisses itself and the card has no control to bring it back, so it never times out here.
-  const tree = previewTree(spec, name === "toast" ? { ...values, duration: "Infinity" } : values, lang)
-  // A preview that removed itself (a closed toast, a dismissed alert) leaves the stage empty: offer it back.
-  const dismissed = (name === "toast" && !example.values.open) || !example.alertVisible
+  const tree = previewTree(spec, values, lang)
+  // A preview that removed itself (a dismissed alert) leaves the stage empty: offer it back.
+  const dismissed = !example.alertVisible
   const restore = () => {
     example.values.setOpen(true)
     example.setAlertVisible(true)
@@ -50,10 +49,9 @@ function CardPreview({ name, lang, showAgain }: { name: string; lang: Lang; show
       onClickCapture={keepPage}
       className={cn(
         "order-1 h-64 shrink-0 border-b",
-        "border-border bg-background-page p-lg [&_[data-slot=toast-viewport]]:static [&_[data-slot=toast-viewport]]:w-full [&_[data-slot=toast-viewport]]:max-w-panel-md [&_[data-slot=toast-viewport]]:p-0",
+        "border-border bg-background-page p-lg",
       )}
     >
-      {/* A closing toast stays in the tree so it can animate out; the button joins it. */}
       {(name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}
       {dismissed && (
         <Button size="sm" variant="secondary" onClick={restore}>

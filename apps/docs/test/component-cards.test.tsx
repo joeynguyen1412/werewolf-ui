@@ -94,22 +94,10 @@ describe("components index cards", () => {
     }
   })
 
-  test("a dismissed toast comes back with Show again", () => {
+  test("the toast card is a Show toast button, with no toast or stack inside the card", () => {
     render()
     const card = cardFor("toast")
-    const showAgain = () => [...card.querySelectorAll("button")].find((b) => b.textContent === "Show again")
-    expect(showAgain()).toBeUndefined()
-    act(() => card.querySelector<HTMLButtonElement>('[data-slot="toast-close"]')!.click())
-    expect(showAgain(), "Show again appears once the toast is closed").toBeTruthy()
-    act(() => showAgain()!.click())
-    expect(card.querySelector('[data-slot="toast"]')).not.toBeNull()
-    expect(showAgain()).toBeUndefined()
-  })
-
-  test("the toast card keeps its toast: no duration, so it never dismisses itself", () => {
-    render()
-    const card = [...container.querySelectorAll("li")].find((li) => li.querySelector('a[href$="/components/toast"]'))!
-    expect(card.querySelector('[data-slot="toast-viewport"]')).not.toBeNull()
-    expect(card.querySelector('[data-slot="toast"]')).not.toBeNull()
+    expect([...card.querySelectorAll("button")].some((b) => b.textContent === "Show toast")).toBe(true)
+    expect(card.querySelector('[data-slot="toast-viewport"], [data-slot="toast"]')).toBeNull()
   })
 })

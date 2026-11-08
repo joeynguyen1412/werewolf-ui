@@ -1823,25 +1823,29 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   toast: {
-    // A toast is shown by state: the page's open state, which shows it again whenever a control changes. title and
-    // description are node props, so they get text controls; action adds an Undo.
-    content: [text("title", "Changes saved"), text("description", "Your project is up to date."), toggle("action", false)],
+    // The preview is one button. A press shows a real toast on the screen, in the corner the position control names, so
+    // the toast is judged where it lives and not inside the cell. title and description are node props, so they get
+    // text controls.
+    content: [text("title", "Changes saved"), text("description", "Your project is up to date.")],
     build: (spec, v) => {
-      const { duration, ...attrs } = propAttrs(spec, v, ["open"])
+      const { duration, position, variant } = propAttrs(spec, v, ["open", "action"])
       return [
         el(
-          "Toaster",
-          {},
-          el("Toast", {
-            open: { ref: "open" },
-            onOpenChange: { ref: "setOpen" },
-            ...attrs,
-            title: String(v.title) || "Changes saved",
-            description: String(v.description) || undefined,
-            duration: toNumber(duration),
-            action:
-              v.action === true ? el("ToastAction", { altText: "Undo from the History panel", onClick: { ref: "undo" } }, "Undo") : undefined,
-          })
+          "Button",
+          {
+            variant: "secondary",
+            onClick: {
+              call: "toast",
+              args: {
+                ...(variant ? { variant: String(variant) } : {}),
+                title: String(v.title) || "Changes saved",
+                ...(String(v.description) ? { description: String(v.description) } : {}),
+                ...(duration !== undefined ? { duration: toNumber(duration) as number } : {}),
+                ...(position ? { position: String(position) } : {}),
+              },
+            },
+          },
+          "Show toast"
         ),
       ]
     },
@@ -1883,6 +1887,8 @@ export const hasPreview = (name: string) => name in TEMPLATES
 // - colSpan: the preview table has no cell to span.
 // required stays on Field and Label, which show it with a marker; input type stays (password and number look different).
 export const PANEL_HIDDEN: Record<string, Set<string>> = {
+  // A toast shows from a button, so the state props of a Toast element and its action have no control.
+  toast: new Set(["open", "onOpenChange", "action", "dismissible"]),
   "rich-text-editor": new Set(["value", "defaultValue", "name", "autoFocus", "required", "contentClassName"]),
   logo: new Set(["name", "country"]),
   "file-upload": new Set(["value", "defaultValue", "onValueChange", "onFilesAdd", "onRemove", "onRetry", "accept", "maxSize", "maxFiles", "name", "inputId", "formatSize", "labels", "error", "hint"]),
@@ -1981,8 +1987,8 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "tokenizer") return new Set(["value"])
   // The invoice preview picks no rows; row picking shows in the Members and Many rows picked examples.
   if (name === "table") return new Set(["defaultValue", "value", "label", "max"])
-  // The preview shows the toast with the page's own state.
-  if (name === "toast") return new Set(["open"])
+  // The preview shows a toast with its button, so the open state and the Toast-only props have no part in it.
+  if (name === "toast") return new Set()
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
   // The trigger owns collapse state; changing an initial default would not update a mounted provider.
   if (name === "sidebar") return new Set(["collapsed", "defaultCollapsed", "asChild", "open", "active", "href", "value", "defaultValue", ...(values.variant === "panel" ? ["collapsible", "count"] : ["defaultOpen"])])
@@ -2183,7 +2189,7 @@ export function previewCode(tree: JsxNode[], lang: Lang = "en"): string {
     ...(roots.has("viLocale") ? ['import { vi as viLocale } from "react-day-picker/locale"'] : []),
     ...(roots.has("emojiCategoriesVi") ? ['import { EMOJI_CATEGORIES } from "@/lib/emoji-data"'] : []),
     ...(usesState ? [roots.has("destination") ? 'import { useState, type MouseEvent } from "react"' : 'import { useState } from "react"'] : []),
-    ...importsFor([...namesIn(tree), ...stepIcons, ...taskButtons, ...(roots.has("typingPeople") ? ["Avatar"] : [])]), "", ...chartSampleSetup(roots), ...codeSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
+    ...importsFor([...namesIn(tree), ...(roots.has("toast") ? ["toast"] : []), ...stepIcons, ...taskButtons, ...(roots.has("typingPeople") ? ["Avatar"] : [])]), "", ...chartSampleSetup(roots), ...codeSampleSetup(roots), ...(setup.length ? [...setup, ""] : []), printJsx(tree),
   ].join("\n")
   return localizeCode(source, lang)
 }

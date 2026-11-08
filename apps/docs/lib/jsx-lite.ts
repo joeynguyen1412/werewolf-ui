@@ -7,10 +7,14 @@ import * as React from "react"
 export type JsxElement = { type: "element"; name: string; props: Record<string, AttrValue>; children: JsxNode[] }
 export type JsxObject = Record<string, string | number | boolean>
 export type JsxNode = JsxElement | { type: "text"; value: string }
-export type AttrValue = string | number | boolean | (string | number)[] | { ref: string } | JsxElement | JsxObject
+/** A handler that calls a scope function with literal arguments: onClick={() => toast({ title: "Saved" })}. */
+export type JsxCall = { call: string; args: JsxObject }
+export type AttrValue = string | number | boolean | (string | number)[] | { ref: string } | JsxElement | JsxObject | JsxCall
 
 const isRef = (v: AttrValue): v is { ref: string } =>
   typeof v === "object" && !Array.isArray(v) && !isElement(v) && Object.keys(v).length === 1 && "ref" in v && typeof v.ref === "string"
+const isCall = (v: AttrValue): v is JsxCall =>
+  typeof v === "object" && !Array.isArray(v) && !isElement(v) && Object.keys(v).length === 2 && "call" in v && "args" in v
 const isElement = (v: AttrValue): v is JsxElement => typeof v === "object" && !Array.isArray(v) && "type" in v && v.type === "element"
 
 export const el = (name: string, props: Record<string, AttrValue | undefined> = {}, ...children: (JsxNode | string | false | null | undefined)[]): JsxElement => ({
@@ -125,6 +129,11 @@ export function parseJsx(source: string): JsxNode[] {
         return quoted ? quoted[2] : fail(`unsupported array item ${item}`)
       })
     }
+    const call = /^\(\)\s*=>\s*([A-Za-z_$][\w$]*)\((\{[\s\S]*\})\)$/.exec(expr)
+    if (call) {
+      const args = objectLiteral(call[2])
+      if (args) return { call: call[1], args }
+    }
     const object = objectLiteral(expr)
     if (object) return object
     if (/^[A-Za-z_$][\w$]*(\.[A-Za-z_$][\w$]*)*$/.test(expr)) return { ref: expr }
@@ -187,6 +196,9 @@ export function parseJsx(source: string): JsxNode[] {
   return nodes()
 }
 
+const printObject = (v: JsxObject) =>
+  `{ ${Object.entries(v).map(([name, value]) => `${name}: ${typeof value === "string" ? JSON.stringify(value) : value}`).join(", ")} }`
+
 const attr = (key: string, v: AttrValue): string =>
   v === true
     ? key
@@ -196,6 +208,8 @@ const attr = (key: string, v: AttrValue): string =>
         ? `${key}={${v}}`
         : Array.isArray(v)
           ? `${key}={[${v.map((item) => (typeof item === "string" ? JSON.stringify(item) : item)).join(", ")}]}`
+          : typeof v === "object" && isCall(v)
+            ? `${key}={() => ${v.call}(${printObject(v.args)})}`
           : typeof v === "object"
             ? `${key}={${isRef(v) ? v.ref : isElement(v) ? printJsx([v]) : `{ ${Object.entries(v).map(([name, value]) => `${name}: ${typeof value === "string" ? JSON.stringify(value) : value}`).join(", ")} }`}}`
             : `${key}={false}`
@@ -228,7 +242,11 @@ export function renderJsx(nodes: JsxNode[], scope: Scope): React.ReactNode[] {
     for (const [k, v] of Object.entries(n.props)) {
       if (typeof v !== "object" || Array.isArray(v)) props[k] = v
       else if (isElement(v)) props[k] = renderJsx([v], scope)[0]
-      else if (isRef(v)) {
+      else if (isCall(v)) {
+        const fn = scope.values?.[v.call]
+        if (typeof fn !== "function") throw new Error(`{${v.call}} is not in the example scope`)
+        props[k] = () => fn(v.args)
+      } else if (isRef(v)) {
         // A ref is a name from the scope ({open}) or a field of one ({user.name}).
         const [root, ...path] = v.ref.split(".")
         if (!scope.values || !(root in scope.values)) throw new Error(`{${v.ref}} is not in the example scope`)
@@ -261,6 +279,7 @@ export function refsIn(nodes: JsxNode[]): Set<string> {
       if (n.type !== "element") return
       for (const v of Object.values(n.props)) {
         if (isRef(v)) refs.add(v.ref)
+        else if (isCall(v)) refs.add(v.call)
         else if (isElement(v)) walk([v])
       }
       walk(n.children)

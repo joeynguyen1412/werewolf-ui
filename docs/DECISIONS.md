@@ -1922,3 +1922,10 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The entry "IconMCP outline icons replace the previous icon set" above, and the registry ceiling of 10 approved for the `icons` item, no longer apply. They stay in this log as history.
 - The Segmented Tabs change from #321 stays; only its icon examples go back to Tabler names.
 - A later return to IconMCP is a new decision here, after the gaps that blocked it are named.
+
+## 2026-11-08: Toast positions, centered content and button previews
+
+- Requested by Joey. `Toaster` takes `position` (`bottom-right` default, plus `bottom-left`, `bottom-center`, `top-right`, `top-left`, `top-center`); a `toast({ position })` call can pick another, which adds a stack there while it has toasts. Stacks hang away from their edge, and a swipe dismisses toward the nearest side (sideways in a corner, toward the edge at the center).
+- A toast's icon, text and buttons share its horizontal center line; with a description the icon stays level with the title.
+- The component page and the index card preview a toast as one button that shows a real toast on the screen, no longer inside the cell (the inline stack jittered). The JSX subset gains `onClick={() => fn({ ... })}` with literal arguments; the toast with an action uses a docs handler because an element is not a literal.
+- Pending review.
