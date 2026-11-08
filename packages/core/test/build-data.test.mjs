@@ -35,6 +35,7 @@ test('data build derives the component inventory and public version from reposit
   assert.match(manifest.skill.files['references/size-loading.md'], /### 17\. Element sizes/);
   assert.equal(manifest.skill.files['evals/cases.json'], undefined);
   assert.equal(manifest.rules, undefined);
+  assert.deepEqual(manifest.bindingProperties, JSON.parse(await fs.readFile(path.join(root, 'components/binding-properties.json'), 'utf8')));
   const joined = await buildData({ joinSkill: true });
   assert.deepEqual(Object.keys(joined.skill.files), ['SKILL.md']);
   assert.match(joined.skill.files['SKILL.md'], /### 31\. /);

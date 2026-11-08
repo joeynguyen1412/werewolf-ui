@@ -103,6 +103,12 @@ export function validateAssets(manifest) {
   const defaults = manifest.tokens.defaults;
   requireAsset(object(defaults) && object(defaults.dark) && object(defaults.light) && object(defaults.touch),
     'Missing built public token values.');
+  requireAsset(object(manifest.bindingProperties), 'Missing binding properties.');
+  for (const [key, entry] of Object.entries(manifest.bindingProperties)) {
+    requireAsset(/^[a-z][a-z0-9-]*$/.test(key) && object(entry) && typeof entry.role === 'string' &&
+      (entry.native === undefined || entry.native === 'skip' || entry.native === 'deferred'),
+    `Invalid binding property: ${key}`);
+  }
   const names = new Set(Object.keys(defaults.dark));
   requireAsset(names.size > 0 && ![...names].some(name => name.includes('_derived')) &&
     names.size === Object.keys(defaults.light).length && Object.keys(defaults.light).every(name => names.has(name)),

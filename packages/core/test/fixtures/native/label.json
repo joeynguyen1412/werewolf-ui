@@ -1,0 +1,6 @@
+{
+  "name": "label",
+  "props": { "text": { "type": "string" } },
+  "states": ["default"],
+  "tokens": { "base": { "root": { "color": "color-text-primary" } } }
+}

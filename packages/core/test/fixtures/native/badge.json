@@ -1,0 +1,51 @@
+{
+  "name": "badge",
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": ["neutral", "accent"],
+      "default": "neutral"
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md"],
+      "default": "md"
+    },
+    "asChild": {
+      "type": "boolean",
+      "default": false,
+      "platforms": ["web"]
+    }
+  },
+  "states": ["default"],
+  "structure": {
+    "root": {
+      "kind": "box",
+      "children": [{ "part": "label", "kind": "text" }]
+    }
+  },
+  "tokens": {
+    "base": {
+      "root": { "z-index": "z-index-sticky" }
+    },
+    "variants": {
+      "size": {
+        "sm": { "root": { "height": "size-inline-sm" } },
+        "md": { "root": { "height": "size-inline-md" } }
+      },
+      "variant": {
+        "neutral": {
+          "root": {
+            "background-color": "color-background-surface",
+            "color": "color-accent"
+          }
+        },
+        "accent": { "root": { "background-color": "color-accent" } }
+      }
+    }
+  },
+  "native": {
+    "status": { "ios": "pilot", "android": "pilot" },
+    "deferred": { "variant": ["accent"], "props": ["asChild"] }
+  }
+}
