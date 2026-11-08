@@ -48,6 +48,22 @@
       "group": {
         "gap": "spacing-xs"
       }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "root": {
+            "height": "size-inline-xs",
+            "min-width": "size-inline-xs"
+          }
+        },
+        "md": {
+          "root": {
+            "height": "size-inline-sm",
+            "min-width": "size-inline-sm"
+          }
+        }
+      }
     }
   },
   "guidelines": {

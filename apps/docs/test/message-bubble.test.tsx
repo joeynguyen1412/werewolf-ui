@@ -10,7 +10,7 @@ import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { controlsFor, defaultValues, previewCode, previewTree } from "@/lib/previews"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
-import { MessageBubble, MessageSelectionContext, type MessageSelection } from "@/registry/werewolf/ui/message-bubble"
+import { MessageBubble, MessageSelectionContext, messageBubbleReactionClassName, type MessageSelection } from "@/registry/werewolf/ui/message-bubble"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -125,6 +125,14 @@ describe("MessageBubble", () => {
     const button = slot(dom(<MessageBubble replyTo={{ author: "Linh", text: "See you?", onClick: () => {} }}>Yes</MessageBubble>), "message-bubble-reply")!
     expect(button.tagName).toBe("BUTTON")
     expect(button.className).toContain("focus-visible:focus-ring")
+  })
+
+  test("a reaction chip is size-inline-md tall, bound in the spec, with no numeric step", () => {
+    const classes = new Set(messageBubbleReactionClassName.split(/\s+/))
+    const rows = bindingsFor(bubbleSpec, {}).filter((b) => b.part === "reaction" && b.property === "height")
+    expect(rows.map((b) => b.className)).toEqual(["h-inline-md"])
+    expect(classes.has("h-inline-md")).toBe(true)
+    expect([...classes].filter((c) => /^h-\d/.test(c))).toEqual([])
   })
 
   test("reactions are toggle buttons with onReactionToggle, text without it", () => {

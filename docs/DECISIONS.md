@@ -1935,3 +1935,12 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - A toast's icon, text and buttons share its horizontal center line; with a description the icon stays level with the title.
 - The component page and the index card preview a toast as one button that shows a real toast on the screen, no longer inside the cell (the inline stack jittered). The JSX subset gains `onClick={() => fn({ ... })}` with literal arguments; the toast with an action uses a docs handler because an element is not a literal.
 - Pending review.
+
+## 2026-11-08: Inline size tokens (Joey 2026-11-08; pending review)
+
+- Joey decided, as part of generating native components from specs, that small marks get named heights. Public tokens `size-inline-xs` (16px), `size-inline-sm` (20px) and `size-inline-md` (24px). They are shared non-color tokens: the same in both modes and not raised on touch.
+- Tailwind classes `h-`, `w-`, `size-`, `min-h-` and `min-w-` with `inline-xs|sm|md`, registered in `cn`.
+- Applied where the height already matched: Badge `sm` (20px) and `md` (24px), Kbd `sm` (16px) and `md` (20px), Token (20px, now an explicit height instead of `padding-block`), the ConversationList unread count (20px), the MessageBubble reaction chip (24px) and the Input group button (24px). Rendered sizes do not change.
+- The Badge spec gains the `size` variant that `badge.tsx` already had (`sm` padding `spacing-xs`). The Input spec gains a `groupButton` part with its height and minimum width.
+- Avatar keeps the numeric scale.
+

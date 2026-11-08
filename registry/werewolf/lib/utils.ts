@@ -30,6 +30,8 @@ const glosses = ["accent", "danger"].map((s) => `gloss-on-${s}`)
 // Glass layers: fill, backdrop blur and saturation, the 1px border, and the solid fallbacks in one class.
 const materials = ["thin", "thick", "refract", "clear"].map((l) => `material-${l}`)
 const heights = ["element-sm", "element-md", "element-lg", "element-xl"]
+// Inline sizes for badges, keys, tokens and counts: h-inline-sm, min-w-inline-md, size-inline-xs. The same on touch.
+const inlines = ["inline-xs", "inline-sm", "inline-md"]
 // Panel widths by role: w-panel-sidebar, max-w-panel-sm, min-w-panel-md.
 const panels = ["sidebar", "popover", "sm", "md", "lg"].map((n) => `panel-${n}`)
 // Stacking order, six steps: z-sticky, z-overlay, z-popover, z-toast, z-tooltip.
@@ -61,13 +63,13 @@ export const werewolfClasses = {
     "placeholder-color": [{ placeholder: texts }],
     fill: [{ fill: [...solids, ...icons, ...charts.map(n => `background-${n}`)] }],
     stroke: [{ stroke: [...solids, ...icons, ...borders] }],
-    h: [{ h: heights }],
-    w: [{ w: [...heights, ...panels] }], // w-element-md, same steps as h-element-*; w-panel-sidebar
-    "min-w": [{ "min-w": panels }],
+    h: [{ h: [...heights, ...inlines] }],
+    w: [{ w: [...heights, ...inlines, ...panels] }], // w-element-md, same steps as h-element-*; w-inline-sm; w-panel-sidebar
+    "min-w": [{ "min-w": [...inlines, ...panels] }],
     "max-w": [{ "max-w": panels }],
     z: [{ z: layers }],
-    size: [{ size: heights }], // size-element-md
-    "min-h": [{ "min-h": heights }],
+    size: [{ size: [...heights, ...inlines] }], // size-element-md, size-inline-sm
+    "min-h": [{ "min-h": [...heights, ...inlines] }],
     duration: [{ duration: ["fast", "medium", "slow"] }],
     // transition-control: colors, shadow, press scale and the hover/pressed overlay of an interactive element.
     transition: [{ transition: ["control"] }],

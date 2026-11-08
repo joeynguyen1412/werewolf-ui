@@ -112,6 +112,8 @@ const PART_VARIANT: Record<string, string> = {
   // Input with an icon: the wrapper that draws the field box, and the icons inside it (classes land on the wrapper).
   group: "",
   groupIcon: "[&_svg]:",
+  // Input: a clear, password toggle or InputGroupButton inside the group (classes land on the button).
+  groupButton: "",
   // Input: the leadingText or trailingText segment. Textarea: the character count under the text.
   addon: "",
   count: "",
@@ -354,9 +356,9 @@ export function utilityFor(property: string, token: string): string {
       return `z-${strip(token, "z-index-")}`
     // No utility for size-target-min: the token is used as a variable, under its own name.
     case "min-height":
-      return `min-h-(--${token})`
+      return token.startsWith("size-inline-") ? `min-h-${strip(token, "size-")}` : `min-h-(--${token})`
     case "min-width":
-      return `min-w-(--${token})`
+      return token.startsWith("size-inline-") ? `min-w-${strip(token, "size-")}` : `min-w-(--${token})`
     case "padding":
       return `p-${strip(token, "spacing-")}`
     case "padding-inline":

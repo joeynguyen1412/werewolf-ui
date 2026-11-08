@@ -63,6 +63,15 @@ test("read-only only uses CSS :read-only on a native input part; everything else
   expect(bindingsFor(rating, {}).filter((b) => b.state === "read-only").every((b) => b.className.startsWith("in-data-read-only:"))).toBe(true)
 })
 
+test("size-inline tokens map to the inline utilities, size-target-min stays a variable", () => {
+  const cls = (property: string, token: string) => classFor({ part: "root", property, token })
+  expect(cls("height", "size-inline-sm")).toBe("h-inline-sm")
+  expect(cls("width", "size-inline-md")).toBe("w-inline-md")
+  expect(cls("min-height", "size-inline-xs")).toBe("min-h-inline-xs")
+  expect(cls("min-width", "size-inline-md")).toBe("min-w-inline-md")
+  expect(cls("min-width", "size-target-min")).toBe("min-w-(--size-target-min)")
+})
+
 test("draft specs are status draft and have no registry component yet", () => {
   const registry = JSON.parse(fs.readFileSync(path.join(repoRoot, "registry.json"), "utf8")) as { items: { name: string }[] }
   const names = new Set(registry.items.map((item) => item.name))

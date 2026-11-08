@@ -72,6 +72,28 @@ test('touch sizes in werewolf.css, both themes', async () => {
   assert.equal(blocks(css).at(-1).media, COARSE);
 });
 
+test('inline sizes are 16, 20 and 24px in both themes, shared and unchanged on touch', async () => {
+  const read = await buildWith();
+  const inline = { '--size-inline-xs': '16px', '--size-inline-sm': '20px', '--size-inline-md': '24px' };
+  const css = read('werewolf.css');
+  for (const theme of ['dark', 'light']) {
+    for (const [n, v] of Object.entries(inline)) {
+      assert.equal(resolve(css, n, { theme, coarse: false }), v, `${theme} mouse: ${n}`);
+      assert.equal(resolve(css, n, { theme, coarse: true }), v, `${theme} touch: ${n}`);
+    }
+  }
+  const coarse = blocks(css).filter((b) => b.media === COARSE);
+  for (const b of coarse) for (const n of Object.keys(inline)) assert.ok(!b.decls.has(n), `touch block re-declares ${n}`);
+  const shared = blocks(css).find((b) => b.selector === ':root');
+  for (const n of Object.keys(inline)) assert.ok(shared.decls.has(n), `:root misses ${n}`);
+  for (const [mode, Mode] of [['dark', 'Dark'], ['light', 'Light']]) {
+    for (const [name, px] of [['sizeInlineXs', 16], ['sizeInlineSm', 20], ['sizeInlineMd', 24]]) {
+      assert.ok(read(`../ios/Werewolf${Mode}.swift`).includes(`    public static let ${name}: CGFloat = ${px}\n`), `${mode} swift ${name}`);
+      assert.ok(read(`../android/Werewolf${Mode}.kt`).includes(`    val ${name} = ${px}.dp\n`), `${mode} kotlin ${name}`);
+    }
+  }
+});
+
 test('a seed with density fails the build with a pointer to the size prop', async () => {
   await assert.rejects(buildWith({ density: { $value: 'compact' } }), /seed\.density was removed/);
 });

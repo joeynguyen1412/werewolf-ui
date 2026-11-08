@@ -6,14 +6,14 @@ import { IconX } from "@tabler/icons-react"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/token.spec.json. A pill that names a token (or any short machine
-// value) on a soft hue pair. Height 20px: text-xs at leading-none (12px) plus py-xs, so a parent line height never stretches it. One optional leading element,
+// value) on a soft hue pair. Height size-inline-sm (20px), set explicitly so a parent line height never stretches it. One optional leading element,
 // always decorative: a 12px icon passed as a child, a 12px color swatch from the `swatch` prop, or a 16px Avatar from
 // the `avatar` prop.
 const tokenCva = cva(
   [
     "inline-flex shrink-0 items-center whitespace-nowrap align-middle",
     "rounded-full font-sans text-xs leading-none font-medium",
-    "gap-xs px-sm py-xs",
+    "h-inline-sm gap-xs px-sm",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
   ],
   {
@@ -48,13 +48,13 @@ const tokenSwatchClassName = "size-3 shrink-0 rounded-full border border-border-
 // (-my-xs, -ms-xs) like the remove button, so the token stays 20px tall. Hidden from screen readers: the label names
 // the person.
 const tokenAvatarClassName =
-  "-my-xs -ms-xs inline-flex shrink-0 [&>[data-slot=avatar]]:size-4 [&>[data-slot=avatar]]:text-xs [&>[data-slot=avatar]]:leading-none"
+  "-ms-xs inline-flex shrink-0 [&>[data-slot=avatar]]:size-4 [&>[data-slot=avatar]]:text-xs [&>[data-slot=avatar]]:leading-none"
 
 // A 16px circle around the 12px X, pulled into the pill's padding (-my-xs, -me-xs) so the token stays 20px tall and
 // both ends look even. The icon takes the pill's hue from the root. Hover and pressed layer the neutral overlays on
 // the soft fill (it is not a solid).
 const tokenRemoveClassName = [
-  "relative -my-xs -me-xs inline-flex size-4 shrink-0 items-center justify-center rounded-full",
+  "relative -me-xs inline-flex size-4 shrink-0 items-center justify-center rounded-full",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.

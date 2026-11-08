@@ -8,8 +8,8 @@ const kbdVariants = cva(
   {
     variants: {
       size: {
-        sm: "h-4 min-w-4",
-        md: "h-5 min-w-5",
+        sm: "h-inline-xs min-w-inline-xs",
+        md: "h-inline-sm min-w-inline-sm",
       },
     },
     defaultVariants: { size: "md" },
