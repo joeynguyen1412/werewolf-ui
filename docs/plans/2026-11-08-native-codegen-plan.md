@@ -1,30 +1,41 @@
 # Native components generated from specs: implementation plan
 
-Date: 2026-11-08. Status: proposed, pending Joey's review. Spec: [docs/specs/2026-11-08-native-codegen-design.md](../specs/2026-11-08-native-codegen-design.md). Checked against `origin/main` at `c033d3c`.
+Date: 2026-11-08. Status: proposed, pending Joey's review. Updated the same day with Joey's answers to the eight open questions (spec, "Decisions on the open questions"). Spec: [docs/specs/2026-11-08-native-codegen-design.md](../specs/2026-11-08-native-codegen-design.md). Checked against `origin/main` at `c033d3c`.
 
 Each implementation phase gets its own branch from the latest `origin/main` (`feat/native-spec-layer`, `feat/native-generator`, `feat/native-cli`) and its own draft PR. Every task is test first: write the failing test, run it and see it fail, write the code, run it and see it pass, commit locally with a Conventional Commit. Run the touched workspace's tests after each task (`npm test -w <workspace>`), and the whole suite before asking Joey to approve a push. Nothing is pushed before Joey says it is final (AGENTS.md workflow 5).
 
 Sizes: **S** up to half a day, **M** one to two days, **L** three to five days, for one agent with review time included.
 
-Gates: Joey reviews at the end of each phase, and at two checkpoints inside phase 0 and phase 1 (marked **Checkpoint**). Open questions in the spec that block a task are named on that task; every other task can start with the spec's recommended answer.
+Gates: Joey reviews at the end of each phase, and at two checkpoints inside phase 0 and phase 1 (marked **Checkpoint**). No open question blocks phase 0 or phase 1.
+
+Owners: tasks marked **Lane: Rex** are small, pure and independent; they go to the Grok session in Rex (Joey, 2026-11-08), on one branch `feat/native-spec-tooling` from `origin/main`, local commits only. Every other task stays with the main Claude session. Lane Rex tasks touch no file another lane touches, so the branches merge without conflicts.
 
 ## Phase 0: spec audit, neutral layer and theme runtime
 
 Goal: the four pilot specs are complete enough to generate from, and an app can read Werewolf light and dark tokens through one theme object in SwiftUI and Compose. No component is generated yet.
 
-### Task 0.1: decision entry and wording (S)
+### Task 0.0: inline size tokens, own PR (M)
+
+Joey's answer to question 2. A web change that native depends on, so it ships first and on its own: branch `feat/inline-size-tokens`, draft PR, screenshots before and after.
+
+- Test: `packages/tokens/test/tokens.test.mjs`: `size-inline-xs`, `size-inline-sm`, `size-inline-md` are 16, 20 and 24px in both modes, sit in the shared `:root` block, are absent from the touch block, and appear in the Swift and Kotlin files. `packages/tokens/test/tailwind.test.mjs`: `h-inline-*`, `w-inline-*`, `size-inline-*`, `min-h-inline-*`, `min-w-inline-*` exist. `apps/docs/test/utils.test.ts`: `cn` knows the new classes. Component tests: Badge `sm`/`md`, Kbd `sm`/`md`, Token, ConversationList count, MessageBubble reaction, Input group button use the new classes and no longer use `h-4`, `h-5`, `h-6`, `min-w-*` numeric steps; the spec binding check covers the new `height` bindings.
+- Code: `tokens/alias.json`, `packages/tokens/src/derive.mjs`, `packages/tokens/src/tailwind.mjs`, `registry/werewolf/lib/utils.ts`, the six components and their specs (Badge gains its missing `size` variant with `sm` padding `spacing-xs`, as `badge.tsx` already does; Token drops `padding-block` for an explicit height), DESIGN.md (size section, token catalogue), `docs/DECISIONS.md` entry, docs token page if it lists sizes.
+- Check: rendered heights are unchanged (docs render check at desktop and phone, both themes, on the six component pages); the PR body says a public token was added (AGENTS.md "Tokens").
+- Commit: `feat(tokens): inline size tokens for badges, keys, tokens and counts`.
+
+### Task 0.1: decision entry and wording (S, Lane: Rex for the wording)
 
 - Code: append the dated entry below to `docs/DECISIONS.md` (done in the design PR, pending review). In the same PR as task 0.8, update AGENTS.md (the "v2" line in "What Werewolf is", the status row "Native component codegen", the repo map) and DESIGN.md ("Shadows and easing are web only in v1" becomes "web only in v1 for CSS; native files carry them from phase 0").
 - Check: `rg -n "\x{2014}"` on changed docs prints nothing.
 - Commit: `docs(decisions): native components generated from specs, staged`.
 
-### Task 0.2: spec audit script (S)
+### Task 0.2: spec audit script (S, Lane: Rex)
 
 - Test: `packages/core/test/spec-audit.test.mjs`. Over a fixture folder, the script reports distinct binding keys with counts, props by type, states, `platforms` use, specs whose bound parts are missing from `anatomy`, and `node`/`function` props without signatures. On the real `components/` it reports 77 specs and 48 binding keys (the numbers in the spec; the test pins them so a change is noticed).
 - Code: `packages/core/scripts/audit-specs.mjs` (pure function plus a CLI wrapper printing JSON). No dependency.
 - Commit: `chore(core): component spec audit report`.
 
-### Task 0.3: binding property vocabulary (S)
+### Task 0.3: binding property vocabulary (S, Lane: Rex)
 
 - Test: `apps/docs/test/binding-properties.test.ts`. Every key used in any spec's `tokens` is in `components/binding-properties.json`; every entry has a `role` from the closed list; `native` is `skip`, `deferred` or absent; unused entries fail.
 - Code: `components/binding-properties.json` with all 48 keys and their roles (spec section "Binding roles").
@@ -32,7 +43,7 @@ Goal: the four pilot specs are complete enough to generate from, and an app can 
 
 ### Task 0.4: schema additions (M)
 
-- Test: `apps/docs/test/specs.test.ts` additions (Ajv 2020, strict). All 77 specs still pass. Valid: `structure` with each `kind`, `when` forms, `{ "expr" }` binding values, `metrics`, `params`, `behavior` with each known key, the `native` block. Invalid: unknown `kind`, unknown behavior key, `expr` with a disallowed character, `params` on a non-function prop, `native.status` value outside the lifecycle, a `metrics` entry that is not a positive number.
+- Test: `apps/docs/test/specs.test.ts` additions (Ajv 2020, strict). All 77 specs still pass. Valid: `structure` with each `kind`, `when` forms, `{ "expr" }` binding values, `params`, `behavior` with each known key, the `native` block. Invalid: unknown `kind`, unknown behavior key, `expr` with a disallowed character, `params` on a non-function prop, `native.status` value outside the lifecycle, a raw number as a binding value.
 - Code: `components/spec.schema.json` (optional fields only), `apps/docs/lib/spec.ts` types, and `bindingsFor` skips `expr` bindings in the class check with a test proving it.
 - Commit: `feat(schema): structure, expressions, params, behavior and native blocks`.
 
@@ -42,7 +53,7 @@ Goal: the four pilot specs are complete enough to generate from, and an app can 
 - Code: `packages/core/src/spec/resolve.mjs` (pure), exported from core. `apps/docs` keeps its own `classFor` mapping and may later call the core resolver; that switch is a separate, optional task so this one does not touch docs runtime behavior.
 - Commit: `feat(core): platform-neutral spec binding resolver`.
 
-### Task 0.6: expression parser and evaluator (S)
+### Task 0.6: expression parser and evaluator (S, Lane: Rex)
 
 - Test: `packages/core/test/expr.test.mjs`. Precedence, parentheses, `${prop}` substitution, unknown token, unknown prop, division by zero, rejection of anything outside the grammar. Emits Swift and Kotlin arithmetic strings over token references.
 - Code: `packages/core/src/native/expr.mjs`. No dependency.
@@ -62,15 +73,15 @@ Goal: the four pilot specs are complete enough to generate from, and an app can 
 
 ### Task 0.9: theme runtime, Swift (M)
 
-- Test: `packages/core/test/native-runtime.test.mjs`. The runtime files are emitted from `packages/core/src/native/runtime/ios/`, pass the structural lint (spec Testing item 6), reference only tokens that exist in `WerewolfTokens.swift`, and contain the required public API names (`WerewolfRoot`, `werewolfTheme`, `WerewolfMotion.reduced` for reduce motion, `werewolfOverlay`, `werewolfFocusRing`, `werewolfHitArea`).
-- Code: `WerewolfTheme.swift` (environment key, root view following color scheme and `colorMode`), `WerewolfModifiers.swift` (overlay compositing, focus ring, hit area, press scale with reduce motion).
+- Test: `packages/core/test/native-runtime.test.mjs`. The runtime files are emitted from `packages/core/src/native/runtime/ios/`, pass the structural lint (spec Testing item 6), reference only tokens that exist in `WerewolfTokens.swift`, and contain the required public API names (`WerewolfRoot`, `werewolfTheme`, `WerewolfMotion.reduced` for reduce motion, `werewolfOverlay`, `werewolfFocusRing`, `werewolfHitArea`, `WerewolfFonts`, `WerewolfIcons`). The font resolver picks the app font, then Geist or JetBrains Mono when installed, then the system font, per role; the icon set has SF Symbol defaults and every glyph is replaceable.
+- Code: `WerewolfTheme.swift` (environment key, root view following color scheme and `colorMode`), `WerewolfModifiers.swift` (overlay compositing, focus ring, hit area, press scale with reduce motion), `WerewolfFonts.swift`, `WerewolfIcons.swift`.
 - Manual gate: `swiftc -typecheck` against the iOS simulator SDK on Joey's Mac (task 1.9 fixture can start here with only the runtime).
 - Commit: `feat(native): SwiftUI theme runtime and helpers`.
 
 ### Task 0.10: theme runtime, Compose (M)
 
-- Test: same file, Android cases (`WerewolfTheme`, `LocalWerewolf`, `rememberReduceMotion`, `Modifier.werewolfOverlay`, `werewolfFocusRing`, `werewolfHitArea` measuring at least `sizeTargetMin`, `LocalWerewolfContentColor`). No import from a Compose component library.
-- Code: `packages/core/src/native/runtime/android/WerewolfTheme.kt`, `WerewolfModifiers.kt`. Imports only `androidx.compose.ui`, `foundation`, `animation`, `runtime` (Apache-2.0; license check recorded in the PR body).
+- Test: same file, Android cases (`WerewolfTheme`, `LocalWerewolf`, `rememberReduceMotion`, `Modifier.werewolfOverlay`, `werewolfFocusRing`, `werewolfHitArea` measuring at least `sizeTargetMin`, `LocalWerewolfContentColor`, `WerewolfFonts` with the same resolution order, `WerewolfIcons` with outline glyphs built in code as `ImageVector`, no copied artwork). No import from a Compose component library.
+- Code: `packages/core/src/native/runtime/android/WerewolfTheme.kt`, `WerewolfModifiers.kt`, `WerewolfFonts.kt`, `WerewolfIcons.kt`. Imports only `androidx.compose.ui`, `foundation`, `animation`, `runtime` (Apache-2.0; license check recorded in the PR body).
 - Manual gate: compile in the Android fixture (task 1.9).
 - Commit: `feat(native): Compose theme runtime and helpers`.
 
@@ -81,7 +92,7 @@ Goal: the four pilot specs are complete enough to generate from, and an app can 
   - `button.spec.json`: `structure`, `onPress` (native), `accessibilityLabel` requirement for `iconOnly`, `behavior.busy`, `native` block with glossy deferred.
   - `switch.spec.json`: `structure`, `expr` for track height and thumb size and offset, `params` on `onCheckedChange`, `behavior.toggle`, `native` block.
   - `input.spec.json`: `structure` with `field`, `value` and `onValueChange` (native), `keyboard` and `secure` (native), `behavior.clear`, `behavior.reveal`, `behavior.busy`, `native` block with compounds deferred.
-  - `badge.spec.json`: the missing `size` variant (`sm` uses `spacing-xs` padding, as `badge.tsx` does), `metrics` heights 20 and 24 (pending open question 2), `structure` with the dot, `native` block.
+  - `badge.spec.json` (size variant and `size-inline-*` heights already from task 0.0): `structure` with the dot, `native` block.
   - Fix any other drift the audit report shows for these four, and say each one in the PR body.
 - Commit: one per component, for example `feat(spec): native-ready button spec`.
 
@@ -129,7 +140,7 @@ Goal: `core.native.generate({ name, platform })` emits SwiftUI and Compose sourc
 ### Task 1.6: Badge (M)
 
 - Test: goldens `Badge.swift`, `Badge.kt`; binding checks pass for 15 variants by 2 sizes, with and without `dot`.
-- Code: emitter support for `metrics` and the `shape` kind as needed.
+- Code: emitter support for the `shape` kind (the dot) as needed.
 - Commit: `feat(native): generated Badge`.
 
 ### Task 1.7: Button (L)
@@ -173,6 +184,8 @@ Goal: an app installs native components with the CLI, the docs site and MCP show
 - Commit: `feat(cli): detect SwiftPM, Xcode and Gradle app projects`.
 
 ### Task 2.2: `init --platform` (M)
+
+- Also: prints how to add Geist and JetBrains Mono (with the OFL text) when neither is found in the project; never adds font files itself.
 
 - Test: `packages/cli/test/init-native.test.mjs`. Writes `werewolf.json`, seed (kept when present), tokens, runtime; idempotent; existing write-plan, ledger and `--overwrite` behavior; `--json` output lists files with platform; a web project keeps its config and gains the native section.
 - Code: `packages/cli/src/commands/init.mjs`, help text, `docs/cli.md`.
@@ -225,24 +238,28 @@ Each component in a wave is its own commit: make the spec native-ready (task 0.1
 ## Order and dependencies
 
 ```
-0.1 ─ 0.2 ─ 0.3 ─ 0.4 ─┬─ 0.5 ─ 0.7 ─ 0.11 ─ Checkpoint ─ 0.12
-                       ├─ 0.6 ───────┘
-                       └─ 0.8 ─┬─ 0.9
-                               └─ 0.10
-1.1 ─ 1.2 ─┬─ 1.3 ─┐
-           └─ 1.4 ─┴─ 1.5 ─ 1.6 ─ 1.7 ─ 1.8 ─ Checkpoint ─ 1.9 ─ 1.10 ─ 1.11
-2.1 ─ 2.2 ─ 2.3 ─ 2.4 ─ 2.9
-2.5, 2.6, 2.7 after 2.3; 2.8 waves after 1.11, in parallel with 2.1 to 2.7
+Lane Rex:   0.1 wording, 0.2, 0.3, 0.6           (in parallel, one branch)
+Main:       0.0 tokens PR ─────────────┐
+            0.8 native token struct ─┬─ 0.9 ─┐
+                                     └─ 0.10 ┤
+            0.4 schema (after 0.3) ─ 0.5 ─ 0.7 (after 0.6) ─ 0.11 (after 0.0) ─ Checkpoint ─ 0.12
+Phase 1:    1.1 ─ 1.2 ─┬─ 1.3 ─┐
+                       └─ 1.4 ─┴─ 1.5 ─ 1.6 ─ 1.7 ─ 1.8 ─ Checkpoint ─ 1.9 ─ 1.10 ─ 1.11
+Phase 2:    2.1 ─ 2.2 ─ 2.3 ─ 2.4 ─ 2.9; 2.5, 2.6, 2.7 after 2.3; 2.8 waves after 1.11
 ```
 
-Rough total: phase 0 about two weeks, phase 1 about three weeks, phase 2 about two weeks before waves, then one to two weeks per wave.
+### Recommended order of work
 
-## Proposed `docs/DECISIONS.md` entry
+1. **Now, in parallel:** Lane Rex starts 0.2, 0.3, 0.6 and the 0.1 wording. The main session starts 0.0 (inline size tokens): it is the only task with a visible web change and a public token, so Joey reviews it early and on its own.
+2. **Joey reviews and merges 0.0** (screenshots show no height change). Native work does not wait for the merge except 0.11.
+3. **Main session: 0.8, then 0.9 and 0.10** (token struct and theme runtime). This gives Joey something to see on a simulator and an emulator early, and it does not depend on the schema work.
+4. **Merge Lane Rex's branch into the phase 0 branch**, then 0.4, 0.5, 0.7 on top of 0.3 and 0.6.
+5. **0.11 pilot specs**, then the phase 0 **Checkpoint** with Joey (specs plus runtime screenshots), then 0.12 and the phase 0 PR.
+6. **Phase 1** in the listed order: Badge first (pure bindings) to prove the emitters, then Button, then Switch and Input. Checkpoint on goldens and screenshots, then the compile gate and bundling.
+7. **Phase 2**: CLI (2.1 to 2.4) before docs and MCP (2.5 to 2.7), so the docs show a command that works. Release (2.9) once 2.4 passes on Joey's machine. Rollout waves start after phase 1 and run beside phase 2; Lane Rex can take Wave A spec upgrades once the pattern from 0.11 is merged.
 
-Appended in the design PR under `## 2026-11-08: Native components generated from specs, staged (Joey 2026-11-08; pending review)`:
+Rough total: phase 0 about two weeks (one with Lane Rex in parallel), phase 1 about three weeks, phase 2 about two weeks before waves, then one to two weeks per wave.
 
-- Joey decides to start native components now instead of in v2. SwiftUI and Jetpack Compose components are generated from `components/*.spec.json`, not handwritten and not a theme-only offering. This supersedes the v1/v2 line in the 2026-10-04 base entry for components; tokens and theme for native stay as they are.
-- Pilot: Button, Switch, Input, Badge. Staged in three phases: spec audit, neutral spec layer and a small native theme runtime (light, dark, build-time accent); the generator in `packages/core` with golden and token-binding tests; then `npx werewolf-ui init` and `add` with `--platform ios|android`, docs pages, MCP and rollout waves.
-- Native touch sizes stay as decided on 2026-10-13.
-- Design and plan: `docs/specs/2026-11-08-native-codegen-design.md`, `docs/plans/2026-11-08-native-codegen-plan.md`. Open questions there (distribution, Badge heights, platform baseline, runtime accent, fonts, icons, shadow fidelity, native-only props) wait for Joey.
-- No code, dependency, token, seed, threshold or component API change in this entry.
+## `docs/DECISIONS.md` entry
+
+Appended in the design PR under `## 2026-11-08: Native components generated from specs, staged (Joey 2026-11-08; pending review)`, including Joey's answers to the eight questions. Task 0.0 adds its own entry for the inline size tokens.
