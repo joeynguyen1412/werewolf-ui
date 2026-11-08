@@ -1944,3 +1944,10 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The Badge spec gains the `size` variant that `badge.tsx` already had (`sm` padding `spacing-xs`). The Input spec gains a `groupButton` part with its height and minimum width.
 - Avatar keeps the numeric scale.
 
+## 2026-11-08: Native components generated from specs, staged (Joey 2026-11-08; pending review)
+
+- Joey decides to start native components now instead of in v2. SwiftUI and Jetpack Compose components are generated from `components/*.spec.json`, not handwritten and not a theme-only offering. This supersedes the v1/v2 line in the base entry at the top of this log for components; tokens and theme for native stay as they are.
+- Pilot: Button, Switch, Input, Badge. Staged in three phases: spec audit, neutral spec layer and a small native theme runtime (light, dark, build-time accent); the generator in `packages/core` with golden and token-binding tests; then `npx werewolf-ui init` and `add` with `--platform ios|android`, docs pages, MCP and rollout waves.
+- Native touch sizes stay as decided on 2026-10-13.
+- Design and plan: [docs/specs/2026-11-08-native-codegen-design.md](specs/2026-11-08-native-codegen-design.md), [docs/plans/2026-11-08-native-codegen-plan.md](plans/2026-11-08-native-codegen-plan.md). Open questions there (distribution, Badge heights, platform baseline, runtime accent, fonts, icons, shadow fidelity, native-only props) wait for Joey.
+- No code, dependency, token, seed, threshold or component API change in this entry.
