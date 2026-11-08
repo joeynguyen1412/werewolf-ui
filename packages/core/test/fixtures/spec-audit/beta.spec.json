@@ -1,0 +1,21 @@
+{
+  "name": "beta",
+  "anatomy": { "root": "The root.", "avatar": "A picture." },
+  "props": {
+    "disabled": { "type": "boolean", "description": "Not interactive." },
+    "avatar": {
+      "type": "node",
+      "tsType": "React.ReactNode",
+      "description": "Picture."
+    }
+  },
+  "states": ["default", "pressed"],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-surface",
+        "padding-inline": "spacing-md"
+      }
+    }
+  }
+}
