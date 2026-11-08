@@ -737,7 +737,7 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 | `ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things leaving: accelerates away |
 | `scale-pressed` | 0.96 | Press feedback on buttons and other pressable controls |
 
-Easing is web only in v1. Press feedback is `scale-pressed` with `duration-fast` and `ease-standard`, together with the pressed overlay.
+Native token files carry the shadow layers and the easing curves. Press feedback is `scale-pressed` with `duration-fast` and `ease-standard`, together with the pressed overlay.
 
 Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`. Loops (`animate-pulse`) go behind `motion-safe:` too, so they do not run at all.
 
