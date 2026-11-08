@@ -1,0 +1,42 @@
+{
+  "name": "switch",
+  "props": {
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg", "xl"],
+      "default": "md"
+    },
+    "checked": { "type": "boolean", "default": false },
+    "name": { "type": "string", "platforms": ["web"] }
+  },
+  "states": ["default", "checked"],
+  "structure": {
+    "root": {
+      "kind": "box",
+      "children": [
+        { "part": "track", "kind": "box" },
+        { "part": "thumb", "kind": "shape" }
+      ]
+    }
+  },
+  "behavior": {
+    "toggle": {
+      "prop": "checked",
+      "default": "defaultChecked",
+      "event": "onCheckedChange",
+      "on": "press"
+    }
+  },
+  "tokens": {
+    "base": {
+      "root": { "width": "size-element-md" },
+      "track": {
+        "height": { "expr": "size-element-${size} / 2 + 2 * border-width" }
+      }
+    }
+  },
+  "native": {
+    "status": { "ios": "pilot" },
+    "deferred": { "props": ["name"] }
+  }
+}
