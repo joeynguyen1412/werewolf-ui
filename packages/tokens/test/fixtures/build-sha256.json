@@ -2,8 +2,10 @@
   "default": {
     "android/WerewolfDark.kt": "28d5236ef3b02e612034177b9c64d83afaca64edb634b97fc1a62e7de410a553",
     "android/WerewolfLight.kt": "077eeb2630ab823fdd555e52afb7023bea58893e3ab816c1cc7ff4d6f2d53744",
+    "android/WerewolfTokens.kt": "044791722bb21dc33d20fd68150d03b13b22482f13996a73429c1e1e61de59c0",
     "ios/WerewolfDark.swift": "c55390b355fe0b450a7ab61aa2c2af6ddad60cf33174c2eb43477d30434b7de9",
     "ios/WerewolfLight.swift": "61d1c3173f178c2c43917e887eddd0b0ec9f0d12020491a62af8804daa2cc040",
+    "ios/WerewolfTokens.swift": "6539c8074f91599ee9305716b3f3cc6b134162707a131d01948dbbf485c4234b",
     "json/dark.json": "c737bdb508486ec88012bdcbecb6217a8c08fcbd7459bd5554832cfdd39df1af",
     "json/light.json": "f49f679681bdc69f6b5923dbe5408faefba511ac35260db217054dfd11da1cfc",
     "web/dark.css": "bb25c8c03534f70d2f8a7abfc016cf471258ecc369c52f99811be58267b0649f",
@@ -14,8 +16,10 @@
   "violet": {
     "android/WerewolfDark.kt": "7652d177bf26f99e9a207c4c40240cafc60c6d5f24199d389eabbc44d3beaba9",
     "android/WerewolfLight.kt": "ceded8d2a8ff3d952e504f07811a574545607574151af375f45dca59e6d27627",
+    "android/WerewolfTokens.kt": "044791722bb21dc33d20fd68150d03b13b22482f13996a73429c1e1e61de59c0",
     "ios/WerewolfDark.swift": "9a398334e1b461a568048bc458e7274b6d313f5735c7280fcc6e36eb36d691a1",
     "ios/WerewolfLight.swift": "ca805aaf50c3da056e8956563fc2b76462dd957e5edce4d2a8f19da841397edb",
+    "ios/WerewolfTokens.swift": "6539c8074f91599ee9305716b3f3cc6b134162707a131d01948dbbf485c4234b",
     "json/dark.json": "45f1bcd64e35c239f797c6e6458912b1638504064ae955e3d060b9a4a761e6c5",
     "json/light.json": "1b68c47a79964038eb550353010fc8d8abf32739733a5b31763ea6f11ef8caf3",
     "web/dark.css": "834f0c5aed497a8df0dec41cd62e38f45cdb910fa59fc044c5587216a49a5257",

@@ -49,7 +49,7 @@ test('writer inherits defaults and chart order from the selected manifest', asyn
   const core = await createCore({ dataUrl: customUrl });
   const out = path.join(root, 'output');
   const result = await core.buildTokens({ seed: {}, out, platforms: ['ios', 'android'] });
-  assert.equal(result.files.length, 6);
+  assert.equal(result.files.length, 8);
   await assert.rejects(fs.access(path.join(out, 'web')), { code: 'ENOENT' });
   const generated = JSON.parse(await fs.readFile(path.join(out, 'json/light.json'), 'utf8'));
   assert.deepEqual(generated.tokens, core.generateTheme({ seed }).modes.light);

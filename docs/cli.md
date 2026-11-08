@@ -250,7 +250,7 @@ npx werewolf-ui tokens build --platform ios --out exported-tokens --cwd ./my-app
 | `--cwd` | Consumer app directory |
 | `--overwrite` | Exact artifact path in this request, after review. Repeatable. |
 
-Requires `init`. Exports the configured seed without changing it: both `json/dark.json` and `json/light.json`, plus only the selected platform's files (`web/` CSS and the styling-framework theme, `ios/` Swift, `android/` Kotlin). Native files use the decided touch sizes (sm 28, md 36, lg 44, xl 48, target 44, input text 16); the JSON keeps the mouse base values. No native components exist. No package-manager process runs during export. Details: [packages/cli/README.md](../packages/cli/README.md).
+Requires `init`. Exports the configured seed without changing it: both `json/dark.json` and `json/light.json`, plus only the selected platform's files (`web/` CSS and the styling-framework theme, `ios/` Swift, `android/` Kotlin; each native folder also holds `WerewolfTokens`, one type with the light and dark values, shadow layers and easing points). Native files use the decided touch sizes (sm 28, md 36, lg 44, xl 48, target 44, input text 16); the JSON keeps the mouse base values. No native components exist. No package-manager process runs during export. Details: [packages/cli/README.md](../packages/cli/README.md).
 
 ### docs
 

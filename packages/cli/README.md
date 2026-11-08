@@ -23,9 +23,10 @@ The export uses the initialized app's configured DTCG seed, preserving its
 bytes, metadata and file mode. Config, app stylesheet, components and agent rules
 stay unchanged. Each selection writes both json/dark.json and json/light.json
 plus only the selected platform's artifacts. Web adds dark.css, light.css,
-werewolf.css and tailwind.css in web/; ios adds WerewolfDark.swift and
-WerewolfLight.swift in ios/; android adds WerewolfDark.kt and WerewolfLight.kt
-in android/. Existing unselected outputs remain untouched. Rebuild each
+werewolf.css and tailwind.css in web/; ios adds WerewolfDark.swift,
+WerewolfLight.swift and WerewolfTokens.swift (both modes, shadows and easing) in
+ios/; android adds WerewolfDark.kt, WerewolfLight.kt and WerewolfTokens.kt in
+android/. Existing unselected outputs remain untouched. Rebuild each
 platform after changing the seed.
 
 Swift and Compose use Joey's decided touch values: sm 28, md 36, lg 44, xl 48,

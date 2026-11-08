@@ -4,6 +4,7 @@ import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
 import { derivedTokens } from './derive.mjs';
 import { aliasForChart, resolveTheme, tokensJson } from './resolve.mjs';
+import { captureNativeTokens, kotlinTheme, swiftTheme } from './native-theme.mjs';
 import { assertColorMode, modeBlocks, modeSelector, systemDarkBlock } from './color-mode.mjs';
 
 const MODES = ['dark', 'light'];
@@ -186,6 +187,14 @@ export async function renderTokens({ seed, alias, chart, platforms, colorMode = 
   if (platforms.includes('web')) {
     combineWebCss(artifacts, theme.touch, colorMode);
     artifacts.set('web/tailwind.css', theme.tailwind);
+  }
+  if (platforms.includes('ios') || platforms.includes('android')) {
+    const captured = {
+      dark: await captureNativeTokens({ ...alias, ...derivedTokens(seed, 'dark') }),
+      light: await captureNativeTokens({ ...alias, ...derivedTokens(seed, 'light') }),
+    };
+    if (platforms.includes('ios')) artifacts.set('ios/WerewolfTokens.swift', swiftTheme(captured));
+    if (platforms.includes('android')) artifacts.set('android/WerewolfTokens.kt', kotlinTheme(captured));
   }
   for (const mode of MODES) artifacts.set(`json/${mode}.json`, tokensJson(theme[mode], chart));
   return [...artifacts.keys()].sort().map(file => ({ path: file, content: artifacts.get(file) }));
