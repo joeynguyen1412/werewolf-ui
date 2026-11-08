@@ -24,6 +24,9 @@ for (const [label, mutate] of [
   ['missing source', manifest => delete manifest.items[0].files[0].content],
   ['missing specs', manifest => delete manifest.items.find(item => item.name === 'button').spec],
   ['unknown token bindings', manifest => { manifest.items.find(item => item.name === 'button').spec.tokens.base.root.color = 'color-made-up'; }],
+  ['an expression with an unknown token', manifest => { manifest.items.find(item => item.name === 'button').spec.tokens.base.root.height = { expr: 'size-element-md / 2 + made-up-token' }; }],
+  ['an expression outside the grammar', manifest => { manifest.items.find(item => item.name === 'button').spec.tokens.base.root.height = { expr: 'size-element-md ** 2' }; }],
+  ['an expression that is not a string', manifest => { manifest.items.find(item => item.name === 'button').spec.tokens.base.root.height = { expr: 12 }; }],
   ['wrong schema version', manifest => { manifest.schemaVersion = 2; }],
 ]) {
   test(`asset loading rejects ${label}`, async t => {
@@ -31,3 +34,12 @@ for (const [label, mutate] of [
     await assert.rejects(loadAssets(filename), { code: 'WW_ASSETS' });
   });
 }
+
+test('asset loading accepts an expression over public tokens, with a prop placeholder', async t => {
+  const filename = await mutatedAssets(t, manifest => {
+    const root = manifest.items.find(item => item.name === 'button').spec.tokens.base.root;
+    root.height = { expr: 'size-element-${size} / 2 + 2 * border-width' };
+  });
+  const assets = await loadAssets(filename);
+  assert.ok(assets);
+});

@@ -87,6 +87,7 @@ describe("component page previews", () => {
       if (!hasPreview(spec.name)) continue
       const names = new Set(propControls(spec).map((c) => c.name))
       for (const [name, prop] of Object.entries(spec.props)) {
+        if (prop.platforms && !prop.platforms.includes("web")) continue
         if (prop.type === "enum" || prop.type === "boolean" || prop.type === "string" || prop.type === "number") {
           expect(names.has(name), `${spec.name}.${name}`).toBe(true)
         }
@@ -237,6 +238,17 @@ test("playground routes are gone; redirects live in next.config", () => {
 describe("variants", () => {
   const html = (tree: ReturnType<typeof previewTree>) =>
     renderToStaticMarkup(<>{renderJsx(tree, { components: scopeComponents, values: { ...exampleHandlers, open: false, setOpen: () => {} } })}</>)
+
+  test("controls and variants leave out props that do not apply on web", () => {
+    for (const spec of specs) {
+      const nativeOnly = Object.entries(spec.props).filter(([, p]) => p.platforms && !p.platforms.includes("web")).map(([name]) => name)
+      const names = new Set(propControls(spec).map((c) => c.name))
+      for (const name of nativeOnly) expect(names.has(name), `${spec.name}.${name}`).toBe(false)
+      for (const [name] of visualEnums(spec)) expect(nativeOnly, `${spec.name}.${name}`).not.toContain(name)
+    }
+    const button = specs.find((s) => s.name === "button")!
+    expect(propControls(button).some((c) => c.name === "type" || c.name === "asChild")).toBe(true)
+  })
 
   test("visual enums skip the native type prop", () => {
     const byName = Object.fromEntries(specs.map((s) => [s.name, visualEnums(s).map(([n]) => n)]))

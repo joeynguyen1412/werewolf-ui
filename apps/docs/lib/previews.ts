@@ -29,8 +29,11 @@ export type Control =
 export type Values = Record<string, string | boolean>
 
 /** One control per spec prop: enum is a select, boolean a switch, string a text field. */
+const appliesOnWeb = (prop: PropSpec) => !prop.platforms || prop.platforms.includes("web")
+
 export function propControls(spec: ComponentSpec): Control[] {
   return Object.entries(spec.props).flatMap(([name, prop]): Control[] => {
+    if (!appliesOnWeb(prop)) return []
     const base = { name, description: prop.description, source: "prop" as const }
     switch (prop.type) {
       case "enum":
@@ -2044,7 +2047,7 @@ export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
   if (!hasPreview(spec.name)) return []
   return Object.entries(spec.props).filter(
     ([name, p]) =>
-      p.type === "enum" && (!NATIVE_ENUMS.has(name) || (spec.name === "scroll-area" && name === "type")) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
+      p.type === "enum" && appliesOnWeb(p) && (!NATIVE_ENUMS.has(name) || (spec.name === "scroll-area" && name === "type")) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0
   )
 }
 
