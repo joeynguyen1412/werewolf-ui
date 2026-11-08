@@ -54,7 +54,7 @@ for (const [platform, spec] of Object.entries(PLATFORMS)) {
       assert.ok(code.startsWith('// Werewolf native runtime. Hand-written, independent of the seed.'), 'header');
       assert.ok(balanced(code), 'unbalanced braces or parentheses');
       assert.ok(!/\bTODO\b|\bFIXME\b/.test(code), 'TODO left in');
-      assert.ok(!code.includes('—'), 'em dash');
+      assert.ok(!code.includes('\u2014'), 'em dash');
       assert.ok(!/Color\(\s*\.sRGB|Color\(red:|Color\(0x|0xFF[0-9A-Fa-f]{6}/.test(code), 'hardcoded color');
     });
   }
