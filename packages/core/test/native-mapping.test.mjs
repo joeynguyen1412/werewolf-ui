@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { createCore } from '../src/index.mjs';
 import { roles } from '../src/native/mapping/roles.mjs';
 import { states } from '../src/native/mapping/states.mjs';
 import { ariaRoles } from '../src/native/mapping/a11y.mjs';
@@ -172,20 +173,108 @@ test('names follow the native casing rules and token references round-trip', () 
   for (const name of names) assert.equal(tokenName(tokenReference(name)), name, name);
 });
 
+test('native token references match the generated WerewolfTokens members', async () => {
+  const catalog = tokenCatalog(alias);
+  assert.equal(catalog.get('duration-fast').type, 'duration');
+  assert.equal(tokenReference('duration-fast', { platform: 'swift', type: 'duration' }), 't.durationFast');
+  assert.equal(tokenReference('duration-fast', { platform: 'kotlin', type: 'duration' }), 't.durationFastMs');
+  assert.equal(tokenReference('duration-fast', { platform: 'kotlin', type: 'color' }), 't.durationFast');
+  assert.equal(tokenName('t.durationFastMs', { platform: 'kotlin', type: 'duration' }), 'duration-fast');
+
+  const core = await createCore({ dataUrl: new URL('../data/manifest.json', import.meta.url) });
+  const files = await core.renderTokens({ seed: {}, platforms: ['ios', 'android'] });
+  const swift = files.find(file => file.path === 'ios/WerewolfTokens.swift').content;
+  const kotlin = files.find(file => file.path === 'android/WerewolfTokens.kt').content;
+  const swiftMembers = declaredMembers(swift.slice(swift.indexOf('public struct WerewolfTokens')), /^    public let (\w+): /gm);
+  const kotlinMembers = declaredMembers(kotlin.slice(kotlin.indexOf('class WerewolfTokens')), /^    val (\w+): /gm);
+
+  const swiftExpected = new Set();
+  const kotlinExpected = new Set();
+  for (const [name, info] of catalog) {
+    if (info.webOnly) continue;
+    const swiftReference = tokenReference(name, { platform: 'swift', type: info.type });
+    const kotlinReference = tokenReference(name, { platform: 'kotlin', type: info.type });
+    assert.equal(tokenName(swiftReference, { platform: 'swift', type: info.type }), name, name);
+    assert.equal(tokenName(kotlinReference, { platform: 'kotlin', type: info.type }), name, name);
+    swiftExpected.add(memberName(swiftReference));
+    kotlinExpected.add(memberName(kotlinReference));
+  }
+  assert.deepEqual([...swiftMembers].filter(name => name !== 'chartPalette').sort(), [...swiftExpected].sort());
+  assert.deepEqual([...kotlinMembers].filter(name => name !== 'chartPalette').sort(), [...kotlinExpected].sort());
+
+  const bound = boundTokenNames();
+  const missing = [];
+  for (const name of bound) {
+    const info = catalog.get(name);
+    assert.ok(info, name);
+    if (info.webOnly) continue;
+    const swiftMember = memberName(tokenReference(name, { platform: 'swift', type: info.type }));
+    const kotlinMember = memberName(tokenReference(name, { platform: 'kotlin', type: info.type }));
+    if (!swiftMembers.has(swiftMember) || !kotlinMembers.has(kotlinMember)) missing.push(name);
+  }
+  assert.deepEqual(missing, []);
+  assert.ok(bound.has('duration-fast'));
+});
+
 function platformApi(descriptor) {
   return descriptor && (descriptor.modifier || descriptor.api);
 }
 
 function publicTokenNames(tree) {
-  const names = [];
+  return [...tokenCatalog(tree).keys()];
+}
+
+function tokenCatalog(tree) {
+  const tokens = new Map();
   const visit = (node, path) => {
     for (const [key, value] of Object.entries(node)) {
       if (key.startsWith('$')) continue;
+      const next = [...path, key];
       if (value && typeof value === 'object' && Object.hasOwn(value, '$value')) {
-        names.push([...path, key].filter(part => part !== 'DEFAULT').join('-'));
-      } else if (value && typeof value === 'object') visit(value, [...path, key]);
+        const parts = next.filter(part => part !== 'DEFAULT');
+        tokens.set(parts.join('-'), {
+          type: value.$type,
+          webOnly: parts[0] === 'z-index' || (parts[0] === 'spacing' && parts[1] === 'safe'),
+        });
+      } else if (value && typeof value === 'object') visit(value, next);
     }
   };
   visit(tree, []);
+  return tokens;
+}
+
+function boundTokenNames() {
+  const names = new Set();
+  const take = (bindings) => {
+    for (const properties of Object.values(bindings ?? {})) {
+      for (const token of Object.values(properties ?? {})) {
+        if (typeof token === 'string') names.add(token);
+      }
+    }
+  };
+  const specDir = new URL('../../../components/', import.meta.url);
+  for (const file of readdirSync(specDir)) {
+    if (!file.endsWith('.spec.json')) continue;
+    const tokens = readJson(`components/${file}`).tokens ?? {};
+    take(tokens.base);
+    for (const byValue of Object.values(tokens.variants ?? {})) {
+      for (const bindings of Object.values(byValue)) take(bindings);
+    }
+    for (const bindings of Object.values(tokens.states ?? {})) take(bindings);
+    for (const byValue of Object.values(tokens.variantStates ?? {})) {
+      for (const byState of Object.values(byValue)) {
+        for (const bindings of Object.values(byState)) take(bindings);
+      }
+    }
+    for (const compound of tokens.compoundVariants ?? []) take(compound.bindings);
+  }
   return names;
+}
+
+function declaredMembers(source, pattern) {
+  return new Set([...source.matchAll(pattern)].map(match => match[1]));
+}
+
+function memberName(reference) {
+  return reference.slice('t.'.length);
 }
