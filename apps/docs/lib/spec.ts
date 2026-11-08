@@ -9,10 +9,46 @@ export type PropSpec = {
   default?: unknown
   required?: boolean
   platforms?: ("web" | "ios" | "android")[]
+  /** Arguments of a function prop: a name and boolean, string, number or the name of an enum prop. */
+  params?: { name: string; type: string }[]
 }
 
-/** part -> property -> token */
-export type Bindings = Record<string, Record<string, string>>
+/** Computed geometry: arithmetic over token names and `${prop}`. Native generation reads it; the class check skips it. */
+export type ExprBinding = { expr: string }
+
+/** part -> property -> token, or an expression over tokens */
+export type Bindings = Record<string, Record<string, string | ExprBinding>>
+
+export type StructureNode = {
+  part?: string
+  kind: "box" | "text" | "slot" | "shape" | "field" | "spinner" | "divider"
+  axis?: "horizontal" | "vertical" | "overlay"
+  align?: "start" | "center" | "end" | "stretch"
+  justify?: "start" | "center" | "end" | "between"
+  slot?: string
+  shape?: "rect" | "circle"
+  when?: string
+  children?: StructureNode[]
+}
+
+export type SpecBehavior = {
+  toggle?: { prop: string; default?: string; event: string; on?: "press" }
+  busy?: { when: string; blocksPress?: boolean; keepsFocus?: boolean }
+  clear?: { when: string; part: string }
+  reveal?: { when: string; prop: string }
+}
+
+export type NativeStatus = "draft" | "pilot" | "stable" | "deprecated"
+
+export type SpecNative = {
+  status?: { ios?: NativeStatus; android?: NativeStatus }
+  deferred?: Record<string, string[]>
+  a11y?: {
+    ios?: { traits?: string[]; label?: string | null; hint?: string | null }
+    android?: { role?: string }
+  }
+  examples?: { title: string; description?: string; swift?: string; kotlin?: string }[]
+}
 
 export type ComponentSpec = {
   name: string
@@ -36,6 +72,9 @@ export type ComponentSpec = {
   }
   /** State selectors the component places on its root or on repeated state-owning parts. */
   stateAttributes?: Record<string, string>
+  structure?: { root: StructureNode }
+  behavior?: SpecBehavior
+  native?: SpecNative
   guidelines?: { do?: string[]; dont?: string[] }
   examples: { title: string; description?: string; code: string; /** English title, so Vietnamese pages keep the same anchor. */ anchor?: string }[]
 }
@@ -441,14 +480,11 @@ export function classFor({
 
 const flatten = (bindings: Bindings, scope: string, state?: string, attributes: Record<string, string> = {}): Binding[] =>
   Object.entries(bindings).flatMap(([part, props]) =>
-    Object.entries(props).map(([property, token]) => ({
-      scope,
-      state,
-      part,
-      property,
-      token,
-      className: classFor({ state, part, property, token, stateAttribute: state ? attributes[state] : undefined }),
-    }))
+    Object.entries(props).flatMap(([property, token]) =>
+      typeof token !== "string"
+        ? []
+        : [{ scope, state, part, property, token, className: classFor({ state, part, property, token, stateAttribute: state ? attributes[state] : undefined }) }]
+    )
   )
 
 const valueOf = (spec: ComponentSpec, selection: Record<string, string>, prop: string) =>
