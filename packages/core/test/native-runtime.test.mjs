@@ -143,10 +143,9 @@ test('Compose fonts resolve in the same order: app family, Geist or JetBrains Mo
   assert.match(code, /FontFamily\.Default/);
   assert.match(code, /FontFamily\.Monospace/);
   assert.match(code, /Font\(resId = /);
-  assert.match(code, /theme\.fontFamilySans/);
-  assert.match(code, /theme\.fontFamilyMono/);
-  const pick = code.slice(code.indexOf('fun resolve'));
-  assert.ok(pick.indexOf('override') < pick.indexOf('registered'), 'the app family is tried first');
+  assert.match(code, /WerewolfFontRole\.Sans -> sans \?: registeredSans \?: FontFamily\.Default/);
+  assert.match(code, /WerewolfFontRole\.Mono -> mono \?: registeredMono \?: FontFamily\.Monospace/);
+  assert.match(code, /fun fromResources\(/);
 });
 
 test('Compose icons: outline glyphs built in code as ImageVector, replaceable, no copied artwork or icon package', () => {

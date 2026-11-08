@@ -1,0 +1,94 @@
+// Werewolf native runtime. Hand-written, independent of the seed.
+package dev.werewolfui.runtime
+
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathBuilder
+import androidx.compose.ui.graphics.vector.path
+import androidx.compose.ui.unit.dp
+
+private fun glyph(name: String, draw: PathBuilder.() -> Unit): ImageVector =
+    ImageVector.Builder(
+        name = name,
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f,
+    ).apply {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 2f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+            pathBuilder = draw,
+        )
+    }.build()
+
+private fun PathBuilder.circle(cx: Float, cy: Float, r: Float) {
+    moveTo(cx + r, cy)
+    arcTo(r, r, 0f, true, true, cx - r, cy)
+    arcTo(r, r, 0f, true, true, cx + r, cy)
+    close()
+}
+
+private fun PathBuilder.eyeOutline() {
+    moveTo(2f, 12f)
+    curveTo(4f, 7.5f, 7.5f, 5f, 12f, 5f)
+    curveTo(16.5f, 5f, 20f, 7.5f, 22f, 12f)
+    curveTo(20f, 16.5f, 16.5f, 19f, 12f, 19f)
+    curveTo(7.5f, 19f, 4f, 16.5f, 2f, 12f)
+    close()
+    circle(12f, 12f, 3f)
+}
+
+object WerewolfIconDefaults {
+    val clear: ImageVector by lazy {
+        glyph("WerewolfClear") {
+            circle(12f, 12f, 9f)
+            moveTo(9f, 9f)
+            lineTo(15f, 15f)
+            moveTo(15f, 9f)
+            lineTo(9f, 15f)
+        }
+    }
+
+    val eye: ImageVector by lazy { glyph("WerewolfEye") { eyeOutline() } }
+
+    val eyeOff: ImageVector by lazy {
+        glyph("WerewolfEyeOff") {
+            eyeOutline()
+            moveTo(4f, 4f)
+            lineTo(20f, 20f)
+        }
+    }
+
+    val chevronDown: ImageVector by lazy {
+        glyph("WerewolfChevronDown") {
+            moveTo(6f, 9f)
+            lineTo(12f, 15f)
+            lineTo(18f, 9f)
+        }
+    }
+
+    val check: ImageVector by lazy {
+        glyph("WerewolfCheck") {
+            moveTo(5f, 12.5f)
+            lineTo(10f, 17.5f)
+            lineTo(19f, 7f)
+        }
+    }
+}
+
+class WerewolfIcons(
+    val clear: ImageVector = WerewolfIconDefaults.clear,
+    val eye: ImageVector = WerewolfIconDefaults.eye,
+    val eyeOff: ImageVector = WerewolfIconDefaults.eyeOff,
+    val chevronDown: ImageVector = WerewolfIconDefaults.chevronDown,
+    val check: ImageVector = WerewolfIconDefaults.check,
+)
+
+val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons() }
