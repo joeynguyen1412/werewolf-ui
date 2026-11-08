@@ -1,9 +1,10 @@
 {
   "name": "toast",
   "card": "Thông báo ngắn sau một hành động, ở góc màn hình. Mount một Toaster ở root và gọi toast({ title, description, variant, action, duration }). Variant: default, success, danger, warning, info. Cũng có Toast, ToastTitle, ToastDescription, ToastAction (bắt buộc altText), ToastClose cho toast hiện bằng state.",
-  "description": "Thông báo ngắn về việc người dùng vừa làm, ở góc màn hình: Đã lưu thay đổi, Đã sao chép liên kết, Tải lên thất bại. Nó tự đóng sau vài giây. Nhiều toast cùng lúc chồng lên nhau, toast mới nhất ở trước, và xòe ra khi hover hoặc focus. Mount một Toaster ở root của app và gọi toast({ title }) từ một event handler; một phần tử Toast hiện bằng state cũng được.",
+  "description": "Thông báo ngắn về việc người dùng vừa làm, ở một góc hoặc giữa mép trên hay mép dưới màn hình: Đã lưu thay đổi, Đã sao chép liên kết, Tải lên thất bại. Nó tự đóng sau vài giây, hoặc khi vuốt đi. Nhiều toast cùng lúc chồng lên nhau, toast mới nhất ở trước, và xòe ra khi hover hoặc focus. Mount một Toaster ở root của app và gọi toast({ title }) từ một event handler; một phần tử Toast hiện bằng state cũng được.",
   "props": {
     "variant": "default không có icon. success, danger, warning và info thêm icon trạng thái của chúng; surface vẫn trung tính.",
+    "position": "Toast hiện ở đâu. Đặt trên Toaster cho mọi toast của nó, hoặc trên một lần gọi toast(). Ở góc thì vuốt ngang để đóng; ở giữa thì vuốt về phía mép.",
     "title": "Việc đã xảy ra, trong vài từ, thì quá khứ: Đã lưu thay đổi.",
     "description": "Thêm một câu khi title chưa đủ.",
     "duration": "Ở lại bao lâu, tính bằng ms. Đặt lâu hơn cho toast có action hoặc description dài.",
@@ -13,11 +14,11 @@
     "onOpenChange": "Đặt trên Toast hiện bằng state. Được gọi với false khi hết giờ, hoặc khi bấm Đóng thông báo, Escape hoặc vuốt."
   },
   "slots": {
-    "toaster": "Một Toaster, mount một lần ở root của app. stack (bật mặc định) cho các toast chồng lên nhau; maxVisible (mặc định 3) đặt số toast hiện cùng lúc. labels ({ region, dismiss }) đặt chữ trình đọc màn hình đọc theo ngôn ngữ của trang; mặc định là Notifications và Dismiss."
+    "toaster": "Một Toaster, mount một lần ở root của app. position (mặc định bottom-right) chọn góc hoặc giữa mép; một lần gọi toast() có thể chọn chỗ khác, khi đó một chồng mới xuất hiện ở đó. stack (bật mặc định) cho các toast chồng lên nhau; maxVisible (mặc định 3) đặt số toast hiện cùng lúc. labels ({ region, dismiss }) đặt chữ trình đọc màn hình đọc theo ngôn ngữ của trang; mặc định là Notifications và Dismiss."
   },
   "anatomy": {
-    "root": "Toast: surface nổi có viền, radius-container và shadow-med, px-lg py-md, gap-md giữa các phần.",
-    "viewport": "Toaster: chồng ở góc end, đáy màn hình, rộng tối đa 384px, cách các mép p-lg. Khi chồng, các toast đè lên nhau, toast mới nhất ở trước, mỗi toast cũ hơn nhỏ hơn 5% và ló ra gap-sm; khi xòe ra, giữa chúng là gap-sm. Với stack={false} chúng nằm thành cột, cách nhau gap-sm.",
+    "root": "Toast: surface nổi có viền, radius-container và shadow-med, px-lg py-md, gap-md giữa các phần. Icon, chữ và các button nằm trên cùng đường giữa ngang của toast; khi có description, icon thẳng hàng với title.",
+    "viewport": "Toaster: chồng ở góc hoặc giữa mép đã chọn, rộng tối đa 384px, cách các mép p-lg. Khi chồng, các toast đè lên nhau, toast mới nhất ở trước, mỗi toast cũ hơn nhỏ hơn 5% và ló ra gap-sm, về phía xa mép; khi xòe ra, giữa chúng là gap-sm. Với stack={false} chúng nằm thành cột, cách nhau gap-sm.",
     "icon": "Icon trạng thái cho success, danger, warning và info: icon Tabler, 16px, màu chữ của trạng thái, thẳng hàng với title.",
     "title": "Việc đã xảy ra: chữ primary medium 14px.",
     "description": "Dòng thứ hai tùy chọn: chữ secondary 14px.",
@@ -59,27 +60,31 @@
       "Khi chồng, các toast xòe ra lúc con trỏ ở trên hoặc focus nằm trong, nên mọi action và button Đóng thông báo đều đọc được và tới được. Các toast vượt maxVisible bị ẩn, cả với trình đọc màn hình và Tab, tới khi một toast mới hơn đóng; mỗi toast đã được thông báo khi xuất hiện.",
       "ToastAction cần altText: cách làm việc đó khi không có toast (Hoàn tác từ panel Lịch sử). Toast có thể đóng trước khi ai tới được, nên action cũng phải tồn tại ở chỗ khác.",
       "Icon trạng thái chỉ để trang trí; title nói việc đã xảy ra, nên trạng thái không chỉ dựa vào màu.",
-      "Nó chỉ trồi lên khi người dùng cho phép motion, còn không thì fade vào. Nó rời sang phải, cùng hướng vuốt để đóng, và fade ra khi reduced motion. Khi đang vuốt, nó theo ngón tay; thả quá sớm thì nó bật trở lại. Chồng toast chỉ trượt và thu nhỏ vào chỗ khi người dùng cho phép motion; khi reduced motion nó đổi mà không chuyển động."
+      "Nó chỉ trồi lên từ mép của nó khi người dùng cho phép motion, còn không thì fade vào. Vuốt để đóng: sang ngang ở góc, về phía mép ở giữa trên hoặc dưới. Khi đang vuốt, nó theo ngón tay; thả quá sớm thì nó bật trở lại. Khi reduced motion nó fade ra. Chồng toast chỉ trượt và thu nhỏ vào chỗ khi người dùng cho phép motion; khi reduced motion nó đổi mà không chuyển động."
     ]
   },
   "examples": [
     {
       "title": "Đã lưu",
-      "description": "Ở đây hiện bằng state; trong app, gọi toast({ variant: \"success\", title: \"Changes saved\" })."
+      "description": "Ở đây là một button; bấm vào thì toast hiện trên màn hình, giống toast() trong app."
     },
     {
       "title": "Có action",
-      "description": "Duration dài hơn, vì người dùng phải tới được button. Action cũng nằm trong panel Lịch sử."
+      "description": "Duration dài hơn, vì người dùng phải tới được button. Action cũng nằm trong panel Lịch sử. Trong app: toast({ title: \"Project archived\", duration: 8000, action: <ToastAction altText=\"Undo from the History panel\" onClick={undo}>Undo</ToastAction> })."
     },
     {
       "title": "Thất bại"
+    },
+    {
+      "title": "Giữa mép trên",
+      "description": "Chọn một góc hoặc giữa mép bằng position. Ở mép trên, chồng treo xuống dưới và vuốt lên để đóng toast."
     },
     {
       "title": "Thông tin"
     },
     {
       "title": "Xếp chồng",
-      "description": "Nhiều toast chồng lên nhau, toast mới nhất ở trước. Hover hoặc focus vào chồng để xòe ra; chỉ 3 toast mới nhất hiện cùng lúc."
+      "description": "Bấm button nhiều lần. Các toast chồng lên nhau, toast mới nhất ở trước; hover hoặc focus vào chồng để xòe ra. Chỉ 3 toast mới nhất hiện cùng lúc."
     }
   ],
   "usage": {

@@ -28,6 +28,8 @@ function classCandidates(source: string): string[] {
     .replace(/^import .*$/gm, "")
     // data-slot values are names (card-header), not classes.
     .replace(/data-slot="[^"]*"|["']?data-slot["']?\s*:\s*["'][^"']*["']/g, "")
+    // Toast positions (top-left, bottom-center) are prop values, not utility classes.
+    .replace(/"(?:top|bottom)-(?:left|center|right)"/g, '""')
     // An autoComplete value (one-time-code) is a hint to the browser, not a class.
     .replace(/autoComplete\s*=\s*\{?\s*"[^"]*"/g, "")
     // DOM selectors and attribute names are not utility classes.

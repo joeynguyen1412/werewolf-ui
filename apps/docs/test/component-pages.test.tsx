@@ -338,7 +338,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     expect(duration.options).toEqual(["4000", "8000"])
     expect(duration.options.map((o) => duration.labels?.[o])).toEqual(["4 s", "8 s"])
     expect(duration.default).toBe("4000")
-    expect(code("toast", { duration: "8000" })).toContain("duration={8000}")
+    expect(code("toast", { duration: "8000" })).toContain("duration: 8000")
     const delay = select("tooltip", "delayDuration")
     expect(delay.options).toEqual(["0", "200", "700"])
     expect(delay.options.map((o) => delay.labels?.[o])).toEqual(["0 ms", "200 ms", "700 ms"])
@@ -386,6 +386,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     "bottom-nav": ["label", "value", "href", "active", "asChild"],
     "scroll-area": ["tabIndex", "className"],
     alert: ["dismissLabel"],
+    toast: ["open", "onOpenChange", "action", "dismissible"],
     toggle: ["pressed"],
     "toggle-group": ["value", "defaultValue", "loop"],
     link: ["asChild", "href", "target", "rel"],

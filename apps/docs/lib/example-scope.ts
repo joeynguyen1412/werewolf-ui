@@ -237,7 +237,7 @@ import {
 import { TableRowSelect, TableSelectAll, TableSelection, TableSelectionBar } from "@/registry/werewolf/ui/table-selection"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
-import { Toast, ToastAction, Toaster } from "@/registry/werewolf/ui/toast"
+import { Toast, ToastAction, Toaster, toast } from "@/registry/werewolf/ui/toast"
 import { Token } from "@/registry/werewolf/ui/token"
 import { Tokenizer } from "@/registry/werewolf/ui/tokenizer"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
@@ -471,6 +471,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   TabsContent: { component: TabsContent, from: ui("tabs") },
   Textarea: { component: Textarea, from: ui("textarea") },
   Toaster: { component: Toaster, from: ui("toast") },
+  toast: { component: toast as unknown as React.ElementType, from: ui("toast") },
   Toast: { component: Toast, from: ui("toast") },
   ToastAction: { component: ToastAction, from: ui("toast") },
   Token: { component: Token, from: ui("token") },
@@ -694,6 +695,15 @@ export const exampleHandlers = {
   ...chartSamples,
   ...codeSamples,
   highlightSql,
+  toast,
+  // A toast with an action takes an element, which a literal argument cannot hold.
+  archiveProject: () =>
+    toast({
+      title: "Project archived",
+      description: "It is hidden from your project list.",
+      duration: 8000,
+      action: createElement(ToastAction, { altText: "Undo from the History panel" }, "Undo"),
+    }),
   destination: "#home",
   selectDestination: (event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault(),
   menuPinned: false,

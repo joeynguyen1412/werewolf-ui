@@ -18,6 +18,9 @@ import {
   toastStackClassName,
   toastTitleClassName,
   toastViewportClassName,
+  toastStackTopClassName,
+  toastMotionClassNames,
+  TOAST_POSITIONS,
 } from "@/registry/werewolf/ui/toast"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -320,3 +323,44 @@ export function ToastNeedsATitleAndAltText() {
     </>
   )
 }
+
+describe("Toast positions", () => {
+  const viewports = () => [...document.querySelectorAll('[data-slot="toast-viewport"]')] as HTMLElement[]
+
+  test("icon and text share the center line; a description keeps the icon level with the title", () => {
+    expect(toastClassName.split(" ")).toEqual(expect.arrayContaining(["items-center", "has-data-[slot=toast-description]:items-start"]))
+  })
+
+  test.each(TOAST_POSITIONS)("position=%s sits in its corner or edge center and swipes toward it", async (position) => {
+    await act(async () => root.render(<Toaster position={position}><Toast open title="Hi" /></Toaster>))
+    const [list] = viewports()
+    expect(list.dataset.position).toBe(position)
+    const edge = position.startsWith("top") ? "top-0" : "bottom-0"
+    expect(list.className.split(" ")).toContain(edge)
+    expect(toastMotionClassNames[position]).toContain(position.endsWith("center") ? `animate-exit-slide-${position.startsWith("top") ? "top" : "bottom"}` : `animate-exit-slide-${position.endsWith("left") ? "left" : "right"}`)
+  })
+
+  test("at the top the older toasts peek out below the front one", async () => {
+    await act(async () => root.render(<Toaster position="top-right" />))
+    await act(async () => {
+      toast({ title: "One" })
+      toast({ title: "Two" })
+    })
+    const [one, two] = toasts()
+    expect(two.dataset.stackY).toBe("0")
+    expect(Number(one.dataset.stackY)).toBeGreaterThanOrEqual(0)
+    expect(viewports()[0].className.split(" ")).toEqual(expect.arrayContaining(toastStackTopClassName.split(" ")))
+  })
+
+  test("a toast() call can pick another position, which adds a stack there only while it has toasts", async () => {
+    await act(async () => root.render(<Toaster />))
+    await act(async () => {
+      toast({ title: "Here" })
+      toast({ title: "There", position: "top-center" })
+    })
+    expect(viewports().map((v) => v.dataset.position).sort()).toEqual(["bottom-right", "top-center"])
+    await act(async () => toast.dismiss())
+    await act(async () => { await new Promise((r) => setTimeout(r, 1100)) })
+    expect(viewports().map((v) => v.dataset.position)).toEqual(["bottom-right"])
+  })
+})
