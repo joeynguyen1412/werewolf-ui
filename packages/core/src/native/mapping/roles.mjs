@@ -38,6 +38,10 @@ export const roles = {
     swift: { modifier: 'animation', arguments: ['timingCurve', 'value'] },
     kotlin: { api: 'animateColorAsState', arguments: ['tween', 'CubicBezierEasing'] },
   },
+  offset: {
+    swift: { modifier: 'offset', arguments: ['x'], mirrored: 'layoutDirection' },
+    kotlin: { modifier: 'offset', arguments: ['x'], mirrored: 'layoutDirection' },
+  },
   opacity: {
     swift: { modifier: 'opacity', arguments: ['value'] },
     kotlin: { modifier: 'alpha', arguments: ['alpha'] },

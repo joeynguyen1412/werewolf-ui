@@ -28,6 +28,7 @@
   "margin-bottom": { "role": "margin", "native": "skip" },
   "min-height": { "role": "minSize" },
   "min-width": { "role": "minSize" },
+  "offset-inline-start": { "role": "offset" },
   "opacity": { "role": "opacity" },
   "outline-color": { "role": "focusRing" },
   "outline-offset": { "role": "focusRing" },

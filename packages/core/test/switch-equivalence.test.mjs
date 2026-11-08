@@ -80,8 +80,10 @@ test('the spec states the track height and the thumb geometry as expressions', (
   exprOf(spec.tokens.base.root.height, 'root height');
   exprOf(spec.tokens.base.thumb.height, 'thumb height');
   exprOf(spec.tokens.base.thumb.width, 'thumb width');
-  exprOf(spec.tokens.base.thumb['padding-inline'], 'thumb rest offset');
-  exprOf(spec.tokens.states.checked.thumb['padding-inline'], 'thumb checked offset');
+  exprOf(spec.tokens.base.thumb['offset-inline-start'], 'thumb rest offset');
+  exprOf(spec.tokens.states.checked.thumb['offset-inline-start'], 'thumb checked offset');
+  assert.equal(spec.tokens.base.thumb['padding-inline'], undefined, 'the thumb offset is not a padding');
+  assert.equal(spec.tokens.states.checked.thumb['padding-inline'], undefined);
 });
 
 for (const [name, tokens] of Object.entries(ladders)) {
@@ -103,8 +105,8 @@ for (const [name, tokens] of Object.entries(ladders)) {
     test(`${name} ladder, size ${size}: thumb offsets match the translate calcs in switch.tsx`, () => {
       const webChecked = evaluateCalc(calcOf(sizeLine(thumbBlock, size), 'data-[state=checked]:translate-x-[calc('), tokens);
       const webRest = evaluateCalc(calcOf(thumbBlock, 'translate-x-[calc('), tokens);
-      const nativeChecked = evaluate(exprOf(spec.tokens.states.checked.thumb['padding-inline'], 'checked offset'), { tokens, props: { size } });
-      const nativeRest = evaluate(exprOf(spec.tokens.base.thumb['padding-inline'], 'rest offset'), { tokens, props: { size } });
+      const nativeChecked = evaluate(exprOf(spec.tokens.states.checked.thumb['offset-inline-start'], 'checked offset'), { tokens, props: { size } });
+      const nativeRest = evaluate(exprOf(spec.tokens.base.thumb['offset-inline-start'], 'rest offset'), { tokens, props: { size } });
       assert.equal(nativeChecked, webChecked);
       assert.equal(nativeRest, webRest);
     });
@@ -122,8 +124,8 @@ test('the thumb stays inside the track at every size on both ladders', () => {
       const props = { size };
       const track = evaluate(spec.tokens.base.root.height.expr, { tokens, props });
       const thumb = evaluate(spec.tokens.base.thumb.height.expr, { tokens, props });
-      const rest = evaluate(spec.tokens.base.thumb['padding-inline'].expr, { tokens, props });
-      const checked = evaluate(spec.tokens.states.checked.thumb['padding-inline'].expr, { tokens, props });
+      const rest = evaluate(spec.tokens.base.thumb['offset-inline-start'].expr, { tokens, props });
+      const checked = evaluate(spec.tokens.states.checked.thumb['offset-inline-start'].expr, { tokens, props });
       const width = tokens[`size-element-${size}`];
       const border = tokens['border-width'];
       assert.ok(thumb > 0 && thumb < track - 2 * border, `${size} thumb fits the inside height`);

@@ -29,7 +29,7 @@
   },
   "anatomy": {
     "root": "The track: radius-full, control border on the sunken fill; on, the accent fills it to the edge. As wide as size-element-* and as tall as half of it plus the two borders, so it follows touch. Mouse: sm 28 by 16px, md 32 by 18px, lg 36 by 20px, xl 44 by 24px; touch: md 36 by 20px, lg 44 by 24px, xl 48 by 26px.",
-    "thumb": "The thumb, offset from the inside start edge (padding-inline is that distance): a circle half of spacing-xs (2px) from the inner edge, the inside height minus spacing-xs: 10px (sm), 12px (md), 14px (lg) or 18px (xl) on mouse. It takes the track's icon color: secondary when off, on-accent when on.",
+    "thumb": "The thumb, offset from the inside start edge (offset-inline-start is that distance): a circle half of spacing-xs (2px) from the inner edge, the inside height minus spacing-xs: 10px (sm), 12px (md), 14px (lg) or 18px (xl) on mouse. It takes the track's icon color: secondary when off, on-accent when on.",
     "hitArea": "Transparent ::before centered on the track, never shorter than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the switch, then the Label and the description, gap-sm. Shared with Checkbox and RadioGroup.",
     "label": "With label: a Label after the switch, level with it on its first line. 12px at sm, 14px at md, lg and xl.",
@@ -121,7 +121,7 @@
         "box-shadow": "shadow-low",
         "height": { "expr": "size-element-${size} / 2 - spacing-xs" },
         "width": { "expr": "size-element-${size} / 2 - spacing-xs" },
-        "padding-inline": { "expr": "spacing-xs / 2" }
+        "offset-inline-start": { "expr": "spacing-xs / 2" }
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -207,7 +207,7 @@
           "background-color": "color-accent"
         },
         "thumb": {
-          "padding-inline": { "expr": "size-element-${size} / 2 - 2 * border-width + spacing-xs / 2" }
+          "offset-inline-start": { "expr": "size-element-${size} / 2 - 2 * border-width + spacing-xs / 2" }
         }
       },
       "checked+hover": {

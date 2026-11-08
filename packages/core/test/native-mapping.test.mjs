@@ -91,6 +91,13 @@ test('every binding role has both platform emitters or an explicit skip or defer
   assert.equal(roles.focusRing.swift.modifier, 'werewolfFocusRing');
   assert.equal(roles.motion.swift.modifier, 'animation');
   assert.equal(roles.motion.kotlin.api, 'animateColorAsState');
+  assert.equal(roles.offset.swift.modifier, 'offset');
+  assert.deepEqual(roles.offset.swift.arguments, ['x']);
+  assert.equal(roles.offset.kotlin.modifier, 'offset');
+  assert.deepEqual(roles.offset.kotlin.arguments, ['x']);
+  assert.equal(roles.offset.swift.mirrored, 'layoutDirection');
+  assert.equal(roles.offset.kotlin.mirrored, 'layoutDirection');
+  assert.deepEqual(bindingProperties['offset-inline-start'], { role: 'offset' });
   assert.equal(roles.gloss.native, 'deferred');
   assert.equal(roles.margin.native, 'skip');
   assert.equal(roles.stacking.native, 'skip');
