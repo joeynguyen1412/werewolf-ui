@@ -19,6 +19,7 @@ const ROLES = new Set([
   "margin",
   "minSize",
   "motion",
+  "offset",
   "opacity",
   "overlay",
   "scale",
@@ -40,7 +41,7 @@ test("binding properties cover every spec key, with a closed role and a native f
   const used = bindingKeys();
 
   expect(Object.keys(table).sort()).toEqual([...used].sort());
-  expect(Object.keys(table)).toHaveLength(48);
+  expect(Object.keys(table)).toHaveLength(49);
 
   for (const [key, entry] of Object.entries(table)) {
     expect(ROLES.has(entry.role), key).toBe(true);
@@ -61,6 +62,7 @@ test("binding properties cover every spec key, with a closed role and a native f
   expect(table["padding-inline"]).toEqual({ role: "inset" });
   expect(table["margin-bottom"]).toEqual({ role: "margin", native: "skip" });
   expect(table.gap).toEqual({ role: "gap" });
+  expect(table["offset-inline-start"]).toEqual({ role: "offset" });
   expect(table["font-size"]).toEqual({ role: "type" });
   expect(table["box-shadow"]).toEqual({ role: "elevation" });
   expect(table.overlay).toEqual({ role: "overlay" });
