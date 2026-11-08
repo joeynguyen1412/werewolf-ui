@@ -1922,3 +1922,9 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The entry "IconMCP outline icons replace the previous icon set" above, and the registry ceiling of 10 approved for the `icons` item, no longer apply. They stay in this log as history.
 - The Segmented Tabs change from #321 stays; only its icon examples go back to Tabler names.
 - A later return to IconMCP is a new decision here, after the gaps that blocked it are named.
+
+## 2026-11-08: Segmented Tabs corners follow the track radius (Joey 2026-11-08; pending review)
+
+- Joey reported square segments in a pill track: `radius-inner` stops at 6px while a pill `radius-element` is 9999px.
+- The segment's corner (indicator and first-paint mark) is now `radius-element` less the track's `spacing-2xs` padding and `border-width`, a `calc` of the three tokens like Card's media corner. Corners are concentric at every preset: 1, 5 and 9px at sharp, default and round, a full pill at pill.
+- Supersedes the `radius-inner` corner in the 2026-11-07 tight inset entry. No new token.
