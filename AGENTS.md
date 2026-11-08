@@ -11,7 +11,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 - A commercial design system for anyone in tech who builds UI with AI coding agents: designers, design engineers and engineers.
 - npm package name: `werewolf-ui`. The plain name `werewolf` and the scope `@werewolf` are taken on npm.
 - Registry namespace: `@werewolf`, live and declared in `components.json` (`https://www.werewolf-ui.dev/r/{name}.json`; independent of npm).
-- Handwritten React components in v1. SwiftUI and Compose get tokens and theme only in v1. Native components generated from specs are v2.
+- Handwritten React components in v1. SwiftUI and Compose get tokens and theme in v1. Native components generated from specs start in v1, staged (theme runtime, then Button, Switch, Input and Badge), pending review (Joey, 2026-11-08).
 - Source of truth: neutral JSON (DTCG tokens now, component specs later).
 - Dark is the default mode of this repository and the docs site. User projects choose their own: init installs both modes, a new app starts light, and an existing app keeps the mode it shows today (`colorMode` in `werewolf.json`; Joey, 2026-11-03).
 - Business: free core (tokens, CLI, MCP server). Pro Solo is a one-time purchase at $99 through Polar (early-bird $59 for the first 30 days from launch, then $99), no subscription, no founder price; team license from $299 (Joey, 2026-11-05; replaces 2026-10-17 $149 and 2026-11-01 early-bird 75%). Primitives are free under MIT; screens and large agent components are Pro (Joey, 2026-10-17). Pro stops if pre-sale demand misses the target within 30 days (target not set yet). Joey changes prices in Polar; docs do not hardcode the live checkout price.
@@ -52,6 +52,7 @@ The original status snapshot below was checked against `main` at `66bd488` (2026
 | `components/screen-recipe.schema.json` | JSON Schema for screen recipes: shell, layout, intents, regions, fill points, states, data (Pro screens use it from `werewolf-pro`) | Decided by Joey 2026-10-27, pending review ([docs/proposals/pro-screen-gate.md](docs/proposals/pro-screen-gate.md)) |
 | `components/registry-index.schema.json` | JSON Schema for a remote registry index: screens, effects and motion pieces, one entry per piece, metadata and usage only. MCP reads indexes through `packages/mcp/src/remote-index.mjs`; the docs site serves its registry description (with `related` from `WEREWOLF_RELATED_REGISTRIES`) at `/.well-known/werewolf-registry.json` | Built 2026-11-05, pending review ([spec](docs/specs/2026-11-05-registry-index-discovery-design.md)) |
 | `components/<name>.spec.json` | Component specs: props, anatomy, states, token bindings, a11y, examples | One per registry component, all `draft` |
+| `components/binding-properties.json`, `packages/core/scripts/audit-specs.mjs`, `packages/core/src/native/expr.mjs` | Closed binding roles, a spec audit, and token arithmetic for native codegen | Pending review (Joey, 2026-11-08) |
 | `registry.json`, `registry/werewolf/` | Registry source: `lib/utils.ts` (`cn`), `ui/<name>.tsx` | `utils` and all existing component files, including `separator`, `skeleton`, `spinner`, `progress`, `popover`, `dropdown-menu`, `sheet`, `slider`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `table-selection`, `tokenizer`, `combobox`, `metadata`, `color-picker` and `stepper`, exist on the verified `origin/main`; NumberInput and the Wave 1 components ScrollArea, HoverCard, ContextMenu, BottomNav and Rating are on main at `b32ec40` |
 | `components.json` | Install config, declares the live `@werewolf` registry (`https://www.werewolf-ui.dev/r/{name}.json`) | Done |
 | `registry/werewolf/ui/calendar.tsx`, `date-picker.tsx`, `sidebar.tsx` | Calendar, DatePicker (two components, two docs pages, single date or range with `mode`) and Sidebar navigation, with behavioral regression tests | Approved for the alpha (Joey, 2026-10-14) |
@@ -285,7 +286,7 @@ Legend: **Shipped** = on `main`. **Pending** = decided or proposed but waiting o
 | Docs (Next.js) from specs | `/components/<name>` interactive docs, `/tokens` | `apps/docs/` |
 | `/llms.txt`, a `.md` per page (`/docs/installation.md`, `/vi/...`) and a Copy page button | Approved (Joey, 2026-10-14) | `apps/docs/lib/docs/`, `apps/docs/app/llms.txt/` |
 | Registry item that installs the tokens into a consumer app | Planned (with `npx werewolf-ui init`) | |
-| Native component codegen (SwiftUI, Compose) from specs | Planned for v2 | |
+| Native component codegen (SwiftUI, Compose) from specs | Pending review (Joey, 2026-11-08): staged, theme runtime then Button, Switch, Input and Badge | `components/binding-properties.json`, `packages/core/src/native/` |
 
 ## Where to read next
 

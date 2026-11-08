@@ -1,0 +1,40 @@
+{
+  "name": "alpha",
+  "anatomy": { "root": "The root." },
+  "props": {
+    "label": { "type": "string", "description": "Visible text." },
+    "icon": { "type": "node", "description": "Optional mark." },
+    "onPress": { "type": "function", "description": "Called on press." },
+    "onChange": {
+      "type": "function",
+      "tsType": "(value: string) => void",
+      "description": "Called with the next value."
+    },
+    "onSelect": {
+      "type": "function",
+      "params": [{ "name": "value", "type": "string" }],
+      "description": "Called with the selected value."
+    },
+    "kind": {
+      "type": "enum",
+      "values": ["a"],
+      "platforms": ["web"],
+      "description": "Kind of row."
+    }
+  },
+  "states": ["default", "hover"],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-surface",
+        "color": "color-text-primary"
+      },
+      "missing": { "gap": "spacing-sm" }
+    },
+    "variants": {
+      "size": {
+        "md": { "root": { "gap": "spacing-md" } }
+      }
+    }
+  }
+}
