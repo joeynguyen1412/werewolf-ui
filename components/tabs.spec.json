@@ -180,18 +180,11 @@
             "padding": "spacing-2xs",
             "gap": "spacing-2xs"
           },
-          "trigger": {
-            "border-radius": "radius-inner"
-          },
           "indicator": {
             "background-color": "color-background-raised",
             "border-width": "border-width",
             "border-color": "color-border",
-            "box-shadow": "shadow-low",
-            "border-radius": "radius-inner"
-          },
-          "mark": {
-            "border-radius": "radius-inner"
+            "box-shadow": "shadow-low"
           }
         }
       },

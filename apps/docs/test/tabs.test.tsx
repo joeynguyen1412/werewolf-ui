@@ -66,7 +66,7 @@ describe("Tabs markup", () => {
   test("variant and size set on the list reach every trigger", () => {
     const out = renderToStaticMarkup(<Sections variant="segmented" size="xl" />)
     const trigger = classesOf(out, "tabs-trigger")
-    expect(trigger.has("rounded-inner")).toBe(true)
+    expect(trigger.has("rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]")).toBe(true)
     expect(trigger.has("aria-selected:after:bg-background-raised")).toBe(true)
     expect(trigger.has("text-md")).toBe(true)
     expect(trigger.has("aria-selected:after:bg-accent")).toBe(false)
@@ -223,6 +223,8 @@ const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|
 const UNBOUND_ON_PURPOSE: Record<string, string> = {
   "after:h-0.5": "no token sets the thickness of a selection bar; 2px from the numeric size scale",
   "h-0.5": "the indicator's bar, the same 2px as the mark",
+  "rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]": "segmented corner: radius-element less the track's padding and border, concentric at every preset; no token holds it",
+  "after:rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]": "the first-paint segment, the same concentric corner",
   "data-pending:duration-medium": "pending is a prop, not a spec state; the dim keeps duration-medium while the panel fades in faster",
   "data-[orientation=vertical]:h-auto": "a vertical list or bar grows with its tabs instead of one row's height",
   "data-[orientation=vertical]:after:h-auto": "the vertical selection bar runs the tab's height",

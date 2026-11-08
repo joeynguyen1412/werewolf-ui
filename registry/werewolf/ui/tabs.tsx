@@ -80,14 +80,15 @@ const tabsTriggerVariants = cva(
           "data-[orientation=vertical]:after:h-auto data-[orientation=vertical]:after:w-0.5 data-[orientation=vertical]:after:translate-y-0",
           "data-[orientation=vertical]:after:translate-x-px rtl:data-[orientation=vertical]:after:-translate-x-px",
         ],
-        // radius-inner inside the track's radius-element. At round and pill the inner step stops at 6px, so the corners
-        // are not concentric there (close at round; accepted). The raised segment carries a 1px border so it reads on
+        // The segment's corner is the track's radius-element minus the track's padding and border, so the corners stay
+        // concentric at every radius preset; radius-inner stops at 6px and would leave square segments in a pill track.
+        // The raised segment carries a 1px border so it reads on
         // the sunken track in dark, where raised and sunken are close. It is the ::after, behind the label (isolate keeps it above the track), until the indicator takes over.
         // Hover lights the label only: an overlay over the whole segment would flash under the raised mark as it
         // slides in on a click.
         segmented: [
-          "isolate rounded-inner hover:text-text-primary hover:[&_svg]:text-icon-primary",
-          "after:absolute after:inset-0 after:-z-1 after:rounded-inner",
+          "isolate rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] hover:text-text-primary hover:[&_svg]:text-icon-primary",
+          "after:absolute after:inset-0 after:-z-1 after:rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]",
           "aria-selected:after:border aria-selected:after:border-border aria-selected:after:bg-background-raised aria-selected:after:shadow-low in-data-indicator:after:hidden",
         ],
       },
@@ -134,7 +135,7 @@ const tabsIndicatorVariants = cva(
       variant: {
         // Over the list's 1px baseline: -bottom-px puts the bar's lower pixel on the border.
         underline: "-bottom-px h-0.5 bg-accent",
-        segmented: "top-0 rounded-inner border border-border bg-background-raised shadow-low",
+        segmented: "top-0 rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] border border-border bg-background-raised shadow-low",
       },
     },
     defaultVariants: {

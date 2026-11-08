@@ -27,7 +27,7 @@ When one rounded shape sits inside another and the gap between their edges is 8p
 
 With the `default` radius, Werewolf's radius steps are 4px apart (`radius-inner`, `radius-element`, `radius-container`, `radius-page`), so the steps are concentric exactly when the gap is 4px (`p-xs`):
 
-- `radius-inner` inside `radius-element` with a 4px gap (a token in an input). Segmented Tabs are the exception: the track keeps a 2px gap so the segment fits a 28px `sm` track, and the corners are close but not concentric.
+- `radius-inner` inside `radius-element` with a 4px gap (a token in an input). Segmented Tabs are the exception: the track keeps a 2px gap so the segment fits a 28px `sm` track, and the segment's corner is `radius-element` less that gap and the border, so it stays concentric at every preset.
 - `radius-element` inside `radius-container` with a 4px gap (a menu item in a menu).
 
 `radius-inner` never goes above 6px. So with the `round` or `pill` radius, or a px radius above 10px, `radius-inner` inside `radius-element` is not concentric. That is a known exception, and it's accepted. Where the corners must line up exactly, compute the inner radius: `max(outer - gap, 0)`.
