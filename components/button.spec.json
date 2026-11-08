@@ -22,6 +22,7 @@
       "Disabled uses the native disabled attribute, so the button leaves the tab order and ignores clicks.",
       "With asChild (for example a link), use aria-disabled instead of disabled. The disabled styles follow it.",
       "An icon-only button needs an aria-label. With iconOnly the type requires it, so the code does not compile without one.",
+      "On iOS and Android an icon-only button requires accessibilityLabel, the native twin of aria-label, enforced by the generated signature.",
       "Pressed scales the button to scale-pressed. Under prefers-reduced-motion it does not move; the pressed overlay still shows.",
       "The glossy variants keep the face under the label close to the solid: it only turns lighter below 55% of the height, about 0.05 white under the label's lowest line. With an accent near 4.5:1 for white text, check the label's lowest line on the glossy variant.",
       "loading sets aria-busy and aria-disabled. The spinner is decorative. Without loadingText the button keeps its label as the name; with loadingText the name is the visible text. The button is not disabled while loading, so focus does not jump away, and it does not look disabled: colors stay, with the spinner and a progress cursor."
@@ -97,6 +98,16 @@
       "type": "boolean",
       "default": false,
       "description": "Work in progress after a press. A Spinner takes the place of leadingIcon, or sits over the hidden label so the width holds. Sets aria-busy and aria-disabled, drops the click handler and forces type button, so presses and Enter are ignored with no client code; the button keeps focus, stays in the tab order and keeps its colors, with a progress cursor. Not supported with asChild: loading is ignored there, with a warning in development."
+    },
+    "onPress": {
+      "type": "function",
+      "platforms": ["ios", "android"],
+      "description": "Called when the button is pressed. Not called while loading or disabled."
+    },
+    "accessibilityLabel": {
+      "type": "string",
+      "platforms": ["ios", "android"],
+      "description": "The name read by VoiceOver and TalkBack when the button shows only an icon. Required with iconOnly, as aria-label is on web: a Swift String, a Kotlin contentDescription. Without iconOnly the label slot is the name."
     },
     "loadingText": {
       "type": "string",
@@ -389,6 +400,56 @@
         "link": {}
       }
     }
+  },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "justify": "center",
+      "children": [
+        { "part": "icon", "kind": "spinner", "when": "loading" },
+        { "part": "icon", "kind": "slot", "slot": "leadingIcon", "when": "leadingIcon" },
+        { "part": "labels", "kind": "text", "slot": "label" },
+        { "part": "icon", "kind": "slot", "slot": "trailingIcon", "when": "trailingIcon" }
+      ]
+    }
+  },
+  "behavior": {
+    "busy": { "when": "loading", "blocksPress": true, "keepsFocus": true }
+  },
+  "native": {
+    "status": { "ios": "pilot", "android": "pilot" },
+    "deferred": {
+      "variant": ["glossy", "destructive-glossy"],
+      "props": ["asChild", "type"]
+    },
+    "a11y": {
+      "ios": { "traits": ["isButton"], "label": "label", "hint": null },
+      "android": { "role": "Button" }
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfButton(onPress: { save() }) { Text(\"Save\") }",
+        "kotlin": "WerewolfButton(onPress = { save() }) { Text(\"Save\") }"
+      },
+      {
+        "title": "With icon",
+        "swift": "WerewolfButton(variant: .secondary, leadingIcon: Image(systemName: \"plus\"), onPress: { add() }) { Text(\"Add\") }",
+        "kotlin": "WerewolfButton(variant = WerewolfButtonVariant.Secondary, leadingIcon = { Icon(addIcon, contentDescription = null) }, onPress = { add() }) { Text(\"Add\") }"
+      },
+      {
+        "title": "Loading",
+        "swift": "WerewolfButton(loading: saving, loadingText: \"Saving\", onPress: { save() }) { Text(\"Save\") }",
+        "kotlin": "WerewolfButton(loading = saving, loadingText = \"Saving\", onPress = { save() }) { Text(\"Save\") }"
+      },
+      {
+        "title": "Icon only",
+        "swift": "WerewolfButton(iconOnly: true, accessibilityLabel: \"Add item\", onPress: { add() }) { Image(systemName: \"plus\") }",
+        "kotlin": "WerewolfButton(iconOnly = true, accessibilityLabel = \"Add item\", onPress = { add() }) { Icon(addIcon, contentDescription = null) }"
+      }
+    ]
   },
   "guidelines": {
     "do": [
