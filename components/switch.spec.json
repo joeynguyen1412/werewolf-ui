@@ -29,7 +29,7 @@
   },
   "anatomy": {
     "root": "The track: radius-full, control border on the sunken fill; on, the accent fills it to the edge. As wide as size-element-* and as tall as half of it plus the two borders, so it follows touch. Mouse: sm 28 by 16px, md 32 by 18px, lg 36 by 20px, xl 44 by 24px; touch: md 36 by 20px, lg 44 by 24px, xl 48 by 26px.",
-    "thumb": "The thumb: a circle half of spacing-xs (2px) from the inner edge, the inside height minus spacing-xs: 10px (sm), 12px (md), 14px (lg) or 18px (xl) on mouse. It takes the track's icon color: secondary when off, on-accent when on.",
+    "thumb": "The thumb, offset from the inside start edge (padding-inline is that distance): a circle half of spacing-xs (2px) from the inner edge, the inside height minus spacing-xs: 10px (sm), 12px (md), 14px (lg) or 18px (xl) on mouse. It takes the track's icon color: secondary when off, on-accent when on.",
     "hitArea": "Transparent ::before centered on the track, never shorter than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the switch, then the Label and the description, gap-sm. Shared with Checkbox and RadioGroup.",
     "label": "With label: a Label after the switch, level with it on its first line. 12px at sm, 14px at md, lg and xl.",
@@ -45,7 +45,7 @@
         "xl"
       ],
       "default": "md",
-      "description": "Track width from size-element-*, so it follows touch; the label and description step with it (12, 13, 14px, and 14px at xl). md for settings pages and props panels; sm in dense rows and toolbars, such as a table; lg and xl next to Inputs and Buttons of the same size."
+      "description": "Track width from size-element-*, so it follows touch; the label and description step with it (12px at sm, 14px at md, lg and xl). md for settings pages and props panels; sm in dense rows and toolbars, such as a table; lg and xl next to Inputs and Buttons of the same size."
     },
     "label": {
       "type": "node",
@@ -71,7 +71,8 @@
     },
     "onCheckedChange": {
       "type": "function",
-      "description": "Called with true or false when the user toggles it. Apply the change here; there is no Save."
+      "description": "Called with true or false when the user toggles it. Apply the change here; there is no Save.",
+      "params": [{ "name": "checked", "type": "boolean" }]
     },
     "disabled": {
       "type": "boolean",
@@ -111,12 +112,16 @@
         "border-radius": "radius-full",
         "border-width": "border-width",
         "background-color": "color-gray",
+        "height": { "expr": "size-element-${size} / 2 + 2 * border-width" },
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
       "thumb": {
         "background-color": "color-background-raised",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-low",
+        "height": { "expr": "size-element-${size} / 2 - spacing-xs" },
+        "width": { "expr": "size-element-${size} / 2 - spacing-xs" },
+        "padding-inline": { "expr": "spacing-xs / 2" }
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -200,6 +205,9 @@
       "checked": {
         "root": {
           "background-color": "color-accent"
+        },
+        "thumb": {
+          "padding-inline": { "expr": "size-element-${size} / 2 - 2 * border-width + spacing-xs / 2" }
         }
       },
       "checked+hover": {
@@ -229,6 +237,54 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "row",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "start",
+      "children": [
+        {
+          "part": "root",
+          "kind": "box",
+          "axis": "overlay",
+          "children": [{ "part": "thumb", "kind": "shape", "shape": "circle" }]
+        },
+        {
+          "kind": "box",
+          "axis": "vertical",
+          "when": "label",
+          "children": [
+            { "part": "label", "kind": "text", "slot": "label" },
+            { "part": "description", "kind": "text", "slot": "description", "when": "description" }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "toggle": { "prop": "checked", "default": "defaultChecked", "event": "onCheckedChange", "on": "press" }
+  },
+  "native": {
+    "status": { "ios": "pilot", "android": "pilot" },
+    "deferred": { "props": ["name", "value"] },
+    "a11y": {
+      "ios": { "traits": [], "label": "label", "hint": "description" },
+      "android": { "role": "Switch" }
+    },
+    "examples": [
+      {
+        "title": "With a label",
+        "swift": "WerewolfSwitch(checked: enabled, onCheckedChange: { enabled = $0 }, label: Text(\"Email notifications\"))",
+        "kotlin": "WerewolfSwitch(checked = enabled, onCheckedChange = { enabled = it }, label = { Text(\"Email notifications\") })"
+      },
+      {
+        "title": "With a description",
+        "swift": "WerewolfSwitch(checked: enabled, onCheckedChange: { enabled = $0 }, label: Text(\"Weekly digest\"), description: Text(\"A summary every Monday.\"))",
+        "kotlin": "WerewolfSwitch(checked = enabled, onCheckedChange = { enabled = it }, label = { Text(\"Weekly digest\") }, description = { Text(\"A summary every Monday.\") })"
+      }
+    ]
   },
   "guidelines": {
     "do": [

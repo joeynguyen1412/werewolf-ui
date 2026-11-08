@@ -17,7 +17,7 @@
   "anatomy": {
     "root": "The badge surface: size-inline-md (24px) tall, size-inline-sm (20px) for size sm, soft fill, radius-element, compact type.",
     "icon": "Optional Tabler icon before the label, 12px.",
-    "dot": "Optional 6px status dot, data-slot badge-dot, aria-hidden."
+    "dot": "Optional status dot, data-slot badge-dot, aria-hidden. A circle of spacing-2xs * 3 (6px) on the solid of the badge hue; the only solid in a badge. There is no size token for it, so the size is an expression."
   },
   "props": {
     "variant": {
@@ -72,6 +72,11 @@
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",
         "gap": "spacing-xs"
+      },
+      "dot": {
+        "border-radius": "radius-full",
+        "height": { "expr": "spacing-2xs * 3" },
+        "width": { "expr": "spacing-2xs * 3" }
       }
     },
     "variants": {
@@ -97,6 +102,9 @@
           },
           "icon": {
             "color": "color-text-gray"
+          },
+          "dot": {
+            "background-color": "color-gray"
           }
         },
         "accent": {
@@ -106,6 +114,9 @@
           },
           "icon": {
             "color": "color-icon-accent"
+          },
+          "dot": {
+            "background-color": "color-accent"
           }
         },
         "outline": {
@@ -115,6 +126,9 @@
           },
           "icon": {
             "color": "color-icon-primary"
+          },
+          "dot": {
+            "background-color": "color-gray"
           }
         },
         "destructive": {
@@ -124,6 +138,9 @@
           },
           "icon": {
             "color": "color-text-danger"
+          },
+          "dot": {
+            "background-color": "color-danger"
           }
         },
         "success": {
@@ -133,6 +150,9 @@
           },
           "icon": {
             "color": "color-text-success"
+          },
+          "dot": {
+            "background-color": "color-success"
           }
         },
         "warning": {
@@ -142,6 +162,9 @@
           },
           "icon": {
             "color": "color-text-warning"
+          },
+          "dot": {
+            "background-color": "color-warning"
           }
         },
         "info": {
@@ -151,6 +174,9 @@
           },
           "icon": {
             "color": "color-text-info"
+          },
+          "dot": {
+            "background-color": "color-info"
           }
         },
         "red": {
@@ -160,6 +186,9 @@
           },
           "icon": {
             "color": "color-text-red"
+          },
+          "dot": {
+            "background-color": "color-red"
           }
         },
         "orange": {
@@ -169,6 +198,9 @@
           },
           "icon": {
             "color": "color-text-orange"
+          },
+          "dot": {
+            "background-color": "color-orange"
           }
         },
         "yellow": {
@@ -178,6 +210,9 @@
           },
           "icon": {
             "color": "color-text-yellow"
+          },
+          "dot": {
+            "background-color": "color-yellow"
           }
         },
         "green": {
@@ -187,6 +222,9 @@
           },
           "icon": {
             "color": "color-text-green"
+          },
+          "dot": {
+            "background-color": "color-green"
           }
         },
         "teal": {
@@ -196,6 +234,9 @@
           },
           "icon": {
             "color": "color-text-teal"
+          },
+          "dot": {
+            "background-color": "color-teal"
           }
         },
         "blue": {
@@ -205,6 +246,9 @@
           },
           "icon": {
             "color": "color-text-blue"
+          },
+          "dot": {
+            "background-color": "color-blue"
           }
         },
         "purple": {
@@ -214,6 +258,9 @@
           },
           "icon": {
             "color": "color-text-purple"
+          },
+          "dot": {
+            "background-color": "color-purple"
           }
         },
         "pink": {
@@ -223,10 +270,41 @@
           },
           "icon": {
             "color": "color-text-pink"
+          },
+          "dot": {
+            "background-color": "color-pink"
           }
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "justify": "center",
+      "children": [
+        { "part": "dot", "kind": "shape", "shape": "circle", "when": "dot" },
+        { "part": "icon", "kind": "slot", "slot": "icon" },
+        { "kind": "text", "slot": "label" }
+      ]
+    }
+  },
+  "native": {
+    "status": { "ios": "pilot", "android": "pilot" },
+    "examples": [
+      {
+        "title": "Status",
+        "swift": "WerewolfBadge(variant: .success, dot: true) { Text(\"Ready\") }",
+        "kotlin": "WerewolfBadge(variant = WerewolfBadgeVariant.Success, dot = true) { Text(\"Ready\") }"
+      },
+      {
+        "title": "Small",
+        "swift": "WerewolfBadge(size: .sm) { Text(\"New\") }",
+        "kotlin": "WerewolfBadge(size = WerewolfBadgeSize.Sm) { Text(\"New\") }"
+      }
+    ]
   },
   "guidelines": {
     "do": [

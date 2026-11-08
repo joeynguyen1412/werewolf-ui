@@ -384,6 +384,8 @@ describe.each(specs)("$file", ({ file, spec }) => {
 const TEXTLESS_SOLIDS: Record<string, Set<string>> = {
   // The off track of a Switch is color-gray under the raised thumb (DECISIONS 2026-10-20); its label sits beside it.
   switch: new Set(["root"]),
+  // The status dot of a Badge is the only solid in it and holds nothing; the label keeps its soft pair.
+  badge: new Set(["dot"]),
 }
 
 test("no example only lists the values of an enum prop (the Variants section shows them)", () => {

@@ -87,6 +87,35 @@
       "default": false,
       "description": "Sets aria-invalid, which draws the danger border. Pair it with error text in color-text-danger linked through aria-describedby."
     },
+    "value": {
+      "type": "string",
+      "platforms": ["ios", "android"],
+      "description": "The text in the field. Pair it with onValueChange; the field keeps no state of its own."
+    },
+    "onValueChange": {
+      "type": "function",
+      "platforms": ["ios", "android"],
+      "description": "Called with the new text after every edit.",
+      "params": [{ "name": "value", "type": "string" }]
+    },
+    "placeholder": {
+      "type": "string",
+      "platforms": ["ios", "android"],
+      "description": "Hint text shown while the field is empty. On web it is the placeholder attribute."
+    },
+    "keyboard": {
+      "type": "enum",
+      "values": ["default", "email", "number", "phone", "url"],
+      "platforms": ["ios", "android"],
+      "default": "default",
+      "description": "Which on-screen keyboard to open. The native twin of the web type prop, which also picks the keyboard there."
+    },
+    "secure": {
+      "type": "boolean",
+      "platforms": ["ios", "android"],
+      "default": false,
+      "description": "Hides the text as dots, for a password. With showPasswordToggle the toggle switches it."
+    },
     "clearable": {
       "type": "boolean",
       "default": false,
@@ -275,6 +304,61 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "group",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        { "part": "addon", "kind": "text", "slot": "leadingText", "when": "leadingText" },
+        { "part": "groupIcon", "kind": "slot", "slot": "leadingIcon", "when": "leadingIcon" },
+        { "part": "root", "kind": "field" },
+        { "part": "groupIcon", "kind": "spinner", "when": "loading" },
+        { "part": "groupButton", "kind": "box", "when": "clearable" },
+        { "part": "groupButton", "kind": "box", "when": "showPasswordToggle" },
+        { "part": "groupIcon", "kind": "slot", "slot": "trailingIcon", "when": "trailingIcon" },
+        { "part": "addon", "kind": "text", "slot": "trailingText", "when": "trailingText" }
+      ]
+    }
+  },
+  "behavior": {
+    "busy": { "when": "loading" },
+    "clear": { "when": "clearable", "part": "groupButton" },
+    "reveal": { "when": "showPasswordToggle", "prop": "secure" }
+  },
+  "native": {
+    "status": { "ios": "pilot", "android": "pilot" },
+    "deferred": {
+      "props": ["type"],
+      "components": ["InputGroup", "InputGroupButton", "InputGroupAddon"]
+    },
+    "a11y": {
+      "ios": { "traits": [], "label": null, "hint": null }
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfInput(value: name, onValueChange: { name = $0 }, placeholder: \"Name\")",
+        "kotlin": "WerewolfInput(value = name, onValueChange = { name = it }, placeholder = \"Name\")"
+      },
+      {
+        "title": "Clearable search",
+        "swift": "WerewolfInput(value: query, onValueChange: { query = $0 }, placeholder: \"Search\", leadingIcon: Image(systemName: \"magnifyingglass\"), clearable: true)",
+        "kotlin": "WerewolfInput(value = query, onValueChange = { query = it }, placeholder = \"Search\", leadingIcon = { Icon(searchIcon, contentDescription = null) }, clearable = true)"
+      },
+      {
+        "title": "Password",
+        "swift": "WerewolfInput(value: password, onValueChange: { password = $0 }, placeholder: \"Password\", secure: true, showPasswordToggle: true)",
+        "kotlin": "WerewolfInput(value = password, onValueChange = { password = it }, placeholder = \"Password\", secure = true, showPasswordToggle = true)"
+      },
+      {
+        "title": "Email keyboard",
+        "swift": "WerewolfInput(value: email, onValueChange: { email = $0 }, placeholder: \"you@example.com\", keyboard: .email)",
+        "kotlin": "WerewolfInput(value = email, onValueChange = { email = it }, placeholder = \"you@example.com\", keyboard = WerewolfKeyboard.Email)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

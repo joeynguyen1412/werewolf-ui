@@ -1,4 +1,5 @@
 import { WerewolfError } from './errors.mjs';
+import { parse } from './native/expr.mjs';
 
 const requireAsset = (condition, message) => {
   if (!condition) throw new WerewolfError('WW_ASSETS', message);
@@ -8,9 +9,32 @@ const object = value => value !== null && typeof value === 'object' && !Array.is
 const relativePath = value => typeof value === 'string' && value.length > 0 &&
   !/[\\:\0]/.test(value) && !value.startsWith('/') && !value.split('/').some(part => part === '..' || part === '');
 
+function exprTokens(node, found = []) {
+  if (node.type === 'token') found.push(node.raw);
+  if (node.arg) exprTokens(node.arg, found);
+  if (node.left) exprTokens(node.left, found);
+  if (node.right) exprTokens(node.right, found);
+  return found;
+}
+
+function checkExpr(source, names) {
+  requireAsset(typeof source === 'string', 'An expression binding must be a string.');
+  let ast;
+  try { ast = parse(source); } catch (cause) { throw new WerewolfError('WW_ASSETS', `Invalid expression binding: ${source}`, { cause }); }
+  for (const raw of exprTokens(ast)) {
+    if (raw.includes('${')) continue;
+    requireAsset(names.has(raw), `Unknown public token binding: ${raw}`);
+  }
+}
+
 function checkBindings(bindings, names) {
   if (typeof bindings === 'string') {
     requireAsset(names.has(bindings), `Unknown public token binding: ${bindings}`);
+    return;
+  }
+  if (object(bindings) && Object.hasOwn(bindings, 'expr')) {
+    requireAsset(Object.keys(bindings).length === 1, 'An expression binding holds only expr.');
+    checkExpr(bindings.expr, names);
     return;
   }
   requireAsset(object(bindings) || Array.isArray(bindings), 'Token bindings must contain public token names.');

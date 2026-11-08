@@ -13,6 +13,8 @@
     "leadingIcon": "Icon Tabler trước label. Đây là cách đặt icon vào nút: loading đổi nó thành spinner. Truyền size 16 ở sm, md và lg, 20 ở xl, và aria-hidden.",
     "trailingIcon": "Icon Tabler sau label, chẳng hạn mũi tên cho bước tiếp theo. Cùng quy tắc size với leadingIcon.",
     "loading": "Đang xử lý sau khi bấm. Spinner thế chỗ leadingIcon, hoặc nằm trên label đã ẩn để giữ chiều rộng. Đặt aria-busy và aria-disabled, bỏ click handler và ép type button, nên lượt bấm và Enter bị bỏ qua mà không cần code client; nút giữ focus, vẫn trong thứ tự tab và giữ màu, với con trỏ progress. Không hỗ trợ asChild: loading bị bỏ qua, có cảnh báo khi phát triển.",
+    "onPress": "Được gọi khi nhấn button. Không được gọi khi đang loading hoặc disabled.",
+    "accessibilityLabel": "Tên mà VoiceOver và TalkBack đọc khi button chỉ có icon. Bắt buộc với iconOnly, như aria-label trên web: một String trong Swift, một contentDescription trong Kotlin. Không có iconOnly thì slot label là tên.",
     "loadingText": "Label khi đang tải, chẳng hạn Saving. Nó cross-fade với label ngay tại chỗ, spinner đến cùng nó, và chiều rộng của nút theo cùng một nhịp; khi đang tải nó là tên accessible. Không có nó, label và tên giữ nguyên, dưới spinner."
   },
   "slots": {
@@ -65,6 +67,7 @@
       "Disabled dùng thuộc tính disabled native, nên button rời thứ tự tab và bỏ qua các cú nhấn.",
       "Với asChild (ví dụ một link), dùng aria-disabled thay cho disabled. Các style disabled đi theo nó.",
       "Button chỉ có icon cần một aria-label. Với iconOnly, type bắt buộc nó, nên code không biên dịch nếu thiếu.",
+      "Trên iOS và Android, button chỉ có icon bắt buộc có accessibilityLabel, bản native của aria-label, được chữ ký đã sinh ra bắt buộc.",
       "Pressed co button về scale-pressed. Dưới prefers-reduced-motion nó không di chuyển; overlay pressed vẫn hiện.",
       "Các variant glossy giữ phần mặt dưới nhãn gần như màu solid: mặt chỉ sáng dần từ 55% chiều cao trở xuống, khoảng 0.05 trắng dưới dòng thấp nhất của nhãn. Với accent sát ngưỡng 4.5:1 cho chữ trắng, hãy kiểm tra dòng thấp nhất của nhãn trên variant glossy.",
       "loading đặt aria-busy và aria-disabled. Spinner chỉ để trang trí. Không có loadingText, nút giữ label làm tên; có loadingText thì tên là chữ hiển thị. Nút không bị disabled khi đang tải, nên focus không nhảy đi, và không trông như disabled: giữ màu, có spinner và con trỏ progress."

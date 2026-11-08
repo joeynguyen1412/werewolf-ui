@@ -105,9 +105,10 @@ describe("Badge", () => {
 describe("Badge matches components/badge.spec.json", () => {
   for (const variant of variants) {
     test(`variant=${variant} applies every bound token`, () => {
-      const classes = new Set(badgeVariants({ variant }).split(/\s+/))
+      const root = new Set(badgeVariants({ variant }).split(/\s+/))
+      const dot = new Set(html(<Badge variant={variant} dot>x</Badge>).match(/data-slot="badge-dot"[^>]*class="([^"]*)"/)?.[1].split(" "))
       const missing = bindingsFor(badgeSpec, { variant })
-        .filter((b) => !classes.has(b.className))
+        .filter((b) => !(b.part === "dot" ? dot : root).has(b.className))
         .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
       expect(missing).toEqual([])
     })
@@ -115,9 +116,23 @@ describe("Badge matches components/badge.spec.json", () => {
 
   test.each(["sm", "md"] as const)("size=%s applies every bound token", (size) => {
     const classes = new Set(badgeVariants({ size }).split(/\s+/))
-    const rows = bindingsFor(badgeSpec, { size })
+    const rows = bindingsFor(badgeSpec, { size }).filter((b) => b.part !== "dot")
     expect(rows.some((b) => b.property === "height")).toBe(true)
     expect(rows.filter((b) => !classes.has(b.className)).map((b) => b.className)).toEqual([])
+  })
+
+  test("the status dot is bound: a circle in the solid of the badge's hue, with a size expression and no size token", () => {
+    const dotRows = (variant: string) => bindingsFor(badgeSpec, { variant }).filter((b) => b.part === "dot")
+    for (const variant of variants) {
+      const fills = dotRows(variant).filter((b) => b.property === "background-color")
+      expect(fills, variant).toHaveLength(1)
+      const rendered = html(<Badge variant={variant} dot>x</Badge>).match(/data-slot="badge-dot"[^>]*class="([^"]*)"/)?.[1].split(" ") ?? []
+      expect(rendered, variant).toContain(fills[0].className)
+    }
+    expect(dotRows("default").some((b) => b.property === "border-radius" && b.className === "rounded-full")).toBe(true)
+    const base = badgeSpec.tokens.base.dot as Record<string, unknown>
+    expect(base.width).toEqual(base.height)
+    expect(typeof (base.width as { expr: string }).expr).toBe("string")
   })
 
   test("no variant leaks another variant's fill", () => {
