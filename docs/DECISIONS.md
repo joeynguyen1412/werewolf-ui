@@ -1923,6 +1923,12 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The Segmented Tabs change from #321 stays; only its icon examples go back to Tabler names.
 - A later return to IconMCP is a new decision here, after the gaps that blocked it are named.
 
+## 2026-11-08: Segmented Tabs corners follow the track radius (Joey 2026-11-08; pending review)
+
+- Joey reported square segments in a pill track: `radius-inner` stops at 6px while a pill `radius-element` is 9999px.
+- The segment's corner (indicator and first-paint mark) is now `radius-element` less the track's `spacing-2xs` padding and `border-width`, a `calc` of the three tokens like Card's media corner. Corners are concentric at every preset: 1, 5 and 9px at sharp, default and round, a full pill at pill.
+- Supersedes the `radius-inner` corner in the 2026-11-07 tight inset entry. No new token.
+
 ## 2026-11-08: Toast positions, centered content and button previews
 
 - Requested by Joey. `Toaster` takes `position` (`bottom-right` default, plus `bottom-left`, `bottom-center`, `top-right`, `top-left`, `top-center`); a `toast({ position })` call can pick another, which adds a stack there while it has toasts. Stacks hang away from their edge, and a swipe dismisses toward the nearest side (sideways in a corner, toward the edge at the center).
