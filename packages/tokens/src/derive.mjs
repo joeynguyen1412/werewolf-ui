@@ -180,7 +180,6 @@ export function deriveShadows(mode) {
   return Object.fromEntries(Object.entries(SHADOW_DROP[mode]).map(([level, d]) => [level, edge.length ? [d, ...edge] : d]));
 }
 
-// Wrap plain values as DTCG tokens under `_derived`.
 export function derivedTokens(seed, mode) {
   const typeOf = (path, v) => {
     if (path[0] === 'shadow') return 'shadow';

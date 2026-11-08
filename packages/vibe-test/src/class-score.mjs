@@ -39,7 +39,7 @@ export function markup(code) {
 const base = (c) => !c.includes(':');
 
 /**
- * variant: { valid(cls) -> bool, solids: { 'bg-red': ['text-text-on-red'], ... }, textColors: [...] }
+ * Variant shape: { valid(cls) -> bool, solids: { 'bg-red': ['text-text-on-red'], ... }, textColors: [...] }
  * Counts are per answer over unique classes, except textOnSolid (one per solid element with text in it).
  */
 export function scoreClassAnswer(answer, variant, { promptId } = {}) {

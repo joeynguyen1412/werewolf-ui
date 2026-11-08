@@ -14,7 +14,6 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/werewo
 // value is always a lowercase 6-digit hex string.
 // Color math is written out here (HSV and hex), so the component adds no color package to the project.
 
-// --- Color math -----------------------------------------------------------------------------------------------
 
 type Hsv = { h: number; s: number; v: number }
 
@@ -72,7 +71,6 @@ const areaBackground = (h: number) => {
 }
 const hueBackground = `${linear}(to right, ${[0, 60, 120, 180, 240, 300, 360].map((h) => pureHue(h % 360)).join(", ")})`
 
-// --- Classes --------------------------------------------------------------------------------------------------
 
 // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
 const colorPickerTriggerClassName = [
@@ -152,7 +150,6 @@ const colorPickerPresetClassName = [
   "outline-hidden focus-visible:focus-ring aria-pressed:ring-2 aria-pressed:ring-accent",
 ].join(" ")
 
-// --- State ----------------------------------------------------------------------------------------------------
 
 type Axis = "saturation" | "brightness"
 
@@ -253,7 +250,6 @@ function useIsDesktop() {
   )
 }
 
-// --- Parts ----------------------------------------------------------------------------------------------------
 
 function Swatch({ color, size, className }: { color: string; size: ColorPickerSize; className?: string }) {
   return (
@@ -518,7 +514,6 @@ function ColorPickerSwatches() {
   )
 }
 
-// --- Root -----------------------------------------------------------------------------------------------------
 
 // What the color is for, by aria-label or by the id of a visible label. One of the two is required.
 type ColorPickerName =

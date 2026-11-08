@@ -59,7 +59,7 @@ export function classAgentMessages(list, prompt, rules) {
   ];
 }
 
-// Writes copy-paste kits so a round can run by hand in any chat app when no API is configured.
+// A round can run by hand in any chat app from these copy-paste kits when no API is configured.
 export function writeKits(outDir, variants) {
   for (const [id, tokens] of Object.entries(variants)) {
     const dir = path.join(outDir, 'kits', id);

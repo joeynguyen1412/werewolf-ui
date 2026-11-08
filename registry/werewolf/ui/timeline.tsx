@@ -266,7 +266,7 @@ function TimelineItem({
               ))}
           </div>
         )}
-        {/* Read after the title and time, and present even when there is no title. */}
+        {/* Placed after the title and time; present even when there is no title. */}
         {status !== "default" && (
           <span data-slot="timeline-status" className="sr-only">
             {labels[status]}
