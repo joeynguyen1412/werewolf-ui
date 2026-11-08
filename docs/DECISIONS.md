@@ -1959,3 +1959,10 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
   - Shadows: native approximations accepted.
   - Native-only props: in the shared spec with `platforms`.
 - No code, dependency, token, seed, threshold or component API change in this entry; the inline size tokens come with their own PR.
+
+## 2026-11-09: Native pilot spec details (Joey delegated, 2026-11-09; pending review)
+
+- Joey asked the coordinating session to settle three details found while making the pilot specs native-ready.
+- Badge dot: the 6px dot stays an expression, `spacing-2xs * 3`, for the pilot. No new token until a second component needs a status dot; then a `size-dot` token is proposed here.
+- Switch thumb position: a new binding key, `offset-inline-start` with role `offset` (SwiftUI `.offset(x:)`, Compose `Modifier.offset(x =)`, mirrored for right to left), replaces the borrowed `padding-inline` on the thumb. The key is internal spec vocabulary, not a public token.
+- Switch structure: the outermost node is the label `row`, with the track as `root` inside it; without a label the row is only the track. Kept as built.

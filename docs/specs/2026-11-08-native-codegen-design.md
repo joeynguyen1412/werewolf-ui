@@ -312,6 +312,7 @@ Audit of `registry/werewolf/ui/*.tsx` (numeric `h-*`, `min-h-*` and padded heigh
 | `overlay` | helper: composite the overlay over the clipped fill | helper: `drawWithContent` over the clipped fill |
 | `scale` | `.scaleEffect(pressed ? s : 1)` | `Modifier.graphicsLayer { scaleX = s; scaleY = s }` |
 | `opacity` | `.opacity(v)` | `Modifier.alpha(v)` |
+| `offset` | `.offset(x:)`, mirrored for right to left | `Modifier.offset(x =)`, mirrored for right to left |
 | `margin` | skipped (only BottomNav binds it, web layout offset) | skipped |
 | `focusRing` | helper: offset opaque gap plus colored stroke | helper: same, drawn outside the bounds |
 | `motion` | `.animation(.timingCurve(...), value:)` | `animateColorAsState(tween(ms, CubicBezierEasing(...)))` |
