@@ -89,7 +89,7 @@ describe("Badge", () => {
 
   test("icon size is 12px (size-3)", () => {
     const icon = badgeVariants().split(/\s+/).filter((c) => c.startsWith("[&_svg:not"))
-    expect(icon).toEqual(["[&_svg:not([class*='size-'])]:size-3"])
+    expect(icon).toEqual(["[&_svg:not([class*='size-'])]:size-icon-sm"])
   })
 
   test("is 24px tall (h-inline-md) with the label centered, not padded to height", () => {

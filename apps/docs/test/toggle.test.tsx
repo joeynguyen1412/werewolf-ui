@@ -65,10 +65,10 @@ describe("Toggle markup and styles", () => {
   })
 
   test("icons follow control size: 16px in sm, md and lg, 20px in xl", () => {
-    expect(toggleVariants({ size: "sm" })).toContain("[&_svg:not([class*='size-'])]:size-4")
-    expect(toggleVariants({ size: "md" })).toContain("[&_svg:not([class*='size-'])]:size-4")
-    expect(toggleVariants({ size: "lg" })).toContain("[&_svg:not([class*='size-'])]:size-4")
-    expect(toggleVariants({ size: "xl" })).toContain("[&_svg:not([class*='size-'])]:size-5")
+    expect(toggleVariants({ size: "sm" })).toContain("[&_svg:not([class*='size-'])]:size-icon-md")
+    expect(toggleVariants({ size: "md" })).toContain("[&_svg:not([class*='size-'])]:size-icon-md")
+    expect(toggleVariants({ size: "lg" })).toContain("[&_svg:not([class*='size-'])]:size-icon-md")
+    expect(toggleVariants({ size: "xl" })).toContain("[&_svg:not([class*='size-'])]:size-icon-lg")
   })
 })
 

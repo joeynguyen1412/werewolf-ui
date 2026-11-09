@@ -706,6 +706,23 @@
         "$description": "24px. Badge md, the reaction pill, the Input group button."
       }
     },
+    "icon": {
+      "sm": {
+        "$type": "dimension",
+        "$value": "{_derived.size.icon-sm}",
+        "$description": "12px. Badge and Token icons, Avatar xs and sm icons."
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": "{_derived.size.icon-md}",
+        "$description": "16px. Icons in sm, md and lg controls, inputs, selects, menu items."
+      },
+      "lg": {
+        "$type": "dimension",
+        "$value": "{_derived.size.icon-lg}",
+        "$description": "20px. Icons in xl controls and navigation."
+      }
+    },
     "panel": {
       "sidebar": {
         "$type": "dimension",

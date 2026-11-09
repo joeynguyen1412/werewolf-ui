@@ -29,7 +29,7 @@ const alertDialogMediaClassName = cn(
   "rounded-full",
   "bg-background-danger text-text-danger",
   "[&_svg]:pointer-events-none",
-  "[&_svg]:size-5 [&_svg]:shrink-0"
+  "[&_svg]:size-icon-lg [&_svg]:shrink-0"
 )
 
 function AlertDialog({ ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Root>) {

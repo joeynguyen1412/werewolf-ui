@@ -52,6 +52,12 @@ test('inline sizes are named by step and shared by both modes', () => {
   for (const [name, value] of inline) assert.equal(theme.light[name], value);
 });
 
+test('icon sizes are named by step and shared by both modes', () => {
+  const icon = Object.entries(theme.dark).filter(([name]) => name.startsWith('size-icon-'));
+  assert.deepEqual(icon, [['size-icon-sm', '12px'], ['size-icon-md', '16px'], ['size-icon-lg', '20px']]);
+  for (const [name, value] of icon) assert.equal(theme.light[name], value);
+});
+
 test('material levels use distinct blur and saturation values', () => {
   for (const [level, blur, saturation] of [['thin', 8, 1.6], ['thick', 16, 1.8], ['refract', 20, 2], ['clear', 6, 2]]) {
     assert.equal(theme.dark[`blur-material-${level}`], `${blur}px`);

@@ -112,7 +112,7 @@ describe("Timeline", () => {
     for (const size of ["sm", "md", "lg"] as const) {
       const root = dom(<Timeline size={size}><TimelineItem icon={<svg />} title="A" /><TimelineItem title="B" /></Timeline>)
       expect(slot(root, "timeline-connector")!.className).toContain("border-border-strong")
-      expect(slot(root, "timeline-marker")!.innerHTML).toContain("[&amp;_svg]:size-4")
+      expect(slot(root, "timeline-marker")!.innerHTML).toContain("[&amp;_svg]:size-icon-md")
     }
   })
 

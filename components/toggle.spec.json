@@ -119,6 +119,10 @@
             "font-size": "font-size-sm",
             "gap": "spacing-xs",
             "padding-inline": "spacing-md"
+          },
+          "icon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
           }
         },
         "md": {
@@ -127,6 +131,10 @@
             "font-size": "font-size-sm",
             "gap": "spacing-sm",
             "padding-inline": "spacing-md"
+          },
+          "icon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
           }
         },
         "lg": {
@@ -135,6 +143,10 @@
             "font-size": "font-size-sm",
             "gap": "spacing-sm",
             "padding-inline": "spacing-lg"
+          },
+          "icon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
           }
         },
         "xl": {
@@ -143,6 +155,10 @@
             "font-size": "font-size-md",
             "gap": "spacing-sm",
             "padding-inline": "spacing-xl"
+          },
+          "icon": {
+            "height": "size-icon-lg",
+            "width": "size-icon-lg"
           }
         }
       }

@@ -1,18 +1,31 @@
 import fs from "node:fs"
+import os from "node:os"
 import path from "node:path"
 import { beforeAll, expect, test } from "vitest"
 import { renderToStaticMarkup } from "react-dom/server"
-import { build } from "@werewolf-ui/tokens/build"
 
 import { groupTokens, TOKEN_SECTIONS, tokenSection } from "@/lib/token-groups"
 import TokensPage from "@/app/[lang]/(docs)/docs/tokens/page"
-import { buildTokens, repoRoot } from "./helpers/tokens"
+import { buildTokens, ensureBuiltTokens, repoRoot } from "./helpers/tokens"
 
 let names: string[] = []
 beforeAll(async () => {
   names = (await buildTokens()).names
-  // The page reads built token JSON; CI runs tests before build:tokens.
-  if (!fs.existsSync(path.join(repoRoot, "dist/tokens/json/dark.json"))) await build({ out: path.join(repoRoot, "dist/tokens") })
+  // The page reads built token JSON, and the hooks run tests without build:tokens, so a stale dist is rebuilt here.
+  await ensureBuiltTokens(path.join(repoRoot, "dist/tokens"), names)
+}, 60_000)
+
+test("a built token folder that lacks a token is rebuilt, a current one is left alone", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "ww-dist-"))
+  expect(await ensureBuiltTokens(dir, names)).toBe(true)
+  expect(await ensureBuiltTokens(dir, names)).toBe(false)
+  const file = path.join(dir, "json/dark.json")
+  const stale = JSON.parse(fs.readFileSync(file, "utf8"))
+  delete stale.tokens["size-icon-sm"]
+  fs.writeFileSync(file, JSON.stringify(stale))
+  expect(await ensureBuiltTokens(dir, names)).toBe(true)
+  expect(JSON.parse(fs.readFileSync(file, "utf8")).tokens["size-icon-sm"]).toBe("12px")
+  fs.rmSync(dir, { recursive: true, force: true })
 }, 60_000)
 
 test("every built token has exactly one home: a Tokens page section or the Colors page", () => {
@@ -54,4 +67,21 @@ test("the Tokens page shows every token in its own section and has no catch-all 
       expect(sections.get(section), `${token} in ${section}`).toMatch(new RegExp(`data-slot="token"[^>]*>(?:<span[^>]*></span>)?${token}<`))
     }
   }
+})
+
+test("the Size section shows each icon token with an icon of its size and explains the three steps", async () => {
+  const markup = renderToStaticMarkup(await TokensPage({ params: Promise.resolve({ lang: "en" }) }))
+  const size = markup.split(/<h2[^>]*>/).find((chunk) => chunk.startsWith("Size"))!
+  for (const step of ["sm", "md", "lg"]) {
+    const row = size.split("<div class=\"flex items-center gap-lg\">").find((chunk) => chunk.includes(`>size-icon-${step}<`))!
+    expect(row, step).toBeTruthy()
+    expect(row, step).toContain("<svg")
+    expect(row, step).toContain(`width:var(--size-icon-${step})`)
+    expect(row, step).toContain(`height:var(--size-icon-${step})`)
+    expect(row, step).not.toContain("w-16")
+  }
+  expect(size).toContain("Icon sizes")
+  expect(size).toContain("size-icon-md 16px")
+  const vi = renderToStaticMarkup(await TokensPage({ params: Promise.resolve({ lang: "vi" }) }))
+  expect(vi).toContain("Cỡ icon")
 })

@@ -529,11 +529,13 @@ The docs and registry use Tabler Icons (MIT), but the system has no icon depende
 
 Do not change the `stroke` width; pick a different icon instead.
 
-| Where | Icon size |
-| --- | --- |
-| Badges (next to `font-size-xs` text) | 12px |
-| Inputs, selects, `sm`, `md` and `lg` controls, menu items | 16px |
-| `xl` controls (inputs and selects too), navigation (sidebar, tab bar) | 20px |
+| Where | Icon size | Token |
+| --- | --- | --- |
+| Badges (next to `font-size-xs` text) | 12px | `size-icon-sm` |
+| Inputs, selects, `sm`, `md` and `lg` controls, menu items | 16px | `size-icon-md` |
+| `xl` controls (inputs and selects too), navigation (sidebar, tab bar) | 20px | `size-icon-lg` |
+
+The three icon sizes are public tokens (Joey, 2026-11-09; pending review), shared by both modes and the same on touch: the icon does not grow, its target does. Classes: `size-icon-*`, `h-icon-*` and `w-icon-*`. A component that sizes the icons inside it by CSS uses `[&_svg:not([class*='size-'])]:size-icon-md`, so an icon with its own `size-*` class keeps it. The numeric `size` prop below equals the token (12, 16, 20). Specs bind icon parts to the tokens, and the Swift and Kotlin files carry them with the other sizes.
 
 Always pass `size` on every icon; do not rely on the default width and height, which follow the font size. Import the `Icon`-prefixed names (`IconHome`) from `@tabler/icons-react`, which works in both Server and client components. Color comes from `color-icon-*` (or `color-text-<hue>` for hue icons, `color-icon-on-*` on solids). Any other size (empty states, illustrations) needs a design decision and must be a multiple of 4px.
 

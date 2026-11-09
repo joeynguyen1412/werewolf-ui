@@ -39,7 +39,7 @@ const dropdownMenuItemDestructiveClassName = "text-text-danger [&_svg]:text-text
 const dropdownMenuInsetClassName = "ps-2xl"
 
 // The check or dot of a checkbox or radio item, in the 16px slot before the label.
-const dropdownMenuIndicatorClassName = "pointer-events-none absolute start-sm flex size-4 items-center justify-center text-icon-primary"
+const dropdownMenuIndicatorClassName = "pointer-events-none absolute start-sm flex size-icon-md items-center justify-center text-icon-primary"
 
 // A 6px dot in the indicator's color, like RadioGroup's.
 const dropdownMenuRadioDotClassName = "size-1.5 rounded-full bg-current"

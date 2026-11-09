@@ -108,7 +108,9 @@
         "gap": "spacing-xs"
       },
       "icon": {
-        "color": "color-icon-secondary"
+        "color": "color-icon-secondary",
+        "height": "size-icon-md",
+        "width": "size-icon-md"
       },
       "marker": {
         "font-size": "font-size-xs",

@@ -78,6 +78,10 @@
         "border-radius": "radius-full",
         "height": { "expr": "spacing-2xs * 3" },
         "width": { "expr": "spacing-2xs * 3" }
+      },
+      "icon": {
+        "height": "size-icon-sm",
+        "width": "size-icon-sm"
       }
     },
     "variants": {

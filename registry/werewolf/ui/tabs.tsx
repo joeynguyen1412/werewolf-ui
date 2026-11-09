@@ -96,10 +96,10 @@ const tabsTriggerVariants = cva(
       // xl), padding one step tighter than Button. Icon sizes must match the size prop passed to the icon
       // (DESIGN.md 9.1), because CSS width and height override the icon's own attributes.
       size: {
-        sm: "gap-xs px-sm text-sm [&_svg:not([class*='size-'])]:size-4 data-[orientation=vertical]:h-element-sm",
-        md: "gap-sm px-sm text-sm [&_svg:not([class*='size-'])]:size-4 data-[orientation=vertical]:h-element-md",
-        lg: "gap-sm px-md text-sm [&_svg:not([class*='size-'])]:size-4 data-[orientation=vertical]:h-element-lg",
-        xl: "gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-5 data-[orientation=vertical]:h-element-xl",
+        sm: "gap-xs px-sm text-sm [&_svg:not([class*='size-'])]:size-icon-md data-[orientation=vertical]:h-element-sm",
+        md: "gap-sm px-sm text-sm [&_svg:not([class*='size-'])]:size-icon-md data-[orientation=vertical]:h-element-md",
+        lg: "gap-sm px-md text-sm [&_svg:not([class*='size-'])]:size-icon-md data-[orientation=vertical]:h-element-lg",
+        xl: "gap-sm px-lg text-md [&_svg:not([class*='size-'])]:size-icon-lg data-[orientation=vertical]:h-element-xl",
       },
       // Square: as wide as the list makes it tall, the icon centered.
       iconOnly: {

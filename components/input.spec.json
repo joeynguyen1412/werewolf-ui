@@ -217,6 +217,10 @@
           },
           "addon": {
             "padding-inline": "spacing-sm"
+          },
+          "groupIcon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
           }
         },
         "md": {
@@ -231,6 +235,10 @@
           },
           "addon": {
             "padding-inline": "spacing-sm"
+          },
+          "groupIcon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
           }
         },
         "lg": {
@@ -245,6 +253,10 @@
           },
           "addon": {
             "padding-inline": "spacing-md"
+          },
+          "groupIcon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
           }
         },
         "xl": {
@@ -259,6 +271,10 @@
           },
           "addon": {
             "padding-inline": "spacing-lg"
+          },
+          "groupIcon": {
+            "height": "size-icon-lg",
+            "width": "size-icon-lg"
           }
         }
       }

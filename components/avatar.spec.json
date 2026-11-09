@@ -129,21 +129,37 @@
         "xs": {
           "root": {
             "font-size": "font-size-xs"
+          },
+          "icon": {
+            "height": "size-icon-sm",
+            "width": "size-icon-sm"
           }
         },
         "sm": {
           "root": {
             "font-size": "font-size-xs"
+          },
+          "icon": {
+            "height": "size-icon-sm",
+            "width": "size-icon-sm"
           }
         },
         "md": {
           "root": {
             "font-size": "font-size-sm"
+          },
+          "icon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
           }
         },
         "lg": {
           "root": {
             "font-size": "font-size-md"
+          },
+          "icon": {
+            "height": "size-icon-lg",
+            "width": "size-icon-lg"
           }
         },
         "xl": {

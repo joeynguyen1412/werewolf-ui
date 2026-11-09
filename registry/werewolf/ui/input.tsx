@@ -53,10 +53,10 @@ const inputGroupVariants = cva(
       // Icon sizes must match the size prop passed to the icon (DESIGN.md 9.1), because CSS width and
       // height override the icon's own attributes: 16px up to lg, 20px in xl. Gaps follow Button.
       size: {
-        sm: "h-element-sm gap-xs px-md [&_svg:not([class*='size-'])]:size-4",
-        md: "h-element-md gap-sm px-md [&_svg:not([class*='size-'])]:size-4",
-        lg: "h-element-lg gap-sm px-md [&_svg:not([class*='size-'])]:size-4",
-        xl: "h-element-xl gap-sm px-lg [&_svg:not([class*='size-'])]:size-5",
+        sm: "h-element-sm gap-xs px-md [&_svg:not([class*='size-'])]:size-icon-md",
+        md: "h-element-md gap-sm px-md [&_svg:not([class*='size-'])]:size-icon-md",
+        lg: "h-element-lg gap-sm px-md [&_svg:not([class*='size-'])]:size-icon-md",
+        xl: "h-element-xl gap-sm px-lg [&_svg:not([class*='size-'])]:size-icon-lg",
       },
     },
     defaultVariants: {

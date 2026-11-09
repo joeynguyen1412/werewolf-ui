@@ -9,7 +9,7 @@ const badgeCva = cva(
   [
     "inline-flex shrink-0 items-center justify-center whitespace-nowrap",
     "rounded-element border border-transparent font-sans text-xs font-medium",
-    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-sm",
   ],
   {
     variants: {

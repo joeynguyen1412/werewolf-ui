@@ -98,6 +98,10 @@
       "hitArea": {
         "min-height": "size-target-min",
         "min-width": "size-target-min"
+      },
+      "icon": {
+        "height": "size-icon-sm",
+        "width": "size-icon-sm"
       }
     },
     "states": {
