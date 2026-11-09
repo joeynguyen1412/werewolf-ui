@@ -9,7 +9,7 @@ const tokensRoot = new URL('../../../tokens/', import.meta.url);
 const readJson = async (url) => JSON.parse(await fs.readFile(url, 'utf8'));
 
 const PLATFORMS = {
-  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons'] },
+  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinner'] },
   android: { dir: 'android', ext: '.kt', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons'] },
 };
 
@@ -138,6 +138,21 @@ test('SwiftUI icons: SF Symbol defaults, every glyph replaceable, delivered thro
   assert.match(code, /struct WerewolfIcons/);
   assert.match(code, /EnvironmentKey/);
   assert.match(code, /var werewolfIcons: WerewolfIcons/);
+});
+
+test('SwiftUI spinner: a trimmed arc in the foreground style that turns once per loop and holds still under reduced motion', () => {
+  const code = sources.ios.WerewolfSpinner;
+  assert.match(code, /public struct WerewolfSpinner: View/);
+  assert.match(code, /public init\(size: CGFloat\)/);
+  assert.match(code, /\.trim\(from: 0, to: /);
+  assert.match(code, /\.stroke\(style: StrokeStyle\(lineWidth: /);
+  assert.match(code, /lineCap: \.round/);
+  assert.match(code, /WerewolfMotion\(\)/);
+  assert.match(code, /motion\.reduced/);
+  assert.match(code, /theme\.durationLoop/);
+  assert.match(code, /\.linear\(duration: [^)]*\)\.repeatForever\(autoreverses: false\)/);
+  assert.match(code, /\.accessibilityHidden\(true\)/);
+  assert.doesNotMatch(code, /ProgressView/);
 });
 
 test('Compose runtime exposes the public API the generated components use', () => {
