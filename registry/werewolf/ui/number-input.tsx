@@ -274,6 +274,7 @@ function NumberInput({
   const didRepeatRef = React.useRef(false)
   const [scrubbing, setScrubbing] = React.useState(false)
   const scrubBagRef = React.useRef<ScrubBag | null>(null)
+  const suppressBlurCommitRef = React.useRef(false)
   const releaseScrubRef = React.useRef<(revert: boolean) => void>(() => {})
 
   if (min !== undefined && max !== undefined && max <= min) {
@@ -470,6 +471,8 @@ function NumberInput({
     document.removeEventListener("keydown", bag.key, true)
     document.body.style.cursor = bag.session.cursor
     document.body.style.userSelect = bag.session.userSelect
+    suppressBlurCommitRef.current = false
+    if (inputRef.current) inputRef.current.readOnly = scrubApiRef.current.readOnly
     setScrubbing(false)
     if (!revert) return
     // Because Escape undoes only the drag, an uncommitted draft from before the press is restored with the value.
@@ -500,6 +503,14 @@ function NumberInput({
     event.stopPropagation()
     const typed = editing && !parseInvalid && !rangeInvalid ? parseLocalizedNumber(draft, locale) : null
     const origin = typeof typed === "number" && Number.isFinite(typed) ? typed : valueRef.current
+    suppressBlurCommitRef.current = true
+    const input = inputRef.current
+    if (input) {
+      input.readOnly = true
+      if ((event.target as HTMLElement).closest("input") && document.activeElement === input) {
+        input.blur()
+      }
+    }
     const session: ScrubSession = {
       pointerId: event.pointerId,
       lastX: event.clientX,
@@ -637,12 +648,12 @@ function NumberInput({
         // The field radius has to clip the square stepper, so the column cannot paint past the corners.
         showButtons && "overflow-hidden",
         // Disabled drops the drag cursor, so a field that cannot move does not look draggable.
-        showScrubber && cn(scrubCursorClassName, "data-disabled:cursor-default"),
+        showScrubber && cn(scrubCursorClassName, "touch-none select-none data-disabled:cursor-default"),
         leadingText && "ps-0",
         trailingText && "pe-0",
         className,
       )}
-      onPointerDown={(event) => {
+      onPointerDownCapture={(event) => {
         const target = event.target as HTMLElement
         if (target.closest("button, a, select, textarea")) return
         if (showScrubber) {
@@ -685,10 +696,10 @@ function NumberInput({
         aria-invalid={isInvalid || undefined}
         value={visibleValue}
         disabled={disabled}
-        readOnly={readOnly}
+        readOnly={readOnly || scrubbing}
         required={required}
         aria-describedby={describedByAll || undefined}
-        className={cn(inputClassName, showScrubber && cn(scrubCursorClassName, "disabled:cursor-default"))}
+        className={cn(inputClassName, showScrubber && cn(scrubCursorClassName, "touch-none select-none disabled:cursor-default"))}
         onFocus={(event) => {
           setDraft(currentValue == null ? "" : formatEditingNumber(currentValue, locale, formatOptions))
           setEditing(true)
@@ -710,7 +721,11 @@ function NumberInput({
           }
         }}
         onBlur={(event) => {
-          commit(draft, "blur")
+          if (suppressBlurCommitRef.current || scrubBagRef.current) {
+            setEditing(false)
+          } else {
+            commit(draft, "blur")
+          }
           onBlur?.(event)
         }}
         onKeyDown={handleKeyDown}

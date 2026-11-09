@@ -739,7 +739,11 @@ describe("NumberInput scrubber", () => {
     expect(container.querySelector("[data-slot=\"number-input\"]")?.getAttribute("data-dragging")).toBe("true")
     moveScrubber(8)
     expect(onValueChange).toHaveBeenCalledWith(5)
-    releaseScrubber(8)
+    moveScrubber(16)
+    expect(onValueChange).toHaveBeenLastCalledWith(6)
+    moveScrubber(24)
+    expect(onValueChange).toHaveBeenLastCalledWith(7)
+    releaseScrubber(24)
 
     pointer(input, "pointerdown", { clientX: 0, clientY: 0 })
     releaseScrubber(2)
@@ -748,8 +752,18 @@ describe("NumberInput scrubber", () => {
     const leading = container.querySelector<HTMLElement>("[data-slot=\"number-input-leading\"]")!
     pointer(leading, "pointerdown", { clientX: 0, clientY: 0 })
     moveScrubber(8)
-    expect(onValueChange).toHaveBeenLastCalledWith(6)
-    releaseScrubber(8)
+    expect(onValueChange).toHaveBeenLastCalledWith(8)
+    moveScrubber(16)
+    expect(onValueChange).toHaveBeenLastCalledWith(9)
+    releaseScrubber(16)
+
+    act(() => input.focus())
+    pointer(input, "pointerdown", { clientX: 0, clientY: 0 })
+    moveScrubber(8)
+    expect(onValueChange).toHaveBeenLastCalledWith(10)
+    moveScrubber(16)
+    expect(onValueChange).toHaveBeenLastCalledWith(11)
+    releaseScrubber(16)
   })
 
   test("a press on a step button does not start a scrub, and the icon has no hover overlay of its own", () => {

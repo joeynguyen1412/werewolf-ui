@@ -2005,7 +2005,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 ## 2026-11-10: NumberInput scrubber drag, width, and unit examples (merged)
 
 - The docs example titled Drag is now Number Scrubber, including on the Vietnamese page.
-- When `scrub` is on, a drag may start from anywhere on the field except the step buttons: the value, the leading or trailing text, or the ruler icon. A press that moves less than 4px still focuses the field for typing. This supersedes the earlier rule that a drag starts only from the ruler.
+- When `scrub` is on, a drag may start from anywhere on the field except the step buttons: the value, the leading or trailing text, or the ruler icon. After it starts, the drag follows the pointer for as long as it moves, the same way from every one of those targets. A press that moves less than 4px still focuses the field for typing. This supersedes the earlier rule that a drag starts only from the ruler.
 - The ruler icon no longer has its own hover or pressed overlay. It shares the field's horizontal drag cursor.
 - The step column is 32px (`w-8`), not 40px (`w-10`). This supersedes the width in the 2026-11-09 opt-in entry. On touch the column is still at least `size-target-min`.
 - The Currency and Weight docs examples put the unit in `leadingText` (₫ and kg), the same sunken fixed text as Input, instead of a currency symbol inside the formatted value or `trailingText`.
