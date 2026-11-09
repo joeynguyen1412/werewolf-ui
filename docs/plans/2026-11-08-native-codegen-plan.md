@@ -8,7 +8,7 @@ Sizes: **S** up to half a day, **M** one to two days, **L** three to five days, 
 
 Gates: Joey reviews at the end of each phase, and at two checkpoints inside phase 0 and phase 1 (marked **Checkpoint**). No open question blocks phase 0 or phase 1.
 
-Owners: tasks marked **Lane: Rex** are small, pure and independent; they go to the Grok session in Rex (Joey, 2026-11-08), on one branch `feat/native-spec-tooling` from `origin/main`, local commits only. Every other task stays with the main Claude session. Lane Rex tasks touch no file another lane touches, so the branches merge without conflicts.
+Owners: tasks marked **Lane: B** are small, pure and independent; they go to a second agent session (Joey, 2026-11-08), on one branch `feat/native-spec-tooling` from `origin/main`, local commits only. Every other task stays with the main Claude session. Lane B tasks touch no file another lane touches, so the branches merge without conflicts.
 
 ## Phase 0: spec audit, neutral layer and theme runtime
 
@@ -23,19 +23,19 @@ Joey's answer to question 2. A web change that native depends on, so it ships fi
 - Check: rendered heights are unchanged (docs render check at desktop and phone, both themes, on the six component pages); the PR body says a public token was added (AGENTS.md "Tokens").
 - Commit: `feat(tokens): inline size tokens for badges, keys, tokens and counts`.
 
-### Task 0.1: decision entry and wording (S, Lane: Rex for the wording)
+### Task 0.1: decision entry and wording (S, Lane: B for the wording)
 
 - Code: append the dated entry below to `docs/DECISIONS.md` (done in the design PR, pending review). In the same PR as task 0.8, update AGENTS.md (the "v2" line in "What Werewolf is", the status row "Native component codegen", the repo map) and DESIGN.md ("Shadows and easing are web only in v1" becomes "web only in v1 for CSS; native files carry them from phase 0").
 - Check: `rg -n "\x{2014}"` on changed docs prints nothing.
 - Commit: `docs(decisions): native components generated from specs, staged`.
 
-### Task 0.2: spec audit script (S, Lane: Rex)
+### Task 0.2: spec audit script (S, Lane: B)
 
 - Test: `packages/core/test/spec-audit.test.mjs`. Over a fixture folder, the script reports distinct binding keys with counts, props by type, states, `platforms` use, specs whose bound parts are missing from `anatomy`, and `node`/`function` props without signatures. On the real `components/` it reports 77 specs and 48 binding keys (the numbers in the spec; the test pins them so a change is noticed).
 - Code: `packages/core/scripts/audit-specs.mjs` (pure function plus a CLI wrapper printing JSON). No dependency.
 - Commit: `chore(core): component spec audit report`.
 
-### Task 0.3: binding property vocabulary (S, Lane: Rex)
+### Task 0.3: binding property vocabulary (S, Lane: B)
 
 - Test: `apps/docs/test/binding-properties.test.ts`. Every key used in any spec's `tokens` is in `components/binding-properties.json`; every entry has a `role` from the closed list; `native` is `skip`, `deferred` or absent; unused entries fail.
 - Code: `components/binding-properties.json` with all 48 keys and their roles (spec section "Binding roles").
@@ -53,7 +53,7 @@ Joey's answer to question 2. A web change that native depends on, so it ships fi
 - Code: `packages/core/src/spec/resolve.mjs` (pure), exported from core. `apps/docs` keeps its own `classFor` mapping and may later call the core resolver; that switch is a separate, optional task so this one does not touch docs runtime behavior.
 - Commit: `feat(core): platform-neutral spec binding resolver`.
 
-### Task 0.6: expression parser and evaluator (S, Lane: Rex)
+### Task 0.6: expression parser and evaluator (S, Lane: B)
 
 - Test: `packages/core/test/expr.test.mjs`. Precedence, parentheses, `${prop}` substitution, unknown token, unknown prop, division by zero, rejection of anything outside the grammar. Emits Swift and Kotlin arithmetic strings over token references.
 - Code: `packages/core/src/native/expr.mjs`. No dependency.
@@ -238,7 +238,7 @@ Each component in a wave is its own commit: make the spec native-ready (task 0.1
 ## Order and dependencies
 
 ```
-Lane Rex:   0.1 wording, 0.2, 0.3, 0.6           (in parallel, one branch)
+Lane B:   0.1 wording, 0.2, 0.3, 0.6           (in parallel, one branch)
 Main:       0.0 tokens PR ─────────────┐
             0.8 native token struct ─┬─ 0.9 ─┐
                                      └─ 0.10 ┤
@@ -250,15 +250,15 @@ Phase 2:    2.1 ─ 2.2 ─ 2.3 ─ 2.4 ─ 2.9; 2.5, 2.6, 2.7 after 2.3; 2.8 wa
 
 ### Recommended order of work
 
-1. **Now, in parallel:** Lane Rex starts 0.2, 0.3, 0.6 and the 0.1 wording. The main session starts 0.0 (inline size tokens): it is the only task with a visible web change and a public token, so Joey reviews it early and on its own.
+1. **Now, in parallel:** Lane B starts 0.2, 0.3, 0.6 and the 0.1 wording. The main session starts 0.0 (inline size tokens): it is the only task with a visible web change and a public token, so Joey reviews it early and on its own.
 2. **Joey reviews and merges 0.0** (screenshots show no height change). Native work does not wait for the merge except 0.11.
 3. **Main session: 0.8, then 0.9 and 0.10** (token struct and theme runtime). This gives Joey something to see on a simulator and an emulator early, and it does not depend on the schema work.
-4. **Merge Lane Rex's branch into the phase 0 branch**, then 0.4, 0.5, 0.7 on top of 0.3 and 0.6.
+4. **Merge Lane B's branch into the phase 0 branch**, then 0.4, 0.5, 0.7 on top of 0.3 and 0.6.
 5. **0.11 pilot specs**, then the phase 0 **Checkpoint** with Joey (specs plus runtime screenshots), then 0.12 and the phase 0 PR.
 6. **Phase 1** in the listed order: Badge first (pure bindings) to prove the emitters, then Button, then Switch and Input. Checkpoint on goldens and screenshots, then the compile gate and bundling.
-7. **Phase 2**: CLI (2.1 to 2.4) before docs and MCP (2.5 to 2.7), so the docs show a command that works. Release (2.9) once 2.4 passes on Joey's machine. Rollout waves start after phase 1 and run beside phase 2; Lane Rex can take Wave A spec upgrades once the pattern from 0.11 is merged.
+7. **Phase 2**: CLI (2.1 to 2.4) before docs and MCP (2.5 to 2.7), so the docs show a command that works. Release (2.9) once 2.4 passes on Joey's machine. Rollout waves start after phase 1 and run beside phase 2; Lane B can take Wave A spec upgrades once the pattern from 0.11 is merged.
 
-Rough total: phase 0 about two weeks (one with Lane Rex in parallel), phase 1 about three weeks, phase 2 about two weeks before waves, then one to two weeks per wave.
+Rough total: phase 0 about two weeks (one with Lane B in parallel), phase 1 about three weeks, phase 2 about two weeks before waves, then one to two weeks per wave.
 
 ## `docs/DECISIONS.md` entry
 
