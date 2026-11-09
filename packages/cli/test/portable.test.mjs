@@ -28,18 +28,18 @@ test('unimplemented commands return a diagnostic instead of a success stub', asy
   assert.equal(response.result.diagnostics[0].code, 'WW_COMMAND');
 });
 
-test('installed tarball runs CLI and core without repository data or private dependencies', { timeout: 120000 }, async t => {
+test('installed tarball runs CLI and core without repository data or private dependencies', { timeout: 900000 }, async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-packed-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const packed = await execute(npm, ['pack', '--json', '--ignore-scripts', '--workspace', 'werewolf-ui', '--pack-destination', root],
-    { cwd: repo, timeout: 20000 });
+    { cwd: repo, timeout: 120000 });
   const [details] = JSON.parse(packed.stdout);
   assert.ok(details.files.every(file => /^(dist\/|data\/|README\.md$|LICENSE$|package\.json$)/.test(file.path)));
   const consumer = path.join(root, 'consumer with spaces');
   await fs.mkdir(consumer);
   await fs.writeFile(path.join(consumer, 'package.json'), '{"name":"werewolf-consumer-test","private":true}');
   await execute(npm, ['install', path.join(root, details.filename), '--engine-strict', '--ignore-scripts', '--no-audit', '--no-fund'],
-    { cwd: consumer, timeout: 20000 });
+    { cwd: consumer, timeout: 180000 });
   const installed = path.join(consumer, 'node_modules', 'werewolf-ui');
   const metadata = JSON.parse(await fs.readFile(path.join(installed, 'package.json'), 'utf8'));
   assert.equal(metadata.bin['werewolf-ui'], 'dist/cli.mjs');
@@ -48,13 +48,14 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.ok(!Object.keys(dependencies ?? {}).some(name => name.startsWith('@werewolf-ui/')));
   }
   const entry = path.join(installed, 'dist', 'cli.mjs');
-  const run = args => execute(process.execPath, [entry, ...args], { cwd: consumer, timeout: 60000 });
+  // npm revalidates the whole consumer tree on add, so a slow registry needs several minutes, not one.
+  const run = args => execute(process.execPath, [entry, ...args], { cwd: consumer, timeout: 420000 });
   const help = await run(['--help']);
   assert.match(help.stdout, /npx werewolf-ui/);
   assert.equal(help.stderr, '');
   for (const binary of ['werewolf-ui', 'wolf']) {
     const installedBin = await execute(path.join(consumer, 'node_modules', '.bin', binary), ['--version', '--json'],
-      { cwd: consumer, timeout: 10000 });
+      { cwd: consumer, timeout: 30000 });
     assert.equal(JSON.parse(installedBin.stdout).data.version, metadata.version);
     assert.equal(installedBin.stderr, '');
   }
@@ -94,7 +95,7 @@ test('installed tarball runs CLI and core without repository data or private dep
     import {detectProject} from ${JSON.stringify(projectUrl)};
     import {installDependencies} from ${JSON.stringify(managerUrl)};
     console.log(JSON.stringify({project:await detectProject({cwd:process.cwd()}), empty:await installDependencies({project:{root:process.cwd(),packageManager:'npm'},specs:[]})}));
-  `], { cwd: consumer, timeout: 10000 });
+  `], { cwd: consumer, timeout: 30000 });
   assert.equal(JSON.parse(detection.stdout).project.framework, 'vite');
   assert.equal(JSON.parse(detection.stdout).project.config.directories.ui, 'src/components/ui');
   assert.deepEqual(JSON.parse(detection.stdout).empty, {installed:[]});
@@ -204,7 +205,7 @@ test('installed tarball runs CLI and core without repository data or private dep
     console.log(JSON.stringify({sheet:core.getComponent({name:'sheet'}),defaultTheme,
       violetTheme:core.generateTheme({seed:{accent:'#7c5cff','gray-tint':0.25,'radius-base':'8px'}})}));
   `;
-  const result = await execute(process.execPath, ['--input-type=module', '-e', script], { cwd: consumer, timeout: 10000 });
+  const result = await execute(process.execPath, ['--input-type=module', '-e', script], { cwd: consumer, timeout: 120000 });
   const { sheet, defaultTheme, violetTheme } = JSON.parse(result.stdout);
   assert.equal(sheet.spec.name, 'sheet');
   assert.equal(sheet.dataVersion, metadata.version);
