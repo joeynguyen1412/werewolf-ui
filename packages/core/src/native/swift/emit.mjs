@@ -1,0 +1,712 @@
+import { emit as emitExpression } from '../expr.mjs';
+import { ariaRoles } from '../mapping/a11y.mjs';
+import { publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
+import { camel, pascal, SwiftWriter } from './format.mjs';
+
+const PROPERTIES = {
+  'background-color': 'Color',
+  'border-color': 'Color',
+  'border-radius': 'CGFloat',
+  'border-width': 'CGFloat',
+  'box-shadow': '[WerewolfShadowLayer]',
+  color: 'Color',
+  'font-family': 'String',
+  'font-size': 'CGFloat',
+  'font-weight': 'Double',
+  gap: 'CGFloat',
+  height: 'CGFloat',
+  'line-height': 'CGFloat',
+  'min-height': 'CGFloat',
+  'min-width': 'CGFloat',
+  'offset-inline-start': 'CGFloat',
+  opacity: 'Double',
+  'outline-color': 'Color',
+  'outline-offset': 'CGFloat',
+  'outline-width': 'CGFloat',
+  overlay: 'Color',
+  padding: 'CGFloat',
+  'padding-block': 'CGFloat',
+  'padding-bottom': 'CGFloat',
+  'padding-inline': 'CGFloat',
+  scale: 'Double',
+  'transition-duration': 'TimeInterval',
+  'transition-timing-function': 'WerewolfEasing',
+  width: 'CGFloat',
+};
+
+const SWIFT_TYPES = {
+  color: 'Color',
+  dimension: 'CGFloat',
+  duration: 'TimeInterval',
+  number: 'Double',
+  fontWeight: 'Double',
+  fontFamily: 'String',
+  shadow: '[WerewolfShadowLayer]',
+  cubicBezier: 'WerewolfEasing',
+};
+
+const SWIFT_KEYWORDS = new Set([
+  'Any', 'Self', 'Type', 'as', 'associatedtype', 'break', 'case', 'catch', 'class', 'continue', 'default', 'defer', 'deinit', 'do', 'else',
+  'enum', 'extension', 'fallthrough', 'false', 'fileprivate', 'for', 'func', 'guard', 'if', 'import', 'in', 'init', 'inout', 'internal',
+  'is', 'let', 'nil', 'open', 'operator', 'private', 'protocol', 'public', 'repeat', 'rethrows', 'return', 'self', 'static', 'struct',
+  'subscript', 'super', 'switch', 'throw', 'throws', 'true', 'try', 'typealias', 'var', 'where', 'while',
+]);
+
+const STATE_CONDITIONS = {
+  disabled: '!isEnabled',
+  hover: 'isHovered',
+  pressed: 'isPressed',
+  'focus-visible': 'isFocused',
+};
+const STATE_WEIGHT = { disabled: 0, pressed: 1, hover: 2, 'focus-visible': 3 };
+
+const ANY_TOKEN = new Proxy({}, {
+  has: () => true,
+  get: () => 1,
+  getOwnPropertyDescriptor: () => ({ value: 1, enumerable: true, configurable: true, writable: true }),
+});
+
+function unsupported(message) {
+  return Object.assign(new Error(message), { unsupported: true });
+}
+
+export function emitSwift(ir, { version } = {}) {
+  if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitSwift needs a version string.');
+  if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
+  const model = buildModel(ir);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, model);
+  emitView(writer, model);
+  if (model.pressable) emitButtonStyle(writer, model);
+  emitRendering(writer, model);
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.keyboardFocus(')) emitHelpers(writer, text);
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function buildModel(ir) {
+  const typeName = publicType(ir.name);
+  const props = Object.entries(ir.props ?? {}).filter(([name]) => name !== 'disabled').sort(([left], [right]) => (left < right ? -1 : 1));
+  const axes = Object.keys(ir.combinations[0] ?? {}).filter(key => key !== 'state' && key !== 'bindings').sort();
+  const slots = [];
+  collectSlots(ir.structure.root, ir, slots);
+  const model = {
+    ir,
+    typeName,
+    props,
+    axes,
+    slots,
+    pressable: Boolean(ir.props?.onPress),
+    states: usedStates(ir),
+    groups: buildGroups(ir),
+    usesLayoutDirection: false,
+  };
+  validateGroups(model);
+  return model;
+}
+
+function isOptionalSlot(ir, slot) {
+  return Boolean(ir.slots?.[slot]) && ir.slots[slot].required !== true;
+}
+
+function isNodeSlot(ir, slot) {
+  return ir.props?.[slot]?.type === 'node' || isOptionalSlot(ir, slot);
+}
+
+function collectSlots(node, ir, found) {
+  if ((node.kind === 'text' || node.kind === 'slot') && node.slot && !isNodeSlot(ir, node.slot) && !found.includes(node.slot)) {
+    found.push(node.slot);
+  }
+  for (const child of node.children ?? []) collectSlots(child, ir, found);
+}
+
+function usedStates(ir) {
+  const names = new Set();
+  for (const combination of ir.combinations) {
+    if (combination.state === 'default') continue;
+    for (const atom of combination.state.split('+')) names.add(atom);
+  }
+  return names;
+}
+
+function atomCondition(atom, ir) {
+  if (STATE_CONDITIONS[atom]) return STATE_CONDITIONS[atom];
+  const name = camel(atom);
+  if (ir.props?.[name]?.type !== 'boolean') {
+    throw unsupported(`${ir.name}: state ${atom} needs a boolean prop named ${name}.`);
+  }
+  return name;
+}
+
+function stateRank(state) {
+  const atoms = state.split('+');
+  const weight = Math.min(...atoms.map(atom => STATE_WEIGHT[atom] ?? 4));
+  return [-atoms.length, weight, state];
+}
+
+function compareStates(left, right) {
+  const a = stateRank(left);
+  const b = stateRank(right);
+  return a[0] - b[0] || a[1] - b[1] || (a[2] < b[2] ? -1 : a[2] > b[2] ? 1 : 0);
+}
+
+function propertyType(property) {
+  return PROPERTIES[property];
+}
+
+function groupType(model, group) {
+  if (group.types.size > 1) {
+    throw new Error(`${model.ir.name}: ${group.part}.${group.property} mixes token types ${[...group.types].join(', ')}.`);
+  }
+  const [declared] = group.types;
+  if (declared) {
+    if (!SWIFT_TYPES[declared]) throw new Error(`${model.ir.name}: token type ${declared} has no Swift type.`);
+    return SWIFT_TYPES[declared];
+  }
+  return propertyType(group.property);
+}
+
+function buildGroups(ir) {
+  const order = partOrder(ir.structure.root);
+  const groups = new Map();
+  for (const combination of ir.combinations) {
+    const selection = {};
+    for (const key of Object.keys(combination)) {
+      if (key !== 'state' && key !== 'bindings') selection[key] = combination[key];
+    }
+    for (const binding of combination.bindings) {
+      if (binding.part === 'hitArea') continue;
+      if (!propertyType(binding.property)) {
+        throw unsupported(`${ir.name}: binding property ${binding.property} is not supported by the Swift emitter yet.`);
+      }
+      const key = `${binding.part}\u0000${binding.property}`;
+      if (!groups.has(key)) groups.set(key, { part: binding.part, property: binding.property, entries: new Map(), types: new Set() });
+      if (binding.type) groups.get(key).types.add(binding.type);
+      groups.get(key).entries.set(JSON.stringify([selection, combination.state]), codeFor(binding, selection, ir));
+    }
+  }
+  return [...groups.values()].sort((left, right) => {
+    const a = order.indexOf(left.part);
+    const b = order.indexOf(right.part);
+    const rankA = a < 0 ? order.length : a;
+    const rankB = b < 0 ? order.length : b;
+    return rankA - rankB || (left.part < right.part ? -1 : left.part > right.part ? 1 : 0) || (left.property < right.property ? -1 : 1);
+  });
+}
+
+function partOrder(root) {
+  const order = [];
+  const visit = (node, isRoot) => {
+    const part = node.part ?? (isRoot ? 'root' : undefined);
+    if (part && !order.includes(part)) order.push(part);
+    for (const child of node.children ?? []) visit(child, false);
+  };
+  visit(root, true);
+  if (root.part && !order.includes('root')) order.push('root');
+  return order;
+}
+
+function codeFor(binding, selection, ir) {
+  if (binding.expr) {
+    const props = {};
+    for (const [key, value] of Object.entries(selection)) props[key] = String(value);
+    try {
+      return emitExpression(binding.expr, { platform: 'swift', tokens: ANY_TOKEN, props });
+    } catch (cause) {
+      throw new Error(`${ir.name}: expression "${binding.expr}" cannot be emitted: ${cause.message}`);
+    }
+  }
+  return tokenReference(binding.token, { platform: 'swift' });
+}
+
+function validateGroups(model) {
+  const states = new Set(model.ir.combinations.map(combination => combination.state));
+  for (const state of states) {
+    if (state === 'default') continue;
+    for (const atom of state.split('+')) atomCondition(atom, model.ir);
+  }
+}
+
+function varName(part, property) {
+  return `${camel(part)}${pascal(property)}`;
+}
+
+function selectionAxes(model, group) {
+  return model.axes.filter(axis => {
+    const values = new Set();
+    for (const key of group.entries.keys()) values.add(JSON.parse(key)[0][axis]);
+    return values.size > 1;
+  });
+}
+
+function buildTree(entries, axes, order) {
+  if (axes.length === 0) return stateNode(entries);
+  const [axis, ...rest] = axes;
+  const values = [...new Set(entries.map(entry => entry.selection[axis]))].sort((left, right) => order(axis, left) - order(axis, right));
+  const children = values.map(value => ({ value, node: buildTree(entries.filter(entry => entry.selection[axis] === value), rest, order) }));
+  const same = children.every(child => JSON.stringify(child.node) === JSON.stringify(children[0].node));
+  return same ? children[0].node : { kind: 'switch', axis, cases: children };
+}
+
+function stateNode(entries) {
+  const byState = new Map(entries.map(entry => [entry.state, entry.code]));
+  const base = byState.has('default') ? byState.get('default') : entries[0]?.code;
+  const branches = [...byState.keys()].filter(state => state !== 'default' && byState.get(state) !== base).sort(compareStates)
+    .map(state => ({ state, code: byState.get(state) }));
+  if (branches.length === 0) return { kind: 'leaf', code: base ?? null };
+  return { kind: 'states', branches, base: base ?? null };
+}
+
+function groupTree(model, group) {
+  const present = [...group.entries.entries()].map(([key, code]) => {
+    const [selection, state] = JSON.parse(key);
+    return { selection, state, code };
+  });
+  const seen = new Set(present.map(entry => JSON.stringify([entry.selection, entry.state])));
+  const everyCombination = model.ir.combinations.map(combination => {
+    const selection = {};
+    for (const key of Object.keys(combination)) if (key !== 'state' && key !== 'bindings') selection[key] = combination[key];
+    return { selection, state: combination.state };
+  });
+  const entries = [...present];
+  for (const combination of everyCombination) {
+    if (!seen.has(JSON.stringify([combination.selection, combination.state]))) entries.push({ ...combination, code: null });
+  }
+  const axes = selectionAxes(model, { entries: new Map(entries.map(entry => [JSON.stringify([entry.selection, entry.state]), entry.code])) });
+  const order = (axis, value) => {
+    const index = model.ir.props?.[axis]?.values?.indexOf(value) ?? -1;
+    return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+  };
+  return buildTree(entries, axes, order);
+}
+
+function caseLabel(model, axis, value) {
+  const prop = model.ir.props?.[axis];
+  if (prop?.type === 'boolean') return value === 'true' || value === true ? 'true' : 'false';
+  return `.${swiftEnumCase(value)}`;
+}
+
+function emitTree(writer, model, tree) {
+  if (tree.kind === 'leaf') {
+    writer.line(`return ${tree.code ?? 'nil'}`);
+    return;
+  }
+  if (tree.kind === 'states') {
+    for (const branch of tree.branches) {
+      const condition = branch.state.split('+').map(atom => atomCondition(atom, model.ir)).join(' && ');
+      writer.marker('state', branch.state);
+      writer.block(`if ${condition} {`, () => writer.line(`return ${branch.code ?? 'nil'}`));
+    }
+    writer.marker('state', 'default');
+    writer.line(`return ${tree.base ?? 'nil'}`);
+    return;
+  }
+  writer.line(`switch ${tree.axis} {`);
+  for (const branch of tree.cases) {
+    writer.marker(tree.axis, String(branch.value));
+    writer.line(`case ${caseLabel(model, tree.axis, branch.value)}:`);
+    writer.indent(() => emitTree(writer, model, branch.node));
+  }
+  writer.line('}');
+}
+
+function emitEnums(writer, model) {
+  for (const [name, prop] of model.props) {
+    if (prop.type !== 'enum') continue;
+    writer.block(`public enum ${model.typeName}${pascal(name)} {`, () => {
+      for (const value of prop.values ?? []) {
+        const name = swiftEnumCase(value);
+        writer.line(`case ${SWIFT_KEYWORDS.has(name) ? `\`${name}\`` : name}`);
+      }
+    });
+    writer.blank();
+  }
+}
+
+function paramType(type, model) {
+  if (type === 'boolean') return 'Bool';
+  if (type === 'string') return 'String';
+  if (type === 'number') return 'Double';
+  const prop = model.ir.props?.[type];
+  if (prop?.type === 'enum') return `${model.typeName}${pascal(type)}`;
+  throw new Error(`${model.ir.name}: unknown parameter type ${type}.`);
+}
+
+function storedMembers(model) {
+  const members = [];
+  for (const [name, prop] of model.props) {
+    if (name === 'onPress') continue;
+    if (prop.type === 'enum') {
+      members.push({ name, type: `${model.typeName}${pascal(name)}`, default: `.${swiftEnumCase(String(prop.default ?? prop.values[0]))}`, state: true });
+    } else if (prop.type === 'boolean') {
+      members.push({ name, type: 'Bool', default: prop.default === true ? 'true' : 'false', state: true });
+    } else if (prop.type === 'string') {
+      members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: false });
+    } else if (prop.type === 'number') {
+      members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: false });
+    } else if (prop.type === 'node') {
+      members.push({ name, type: 'AnyView?', default: 'nil', state: true });
+    } else if (prop.type === 'function') {
+      const params = (prop.params ?? []).map(param => paramType(param.type, model));
+      const empty = params.map(() => '_').join(', ');
+      members.push({ name, type: `(${params.join(', ')}) -> Void`, default: params.length ? `{ ${empty} in }` : '{}', escaping: true, state: false });
+    }
+  }
+  for (const slot of Object.keys(model.ir.slots ?? {}).sort()) {
+    if (isOptionalSlot(model.ir, slot) && !model.ir.props?.[slot]) {
+      members.push({ name: slot, type: 'AnyView?', default: 'nil', state: true });
+    }
+  }
+  return members;
+}
+
+function emitView(writer, model) {
+  const members = storedMembers(model);
+  const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
+  const header = generics.length ? `public struct ${model.typeName}<${generics.join(', ')}>: View {` : `public struct ${model.typeName}: View {`;
+  writer.block(header, () => {
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    if (model.pressable) writer.line(`private let ${swiftProp('onPress')}: () -> Void`);
+    for (const slot of model.slots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = [];
+      for (const member of members) params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.type} = ${member.default}`);
+      if (model.pressable) params.push(`${swiftProp('onPress')}: @escaping () -> Void`);
+      for (const slot of model.slots) params.push(`@ViewBuilder ${slot}: () -> ${pascal(slot)}Content`);
+      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
+      if (model.pressable) writer.line(`self.${swiftProp('onPress')} = ${swiftProp('onPress')}`);
+      for (const slot of model.slots) writer.line(`self.${slot} = ${slot}()`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      const args = renderingArguments(model, members);
+      if (model.pressable) {
+        writer.block(`Button(action: ${swiftProp('onPress')}) {`, () => {
+          writer.line(model.slots[0] ?? 'EmptyView()');
+        });
+        const styleArgs = members.filter(member => member.state).map(member => `${member.name}: ${member.name}`).join(', ');
+        writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${styleArgs}))`);
+      } else {
+        writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
+      }
+    });
+  });
+  writer.blank();
+}
+
+function renderingArguments(model, members) {
+  const args = members.filter(member => member.state).map(member => `${member.name}: ${member.name}`);
+  args.push('isPressed: false');
+  for (const slot of model.slots) args.push(`${slot}: ${slot}`);
+  return args;
+}
+
+function emitButtonStyle(writer, model) {
+  const members = storedMembers(model).filter(member => member.state);
+  writer.block(`private struct ${model.typeName}ButtonStyle: ButtonStyle {`, () => {
+    for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
+    writer.blank();
+    writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
+      const args = members.map(member => `${member.name}: ${member.name}`);
+      args.push('isPressed: configuration.isPressed');
+      if (model.slots.length > 0) {
+        const [first, ...others] = model.slots;
+        args.push(`${first}: configuration.label`);
+        for (const slot of others) args.push(`${slot}: ${slot}`);
+      }
+      writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
+    });
+  });
+  writer.blank();
+}
+
+function emitRendering(writer, model) {
+  const members = storedMembers(model).filter(member => member.state);
+  const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
+  const header = generics.length ? `private struct ${model.typeName}Rendering<${generics.join(', ')}>: View {` : `private struct ${model.typeName}Rendering: View {`;
+  const flags = renderingFlags(model);
+  writer.block(header, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    for (const flag of flags.environment) writer.line(flag);
+    for (const flag of flags.state) writer.line(flag);
+    if (flags.motion) writer.line('private let motion = WerewolfMotion()');
+    writer.blank();
+    for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
+    writer.line('let isPressed: Bool');
+    for (const slot of model.slots) writer.line(`let ${slot}: ${pascal(slot)}Content`);
+    writer.blank();
+    writer.block('var body: some View {', () => emitNode(writer, model, model.ir.structure.root, true));
+    emitStateKey(writer, model, flags);
+    emitGroups(writer, model);
+    emitShapes(writer, model);
+  });
+  writer.blank();
+}
+
+function renderingFlags(model) {
+  const states = model.states;
+  const environment = [];
+  const state = [];
+  const motion = model.groups.some(group => group.property === 'transition-duration' || group.property === 'transition-timing-function');
+  if (states.has('disabled')) environment.push('@Environment(\\.isEnabled) private var isEnabled');
+  if (model.groups.some(group => group.property === 'offset-inline-start')) {
+    environment.push('@Environment(\\.layoutDirection) private var layoutDirection');
+    model.usesLayoutDirection = true;
+  }
+  if (states.has('hover')) state.push('@State private var isHovered = false');
+  if (states.has('focus-visible')) state.push('@FocusState private var isFocused: Bool');
+  return { environment, state, motion };
+}
+
+function stateKeyMembers(model) {
+  const keys = [];
+  if (model.states.has('pressed')) keys.push('isPressed');
+  if (model.states.has('hover')) keys.push('isHovered');
+  if (model.states.has('focus-visible')) keys.push('isFocused');
+  if (model.states.has('disabled')) keys.push('isEnabled');
+  return keys;
+}
+
+function emitStateKey(writer, model, flags) {
+  if (!flags.motion) return;
+  writer.blank();
+  const keys = stateKeyMembers(model);
+  writer.block('private var stateKey: [Bool] {', () => writer.line(`[${keys.join(', ')}]`));
+}
+
+function emitGroups(writer, model) {
+  for (const group of model.groups) {
+    writer.blank();
+    writer.block(`private var ${varName(group.part, group.property)}: ${groupType(model, group)}? {`, () => {
+      writer.marker('property', `${group.part}.${group.property}`);
+      emitTree(writer, model, groupTree(model, group));
+    });
+  }
+}
+
+function groupCodes(model, part, property) {
+  const group = model.groups.find(candidate => candidate.part === part && candidate.property === property);
+  return group ? [...group.entries.values()] : [];
+}
+
+function shapeParts(model) {
+  const parts = new Map();
+  for (const group of model.groups) {
+    if (['background-color', 'border-color', 'border-width', 'overlay', 'outline-color'].includes(group.property)) {
+      parts.set(group.part, true);
+    }
+  }
+  return [...parts.keys()];
+}
+
+function emitShapes(writer, model) {
+  for (const part of shapeParts(model)) {
+    writer.blank();
+    const codes = groupCodes(model, part, 'border-radius');
+    const body = codes.length === 0
+      ? 'RoundedRectangle(cornerRadius: 0)'
+      : codes.every(code => code === 't.radiusFull') ? 'Capsule()' : `RoundedRectangle(cornerRadius: ${varName(part, 'border-radius')} ?? 0)`;
+    writer.block(`private var ${camel(part)}Shape: some InsettableShape {`, () => writer.line(body));
+  }
+}
+
+function has(model, part, property) {
+  return model.groups.some(group => group.part === part && group.property === property);
+}
+
+function value(part, property) {
+  return varName(part, property);
+}
+
+function fontRole(model, part) {
+  return groupCodes(model, part, 'font-family').some(code => /Mono/.test(code)) ? '.mono' : '.sans';
+}
+
+function partModifiers(model, part, { isShape = false } = {}) {
+  const out = [];
+  const apply = (property, body) => out.push(`.applying(${value(part, property)}) { ${body} }`);
+  if (has(model, part, 'font-size')) {
+    const weight = has(model, part, 'font-weight') ? `${value(part, 'font-weight')}.map(WerewolfFonts.weight(forToken:)) ?? .regular` : '.regular';
+    const lineHeight = has(model, part, 'line-height') ? `, lineHeight: ${value(part, 'line-height')}` : '';
+    out.push(`.applying(${value(part, 'font-size')}) { $0.werewolfFont(${fontRole(model, part)}, size: $1, weight: ${weight}${lineHeight}) }`);
+  }
+  if (has(model, part, 'color')) apply('color', '$0.foregroundStyle($1)');
+  if (has(model, part, 'padding')) apply('padding', '$0.padding($1)');
+  if (has(model, part, 'padding-inline')) apply('padding-inline', '$0.padding(.horizontal, $1)');
+  if (has(model, part, 'padding-block')) apply('padding-block', '$0.padding(.vertical, $1)');
+  if (has(model, part, 'padding-bottom')) apply('padding-bottom', '$0.padding(.bottom, $1)');
+  if (has(model, part, 'width')) apply('width', '$0.frame(width: $1)');
+  if (has(model, part, 'height')) apply('height', '$0.frame(height: $1)');
+  if (has(model, part, 'min-width')) apply('min-width', '$0.frame(minWidth: $1)');
+  if (has(model, part, 'min-height')) apply('min-height', '$0.frame(minHeight: $1)');
+  const shape = `${camel(part)}Shape`;
+  if (has(model, part, 'background-color') && !isShape) out.push(`.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);
+  if (has(model, part, 'border-width') || has(model, part, 'border-color')) {
+    const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
+    const width = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
+    out.push(`.overlay(${shape}.strokeBorder(${color}, lineWidth: ${width}))`);
+  }
+  if (has(model, part, 'overlay')) {
+    out.push(`.werewolfOverlay(${value(part, 'overlay')} ?? .clear, in: ${shape}, active: ${value(part, 'overlay')} != nil)`);
+  }
+  if (has(model, part, 'box-shadow')) apply('box-shadow', '$0.applyingShadows($1)');
+  if (has(model, part, 'offset-inline-start')) {
+    apply('offset-inline-start', '$0.offset(x: layoutDirection == .rightToLeft ? -$1 : $1)');
+  }
+  if (has(model, part, 'opacity')) apply('opacity', '$0.opacity($1)');
+  if (has(model, part, 'scale')) out.push(`.werewolfPressScale(${value(part, 'scale')} != nil)`);
+  if (has(model, part, 'outline-color')) out.push(`.werewolfFocusRing(${value(part, 'outline-color')} != nil, in: ${shape})`);
+  return out;
+}
+
+function rootModifiers(model, part) {
+  const out = [];
+  if (model.states.has('hover')) out.push('.onHover { isHovered = $0 }');
+  if (model.states.has('focus-visible')) out.push('.keyboardFocus($isFocused)');
+  if (has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
+    const easing = value(part, 'transition-timing-function');
+    const duration = value(part, 'transition-duration');
+    out.push(`.animation(${easing}.flatMap { easing in ${duration}.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)`);
+  }
+  if (model.pressable) out.push('.werewolfHitArea()');
+  const trait = ariaRoles[model.ir.a11y?.role ?? 'generic']?.ios?.trait;
+  if (trait && !model.pressable) out.push(`.accessibilityAddTraits(.${trait})`);
+  return out;
+}
+
+function whenOpen(model, when) {
+  const [name, expected] = when.split('=');
+  const prop = model.ir.props?.[name];
+  if (!prop) throw new Error(`${model.ir.name}: when refers to unknown prop ${name}.`);
+  if (expected !== undefined) {
+    if (prop.type === 'enum') return `if ${name} == .${swiftEnumCase(expected)} {`;
+    if (prop.type === 'boolean') return `if ${name} == ${expected} {`;
+    throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
+  }
+  if (prop.type === 'boolean') return `if ${name} {`;
+  if (prop.type === 'node') return `if let ${name} {`;
+  if (prop.type === 'string') return `if !${name}.isEmpty {`;
+  throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
+}
+
+function emitChild(writer, model, node) {
+  if (node.when) {
+    writer.block(whenOpen(model, node.when), () => emitNode(writer, model, node, false));
+  } else {
+    emitNode(writer, model, node, false);
+  }
+}
+
+function emitNode(writer, model, node, isRoot) {
+  const part = node.part ?? (isRoot ? 'root' : undefined);
+  const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape' }) : [];
+  if (isRoot) modifiers.push(...rootModifiers(model, part ?? 'root'));
+  switch (node.kind) {
+    case 'box':
+      emitBox(writer, model, node, part, modifiers);
+      return;
+    case 'text':
+    case 'slot': {
+      if (!node.slot) throw new Error(`${model.ir.name}: a ${node.kind} node needs a slot.`);
+      const isNode = isNodeSlot(model.ir, node.slot);
+      if (isNode && !node.when) {
+        writer.block(`if let ${node.slot} {`, () => emitContent(writer, node.slot, modifiers));
+        return;
+      }
+      emitContent(writer, node.slot, modifiers);
+      return;
+    }
+    case 'shape': {
+      const fill = part && has(model, part, 'background-color') ? `.fill(${value(part, 'background-color')} ?? .clear)` : '.fill(.clear)';
+      writer.line(node.shape === 'circle' ? 'Circle()' : 'Rectangle()');
+      writer.indent(() => {
+        writer.line(fill);
+        for (const modifier of modifiers) writer.line(modifier);
+      });
+      return;
+    }
+    default:
+      throw unsupported(`${model.ir.name}: node kind ${node.kind} is not supported by the Swift emitter yet.`);
+  }
+}
+
+function emitContent(writer, slot, modifiers) {
+  writer.line(slot);
+  writer.indent(() => {
+    for (const modifier of modifiers) writer.line(modifier);
+  });
+}
+
+const VERTICAL = { start: '.top', center: '.center', end: '.bottom', stretch: '.center' };
+const HORIZONTAL = { start: '.leading', center: '.center', end: '.trailing', stretch: '.center' };
+
+function emitBox(writer, model, node, part, modifiers) {
+  const axis = node.axis ?? 'horizontal';
+  const stack = { horizontal: 'HStack', vertical: 'VStack', overlay: 'ZStack' }[axis];
+  const args = [];
+  const align = node.align ?? 'center';
+  if (axis === 'horizontal') args.push(`alignment: ${VERTICAL[align]}`);
+  if (axis === 'vertical') args.push(`alignment: ${HORIZONTAL[align]}`);
+  if (axis === 'overlay') args.push('alignment: .center');
+  if (axis !== 'overlay' && part && has(model, part, 'gap')) args.push(`spacing: ${value(part, 'gap')} ?? 0`);
+  const justify = node.justify;
+  writer.block(`${stack}(${args.join(', ')}) {`, () => {
+    if (axis !== 'overlay' && (justify === 'end')) writer.line('Spacer(minLength: 0)');
+    (node.children ?? []).forEach((child, index) => {
+      if (axis !== 'overlay' && justify === 'between' && index > 0) writer.line('Spacer(minLength: 0)');
+      emitChild(writer, model, child);
+    });
+    if (axis !== 'overlay' && justify === 'start') writer.line('Spacer(minLength: 0)');
+  });
+  for (const modifier of modifiers) writer.line(modifier);
+}
+
+function emitHelpers(writer, text) {
+  writer.blank();
+  writer.line('private extension View {');
+  writer.indent(() => {
+    const helpers = [];
+    if (text.includes('.applying(')) {
+      helpers.push(() => {
+        writer.line('@ViewBuilder');
+        writer.block('func applying<Value, Result: View>(_ value: Value?, _ transform: (Self, Value) -> Result) -> some View {', () => {
+          writer.block('if let value {', () => writer.line('transform(self, value)'), '} else {');
+          writer.indent(() => writer.line('self'));
+          writer.line('}');
+        });
+      });
+    }
+    if (text.includes('applyingShadows')) {
+      helpers.push(() => {
+        writer.block('func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {', () => {
+          writer.block('layers.filter { !$0.inset }.reduce(AnyView(self)) { view, layer in', () => {
+            writer.line('AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))');
+          });
+        });
+      });
+    }
+    if (text.includes('.keyboardFocus(')) {
+      helpers.push(() => {
+        writer.line('@ViewBuilder');
+        writer.block('func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {', () => {
+          writer.block('if #available(iOS 17.0, *) {', () => writer.line('self.focusable().focused(focused)'), '} else {');
+          writer.indent(() => writer.line('self'));
+          writer.line('}');
+        });
+      });
+    }
+    helpers.forEach((emitHelper, index) => {
+      if (index > 0) writer.blank();
+      emitHelper();
+    });
+  });
+  writer.line('}');
+}

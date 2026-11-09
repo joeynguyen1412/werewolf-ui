@@ -1,0 +1,41 @@
+{
+  "name": "tag",
+  "props": {
+    "variant": { "type": "enum", "values": ["neutral", "accent"], "default": "neutral" },
+    "size": { "type": "enum", "values": ["sm", "md"], "default": "md" }
+  },
+  "states": ["default"],
+  "a11y": { "role": "generic" },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "justify": "center",
+      "children": [{ "part": "label", "kind": "text", "slot": "label" }]
+    }
+  },
+  "tokens": {
+    "base": {
+      "root": { "border-radius": "radius-element", "gap": "spacing-xs" },
+      "label": { "font-family": "font-family-sans", "font-size": "font-size-xs", "font-weight": "font-weight-medium" }
+    },
+    "variants": {
+      "variant": {
+        "neutral": {
+          "root": { "background-color": "color-background-gray" },
+          "label": { "color": "color-text-gray" }
+        },
+        "accent": {
+          "root": { "background-color": "color-accent-muted" },
+          "label": { "color": "color-text-on-muted" }
+        }
+      },
+      "size": {
+        "sm": { "root": { "height": "size-inline-sm", "padding-inline": "spacing-xs" } },
+        "md": { "root": { "height": "size-inline-md", "padding-inline": "spacing-sm" } }
+      }
+    }
+  },
+  "native": { "status": { "ios": "pilot", "android": "pilot" } }
+}

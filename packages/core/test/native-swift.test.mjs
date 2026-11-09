@@ -1,0 +1,298 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { renderTokens } from '@werewolf-ui/tokens/write';
+import { readSeed } from '@werewolf-ui/tokens/build';
+import { resolveSpec } from '../src/native/resolve.mjs';
+import { emitSwift } from '../src/native/swift/emit.mjs';
+import { evaluate, propertyBlocks } from './helpers/native-source.mjs';
+
+const manifest = JSON.parse(readFileSync(new URL('../data/manifest.json', import.meta.url), 'utf8'));
+const readJson = (relative) => JSON.parse(readFileSync(new URL(relative, import.meta.url), 'utf8'));
+const tag = readJson('./fixtures/native-swift/tag.json');
+const chip = readJson('./fixtures/native-swift/chip.json');
+const badge = manifest.items.find((item) => item.name === 'badge').spec;
+const VERSION = '0.0.0-test';
+const goldenDir = new URL('./golden/ios/', import.meta.url);
+
+function irFor(spec) {
+  return resolveSpec(spec, { bindingProperties: manifest.bindingProperties, tokens: manifest.tokens });
+}
+
+const emitted = (spec) => emitSwift(irFor(spec), { version: VERSION });
+const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge']];
+
+const balanced = (code) => {
+  const stripped = code.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/\/\/.*$/gm, '');
+  const stack = [];
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  for (const ch of stripped) {
+    if ('([{'.includes(ch)) stack.push(ch);
+    else if (pairs[ch] && stack.pop() !== pairs[ch]) return false;
+  }
+  return stack.length === 0;
+};
+
+function numericLiteralsOutsideTokens(code) {
+  const found = [];
+  const lines = code.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').split('\n');
+  for (const line of lines) {
+    const body = line.replace(/\/\/.*$/, '').replace(/#available\([^)]*\)/, '');
+    for (const match of body.matchAll(/(?<![A-Za-z_.$\d])(\d+(?:\.\d+)?)(?![\w.]*\w)/g)) {
+      const value = match[1];
+      if (value === '0' || value === '1') continue;
+      const before = body.slice(0, match.index).trimEnd();
+      const after = body.slice(match.index + value.length).trimStart();
+      const arithmetic = /[*/+-]$/.test(before) || /^[*/+-]/.test(after);
+      if (!arithmetic) found.push(`${value} in: ${line.trim()}`);
+    }
+  }
+  return found;
+}
+
+for (const [name, spec, typeName] of FIXTURES) {
+  test(`${name}: the output passes the structural lint`, () => {
+    const { path: file, content } = emitted(spec);
+    assert.equal(file, `${typeName}.swift`);
+    assert.ok(content.startsWith(`// Generated file, must not be edited by hand. Source: components/${name}.spec.json (werewolf-ui ${VERSION}).\n`), 'header');
+    assert.ok(balanced(content), 'unbalanced braces or parentheses');
+    assert.ok(!/Color\(\s*\.sRGB|Color\(red:|Color\(white:|UIColor\(/.test(content), 'a color literal');
+    assert.ok(!/#[0-9A-Fa-f]{6,8}\b|0x[0-9A-Fa-f]{6,8}\b/.test(content), 'a hex literal');
+    assert.deepEqual(numericLiteralsOutsideTokens(content), []);
+    assert.ok(!content.includes('\u2014'), 'em dash');
+    assert.ok(!/\bTODO\b|\bFIXME\b/.test(content), 'TODO left in');
+    assert.ok(!/[ \t]+$/m.test(content), 'trailing whitespace');
+    assert.ok(content.endsWith('}\n') && !content.endsWith('\n\n'), 'one final newline');
+    assert.ok(new RegExp(`public struct ${typeName}[<:\\s]`).test(content), 'the file name equals the type name');
+    assert.match(content, /^import SwiftUI$/m);
+  });
+
+  test(`${name}: the output matches the golden file`, async () => {
+    const { path: file, content } = emitted(spec);
+    const target = new URL(file, goldenDir);
+    if (process.env.UPDATE_GOLDEN === '1') {
+      await fs.mkdir(goldenDir, { recursive: true });
+      await fs.writeFile(target, content);
+    }
+    assert.equal(content, await fs.readFile(target, 'utf8'));
+  });
+
+  test(`${name}: emitting twice, and from a spec with reordered keys, gives the same bytes`, () => {
+    const first = emitted(spec);
+    assert.deepEqual(emitted(spec), first);
+    const reorder = (value) => {
+      if (Array.isArray(value)) return value.map(reorder);
+      if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).reverse().map(([key, inner]) => [key, reorder(inner)]));
+      return value;
+    };
+    const reordered = reorder(spec);
+    assert.deepEqual(emitted(reordered), first);
+  });
+
+  test(`${name}: every bound token appears as a t.camelName reference`, () => {
+    const { content } = emitted(spec);
+    const ir = irFor(spec);
+    for (const combination of ir.combinations) {
+      for (const binding of combination.bindings) {
+        if (binding.part === 'hitArea' || !binding.token) continue;
+        const reference = `t.${binding.token.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())}`;
+        assert.ok(content.includes(reference), `${name}: ${reference} (${binding.part}.${binding.property})`);
+      }
+    }
+  });
+
+  test(`${name}: a marker line comes before every variant and state branch`, () => {
+    const { content } = emitted(spec);
+    const lines = content.split('\n');
+    for (const [index, line] of lines.entries()) {
+      if (/^\s*case \.\w+:$/.test(line) || /^\s*case (true|false):$/.test(line)) {
+        assert.match(lines[index - 1], /^\s*\/\/ werewolf:[a-z-]+=[\w-]+$/, `case without a marker: ${line.trim()}`);
+      }
+    }
+    for (const variant of Object.keys(spec.tokens.variants?.variant ?? {})) {
+      assert.ok(content.includes(`// werewolf:variant=${variant}`), `marker for variant ${variant}`);
+    }
+  });
+}
+
+test('tag: a static box has no button, no hit area and no interaction state', () => {
+  const { content } = emitted(tag);
+  assert.doesNotMatch(content, /ButtonStyle|Button\(|werewolfHitArea|onHover|FocusState|werewolfPressScale/);
+  assert.match(content, /public enum WerewolfTagVariant \{\n    case neutral\n    case accent\n\}/);
+  assert.match(content, /public enum WerewolfTagSize \{\n    case sm\n    case md\n\}/);
+  assert.match(content, /\.werewolfFont\(\.sans, size: /);
+  assert.match(content, /Environment\(\\\.werewolfTheme\) private var t/);
+  assert.match(content, /\/\/ werewolf:size=sm/);
+  assert.match(content, /\/\/ werewolf:size=md/);
+});
+
+test('chip: a pressable root uses a ButtonStyle for isPressed, the hit area, press scale, focus ring and overlay', () => {
+  const { content } = emitted(chip);
+  assert.match(content, /Button\(action: action\)/);
+  assert.match(content, /private struct WerewolfChipButtonStyle: ButtonStyle/);
+  assert.match(content, /configuration\.isPressed/);
+  assert.match(content, /\.werewolfHitArea\(\)/);
+  assert.match(content, /\.werewolfPressScale\(/);
+  assert.match(content, /\.werewolfFocusRing\(/);
+  assert.match(content, /\.werewolfOverlay\(/);
+  assert.match(content, /WerewolfMotion\(\)/);
+  assert.match(content, /\.animation\(/);
+  assert.match(content, /@Environment\(\\\.isEnabled\) private var isEnabled/);
+  assert.match(content, /@State private var isHovered = false/);
+  assert.match(content, /@FocusState private var isFocused: Bool/);
+  assert.match(content, /\.onHover \{ isHovered = \$0 \}/);
+  assert.match(content, /\/\/ werewolf:state=disabled/);
+  assert.match(content, /\/\/ werewolf:state=pressed/);
+  assert.match(content, /\/\/ werewolf:state=hover/);
+  assert.match(content, /\/\/ werewolf:state=focus-visible/);
+  assert.match(content, /\/\/ werewolf:state=default/);
+});
+
+test('chip: states resolve in the order disabled, pressed, hover, focus-visible, default', () => {
+  const { content } = emitted(chip);
+  const precedence = ['disabled', 'pressed', 'hover', 'focus-visible', 'default'];
+  const blocks = content.split('\n    private var ').slice(1);
+  let checked = 0;
+  for (const block of blocks) {
+    const states = [...block.matchAll(/\/\/ werewolf:state=([\w-]+)/g)].map((match) => match[1]);
+    const ranks = states.map((state) => precedence.indexOf(state));
+    if (states.length > 1) checked += 1;
+    for (const state of states) assert.ok(ranks[states.indexOf(state)] > -1, state);
+    const perCase = block.split(/\/\/ werewolf:variant=/).map((part) => [...part.matchAll(/\/\/ werewolf:state=([\w-]+)/g)].map((match) => precedence.indexOf(match[1])));
+    for (const ranksInCase of perCase) assert.deepEqual(ranksInCase, [...ranksInCase].sort((a, b) => a - b), block.slice(0, 40));
+  }
+  assert.ok(checked >= 3);
+});
+
+test('chip: the pressed overlay differs per variant', () => {
+  const { content } = emitted(chip);
+  assert.ok(content.includes('t.colorOverlayPressedOnAccent'));
+  assert.ok(content.includes('t.colorOverlayPressed'));
+  assert.ok(content.includes('t.colorOverlayHoverOnAccent'));
+});
+
+test('the Swift types come from the binding types, and the property table only backs bindings without one', () => {
+  const withTypes = emitted(chip).content;
+  const { alias: _alias, ...tokensWithoutAlias } = manifest.tokens;
+  const untyped = resolveSpec(chip, { bindingProperties: manifest.bindingProperties, tokens: tokensWithoutAlias });
+  assert.ok(untyped.combinations.every((row) => row.bindings.every((binding) => binding.type === undefined)));
+  assert.equal(emitSwift(untyped, { version: VERSION }).content, withTypes);
+  assert.match(withTypes, /private var rootBackgroundColor: Color\?/);
+  assert.match(withTypes, /private var rootTransitionDuration: TimeInterval\?/);
+  assert.match(withTypes, /private var rootTransitionTimingFunction: WerewolfEasing\?/);
+  assert.match(withTypes, /private var labelFontWeight: Double\?/);
+  assert.match(withTypes, /private var labelFontFamily: String\?/);
+
+  const mixed = irFor(chip);
+  const binding = mixed.combinations[0].bindings.find((candidate) => candidate.property === 'height');
+  binding.type = 'color';
+  assert.throws(() => emitSwift(mixed, { version: VERSION }), /mixes token types/);
+  const unknown = irFor(chip);
+  unknown.combinations[0].bindings.find((candidate) => candidate.property === 'height').type = 'gradient';
+  assert.throws(() => emitSwift(unknown, { version: VERSION }), /gradient/);
+});
+
+test('the emitter refuses an IR without a structure, and node kinds it cannot draw yet', () => {
+  const ir = irFor(tag);
+  const { structure: _structure, ...withoutStructure } = ir;
+  assert.throws(() => emitSwift(withoutStructure, { version: VERSION }), /structure/);
+  const field = structuredClone(tag);
+  field.structure.root.children = [{ part: 'input', kind: 'field' }];
+  assert.throws(() => emitted(field), /field/);
+});
+
+test('the version is required', () => {
+  assert.throws(() => emitSwift(irFor(tag), {}), /version/);
+});
+
+const HUES = {
+  default: 'Gray', accent: 'Accent', destructive: 'Danger', success: 'Success', warning: 'Warning', info: 'Info', outline: 'Gray',
+  red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', teal: 'Teal', blue: 'Blue', purple: 'Purple', pink: 'Pink',
+};
+
+test('badge: 15 variants by 2 sizes resolve to 30 combinations, each with its own fill, text and dot color', () => {
+  const ir = irFor(badge);
+  assert.equal(ir.combinations.length, 30);
+  const { content } = emitted(badge);
+  const blocks = propertyBlocks(content, 'swift');
+  const sizes = ['sm', 'md'];
+  for (const variant of Object.keys(HUES)) {
+    for (const size of sizes) {
+      const selection = { variant, size };
+      assert.equal(evaluate(blocks.get('dot.background-color'), selection, 'default'), `t.color${HUES[variant]}`, `${variant} dot`);
+      assert.equal(evaluate(blocks.get('root.height'), selection, 'default'), size === 'sm' ? 't.sizeInlineSm' : 't.sizeInlineMd', `${variant} ${size} height`);
+      assert.equal(evaluate(blocks.get('root.padding-inline'), selection, 'default'), size === 'sm' ? 't.spacingXs' : 't.spacingSm', `${variant} ${size} padding`);
+    }
+    const fill = evaluate(blocks.get('root.background-color'), { variant, size: 'md' }, 'default');
+    if (variant === 'outline') assert.equal(fill, 'nil');
+    else assert.match(fill, /^t\.color(Background\w+|AccentMuted)$/, variant);
+    const border = evaluate(blocks.get('root.border-color'), { variant, size: 'md' }, 'default');
+    assert.equal(border, variant === 'outline' ? 't.colorBorder' : 'nil', `${variant} border`);
+  }
+});
+
+test('badge: the dot is drawn only when dot is set, as a circle sized by an expression over tokens', () => {
+  const { content } = emitted(badge);
+  assert.match(content, /dot: Bool = false/);
+  assert.match(content, /if dot \{\n\s+Circle\(\)\n\s+\.fill\(dotBackgroundColor \?\? \.clear\)/);
+  const blocks = propertyBlocks(content, 'swift');
+  assert.equal(evaluate(blocks.get('dot.width'), { variant: 'default', size: 'md' }, 'default'), 't.spacing2xs * 3');
+  assert.equal(evaluate(blocks.get('dot.height'), { variant: 'default', size: 'md' }, 'default'), 't.spacing2xs * 3');
+  assert.ok(!/\bdot\b.*\?\?\s*true/.test(content));
+});
+
+test('badge: the enum keeps the default variant as an escaped case, the icon is optional and the label is required', () => {
+  const { content } = emitted(badge);
+  assert.match(content, /case `default`\n/);
+  assert.match(content, /variant: WerewolfBadgeVariant = \.default/);
+  assert.match(content, /icon: AnyView\? = nil/);
+  assert.match(content, /@ViewBuilder label: \(\) -> LabelContent/);
+  assert.doesNotMatch(content, /@ViewBuilder icon/);
+  assert.match(content, /if let icon \{/);
+  assert.ok(content.indexOf('case outline') < content.indexOf('case destructive'), 'cases follow the order of the spec values');
+});
+
+test('badge: a static label has a border of the control border width, transparent unless outline', () => {
+  const { content } = emitted(badge);
+  assert.match(content, /\.overlay\(rootShape\.strokeBorder\(rootBorderColor \?\? \.clear, lineWidth: rootBorderWidth \?\? 0\)\)/);
+  const blocks = propertyBlocks(content, 'swift');
+  assert.equal(evaluate(blocks.get('root.border-width'), { variant: 'outline', size: 'sm' }, 'default'), 't.borderWidth');
+});
+
+const swiftc = spawnSync('xcrun', ['--find', 'swiftc'], { encoding: 'utf8' });
+const sdk = spawnSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' });
+const canTypecheck = process.platform === 'darwin' && swiftc.status === 0 && sdk.status === 0;
+
+test('swiftc type-checks the generated fixtures with the runtime and the token files for iOS 16', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-swift-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const repo = new URL('../../../', import.meta.url);
+  const alias = JSON.parse(readFileSync(new URL('tokens/alias.json', repo), 'utf8'));
+  const chart = JSON.parse(readFileSync(new URL('tokens/chart-palette.json', repo), 'utf8')).order;
+  const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, chart, platforms: ['ios'] });
+  const sources = [];
+  for (const file of files.filter((f) => f.path.startsWith('ios/'))) {
+    const target = path.join(dir, path.basename(file.path));
+    await fs.writeFile(target, file.content);
+    sources.push(target);
+  }
+  const runtime = new URL('../src/native/runtime/ios/', import.meta.url);
+  for (const name of await fs.readdir(runtime)) {
+    const target = path.join(dir, name);
+    await fs.copyFile(new URL(name, runtime), target);
+    sources.push(target);
+  }
+  for (const [, spec] of FIXTURES) {
+    const { path: file, content } = emitted(spec);
+    const target = path.join(dir, file);
+    await fs.writeFile(target, content);
+    sources.push(target);
+  }
+  const result = spawnSync('xcrun', ['swiftc', '-typecheck', '-sdk', sdk.stdout.trim(), '-target', 'arm64-apple-ios16.0-simulator', ...sources], { encoding: 'utf8' });
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});

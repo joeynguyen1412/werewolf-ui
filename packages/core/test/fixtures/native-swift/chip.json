@@ -1,0 +1,70 @@
+{
+  "name": "chip",
+  "props": {
+    "variant": { "type": "enum", "values": ["solid", "ghost"], "default": "solid" },
+    "disabled": { "type": "boolean", "default": false },
+    "onPress": { "type": "function", "platforms": ["ios", "android"], "description": "Called when the chip is pressed." }
+  },
+  "states": ["default", "hover", "pressed", "focus-visible", "disabled"],
+  "a11y": { "role": "button" },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "justify": "center",
+      "children": [{ "part": "label", "kind": "text", "slot": "label" }]
+    }
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-element",
+        "height": "size-element-md",
+        "padding-inline": "spacing-md",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "label": { "font-family": "font-family-sans", "font-size": "font-size-sm", "font-weight": "font-weight-medium" },
+      "hitArea": { "min-height": "size-target-min", "min-width": "size-target-min" }
+    },
+    "variants": {
+      "variant": {
+        "solid": {
+          "root": { "background-color": "color-accent" },
+          "label": { "color": "color-text-on-accent" }
+        },
+        "ghost": {
+          "label": { "color": "color-text-primary" }
+        }
+      }
+    },
+    "states": {
+      "pressed": { "root": { "scale": "scale-pressed" } },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "root": { "background-color": "color-background-disabled" },
+        "label": { "color": "color-text-disabled" }
+      }
+    },
+    "variantStates": {
+      "variant": {
+        "solid": {
+          "hover": { "root": { "overlay": "color-overlay-hover-on-accent" } },
+          "pressed": { "root": { "overlay": "color-overlay-pressed-on-accent" } }
+        },
+        "ghost": {
+          "hover": { "root": { "overlay": "color-overlay-hover" } },
+          "pressed": { "root": { "overlay": "color-overlay-pressed" } }
+        }
+      }
+    }
+  },
+  "native": { "status": { "ios": "pilot", "android": "pilot" } }
+}
