@@ -1,23 +1,24 @@
 {
   "name": "number-input",
-  "card": "Field số đã định dạng, với các button bước tùy chọn. Hỗ trợ giá trị theo locale và bước bằng bàn phím.",
-  "description": "Field số với các button bước xếp chồng ở cuối, cho một khoản có bước đã biết và cần hiện chữ đã định dạng như 1.000 ₫. Đây là input văn bản (type text, inputmode decimal), không bao giờ là type number. Dùng Counter cho một số đếm nguyên nhỏ với nút trừ và nút cộng, Input cho văn bản tự do, và Slider khi giá trị chính xác ít quan trọng hơn khoảng.",
+  "card": "Field số đã định dạng, với handle kéo và các button bước tùy chọn. Hỗ trợ giá trị theo locale và bước bằng bàn phím.",
+  "description": "Field số với một handle kéo và các button bước xếp chồng ở cuối, cho một khoản có bước đã biết và cần hiện chữ đã định dạng như 1.000 ₫. Kéo handle sang ngang để đổi giá trị, hoặc gõ giá trị. Đây là input văn bản (type text, inputmode decimal), không bao giờ là type number. Dùng Counter cho một số đếm nguyên nhỏ với nút trừ và nút cộng, Input cho văn bản tự do, và Slider khi giá trị chính xác ít quan trọng hơn khoảng.",
   "props": {
     "value": "Giá trị khi bạn điều khiển field. null là field trống.",
     "defaultValue": "Giá trị ở lần render đầu khi bạn không điều khiển field.",
-    "onValueChange": "Được gọi với số đã chốt (sau parse, clamp và làm tròn theo step) khi nhấn phím bước, nhấn button, Enter hoặc blur, và với null khi field bị xóa. Không được gọi cho văn bản không parse được (field hiện invalid thay vào đó) hoặc trên mỗi lần gõ.",
+    "onValueChange": "Được gọi với số đã chốt (sau parse, clamp và làm tròn theo step) khi nhấn phím bước, nhấn button, kéo scrubber, Enter hoặc blur, và với null khi field bị xóa. Một lần kéo gọi một lần cho mỗi pointer move chạm một giá trị mới. Không được gọi cho văn bản không parse được (field hiện invalid thay vào đó), trên mỗi lần gõ, hoặc cho các pixel chưa đủ một step.",
     "min": "Giá trị thấp nhất. Các button và ArrowDown dừng tại đây.",
     "max": "Giá trị cao nhất. Phải lớn hơn min.",
     "step": "Lượng của mỗi bước.",
     "largeStep": "Lượng cho PageUp và PageDown. Mặc định bằng step nhân 10.",
     "clampOnBlur": "Clamp và làm tròn giá trị đã gõ khi field mất focus. Khi false, giá trị ngoài khoảng được giữ và field hiện invalid.",
     "size": "Chiều cao control từ size-element-sm/md/lg/xl. Chọn theo vùng; md là mặc định.",
-    "disabled": "Không gõ, không có button, kiểu disabled.",
-    "readOnly": "Giá trị đọc, focus và sao chép được nhưng không đổi được; các button bước bị ẩn và field bỏ nền. input bên trong nhận thuộc tính readOnly gốc (các binding dùng :read-only); group gốc đặt data-read-only.",
+    "disabled": "Không gõ, không kéo, không có button, kiểu disabled.",
+    "readOnly": "Giá trị đọc, focus và sao chép được nhưng không đổi được; các button bước và handle kéo bị ẩn và field bỏ nền. input bên trong nhận thuộc tính readOnly gốc (các binding dùng :read-only); group gốc đặt data-read-only.",
     "invalid": "Đặt aria-invalid và viền danger.",
     "required": "required gốc trên input.",
     "name": "Tên field của form; giá trị gửi đi là số thuần, không phải văn bản đã định dạng.",
     "showStepButtons": "Hiện các button giảm và tăng. Ẩn chúng trong table đặc, nơi phím mũi tên là đủ.",
+    "scrub": "Hiện handle kéo. Ẩn nó ở nơi một lần kéo xung đột với gesture khác, chẳng hạn một hàng đã có thao tác kéo. Cũng bị ẩn khi readOnly được đặt.",
     "decrementLabel": "Accessible name của button giảm. Tiếng Việt: Giảm.",
     "incrementLabel": "Accessible name của button tăng. Tiếng Việt: Tăng.",
     "locale": "Locale BCP 47 cho định dạng và cho các dấu phân cách dùng khi parse. Mặc định theo ngôn ngữ của tài liệu.",
@@ -28,22 +29,25 @@
     "trailingText": "Văn bản cố định sau số, chẳng hạn kg. Một đoạn nền lõm sát mép, sau các button bước, tách khỏi chúng bằng một đường border-border (giống trailingText của Input)."
   },
   "anatomy": {
-    "root": "Group vẽ hộp field: border, nền, các góc, vòng focus thông qua :has(). Các button bước nằm bên trong, ở cuối.",
+    "root": "Group vẽ hộp field: viền mảnh border-border-strong, nền, các góc, vòng focus thông qua :has(). Giá trị nằm ở phía đầu. Các button bước nằm ở cuối, tách khỏi giá trị bằng một đường dọc border-border, và tách nhau bằng một đường ngang border-border.",
     "input": "Input văn bản với role spinbutton, font-size-input, chữ số tabular, căn về phía đầu (trái ở LTR, phải ở RTL), với các button bước ở cuối.",
-    "decrement": "Button icon ghost phía dưới của chồng ở cuối giá trị (Tabler chevron down, 16px), ngay trước trailing text nếu có.",
-    "increment": "Button icon ghost phía trên của chồng ở cuối giá trị (Tabler chevron up, 16px), ngay trước trailing text nếu có.",
+    "scrubber": "Handle kéo ở đầu giá trị, sau leading text nếu có. Icon mũi tên ngang (16px, 20px ở xl). Kéo sang ngang để đổi giá trị. Không nằm trong tab order. Ẩn khi readOnly hoặc khi scrub là false.",
+    "decrement": "Button icon ghost phía dưới của chồng ở cuối giá trị (Tabler chevron down, 12px), ngay trước trailing text nếu có. Bản thân button không vẽ border, nên một mũi tên disabled vẫn giữ các đường kẻ của cột.",
+    "increment": "Button icon ghost phía trên của chồng ở cuối giá trị (Tabler chevron up, 12px), ngay trước trailing text nếu có. Bản thân button không vẽ border, nên một mũi tên disabled vẫn giữ các đường kẻ của cột.",
     "placeholder": "Văn bản placeholder của input, bằng chữ secondary như Input."
   },
   "guidelines": {
     "do": [
       "Đặt min và max khi miền giá trị có chúng (một số lượng ít nhất là 1).",
       "Dùng bên trong Field để label và lỗi được nối.",
-      "Dùng lg hoặc xl trên màn hình ưu tiên cảm ứng để các button dễ chạm."
+      "Dùng lg hoặc xl trên màn hình ưu tiên cảm ứng để các button và handle kéo dễ chạm.",
+      "Kéo handle khi cần đổi nhanh, và gõ khi giá trị phải chính xác."
     ],
     "dont": [
       "Đừng dùng cho các số là mã định danh (số thẻ, điện thoại, mã bưu chính); dùng Input với inputmode numeric.",
       "Đừng dùng cho một khoảng mà vị trí quan trọng hơn giá trị; dùng Slider.",
-      "Đừng gửi request mạng trên mỗi bước; debounce trong app."
+      "Đừng gửi request mạng trên mỗi bước; debounce trong app.",
+      "Đừng ẩn cả handle kéo lẫn các button bước trừ khi các phím mũi tên vẫn dùng được."
     ]
   },
   "a11y": {
@@ -65,6 +69,10 @@
         "action": "Chốt văn bản đã gõ: parse, clamp, làm tròn theo step."
       },
       {
+        "keys": "Escape",
+        "action": "Khi đang kéo handle, khôi phục giá trị và draft chưa chốt từ lúc bắt đầu kéo."
+      },
+      {
         "keys": "Tab",
         "action": "Chuyển tới field kế tiếp. Các button bước bị bỏ qua (tabIndex -1); các phím phía trên thay cho chúng."
       }
@@ -75,9 +83,10 @@
       "Parse: dấu phân cách nhóm và dấu thập phân của locale lấy từ Intl.NumberFormat formatToParts. Dấu phân cách nhóm bị bỏ, dấu thập phân đổi thành dấu chấm, rồi văn bản được parse. Chuỗi không parse được thì đặt trạng thái invalid và không gọi onValueChange.",
       "Xóa field thì gọi onValueChange(null).",
       "Các button bước là button thật, được đặt tên bởi decrementLabel và incrementLabel, disabled tại min và max, bị Tab bỏ qua (tabIndex -1) vì các phím mũi tên thay cho chúng.",
-      "Bố cục: hai button xếp chồng ở cuối giá trị, increment ở trên, ngay trước trailing text nếu có, cả với chuột và cảm ứng. Chúng không vẽ border. Trên cảm ứng, cặp button dùng chung một cột size-target-min. Mỗi button chỉ chiếm nửa cột của nó, nên hai chevron không đè lên nhau.",
+      "Bố cục: hai button xếp chồng ở cuối giá trị, increment ở trên, ngay trước trailing text nếu có, cả với chuột và cảm ứng. Một đường dọc tách chúng khỏi giá trị, và một đường ngang tách hai mũi tên. Bản thân các button không vẽ border, nên một mũi tên disabled vẫn giữ cả hai đường. Trên cảm ứng, cặp button dùng chung một cột size-target-min. Mỗi button chỉ chiếm nửa cột của nó, nên hai mũi tên không đè lên nhau.",
       "Giữ một button bước thì lặp sau một độ trễ ngắn; thông báo là giá trị cuối, không phải từng bước.",
-      "invalid đặt aria-invalid; Field truyền lỗi của nó bằng aria-describedby."
+      "invalid đặt aria-invalid; Field truyền lỗi của nó bằng aria-describedby.",
+      "Scrubber chỉ dùng con trỏ và aria-hidden, vì input đã là spinbutton. Kéo sang phải thì tăng và kéo sang trái thì giảm khi trái sang phải; chiều đổi ngược khi dir của ancestor, hoặc của document nếu không có, là rtl. Một step là 8px. Shift dùng 32px cho mỗi step. Alt bước theo largeStep, và bỏ phần lẻ còn lại của step. Đưa con trỏ ra xa điểm bắt đầu theo chiều dọc thì kéo chậm lại: số pixel mỗi step được nhân với 1 cộng khoảng cách dọc chia cho 48. Một lần nhấn di chuyển dưới 4px sẽ focus field. Disabled không kéo được. Qua min hoặc max, kéo tiếp không gọi onValueChange, và kéo ngược thì giá trị đổi ở step kế tiếp."
     ]
   },
   "examples": [
@@ -92,12 +101,25 @@
     },
     {
       "title": "Khối lượng"
+    },
+    {
+      "title": "Kéo"
+    },
+    {
+      "title": "Bước nhỏ"
+    },
+    {
+      "title": "Disabled"
+    },
+    {
+      "title": "Chỉ đọc"
     }
   ],
   "usage": {
     "when": [
       "Nhập hoặc chỉnh một khoản được gõ và hiện với định dạng theo locale, chẳng hạn giá hoặc khối lượng.",
-      "Hiện một số với định dạng theo locale, chẳng hạn một khoản tiền, trong khi vẫn sửa được."
+      "Hiện một số với định dạng theo locale, chẳng hạn một khoản tiền, trong khi vẫn sửa được.",
+      "Đổi số bằng cách kéo handle, hoặc bằng cách gõ, khi cả hai gesture đều nên dùng được."
     ],
     "whenNot": [
       "Một số đếm nguyên nhỏ mà nút trừ và nút cộng là cách chỉnh, chẳng hạn số khách hoặc số món. Dùng Counter.",

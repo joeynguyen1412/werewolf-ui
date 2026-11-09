@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "number-input",
   "title": "NumberInput",
-  "description": "A numeric field with stacked step buttons at its end, for an amount with a known step that should show formatted text such as 1.000 ₫. It is a text input (type text, inputmode decimal), never type number. Use Counter for a small whole-number count with a minus and a plus, Input for free text, and Slider when the exact value matters less than the range.",
+  "description": "A numeric field with a drag handle and stacked step buttons at its end, for an amount with a known step that should show formatted text such as 1.000 ₫. Drag the handle sideways to change the value, or type it. It is a text input (type text, inputmode decimal), never type number. Use Counter for a small whole-number count with a minus and a plus, Input for free text, and Slider when the exact value matters less than the range.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -25,6 +25,10 @@
         "action": "Commit the typed text: parse, clamp, round to step."
       },
       {
+        "keys": "Escape",
+        "action": "While dragging the handle, restore the value and any uncommitted draft from when the drag started."
+      },
+      {
         "keys": "Tab",
         "action": "Moves to the next field. The step buttons are skipped (tabIndex -1); the keys above cover them."
       }
@@ -35,16 +39,18 @@
       "Parsing: the group and decimal separators of the locale come from Intl.NumberFormat formatToParts. Group separators are stripped, the decimal separator maps to a dot, then the text is parsed. A string that does not parse sets the invalid state and does not call onValueChange.",
       "Clearing the field calls onValueChange(null).",
       "Step buttons are real buttons named by decrementLabel and incrementLabel, disabled at min and max, skipped by Tab (tabIndex -1) because the arrow keys cover them.",
-      "Layout: the two buttons stack at the end of the value, increment on top, just before any trailing text, on a mouse and on touch. They draw no border. On touch the pair shares one size-target-min column. Each button takes only its own half of that column, so the two chevrons do not cover each other.",
+      "Layout: the two buttons stack at the end of the value, increment on top, just before any trailing text, on a mouse and on touch. A vertical line splits them from the value, and a horizontal line splits the two arrows. The buttons themselves draw no border, so a disabled arrow keeps both lines. On touch the pair shares one size-target-min column. Each button takes only its own half of that column, so the two arrows do not cover each other.",
       "Holding a step button repeats after a short delay; the announcement is the final value, not each step.",
-      "invalid sets aria-invalid; Field passes its error with aria-describedby."
+      "invalid sets aria-invalid; Field passes its error with aria-describedby.",
+      "The scrubber is pointer-only and aria-hidden, because the input is already a spinbutton. Drag right increases and drag left decreases in left-to-right; the directions swap when an ancestor dir, or else the document, is rtl. One step is 8px. Shift uses 32px per step. Alt steps by largeStep, and drops any leftover fraction of step. Moving the pointer away from the start vertically slows the drag: pixels per step are multiplied by 1 plus the vertical distance divided by 48. A press that moves less than 4px focuses the field. Disabled does not drag. Past min or max, further dragging does not call onValueChange, and dragging back moves on the next step."
     ]
   },
   "anatomy": {
-    "root": "The group that draws the field box: border, fill, corners, focus ring through :has(). The step buttons sit inside it at the end.",
+    "root": "The group that draws the field box: a thin border-border-strong edge, fill, corners, focus ring through :has(). The value sits at the start. The step buttons sit at the end, split from the value by a vertical border-border line, and split from each other by a horizontal border-border line.",
     "input": "The text input with role spinbutton, font-size-input, tabular numbers, aligned to the start (left in LTR, right in RTL), with the step buttons at the end.",
-    "decrement": "The lower ghost icon button of the stack at the end of the value (Tabler chevron down, 16px), just before any trailing text.",
-    "increment": "The upper ghost icon button of the stack at the end of the value (Tabler chevron up, 16px), just before any trailing text.",
+    "scrubber": "The drag handle at the start of the value, after any leading text. A horizontal-arrows icon (16px, 20px at xl). Drag sideways to change the value. Not a tab stop. Hidden when readOnly or when scrub is false.",
+    "decrement": "The lower ghost icon button of the stack at the end of the value (Tabler chevron down, 12px), just before any trailing text. The button itself draws no border, so a disabled arrow keeps the column's lines.",
+    "increment": "The upper ghost icon button of the stack at the end of the value (Tabler chevron up, 12px), just before any trailing text. The button itself draws no border, so a disabled arrow keeps the column's lines.",
     "placeholder": "The placeholder text of the input, in secondary text like Input."
   },
   "props": {
@@ -62,7 +68,7 @@
     "onValueChange": {
       "type": "function",
       "tsType": "(value: number | null) => void",
-      "description": "Called with the committed number (after parse, clamp and step rounding) on a step key, a button press, Enter or blur, and with null when the field is cleared. Not called for text that does not parse (the field shows invalid instead) or on every keystroke."
+      "description": "Called with the committed number (after parse, clamp and step rounding) on a step key, a button press, a scrubber drag, Enter or blur, and with null when the field is cleared. A drag calls once per pointer move that lands on a new value. Not called for text that does not parse (the field shows invalid instead), on every keystroke, or for pixels that do not complete a step."
     },
     "min": {
       "type": "number",
@@ -99,12 +105,12 @@
     },
     "disabled": {
       "type": "boolean",
-      "description": "No typing, no buttons, disabled look.",
+      "description": "No typing, no dragging, no buttons, disabled look.",
       "default": false
     },
     "readOnly": {
       "type": "boolean",
-      "description": "The value can be read, focused and copied but not changed; the step buttons are hidden and the field drops its fill. The inner input gets the native readOnly attribute (its bindings use :read-only); the root group sets data-read-only.",
+      "description": "The value can be read, focused and copied but not changed; the step buttons and the drag handle are hidden and the field drops its fill. The inner input gets the native readOnly attribute (its bindings use :read-only); the root group sets data-read-only.",
       "default": false
     },
     "invalid": {
@@ -124,6 +130,11 @@
     "showStepButtons": {
       "type": "boolean",
       "description": "Show the decrement and increment buttons. Hide them for dense tables where arrow keys are enough.",
+      "default": true
+    },
+    "scrub": {
+      "type": "boolean",
+      "description": "Show the drag handle. Hide it where a drag would fight another gesture, such as a row that already drags. Also hidden when readOnly is set.",
       "default": true
     },
     "decrementLabel": {
@@ -161,7 +172,8 @@
     "disabled",
     "invalid",
     "pressed",
-    "read-only"
+    "read-only",
+    "dragging"
   ],
   "tokens": {
     "base": {
@@ -182,12 +194,18 @@
       },
       "decrement": {
         "color": "color-icon-primary",
-        "border-radius": "radius-inner",
+        "border-radius": "radius-none",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
       "increment": {
         "color": "color-icon-primary",
+        "border-radius": "radius-none",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "scrubber": {
+        "color": "color-icon-secondary",
         "border-radius": "radius-inner",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
@@ -231,6 +249,9 @@
     "states": {
       "hover": {
         "increment": {
+          "overlay": "color-overlay-hover"
+        },
+        "scrubber": {
           "overlay": "color-overlay-hover"
         },
         "decrement": {
@@ -282,6 +303,9 @@
         },
         "increment": {
           "overlay": "color-overlay-pressed"
+        },
+        "scrubber": {
+          "overlay": "color-overlay-pressed"
         }
       },
       "read-only": {
@@ -291,6 +315,11 @@
         "input": {
           "color": "color-text-secondary"
         }
+      },
+      "dragging": {
+        "scrubber": {
+          "color": "color-icon-primary"
+        }
       }
     }
   },
@@ -298,12 +327,14 @@
     "do": [
       "Set min and max whenever the domain has them (a quantity is at least 1).",
       "Use inside Field so the label and error are linked.",
-      "Use lg or xl on touch-first screens so the buttons are easy to hit."
+      "Use lg or xl on touch-first screens so the buttons and the drag handle are easy to hit.",
+      "Drag the handle for a quick change, and type when the value must be exact."
     ],
     "dont": [
       "Do not use for numbers that are identifiers (card number, phone, postal code); use Input with inputmode numeric.",
       "Do not use for a range where position matters more than the value; use Slider.",
-      "Do not fire network requests on every step; debounce in the app."
+      "Do not fire network requests on every step; debounce in the app.",
+      "Do not hide both the drag handle and the step buttons unless the arrow keys remain available."
     ]
   },
   "examples": [
@@ -322,9 +353,26 @@
     {
       "title": "Weight",
       "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Weight</FieldLabel>\n  <FieldControl>\n    <NumberInput defaultValue={12} min={0} trailingText=\"kg\" />\n  </FieldControl>\n</Field>"
+    },
+    {
+      "title": "Drag",
+      "code": "<NumberInput className=\"max-w-sm\" defaultValue={24} min={0} max={100} showStepButtons={false} />"
+    },
+    {
+      "title": "Fine step",
+      "code": "<NumberInput className=\"max-w-sm\" defaultValue={1.5} min={0} max={10} step={0.1} />"
+    },
+    {
+      "title": "Disabled",
+      "code": "<NumberInput className=\"max-w-sm\" defaultValue={4} min={0} max={10} disabled />"
+    },
+    {
+      "title": "Read only",
+      "code": "<NumberInput className=\"max-w-sm\" defaultValue={4} readOnly />"
     }
   ],
   "stateAttributes": {
-    "read-only": "data-read-only"
+    "read-only": "data-read-only",
+    "dragging": "data-dragging"
   }
 }

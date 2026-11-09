@@ -195,8 +195,10 @@ const PART_VARIANT: Record<string, string> = {
   // Stepper: the indicator inside a completed step's button. The button's hover and pressed overlays land on the
   // indicator alone, so these classes sit on the button.
   stepIndicator: "*:data-[slot=stepper-indicator]:",
-  // NumberInput: the text field inside the group. Stepper: the line between two step indicators.
+  // NumberInput: the text field inside the group, and the drag handle at the start of the value.
+  // Stepper: the line between two step indicators.
   input: "",
+  scrubber: "",
   connector: "",
   decrement: "",
   increment: "",
