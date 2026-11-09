@@ -313,6 +313,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_IO` | 1 | An unexpected filesystem or runtime error. |
 | `WW_LIMIT` | lint error, or 1 | A file, file count or traversal limit was exceeded. An ignore file over 1 MiB stops lint with exit 1. MCP returns it for oversized input. |
 | `WW_LOGIN` | 1 | Sign-in failed: the registry offers no CLI sign-in, its description is invalid or points at another site, or the code was declined or expired. |
+| `WW_NATIVE_UNSUPPORTED` | 2 | That platform's emitter is not implemented yet, or the component is not generated for that platform. |
 | `WW_NOT_INITIALIZED` | 1 | The app has no `werewolf.json`, seed or ownership record. Run `npx werewolf-ui init --yes`. |
 | `WW_PAGE` | 1 | `check` could not load a page: the app is not running at that address, or it did not finish loading in 30 seconds. |
 | `WW_OPACITY` | lint error | A color with alpha, or an opacity outside the role tokens. |
