@@ -16,6 +16,7 @@ const readJson = (relative) => JSON.parse(readFileSync(new URL(relative, import.
 const tag = readJson('./fixtures/native-swift/tag.json');
 const chip = readJson('./fixtures/native-swift/chip.json');
 const badge = manifest.items.find((item) => item.name === 'badge').spec;
+const button = manifest.items.find((item) => item.name === 'button').spec;
 const VERSION = '0.0.0-test';
 const goldenDir = new URL('./golden/ios/', import.meta.url);
 
@@ -24,7 +25,7 @@ function irFor(spec) {
 }
 
 const emitted = (spec) => emitSwift(irFor(spec), { version: VERSION });
-const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge']];
+const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge'], ['button', button, 'WerewolfButton']];
 
 const balanced = (code) => {
   const stripped = code.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/\/\/.*$/gm, '');
@@ -113,7 +114,7 @@ for (const [name, spec, typeName] of FIXTURES) {
         assert.match(lines[index - 1], /^\s*\/\/ werewolf:[a-z-]+=[\w-]+$/, `case without a marker: ${line.trim()}`);
       }
     }
-    for (const variant of Object.keys(spec.tokens.variants?.variant ?? {})) {
+    for (const variant of Object.keys(spec.tokens.variants?.variant ?? {}).filter((value) => !spec.native?.deferred?.variant?.includes(value))) {
       assert.ok(content.includes(`// werewolf:variant=${variant}`), `marker for variant ${variant}`);
     }
   });
@@ -263,6 +264,83 @@ test('badge: a static label has a border of the control border width, transparen
   assert.equal(evaluate(blocks.get('root.border-width'), { variant: 'outline', size: 'sm' }, 'default'), 't.borderWidth');
 });
 
+const BUTTON_VARIANTS = ['solid', 'secondary', 'soft', 'ghost', 'link', 'destructive', 'destructive-soft'];
+const BUTTON_SIZES = ['sm', 'md', 'lg', 'xl'];
+
+test('button: 7 variants by 4 sizes by 5 states resolve, glossy is left out and reported as deferred', () => {
+  const ir = irFor(button);
+  assert.equal(ir.combinations.length, BUTTON_VARIANTS.length * BUTTON_SIZES.length * 5);
+  assert.deepEqual(ir.deferred.variant, ['glossy', 'destructive-glossy']);
+  assert.deepEqual(ir.deferred.props, ['asChild', 'type']);
+  const { content } = emitted(button);
+  assert.doesNotMatch(content, /glossy|Glossy/);
+  for (const variant of BUTTON_VARIANTS) {
+    const name = variant.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+    assert.ok(content.includes(`case ${name}\n`), `variant ${variant}`);
+  }
+  for (const size of BUTTON_SIZES) assert.ok(content.includes(`case ${size}\n`), `size ${size}`);
+  assert.doesNotMatch(content, /asChild|WerewolfButtonType/);
+});
+
+test('button: each variant and size gets its own fill, label color, overlay, height and padding', () => {
+  const blocks = propertyBlocks(emitted(button).content, 'swift');
+  const pairs = { solid: ['Accent', 'TextOnAccent', 'OverlayHoverOnAccent', 'OverlayPressedOnAccent'], destructive: ['Danger', 'TextOnDanger', 'OverlayHoverOnDanger', 'OverlayPressedOnDanger'] };
+  for (const [variant, [fill, text, hover, pressed]] of Object.entries(pairs)) {
+    const selection = { variant, size: 'md', iconOnly: 'false' };
+    assert.equal(evaluate(blocks.get('root.background-color'), selection, 'default'), `t.color${fill}`);
+    assert.equal(evaluate(blocks.get('root.color'), selection, 'default'), `t.color${text}`);
+    assert.equal(evaluate(blocks.get('root.overlay'), selection, 'hover'), `t.color${hover}`);
+    assert.equal(evaluate(blocks.get('root.overlay'), selection, 'pressed'), `t.color${pressed}`);
+  }
+  assert.equal(evaluate(blocks.get('root.overlay'), { variant: 'secondary', size: 'md' }, 'hover'), 't.colorOverlayHover');
+  assert.equal(evaluate(blocks.get('root.overlay'), { variant: 'soft', size: 'md' }, 'pressed'), 't.colorOverlayPressed');
+  assert.equal(evaluate(blocks.get('root.color'), { variant: 'ghost', size: 'md' }, 'hover'), 't.colorTextPrimary');
+  assert.equal(evaluate(blocks.get('root.color'), { variant: 'ghost', size: 'md' }, 'disabled'), 't.colorTextDisabled');
+  const heights = { sm: 't.sizeElementSm', md: 't.sizeElementMd', lg: 't.sizeElementLg', xl: 't.sizeElementXl' };
+  for (const [size, token] of Object.entries(heights)) assert.equal(evaluate(blocks.get('root.height'), { variant: 'solid', size }, 'default'), token);
+  assert.equal(evaluate(blocks.get('root.font-size'), { variant: 'solid', size: 'xl' }, 'default'), 't.fontSizeMd');
+  assert.equal(evaluate(blocks.get('icon.width'), { variant: 'solid', size: 'xl' }, 'default'), 't.sizeIconLg');
+  assert.equal(evaluate(blocks.get('icon.width'), { variant: 'solid', size: 'sm' }, 'default'), 't.sizeIconMd');
+  assert.equal(evaluate(blocks.get('root.box-shadow'), { variant: 'solid', size: 'md' }, 'default'), 't.shadowLow');
+});
+
+test('button: an icon-only button needs an accessibility label in its initializer, a regular one has no such parameter', () => {
+  const { content } = emitted(button);
+  const inits = content.split('\n    public init(').slice(1).map((chunk) => chunk.slice(0, chunk.indexOf(') {')));
+  assert.equal(inits.length, 2);
+  const iconOnly = inits.find((chunk) => chunk.includes('iconOnly: Bool'));
+  const regular = inits.find((chunk) => !chunk.includes('iconOnly: Bool'));
+  assert.match(iconOnly, /iconOnly: Bool,\n\s+accessibilityLabel: String,/);
+  assert.doesNotMatch(regular, /accessibilityLabel|iconOnly/);
+  assert.match(content, /\.applying\(accessibilityLabel\.isEmpty \? nil : accessibilityLabel\) \{ \$0\.accessibilityLabel\(\$1\) \}/);
+  assert.match(content, /\.applying\(iconOnly \? nil : rootPaddingInline\)/);
+  assert.match(content, /\.applying\(iconOnly \? rootHeight : nil\) \{ \$0\.frame\(width: \$1\) \}/);
+});
+
+test('button: full width stretches the root', () => {
+  assert.match(emitted(button).content, /\.frame\(maxWidth: fullWidth \? \.infinity : nil\)/);
+});
+
+test('button: loading keeps the element and focus, drops the action, swaps the icon for the spinner and reads as busy', () => {
+  const { content } = emitted(button);
+  assert.match(content, /Button\(action: loading \? \{\} : action\)/);
+  assert.match(content, /\.accessibilityValue\(loading \? "Busy" : ""\)/);
+  assert.match(content, /if loading \{\n\s+WerewolfSpinner\(size: iconWidth \?\? 0\)/);
+  assert.match(content, /if let leadingIcon, !loading \{/);
+  assert.match(content, /if let trailingIcon \{/);
+  assert.match(content, /if !\(iconOnly && loading\) \{/);
+  assert.doesNotMatch(content, /\.disabled\(loading\)/);
+});
+
+test('button: loadingText cross-fades with the label over the root transition', () => {
+  const { content } = emitted(button);
+  assert.match(content, /\.opacity\(loading && !loadingText\.isEmpty \? 0 : 1\)/);
+  assert.match(content, /Text\(loadingText\)/);
+  assert.match(content, /\.opacity\(loading \? 1 : 0\)/);
+  assert.match(content, /\.accessibilityHidden\(loading && !loadingText\.isEmpty\)/);
+  assert.match(content, /\.animation\(rootTransitionTimingFunction\.flatMap \{ easing in rootTransitionDuration\.flatMap \{ motion\.animation\(easing, duration: \$0\) \} \}, value: loading\)/);
+});
+
 const swiftc = spawnSync('xcrun', ['--find', 'swiftc'], { encoding: 'utf8' });
 const sdk = spawnSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' });
 const canTypecheck = process.platform === 'darwin' && swiftc.status === 0 && sdk.status === 0;
@@ -295,4 +373,70 @@ test('swiftc type-checks the generated fixtures with the runtime and the token f
   const result = spawnSync('xcrun', ['swiftc', '-typecheck', '-sdk', sdk.stdout.trim(), '-target', 'arm64-apple-ios16.0-simulator', ...sources], { encoding: 'utf8' });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const BUTTON_USAGE = `import SwiftUI
+
+struct ButtonUsage: View {
+    @State private var saving = false
+
+    var body: some View {
+        VStack {
+            WerewolfButton(action: {}) { Text("Save") }
+            WerewolfButton(leadingIcon: AnyView(Image(systemName: "plus")), variant: .secondary, action: {}) { Text("Add") }
+            WerewolfButton(loading: saving, loadingText: "Saving", action: {}) { Text("Save") }
+            WerewolfButton(iconOnly: true, accessibilityLabel: "Add item", action: {}) { Image(systemName: "plus") }
+            WerewolfButton(fullWidth: true, size: .xl, variant: .destructiveSoft, action: {}) { Text("Delete") }
+        }
+    }
+}
+`;
+
+async function buttonDirectory(t, usage) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-button-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const repo = new URL('../../../', import.meta.url);
+  const alias = JSON.parse(readFileSync(new URL('tokens/alias.json', repo), 'utf8'));
+  const chart = JSON.parse(readFileSync(new URL('tokens/chart-palette.json', repo), 'utf8')).order;
+  const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, chart, platforms: ['ios'] });
+  const sources = [];
+  for (const file of files.filter((f) => f.path.startsWith('ios/'))) {
+    const target = path.join(dir, path.basename(file.path));
+    await fs.writeFile(target, file.content);
+    sources.push(target);
+  }
+  const runtime = new URL('../src/native/runtime/ios/', import.meta.url);
+  for (const name of await fs.readdir(runtime)) {
+    const target = path.join(dir, name);
+    await fs.copyFile(new URL(name, runtime), target);
+    sources.push(target);
+  }
+  const generated = emitted(button);
+  await fs.writeFile(path.join(dir, generated.path), generated.content);
+  sources.push(path.join(dir, generated.path));
+  await fs.writeFile(path.join(dir, 'Usage.swift'), usage);
+  sources.push(path.join(dir, 'Usage.swift'));
+  return sources;
+}
+
+const typecheck = (sources) => spawnSync('xcrun', ['swiftc', '-typecheck', '-sdk', sdk.stdout.trim(), '-target', 'arm64-apple-ios16.0-simulator', ...sources], { encoding: 'utf8' });
+
+test('button: the spec examples compile against the generated Button', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await buttonDirectory(t, BUTTON_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+test('button: an icon-only button without an accessibility label does not compile', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const usage = `import SwiftUI
+
+struct Broken: View {
+    var body: some View {
+        WerewolfButton(iconOnly: true, action: {}) { Image(systemName: "plus") }
+    }
+}
+`;
+  const result = typecheck(await buttonDirectory(t, usage));
+  assert.notEqual(result.status, 0, 'expected a compile error');
+  assert.match(result.stderr, /accessibilityLabel|missing argument/);
 });

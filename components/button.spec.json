@@ -452,7 +452,7 @@
       },
       {
         "title": "With icon",
-        "swift": "WerewolfButton(variant: .secondary, leadingIcon: AnyView(Image(systemName: \"plus\")), action: { add() }) { Text(\"Add\") }",
+        "swift": "WerewolfButton(leadingIcon: AnyView(Image(systemName: \"plus\")), variant: .secondary, action: { add() }) { Text(\"Add\") }",
         "kotlin": "WerewolfButton(variant = WerewolfButtonVariant.Secondary, leadingIcon = { Icon(addIcon, contentDescription = null) }, onPress = { add() }) { Text(\"Add\") }"
       },
       {

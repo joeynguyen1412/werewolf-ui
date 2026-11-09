@@ -99,13 +99,22 @@ function buildModel(ir) {
     props,
     axes,
     slots,
+    usedSlots: usedSlotNames(ir.structure.root),
     pressable: Boolean(ir.props?.onPress),
+    busy: ir.behavior?.busy?.when,
+    iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
     states: usedStates(ir),
     groups: buildGroups(ir),
     usesLayoutDirection: false,
   };
   validateGroups(model);
   return model;
+}
+
+function usedSlotNames(node, found = new Set()) {
+  if (node.slot) found.add(node.slot);
+  for (const child of node.children ?? []) usedSlotNames(child, found);
+  return found;
 }
 
 function isOptionalSlot(ir, slot) {
@@ -344,7 +353,7 @@ function storedMembers(model) {
     } else if (prop.type === 'boolean') {
       members.push({ name, type: 'Bool', default: prop.default === true ? 'true' : 'false', state: true });
     } else if (prop.type === 'string') {
-      members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: false });
+      members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: true });
     } else if (prop.type === 'number') {
       members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: false });
     } else if (prop.type === 'node') {
@@ -356,7 +365,7 @@ function storedMembers(model) {
     }
   }
   for (const slot of Object.keys(model.ir.slots ?? {}).sort()) {
-    if (isOptionalSlot(model.ir, slot) && !model.ir.props?.[slot]) {
+    if (isOptionalSlot(model.ir, slot) && !model.ir.props?.[slot] && model.usedSlots.has(slot)) {
       members.push({ name: slot, type: 'AnyView?', default: 'nil', state: true });
     }
   }
@@ -372,24 +381,22 @@ function emitView(writer, model) {
     if (model.pressable) writer.line(`private let ${swiftProp('onPress')}: () -> Void`);
     for (const slot of model.slots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
     writer.blank();
-    writer.block('public init(', () => {
-      const params = [];
-      for (const member of members) params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.type} = ${member.default}`);
-      if (model.pressable) params.push(`${swiftProp('onPress')}: @escaping () -> Void`);
-      for (const slot of model.slots) params.push(`@ViewBuilder ${slot}: () -> ${pascal(slot)}Content`);
-      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
-    }, ') {');
-    writer.indent(() => {
-      for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
-      if (model.pressable) writer.line(`self.${swiftProp('onPress')} = ${swiftProp('onPress')}`);
-      for (const slot of model.slots) writer.line(`self.${slot} = ${slot}()`);
+    const forms = model.iconOnlyInit
+      ? [
+        { first: [['iconOnly', 'Bool'], ['accessibilityLabel', 'String']], skip: [], implied: {} },
+        { first: [], skip: ['iconOnly', 'accessibilityLabel'], implied: { iconOnly: 'false', accessibilityLabel: '""' } },
+      ]
+      : [{ first: [], skip: [], implied: {} }];
+    forms.forEach((form, index) => {
+      if (index > 0) writer.blank();
+      emitInit(writer, model, members, form);
     });
-    writer.line('}');
     writer.blank();
     writer.block('public var body: some View {', () => {
       const args = renderingArguments(model, members);
       if (model.pressable) {
-        writer.block(`Button(action: ${swiftProp('onPress')}) {`, () => {
+        const action = model.busy ? `${model.busy} ? {} : ${swiftProp('onPress')}` : swiftProp('onPress');
+        writer.block(`Button(action: ${action}) {`, () => {
           writer.line(model.slots[0] ?? 'EmptyView()');
         });
         const styleArgs = members.filter(member => member.state).map(member => `${member.name}: ${member.name}`).join(', ');
@@ -400,6 +407,26 @@ function emitView(writer, model) {
     });
   });
   writer.blank();
+}
+
+function emitInit(writer, model, members, form) {
+  const required = new Set(form.first.map(([name]) => name));
+  writer.block('public init(', () => {
+    const params = form.first.map(([name, type]) => `${name}: ${type}`);
+    for (const member of members) {
+      if (required.has(member.name) || form.skip.includes(member.name)) continue;
+      params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.type} = ${member.default}`);
+    }
+    if (model.pressable) params.push(`${swiftProp('onPress')}: @escaping () -> Void`);
+    for (const slot of model.slots) params.push(`@ViewBuilder ${slot}: () -> ${pascal(slot)}Content`);
+    params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+  }, ') {');
+  writer.indent(() => {
+    for (const member of members) writer.line(`self.${member.name} = ${form.implied[member.name] ?? member.name}`);
+    if (model.pressable) writer.line(`self.${swiftProp('onPress')} = ${swiftProp('onPress')}`);
+    for (const slot of model.slots) writer.line(`self.${slot} = ${slot}()`);
+  });
+  writer.line('}');
 }
 
 function renderingArguments(model, members) {
@@ -540,11 +567,18 @@ function partModifiers(model, part, { isShape = false } = {}) {
   }
   if (has(model, part, 'color')) apply('color', '$0.foregroundStyle($1)');
   if (has(model, part, 'padding')) apply('padding', '$0.padding($1)');
-  if (has(model, part, 'padding-inline')) apply('padding-inline', '$0.padding(.horizontal, $1)');
+  if (has(model, part, 'padding-inline')) {
+    const squared = part === 'root' && model.ir.props?.iconOnly?.type === 'boolean';
+    out.push(`.applying(${squared ? `iconOnly ? nil : ${value(part, 'padding-inline')}` : value(part, 'padding-inline')}) { $0.padding(.horizontal, $1) }`);
+  }
   if (has(model, part, 'padding-block')) apply('padding-block', '$0.padding(.vertical, $1)');
   if (has(model, part, 'padding-bottom')) apply('padding-bottom', '$0.padding(.bottom, $1)');
   if (has(model, part, 'width')) apply('width', '$0.frame(width: $1)');
   if (has(model, part, 'height')) apply('height', '$0.frame(height: $1)');
+  if (part === 'root' && has(model, part, 'height') && model.ir.props?.iconOnly?.type === 'boolean') {
+    out.push(`.applying(iconOnly ? ${value(part, 'height')} : nil) { $0.frame(width: $1) }`);
+  }
+  if (part === 'root' && model.ir.props?.fullWidth?.type === 'boolean') out.push('.frame(maxWidth: fullWidth ? .infinity : nil)');
   if (has(model, part, 'min-width')) apply('min-width', '$0.frame(minWidth: $1)');
   if (has(model, part, 'min-height')) apply('min-height', '$0.frame(minHeight: $1)');
   const shape = `${camel(part)}Shape`;
@@ -567,16 +601,24 @@ function partModifiers(model, part, { isShape = false } = {}) {
   return out;
 }
 
+function animationExpression(part) {
+  const easing = value(part, 'transition-timing-function');
+  const duration = value(part, 'transition-duration');
+  return `${easing}.flatMap { easing in ${duration}.flatMap { motion.animation(easing, duration: $0) } }`;
+}
+
 function rootModifiers(model, part) {
   const out = [];
   if (model.states.has('hover')) out.push('.onHover { isHovered = $0 }');
   if (model.states.has('focus-visible')) out.push('.keyboardFocus($isFocused)');
   if (has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
-    const easing = value(part, 'transition-timing-function');
-    const duration = value(part, 'transition-duration');
-    out.push(`.animation(${easing}.flatMap { easing in ${duration}.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)`);
+    out.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
   if (model.pressable) out.push('.werewolfHitArea()');
+  if (model.ir.props?.accessibilityLabel?.type === 'string') {
+    out.push('.applying(accessibilityLabel.isEmpty ? nil : accessibilityLabel) { $0.accessibilityLabel($1) }');
+  }
+  if (model.busy) out.push(`.accessibilityValue(${model.busy} ? "Busy" : "")`);
   const trait = ariaRoles[model.ir.a11y?.role ?? 'generic']?.ios?.trait;
   if (trait && !model.pressable) out.push(`.accessibilityAddTraits(.${trait})`);
   return out;
@@ -597,9 +639,20 @@ function whenOpen(model, when) {
   throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
 }
 
-function emitChild(writer, model, node) {
-  if (node.when) {
-    writer.block(whenOpen(model, node.when), () => emitNode(writer, model, node, false));
+function joinCondition(open, extra) {
+  if (open.startsWith('if let ')) return open.replace(/ \{$/, `, ${extra} {`);
+  return open.replace(/^if (.*) \{$/, `if $1 && ${extra} {`);
+}
+
+function emitChild(writer, model, node, { leading = false } = {}) {
+  let open = node.when ? whenOpen(model, node.when) : null;
+  if (model.busy && leading && node.kind === 'slot') open = open ? joinCondition(open, `!${model.busy}`) : `if !${model.busy} {`;
+  if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean') {
+    const hidden = `!(iconOnly && ${model.busy})`;
+    open = open ? joinCondition(open, hidden) : `if ${hidden} {`;
+  }
+  if (open) {
+    writer.block(open, () => emitNode(writer, model, node, false));
   } else {
     emitNode(writer, model, node, false);
   }
@@ -621,7 +674,19 @@ function emitNode(writer, model, node, isRoot) {
         writer.block(`if let ${node.slot} {`, () => emitContent(writer, node.slot, modifiers));
         return;
       }
+      if (node.kind === 'text' && model.busy && model.ir.props?.loadingText?.type === 'string') {
+        emitCrossFade(writer, model, node.slot, modifiers);
+        return;
+      }
       emitContent(writer, node.slot, modifiers);
+      return;
+    }
+    case 'spinner': {
+      if (!part || !has(model, part, 'width')) throw unsupported(`${model.ir.name}: a spinner needs a width binding on its part.`);
+      writer.line(`WerewolfSpinner(size: ${value(part, 'width')} ?? 0)`);
+      writer.indent(() => {
+        for (const modifier of modifiers) writer.line(modifier);
+      });
       return;
     }
     case 'shape': {
@@ -636,6 +701,27 @@ function emitNode(writer, model, node, isRoot) {
     default:
       throw unsupported(`${model.ir.name}: node kind ${node.kind} is not supported by the Swift emitter yet.`);
   }
+}
+
+function emitCrossFade(writer, model, slot, modifiers) {
+  const busy = model.busy;
+  writer.block('ZStack {', () => {
+    writer.line(slot);
+    writer.indent(() => {
+      for (const modifier of modifiers) writer.line(modifier);
+      writer.line(`.opacity(${busy} && !loadingText.isEmpty ? 0 : 1)`);
+      writer.line(`.accessibilityHidden(${busy} && !loadingText.isEmpty)`);
+    });
+    writer.block('if !loadingText.isEmpty {', () => {
+      writer.line('Text(loadingText)');
+      writer.indent(() => {
+        for (const modifier of modifiers) writer.line(modifier);
+        writer.line(`.opacity(${busy} ? 1 : 0)`);
+        writer.line(`.accessibilityHidden(!${busy})`);
+      });
+    });
+  });
+  writer.line(`.animation(${has(model, 'root', 'transition-duration') ? animationExpression('root') : 'nil'}, value: ${busy})`);
 }
 
 function emitContent(writer, slot, modifiers) {
@@ -662,7 +748,8 @@ function emitBox(writer, model, node, part, modifiers) {
     if (axis !== 'overlay' && (justify === 'end')) writer.line('Spacer(minLength: 0)');
     (node.children ?? []).forEach((child, index) => {
       if (axis !== 'overlay' && justify === 'between' && index > 0) writer.line('Spacer(minLength: 0)');
-      emitChild(writer, model, child);
+      const firstText = (node.children ?? []).findIndex(candidate => candidate.kind === 'text');
+      emitChild(writer, model, child, { leading: firstText > -1 && index < firstText });
     });
     if (axis !== 'overlay' && justify === 'start') writer.line('Spacer(minLength: 0)');
   });
