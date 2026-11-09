@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { IconChevronDown, IconChevronUp } from "@tabler/icons-react"
+import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { inputTextDisabledClassName, inputTextVariants } from "@/registry/werewolf/ui/input"
@@ -36,14 +36,64 @@ const inputClassName = [
   "placeholder:text-text-secondary disabled:text-text-disabled read-only:text-text-secondary",
 ].join(" ")
 
+// One step per 8px. Shift quadruples that distance. Vertical travel slows the drag: 48px away doubles the
+// distance per step, so a long drag can stay precise without a second control. Alt steps by largeStep instead.
+const SCRUB_PIXELS_PER_STEP = 8
+const SCRUB_FINE = 4
+const SCRUB_VERTICAL_RANGE = 48
+const SCRUB_CLICK_SLOP = 4
+
+export function scrubPixelsPerStep(shift: boolean, deltaY: number) {
+  return SCRUB_PIXELS_PER_STEP * (shift ? SCRUB_FINE : 1) * (1 + Math.abs(deltaY) / SCRUB_VERTICAL_RANGE)
+}
+
+export function scrubStepSize(alt: boolean, step: number, largeStep: number) {
+  return alt ? largeStep : step
+}
+
+// An ancestor dir wins over the document, so a left-to-right field in a right-to-left page still drags right to increase.
+export function scrubDirection(element: HTMLElement) {
+  let node: HTMLElement | null = element
+  while (node) {
+    const dir = node.getAttribute("dir")
+    if (dir === "rtl") return -1
+    if (dir === "ltr") return 1
+    node = node.parentElement
+  }
+  return document.documentElement.getAttribute("dir") === "rtl" ? -1 : 1
+}
+
+// The drag cursor belongs to the whole field when scrub is on, so the value and the stepper match the ruler.
+const scrubCursorClassName = "cursor-ew-resize"
+
+const scrubberClassName = [
+  "relative flex h-full w-5 shrink-0 cursor-ew-resize touch-none select-none items-center justify-center pointer-coarse:w-(--size-target-min)",
+  "rounded-inner text-icon-secondary transition-control duration-fast ease-standard",
+  "hover:overlay-hover active:overlay-pressed",
+  "in-data-disabled:cursor-default in-data-disabled:text-icon-disabled",
+  "in-data-dragging:text-icon-primary",
+  // The handle is shorter than the touch target on sm and md, so the hit area grows without changing the icon.
+  "before:absolute before:top-1/2 before:left-1/2 before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+].join(" ")
+
 const stepButtonClassName = [
-  "rounded-inner border-0 text-icon-primary [&_svg]:text-icon-primary transition-control duration-fast ease-standard",
+  // Square halves meet the rules. The field radius clips the outer corners, so the buttons stay radius-none.
+  "rounded-none border-0 text-icon-primary [&_svg]:text-icon-primary transition-control duration-fast ease-standard",
   "hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "disabled:border-0 disabled:bg-transparent disabled:text-icon-disabled disabled:[&_svg]:text-icon-disabled",
   // Button grows a ::before to size-target-min. On a stacked pair that layer covers the other chevron,
   // so it does not take presses. Each button is only its own half of the column.
   "relative before:pointer-events-none",
   "h-auto min-h-0 w-full flex-1 aspect-auto",
+].join(" ")
+
+// The rules live on the column, so a disabled arrow cannot erase them. bg-border is not a fill, so the lines are borders.
+// -ms-xs cancels the field gap, and -me-* cancels the end padding, so the vertical line meets the value and the field edge.
+// gap-0 would delete the bound gap-xs class, so the column uses margin instead.
+const stepButtonsClassName = [
+  // Wider than the arrows, so a pill radius clips the corner and not the chevrons. The lines match the field edge.
+  "relative flex h-full w-10 shrink-0 flex-col-reverse border-s border-border-strong pointer-coarse:w-(--size-target-min)",
+  "before:pointer-events-none before:absolute before:inset-x-0 before:top-1/2 before:z-base before:h-px before:-translate-y-1/2 before:border-t before:border-border-strong",
 ].join(" ")
 
 type NativeInputProps = Omit<
@@ -79,6 +129,7 @@ type NumberInputProps = NativeInputProps &
     required?: boolean
     name?: string
     showStepButtons?: boolean
+    scrub?: boolean
     decrementLabel?: string
     incrementLabel?: string
     locale?: string
@@ -88,6 +139,34 @@ type NumberInputProps = NativeInputProps &
   }
 
 type CommitReason = "enter" | "blur"
+
+type ScrubSession = {
+  pointerId: number
+  lastX: number
+  lastY: number
+  startX: number
+  startY: number
+  pending: number
+  base: number | null
+  startValue: number | null
+  startDraft: string
+  startEditing: boolean
+  startParseInvalid: boolean
+  startRangeInvalid: boolean
+  shift: boolean
+  alt: boolean
+  direction: 1 | -1
+  cursor: string
+  userSelect: string
+}
+
+type ScrubBag = {
+  session: ScrubSession
+  move: (event: PointerEvent) => void
+  up: (event: PointerEvent) => void
+  key: (event: KeyboardEvent) => void
+}
+
 const MINUS = String.fromCharCode(45)
 
 function formatNumber(value: number, locale: string, options?: Intl.NumberFormatOptions) {
@@ -163,6 +242,7 @@ function NumberInput({
   required = false,
   name,
   showStepButtons = true,
+  scrub = false,
   decrementLabel = "Decrease",
   incrementLabel = "Increase",
   locale: localeProp,
@@ -193,6 +273,9 @@ function NumberInput({
   const repeatDelayRef = React.useRef<number | undefined>(undefined)
   const repeatIntervalRef = React.useRef<number | undefined>(undefined)
   const didRepeatRef = React.useRef(false)
+  const [scrubbing, setScrubbing] = React.useState(false)
+  const scrubBagRef = React.useRef<ScrubBag | null>(null)
+  const releaseScrubRef = React.useRef<(revert: boolean) => void>(() => {})
 
   if (min !== undefined && max !== undefined && max <= min) {
     throw new RangeError("NumberInput max must be greater than min")
@@ -351,6 +434,164 @@ function NumberInput({
     (direction < 0 && currentValue !== null && currentValue <= (min ?? Number.NEGATIVE_INFINITY)) ||
     (direction > 0 && currentValue !== null && currentValue >= (max ?? Number.POSITIVE_INFINITY))
 
+  // Latest math for a drag that outlives the render it started on. A parent setState during the drag
+  // must not leave the pointer listener on the previous min, max or step.
+  const scrubApiRef = React.useRef({
+    normalize,
+    setValue,
+    locale,
+    formatOptions,
+    min,
+    max,
+    actualStep,
+    actualLargeStep,
+    disabled,
+    readOnly,
+  })
+  scrubApiRef.current = {
+    normalize,
+    setValue,
+    locale,
+    formatOptions,
+    min,
+    max,
+    actualStep,
+    actualLargeStep,
+    disabled,
+    readOnly,
+  }
+
+  releaseScrubRef.current = (revert) => {
+    const bag = scrubBagRef.current
+    if (!bag) return
+    scrubBagRef.current = null
+    document.removeEventListener("pointermove", bag.move)
+    document.removeEventListener("pointerup", bag.up)
+    document.removeEventListener("pointercancel", bag.up)
+    document.removeEventListener("keydown", bag.key, true)
+    document.body.style.cursor = bag.session.cursor
+    document.body.style.userSelect = bag.session.userSelect
+    setScrubbing(false)
+    if (!revert) return
+    // Because Escape undoes only the drag, an uncommitted draft from before the press is restored with the value.
+    scrubApiRef.current.setValue(bag.session.startValue)
+    setDraft(bag.session.startDraft)
+    setEditing(bag.session.startEditing)
+    setParseInvalid(bag.session.startParseInvalid)
+    setRangeInvalid(bag.session.startRangeInvalid)
+    wasClearedRef.current = bag.session.startValue == null
+  }
+
+  React.useEffect(() => () => releaseScrubRef.current(false), [])
+
+  const commitScrubbed = (next: number) => {
+    const api = scrubApiRef.current
+    api.setValue(next)
+    setDraft(formatEditingNumber(next, api.locale, api.formatOptions))
+    // Because a focused field is showing the typed draft, the drag has to update that draft or the next keystroke overwrites the scrub.
+    setEditing(typeof document !== "undefined" && document.activeElement === inputRef.current)
+    setParseInvalid(false)
+    setRangeInvalid(false)
+    wasClearedRef.current = false
+  }
+
+  const onScrubPointerDown = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.button !== 0 || disabled || readOnly || scrubBagRef.current) return
+    event.preventDefault()
+    event.stopPropagation()
+    const typed = editing && !parseInvalid && !rangeInvalid ? parseLocalizedNumber(draft, locale) : null
+    const origin = typeof typed === "number" && Number.isFinite(typed) ? typed : valueRef.current
+    const session: ScrubSession = {
+      pointerId: event.pointerId,
+      lastX: event.clientX,
+      lastY: event.clientY,
+      startX: event.clientX,
+      startY: event.clientY,
+      pending: 0,
+      base: origin,
+      startValue: valueRef.current,
+      startDraft: draft,
+      startEditing: editing,
+      startParseInvalid: parseInvalid,
+      startRangeInvalid: rangeInvalid,
+      shift: event.shiftKey,
+      alt: event.altKey,
+      direction: scrubDirection(event.currentTarget),
+      cursor: document.body.style.cursor,
+      userSelect: document.body.style.userSelect,
+    }
+    // The pointer leaves the handle on a long drag. Document listeners follow it because pointer capture
+    // throws in environments that do not implement it.
+    const move = (pointer: PointerEvent) => {
+      const bag = scrubBagRef.current
+      if (!bag || pointer.pointerId !== bag.session.pointerId) return
+      const api = scrubApiRef.current
+      if (api.disabled || api.readOnly) {
+        releaseScrubRef.current(false)
+        return
+      }
+      const current = bag.session
+      // Because a leftover fraction of step must not become a fraction of largeStep, Alt drops the fraction.
+      if (pointer.altKey !== current.alt) {
+        current.pending = 0
+        current.alt = pointer.altKey
+      }
+      current.shift = pointer.shiftKey
+      const deltaX = pointer.clientX - current.lastX
+      current.lastX = pointer.clientX
+      current.lastY = pointer.clientY
+      if (deltaX === 0) return
+      const pixels = scrubPixelsPerStep(current.shift, pointer.clientY - current.startY)
+      current.pending += (deltaX * current.direction) / pixels
+      const whole = Math.trunc(current.pending)
+      if (whole === 0) return
+      current.pending -= whole
+      const stepSize = scrubStepSize(current.alt, api.actualStep, api.actualLargeStep)
+      // An empty field has no number yet, so the drag measures from min, or from 0 when min is unset.
+      const base = current.base ?? (api.min ?? 0)
+      const next = api.normalize(base + whole * stepSize, true)
+      if (Object.is(next, current.base)) {
+        // Overscroll must not stick, otherwise the drag back has to eat the leftover fraction before the value moves.
+        current.pending = 0
+        return
+      }
+      current.base = next
+      commitScrubbed(next)
+    }
+    const up = (pointer: PointerEvent) => {
+      const bag = scrubBagRef.current
+      if (!bag || pointer.pointerId !== bag.session.pointerId) return
+      const moved = Math.abs(pointer.clientX - bag.session.startX) >= SCRUB_CLICK_SLOP
+        || Math.abs(pointer.clientY - bag.session.startY) >= SCRUB_CLICK_SLOP
+      releaseScrubRef.current(false)
+      // A press that never becomes a drag focuses the field, so the handle is also a way to start typing.
+      if (!moved && pointer.type !== "pointercancel") inputRef.current?.focus()
+    }
+    const key = (keyEvent: KeyboardEvent) => {
+      if (keyEvent.key !== "Escape") return
+      keyEvent.preventDefault()
+      keyEvent.stopPropagation()
+      releaseScrubRef.current(true)
+    }
+    scrubBagRef.current = { session, move, up, key }
+    document.body.style.cursor = "ew-resize"
+    document.body.style.userSelect = "none"
+    setScrubbing(true)
+    document.addEventListener("pointermove", move)
+    document.addEventListener("pointerup", up)
+    document.addEventListener("pointercancel", up)
+    document.addEventListener("keydown", key, true)
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId)
+    } catch {
+      // Because pointer capture throws when the environment has none, and the document listeners still follow the drag.
+    }
+  }
+
+  const showScrubber = scrub && !readOnly
+  const showButtons = showStepButtons && !readOnly
+  const scrubIconSize = size === "xl" ? 20 : 16
+
   const renderStepButton = (direction: -1 | 1) => {
     const label = direction < 0 ? decrementLabel : incrementLabel
     const Icon = direction < 0 ? IconChevronDown : IconChevronUp
@@ -359,7 +600,7 @@ function NumberInput({
         key={direction}
         aria-label={label}
         aria-controls={inputId}
-        className={stepButtonClassName}
+        className={cn(stepButtonClassName, showScrubber && scrubCursorClassName)}
         disabled={buttonDisabled(direction)}
         iconOnly
         onClick={() => {
@@ -378,7 +619,8 @@ function NumberInput({
         type="button"
         variant="ghost"
       >
-        <Icon size={16} aria-hidden="true" className="size-icon-md shrink-0" />
+        {/* A 16px chevron would cross the half-height rule, so the arrows stay at 12px. */}
+        <Icon size={12} aria-hidden="true" className="size-icon-sm shrink-0" />
       </Button>
     )
   }
@@ -389,16 +631,21 @@ function NumberInput({
       data-size={size}
       data-disabled={disabled || undefined}
       data-read-only={readOnly || undefined}
+      data-dragging={scrubbing || undefined}
       className={cn(
         numberInputVariants({ size }),
         (leadingText || trailingText) && "gap-0 overflow-hidden",
+        // The field radius has to clip the square stepper, so the column cannot paint past the corners.
+        showButtons && "overflow-hidden",
+        // Disabled drops the drag cursor, so a field that cannot move does not look draggable.
+        showScrubber && cn(scrubCursorClassName, "data-disabled:cursor-default"),
         leadingText && "ps-0",
         trailingText && "pe-0",
         className,
       )}
       onPointerDown={(event) => {
         const target = event.target as HTMLElement
-        if (target.closest("button, input, a, select, textarea")) return
+        if (target.closest('button, input, a, select, textarea, [data-slot="number-input-scrubber"]')) return
         event.preventDefault()
         inputRef.current?.focus()
       }}
@@ -406,6 +653,17 @@ function NumberInput({
       {leadingText && (
         <span data-slot="number-input-leading" data-position="leading" id={leadingTextId} className={textClassName("leading")}>
           {leadingText}
+        </span>
+      )}
+      {showScrubber && (
+        <span
+          data-slot="number-input-scrubber"
+          // The input is already a spinbutton, so a second slider here would be announced twice.
+          aria-hidden="true"
+          className={scrubberClassName}
+          onPointerDown={onScrubPointerDown}
+        >
+          <IconRuler3 size={scrubIconSize} aria-hidden="true" className={size === "xl" ? "size-icon-lg shrink-0" : "size-icon-md shrink-0"} />
         </span>
       )}
       <input
@@ -427,7 +685,7 @@ function NumberInput({
         readOnly={readOnly}
         required={required}
         aria-describedby={describedByAll || undefined}
-        className={inputClassName}
+        className={cn(inputClassName, showScrubber && cn(scrubCursorClassName, "disabled:cursor-default"))}
         onFocus={(event) => {
           setDraft(currentValue == null ? "" : formatEditingNumber(currentValue, locale, formatOptions))
           setEditing(true)
@@ -454,8 +712,15 @@ function NumberInput({
         }}
         onKeyDown={handleKeyDown}
       />
-      {showStepButtons && !readOnly && (
-        <span data-slot="number-input-buttons" className="flex h-full w-5 shrink-0 flex-col-reverse pointer-coarse:w-(--size-target-min)">
+      {showButtons && (
+        <span
+          data-slot="number-input-buttons"
+          className={cn(
+            stepButtonsClassName,
+            !(leadingText || trailingText) && "-ms-xs",
+            !trailingText && (size === "xl" ? "-me-sm" : "-me-xs"),
+          )}
+        >
           {renderStepButton(-1)}
           {renderStepButton(1)}
         </span>

@@ -1980,3 +1980,24 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Navbar gains one level of link submenu, `NavbarMenu`. This supersedes the "links only" line in the 2026-10-22 entry. A menubar (`role="menubar"`) stays out: the submenu is a list of the same `NavbarLink`s, not commands. Commands stay DropdownMenu. Deep sections stay Sidebar. A submenu does not contain another submenu.
 - On a wide bar the panel is Popover. In the slide-in menu the same links are a disclosure, not a second dialog. Following a link closes the panel and, from the slide-in menu, the sheet. Only one submenu is open at a time. An active child sets `data-current` on the submenu button and leaves `aria-current="page"` on the link.
 - The bar collapses from its own width with a container query at `sm` (40rem), not the viewport. Below that the link row hides and the menu button shows. The library card is full-bleed (`px-0 py-lg`) so the collapsed bar stays readable. No new public token. Navbar's registry dependencies add Popover, already in the registry. No new npm dependency.
+
+## 2026-11-09: NumberInput drag handle (pending review)
+
+- NumberInput gains a pointer scrubber at the start of the value, after any leading text. Drag sideways to change the value, or type it. The handle is on by default (`scrub`, default true) and hidden when `readOnly` or `scrub={false}`.
+- One `step` per 8px. Shift uses 32px per step. Alt steps by `largeStep` and drops a leftover fraction of `step`. Moving the pointer away from the start vertically slows the drag: pixels per step are multiplied by 1 plus the vertical distance divided by 48. Drag right increases in left-to-right; an ancestor `dir`, otherwise the document, swaps the direction when it is `rtl`.
+- The value commits per pointer move that lands on a new stepped value, clamped to `min` and `max`. Further dragging past a bound does not call `onValueChange`, and dragging back moves on the next step. An empty field measures from `min`, or from 0 when `min` is unset, and writes only after a full step. A valid uncommitted draft is the start of the drag; text that does not parse is ignored. Escape restores the value and that draft. A press that moves less than 4px focuses the field.
+- The handle is `aria-hidden`. The input stays the spinbutton, so arrow keys, Page keys, Home, End and the step buttons are unchanged. The root sets `data-dragging` during the drag. No new token and no new dependency.
+
+## 2026-11-09: NumberInput stepper rules (pending review)
+
+- The step column is split from the value by a `border-border` line on its inline start, and the two arrows are split by a horizontal `border-border` line. The outer field edge stays `border-border-strong`, the same thin raised edge as Input.
+- The buttons themselves stay borderless, so a disabled arrow at min or max does not erase either line. The horizontal line is drawn on the column, not on a button.
+- The chevrons are 12px (`size-icon-sm`). A 16px icon would cross the half-height rule on sm and md. The drag handle stays 16px, 20px at xl.
+- The column uses `-ms-xs` to cancel the field gap and `-me-xs` (`-me-sm` at xl) to cancel the end padding, so the vertical line meets the value and the field edge. `gap-0` would remove the bound `gap-xs` class, so the column uses margin instead. `overflow-hidden` lets the field radius clip the square column. A field with leading or trailing text already closes the gap, and trailing text already closes the end, so those fields do not add the matching negative margin. Read-only and `showStepButtons={false}` draw no column.
+
+## 2026-11-09: NumberInput scrubber is opt-in (pending review)
+
+- The drag handle is off by default. `scrub` turns it on. This supersedes the default in the drag-handle entry above. The icon is a horizontal ruler, for a value you change by dragging.
+- The step column is `w-10`, wider than the arrows, so a pill field radius clips the corner and not the chevrons. On touch the column is still at least `size-target-min`.
+- The column rules use `border-border-strong`, the same edge as the field. This supersedes the `border-border` lines in the stepper-rules entry above.
+- When `scrub` is on, hovering anywhere on the field, including the value and the step buttons, shows the horizontal drag cursor. A field with `scrub` off, or a read-only field, keeps the text cursor. A disabled field does not show the drag cursor.
