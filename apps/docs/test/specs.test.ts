@@ -63,6 +63,31 @@ test("read-only only uses CSS :read-only on a native input part; everything else
   expect(bindingsFor(rating, {}).filter((b) => b.state === "read-only").every((b) => b.className.startsWith("in-data-read-only:"))).toBe(true)
 })
 
+test("size-icon tokens on an icon part map to the default icon size class, and the specs bind them", () => {
+  const defaultClass = (token: string) => `[&_svg:not([class*='size-'])]:${token}`
+  for (const part of ["icon", "groupIcon"]) {
+    for (const property of ["width", "height"]) {
+      expect(classFor({ part, property, token: "size-icon-md" }), `${part}.${property}`).toBe(defaultClass("size-icon-md"))
+    }
+  }
+  expect(() => classFor({ part: "root", property: "width", token: "size-icon-md" })).not.toThrow()
+  expect(classFor({ part: "root", property: "width", token: "size-icon-md" })).toBe("w-icon-md")
+  const bound: Record<string, string> = { button: "icon", toggle: "icon", tabs: "icon", input: "groupIcon", badge: "icon", token: "icon", label: "icon", avatar: "icon" }
+  for (const [name, part] of Object.entries(bound)) {
+    const spec = specs.find((entry) => entry.spec.name === name)!.spec
+    const rows = bindingsFor(spec, {}).filter((row) => row.part === part && row.token.startsWith("size-icon-"))
+    expect(rows.map((row) => row.property).sort(), name).toEqual(["height", "width"])
+    for (const row of rows) expect(row.className, name).toBe(defaultClass(row.token))
+  }
+  const sizes = (name: string) => {
+    const spec = specs.find((entry) => entry.spec.name === name)!.spec
+    return Object.fromEntries((spec.props.size.values ?? []).map((size) => [size, bindingsFor(spec, { size }).find((row) => row.token.startsWith("size-icon-") && row.property === "width")?.token]))
+  }
+  expect(sizes("button")).toEqual({ sm: "size-icon-md", md: "size-icon-md", lg: "size-icon-md", xl: "size-icon-lg" })
+  expect(sizes("input")).toEqual({ sm: "size-icon-md", md: "size-icon-md", lg: "size-icon-md", xl: "size-icon-lg" })
+  expect(sizes("avatar")).toEqual({ xs: "size-icon-sm", sm: "size-icon-sm", md: "size-icon-md", lg: "size-icon-lg", xl: undefined })
+})
+
 test("size-inline tokens map to the inline utilities, size-target-min stays a variable", () => {
   const cls = (property: string, token: string) => classFor({ part: "root", property, token })
   expect(cls("height", "size-inline-sm")).toBe("h-inline-sm")
@@ -263,7 +288,7 @@ describe("native-ready schema additions", () => {
     spec.tokens.base.root.height = { expr: "size-inline-md + 2 * border-width" }
     spec.tokens.base.root.gap = "spacing-xs"
     const rows = bindingsFor(spec as unknown as ComponentSpec, { variant: "default", size: "md" })
-    expect(rows.some((b) => b.property === "height" && b.scope === "base")).toBe(false)
+    expect(rows.some((b) => b.part === "root" && b.property === "height" && b.scope === "base")).toBe(false)
     expect(rows.find((b) => b.property === "gap" && b.scope === "base")?.className).toBe("gap-xs")
     expect(() => bindingsFor(spec as unknown as ComponentSpec, { variant: "default", size: "sm" })).not.toThrow()
     expect(bindingsFor(spec as unknown as ComponentSpec, { variant: "default", size: "md" }).every((b) => typeof b.token === "string")).toBe(true)

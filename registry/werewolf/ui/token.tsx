@@ -14,7 +14,7 @@ const tokenCva = cva(
     "inline-flex shrink-0 items-center whitespace-nowrap align-middle",
     "rounded-full font-sans text-xs leading-none font-medium",
     "h-inline-sm gap-xs px-sm",
-    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3",
+    "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-icon-sm",
   ],
   {
     variants: {

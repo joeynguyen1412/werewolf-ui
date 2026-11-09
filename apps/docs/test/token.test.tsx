@@ -78,7 +78,7 @@ describe("Token", () => {
   })
 
   test("a child icon is sized 12px by the root", () => {
-    expect(tokenVariants().split(/\s+/)).toContain("[&_svg:not([class*='size-'])]:size-3")
+    expect(tokenVariants().split(/\s+/)).toContain("[&_svg:not([class*='size-'])]:size-icon-sm")
     expect(html(<Token><IconRuler size={12} />size-element-md</Token>)).toContain("<svg")
   })
 

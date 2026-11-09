@@ -37,6 +37,7 @@ const SPACING_NAMESPACES = ['padding', 'margin', 'gap', 'space', 'inset'];
 const SAFE_NAMESPACES = ['padding', 'margin', 'inset'];
 const PANEL_NAMESPACES = ['width', 'min-width', 'max-width'];
 const INLINE_NAMESPACES = ['height', 'width', 'min-height', 'min-width'];
+const ICON_NAMESPACES = ['height', 'width'];
 
 // Namespaces Tailwind ships defaults for that Werewolf replaces. Cleared so only Werewolf values exist:
 // no `bg-red-500`, `text-white`, `rounded-lg`, `shadow-md`, `font-bold`, `blur-xl`.
@@ -98,6 +99,10 @@ export function bridges(names) {
   for (const n of names.filter((n) => n.startsWith('size-inline-'))) {
     for (const ns of INLINE_NAMESPACES) out.push([`--${ns}-${n.slice('size-'.length)}`, n]);
   }
+  // Icon sizes: h-icon-md, w-icon-md. size-icon-md reads --size-icon-md.
+  for (const n of names.filter((n) => n.startsWith('size-icon-'))) {
+    for (const ns of ICON_NAMESPACES) out.push([`--${ns}-${n.slice('size-'.length)}`, n]);
+  }
   // Panel widths by role: w-panel-sidebar, max-w-panel-sm, min-w-panel-md.
   for (const n of names.filter((n) => n.startsWith('size-panel-'))) {
     for (const ns of PANEL_NAMESPACES) out.push([`--${ns}-${n.slice('size-'.length)}`, n]);
@@ -123,7 +128,7 @@ export function bridges(names) {
 // h-element-md). Not shadow-*: a @theme shadow is copied into the utility with one value for every theme, and
 // shadows differ per mode. shadow-low/med/high are written as utilities below instead.
 // z-index-overlay is read by Tailwind as z-overlay.
-const isNativeName = (n) => /^(radius|ease|font-weight|blur|scale|opacity|size-element|size-inline|z-index)-/.test(n);
+const isNativeName = (n) => /^(radius|ease|font-weight|blur|scale|opacity|size-element|size-inline|size-icon|z-index)-/.test(n);
 
 // Split a shadow token into its drop layers and its edge (DESIGN.md 7.1). The edge is the token's inset layers, a
 // light line inside the top edge in dark; light has none. Top-level commas only: a color could hold parentheses.

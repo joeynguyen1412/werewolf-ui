@@ -28,10 +28,10 @@ const toggleVariants = cva(
       },
       // Same steps as Button: text 14px in sm, md and lg, 16px in xl; icons 16px up to lg, 20px in xl.
       size: {
-        sm: "h-element-sm gap-xs px-md text-sm [&_svg:not([class*='size-'])]:size-4",
-        md: "h-element-md gap-sm px-md text-sm [&_svg:not([class*='size-'])]:size-4",
-        lg: "h-element-lg gap-sm px-lg text-sm [&_svg:not([class*='size-'])]:size-4",
-        xl: "h-element-xl gap-sm px-xl text-md [&_svg:not([class*='size-'])]:size-5",
+        sm: "h-element-sm gap-xs px-md text-sm [&_svg:not([class*='size-'])]:size-icon-md",
+        md: "h-element-md gap-sm px-md text-sm [&_svg:not([class*='size-'])]:size-icon-md",
+        lg: "h-element-lg gap-sm px-lg text-sm [&_svg:not([class*='size-'])]:size-icon-md",
+        xl: "h-element-xl gap-sm px-xl text-md [&_svg:not([class*='size-'])]:size-icon-lg",
       },
       iconOnly: {
         true: "aspect-square px-0",

@@ -114,6 +114,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -298,6 +312,20 @@
         "property": "font-size",
         "token": "font-size-sm",
         "className": "text-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
       },
       {
         "scope": "pressed",
@@ -486,6 +514,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -670,6 +712,20 @@
         "property": "font-size",
         "token": "font-size-md",
         "className": "text-md"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
       },
       {
         "scope": "pressed",
@@ -867,6 +923,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -1058,6 +1128,20 @@
         "property": "font-size",
         "token": "font-size-sm",
         "className": "text-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
       },
       {
         "scope": "pressed",
@@ -1253,6 +1337,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -1444,6 +1542,20 @@
         "property": "font-size",
         "token": "font-size-md",
         "className": "text-md"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
       },
       {
         "scope": "pressed",
@@ -1627,6 +1739,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -1804,6 +1930,20 @@
         "property": "font-size",
         "token": "font-size-sm",
         "className": "text-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
       },
       {
         "scope": "pressed",
@@ -1985,6 +2125,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -2162,6 +2316,20 @@
         "property": "font-size",
         "token": "font-size-md",
         "className": "text-md"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
       },
       {
         "scope": "pressed",
@@ -2338,6 +2506,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -2524,6 +2706,20 @@
         "property": "font-size",
         "token": "font-size-sm",
         "className": "text-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
       },
       {
         "scope": "pressed",
@@ -2714,6 +2910,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -2900,6 +3110,20 @@
         "property": "font-size",
         "token": "font-size-md",
         "className": "text-md"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
       },
       {
         "scope": "pressed",
@@ -3092,6 +3316,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -3246,6 +3484,20 @@
         "property": "font-size",
         "token": "font-size-sm",
         "className": "text-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
       },
       {
         "scope": "pressed",
@@ -3404,6 +3656,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -3558,6 +3824,20 @@
         "property": "font-size",
         "token": "font-size-md",
         "className": "text-md"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
       },
       {
         "scope": "pressed",
@@ -3725,6 +4005,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -3902,6 +4196,20 @@
         "property": "font-size",
         "token": "font-size-sm",
         "className": "text-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
       },
       {
         "scope": "pressed",
@@ -4083,6 +4391,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -4260,6 +4582,20 @@
         "property": "font-size",
         "token": "font-size-md",
         "className": "text-md"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
       },
       {
         "scope": "pressed",
@@ -4450,6 +4786,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -4634,6 +4984,20 @@
         "property": "font-size",
         "token": "font-size-sm",
         "className": "text-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
       },
       {
         "scope": "pressed",
@@ -4822,6 +5186,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -5006,6 +5384,20 @@
         "property": "font-size",
         "token": "font-size-md",
         "className": "text-md"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
       },
       {
         "scope": "pressed",
@@ -5210,6 +5602,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -5416,6 +5822,20 @@
         "property": "font-size",
         "token": "font-size-sm",
         "className": "text-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
       },
       {
         "scope": "pressed",
@@ -5626,6 +6046,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -5832,6 +6266,20 @@
         "property": "font-size",
         "token": "font-size-md",
         "className": "text-md"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
       },
       {
         "scope": "pressed",
@@ -6044,6 +6492,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -6250,6 +6712,20 @@
         "property": "font-size",
         "token": "font-size-sm",
         "className": "text-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
       },
       {
         "scope": "pressed",
@@ -6460,6 +6936,20 @@
         "className": "text-sm"
       },
       {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
         "scope": "pressed",
         "state": "pressed",
         "part": "root",
@@ -6666,6 +7156,20 @@
         "property": "font-size",
         "token": "font-size-md",
         "className": "text-md"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
       },
       {
         "scope": "pressed",

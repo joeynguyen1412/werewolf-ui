@@ -88,10 +88,10 @@ describe("Button", () => {
 
   test("icon size follows DESIGN.md 9.1: 16px in sm, md and lg, 20px in xl", () => {
     const icon = (size: Size) => buttonVariants({ size }).split(/\s+/).filter((c) => c.startsWith("[&_svg:not"))
-    expect(icon("sm")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
-    expect(icon("md")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
-    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
-    expect(icon("xl")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
+    expect(icon("sm")).toEqual(["[&_svg:not([class*='size-'])]:size-icon-md"])
+    expect(icon("md")).toEqual(["[&_svg:not([class*='size-'])]:size-icon-md"])
+    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-icon-md"])
+    expect(icon("xl")).toEqual(["[&_svg:not([class*='size-'])]:size-icon-lg"])
   })
 
   test("text is 14px in sm, md and lg, 16px in xl; padding grows from lg", () => {
@@ -277,7 +277,7 @@ describe("Button P2 props", () => {
   })
 
   test("the cross-fade's gap and spinner space follow the root for each size", () => {
-    const spinnerBox = { sm: "size-4", md: "size-4", lg: "size-4", xl: "size-5" } as const
+    const spinnerBox = { sm: "size-icon-md", md: "size-icon-md", lg: "size-icon-md", xl: "size-icon-lg" } as const
     for (const size of sizes) {
       const root = dom(<Button size={size} loadingText="Saving" leadingIcon={<i />}>Save</Button>)
       const gap = buttonVariants({ size }).split(/\s+/).find((c) => c.startsWith("gap-"))!

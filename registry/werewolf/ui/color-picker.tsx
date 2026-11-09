@@ -109,10 +109,10 @@ const colorPickerSwatchClassName = [
 
 // The swatch takes the place of the control's icon, so it follows the icon sizes: 16px up to lg, 20px in xl.
 const colorPickerSwatchSizeClassName: Record<ColorPickerSize, string> = {
-  sm: "size-4",
-  md: "size-4",
-  lg: "size-4",
-  xl: "size-5",
+  sm: "size-icon-md",
+  md: "size-icon-md",
+  lg: "size-icon-md",
+  xl: "size-icon-lg",
 }
 
 // The panel is portaled, so it carries data-disabled itself. A disabled picker opened from code (open or defaultOpen)

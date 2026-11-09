@@ -16,8 +16,8 @@ const spinnerCva = cva("inline-flex shrink-0 items-center justify-center", {
       current: "",
     },
     size: {
-      sm: "size-4",
-      md: "size-5",
+      sm: "size-icon-md",
+      md: "size-icon-lg",
       lg: "size-6",
     },
   },

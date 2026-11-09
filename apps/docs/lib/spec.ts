@@ -440,6 +440,10 @@ export function utilityFor(property: string, token: string): string {
   }
 }
 
+// The size token of an icon part is the default size of the icons inside it: a size-icon-* class that an icon can
+// override with its own size-* class.
+const ICON_PARTS = new Set(["icon", "groupIcon"])
+
 /**
  * Full class for one binding: motion-safe:, then the state, then the part. disabled:[&_svg]:text-icon-disabled.
  * On a wrapper part the state reads the control inside: has-disabled:[&_svg]:text-icon-disabled. A state the
@@ -463,6 +467,9 @@ export function classFor({
   stateAttribute?: string
 }) {
   if (!(part in PART_VARIANT)) throw new Error(`no class variant for part ${part}`)
+  if (!state && ICON_PARTS.has(part) && (property === "width" || property === "height") && token.startsWith("size-icon-")) {
+    return `[&_svg:not([class*='size-'])]:${token}`
+  }
   const states = state ? state.split("+") : []
   const native = state ? STATE_PART_VARIANT[state]?.[part] : undefined
   if (!native && !stateAttribute)

@@ -58,7 +58,7 @@ describe("cn declares every class the token build generates", () => {
     expect(new Set(werewolfClasses.theme.leading)).toEqual(new Set(suffixes("--leading-")))
     expect(new Set(literals(werewolfClasses.classGroups.h))).toEqual(new Set(suffixes("--height-")))
     expect(new Set(literals(werewolfClasses.classGroups.w))).toEqual(new Set(suffixes("--width-")))
-    expect(new Set(literals(werewolfClasses.classGroups.size))).toEqual(new Set(tokenSteps("size-").filter((s) => /^(element|inline)-/.test(s))))
+    expect(new Set(literals(werewolfClasses.classGroups.size))).toEqual(new Set(tokenSteps("size-").filter((s) => /^(element|inline|icon)-/.test(s))))
     for (const group of ["min-h", "min-w"] as const) {
       expect(new Set(literals(werewolfClasses.classGroups[group])).has("inline-md"), group).toBe(true)
     }
@@ -171,6 +171,11 @@ describe("other Werewolf scales", () => {
     expect(cn("min-h-inline-xs", "min-h-inline-sm")).toBe("min-h-inline-sm")
     expect(cn("min-w-inline-xs", "min-w-inline-sm")).toBe("min-w-inline-sm")
     expect(cn("h-5", "h-inline-sm")).toBe("h-inline-sm")
+    expect(cn("size-icon-sm", "size-icon-lg")).toBe("size-icon-lg")
+    expect(cn("h-icon-md", "h-icon-lg")).toBe("h-icon-lg")
+    expect(cn("w-icon-sm", "w-icon-md")).toBe("w-icon-md")
+    expect(cn("size-4", "size-icon-md")).toBe("size-icon-md")
+    expect(cn("[&_svg]:size-icon-md", "[&_svg]:size-icon-lg")).toBe("[&_svg]:size-icon-lg")
     expect(cn("font-medium", "font-semibold")).toBe("font-semibold")
     expect(cn("duration-fast", "duration-200")).toBe("duration-200")
     expect(cn("hover:overlay-hover", "hover:overlay-pressed")).toBe("hover:overlay-pressed")

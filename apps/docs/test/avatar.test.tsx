@@ -63,7 +63,7 @@ describe("Avatar", () => {
   })
 
   test("an icon fallback is 12, 16 or 20px by size, unless it sets its own size", () => {
-    const px = { xs: "size-3", sm: "size-3", md: "size-4", lg: "size-5", xl: "size-6" }
+    const px = { xs: "size-icon-sm", sm: "size-icon-sm", md: "size-icon-md", lg: "size-icon-lg", xl: "size-6" }
     for (const size of sizes) expect(avatarVariants({ size }).split(/\s+/)).toContain(`[&_svg:not([class*='size-'])]:${px[size]}`)
     expect(html(<Avatar alt="Guest"><IconUser size={16} /></Avatar>)).toContain("<svg")
   })

@@ -1966,3 +1966,11 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Badge dot: the 6px dot stays an expression, `spacing-2xs * 3`, for the pilot. No new token until a second component needs a status dot; then a `size-dot` token is proposed here.
 - Switch thumb position: a new binding key, `offset-inline-start` with role `offset` (SwiftUI `.offset(x:)`, Compose `Modifier.offset(x =)`, mirrored for right to left), replaces the borrowed `padding-inline` on the thumb. The key is internal spec vocabulary, not a public token.
 - Switch structure: the outermost node is the label `row`, with the track as `root` inside it; without a label the row is only the track. Kept as built.
+
+## 2026-11-09: Icon size tokens (Joey 2026-11-09; pending review)
+
+- Joey decided, while generating native Button and Badge, that the box of an icon a component draws gets named sizes instead of numeric steps. Public tokens `size-icon-sm` (12px), `size-icon-md` (16px) and `size-icon-lg` (20px). They are shared non-color tokens: the same in both modes and not raised on touch, because an icon does not grow on touch; its target does.
+- Tailwind classes `size-icon-*`, `h-icon-*` and `w-icon-*`, registered in `cn`. They sit beside `size-element-*` and `size-inline-*`.
+- Applied where a component sizes the icons inside it: the `[&_svg:not([class*='size-'])]:size-3|4|5` defaults of Badge, Token, Tabs, Button, Toggle, Input, Select, Label and Avatar, and the explicit icon boxes of AlertDialog, Counter, NumberInput, Timeline, Stepper, Spinner, ColorPicker and the DropdownMenu indicator. Rendered sizes do not change.
+- The Tabler `size={12|16|20}` props stay: AGENTS.md and DESIGN.md 9.1 require a size on every icon, and a CSS variable is not a valid value for the SVG width attribute. The numbers equal the tokens.
+- Specs bind icon parts (Button, Toggle, Tabs, Input, Badge, Token, Label, Avatar) to the tokens through width and height, and the class tests check the default-size class. Avatar `xl` (24px) and the non-icon `size-4` and `size-5` boxes (dots, swatches, checkboxes, avatars) stay on the numeric scale.

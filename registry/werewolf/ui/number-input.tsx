@@ -378,7 +378,7 @@ function NumberInput({
         type="button"
         variant="ghost"
       >
-        <Icon size={16} aria-hidden="true" className="size-4 shrink-0" />
+        <Icon size={16} aria-hidden="true" className="size-icon-md shrink-0" />
       </Button>
     )
   }

@@ -85,10 +85,10 @@ function SelectValue({ className, ...props }: React.ComponentProps<typeof Select
 const selectLeadingClassName = "flex min-w-0 flex-1 items-center"
 const selectLeadingGaps = { sm: "gap-xs", md: "gap-sm", lg: "gap-sm", xl: "gap-sm" } as const
 const selectLeadingIconSizes = {
-  sm: "[&_svg:not([class*='size-'])]:size-4",
-  md: "[&_svg:not([class*='size-'])]:size-4",
-  lg: "[&_svg:not([class*='size-'])]:size-4",
-  xl: "[&_svg:not([class*='size-'])]:size-5",
+  sm: "[&_svg:not([class*='size-'])]:size-icon-md",
+  md: "[&_svg:not([class*='size-'])]:size-icon-md",
+  lg: "[&_svg:not([class*='size-'])]:size-icon-md",
+  xl: "[&_svg:not([class*='size-'])]:size-icon-lg",
 } as const
 
 type SelectTriggerProps = React.ComponentProps<typeof SelectPrimitive.Trigger> &

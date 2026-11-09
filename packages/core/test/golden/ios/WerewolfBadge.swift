@@ -71,6 +71,8 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
             if let icon {
                 icon
                     .applying(iconColor) { $0.foregroundStyle($1) }
+                    .applying(iconWidth) { $0.frame(width: $1) }
+                    .applying(iconHeight) { $0.frame(height: $1) }
             }
             label
         }
@@ -404,6 +406,16 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
         case .pink:
             return t.colorTextPink
         }
+    }
+
+    private var iconHeight: CGFloat? {
+        // werewolf:property=icon.height
+        return t.sizeIconSm
+    }
+
+    private var iconWidth: CGFloat? {
+        // werewolf:property=icon.width
+        return t.sizeIconSm
     }
 
     private var rootShape: some InsettableShape {

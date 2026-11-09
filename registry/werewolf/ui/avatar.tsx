@@ -54,10 +54,10 @@ const avatarCva = cva(
       shape: { circle: "rounded-full", square: "rounded-element" },
       size: {
         // 20px for dense lists; initials stay at text-xs, the smallest text token.
-        xs: "size-5 text-xs leading-none [&_svg:not([class*='size-'])]:size-3",
-        sm: "size-6 text-xs leading-none [&_svg:not([class*='size-'])]:size-3",
-        md: "size-8 text-sm leading-none [&_svg:not([class*='size-'])]:size-4",
-        lg: "size-10 text-md leading-none [&_svg:not([class*='size-'])]:size-5",
+        xs: "size-5 text-xs leading-none [&_svg:not([class*='size-'])]:size-icon-sm",
+        sm: "size-6 text-xs leading-none [&_svg:not([class*='size-'])]:size-icon-sm",
+        md: "size-8 text-sm leading-none [&_svg:not([class*='size-'])]:size-icon-md",
+        lg: "size-10 text-md leading-none [&_svg:not([class*='size-'])]:size-icon-lg",
         // 48px for profile headers.
         xl: "size-12 text-lg leading-none [&_svg:not([class*='size-'])]:size-6",
       },
@@ -92,8 +92,8 @@ const STATUS = {
 
 type AvatarStatus = keyof typeof STATUS
 
-// The dot on the bottom end edge, a quarter of the circle wide (8px at least). A background-surface rim separates it
-// from any fill; ring colors only come from border tokens, so the rim is a background span behind the dot.
+// The dot on the bottom end edge, a quarter of the circle wide (8px at least). A background-surface rim keeps the dot
+// apart from any fill. Ring colors only come from border tokens, so the rim is a background span behind the dot.
 const avatarStatusClassName = "absolute end-0 bottom-0 size-1/4 min-h-2 min-w-2"
 // The rim sits 2px outside the dot on every side, so the dot keeps its full size-1/4.
 const avatarStatusRimClassName = "absolute -inset-2xs rounded-full bg-background-surface"
@@ -155,7 +155,7 @@ function Avatar({
   const hue = color ?? (name ? hueFromName(name) : "gray")
   const statusName = status ? (statusLabel ?? STATUS[status].label) : ""
   const label = alt && status ? `${alt}, ${statusName}` : alt
-  // alt="" hides the avatar, but a status is not written next to it, so it stays readable on its own.
+  // An empty alt hides the avatar, but a status is not written next to it, so it stays readable on its own.
   const hidden = !alt && !status
   return (
     // The name sits on the root, so it is the same for the photo and the initials, and the initials are never read

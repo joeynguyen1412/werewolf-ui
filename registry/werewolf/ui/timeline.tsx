@@ -73,9 +73,9 @@ export const timelineIconClassNames: Record<TimelineStatus, string> = {
 }
 export const timelineIconBaseClassName = "flex size-full items-center justify-center rounded-full"
 export const timelineIconSizeClassNames: Record<TimelineSize, string> = {
-  sm: "[&_svg]:size-4",
-  md: "[&_svg]:size-4",
-  lg: "[&_svg]:size-4",
+  sm: "[&_svg]:size-icon-md",
+  md: "[&_svg]:size-icon-md",
+  lg: "[&_svg]:size-icon-md",
 }
 
 // The line keeps a gap from both markers.

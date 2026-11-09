@@ -490,7 +490,7 @@ describe("ColorPicker classes", () => {
       expect(trigger, size).toContain(`data-size="${size}"`)
       expect(trigger.match(/class="([^"]*)"/)![1].split(" "), size).toContain(`h-element-${size}`)
       const swatch = out.match(/<span[^>]*data-slot="color-picker-swatch"[^>]*>/)![0].match(/class="([^"]*)"/)![1].split(" ")
-      expect(swatch, size).toContain(size === "xl" ? "size-5" : "size-4")
+      expect(swatch, size).toContain(size === "xl" ? "size-icon-lg" : "size-icon-md")
     }
   })
 })

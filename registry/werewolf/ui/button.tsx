@@ -59,10 +59,10 @@ const buttonVariants = cva(
       // Icon sizes must match the size prop passed to the icon (DESIGN.md 9.1), because CSS width and
       // height override the icon's own attributes.
       size: {
-        sm: "h-element-sm gap-xs px-md text-sm [&_svg:not([class*='size-'])]:size-4",
-        md: "h-element-md gap-sm px-md text-sm [&_svg:not([class*='size-'])]:size-4",
-        lg: "h-element-lg gap-sm px-lg text-sm [&_svg:not([class*='size-'])]:size-4",
-        xl: "h-element-xl gap-sm px-xl text-md [&_svg:not([class*='size-'])]:size-5",
+        sm: "h-element-sm gap-xs px-md text-sm [&_svg:not([class*='size-'])]:size-icon-md",
+        md: "h-element-md gap-sm px-md text-sm [&_svg:not([class*='size-'])]:size-icon-md",
+        lg: "h-element-lg gap-sm px-lg text-sm [&_svg:not([class*='size-'])]:size-icon-md",
+        xl: "h-element-xl gap-sm px-xl text-md [&_svg:not([class*='size-'])]:size-icon-lg",
       },
       // Square: as wide as the size makes it tall, the icon centered.
       iconOnly: {
@@ -93,7 +93,7 @@ const SPINNER_SIZE = { sm: 16, md: 16, lg: 16, xl: 20 } as const
 // The gap between a mark and its label inside the label cell, the same step as the root's gap for each size, and the
 // space the spinner takes, so the loading label's measure matches what is drawn.
 const LABEL_GAP = { sm: "gap-xs", md: "gap-sm", lg: "gap-sm", xl: "gap-sm" } as const
-const SPINNER_BOX = { sm: "size-4", md: "size-4", lg: "size-4", xl: "size-5" } as const
+const SPINNER_BOX = { sm: "size-icon-md", md: "size-icon-md", lg: "size-icon-md", xl: "size-icon-lg" } as const
 
 // The same Tabler IconLoader2 as Input's spinner. It takes the label color and holds still under reduced motion. It
 // is decorative: aria-busy on the button carries the wait, and the button keeps its own name. `paused` keeps a

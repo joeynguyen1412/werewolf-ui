@@ -109,9 +109,9 @@ export const stepperIndicatorClassNames: Record<StepStatus, string> = {
 
 // The indicator sizes every icon inside it, a step's own icon included: 12, 16 and 20px.
 export const stepperIndicatorSizeClassNames: Record<StepperSize, string> = {
-  sm: "size-6 text-xs [&_svg]:size-3",
-  md: "size-8 text-sm [&_svg]:size-4",
-  lg: "size-10 text-md [&_svg]:size-5",
+  sm: "size-6 text-xs [&_svg]:size-icon-sm",
+  md: "size-8 text-sm [&_svg]:size-icon-md",
+  lg: "size-10 text-md [&_svg]:size-icon-lg",
 }
 
 const ICON_SIZE: Record<StepperSize, number> = { sm: 12, md: 16, lg: 20 }

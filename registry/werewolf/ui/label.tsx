@@ -22,7 +22,7 @@ const labelMarkerClassName = labelNoteClassName
 
 // A decorative 16px icon before the text, level with the first line. self-center: the row is items-baseline, and a
 // baseline-aligned box with no text would drop the icon to the text bottom.
-const labelIconClassName = "flex h-lh shrink-0 self-center items-center [&_svg]:text-icon-secondary [&_svg:not([class*='size-'])]:size-4"
+const labelIconClassName = "flex h-lh shrink-0 self-center items-center [&_svg]:text-icon-secondary [&_svg:not([class*='size-'])]:size-icon-md"
 
 // With a tooltip, the label and its info button sit side by side. The button stays outside the <label>, or its name
 // would become part of the control's name ("Email More about Email").

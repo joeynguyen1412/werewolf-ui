@@ -162,7 +162,7 @@ describe("Stepper", () => {
     // The check is drawn at the icon size, and the indicator resizes a step's own icon to match.
     const check = container.querySelector('[data-slot="stepper-indicator"] svg')!
     expect(check.getAttribute("width")).toBe(String(iconSize))
-    expect(classes(container.querySelector("[data-step-icon]")?.parentElement)).toContain(`[&_svg]:size-${iconSize / 4}`)
+    expect(classes(container.querySelector("[data-step-icon]")?.parentElement)).toContain(`[&_svg]:size-icon-${{ 12: "sm", 16: "md", 20: "lg" }[iconSize]}`)
   })
 
   test("defaults to size md", () => {

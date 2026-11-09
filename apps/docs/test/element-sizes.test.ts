@@ -73,6 +73,17 @@ describe("the valid set matches the Tailwind output", () => {
     expect(built).toMatch(/min-width:\s*var\(--[a-z-]*inline-md\)/)
   }, 60_000)
 
+  test("icon size classes generate CSS in size, width and height, the guesses do not", async () => {
+    for (const p of ["h", "w", "size"]) {
+      for (const s of ["sm", "md", "lg"]) expect(await generates(`${p}-icon-${s}`), `${p}-icon-${s}`).toBe(true)
+    }
+    for (const c of ["h-icon-xs", "size-icon-xl", "size-icon-2xs", "max-w-icon-sm"]) expect(await generates(c), c).toBe(false)
+    const built = (await compile(css, { base: repoRoot, onDependency() {} })).build(["size-icon-md", "h-icon-sm", "w-icon-lg"])
+    expect(built).toMatch(/var\(--[a-z-]*icon-md\)/)
+    expect(built).toMatch(/height:\s*var\(--[a-z-]*icon-sm\)/)
+    expect(built).toMatch(/width:\s*var\(--[a-z-]*icon-lg\)/)
+  }, 60_000)
+
   test("every valid class generates CSS, the guesses do not", async () => {
     for (const c of VALID) expect(await generates(c), c).toBe(true)
     for (const c of ["h-sm", "h-md", "h-element-xs", "w-element-xs", "size-element-xs", "h-element-2xl"]) expect(await generates(c), c).toBe(false)

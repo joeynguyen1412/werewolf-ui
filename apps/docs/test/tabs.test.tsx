@@ -156,10 +156,10 @@ describe("Tabs markup", () => {
   test("icon size follows DESIGN.md 9.1: 16px in sm, md and lg, 20px in xl", () => {
     const icon = (size: Size) => split(tabsTriggerVariants({ size })).filter((c) => c.startsWith("[&_svg:not"))
     expect(sizes).toEqual(["sm", "md", "lg", "xl"])
-    expect(icon("sm")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
-    expect(icon("md")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
-    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-4"])
-    expect(icon("xl")).toEqual(["[&_svg:not([class*='size-'])]:size-5"])
+    expect(icon("sm")).toEqual(["[&_svg:not([class*='size-'])]:size-icon-md"])
+    expect(icon("md")).toEqual(["[&_svg:not([class*='size-'])]:size-icon-md"])
+    expect(icon("lg")).toEqual(["[&_svg:not([class*='size-'])]:size-icon-md"])
+    expect(icon("xl")).toEqual(["[&_svg:not([class*='size-'])]:size-icon-lg"])
   })
 
   test("triggers keep Button's text steps with one step less padding", () => {

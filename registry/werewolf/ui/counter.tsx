@@ -141,7 +141,7 @@ function Counter({
     throw new RangeError("Counter max must be greater than min")
 
   const iconSize = size === "xl" ? 20 : 16
-  const iconClassName = size === "xl" ? "size-5" : "size-4"
+  const iconClassName = size === "xl" ? "size-icon-lg" : "size-icon-md"
   const inputMode = Number.isInteger(step) && min >= 0 ? "numeric" : "decimal"
   const isInvalid = invalid || ariaInvalid === true || ariaInvalid === "true"
 
@@ -187,7 +187,7 @@ function Counter({
         className={cn(
           stepButtonClassName,
           direction < 0 ? "rounded-s-inner" : "rounded-e-inner",
-          size === "xl" && "[&_svg]:size-5",
+          size === "xl" && "[&_svg]:size-icon-lg",
         )}
         onPointerDown={(event) => {
           event.preventDefault()
