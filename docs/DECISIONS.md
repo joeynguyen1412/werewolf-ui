@@ -1944,3 +1944,25 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The Badge spec gains the `size` variant that `badge.tsx` already had (`sm` padding `spacing-xs`). The Input spec gains a `groupButton` part with its height and minimum width.
 - Avatar keeps the numeric scale.
 
+## 2026-11-08: Native components generated from specs, staged (Joey 2026-11-08; pending review)
+
+- Joey decides to start native components now instead of in v2. SwiftUI and Jetpack Compose components are generated from `components/*.spec.json`, not handwritten and not a theme-only offering. This supersedes the v1/v2 line in the base entry at the top of this log for components; tokens and theme for native stay as they are.
+- Pilot: Button, Switch, Input, Badge. Staged in three phases: spec audit, neutral spec layer and a small native theme runtime (light, dark, build-time accent); the generator in `packages/core` with golden and token-binding tests; then `npx werewolf-ui init` and `add` with `--platform ios|android`, docs pages, MCP and rollout waves.
+- Native touch sizes stay as decided on 2026-10-13.
+- Design and plan: [docs/specs/2026-11-08-native-codegen-design.md](specs/2026-11-08-native-codegen-design.md), [docs/plans/2026-11-08-native-codegen-plan.md](plans/2026-11-08-native-codegen-plan.md). Joey answered the eight open questions the same day:
+  - Distribution: copy-in source, like the web registry.
+  - Heights without a token: new public tokens `size-inline-xs`, `size-inline-sm`, `size-inline-md` (16, 20, 24px), applied to every existing component whose height matches (Badge, Kbd, Token, ConversationList count, MessageBubble reaction, Input group button). Built in its own PR with its own entry.
+  - Platform baseline: iOS 16 with Xcode 15; Android minSdk 24 with a current Compose BOM.
+  - Runtime accent: out of scope; the accent changes through the seed and a rebuild.
+  - Fonts: Geist by default, the app's own font when it sets one, the system font as fallback.
+  - Icons: supplied by the app through slots; glyphs a component draws itself come from a replaceable set with platform defaults.
+  - Shadows: native approximations accepted.
+  - Native-only props: in the shared spec with `platforms`.
+- No code, dependency, token, seed, threshold or component API change in this entry; the inline size tokens come with their own PR.
+
+## 2026-11-09: Native pilot spec details (Joey delegated, 2026-11-09; pending review)
+
+- Joey asked the coordinating session to settle three details found while making the pilot specs native-ready.
+- Badge dot: the 6px dot stays an expression, `spacing-2xs * 3`, for the pilot. No new token until a second component needs a status dot; then a `size-dot` token is proposed here.
+- Switch thumb position: a new binding key, `offset-inline-start` with role `offset` (SwiftUI `.offset(x:)`, Compose `Modifier.offset(x =)`, mirrored for right to left), replaces the borrowed `padding-inline` on the thumb. The key is internal spec vocabulary, not a public token.
+- Switch structure: the outermost node is the label `row`, with the track as `root` inside it; without a label the row is only the track. Kept as built.
