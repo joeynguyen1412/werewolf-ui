@@ -46,6 +46,6 @@
   },
   "native": {
     "status": { "ios": "pilot", "android": "pilot" },
-    "deferred": { "variant": ["accent"], "props": ["asChild"] }
+    "deferred": { "variant": ["accent"], "props": ["asChild"], "bindings": ["z-index"] }
   }
 }

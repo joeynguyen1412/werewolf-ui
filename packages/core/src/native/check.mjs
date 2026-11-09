@@ -1,0 +1,228 @@
+import { WerewolfError } from '../errors.mjs';
+import { parse } from './expr.mjs';
+import { states as stateTable } from './mapping/states.mjs';
+
+const DEFERRED_META = new Set(['props', 'bindings', 'components']);
+const NON_NODE_PARTS = new Set(['hitArea']);
+
+function fail(spec, rule, message, place) {
+  throw new WerewolfError('WW_NATIVE_SPEC', `${spec.name}: ${message}`, {
+    details: { component: spec.name, rule, ...(place ? { place } : {}) },
+  });
+}
+
+export function checkNativeSpec(spec, { bindingProperties, tokens }) {
+  if (!spec?.native) return;
+  const deferred = spec.native.deferred ?? {};
+  const context = { spec, bindingProperties: bindingProperties ?? {}, tokenNames: tokenNames(tokens), deferred };
+
+  checkStructure(context);
+  const groups = bindingGroups(spec.tokens ?? {}, deferred);
+  checkEnumValues(context, groups);
+  checkParts(context, groups);
+  checkStates(context);
+  checkExpressions(context, groups);
+  checkSkippedBindings(context, groups);
+  checkProps(context);
+  checkDeferred(context);
+}
+
+function tokenNames(tokens) {
+  const defaults = tokens?.defaults ?? {};
+  return new Set([...Object.keys(defaults.dark ?? {}), ...Object.keys(defaults.light ?? {}), ...Object.keys(defaults.touch ?? {})]);
+}
+
+function checkStructure({ spec }) {
+  if (!spec.structure?.root) fail(spec, 'structure', 'a native-ready spec needs a structure with a root node.', 'structure');
+}
+
+function structureParts(spec) {
+  const parts = new Set();
+  const root = spec.structure.root;
+  if (!root.part) parts.add('root');
+  const visit = (node) => {
+    if (node.part) parts.add(node.part);
+    for (const child of node.children ?? []) visit(child);
+  };
+  visit(root);
+  return parts;
+}
+
+function bindingGroups(tokens, deferred) {
+  const isDeferred = (prop, value) => Array.isArray(deferred[prop]) && deferred[prop].includes(value);
+  const groups = [];
+  if (tokens.base) groups.push({ place: 'tokens.base', bindings: tokens.base, uses: [], skipped: false });
+  for (const [prop, byValue] of Object.entries(tokens.variants ?? {})) {
+    for (const [value, bindings] of Object.entries(byValue)) {
+      groups.push({ place: `tokens.variants.${prop}.${value}`, bindings, uses: [[prop, value]], skipped: isDeferred(prop, value) });
+    }
+  }
+  for (const [state, bindings] of Object.entries(tokens.states ?? {})) {
+    groups.push({ place: `tokens.states.${state}`, bindings, uses: [], state, skipped: false });
+  }
+  for (const [prop, byValue] of Object.entries(tokens.variantStates ?? {})) {
+    for (const [value, byState] of Object.entries(byValue)) {
+      for (const [state, bindings] of Object.entries(byState)) {
+        groups.push({ place: `tokens.variantStates.${prop}.${value}.${state}`, bindings, uses: [[prop, value]], state, skipped: isDeferred(prop, value) });
+      }
+    }
+  }
+  (tokens.compoundVariants ?? []).forEach((compound, index) => {
+    const uses = Object.entries(compound.when ?? {});
+    groups.push({
+      place: `tokens.compoundVariants[${index}]`,
+      bindings: compound.bindings,
+      uses,
+      skipped: uses.some(([prop, value]) => isDeferred(prop, value)),
+    });
+  });
+  return groups;
+}
+
+function enumValues(spec, prop, place) {
+  const definition = spec.props?.[prop];
+  if (!definition) fail(spec, 'enum-value', `${place}: unknown prop ${prop}.`, place);
+  if (definition.type === 'boolean') return ['true', 'false'];
+  if (definition.type !== 'enum') fail(spec, 'enum-value', `${place}: prop ${prop} is not an enum.`, place);
+  return definition.values ?? [];
+}
+
+function checkEnumValues({ spec }, groups) {
+  for (const group of groups) {
+    for (const [prop, value] of group.uses) {
+      const values = enumValues(spec, prop, group.place.startsWith('tokens.compoundVariants') ? group.place : `tokens.${group.place.split('.')[1]}.${prop}`);
+      if (!values.includes(value)) {
+        fail(spec, 'enum-value', `${group.place} uses ${value}, which is not in props.${prop}.values.`, group.place);
+      }
+    }
+  }
+}
+
+function checkParts({ spec }, groups) {
+  const known = structureParts(spec);
+  for (const group of groups) {
+    if (group.skipped) continue;
+    for (const part of Object.keys(group.bindings ?? {})) {
+      if (known.has(part) || NON_NODE_PARTS.has(part)) continue;
+      fail(spec, 'part', `${group.place} binds part ${part}, which is not in structure.`, group.place);
+    }
+  }
+}
+
+function checkStates({ spec }) {
+  const names = new Set(spec.states ?? []);
+  for (const state of Object.keys(spec.tokens?.states ?? {})) names.add(state);
+  for (const byValue of Object.values(spec.tokens?.variantStates ?? {})) {
+    for (const byState of Object.values(byValue)) for (const state of Object.keys(byState)) names.add(state);
+  }
+  for (const name of names) {
+    if (!Object.hasOwn(stateTable, name)) {
+      fail(spec, 'state-source', `state ${name} has no native source in mapping/states.mjs.`, 'states');
+    }
+  }
+}
+
+function tokenTokens(node, found = []) {
+  if (node.type === 'token') found.push(node.raw);
+  if (node.arg) tokenTokens(node.arg, found);
+  if (node.left) tokenTokens(node.left, found);
+  if (node.right) tokenTokens(node.right, found);
+  return found;
+}
+
+function expandPlaceholders(spec, raw, source, place) {
+  const props = [...raw.matchAll(/\$\{([A-Za-z][A-Za-z0-9]*)\}/g)].map((match) => match[1]);
+  let names = [raw];
+  for (const prop of new Set(props)) {
+    const definition = spec.props?.[prop];
+    if (!definition) fail(spec, 'expr-token', `${place}: expression "${source}" names unknown prop ${prop}.`, place);
+    if (definition.type !== 'enum') {
+      fail(spec, 'expr-token', `${place}: expression "${source}" uses \${${prop}}, but prop ${prop} is not an enum.`, place);
+    }
+    names = names.flatMap((name) => (definition.values ?? []).map((value) => name.replaceAll(`\${${prop}}`, value)));
+  }
+  return names;
+}
+
+function* expressionsIn(node, place) {
+  if (!node || typeof node !== 'object') return;
+  if (Array.isArray(node)) {
+    for (const [index, item] of node.entries()) yield* expressionsIn(item, `${place}[${index}]`);
+    return;
+  }
+  if (typeof node.expr === 'string') {
+    yield { source: node.expr, place };
+    return;
+  }
+  for (const [key, value] of Object.entries(node)) yield* expressionsIn(value, `${place}.${key}`);
+}
+
+function checkExpressions({ spec, tokenNames: known }, groups) {
+  for (const group of groups) {
+    for (const { source, place } of expressionsIn(group.bindings, group.place)) {
+      let ast;
+      try {
+        ast = parse(source);
+      } catch (cause) {
+        throw new WerewolfError('WW_NATIVE_SPEC', `${spec.name}: ${place} has an invalid expression "${source}": ${cause.message}`, {
+          cause,
+          details: { component: spec.name, rule: 'expr-token', place },
+        });
+      }
+      for (const raw of tokenTokens(ast)) {
+        for (const name of expandPlaceholders(spec, raw, source, place)) {
+          if (!known.has(name)) fail(spec, 'expr-token', `${place}: expression "${source}" uses unknown token ${name}.`, place);
+        }
+      }
+    }
+  }
+}
+
+function checkSkippedBindings({ spec, bindingProperties, deferred }, groups) {
+  const listed = new Set(Array.isArray(deferred.bindings) ? deferred.bindings : []);
+  for (const group of groups) {
+    if (group.skipped) continue;
+    for (const [part, properties] of Object.entries(group.bindings ?? {})) {
+      for (const property of Object.keys(properties ?? {})) {
+        const definition = bindingProperties[property];
+        if (!definition) fail(spec, 'skipped-binding', `${group.place}: unknown binding property ${property} on part ${part}.`, group.place);
+        if ((definition.native === 'skip' || definition.native === 'deferred') && !listed.has(property)) {
+          fail(spec, 'skipped-binding', `${group.place}: binding property ${property} (role ${definition.role}) is ${definition.native === 'skip' ? 'skipped' : 'deferred'} on native; list it in native.deferred.bindings.`, group.place);
+        }
+      }
+    }
+  }
+}
+
+function webOnly(prop) {
+  return Array.isArray(prop.platforms) && !prop.platforms.some((platform) => platform === 'ios' || platform === 'android');
+}
+
+function checkProps({ spec, deferred }) {
+  const listed = new Set(Array.isArray(deferred.props) ? deferred.props : []);
+  for (const [name, prop] of Object.entries(spec.props ?? {})) {
+    if (webOnly(prop) && !listed.has(name)) {
+      fail(spec, 'prop-deferred', `prop ${name} is web only; list it in native.deferred.props.`, `props.${name}`);
+    }
+  }
+}
+
+function checkDeferred({ spec, bindingProperties, deferred }) {
+  for (const name of Array.isArray(deferred.props) ? deferred.props : []) {
+    if (!spec.props?.[name]) fail(spec, 'deferred-entry', `deferred prop ${name} is not a prop of this component.`, 'native.deferred.props');
+  }
+  for (const name of Array.isArray(deferred.bindings) ? deferred.bindings : []) {
+    if (!bindingProperties[name]) fail(spec, 'deferred-entry', `unknown binding property ${name} in native.deferred.bindings.`, 'native.deferred.bindings');
+  }
+  for (const [key, values] of Object.entries(deferred)) {
+    if (DEFERRED_META.has(key) || (Array.isArray(values) && values.length === 0)) continue;
+    const definition = spec.props?.[key];
+    if (!definition) fail(spec, 'deferred-entry', `deferred ${key}: unknown prop ${key}.`, `native.deferred.${key}`);
+    if (definition.type !== 'enum') fail(spec, 'deferred-entry', `deferred ${key}: prop ${key} is not an enum.`, `native.deferred.${key}`);
+    for (const value of values) {
+      if (!definition.values.includes(value)) {
+        fail(spec, 'deferred-entry', `deferred value ${value} is not in props.${key}.values.`, `native.deferred.${key}`);
+      }
+    }
+  }
+}

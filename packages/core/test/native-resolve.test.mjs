@@ -140,6 +140,7 @@ test('the packaged catalog lists native specs and rejects an unknown name', asyn
       props: { size: { type: 'enum', values: ['md'], default: 'md' } },
       states: ['default'],
       tokens: { base: { root: { width: 'size-element-md' } } },
+      structure: { root: { kind: 'box' } },
       native: { status: { ios: 'pilot' }, deferred: { variant: [], props: [] } },
     } }],
     bindingProperties,
