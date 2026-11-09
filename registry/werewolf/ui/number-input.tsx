@@ -63,14 +63,13 @@ export function scrubDirection(element: HTMLElement) {
   return document.documentElement.getAttribute("dir") === "rtl" ? -1 : 1
 }
 
-// The drag cursor belongs to the whole field when scrub is on, so the value and the stepper match the ruler.
+// The drag cursor belongs to the whole field when scrub is on, so the value, the icon and the stepper share it.
 const scrubCursorClassName = "cursor-ew-resize"
 
 const scrubberClassName = [
-  "relative flex h-full w-5 shrink-0 cursor-ew-resize touch-none select-none items-center justify-center pointer-coarse:w-(--size-target-min)",
+  "relative flex h-full w-5 shrink-0 touch-none select-none items-center justify-center pointer-coarse:w-(--size-target-min)",
   "rounded-inner text-icon-secondary transition-control duration-fast ease-standard",
-  "hover:overlay-hover active:overlay-pressed",
-  "in-data-disabled:cursor-default in-data-disabled:text-icon-disabled",
+  "in-data-disabled:text-icon-disabled",
   "in-data-dragging:text-icon-primary",
   // The handle is shorter than the touch target on sm and md, so the hit area grows without changing the icon.
   "before:absolute before:top-1/2 before:left-1/2 before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
@@ -91,8 +90,8 @@ const stepButtonClassName = [
 // -ms-xs cancels the field gap, and -me-* cancels the end padding, so the vertical line meets the value and the field edge.
 // gap-0 would delete the bound gap-xs class, so the column uses margin instead.
 const stepButtonsClassName = [
-  // Wider than the arrows, so a pill radius clips the corner and not the chevrons. The lines match the field edge.
-  "relative flex h-full w-10 shrink-0 flex-col-reverse border-s border-border-strong pointer-coarse:w-(--size-target-min)",
+  // 32px wide, so a pill radius clips the corner and not the chevrons. The lines match the field edge.
+  "relative flex h-full w-8 shrink-0 flex-col-reverse border-s border-border-strong pointer-coarse:w-(--size-target-min)",
   "before:pointer-events-none before:absolute before:inset-x-0 before:top-1/2 before:z-base before:h-px before:-translate-y-1/2 before:border-t before:border-border-strong",
 ].join(" ")
 
@@ -564,7 +563,7 @@ function NumberInput({
       const moved = Math.abs(pointer.clientX - bag.session.startX) >= SCRUB_CLICK_SLOP
         || Math.abs(pointer.clientY - bag.session.startY) >= SCRUB_CLICK_SLOP
       releaseScrubRef.current(false)
-      // A press that never becomes a drag focuses the field, so the handle is also a way to start typing.
+      // A press that never becomes a drag focuses the field, so a click on the value or the icon still starts typing.
       if (!moved && pointer.type !== "pointercancel") inputRef.current?.focus()
     }
     const key = (keyEvent: KeyboardEvent) => {
@@ -645,7 +644,12 @@ function NumberInput({
       )}
       onPointerDown={(event) => {
         const target = event.target as HTMLElement
-        if (target.closest('button, input, a, select, textarea, [data-slot="number-input-scrubber"]')) return
+        if (target.closest("button, a, select, textarea")) return
+        if (showScrubber) {
+          onScrubPointerDown(event)
+          return
+        }
+        if (target.closest("input")) return
         event.preventDefault()
         inputRef.current?.focus()
       }}
@@ -661,7 +665,6 @@ function NumberInput({
           // The input is already a spinbutton, so a second slider here would be announced twice.
           aria-hidden="true"
           className={scrubberClassName}
-          onPointerDown={onScrubPointerDown}
         >
           <IconRuler3 size={scrubIconSize} aria-hidden="true" className={size === "xl" ? "size-icon-lg shrink-0" : "size-icon-md shrink-0"} />
         </span>

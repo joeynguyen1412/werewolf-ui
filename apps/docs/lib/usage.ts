@@ -292,7 +292,7 @@ export const usage: Record<string, Usage> = {
     when: [
       "Enter or adjust an amount that is typed and shown with locale formatting, such as a price or a weight.",
       "Show a number with locale-aware formatting, such as a currency amount, while keeping it editable.",
-      "Change the number by dragging the handle, or by typing, when either gesture should work.",
+      "Change the number by dragging anywhere on the field, or by typing, when either gesture should work.",
     ],
     whenNot: [
       "A small whole-number count where minus and plus are the control, such as guests or items. Use Counter.",
