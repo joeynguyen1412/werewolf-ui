@@ -39,8 +39,8 @@ export function createNativeGenerator(assets) {
           details: { platform, name },
         });
       }
-      const ir = resolveSpec(spec, { bindingProperties, tokens });
-      const emitted = emitKotlin({ spec, ir, tokens, version: assets.dataVersion });
+      const ir = this.resolve({ name });
+      const emitted = emitKotlin(ir, { version: assets.dataVersion, spec, tokens });
       return {
         files: [{ path: emitted.path, content: emitted.content }],
         warnings: emitted.warnings,
