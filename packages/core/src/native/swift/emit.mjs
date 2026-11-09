@@ -59,6 +59,10 @@ const ANY_TOKEN = new Proxy({}, {
   getOwnPropertyDescriptor: () => ({ value: 1, enumerable: true, configurable: true, writable: true }),
 });
 
+function unsupported(message) {
+  return Object.assign(new Error(message), { unsupported: true });
+}
+
 export function emitSwift(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitSwift needs a version string.');
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
@@ -117,7 +121,7 @@ function atomCondition(atom, ir) {
   if (STATE_CONDITIONS[atom]) return STATE_CONDITIONS[atom];
   const name = camel(atom);
   if (ir.props?.[name]?.type !== 'boolean') {
-    throw new Error(`${ir.name}: state ${atom} needs a boolean prop named ${name}.`);
+    throw unsupported(`${ir.name}: state ${atom} needs a boolean prop named ${name}.`);
   }
   return name;
 }
@@ -161,7 +165,7 @@ function buildGroups(ir) {
     for (const binding of combination.bindings) {
       if (binding.part === 'hitArea') continue;
       if (!propertyType(binding.property)) {
-        throw new Error(`${ir.name}: binding property ${binding.property} is not supported by the Swift emitter yet.`);
+        throw unsupported(`${ir.name}: binding property ${binding.property} is not supported by the Swift emitter yet.`);
       }
       const key = `${binding.part}\u0000${binding.property}`;
       if (!groups.has(key)) groups.set(key, { part: binding.part, property: binding.property, entries: new Map(), types: new Set() });
@@ -558,12 +562,12 @@ function whenOpen(model, when) {
   if (expected !== undefined) {
     if (prop.type === 'enum') return `if ${name} == .${swiftEnumCase(expected)} {`;
     if (prop.type === 'boolean') return `if ${name} == ${expected} {`;
-    throw new Error(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
+    throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
   }
   if (prop.type === 'boolean') return `if ${name} {`;
   if (prop.type === 'node') return `if let ${name} {`;
   if (prop.type === 'string') return `if !${name}.isEmpty {`;
-  throw new Error(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
+  throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
 }
 
 function emitChild(writer, model, node) {
@@ -603,7 +607,7 @@ function emitNode(writer, model, node, isRoot) {
       return;
     }
     default:
-      throw new Error(`${model.ir.name}: node kind ${node.kind} is not supported by the Swift emitter yet.`);
+      throw unsupported(`${model.ir.name}: node kind ${node.kind} is not supported by the Swift emitter yet.`);
   }
 }
 
