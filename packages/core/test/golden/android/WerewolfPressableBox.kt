@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
@@ -50,25 +49,6 @@ enum class WerewolfPressableBoxVariant {
     Solid,
 }
 
-private data class WerewolfPressableBoxStyle(
-    val rootShape: Shape,
-    val rootHeight: Dp,
-    val rootBackgroundColor: Color,
-    val rootColor: Color,
-    val rootPaddingInline: Dp,
-    val rootOverlay: Color,
-    val rootOverlayActive: Boolean,
-    val rootScale: Float,
-    val rootTransitionDuration: Int,
-    val rootTransitionTimingFunction: WerewolfEasing,
-    val rootOutlineColor: Color?,
-    val rootOutlineOffset: Dp?,
-    val rootOutlineWidth: Dp?,
-    val labelFontFamily: String,
-    val labelFontSize: TextUnit,
-    val labelFontWeight: Float,
-)
-
 @Composable
 fun WerewolfPressableBox(
     onClick: () -> Unit,
@@ -84,121 +64,151 @@ fun WerewolfPressableBox(
     val pressed by interactionSource.collectIsPressedAsState()
     val hovered by interactionSource.collectIsHoveredAsState()
     val focusVisible by interactionSource.collectIsFocusedAsState()
-    val style = when (variant) {
-        WerewolfPressableBoxVariant.Solid -> when {
-            // werewolf:branch state=disabled variant=solid
-            !enabled -> WerewolfPressableBoxStyle(
-                rootShape = RoundedCornerShape(t.radiusElement),
-                rootHeight = t.sizeElementMd,
-                rootBackgroundColor = t.colorBackgroundDisabled,
-                rootColor = t.colorTextDisabled,
-                rootPaddingInline = t.spacingMd,
-                rootOverlay = Color.Transparent,
-                rootOverlayActive = false,
-                rootScale = 1f,
-                rootTransitionDuration = t.durationFastMs,
-                rootTransitionTimingFunction = t.easeStandard,
-                rootOutlineColor = null,
-                rootOutlineOffset = null,
-                rootOutlineWidth = null,
-                labelFontFamily = t.fontFamilySans,
-                labelFontSize = t.fontSizeMd,
-                labelFontWeight = t.fontWeightMedium,
-            )
-            // werewolf:branch state=pressed variant=solid
-            pressed -> WerewolfPressableBoxStyle(
-                rootShape = RoundedCornerShape(t.radiusElement),
-                rootHeight = t.sizeElementMd,
-                rootBackgroundColor = t.colorAccent,
-                rootColor = t.colorTextOnAccent,
-                rootPaddingInline = t.spacingMd,
-                rootOverlay = t.colorOverlayPressedOnAccent,
-                rootOverlayActive = true,
-                rootScale = t.scalePressed,
-                rootTransitionDuration = t.durationFastMs,
-                rootTransitionTimingFunction = t.easeStandard,
-                rootOutlineColor = null,
-                rootOutlineOffset = null,
-                rootOutlineWidth = null,
-                labelFontFamily = t.fontFamilySans,
-                labelFontSize = t.fontSizeMd,
-                labelFontWeight = t.fontWeightMedium,
-            )
-            // werewolf:branch state=hover variant=solid
-            hovered -> WerewolfPressableBoxStyle(
-                rootShape = RoundedCornerShape(t.radiusElement),
-                rootHeight = t.sizeElementMd,
-                rootBackgroundColor = t.colorAccent,
-                rootColor = t.colorTextOnAccent,
-                rootPaddingInline = t.spacingMd,
-                rootOverlay = t.colorOverlayHoverOnAccent,
-                rootOverlayActive = true,
-                rootScale = 1f,
-                rootTransitionDuration = t.durationFastMs,
-                rootTransitionTimingFunction = t.easeStandard,
-                rootOutlineColor = null,
-                rootOutlineOffset = null,
-                rootOutlineWidth = null,
-                labelFontFamily = t.fontFamilySans,
-                labelFontSize = t.fontSizeMd,
-                labelFontWeight = t.fontWeightMedium,
-            )
-            // werewolf:branch state=focus-visible variant=solid
-            focusVisible -> WerewolfPressableBoxStyle(
-                rootShape = RoundedCornerShape(t.radiusElement),
-                rootHeight = t.sizeElementMd,
-                rootBackgroundColor = t.colorAccent,
-                rootColor = t.colorTextOnAccent,
-                rootPaddingInline = t.spacingMd,
-                rootOverlay = Color.Transparent,
-                rootOverlayActive = false,
-                rootScale = 1f,
-                rootTransitionDuration = t.durationFastMs,
-                rootTransitionTimingFunction = t.easeStandard,
-                rootOutlineColor = t.colorFocusRing,
-                rootOutlineOffset = t.outlineOffsetFocusRing,
-                rootOutlineWidth = t.outlineWidthFocusRing,
-                labelFontFamily = t.fontFamilySans,
-                labelFontSize = t.fontSizeMd,
-                labelFontWeight = t.fontWeightMedium,
-            )
-            // werewolf:branch state=default variant=solid
-            else -> WerewolfPressableBoxStyle(
-                rootShape = RoundedCornerShape(t.radiusElement),
-                rootHeight = t.sizeElementMd,
-                rootBackgroundColor = t.colorAccent,
-                rootColor = t.colorTextOnAccent,
-                rootPaddingInline = t.spacingMd,
-                rootOverlay = Color.Transparent,
-                rootOverlayActive = false,
-                rootScale = 1f,
-                rootTransitionDuration = t.durationFastMs,
-                rootTransitionTimingFunction = t.easeStandard,
-                rootOutlineColor = null,
-                rootOutlineOffset = null,
-                rootOutlineWidth = null,
-                labelFontFamily = t.fontFamilySans,
-                labelFontSize = t.fontSizeMd,
-                labelFontWeight = t.fontWeightMedium,
-            )
+    // werewolf:property=root.background-color
+    val rootBackgroundColor: Color = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> run {
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run t.colorBackgroundDisabled
+            }
+            // werewolf:state=default
+            t.colorAccent
         }
     }
-    val rootBackgroundColor by animateColorAsState(
-        targetValue = style.rootBackgroundColor,
-        animationSpec = if (reduced) snap() else tween(durationMillis = style.rootTransitionDuration, easing = style.rootTransitionTimingFunction.toCubicBezierEasing()),
+    // werewolf:property=root.border-radius
+    val rootBorderRadius: Dp = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> t.radiusElement
+    }
+    // werewolf:property=root.color
+    val rootColor: Color = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> run {
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run t.colorTextDisabled
+            }
+            // werewolf:state=default
+            t.colorTextOnAccent
+        }
+    }
+    // werewolf:property=root.height
+    val rootHeight: Dp = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> t.sizeElementMd
+    }
+    // werewolf:property=root.outline-color
+    val rootOutlineColor: Color? = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> run {
+            // werewolf:state=focus-visible
+            if (focusVisible) {
+                return@run t.colorFocusRing
+            }
+            // werewolf:state=default
+            null
+        }
+    }
+    // werewolf:property=root.outline-offset
+    val rootOutlineOffset: Dp? = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> run {
+            // werewolf:state=focus-visible
+            if (focusVisible) {
+                return@run t.outlineOffsetFocusRing
+            }
+            // werewolf:state=default
+            null
+        }
+    }
+    // werewolf:property=root.outline-width
+    val rootOutlineWidth: Dp? = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> run {
+            // werewolf:state=focus-visible
+            if (focusVisible) {
+                return@run t.outlineWidthFocusRing
+            }
+            // werewolf:state=default
+            null
+        }
+    }
+    // werewolf:property=root.overlay
+    val rootOverlay: Color? = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> run {
+            // werewolf:state=pressed
+            if (pressed) {
+                return@run t.colorOverlayPressedOnAccent
+            }
+            // werewolf:state=hover
+            if (hovered) {
+                return@run t.colorOverlayHoverOnAccent
+            }
+            // werewolf:state=default
+            null
+        }
+    }
+    // werewolf:property=root.padding-inline
+    val rootPaddingInline: Dp = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> t.spacingMd
+    }
+    // werewolf:property=root.scale
+    val rootScale: Float? = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> run {
+            // werewolf:state=pressed
+            if (pressed) {
+                return@run t.scalePressed
+            }
+            // werewolf:state=default
+            null
+        }
+    }
+    // werewolf:property=root.transition-duration
+    val rootTransitionDuration: Int = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> t.durationFastMs
+    }
+    // werewolf:property=root.transition-timing-function
+    val rootTransitionTimingFunction: WerewolfEasing = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> t.easeStandard
+    }
+    // werewolf:property=label.font-family
+    val labelFontFamily: String = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> t.fontFamilySans
+    }
+    // werewolf:property=label.font-size
+    val labelFontSize: TextUnit = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> t.fontSizeMd
+    }
+    // werewolf:property=label.font-weight
+    val labelFontWeight: Float = when (variant) {
+        // werewolf:variant=solid
+        WerewolfPressableBoxVariant.Solid -> t.fontWeightMedium
+    }
+    val rootShape = RoundedCornerShape(rootBorderRadius)
+    val animatedRootBackgroundColor by animateColorAsState(
+        targetValue = rootBackgroundColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "rootBackgroundColor",
     )
-    val rootColor by animateColorAsState(
-        targetValue = style.rootColor,
-        animationSpec = if (reduced) snap() else tween(durationMillis = style.rootTransitionDuration, easing = style.rootTransitionTimingFunction.toCubicBezierEasing()),
+    val animatedRootColor by animateColorAsState(
+        targetValue = rootColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "rootColor",
     )
     val scale by animateFloatAsState(
-        targetValue = if (reduced) 1f else style.rootScale,
-        animationSpec = if (reduced) snap() else tween(durationMillis = style.rootTransitionDuration, easing = style.rootTransitionTimingFunction.toCubicBezierEasing()),
+        targetValue = if (reduced || rootScale == null) 1f else rootScale,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "scale",
     )
-    CompositionLocalProvider(LocalWerewolfContentColor provides rootColor) {
+    CompositionLocalProvider(LocalWerewolfContentColor provides animatedRootColor) {
         Row(
             modifier = modifier
                 .semantics { role = Role.Button }
@@ -215,13 +225,13 @@ fun WerewolfPressableBox(
                     scaleX = scale
                     scaleY = scale
                 }
-                .height(style.rootHeight)
-                .background(rootBackgroundColor, style.rootShape)
-                .padding(start = style.rootPaddingInline, end = style.rootPaddingInline)
-                .werewolfOverlay(style.rootOverlay, style.rootShape, style.rootOverlayActive)
+                .height(rootHeight)
+                .background(animatedRootBackgroundColor, rootShape)
+                .padding(start = rootPaddingInline, end = rootPaddingInline)
+                .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
-                    focusVisible && style.rootOutlineColor != null && style.rootOutlineOffset != null && style.rootOutlineWidth != null,
-                    style.rootShape,
+                    rootOutlineColor != null,
+                    rootShape,
                 ),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
@@ -234,13 +244,13 @@ fun WerewolfPressableBox(
                 style = TextStyle(
                     color = LocalWerewolfContentColor.current,
                     fontFamily = LocalWerewolfFonts.current.resolve(
-                        when (style.labelFontFamily) {
+                        when (labelFontFamily) {
                             t.fontFamilySans -> WerewolfFontRole.Sans
                             else -> WerewolfFontRole.Mono
                         },
                     ),
-                    fontSize = style.labelFontSize,
-                    fontWeight = werewolfFontWeight(style.labelFontWeight),
+                    fontSize = labelFontSize,
+                    fontWeight = werewolfFontWeight(labelFontWeight),
                 ),
             )
         }

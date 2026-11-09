@@ -14,7 +14,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -29,18 +28,6 @@ enum class WerewolfStaticBoxVariant {
     Accent,
 }
 
-private data class WerewolfStaticBoxStyle(
-    val rootShape: Shape,
-    val rootHeight: Dp,
-    val rootMinWidth: Dp,
-    val rootBackgroundColor: Color,
-    val rootPaddingInline: Dp,
-    val labelColor: Color,
-    val labelFontFamily: String,
-    val labelFontSize: TextUnit,
-    val labelFontWeight: Float,
-)
-
 @Composable
 fun WerewolfStaticBox(
     label: String,
@@ -48,39 +35,42 @@ fun WerewolfStaticBox(
     variant: WerewolfStaticBoxVariant = WerewolfStaticBoxVariant.Neutral,
 ) {
     val t = LocalWerewolf.current
-    val style = when (variant) {
-        // werewolf:branch state=default variant=neutral
-        WerewolfStaticBoxVariant.Neutral -> WerewolfStaticBoxStyle(
-            rootShape = RoundedCornerShape(t.radiusElement),
-            rootHeight = t.sizeInlineMd,
-            rootMinWidth = t.sizeInlineMd / 2,
-            rootBackgroundColor = t.colorBackgroundSurface,
-            rootPaddingInline = t.spacingMd,
-            labelColor = t.colorTextPrimary,
-            labelFontFamily = t.fontFamilySans,
-            labelFontSize = t.fontSizeSm,
-            labelFontWeight = t.fontWeightMedium,
-        )
-        // werewolf:branch state=default variant=accent
-        WerewolfStaticBoxVariant.Accent -> WerewolfStaticBoxStyle(
-            rootShape = RoundedCornerShape(t.radiusElement),
-            rootHeight = t.sizeInlineMd,
-            rootMinWidth = t.sizeInlineMd / 2,
-            rootBackgroundColor = t.colorAccent,
-            rootPaddingInline = t.spacingMd,
-            labelColor = t.colorTextOnAccent,
-            labelFontFamily = t.fontFamilySans,
-            labelFontSize = t.fontSizeSm,
-            labelFontWeight = t.fontWeightMedium,
-        )
+    // werewolf:property=root.background-color
+    val rootBackgroundColor: Color = when (variant) {
+        // werewolf:variant=neutral
+        WerewolfStaticBoxVariant.Neutral -> t.colorBackgroundSurface
+        // werewolf:variant=accent
+        WerewolfStaticBoxVariant.Accent -> t.colorAccent
     }
-    CompositionLocalProvider(LocalWerewolfContentColor provides style.labelColor) {
+    // werewolf:property=root.border-radius
+    val rootBorderRadius = t.radiusElement
+    // werewolf:property=root.height
+    val rootHeight = t.sizeInlineMd
+    // werewolf:property=root.min-width
+    val rootMinWidth = t.sizeInlineMd / 2
+    // werewolf:property=root.padding-inline
+    val rootPaddingInline = t.spacingMd
+    // werewolf:property=label.color
+    val labelColor: Color = when (variant) {
+        // werewolf:variant=neutral
+        WerewolfStaticBoxVariant.Neutral -> t.colorTextPrimary
+        // werewolf:variant=accent
+        WerewolfStaticBoxVariant.Accent -> t.colorTextOnAccent
+    }
+    // werewolf:property=label.font-family
+    val labelFontFamily = t.fontFamilySans
+    // werewolf:property=label.font-size
+    val labelFontSize = t.fontSizeSm
+    // werewolf:property=label.font-weight
+    val labelFontWeight = t.fontWeightMedium
+    val rootShape = RoundedCornerShape(rootBorderRadius)
+    CompositionLocalProvider(LocalWerewolfContentColor provides labelColor) {
         Row(
             modifier = modifier
-                .height(style.rootHeight)
-                .widthIn(min = style.rootMinWidth)
-                .background(style.rootBackgroundColor, style.rootShape)
-                .padding(start = style.rootPaddingInline, end = style.rootPaddingInline),
+                .height(rootHeight)
+                .widthIn(min = rootMinWidth)
+                .background(rootBackgroundColor, rootShape)
+                .padding(start = rootPaddingInline, end = rootPaddingInline),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -89,13 +79,13 @@ fun WerewolfStaticBox(
                 style = TextStyle(
                     color = LocalWerewolfContentColor.current,
                     fontFamily = LocalWerewolfFonts.current.resolve(
-                        when (style.labelFontFamily) {
+                        when (labelFontFamily) {
                             t.fontFamilySans -> WerewolfFontRole.Sans
                             else -> WerewolfFontRole.Mono
                         },
                     ),
-                    fontSize = style.labelFontSize,
-                    fontWeight = werewolfFontWeight(style.labelFontWeight),
+                    fontSize = labelFontSize,
+                    fontWeight = werewolfFontWeight(labelFontWeight),
                 ),
             )
         }

@@ -1,16 +1,9 @@
-export const BRANCH_MARKER_PREFIX = 'werewolf:branch';
-
 export function indent(level) {
   return '    '.repeat(level);
 }
 
-export function branchMarker(selection) {
-  const body = Object.keys(selection)
-    .filter((key) => key !== 'bindings')
-    .sort()
-    .map((key) => `${key}=${selection[key]}`)
-    .join(' ');
-  return `// ${BRANCH_MARKER_PREFIX} ${body}`;
+export function marker(kind, value) {
+  return `// werewolf:${kind}=${value}`;
 }
 
 export function kotlinFile({ header, packageName, imports, body }) {
