@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 import Link from "next/link"
-import { IconCheck, IconPlus, IconForbid } from "@tabler/icons-react"
+import { IconCheck, IconForbid, IconPhoto, IconPlus } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
@@ -28,6 +28,7 @@ const foundationCopy = {
   en: {
     spacing: "Spacing", type: "Typography", focus: "Border and focus ring", shadow: "Shadow", blur: "Blur and material",
     spacingNote: "The spacing scale is 2, 4, 8, 12, 16, 24, 32, 48, 64 and 96px. The endpoints are spacing-2xs and spacing-5xl. The four spacing-safe-* tokens are the safe area insets of the screen (env(safe-area-inset-*, 0px)), 0 except on devices with a notch or a home indicator when the page sets viewport-fit=cover. Add them to a component's own padding at the screen edge it touches, as Sheet and Toast do: pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]. They are web only.",
+    iconNote: "Icon sizes: size-icon-sm 12px (Badge and Token icons), size-icon-md 16px (icons in sm, md and lg controls, inputs, selects and menus), size-icon-lg 20px (icons in xl controls). The same on touch: the icon does not grow, its hit area does. Use them as size-icon-md, h-icon-md or w-icon-md.",
     panelNote: "Panel widths by role: size-panel-sidebar 256px (Sidebar), size-panel-popover 288px (Popover, mobile Sidebar), size-panel-sm 320px (Tooltip maximum, HoverCard, small Sheet), size-panel-md 384px (Toast), size-panel-lg 448px (medium Sheet). Use them as w-panel-sidebar, max-w-panel-sm or min-w-panel-md. Dialog keeps container widths (max-w-md).",
     zNote: "Six stacking steps, 10 apart. A layer that can open from inside another sits above it: Popover and menus above Dialog and Sheet, Toast above modals, Tooltip above everything. Use them as z-sticky, z-overlay, z-popover, z-toast and z-tooltip; never a number like z-50. The focused skip link uses z-tooltip. Web only.",
     focusNote: "The 2px outline has a 2px gap in --ring-offset-color, which defaults to the page background. Raised surfaces set their own offset color; material uses its opaque fallback surface. The gap composes with elevation shadows. Forced colors keep only the outline. Ring contrast is at least 3:1 in both modes.",
@@ -44,6 +45,7 @@ const foundationCopy = {
   vi: {
     spacing: "Khoảng cách", type: "Kiểu chữ", focus: "Viền và vòng focus", shadow: "Bóng đổ", blur: "Độ mờ và chất liệu",
     spacingNote: "Thang khoảng cách là 2, 4, 8, 12, 16, 24, 32, 48, 64 và 96px. Hai đầu thang là spacing-2xs và spacing-5xl. Bốn token spacing-safe-* là vùng an toàn của màn hình (env(safe-area-inset-*, 0px)). Chúng bằng 0, trừ trên thiết bị có tai thỏ hoặc thanh home khi trang đặt viewport-fit=cover. Cộng chúng vào padding của component ở cạnh màn hình mà component chạm vào, như Sheet và Toast: pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]. Chỉ dùng cho web.",
+    iconNote: "Cỡ icon: size-icon-sm 12px (icon của Badge và Token), size-icon-md 16px (icon trong control sm, md và lg, input, select và menu), size-icon-lg 20px (icon trong control xl). Giống nhau trên cảm ứng: icon không to lên, vùng chạm mới to lên. Dùng dưới dạng size-icon-md, h-icon-md hoặc w-icon-md.",
     panelNote: "Chiều rộng panel theo vai trò: size-panel-sidebar 256px (Sidebar), size-panel-popover 288px (Popover, Sidebar trên di động), size-panel-sm 320px (Tooltip tối đa, HoverCard, Sheet nhỏ), size-panel-md 384px (Toast), size-panel-lg 448px (Sheet vừa). Dùng dưới dạng w-panel-sidebar, max-w-panel-sm hoặc min-w-panel-md. Dialog vẫn dùng chiều rộng container (max-w-md).",
     zNote: "Sáu bậc xếp lớp, cách nhau 10. Lớp nào mở được từ bên trong lớp khác thì nằm trên lớp đó: Popover và menu trên Dialog và Sheet, Toast trên lớp modal, Tooltip trên tất cả. Dùng dưới dạng z-sticky, z-overlay, z-popover, z-toast và z-tooltip, không dùng số như z-50. Skip link khi focus dùng z-tooltip. Chỉ dùng cho web.",
     focusNote: "Viền 2px cách phần tử 2px, với khoảng trống tô bằng --ring-offset-color, mặc định là nền trang. Bề mặt nổi đặt màu riêng; chất liệu dùng nền đặc dự phòng. Bóng của khoảng trống kết hợp với bóng độ cao. Chế độ màu bắt buộc chỉ giữ viền. Tương phản vòng focus đạt ít nhất 3:1 ở cả hai chế độ.",
@@ -117,11 +119,22 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
 
       <Section title={section.Size} note={c.sizeNote}>
         <div className="flex flex-col gap-sm">
-          {groups.Size.filter((token) => !token.startsWith("size-panel-")).map((token) => (
+          {groups.Size.filter((token) => !token.startsWith("size-panel-") && !token.startsWith("size-icon-")).map((token) => (
             <div key={token} className="flex items-center gap-lg">
               <span className="w-36"><Token className="font-mono">{token}</Token></span>
               <span className="w-12 font-mono text-xs text-text-secondary"><LiveTokenValue token={token} fallback={values.dark[token]} /></span>
               <span className="w-16 rounded-inner bg-accent" style={{ height: cssVar(token) }} />
+            </div>
+          ))}
+        </div>
+        <p className="max-w-prose text-sm text-text-secondary">{c.iconNote}</p>
+        <div className="flex flex-col gap-sm">
+          {groups.Size.filter((token) => token.startsWith("size-icon-")).map((token) => (
+            <div key={token} className="flex items-center gap-lg">
+              <span className="w-36"><Token className="font-mono">{token}</Token></span>
+              <code className="w-28 font-mono text-xs text-text-tertiary">size-{step(token, "size-")}</code>
+              <span className="w-12 font-mono text-xs text-text-secondary"><LiveTokenValue token={token} fallback={values.dark[token]} /></span>
+              <IconPhoto size={16} aria-hidden="true" className="shrink-0 text-icon-primary" style={{ width: cssVar(token), height: cssVar(token) }} />
             </div>
           ))}
         </div>
