@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { IconArrowsHorizontal, IconChevronDown, IconChevronUp } from "@tabler/icons-react"
+import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
 import { inputTextDisabledClassName, inputTextVariants } from "@/registry/werewolf/ui/input"
@@ -63,6 +63,9 @@ export function scrubDirection(element: HTMLElement) {
   return document.documentElement.getAttribute("dir") === "rtl" ? -1 : 1
 }
 
+// The drag cursor belongs to the whole field when scrub is on, so the value and the stepper match the ruler.
+const scrubCursorClassName = "cursor-ew-resize"
+
 const scrubberClassName = [
   "relative flex h-full w-5 shrink-0 cursor-ew-resize touch-none select-none items-center justify-center pointer-coarse:w-(--size-target-min)",
   "rounded-inner text-icon-secondary transition-control duration-fast ease-standard",
@@ -88,8 +91,9 @@ const stepButtonClassName = [
 // -ms-xs cancels the field gap, and -me-* cancels the end padding, so the vertical line meets the value and the field edge.
 // gap-0 would delete the bound gap-xs class, so the column uses margin instead.
 const stepButtonsClassName = [
-  "relative flex h-full w-5 shrink-0 flex-col-reverse border-s border-border pointer-coarse:w-(--size-target-min)",
-  "before:pointer-events-none before:absolute before:inset-x-0 before:top-1/2 before:z-base before:h-px before:-translate-y-1/2 before:border-t before:border-border",
+  // Wider than the arrows, so a pill radius clips the corner and not the chevrons. The lines match the field edge.
+  "relative flex h-full w-10 shrink-0 flex-col-reverse border-s border-border-strong pointer-coarse:w-(--size-target-min)",
+  "before:pointer-events-none before:absolute before:inset-x-0 before:top-1/2 before:z-base before:h-px before:-translate-y-1/2 before:border-t before:border-border-strong",
 ].join(" ")
 
 type NativeInputProps = Omit<
@@ -238,7 +242,7 @@ function NumberInput({
   required = false,
   name,
   showStepButtons = true,
-  scrub = true,
+  scrub = false,
   decrementLabel = "Decrease",
   incrementLabel = "Increase",
   locale: localeProp,
@@ -596,7 +600,7 @@ function NumberInput({
         key={direction}
         aria-label={label}
         aria-controls={inputId}
-        className={stepButtonClassName}
+        className={cn(stepButtonClassName, showScrubber && scrubCursorClassName)}
         disabled={buttonDisabled(direction)}
         iconOnly
         onClick={() => {
@@ -633,6 +637,8 @@ function NumberInput({
         (leadingText || trailingText) && "gap-0 overflow-hidden",
         // The field radius has to clip the square stepper, so the column cannot paint past the corners.
         showButtons && "overflow-hidden",
+        // Disabled drops the drag cursor, so a field that cannot move does not look draggable.
+        showScrubber && cn(scrubCursorClassName, "data-disabled:cursor-default"),
         leadingText && "ps-0",
         trailingText && "pe-0",
         className,
@@ -657,7 +663,7 @@ function NumberInput({
           className={scrubberClassName}
           onPointerDown={onScrubPointerDown}
         >
-          <IconArrowsHorizontal size={scrubIconSize} aria-hidden="true" className={size === "xl" ? "size-icon-lg shrink-0" : "size-icon-md shrink-0"} />
+          <IconRuler3 size={scrubIconSize} aria-hidden="true" className={size === "xl" ? "size-icon-lg shrink-0" : "size-icon-md shrink-0"} />
         </span>
       )}
       <input
@@ -679,7 +685,7 @@ function NumberInput({
         readOnly={readOnly}
         required={required}
         aria-describedby={describedByAll || undefined}
-        className={inputClassName}
+        className={cn(inputClassName, showScrubber && cn(scrubCursorClassName, "disabled:cursor-default"))}
         onFocus={(event) => {
           setDraft(currentValue == null ? "" : formatEditingNumber(currentValue, locale, formatOptions))
           setEditing(true)

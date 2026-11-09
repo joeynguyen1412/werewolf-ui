@@ -560,7 +560,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 | **ScrollArea** | Scrollable panels with a styled scrollbar | `orientation`, `type` (on main; expanded previews and examples pending review) |
 | **EmptyState** | No results, first use | `icon`, `title`, `description`, `action` (built, pending review) |
 | **Link** | Underlined text links (dark `text-accent` equals `text-primary`, so links must be underlined) | `variant` (`default` \| `subtle`), `external`, `asChild`; always underlined (built, pending review) |
-| **NumberInput** | Quantities with a drag handle and a ruled stepper | `min`, `max`, `step`, locale-aware `formatOptions`, controlled or uncontrolled value, drag to change, step arrows split from the value by a vertical line and from each other by a horizontal line (implemented on `main`) |
+| **NumberInput** | Quantities with a ruled stepper and an optional ruler handle | `min`, `max`, `step`, locale-aware `formatOptions`, controlled or uncontrolled value, `scrub` to drag, step arrows split from the value by a vertical line and from each other by a horizontal line (implemented on `main`) |
 | **InputOTP** | One-time codes | `length`, `pattern`, `onComplete` |
 | **FileUpload** (dropzone) | Attachments | `accept`, `multiple`, `maxSize`, `maxFiles`, `value` / `onValueChange`, `onFilesAdd`, `onRetry` (built 2026-10-24, pending review) |
 | **Command** (palette) | Search everything, run actions | inline Command and CommandDialog, search, groups, item actions, disabled results and shortcuts (built, pending review) |

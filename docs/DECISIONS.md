@@ -1994,3 +1994,10 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The buttons themselves stay borderless, so a disabled arrow at min or max does not erase either line. The horizontal line is drawn on the column, not on a button.
 - The chevrons are 12px (`size-icon-sm`). A 16px icon would cross the half-height rule on sm and md. The drag handle stays 16px, 20px at xl.
 - The column uses `-ms-xs` to cancel the field gap and `-me-xs` (`-me-sm` at xl) to cancel the end padding, so the vertical line meets the value and the field edge. `gap-0` would remove the bound `gap-xs` class, so the column uses margin instead. `overflow-hidden` lets the field radius clip the square column. A field with leading or trailing text already closes the gap, and trailing text already closes the end, so those fields do not add the matching negative margin. Read-only and `showStepButtons={false}` draw no column.
+
+## 2026-11-09: NumberInput scrubber is opt-in (pending review)
+
+- The drag handle is off by default. `scrub` turns it on. This supersedes the default in the drag-handle entry above. The icon is a horizontal ruler, for a value you change by dragging.
+- The step column is `w-10`, wider than the arrows, so a pill field radius clips the corner and not the chevrons. On touch the column is still at least `size-target-min`.
+- The column rules use `border-border-strong`, the same edge as the field. This supersedes the `border-border` lines in the stepper-rules entry above.
+- When `scrub` is on, hovering anywhere on the field, including the value and the step buttons, shows the horizontal drag cursor. A field with `scrub` off, or a read-only field, keeps the text cursor. A disabled field does not show the drag cursor.

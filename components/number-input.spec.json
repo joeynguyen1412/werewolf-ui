@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "number-input",
   "title": "NumberInput",
-  "description": "A numeric field with a drag handle and stacked step buttons at its end, for an amount with a known step that should show formatted text such as 1.000 ₫. Drag the handle sideways to change the value, or type it. It is a text input (type text, inputmode decimal), never type number. Use Counter for a small whole-number count with a minus and a plus, Input for free text, and Slider when the exact value matters less than the range.",
+  "description": "A numeric field with stacked step buttons at its end, for an amount with a known step that should show formatted text such as 1.000 ₫. Turn on scrub to drag the value from a ruler handle at the start, or type it. It is a text input (type text, inputmode decimal), never type number. Use Counter for a small whole-number count with a minus and a plus, Input for free text, and Slider when the exact value matters less than the range.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -39,16 +39,16 @@
       "Parsing: the group and decimal separators of the locale come from Intl.NumberFormat formatToParts. Group separators are stripped, the decimal separator maps to a dot, then the text is parsed. A string that does not parse sets the invalid state and does not call onValueChange.",
       "Clearing the field calls onValueChange(null).",
       "Step buttons are real buttons named by decrementLabel and incrementLabel, disabled at min and max, skipped by Tab (tabIndex -1) because the arrow keys cover them.",
-      "Layout: the two buttons stack at the end of the value, increment on top, just before any trailing text, on a mouse and on touch. A vertical line splits them from the value, and a horizontal line splits the two arrows. The buttons themselves draw no border, so a disabled arrow keeps both lines. On touch the pair shares one size-target-min column. Each button takes only its own half of that column, so the two arrows do not cover each other.",
+      "Layout: the two buttons stack at the end of the value, increment on top, just before any trailing text, on a mouse and on touch. A vertical line in the field border color splits them from the value, and a horizontal line in that color splits the two arrows. The column is wider than the arrows, so a pill radius does not clip them. The buttons themselves draw no border, so a disabled arrow keeps both lines. On touch the pair shares one size-target-min column. Each button takes only its own half of that column, so the two arrows do not cover each other.",
       "Holding a step button repeats after a short delay; the announcement is the final value, not each step.",
       "invalid sets aria-invalid; Field passes its error with aria-describedby.",
-      "The scrubber is pointer-only and aria-hidden, because the input is already a spinbutton. Drag right increases and drag left decreases in left-to-right; the directions swap when an ancestor dir, or else the document, is rtl. One step is 8px. Shift uses 32px per step. Alt steps by largeStep, and drops any leftover fraction of step. Moving the pointer away from the start vertically slows the drag: pixels per step are multiplied by 1 plus the vertical distance divided by 48. A press that moves less than 4px focuses the field. Disabled does not drag. Past min or max, further dragging does not call onValueChange, and dragging back moves on the next step."
+      "The scrubber is pointer-only and aria-hidden, because the input is already a spinbutton. Drag right increases and drag left decreases in left-to-right; the directions swap when an ancestor dir, or else the document, is rtl. One step is 8px. Shift uses 32px per step. Alt steps by largeStep, and drops any leftover fraction of step. Moving the pointer away from the start vertically slows the drag: pixels per step are multiplied by 1 plus the vertical distance divided by 48. A press that moves less than 4px focuses the field. Disabled does not drag. Past min or max, further dragging does not call onValueChange, and dragging back moves on the next step. When scrub is on, hovering anywhere on the field, including the value and the step buttons, shows the horizontal drag cursor."
     ]
   },
   "anatomy": {
-    "root": "The group that draws the field box: a thin border-border-strong edge, fill, corners, focus ring through :has(). The value sits at the start. The step buttons sit at the end, split from the value by a vertical border-border line, and split from each other by a horizontal border-border line.",
+    "root": "The group that draws the field box: a thin border-border-strong edge, fill, corners, focus ring through :has(). The value sits at the start. The step buttons sit at the end, split from the value by a vertical border-border-strong line, and split from each other by a horizontal border-border-strong line.",
     "input": "The text input with role spinbutton, font-size-input, tabular numbers, aligned to the start (left in LTR, right in RTL), with the step buttons at the end.",
-    "scrubber": "The drag handle at the start of the value, after any leading text. A horizontal-arrows icon (16px, 20px at xl). Drag sideways to change the value. Not a tab stop. Hidden when readOnly or when scrub is false.",
+    "scrubber": "The drag handle at the start of the value, after any leading text. A horizontal ruler icon (16px, 20px at xl). Drag sideways to change the value. Not a tab stop. Hidden unless scrub is set, and hidden when readOnly is set. When it shows, hovering the field, the value, or the step buttons uses the horizontal drag cursor.",
     "decrement": "The lower ghost icon button of the stack at the end of the value (Tabler chevron down, 12px), just before any trailing text. The button itself draws no border, so a disabled arrow keeps the column's lines.",
     "increment": "The upper ghost icon button of the stack at the end of the value (Tabler chevron up, 12px), just before any trailing text. The button itself draws no border, so a disabled arrow keeps the column's lines.",
     "placeholder": "The placeholder text of the input, in secondary text like Input."
@@ -134,8 +134,8 @@
     },
     "scrub": {
       "type": "boolean",
-      "description": "Show the drag handle. Hide it where a drag would fight another gesture, such as a row that already drags. Also hidden when readOnly is set.",
-      "default": true
+      "description": "Show the ruler drag handle. Off by default. Turn it on for a value you change by dragging. The drag cursor then covers the whole field. Also hidden when readOnly is set.",
+      "default": false
     },
     "decrementLabel": {
       "type": "string",
@@ -356,7 +356,7 @@
     },
     {
       "title": "Drag",
-      "code": "<NumberInput className=\"max-w-sm\" defaultValue={24} min={0} max={100} showStepButtons={false} />"
+      "code": "<NumberInput className=\"max-w-sm\" defaultValue={24} min={0} max={100} showStepButtons={false} scrub />"
     },
     {
       "title": "Fine step",

@@ -42,6 +42,16 @@ function mount(node: React.ReactNode) {
   return { container, rerender: (next: React.ReactNode) => act(() => root.render(next)) }
 }
 
+function withScrub(node: React.ReactNode): React.ReactNode {
+  if (!React.isValidElement(node) || node.type !== NumberInput) return node
+  return React.cloneElement(node as React.ReactElement<{ scrub?: boolean }>, { scrub: true })
+}
+
+function mountScrub(node: React.ReactNode) {
+  const mounted = mount(withScrub(node))
+  return { ...mounted, rerender: (next: React.ReactNode) => mounted.rerender(withScrub(next)) }
+}
+
 afterEach(() => {
   for (const { root, container } of roots.splice(0)) {
     act(() => root.unmount())
@@ -77,6 +87,7 @@ describe("NumberInput", () => {
     expect(out).toContain('aria-valuemin="0"')
     expect(out).toContain('aria-valuemax="5000"')
     expect(out).toContain('value="1,000"')
+    expect(out).not.toContain("number-input-scrubber")
   })
 
   test("uses numeric input mode only for a non-negative integer range", () => {
@@ -275,9 +286,11 @@ describe("NumberInput", () => {
     expect(group.classList.contains("flex-col-reverse")).toBe(true)
     expect(group.classList.contains("pointer-coarse:flex-row")).toBe(false)
     expect(group.classList.contains("pointer-coarse:w-(--size-target-min)")).toBe(true)
-    for (const name of ["border-s", "border-border", "before:border-t", "before:h-px", "before:top-1/2", "-ms-xs", "-me-xs"]) {
+    for (const name of ["w-10", "border-s", "border-border-strong", "before:border-t", "before:border-border-strong", "before:h-px", "before:top-1/2", "-ms-xs", "-me-xs"]) {
       expect(group.classList.contains(name), name).toBe(true)
     }
+    expect(group.classList.contains("w-5")).toBe(false)
+    expect(group.classList.contains("border-border")).toBe(false)
     const wide = mount(<NumberInput defaultValue={1} size="xl" />).container
     expect(wide.querySelector('[data-slot="number-input-buttons"]')!.classList.contains("-me-sm")).toBe(true)
     expect(wide.querySelector('[data-slot="number-input-buttons"]')!.classList.contains("-me-xs")).toBe(false)
@@ -396,19 +409,43 @@ describe("NumberInput scrubber", () => {
 
   test("renders a pointer handle at every size and drops it when scrubbing is off or the field is read-only", () => {
     for (const size of sizes) {
-      const { container } = mount(<NumberInput size={size} defaultValue={1} />)
+      const plain = mount(<NumberInput size={size} defaultValue={1} />).container
+      expect(plain.querySelector('[data-slot="number-input-scrubber"]')).toBeNull()
+      expect(plain.querySelector('[data-slot="number-input"]')!.classList.contains("cursor-ew-resize")).toBe(false)
+      expect(inputOf(plain).classList.contains("cursor-ew-resize")).toBe(false)
+      for (const button of plain.querySelectorAll("button")) {
+        expect(button.classList.contains("cursor-ew-resize")).toBe(false)
+      }
+
+      const { container } = mountScrub(<NumberInput size={size} defaultValue={1} />)
       const icon = scrubberOf(container).querySelector("svg")
+      expect(icon?.getAttribute("class")).toContain("tabler-icon-ruler-3")
       expect(icon?.getAttribute("width")).toBe(size === "xl" ? "20" : "16")
       expect(icon?.classList.contains(size === "xl" ? "size-icon-lg" : "size-icon-md")).toBe(true)
+      expect(container.querySelector('[data-slot="number-input"]')!.classList.contains("cursor-ew-resize")).toBe(true)
+      expect(inputOf(container).classList.contains("cursor-ew-resize")).toBe(true)
+      for (const button of container.querySelectorAll("button")) {
+        expect(button.classList.contains("cursor-ew-resize")).toBe(true)
+      }
     }
+    expect(html(<NumberInput />)).not.toContain("cursor-ew-resize")
     expect(html(<NumberInput scrub={false} />)).not.toContain("number-input-scrubber")
-    const { container } = mount(<NumberInput defaultValue={4} showStepButtons={false} />)
+    const readOnly = html(<NumberInput readOnly scrub defaultValue={4} />)
+    expect(readOnly).not.toContain("number-input-scrubber")
+    expect(readOnly).not.toContain("cursor-ew-resize")
+    const { container } = mountScrub(<NumberInput defaultValue={4} showStepButtons={false} />)
     expect(scrubberOf(container).getAttribute("aria-hidden")).toBe("true")
     expect(container.querySelector("button")).toBeNull()
-    const plain = container.querySelector('[data-slot="number-input"]')!
-    expect(plain.classList.contains("pe-0")).toBe(false)
-    expect(plain.classList.contains("overflow-hidden")).toBe(false)
-    const placed = html(<NumberInput defaultValue={12} leadingText="$" trailingText="kg" />)
+    const field = container.querySelector('[data-slot="number-input"]')!
+    expect(field.classList.contains("cursor-ew-resize")).toBe(true)
+    expect(inputOf(container).classList.contains("cursor-ew-resize")).toBe(true)
+    expect(field.classList.contains("pe-0")).toBe(false)
+    expect(field.classList.contains("overflow-hidden")).toBe(false)
+    const disabled = mountScrub(<NumberInput defaultValue={4} disabled />).container
+    const disabledRoot = disabled.querySelector('[data-slot="number-input"]')!
+    expect(disabledRoot.classList.contains("data-disabled:cursor-default")).toBe(true)
+    expect(inputOf(disabled).classList.contains("disabled:cursor-default")).toBe(true)
+    const placed = html(<NumberInput defaultValue={12} leadingText="$" trailingText="kg" scrub />)
     expect(placed.indexOf("number-input-leading")).toBeLessThan(placed.indexOf("number-input-scrubber"))
     expect(placed.indexOf("number-input-scrubber")).toBeLessThan(placed.indexOf("number-input-input"))
     expect(placed.indexOf('aria-label="Decrease"')).toBeLessThan(placed.indexOf("number-input-trailing"))
@@ -416,7 +453,7 @@ describe("NumberInput scrubber", () => {
 
   test("dragging right increases by step, a short drag does not, and a click focuses the field", () => {
     const onValueChange = vi.fn()
-    const { container } = mount(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
+    const { container } = mountScrub(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
     const scrubber = scrubberOf(container)
     const input = inputOf(container)
     pressScrubber(scrubber, 0, 0)
@@ -440,7 +477,7 @@ describe("NumberInput scrubber", () => {
 
   test("slow drags accumulate, one move can cross several steps, and dragging left decreases", () => {
     const onValueChange = vi.fn()
-    const { container } = mount(<NumberInput defaultValue={10} min={0} max={40} step={1} onValueChange={onValueChange} />)
+    const { container } = mountScrub(<NumberInput defaultValue={10} min={0} max={40} step={1} onValueChange={onValueChange} />)
     const scrubber = scrubberOf(container)
     pressScrubber(scrubber, 0, 0)
     moveScrubber(2)
@@ -465,7 +502,7 @@ describe("NumberInput scrubber", () => {
 
   test("shift, alt, both modifiers and vertical distance change how far a pixel moves the value", () => {
     const onValueChange = vi.fn()
-    const { container } = mount(<NumberInput defaultValue={0} min={0} max={100} step={1} largeStep={10} onValueChange={onValueChange} />)
+    const { container } = mountScrub(<NumberInput defaultValue={0} min={0} max={100} step={1} largeStep={10} onValueChange={onValueChange} />)
     const scrubber = scrubberOf(container)
 
     pressScrubber(scrubber, 0, 0)
@@ -505,7 +542,7 @@ describe("NumberInput scrubber", () => {
 
   test("clamps at the bounds, then moves back on the next step, and an empty field starts at min or zero", () => {
     const onValueChange = vi.fn()
-    const bounded = mount(<NumberInput defaultValue={9} min={0} max={10} onValueChange={onValueChange} />)
+    const bounded = mountScrub(<NumberInput defaultValue={9} min={0} max={10} onValueChange={onValueChange} />)
     pressScrubber(scrubberOf(bounded.container), 0, 0)
     moveScrubber(40)
     expect(onValueChange.mock.calls.map(([value]) => value)).toEqual([10])
@@ -515,19 +552,19 @@ describe("NumberInput scrubber", () => {
     expect(onValueChange).toHaveBeenLastCalledWith(9)
     releaseScrubber(72)
 
-    const emptyDown = mount(<NumberInput min={5} onValueChange={onValueChange} />)
+    const emptyDown = mountScrub(<NumberInput min={5} onValueChange={onValueChange} />)
     pressScrubber(scrubberOf(emptyDown.container), 0, 0)
     moveScrubber(-8)
     expect(onValueChange).toHaveBeenLastCalledWith(5)
     releaseScrubber(-8)
 
-    const emptyUp = mount(<NumberInput min={5} onValueChange={onValueChange} />)
+    const emptyUp = mountScrub(<NumberInput min={5} onValueChange={onValueChange} />)
     pressScrubber(scrubberOf(emptyUp.container), 0, 0)
     moveScrubber(8)
     expect(onValueChange).toHaveBeenLastCalledWith(6)
     releaseScrubber(8)
 
-    const empty = mount(<NumberInput onValueChange={onValueChange} />)
+    const empty = mountScrub(<NumberInput onValueChange={onValueChange} />)
     pressScrubber(scrubberOf(empty.container), 0, 0)
     moveScrubber(-8)
     expect(onValueChange).toHaveBeenLastCalledWith(-1)
@@ -536,7 +573,7 @@ describe("NumberInput scrubber", () => {
 
   test("right to left reverses the drag, including when the document and an ancestor disagree", () => {
     const onValueChange = vi.fn()
-    const { container } = mount(<NumberInput defaultValue={10} onValueChange={onValueChange} />)
+    const { container } = mountScrub(<NumberInput defaultValue={10} onValueChange={onValueChange} />)
     container.setAttribute("dir", "rtl")
     pressScrubber(scrubberOf(container), 0, 0)
     moveScrubber(16)
@@ -554,7 +591,7 @@ describe("NumberInput scrubber", () => {
 
   test("uses a typed draft, ignores text that does not parse, and keeps the formatted value until the field is focused", () => {
     const onValueChange = vi.fn()
-    const typed = mount(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
+    const typed = mountScrub(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
     const typedInput = inputOf(typed.container)
     act(() => typedInput.focus())
     typeText(typedInput, "15")
@@ -564,7 +601,7 @@ describe("NumberInput scrubber", () => {
     expect(typedInput.value).toBe("16")
     releaseScrubber(8)
 
-    const invalid = mount(<NumberInput defaultValue={3} onValueChange={onValueChange} />)
+    const invalid = mountScrub(<NumberInput defaultValue={3} onValueChange={onValueChange} />)
     const invalidInput = inputOf(invalid.container)
     act(() => invalidInput.focus())
     typeText(invalidInput, "nope")
@@ -577,7 +614,7 @@ describe("NumberInput scrubber", () => {
     expect(invalidInput.value).toBe("4")
     releaseScrubber(8)
 
-    const money = mount(
+    const money = mountScrub(
       <NumberInput defaultValue={1000} step={1000} locale="vi-VN" formatOptions={{ style: "currency", currency: "VND" }} />
     )
     const moneyInput = inputOf(money.container)
@@ -595,7 +632,7 @@ describe("NumberInput scrubber", () => {
 
   test("escape restores the value and an uncommitted draft, and pointer cancel keeps the scrubbed value", () => {
     const onValueChange = vi.fn()
-    const { container } = mount(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
+    const { container } = mountScrub(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
     const input = inputOf(container)
     act(() => input.focus())
     typeText(input, "15")
@@ -608,7 +645,7 @@ describe("NumberInput scrubber", () => {
     expect(input.getAttribute("aria-valuenow")).toBe("4")
     expect(container.querySelector("[data-slot=\"number-input\"]")?.hasAttribute("data-dragging")).toBe(false)
 
-    const canceled = mount(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
+    const canceled = mountScrub(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
     pressScrubber(scrubberOf(canceled.container), 0, 0)
     moveScrubber(16)
     releaseScrubber(16, 0, "pointercancel")
@@ -619,7 +656,7 @@ describe("NumberInput scrubber", () => {
   test("disabled, a secondary button and a second pointer do not scrub, and unmount restores the cursor", () => {
     const onValueChange = vi.fn()
     document.body.style.cursor = "help"
-    const disabled = mount(<NumberInput defaultValue={4} disabled onValueChange={onValueChange} />)
+    const disabled = mountScrub(<NumberInput defaultValue={4} disabled onValueChange={onValueChange} />)
     expect(scrubberOf(disabled.container).className).toContain("in-data-disabled:text-icon-disabled")
     pressScrubber(scrubberOf(disabled.container), 0, 0)
     moveScrubber(40)
@@ -627,7 +664,7 @@ describe("NumberInput scrubber", () => {
     expect(document.body.style.cursor).toBe("help")
     expect(disabled.container.querySelector("[data-slot=\"number-input\"]")?.hasAttribute("data-dragging")).toBe(false)
 
-    const { container, rerender } = mount(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
+    const { container, rerender } = mountScrub(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
     const scrubber = scrubberOf(container)
     pointer(scrubber, "pointerdown", { clientX: 0, clientY: 0, button: 2 })
     moveScrubber(24)
@@ -643,7 +680,7 @@ describe("NumberInput scrubber", () => {
     expect(onValueChange).toHaveBeenCalledTimes(1)
     expect(document.body.style.cursor).toBe("help")
 
-    const live = mount(<NumberInput defaultValue={1} />)
+    const live = mountScrub(<NumberInput defaultValue={1} />)
     pressScrubber(scrubberOf(live.container), 0, 0)
     expect(document.body.style.cursor).toBe("ew-resize")
     act(() => {
@@ -658,7 +695,7 @@ describe("NumberInput scrubber", () => {
 
   test("a zero step still moves by one, the hidden field updates, and arrow keys still work after a drag", () => {
     const onValueChange = vi.fn()
-    const { container } = mount(<NumberInput name="qty" defaultValue={2} step={0} onValueChange={onValueChange} />)
+    const { container } = mountScrub(<NumberInput name="qty" defaultValue={2} step={0} onValueChange={onValueChange} />)
     pressScrubber(scrubberOf(container), 0, 0)
     moveScrubber(8)
     expect(onValueChange).toHaveBeenLastCalledWith(3)
@@ -674,6 +711,7 @@ describe("NumberInput scrubber", () => {
       const [value, setValue] = React.useState<number | null>(start)
       return (
         <NumberInput
+          scrub
           value={value}
           min={0}
           max={20}
@@ -684,7 +722,7 @@ describe("NumberInput scrubber", () => {
         />
       )
     }
-    const { container } = mount(<Harness start={4} />)
+    const { container } = mountScrub(<Harness start={4} />)
     pressScrubber(scrubberOf(container), 0, 0)
     moveScrubber(16)
     expect(calls).toEqual([6])
@@ -693,7 +731,7 @@ describe("NumberInput scrubber", () => {
   })
 
   test("pressing the field outside the handle still focuses it", () => {
-    const { container } = mount(<NumberInput defaultValue={1} />)
+    const { container } = mountScrub(<NumberInput defaultValue={1} />)
     const root = container.querySelector<HTMLElement>("[data-slot=\"number-input\"]")!
     pointer(root, "pointerdown", { clientX: 0, clientY: 0 })
     expect(document.activeElement).toBe(inputOf(container))
@@ -701,25 +739,25 @@ describe("NumberInput scrubber", () => {
 
   test("a fractional step, the default large step, touch and read-only mid-drag stay on the contract", () => {
     const onValueChange = vi.fn()
-    const fine = mount(<NumberInput defaultValue={1.5} min={0} max={10} step={0.1} onValueChange={onValueChange} />)
+    const fine = mountScrub(<NumberInput defaultValue={1.5} min={0} max={10} step={0.1} onValueChange={onValueChange} />)
     pressScrubber(scrubberOf(fine.container), 0, 0)
     moveScrubber(8)
     expect(onValueChange).toHaveBeenLastCalledWith(1.6)
     releaseScrubber(8)
 
-    const touch = mount(<NumberInput defaultValue={2} onValueChange={onValueChange} />)
+    const touch = mountScrub(<NumberInput defaultValue={2} onValueChange={onValueChange} />)
     pointer(scrubberOf(touch.container), "pointerdown", { clientX: 0, clientY: 0, pointerType: "touch" })
     pointer(document, "pointermove", { clientX: 8, clientY: 0, pointerType: "touch" })
     expect(onValueChange).toHaveBeenLastCalledWith(3)
     releaseScrubber(8)
 
-    const coarse = mount(<NumberInput defaultValue={4} min={0} max={100} onValueChange={onValueChange} />)
+    const coarse = mountScrub(<NumberInput defaultValue={4} min={0} max={100} onValueChange={onValueChange} />)
     pressScrubber(scrubberOf(coarse.container), 0, 0)
     moveScrubber(8, 0, { altKey: true })
     expect(onValueChange).toHaveBeenLastCalledWith(14)
     releaseScrubber(8)
 
-    const locked = mount(<NumberInput defaultValue={5} onValueChange={onValueChange} />)
+    const locked = mountScrub(<NumberInput defaultValue={5} onValueChange={onValueChange} />)
     pressScrubber(scrubberOf(locked.container), 0, 0)
     moveScrubber(8)
     expect(onValueChange).toHaveBeenLastCalledWith(6)
@@ -733,7 +771,7 @@ describe("NumberInput scrubber", () => {
 
 describe("NumberInput matches components/number-input.spec.json", () => {
   test("every bound class appears on its documented part", () => {
-    const { container } = mount(<NumberInput size="md" placeholder="Amount" />)
+    const { container } = mount(<NumberInput size="md" placeholder="Amount" scrub />)
     const part = (name: string) => {
       if (name === "root") return classesOn(container.querySelector('[data-slot="number-input"]'))
       if (name === "input" || name === "placeholder") return classesOn(container.querySelector('[data-slot="number-input-input"]'))

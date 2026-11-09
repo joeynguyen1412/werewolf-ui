@@ -117,7 +117,7 @@
       "name": "number-input",
       "type": "registry:ui",
       "title": "NumberInput",
-      "description": "A formatted numeric field with a drag handle and a ruled stepper. The value sits at the start. The stepper sits at the end, split from the value by a vertical line and split into up and down by a horizontal line. Drag the handle to change the value, or type it. Supports locale-aware values and keyboard stepping. Sizes: sm, md, lg, xl.",
+      "description": "A formatted numeric field with a ruled stepper. The value sits at the start. The stepper sits at the end, split from the value by a vertical line and split into up and down by a horizontal line. The lines use the same border as the field. An optional ruler handle drags the value. Supports locale-aware values and keyboard stepping. Sizes: sm, md, lg, xl.",
       "categories": [
         "Forms"
       ],
