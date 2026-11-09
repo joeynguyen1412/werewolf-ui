@@ -18,8 +18,7 @@ const VERSION = '0.0.0-test';
 const goldenDir = new URL('./golden/ios/', import.meta.url);
 
 function irFor(spec) {
-  const ir = resolveSpec(spec, { bindingProperties: manifest.bindingProperties, tokens: manifest.tokens });
-  return { ...ir, structure: spec.structure, a11y: { role: spec.a11y?.role ?? 'generic', ...(spec.native?.a11y ? { native: spec.native.a11y } : {}) } };
+  return resolveSpec(spec, { bindingProperties: manifest.bindingProperties, tokens: manifest.tokens });
 }
 
 const emitted = (spec) => emitSwift(irFor(spec), { version: VERSION });
@@ -172,6 +171,27 @@ test('chip: the pressed overlay differs per variant', () => {
   assert.ok(content.includes('t.colorOverlayPressedOnAccent'));
   assert.ok(content.includes('t.colorOverlayPressed'));
   assert.ok(content.includes('t.colorOverlayHoverOnAccent'));
+});
+
+test('the Swift types come from the binding types, and the property table only backs bindings without one', () => {
+  const withTypes = emitted(chip).content;
+  const { alias: _alias, ...tokensWithoutAlias } = manifest.tokens;
+  const untyped = resolveSpec(chip, { bindingProperties: manifest.bindingProperties, tokens: tokensWithoutAlias });
+  assert.ok(untyped.combinations.every((row) => row.bindings.every((binding) => binding.type === undefined)));
+  assert.equal(emitSwift(untyped, { version: VERSION }).content, withTypes);
+  assert.match(withTypes, /private var rootBackgroundColor: Color\?/);
+  assert.match(withTypes, /private var rootTransitionDuration: TimeInterval\?/);
+  assert.match(withTypes, /private var rootTransitionTimingFunction: WerewolfEasing\?/);
+  assert.match(withTypes, /private var labelFontWeight: Double\?/);
+  assert.match(withTypes, /private var labelFontFamily: String\?/);
+
+  const mixed = irFor(chip);
+  const binding = mixed.combinations[0].bindings.find((candidate) => candidate.property === 'height');
+  binding.type = 'color';
+  assert.throws(() => emitSwift(mixed, { version: VERSION }), /mixes token types/);
+  const unknown = irFor(chip);
+  unknown.combinations[0].bindings.find((candidate) => candidate.property === 'height').type = 'gradient';
+  assert.throws(() => emitSwift(unknown, { version: VERSION }), /gradient/);
 });
 
 test('the emitter refuses an IR without a structure, and node kinds it cannot draw yet', () => {

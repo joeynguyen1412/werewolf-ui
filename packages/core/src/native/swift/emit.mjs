@@ -34,6 +34,17 @@ const PROPERTIES = {
   width: 'CGFloat',
 };
 
+const SWIFT_TYPES = {
+  color: 'Color',
+  dimension: 'CGFloat',
+  duration: 'TimeInterval',
+  number: 'Double',
+  fontWeight: 'Double',
+  fontFamily: 'String',
+  shadow: '[WerewolfShadowLayer]',
+  cubicBezier: 'WerewolfEasing',
+};
+
 const STATE_CONDITIONS = {
   disabled: '!isEnabled',
   hover: 'isHovered',
@@ -127,6 +138,18 @@ function propertyType(property) {
   return PROPERTIES[property];
 }
 
+function groupType(model, group) {
+  if (group.types.size > 1) {
+    throw new Error(`${model.ir.name}: ${group.part}.${group.property} mixes token types ${[...group.types].join(', ')}.`);
+  }
+  const [declared] = group.types;
+  if (declared) {
+    if (!SWIFT_TYPES[declared]) throw new Error(`${model.ir.name}: token type ${declared} has no Swift type.`);
+    return SWIFT_TYPES[declared];
+  }
+  return propertyType(group.property);
+}
+
 function buildGroups(ir) {
   const order = partOrder(ir.structure.root);
   const groups = new Map();
@@ -141,7 +164,8 @@ function buildGroups(ir) {
         throw new Error(`${ir.name}: binding property ${binding.property} is not supported by the Swift emitter yet.`);
       }
       const key = `${binding.part}\u0000${binding.property}`;
-      if (!groups.has(key)) groups.set(key, { part: binding.part, property: binding.property, entries: new Map() });
+      if (!groups.has(key)) groups.set(key, { part: binding.part, property: binding.property, entries: new Map(), types: new Set() });
+      if (binding.type) groups.get(key).types.add(binding.type);
       groups.get(key).entries.set(JSON.stringify([selection, combination.state]), codeFor(binding, selection, ir));
     }
   }
@@ -430,7 +454,7 @@ function emitStateKey(writer, model, flags) {
 function emitGroups(writer, model) {
   for (const group of model.groups) {
     writer.blank();
-    writer.block(`private var ${varName(group.part, group.property)}: ${propertyType(group.property)}? {`, () => {
+    writer.block(`private var ${varName(group.part, group.property)}: ${groupType(model, group)}? {`, () => {
       writer.marker('property', `${group.part}.${group.property}`);
       emitTree(writer, model, groupTree(model, group));
     });

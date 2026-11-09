@@ -158,3 +158,71 @@ function trackHeight(ir, size, state) {
   return ir.combinations.find(row => row.size === size && row.state === state).bindings
     .find(binding => binding.part === 'track').value;
 }
+
+const TOKEN_TYPES = ['color', 'dimension', 'duration', 'number', 'fontWeight', 'fontFamily', 'shadow', 'cubicBezier'];
+const PILOTS = ['badge', 'button', 'input', 'switch'];
+const packagedUrl = new URL('../data/manifest.json', import.meta.url);
+
+test('the IR carries the structure tree, the ARIA role and native.a11y, copied from the spec', async () => {
+  const core = await createCore({ dataUrl: packagedUrl });
+  const manifest = JSON.parse(readFileSync(packagedUrl, 'utf8'));
+  for (const name of PILOTS) {
+    const spec = manifest.items.find(item => item.name === name).spec;
+    const ir = core.native.resolve({ name });
+    assert.deepEqual(ir.structure, spec.structure, `${name} structure`);
+    assert.notEqual(ir.structure, spec.structure, `${name} structure is a copy`);
+    assert.equal(ir.a11y.role, spec.a11y.role, `${name} role`);
+    assert.deepEqual(ir.a11y.native, spec.native?.a11y, `${name} native.a11y`);
+  }
+  const button = core.native.resolve({ name: 'button' });
+  assert.deepEqual(button.a11y, { role: 'button', native: { ios: { traits: ['isButton'], label: 'label', hint: null }, android: { role: 'Button' } } });
+  assert.equal(core.native.resolve({ name: 'badge' }).a11y.role, 'generic');
+  assert.equal(core.native.resolve({ name: 'badge' }).a11y.native, undefined);
+});
+
+test('the structure and accessibility fields are deterministic', async () => {
+  const core = await createCore({ dataUrl: packagedUrl });
+  for (const name of PILOTS) {
+    const first = core.native.resolve({ name });
+    assert.equal(JSON.stringify(core.native.resolve({ name })), JSON.stringify(first), name);
+  }
+});
+
+test('a spec without a11y resolves to the generic role', () => {
+  const ir = native.resolve({ name: 'badge' });
+  assert.deepEqual(ir.a11y, { role: 'generic' });
+  assert.deepEqual(ir.structure, badge.structure);
+});
+
+test('every token binding carries the type its alias token declares; expression bindings carry none', async () => {
+  const core = await createCore({ dataUrl: packagedUrl });
+  const seen = new Set();
+  for (const name of PILOTS) {
+    for (const combination of core.native.resolve({ name }).combinations) {
+      for (const binding of combination.bindings) {
+        if (binding.expr) {
+          assert.equal(binding.type, undefined, `${name} ${binding.part}.${binding.property} is an expression`);
+          continue;
+        }
+        assert.ok(TOKEN_TYPES.includes(binding.type), `${name} ${binding.part}.${binding.property} -> ${binding.token}: ${binding.type}`);
+        seen.add(binding.type);
+      }
+    }
+  }
+  for (const type of ['color', 'dimension', 'duration', 'number', 'cubicBezier']) assert.ok(seen.has(type), type);
+  const find = (name, part, property) => core.native.resolve({ name }).combinations.flatMap(row => row.bindings)
+    .find(binding => binding.part === part && binding.property === property);
+  assert.equal(find('badge', 'root', 'background-color')?.type ?? find('badge', 'root', 'color')?.type, 'color');
+  assert.equal(find('badge', 'root', 'height').type, 'dimension');
+  assert.equal(find('button', 'root', 'transition-duration').type, 'duration');
+  assert.equal(find('button', 'root', 'transition-timing-function').type, 'cubicBezier');
+  assert.equal(find('button', 'root', 'scale').type, 'number');
+  assert.equal(find('button', 'root', 'font-weight').type, 'fontWeight');
+  assert.equal(find('button', 'root', 'font-family').type, 'fontFamily');
+  assert.equal(find('switch', 'root', 'height').expr, 'size-element-${size} / 2 + 2 * border-width');
+});
+
+test('without alias data the bindings keep their old shape', () => {
+  const width = native.resolve({ name: 'switch' }).combinations[0].bindings.find(binding => binding.property === 'width');
+  assert.deepEqual(width, { part: 'root', role: 'size', property: 'width', token: 'size-element-md', value: 36 });
+});

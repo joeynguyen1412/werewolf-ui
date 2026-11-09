@@ -5,6 +5,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
   const deferredProps = new Set(spec.native?.deferred?.props ?? []);
   const darkNumbers = numericTokens(tokens.defaults, 'dark');
   const lightNumbers = numericTokens(tokens.defaults, 'light');
+  const types = tokenTypes(tokens.alias);
   const skipped = [];
   const seenSkips = new Set();
   const states = spec.states?.length ? spec.states : ['default'];
@@ -14,22 +15,22 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
   for (const selection of product(axes)) {
     for (const state of states) {
       const bindings = [];
-      collect(spec.tokens?.base, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers);
+      collect(spec.tokens?.base, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
       for (const prop of Object.keys(spec.tokens?.variants ?? {}).sort()) {
         const value = selection[prop] ?? defaultValue(spec, prop);
         if (spec.tokens.variants[prop][value]) {
-          collect(spec.tokens.variants[prop][value], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers);
+          collect(spec.tokens.variants[prop][value], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
         }
       }
       for (const compound of spec.tokens?.compoundVariants ?? []) {
         const matches = Object.entries(compound.when).every(([prop, value]) => (selection[prop] ?? defaultValue(spec, prop)) === value);
-        if (matches) collect(compound.bindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers);
+        if (matches) collect(compound.bindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
       }
-      if (spec.tokens?.states?.[state]) collect(spec.tokens.states[state], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers);
+      if (spec.tokens?.states?.[state]) collect(spec.tokens.states[state], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
       for (const prop of Object.keys(spec.tokens?.variantStates ?? {}).sort()) {
         const value = selection[prop] ?? defaultValue(spec, prop);
         const forState = spec.tokens.variantStates[prop][value]?.[state];
-        if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers);
+        if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
       }
       const combination = {};
       for (const name of Object.keys(selection).sort()) combination[name] = selection[name];
@@ -45,10 +46,37 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
     props: nativeProps(spec, deferredProps, deferredVariants),
     deferred: { variant: [...deferredVariants], props: [...deferredProps] },
     parts: partsFrom(spec.structure),
+    ...(spec.structure ? { structure: structuredClone(spec.structure) } : {}),
+    a11y: accessibility(spec),
     ...(spec.behavior ? { behavior: structuredClone(spec.behavior) } : {}),
     skipped,
     combinations,
   };
+}
+
+function accessibility(spec) {
+  const native = spec.native?.a11y;
+  return { role: spec.a11y?.role ?? 'generic', ...(native ? { native: structuredClone(native) } : {}) };
+}
+
+const typeIndexes = new WeakMap();
+
+function tokenTypes(alias) {
+  if (!alias || typeof alias !== 'object') return undefined;
+  if (typeIndexes.has(alias)) return typeIndexes.get(alias);
+  const types = new Map();
+  const visit = (node, path) => {
+    if (node && typeof node === 'object' && Object.hasOwn(node, '$value')) {
+      if (typeof node.$type === 'string') types.set(path.filter(part => part !== 'DEFAULT').join('-'), node.$type);
+      return;
+    }
+    for (const [key, child] of Object.entries(node ?? {})) {
+      if (!key.startsWith('$')) visit(child, [...path, key]);
+    }
+  };
+  visit(alias, []);
+  typeIndexes.set(alias, types);
+  return types;
 }
 
 function nativeProps(spec, deferredProps, deferredVariants) {
@@ -141,7 +169,7 @@ function partsFrom(structure) {
   return parts;
 }
 
-function collect(bindings, selection, into, skipped, seenSkips, bindingProperties, defaults, darkNumbers, lightNumbers) {
+function collect(bindings, selection, into, skipped, seenSkips, bindingProperties, defaults, darkNumbers, lightNumbers, types) {
   for (const [part, properties] of Object.entries(bindings ?? {})) {
     for (const [property, raw] of Object.entries(properties ?? {})) {
       const definition = bindingProperties[property];
@@ -158,7 +186,8 @@ function collect(bindings, selection, into, skipped, seenSkips, bindingPropertie
         continue;
       }
       const value = expr ? expressionValue(expr, selection, darkNumbers, lightNumbers) : tokenValue(token, defaults);
-      into.push({ part, role: definition.role, property, ...(expr ? { expr } : { token }), value });
+      const type = token ? types?.get(token) : undefined;
+      into.push({ part, role: definition.role, property, ...(expr ? { expr } : { token }), ...(type ? { type } : {}), value });
     }
   }
 }
