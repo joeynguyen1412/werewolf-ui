@@ -19,12 +19,22 @@ const tick = () => act(async () => new Promise((resolve) => setTimeout(resolve, 
 let navContentWidth = 0
 const navbarObservers: { onResize: ResizeObserverCallback; observer: ResizeObserver }[] = []
 
+class NavbarResizeEntry implements ResizeObserverEntry {
+  readonly borderBoxSize: ResizeObserverSize[] = []
+  readonly contentBoxSize: ResizeObserverSize[] = []
+  readonly devicePixelContentBoxSize: ResizeObserverSize[] = []
+
+  constructor(
+    readonly target: Element,
+    readonly contentRect: DOMRectReadOnly,
+  ) {}
+}
+
 function reportNavContentWidth(width: number) {
   navContentWidth = width
   const contentRect = new DOMRect(0, 0, width, 0)
-  for (const watch of navbarObservers) {
-    watch.onResize([{ target: document.documentElement, contentRect } as ResizeObserverEntry], watch.observer)
-  }
+  const entry = new NavbarResizeEntry(document.documentElement, contentRect)
+  for (const watch of navbarObservers) watch.onResize([entry], watch.observer)
 }
 
 class NavbarResizeObserver implements ResizeObserver {
