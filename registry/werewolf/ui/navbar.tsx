@@ -68,11 +68,13 @@ type NavbarContextValue = {
   inMenu: boolean;
   close: () => void;
   menuLabel: string;
+  rowCollapsed: boolean;
 };
 const NavbarContext = React.createContext<NavbarContextValue>({
   inMenu: false,
   close: () => {},
   menuLabel: "Menu",
+  rowCollapsed: false,
 });
 
 type MenuCoordinator = {
@@ -128,6 +130,55 @@ function isSubmenuTrigger(target: EventTarget | null) {
   return false;
 }
 
+function navbarRowMinPx() {
+  const fontSize = Number.parseFloat(
+    getComputedStyle(document.documentElement).fontSize,
+  );
+  return 40 * (Number.isFinite(fontSize) && fontSize > 0 ? fontSize : 16);
+}
+
+function parsedPx(value: string) {
+  const parsed = Number.parseFloat(value);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function navbarContentWidth(element: HTMLElement) {
+  const box = element.getBoundingClientRect();
+  const style = getComputedStyle(element);
+  return (
+    box.width -
+    parsedPx(style.paddingLeft) -
+    parsedPx(style.paddingRight) -
+    parsedPx(style.borderLeftWidth) -
+    parsedPx(style.borderRightWidth)
+  );
+}
+
+function navbarRowIsNarrow(width: number) {
+  return width > 0 && width < navbarRowMinPx();
+}
+
+function anotherSubmenuHasFocus(
+  ownTrigger: HTMLElement | null,
+  ownPanelId: string,
+) {
+  const active = document.activeElement;
+  if (!(active instanceof Element)) return false;
+  if (ownTrigger === active || ownTrigger?.contains(active)) return false;
+  let node: Element | null = active;
+  while (node) {
+    if (node.id === ownPanelId) return false;
+    if (
+      node.matches("[data-slot='navbar-submenu']") ||
+      node.matches("[data-slot='navbar-submenu-trigger']")
+    ) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
 function firstNavbarLink(node: ParentNode | null) {
   if (!node) return null;
   for (const element of node.querySelectorAll("*")) {
@@ -145,13 +196,35 @@ function Navbar({
   children,
   ...props
 }: NavbarProps) {
+  const navRef = React.useRef<HTMLElement>(null);
+  const [rowCollapsed, setRowCollapsed] = React.useState(false);
   const context = React.useMemo(
-    () => ({ inMenu: false, close: () => {}, menuLabel }),
-    [menuLabel],
+    () => ({ inMenu: false, close: () => {}, menuLabel, rowCollapsed }),
+    [menuLabel, rowCollapsed],
   );
+
+  React.useLayoutEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const apply = (width: number) => {
+      const next = navbarRowIsNarrow(width);
+      setRowCollapsed((current) => (current === next ? current : next));
+    };
+    apply(navbarContentWidth(nav));
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width;
+      if (width === undefined) return;
+      apply(width);
+    });
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <NavbarContext.Provider value={context}>
       <nav
+        ref={navRef}
         aria-label={label}
         data-slot="navbar"
         data-sticky={sticky || undefined}
@@ -188,14 +261,23 @@ function NavbarLinks({
   children,
   ...props
 }: React.ComponentPropsWithoutRef<"ul">) {
-  const { menuLabel } = React.useContext(NavbarContext);
+  const { menuLabel, rowCollapsed } = React.useContext(NavbarContext);
   const [open, setOpen] = React.useState(false);
   const row = useMenuCoordinator();
   const sheet = useMenuCoordinator();
   const menuContext = React.useMemo(
-    () => ({ inMenu: true, close: () => setOpen(false), menuLabel }),
-    [menuLabel],
+    () => ({
+      inMenu: true,
+      close: () => setOpen(false),
+      menuLabel,
+      rowCollapsed,
+    }),
+    [menuLabel, rowCollapsed],
   );
+
+  React.useEffect(() => {
+    if (rowCollapsed) row.reset();
+  }, [rowCollapsed, row.reset]);
   return (
     <MenuCoordinatorContext.Provider value={row.coordinator}>
       <ul
@@ -263,16 +345,22 @@ function NavbarMenu({ label, defaultOpen = false, children }: NavbarMenuProps) {
     inMenu,
     close: closeParent,
     menuLabel,
+    rowCollapsed,
   } = React.useContext(NavbarContext);
   const coordinator = React.useContext(MenuCoordinatorContext);
   const [localOpen, setLocalOpen] = React.useState(defaultOpen);
   const coordinated = coordinator.active;
   const open = coordinated ? coordinator.openId === reactId : localOpen;
   const { claim, release } = coordinator;
+  const rowCollapsedRef = React.useRef(rowCollapsed);
+  rowCollapsedRef.current = rowCollapsed;
 
   React.useEffect(() => {
-    if (coordinated && defaultOpen) claim(reactId);
-  }, [coordinated, defaultOpen, claim, reactId]);
+    if (!coordinated || !defaultOpen) return;
+    // A later widen must not claim again, because defaultOpen already ran.
+    if (!inMenu && rowCollapsedRef.current) return;
+    claim(reactId);
+  }, [coordinated, defaultOpen, claim, reactId, inMenu]);
 
   const setPanelRef = React.useCallback((node: HTMLUListElement | null) => {
     panelRef.current = node;
@@ -316,13 +404,14 @@ function NavbarMenu({ label, defaultOpen = false, children }: NavbarMenuProps) {
     () => ({
       inMenu: true,
       menuLabel,
+      rowCollapsed,
       close: () => {
         if (coordinated) release(reactId);
         else setLocalOpen(false);
         closeParent();
       },
     }),
-    [menuLabel, coordinated, release, reactId, closeParent],
+    [menuLabel, rowCollapsed, coordinated, release, reactId, closeParent],
   );
 
   function onTriggerKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
@@ -407,8 +496,10 @@ function NavbarMenu({ label, defaultOpen = false, children }: NavbarMenuProps) {
           onFocusOutside={(event) => {
             if (isSubmenuTrigger(event.target)) event.preventDefault();
           }}
-          onPointerDownOutside={(event) => {
-            if (isSubmenuTrigger(event.target)) event.preventDefault();
+          onCloseAutoFocus={(event) => {
+            if (anotherSubmenuHasFocus(triggerRef.current, panelId)) {
+              event.preventDefault();
+            }
           }}
         >
           {panel}
