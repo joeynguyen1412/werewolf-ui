@@ -161,7 +161,7 @@ import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { OtpInput } from "@/registry/werewolf/ui/otp-input"
 import { Label } from "@/registry/werewolf/ui/label"
 import { Metadata, MetadataItem } from "@/registry/werewolf/ui/metadata"
-import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks } from "@/registry/werewolf/ui/navbar"
+import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks, NavbarMenu } from "@/registry/werewolf/ui/navbar"
 import {
   Pagination,
   PaginationContent,
@@ -254,7 +254,9 @@ import { Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, Co
 const ui = (file: string) => `@/components/ui/${file}`
 const ICONS = "@tabler/icons-react"
 
-export const exampleScope: Record<string, { component: React.ElementType; from: string }> = {
+type ExamplePart = React.ElementType | typeof toast
+
+export const exampleScope: Record<string, { component: ExamplePart; from: string }> = {
   Chart: { component: Chart, from: ui("chart") },
   CommandShortcut: { component: CommandShortcut, from: ui("command") },
   CommandSeparator: { component: CommandSeparator, from: ui("command") },
@@ -392,6 +394,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   NavbarBrand: { component: NavbarBrand, from: ui("navbar") },
   NavbarLinks: { component: NavbarLinks, from: ui("navbar") },
   NavbarLink: { component: NavbarLink, from: ui("navbar") },
+  NavbarMenu: { component: NavbarMenu, from: ui("navbar") },
   NavbarActions: { component: NavbarActions, from: ui("navbar") },
   MetadataItem: { component: MetadataItem, from: ui("metadata") },
   Pagination: { component: Pagination, from: ui("pagination") },
@@ -471,7 +474,7 @@ export const exampleScope: Record<string, { component: React.ElementType; from: 
   TabsContent: { component: TabsContent, from: ui("tabs") },
   Textarea: { component: Textarea, from: ui("textarea") },
   Toaster: { component: Toaster, from: ui("toast") },
-  toast: { component: toast as unknown as React.ElementType, from: ui("toast") },
+  toast: { component: toast, from: ui("toast") },
   Toast: { component: Toast, from: ui("toast") },
   ToastAction: { component: ToastAction, from: ui("toast") },
   Token: { component: Token, from: ui("token") },
@@ -778,7 +781,13 @@ export const exampleHandlers = {
   carouselLabelsVi,
 }
 
-export const scopeComponents = Object.fromEntries(Object.entries(exampleScope).map(([n, s]) => [n, s.component]))
+function isRenderablePart(entry: [string, { component: ExamplePart; from: string }]): entry is [string, { component: React.ElementType; from: string }] {
+  return entry[0] !== "toast"
+}
+
+export const scopeComponents: Record<string, React.ElementType> = Object.fromEntries(
+  Object.entries(exampleScope).filter(isRenderablePart).map(([name, entry]) => [name, entry.component]),
+)
 
 export function importsFor(names: string[]): string[] {
   const byModule = new Map<string, Set<string>>()

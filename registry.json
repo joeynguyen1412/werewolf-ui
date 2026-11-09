@@ -1575,7 +1575,7 @@
       "name": "navbar",
       "type": "registry:ui",
       "title": "Navbar",
-      "description": "Site navigation across the top of the page: brand, links and actions, with the links in a slide-in menu below md.",
+      "description": "Site navigation across the top of the page: brand, links, one submenu of links and actions. The links move into a slide-in menu when the bar is narrower than sm.",
       "categories": [
         "Navigation"
       ],
@@ -1587,7 +1587,8 @@
         "@werewolf/utils",
         "@werewolf/tokens",
         "@werewolf/button",
-        "@werewolf/sheet"
+        "@werewolf/sheet",
+        "@werewolf/popover"
       ],
       "files": [
         {

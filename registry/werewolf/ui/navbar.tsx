@@ -1,134 +1,472 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { IconMenu2 } from "@tabler/icons-react"
+import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { IconChevronDown, IconMenu2 } from "@tabler/icons-react";
 
-import { cn } from "@/registry/werewolf/lib/utils"
-import { Button } from "@/registry/werewolf/ui/button"
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/registry/werewolf/ui/sheet"
+import { cn } from "@/registry/werewolf/lib/utils";
+import { Button } from "@/registry/werewolf/ui/button";
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/registry/werewolf/ui/popover";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/registry/werewolf/ui/sheet";
 
 export type NavbarProps = React.ComponentPropsWithoutRef<"nav"> & {
-  /** Names the navigation landmark: "Main". */
-  label: string
-  /** Name of the menu button below md, and the title of the menu it opens. Default "Menu". */
-  menuLabel?: string
-  /** Sticks to the top of the scrolling page on a thin glass bar. */
-  sticky?: boolean
-}
+  label: string;
+  menuLabel?: string;
+  sticky?: boolean;
+};
 
 export type NavbarLinkProps = React.ComponentPropsWithoutRef<"a"> & {
-  /** The current page: sets aria-current="page". */
-  active?: boolean
-  asChild?: boolean
-}
+  active?: boolean;
+  asChild?: boolean;
+};
 
-export type NavbarBrandProps = React.ComponentPropsWithoutRef<"a"> & { asChild?: boolean }
+export type NavbarBrandProps = React.ComponentPropsWithoutRef<"a"> & {
+  asChild?: boolean;
+};
 
-// Token bindings mirror components/navbar.spec.json. One row of site navigation: the brand, the links, then the
-// actions at the end. Below md the links move into a menu that slides in from the side.
-export const navbarRootClassName = "flex min-w-0 items-center gap-lg border-b border-border bg-background-page px-lg py-sm font-sans"
-// A sticky bar keeps its border and turns to thin glass (DESIGN.md 15, rules 12 and 20).
-export const navbarStickyClassName = "sticky top-0 z-sticky material-thin"
-// Below md the brand pushes the actions and the menu button to the end of the row.
+export type NavbarMenuProps = {
+  label: string;
+  defaultOpen?: boolean;
+  children?: React.ReactNode;
+};
+
+// The bar collapses from its own width, so a narrow column does not show the desktop row.
+export const navbarRootClassName =
+  "@container flex min-w-0 items-center gap-lg border-b border-border bg-background-page px-lg py-sm font-sans";
+export const navbarStickyClassName = "sticky top-0 z-sticky material-thin";
 export const navbarBrandClassName = [
-  "flex shrink-0 items-center max-md:me-auto gap-sm rounded-element text-md font-medium text-text-primary [&_svg]:text-icon-primary",
+  "flex shrink-0 items-center @max-sm:me-auto gap-sm rounded-element text-md font-medium text-text-primary [&_svg]:text-icon-primary",
   "outline-hidden transition-control duration-fast ease-standard focus-visible:focus-ring",
-].join(" ")
-export const navbarListClassName = "flex min-w-0 list-none items-center gap-xs p-0"
-export const navbarMenuListClassName = "flex list-none flex-col gap-xs p-0"
+].join(" ");
+export const navbarListClassName =
+  "flex shrink-0 list-none items-center gap-xs p-0";
+export const navbarMenuListClassName = "flex list-none flex-col gap-xs p-0";
 export const navbarLinkClassName = [
   "relative flex h-element-md items-center gap-sm rounded-element px-md text-sm font-medium whitespace-nowrap text-text-secondary [&_svg]:text-icon-secondary",
   "outline-hidden transition-control duration-fast ease-standard",
   "hover:text-text-primary hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "data-current:bg-accent-muted data-current:text-text-on-muted data-current:[&_svg]:text-icon-accent",
-].join(" ")
-// In the menu the links are full-width rows at the touch height.
-export const navbarMenuLinkClassName = "h-element-lg w-full"
-export const navbarActionsClassName = "ms-auto flex shrink-0 items-center gap-sm"
+].join(" ");
+export const navbarMenuLinkClassName =
+  "h-element-lg w-full whitespace-normal text-start";
+export const navbarActionsClassName =
+  "ms-auto flex shrink-0 items-center gap-sm";
+const navbarChevronClassName =
+  "shrink-0 motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-standard";
 
-type NavbarContextValue = { inMenu: boolean; close: () => void; menuLabel: string }
-const NavbarContext = React.createContext<NavbarContextValue>({ inMenu: false, close: () => {}, menuLabel: "Menu" })
+type NavbarContextValue = {
+  inMenu: boolean;
+  close: () => void;
+  menuLabel: string;
+};
+const NavbarContext = React.createContext<NavbarContextValue>({
+  inMenu: false,
+  close: () => {},
+  menuLabel: "Menu",
+});
 
-function Navbar({ label, menuLabel = "Menu", sticky = false, className, children, ...props }: NavbarProps) {
-  const context = React.useMemo(() => ({ inMenu: false, close: () => {}, menuLabel }), [menuLabel])
+type MenuCoordinator = {
+  active: boolean;
+  openId: string | null;
+  claim: (id: string) => void;
+  release: (id: string) => void;
+};
+
+const MenuCoordinatorContext = React.createContext<MenuCoordinator>({
+  active: false,
+  openId: null,
+  claim: () => {},
+  release: () => {},
+});
+
+function useMenuCoordinator() {
+  const [openId, setOpenId] = React.useState<string | null>(null);
+  const claim = React.useCallback((id: string) => setOpenId(id), []);
+  const release = React.useCallback((id: string) => {
+    setOpenId((current) => (current === id ? null : current));
+  }, []);
+  const reset = React.useCallback(() => setOpenId(null), []);
+  const coordinator = React.useMemo<MenuCoordinator>(
+    () => ({ active: true, openId, claim, release }),
+    [openId, claim, release],
+  );
+  return { coordinator, reset };
+}
+
+// The sheet listens for Escape on document capture, so an open disclosure cancels that and closes itself.
+function submenuHandlesEscape(target: EventTarget | null) {
+  let node = target instanceof Element ? target : null;
+  while (node) {
+    if (node.matches("[data-slot='navbar-submenu']")) return true;
+    if (
+      node.matches("[data-slot='navbar-submenu-trigger']") &&
+      node.getAttribute("aria-expanded") === "true"
+    ) {
+      return true;
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
+function isSubmenuTrigger(target: EventTarget | null) {
+  let node = target instanceof Element ? target : null;
+  while (node) {
+    if (node.matches("[data-slot='navbar-submenu-trigger']")) return true;
+    node = node.parentElement;
+  }
+  return false;
+}
+
+function firstNavbarLink(node: ParentNode | null) {
+  if (!node) return null;
+  for (const element of node.querySelectorAll("*")) {
+    if (element.matches("[data-slot='navbar-link']"))
+      return element as HTMLElement;
+  }
+  return null;
+}
+
+function Navbar({
+  label,
+  menuLabel = "Menu",
+  sticky = false,
+  className,
+  children,
+  ...props
+}: NavbarProps) {
+  const context = React.useMemo(
+    () => ({ inMenu: false, close: () => {}, menuLabel }),
+    [menuLabel],
+  );
   return (
     <NavbarContext.Provider value={context}>
       <nav
         aria-label={label}
         data-slot="navbar"
         data-sticky={sticky || undefined}
-        className={cn(navbarRootClassName, sticky && navbarStickyClassName, className)}
+        className={cn(
+          navbarRootClassName,
+          sticky && navbarStickyClassName,
+          className,
+        )}
         {...props}
       >
         {children}
       </nav>
     </NavbarContext.Provider>
-  )
+  );
 }
 
-function NavbarBrand({ asChild = false, className, ...props }: NavbarBrandProps) {
-  const Comp = asChild ? Slot : "a"
-  return <Comp data-slot="navbar-brand" className={cn(navbarBrandClassName, className)} {...props} />
-}
-
-// The links show in the row from md up. Below md the same links render in a menu behind a button at the end of the
-// row, so they are written once.
-function NavbarLinks({ className, children, ...props }: React.ComponentPropsWithoutRef<"ul">) {
-  const { menuLabel } = React.useContext(NavbarContext)
-  const [open, setOpen] = React.useState(false)
-  const menuContext = React.useMemo(() => ({ inMenu: true, close: () => setOpen(false), menuLabel }), [menuLabel])
+function NavbarBrand({
+  asChild = false,
+  className,
+  ...props
+}: NavbarBrandProps) {
+  const Comp = asChild ? Slot : "a";
   return (
-    <>
-      <ul data-slot="navbar-list" className={cn(navbarListClassName, "max-md:hidden", className)} {...props}>
+    <Comp
+      data-slot="navbar-brand"
+      className={cn(navbarBrandClassName, className)}
+      {...props}
+    />
+  );
+}
+
+function NavbarLinks({
+  className,
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<"ul">) {
+  const { menuLabel } = React.useContext(NavbarContext);
+  const [open, setOpen] = React.useState(false);
+  const row = useMenuCoordinator();
+  const sheet = useMenuCoordinator();
+  const menuContext = React.useMemo(
+    () => ({ inMenu: true, close: () => setOpen(false), menuLabel }),
+    [menuLabel],
+  );
+  return (
+    <MenuCoordinatorContext.Provider value={row.coordinator}>
+      <ul
+        data-slot="navbar-list"
+        className={cn(navbarListClassName, "@max-sm:hidden", className)}
+        {...props}
+      >
         {children}
       </ul>
-      <div data-slot="navbar-menu" className="order-last flex md:hidden">
-        <Sheet open={open} onOpenChange={setOpen}>
+      <div data-slot="navbar-menu" className="order-last flex @sm:hidden">
+        <Sheet
+          open={open}
+          onOpenChange={(next) => {
+            setOpen(next);
+            if (!next) sheet.reset();
+          }}
+        >
           <SheetTrigger asChild>
             <Button variant="ghost" iconOnly aria-label={menuLabel}>
               <IconMenu2 size={16} />
             </Button>
           </SheetTrigger>
-          <SheetContent side="right" size="sm">
+          <SheetContent
+            side="right"
+            size="sm"
+            onEscapeKeyDown={(event) => {
+              if (submenuHandlesEscape(event.target)) event.preventDefault();
+            }}
+          >
             <SheetHeader>
               <SheetTitle>{menuLabel}</SheetTitle>
             </SheetHeader>
-            <NavbarContext.Provider value={menuContext}>
-              <ul data-slot="navbar-menu-list" className={navbarMenuListClassName}>
-                {children}
-              </ul>
-            </NavbarContext.Provider>
+            <MenuCoordinatorContext.Provider value={sheet.coordinator}>
+              <NavbarContext.Provider value={menuContext}>
+                <ul
+                  data-slot="navbar-menu-list"
+                  className={navbarMenuListClassName}
+                >
+                  {children}
+                </ul>
+              </NavbarContext.Provider>
+            </MenuCoordinatorContext.Provider>
           </SheetContent>
         </Sheet>
       </div>
-    </>
-  )
+    </MenuCoordinatorContext.Provider>
+  );
 }
 
-function NavbarLink({ active = false, asChild = false, className, onClick, ...props }: NavbarLinkProps) {
-  const { inMenu, close } = React.useContext(NavbarContext)
-  const Comp = asChild ? Slot : "a"
+function isNavbarLink(
+  child: React.ReactNode,
+): child is React.ReactElement<NavbarLinkProps> {
   return (
-    <li className="flex">
+    React.isValidElement<NavbarLinkProps>(child) && child.type === NavbarLink
+  );
+}
+
+function NavbarMenu({ label, defaultOpen = false, children }: NavbarMenuProps) {
+  const reactId = React.useId();
+  const panelId = reactId + "panel";
+  const triggerRef = React.useRef<HTMLButtonElement>(null);
+  const panelRef = React.useRef<HTMLUListElement>(null);
+  const focusOnOpen = React.useRef(false);
+  const {
+    inMenu,
+    close: closeParent,
+    menuLabel,
+  } = React.useContext(NavbarContext);
+  const coordinator = React.useContext(MenuCoordinatorContext);
+  const [localOpen, setLocalOpen] = React.useState(defaultOpen);
+  const coordinated = coordinator.active;
+  const open = coordinated ? coordinator.openId === reactId : localOpen;
+  const { claim, release } = coordinator;
+
+  React.useEffect(() => {
+    if (coordinated && defaultOpen) claim(reactId);
+  }, [coordinated, defaultOpen, claim, reactId]);
+
+  const setPanelRef = React.useCallback((node: HTMLUListElement | null) => {
+    panelRef.current = node;
+    if (!node || !focusOnOpen.current) return;
+    const link = firstNavbarLink(node);
+    if (!link) return;
+    focusOnOpen.current = false;
+    link.focus();
+  }, []);
+
+  const nodes = React.Children.toArray(children).filter(
+    (child) => typeof child !== "string" || child.trim() !== "",
+  );
+  const links = nodes.filter(isNavbarLink);
+  const extras = nodes.filter((child) => !isNavbarLink(child));
+  const current = links.some((link) => Boolean(link.props.active));
+
+  function focusLink() {
+    firstNavbarLink(panelRef.current)?.focus();
+  }
+
+  function setOpen(next: boolean, fromUser = false) {
+    if (next) {
+      if (fromUser) {
+        if (open) {
+          focusLink();
+          return;
+        }
+        focusOnOpen.current = true;
+      }
+      if (coordinated) claim(reactId);
+      else setLocalOpen(true);
+      return;
+    }
+    focusOnOpen.current = false;
+    if (coordinated) release(reactId);
+    else setLocalOpen(false);
+  }
+
+  const linkContext = React.useMemo<NavbarContextValue>(
+    () => ({
+      inMenu: true,
+      menuLabel,
+      close: () => {
+        if (coordinated) release(reactId);
+        else setLocalOpen(false);
+        closeParent();
+      },
+    }),
+    [menuLabel, coordinated, release, reactId, closeParent],
+  );
+
+  function onTriggerKeyDown(event: React.KeyboardEvent<HTMLButtonElement>) {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setOpen(true, true);
+      return;
+    }
+    if (event.key === "Escape" && inMenu && open) {
+      event.preventDefault();
+      event.stopPropagation();
+      setOpen(false);
+    }
+  }
+
+  function onPanelKeyDown(event: React.KeyboardEvent<HTMLUListElement>) {
+    if (event.key !== "Escape" || !inMenu) return;
+    event.preventDefault();
+    event.stopPropagation();
+    setOpen(false);
+    triggerRef.current?.focus();
+  }
+
+  const trigger = (
+    <button
+      ref={triggerRef}
+      type="button"
+      data-slot="navbar-submenu-trigger"
+      aria-expanded={open}
+      aria-controls={panelId}
+      data-current={current || undefined}
+      className={cn(navbarLinkClassName, inMenu && navbarMenuLinkClassName)}
+      onKeyDown={onTriggerKeyDown}
+      onClick={inMenu ? () => setOpen(!open, !open) : undefined}
+    >
+      {extras}
+      {label}
+      <IconChevronDown
+        size={16}
+        aria-hidden
+        className={cn(
+          navbarChevronClassName,
+          open && "rotate-180",
+          inMenu && "ms-auto",
+        )}
+      />
+    </button>
+  );
+
+  const panel = (
+    <ul
+      ref={setPanelRef}
+      id={panelId}
+      data-slot="navbar-submenu"
+      className={cn(navbarMenuListClassName, inMenu && "ps-lg")}
+      onKeyDown={onPanelKeyDown}
+    >
+      <NavbarContext.Provider value={linkContext}>
+        {links}
+      </NavbarContext.Provider>
+    </ul>
+  );
+
+  if (inMenu) {
+    return (
+      <li className="flex flex-col">
+        {trigger}
+        {open ? panel : null}
+      </li>
+    );
+  }
+
+  return (
+    <li className="flex shrink-0">
+      <Popover open={open} onOpenChange={(next) => setOpen(next, next)}>
+        <PopoverTrigger asChild>{trigger}</PopoverTrigger>
+        <PopoverContent
+          align="start"
+          aria-label={label}
+          className="w-auto min-w-48 p-xs"
+          onOpenAutoFocus={(event) => event.preventDefault()}
+          onFocusOutside={(event) => {
+            if (isSubmenuTrigger(event.target)) event.preventDefault();
+          }}
+          onPointerDownOutside={(event) => {
+            if (isSubmenuTrigger(event.target)) event.preventDefault();
+          }}
+        >
+          {panel}
+        </PopoverContent>
+      </Popover>
+    </li>
+  );
+}
+
+function NavbarLink({
+  active = false,
+  asChild = false,
+  className,
+  onClick,
+  ...props
+}: NavbarLinkProps) {
+  const { inMenu, close } = React.useContext(NavbarContext);
+  const Comp = asChild ? Slot : "a";
+  return (
+    <li className="flex shrink-0">
       <Comp
         data-slot="navbar-link"
         data-current={active || undefined}
         aria-current={active ? "page" : undefined}
-        className={cn(navbarLinkClassName, inMenu && navbarMenuLinkClassName, className)}
+        className={cn(
+          navbarLinkClassName,
+          inMenu && navbarMenuLinkClassName,
+          className,
+        )}
         onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
-          onClick?.(event)
-          // Following a link from the menu closes it, so the new page is not hidden behind it.
-          if (inMenu) close()
+          onClick?.(event);
+          // Following a link closes the sheet, so the next page is not covered.
+          if (inMenu) close();
         }}
         {...props}
       />
     </li>
-  )
+  );
 }
 
-function NavbarActions({ className, ...props }: React.ComponentPropsWithoutRef<"div">) {
-  return <div data-slot="navbar-actions" className={cn(navbarActionsClassName, className)} {...props} />
+function NavbarActions({
+  className,
+  ...props
+}: React.ComponentPropsWithoutRef<"div">) {
+  return (
+    <div
+      data-slot="navbar-actions"
+      className={cn(navbarActionsClassName, className)}
+      {...props}
+    />
+  );
 }
 
-export { Navbar, NavbarBrand, NavbarLinks, NavbarLink, NavbarActions }
+export {
+  Navbar,
+  NavbarBrand,
+  NavbarLinks,
+  NavbarLink,
+  NavbarMenu,
+  NavbarActions,
+};

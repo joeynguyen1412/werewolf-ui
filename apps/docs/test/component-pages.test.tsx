@@ -421,7 +421,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     skeleton: ["label"],
     accordion: ["headingLevel"],
     checklist: ["headingLevel"],
-    navbar: ["active", "asChild", "href"],
+    navbar: ["active", "asChild", "href", "defaultOpen"],
     "resizable-panels": ["keyboardStep", "defaultSize", "minSize", "maxSize"],
     "message-bubble": ["dateTime", "value"],
     "emoji-picker": ["autoFocus"],
