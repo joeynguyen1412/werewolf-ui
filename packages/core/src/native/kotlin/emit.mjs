@@ -50,12 +50,12 @@ const ANY_TOKEN = new Proxy({}, {
   getOwnPropertyDescriptor: () => ({ value: 1, enumerable: true, configurable: true, writable: true }),
 });
 
-export function emitKotlin(ir, { version, spec } = {}) {
+export function emitKotlin(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
-  const model = buildModel(ir, spec, warnings);
+  const model = buildModel(ir, warnings);
   for (const group of model.groups) typeImport(TYPES[group.property], use);
   const lines = [
     ...enumLines(model),
@@ -74,11 +74,11 @@ export function emitKotlin(ir, { version, spec } = {}) {
   };
 }
 
-function buildModel(ir, spec, warnings) {
+function buildModel(ir, warnings) {
   const typeName = publicType(ir.name);
-  if (spec?.behavior && Object.keys(spec.behavior).length > 0) warnings.add('behavior is not emitted yet');
+  if (ir.behavior && Object.keys(ir.behavior).length > 0) warnings.add('behavior is not emitted yet');
   if (ir.props?.fullWidth) warnings.add('fullWidth is not emitted yet');
-  walkKinds(spec?.structure?.root, 'root', warnings);
+  walkKinds(ir.structure?.root, 'root', warnings);
   const states = new Set();
   for (const combination of ir.combinations) {
     if (combination.state === 'default') continue;
@@ -86,18 +86,17 @@ function buildModel(ir, spec, warnings) {
   }
   const model = {
     ir,
-    spec,
     typeName,
     states,
-    groups: buildGroups(ir, spec, warnings),
+    groups: buildGroups(ir, warnings),
     pressable: Boolean(ir.props?.onPress),
   };
   for (const state of states) atomCondition(state, ir);
   return model;
 }
 
-function buildGroups(ir, spec, warnings) {
-  const order = partOrder(spec?.structure?.root);
+function buildGroups(ir, warnings) {
+  const order = partOrder(ir.structure?.root);
   const groups = new Map();
   for (const combination of ir.combinations) {
     const selection = {};
@@ -398,7 +397,7 @@ function shapeLines(model, use) {
 }
 
 function containerLines(model, use, warnings, animated, provided, needs) {
-  const root = model.spec?.structure?.root;
+  const root = model.ir.structure?.root;
   if (!root) {
     use('androidx.compose.foundation.layout.Box');
     return ['Box(modifier = modifier)'];
@@ -426,14 +425,15 @@ function containerLines(model, use, warnings, animated, provided, needs) {
 function modifierLines(model, use, animated, needs) {
   const lines = [];
   const add = (text) => lines.push(text.startsWith('.') ? text : `.${text}`);
-  const role = model.spec?.native?.a11y?.android?.role ?? ariaRoles[model.spec?.a11y?.role]?.android?.role ?? null;
+  const a11y = model.ir.a11y ?? {};
+  const role = a11y.native?.android?.role ?? ariaRoles[a11y.role]?.android?.role ?? null;
   if (role) {
     use('androidx.compose.ui.semantics.Role');
     use('androidx.compose.ui.semantics.role');
     use('androidx.compose.ui.semantics.semantics');
     add(`semantics { role = Role.${role} }`);
   }
-  if (model.pressable || needs.pressed || needs.hover || needs.focus || model.spec?.a11y?.role === 'button' || model.spec?.a11y?.role === 'switch') {
+  if (model.pressable || needs.pressed || needs.hover || needs.focus || a11y.role === 'button' || a11y.role === 'switch') {
     use('dev.werewolfui.runtime.werewolfHitArea');
     add('werewolfHitArea()');
   }

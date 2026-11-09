@@ -42,7 +42,7 @@ export function createNativeGenerator(assets) {
         });
       }
       const ir = this.resolve({ name });
-      const emitted = emitKotlin(ir, { version: assets.dataVersion, spec, tokens });
+      const emitted = emitKotlin(ir, { version: assets.dataVersion });
       return {
         files: [{ path: emitted.path, content: emitted.content }],
         warnings: emitted.warnings,
