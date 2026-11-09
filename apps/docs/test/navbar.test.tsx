@@ -2,18 +2,45 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { afterEach, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
 
 import spec from "../../../components/navbar.spec.json"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { controlsFor, defaultValues, previewCode, previewTree } from "@/lib/previews"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks } from "@/registry/werewolf/ui/navbar"
+import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks, NavbarMenu } from "@/registry/werewolf/ui/navbar"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const navbarSpec = spec as ComponentSpec
+const tick = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
+
+class NavbarResizeObserver implements ResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+class NavbarMediaQueryList extends EventTarget implements MediaQueryList {
+  readonly matches = false
+  onchange: MediaQueryList["onchange"] = null
+
+  constructor(readonly media: string) {
+    super()
+  }
+
+  addListener() {}
+  removeListener() {}
+}
+
+beforeAll(() => {
+  globalThis.ResizeObserver ??= NavbarResizeObserver
+  Element.prototype.scrollIntoView ??= () => {}
+  Element.prototype.hasPointerCapture ??= () => false
+  Element.prototype.releasePointerCapture ??= () => {}
+  window.matchMedia ??= (query: string) => new NavbarMediaQueryList(query)
+})
 
 function bar(props: Partial<React.ComponentProps<typeof Navbar>> = {}, onNavigate?: () => void) {
   return (
@@ -24,7 +51,15 @@ function bar(props: Partial<React.ComponentProps<typeof Navbar>> = {}, onNavigat
           <svg aria-hidden="true" />
           Overview
         </NavbarLink>
-        <NavbarLink href="#reports" onClick={(event) => { event.preventDefault(); onNavigate?.() }}>Reports</NavbarLink>
+        <NavbarLink
+          href="#reports"
+          onClick={(event) => {
+            event.preventDefault()
+            onNavigate?.()
+          }}
+        >
+          Reports
+        </NavbarLink>
       </NavbarLinks>
       <NavbarActions>
         <button type="button">Sign in</button>
@@ -32,10 +67,47 @@ function bar(props: Partial<React.ComponentProps<typeof Navbar>> = {}, onNavigat
     </Navbar>
   )
 }
+
+function menus() {
+  return (
+    <Navbar label="Main">
+      <NavbarBrand href="#home">Acme</NavbarBrand>
+      <NavbarLinks>
+        <NavbarLink href="#overview">Overview</NavbarLink>
+        <NavbarMenu label="Product">
+          <NavbarLink href="#features">Features</NavbarLink>
+          <NavbarLink href="#pricing" active>
+            Pricing
+          </NavbarLink>
+          <NavbarLink href="#notes">Notes from the last review</NavbarLink>
+        </NavbarMenu>
+        <NavbarLink href="#reports">Reports</NavbarLink>
+      </NavbarLinks>
+    </Navbar>
+  )
+}
+
 const dom = (node: React.ReactElement) => {
   const container = document.createElement("div")
   container.innerHTML = renderToStaticMarkup(node)
   return container
+}
+
+const rowTrigger = (root: ParentNode = document) =>
+  root.querySelector<HTMLButtonElement>('[data-slot="navbar-list"] [data-slot="navbar-submenu-trigger"]')
+
+const submenu = (root: ParentNode = document) => root.querySelector<HTMLElement>('[data-slot="navbar-submenu"]')
+
+const key = async (target: Element, name: string) => {
+  await act(async () => {
+    target.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: name,
+        bubbles: true,
+        cancelable: true,
+      }),
+    )
+  })
 }
 
 describe("Navbar", () => {
@@ -62,6 +134,24 @@ describe("Navbar", () => {
     expect(links[0].hasAttribute("data-current")).toBe(true)
     expect(links[1].hasAttribute("aria-current")).toBe(false)
     expect(out.querySelector('[data-slot="navbar-brand"]')?.getAttribute("href")).toBe("#home")
+  })
+
+  test("the bar collapses from its own width", () => {
+    const out = dom(bar())
+    const nav = out.querySelector("nav")!
+    expect(nav.className).toContain("@container")
+    expect(nav.className).not.toContain("max-md:")
+    const list = out.querySelector('[data-slot="navbar-list"]')!
+    expect(list.className).toContain("@max-sm:hidden")
+    expect(list.className).toContain("shrink-0")
+    expect(list.className).not.toContain("min-w-0")
+    const menu = out.querySelector('[data-slot="navbar-menu"]')!
+    expect(menu.className).toContain("flex")
+    expect(menu.className).toContain("@sm:hidden")
+    expect(menu.className).not.toContain("md:hidden")
+    for (const item of out.querySelectorAll('[data-slot="navbar-list"] > li')) {
+      expect(item.classList.contains("shrink-0")).toBe(true)
+    }
   })
 
   test("the menu button is named and the menu is closed at first", () => {
@@ -91,10 +181,12 @@ describe("Navbar", () => {
       <Navbar label="Main">
         <NavbarLinks>
           <NavbarLink asChild active>
-            <a href="/docs" data-router="">Docs</a>
+            <a href="/docs" data-router="">
+              Docs
+            </a>
           </NavbarLink>
         </NavbarLinks>
-      </Navbar>
+      </Navbar>,
     )
     const link = out.querySelector("[data-router]")!
     expect(link.getAttribute("data-slot")).toBe("navbar-link")
@@ -103,7 +195,180 @@ describe("Navbar", () => {
 
   test("sticky turns the bar into a sticky glass bar that keeps its line", () => {
     const nav = dom(bar({ sticky: true })).querySelector("nav")!
-    for (const name of ["sticky", "top-0", "z-sticky", "material-thin", "border-b"]) expect(nav.classList.contains(name), name).toBe(true)
+    for (const name of ["sticky", "top-0", "z-sticky", "material-thin", "border-b"])
+      expect(nav.classList.contains(name), name).toBe(true)
+  })
+
+  test("a submenu button is closed at first and is not the current page", async () => {
+    await act(async () => root.render(menus()))
+    const trigger = rowTrigger(container)!
+    expect(trigger.tagName).toBe("BUTTON")
+    expect(trigger.getAttribute("aria-expanded")).toBe("false")
+    expect(trigger.hasAttribute("aria-current")).toBe(false)
+    expect(trigger.hasAttribute("data-current")).toBe(true)
+    expect(submenu()).toBeNull()
+  })
+
+  test("opening a submenu shows its links, and a long label wraps", async () => {
+    await act(async () => root.render(menus()))
+    await act(async () => rowTrigger(container)!.click())
+    const panel = submenu()!
+    expect(panel.getAttribute("role")).not.toBe("menu")
+    const links = panel.querySelectorAll('[data-slot="navbar-link"]')
+    expect([...links].map((link) => link.textContent)).toEqual(["Features", "Pricing", "Notes from the last review"])
+    expect(links[1].getAttribute("aria-current")).toBe("page")
+    expect(rowTrigger(container)!.hasAttribute("aria-current")).toBe(false)
+    expect(rowTrigger(container)!.hasAttribute("data-current")).toBe(true)
+    expect(links[2].classList.contains("whitespace-normal")).toBe(true)
+  })
+
+  test("following a submenu link closes the panel", async () => {
+    await act(async () => root.render(menus()))
+    await act(async () => rowTrigger(container)!.click())
+    await act(async () => (submenu()!.querySelector("a") as HTMLAnchorElement).click())
+    expect(submenu()).toBeNull()
+  })
+
+  test("only one submenu stays open", async () => {
+    await act(async () =>
+      root.render(
+        <Navbar label="Main">
+          <NavbarLinks>
+            <NavbarMenu label="Product">
+              <NavbarLink href="#features">Features</NavbarLink>
+            </NavbarMenu>
+            <NavbarMenu label="Company">
+              <NavbarLink href="#about">About</NavbarLink>
+            </NavbarMenu>
+          </NavbarLinks>
+        </Navbar>,
+      ),
+    )
+    const triggers = container.querySelectorAll<HTMLButtonElement>(
+      '[data-slot="navbar-list"] [data-slot="navbar-submenu-trigger"]',
+    )
+    await act(async () => triggers[0].click())
+    expect(submenu()?.textContent).toContain("Features")
+    await act(async () => triggers[1].click())
+    const panels = document.querySelectorAll('[data-slot="navbar-submenu"]')
+    expect(panels).toHaveLength(1)
+    expect(panels[0].textContent).toContain("About")
+    expect(panels[0].textContent).not.toContain("Features")
+  })
+
+  test("defaultOpen shows the row panel without moving focus", async () => {
+    const before = document.activeElement
+    await act(async () =>
+      root.render(
+        <Navbar label="Main">
+          <NavbarLinks>
+            <NavbarMenu label="Product" defaultOpen>
+              <NavbarLink href="#features">Features</NavbarLink>
+            </NavbarMenu>
+          </NavbarLinks>
+        </Navbar>,
+      ),
+    )
+    expect(submenu()?.textContent).toContain("Features")
+    expect(document.activeElement).toBe(before)
+  })
+
+  test("two defaultOpen menus leave the last one open", async () => {
+    await act(async () =>
+      root.render(
+        <Navbar label="Main">
+          <NavbarLinks>
+            <NavbarMenu label="Product" defaultOpen>
+              <NavbarLink href="#features">Features</NavbarLink>
+            </NavbarMenu>
+            <NavbarMenu label="Company" defaultOpen>
+              <NavbarLink href="#about">About</NavbarLink>
+            </NavbarMenu>
+          </NavbarLinks>
+        </Navbar>,
+      ),
+    )
+    const panels = document.querySelectorAll('[data-slot="navbar-submenu"]')
+    expect(panels).toHaveLength(1)
+    expect(panels[0].textContent).toContain("About")
+  })
+
+  test("ArrowDown and ArrowUp open the submenu and focus the first link", async () => {
+    await act(async () => root.render(menus()))
+    await key(rowTrigger(container)!, "ArrowDown")
+    const first = submenu()?.querySelector("a")
+    expect(document.activeElement).toBe(first)
+    await act(async () => rowTrigger(container)!.click())
+    expect(submenu()).toBeNull()
+    await tick()
+    await key(rowTrigger(container)!, "ArrowUp")
+    expect(document.activeElement).toBe(submenu()?.querySelector("a"))
+  })
+
+  test("Escape closes the submenu and returns focus to its button", async () => {
+    await act(async () => root.render(menus()))
+    const trigger = rowTrigger(container)!
+    await act(async () => trigger.click())
+    const panel = document.querySelector('[data-slot="popover-content"]')!
+    await key(panel, "Escape")
+    await tick()
+    expect(submenu()).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test("the slide-in menu uses a disclosure, and a link closes the sheet", async () => {
+    await act(async () => root.render(menus()))
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-slot="navbar-menu"] button')!.click())
+    const dialogs = () => document.querySelectorAll('[role="dialog"]')
+    expect(dialogs()).toHaveLength(1)
+    const dialog = dialogs()[0]
+    const trigger = dialog.querySelector<HTMLButtonElement>('[data-slot="navbar-submenu-trigger"]')!
+    expect(dialog.querySelector('[data-slot="navbar-submenu"]')).toBeNull()
+    await act(async () => trigger.click())
+    expect(dialogs()).toHaveLength(1)
+    const panel = dialog.querySelector('[data-slot="navbar-submenu"]')!
+    expect(panel.textContent).toContain("Features")
+    expect(panel.textContent).toContain("Pricing")
+    await act(async () => (panel.querySelector("a") as HTMLAnchorElement).click())
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  test("a second disclosure in the slide-in menu closes the first", async () => {
+    await act(async () =>
+      root.render(
+        <Navbar label="Main">
+          <NavbarLinks>
+            <NavbarMenu label="Product">
+              <NavbarLink href="#features">Features</NavbarLink>
+            </NavbarMenu>
+            <NavbarMenu label="Company">
+              <NavbarLink href="#about">About</NavbarLink>
+            </NavbarMenu>
+          </NavbarLinks>
+        </Navbar>,
+      ),
+    )
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-slot="navbar-menu"] button')!.click())
+    const dialog = document.querySelector('[role="dialog"]')!
+    const triggers = dialog.querySelectorAll<HTMLButtonElement>('[data-slot="navbar-submenu-trigger"]')
+    await act(async () => triggers[0].click())
+    await act(async () => triggers[1].click())
+    const panels = dialog.querySelectorAll('[data-slot="navbar-submenu"]')
+    expect(panels).toHaveLength(1)
+    expect(panels[0].textContent).toContain("About")
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
+  })
+
+  test("Escape in the slide-in submenu closes only the disclosure", async () => {
+    await act(async () => root.render(menus()))
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-slot="navbar-menu"] button')!.click())
+    const dialog = document.querySelector('[role="dialog"]')!
+    const trigger = dialog.querySelector<HTMLButtonElement>('[data-slot="navbar-submenu-trigger"]')!
+    await act(async () => trigger.click())
+    await key(dialog.querySelector('[data-slot="navbar-submenu"]')!, "Escape")
+    expect(document.querySelector('[role="dialog"]')).toBe(dialog)
+    expect(dialog.querySelector('[data-slot="navbar-submenu"]')).toBeNull()
+    expect(document.activeElement).toBe(trigger)
   })
 
   test("every token binding in the spec appears as a class on its part", () => {
@@ -118,23 +383,37 @@ describe("Navbar", () => {
     }
     for (const binding of bindingsFor(navbarSpec, {})) {
       const element = out.querySelector(slots[binding.part])
-      expect(element?.classList.contains(binding.className), `${binding.part}.${binding.property} = ${binding.className}`).toBe(true)
+      expect(
+        element?.classList.contains(binding.className),
+        `${binding.part}.${binding.property} = ${binding.className}`,
+      ).toBe(true)
     }
   })
 
   for (const example of spec.examples) {
     test(`renders the ${example.title} example`, () => {
-      const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents, values: exampleHandlers })}</>)
+      const out = renderToStaticMarkup(
+        <>
+          {renderJsx(parseJsx(example.code), {
+            components: scopeComponents,
+            values: exampleHandlers,
+          })}
+        </>,
+      )
       expect(out).toContain('data-slot="navbar"')
       expect(out).not.toContain("undefined")
     })
   }
 
-  test("the preview prints the links once and the actions when on", () => {
+  test("the preview prints the submenu links once and the actions when on", () => {
     const defaults = defaultValues(controlsFor(navbarSpec))
     const code = previewCode(previewTree(navbarSpec, defaults))
-    expect(code.match(/<NavbarLink /g)).toHaveLength(3)
+    expect(code.match(/<NavbarLink /g)).toHaveLength(4)
+    expect(code).toContain("<NavbarMenu")
     expect(code).toContain("<NavbarActions>")
     expect(previewCode(previewTree(navbarSpec, { ...defaults, actions: false }))).not.toContain("NavbarActions")
+    const withoutMenu = previewCode(previewTree(navbarSpec, { ...defaults, submenu: false }))
+    expect(withoutMenu).not.toContain("NavbarMenu")
+    expect(withoutMenu.match(/<NavbarLink /g)).toHaveLength(2)
   })
 })
