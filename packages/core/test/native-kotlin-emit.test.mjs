@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createNativeGenerator } from '../src/native/index.mjs';
 import { emitKotlin } from '../src/native/kotlin/emit.mjs';
-import { BRANCH_MARKER_PREFIX } from '../src/native/kotlin/format.mjs';
 import { resolveSpec } from '../src/native/resolve.mjs';
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
@@ -160,7 +159,8 @@ test('static box golden is a row with fill and text', () => {
   assert.equal(file.content.includes('Row('), true);
   assert.equal(file.content.includes('t.sizeInlineMd / 2'), true);
   assert.equal(file.content.includes('LocalWerewolfContentColor'), true);
-  assert.equal((file.content.match(new RegExp(`// ${BRANCH_MARKER_PREFIX} `, 'g')) ?? []).length, 2);
+  assert.ok(file.content.includes('// werewolf:variant=neutral'));
+  assert.ok(file.content.includes('// werewolf:variant=accent'));
   golden('WerewolfStaticBox.kt', file.content);
 });
 
@@ -189,10 +189,65 @@ test('pressable box golden reads interaction state and calls the runtime helpers
     assert.equal(file.content.includes(name), true, name);
   }
   assert.equal(file.content.includes('androidx.compose.material'), false);
-  assert.equal((file.content.match(new RegExp(`// ${BRANCH_MARKER_PREFIX} `, 'g')) ?? []).length, 5);
   const again = emit(pressableBox).content;
   assert.equal(file.content, again);
   golden('WerewolfPressableBox.kt', file.content);
+});
+
+const STATE_PRECEDENCE = ['disabled', 'pressed', 'hover', 'focus-visible', 'default'];
+
+function propertyBlock(content, property) {
+  const marker = `// werewolf:property=${property}`;
+  const start = content.indexOf(marker);
+  assert.notEqual(start, -1, marker);
+  const next = content.indexOf('// werewolf:property=', start + marker.length);
+  return content.slice(start, next === -1 ? content.length : next);
+}
+
+function stateMarkers(block) {
+  return [...block.matchAll(/\/\/ werewolf:state=([\w+-]+)/g)].map((match) => match[1]);
+}
+
+function holds(condition, flags) {
+  return condition.split('&&').every((atom) => {
+    const text = atom.trim();
+    if (text.startsWith('!')) return !flags[text.slice(1)];
+    return Boolean(flags[text]);
+  });
+}
+
+function branchTaken(block, flags) {
+  const parts = block.split(/\/\/ werewolf:state=/).slice(1);
+  for (const part of parts) {
+    const state = part.slice(0, part.indexOf('\n')).trim();
+    if (state === 'default') return 'default';
+    const condition = part.match(/if \(([^)]+)\)/);
+    assert.ok(condition, state);
+    if (holds(condition[1], flags)) return state;
+  }
+  return 'none';
+}
+
+test('pressable: each property checks its own states in precedence order', () => {
+  const content = emit(pressableBox).content;
+  for (const property of ['root.background-color', 'root.overlay', 'root.scale', 'root.outline-color']) {
+    const states = stateMarkers(propertyBlock(content, property));
+    const ranks = states.map((state) => STATE_PRECEDENCE.indexOf(state));
+    assert.deepEqual(ranks, [...ranks].sort((left, right) => left - right), `${property}: ${states.join(',')}`);
+  }
+  assert.deepEqual(stateMarkers(propertyBlock(content, 'root.overlay')), ['pressed', 'hover', 'default']);
+  assert.deepEqual(stateMarkers(propertyBlock(content, 'root.outline-color')), ['focus-visible', 'default']);
+  assert.deepEqual(stateMarkers(propertyBlock(content, 'root.background-color')), ['disabled', 'default']);
+});
+
+test('pressable: focus and hover together keep the focus ring', () => {
+  const content = emit(pressableBox).content;
+  const flags = { enabled: true, pressed: false, hovered: true, focusVisible: true };
+  const outline = propertyBlock(content, 'root.outline-color');
+  assert.equal(branchTaken(outline, flags), 'focus-visible');
+  assert.doesNotMatch(outline, /hovered/);
+  assert.match(content, /\.werewolfFocusRing\(\s*rootOutlineColor != null/);
+  assert.equal(branchTaken(propertyBlock(content, 'root.overlay'), flags), 'hover');
 });
 
 function errorOf(run) {
