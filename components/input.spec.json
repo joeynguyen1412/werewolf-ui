@@ -314,7 +314,11 @@
       "children": [
         { "part": "addon", "kind": "text", "slot": "leadingText", "when": "leadingText" },
         { "part": "groupIcon", "kind": "slot", "slot": "leadingIcon", "when": "leadingIcon" },
-        { "part": "root", "kind": "field" },
+        {
+          "part": "root",
+          "kind": "field",
+          "children": [{ "part": "placeholder", "kind": "text", "slot": "placeholder", "when": "placeholder" }]
+        },
         { "part": "groupIcon", "kind": "spinner", "when": "loading" },
         { "part": "groupButton", "kind": "box", "when": "clearable" },
         { "part": "groupButton", "kind": "box", "when": "showPasswordToggle" },

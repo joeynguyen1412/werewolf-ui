@@ -1,4 +1,5 @@
 import { WerewolfError } from '../errors.mjs';
+import { checkNativeSpec } from './check.mjs';
 import { resolveSpec } from './resolve.mjs';
 
 export function createNativeGenerator(assets) {
@@ -24,6 +25,7 @@ export function createNativeGenerator(assets) {
     resolve({ name } = {}) {
       const spec = specs.get(name);
       if (!spec) throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
+      checkNativeSpec(spec, { bindingProperties, tokens });
       return resolveSpec(spec, { bindingProperties, tokens });
     },
   };
