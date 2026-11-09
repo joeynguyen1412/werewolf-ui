@@ -1,0 +1,87 @@
+{
+  "name": "pressable-box",
+  "props": {
+    "onPress": { "type": "function", "platforms": ["ios", "android"] },
+    "label": { "type": "string" },
+    "variant": {
+      "type": "enum",
+      "values": ["solid"],
+      "default": "solid"
+    },
+    "disabled": { "type": "boolean", "default": false },
+    "leadingIcon": { "type": "node" }
+  },
+  "states": ["default", "hover", "pressed", "focus-visible", "disabled"],
+  "a11y": { "role": "button" },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "justify": "center",
+      "children": [
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "leadingIcon",
+          "when": "leadingIcon"
+        },
+        { "part": "label", "kind": "text", "slot": "label" }
+      ]
+    }
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-element",
+        "height": "size-element-md",
+        "padding-inline": "spacing-md",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "label": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-md",
+        "font-weight": "font-weight-medium"
+      }
+    },
+    "variants": {
+      "variant": {
+        "solid": {
+          "root": {
+            "background-color": "color-accent",
+            "color": "color-text-on-accent"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "root": { "overlay": "color-overlay-hover-on-accent" }
+      },
+      "pressed": {
+        "root": {
+          "overlay": "color-overlay-pressed-on-accent",
+          "scale": "scale-pressed"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        }
+      }
+    }
+  },
+  "native": {
+    "status": { "ios": "pilot", "android": "pilot" },
+    "deferred": { "variant": [], "props": [] }
+  }
+}
