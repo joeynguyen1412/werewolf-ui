@@ -48,6 +48,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
     parts: partsFrom(spec.structure),
     ...(spec.structure ? { structure: structuredClone(spec.structure) } : {}),
     a11y: accessibility(spec),
+    ...(spec.slots ? { slots: structuredClone(spec.slots) } : {}),
     ...(spec.behavior ? { behavior: structuredClone(spec.behavior) } : {}),
     skipped,
     combinations,

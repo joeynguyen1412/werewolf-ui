@@ -9,11 +9,13 @@ import { renderTokens } from '@werewolf-ui/tokens/write';
 import { readSeed } from '@werewolf-ui/tokens/build';
 import { resolveSpec } from '../src/native/resolve.mjs';
 import { emitSwift } from '../src/native/swift/emit.mjs';
+import { evaluate, propertyBlocks } from './helpers/native-source.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../data/manifest.json', import.meta.url), 'utf8'));
 const readJson = (relative) => JSON.parse(readFileSync(new URL(relative, import.meta.url), 'utf8'));
 const tag = readJson('./fixtures/native-swift/tag.json');
 const chip = readJson('./fixtures/native-swift/chip.json');
+const badge = manifest.items.find((item) => item.name === 'badge').spec;
 const VERSION = '0.0.0-test';
 const goldenDir = new URL('./golden/ios/', import.meta.url);
 
@@ -22,7 +24,7 @@ function irFor(spec) {
 }
 
 const emitted = (spec) => emitSwift(irFor(spec), { version: VERSION });
-const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip']];
+const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge']];
 
 const balanced = (code) => {
   const stripped = code.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/\/\/.*$/gm, '');
@@ -205,6 +207,60 @@ test('the emitter refuses an IR without a structure, and node kinds it cannot dr
 
 test('the version is required', () => {
   assert.throws(() => emitSwift(irFor(tag), {}), /version/);
+});
+
+const HUES = {
+  default: 'Gray', accent: 'Accent', destructive: 'Danger', success: 'Success', warning: 'Warning', info: 'Info', outline: 'Gray',
+  red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', teal: 'Teal', blue: 'Blue', purple: 'Purple', pink: 'Pink',
+};
+
+test('badge: 15 variants by 2 sizes resolve to 30 combinations, each with its own fill, text and dot color', () => {
+  const ir = irFor(badge);
+  assert.equal(ir.combinations.length, 30);
+  const { content } = emitted(badge);
+  const blocks = propertyBlocks(content, 'swift');
+  const sizes = ['sm', 'md'];
+  for (const variant of Object.keys(HUES)) {
+    for (const size of sizes) {
+      const selection = { variant, size };
+      assert.equal(evaluate(blocks.get('dot.background-color'), selection, 'default'), `t.color${HUES[variant]}`, `${variant} dot`);
+      assert.equal(evaluate(blocks.get('root.height'), selection, 'default'), size === 'sm' ? 't.sizeInlineSm' : 't.sizeInlineMd', `${variant} ${size} height`);
+      assert.equal(evaluate(blocks.get('root.padding-inline'), selection, 'default'), size === 'sm' ? 't.spacingXs' : 't.spacingSm', `${variant} ${size} padding`);
+    }
+    const fill = evaluate(blocks.get('root.background-color'), { variant, size: 'md' }, 'default');
+    if (variant === 'outline') assert.equal(fill, 'nil');
+    else assert.match(fill, /^t\.color(Background\w+|AccentMuted)$/, variant);
+    const border = evaluate(blocks.get('root.border-color'), { variant, size: 'md' }, 'default');
+    assert.equal(border, variant === 'outline' ? 't.colorBorder' : 'nil', `${variant} border`);
+  }
+});
+
+test('badge: the dot is drawn only when dot is set, as a circle sized by an expression over tokens', () => {
+  const { content } = emitted(badge);
+  assert.match(content, /dot: Bool = false/);
+  assert.match(content, /if dot \{\n\s+Circle\(\)\n\s+\.fill\(dotBackgroundColor \?\? \.clear\)/);
+  const blocks = propertyBlocks(content, 'swift');
+  assert.equal(evaluate(blocks.get('dot.width'), { variant: 'default', size: 'md' }, 'default'), 't.spacing2xs * 3');
+  assert.equal(evaluate(blocks.get('dot.height'), { variant: 'default', size: 'md' }, 'default'), 't.spacing2xs * 3');
+  assert.ok(!/\bdot\b.*\?\?\s*true/.test(content));
+});
+
+test('badge: the enum keeps the default variant as an escaped case, the icon is optional and the label is required', () => {
+  const { content } = emitted(badge);
+  assert.match(content, /case `default`\n/);
+  assert.match(content, /variant: WerewolfBadgeVariant = \.default/);
+  assert.match(content, /icon: AnyView\? = nil/);
+  assert.match(content, /@ViewBuilder label: \(\) -> LabelContent/);
+  assert.doesNotMatch(content, /@ViewBuilder icon/);
+  assert.match(content, /if let icon \{/);
+  assert.ok(content.indexOf('case outline') < content.indexOf('case destructive'), 'cases follow the order of the spec values');
+});
+
+test('badge: a static label has a border of the control border width, transparent unless outline', () => {
+  const { content } = emitted(badge);
+  assert.match(content, /\.overlay\(rootShape\.strokeBorder\(rootBorderColor \?\? \.clear, lineWidth: rootBorderWidth \?\? 0\)\)/);
+  const blocks = propertyBlocks(content, 'swift');
+  assert.equal(evaluate(blocks.get('root.border-width'), { variant: 'outline', size: 'sm' }, 'default'), 't.borderWidth');
 });
 
 const swiftc = spawnSync('xcrun', ['--find', 'swiftc'], { encoding: 'utf8' });

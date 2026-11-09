@@ -45,6 +45,13 @@ const SWIFT_TYPES = {
   cubicBezier: 'WerewolfEasing',
 };
 
+const SWIFT_KEYWORDS = new Set([
+  'Any', 'Self', 'Type', 'as', 'associatedtype', 'break', 'case', 'catch', 'class', 'continue', 'default', 'defer', 'deinit', 'do', 'else',
+  'enum', 'extension', 'fallthrough', 'false', 'fileprivate', 'for', 'func', 'guard', 'if', 'import', 'in', 'init', 'inout', 'internal',
+  'is', 'let', 'nil', 'open', 'operator', 'private', 'protocol', 'public', 'repeat', 'rethrows', 'return', 'self', 'static', 'struct',
+  'subscript', 'super', 'switch', 'throw', 'throws', 'true', 'try', 'typealias', 'var', 'where', 'while',
+]);
+
 const STATE_CONDITIONS = {
   disabled: '!isEnabled',
   hover: 'isHovered',
@@ -101,8 +108,16 @@ function buildModel(ir) {
   return model;
 }
 
+function isOptionalSlot(ir, slot) {
+  return Boolean(ir.slots?.[slot]) && ir.slots[slot].required !== true;
+}
+
+function isNodeSlot(ir, slot) {
+  return ir.props?.[slot]?.type === 'node' || isOptionalSlot(ir, slot);
+}
+
 function collectSlots(node, ir, found) {
-  if ((node.kind === 'text' || node.kind === 'slot') && node.slot && ir.props?.[node.slot]?.type !== 'node' && !found.includes(node.slot)) {
+  if ((node.kind === 'text' || node.kind === 'slot') && node.slot && !isNodeSlot(ir, node.slot) && !found.includes(node.slot)) {
     found.push(node.slot);
   }
   for (const child of node.children ?? []) collectSlots(child, ir, found);
@@ -227,11 +242,11 @@ function selectionAxes(model, group) {
   });
 }
 
-function buildTree(entries, axes) {
+function buildTree(entries, axes, order) {
   if (axes.length === 0) return stateNode(entries);
   const [axis, ...rest] = axes;
-  const values = [...new Set(entries.map(entry => entry.selection[axis]))];
-  const children = values.map(value => ({ value, node: buildTree(entries.filter(entry => entry.selection[axis] === value), rest) }));
+  const values = [...new Set(entries.map(entry => entry.selection[axis]))].sort((left, right) => order(axis, left) - order(axis, right));
+  const children = values.map(value => ({ value, node: buildTree(entries.filter(entry => entry.selection[axis] === value), rest, order) }));
   const same = children.every(child => JSON.stringify(child.node) === JSON.stringify(children[0].node));
   return same ? children[0].node : { kind: 'switch', axis, cases: children };
 }
@@ -261,7 +276,11 @@ function groupTree(model, group) {
     if (!seen.has(JSON.stringify([combination.selection, combination.state]))) entries.push({ ...combination, code: null });
   }
   const axes = selectionAxes(model, { entries: new Map(entries.map(entry => [JSON.stringify([entry.selection, entry.state]), entry.code])) });
-  return buildTree(entries, axes);
+  const order = (axis, value) => {
+    const index = model.ir.props?.[axis]?.values?.indexOf(value) ?? -1;
+    return index < 0 ? Number.MAX_SAFE_INTEGER : index;
+  };
+  return buildTree(entries, axes, order);
 }
 
 function caseLabel(model, axis, value) {
@@ -298,7 +317,10 @@ function emitEnums(writer, model) {
   for (const [name, prop] of model.props) {
     if (prop.type !== 'enum') continue;
     writer.block(`public enum ${model.typeName}${pascal(name)} {`, () => {
-      for (const value of prop.values ?? []) writer.line(`case ${swiftEnumCase(value)}`);
+      for (const value of prop.values ?? []) {
+        const name = swiftEnumCase(value);
+        writer.line(`case ${SWIFT_KEYWORDS.has(name) ? `\`${name}\`` : name}`);
+      }
     });
     writer.blank();
   }
@@ -331,6 +353,11 @@ function storedMembers(model) {
       const params = (prop.params ?? []).map(param => paramType(param.type, model));
       const empty = params.map(() => '_').join(', ');
       members.push({ name, type: `(${params.join(', ')}) -> Void`, default: params.length ? `{ ${empty} in }` : '{}', escaping: true, state: false });
+    }
+  }
+  for (const slot of Object.keys(model.ir.slots ?? {}).sort()) {
+    if (isOptionalSlot(model.ir, slot) && !model.ir.props?.[slot]) {
+      members.push({ name: slot, type: 'AnyView?', default: 'nil', state: true });
     }
   }
   return members;
@@ -589,7 +616,7 @@ function emitNode(writer, model, node, isRoot) {
     case 'text':
     case 'slot': {
       if (!node.slot) throw new Error(`${model.ir.name}: a ${node.kind} node needs a slot.`);
-      const isNode = model.ir.props?.[node.slot]?.type === 'node';
+      const isNode = isNodeSlot(model.ir, node.slot);
       if (isNode && !node.when) {
         writer.block(`if let ${node.slot} {`, () => emitContent(writer, node.slot, modifiers));
         return;

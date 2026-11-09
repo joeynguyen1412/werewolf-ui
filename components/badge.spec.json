@@ -68,6 +68,7 @@
     "base": {
       "root": {
         "border-radius": "radius-element",
+        "border-width": "border-width",
         "font-family": "font-family-sans",
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",

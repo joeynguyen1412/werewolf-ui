@@ -222,6 +222,18 @@ test('every token binding carries the type its alias token declares; expression 
   assert.equal(find('switch', 'root', 'height').expr, 'size-element-${size} / 2 + 2 * border-width');
 });
 
+test('the IR carries the slots of the spec, so the emitter knows which are required', async () => {
+  const core = await createCore({ dataUrl: packagedUrl });
+  const manifest = JSON.parse(readFileSync(packagedUrl, 'utf8'));
+  for (const name of PILOTS) {
+    const spec = manifest.items.find(item => item.name === name).spec;
+    assert.deepEqual(core.native.resolve({ name }).slots, spec.slots, name);
+  }
+  assert.equal(core.native.resolve({ name: 'badge' }).slots.label.required, true);
+  assert.equal(core.native.resolve({ name: 'badge' }).slots.icon.required, undefined);
+  assert.equal(native.resolve({ name: 'badge' }).slots, undefined);
+});
+
 test('without alias data the bindings keep their old shape', () => {
   const width = native.resolve({ name: 'switch' }).combinations[0].bindings.find(binding => binding.property === 'width');
   assert.deepEqual(width, { part: 'root', role: 'size', property: 'width', token: 'size-element-md', value: 36 });
