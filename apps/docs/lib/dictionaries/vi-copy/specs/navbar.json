@@ -9,7 +9,7 @@
     "active": "Đặt trên NavbarLink. Đánh dấu trang hiện tại: aria-current=\"page\" và nền accent nhạt. Khi là child của NavbarMenu, nó cũng đặt data-current trên button menu con.",
     "asChild": "Đặt trên NavbarLink hoặc NavbarBrand. Áp dụng giao diện và hành vi link lên child duy nhất của nó, như một link của router.",
     "href": "Đặt trên NavbarLink hoặc NavbarBrand. Nơi link dẫn tới.",
-    "defaultOpen": "Đặt trên NavbarMenu. Mở menu con đó khi nó render lần đầu. Chỉ một menu con mở tại một thời điểm."
+    "defaultOpen": "Đặt trên NavbarMenu. Mở menu con đó khi nó render lần đầu, trừ khi thanh hẹp hơn sm. Chỉ một menu con mở tại một thời điểm."
   },
   "slots": {
     "brand": "Children của NavbarBrand: logo, tên hoặc cả hai.",
@@ -67,7 +67,7 @@
       "Một landmark điều hướng được đặt tên bằng label, như EN `Main`. Đặt tên khác với mọi nav khác trên trang.",
       "Các link là một danh sách. Link của trang hiện tại có aria-current=\"page\" và đặt data-current. Button menu con có child hiện tại chỉ đặt data-current.",
       "Khi thanh hẹp hơn sm, button menu được đặt tên bằng menuLabel (EN `Menu`, VI `Trình đơn`). Menu là một dialog có tiêu đề bằng cùng văn bản, giữ focus bên trong khi mở. Menu con ở đó là một disclosure trong danh sách đó, không phải dialog thứ hai.",
-      "Đi theo một link từ menu trượt hoặc từ menu con sẽ đóng nó. Chỉ một menu con mở tại một thời điểm, và menu con không chứa menu con khác."
+      "Đi theo một link từ menu trượt hoặc từ menu con sẽ đóng nó. Chỉ một menu con mở tại một thời điểm, và menu con không chứa menu con khác. Panel trên hàng đóng khi thanh hẹp hơn sm, và defaultOpen giữ đóng khi thanh hẹp như vậy."
     ]
   },
   "examples": [

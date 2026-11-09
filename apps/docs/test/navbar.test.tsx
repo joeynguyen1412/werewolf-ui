@@ -16,10 +16,42 @@ import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks, NavbarMenu
 const navbarSpec = spec as ComponentSpec
 const tick = () => act(async () => new Promise((resolve) => setTimeout(resolve, 0)))
 
+let navContentWidth = 0
+const navbarObservers: { onResize: ResizeObserverCallback; observer: ResizeObserver }[] = []
+
+class NavbarResizeEntry implements ResizeObserverEntry {
+  readonly borderBoxSize: ResizeObserverSize[] = []
+  readonly contentBoxSize: ResizeObserverSize[] = []
+  readonly devicePixelContentBoxSize: ResizeObserverSize[] = []
+
+  constructor(
+    readonly target: Element,
+    readonly contentRect: DOMRectReadOnly,
+  ) {}
+}
+
+function reportNavContentWidth(width: number) {
+  navContentWidth = width
+  const contentRect = new DOMRect(0, 0, width, 0)
+  const entry = new NavbarResizeEntry(document.documentElement, contentRect)
+  for (const watch of navbarObservers) watch.onResize([entry], watch.observer)
+}
+
 class NavbarResizeObserver implements ResizeObserver {
-  observe() {}
+  constructor(private readonly onResize: ResizeObserverCallback) {}
+
+  observe(target: Element) {
+    if (!(target instanceof HTMLElement) || target.dataset.slot !== "navbar") return
+    navbarObservers.push({ onResize: this.onResize, observer: this })
+    reportNavContentWidth(navContentWidth)
+  }
+
   unobserve() {}
-  disconnect() {}
+
+  disconnect() {
+    const index = navbarObservers.findIndex((watch) => watch.observer === this)
+    if (index >= 0) navbarObservers.splice(index, 1)
+  }
 }
 
 class NavbarMediaQueryList extends EventTarget implements MediaQueryList {
@@ -35,7 +67,8 @@ class NavbarMediaQueryList extends EventTarget implements MediaQueryList {
 }
 
 beforeAll(() => {
-  globalThis.ResizeObserver ??= NavbarResizeObserver
+  document.documentElement.style.fontSize = "16px"
+  globalThis.ResizeObserver = NavbarResizeObserver
   Element.prototype.scrollIntoView ??= () => {}
   Element.prototype.hasPointerCapture ??= () => false
   Element.prototype.releasePointerCapture ??= () => {}
@@ -114,6 +147,8 @@ describe("Navbar", () => {
   let container: HTMLDivElement
   let root: Root
   beforeEach(() => {
+    navContentWidth = 0
+    navbarObservers.splice(0, navbarObservers.length)
     container = document.createElement("div")
     document.body.append(container)
     root = createRoot(container)
@@ -250,10 +285,13 @@ describe("Navbar", () => {
     await act(async () => triggers[0].click())
     expect(submenu()?.textContent).toContain("Features")
     await act(async () => triggers[1].click())
+    await tick()
     const panels = document.querySelectorAll('[data-slot="navbar-submenu"]')
     expect(panels).toHaveLength(1)
     expect(panels[0].textContent).toContain("About")
     expect(panels[0].textContent).not.toContain("Features")
+    expect(document.activeElement).toBe(panels[0].querySelector("a"))
+    expect(document.activeElement).not.toBe(triggers[0])
   })
 
   test("defaultOpen shows the row panel without moving focus", async () => {
@@ -291,6 +329,76 @@ describe("Navbar", () => {
     const panels = document.querySelectorAll('[data-slot="navbar-submenu"]')
     expect(panels).toHaveLength(1)
     expect(panels[0].textContent).toContain("About")
+  })
+
+  test("defaultOpen stays closed while the bar is narrower than sm", async () => {
+    navContentWidth = 320
+    await act(async () =>
+      root.render(
+        <Navbar label="Main">
+          <NavbarLinks>
+            <NavbarMenu label="Product" defaultOpen>
+              <NavbarLink href="#features">Features</NavbarLink>
+            </NavbarMenu>
+          </NavbarLinks>
+        </Navbar>,
+      ),
+    )
+    expect(submenu()).toBeNull()
+  })
+
+  test("defaultOpen still opens when the bar is exactly sm", async () => {
+    navContentWidth = 640
+    await act(async () =>
+      root.render(
+        <Navbar label="Main">
+          <NavbarLinks>
+            <NavbarMenu label="Product" defaultOpen>
+              <NavbarLink href="#features">Features</NavbarLink>
+            </NavbarMenu>
+          </NavbarLinks>
+        </Navbar>,
+      ),
+    )
+    expect(submenu()?.textContent).toContain("Features")
+  })
+
+  test("a row submenu closes when the bar becomes narrower than sm", async () => {
+    navContentWidth = 800
+    await act(async () => root.render(menus()))
+    await act(async () => rowTrigger(container)!.click())
+    expect(submenu()?.textContent).toContain("Features")
+    await act(async () => reportNavContentWidth(320))
+    expect(submenu()).toBeNull()
+  })
+
+  test("widening the bar does not reopen a submenu defaultOpen skipped", async () => {
+    navContentWidth = 320
+    await act(async () =>
+      root.render(
+        <Navbar label="Main">
+          <NavbarLinks>
+            <NavbarMenu label="Product" defaultOpen>
+              <NavbarLink href="#features">Features</NavbarLink>
+            </NavbarMenu>
+          </NavbarLinks>
+        </Navbar>,
+      ),
+    )
+    expect(submenu()).toBeNull()
+    await act(async () => reportNavContentWidth(800))
+    expect(submenu()).toBeNull()
+  })
+
+  test("the slide-in submenu still opens when the bar is narrow", async () => {
+    navContentWidth = 320
+    await act(async () => root.render(menus()))
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-slot="navbar-menu"] button')!.click())
+    const dialog = document.querySelector('[role="dialog"]')!
+    const trigger = dialog.querySelector<HTMLButtonElement>('[data-slot="navbar-submenu-trigger"]')!
+    await act(async () => trigger.click())
+    expect(dialog.querySelector('[data-slot="navbar-submenu"]')?.textContent).toContain("Features")
+    expect(document.querySelectorAll('[role="dialog"]')).toHaveLength(1)
   })
 
   test("ArrowDown and ArrowUp open the submenu and focus the first link", async () => {

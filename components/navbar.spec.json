@@ -33,7 +33,7 @@
       "A navigation landmark named by label, such as EN `Main`. Give it a different label from any other nav on the page.",
       "The links are a list. The current page's link has aria-current=\"page\" and sets data-current. A submenu button with a current child sets data-current only.",
       "When the bar is narrower than sm, the menu button is named by menuLabel (EN `Menu`, VI `Trình đơn`). The menu is a dialog titled by the same text, which traps focus while open. A submenu there is a disclosure in that list, not a second dialog.",
-      "Following a link from the slide-in menu or a submenu closes it. Only one submenu is open at a time, and a submenu does not contain another submenu."
+      "Following a link from the slide-in menu or a submenu closes it. Only one submenu is open at a time, and a submenu does not contain another submenu. A row panel closes when the bar becomes narrower than sm, and defaultOpen stays closed while the bar is that narrow."
     ]
   },
   "anatomy": {
@@ -80,7 +80,7 @@
     "defaultOpen": {
       "type": "boolean",
       "default": false,
-      "description": "Set on NavbarMenu. Opens that submenu when it first renders. One submenu stays open at a time."
+      "description": "Set on NavbarMenu. Opens that submenu when it first renders, unless the bar is narrower than sm. One submenu stays open at a time."
     }
   },
   "slots": {
