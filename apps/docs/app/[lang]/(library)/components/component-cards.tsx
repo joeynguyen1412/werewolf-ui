@@ -49,7 +49,8 @@ function CardPreview({ name, lang, showAgain }: { name: string; lang: Lang; show
       onClickCapture={keepPage}
       className={cn(
         "order-1 h-64 shrink-0 border-b",
-        "border-border bg-background-page p-lg",
+        "border-border bg-background-page",
+        name === "navbar" ? "px-0 py-lg" : "p-lg",
       )}
     >
       {(name !== "alert" || example.alertVisible) && renderJsx(tree, { components: scopeComponents, values: example.values })}

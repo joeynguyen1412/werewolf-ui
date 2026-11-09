@@ -1,61 +1,73 @@
 {
   "name": "navbar",
-  "card": "Điều hướng trang ở đầu trang: thương hiệu, vài link và các hành động ở cuối hàng.",
-  "description": "Điều hướng trang ở đầu trang: thương hiệu, vài link và các hành động ở cuối hàng. Dưới md, các link chuyển vào một menu trượt vào từ cạnh bên. Chỉ có link: menu ứng dụng chứa lệnh là DropdownMenu, và ứng dụng có nhiều phần dùng Sidebar.",
+  "card": "Điều hướng trang ở đầu trang.",
+  "description": "Điều hướng trang ở đầu trang: thương hiệu, vài link, một cấp menu con chứa link và các hành động ở cuối hàng. Thanh theo chiều rộng của chính nó và chuyển các link vào một menu trượt vào từ cạnh bên khi hẹp hơn sm. Menu ứng dụng chứa lệnh là DropdownMenu, và ứng dụng có nhiều phần dùng Sidebar.",
   "props": {
     "label": "Đặt trên Navbar. Tên của landmark điều hướng, như Chính.",
-    "menuLabel": "Đặt trên Navbar. Tên của button menu dưới md, và tiêu đề của menu nó mở.",
+    "menuLabel": "Đặt trên Navbar. Tên của button menu khi thanh hẹp hơn sm, và tiêu đề của menu nó mở.",
     "sticky": "Đặt trên Navbar. Dính ở đầu trang khi cuộn, trên một thanh kính mỏng, vẫn giữ đường kẻ bên dưới.",
-    "active": "Đặt trên NavbarLink. Đánh dấu trang hiện tại: aria-current=\"page\" và nền accent nhạt.",
+    "active": "Đặt trên NavbarLink. Đánh dấu trang hiện tại: aria-current=\"page\" và nền accent nhạt. Khi là child của NavbarMenu, nó cũng đặt data-current trên button menu con.",
     "asChild": "Đặt trên NavbarLink hoặc NavbarBrand. Áp dụng giao diện và hành vi link lên child duy nhất của nó, như một link của router.",
-    "href": "Đặt trên NavbarLink hoặc NavbarBrand. Nơi link dẫn tới."
+    "href": "Đặt trên NavbarLink hoặc NavbarBrand. Nơi link dẫn tới.",
+    "defaultOpen": "Đặt trên NavbarMenu. Mở menu con đó khi nó render lần đầu. Chỉ một menu con mở tại một thời điểm."
   },
   "slots": {
     "brand": "Children của NavbarBrand: logo, tên hoặc cả hai.",
-    "links": "Children của NavbarLinks: các item NavbarLink, viết một lần cho cả hàng và menu.",
+    "links": "Children của NavbarLinks: các item NavbarLink và NavbarMenu, viết một lần cho cả hàng và menu.",
     "actions": "Children của NavbarActions: một hoặc hai Button."
   },
   "anatomy": {
-    "root": "nav: một hàng, có đường kẻ bên dưới.",
+    "root": "nav: một hàng, có đường kẻ bên dưới. Nó thu gọn theo chiều rộng của chính nó.",
     "brand": "Link về trang chủ: logo, tên hoặc cả hai.",
-    "list": "ul chứa các link. Từ md trở lên nằm sau thương hiệu; dưới md chuyển vào menu thành một cột.",
-    "link": "Một link: văn bản và một icon 16px tùy chọn, trang hiện tại trên nền accent nhạt.",
-    "icon": "Icon tùy chọn trong một link.",
-    "menuButton": "Button icon ghost mở menu dưới md.",
+    "list": "ul chứa các link. Khi thanh rộng ít nhất sm thì nằm sau thương hiệu; khi hẹp hơn thì chuyển vào menu thành một cột.",
+    "link": "Một link: văn bản và một icon 16px tùy chọn, trang hiện tại trên nền accent nhạt. Trong menu con hoặc menu trượt, nhãn dài được xuống dòng.",
+    "icon": "Icon tùy chọn trong một link hoặc trên button menu con.",
+    "menuTrigger": "Button mở một menu con chứa các link. Trông như một link và có mũi tên. Child hiện tại đặt data-current trên nó.",
+    "submenu": "Danh sách link dưới button menu con: một panel trên thanh rộng, một disclosure trong menu trượt.",
+    "menuButton": "Button icon ghost mở menu khi thanh hẹp hơn sm.",
     "actions": "Các button ở cuối hàng, như Đăng nhập."
   },
   "guidelines": {
     "do": [
       "Giữ tối đa năm link, mỗi link một hoặc hai từ.",
       "Đánh dấu trang hiện tại bằng active, lấy từ router.",
-      "Dùng sticky trên trang dài, để các link luôn trong tầm với."
+      "Dùng sticky trên trang dài, để các link luôn trong tầm với.",
+      "Dùng một menu con cho một nhóm link liên quan, ngắn."
     ],
     "dont": [
       "Đừng đặt lệnh (Lưu, Xóa) vào các link; link dẫn tới một nơi.",
       "Đừng dùng cả Navbar và Sidebar cho cùng các link.",
-      "Đừng lồng menu trong các link; một trang có nhiều phần sâu cần Sidebar."
+      "Đừng lồng menu con trong menu con. Phần sâu dùng Sidebar, và lệnh dùng DropdownMenu."
     ]
   },
   "a11y": {
     "keyboard": [
       {
         "keys": "Tab",
-        "action": "Chuyển qua thương hiệu, các link (hoặc button menu dưới md) và các hành động."
+        "action": "Chuyển qua thương hiệu, các link hoặc button menu con (hoặc button menu khi thanh hẹp) và các hành động."
       },
       {
         "keys": "Enter",
-        "action": "Đi theo link đang focus, hoặc mở menu từ button menu."
+        "action": "Đi theo link đang focus. Trên button menu, mở menu trượt. Trên button menu con, mở nó và focus link đầu tiên."
+      },
+      {
+        "keys": "ArrowDown",
+        "action": "Trên button menu con, mở menu con và focus link đầu tiên."
+      },
+      {
+        "keys": "ArrowUp",
+        "action": "Trên button menu con, mở menu con và focus link đầu tiên."
       },
       {
         "keys": "Escape",
-        "action": "Đóng menu và trả focus về button menu."
+        "action": "Đóng menu con đang mở và trả focus về button của nó, hoặc đóng menu trượt và trả focus về button menu."
       }
     ],
     "notes": [
       "Một landmark điều hướng được đặt tên bằng label, như EN `Main`. Đặt tên khác với mọi nav khác trên trang.",
-      "Các link là một danh sách. Link của trang hiện tại có aria-current=\"page\" và đặt data-current.",
-      "Dưới md, button menu được đặt tên bằng menuLabel (EN `Menu`, VI `Trình đơn`). Menu là một dialog có tiêu đề bằng cùng văn bản, giữ focus bên trong khi mở.",
-      "Đi theo một link từ menu sẽ đóng menu."
+      "Các link là một danh sách. Link của trang hiện tại có aria-current=\"page\" và đặt data-current. Button menu con có child hiện tại chỉ đặt data-current.",
+      "Khi thanh hẹp hơn sm, button menu được đặt tên bằng menuLabel (EN `Menu`, VI `Trình đơn`). Menu là một dialog có tiêu đề bằng cùng văn bản, giữ focus bên trong khi mở. Menu con ở đó là một disclosure trong danh sách đó, không phải dialog thứ hai.",
+      "Đi theo một link từ menu trượt hoặc từ menu con sẽ đóng nó. Chỉ một menu con mở tại một thời điểm, và menu con không chứa menu con khác."
     ]
   },
   "examples": [
@@ -65,12 +77,33 @@
     {
       "title": "Link có icon",
       "description": "Icon đứng trước văn bản, 16px, và dùng màu accent ở trang hiện tại."
+    },
+    {
+      "title": "Menu con",
+      "description": "Một cấp link. Nhãn dài được xuống dòng. Panel mở sẵn để danh sách hiện ra."
+    },
+    {
+      "title": "Phần hiện tại",
+      "description": "Child đang active đánh dấu button menu con, và trang hiện tại vẫn nằm trên link."
+    },
+    {
+      "title": "Dính khi cuộn",
+      "description": "Thanh ở lại đầu trang khi cuộn."
+    },
+    {
+      "title": "Cột hẹp",
+      "description": "Thanh theo chiều rộng của chính nó, nên một cột hẹp thu gọn trong khi trang vẫn rộng."
+    },
+    {
+      "title": "Thương hiệu có dấu",
+      "description": "Link trang chủ có thể chứa icon và tên, không có hành động."
     }
   ],
   "usage": {
     "when": [
       "Dẫn tới vài trang cấp cao nhất của một website hoặc ứng dụng nhỏ từ đầu mọi trang.",
-      "Giữ thương hiệu, các link chính và một hành động đăng nhập hoặc đăng ký trong một hàng."
+      "Giữ thương hiệu, các link chính và một hành động đăng nhập hoặc đăng ký trong một hàng.",
+      "Nhóm vài link liên quan dưới một menu con."
     ],
     "whenNot": [
       "Một ứng dụng có nhiều phần hoặc trang lồng nhau. Dùng Sidebar.",

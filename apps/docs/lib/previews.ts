@@ -1371,18 +1371,24 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   navbar: {
-    content: [toggle("icons", false), toggle("actions", true)],
+    content: [toggle("icons", false), toggle("actions", true), toggle("submenu", true)],
     propDefaults: { label: "Main" },
     build: (spec, v) => {
-      const links: [string, string, string][] = [["overview", "Overview", "IconHome"], ["customers", "Customers", "IconInbox"], ["reports", "Reports", "IconChartLine"]]
+      const link = (id: string, text: string, glyph: string, active?: boolean) => el("NavbarLink", { href: `#${id}`, active: active || undefined },
+        v.icons === true && icon(glyph, 16), text)
       return [el("Navbar", {
-        ...propAttrs(spec, v, ["label", "active", "asChild", "href"]),
+        ...propAttrs(spec, v, ["label", "active", "asChild", "href", "defaultOpen"]),
         label: String(v.label) || "Main",
         className: "w-full",
       },
       el("NavbarBrand", { href: "#home" }, "Acme"),
-      el("NavbarLinks", {}, ...links.map(([id, text, glyph], index) => el("NavbarLink", { href: `#${id}`, active: index === 0 || undefined },
-        v.icons === true && icon(glyph, 16), text))),
+      el("NavbarLinks", {},
+        link("overview", "Overview", "IconHome", true),
+        v.submenu !== false && el("NavbarMenu", { label: "Product" },
+          v.icons === true && icon("IconLayoutGrid", 16),
+          el("NavbarLink", { href: "#features" }, "Features"),
+          el("NavbarLink", { href: "#pricing" }, "Pricing")),
+        link("reports", "Reports", "IconChartLine")),
       v.actions === true && el("NavbarActions", {}, el("Button", { variant: "ghost" }, "Sign in"), el("Button", {}, "Get started")))]
     },
   },
@@ -1908,7 +1914,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   command: new Set(["label", "search", "loop", "open", "defaultOpen", "title", "description", "heading", "value", "textValue"]),
   accordion: new Set(["headingLevel"]),
   checklist: new Set(["headingLevel"]),
-  navbar: new Set(["active", "asChild", "href"]),
+  navbar: new Set(["active", "asChild", "href", "defaultOpen"]),
   "resizable-panels": new Set(["keyboardStep", "defaultSize", "minSize", "maxSize"]),
   "message-bubble": new Set(["dateTime", "value"]),
   "message-list": new Set(["stickToBottom"]),

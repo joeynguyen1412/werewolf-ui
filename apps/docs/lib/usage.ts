@@ -326,6 +326,7 @@ export const usage: Record<string, Usage> = {
     when: [
       "Link the few top-level pages of a site or a small app from the top of every page.",
       "Keep the brand, the main links and a sign-in or sign-up action in one row.",
+      "Group a few related links under one submenu.",
     ],
     whenNot: [
       "An app with many sections or nested pages. Use Sidebar.",

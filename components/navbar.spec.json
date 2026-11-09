@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "navbar",
   "title": "Navbar",
-  "description": "Site navigation across the top of the page: the brand, a few links and the actions at the end. Below md the links move into a menu that slides in from the side. Links only: an application menu with commands is DropdownMenu, and an app with many sections uses Sidebar.",
+  "description": "Site navigation across the top of the page: the brand, a few links, one level of link submenu and the actions at the end. The bar follows its own width and moves the links into a menu that slides in from the side when it is narrower than sm. An application menu with commands is DropdownMenu, and an app with deep sections uses Sidebar.",
   "status": "draft",
   "element": "nav",
   "a11y": {
@@ -10,31 +10,41 @@
     "keyboard": [
       {
         "keys": "Tab",
-        "action": "Moves through the brand, the links (or the menu button below md) and the actions."
+        "action": "Moves through the brand, the links or submenu buttons (or the menu button when the bar is narrow) and the actions."
       },
       {
         "keys": "Enter",
-        "action": "Follows the focused link, or opens the menu from the menu button."
+        "action": "Follows the focused link. On the menu button, opens the slide-in menu. On a submenu button, opens it and focuses the first link."
+      },
+      {
+        "keys": "ArrowDown",
+        "action": "On a submenu button, opens the submenu and focuses the first link."
+      },
+      {
+        "keys": "ArrowUp",
+        "action": "On a submenu button, opens the submenu and focuses the first link."
       },
       {
         "keys": "Escape",
-        "action": "Closes the menu and returns focus to the menu button."
+        "action": "Closes the open submenu and returns focus to its button, or closes the slide-in menu and returns focus to the menu button."
       }
     ],
     "notes": [
       "A navigation landmark named by label, such as EN `Main`. Give it a different label from any other nav on the page.",
-      "The links are a list. The current page's link has aria-current=\"page\" and sets data-current.",
-      "Below md the menu button is named by menuLabel (EN `Menu`, VI `Trình đơn`). The menu is a dialog titled by the same text, which traps focus while open.",
-      "Following a link from the menu closes it."
+      "The links are a list. The current page's link has aria-current=\"page\" and sets data-current. A submenu button with a current child sets data-current only.",
+      "When the bar is narrower than sm, the menu button is named by menuLabel (EN `Menu`, VI `Trình đơn`). The menu is a dialog titled by the same text, which traps focus while open. A submenu there is a disclosure in that list, not a second dialog.",
+      "Following a link from the slide-in menu or a submenu closes it. Only one submenu is open at a time, and a submenu does not contain another submenu."
     ]
   },
   "anatomy": {
-    "root": "The nav: one row, with a line under it.",
+    "root": "The nav: one row, with a line under it. It collapses from its own width.",
     "brand": "The link to the home page: a logo, a name or both.",
-    "list": "The ul of links. From md up it sits after the brand; below md it moves into the menu as a column.",
-    "link": "One link: text and an optional 16px icon, the current page on the muted accent fill.",
-    "icon": "An optional icon in a link.",
-    "menuButton": "The ghost icon button that opens the menu below md.",
+    "list": "The ul of links. When the bar is at least sm wide it sits after the brand; when the bar is narrower it moves into the menu as a column.",
+    "link": "One link: text and an optional 16px icon, the current page on the muted accent fill. In a submenu or the slide-in menu, a long label wraps.",
+    "icon": "An optional icon in a link or on a submenu button.",
+    "menuTrigger": "The button that opens one submenu of links. It looks like a link and shows a chevron. A current child sets data-current on it.",
+    "submenu": "The list of links under a submenu button: a panel on a wide bar, a disclosure in the slide-in menu.",
+    "menuButton": "The ghost icon button that opens the menu when the bar is narrower than sm.",
     "actions": "Buttons at the end of the row, such as Sign in."
   },
   "props": {
@@ -46,7 +56,7 @@
     "menuLabel": {
       "type": "string",
       "default": "Menu",
-      "description": "Set on Navbar. Name of the menu button below md, and the title of the menu it opens."
+      "description": "Set on Navbar. Name of the menu button when the bar is narrower than sm, and the title of the menu it opens."
     },
     "sticky": {
       "type": "boolean",
@@ -56,7 +66,7 @@
     "active": {
       "type": "boolean",
       "default": false,
-      "description": "Set on NavbarLink. Marks the current page: aria-current=\"page\" and the muted accent fill."
+      "description": "Set on NavbarLink. Marks the current page: aria-current=\"page\" and the muted accent fill. On a child of NavbarMenu it also sets data-current on the submenu button."
     },
     "asChild": {
       "type": "boolean",
@@ -66,6 +76,11 @@
     "href": {
       "type": "string",
       "description": "Set on NavbarLink or NavbarBrand. Where the link goes."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on NavbarMenu. Opens that submenu when it first renders. One submenu stays open at a time."
     }
   },
   "slots": {
@@ -73,19 +88,13 @@
       "description": "Children of NavbarBrand: a logo, a name or both."
     },
     "links": {
-      "description": "Children of NavbarLinks: NavbarLink items, written once for both the row and the menu."
+      "description": "Children of NavbarLinks: NavbarLink and NavbarMenu items, written once for both the row and the menu."
     },
     "actions": {
       "description": "Children of NavbarActions: one or two Buttons."
     }
   },
-  "states": [
-    "default",
-    "hover",
-    "pressed",
-    "focus-visible",
-    "current"
-  ],
+  "states": ["default", "hover", "pressed", "focus-visible", "current"],
   "tokens": {
     "base": {
       "root": {
@@ -157,12 +166,13 @@
     "do": [
       "Keep it to five links or fewer, each one or two words.",
       "Mark the current page with active, set from the router.",
-      "Use sticky on long pages, so the links stay in reach."
+      "Use sticky on long pages, so the links stay in reach.",
+      "Use one submenu for a short group of related links."
     ],
     "dont": [
       "Do not put commands (Save, Delete) in the links; links go somewhere.",
       "Do not use a Navbar and a Sidebar for the same links.",
-      "Do not nest menus in the links; a site with deep sections needs Sidebar."
+      "Do not nest a submenu inside a submenu. Deep sections use Sidebar, and commands use DropdownMenu."
     ]
   },
   "examples": [
@@ -174,6 +184,31 @@
       "title": "Links with icons",
       "description": "An icon goes before the text, 16px, and takes the accent on the current page.",
       "code": "<Navbar label=\"Main\" className=\"w-full\">\n  <NavbarBrand href=\"#home\">Acme</NavbarBrand>\n  <NavbarLinks>\n    <NavbarLink href=\"#home\" active>\n      <IconHome size={16} />\n      Home\n    </NavbarLink>\n    <NavbarLink href=\"#inbox\">\n      <IconInbox size={16} />\n      Inbox\n    </NavbarLink>\n    <NavbarLink href=\"#settings\">\n      <IconSettings size={16} />\n      Settings\n    </NavbarLink>\n  </NavbarLinks>\n</Navbar>"
+    },
+    {
+      "title": "Submenu",
+      "description": "One level of links. A long label wraps. The panel starts open so the list is visible.",
+      "code": "<Navbar label=\"Main\" className=\"w-full\">\n  <NavbarBrand href=\"#home\">Acme</NavbarBrand>\n  <NavbarLinks>\n    <NavbarLink href=\"#overview\">Overview</NavbarLink>\n    <NavbarMenu label=\"Product\" defaultOpen>\n      <IconLayoutGrid size={16} />\n      <NavbarLink href=\"#features\">Features</NavbarLink>\n      <NavbarLink href=\"#pricing\" active>Pricing</NavbarLink>\n      <NavbarLink href=\"#notes\">Notes from the last review</NavbarLink>\n    </NavbarMenu>\n    <NavbarLink href=\"#reports\">Reports</NavbarLink>\n  </NavbarLinks>\n</Navbar>"
+    },
+    {
+      "title": "Current section",
+      "description": "An active child marks the submenu button, and the current page stays on the link.",
+      "code": "<Navbar label=\"Main\" className=\"w-full\">\n  <NavbarBrand href=\"#home\">Acme</NavbarBrand>\n  <NavbarLinks>\n    <NavbarLink href=\"#overview\">Overview</NavbarLink>\n    <NavbarMenu label=\"Product\">\n      <NavbarLink href=\"#features\">Features</NavbarLink>\n      <NavbarLink href=\"#pricing\" active>Pricing</NavbarLink>\n    </NavbarMenu>\n    <NavbarLink href=\"#reports\">Reports</NavbarLink>\n  </NavbarLinks>\n</Navbar>"
+    },
+    {
+      "title": "Sticky",
+      "description": "The bar stays at the top of a scrolling page.",
+      "code": "<div className=\"h-48 w-full overflow-y-auto\">\n  <Navbar label=\"Main\" sticky className=\"w-full\">\n    <NavbarBrand href=\"#home\">Acme</NavbarBrand>\n    <NavbarLinks>\n      <NavbarLink href=\"#overview\" active>Overview</NavbarLink>\n      <NavbarLink href=\"#reports\">Reports</NavbarLink>\n    </NavbarLinks>\n    <NavbarActions>\n      <Button>Get started</Button>\n    </NavbarActions>\n  </Navbar>\n  <p className=\"p-lg text-sm text-text-secondary\">The rest of the page scrolls under the bar.</p>\n  <div className=\"h-96\" />\n</div>"
+    },
+    {
+      "title": "Narrow column",
+      "description": "The bar follows its own width, so a narrow column collapses while the page is wide.",
+      "code": "<div className=\"w-80 max-w-full\">\n  <Navbar label=\"Main\" className=\"w-full\">\n    <NavbarBrand href=\"#home\">Acme</NavbarBrand>\n    <NavbarLinks>\n      <NavbarLink href=\"#overview\" active>Overview</NavbarLink>\n      <NavbarMenu label=\"Product\">\n        <NavbarLink href=\"#features\">Features</NavbarLink>\n        <NavbarLink href=\"#pricing\">Pricing</NavbarLink>\n      </NavbarMenu>\n      <NavbarLink href=\"#reports\">Reports</NavbarLink>\n    </NavbarLinks>\n    <NavbarActions>\n      <Button variant=\"ghost\">Sign in</Button>\n      <Button>Get started</Button>\n    </NavbarActions>\n  </Navbar>\n</div>"
+    },
+    {
+      "title": "Brand with a mark",
+      "description": "The home link can hold an icon and a name, with no actions.",
+      "code": "<Navbar label=\"Main\" className=\"w-full\">\n  <NavbarBrand href=\"#home\">\n    <IconHome size={16} />\n    Acme\n  </NavbarBrand>\n  <NavbarLinks>\n    <NavbarLink href=\"#overview\" active>Overview</NavbarLink>\n    <NavbarLink href=\"#reports\">Reports</NavbarLink>\n  </NavbarLinks>\n</Navbar>"
     }
   ]
 }
