@@ -10,7 +10,7 @@ const readJson = async (url) => JSON.parse(await fs.readFile(url, 'utf8'));
 
 const PLATFORMS = {
   ios: { dir: 'ios', ext: '.swift', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinner'] },
-  android: { dir: 'android', ext: '.kt', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons'] },
+  android: { dir: 'android', ext: '.kt', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinner'] },
 };
 
 const sources = {};
@@ -153,6 +153,20 @@ test('SwiftUI spinner: a trimmed arc in the foreground style that turns once per
   assert.match(code, /\.linear\(duration: [^)]*\)\.repeatForever\(autoreverses: false\)/);
   assert.match(code, /\.accessibilityHidden\(true\)/);
   assert.doesNotMatch(code, /ProgressView/);
+});
+
+test('Compose spinner: a trimmed arc in the content color that turns once per loop and holds still under reduced motion', () => {
+  const code = sources.android.WerewolfSpinner;
+  assert.match(code, /fun WerewolfSpinner\(size: Dp, modifier: Modifier = Modifier\)/);
+  assert.match(code, /Canvas\(/);
+  assert.match(code, /sweepAngle = 270f/);
+  assert.match(code, /Stroke\(width = stroke\.toPx\(\), cap = StrokeCap\.Round\)/);
+  assert.match(code, /rememberReduceMotion\(\)/);
+  assert.match(code, /theme\.durationLoopMs \/ 2/);
+  assert.match(code, /if \(reduced\) 0f else angle/);
+  assert.match(code, /hideFromAccessibility\(\)/);
+  assert.match(code, /LocalWerewolfContentColor\.current/);
+  assert.doesNotMatch(code, /material/);
 });
 
 test('Compose runtime exposes the public API the generated components use', () => {

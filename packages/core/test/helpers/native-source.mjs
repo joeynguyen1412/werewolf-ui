@@ -73,8 +73,10 @@ function matchingClose(lines, openIndex) {
   throw new Error(`Unbalanced block: ${lines[openIndex].trim()}`);
 }
 
+const KOTLIN_TYPE = String.raw`[A-Za-z0-9?<>]+`;
+
 function whenAxis(line) {
-  const named = /^val \w+(?:: [A-Za-z0-9?]+)? = when \((\w+)\) \{$/.exec(line);
+  const named = new RegExp(String.raw`^val \w+(?:: ${KOTLIN_TYPE})? = when \((\w+)\) \{$`).exec(line);
   if (named) return named[1];
   const nested = /^when \((\w+)\) \{$/.exec(line);
   return nested ? nested[1] : null;
@@ -153,11 +155,11 @@ function parseKotlinWhen(lines) {
 function parseKotlinSequence(lines) {
   const first = lines[0].trim();
   if (whenAxis(first)) return parseKotlinWhen(lines);
-  if (/^val \w+(?:: [A-Za-z0-9?]+)? = run \{$/.test(first)) {
+  if (new RegExp(String.raw`^val \w+(?:: ${KOTLIN_TYPE})? = run \{$`).test(first)) {
     const close = matchingClose(lines, 0);
     return parseKotlinStates(lines.slice(1, close));
   }
-  const leaf = /^val \w+(?:: [A-Za-z0-9?]+)? = (.+)$/.exec(first);
+  const leaf = new RegExp(String.raw`^val \w+(?:: ${KOTLIN_TYPE})? = (.+)$`).exec(first);
   if (leaf) return { type: 'return', code: leaf[1] };
   throw new Error(`Cannot read generated line: ${first}`);
 }

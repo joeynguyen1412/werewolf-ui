@@ -14,7 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
@@ -24,8 +26,19 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import dev.werewolfui.tokens.WerewolfEasing
+import dev.werewolfui.tokens.WerewolfShadowLayer
 
 fun WerewolfEasing.toCubicBezierEasing(): CubicBezierEasing = CubicBezierEasing(x1, y1, x2, y2)
+
+fun Modifier.werewolfShadow(layers: List<WerewolfShadowLayer>?): Modifier {
+    if (layers.isNullOrEmpty()) return this
+    return drawBehind {
+        for (layer in layers) {
+            if (layer.inset) continue
+            drawRect(color = layer.color, topLeft = Offset(layer.x.toPx(), layer.y.toPx()), size = size)
+        }
+    }
+}
 
 @Composable
 fun rememberReduceMotion(): Boolean {
