@@ -201,6 +201,11 @@ for (const platform of PLATFORMS) {
   }
 }
 
+test('kotlin: Badge is emitted and the binding check covers it', () => {
+  const labels = runs.get('kotlin').supported.map((entry) => entry.label);
+  assert.ok(labels.includes('component badge'), labels.join(', '));
+});
+
 test('the helper finds the branch of each variant and state in a generated Swift property', () => {
   const chip = runs.get('swift').supported.find((entry) => entry.label === 'fixture chip');
   const blocks = propertyBlocks(chip.output.content, 'swift');
