@@ -286,10 +286,11 @@ describe("NumberInput", () => {
     expect(group.classList.contains("flex-col-reverse")).toBe(true)
     expect(group.classList.contains("pointer-coarse:flex-row")).toBe(false)
     expect(group.classList.contains("pointer-coarse:w-(--size-target-min)")).toBe(true)
-    for (const name of ["w-10", "border-s", "border-border-strong", "before:border-t", "before:border-border-strong", "before:h-px", "before:top-1/2", "-ms-xs", "-me-xs"]) {
+    for (const name of ["w-8", "border-s", "border-border-strong", "before:border-t", "before:border-border-strong", "before:h-px", "before:top-1/2", "-ms-xs", "-me-xs"]) {
       expect(group.classList.contains(name), name).toBe(true)
     }
     expect(group.classList.contains("w-5")).toBe(false)
+    expect(group.classList.contains("w-10")).toBe(false)
     expect(group.classList.contains("border-border")).toBe(false)
     const wide = mount(<NumberInput defaultValue={1} size="xl" />).container
     expect(wide.querySelector('[data-slot="number-input-buttons"]')!.classList.contains("-me-sm")).toBe(true)
@@ -730,10 +731,60 @@ describe("NumberInput scrubber", () => {
     releaseScrubber(16)
   })
 
-  test("pressing the field outside the handle still focuses it", () => {
+  test("dragging the value or the leading text starts a scrub, and a short press still focuses", () => {
+    const onValueChange = vi.fn()
+    const { container } = mountScrub(<NumberInput defaultValue={4} leadingText="$" onValueChange={onValueChange} />)
+    const input = inputOf(container)
+    pointer(input, "pointerdown", { clientX: 0, clientY: 0 })
+    expect(container.querySelector("[data-slot=\"number-input\"]")?.getAttribute("data-dragging")).toBe("true")
+    moveScrubber(8)
+    expect(onValueChange).toHaveBeenCalledWith(5)
+    moveScrubber(16)
+    expect(onValueChange).toHaveBeenLastCalledWith(6)
+    moveScrubber(24)
+    expect(onValueChange).toHaveBeenLastCalledWith(7)
+    releaseScrubber(24)
+
+    pointer(input, "pointerdown", { clientX: 0, clientY: 0 })
+    releaseScrubber(2)
+    expect(document.activeElement).toBe(input)
+
+    const leading = container.querySelector<HTMLElement>("[data-slot=\"number-input-leading\"]")!
+    pointer(leading, "pointerdown", { clientX: 0, clientY: 0 })
+    moveScrubber(8)
+    expect(onValueChange).toHaveBeenLastCalledWith(8)
+    moveScrubber(16)
+    expect(onValueChange).toHaveBeenLastCalledWith(9)
+    releaseScrubber(16)
+
+    act(() => input.focus())
+    pointer(input, "pointerdown", { clientX: 0, clientY: 0 })
+    moveScrubber(8)
+    expect(onValueChange).toHaveBeenLastCalledWith(10)
+    moveScrubber(16)
+    expect(onValueChange).toHaveBeenLastCalledWith(11)
+    releaseScrubber(16)
+  })
+
+  test("a press on a step button does not start a scrub, and the icon has no hover overlay of its own", () => {
+    const onValueChange = vi.fn()
+    const { container } = mountScrub(<NumberInput defaultValue={4} onValueChange={onValueChange} />)
+    const increase = container.querySelector<HTMLButtonElement>('button[aria-label="Increase"]')!
+    pointer(increase, "pointerdown", { clientX: 0, clientY: 0 })
+    expect(container.querySelector("[data-slot=\"number-input\"]")?.hasAttribute("data-dragging")).toBe(false)
+    pointer(increase, "pointerup", { clientX: 0, clientY: 0 })
+    increase.click()
+    expect(onValueChange).toHaveBeenCalledWith(5)
+    expect(scrubberOf(container).classList.contains("hover:overlay-hover")).toBe(false)
+    expect(scrubberOf(container).classList.contains("active:overlay-pressed")).toBe(false)
+    expect(scrubberOf(container).classList.contains("cursor-ew-resize")).toBe(false)
+  })
+
+  test("a short press on the field still focuses it", () => {
     const { container } = mountScrub(<NumberInput defaultValue={1} />)
     const root = container.querySelector<HTMLElement>("[data-slot=\"number-input\"]")!
     pointer(root, "pointerdown", { clientX: 0, clientY: 0 })
+    pointer(document, "pointerup", { clientX: 2, clientY: 1 })
     expect(document.activeElement).toBe(inputOf(container))
   })
 
