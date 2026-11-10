@@ -318,6 +318,9 @@ test('badge: the dot is a circle only when dot is set, and the label is the trai
   assert.match(content, /label: @Composable \(\) -> Unit,/);
   assert.match(content, /if \(icon != null\)/);
   assert.match(content, /LocalWerewolfContentColor provides iconColor/);
+  assert.match(content, /LocalWerewolfTextStyle provides rootTextStyle/);
+  assert.match(content, /LocalWerewolfFonts\.current\.textStyle\(\n\s+when \(rootFontFamily\) \{\n\s+t\.fontFamilySans -> WerewolfFontRole\.Sans\n\s+else -> WerewolfFontRole\.Mono\n\s+\},\n\s+rootFontSize,\n\s+rootFontWeight,\n\s+TextUnit\.Unspecified,/);
+  assert.ok(content.indexOf('LocalWerewolfTextStyle provides rootTextStyle') < content.indexOf('label()'));
   assert.match(content, /\n\s+label\(\)/);
   assert.doesNotMatch(content, /BasicText/);
   assert.match(content, /rootBackgroundColor \?: Color\.Transparent/);

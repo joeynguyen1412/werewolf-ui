@@ -70,6 +70,6 @@ export const roles = {
   },
   type: {
     swift: { modifier: 'font', arguments: ['family', 'size', 'weight'] },
-    kotlin: { api: 'TextStyle', arguments: ['fontFamily', 'fontSize', 'fontWeight'] },
+    kotlin: { api: 'TextStyle', arguments: ['fontFamily', 'fontSize', 'fontWeight'], via: 'LocalWerewolfTextStyle' },
   },
 };

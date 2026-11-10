@@ -183,6 +183,12 @@ test('Compose fonts resolve in the same order: app family, Geist or JetBrains Mo
   assert.match(code, /WerewolfFontRole\.Sans -> sans \?: registeredSans \?: FontFamily\.Default/);
   assert.match(code, /WerewolfFontRole\.Mono -> mono \?: registeredMono \?: FontFamily\.Monospace/);
   assert.match(code, /fun textStyle\(role: WerewolfFontRole, size: TextUnit, weight: Float, lineHeight: TextUnit\)/);
+  assert.match(code, /val LocalWerewolfTextStyle = compositionLocalOf \{ TextStyle\.Default \}/);
+  assert.match(code, /fun WerewolfText\(text: String, modifier: Modifier = Modifier\)/);
+  assert.match(code, /BasicText\(/);
+  assert.match(code, /LocalWerewolfTextStyle\.current/);
+  assert.match(code, /LocalWerewolfContentColor\.current/);
+  assert.match(code, /style\.copy\(color = color\)/);
   assert.ok(!/\.dp\b|Dp\b/.test(code.slice(code.indexOf('fun textStyle'))), 'sizes and line heights are in sp, so they follow the font scale');
   assert.match(code, /fun fromResources\(/);
 });

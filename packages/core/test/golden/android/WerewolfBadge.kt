@@ -20,6 +20,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
 
 enum class WerewolfBadgeSize {
     Sm,
@@ -257,7 +260,19 @@ fun WerewolfBadge(
     val iconWidth = t.sizeIconSm
     val rootShape = RoundedCornerShape(rootBorderRadius)
     val dotShape = CircleShape
-    CompositionLocalProvider(LocalWerewolfContentColor provides rootColor) {
+    val rootTextStyle = LocalWerewolfFonts.current.textStyle(
+        when (rootFontFamily) {
+            t.fontFamilySans -> WerewolfFontRole.Sans
+            else -> WerewolfFontRole.Mono
+        },
+        rootFontSize,
+        rootFontWeight,
+        TextUnit.Unspecified,
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides rootColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Row(
             modifier = modifier
                 .height(rootHeight)

@@ -249,18 +249,63 @@ function functionBody(model, use, warnings) {
     }
   }
   const provided = providedColor(model);
+  const textStyle = rootTextStyleLines(model, use);
+  lines.push(...textStyle);
   const tree = containerLines(model, use, warnings, animated, provided, needs);
+  const provides = [];
   if (provided) {
-    use('androidx.compose.runtime.CompositionLocalProvider');
     use('dev.werewolfui.runtime.LocalWerewolfContentColor');
     const color = animated.get(`${provided.part}\u0000color`) ?? value(provided.part, 'color');
-    lines.push(`CompositionLocalProvider(LocalWerewolfContentColor provides ${color}) {`);
-    for (const line of tree) lines.push(`${indent(1)}${line}`);
-    lines.push('}');
-  } else {
-    lines.push(...tree);
+    provides.push(`LocalWerewolfContentColor provides ${color}`);
   }
+  if (textStyle.length > 0) {
+    use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
+    provides.push('LocalWerewolfTextStyle provides rootTextStyle');
+  }
+  if (provides.length === 0) {
+    lines.push(...tree);
+    return lines;
+  }
+  use('androidx.compose.runtime.CompositionLocalProvider');
+  if (provides.length === 1) lines.push(`CompositionLocalProvider(${provides[0]}) {`);
+  else {
+    lines.push('CompositionLocalProvider(');
+    for (const item of provides) lines.push(`${indent(1)}${item},`);
+    lines.push(') {');
+  }
+  for (const line of tree) lines.push(`${indent(1)}${line}`);
+  lines.push('}');
   return lines;
+}
+
+function rootTextStyleLines(model, use) {
+  if (!has(model, 'root', 'font-size') || !has(model, 'root', 'font-weight')) return [];
+  use('dev.werewolfui.runtime.LocalWerewolfFonts');
+  use('dev.werewolfui.runtime.WerewolfFontRole');
+  use('androidx.compose.ui.unit.TextUnit');
+  const lineHeight = has(model, 'root', 'line-height') ? value('root', 'line-height') : 'TextUnit.Unspecified';
+  return [
+    'val rootTextStyle = LocalWerewolfFonts.current.textStyle(',
+    ...fontRoleLines(model, 'root').map((line) => `${indent(1)}${line}`),
+    `${indent(1)}${value('root', 'font-size')},`,
+    `${indent(1)}${value('root', 'font-weight')},`,
+    `${indent(1)}${lineHeight},`,
+    ')',
+  ];
+}
+
+function fontRoleLines(model, part) {
+  if (!has(model, part, 'font-family')) return ['WerewolfFontRole.Sans,'];
+  const family = value(part, 'font-family');
+  const token = codesFor(model, part, 'font-family').find((code) => code.startsWith('t.')) ?? 't.fontFamilySans';
+  const role = token === 't.fontFamilyMono' ? 'Mono' : 'Sans';
+  const other = role === 'Sans' ? 'Mono' : 'Sans';
+  return [
+    `when (${family}) {`,
+    `${indent(1)}${token} -> WerewolfFontRole.${role}`,
+    `${indent(1)}else -> WerewolfFontRole.${other}`,
+    '},',
+  ];
 }
 
 function propertyLines(model, group, use) {

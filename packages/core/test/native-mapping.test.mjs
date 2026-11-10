@@ -83,6 +83,7 @@ test('every binding role has both platform emitters or an explicit skip or defer
   assert.equal(roles.gap.swift.api, 'HStack');
   assert.equal(roles.gap.kotlin.api, 'Arrangement.spacedBy');
   assert.equal(roles.type.kotlin.api, 'TextStyle');
+  assert.equal(roles.type.kotlin.via, 'LocalWerewolfTextStyle');
   assert.equal(roles.elevation.swift.modifier, 'shadow');
   assert.equal(roles.elevation.kotlin.modifier, 'drawBehind');
   assert.equal(roles.overlay.kotlin.modifier, 'drawWithContent');
