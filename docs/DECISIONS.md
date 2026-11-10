@@ -2010,7 +2010,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The step column is 32px (`w-8`), not 40px (`w-10`). This supersedes the width in the 2026-11-09 opt-in entry. On touch the column is still at least `size-target-min`.
 - The Currency and Weight docs examples put the unit in `leadingText` (₫ and kg), the same sunken fixed text as Input, instead of a currency symbol inside the formatted value or `trailingText`.
 
-## 2026-11-10: Phone docs and component pages, the components index included, crop their content under the header (Joey asked; pending review)
+## 2026-11-10: Phone docs and component pages, the components index included, crop their content under the header (Joey asked; merged)
 
 - Below md, every page in `DocsShell` crops its content under the site header and the sidebar bar: docs pages, component pages and the components index, whose cards sit straight on the canvas. A fixed `bg-background-sunken` layer (`PanelCrop`) covers the header and that bar, so text scrolled past the content's top no longer shows blurred through the header glass. The content is its own stacking layer there (`isolate`), so nothing in it rises above that layer.
 - The docs page bar is square below md, the same as the panel, so content no longer shows in its rounded top corners. From md up it keeps `rounded-t-page`.
