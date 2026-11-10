@@ -306,6 +306,57 @@ test('badge: 15 variants by 2 sizes keep their fill, text, border and dot color 
   assert.equal(evaluate(blocks.get('root.border-width'), { variant: 'outline', size: 'sm' }, 'default'), 't.borderWidth');
 });
 
+const BUTTON_VARIANTS = ['solid', 'secondary', 'soft', 'ghost', 'link', 'destructive', 'destructive-soft'];
+const BUTTON_SIZES = ['sm', 'md', 'lg', 'xl'];
+const buttonSpec = catalog.items.find((item) => item.name === 'button').spec;
+
+function emitButton() {
+  const ir = resolveSpec(buttonSpec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  return { ir, file: emitKotlin(ir, { version: TEST_VERSION }) };
+}
+
+test('button: 7 variants by 4 sizes by 5 states resolve, and glossy stays deferred', () => {
+  const { ir, file } = emitButton();
+  assert.equal(ir.combinations.length, BUTTON_VARIANTS.length * BUTTON_SIZES.length * 5);
+  assert.deepEqual(ir.deferred.variant, ['glossy', 'destructive-glossy']);
+  assert.deepEqual(ir.deferred.props, ['asChild', 'type']);
+  assert.deepEqual(file.warnings, []);
+  assert.doesNotMatch(file.content, /glossy|Glossy/);
+  for (const variant of BUTTON_VARIANTS) {
+    const name = variant.replace(/-([a-z])/g, (_, letter) => letter.toUpperCase());
+    assert.ok(file.content.includes(`WerewolfButtonVariant.${name[0].toUpperCase()}${name.slice(1)}`), variant);
+  }
+  for (const size of BUTTON_SIZES) assert.ok(file.content.includes(`WerewolfButtonSize.${size[0].toUpperCase()}${size.slice(1)}`), size);
+  golden('WerewolfButton.kt', file.content);
+});
+
+test('button: iconOnly requires an accessibility label, and loading drops the action without dropping focus', () => {
+  const { content } = emitButton().file;
+  assert.match(content, /fun WerewolfButton\(\n {4}onClick: \(\) -> Unit,\n {4}modifier: Modifier = Modifier,/);
+  assert.match(content, /fun WerewolfButton\(\n {4}onClick: \(\) -> Unit,\n {4}iconOnly: Boolean,\n {4}accessibilityLabel: String,/);
+  assert.match(content, /iconOnly = false,/);
+  assert.match(content, /accessibilityLabel = "",/);
+  assert.match(content, /onClick = \{ if \(!loading\) onClick\(\) \}/);
+  assert.match(content, /enabled = enabled,/);
+  assert.match(content, /if \(loading\) stateDescription = "Busy"/);
+  assert.match(content, /if \(loading\) \{\n\s+CompositionLocalProvider\(LocalWerewolfContentColor provides iconColor\) \{\n\s+WerewolfSpinner\(size = iconWidth\)/);
+  assert.match(content, /\(leadingIcon != null\) && !loading/);
+  assert.match(content, /!\(iconOnly && loading\)/);
+  assert.doesNotMatch(content, /enabled = enabled && !loading/);
+  assert.match(content, /if \(fullWidth\) Modifier\.fillMaxWidth\(\)/);
+  assert.match(content, /if \(iconOnly\) Modifier\.width\(rootHeight\)/);
+  assert.match(content, /if \(iconOnly\) 0\.dp else rootPaddingInline/);
+  assert.match(content, /werewolfShadow\(rootBoxShadow\)/);
+});
+
+test('button: loadingText cross-fades with the label over duration-fast', () => {
+  const { content } = emitButton().file;
+  assert.match(content, /targetValue = if \(loading && loadingText\.isNotEmpty\(\)\) 0f else 1f/);
+  assert.match(content, /WerewolfText\(\n\s+text = loadingText/);
+  assert.match(content, /if \(reduced\) snap\(\) else tween\(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction\.toCubicBezierEasing\(\)\)/);
+  assert.equal(evaluate(propertyBlocks(content, 'kotlin').get('root.transition-duration'), { variant: 'solid', size: 'md' }, 'default'), 't.durationFastMs');
+});
+
 test('badge: the dot is a circle only when dot is set, and the label is the trailing content slot', () => {
   const { content } = emitBadge().file;
   assert.match(content, /dot: Boolean = false/);
