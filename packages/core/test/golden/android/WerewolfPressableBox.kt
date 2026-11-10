@@ -54,8 +54,8 @@ fun WerewolfPressableBox(
     onClick: () -> Unit,
     label: String,
     modifier: Modifier = Modifier,
-    variant: WerewolfPressableBoxVariant = WerewolfPressableBoxVariant.Solid,
     enabled: Boolean = true,
+    variant: WerewolfPressableBoxVariant = WerewolfPressableBoxVariant.Solid,
     leadingIcon: (@Composable () -> Unit)? = null,
 ) {
     val t = LocalWerewolf.current

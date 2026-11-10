@@ -586,45 +586,57 @@ function parameterLines(model, use) {
   const slots = [];
   let trailing = null;
   const props = model.ir.props ?? {};
-  if (!props.disabled && model.states.has('disabled')) optional.push('enabled: Boolean = true');
+  if (!props.disabled && model.states.has('disabled')) optional.push({ name: 'enabled', line: 'enabled: Boolean = true' });
   for (const [prop, definition] of Object.entries(props)) {
     const mapped = kotlinProp(prop);
     if (definition.type === 'function') {
-      required.push(`${mapped}: () -> Unit`);
+      required.push({ name: mapped, function: true, line: `${mapped}: () -> Unit` });
       continue;
     }
     if (definition.type === 'node') {
       use('androidx.compose.runtime.Composable');
-      if (definition.required) trailing = `${prop}: @Composable () -> Unit`;
-      else slots.push(`${prop}: (@Composable () -> Unit)? = null`);
+      if (definition.required) trailing = { name: prop, line: `${prop}: @Composable () -> Unit` };
+      else slots.push({ name: prop, line: `${prop}: (@Composable () -> Unit)? = null` });
       continue;
     }
     if (prop === 'disabled' || mapped?.parameter === 'enabled') {
-      optional.push(`enabled: Boolean = ${definition.default === true ? 'false' : 'true'}`);
+      optional.push({ name: 'enabled', line: `enabled: Boolean = ${definition.default === true ? 'false' : 'true'}` });
       continue;
     }
     if (definition.type === 'enum') {
       const type = `${model.typeName}${pascal(prop)}`;
       const fallback = definition.default ?? definition.values[0];
-      optional.push(`${prop}: ${type} = ${type}.${kotlinEnumCase(String(fallback))}`);
+      optional.push({ name: prop, line: `${prop}: ${type} = ${type}.${kotlinEnumCase(String(fallback))}` });
       continue;
     }
     if (definition.type === 'boolean') {
-      optional.push(`${prop}: Boolean = ${definition.default === true ? 'true' : 'false'}`);
+      optional.push({ name: prop, line: `${prop}: Boolean = ${definition.default === true ? 'true' : 'false'}` });
       continue;
     }
     if (definition.type === 'string') {
-      if (definition.default === undefined) required.push(`${prop}: String`);
-      else optional.push(`${prop}: String = ${JSON.stringify(definition.default)}`);
+      if (definition.default === undefined) required.push({ name: prop, function: false, line: `${prop}: String` });
+      else optional.push({ name: prop, line: `${prop}: String = ${JSON.stringify(definition.default)}` });
     }
   }
-  return [...required, 'modifier: Modifier = Modifier', ...optional, ...slots, ...(trailing ? [trailing] : [])].map((line) => `${line},`);
+  const byName = (left, right) => left.name.localeCompare(right.name);
+  required.sort((left, right) => Number(Boolean(right.function)) - Number(Boolean(left.function)) || byName(left, right));
+  optional.sort(byName);
+  slots.sort(byName);
+  const lines = [
+    ...required.map((item) => item.line),
+    'modifier: Modifier = Modifier',
+    ...optional.map((item) => item.line),
+    ...slots.map((item) => item.line),
+    ...(trailing ? [trailing.line] : []),
+  ];
+  return lines.map((line) => `${line},`);
 }
 
 function enumLines(model) {
   const lines = [];
-  for (const [prop, definition] of Object.entries(model.ir.props ?? {})) {
-    if (definition.type !== 'enum') continue;
+  const enums = Object.entries(model.ir.props ?? {}).filter(([, definition]) => definition.type === 'enum');
+  enums.sort(([left], [right]) => left.localeCompare(right));
+  for (const [prop, definition] of enums) {
     if (lines.length > 0) lines.push('');
     lines.push(`enum class ${model.typeName}${pascal(prop)} {`);
     for (const enumValue of definition.values) lines.push(`${indent(1)}${kotlinEnumCase(enumValue)},`);
