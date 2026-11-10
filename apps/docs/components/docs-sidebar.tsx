@@ -16,7 +16,7 @@ import {
 import { GROUP_ICONS } from "@/lib/group-icons"
 import { isActive, type NavGroup } from "@/lib/nav"
 import { LinkPending, NavPendingContent } from "@/components/nav-pending"
-import { CanvasPanel } from "@/components/canvas-panel"
+import { CanvasPanel, PanelCrop } from "@/components/canvas-panel"
 import { DocsPageBar } from "@/components/sticky-page-bar"
 
 // The docs pages' sidebar and content panel, laid out like a Pro app screen: the sidebar sits on the gray canvas
@@ -72,8 +72,9 @@ export function DocsShell({
           />
         </div>
         {barePaths.includes(pathname) ? (
-          <div data-canvas="" className="min-w-0 flex-1 pl-safe-left pr-safe-right md:pl-0">
+          <div data-canvas="" className="min-w-0 flex-1 pl-safe-left pr-safe-right max-md:isolate md:pl-0">
             <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
+            <PanelCrop />
           </div>
         ) : (
           <CanvasPanel belowBar className="min-w-0 flex-1 pl-safe-left pr-safe-right md:me-sm md:pl-0">
