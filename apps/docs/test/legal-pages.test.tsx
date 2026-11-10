@@ -21,11 +21,11 @@ describe("legal pages", () => {
 
   test("terms state the decided commercial cases", () => {
     const text = en.legal.terms.map((section) => section.body).join("\n")
-    for (const fact of ["MIT license", "$99", "$59", "$299", "not open yet", "14 days", "5 people", "4 people", "support@werewolf-ui.dev"]) {
+    for (const fact of ["MIT license", "Polar", "not open yet", "14 days", "5 people", "4 people", "support@werewolf-ui.dev"]) {
       expect(text).toContain(fact)
     }
     const vietnamese = vi.legal.terms.map((section) => section.body).join("\n")
-    for (const fact of ["MIT", "$99", "$59", "$299", "chưa mở", "14 ngày", "5 người", "4 người", "support@werewolf-ui.dev"]) {
+    for (const fact of ["MIT", "Polar", "chưa mở", "14 ngày", "5 người", "4 người", "support@werewolf-ui.dev"]) {
       expect(vietnamese).toContain(fact)
     }
   })

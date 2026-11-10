@@ -2023,3 +2023,12 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Native support wording matches main: token export to SwiftUI and Jetpack Compose is available through `npx werewolf-ui tokens build --platform ios` and `--platform android`. Generated native components (pilot: Button, Switch, Input and Badge) are in progress in this repository; `init --platform` and `add --platform` are not on main yet, so the README does not claim those commands.
 - No CLI version change. The werewolf-pro README is updated in a matching PR in that repository.
 
+
+
+## 2026-11-10: Public site and docs drop leftover pre-sale wording (Joey asked; pending review)
+
+- Joey asked (via Chief of Staff, 2026-11-10) to remove leftover pre-sale wording from the sites and docs, after the READMEs were rewritten as a shipped product.
+- Public pages in this repository show no prices and no sale dates. Terms and Privacy point to the Pro pricing page for commercial prices and current refund details, and keep the already decided installation timing ("not open yet") and the 14-day refund after installation opens. The pre-sale target-missed refund clause is no longer restated on this site; the Pro site still has that clause pending Joey.
+- The site notice bar and the home Pro badge say Pro is available, not that a pre-sale is open. `PRESALE_VERSION` is 2026-11-10 so a previously dismissed bar shows the new wording. Internal names (`PresaleBar`, `werewolf-presale-dismissed`) stay so existing dismissals still work.
+- The stale draft `docs/landing/presale.md` ($149, "not built yet") is removed. Nothing in the public site imported it. AGENTS.md, the component backlog, and the Pro guard docs fixture no longer point at it as current copy.
+- Matching Pro site copy lives in a werewolf-pro pull request on the same branch name. Do not merge until Joey says merge.

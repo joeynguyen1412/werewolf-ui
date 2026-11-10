@@ -336,7 +336,7 @@ const copy: Translated<HomeCopy> = {
         conversion: "Funnels, cohorts and who stays.",
         effects: "Aurora, shimmer, glow, spotlight and motion, ready to switch on.",
       },
-      badge: "Pre-sale open",
+      badge: "Available",
       counter: "{n} of {total}",
       effects: {
         aurora: { name: "Aurora", text: "A slow wash of color behind a hero or a footer." },
@@ -382,7 +382,7 @@ const copy: Translated<HomeCopy> = {
         },
         {
           q: "What's free and what's Pro?",
-          a: "Tokens, components, the CLI and the MCP server are free under MIT. Pro is in pre-sale: whole screens and large agent components, bought once on the Pro page.",
+          a: "Tokens, components, the CLI and the MCP server are free under MIT. Pro is available: whole screens and large agent components, bought once on the Pro page.",
         },
       ],
     },
@@ -570,7 +570,7 @@ const copy: Translated<HomeCopy> = {
         conversion: "Phễu chuyển đổi, cohort và ai ở lại.",
         effects: "Aurora, shimmer, glow, spotlight và chuyển động, bật là có.",
       },
-      badge: "Đang mở bán trước",
+      badge: "Đã mở bán",
       counter: "{n} / {total}",
       effects: {
         aurora: { name: "Aurora", text: "Một lớp màu trôi chậm sau hero hay footer." },
@@ -612,7 +612,7 @@ const copy: Translated<HomeCopy> = {
         },
         {
           q: "Cái gì miễn phí, cái gì là Pro?",
-          a: "Token, component, CLI và MCP server miễn phí theo MIT. Pro đang mở bán trước: các màn hình hoàn chỉnh và component lớn cho agent, mua một lần trên trang Pro.",
+          a: "Token, component, CLI và MCP server miễn phí theo MIT. Pro đã mở bán: các màn hình hoàn chỉnh và component lớn cho agent, mua một lần trên trang Pro.",
         },
       ],
     },

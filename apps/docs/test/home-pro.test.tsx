@@ -17,10 +17,10 @@ const pro = (lang: "en" | "vi", enabled: boolean) => (
 )
 
 describe("Pro showcase", () => {
-  test("a dark panel with the pre-sale badge, Explore Pro, and the four screens as tabs", () => {
+  test("a dark panel with the Available badge, Explore Pro, and the four screens as tabs", () => {
     const html = renderToStaticMarkup(pro("en", false))
     expect(html).toMatch(/<div data-slot="pro-screens" data-theme="dark"/)
-    expect(html).toContain("Pre-sale open")
+    expect(html).toContain("Available")
     expect(html).toMatch(/<a[^>]*href="\/pro"[^>]*>Explore Pro<\/a>/)
     const tabs = [
       ...html.matchAll(/<button[^>]*role="tab"[^>]*aria-selected="(true|false)"[^>]*>([\s\S]*?)<\/button>/g),

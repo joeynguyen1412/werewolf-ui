@@ -105,7 +105,7 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 
 ### 1. Avatar
 
-**Why first:** soft and solid are locked in DECISIONS; Token's leading avatar lands with this PR; the presale "Coming" list names it next.
+**Why first:** soft and solid are locked in DECISIONS; Token's leading avatar lands with this PR.
 
 | Prop | Type | Default | Priority | Notes |
 | --- | --- | --- | --- | --- |
@@ -585,7 +585,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 2. An entry in `registry.json` with MIT dependencies only.
 3. Docs preview and usage in `apps/docs/lib/usage.ts`, examples without copy from another library.
 4. Tests: markup, token bindings both ways, a11y and keyboard where an APG pattern applies, and a type check for every prop the type requires.
-5. Update the `docs/landing/presale.md` Coming list only after merge (Writer).
+5. Do not add prices or sale dates to public docs pages.
 
 ## Out of scope for this backlog
 

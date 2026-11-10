@@ -2,7 +2,7 @@
 
 Status: proposed, pending Joey. Nothing here exists yet. Checked against `origin/main` at `f0e724c` (2026-10-18).
 
-Question: if Pro ships as page blocks and app templates under a paid license key ([docs/landing/presale.md](../landing/presale.md)), how should the code be split between repositories?
+Question: if Pro ships as page blocks and app templates under a paid license key (see [docs/DECISIONS.md](../DECISIONS.md)), how should the code be split between repositories?
 
 ## What is true on `main` today
 

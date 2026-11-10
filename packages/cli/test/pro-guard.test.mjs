@@ -36,7 +36,7 @@ test('the Pro license identifier and namespace fail in code, not in docs that de
     'registry/werewolf/blocks/sign-in.tsx': `// SPDX-License-Identifier: ${PRO_LICENSE_MARKER}\nexport {}`,
     'packages/cli/src/commands/add.mjs': `const item = '${PRO_NAMESPACE}settings-page';`,
     'skills/werewolf-design/SKILL.md': `Install ${PRO_NAMESPACE}settings-page.`,
-    'docs/landing/presale.md': `npx werewolf-ui add ${PRO_NAMESPACE}settings-page`,
+    'docs/component-backlog.md': `npx werewolf-ui add ${PRO_NAMESPACE}settings-page`,
     'AGENTS.md': `Pro files carry ${PRO_LICENSE_MARKER}.`,
   }));
   assert.equal(hits.length, 3);
