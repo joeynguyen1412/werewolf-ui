@@ -67,7 +67,7 @@ export const vi: Dictionary = {
       {
         id: "installation",
         title: "Cài đặt",
-        body: "Cài đặt bằng license key đã mở. Chạy npx werewolf-ui login, rồi npx werewolf-ui add @werewolf-pro/<name>.",
+        body: "Cài đặt bằng license key đã mở. Chạy npx werewolf-ui login, rồi npx werewolf-ui add với tên hiện trên trang mục.",
       },
       {
         id: "license",

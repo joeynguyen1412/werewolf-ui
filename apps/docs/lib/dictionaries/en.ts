@@ -68,7 +68,7 @@ export const en = {
       {
         id: "installation",
         title: "Installation",
-        body: "Installation with a license key is open. Run npx werewolf-ui login, then npx werewolf-ui add @werewolf-pro/<name>.",
+        body: "Installation with a license key is open. Run npx werewolf-ui login, then npx werewolf-ui add with the name shown on the item page.",
       },
       {
         id: "license",
