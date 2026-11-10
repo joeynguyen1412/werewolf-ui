@@ -76,7 +76,7 @@ export function DocsShell({
             <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
           </div>
         ) : (
-          <CanvasPanel className="min-w-0 flex-1 pl-safe-left pr-safe-right md:me-sm md:pl-0">
+          <CanvasPanel belowBar className="min-w-0 flex-1 pl-safe-left pr-safe-right md:me-sm md:pl-0">
             {copyPage ? (
               <DocsPageBar actions={copyPage}>
                 <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>

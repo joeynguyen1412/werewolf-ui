@@ -2009,3 +2009,9 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The ruler icon no longer has its own hover or pressed overlay. It shares the field's horizontal drag cursor.
 - The step column is 32px (`w-8`), not 40px (`w-10`). This supersedes the width in the 2026-11-09 opt-in entry. On touch the column is still at least `size-target-min`.
 - The Currency and Weight docs examples put the unit in `leadingText` (₫ and kg), the same sunken fixed text as Input, instead of a currency symbol inside the formatted value or `trailingText`.
+
+## 2026-11-10: Phone docs and component pages crop their content under the header (Joey asked; pending review)
+
+- Below md, a docs page or a component page crops its content panel under the site header and the sidebar bar. A fixed `bg-background-sunken` layer in the panel covers the header and that bar, so text scrolled past the panel's top no longer shows blurred through the header glass. The panel is its own stacking layer there (`isolate`), so nothing in it rises above that layer.
+- The docs page bar is square below md, the same as the panel, so content no longer shows in its rounded top corners. From md up it keeps `rounded-t-page`.
+- Only `DocsShell` panels opt in (`CanvasPanel belowBar`). Favorites, the components index and pages without a panel are unchanged, and desktop is unchanged.
