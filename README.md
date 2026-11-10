@@ -2,9 +2,9 @@
 
 Werewolf UI is a design system for anyone in tech who builds apps with AI coding agents: designers, design engineers and engineers. It gives the agent a small set of role-based tokens, handwritten React components and written rules, so the screens it generates look designed and stay consistent.
 
-Status: beta. The CLI and MCP server are published on npm as `werewolf-ui@0.1.0-beta.1` (dist tags `latest` and `beta`). Component specs are still drafts.
+The CLI and MCP server are on npm as `werewolf-ui@0.1.0-beta.1` (dist tags `latest` and `beta`).
 
-Docs: https://werewolf-ui.dev (English and Vietnamese).
+Docs: https://www.werewolf-ui.dev (English and Vietnamese).
 
 ## Who it is for
 
@@ -14,7 +14,7 @@ Docs: https://werewolf-ui.dev (English and Vietnamese).
 ## How it works
 
 - **Role-based tokens.** Tokens are named for what they do (`color-text-secondary`), not how they look. There are no public numeric ramps.
-- **One seed, full theme.** Three choices in `tokens/seed.json` (accent, gray tint, radius) generate every value for dark and light mode. Both modes ship; each app picks the one on `:root` (light for a new app, the app's own mode when Werewolf joins an existing one). The generator checks contrast and refuses to build a theme that fails.
+- **One seed, full theme.** Three choices in `tokens/seed.json` (accent, gray tint, radius) generate every value for dark and light mode. Both modes ship. Each app sets one on `:root`: light for a new app, or the app's own mode when Werewolf joins an existing one. The generator checks contrast and refuses to build a theme that fails.
 - **Agent rules.** `init` writes a design skill (`.agents/skills/werewolf-design/SKILL.md`) and a managed block in `AGENTS.md`, plus files for your coding agent: `--agent claude,copilot,windsurf,gemini,cline,cursor,codex,jules,amp,other` or `all`. Without the flag it keeps `.cursor/rules/werewolf.mdc` and adds the agents it detects. The agent reads the rules before it writes UI. Ask your agent: "Run `npx werewolf-ui@latest init --agent <id> --yes --json` and report the written files."
 - **llms.txt.** The docs site serves `llms.txt` and a Markdown version of every page.
 - **Remote registries.** `add @<namespace>/<item>` installs from a registry in `werewolf.json`; `login` signs in to one in the browser and keeps the key outside the app.
@@ -78,10 +78,6 @@ SwiftUI and Jetpack Compose components, generated from the same JSON specs as th
 
 Werewolf UI Pro adds page blocks, app templates, effects and motion built on this core. See the library at [werewolf-ui.dev/pro](https://www.werewolf-ui.dev/pro).
 
-## Docs languages
-
-The docs site is available in English (`/en`) and Vietnamese (`/vi`).
-
 ## Repo structure
 
 | Path | Contents |
@@ -118,7 +114,7 @@ CI does not run automatically. `npm install` sets `git config core.hooksPath .gi
 
 The component backlog is in [docs/component-backlog.md](docs/component-backlog.md).
 
-The registry already includes the foundation and mobile set, the dashboard pieces (DataTrend, Chart, Navbar, ResizablePanels, Checklist, SortableList) and the chat set (MessageList, MessageBubble, MessageActions, EmojiPicker, Composer, AttachmentPreview, ConversationList, CodeBlock, Timeline). Still planned: Sheet `swipeToDismiss` and ActionSheet, a checkout wave, and travel and booking.
+Planned next: Sheet `swipeToDismiss` and ActionSheet, remaining checkout components (PhoneInput, PaymentMethod), and remaining travel and booking components (TimeSlotPicker, SeatMap).
 
 ## License
 
