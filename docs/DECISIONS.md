@@ -2023,3 +2023,18 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Native support wording matches main: token export to SwiftUI and Jetpack Compose is available through `npx werewolf-ui tokens build --platform ios` and `--platform android`. Generated native components (pilot: Button, Switch, Input and Badge) are in progress in this repository; `init --platform` and `add --platform` are not on main yet, so the README does not claim those commands.
 - No CLI version change. The werewolf-pro README is updated in a matching PR in that repository.
 
+
+
+## 2026-11-10: Public site and docs drop leftover pre-sale wording (Joey asked; pending review)
+
+- Joey asked (via Chief of Staff, 2026-11-10) to remove leftover pre-sale wording from the sites and docs, after the READMEs were rewritten as a shipped product.
+- Public pages in this repository show no prices and no sale dates. Terms and Privacy point to the Pro pricing page for commercial prices and current refund details, and keep the already decided installation timing ("not open yet") and the 14-day refund after installation opens. The pre-sale target-missed refund clause is no longer restated on this site; the Pro site still has that clause pending Joey.
+- The site notice bar and the home Pro badge say Pro is available, not that a pre-sale is open. `PRESALE_VERSION` is 2026-11-10 so a previously dismissed bar shows the new wording. Internal names (`PresaleBar`, `werewolf-presale-dismissed`) stay so existing dismissals still work.
+- The stale draft `docs/landing/presale.md` ($149, "not built yet") is removed. Nothing in the public site imported it. AGENTS.md, the component backlog, and the Pro guard docs fixture no longer point at it as current copy.
+- Matching Pro site copy lives in a werewolf-pro pull request on the same branch name. Do not merge until Joey says merge.
+
+## 2026-11-10: Pro install is open, the refund is 14 days, Solo code is $59 (Joey asked; pending review)
+
+- Joey asked to turn Pro install on. `INSTALL_OPEN` in werewolf-pro `apps/preview/lib/sales.ts` is the switch. On, the Coming badge leaves the install command on a ready item page, `TERMS.delivery` is "now" (Vietnamese "ngay bây giờ"), and the Pro sentences that said install opens later now say it is open. Off, those three go back. Terms in this repository say installation with a license key is open: `npx werewolf-ui login`, then `npx werewolf-ui add` with the name shown on the item page. Terms omit the Pro namespace because the Pro guard rejects that string outside Markdown. An item that is not built yet still shows Coming. That badge is the item's status, separate from the install switch.
+- Refunds on both sites are a full refund for any reason within 14 days after installation opens. The full refund if a pre-sale misses its target is dropped from the Pro site. This supersedes that clause in the 2026-10-19 refund entry, and the note in the entry above that the Pro site still had the clause.
+- Solo list stays $99 one-time. The Pro pricing page says to enter a code at checkout to pay $59. Joey creates that code in Polar. The rate that lands on $59 is 40/99, which is 40.4040...% (about 40.40% if the amount is rounded to the cent). A 40% code charges $59.40. A fixed $40 off charges $59. This supersedes the 2026-11-05 early-bird window (Solo $59 for the first 30 days, then $99) for public copy. Team stays from $299. The public docs site in this repository still lists no prices.

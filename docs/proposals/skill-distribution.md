@@ -10,7 +10,7 @@ Question: the design skill is the part of Werewolf that carries judgement, not j
 - On this branch (pending review) it gains: The one idea with five named failures, Start from the closest example, rules 23 to 26, a symptom-to-fix table, a fresh-eye review and a hand-over note, and rendered do and avoid pairs on the docs page.
 - The skill only works where Werewolf is set up: its rules name Werewolf classes. On this branch its intro tells an agent to run `npx werewolf-ui init` first when `.werewolf/managed.json` is missing.
 - The vibe test has a `class-current-skill` variant that gives agents the same classes with and without the skill. It has not run yet (needs an API key).
-- The presale copy (`docs/landing/presale.md`, draft v0.5) lists eight free items. The skill is not one of them; item 6 mentions "rules your coding agent reads" in one clause.
+- An earlier draft of Pro landing copy listed eight free items. The skill is not one of them; item 6 mentioned "rules your coding agent reads" in one clause.
 
 ## 1. Say it on the page
 

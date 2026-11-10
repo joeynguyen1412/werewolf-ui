@@ -42,7 +42,7 @@ export const en = {
   legal: {
     termsTitle: "Terms",
     privacyTitle: "Privacy",
-    updated: "Updated 6 November 2026",
+    updated: "Updated 10 November 2026",
     pricing: "Pricing",
     terms: [
       {
@@ -63,12 +63,12 @@ export const en = {
       {
         id: "price",
         title: "Price",
-        body: "Solo is $99, paid once. During pre-sale, Solo is $59 for the first 30 days of pre-sale, then $99. Team starts from $299, paid once. You pay once, in USD, through Polar. This is not a subscription.",
+        body: "Pro is a one-time purchase in USD through Polar, not a subscription. Current prices are on the Pro pricing page.",
       },
       {
         id: "installation",
         title: "Installation",
-        body: "Installation with a license key is not open yet. Timing will be announced.",
+        body: "Installation with a license key is open. Run npx werewolf-ui login, then npx werewolf-ui add with the name shown on the item page.",
       },
       {
         id: "license",
@@ -88,7 +88,7 @@ export const en = {
       {
         id: "refund",
         title: "Refunds",
-        body: "A full refund if the pre-sale misses its target, and for any reason within 14 days after installation opens. A refunded order revokes that license, so the buyer and any team members lose access to Pro source, recipes and prompts. The sales figure that counts as the target is not set on this page.",
+        body: "A full refund for any reason within 14 days after installation opens. A refunded order revokes that license, so the buyer and any team members lose access to Pro source, recipes and prompts. Current refund terms are also on the Pro pricing page.",
       },
       {
         id: "questions",
@@ -109,8 +109,8 @@ export const en = {
       },
       {
         id: "presale",
-        title: "Pre-sale notice",
-        body: "Dismissing the pre-sale bar stores werewolf-presale-dismissed in localStorage on this browser, so the bar stays closed.",
+        title: "Site notice",
+        body: "Dismissing the site notice bar stores werewolf-presale-dismissed in localStorage on this browser, so the bar stays closed.",
       },
       {
         id: "favorites",
@@ -165,7 +165,7 @@ export const en = {
     ],
   },
   presale: {
-    text: "Pro pre-sale is open.",
+    text: "Pro is available.",
     link: "See Pro",
     dismiss: "Dismiss",
   },
@@ -307,7 +307,7 @@ export const en = {
     },
     pricing: {
       title: "Pricing",
-      body: "Pricing isn't ready yet.",
+      body: "Pro prices are on the Pro pricing page. This site does not list them.",
     },
   },
   componentDoc: {

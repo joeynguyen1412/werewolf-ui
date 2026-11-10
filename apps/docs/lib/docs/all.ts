@@ -57,7 +57,7 @@ function comingSoon(lang: Lang, page: "features" | "pricing"): Doc {
           { type: "p" as const, text: content.body },
           {
             type: "p" as const,
-            text: `[${dict.header.getStarted}](/docs/installation)`,
+            text: `[${dict.legal.pricing}](${SITE_URL}${proHref(lang, "/pricing")})`,
           },
         ]
   return {

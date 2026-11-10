@@ -41,7 +41,7 @@ export const vi: Dictionary = {
   legal: {
     termsTitle: "Điều khoản",
     privacyTitle: "Quyền riêng tư",
-    updated: "Cập nhật 6 tháng 11 năm 2026",
+    updated: "Cập nhật 10 tháng 11 năm 2026",
     pricing: "Giá",
     terms: [
       {
@@ -62,12 +62,12 @@ export const vi: Dictionary = {
       {
         id: "price",
         title: "Giá",
-        body: "Solo là $99, trả một lần. Trong pre-sale, Solo là $59 trong 30 ngày đầu của pre-sale, sau đó $99. Team từ $299, trả một lần. Trả một lần bằng USD qua Polar. Đây không phải thuê bao.",
+        body: "Pro được mua một lần bằng USD qua Polar, không phải thuê bao. Giá hiện tại nằm trên trang giá Pro.",
       },
       {
         id: "installation",
         title: "Cài đặt",
-        body: "Cài đặt bằng license key chưa mở. Thời điểm sẽ được thông báo.",
+        body: "Cài đặt bằng license key đã mở. Chạy npx werewolf-ui login, rồi npx werewolf-ui add với tên hiện trên trang mục.",
       },
       {
         id: "license",
@@ -87,7 +87,7 @@ export const vi: Dictionary = {
       {
         id: "refund",
         title: "Hoàn tiền",
-        body: "Bạn được hoàn 100% nếu đợt đặt trước không đạt mục tiêu. Sau khi mở cài đặt, bạn vẫn được hoàn tiền trong 14 ngày, không cần lý do. Đơn đã hoàn tiền thì license bị thu hồi, nên người mua và thành viên trong nhóm mất quyền xem source, recipe và prompt của Pro. Con số doanh số được tính là đạt mục tiêu không ghi trên trang này.",
+        body: "Sau khi mở cài đặt, bạn được hoàn tiền trong 14 ngày, không cần lý do. Đơn đã hoàn tiền thì license bị thu hồi, nên người mua và thành viên trong nhóm mất quyền xem source, recipe và prompt của Pro. Điều khoản hoàn tiền hiện tại cũng nằm trên trang giá Pro.",
       },
       {
         id: "questions",
@@ -108,8 +108,8 @@ export const vi: Dictionary = {
       },
       {
         id: "presale",
-        title: "Thông báo pre-sale",
-        body: "Đóng thanh pre-sale sẽ lưu werewolf-presale-dismissed trong localStorage trên trình duyệt này, để thanh đó không hiện lại.",
+        title: "Thông báo trên site",
+        body: "Đóng thanh thông báo sẽ lưu werewolf-presale-dismissed trong localStorage trên trình duyệt này, để thanh đó không hiện lại.",
       },
       {
         id: "favorites",
@@ -164,7 +164,7 @@ export const vi: Dictionary = {
     ],
   },
   presale: {
-    text: "Pro đang mở bán trước.",
+    text: "Pro đã mở bán.",
     link: "Xem Pro",
     dismiss: "Đóng",
   },
@@ -306,7 +306,7 @@ export const vi: Dictionary = {
     },
     pricing: {
       title: "Bảng giá",
-      body: "Bảng giá chưa có.",
+      body: "Giá Pro nằm trên trang giá Pro. Site này không ghi giá.",
     },
   },
   componentDoc: {

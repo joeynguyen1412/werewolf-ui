@@ -111,7 +111,7 @@ const en = {
     {
       id: "faq-pro",
       title: "What is free and what is Pro?",
-      text: "Tokens, components, the CLI and the MCP server are free under MIT. Pro is whole screens and large agent components, in pre-sale on the [Pro page](/pricing). For Pro questions, write to support@werewolf-ui.dev.",
+      text: "Tokens, components, the CLI and the MCP server are free under MIT. Pro is whole screens and large agent components, available on the [Pro page](https://www.werewolf-ui.dev/pro). For Pro questions, write to support@werewolf-ui.dev.",
     },
     {
       id: "faq-help",
@@ -226,7 +226,7 @@ const vi: typeof en = {
     {
       id: "faq-pro",
       title: "Cái gì miễn phí, cái gì là Pro?",
-      text: "Token, component, CLI và MCP server miễn phí theo MIT. Pro là các màn hình hoàn chỉnh và component agent lớn, đang mở bán trước trên [trang Pro](/pricing). Câu hỏi về Pro, gửi tới support@werewolf-ui.dev.",
+      text: "Token, component, CLI và MCP server miễn phí theo MIT. Pro là các màn hình hoàn chỉnh và component agent lớn, đã mở bán trên [trang Pro](https://www.werewolf-ui.dev/pro). Câu hỏi về Pro, gửi tới support@werewolf-ui.dev.",
     },
     {
       id: "faq-help",
