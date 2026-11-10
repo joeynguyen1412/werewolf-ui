@@ -39,9 +39,9 @@ export function useStickyPageBar(
 
 const barClassName = [
   "group/bar sticky top-[calc(var(--site-header-height,4rem)+var(--size-element-lg))] z-sticky flex items-center gap-sm",
-  "rounded-t-page border-b border-transparent bg-background-page px-md py-md",
+  "border-b border-transparent bg-background-page px-md py-md",
   "transition-[border-color] duration-fast ease-standard data-stuck:border-border",
-  "md:top-(--site-header-height) md:px-xl",
+  "md:top-(--site-header-height) md:rounded-t-page md:px-xl",
 ].join(" ")
 
 const titleClassName =
