@@ -46,7 +46,7 @@ const en = (count: number) => ({
   },
   pro: {
     title: "Free and Pro",
-    text: "Tokens, components, the CLI and the MCP server are free under the MIT license. Pro is available: whole screens and large agent components, bought once on the [Pro page](/pro). Docs and Pro share one sign-in: sign in on the Pro page with your email and a 6-digit code, and the header shows your account on every page.",
+    text: "Tokens, components, the CLI and the MCP server are free under the MIT license. Pro is available: whole screens and large agent components, bought once on the [Pro page](https://www.werewolf-ui.dev/pro). Docs and Pro share one sign-in: sign in on the Pro page with your email and a 6-digit code, and the header shows your account on every page.",
   },
   map: {
     title: "How these docs are organized",
@@ -104,7 +104,7 @@ const vi = (count: number): ReturnType<typeof en> => ({
   },
   pro: {
     title: "Miễn phí và Pro",
-    text: "Token, component, CLI và MCP server miễn phí theo giấy phép MIT. Pro đã mở bán: các màn hình hoàn chỉnh và component agent lớn, mua một lần trên [trang Pro](/pro). Docs và Pro dùng chung một lần đăng nhập: đăng nhập trên trang Pro bằng email và mã 6 số, header sẽ hiện tài khoản của bạn trên mọi trang.",
+    text: "Token, component, CLI và MCP server miễn phí theo giấy phép MIT. Pro đã mở bán: các màn hình hoàn chỉnh và component agent lớn, mua một lần trên [trang Pro](https://www.werewolf-ui.dev/pro). Docs và Pro dùng chung một lần đăng nhập: đăng nhập trên trang Pro bằng email và mã 6 số, header sẽ hiện tài khoản của bạn trên mọi trang.",
   },
   map: {
     title: "Tài liệu được sắp xếp thế nào",
