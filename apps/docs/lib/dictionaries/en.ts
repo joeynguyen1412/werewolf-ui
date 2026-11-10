@@ -42,7 +42,7 @@ export const en = {
   legal: {
     termsTitle: "Terms",
     privacyTitle: "Privacy",
-    updated: "Updated 6 November 2026",
+    updated: "Updated 10 November 2026",
     pricing: "Pricing",
     terms: [
       {
@@ -68,7 +68,7 @@ export const en = {
       {
         id: "installation",
         title: "Installation",
-        body: "Installation with a license key is not open yet. Timing will be announced.",
+        body: "Installation with a license key is open. Run npx werewolf-ui login, then npx werewolf-ui add @werewolf-pro/<name>.",
       },
       {
         id: "license",

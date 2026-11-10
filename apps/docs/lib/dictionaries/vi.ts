@@ -41,7 +41,7 @@ export const vi: Dictionary = {
   legal: {
     termsTitle: "Điều khoản",
     privacyTitle: "Quyền riêng tư",
-    updated: "Cập nhật 6 tháng 11 năm 2026",
+    updated: "Cập nhật 10 tháng 11 năm 2026",
     pricing: "Giá",
     terms: [
       {
@@ -67,7 +67,7 @@ export const vi: Dictionary = {
       {
         id: "installation",
         title: "Cài đặt",
-        body: "Cài đặt bằng license key chưa mở. Thời điểm sẽ được thông báo.",
+        body: "Cài đặt bằng license key đã mở. Chạy npx werewolf-ui login, rồi npx werewolf-ui add @werewolf-pro/<name>.",
       },
       {
         id: "license",
