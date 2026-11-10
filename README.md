@@ -18,7 +18,7 @@ Docs: https://werewolf-ui.dev (English and Vietnamese).
 - **Agent rules.** `init` writes a design skill (`.agents/skills/werewolf-design/SKILL.md`) and a managed block in `AGENTS.md`, plus files for your coding agent: `--agent claude,copilot,windsurf,gemini,cline,cursor,codex,jules,amp,other` or `all`. Without the flag it keeps `.cursor/rules/werewolf.mdc` and adds the agents it detects. The agent reads the rules before it writes UI. Ask your agent: "Run `npx werewolf-ui@latest init --agent <id> --yes --json` and report the written files."
 - **llms.txt.** The docs site serves `llms.txt` and a Markdown version of every page.
 - **Remote registries.** `add @<namespace>/<item>` installs from a registry in `werewolf.json`; `login` signs in to one in the browser and keeps the key outside the app.
-- **MCP server.** Six read-only tools: `list_components`, `search`, `get_component`, `generate_theme`, `lint` and `check_page`, which matches the `npx werewolf-ui check` command.
+- **MCP server.** Seven read-only tools: `list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint` and `check_page`, which matches the `npx werewolf-ui check` command.
 
 ## Install and usage
 
@@ -42,9 +42,9 @@ Components are also published as a registry under the `@werewolf` namespace (`ht
 
 ## Components
 
-75 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
+77 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
 
-`button`, `button-group`, `input`, `number-input`, `select`, `tabs`, `calendar`, `date-picker`, `card`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `rating`, `switch`, `separator`, `skeleton`, `spinner`, `stepper`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`, `scroll-area`, `hover-card`, `context-menu`, `bottom-nav`, `data-trend`, `otp-input`, `chart`, `checklist`, `sortable-list`, `navbar`, `resizable-panels`, `message-list`, `message-bubble`, `composer`, `attachment-preview`, `conversation-list`, `message-actions`, `emoji-picker`, `avatar-stack`, `group-avatar`, `code-block`, `timeline`, `file-upload`, `rich-text-editor`, `counter`, `time-picker`.
+`button`, `button-group`, `input`, `number-input`, `counter`, `otp-input`, `select`, `tabs`, `calendar`, `date-picker`, `time-picker`, `card`, `carousel`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `avatar-stack`, `group-avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `rating`, `switch`, `separator`, `skeleton`, `spinner`, `stepper`, `timeline`, `logo`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`, `scroll-area`, `hover-card`, `context-menu`, `bottom-nav`, `data-trend`, `chart`, `checklist`, `sortable-list`, `navbar`, `resizable-panels`, `message-list`, `message-bubble`, `composer`, `file-upload`, `attachment-preview`, `code-block`, `conversation-list`, `message-actions`, `emoji-picker`, `rich-text-editor`.
 
 The registry also ships `tokens` (the token stylesheet, installed to `styles/werewolf.css`) and a `utils` helper for class joining.
 
@@ -60,6 +60,23 @@ Full rules in [DESIGN.md](DESIGN.md).
 - **Also:** size, icon size, border width and focus ring, shadow, blur and opacity.
 
 Tokens are DTCG JSON in two layers (`tokens/seed.json` and `tokens/alias.json`), built to CSS variables, a Tailwind v4 theme, JSON, SwiftUI and Compose.
+
+## Native support
+
+Tokens already export to SwiftUI and Jetpack Compose, with the same roles as on the web:
+
+```bash
+npx werewolf-ui tokens build --platform ios --out exported-tokens
+npx werewolf-ui tokens build --platform android --out exported-tokens
+```
+
+The default `--platform web` writes CSS variables and the Tailwind v4 theme.
+
+SwiftUI and Jetpack Compose components, generated from the same JSON specs as the React ones, are in progress. The first set is Button, Switch, Input and Badge, targeting iOS 16 (Xcode 15) and Android (Jetpack Compose, minSdk 24). They are not installable through the CLI yet.
+
+## Pro
+
+Werewolf UI Pro adds page blocks, app templates, effects and motion built on this core. See the library at [werewolf-ui.dev/pro](https://www.werewolf-ui.dev/pro).
 
 ## Docs languages
 
@@ -99,15 +116,9 @@ CI does not run automatically. `npm install` sets `git config core.hooksPath .gi
 
 ## Roadmap
 
-Build waves from [docs/component-backlog.md](docs/component-backlog.md), checked against `main` at `85960ae`.
+The component backlog is in [docs/component-backlog.md](docs/component-backlog.md).
 
-| Wave | Theme | Status |
-| --- | --- | --- |
-| 1 | Foundation and mobile | NumberInput, Stepper, Rating, ScrollArea, HoverCard, ContextMenu, BottomNav and DatePicker `mode="range"` are on `main`; Sheet `swipeToDismiss` and ActionSheet are planned |
-| 2 | SaaS dashboard | DataTrend and Chart are on `main` (pending review); Navbar, ResizablePanels, Checklist and SortableList are built, pending review. FilterBar was removed on 2026-11-06 |
-| 3 | Checkout | Planned |
-| 4 | Chat | MessageList, MessageBubble, MessageActions, EmojiPicker, Composer, AttachmentPreview and ConversationList are built, pending review; CodeBlock, Timeline and agent components are planned |
-| 5 | Travel and booking | Planned |
+The registry already includes the foundation and mobile set, the dashboard pieces (DataTrend, Chart, Navbar, ResizablePanels, Checklist, SortableList) and the chat set (MessageList, MessageBubble, MessageActions, EmojiPicker, Composer, AttachmentPreview, ConversationList, CodeBlock, Timeline). Still planned: Sheet `swipeToDismiss` and ActionSheet, a checkout wave, and travel and booking.
 
 ## License
 

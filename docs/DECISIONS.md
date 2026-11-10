@@ -2015,3 +2015,11 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Below md, every page in `DocsShell` crops its content under the site header and the sidebar bar: docs pages, component pages and the components index, whose cards sit straight on the canvas. A fixed `bg-background-sunken` layer (`PanelCrop`) covers the header and that bar, so text scrolled past the content's top no longer shows blurred through the header glass. The content is its own stacking layer there (`isolate`), so nothing in it rises above that layer.
 - The docs page bar is square below md, the same as the panel, so content no longer shows in its rounded top corners. From md up it keeps `rounded-t-page`.
 - Only `DocsShell` pages get the crop: its panel opts in with `CanvasPanel belowBar`, and its index renders `PanelCrop` itself. Favorites, which has no sidebar bar, and pages outside `DocsShell` are unchanged, and desktop is unchanged.
+
+## 2026-11-10: Public README reads as a shipped product, not a pre-sale (pending review)
+
+- Joey asked (Werewolf-UI room, 2026-11-10) to drop pre-sale wording from the READMEs and write them as a real product, including native support, ahead of opening sales.
+- This repository's README drops the roadmap work-log notes (pending review, commit hashes), adds a short Pro section that links to https://www.werewolf-ui.dev/pro and does not mention prices, and adds a Native support section.
+- Native support wording matches main: token export to SwiftUI and Jetpack Compose is available through `npx werewolf-ui tokens build --platform ios` and `--platform android`. Generated native components (pilot: Button, Switch, Input and Badge) are in progress in this repository; `init --platform` and `add --platform` are not on main yet, so the README does not claim those commands.
+- No CLI version change. The werewolf-pro README is updated in a matching PR in that repository.
+
