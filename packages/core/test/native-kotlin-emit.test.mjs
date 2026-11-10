@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createNativeGenerator } from '../src/native/index.mjs';
 import { emitKotlin } from '../src/native/kotlin/emit.mjs';
 import { resolveSpec } from '../src/native/resolve.mjs';
+import { evaluate, propertyBlocks } from './helpers/native-source.mjs';
 
 const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const staticBox = readJson('./fixtures/native/static-box.json');
@@ -258,3 +259,71 @@ function errorOf(run) {
   }
   assert.fail('expected an error');
 }
+
+const catalog = JSON.parse(readFileSync(new URL('../data/manifest.json', import.meta.url), 'utf8'));
+const badgeSpec = catalog.items.find((item) => item.name === 'badge').spec;
+
+function emitBadge() {
+  const ir = resolveSpec(badgeSpec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  return { ir, file: emitKotlin(ir, { version: TEST_VERSION }) };
+}
+
+const HUES = {
+  default: 'Gray', accent: 'Accent', destructive: 'Danger', success: 'Success', warning: 'Warning', info: 'Info', outline: 'Gray',
+  red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', teal: 'Teal', blue: 'Blue', purple: 'Purple', pink: 'Pink',
+};
+
+test('badge: the shape is emitted, so the binding check covers every variant and size', () => {
+  const { ir, file } = emitBadge();
+  assert.equal(ir.combinations.length, 30);
+  assert.deepEqual(file.warnings, []);
+  assert.equal(file.path, 'android/WerewolfBadge.kt');
+  assert.equal(file.content.includes('werewolfHitArea'), false);
+  assert.equal(file.content.includes('androidx.compose.material'), false);
+  golden('WerewolfBadge.kt', file.content);
+});
+
+test('badge: 15 variants by 2 sizes keep their fill, text, border and dot color with or without the dot', () => {
+  const { file } = emitBadge();
+  const blocks = propertyBlocks(file.content, 'kotlin');
+  for (const variant of Object.keys(HUES)) {
+    for (const size of ['sm', 'md']) {
+      const selection = { variant, size };
+      assert.equal(evaluate(blocks.get('dot.background-color'), selection, 'default'), `t.color${HUES[variant]}`, `${variant} dot`);
+      assert.equal(evaluate(blocks.get('root.height'), selection, 'default'), size === 'sm' ? 't.sizeInlineSm' : 't.sizeInlineMd', `${variant} ${size} height`);
+      assert.equal(evaluate(blocks.get('root.padding-inline'), selection, 'default'), size === 'sm' ? 't.spacingXs' : 't.spacingSm', `${variant} ${size} padding`);
+      assert.equal(evaluate(blocks.get('dot.width'), selection, 'default'), 't.spacing2xs * 3', `${variant} ${size} dot width`);
+      assert.equal(evaluate(blocks.get('dot.height'), selection, 'default'), 't.spacing2xs * 3', `${variant} ${size} dot height`);
+    }
+    const fill = evaluate(blocks.get('root.background-color'), { variant, size: 'md' }, 'default');
+    if (variant === 'outline') assert.equal(fill, 'null');
+    else assert.match(fill, /^t\.color(Background\w+|AccentMuted)$/, variant);
+    const border = evaluate(blocks.get('root.border-color'), { variant, size: 'md' }, 'default');
+    assert.equal(border, variant === 'outline' ? 't.colorBorder' : 'null', `${variant} border`);
+  }
+  assert.equal(evaluate(blocks.get('root.color'), { variant: 'accent', size: 'md' }, 'default'), 't.colorTextOnMuted');
+  assert.equal(evaluate(blocks.get('icon.color'), { variant: 'accent', size: 'sm' }, 'default'), 't.colorIconAccent');
+  assert.equal(evaluate(blocks.get('root.border-width'), { variant: 'outline', size: 'sm' }, 'default'), 't.borderWidth');
+});
+
+test('badge: the dot is a circle only when dot is set, and the label is the trailing content slot', () => {
+  const { content } = emitBadge().file;
+  assert.match(content, /dot: Boolean = false/);
+  assert.match(content, /if \(dot\) \{\n\s+Box\(\n\s+modifier = Modifier\n\s+\.width\(dotWidth\)\n\s+\.height\(dotHeight\)\n\s+\.background\(dotBackgroundColor, dotShape\),/);
+  assert.match(content, /val dotShape = CircleShape/);
+  assert.match(content, /enum class WerewolfBadgeSize/);
+  assert.ok(content.indexOf('enum class WerewolfBadgeSize') < content.indexOf('enum class WerewolfBadgeVariant'));
+  assert.ok(content.indexOf('WerewolfBadgeVariant.Outline ->') < content.indexOf('WerewolfBadgeVariant.Destructive ->'));
+  assert.match(content, /icon: \(@Composable \(\) -> Unit\)\? = null/);
+  assert.match(content, /label: @Composable \(\) -> Unit,/);
+  assert.match(content, /if \(icon != null\)/);
+  assert.match(content, /LocalWerewolfContentColor provides iconColor/);
+  assert.match(content, /LocalWerewolfTextStyle provides rootTextStyle/);
+  assert.match(content, /LocalWerewolfFonts\.current\.textStyle\(\n\s+when \(rootFontFamily\) \{\n\s+t\.fontFamilySans -> WerewolfFontRole\.Sans\n\s+else -> WerewolfFontRole\.Mono\n\s+\},\n\s+rootFontSize,\n\s+rootFontWeight,\n\s+TextUnit\.Unspecified,/);
+  assert.ok(content.indexOf('LocalWerewolfTextStyle provides rootTextStyle') < content.indexOf('label()'));
+  assert.match(content, /\n\s+label\(\)/);
+  assert.doesNotMatch(content, /BasicText/);
+  assert.match(content, /rootBackgroundColor \?: Color\.Transparent/);
+  assert.match(content, /rootBorderColor \?: Color\.Transparent/);
+  assert.equal(emitBadge().file.content, content);
+});

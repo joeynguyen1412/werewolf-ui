@@ -18,6 +18,21 @@ export const platforms = {
     animation: /\.animation\(/,
     reduceMotionAnimation: /motion\.animation\(/,
   },
+  kotlin: {
+    syntax: 'kotlin',
+    tokenField: /^    val (\w+): /gm,
+    tokenBody: (source) => {
+      const at = source.indexOf('class WerewolfTokens');
+      return at < 0 ? source : source.slice(at);
+    },
+    reference: /\bt\.([A-Za-z][A-Za-z0-9]*)\b/g,
+    nilLiteral: 'null',
+    hitArea: '.werewolfHitArea()',
+    pressScale: 'rememberReduceMotion()',
+    forbiddenScale: /scale[XY] = (?!scale\b)/,
+    animation: /\btween\(/,
+    reduceMotionAnimation: /\breduced\b/,
+  },
 };
 
 export function registerPlatform(name, config) {
@@ -32,7 +47,123 @@ function platformConfig(platform) {
 
 const indentOf = (line) => line.length - line.trimStart().length;
 
+function codeOnly(line) {
+  let out = '';
+  let quote = false;
+  for (let index = 0; index < line.length; index += 1) {
+    const character = line[index];
+    if (!quote && character === '/' && line[index + 1] === '/') break;
+    if (character === '"' && line[index - 1] !== '\\') quote = !quote;
+    if (!quote) out += character;
+  }
+  return out;
+}
+
+function matchingClose(lines, openIndex) {
+  let depth = 0;
+  for (let index = openIndex; index < lines.length; index += 1) {
+    for (const character of codeOnly(lines[index])) {
+      if (character === '{') depth += 1;
+      else if (character === '}') {
+        depth -= 1;
+        if (depth === 0) return index;
+      }
+    }
+  }
+  throw new Error(`Unbalanced block: ${lines[openIndex].trim()}`);
+}
+
+function whenAxis(line) {
+  const named = /^val \w+(?:: [A-Za-z0-9?]+)? = when \((\w+)\) \{$/.exec(line);
+  if (named) return named[1];
+  const nested = /^when \((\w+)\) \{$/.exec(line);
+  return nested ? nested[1] : null;
+}
+
+function armRhs(line) {
+  const arrow = line.indexOf(' -> ');
+  if (arrow < 0) throw new Error(`Cannot read generated line: ${line}`);
+  return line.slice(arrow + 4);
+}
+
+function stripKotlinReturn(code) {
+  return code.replace(/^return@\w+ /, '');
+}
+
+function parseKotlinStates(lines) {
+  const branches = [];
+  let base;
+  for (let index = 0; index < lines.length; index += 1) {
+    const marker = MARKER.exec(lines[index].trim());
+    if (!marker || marker[1] !== 'state') continue;
+    const state = marker[2];
+    if (state === 'default') {
+      const next = lines[index + 1];
+      if (!next) throw new Error('State default has no expression.');
+      base = stripKotlinReturn(next.trim());
+      continue;
+    }
+    const condition = lines[index + 1]?.trim() ?? '';
+    if (!/^if \(.+\) \{$/.test(condition)) throw new Error(`State ${state} is not followed by a condition.`);
+    const code = lines[index + 2];
+    if (!code) throw new Error(`State ${state} has no expression.`);
+    branches.push({ state, code: stripKotlinReturn(code.trim()) });
+  }
+  if (base === undefined) throw new Error('State block has no default.');
+  return { type: 'states', branches, base };
+}
+
+function parseKotlinWhen(lines) {
+  const axis = whenAxis(lines[0].trim());
+  if (!axis) throw new Error(`Cannot read generated line: ${lines[0].trim()}`);
+  const close = matchingClose(lines, 0);
+  const inner = lines.slice(1, close);
+  const cases = [];
+  let index = 0;
+  while (index < inner.length) {
+    const marker = MARKER.exec(inner[index].trim());
+    if (!marker || marker[1] !== axis) {
+      index += 1;
+      continue;
+    }
+    const value = marker[2];
+    const arm = inner[index + 1];
+    if (!arm) throw new Error(`Variant ${value} has no arm.`);
+    const rhs = armRhs(arm.trim());
+    if (rhs === 'run {') {
+      const runLines = inner.slice(index + 1);
+      const runClose = matchingClose(runLines, 0);
+      cases.push({ value, node: parseKotlinStates(runLines.slice(1, runClose)) });
+      index += runClose + 2;
+      continue;
+    }
+    if (rhs.startsWith('when (')) {
+      const whenLines = [rhs, ...inner.slice(index + 2)];
+      const whenClose = matchingClose(whenLines, 0);
+      cases.push({ value, node: parseKotlinWhen(whenLines.slice(0, whenClose + 1)) });
+      index += whenClose + 2;
+      continue;
+    }
+    cases.push({ value, node: { type: 'return', code: rhs } });
+    index += 2;
+  }
+  return { type: 'switch', axis, cases };
+}
+
+function parseKotlinSequence(lines) {
+  const first = lines[0].trim();
+  if (whenAxis(first)) return parseKotlinWhen(lines);
+  if (/^val \w+(?:: [A-Za-z0-9?]+)? = run \{$/.test(first)) {
+    const close = matchingClose(lines, 0);
+    return parseKotlinStates(lines.slice(1, close));
+  }
+  const leaf = /^val \w+(?:: [A-Za-z0-9?]+)? = (.+)$/.exec(first);
+  if (leaf) return { type: 'return', code: leaf[1] };
+  throw new Error(`Cannot read generated line: ${first}`);
+}
+
 function parseSequence(lines, config) {
+  if (config.syntax === 'kotlin') return parseKotlinSequence(lines);
   const first = lines[0].trim();
   const returned = config.returnLine.exec(first);
   if (returned) return { type: 'return', code: returned[1] };
@@ -136,7 +267,8 @@ export function expressionReferences(expr, selection, platform) {
 
 export function expectedReferences(binding, selection, platform) {
   if (binding.expr) return expressionReferences(binding.expr, selection, platform);
-  return [tokenReference(binding.token, { platform })];
+  const type = binding.type ?? (String(binding.token).startsWith('duration-') ? 'duration' : undefined);
+  return [tokenReference(binding.token, { platform, type })];
 }
 
 export function boundReferences(ir, platform) {
@@ -148,6 +280,29 @@ export function boundReferences(ir, platform) {
     }
   }
   return bound;
+}
+
+function literalProblems(source) {
+  const problems = [];
+  const stripped = source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .split('\n')
+    .map((line) => line.replace(/\/\/.*$/, '').replace(/#available\([^)]*\)/g, ''))
+    .join('\n');
+  if (/#[0-9A-Fa-f]{3,8}\b/.test(stripped) || /Color\(\s*0x/i.test(stripped) || /\b0x[0-9A-Fa-f]{3,8}\b/.test(stripped)) {
+    problems.push('hardcoded color');
+  }
+  for (const line of stripped.split('\n')) {
+    for (const match of line.matchAll(/(?<![A-Za-z_.$\d])(\d+(?:\.\d+)?)(f)?\b/g)) {
+      const value = match[1];
+      if (value === '0' || value === '1') continue;
+      const before = line.slice(0, match.index).trimEnd();
+      const after = line.slice(match.index + match[0].length).trimStart();
+      if (/[*/+-]$/.test(before) || /^[*/+-]/.test(after)) continue;
+      problems.push(`unlisted number ${match[0]}`);
+    }
+  }
+  return problems;
 }
 
 export function checkOutputRules(source, ir, platform) {
@@ -162,5 +317,6 @@ export function checkOutputRules(source, ir, platform) {
   for (const line of source.split('\n')) {
     if (config.animation.test(line) && !config.reduceMotionAnimation.test(line)) problems.push(`animation without the reduce-motion helper: ${line.trim()}`);
   }
+  problems.push(...literalProblems(source));
   return problems;
 }

@@ -1,7 +1,12 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
 package dev.werewolfui.runtime
 
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -49,3 +54,16 @@ class WerewolfFonts(
 fun werewolfFontWeight(value: Float): FontWeight = FontWeight(value.toInt().coerceIn(1, 1000))
 
 val LocalWerewolfFonts = staticCompositionLocalOf { WerewolfFonts() }
+
+val LocalWerewolfTextStyle = compositionLocalOf { TextStyle.Default }
+
+@Composable
+fun WerewolfText(text: String, modifier: Modifier = Modifier) {
+    val color = LocalWerewolfContentColor.current
+    val style = LocalWerewolfTextStyle.current
+    BasicText(
+        text = text,
+        modifier = modifier,
+        style = if (color == Color.Unspecified) style else style.copy(color = color),
+    )
+}

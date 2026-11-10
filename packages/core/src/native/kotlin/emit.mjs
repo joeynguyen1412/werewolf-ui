@@ -42,7 +42,7 @@ const STATE_CONDITIONS = {
   'focus-visible': 'focusVisible',
 };
 const STATE_WEIGHT = { disabled: 0, pressed: 1, hover: 2, 'focus-visible': 3 };
-const SUPPORTED_KINDS = new Set(['box', 'text', 'slot']);
+const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape']);
 
 const ANY_TOKEN = new Proxy({}, {
   has: () => true,
@@ -249,18 +249,63 @@ function functionBody(model, use, warnings) {
     }
   }
   const provided = providedColor(model);
+  const textStyle = rootTextStyleLines(model, use);
+  lines.push(...textStyle);
   const tree = containerLines(model, use, warnings, animated, provided, needs);
+  const provides = [];
   if (provided) {
-    use('androidx.compose.runtime.CompositionLocalProvider');
     use('dev.werewolfui.runtime.LocalWerewolfContentColor');
     const color = animated.get(`${provided.part}\u0000color`) ?? value(provided.part, 'color');
-    lines.push(`CompositionLocalProvider(LocalWerewolfContentColor provides ${color}) {`);
-    for (const line of tree) lines.push(`${indent(1)}${line}`);
-    lines.push('}');
-  } else {
-    lines.push(...tree);
+    provides.push(`LocalWerewolfContentColor provides ${color}`);
   }
+  if (textStyle.length > 0) {
+    use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
+    provides.push('LocalWerewolfTextStyle provides rootTextStyle');
+  }
+  if (provides.length === 0) {
+    lines.push(...tree);
+    return lines;
+  }
+  use('androidx.compose.runtime.CompositionLocalProvider');
+  if (provides.length === 1) lines.push(`CompositionLocalProvider(${provides[0]}) {`);
+  else {
+    lines.push('CompositionLocalProvider(');
+    for (const item of provides) lines.push(`${indent(1)}${item},`);
+    lines.push(') {');
+  }
+  for (const line of tree) lines.push(`${indent(1)}${line}`);
+  lines.push('}');
   return lines;
+}
+
+function rootTextStyleLines(model, use) {
+  if (!has(model, 'root', 'font-size') || !has(model, 'root', 'font-weight')) return [];
+  use('dev.werewolfui.runtime.LocalWerewolfFonts');
+  use('dev.werewolfui.runtime.WerewolfFontRole');
+  use('androidx.compose.ui.unit.TextUnit');
+  const lineHeight = has(model, 'root', 'line-height') ? value('root', 'line-height') : 'TextUnit.Unspecified';
+  return [
+    'val rootTextStyle = LocalWerewolfFonts.current.textStyle(',
+    ...fontRoleLines(model, 'root').map((line) => `${indent(1)}${line}`),
+    `${indent(1)}${value('root', 'font-size')},`,
+    `${indent(1)}${value('root', 'font-weight')},`,
+    `${indent(1)}${lineHeight},`,
+    ')',
+  ];
+}
+
+function fontRoleLines(model, part) {
+  if (!has(model, part, 'font-family')) return ['WerewolfFontRole.Sans,'];
+  const family = value(part, 'font-family');
+  const token = codesFor(model, part, 'font-family').find((code) => code.startsWith('t.')) ?? 't.fontFamilySans';
+  const role = token === 't.fontFamilyMono' ? 'Mono' : 'Sans';
+  const other = role === 'Sans' ? 'Mono' : 'Sans';
+  return [
+    `when (${family}) {`,
+    `${indent(1)}${token} -> WerewolfFontRole.${role}`,
+    `${indent(1)}else -> WerewolfFontRole.${other}`,
+    '},',
+  ];
 }
 
 function propertyLines(model, group, use) {
@@ -338,17 +383,25 @@ function groupTree(model, group) {
     const values = new Set(entries.map((entry) => entry.selection[axis]));
     return values.size > 1 || model.ir.props?.[axis]?.type === 'enum';
   });
-  return buildTree(entries, axes);
+  return buildTree(entries, axes, model);
 }
 
-function buildTree(entries, axes) {
+function buildTree(entries, axes, model) {
   if (axes.length === 0) return stateNode(entries);
   const [axis, ...rest] = axes;
   const values = [];
   for (const entry of entries) {
     if (!values.includes(entry.selection[axis])) values.push(entry.selection[axis]);
   }
-  const cases = values.map((value) => ({ value, node: buildTree(entries.filter((entry) => entry.selection[axis] === value), rest) }));
+  const order = (model.ir.props?.[axis]?.values ?? []).map(String);
+  values.sort((left, right) => {
+    const leftRank = order.indexOf(String(left));
+    const rightRank = order.indexOf(String(right));
+    const leftScore = leftRank < 0 ? Number.MAX_SAFE_INTEGER : leftRank;
+    const rightScore = rightRank < 0 ? Number.MAX_SAFE_INTEGER : rightRank;
+    return leftScore - rightScore || String(left).localeCompare(String(right));
+  });
+  const cases = values.map((value) => ({ value, node: buildTree(entries.filter((entry) => entry.selection[axis] === value), rest, model) }));
   if (cases.length < 2) return { kind: 'switch', axis, cases };
   const same = cases.every((item) => JSON.stringify(item.node) === JSON.stringify(cases[0].node));
   return same ? cases[0].node : { kind: 'switch', axis, cases };
@@ -373,16 +426,20 @@ function treeHasNull(tree) {
 
 function shapeLines(model, use) {
   const parts = [];
+  const circles = circleParts(model);
   for (const group of model.groups) {
     if (['background-color', 'border-color', 'border-width', 'overlay', 'outline-color'].includes(group.property) && !parts.includes(group.part)) {
       parts.push(group.part);
     }
   }
+  for (const part of circles) {
+    if (!parts.includes(part)) parts.push(part);
+  }
   const lines = [];
   for (const part of parts) {
     const codes = codesFor(model, part, 'border-radius');
     const name = `${camel(part)}Shape`;
-    if (codes.length > 0 && codes.every((code) => code === 't.radiusFull')) {
+    if (circles.has(part) || (codes.length > 0 && codes.every((code) => code === 't.radiusFull'))) {
       use('androidx.compose.foundation.shape.CircleShape');
       lines.push(`val ${name} = CircleShape`);
     } else if (codes.length > 0) {
@@ -470,12 +527,16 @@ function modifierLines(model, use, animated, needs) {
   const shape = `${camel('root')}Shape`;
   if (has(model, 'root', 'background-color')) {
     use('androidx.compose.foundation.background');
-    const color = animated.get('root\u0000background-color') ?? value('root', 'background-color');
+    const color = paint(model, 'root', 'background-color', animated);
+    if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
     add(`background(${color}, ${shape})`);
   }
   if (has(model, 'root', 'border-width') && has(model, 'root', 'border-color')) {
     use('androidx.compose.foundation.border');
-    add(`border(${value('root', 'border-width')}, ${value('root', 'border-color')}, ${shape})`);
+    const width = paint(model, 'root', 'border-width', animated);
+    const color = paint(model, 'root', 'border-color', animated);
+    if (width.includes('Color.') || color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
+    add(`border(${width}, ${color}, ${shape})`);
   }
   if (has(model, 'root', 'opacity')) {
     use('androidx.compose.ui.draw.alpha');
@@ -516,10 +577,12 @@ function childLines(node, model, use, warnings, animated, provided) {
     return [];
   }
   const inner = node.kind === 'slot'
-    ? slotLines(node)
+    ? slotLines(node, model, use)
     : node.kind === 'text'
       ? textLines(node, model, use, animated, provided)
-      : nestedBox(part, warnings);
+      : node.kind === 'shape'
+        ? shapeNodeLines(node, model, use)
+        : nestedBox(part, warnings);
   if (!node.when) return inner;
   const lines = [`if (${whenTest(node.when, model)}) {`];
   for (const line of inner) lines.push(`${indent(1)}${line}`);
@@ -531,7 +594,11 @@ function textLines(node, model, use, animated, provided) {
   const part = node.part ?? node.slot ?? 'label';
   const slot = node.slot;
   const prop = slot && model.ir.props?.[slot];
-  if (prop?.type === 'node') return [`${slot}?.invoke()`];
+  const contentSlot = slot ? model.ir.slots?.[slot] : undefined;
+  if (prop?.type === 'node' || contentSlot) {
+    if (contentSlot?.required === true || prop?.required === true) return [`${slot}()`];
+    return [`${slot}?.invoke()`];
+  }
   use('androidx.compose.foundation.text.BasicText');
   use('androidx.compose.ui.text.TextStyle');
   const text = prop?.type === 'string' ? slot : part;
@@ -571,8 +638,70 @@ function textLines(node, model, use, animated, provided) {
   return lines;
 }
 
-function slotLines(node) {
-  return [`${node.slot}?.invoke()`];
+function slotLines(node, model, use) {
+  const slot = node.slot;
+  const part = node.part ?? slot;
+  const width = has(model, part, 'width');
+  const height = has(model, part, 'height');
+  const colored = has(model, part, 'color');
+  const invoke = model.ir.slots?.[slot]?.required === true || model.ir.props?.[slot]?.required === true ? `${slot}()` : `${slot}?.invoke()`;
+  let body = [invoke];
+  if (width || height || colored) {
+    use('androidx.compose.foundation.layout.Box');
+    use('androidx.compose.ui.Modifier');
+    const chain = [];
+    if (width) {
+      use('androidx.compose.foundation.layout.width');
+      chain.push(`.width(${value(part, 'width')})`);
+    }
+    if (height) {
+      use('androidx.compose.foundation.layout.height');
+      chain.push(`.height(${value(part, 'height')})`);
+    }
+    body = ['Box('];
+    if (chain.length > 0) {
+      body.push(`${indent(1)}modifier = Modifier`);
+      chain.forEach((item, index) => body.push(`${indent(2)}${item}${index === chain.length - 1 ? ',' : ''}`));
+    }
+    body.push(') {');
+    if (colored) {
+      use('androidx.compose.runtime.CompositionLocalProvider');
+      use('dev.werewolfui.runtime.LocalWerewolfContentColor');
+      body.push(`${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${paint(model, part, 'color')}) {`);
+      body.push(`${indent(2)}${slot}()`);
+      body.push(`${indent(1)}}`);
+    } else {
+      body.push(`${indent(1)}${invoke}`);
+    }
+    body.push('}');
+  }
+  if (contentIsOptional(model, slot) && !node.when) {
+    return [`if (${slot} != null) {`, ...body.map((line) => `${indent(1)}${line}`), '}'];
+  }
+  return body;
+}
+
+function shapeNodeLines(node, model, use) {
+  const part = node.part ?? 'shape';
+  use('androidx.compose.foundation.layout.Box');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.foundation.background');
+  const chain = [];
+  if (has(model, part, 'width')) {
+    use('androidx.compose.foundation.layout.width');
+    chain.push(`.width(${value(part, 'width')})`);
+  }
+  if (has(model, part, 'height')) {
+    use('androidx.compose.foundation.layout.height');
+    chain.push(`.height(${value(part, 'height')})`);
+  }
+  const color = has(model, part, 'background-color') ? paint(model, part, 'background-color') : 'Color.Transparent';
+  if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
+  chain.push(`.background(${color}, ${camel(part)}Shape)`);
+  const lines = ['Box(', `${indent(1)}modifier = Modifier`];
+  chain.forEach((item, index) => lines.push(`${indent(2)}${item}${index === chain.length - 1 ? ',' : ''}`));
+  lines.push(')');
+  return lines;
 }
 
 function nestedBox(part, warnings) {
@@ -586,45 +715,67 @@ function parameterLines(model, use) {
   const slots = [];
   let trailing = null;
   const props = model.ir.props ?? {};
-  if (!props.disabled && model.states.has('disabled')) optional.push('enabled: Boolean = true');
+  if (!props.disabled && model.states.has('disabled')) optional.push({ name: 'enabled', line: 'enabled: Boolean = true' });
   for (const [prop, definition] of Object.entries(props)) {
     const mapped = kotlinProp(prop);
     if (definition.type === 'function') {
-      required.push(`${mapped}: () -> Unit`);
+      required.push({ name: mapped, function: true, line: `${mapped}: () -> Unit` });
       continue;
     }
     if (definition.type === 'node') {
       use('androidx.compose.runtime.Composable');
-      if (definition.required) trailing = `${prop}: @Composable () -> Unit`;
-      else slots.push(`${prop}: (@Composable () -> Unit)? = null`);
+      if (definition.required) trailing = { name: prop, line: `${prop}: @Composable () -> Unit` };
+      else slots.push({ name: prop, line: `${prop}: (@Composable () -> Unit)? = null` });
       continue;
     }
     if (prop === 'disabled' || mapped?.parameter === 'enabled') {
-      optional.push(`enabled: Boolean = ${definition.default === true ? 'false' : 'true'}`);
+      optional.push({ name: 'enabled', line: `enabled: Boolean = ${definition.default === true ? 'false' : 'true'}` });
       continue;
     }
     if (definition.type === 'enum') {
       const type = `${model.typeName}${pascal(prop)}`;
       const fallback = definition.default ?? definition.values[0];
-      optional.push(`${prop}: ${type} = ${type}.${kotlinEnumCase(String(fallback))}`);
+      optional.push({ name: prop, line: `${prop}: ${type} = ${type}.${kotlinEnumCase(String(fallback))}` });
       continue;
     }
     if (definition.type === 'boolean') {
-      optional.push(`${prop}: Boolean = ${definition.default === true ? 'true' : 'false'}`);
+      optional.push({ name: prop, line: `${prop}: Boolean = ${definition.default === true ? 'true' : 'false'}` });
       continue;
     }
     if (definition.type === 'string') {
-      if (definition.default === undefined) required.push(`${prop}: String`);
-      else optional.push(`${prop}: String = ${JSON.stringify(definition.default)}`);
+      if (definition.default === undefined) required.push({ name: prop, function: false, line: `${prop}: String` });
+      else optional.push({ name: prop, line: `${prop}: String = ${JSON.stringify(definition.default)}` });
     }
   }
-  return [...required, 'modifier: Modifier = Modifier', ...optional, ...slots, ...(trailing ? [trailing] : [])].map((line) => `${line},`);
+  for (const [slot, definition] of Object.entries(model.ir.slots ?? {})) {
+    if (props[slot]) continue;
+    use('androidx.compose.runtime.Composable');
+    if (definition?.required === true) {
+      if (!trailing) trailing = { name: slot, line: `${slot}: @Composable () -> Unit` };
+      else slots.push({ name: slot, line: `${slot}: @Composable () -> Unit` });
+    } else {
+      slots.push({ name: slot, line: `${slot}: (@Composable () -> Unit)? = null` });
+    }
+  }
+  const byName = (left, right) => left.name.localeCompare(right.name);
+  required.sort((left, right) => Number(Boolean(right.function)) - Number(Boolean(left.function)) || byName(left, right));
+  optional.sort(byName);
+  slots.sort(byName);
+  const lines = [
+    ...required.map((item) => item.line),
+    'modifier: Modifier = Modifier',
+    ...optional.map((item) => item.line),
+    ...slots.map((item) => item.line),
+    ...(trailing ? [trailing.line] : []),
+  ];
+  return lines.map((line) => `${line},`);
 }
 
 function enumLines(model) {
   const lines = [];
-  for (const [prop, definition] of Object.entries(model.ir.props ?? {})) {
-    if (definition.type !== 'enum') continue;
+  const enums = Object.entries(model.ir.props ?? {}).filter(([, definition]) => definition.type === 'enum');
+  enums.sort(([left], [right]) => left.localeCompare(right));
+  for (const [prop, definition] of enums) {
     if (lines.length > 0) lines.push('');
     lines.push(`enum class ${model.typeName}${pascal(prop)} {`);
     for (const enumValue of definition.values) lines.push(`${indent(1)}${kotlinEnumCase(enumValue)},`);
@@ -675,6 +826,31 @@ function providedColor(model) {
 
 function has(model, part, property) {
   return model.groups.some((group) => group.part === part && group.property === property);
+}
+
+function paint(model, part, property, animated = new Map()) {
+  const raw = animated.get(`${part}\u0000${property}`) ?? value(part, property);
+  const group = model.groups.find((candidate) => candidate.part === part && candidate.property === property);
+  if (!group || !treeHasNull(groupTree(model, group))) return raw;
+  return `${raw} ?: Color.Transparent`;
+}
+
+function circleParts(model) {
+  const names = new Set();
+  const visit = (node) => {
+    if (!node) return;
+    if (node.kind === 'shape' && node.shape === 'circle' && node.part) names.add(node.part);
+    for (const child of node.children ?? []) visit(child);
+  };
+  visit(model.ir.structure?.root);
+  return names;
+}
+
+function contentIsOptional(model, slot) {
+  const content = model.ir.slots?.[slot];
+  if (content) return content.required !== true;
+  const prop = model.ir.props?.[slot];
+  return prop?.type === 'node' && prop.required !== true;
 }
 
 function codesFor(model, part, property) {
