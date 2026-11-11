@@ -4,7 +4,7 @@ Beta. The CLI is published on npm as `werewolf-ui@0.1.0-beta.1` (dist tags `late
 
 | Command | Purpose | Reads a consumer project | Writes files |
 | --- | --- | --- | --- |
-| `init` | Seed, generated token CSS, theme import and agent rules | Yes | Yes, staged with rollback |
+| `init` | Seed, generated token CSS, theme import and agent rules. `--platform ios` or `android` writes native tokens and the runtime | Yes | Yes, staged with rollback |
 | `add <name...>` | Component source and its dependencies, from the bundled catalog or a remote registry | Yes, initialized | Yes, staged with rollback; runs the package manager |
 | `login [registry]` | Sign in to a remote registry in the browser and save its key | Reads `werewolf.json` if present | The key file in the user config folder; adds the registry to `werewolf.json` |
 | `logout [namespace]` | Remove a saved key and revoke it at the registry | No | The key file only |
@@ -60,6 +60,8 @@ A failure keeps the same five keys, with `ok: false`, `data: null` and at least 
 npx werewolf-ui init --yes --json
 npx werewolf-ui init --cwd ./apps/web --package-manager pnpm --yes --json
 npx werewolf-ui init --agent claude,copilot --yes --json
+npx werewolf-ui init --platform ios --yes --json
+npx werewolf-ui init --platform android --yes --json
 ```
 
 | Option | Value |
@@ -71,13 +73,22 @@ npx werewolf-ui init --agent claude,copilot --yes --json
 | `--package-manager` | `npm`, `pnpm`, `yarn` or `bun`. Required when there is no lockfile and no `packageManager` field, or when they disagree. |
 | `--color-mode` | `light`, `dark` or `system`: which mode sits on `:root`. Both modes are always installed. Default: the mode the app shows today (a class or `data-theme` on `<html>`, a theme provider's `forcedTheme` or `defaultTheme`, `<meta name="color-scheme">`, `color-scheme` on `:root` or `html`, or a `prefers-color-scheme` media query), else `light`. A `werewolf.json` from before color modes keeps `dark`. Other values return `WW_ARGUMENT`, exit 2. From `0.1.0-beta.1`; `0.1.0-beta.0` always puts dark on `:root`. |
 | `--agent` | Coding agents to write rules for: `claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` (AGENTS.md only) or `all`. Comma list or repeated. Default: `cursor` plus every agent detected from the environment or project files. Unknown ids return `WW_PROJECT_CONFIG`, exit 2. |
+| `--platform` | `ios` or `android`. Without it, init stays the web init above. `--platform web` is that same web init. Any other value returns `WW_PLATFORM`, exit 2, before the project is read. |
+| `--project` | One Xcode project path when the selected directory contains several. iOS only. |
+| `--module` | Gradle app module path. Android only. A library module and a multi-module root both accept it. `--cwd` on the app module's own directory works too. |
 | `--overwrite` | Exact generated path to replace after review. Repeatable. |
 
 Creates `werewolf.json` and the default seed only if absent; an existing valid seed is never rewritten. Writes the generated stylesheet, one theme import after the styling import, `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md`, the selected agents' rule files (default `.cursor/rules/werewolf.mdc`; see [packages/cli/README.md](../packages/cli/README.md) for the per-agent list) and the ownership record `.werewolf/managed.json`. `--json` adds `data.agents` with the selection source (`flag`, `env`, `marker` or `default`). A repeat run with no changes writes nothing.
 
+`--platform ios` or `--platform android` uses the native project markers instead of `package.json`. It writes `werewolf.json` (or adds `platforms` and `native` to an existing web config), the seed when it is absent, the token files and the runtime. An existing web config keeps its fields, including `registries`, and gains the native section. A repeat run writes nothing. The same write plan, ownership record, `--overwrite` and `--yes` rules apply: edited token or runtime files conflict until their exact path is passed to `--overwrite`, and `--yes` does not authorize that. `--json` lists every planned file in `data.files` with `path`, `action` and `platform`.
+
+The configured folder is `native.ios.directory` or `native.android.directory`. The first run uses `Sources/Generated` on iOS. On Android it uses `native.android.package` when that is already set, otherwise the `namespace` in the app module's build script, otherwise `package` in `src/main/AndroidManifest.xml`, otherwise `dev.werewolfui`, and the folder `src/main/kotlin/<package>`. A later run keeps the directory and package stored in `werewolf.json`. Token files go in `Tokens` or `tokens`, and the runtime in `Runtime` or `runtime`, under that folder. Kotlin packages are `<package>.tokens` and `<package>.runtime`. No package-manager process runs.
+
+When neither a Geist nor a JetBrains Mono font file is in the project, init prints how to add them (Xcode target or Swift package resources, and `res/font` on Android) and the SIL Open Font License, Version 1.1. It never adds font files. A mention of the names in other files is not a font file. Finding either family is enough to skip the notice.
+
 `--json` adds `data.colorMode`: `value`, `source` (`flag`, `config`, `legacy`, `detected` or `default`) and, when detected, `decidedBy` and every `evidence` signal with its file and line. A hint repeats it in words. `system` puts light on `:root` and dark under `@media (prefers-color-scheme: dark)` unless the root sets `data-theme="light"`; `data-theme` switches any subtree in every mode. To change the mode later, run `theme --color-mode`: init reports a conflict when `--color-mode` differs from a stored `colorMode`. From `0.1.0-beta.1`; `0.1.0-beta.0` returns no `data.colorMode`.
 
-Before writing, init checks every project requirement in one run: Node.js 20 or newer, an app `package.json` that is not a workspace root, at most one of Next.js and Vite, a lockfile or `packageManager` field, React 19 and Tailwind CSS 4 declared and installed, one app stylesheet with exactly one unconditional `@import "tailwindcss";`, and a compiler `paths` alias in `tsconfig.json` or `jsconfig.json`. One unmet requirement returns its own code. Several return one `WW_PROJECT_REQUIREMENTS` diagnostic that lists them all, with each code and message in `details.failures`. A check that needs a failed input is skipped until that input is fixed: an invalid `werewolf.json` or `components.json` skips the lockfile, stylesheet and alias checks, and the stylesheet import is read only once one stylesheet is found.
+Before writing, web init checks every project requirement in one run: Node.js 20 or newer, an app `package.json` that is not a workspace root, at most one of Next.js and Vite, a lockfile or `packageManager` field, React 19 and Tailwind CSS 4 declared and installed, one app stylesheet with exactly one unconditional `@import "tailwindcss";`, and a compiler `paths` alias in `tsconfig.json` or `jsconfig.json`. One unmet requirement returns its own code. Several return one `WW_PROJECT_REQUIREMENTS` diagnostic that lists them all, with each code and message in `details.failures`. A check that needs a failed input is skipped until that input is fixed: an invalid `werewolf.json` or `components.json` skips the lockfile, stylesheet and alias checks, and the stylesheet import is read only once one stylesheet is found.
 
 ### add
 
