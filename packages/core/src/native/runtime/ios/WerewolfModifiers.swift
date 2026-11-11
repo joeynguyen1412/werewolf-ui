@@ -30,13 +30,15 @@ private struct WerewolfOverlayModifier<S: Shape>: ViewModifier {
 private struct WerewolfFocusRingModifier<S: InsettableShape>: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
     let shape: S
+    let color: Color?
     let visible: Bool
 
     func body(content: Content) -> some View {
-        content.overlay(
+        let stroke = visible ? (color ?? theme.colorFocusRing) : Color.clear
+        return content.overlay(
             shape
                 .inset(by: -(theme.outlineOffsetFocusRing + theme.outlineWidthFocusRing / 2))
-                .stroke(visible ? theme.colorFocusRing : Color.clear, lineWidth: theme.outlineWidthFocusRing)
+                .stroke(stroke, lineWidth: theme.outlineWidthFocusRing)
                 .allowsHitTesting(false)
         )
     }
@@ -70,7 +72,11 @@ extension View {
     }
 
     public func werewolfFocusRing<S: InsettableShape>(_ visible: Bool, in shape: S) -> some View {
-        modifier(WerewolfFocusRingModifier(shape: shape, visible: visible))
+        modifier(WerewolfFocusRingModifier(shape: shape, color: nil, visible: visible))
+    }
+
+    public func werewolfFocusRing<S: InsettableShape>(_ color: Color?, in shape: S) -> some View {
+        modifier(WerewolfFocusRingModifier(shape: shape, color: color, visible: color != nil))
     }
 
     public func werewolfHitArea() -> some View {

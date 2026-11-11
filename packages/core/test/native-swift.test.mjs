@@ -459,10 +459,10 @@ struct InputUsage: View {
     var body: some View {
         VStack {
             WerewolfInput(value: name, onValueChange: { name = $0 }, placeholder: "Name")
-            WerewolfInput(value: query, onValueChange: { query = $0 }, placeholder: "Search", leadingIcon: AnyView(Image(systemName: "magnifyingglass")), clearable: true)
+            WerewolfInput(value: query, onValueChange: { query = $0 }, placeholder: "Search", leadingIcon: Image(systemName: "magnifyingglass"), clearable: true)
             WerewolfInput(value: password, onValueChange: { password = $0 }, placeholder: "Password", secure: true, showPasswordToggle: true)
             WerewolfInput(value: email, onValueChange: { email = $0 }, placeholder: "you@example.com", keyboard: .email)
-            WerewolfInput(value: "wolf_sk_4f9a", readOnly: true, trailingIcon: AnyView(Image(systemName: "lock")))
+            WerewolfInput(value: "wolf_sk_4f9a", readOnly: true, trailingIcon: Image(systemName: "lock"))
             WerewolfInput(value: "Personal").disabled(true)
         }
     }

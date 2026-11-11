@@ -68,7 +68,7 @@ import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
-enum class WerewolfInputKeyboard {
+enum class WerewolfKeyboard {
     Default,
     Email,
     Number,
@@ -93,7 +93,7 @@ fun WerewolfInput(
     clearLabel: String = "Clear",
     enabled: Boolean = true,
     invalid: Boolean = false,
-    keyboard: WerewolfInputKeyboard = WerewolfInputKeyboard.Default,
+    keyboard: WerewolfKeyboard = WerewolfKeyboard.Default,
     loading: Boolean = false,
     loadingLabel: String = "Loading",
     onClear: () -> Unit = {},
@@ -388,7 +388,7 @@ fun WerewolfInput(
                 .border(groupBorderWidth, groupBorderColor, groupShape)
                 .werewolfShadow(groupBoxShadow)
                 .werewolfFocusRing(
-                    groupRingColor != null,
+                    groupRingColor,
                     groupShape,
                 ),
             horizontalArrangement = Arrangement.Start,
@@ -401,12 +401,9 @@ fun WerewolfInput(
                         .background(animatedAddonBackgroundColor, addonShape)
                         .padding(start = addonPaddingInline, end = addonPaddingInline)
                         .drawBehind {
-                            val leading = addonBorderInlineStartWidth.toPx()
                             val trailing = addonBorderInlineEndWidth.toPx()
-                            val left = if (layoutDirection == LayoutDirection.Rtl) trailing else leading
-                            val right = if (layoutDirection == LayoutDirection.Rtl) leading else trailing
-                            if (left > 0f) drawRect(addonBorderColor, size = Size(left, size.height))
-                            if (right > 0f) drawRect(addonBorderColor, topLeft = Offset(size.width - right, 0f), size = Size(right, size.height))
+                            val trailingAtEnd = layoutDirection != LayoutDirection.Rtl
+                            if (trailing > 0f) drawRect(addonBorderColor, topLeft = Offset(if (trailingAtEnd) size.width - trailing else 0f, 0f), size = Size(trailing, size.height))
                         },
                 ) {
                     CompositionLocalProvider(
@@ -436,11 +433,11 @@ fun WerewolfInput(
                 }
                 val obscured = secure && !passwordShown
                 val keyboardType = when (keyboard) {
-                    WerewolfInputKeyboard.Default -> KeyboardType.Text
-                    WerewolfInputKeyboard.Email -> KeyboardType.Email
-                    WerewolfInputKeyboard.Number -> KeyboardType.Number
-                    WerewolfInputKeyboard.Phone -> KeyboardType.Phone
-                    WerewolfInputKeyboard.Url -> KeyboardType.Uri
+                    WerewolfKeyboard.Default -> KeyboardType.Text
+                    WerewolfKeyboard.Email -> KeyboardType.Email
+                    WerewolfKeyboard.Number -> KeyboardType.Decimal
+                    WerewolfKeyboard.Phone -> KeyboardType.Phone
+                    WerewolfKeyboard.Url -> KeyboardType.Uri
                 }
                 val fieldStyle = TextStyle(
                     color = animatedRootColor,
@@ -546,11 +543,8 @@ fun WerewolfInput(
                         .padding(start = addonPaddingInline, end = addonPaddingInline)
                         .drawBehind {
                             val leading = addonBorderInlineStartWidth.toPx()
-                            val trailing = addonBorderInlineEndWidth.toPx()
-                            val left = if (layoutDirection == LayoutDirection.Rtl) trailing else leading
-                            val right = if (layoutDirection == LayoutDirection.Rtl) leading else trailing
-                            if (left > 0f) drawRect(addonBorderColor, size = Size(left, size.height))
-                            if (right > 0f) drawRect(addonBorderColor, topLeft = Offset(size.width - right, 0f), size = Size(right, size.height))
+                            val leadingAtStart = layoutDirection != LayoutDirection.Rtl
+                            if (leading > 0f) drawRect(addonBorderColor, topLeft = Offset(if (leadingAtStart) 0f else size.width - leading, 0f), size = Size(leading, size.height))
                         },
                 ) {
                     CompositionLocalProvider(

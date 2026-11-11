@@ -1,7 +1,7 @@
 // Generated file, must not be edited by hand. Source: components/input.spec.json (werewolf-ui 0.0.0-test).
 import SwiftUI
 
-public enum WerewolfInputKeyboard {
+public enum WerewolfKeyboard {
     case `default`
     case email
     case number
@@ -20,7 +20,7 @@ public struct WerewolfInput: View {
     private let clearLabel: String
     private let clearable: Bool
     private let invalid: Bool
-    private let keyboard: WerewolfInputKeyboard
+    private let keyboard: WerewolfKeyboard
     private let leadingIcon: AnyView?
     private let leadingText: AnyView?
     private let loading: Bool
@@ -37,33 +37,37 @@ public struct WerewolfInput: View {
     private let trailingText: AnyView?
     private let value: String
 
-    public init(
+    public struct WerewolfAbsentSlot: View {
+        public var body: some View { EmptyView() }
+    }
+
+    public init<LeadingIconSlot: View, LeadingTextSlot: View, TrailingIconSlot: View, TrailingTextSlot: View>(
         value: String = "",
         onValueChange: @escaping (String) -> Void = { _ in },
         placeholder: String = "",
-        keyboard: WerewolfInputKeyboard = .default,
-        leadingIcon: AnyView? = nil,
+        keyboard: WerewolfKeyboard = .default,
+        leadingIcon: LeadingIconSlot? = nil as WerewolfAbsentSlot?,
         clearable: Bool = false,
         secure: Bool = false,
         showPasswordToggle: Bool = false,
         clearLabel: String = "Clear",
         invalid: Bool = false,
-        leadingText: AnyView? = nil,
+        leadingText: LeadingTextSlot? = nil as WerewolfAbsentSlot?,
         loading: Bool = false,
         loadingLabel: String = "Loading",
         onClear: @escaping () -> Void = {},
         readOnly: Bool = false,
         showPasswordLabel: String = "Show password",
         size: WerewolfInputSize = .md,
-        trailingIcon: AnyView? = nil,
-        trailingText: AnyView? = nil
+        trailingIcon: TrailingIconSlot? = nil as WerewolfAbsentSlot?,
+        trailingText: TrailingTextSlot? = nil as WerewolfAbsentSlot?
     ) {
         self.clearLabel = clearLabel
         self.clearable = clearable
         self.invalid = invalid
         self.keyboard = keyboard
-        self.leadingIcon = leadingIcon
-        self.leadingText = leadingText
+        self.leadingIcon = leadingIcon.map { AnyView($0) }
+        self.leadingText = leadingText.map { AnyView($0) }
         self.loading = loading
         self.loadingLabel = loadingLabel
         self.onClear = onClear
@@ -74,8 +78,8 @@ public struct WerewolfInput: View {
         self.showPasswordLabel = showPasswordLabel
         self.showPasswordToggle = showPasswordToggle
         self.size = size
-        self.trailingIcon = trailingIcon
-        self.trailingText = trailingText
+        self.trailingIcon = trailingIcon.map { AnyView($0) }
+        self.trailingText = trailingText.map { AnyView($0) }
         self.value = value
     }
 
@@ -96,7 +100,7 @@ private struct WerewolfInputRendering: View {
     let clearLabel: String
     let clearable: Bool
     let invalid: Bool
-    let keyboard: WerewolfInputKeyboard
+    let keyboard: WerewolfKeyboard
     let leadingIcon: AnyView?
     let leadingText: AnyView?
     let loading: Bool
@@ -127,7 +131,7 @@ private struct WerewolfInputRendering: View {
         .clipShape(groupShape)
         .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
         .applying(groupBoxShadow) { $0.applyingShadows($1) }
-        .werewolfFocusRing(groupRingColor != nil, in: groupShape)
+        .werewolfFocusRing(groupRingColor, in: groupShape)
         .onHover { isHovered = $0 }
         .animation(groupTransitionTimingFunction.flatMap { easing in groupTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -517,7 +521,6 @@ private struct WerewolfInputRendering: View {
                 .applying(addonPaddingInline) { $0.padding(.horizontal, $1) }
                 .background(addonShape.fill(addonBackgroundColor ?? .clear))
                 .overlay(addonShape.strokeBorder(addonBorderColor ?? .clear, lineWidth: 0))
-                .overlay(alignment: .leading) { Rectangle().fill(addonBorderColor ?? .clear).frame(width: addonBorderInlineStartWidth ?? 0) }
                 .overlay(alignment: .trailing) { Rectangle().fill(addonBorderColor ?? .clear).frame(width: addonBorderInlineEndWidth ?? 0) }
         }
     }
@@ -593,7 +596,6 @@ private struct WerewolfInputRendering: View {
                 .background(addonShape.fill(addonBackgroundColor ?? .clear))
                 .overlay(addonShape.strokeBorder(addonBorderColor ?? .clear, lineWidth: 0))
                 .overlay(alignment: .leading) { Rectangle().fill(addonBorderColor ?? .clear).frame(width: addonBorderInlineStartWidth ?? 0) }
-                .overlay(alignment: .trailing) { Rectangle().fill(addonBorderColor ?? .clear).frame(width: addonBorderInlineEndWidth ?? 0) }
         }
     }
 
@@ -624,14 +626,17 @@ private struct WerewolfInputRendering: View {
     }
 
     private var fieldText: Binding<String> {
-        Binding(get: { value }, set: { if !readOnly { onValueChange($0) } })
+        if readOnly {
+            return .constant(value)
+        }
+        return Binding(get: { value }, set: { onValueChange($0) })
     }
 
     private var fieldKeyboard: UIKeyboardType {
         switch keyboard {
             case .default: return .default
             case .email: return .emailAddress
-            case .number: return .numberPad
+            case .number: return .decimalPad
             case .phone: return .phonePad
             case .url: return .URL
         }

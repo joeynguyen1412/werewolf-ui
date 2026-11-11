@@ -673,7 +673,7 @@ function addonRowLines(model, use, warnings, animated, provided, root, chain, sp
   return lines;
 }
 
-function modifierLines(model, use, animated, needs, part = 'root', interactive = true) {
+function modifierLines(model, use, animated, needs, part = 'root', interactive = true, edges = null) {
   const lines = [];
   const add = (text) => lines.push(text.startsWith('.') ? text : `.${text}`);
   const a11y = model.ir.a11y ?? {};
@@ -815,30 +815,38 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     const overlay = value(part, 'overlay');
     add(`werewolfOverlay(${overlay} ?: Color.Transparent, ${shape}, ${overlay} != null)`);
   }
-  if (has(model, part, 'border-inline-start-width') || has(model, part, 'border-inline-end-width')) {
+  const drawStart = (edges === null || edges === 'start') && has(model, part, 'border-inline-start-width');
+  const drawEnd = (edges === null || edges === 'end') && has(model, part, 'border-inline-end-width');
+  if (drawStart || drawEnd) {
     use('androidx.compose.ui.draw.drawBehind');
     use('androidx.compose.ui.geometry.Offset');
     use('androidx.compose.ui.geometry.Size');
     use('androidx.compose.ui.unit.LayoutDirection');
     use('androidx.compose.ui.graphics.Color');
-    const start = has(model, part, 'border-inline-start-width') ? value(part, 'border-inline-start-width') : '0.dp';
-    const end = has(model, part, 'border-inline-end-width') ? value(part, 'border-inline-end-width') : '0.dp';
-    if (start === '0.dp' || end === '0.dp') use('androidx.compose.ui.unit.dp');
     const color = has(model, part, 'border-color') ? paint(model, part, 'border-color', animated) : 'Color.Transparent';
     add('drawBehind {');
-    lines.push(`${indent(1)}val leading = ${start}.toPx()`);
-    lines.push(`${indent(1)}val trailing = ${end}.toPx()`);
-    lines.push(`${indent(1)}val left = if (layoutDirection == LayoutDirection.Rtl) trailing else leading`);
-    lines.push(`${indent(1)}val right = if (layoutDirection == LayoutDirection.Rtl) leading else trailing`);
-    lines.push(`${indent(1)}if (left > 0f) drawRect(${color}, size = Size(left, size.height))`);
-    lines.push(`${indent(1)}if (right > 0f) drawRect(${color}, topLeft = Offset(size.width - right, 0f), size = Size(right, size.height))`);
+    if (drawStart) {
+      lines.push(`${indent(1)}val leading = ${value(part, 'border-inline-start-width')}.toPx()`);
+      lines.push(`${indent(1)}val leadingAtStart = layoutDirection != LayoutDirection.Rtl`);
+      lines.push(`${indent(1)}if (leading > 0f) drawRect(${color}, topLeft = Offset(if (leadingAtStart) 0f else size.width - leading, 0f), size = Size(leading, size.height))`);
+    }
+    if (drawEnd) {
+      lines.push(`${indent(1)}val trailing = ${value(part, 'border-inline-end-width')}.toPx()`);
+      lines.push(`${indent(1)}val trailingAtEnd = layoutDirection != LayoutDirection.Rtl`);
+      lines.push(`${indent(1)}if (trailing > 0f) drawRect(${color}, topLeft = Offset(if (trailingAtEnd) size.width - trailing else 0f, 0f), size = Size(trailing, size.height))`);
+    }
     lines.push('}');
   }
-  if (has(model, part, 'outline-color') || has(model, part, 'ring-color')) {
-    const property = has(model, part, 'ring-color') ? 'ring-color' : 'outline-color';
+  if (has(model, part, 'ring-color')) {
     use('dev.werewolfui.runtime.werewolfFocusRing');
     add('werewolfFocusRing(');
-    lines.push(`${indent(1)}${value(part, property)} != null,`);
+    lines.push(`${indent(1)}${value(part, 'ring-color')},`);
+    lines.push(`${indent(1)}${shape},`);
+    lines.push(')');
+  } else if (has(model, part, 'outline-color')) {
+    use('dev.werewolfui.runtime.werewolfFocusRing');
+    add('werewolfFocusRing(');
+    lines.push(`${indent(1)}${value(part, 'outline-color')} != null,`);
     lines.push(`${indent(1)}${shape},`);
     lines.push(')');
   }
@@ -878,8 +886,8 @@ function fieldLines(node, model, use, animated) {
   if (`${color} ${placeholderColor}`.includes('Color.')) use('androidx.compose.ui.graphics.Color');
   const family = has(model, node.part ?? 'root', 'font-family') ? fontFamilyExpression(model, node.part ?? 'root') : 'LocalWerewolfFonts.current.resolve(WerewolfFontRole.Sans)';
   const obscured = model.reveal ? 'secure && !passwordShown' : 'secure';
-  const keyboardType = `${model.typeName}${pascal('keyboard')}`;
-  const keyboards = { default: 'KeyboardType.Text', email: 'KeyboardType.Email', number: 'KeyboardType.Number', phone: 'KeyboardType.Phone', url: 'KeyboardType.Uri' };
+  const keyboardType = enumTypeName(model, 'keyboard');
+  const keyboards = { default: 'KeyboardType.Text', email: 'KeyboardType.Email', number: 'KeyboardType.Decimal', phone: 'KeyboardType.Phone', url: 'KeyboardType.Uri' };
   const lines = [
     `val obscured = ${obscured}`,
     'val keyboardType = when (keyboard) {',
@@ -983,9 +991,10 @@ function behaviorButtonLines(behavior, node, model, use, animated) {
   return ['if (value.isNotEmpty() && enabled && !readOnly) {', ...body.map((line) => `${indent(1)}${line}`), '}'];
 }
 
-function wrapChrome(part, model, use, animated, inner) {
+function wrapChrome(part, model, use, animated, inner, node) {
   if (!part || part === 'root') return inner;
-  const chrome = modifierLines(model, use, animated, { pressed: false, hover: false, focus: false }, part, false);
+  const edges = node?.slot === 'leadingText' ? 'end' : node?.slot === 'trailingText' ? 'start' : null;
+  const chrome = modifierLines(model, use, animated, { pressed: false, hover: false, focus: false }, part, false, edges);
   if (chrome.length === 0) return inner;
   use('androidx.compose.foundation.layout.Box');
   use('androidx.compose.ui.Modifier');
@@ -1021,7 +1030,7 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
                 : node.kind === 'box'
                   ? nestedBoxLines(node, model, use, warnings, animated, provided)
                   : nestedBox(part, warnings);
-  if (!action && node.kind === 'text') inner = wrapChrome(node.part, model, use, animated, inner);
+  if (!action && node.kind === 'text') inner = wrapChrome(node.part, model, use, animated, inner, node);
   let condition = node.when ? whenTest(node.when, model) : null;
   if (model.busy && leading && node.kind === 'slot') condition = condition ? `(${condition}) && !${model.busy}` : `!${model.busy}`;
   if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean') {
@@ -1330,7 +1339,7 @@ function parameterLines(model, use, omit = new Set()) {
       continue;
     }
     if (definition.type === 'enum') {
-      const type = `${model.typeName}${pascal(prop)}`;
+      const type = enumTypeName(model, prop);
       const fallback = definition.default ?? definition.values[0];
       optional.push({ name: prop, line: `${prop}: ${type} = ${type}.${kotlinEnumCase(String(fallback))}` });
       continue;
@@ -1380,7 +1389,7 @@ function enumLines(model) {
   enums.sort(([left], [right]) => left.localeCompare(right));
   for (const [prop, definition] of enums) {
     if (lines.length > 0) lines.push('');
-    lines.push(`enum class ${model.typeName}${pascal(prop)} {`);
+    lines.push(`enum class ${enumTypeName(model, prop)} {`);
     for (const enumValue of definition.values) lines.push(`${indent(1)}${kotlinEnumCase(enumValue)},`);
     lines.push('}');
   }
@@ -1425,7 +1434,7 @@ function whenTest(when, model) {
     if (prop === 'disabled') return '!enabled';
     return parameter;
   }
-  if (definition.type === 'enum') return `${parameter} == ${model.typeName}${pascal(prop)}.${kotlinEnumCase(expected)}`;
+  if (definition.type === 'enum') return `${parameter} == ${enumTypeName(model, prop)}.${kotlinEnumCase(expected)}`;
   return `${parameter} == ${JSON.stringify(expected)}`;
 }
 
@@ -1597,6 +1606,11 @@ function walkKinds(node, part, warnings) {
   const name = node.part ?? part;
   if (node.kind && !SUPPORTED_KINDS.has(node.kind)) warnings.add(`${name} kind ${node.kind} is not emitted yet`);
   for (const child of node.children ?? []) walkKinds(child, child.part ?? child.slot ?? name, warnings);
+}
+
+function enumTypeName(model, prop) {
+  if (prop === 'keyboard') return 'WerewolfKeyboard';
+  return `${model.typeName}${pascal(prop)}`;
 }
 
 function kotlinParamType(type) {

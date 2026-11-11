@@ -365,10 +365,15 @@ function emitTree(writer, model, tree) {
   writer.line('}');
 }
 
+function enumTypeName(model, name) {
+  if (name === 'keyboard') return 'WerewolfKeyboard';
+  return `${model.typeName}${pascal(name)}`;
+}
+
 function emitEnums(writer, model) {
   for (const [name, prop] of model.props) {
     if (prop.type !== 'enum') continue;
-    writer.block(`public enum ${model.typeName}${pascal(name)} {`, () => {
+    writer.block(`public enum ${enumTypeName(model, name)} {`, () => {
       for (const value of prop.values ?? []) {
         const name = swiftEnumCase(value);
         writer.line(`case ${SWIFT_KEYWORDS.has(name) ? `\`${name}\`` : name}`);
@@ -383,7 +388,7 @@ function paramType(type, model) {
   if (type === 'string') return 'String';
   if (type === 'number') return 'Double';
   const prop = model.ir.props?.[type];
-  if (prop?.type === 'enum') return `${model.typeName}${pascal(type)}`;
+  if (prop?.type === 'enum') return enumTypeName(model, type);
   throw new Error(`${model.ir.name}: unknown parameter type ${type}.`);
 }
 
@@ -392,7 +397,7 @@ function storedMembers(model) {
   for (const [name, prop] of model.props) {
     if (name === 'onPress') continue;
     if (prop.type === 'enum') {
-      members.push({ name, type: `${model.typeName}${pascal(name)}`, default: `.${swiftEnumCase(String(prop.default ?? prop.values[0]))}`, state: true });
+      members.push({ name, type: enumTypeName(model, name), default: `.${swiftEnumCase(String(prop.default ?? prop.values[0]))}`, state: true });
     } else if (prop.type === 'boolean') {
       members.push({ name, type: 'Bool', default: prop.default === true ? 'true' : 'false', state: true });
     } else if (prop.type === 'string') {
@@ -400,7 +405,7 @@ function storedMembers(model) {
     } else if (prop.type === 'number') {
       members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: false });
     } else if (prop.type === 'node') {
-      members.push({ name, type: 'AnyView?', default: 'nil', state: true });
+      members.push({ name, type: 'AnyView?', initType: model.field ? '(any View)?' : 'AnyView?', default: 'nil', state: true, erase: model.field });
     } else if (prop.type === 'function') {
       const params = (prop.params ?? []).map(param => paramType(param.type, model));
       const empty = params.map(() => '_').join(', ');
@@ -430,6 +435,12 @@ function emitView(writer, model) {
         { first: [], skip: ['iconOnly', 'accessibilityLabel'], implied: { iconOnly: 'false', accessibilityLabel: '""' } },
       ]
       : [{ first: [], skip: [], implied: {} }];
+    if (members.some(member => member.erase)) {
+      writer.block('public struct WerewolfAbsentSlot: View {', () => {
+        writer.line('public var body: some View { EmptyView() }');
+      });
+      writer.blank();
+    }
     forms.forEach((form, index) => {
       if (index > 0) writer.blank();
       emitInit(writer, model, members, form);
@@ -469,18 +480,24 @@ function initMembers(members) {
 
 function emitInit(writer, model, members, form) {
   const required = new Set(form.first.map(([name]) => name));
-  writer.block('public init(', () => {
+  const erased = members.filter(member => member.erase);
+  const header = erased.length ? `public init<${erased.map(member => `${pascal(member.name)}Slot: View`).join(', ')}>(` : 'public init(';
+  writer.block(header, () => {
     const params = form.first.map(([name, type]) => `${name}: ${type}`);
     for (const member of initMembers(members)) {
       if (required.has(member.name) || form.skip.includes(member.name)) continue;
-      params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.type} = ${member.default}`);
+      if (member.erase) params.push(`${member.name}: ${pascal(member.name)}Slot? = nil as WerewolfAbsentSlot?`);
+      else params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.initType ?? member.type} = ${member.default}`);
     }
     if (model.pressable) params.push(`${swiftProp('onPress')}: @escaping () -> Void`);
     for (const slot of model.slots) params.push(`@ViewBuilder ${slot}: () -> ${pascal(slot)}Content`);
     params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
   }, ') {');
   writer.indent(() => {
-    for (const member of members) writer.line(`self.${member.name} = ${form.implied[member.name] ?? member.name}`);
+    for (const member of members) {
+      const source = form.implied[member.name] ?? member.name;
+      writer.line(member.erase ? `self.${member.name} = ${source}.map { AnyView($0) }` : `self.${member.name} = ${source}`);
+    }
     if (model.pressable) writer.line(`self.${swiftProp('onPress')} = ${swiftProp('onPress')}`);
     for (const slot of model.slots) writer.line(`self.${slot} = ${slot}()`);
   });
@@ -671,14 +688,6 @@ function partModifiers(model, part, { isShape = false, textOnly = false } = {}) 
     const width = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
     out.push(`.overlay(${shape}.strokeBorder(${color}, lineWidth: ${width}))`);
   }
-  if (has(model, part, 'border-inline-start-width')) {
-    const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
-    out.push(`.overlay(alignment: .leading) { Rectangle().fill(${color}).frame(width: ${value(part, 'border-inline-start-width')} ?? 0) }`);
-  }
-  if (has(model, part, 'border-inline-end-width')) {
-    const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
-    out.push(`.overlay(alignment: .trailing) { Rectangle().fill(${color}).frame(width: ${value(part, 'border-inline-end-width')} ?? 0) }`);
-  }
   if (has(model, part, 'overlay')) {
     out.push(`.werewolfOverlay(${value(part, 'overlay')} ?? .clear, in: ${shape}, active: ${value(part, 'overlay')} != nil)`);
   }
@@ -689,7 +698,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false } = {}) 
   if (has(model, part, 'opacity')) apply('opacity', '$0.opacity($1)');
   if (has(model, part, 'scale')) out.push(`.werewolfPressScale(${value(part, 'scale')} != nil)`);
   if (has(model, part, 'outline-color')) out.push(`.werewolfFocusRing(${value(part, 'outline-color')} != nil, in: ${shape})`);
-  if (has(model, part, 'ring-color')) out.push(`.werewolfFocusRing(${value(part, 'ring-color')} != nil, in: ${shape})`);
+  if (has(model, part, 'ring-color')) out.push(`.werewolfFocusRing(${value(part, 'ring-color')}, in: ${shape})`);
   return out;
 }
 
@@ -774,6 +783,8 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     return;
   }
   const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape' }) : [];
+  const edge = addonEdgeModifier(model, node, part);
+  if (edge) modifiers.push(edge);
   if (part && !isRoot && has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
     modifiers.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
@@ -912,6 +923,16 @@ function emitBehaviorButton(writer, model, part, behavior) {
   else draw();
 }
 
+function addonEdgeModifier(model, node, part) {
+  const edge = node.slot === 'leadingText' ? 'end' : node.slot === 'trailingText' ? 'start' : null;
+  if (!edge || !part) return null;
+  const property = edge === 'end' ? 'border-inline-end-width' : 'border-inline-start-width';
+  if (!has(model, part, property)) return null;
+  const alignment = edge === 'end' ? '.trailing' : '.leading';
+  const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
+  return `.overlay(alignment: ${alignment}) { Rectangle().fill(${color}).frame(width: ${value(part, property)} ?? 0) }`;
+}
+
 function emitField(writer, model, part) {
   model.textField = part;
   writer.line('textField');
@@ -963,13 +984,16 @@ function emitGlyph(writer, model) {
 function emitFieldAccessors(writer, model) {
   writer.blank();
   writer.block('private var fieldText: Binding<String> {', () => {
-    writer.line('Binding(get: { value }, set: { if !readOnly { onValueChange($0) } })');
+    writer.line('if readOnly {');
+    writer.indent(() => writer.line('return .constant(value)'));
+    writer.line('}');
+    writer.line('return Binding(get: { value }, set: { onValueChange($0) })');
   });
   if (model.ir.props?.keyboard?.type !== 'enum') return;
   const keyboards = {
     default: '.default',
     email: '.emailAddress',
-    number: '.numberPad',
+    number: '.decimalPad',
     phone: '.phonePad',
     url: '.URL',
   };
