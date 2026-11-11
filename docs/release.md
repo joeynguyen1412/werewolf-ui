@@ -69,6 +69,19 @@ direct dependency versions and the final lockfile are retained with each case.
   hit areas. Browser exceptions in either context fail the case. Negative experiments
   must reject an invisible focus ring and a light page using the dark fill.
 
+## Native layouts
+
+The same `npm run test:consumers` run installs that packed tarball into copies of the iOS and Android fixtures (`packages/cli/consumers/native`). It runs `init --platform` and `add` for badge, button, input and switch through the installed binary, then runs `scripts/native-gate.mjs` on those copies without regenerating the repository fixtures. A missing iOS or Android toolchain skips that platform and the script still exits 0. Joey runs this on his machine before the release that ships native.
+
+### Manual checklist
+
+These four checks are not part of the automated gate. Walk the pilot gallery on a device or simulator before that release:
+
+- VoiceOver reads each pilot control's name and state.
+- TalkBack reads each pilot control's name and state.
+- The largest text size does not clip the controls.
+- Check both modes: light and dark show the same controls with readable text.
+
 Commands have deadlines and bounded output. On exit or failure, the gate stops
 its server processes with bounded termination and removes only its own
 temporary root. Termination failures remain errors with retained diagnostics;
