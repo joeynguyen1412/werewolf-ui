@@ -39,6 +39,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.times
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
@@ -423,7 +424,7 @@ fun WerewolfSwitch(
                 ),
             contentAlignment = Alignment.CenterStart,
         ) {
-            CompositionLocalProvider(LocalWerewolfContentColor provides rootColor ?: Color.Transparent) {
+            CompositionLocalProvider(LocalWerewolfContentColor provides (rootColor ?: Color.Transparent)) {
                 Box(
                     modifier = Modifier
                         .width(thumbWidth)

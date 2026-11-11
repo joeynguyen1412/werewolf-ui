@@ -67,6 +67,7 @@ export function emitKotlin(ir, { version } = {}) {
     '',
     ...functionLines(model, use, warnings),
   ];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
   return {
     path: `android/${model.typeName}.kt`,
     content: kotlinFile({
@@ -378,7 +379,7 @@ function functionBody(model, use, warnings) {
   if (provided) {
     use('dev.werewolfui.runtime.LocalWerewolfContentColor');
     const color = animated.get(`${provided.part}\u0000color`) ?? value(provided.part, 'color');
-    provides.push(`LocalWerewolfContentColor provides ${color}`);
+    provides.push(`LocalWerewolfContentColor provides ${parenthesizeElvis(color)}`);
   }
   if (textStyle.length > 0) {
     use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
@@ -638,7 +639,6 @@ function addonRowLines(model, use, warnings, animated, provided, root, chain, sp
   use('androidx.compose.foundation.layout.Row');
   use('androidx.compose.foundation.layout.Arrangement');
   use('androidx.compose.foundation.layout.padding');
-  use('androidx.compose.foundation.layout.weight');
   use('androidx.compose.ui.Alignment');
   use('androidx.compose.ui.Modifier');
   const padding = chain.filter((line) => line.includes('.padding(start ='));
@@ -828,12 +828,12 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     if (drawStart) {
       lines.push(`${indent(1)}val leading = ${value(part, 'border-inline-start-width')}.toPx()`);
       lines.push(`${indent(1)}val leadingAtStart = layoutDirection != LayoutDirection.Rtl`);
-      lines.push(`${indent(1)}if (leading > 0f) drawRect(${color}, topLeft = Offset(if (leadingAtStart) 0f else size.width - leading, 0f), size = Size(leading, size.height))`);
+      lines.push(`${indent(1)}if (leading > 0f) drawRect(${color}, topLeft = Offset(if (leadingAtStart) 0f else this.size.width - leading, 0f), size = Size(leading, this.size.height))`);
     }
     if (drawEnd) {
       lines.push(`${indent(1)}val trailing = ${value(part, 'border-inline-end-width')}.toPx()`);
       lines.push(`${indent(1)}val trailingAtEnd = layoutDirection != LayoutDirection.Rtl`);
-      lines.push(`${indent(1)}if (trailing > 0f) drawRect(${color}, topLeft = Offset(if (trailingAtEnd) size.width - trailing else 0f, 0f), size = Size(trailing, size.height))`);
+      lines.push(`${indent(1)}if (trailing > 0f) drawRect(${color}, topLeft = Offset(if (trailingAtEnd) this.size.width - trailing else 0f, 0f), size = Size(trailing, this.size.height))`);
     }
     lines.push('}');
   }
@@ -869,7 +869,6 @@ function fontFamilyExpression(model, part) {
 
 function fieldLines(node, model, use, animated) {
   use('androidx.compose.foundation.layout.Box');
-  use('androidx.compose.foundation.layout.weight');
   use('androidx.compose.foundation.text.BasicText');
   use('androidx.compose.foundation.text.BasicTextField');
   use('androidx.compose.foundation.text.KeyboardOptions');
@@ -1053,7 +1052,7 @@ function spinnerLines(node, model, use, warnings) {
   use('androidx.compose.runtime.CompositionLocalProvider');
   use('dev.werewolfui.runtime.LocalWerewolfContentColor');
   return [
-    `CompositionLocalProvider(LocalWerewolfContentColor provides ${paint(model, part, 'color')}) {`,
+    `CompositionLocalProvider(LocalWerewolfContentColor provides ${parenthesizeElvis(paint(model, part, 'color'))}) {`,
     `${indent(1)}${call}`,
     '}',
   ];
@@ -1218,7 +1217,7 @@ function slotLines(node, model, use) {
     if (colored) {
       use('androidx.compose.runtime.CompositionLocalProvider');
       use('dev.werewolfui.runtime.LocalWerewolfContentColor');
-      body.push(`${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${paint(model, part, 'color')}) {`);
+      body.push(`${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${parenthesizeElvis(paint(model, part, 'color'))}) {`);
       body.push(`${indent(2)}${slot}()`);
       body.push(`${indent(1)}}`);
     } else {
@@ -1286,7 +1285,7 @@ function nestedBoxLines(node, model, use, warnings, animated, provided) {
     use('androidx.compose.runtime.CompositionLocalProvider');
     use('dev.werewolfui.runtime.LocalWerewolfContentColor');
     use('androidx.compose.ui.graphics.Color');
-    lines.push(`${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${paint(model, part, 'color')}) {`);
+    lines.push(`${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${parenthesizeElvis(paint(model, part, 'color'))}) {`);
   }
   children.forEach((child, index) => {
     const leading = firstText > -1 && index < firstText;
@@ -1448,6 +1447,10 @@ function providedColor(model) {
 
 function has(model, part, property) {
   return model.groups.some((group) => group.part === part && group.property === property);
+}
+
+function parenthesizeElvis(value) {
+  return value.includes('?:') ? `(${value})` : value;
 }
 
 function paint(model, part, property, animated = new Map()) {
