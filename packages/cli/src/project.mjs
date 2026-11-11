@@ -158,6 +158,8 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
   settle();
   const colorMode = await resolveColorMode({ root, css, override: overrides.colorMode, stored });
   const config = { schemaVersion: 1, framework, packageManager, css, seed: merged.seed ?? 'tokens/seed.json', output, colorMode: colorMode.value, ...aliases,
+    ...(merged.platforms !== undefined && { platforms: merged.platforms }),
+    ...(merged.native !== undefined && { native: merged.native }),
     ...(stored?.registries !== undefined && { registries: stored.registries }) };
   return { root, framework, packageManager, config, colorMode, stored: stored ?? null, registries, reactVersion, tailwindVersion,
     paths: await resolveProjectPaths({ root, config }) };

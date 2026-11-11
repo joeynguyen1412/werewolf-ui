@@ -313,6 +313,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_IO` | 1 | An unexpected filesystem or runtime error. |
 | `WW_LIMIT` | lint error, or 1 | A file, file count or traversal limit was exceeded. An ignore file over 1 MiB stops lint with exit 1. MCP returns it for oversized input. |
 | `WW_LOGIN` | 1 | Sign-in failed: the registry offers no CLI sign-in, its description is invalid or points at another site, or the code was declined or expired. |
+| `WW_NATIVE_PROJECT` | 2 | No SwiftPM package, Xcode project or Gradle app module at the selected directory. Select the app directory with `--cwd`. Parent directories and nested projects are not searched. |
 | `WW_NATIVE_SPEC` | 1 | A native-ready component spec failed a completeness check before native generation: a value, part, state or expression the spec names does not exist, or a prop is neither generated nor listed in `native.deferred`. The message names the component and the place. |
 | `WW_NATIVE_UNSUPPORTED` | 2 | That platform's emitter is not implemented yet, or the component is not generated for that platform. |
 | `WW_NOT_INITIALIZED` | 1 | The app has no `werewolf.json`, seed or ownership record. Run `npx werewolf-ui init --yes`. |
@@ -324,7 +325,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_PATH` | 2 | A path is absolute, escapes the project, crosses a symlink or changed its target. |
 | `WW_PLATFORM` | 2 | `--platform` is not `web`, `ios` or `android`. |
 | `WW_PROJECT_ALIAS` | 2 | Compiler aliases are missing, ambiguous or disagree with `werewolf.json`. |
-| `WW_PROJECT_AMBIGUOUS` | 2 | A workspace root, several frameworks, stylesheets or lockfiles, or a lockfile that disagrees with `packageManager`. Select explicitly. |
+| `WW_PROJECT_AMBIGUOUS` | 2 | A workspace root, a Gradle multi-module root, several frameworks, stylesheets or lockfiles, or a lockfile that disagrees with `packageManager`. Select explicitly. |
 | `WW_PROJECT_CONFIG` | 2 | `werewolf.json` or a compatible registry config is invalid, a configured `framework` does not match `package.json`, no app stylesheet is found, or no lockfile is found. |
 | `WW_PROJECT_REQUIREMENTS` | 2 | More than one project requirement is unmet. The message lists each one; `details.failures` holds each `{ code, message }` with its own code from this table. |
 | `WW_PROJECT_ROOT` | 2 | No app `package.json` at the selected directory. |
