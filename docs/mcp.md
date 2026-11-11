@@ -37,14 +37,18 @@ The following objects are tool arguments, rather than shell commands:
 
 | Tool | Example arguments | Result |
 | --- | --- | --- |
-| `list_components` | `{"status":"draft","limit":10}` | Versioned summaries, API status and `nextCursor` |
-| `search` | `{"query":"button","kind":"component","limit":10}` | Ranked component, token or rule records and `nextCursor` |
-| `get_component` | `{"name":"button"}` | Spec, source files, examples, usage, dependencies, rules, proposed destinations and install command |
+| `list_components` | `{"status":"draft","limit":10}` | Versioned summaries, API status and `nextCursor`. Optional `platform`: `web`, `ios` or `android` |
+| `search` | `{"query":"button","kind":"component","limit":10}` | Ranked component, token or rule records and `nextCursor`. Optional `platform`, with the same meaning as `list_components` |
+| `get_component` | `{"name":"button"}` | Spec, source files, examples, usage, dependencies, rules, proposed destinations, install command, `native.status` and `native.deferred` |
 | `generate_theme` | `{"seed":{"accent":"#7c5cff","gray-tint":0.25,"radius-base":"8px"},"colorMode":"system"}` | Dark/light token maps, touch overrides, artifact contents, contrast checks, data version and the color mode on `:root` (`colorMode` optional: `light` default, `dark` or `system`; from `0.1.0-beta.1`) |
 | `lint` | `{"paths":["src/App.tsx"]}` | Diagnostics, checked files and static/dynamic/parse/limit coverage |
 | `check_page` | `{"url":"http://localhost:3000/settings"}` | Screenshot paths at 1440px and 390px in dark and light, each with named render findings |
 
-Pass a returned `nextCursor` back with the same search or list filters. Search query length is at most 500 characters; page size defaults to 10 and is at most 50. Unknown fields fail validation. Theme seed choices are optional inside the required `seed` object; omitted choices use packaged defaults. Theme never reads the consumer seed or persists output. Use the CLI theme command separately to update an initialized consumer app.
+Pass a returned `nextCursor` back with the same search or list filters, including `platform`. Search query length is at most 500 characters; page size defaults to 10 and is at most 50. Unknown fields fail validation. Theme seed choices are optional inside the required `seed` object; omitted choices use packaged defaults. Theme never reads the consumer seed or persists output. Use the CLI theme command separately to update an initialized consumer app.
+
+`platform` is `web`, `ios` or `android`. Omit it, or pass `web`, for the React registry. `ios` and `android` keep a component only when its spec has a native status for that platform. `search` includes matching tokens and design rules on every platform. Remote screens, effects and motion pieces are left out of an `ios` or `android` page.
+
+`get_component` returns `native.status` for `ios` and `android` (`draft`, `pilot`, `stable` or `deprecated`) and `native.deferred` (the variants, props and components left out of generation). Both are empty objects when the spec has no `native` block. With `platform` set to `ios` or `android`, `native.source` is the generated file from the packaged catalog (`path`, such as `ios/WerewolfButton.swift`, and `content`), and `installCommand` is `npx werewolf-ui add button --platform ios`. The React `files` stay in the result. A component with no native status for that platform returns `WW_NATIVE_UNSUPPORTED`, with the status and the deferred list in the message. `platform` `ios` or `android` on a remote name (`@namespace/entry`) returns `WW_ARGUMENT`. The app folder for the file comes from `werewolf.json` when you run that install command.
 
 Lint also accepts submitted source:
 
@@ -69,7 +73,7 @@ Shipped on `main` for the next npm release; the published `0.1.0-beta.1` reads o
 
 | Tool | Example arguments | Remote result |
 | --- | --- | --- |
-| `list_components` | `{"category":"effect"}` | After the bundled components: `name` (`@namespace/entry`), `namespace`, `kind`, `title`, `summary`, `item`, `access`, `useWhen`, `source`. Left out when `status` is set |
+| `list_components` | `{"category":"effect"}` | After the bundled components: `name` (`@namespace/entry`), `namespace`, `kind`, `title`, `summary`, `item`, `access`, `useWhen`, `source`. Left out when `status` is set, or when `platform` is `ios` or `android` |
 | `search` | `{"query":"billing page","kind":"screen"}` | Matches name, title, summary and `useWhen`. `kind` takes `screen`, `effect` and `motion`; `all` includes them |
 | `get_component` | `{"name":"@namespace/glow"}` | Metadata, `usage`, `preview`, the recipe summary or `appliesTo`, `reducedMotion` and `forcedColors`, `installCommand` (`npx werewolf-ui add <namespace>/<item>`), `keyAvailable` and `signIn` (`npx werewolf-ui login <base-url>` without a key). Never source code |
 

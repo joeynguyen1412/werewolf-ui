@@ -28,13 +28,31 @@ async function remoteEntry(core, remote, name, signal) {
     keyAvailable: key.keyAvailable, signIn: key.signIn, dataVersion: core.dataVersion }, warnings);
 }
 
+function nativeView(core, component, platform) {
+  const block = component.spec?.native ?? {};
+  const native = { status: block.status ?? {}, deferred: block.deferred ?? {} };
+  if (platform === 'ios' || platform === 'android') native.source = core.native.source({ name: component.name, platform });
+  return native;
+}
+
 export function getComponent(core, remote) {
   return validatedHandler('get_component', core, async (args, { signal } = {}) => {
     const remoteName = REMOTE_NAME.exec(args.name);
-    if (remoteName && remoteName[1] !== '@werewolf') return remoteEntry(core, remote, args.name, signal);
+    if (remoteName && remoteName[1] !== '@werewolf') {
+      if (args.platform === 'ios' || args.platform === 'android') {
+        throw new WerewolfError('WW_ARGUMENT', 'platform applies to a bundled component. A remote registry item has no generated native source.', { exitCode: 2 });
+      }
+      return remoteEntry(core, remote, args.name, signal);
+    }
     try {
-      const component = await core.getComponent(args);
-      return { ...component, installCommand: `npx werewolf-ui add ${args.name}`, destinations: destinations(component.files) };
+      const component = await core.getComponent({ name: args.name });
+      const platformFlag = args.platform === 'ios' || args.platform === 'android' ? ` --platform ${args.platform}` : '';
+      return {
+        ...component,
+        installCommand: `npx werewolf-ui add ${args.name}${platformFlag}`,
+        destinations: destinations(component.files),
+        native: nativeView(core, component, args.platform),
+      };
     } catch (error) {
       if (error.code !== 'WW_COMPONENT') throw error;
       const matches = await core.search({ query: args.name, kind: 'component', limit: 3 });

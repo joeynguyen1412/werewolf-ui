@@ -56,7 +56,7 @@ for (const [index, [name, args, code]] of invalidCases.entries()) {
   });
 }
 
-test('five tools return unchanged core data inside one versioned envelope', async () => {
+test('five tools return core data inside one versioned envelope', async () => {
   const files = [{ path: '/missing/display.tsx', content: 'export const App = () => <div className="p-4" />;' }];
   for (const [name, args, direct] of [
     ['list_components', {}, await core.listComponents({})],
@@ -66,7 +66,8 @@ test('five tools return unchanged core data inside one versioned envelope', asyn
         { sourcePath: 'registry/werewolf/lib/utils.ts', target: 'lib/utils.ts' },
         { sourcePath: 'dist/tokens/web/tailwind.css', target: 'styles/werewolf.css' },
         { sourcePath: 'registry/werewolf/ui/button.tsx', target: 'components/ui/button.tsx' },
-      ] }],
+      ],
+      native: { status: { ios: 'pilot', android: 'pilot' }, deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'] } } }],
     ['generate_theme', { seed: {} }, await core.generateTheme({ seed: {} })],
     ['lint', { files }, await core.lint({ files, options: {} })],
   ]) {
