@@ -44,7 +44,13 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
     name: spec.name,
     status: spec.native?.status ?? {},
     props: nativeProps(spec, deferredProps, deferredVariants),
-    deferred: { variant: [...deferredVariants], props: [...deferredProps] },
+    deferred: {
+      variant: [...deferredVariants],
+      props: [...deferredProps],
+      ...(Array.isArray(spec.native?.deferred?.components) && spec.native.deferred.components.length > 0
+        ? { components: [...spec.native.deferred.components] }
+        : {}),
+    },
     parts: partsFrom(spec.structure),
     ...(spec.structure ? { structure: structuredClone(spec.structure) } : {}),
     a11y: accessibility(spec),

@@ -26,7 +26,8 @@ function irFor(spec) {
 }
 
 const emitted = (spec) => emitSwift(irFor(spec), { version: VERSION });
-const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge'], ['button', button, 'WerewolfButton'], ['switch', switchSpec, 'WerewolfSwitch']];
+const input = manifest.items.find((item) => item.name === 'input').spec;
+const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge'], ['button', button, 'WerewolfButton'], ['switch', switchSpec, 'WerewolfSwitch'], ['input', input, 'WerewolfInput']];
 
 const balanced = (code) => {
   const stripped = code.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/\/\/.*$/gm, '');
@@ -202,9 +203,9 @@ test('the emitter refuses an IR without a structure, and node kinds it cannot dr
   const ir = irFor(tag);
   const { structure: _structure, ...withoutStructure } = ir;
   assert.throws(() => emitSwift(withoutStructure, { version: VERSION }), /structure/);
-  const field = structuredClone(tag);
-  field.structure.root.children = [{ part: 'input', kind: 'field' }];
-  assert.throws(() => emitted(field), /field/);
+  const divider = structuredClone(tag);
+  divider.structure.root.children = [{ part: 'rule', kind: 'divider' }];
+  assert.throws(() => emitted(divider), /divider/);
 });
 
 test('the version is required', () => {
@@ -446,6 +447,33 @@ struct SwitchUsage: View {
     }
 }
 `;
+
+const INPUT_USAGE = `import SwiftUI
+
+struct InputUsage: View {
+    @State private var name = ""
+    @State private var query = "werewolf"
+    @State private var password = ""
+    @State private var email = ""
+
+    var body: some View {
+        VStack {
+            WerewolfInput(value: name, onValueChange: { name = $0 }, placeholder: "Name")
+            WerewolfInput(value: query, onValueChange: { query = $0 }, placeholder: "Search", leadingIcon: AnyView(Image(systemName: "magnifyingglass")), clearable: true)
+            WerewolfInput(value: password, onValueChange: { password = $0 }, placeholder: "Password", secure: true, showPasswordToggle: true)
+            WerewolfInput(value: email, onValueChange: { email = $0 }, placeholder: "you@example.com", keyboard: .email)
+            WerewolfInput(value: "wolf_sk_4f9a", readOnly: true, trailingIcon: AnyView(Image(systemName: "lock")))
+            WerewolfInput(value: "Personal").disabled(true)
+        }
+    }
+}
+`;
+
+test('input: the spec examples compile against the generated Input', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, input, INPUT_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
 
 test('switch: the spec examples compile against the generated Switch', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, switchSpec, SWITCH_USAGE));

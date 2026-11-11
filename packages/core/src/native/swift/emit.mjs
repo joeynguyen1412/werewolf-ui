@@ -1,12 +1,14 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
 const PROPERTIES = {
   'background-color': 'Color',
   'border-color': 'Color',
+  'border-inline-end-width': 'CGFloat',
+  'border-inline-start-width': 'CGFloat',
   'border-radius': 'CGFloat',
   'border-width': 'CGFloat',
   'box-shadow': '[WerewolfShadowLayer]',
@@ -29,6 +31,7 @@ const PROPERTIES = {
   'padding-block': 'CGFloat',
   'padding-bottom': 'CGFloat',
   'padding-inline': 'CGFloat',
+  'ring-color': 'Color',
   scale: 'Double',
   'transition-duration': 'TimeInterval',
   'transition-timing-function': 'WerewolfEasing',
@@ -59,7 +62,7 @@ const STATE_CONDITIONS = {
   pressed: 'isPressed',
   'focus-visible': 'isFocused',
 };
-const STATE_WEIGHT = { disabled: 0, pressed: 1, hover: 2, 'focus-visible': 3 };
+const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, hover: 2, 'focus-visible': 3 };
 
 const ANY_TOKEN = new Proxy({}, {
   has: () => true,
@@ -109,6 +112,10 @@ function buildModel(ir) {
     usedSlots: usedSlotNames(ir.structure.root),
     pressable: Boolean(ir.props?.onPress),
     busy: ir.behavior?.busy?.when,
+    clear: clearOf(ir),
+    reveal: revealOf(ir),
+    field: hasKind(ir.structure.root, 'field'),
+    addons: hasAddon(ir.structure.root),
     toggle,
     extraBooleans: prepared.added,
     iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
@@ -134,9 +141,22 @@ function isNodeSlot(ir, slot) {
   return ir.props?.[slot]?.type === 'node' || isOptionalSlot(ir, slot);
 }
 
+function hasKind(node, kind) {
+  if (!node) return false;
+  if (node.kind === kind) return true;
+  return (node.children ?? []).some(child => hasKind(child, kind));
+}
+
+function hasAddon(node) {
+  if (!node) return false;
+  if (node.slot === 'leadingText' || node.slot === 'trailingText') return true;
+  return (node.children ?? []).some(hasAddon);
+}
+
 function collectSlots(node, ir, found) {
   if ((node.kind === 'text' || node.kind === 'slot') && node.slot && !isNodeSlot(ir, node.slot) && !found.includes(node.slot)) {
-    found.push(node.slot);
+    const prop = ir.props?.[node.slot];
+    if (!prop || prop.type === 'node') found.push(node.slot);
   }
   for (const child of node.children ?? []) collectSlots(child, ir, found);
 }
@@ -384,7 +404,7 @@ function storedMembers(model) {
     } else if (prop.type === 'function') {
       const params = (prop.params ?? []).map(param => paramType(param.type, model));
       const empty = params.map(() => '_').join(', ');
-      members.push({ name, type: `(${params.join(', ')}) -> Void`, default: params.length ? `{ ${empty} in }` : '{}', escaping: true, state: false });
+      members.push({ name, type: `(${params.join(', ')}) -> Void`, default: params.length ? `{ ${empty} in }` : '{}', escaping: true, state: true });
     }
   }
   for (const slot of Object.keys(model.ir.slots ?? {}).sort()) {
@@ -432,11 +452,26 @@ function emitView(writer, model) {
   writer.blank();
 }
 
+const INIT_FIRST = ['value', 'onValueChange', 'placeholder', 'keyboard', 'leadingIcon', 'clearable', 'secure', 'showPasswordToggle'];
+
+function initMembers(members) {
+  if (!members.some(member => member.name === 'value')) return members;
+  return [...members].sort((left, right) => {
+    const rank = (name) => {
+      const index = INIT_FIRST.indexOf(name);
+      return index < 0 ? INIT_FIRST.length : index;
+    };
+    const delta = rank(left.name) - rank(right.name);
+    if (delta !== 0) return delta;
+    return left.name < right.name ? -1 : 1;
+  });
+}
+
 function emitInit(writer, model, members, form) {
   const required = new Set(form.first.map(([name]) => name));
   writer.block('public init(', () => {
     const params = form.first.map(([name, type]) => `${name}: ${type}`);
-    for (const member of members) {
+    for (const member of initMembers(members)) {
       if (required.has(member.name) || form.skip.includes(member.name)) continue;
       params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.type} = ${member.default}`);
     }
@@ -503,6 +538,10 @@ function emitRendering(writer, model) {
     emitStateKey(writer, model, flags);
     emitGroups(writer, model);
     emitShapes(writer, model);
+    if (model.segment) emitSegments(writer, model);
+    if (model.textField) emitTextField(writer, model);
+    if (model.field) emitFieldAccessors(writer, model);
+    if (model.clear || model.reveal) emitGlyph(writer, model);
   });
   writer.blank();
 }
@@ -518,8 +557,10 @@ function renderingFlags(model) {
     model.usesLayoutDirection = true;
   }
   if (model.toggle && states.has('pressed')) state.push('@State private var isPressed = false');
+  if (model.reveal) state.push('@State private var passwordShown = false');
   if (states.has('hover')) state.push('@State private var isHovered = false');
   if (states.has('focus-visible')) state.push('@FocusState private var isFocused: Bool');
+  if (model.clear || model.reveal) environment.push('@Environment(\\.werewolfIcons) private var werewolfIcons');
   return { environment, state, motion };
 }
 
@@ -561,7 +602,8 @@ function groupCodes(model, part, property) {
 function shapeParts(model) {
   const parts = new Map();
   for (const group of model.groups) {
-    if (['background-color', 'border-color', 'border-width', 'overlay', 'outline-color'].includes(group.property)) {
+    if (model.field && group.part === 'root') continue;
+    if (['background-color', 'border-color', 'border-width', 'overlay', 'outline-color', 'ring-color'].includes(group.property)) {
       parts.set(group.part, true);
     }
   }
@@ -572,9 +614,10 @@ function emitShapes(writer, model) {
   for (const part of shapeParts(model)) {
     writer.blank();
     const codes = groupCodes(model, part, 'border-radius');
+    const radius = value(part, 'border-radius');
     const body = codes.length === 0
       ? 'RoundedRectangle(cornerRadius: 0)'
-      : codes.every(code => code === 't.radiusFull') ? 'Capsule()' : `RoundedRectangle(cornerRadius: ${varName(part, 'border-radius')} ?? 0)`;
+      : codes.every(code => code === 't.radiusFull') ? 'Capsule()' : `RoundedRectangle(cornerRadius: ${radius} ?? 0)`;
     writer.block(`private var ${camel(part)}Shape: some InsettableShape {`, () => writer.line(body));
   }
 }
@@ -591,7 +634,7 @@ function fontRole(model, part) {
   return groupCodes(model, part, 'font-family').some(code => /Mono/.test(code)) ? '.mono' : '.sans';
 }
 
-function partModifiers(model, part, { isShape = false } = {}) {
+function partModifiers(model, part, { isShape = false, textOnly = false } = {}) {
   const out = [];
   const apply = (property, body) => out.push(`.applying(${value(part, property)}) { ${body} }`);
   if (has(model, part, 'font-size')) {
@@ -600,10 +643,13 @@ function partModifiers(model, part, { isShape = false } = {}) {
     out.push(`.applying(${value(part, 'font-size')}) { $0.werewolfFont(${fontRole(model, part)}, size: $1, weight: ${weight}${lineHeight}) }`);
   }
   if (has(model, part, 'color')) apply('color', '$0.foregroundStyle($1)');
+  if (textOnly) return out;
+  if (part === 'addon') out.push('.frame(maxHeight: .infinity)');
   if (has(model, part, 'padding')) apply('padding', '$0.padding($1)');
   if (has(model, part, 'padding-inline')) {
     const squared = part === 'root' && model.ir.props?.iconOnly?.type === 'boolean';
-    out.push(`.applying(${squared ? `iconOnly ? nil : ${value(part, 'padding-inline')}` : value(part, 'padding-inline')}) { $0.padding(.horizontal, $1) }`);
+    const padding = value(part, 'padding-inline');
+    out.push(`.applying(${squared ? `iconOnly ? nil : ${padding}` : padding}) { $0.padding(.horizontal, $1) }`);
   }
   if (has(model, part, 'padding-block')) apply('padding-block', '$0.padding(.vertical, $1)');
   if (has(model, part, 'padding-bottom')) apply('padding-bottom', '$0.padding(.bottom, $1)');
@@ -616,11 +662,22 @@ function partModifiers(model, part, { isShape = false } = {}) {
   if (has(model, part, 'min-width')) apply('min-width', '$0.frame(minWidth: $1)');
   if (has(model, part, 'min-height')) apply('min-height', '$0.frame(minHeight: $1)');
   const shape = `${camel(part)}Shape`;
-  if (has(model, part, 'background-color') && !isShape) out.push(`.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);
+  if (has(model, part, 'background-color') && !isShape) {
+    out.push(`.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);
+    if (model.addons && part !== 'root' && part !== 'addon') out.push(`.clipShape(${shape})`);
+  }
   if (has(model, part, 'border-width') || has(model, part, 'border-color')) {
     const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
     const width = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
     out.push(`.overlay(${shape}.strokeBorder(${color}, lineWidth: ${width}))`);
+  }
+  if (has(model, part, 'border-inline-start-width')) {
+    const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
+    out.push(`.overlay(alignment: .leading) { Rectangle().fill(${color}).frame(width: ${value(part, 'border-inline-start-width')} ?? 0) }`);
+  }
+  if (has(model, part, 'border-inline-end-width')) {
+    const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
+    out.push(`.overlay(alignment: .trailing) { Rectangle().fill(${color}).frame(width: ${value(part, 'border-inline-end-width')} ?? 0) }`);
   }
   if (has(model, part, 'overlay')) {
     out.push(`.werewolfOverlay(${value(part, 'overlay')} ?? .clear, in: ${shape}, active: ${value(part, 'overlay')} != nil)`);
@@ -632,6 +689,7 @@ function partModifiers(model, part, { isShape = false } = {}) {
   if (has(model, part, 'opacity')) apply('opacity', '$0.opacity($1)');
   if (has(model, part, 'scale')) out.push(`.werewolfPressScale(${value(part, 'scale')} != nil)`);
   if (has(model, part, 'outline-color')) out.push(`.werewolfFocusRing(${value(part, 'outline-color')} != nil, in: ${shape})`);
+  if (has(model, part, 'ring-color')) out.push(`.werewolfFocusRing(${value(part, 'ring-color')} != nil, in: ${shape})`);
   return out;
 }
 
@@ -644,11 +702,12 @@ function animationExpression(part) {
 function rootModifiers(model, part) {
   const out = [];
   if (model.states.has('hover')) out.push('.onHover { isHovered = $0 }');
-  if (model.states.has('focus-visible')) out.push('.keyboardFocus($isFocused)');
+  if (model.states.has('focus-visible') && !model.field) out.push('.keyboardFocus($isFocused)');
   if (has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
     out.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
-  if (model.pressable || model.toggle) out.push('.werewolfHitArea()');
+  if (model.field) out.push('.frame(maxWidth: .infinity, alignment: .leading)');
+  if (model.pressable || model.toggle || model.field) out.push('.werewolfHitArea()');
   if (model.toggle && model.states.has('pressed')) {
     out.push('.onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)');
   } else if (model.toggle) {
@@ -657,7 +716,10 @@ function rootModifiers(model, part) {
   if (model.ir.props?.accessibilityLabel?.type === 'string') {
     out.push('.applying(accessibilityLabel.isEmpty ? nil : accessibilityLabel) { $0.accessibilityLabel($1) }');
   }
-  if (model.busy) out.push(`.accessibilityValue(${model.busy} ? "Busy" : "")`);
+  if (model.busy) {
+    const busyValue = model.ir.props?.loadingLabel?.type === 'string' ? 'loadingLabel' : '"Busy"';
+    out.push(`.accessibilityValue(${model.busy} ? ${busyValue} : "")`);
+  }
   const trait = ariaRoles[model.ir.a11y?.role ?? 'generic']?.ios?.trait;
   if (trait && !model.pressable && !model.toggle) out.push(`.accessibilityAddTraits(.${trait})`);
   return out;
@@ -702,6 +764,15 @@ function emitChild(writer, model, node, { leading = false, unwrapped = new Set()
 
 function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
   const part = node.part ?? (isRoot ? 'root' : undefined);
+  const action = behaviorButton(model, node);
+  if (action) {
+    emitBehaviorButton(writer, model, part, action);
+    return;
+  }
+  if (node.kind === 'field') {
+    emitField(writer, model, part);
+    return;
+  }
   const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape' }) : [];
   if (part && !isRoot && has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
     modifiers.push(`.animation(${animationExpression(part)}, value: stateKey)`);
@@ -731,6 +802,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
       writer.line(`WerewolfSpinner(size: ${value(part, 'width')} ?? 0)`);
       writer.indent(() => {
         for (const modifier of modifiers) writer.line(modifier);
+        if (model.ir.props?.loadingLabel?.type === 'string') writer.line('.accessibilityLabel(loadingLabel)');
       });
       return;
     }
@@ -779,8 +851,145 @@ function emitContent(writer, slot, modifiers) {
 const VERTICAL = { start: '.top', center: '.center', end: '.bottom', stretch: '.center' };
 const HORIZONTAL = { start: '.leading', center: '.center', end: '.trailing', stretch: '.center' };
 
+function partitionAddons(children) {
+  const leading = [];
+  const middle = [];
+  const trailing = [];
+  for (const child of children ?? []) {
+    if (child.slot === 'leadingText') leading.push(child);
+    else if (child.slot === 'trailingText') trailing.push(child);
+    else middle.push(child);
+  }
+  if (leading.length === 0 && trailing.length === 0) return null;
+  return { leading, middle, trailing };
+}
+
+function behaviorButton(model, node) {
+  if (model.clear && node.when === model.clear.when && node.part === model.clear.part) return 'clear';
+  if (model.reveal && node.when === model.reveal.when) return 'reveal';
+  return null;
+}
+
+function iconFrame(model) {
+  const width = has(model, 'groupIcon', 'width') ? `${value('groupIcon', 'width')} ?? 0` : '0';
+  const height = has(model, 'groupIcon', 'height') ? `${value('groupIcon', 'height')} ?? 0` : '0';
+  const color = has(model, 'groupIcon', 'color') ? `${value('groupIcon', 'color')} ?? .clear` : '.clear';
+  return { width, height, color };
+}
+
+function emitIcon(writer, symbol) {
+  writer.line(`glyph(${symbol})`);
+}
+
+function emitBehaviorButton(writer, model, part, behavior) {
+  const height = part && has(model, part, 'height') ? `${value(part, 'height')} ?? 0` : '0';
+  const minWidth = part && has(model, part, 'min-width') ? `${value(part, 'min-width')} ?? 0` : '0';
+  const draw = () => {
+    if (behavior === 'clear') {
+      writer.block('Button(action: {', () => {
+        writer.line('onValueChange("")');
+        writer.line('onClear()');
+        writer.line('isFocused = true');
+      }, '}) {');
+      writer.indent(() => emitIcon(writer, 'werewolfIcons.clear'));
+      writer.line('}');
+      writer.line('.buttonStyle(.plain)');
+      writer.line('.accessibilityLabel(clearLabel)');
+    } else {
+      writer.block('Button(action: { passwordShown.toggle() }) {', () => {
+        writer.block('if passwordShown {', () => emitIcon(writer, 'werewolfIcons.eyeOff'));
+        writer.block('else {', () => emitIcon(writer, 'werewolfIcons.eye'));
+      });
+      writer.line('.buttonStyle(.plain)');
+      writer.line('.accessibilityLabel(showPasswordLabel)');
+      writer.line('.accessibilityValue(Text(passwordShown ? "Pressed" : ""))');
+    }
+    writer.line(`.frame(height: ${height})`);
+    writer.line(`.frame(minWidth: ${minWidth})`);
+    writer.line('.werewolfHitArea()');
+  };
+  if (behavior === 'clear') writer.block('if !value.isEmpty && isEnabled && !readOnly {', draw);
+  else draw();
+}
+
+function emitField(writer, model, part) {
+  model.textField = part;
+  writer.line('textField');
+}
+
+function emitTextField(writer, model) {
+  const part = model.textField;
+  const textMods = part ? partModifiers(model, part, { textOnly: true }) : [];
+  const condition = model.reveal ? 'secure && !passwordShown' : 'secure';
+  const fontMods = textMods.filter(line => line.includes('werewolfFont'));
+  writer.blank();
+  writer.line('@ViewBuilder');
+  writer.block('private var textField: some View {', () => {
+  writer.block('ZStack(alignment: .leading) {', () => {
+    writer.block('if value.isEmpty && !placeholder.isEmpty {', () => {
+      writer.line('Text(placeholder)');
+      writer.line('.allowsHitTesting(false)');
+      for (const modifier of fontMods) writer.line(modifier);
+      writer.line('.applying(placeholderColor) { $0.foregroundStyle($1) }');
+    });
+    writer.line('Group {');
+    writer.indent(() => {
+      writer.block(`if ${condition} {`, () => writer.line('SecureField("", text: fieldText)'));
+      writer.block('else {', () => writer.line('TextField("", text: fieldText)'));
+    });
+    writer.line('}');
+    writer.line('.textFieldStyle(.plain)');
+    for (const modifier of textMods) writer.line(modifier);
+  });
+  if (model.states.has('focus-visible')) writer.line('.focused($isFocused)');
+  if (model.ir.props?.keyboard?.type === 'enum') writer.line('.keyboardType(fieldKeyboard)');
+  writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
+  });
+}
+
+function emitGlyph(writer, model) {
+  const frame = iconFrame(model);
+  writer.blank();
+  writer.line('@ViewBuilder');
+  writer.block('private func glyph(_ image: Image) -> some View {', () => {
+    writer.line('image');
+    writer.line('.resizable()');
+    writer.line('.scaledToFit()');
+    writer.line(`.frame(width: ${frame.width}, height: ${frame.height})`);
+    writer.line(`.foregroundStyle(${frame.color})`);
+  });
+}
+
+function emitFieldAccessors(writer, model) {
+  writer.blank();
+  writer.block('private var fieldText: Binding<String> {', () => {
+    writer.line('Binding(get: { value }, set: { if !readOnly { onValueChange($0) } })');
+  });
+  if (model.ir.props?.keyboard?.type !== 'enum') return;
+  const keyboards = {
+    default: '.default',
+    email: '.emailAddress',
+    number: '.numberPad',
+    phone: '.phonePad',
+    url: '.URL',
+  };
+  writer.blank();
+  writer.block('private var fieldKeyboard: UIKeyboardType {', () => {
+    writer.line('switch keyboard {');
+    writer.indent(() => {
+      for (const name of model.ir.props.keyboard.values) writer.line(`case .${swiftEnumCase(name)}: return ${keyboards[name]}`);
+    });
+    writer.line('}');
+  });
+}
+
 function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   const axis = node.axis ?? 'horizontal';
+  const split = axis === 'horizontal' ? partitionAddons(node.children) : null;
+  if (split) {
+    emitAddonRow(writer, model, node, part, modifiers, unwrapped, split);
+    return;
+  }
   const stack = { horizontal: 'HStack', vertical: 'VStack', overlay: 'ZStack' }[axis];
   const args = [];
   const align = node.align ?? 'center';
@@ -799,6 +1008,48 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
     if (axis !== 'overlay' && justify === 'start') writer.line('Spacer(minLength: 0)');
   });
   for (const modifier of modifiers) writer.line(modifier);
+}
+
+function emitAddonRow(writer, model, node, part, modifiers, unwrapped, split) {
+  model.segment = { node, part, modifiers, unwrapped, split };
+  const rest = modifiers.filter(line => !line.includes('.padding(.horizontal'));
+  writer.block('HStack(spacing: 0) {', () => {
+    writer.line('leadingSegment');
+    writer.line('middleSegment');
+    writer.line('trailingSegment');
+  });
+  for (const line of rest) writer.line(line);
+}
+
+function emitSegments(writer, model) {
+  const { node, part, modifiers, unwrapped, split } = model.segment;
+  const padding = modifiers.filter(line => line.includes('.padding(.horizontal'));
+  const align = node.align ?? 'center';
+  const segment = (name, body) => {
+    writer.blank();
+    writer.line('@ViewBuilder');
+    writer.block(`private var ${name}: some View {`, body);
+  };
+  segment('leadingSegment', () => {
+    if (split.leading.length === 0) writer.line('EmptyView()');
+    for (const child of split.leading) emitChild(writer, model, child, { unwrapped });
+  });
+  segment('middleSegment', () => {
+    const args = [`alignment: ${VERTICAL[align]}`];
+    if (part && has(model, part, 'gap')) args.push(`spacing: ${value(part, 'gap')} ?? 0`);
+    writer.block(`HStack(${args.join(', ')}) {`, () => {
+      const firstText = split.middle.findIndex(candidate => candidate.kind === 'text');
+      split.middle.forEach((child, index) => {
+        emitChild(writer, model, child, { leading: firstText > -1 && index < firstText, unwrapped });
+      });
+    });
+    for (const line of padding) writer.line(line);
+    writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
+  });
+  segment('trailingSegment', () => {
+    if (split.trailing.length === 0) writer.line('EmptyView()');
+    for (const child of split.trailing) emitChild(writer, model, child, { unwrapped });
+  });
 }
 
 function offsetInside(node, model) {

@@ -364,6 +364,24 @@ function emitSwitch() {
   return { ir, file: emitKotlin(ir, { version: TEST_VERSION }) };
 }
 
+const inputSpec = catalog.items.find((item) => item.name === 'input').spec;
+
+function emitInput() {
+  const ir = resolveSpec(inputSpec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  return { ir, file: emitKotlin(ir, { version: TEST_VERSION }) };
+}
+
+test('input: the field, keyboard, secure entry, clear and reveal match the golden', () => {
+  const { ir, file } = emitInput();
+  assert.equal(ir.combinations.length, 4 * 5);
+  assert.deepEqual(ir.deferred.components, ['InputGroup', 'InputGroupButton', 'InputGroupAddon']);
+  assert.deepEqual(file.warnings, []);
+  assert.equal(file.path, 'android/WerewolfInput.kt');
+  assert.match(file.content, /BasicTextField\(/);
+  assert.doesNotMatch(file.content, /androidx\.compose\.material/);
+  golden('WerewolfInput.kt', file.content);
+});
+
 test('switch: every size and state resolves, and the thumb offset is right-to-left aware', () => {
   const { ir, file } = emitSwitch();
   assert.equal(ir.combinations.length, 4 * 10);
