@@ -4,7 +4,12 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildData } from '../scripts/build-data.mjs';
+import { buildData, writeCatalog } from '../scripts/build-data.mjs';
+import { checkNativeSpec } from '../src/native/check.mjs';
+import { emitKotlin } from '../src/native/kotlin/emit.mjs';
+import { publicType } from '../src/native/mapping/naming.mjs';
+import { resolveSpec } from '../src/native/resolve.mjs';
+import { emitSwift } from '../src/native/swift/emit.mjs';
 import { buildRegistry } from '../src/registry.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -78,6 +83,47 @@ test('shared registry builder retains dependency names before publication and ch
     assert.deepEqual(source.items[i].files, published.items[i].files);
     assert.deepEqual(published.items[i].registryDependencies,
       source.items[i].registryDependencies?.map(dependency => dependency.replace('@werewolf/', 'https://registry.example/r/') + '.json'));
+  }
+});
+
+const NATIVE_PILOTS = ['badge', 'button', 'input', 'switch'];
+const NATIVE_RUNTIME = ['WerewolfFonts', 'WerewolfIcons', 'WerewolfModifiers', 'WerewolfSpinner', 'WerewolfTheme'];
+const NATIVE_PLATFORMS = [
+  ['ios', '.swift', emitSwift],
+  ['android', '.kt', emitKotlin],
+];
+
+test('data build writes generated native pilots and runtime for ios and android', async t => {
+  const manifest = await buildData();
+  for (const [platform, extension, emit] of NATIVE_PLATFORMS) {
+    const group = manifest.native[platform];
+    const componentPaths = NATIVE_PILOTS.map(name => `${platform}/${publicType(name)}${extension}`);
+    const runtimePaths = NATIVE_RUNTIME.map(name => `${platform}/${name}${extension}`);
+    assert.deepEqual(group.components.map(file => file.path), componentPaths);
+    assert.deepEqual(group.runtime.map(file => file.path), runtimePaths);
+    for (const name of NATIVE_PILOTS) {
+      const spec = manifest.items.find(item => item.name === name).spec;
+      const options = { bindingProperties: manifest.bindingProperties, tokens: manifest.tokens };
+      checkNativeSpec(spec, options);
+      const emitted = emit(resolveSpec(spec, options), { version: manifest.dataVersion });
+      const file = group.components.find(entry => entry.path === `${platform}/${publicType(name)}${extension}`);
+      assert.equal(file.content, emitted.content);
+      assert.match(file.content, new RegExp(`^// Generated file, must not be edited by hand\\. Source: components/${name}\\.spec\\.json \\(werewolf-ui ${manifest.dataVersion}\\)\\.\\n`));
+    }
+    for (const file of group.runtime) {
+      const source = await fs.readFile(path.join(root, 'packages/core/src/native/runtime', platform, path.posix.basename(file.path)), 'utf8');
+      assert.equal(file.content, source);
+      assert.match(file.content, /^\/\/ Werewolf native runtime\. Hand-written, independent of the seed\.\n/);
+    }
+  }
+  const directory = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-native-catalog-'));
+  t.after(() => fs.rm(directory, { recursive: true, force: true }));
+  await writeCatalog(manifest, directory);
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(directory, 'manifest.json'), 'utf8')).native, manifest.native);
+  for (const [platform] of NATIVE_PLATFORMS) {
+    for (const file of [...manifest.native[platform].components, ...manifest.native[platform].runtime]) {
+      assert.equal(await fs.readFile(path.join(directory, 'native', ...file.path.split('/')), 'utf8'), file.content);
+    }
   }
 });
 

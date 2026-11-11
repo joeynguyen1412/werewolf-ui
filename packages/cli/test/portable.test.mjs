@@ -35,6 +35,13 @@ test('installed tarball runs CLI and core without repository data or private dep
     { cwd: repo, timeout: 120000 });
   const [details] = JSON.parse(packed.stdout);
   assert.ok(details.files.every(file => /^(dist\/|data\/|README\.md$|LICENSE$|package\.json$)/.test(file.path)));
+  const packedPaths = details.files.map(file => file.path);
+  for (const platform of ['ios', 'android']) {
+    const extension = platform === 'ios' ? 'swift' : 'kt';
+    for (const name of ['WerewolfBadge', 'WerewolfButton', 'WerewolfInput', 'WerewolfSwitch', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfModifiers', 'WerewolfSpinner', 'WerewolfTheme']) {
+      assert.ok(packedPaths.includes(`data/native/${platform}/${name}.${extension}`), `data/native/${platform}/${name}.${extension}`);
+    }
+  }
   const consumer = path.join(root, 'consumer with spaces');
   await fs.mkdir(consumer);
   await fs.writeFile(path.join(consumer, 'package.json'), '{"name":"werewolf-consumer-test","private":true}');
@@ -76,7 +83,13 @@ test('installed tarball runs CLI and core without repository data or private dep
     assert.match(error.stderr, /^WW_COMMAND:/);
     return true;
   });
-  const { siteUrl } = JSON.parse(await fs.readFile(path.join(installed, 'data', 'manifest.json'), 'utf8'));
+  const packedManifest = JSON.parse(await fs.readFile(path.join(installed, 'data', 'manifest.json'), 'utf8'));
+  const { siteUrl } = packedManifest;
+  for (const platform of ['ios', 'android']) {
+    for (const file of [...packedManifest.native[platform].components, ...packedManifest.native[platform].runtime]) {
+      assert.equal(await fs.readFile(path.join(installed, 'data', 'native', ...file.path.split('/')), 'utf8'), file.content, file.path);
+    }
+  }
   const docsJson = await run(['docs', 'button', '--json']);
   assert.deepEqual(JSON.parse(docsJson.stdout).data, { url: `${siteUrl}/components/button`, opened: false });
   assert.equal(docsJson.stderr, '');

@@ -115,5 +115,26 @@ export function validateAssets(manifest) {
   'Invalid public token names.');
   for (const item of manifest.items) checkItem(item, names);
   checkGraph(manifest.items);
+  checkNativeCatalog(manifest.native);
   return manifest;
+}
+
+function checkNativeCatalog(native) {
+  if (native === undefined) return;
+  requireAsset(object(native) && Object.keys(native).every(key => key === 'ios' || key === 'android'), 'Invalid native catalog.');
+  for (const platform of ['ios', 'android']) {
+    const group = native[platform];
+    const extension = platform === 'ios' ? '.swift' : '.kt';
+    requireAsset(object(group) && Array.isArray(group.components) && Array.isArray(group.runtime), `Invalid native catalog: ${platform}`);
+    requireAsset(group.components.length > 0 && group.runtime.length > 0, `Missing native ${platform} files.`);
+    const paths = new Set();
+    for (const file of [...group.components, ...group.runtime]) {
+      const name = typeof file?.path === 'string' ? file.path.slice(platform.length + 1) : '';
+      const stem = name.endsWith(extension) ? name.slice(0, -extension.length) : '';
+      requireAsset(object(file) && file.path === `${platform}/${name}` && !name.includes('/') &&
+        /^Werewolf[A-Za-z0-9]+$/.test(stem) && typeof file.content === 'string' && file.content.length > 0 &&
+        !paths.has(file.path), `Invalid native file: ${file?.path ?? platform}`);
+      paths.add(file.path);
+    }
+  }
 }
