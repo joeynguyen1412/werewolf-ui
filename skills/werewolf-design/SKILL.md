@@ -1,6 +1,6 @@
 ---
 name: werewolf-design
-description: Layout, type and composition rules for building or reviewing UI with Werewolf tokens and components. Use before writing any screen, component or className in a project that has Werewolf installed, and when reviewing UI an agent generated.
+description: Layout, type and composition rules for building or reviewing UI with Werewolf tokens and components. Use before writing any screen, component or className in a project that has Werewolf installed, before writing Swift or Kotlin that uses Werewolf, and when reviewing UI an agent generated.
 ---
 
 
@@ -64,6 +64,7 @@ Paths are relative to this folder.
 | Making something float (a menu, sheet, dialog, popover or toast), including a phone screen that moves filters or a form into a sheet | `references/surfaces.md`, `references/motion.md`, `references/glass.md` |
 | Showing images, covers, avatars or anything that loads | `references/size-loading.md` |
 | Adding icons, logos, AI features or a featured item | `references/identity.md` |
+| Building or changing iOS or Android UI | `references/native.md` |
 | Reviewing UI | `references/review.md`, then the file of each rule a finding names |
 
 | Rules | File |

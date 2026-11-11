@@ -373,6 +373,7 @@ test('no flag and nothing detected writes exactly the previous default files and
     '.agents/skills/werewolf-design/references/layout.md',
     '.agents/skills/werewolf-design/references/identity.md',
     '.agents/skills/werewolf-design/references/review.md',
+    '.agents/skills/werewolf-design/references/native.md',
     '.cursor/rules/werewolf.mdc', 'src/index.css', 'AGENTS.md', '.werewolf/managed.json']);
   assert.deepEqual(response.result.data.agents, { selected: ['cursor'], source: 'default', sources: { cursor: 'default' }, detected: { env: [], marker: [], signals: [] } });
   assert.ok(response.result.data.files.every(file => file.action === (file.path === 'src/index.css' ? 'updated' : 'created')));

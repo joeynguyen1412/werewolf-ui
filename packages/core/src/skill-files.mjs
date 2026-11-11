@@ -11,6 +11,7 @@ export const REFERENCE_FILES = [
   'references/layout.md',
   'references/identity.md',
   'references/review.md',
+  'references/native.md',
 ];
 
 const HAND_BACK = '## Before you hand UI back';

@@ -17,6 +17,7 @@ export const REFERENCE_FILES = [
   'references/layout.md',
   'references/identity.md',
   'references/review.md',
+  'references/native.md',
 ];
 
 const stripFrontMatter = (text) => text.replace(/^---\n[\s\S]*?\n---\n/, '').trim();
