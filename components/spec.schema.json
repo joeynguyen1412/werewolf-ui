@@ -181,6 +181,16 @@
             "when": { "$ref": "#/$defs/propName" },
             "prop": { "$ref": "#/$defs/propName" }
           }
+        },
+        "hint": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["when", "part", "label"],
+          "properties": {
+            "when": { "$ref": "#/$defs/propName" },
+            "part": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" }
+          }
         }
       }
     },
