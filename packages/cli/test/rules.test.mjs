@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { joinSkill, loadSkillFiles } from '../../core/src/skill-files.mjs';
 import { runCli } from '../src/run.mjs';
 import { managedInstructions, pointerInstructions, updateManagedBlock, agentBlockAfter, parseAgentIds, detectAgentsFromEnv, detectAgents, resolveAgents,
   AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, cursorInstructions, copilotInstructions, windsurfInstructions, clineInstructions } from '../src/rules.mjs';
@@ -116,4 +117,19 @@ test('the managed block tells native apps to use --platform and never to handwri
   const skill = await fs.readFile(new URL('../../../skills/werewolf-design/SKILL.md', import.meta.url), 'utf8');
   const routes = skill.slice(skill.indexOf('## Which file to read'), skill.indexOf('## Before you hand UI back'));
   assert.match(routes, /references\/native\.md/);
+});
+
+test('the joined design skill includes native guidance for the web, iOS and Android platforms', () => {
+  const root = path.resolve(import.meta.dirname, '../../..');
+  const joined = joinSkill(loadSkillFiles(root));
+  const native = joined.slice(joined.indexOf('\n## Native\n'), joined.indexOf('\n## Before you hand UI back'));
+  assert.match(native, /^## Native\b/m);
+  assert.match(native, /web, iOS and Android/);
+  assert.match(native, /WerewolfTokens/);
+  assert.match(native, /werewolfHitArea\(\)/);
+  assert.match(native, /werewolfPressScale/);
+  assert.match(native, /--platform ios/);
+  assert.match(native, /--platform android/);
+  assert.doesNotMatch(native, /^### /m);
+  assert.doesNotMatch(joined, /references\//);
 });

@@ -239,6 +239,7 @@ describe("Design skill", () => {
     expect([...skill.lead, ...skill.groups, ...skill.closing].map((g) => g.title)).toEqual(groups)
     expect(skill.lead.map((s) => s.title)).toEqual(["The one idea", "Start from the closest example"])
     expect(skill.closing.map((s) => s.title)).toEqual([
+      "Native",
       "Before you hand UI back",
       "What you see, what you do",
       "Review with fresh eyes",

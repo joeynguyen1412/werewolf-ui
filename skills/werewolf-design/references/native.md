@@ -1,6 +1,6 @@
 ## Native
 
-Web screens use the class names in the other files. An iOS or Android screen reads the same tokens from `WerewolfTokens`, gives every interactive control the hit-area helper, and sends press scale through the reduce-motion helper.
+Werewolf has three platforms: web, iOS and Android. Web screens use the class names in the other files. An iOS or Android screen reads the same tokens from `WerewolfTokens`, gives every interactive control the hit-area helper, and sends press scale through the reduce-motion helper.
 
 A component that has native status is installed, never written by hand:
 
@@ -11,7 +11,7 @@ npx werewolf-ui add button --platform android
 
 `npx werewolf-ui init --platform ios` or `--platform android` writes the token file and the runtime first. Later `add` commands use the same `--platform`. If `add` reports `WW_NATIVE_UNSUPPORTED`, that component is not generated for the platform. Leave it out of the screen.
 
-### Tokens
+#### Tokens
 
 `WerewolfTokens` is generated from the seed. Swift gets `WerewolfTokens.swift`: `public struct WerewolfTokens`, with `WerewolfTokens.light` and `WerewolfTokens.dark`. Kotlin gets `WerewolfTokens.kt`: `class WerewolfTokens`, with the same `light` and `dark` instances. `npx werewolf-ui theme` and `npx werewolf-ui tokens build --platform ios` or `--platform android` rebuild the file. Leave the file as generated.
 
@@ -35,7 +35,7 @@ Modifier.background(Color.Black)
 
 A token name becomes a camelCase member: `color-accent` is `colorAccent`, `size-element-md` is `sizeElementMd`, `size-target-min` is `sizeTargetMin`. Duration members are `durationFast` (`TimeInterval`) on Swift and `durationFastMs` (`Int`, milliseconds) on Kotlin. Shadows and easing are members too (`shadowLow`, `easeStandard`). Native files use the touch sizes, so `sizeElementMd` is 36 and `sizeTargetMin` is 44. `z-index` and `spacing-safe-*` stay on the web and are absent here.
 
-### Hit area
+#### Hit area
 
 Every interactive root calls the hit-area helper. The control keeps its visual size. The helper grows the target to `sizeTargetMin`.
 
@@ -56,7 +56,7 @@ control.werewolfHitArea()
 control.frame(minWidth: 44, minHeight: 44)
 ```
 
-### Reduce motion
+#### Reduce motion
 
 Press scale goes through the reduce-motion helper. When reduce motion is on, the scale stays at 1. The pressed overlay still shows.
 
