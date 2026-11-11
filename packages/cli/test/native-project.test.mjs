@@ -39,14 +39,32 @@ test('an Xcode project is a directory in the selected folder whose name ends in 
   });
 });
 
-test('two iOS markers in one directory are ambiguous', async t => {
+test('one Xcode project wins over a Package.swift beside it', async t => {
+  const app = await fixture(t);
+  await app.write('Package.swift', 'let package = Package(name: "App")\n');
+  await app.write('App.xcodeproj/project.pbxproj', '');
+  assert.deepEqual(await detectNativeProject({ cwd: app.root, platform: 'ios' }), {
+    root: app.root, platform: 'ios', kind: 'xcode', marker: 'App.xcodeproj',
+  });
+});
+
+test('two Xcode projects stay ambiguous and name --project', async t => {
   const app = await fixture(t);
   await app.write('Package.swift', 'let package = Package(name: "App")\n');
   await app.write('App.xcodeproj/project.pbxproj', '');
   await app.write('Other.xcodeproj/project.pbxproj', '');
-  await assert.rejects(detectNativeProject({ cwd: app.root, platform: 'ios' }), { code: 'WW_PROJECT_AMBIGUOUS', exitCode: 2 });
-  await fs.rm(path.join(app.root, 'Package.swift'));
   await assert.rejects(detectNativeProject({ cwd: app.root, platform: 'ios' }), error => {
+    assert.equal(error.code, 'WW_PROJECT_AMBIGUOUS');
+    assert.equal(error.exitCode, 2);
+    assert.match(error.message, /App\.xcodeproj/);
+    assert.match(error.message, /Other\.xcodeproj/);
+    assert.match(error.message, /--project <path>/);
+    return true;
+  });
+  assert.deepEqual(await detectNativeProject({ cwd: app.root, platform: 'ios', project: 'Other.xcodeproj' }), {
+    root: app.root, platform: 'ios', kind: 'xcode', marker: 'Other.xcodeproj',
+  });
+  await assert.rejects(detectNativeProject({ cwd: app.root, platform: 'ios', project: 'Missing.xcodeproj' }), error => {
     assert.equal(error.code, 'WW_PROJECT_AMBIGUOUS');
     assert.match(error.message, /App\.xcodeproj/);
     assert.match(error.message, /Other\.xcodeproj/);
@@ -68,6 +86,12 @@ test('a Gradle app module has a build script and is not a multi-module root', as
     root: groovy.root, platform: 'android', kind: 'gradle', marker: 'build.gradle',
   });
   await assert.rejects(detectNativeProject({ cwd: app.root, platform: 'ios' }), { code: 'WW_NATIVE_PROJECT', exitCode: 2 });
+  const alias = await fixture(t);
+  await alias.write('build.gradle.kts', 'plugins {\n    alias(libs.plugins.android.application)\n}\n');
+  assert.equal((await detectNativeProject({ cwd: alias.root, platform: 'android' })).marker, 'build.gradle.kts');
+  const declared = await fixture(t);
+  await declared.write('build.gradle.kts', 'plugins {\n    id("com.android.application") version "9.2.1" apply false\n}\n');
+  await assert.rejects(detectNativeProject({ cwd: declared.root, platform: 'android' }), { code: 'WW_NATIVE_PROJECT', exitCode: 2 });
 });
 
 test('a Gradle multi-module root is rejected like a workspace root', async t => {
@@ -89,6 +113,31 @@ test('a Gradle multi-module root is rejected like a workspace root', async t => 
   await groovy.write('settings.gradle', "include ':app', ':core'\n");
   await groovy.write('build.gradle', 'plugins {}\n');
   await assert.rejects(detectNativeProject({ cwd: groovy.root, platform: 'android' }), { code: 'WW_PROJECT_AMBIGUOUS', exitCode: 2 });
+});
+
+test('a library module is not an app and --module selects the application module', async t => {
+  const app = await fixture(t);
+  await app.write('build.gradle.kts', 'plugins {\n    alias(libs.plugins.android.library)\n}\n');
+  await app.write('app/build.gradle.kts', 'plugins {\n    alias(libs.plugins.android.application)\n}\n');
+  await assert.rejects(detectNativeProject({ cwd: app.root, platform: 'android' }), error => {
+    assert.equal(error.code, 'WW_NATIVE_PROJECT');
+    assert.equal(error.exitCode, 2);
+    assert.match(error.message, /library/);
+    assert.match(error.message, /--module <name>/);
+    return true;
+  });
+  assert.deepEqual(await detectNativeProject({ cwd: app.root, platform: 'android', module: 'app' }), {
+    root: path.join(app.root, 'app'), platform: 'android', kind: 'gradle', marker: 'build.gradle.kts',
+  });
+  await assert.rejects(detectNativeProject({ cwd: app.root, platform: 'android', module: '../app' }), { code: 'WW_PATH', exitCode: 2 });
+  const onlyLibrary = await fixture(t);
+  await onlyLibrary.write('build.gradle', "apply plugin: 'com.android.library'\n");
+  await assert.rejects(detectNativeProject({ cwd: onlyLibrary.root, platform: 'android' }), error => {
+    assert.equal(error.code, 'WW_NATIVE_PROJECT');
+    assert.match(error.message, /library/);
+    assert.match(error.message, /--module <name>/);
+    return true;
+  });
 });
 
 test('web and native markers in one directory are allowed and --platform decides', async t => {
@@ -129,6 +178,8 @@ test('a directory with no native marker throws WW_NATIVE_PROJECT', async t => {
       assert.equal(error.code, 'WW_NATIVE_PROJECT');
       assert.equal(error.exitCode, 2);
       assert.match(error.message, /not searched/);
+      assert.match(error.message, /[Ss]ymlink/);
+      assert.match(error.message, /includeBuild/);
       return true;
     });
   }
@@ -147,6 +198,12 @@ test('markers outside the selected directory are ignored', async t => {
   await assert.rejects(detectNativeProject({ cwd: path.join(app.root, 'app'), platform: 'ios' }), { code: 'WW_NATIVE_PROJECT', exitCode: 2 });
   await assert.rejects(detectNativeProject({ cwd: path.join(app.root, 'nested'), platform: 'android' }), { code: 'WW_NATIVE_PROJECT', exitCode: 2 });
   assert.equal((await detectNativeProject({ cwd: path.join(app.root, 'nested'), platform: 'ios' })).kind, 'xcode');
+  await fs.symlink(path.join(app.root, 'Package.swift'), path.join(app.root, 'app', 'Package.swift'));
+  await assert.rejects(detectNativeProject({ cwd: path.join(app.root, 'app'), platform: 'ios' }), error => {
+    assert.equal(error.code, 'WW_NATIVE_PROJECT');
+    assert.match(error.message, /[Ss]ymlink/);
+    return true;
+  });
 });
 
 test('werewolf.json accepts platforms and native directories', () => {
