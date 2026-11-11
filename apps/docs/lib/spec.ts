@@ -36,7 +36,7 @@ export type SpecBehavior = {
   busy?: { when: string; blocksPress?: boolean; keepsFocus?: boolean }
   clear?: { when: string; part: string }
   reveal?: { when: string; prop: string }
-  hint?: { when: string; part: string; label: string }
+  tip?: { when: string; part: string; label: string }
 }
 
 export type NativeStatus = "draft" | "pilot" | "stable" | "deprecated"

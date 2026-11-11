@@ -182,7 +182,7 @@
             "prop": { "$ref": "#/$defs/propName" }
           }
         },
-        "hint": {
+        "tip": {
           "type": "object",
           "additionalProperties": false,
           "required": ["when", "part", "label"],

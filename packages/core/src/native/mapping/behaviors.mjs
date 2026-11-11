@@ -1,6 +1,6 @@
 const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visible']);
 
-export const behaviorKeys = ['busy', 'clear', 'hint', 'reveal', 'toggle'];
+export const behaviorKeys = ['busy', 'clear', 'reveal', 'tip', 'toggle'];
 
 const emittedBehaviors = new Set(['busy', 'clear', 'reveal', 'toggle']);
 

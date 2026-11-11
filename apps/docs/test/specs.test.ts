@@ -227,7 +227,7 @@ describe("native-ready schema additions", () => {
         busy: { when: "loading", blocksPress: true, keepsFocus: true },
         clear: { when: "clearable", part: "groupButton" },
         reveal: { when: "showPasswordToggle", prop: "secure" },
-        hint: { when: "tooltip", part: "info", label: "tooltipLabel" },
+        tip: { when: "tooltip", part: "info", label: "tooltipLabel" },
       }
     })).toEqual([])
     for (const one of [
@@ -235,7 +235,7 @@ describe("native-ready schema additions", () => {
       { busy: { when: "loading" } },
       { clear: { when: "clearable", part: "groupButton" } },
       { reveal: { when: "showPasswordToggle", prop: "secure" } },
-      { hint: { when: "tooltip", part: "info", label: "tooltipLabel" } },
+      { tip: { when: "tooltip", part: "info", label: "tooltipLabel" } },
     ]) {
       expect(accepts((s) => { s.behavior = one }), JSON.stringify(one)).toEqual([])
     }
@@ -245,8 +245,9 @@ describe("native-ready schema additions", () => {
     expect(rejects((s) => { s.behavior = { busy: { when: "loading", blocksPress: "yes" } } })).toBe(true)
     expect(rejects((s) => { s.behavior = { clear: { when: "clearable" } } })).toBe(true)
     expect(rejects((s) => { s.behavior = { busy: { when: "loading", extra: true } } })).toBe(true)
-    expect(rejects((s) => { s.behavior = { hint: { when: "tooltip", part: "info" } } })).toBe(true)
-    expect(rejects((s) => { s.behavior = { hint: { when: "tooltip", part: "info", label: "tooltipLabel", extra: true } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { tip: { when: "tooltip", part: "info" } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { tip: { when: "tooltip", part: "info", label: "tooltipLabel", extra: true } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { hint: { when: "tooltip", part: "info", label: "tooltipLabel" } } })).toBe(true)
   })
 
   test("the native block accepts status, deferred, a11y and examples", () => {
