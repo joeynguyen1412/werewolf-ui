@@ -2045,6 +2045,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - `native.yml` is also a reusable workflow (`workflow_call`). Publish calls it as the `native` job, and `stage` needs it next to `pack`, `gate` and `platforms`. Pull requests and pushes still do not run it.
 - `scripts/native-gate.mjs` reads `WW_NATIVE_REQUIRE` (`ios`, `android`, or both). A required platform whose toolchain is missing fails the run instead of printing the skip line. The macOS runner requires `ios` and the Ubuntu runner requires `android`. Without the variable, local runs keep skipping a missing toolchain as before.
 - The gate compiles fixtures regenerated from source, not files written by the packed CLI. Packaging is still covered by `test:consumers` in the same publish run.
+- The first Native run failed on Ubuntu because sdkmanager has no `platforms;android-37` package. API 37 is published as `platforms;android-37.0` (stable; 37.1 and 37.2 are minor releases), so the workflow installs that package and the fixture keeps `compileSdk = 37`, which AGP 9.2.1 resolves to it.
 
 ## 2026-11-11: the design skill covers web, iOS and Android (Joey asked)
 

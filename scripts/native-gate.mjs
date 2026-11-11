@@ -13,7 +13,7 @@ let iosRoot = defaultIosRoot;
 let androidRoot = defaultAndroidRoot;
 const runtimeSource = path.join(repoRoot, 'packages/core/src/native/runtime');
 const IOS_SKIP = 'skip: iOS toolchain not found. Install Xcode with the iOS 16 simulator SDK, then run this script again.';
-const ANDROID_SKIP = 'skip: Android toolchain not found. Install JDK 21, an Android SDK with platform android-37, and keep the Gradle wrapper in the fixture, then run this script again.';
+const ANDROID_SKIP = 'skip: Android toolchain not found. Install JDK 21, an Android SDK with platform android-37.0, and keep the Gradle wrapper in the fixture, then run this script again.';
 
 const REQUIRE_HINT = 'WW_NATIVE_REQUIRE lists the platforms that must compile here (ios, android). A required platform without its toolchain fails instead of skipping.';
 
