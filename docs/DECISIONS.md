@@ -2039,12 +2039,13 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Refunds on both sites are a full refund for any reason within 14 days after installation opens. The full refund if a pre-sale misses its target is dropped from the Pro site. This supersedes that clause in the 2026-10-19 refund entry, and the note in the entry above that the Pro site still had the clause.
 - Solo list stays $99 one-time. The Pro pricing page says to enter a code at checkout to pay $59. Joey creates that code in Polar. The rate that lands on $59 is 40/99, which is 40.4040...% (about 40.40% if the amount is rounded to the cent). A 40% code charges $59.40. A fixed $40 off charges $59. This supersedes the 2026-11-05 early-bird window (Solo $59 for the first 30 days, then $99) for public copy. Team stays from $299. The public docs site in this repository still lists no prices.
 
-## 2026-11-11: Publish waits for the native compile gate (Joey asked; pending review)
+## 2026-11-11: Publish waits for the native compile gate (Joey asked; merged)
 
 - Joey asked (Werewolf-UI room, 2026-11-11) to add the native gate to `publish.yml`, so a CLI release cannot reach npm when generated SwiftUI or Compose code does not compile.
 - `native.yml` is also a reusable workflow (`workflow_call`). Publish calls it as the `native` job, and `stage` needs it next to `pack`, `gate` and `platforms`. Pull requests and pushes still do not run it.
 - `scripts/native-gate.mjs` reads `WW_NATIVE_REQUIRE` (`ios`, `android`, or both). A required platform whose toolchain is missing fails the run instead of printing the skip line. The macOS runner requires `ios` and the Ubuntu runner requires `android`. Without the variable, local runs keep skipping a missing toolchain as before.
 - The gate compiles fixtures regenerated from source, not files written by the packed CLI. Packaging is still covered by `test:consumers` in the same publish run.
+- The first Native run failed on Ubuntu because sdkmanager has no `platforms;android-37` package. API 37 is published as `platforms;android-37.0` (stable; 37.1 and 37.2 are minor releases), so the workflow installs that package and the fixture keeps `compileSdk = 37`, which AGP 9.2.1 resolves to it.
 
 ## 2026-11-11: the design skill covers web, iOS and Android (Joey asked)
 

@@ -37,7 +37,7 @@ jobs:
         if: runner.os == 'Linux'
         uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
         with:
-          packages: platforms;android-37 build-tools;36.0.0 platform-tools
+          packages: platforms;android-37.0 build-tools;36.0.0 platform-tools
       - run: npm ci
       - name: Build CLI for the native gate
         run: npm run build:cli
