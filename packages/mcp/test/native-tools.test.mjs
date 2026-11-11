@@ -1,8 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { createCore } from '../../core/src/index.mjs';
 import { normalizeIndex } from '../../core/src/registry-index.mjs';
 import { remoteIndex, source } from '../../core/test/fixtures/remote-index.mjs';
+import { runCli } from '../../cli/src/run.mjs';
 import { inputSchemas, outputSchemas } from '../src/schemas.mjs';
 import { toolHandlers } from '../src/server.mjs';
 
@@ -96,6 +100,7 @@ test('get_component returns native status and deferred, and generated source whe
   assert.deepEqual(button.native, {
     status: { ios: 'pilot', android: 'pilot' },
     deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'] },
+    dataVersion: core.dataVersion,
   });
   assert.equal(button.installCommand, 'npx werewolf-ui add button');
   assert.ok(button.files.some(file => file.path === 'registry/werewolf/ui/button.tsx'));
@@ -122,7 +127,7 @@ test('get_component returns native status and deferred, and generated source whe
   assert.deepEqual(input.native.deferred.components, ['InputGroup', 'InputGroupButton', 'InputGroupAddon']);
 
   const separator = ok(await handlers.get_component({ name: 'separator' }), 'get_component');
-  assert.deepEqual(separator.native, { status: {}, deferred: {} });
+  assert.deepEqual(separator.native, { status: {}, deferred: {}, dataVersion: core.dataVersion });
   const unsupported = await handlers.get_component({ name: 'separator', platform: 'ios' });
   assert.equal(unsupported.structuredContent.ok, false);
   assert.equal(unsupported.structuredContent.diagnostics[0].code, 'WW_NATIVE_UNSUPPORTED');
@@ -155,4 +160,67 @@ test('platform ios on a remote name is an argument error and does not read the i
   assert.equal(result.structuredContent.diagnostics[0].code, 'WW_ARGUMENT');
   assert.match(result.structuredContent.diagnostics[0].message, /bundled component/);
   assert.equal(loaded, 0);
+});
+
+function cursorPlatform(cursor) {
+  return JSON.parse(JSON.parse(Buffer.from(cursor, 'base64url').toString('utf8')).filters).platform;
+}
+
+test('omitted platform and platform web share a cursor that records web, and that cursor fails on another platform', async () => {
+  const omitted = ok(await handlers.list_components({ limit: 1 }), 'list_components');
+  const web = ok(await handlers.list_components({ platform: 'web', limit: 1 }), 'list_components');
+  assert.equal(web.nextCursor, omitted.nextCursor);
+  assert.equal(cursorPlatform(omitted.nextCursor), 'web');
+  assert.deepEqual(omitted.items, (await core.listComponents({ limit: 1 })).items);
+  const continued = ok(await handlers.list_components({ cursor: omitted.nextCursor, limit: 1 }), 'list_components');
+  assert.notEqual(continued.items[0].name, omitted.items[0].name);
+  const crossed = await handlers.list_components({ platform: 'ios', cursor: omitted.nextCursor, limit: 1 });
+  assert.equal(crossed.structuredContent.diagnostics[0].code, 'WW_CURSOR');
+
+  const searchOmitted = ok(await handlers.search({ query: 'button', limit: 1 }), 'search');
+  const searchWeb = ok(await handlers.search({ query: 'button', platform: 'web', limit: 1 }), 'search');
+  assert.equal(searchWeb.nextCursor, searchOmitted.nextCursor);
+  assert.equal(cursorPlatform(searchOmitted.nextCursor), 'web');
+  const searchCross = await handlers.search({ query: 'button', platform: 'android', cursor: searchOmitted.nextCursor, limit: 1 });
+  assert.equal(searchCross.structuredContent.diagnostics[0].code, 'WW_CURSOR');
+});
+
+test('get_component native source is the file add --platform writes and carries the catalog dataVersion', async (t) => {
+  const calls = [];
+  const tracked = {
+    ...core,
+    native: {
+      ...core.native,
+      source(args) {
+        calls.push(args);
+        return core.native.source(args);
+      },
+      generate() {
+        throw new Error('generate is not the MCP source');
+      },
+    },
+  };
+  const trackedHandlers = toolHandlers({ core: tracked, projectRoot: '/never-read' });
+  const pilots = ['badge', 'button', 'input', 'switch'];
+  const projects = {
+    ios: { marker: ['Package.swift', 'let package = Package(name: "App")\n'], file: name => `Sources/Generated/Werewolf${name[0].toUpperCase()}${name.slice(1)}.swift` },
+    android: { marker: ['build.gradle.kts', 'plugins {\n    id("com.android.application")\n}\nandroid {\n    namespace = "dev.werewolfui"\n}\n'], file: name => `src/main/kotlin/dev/werewolfui/Werewolf${name[0].toUpperCase()}${name.slice(1)}.kt` },
+  };
+  for (const [platform, project] of Object.entries(projects)) {
+    const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-mcp-native-')));
+    t.after(() => fs.rm(root, { recursive: true, force: true }));
+    await fs.writeFile(path.join(root, project.marker[0]), project.marker[1]);
+    const initialized = await runCli(['init', '--yes', '--json', '--platform', platform], { cwd: root, core, isTTY: false, env: {} });
+    assert.equal(initialized.exitCode, 0, JSON.stringify(initialized.result));
+    const added = await runCli(['add', ...pilots, '--platform', platform, '--yes', '--json'], { cwd: root, core, isTTY: false, env: {} });
+    assert.equal(added.exitCode, 0, JSON.stringify(added.result));
+    for (const name of pilots) {
+      const view = ok(await trackedHandlers.get_component({ name, platform }), 'get_component');
+      const catalog = core.native.source({ name, platform });
+      assert.equal(view.native.dataVersion, core.dataVersion);
+      assert.deepEqual(view.native.source, catalog);
+      assert.equal(await fs.readFile(path.join(root, project.file(name)), 'utf8'), view.native.source.content);
+    }
+  }
+  assert.deepEqual(calls, ['ios', 'android'].flatMap(platform => pilots.map(name => ({ name, platform }))));
 });

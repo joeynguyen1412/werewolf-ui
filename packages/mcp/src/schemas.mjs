@@ -51,6 +51,7 @@ const nativeLifecycle = z.enum(['draft', 'pilot', 'stable', 'deprecated']);
 const nativeInfo = z.strictObject({
   status: z.strictObject({ ios: nativeLifecycle.optional(), android: nativeLifecycle.optional() }),
   deferred: z.record(z.string().regex(/^[a-z][a-zA-Z0-9]*$/), z.array(nonempty).min(1)),
+  dataVersion: version,
   source: z.strictObject({ path: nonempty, content: z.string() }).optional(),
 });
 // Remote warnings sit in data, because a successful envelope has no diagnostics. Present only when there is one.

@@ -86,10 +86,18 @@ test('an unknown remote name fails with WW_COMPONENT and close suggestions', asy
   assert.equal(none.structuredContent.diagnostics[0].code, 'WW_COMPONENT');
 });
 
-test('without a remote loader every catalog result equals the core result', async () => {
+test('without a remote loader every catalog page matches core, and the cursor records platform web', async () => {
   const handlers = toolHandlers({ core, projectRoot: '/never-read' });
-  assert.deepEqual(data(await handlers.list_components({ limit: 50 })), core.listComponents({ limit: 50 }));
-  assert.deepEqual(data(await handlers.search({ query: 'button' })), core.search({ query: 'button' }));
+  for (const [actual, expected] of [
+    [data(await handlers.list_components({ limit: 50 })), core.listComponents({ limit: 50 })],
+    [data(await handlers.search({ query: 'button' })), core.search({ query: 'button' })],
+  ]) {
+    const { nextCursor, ...rest } = actual;
+    const { nextCursor: coreCursor, ...coreRest } = expected;
+    assert.deepEqual(rest, coreRest);
+    if (coreCursor === null) assert.equal(nextCursor, null);
+    else assert.equal(JSON.parse(JSON.parse(Buffer.from(nextCursor, 'base64url').toString('utf8')).filters).platform, 'web');
+  }
 });
 
 async function connect(t, remote) {

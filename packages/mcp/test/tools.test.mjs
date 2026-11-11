@@ -67,13 +67,22 @@ test('five tools return core data inside one versioned envelope', async () => {
         { sourcePath: 'dist/tokens/web/tailwind.css', target: 'styles/werewolf.css' },
         { sourcePath: 'registry/werewolf/ui/button.tsx', target: 'components/ui/button.tsx' },
       ],
-      native: { status: { ios: 'pilot', android: 'pilot' }, deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'] } } }],
+      native: { status: { ios: 'pilot', android: 'pilot' }, deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'] }, dataVersion: core.dataVersion } }],
     ['generate_theme', { seed: {} }, await core.generateTheme({ seed: {} })],
     ['lint', { files }, await core.lint({ files, options: {} })],
   ]) {
     const result = await handlers[name](args);
     assert.equal(result.isError, undefined);
-    assert.deepEqual(result.structuredContent, { schemaVersion: 1, dataVersion: core.dataVersion, ok: true, data: direct, diagnostics: [] });
+    if (name === 'list_components' || name === 'search') {
+      const { nextCursor, ...rest } = result.structuredContent.data;
+      const { nextCursor: coreCursor, ...coreRest } = direct;
+      assert.deepEqual(rest, coreRest);
+      if (coreCursor === null) assert.equal(nextCursor, null);
+      else assert.equal(JSON.parse(JSON.parse(Buffer.from(nextCursor, 'base64url').toString('utf8')).filters).platform, 'web');
+      assert.deepEqual(result.structuredContent, { schemaVersion: 1, dataVersion: core.dataVersion, ok: true, data: { ...rest, nextCursor }, diagnostics: [] });
+    } else {
+      assert.deepEqual(result.structuredContent, { schemaVersion: 1, dataVersion: core.dataVersion, ok: true, data: direct, diagnostics: [] });
+    }
     assert.deepEqual(JSON.parse(result.content[0].text), result.structuredContent);
   }
 });

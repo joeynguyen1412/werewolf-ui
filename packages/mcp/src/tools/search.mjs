@@ -1,7 +1,7 @@
-import { REMOTE_KINDS } from '../../../core/src/registry-index.mjs';
+import { REMOTE_KINDS, remoteFingerprint } from '../../../core/src/registry-index.mjs';
 import { validatedHandler } from '../result.mjs';
 import { loadRemote, withWarnings } from '../remote-entries.mjs';
-import { collectPages, nativeNames, pageFiltered } from './list-components.mjs';
+import { collectPages, nativeNames, pageFiltered, resolvedPlatform } from './list-components.mjs';
 
 const remoteKinds = new Set(REMOTE_KINDS);
 
@@ -14,18 +14,24 @@ function keepSearch(item, names) {
 export function search(core, remote) {
   return validatedHandler('search', core, async (args, { signal } = {}) => {
     const { platform, ...rest } = args;
-    const names = nativeNames(core, platform);
-    if (!remote && !names) return core.search(rest);
+    const resolved = resolvedPlatform(platform);
+    const names = nativeNames(core, resolved);
     const { entries, warnings } = remote ? await loadRemote(remote, signal) : { entries: [], warnings: [] };
-    if (!names) return withWarnings(core.search({ ...rest, remote: entries }), warnings);
     const { items, dataVersion } = collectPages(cursor => core.search({
       query: rest.query, kind: rest.kind, remote: entries, cursor, limit: 50,
     }));
-    return withWarnings(pageFiltered(items.filter(item => keepSearch(item, names)), {
+    const kept = names ? items.filter(item => keepSearch(item, names)) : items;
+    return withWarnings(pageFiltered(kept, {
       cursor: rest.cursor,
       limit: rest.limit,
       dataVersion,
-      filters: { operation: 'search', query: rest.query.trim().toLowerCase(), kind: rest.kind ?? 'all', platform },
+      filters: {
+        operation: 'search',
+        query: rest.query.trim().toLowerCase(),
+        kind: rest.kind ?? 'all',
+        ...(names || entries.length === 0 ? {} : { remote: remoteFingerprint(entries) }),
+        platform: resolved,
+      },
     }), warnings);
   });
 }

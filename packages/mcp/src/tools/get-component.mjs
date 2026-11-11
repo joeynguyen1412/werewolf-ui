@@ -30,7 +30,7 @@ async function remoteEntry(core, remote, name, signal) {
 
 function nativeView(core, component, platform) {
   const block = component.spec?.native ?? {};
-  const native = { status: block.status ?? {}, deferred: block.deferred ?? {} };
+  const native = { status: block.status ?? {}, deferred: block.deferred ?? {}, dataVersion: core.dataVersion };
   if (platform === 'ios' || platform === 'android') native.source = core.native.source({ name: component.name, platform });
   return native;
 }
