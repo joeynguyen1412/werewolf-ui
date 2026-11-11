@@ -1,0 +1,218 @@
+import SwiftUI
+
+public struct WerewolfGallery: View {
+    public init() {}
+
+    public var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                WerewolfRoot(colorMode: WerewolfColorMode.light) {
+                    GalleryPage(title: "Light")
+                }
+                WerewolfRoot(colorMode: WerewolfColorMode.dark) {
+                    GalleryPage(title: "Dark")
+                }
+            }
+        }
+    }
+}
+
+private struct GalleryPage: View {
+    @Environment(\.werewolfTheme) private var theme
+    let title: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingXl) {
+            GalleryHeading(title)
+            ButtonGallery()
+            BadgeGallery()
+            SwitchGallery()
+            InputGallery()
+        }
+        .padding(theme.spacingLg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(theme.colorBackgroundPage)
+    }
+}
+
+private struct GalleryHeading: View {
+    @Environment(\.werewolfTheme) private var theme
+    let title: String
+
+    init(_ title: String) {
+        self.title = title
+    }
+
+    var body: some View {
+        Text(title)
+            .font(.system(size: theme.fontSizeMd, weight: WerewolfFonts.weight(forToken: theme.fontWeightMedium)))
+            .foregroundStyle(theme.colorTextPrimary)
+    }
+}
+
+private struct GalleryGrid<Content: View>: View {
+    @Environment(\.werewolfTheme) private var theme
+    let content: Content
+
+    init(@ViewBuilder content: () -> Content) {
+        self.content = content()
+    }
+
+    var body: some View {
+        LazyVGrid(
+            columns: [GridItem(.adaptive(minimum: theme.sizeElementXl * 3), alignment: .leading)],
+            alignment: .leading,
+            spacing: theme.spacingSm
+        ) {
+            content
+        }
+    }
+}
+
+// werewolf:gallery=button
+private struct ButtonGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    private let variants: [WerewolfButtonVariant] = [
+        WerewolfButtonVariant.solid,
+        WerewolfButtonVariant.secondary,
+        WerewolfButtonVariant.soft,
+        WerewolfButtonVariant.ghost,
+        WerewolfButtonVariant.link,
+        WerewolfButtonVariant.destructive,
+        WerewolfButtonVariant.destructiveSoft,
+    ]
+    private let sizes: [WerewolfButtonSize] = [
+        WerewolfButtonSize.sm,
+        WerewolfButtonSize.md,
+        WerewolfButtonSize.lg,
+        WerewolfButtonSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Button")
+            GalleryGrid {
+                ForEach(variants, id: \.self) { variant in
+                    ForEach(sizes, id: \.self) { size in
+                        WerewolfButton(size: size, variant: variant, action: {}) {
+                            Text("Save")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=badge
+private struct BadgeGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    private let variants: [WerewolfBadgeVariant] = [
+        WerewolfBadgeVariant.`default`,
+        WerewolfBadgeVariant.accent,
+        WerewolfBadgeVariant.outline,
+        WerewolfBadgeVariant.destructive,
+        WerewolfBadgeVariant.success,
+        WerewolfBadgeVariant.warning,
+        WerewolfBadgeVariant.info,
+        WerewolfBadgeVariant.red,
+        WerewolfBadgeVariant.orange,
+        WerewolfBadgeVariant.yellow,
+        WerewolfBadgeVariant.green,
+        WerewolfBadgeVariant.teal,
+        WerewolfBadgeVariant.blue,
+        WerewolfBadgeVariant.purple,
+        WerewolfBadgeVariant.pink,
+    ]
+    private let sizes: [WerewolfBadgeSize] = [
+        WerewolfBadgeSize.sm,
+        WerewolfBadgeSize.md,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Badge")
+            GalleryGrid {
+                ForEach(variants, id: \.self) { variant in
+                    ForEach(sizes, id: \.self) { size in
+                        WerewolfBadge(size: size, variant: variant) {
+                            Text("New")
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=switch
+private struct SwitchGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var checks: [String: Bool] = [:]
+    private let sizes: [WerewolfSwitchSize] = [
+        WerewolfSwitchSize.sm,
+        WerewolfSwitchSize.md,
+        WerewolfSwitchSize.lg,
+        WerewolfSwitchSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Switch")
+            ForEach(sizes, id: \.self) { size in
+                WerewolfSwitch(
+                    checked: checks[label(size)] ?? false,
+                    onCheckedChange: { value in
+                        var next = checks
+                        next[label(size)] = value
+                        checks = next
+                    },
+                    label: Text("Notifications"),
+                    size: size
+                )
+            }
+        }
+    }
+
+    private func label(_ size: WerewolfSwitchSize) -> String {
+        String(describing: size)
+    }
+}
+
+// werewolf:gallery=input
+private struct InputGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var values: [String: String] = [:]
+    private let sizes: [WerewolfInputSize] = [
+        WerewolfInputSize.sm,
+        WerewolfInputSize.md,
+        WerewolfInputSize.lg,
+        WerewolfInputSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Input")
+            ForEach(sizes, id: \.self) { size in
+                WerewolfInput(
+                    value: values[label(size)] ?? "",
+                    onValueChange: { value in
+                        var next = values
+                        next[label(size)] = value
+                        values = next
+                    },
+                    placeholder: "Name",
+                    leadingIcon: nil as WerewolfInput.WerewolfAbsentSlot?,
+                    leadingText: nil as WerewolfInput.WerewolfAbsentSlot?,
+                    size: size,
+                    trailingIcon: nil as WerewolfInput.WerewolfAbsentSlot?,
+                    trailingText: nil as WerewolfInput.WerewolfAbsentSlot?
+                )
+            }
+        }
+    }
+
+    private func label(_ size: WerewolfInputSize) -> String {
+        String(describing: size)
+    }
+}

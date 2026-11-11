@@ -1,0 +1,62 @@
+// Werewolf native runtime. Hand-written, independent of the seed.
+import SwiftUI
+
+public enum WerewolfColorMode {
+    case system
+    case light
+    case dark
+}
+
+private struct WerewolfThemeKey: EnvironmentKey {
+    static let defaultValue = WerewolfTokens.light
+}
+
+extension EnvironmentValues {
+    public var werewolfTheme: WerewolfTokens {
+        get { self[WerewolfThemeKey.self] }
+        set { self[WerewolfThemeKey.self] = newValue }
+    }
+}
+
+extension View {
+    public func werewolfTheme(_ tokens: WerewolfTokens) -> some View {
+        environment(\.werewolfTheme, tokens)
+    }
+}
+
+public struct WerewolfRoot<Content: View>: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    private let colorMode: WerewolfColorMode
+    private let fonts: WerewolfFonts
+    private let icons: WerewolfIcons
+    private let content: Content
+
+    public init(
+        colorMode: WerewolfColorMode = .system,
+        fonts: WerewolfFonts = WerewolfFonts(),
+        icons: WerewolfIcons = WerewolfIcons(),
+        @ViewBuilder content: () -> Content
+    ) {
+        self.colorMode = colorMode
+        self.fonts = fonts
+        self.icons = icons
+        self.content = content()
+    }
+
+    private var isDark: Bool {
+        switch colorMode {
+        case .system: return colorScheme == .dark
+        case .light: return false
+        case .dark: return true
+        }
+    }
+
+    public var body: some View {
+        content
+            .environment(\.werewolfTheme, isDark ? WerewolfTokens.dark : WerewolfTokens.light)
+            .environment(\.werewolfFonts, fonts)
+            .environment(\.werewolfIcons, icons)
+            .environment(\.colorScheme, isDark ? .dark : .light)
+    }
+}

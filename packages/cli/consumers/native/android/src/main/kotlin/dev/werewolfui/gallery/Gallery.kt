@@ -1,0 +1,186 @@
+package dev.werewolfui.gallery
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import dev.werewolfui.WerewolfBadge
+import dev.werewolfui.WerewolfBadgeSize
+import dev.werewolfui.WerewolfBadgeVariant
+import dev.werewolfui.WerewolfButton
+import dev.werewolfui.WerewolfButtonSize
+import dev.werewolfui.WerewolfButtonVariant
+import dev.werewolfui.WerewolfInput
+import dev.werewolfui.WerewolfInputSize
+import dev.werewolfui.WerewolfSwitch
+import dev.werewolfui.WerewolfSwitchSize
+import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.WerewolfText
+import dev.werewolfui.runtime.WerewolfTheme
+
+@Composable
+fun WerewolfGallery() {
+    Column(Modifier.verticalScroll(rememberScrollState())) {
+        WerewolfTheme(darkTheme = false) { GalleryPage(title = "Light") }
+        WerewolfTheme(darkTheme = true) { GalleryPage(title = "Dark") }
+    }
+}
+
+@Composable
+private fun GalleryPage(title: String) {
+    val theme = LocalWerewolf.current
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(theme.colorBackgroundPage)
+            .padding(theme.spacingLg),
+        verticalArrangement = Arrangement.spacedBy(theme.spacingXl),
+    ) {
+        GalleryHeading(title)
+        ButtonGallery()
+        BadgeGallery()
+        SwitchGallery()
+        InputGallery()
+    }
+}
+
+@Composable
+private fun GalleryHeading(title: String) {
+    val theme = LocalWerewolf.current
+    BasicText(
+        text = title,
+        style = TextStyle(
+            color = theme.colorTextPrimary,
+            fontSize = theme.fontSizeMd,
+            fontWeight = FontWeight(theme.fontWeightMedium.toInt()),
+        ),
+    )
+}
+
+// werewolf:gallery=button
+@Composable
+private fun ButtonGallery() {
+    val theme = LocalWerewolf.current
+    val variants = listOf(
+        WerewolfButtonVariant.Solid,
+        WerewolfButtonVariant.Secondary,
+        WerewolfButtonVariant.Soft,
+        WerewolfButtonVariant.Ghost,
+        WerewolfButtonVariant.Link,
+        WerewolfButtonVariant.Destructive,
+        WerewolfButtonVariant.DestructiveSoft,
+    )
+    val sizes = listOf(
+        WerewolfButtonSize.Sm,
+        WerewolfButtonSize.Md,
+        WerewolfButtonSize.Lg,
+        WerewolfButtonSize.Xl,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Button")
+        for (variant in variants) {
+            for (size in sizes) {
+                WerewolfButton(onClick = {}, size = size, variant = variant) {
+                    WerewolfText("Save")
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=badge
+@Composable
+private fun BadgeGallery() {
+    val theme = LocalWerewolf.current
+    val variants = listOf(
+        WerewolfBadgeVariant.Default,
+        WerewolfBadgeVariant.Accent,
+        WerewolfBadgeVariant.Outline,
+        WerewolfBadgeVariant.Destructive,
+        WerewolfBadgeVariant.Success,
+        WerewolfBadgeVariant.Warning,
+        WerewolfBadgeVariant.Info,
+        WerewolfBadgeVariant.Red,
+        WerewolfBadgeVariant.Orange,
+        WerewolfBadgeVariant.Yellow,
+        WerewolfBadgeVariant.Green,
+        WerewolfBadgeVariant.Teal,
+        WerewolfBadgeVariant.Blue,
+        WerewolfBadgeVariant.Purple,
+        WerewolfBadgeVariant.Pink,
+    )
+    val sizes = listOf(
+        WerewolfBadgeSize.Sm,
+        WerewolfBadgeSize.Md,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Badge")
+        for (variant in variants) {
+            for (size in sizes) {
+                WerewolfBadge(size = size, variant = variant) {
+                    WerewolfText("New")
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=switch
+@Composable
+private fun SwitchGallery() {
+    val theme = LocalWerewolf.current
+    val sizes = listOf(
+        WerewolfSwitchSize.Sm,
+        WerewolfSwitchSize.Md,
+        WerewolfSwitchSize.Lg,
+        WerewolfSwitchSize.Xl,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Switch")
+        for (size in sizes) {
+            var checked by remember(size) { mutableStateOf(false) }
+            WerewolfSwitch(
+                checked = checked,
+                onCheckedChange = { checked = it },
+                size = size,
+                label = { WerewolfText("Notifications") },
+            )
+        }
+    }
+}
+
+// werewolf:gallery=input
+@Composable
+private fun InputGallery() {
+    val theme = LocalWerewolf.current
+    val sizes = listOf(
+        WerewolfInputSize.Sm,
+        WerewolfInputSize.Md,
+        WerewolfInputSize.Lg,
+        WerewolfInputSize.Xl,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Input")
+        for (size in sizes) {
+            var value by remember(size) { mutableStateOf("") }
+            WerewolfInput(
+                onValueChange = { value = it },
+                placeholder = "Name",
+                value = value,
+                size = size,
+            )
+        }
+    }
+}
