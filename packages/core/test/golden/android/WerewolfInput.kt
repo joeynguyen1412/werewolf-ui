@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.weight
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -403,7 +402,7 @@ fun WerewolfInput(
                         .drawBehind {
                             val trailing = addonBorderInlineEndWidth.toPx()
                             val trailingAtEnd = layoutDirection != LayoutDirection.Rtl
-                            if (trailing > 0f) drawRect(addonBorderColor, topLeft = Offset(if (trailingAtEnd) size.width - trailing else 0f, 0f), size = Size(trailing, size.height))
+                            if (trailing > 0f) drawRect(addonBorderColor, topLeft = Offset(if (trailingAtEnd) this.size.width - trailing else 0f, 0f), size = Size(trailing, this.size.height))
                         },
                 ) {
                     CompositionLocalProvider(
@@ -544,7 +543,7 @@ fun WerewolfInput(
                         .drawBehind {
                             val leading = addonBorderInlineStartWidth.toPx()
                             val leadingAtStart = layoutDirection != LayoutDirection.Rtl
-                            if (leading > 0f) drawRect(addonBorderColor, topLeft = Offset(if (leadingAtStart) 0f else size.width - leading, 0f), size = Size(leading, size.height))
+                            if (leading > 0f) drawRect(addonBorderColor, topLeft = Offset(if (leadingAtStart) 0f else this.size.width - leading, 0f), size = Size(leading, this.size.height))
                         },
                 ) {
                     CompositionLocalProvider(

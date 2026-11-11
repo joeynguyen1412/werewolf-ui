@@ -1,0 +1,43 @@
+name: Native
+
+# Typechecks the iOS fixture and compiles the Android fixture. Run it by hand.
+# Pull requests and pushes do not run it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: macos-latest }
+          - { os: ubuntu-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 20
+      - name: Set up JDK 21
+        if: runner.os == 'Linux'
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Set up Android SDK
+        if: runner.os == 'Linux'
+        uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: platforms;android-37 build-tools;36.0.0 platform-tools
+      - run: npm ci
+      - name: Build CLI for the native gate
+        run: npm run build:cli
+      - name: Regenerate fixtures and compile when the toolchain is present
+        run: node scripts/native-gate.mjs
