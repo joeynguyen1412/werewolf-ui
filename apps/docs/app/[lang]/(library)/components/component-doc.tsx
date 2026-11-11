@@ -5,10 +5,12 @@ import { IconCircleCheck, IconCircleX } from "@tabler/icons-react"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
+import { Image } from "@/registry/werewolf/ui/image"
 import { Input } from "@/registry/werewolf/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
+import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
 import { exampleId, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
@@ -38,6 +40,15 @@ import { format, getDictionary } from "@/lib/dictionaries"
 import { installCommand } from "@/lib/docs/release"
 import { previewLabels } from "@/lib/dictionaries/preview-labels"
 import type { Lang } from "@/lib/i18n"
+import {
+  deferredComponentNote,
+  exampleCode,
+  nativeInstallCommand,
+  nativePlatforms,
+  propNotes,
+  type DocsPlatform,
+} from "@/lib/native-page"
+import type { NativeShot } from "@/lib/native-shots"
 import { OnThisPage } from "@/components/on-this-page"
 
 // Headings clear the sticky bar (settings from md, the menu bar below md) when reached through an anchor link.
@@ -46,6 +57,7 @@ const anchorClassName = "scroll-mt-[calc(var(--site-header-height,8rem)+var(--si
 const DocText = React.createContext(getDictionary("en").componentDoc)
 const useText = () => React.useContext(DocText)
 const DocLang = React.createContext<Lang>("en")
+const DocPlatform = React.createContext<DocsPlatform>("web")
 const DocUsage = React.createContext<{ when: string[]; whenNot: string[] } | null>(null)
 /** The label for a coded value in the page language: the translation, else PREVIEW_LABELS, then sample copy. */
 function usePreviewLabel() {
@@ -61,19 +73,25 @@ export function ComponentDoc({
   spec,
   lang = "en",
   usage: usageText,
+  shots = [],
 }: {
   spec: ComponentSpec
   lang?: Lang
   usage?: { when: string[]; whenNot: string[] }
+  shots?: NativeShot[]
 }) {
   const dict = getDictionary(lang)
   const sections = sectionsFor(spec, dict.componentDoc.sections)
   const shown = new Set(sections.map((s) => s.id))
   const pageUsage = usageText ?? usage[spec.name] ?? { when: [], whenNot: [] }
+  const [platform, setPlatform] = React.useState<DocsPlatform>("web")
+  const platforms = nativePlatforms(spec)
+  const t = dict.componentDoc
   return (
     <DocLang.Provider value={lang}>
+    <DocPlatform.Provider value={platform}>
     <DocUsage.Provider value={pageUsage}>
-    <DocText.Provider value={dict.componentDoc}>
+    <DocText.Provider value={t}>
       <div data-slot="component-doc" className="flex gap-2xl">
         <main className="flex min-w-0 flex-1 flex-col gap-3xl">
           {/* The name large, what it is below it, both at the full content width. */}
@@ -82,11 +100,41 @@ export function ComponentDoc({
             <div className="flex min-w-0 flex-col gap-md">
               <p className="text-body text-text-secondary">{spec.description}</p>
               <DependencyBadges name={spec.name} />
+              {platforms.length > 0 && (
+                <div className="flex flex-wrap items-center gap-sm">
+                  <ToggleGroup
+                    type="single"
+                    size="sm"
+                    variant="outline"
+                    value={platform}
+                    onValueChange={(value) => {
+                      if (value === "web" || value === "ios" || value === "android") setPlatform(value)
+                    }}
+                    aria-label={t.platform}
+                    data-slot="platform-switch"
+                  >
+                    <ToggleGroupItem value="web">{t.platformName.web}</ToggleGroupItem>
+                    {platforms.map((id) => (
+                      <ToggleGroupItem key={id} value={id}>
+                        {t.platformName[id]}
+                      </ToggleGroupItem>
+                    ))}
+                  </ToggleGroup>
+                  {platforms.map((id) => (
+                    <Badge key={id} variant="outline">
+                      {format(t.nativeBadge, {
+                        platform: t.platformName[id],
+                        status: t.nativeStatus[spec.native!.status![id]!],
+                      })}
+                    </Badge>
+                  ))}
+                </div>
+              )}
             </div>
           </header>
 
           {shown.has("preview") && <PreviewSection spec={spec} />}
-          {shown.has("usage") && <UsageSection />}
+          {shown.has("usage") && <UsageSection spec={spec} shots={shots} />}
           {shown.has("variants") && <VariantsSection spec={spec} />}
           {shown.has("examples") && <ExamplesSection spec={spec} />}
           {shown.has("guidelines") && <GuidelinesSection spec={spec} />}
@@ -99,6 +147,7 @@ export function ComponentDoc({
       </div>
     </DocText.Provider>
     </DocUsage.Provider>
+    </DocPlatform.Provider>
     </DocLang.Provider>
   )
 }
@@ -128,15 +177,47 @@ function ListBlock({ title, items }: { title: string; items: string[] }) {
   )
 }
 
-function UsageSection() {
+function UsageSection({ spec, shots }: { spec: ComponentSpec; shots: NativeShot[] }) {
   const t = useText()
+  const platform = React.useContext(DocPlatform)
   const { when, whenNot } = React.useContext(DocUsage) ?? { when: [], whenNot: [] }
+  const examples =
+    platform === "web"
+      ? []
+      : (spec.native?.examples ?? []).flatMap((example, index) => {
+          const code = exampleCode(example, platform)
+          return code ? [{ key: example.title + "-" + index, title: example.title, code }] : []
+        })
+  const images = platform === "web" ? [] : shots.filter((shot) => shot.platform === platform)
   return (
     <Section id="usage">
       <div className="grid gap-xl md:grid-cols-2">
         <ListBlock title={t.whenToUse} items={when} />
         <ListBlock title={t.whenNotToUse} items={whenNot} />
       </div>
+      {images.map((shot) => (
+        <Image
+          key={shot.src}
+          src={shot.src}
+          alt={format(t.nativeShot, {
+            title: spec.title,
+            platform: t.platformName[shot.platform],
+            theme: t.themeName[shot.theme],
+          })}
+          className="h-auto w-full border border-border [&_[data-slot=image-full]]:h-auto [&_[data-slot=image-full]]:w-full [&_[data-slot=image-full]]:object-contain"
+        />
+      ))}
+      {examples.map((example) => (
+        <div key={example.key} className="flex flex-col gap-sm">
+          <h3 className="text-sm font-medium text-text-primary">{example.title}</h3>
+          <SharedCodeBlock
+            code={example.code}
+            lang="text"
+            aria-label={example.title}
+            labels={{ copy: t.copy, copied: t.copied }}
+          />
+        </div>
+      ))}
     </Section>
   )
 }
@@ -498,8 +579,10 @@ function AnatomySection({ spec }: { spec: ComponentSpec }) {
 
 function PropsSection({ spec }: { spec: ComponentSpec }) {
   const t = useText()
+  const lang = React.useContext(DocLang)
   const rows = Object.entries(spec.props)
   const slots = Object.entries(spec.slots ?? {})
+  const componentNote = deferredComponentNote(spec, lang)
   return (
     <Section id="props">
       {rows.length > 0 && (
@@ -516,7 +599,7 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
             </thead>
             <tbody>
               {rows.map(([name, prop]) => (
-                <tr key={name} className="border-b border-border align-top">
+                <tr key={name} data-prop={name} className="border-b border-border align-top">
                   <td className="py-sm pr-lg font-mono text-text-primary">
                     {name}
                     {prop.required && <span className="text-text-tertiary"> {t.requiredMark}</span>}
@@ -530,12 +613,12 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
                   </td>
                   <td className="py-sm text-text-secondary">
                     {prop.description}
-                    {prop.platforms && (
-                      <span className="text-text-tertiary">
+                    {propNotes(spec, name, prop, lang).map((note) => (
+                      <span key={note} className="text-text-tertiary">
                         {" "}
-                        {format(t.onlyOn, { platforms: prop.platforms.join(", ") })}
+                        {note}
                       </span>
-                    )}
+                    ))}
                   </td>
                 </tr>
               ))}
@@ -543,6 +626,7 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
           </table>
         </div>
       )}
+      {componentNote && <p className="text-sm text-text-secondary">{componentNote}</p>}
       {slots.length > 0 && (
         <div className="flex flex-col gap-sm">
           <h3 className="text-sm font-medium text-text-primary">{t.slots}</h3>
@@ -677,12 +761,15 @@ function DependencyBadges({ name }: { name: string }) {
 function InstallSection({ name }: { name: string }) {
   const t = useText()
   const lang = React.useContext(DocLang)
+  const platform = React.useContext(DocPlatform)
+  const code = platform === "web" ? installCommand(name) : nativeInstallCommand(name, platform)
+  const note = platform === "web" ? t.installNote : format(t.installNoteNative, { platform })
   return (
     <Section id="install" className="gap-sm">
-      <CodeBlock code={installCommand(name)} />
+      <CodeBlock code={code} />
       <p className="text-sm text-text-secondary">
         <Inline
-          text={t.installNote}
+          text={note}
           lang={lang}
           tokenNames={new Set()}
         />

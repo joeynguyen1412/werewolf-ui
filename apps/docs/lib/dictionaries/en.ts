@@ -349,6 +349,22 @@ export const en = {
     copy: "Copy",
     copied: "Copied",
     onlyOn: "Only on {platforms}.",
+    platform: "Platform",
+    platformName: { web: "Web", ios: "iOS", android: "Android" },
+    platformProse: { web: "web", ios: "iOS", android: "Android" },
+    nativeStatus: { draft: "draft", pilot: "pilot", stable: "stable", deprecated: "deprecated" },
+    nativeBadge: "{platform} {status}",
+    nativeLine: "Native: {status}.",
+    deferredProp: "Not generated for {platforms}.",
+    deferredValues: "Deferred on {platforms}: {values}.",
+    deferredComponents: "Not generated: {components}.",
+    installNoteNative:
+      "Run `npx werewolf-ui init --platform {platform}` once in the app before adding components. See [Installation](/docs/installation).",
+    installNoteNativeBoth:
+      "For iOS and Android, run `npx werewolf-ui init --platform ios` or `npx werewolf-ui init --platform android` once, then add with `--platform`. See [Installation](/docs/installation).",
+    nativeShot: "{title} on {platform}, {theme}.",
+    themeName: { dark: "dark", light: "light" },
+    nativeExamplesTitle: "Native",
     dependencies: {
       label: "Dependencies",
       npm: "npm: {direct} direct, {total} total",

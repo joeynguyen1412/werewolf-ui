@@ -12,6 +12,7 @@ import { components, firstSentence } from "@/lib/nav"
 import { SITE_URL } from "@/lib/site-url.mjs"
 import { LICENSE_URL } from "@/lib/site-links"
 import { proHref } from "@/lib/site-zone"
+import { nativeStatusText } from "@/lib/native-page"
 import { SPECS } from "@/lib/specs"
 import { readTokenValues } from "@/lib/token-values"
 
@@ -137,9 +138,12 @@ export function llmsTxt(): string {
     const doc = docFor(path, "en")!
     return line(doc.title, path, firstSentence(doc.description))
   })
-  const parts = components.map((c) =>
-    line(c.title, `/components/${c.name}`, `${firstSentence(c.description)} ${dependencySummary(dependencyCountFor(c.name))}`)
-  )
+  const parts = components.map((c) => {
+    const spec = SPECS[c.name]
+    const status = spec ? nativeStatusText(spec, "en") : ""
+    const sentence = `${firstSentence(c.description)} ${dependencySummary(dependencyCountFor(c.name))}${status ? ` ${status}` : ""}`
+    return line(c.title, `/components/${c.name}`, sentence)
+  })
   return [
     "# Werewolf",
     "",

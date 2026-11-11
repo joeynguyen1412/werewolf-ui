@@ -1,6 +1,9 @@
 import { promptFor } from "@/lib/docs/home"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 import type { Lang } from "@/lib/i18n"
+import { format } from "@/lib/dictionaries"
+import { nativeComponentTitles } from "@/lib/native-page"
+import { SPECS } from "@/lib/specs"
 import { CLI_VERSION } from "./release"
 import type { Doc, Translated } from "./types"
 
@@ -29,6 +32,13 @@ const en = {
     title: "3. Add components",
     text: "After init, add one or more components by name. Add installs their component and package dependencies, maps imports to your app's compiler aliases (by default `@/components/ui/<name>`) and preserves your seed and generated theme. Identical files are skipped.",
     newer: "The CLI carries its own copy of the catalog. A component that is newer than your CLI version returns `WW_COMPONENT`; install it from the registry instead, as shown in [Troubleshooting](/docs/troubleshooting).",
+  },
+  native: {
+    title: "Native apps",
+    lead: "`init --platform ios` or `init --platform android` writes `werewolf.json`, the seed when it is absent, the token files and the runtime. It does not run a package manager and it does not install web components. `--project` selects one Xcode project when the directory contains several. `--module` selects a Gradle module, including a library module or a multi-module root.",
+    dirs: "iOS files go in `Sources/Generated`, or `native.ios.directory` when that is set. Tokens go in `Tokens` and the runtime in `Runtime`. Android uses `native.android.package` when that is set, otherwise the app module namespace, otherwise `package` in `src/main/AndroidManifest.xml`, otherwise `dev.werewolfui`. The folder is `src/main/kotlin/<package>`, with `tokens` and `runtime` under it. Kotlin packages are `<package>.tokens` and `<package>.runtime`.",
+    fonts: "Init checks Geist and JetBrains Mono by font file name and names only the families that are missing, with the SIL Open Font License, Version 1.1. It never adds font files.",
+    list: "Native components today: {components}. `add <name> --platform ios` writes the Swift file beside `Tokens`. `add <name> --platform android` writes the Kotlin file beside `tokens` and rewrites the package. A component with no native status returns `WW_NATIVE_UNSUPPORTED`. A remote name or an item URL with `--platform` is rejected. [CLI](/docs/cli) lists every code.",
   },
   theme: {
     title: "4. Customize your theme",
@@ -89,6 +99,13 @@ const vi: typeof en = {
     title: "3. Thêm component",
     text: "Sau init, thêm một hoặc nhiều component theo tên. `add` cài component cùng các package nó cần, ánh xạ import theo compiler alias của app (mặc định `@/components/ui/<name>`) và giữ nguyên seed cùng theme đã tạo. File có nội dung giống nhau được bỏ qua.",
     newer: "CLI mang theo bản catalog của riêng nó. Component mới hơn phiên bản CLI của bạn sẽ báo `WW_COMPONENT`; khi đó cài qua registry như hướng dẫn ở [Xử lý sự cố](/docs/troubleshooting).",
+  },
+  native: {
+    title: "App iOS và Android",
+    lead: "`init --platform ios` hoặc `init --platform android` ghi `werewolf.json`, seed khi chưa có, file token và runtime. Lệnh không chạy package manager và không cài component web. `--project` chọn một project Xcode khi thư mục có nhiều project. `--module` chọn module Gradle, kể cả module thư viện hoặc root nhiều module.",
+    dirs: "File iOS nằm trong `Sources/Generated`, hoặc `native.ios.directory` nếu đã đặt. Token nằm trong `Tokens` và runtime trong `Runtime`. Android dùng `native.android.package` nếu đã có, nếu không thì namespace của module app, nếu không thì `package` trong `src/main/AndroidManifest.xml`, còn lại là `dev.werewolfui`. Thư mục là `src/main/kotlin/<package>`, với `tokens` và `runtime` bên trong. Package Kotlin là `<package>.tokens` và `<package>.runtime`.",
+    fonts: "Init kiểm tra Geist và JetBrains Mono theo tên file font và chỉ nêu họ font còn thiếu, kèm SIL Open Font License, Version 1.1. Lệnh không thêm file font.",
+    list: "Component native hiện có: {components}. `add <name> --platform ios` ghi file Swift cạnh `Tokens`. `add <name> --platform android` ghi file Kotlin cạnh `tokens` và đổi package. Component không có trạng thái native trả về `WW_NATIVE_UNSUPPORTED`. Tên registry từ xa hoặc URL item kèm `--platform` bị từ chối. [CLI](/docs/cli) liệt kê mọi mã.",
   },
   theme: {
     title: "4. Đổi theme",
@@ -154,6 +171,13 @@ export function installationDoc(lang: Lang): Doc {
         { type: "code", lang: "bash", code: "npx werewolf-ui add button\nnpx werewolf-ui add button input dialog" },
         { type: "p", text: c.add.text },
         { type: "p", text: c.add.newer },
+      ] },
+      { id: "native-apps", title: c.native.title, blocks: [
+        { type: "code", lang: "bash", code: "npx werewolf-ui init --platform ios\nnpx werewolf-ui init --platform android\nnpx werewolf-ui add button --platform ios\nnpx werewolf-ui add button --platform android" },
+        { type: "p", text: c.native.lead },
+        { type: "p", text: c.native.dirs },
+        { type: "p", text: c.native.fonts },
+        { type: "p", text: format(c.native.list, { components: nativeComponentTitles(SPECS) }) },
       ] },
       { id: "accent", title: c.theme.title, blocks: [
         { type: "p", text: c.theme.text },

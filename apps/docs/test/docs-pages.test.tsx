@@ -142,6 +142,7 @@ describe("Installation", () => {
       "1. Requirements",
       "2. Initialize your app",
       "3. Add components",
+      "Native apps",
       "4. Customize your theme",
       "5. Give your agent the rules",
       "6. Check the result",
@@ -156,8 +157,8 @@ describe("Installation", () => {
     expect(md).toContain('@import "../styles/werewolf.css";')
     expect(md).toContain(`\`werewolf-ui@${CLI_VERSION}\` (beta)`)
     expect(md).toContain("npx werewolf-ui init")
-    // One install command block: the flag advice is prose, never a second command.
-    expect(md.match(/```bash\nnpx werewolf-ui init[^n]/g) ?? []).toHaveLength(1)
+    expect(md.match(/```bash\nnpx werewolf-ui init\n/g) ?? []).toHaveLength(1)
+    expect(md).toContain("npx werewolf-ui init --platform ios")
     expect(md).toContain("npx werewolf-ui add button input dialog")
     expect(md).toContain('npx werewolf-ui theme --accent "<hex>"')
     expect(md).toContain("--agent claude,copilot")
