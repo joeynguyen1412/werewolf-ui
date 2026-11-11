@@ -2,16 +2,30 @@ const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visibl
 
 export const behaviorKeys = ['busy', 'clear', 'reveal', 'toggle'];
 
+const emittedBehaviors = new Set(['busy', 'clear', 'reveal', 'toggle']);
+
 export function behaviorWarnings(behavior) {
   const warnings = [];
   for (const name of Object.keys(behavior ?? {}).sort()) {
     if (!behaviorKeys.includes(name)) {
       warnings.push(`${name} behavior is outside the closed vocabulary and is not emitted yet`);
-    } else if (name !== 'busy' && name !== 'toggle') {
+    } else if (!emittedBehaviors.has(name)) {
       warnings.push(`${name} behavior is not emitted yet`);
     }
   }
   return warnings;
+}
+
+export function clearOf(ir) {
+  const clear = ir.behavior?.clear;
+  if (!clear) return null;
+  return { when: clear.when, part: clear.part ?? null };
+}
+
+export function revealOf(ir) {
+  const reveal = ir.behavior?.reveal;
+  if (!reveal) return null;
+  return { when: reveal.when, prop: reveal.prop ?? null };
 }
 
 export function toggleOf(ir) {

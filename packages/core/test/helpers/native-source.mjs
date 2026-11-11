@@ -307,10 +307,14 @@ function literalProblems(source) {
   return problems;
 }
 
+function componentIsInteractive(ir) {
+  return Boolean(ir.props?.onPress || ir.behavior?.toggle || ir.behavior?.clear || ir.behavior?.reveal || ir.props?.onValueChange);
+}
+
 export function checkOutputRules(source, ir, platform) {
   const config = platformConfig(platform);
   const problems = [];
-  const interactive = Boolean(ir.props?.onPress) || Boolean(ir.behavior?.toggle);
+  const interactive = componentIsInteractive(ir);
   if (interactive && !source.includes(config.hitArea)) problems.push(`interactive root without ${config.hitArea}`);
   if (!interactive && source.includes(config.hitArea)) problems.push(`a non-interactive root calls ${config.hitArea}`);
   const scales = ir.combinations.some((combination) => combination.bindings.some((binding) => binding.property === 'scale'));
