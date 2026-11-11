@@ -27,7 +27,8 @@ function irFor(spec) {
 
 const emitted = (spec) => emitSwift(irFor(spec), { version: VERSION });
 const input = manifest.items.find((item) => item.name === 'input').spec;
-const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge'], ['button', button, 'WerewolfButton'], ['switch', switchSpec, 'WerewolfSwitch'], ['input', input, 'WerewolfInput']];
+const label = readJson('../../../components/label.spec.json');
+const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge'], ['button', button, 'WerewolfButton'], ['switch', switchSpec, 'WerewolfSwitch'], ['input', input, 'WerewolfInput'], ['label', label, 'WerewolfLabel']];
 
 const balanced = (code) => {
   const stripped = code.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/\/\/.*$/gm, '');
@@ -471,6 +472,24 @@ struct InputUsage: View {
 
 test('input: the spec examples compile against the generated Input', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, input, INPUT_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const LABEL_USAGE = `import SwiftUI
+
+struct LabelUsage: View {
+    var body: some View {
+        VStack {
+            WerewolfLabel { Text("Project name") }
+            WerewolfLabel(required: true) { Text("Workspace name") }
+        }
+    }
+}
+`;
+
+test('label: the spec examples compile against the generated Label', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, label, LABEL_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

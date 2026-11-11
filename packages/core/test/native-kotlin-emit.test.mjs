@@ -382,6 +382,18 @@ test('input: the field, keyboard, secure entry, clear and reveal match the golde
   golden('WerewolfInput.kt', file.content);
 });
 
+test('label: the note is a weighted spacer and a missing view keeps the default string', () => {
+  const spec = readJson('../../../components/label.spec.json');
+  const ir = resolveSpec(spec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  const file = emitKotlin(ir, { version: TEST_VERSION });
+  assert.deepEqual(file.warnings, []);
+  assert.equal(file.path, 'android/WerewolfLabel.kt');
+  assert.match(file.content, /Spacer\(Modifier\.weight\(1f\)\)/);
+  assert.match(file.content, /text = "Required"/);
+  assert.doesNotMatch(file.content, /androidx\.compose\.material/);
+  golden('WerewolfLabel.kt', file.content);
+});
+
 test('switch: every size and state resolves, and the thumb offset is right-to-left aware', () => {
   const { ir, file } = emitSwitch();
   assert.equal(ir.combinations.length, 4 * 10);

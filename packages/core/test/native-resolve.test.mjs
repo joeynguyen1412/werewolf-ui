@@ -160,7 +160,7 @@ function trackHeight(ir, size, state) {
 }
 
 const TOKEN_TYPES = ['color', 'dimension', 'duration', 'number', 'fontWeight', 'fontFamily', 'shadow', 'cubicBezier'];
-const PILOTS = ['badge', 'button', 'input', 'switch'];
+const PILOTS = ['badge', 'button', 'input', 'label', 'switch'];
 const packagedUrl = new URL('../data/manifest.json', import.meta.url);
 
 test('the IR carries the structure tree, the ARIA role and native.a11y, copied from the spec', async () => {

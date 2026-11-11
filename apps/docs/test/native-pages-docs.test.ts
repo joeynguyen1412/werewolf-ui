@@ -78,7 +78,7 @@ describe("installation and CLI native sections", () => {
     expect(enMd).toContain("npx werewolf-ui init --platform android")
     expect(enMd).toContain("npx werewolf-ui add button --platform ios")
     expect(enMd).toContain("npx werewolf-ui add button --platform android")
-    expect(enMd).toContain("Badge, Button, Input, Switch")
+    expect(enMd).toContain("Badge, Button, Input, Label, Switch")
     expect(enMd).not.toContain("\u2014")
 
     const vi = loadDoc("installation", "vi")
@@ -88,7 +88,7 @@ describe("installation and CLI native sections", () => {
     const viMd = docToMarkdown(vi)
     expect(viMd).toContain("npx werewolf-ui init --platform ios")
     expect(viMd).toContain("npx werewolf-ui add button --platform android")
-    expect(viMd).toContain("Badge, Button, Input, Switch")
+    expect(enMd).toContain("Badge, Button, Input, Label, Switch")
     expect(viMd).not.toContain("\u2014")
   })
 

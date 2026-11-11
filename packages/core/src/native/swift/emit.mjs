@@ -123,8 +123,54 @@ function buildModel(ir) {
     groups: buildGroups(ir),
     usesLayoutDirection: false,
   };
+  model.emitted = emittedParts(ir);
+  model.tracked = trackedStates(model);
   validateGroups(model);
   return model;
+}
+
+const ENVIRONMENT = new Set(['hover', 'pressed', 'focus-visible']);
+
+function emittedParts(ir) {
+  const parts = new Set();
+  const visit = (node, isRoot) => {
+    if (!node) return;
+    const name = node.when?.split('=')[0];
+    if (name && !ir.props?.[name]) return;
+    const part = node.part ?? (isRoot ? 'root' : null);
+    if (part) parts.add(part);
+    for (const child of node.children ?? []) visit(child, false);
+  };
+  visit(ir.structure?.root, true);
+  return parts;
+}
+
+function atomsIn(tree, found) {
+  if (!tree || typeof tree !== 'object') return;
+  if (tree.kind === 'states') {
+    for (const branch of tree.branches ?? []) {
+      for (const atom of String(branch.state).split('+')) found.add(atom);
+    }
+  }
+  if (tree.kind === 'switch') {
+    for (const item of tree.cases ?? []) atomsIn(item.node, found);
+  }
+}
+
+function trackedStates(model) {
+  const changing = new Set();
+  for (const group of model.groups) {
+    if (!model.emitted.has(group.part)) continue;
+    atomsIn(groupTree(model, group), changing);
+  }
+  const tracked = new Set(model.states);
+  for (const atom of ENVIRONMENT) if (!changing.has(atom)) tracked.delete(atom);
+  return tracked;
+}
+
+function whenIsDeferred(model, when) {
+  const name = when?.split('=')[0];
+  return Boolean(name) && !model.ir.props?.[name];
 }
 
 function usedSlotNames(node, found = new Set()) {
@@ -567,7 +613,7 @@ function renderingFlags(model) {
   const states = model.states;
   const environment = [];
   const state = [];
-  const motion = model.groups.some(group => group.property === 'transition-duration' || group.property === 'transition-timing-function');
+  const motion = model.groups.some(group => model.emitted.has(group.part) && (group.property === 'transition-duration' || group.property === 'transition-timing-function'));
   if (states.has('disabled')) environment.push('@Environment(\\.isEnabled) private var isEnabled');
   if (model.groups.some(group => group.property === 'offset-inline-start')) {
     environment.push('@Environment(\\.layoutDirection) private var layoutDirection');
@@ -710,8 +756,8 @@ function animationExpression(part) {
 
 function rootModifiers(model, part) {
   const out = [];
-  if (model.states.has('hover')) out.push('.onHover { isHovered = $0 }');
-  if (model.states.has('focus-visible') && !model.field) out.push('.keyboardFocus($isFocused)');
+  if (model.tracked.has('hover')) out.push('.onHover { isHovered = $0 }');
+  if (model.tracked.has('focus-visible') && !model.field) out.push('.keyboardFocus($isFocused)');
   if (has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
     out.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
@@ -755,6 +801,7 @@ function joinCondition(open, extra) {
 }
 
 function emitChild(writer, model, node, { leading = false, unwrapped = new Set() } = {}) {
+  if (whenIsDeferred(model, node.when)) return;
   let open = node.when ? whenOpen(model, node.when) : null;
   const next = new Set(unwrapped);
   const whenProp = node.when?.split('=')[0];
@@ -772,6 +819,10 @@ function emitChild(writer, model, node, { leading = false, unwrapped = new Set()
 }
 
 function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
+  if (node.kind === 'spacer') {
+    writer.line('Spacer()');
+    return;
+  }
   const part = node.part ?? (isRoot ? 'root' : undefined);
   const action = behaviorButton(model, node);
   if (action) {
@@ -789,6 +840,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     modifiers.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
   if (isRoot) modifiers.push(...rootModifiers(model, part ?? 'root'));
+  if (node.accessibilityHidden) modifiers.push('.accessibilityHidden(true)');
   switch (node.kind) {
     case 'box':
       emitBox(writer, model, node, part, modifiers, unwrapped);
@@ -796,6 +848,16 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     case 'text':
     case 'slot': {
       if (!node.slot) throw new Error(`${model.ir.name}: a ${node.kind} node needs a slot.`);
+      const prop = model.ir.props?.[node.slot];
+      if (prop?.type === 'node' && !unwrapped.has(node.slot)) {
+        const fallback = typeof prop.default === 'string' ? prop.default : null;
+        writer.block(`if let ${node.slot} {`, () => emitContent(writer, node.slot, modifiers), fallback === null ? '}' : '} else {');
+        if (fallback !== null) {
+          writer.indent(() => emitContent(writer, `Text(${JSON.stringify(fallback)})`, modifiers));
+          writer.line('}');
+        }
+        return;
+      }
       const isNode = isNodeSlot(model.ir, node.slot);
       if (isNode && !node.when && !unwrapped.has(node.slot)) {
         writer.block(`if let ${node.slot} {`, () => emitContent(writer, node.slot, modifiers));

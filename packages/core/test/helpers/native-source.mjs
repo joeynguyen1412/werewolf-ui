@@ -311,13 +311,28 @@ function componentIsInteractive(ir) {
   return Boolean(ir.props?.onPress || ir.behavior?.toggle || ir.behavior?.clear || ir.behavior?.reveal || ir.props?.onValueChange);
 }
 
+function drawnParts(ir) {
+  const parts = new Set();
+  const visit = (node, isRoot) => {
+    if (!node) return;
+    const name = node.when?.split('=')[0];
+    if (name && !ir.props?.[name]) return;
+    const part = node.part ?? (isRoot ? 'root' : null);
+    if (part) parts.add(part);
+    for (const child of node.children ?? []) visit(child, false);
+  };
+  visit(ir.structure?.root, true);
+  return parts;
+}
+
 export function checkOutputRules(source, ir, platform) {
   const config = platformConfig(platform);
   const problems = [];
   const interactive = componentIsInteractive(ir);
   if (interactive && !source.includes(config.hitArea)) problems.push(`interactive root without ${config.hitArea}`);
   if (!interactive && source.includes(config.hitArea)) problems.push(`a non-interactive root calls ${config.hitArea}`);
-  const scales = ir.combinations.some((combination) => combination.bindings.some((binding) => binding.property === 'scale'));
+  const drawn = drawnParts(ir);
+  const scales = ir.combinations.some((combination) => combination.bindings.some((binding) => binding.property === 'scale' && drawn.has(binding.part)));
   if (scales && !source.includes(config.pressScale)) problems.push(`scale binding without ${config.pressScale}`);
   if (config.forbiddenScale.test(source)) problems.push('press scale bypasses the reduce-motion helper');
   for (const line of source.split('\n')) {

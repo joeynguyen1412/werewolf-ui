@@ -28,6 +28,7 @@ private struct GalleryPage: View {
             BadgeGallery()
             SwitchGallery()
             InputGallery()
+            LabelGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -214,5 +215,18 @@ private struct InputGallery: View {
 
     private func label(_ size: WerewolfInputSize) -> String {
         String(describing: size)
+    }
+}
+
+// werewolf:gallery=label
+private struct LabelGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Label")
+            WerewolfLabel { Text("Project name") }
+            WerewolfLabel(required: true) { Text("Workspace name") }
+        }
     }
 }

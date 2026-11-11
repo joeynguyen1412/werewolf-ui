@@ -115,7 +115,7 @@ describe("Label with a tooltip", () => {
 
   test("the info button is 20px with a size-target-min hit area, neutral overlays and the focus ring", () => {
     const classes = new Set(labelInfoClassName.split(" "))
-    for (const c of ["size-5", "before:min-h-(--size-target-min)", "hover:overlay-hover", "active:overlay-pressed", "focus-visible:focus-ring", "text-icon-secondary"]) {
+    for (const c of ["h-icon-lg", "w-icon-lg", "before:min-h-(--size-target-min)", "hover:overlay-hover", "active:overlay-pressed", "focus-visible:focus-ring", "text-icon-secondary"]) {
       expect(classes, c).toContain(c)
     }
     expect(classes).not.toContain("transition-colors")

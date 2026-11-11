@@ -311,7 +311,7 @@
       "required": ["kind"],
       "properties": {
         "part": { "$ref": "#/$defs/propName" },
-        "kind": { "enum": ["box", "text", "slot", "shape", "field", "spinner", "divider"] },
+        "kind": { "enum": ["box", "text", "slot", "shape", "field", "spinner", "divider", "spacer"] },
         "axis": { "enum": ["horizontal", "vertical", "overlay"] },
         "align": { "enum": ["start", "center", "end", "stretch"] },
         "justify": { "enum": ["start", "center", "end", "between"] },
@@ -322,6 +322,7 @@
           "type": "string",
           "pattern": "^[a-z][a-zA-Z0-9]*(=[A-Za-z0-9_-]+)?$"
         },
+        "accessibilityHidden": { "type": "boolean" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/structureNode" } }
       },
       "allOf": [

@@ -169,6 +169,8 @@ describe("native-ready schema additions", () => {
       { part: "input", kind: "field" },
       { part: "spinner", kind: "spinner", when: "loading" },
       { part: "rule", kind: "divider" },
+      { kind: "spacer" },
+      { part: "marker", kind: "text", slot: "requiredText", when: "required", accessibilityHidden: true },
     ]) {
       expect(accepts((s) => { s.structure = { root: { kind: "box", children: [node] } } }), JSON.stringify(node)).toEqual([])
     }
@@ -182,6 +184,7 @@ describe("native-ready schema additions", () => {
     expect(rejects((s) => { s.structure = { root: { kind: "box", children: [{ part: "x", kind: "shape" }] } } })).toBe(true)
     expect(rejects((s) => { s.structure = { root: { kind: "box", children: [{ part: "x", kind: "shape", shape: "star" }] } } })).toBe(true)
     expect(rejects((s) => { s.structure = { root: { kind: "box", color: "red" } } })).toBe(true)
+    expect(rejects((s) => { s.structure = { root: { kind: "box", accessibilityHidden: "yes" } } })).toBe(true)
     expect(rejects((s) => { s.structure = { label: { kind: "text" } } })).toBe(true)
     expect(rejects((s) => { s.structure = {} })).toBe(true)
   })

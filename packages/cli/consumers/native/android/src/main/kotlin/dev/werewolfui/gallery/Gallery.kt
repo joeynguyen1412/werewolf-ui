@@ -24,6 +24,7 @@ import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfInput
 import dev.werewolfui.WerewolfInputSize
+import dev.werewolfui.WerewolfLabel
 import dev.werewolfui.WerewolfSwitch
 import dev.werewolfui.WerewolfSwitchSize
 import dev.werewolfui.runtime.LocalWerewolf
@@ -53,6 +54,7 @@ private fun GalleryPage(title: String) {
         BadgeGallery()
         SwitchGallery()
         InputGallery()
+        LabelGallery()
     }
 }
 
@@ -182,5 +184,16 @@ private fun InputGallery() {
                 size = size,
             )
         }
+    }
+}
+
+// werewolf:gallery=label
+@Composable
+private fun LabelGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Label")
+        WerewolfLabel { WerewolfText("Project name") }
+        WerewolfLabel(required = true) { WerewolfText("Workspace name") }
     }
 }

@@ -47,7 +47,7 @@ const STATE_CONDITIONS = {
   'focus-visible': 'focusVisible',
 };
 const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, hover: 2, 'focus-visible': 3 };
-const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field']);
+const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer']);
 
 const ANY_TOKEN = new Proxy({}, {
   has: () => true,
@@ -110,8 +110,54 @@ function buildModel(ir, warnings) {
     iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
     usedSlots: usedSlotNames(ir.structure?.root),
   };
+  model.emitted = emittedParts(ir);
+  model.tracked = trackedStates(model);
   for (const state of states) atomCondition(state, ir);
   return model;
+}
+
+const ENVIRONMENT = new Set(['hover', 'pressed', 'focus-visible']);
+
+function emittedParts(ir) {
+  const parts = new Set();
+  const visit = (node, isRoot) => {
+    if (!node) return;
+    const name = node.when?.split('=')[0];
+    if (name && !ir.props?.[name]) return;
+    const part = node.part ?? (isRoot ? 'root' : null);
+    if (part) parts.add(part);
+    for (const child of node.children ?? []) visit(child, false);
+  };
+  visit(ir.structure?.root, true);
+  return parts;
+}
+
+function atomsIn(tree, found) {
+  if (!tree || typeof tree !== 'object') return;
+  if (tree.kind === 'states') {
+    for (const branch of tree.branches ?? []) {
+      for (const atom of String(branch.state).split('+')) found.add(atom);
+    }
+  }
+  if (tree.kind === 'switch') {
+    for (const item of tree.cases ?? []) atomsIn(item.node, found);
+  }
+}
+
+function trackedStates(model) {
+  const changing = new Set();
+  for (const group of model.groups) {
+    if (!model.emitted.has(group.part)) continue;
+    atomsIn(groupTree(model, group), changing);
+  }
+  const tracked = new Set(model.states);
+  for (const atom of ENVIRONMENT) if (!changing.has(atom)) tracked.delete(atom);
+  return tracked;
+}
+
+function whenIsDeferred(model, when) {
+  const name = when?.split('=')[0];
+  return Boolean(name) && !model.ir.props?.[name];
 }
 
 function buildGroups(ir, warnings) {
@@ -278,33 +324,38 @@ function iconOnlyWrapper(model, params) {
 
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
-  const needs = {
+  const declared = {
     pressed: model.states.has('pressed'),
     hover: model.states.has('hover'),
     focus: model.states.has('focus-visible'),
   };
+  const needs = {
+    pressed: model.tracked.has('pressed'),
+    hover: model.tracked.has('hover'),
+    focus: model.tracked.has('focus-visible'),
+  };
   const hasMotion = has(model, 'root', 'transition-duration') && has(model, 'root', 'transition-timing-function');
-  const hasScale = model.groups.some((group) => group.property === 'scale');
+  const hasScale = model.groups.some((group) => group.property === 'scale' && model.emitted.has(group.part));
   if (hasMotion || hasScale || model.busy) {
     use('dev.werewolfui.runtime.rememberReduceMotion');
     lines.push('val reduced = rememberReduceMotion()');
   }
-  if (needs.pressed || needs.hover || needs.focus || model.pressable || model.toggle) {
+  if (declared.pressed || declared.hover || declared.focus || model.pressable || model.toggle) {
     use('androidx.compose.runtime.remember');
     use('androidx.compose.foundation.interaction.MutableInteractionSource');
     lines.push('val interactionSource = remember { MutableInteractionSource() }');
   }
-  if (needs.pressed) {
+  if (declared.pressed) {
     use('androidx.compose.runtime.getValue');
     use('androidx.compose.foundation.interaction.collectIsPressedAsState');
     lines.push('val pressed by interactionSource.collectIsPressedAsState()');
   }
-  if (needs.hover) {
+  if (declared.hover) {
     use('androidx.compose.runtime.getValue');
     use('androidx.compose.foundation.interaction.collectIsHoveredAsState');
     lines.push('val hovered by interactionSource.collectIsHoveredAsState()');
   }
-  if (needs.focus) {
+  if (declared.focus) {
     use('androidx.compose.runtime.getValue');
     use('androidx.compose.foundation.interaction.collectIsFocusedAsState');
     lines.push('val focusVisible by interactionSource.collectIsFocusedAsState()');
@@ -1006,6 +1057,12 @@ function wrapChrome(part, model, use, animated, inner, node) {
 }
 
 function childLines(node, model, use, warnings, animated, provided, leading) {
+  if (whenIsDeferred(model, node.when)) return [];
+  if (node.kind === 'spacer') {
+    use('androidx.compose.foundation.layout.Spacer');
+    use('androidx.compose.ui.Modifier');
+    return ['Spacer(Modifier.weight(1f))'];
+  }
   const part = node.part ?? node.slot ?? 'child';
   const action = behaviorButton(model, node);
   if (!action && !SUPPORTED_KINDS.has(node.kind)) {
@@ -1143,6 +1200,9 @@ function textLines(node, model, use, animated, provided) {
   const prop = slot && model.ir.props?.[slot];
   const contentSlot = slot ? model.ir.slots?.[slot] : undefined;
   if (prop?.type === 'node' || contentSlot) {
+    if (prop?.type === 'node' && typeof prop.default === 'string') {
+      return nodeDefaultLines(node, model, use, animated, slot, prop.default);
+    }
     const invoke = contentSlot?.required === true || prop?.required === true ? `${slot}()` : `${slot}?.invoke()`;
     if (has(model, part, 'font-size') || has(model, part, 'color') || has(model, part, 'font-family') || has(model, part, 'font-weight')) {
       return textStyleProvider(part, model, use, animated, invoke);
@@ -1188,15 +1248,83 @@ function textLines(node, model, use, animated, provided) {
   return lines;
 }
 
+function nodeDefaultLines(node, model, use, animated, slot, fallback) {
+  const part = node.part ?? slot;
+  const hidden = node.accessibilityHidden === true;
+  const styled = has(model, part, 'font-size') || has(model, part, 'color') || has(model, part, 'font-family') || has(model, part, 'font-weight');
+  let present = styled ? textStyleProvider(part, model, use, animated, `${slot}()`) : [`${slot}()`];
+  if (hidden) {
+    use('androidx.compose.foundation.layout.Box');
+    use('androidx.compose.ui.Modifier');
+    use('androidx.compose.ui.semantics.clearAndSetSemantics');
+    present = [
+      'Box(modifier = Modifier.clearAndSetSemantics {}) {',
+      ...present.map((line) => `${indent(1)}${line}`),
+      '}',
+    ];
+  }
+  const absent = fallbackText(part, model, use, animated, fallback, hidden);
+  return [
+    `if (${slot} != null) {`,
+    ...present.map((line) => `${indent(1)}${line}`),
+    '} else {',
+    ...absent.map((line) => `${indent(1)}${line}`),
+    '}',
+  ];
+}
+
+function fallbackText(part, model, use, animated, fallback, hidden) {
+  use('androidx.compose.foundation.text.BasicText');
+  use('androidx.compose.ui.text.TextStyle');
+  if (hidden) {
+    use('androidx.compose.ui.Modifier');
+    use('androidx.compose.ui.semantics.clearAndSetSemantics');
+  }
+  const lines = ['BasicText(', `${indent(1)}text = ${JSON.stringify(fallback)},`];
+  if (hidden) lines.push(`${indent(1)}modifier = Modifier.clearAndSetSemantics {},`);
+  lines.push(`${indent(1)}style = TextStyle(`);
+  if (has(model, part, 'color')) {
+    const color = animated.get(`${part}\u0000color`) ?? value(part, 'color');
+    if (String(color).includes('Color.')) use('androidx.compose.ui.graphics.Color');
+    lines.push(`${indent(2)}color = ${color},`);
+  }
+  if (has(model, part, 'font-family') || has(model, part, 'font-size') || has(model, part, 'font-weight')) {
+    use('dev.werewolfui.runtime.LocalWerewolfFonts');
+    use('dev.werewolfui.runtime.WerewolfFontRole');
+  }
+  if (has(model, part, 'font-family')) {
+    const family = value(part, 'font-family');
+    const token = codesFor(model, part, 'font-family').find((code) => code.startsWith('t.')) ?? 't.fontFamilySans';
+    const role = token === 't.fontFamilyMono' ? 'Mono' : 'Sans';
+    const other = role === 'Sans' ? 'Mono' : 'Sans';
+    lines.push(`${indent(2)}fontFamily = LocalWerewolfFonts.current.resolve(`);
+    lines.push(`${indent(3)}when (${family}) {`);
+    lines.push(`${indent(4)}${token} -> WerewolfFontRole.${role}`);
+    lines.push(`${indent(4)}else -> WerewolfFontRole.${other}`);
+    lines.push(`${indent(3)}},`);
+    lines.push(`${indent(2)}),`);
+  }
+  if (has(model, part, 'font-size')) lines.push(`${indent(2)}fontSize = ${value(part, 'font-size')},`);
+  if (has(model, part, 'font-weight')) {
+    use('dev.werewolfui.runtime.werewolfFontWeight');
+    lines.push(`${indent(2)}fontWeight = werewolfFontWeight(${value(part, 'font-weight')}),`);
+  }
+  if (has(model, part, 'line-height')) lines.push(`${indent(2)}lineHeight = ${value(part, 'line-height')},`);
+  lines.push(`${indent(1)}),`);
+  lines.push(')');
+  return lines;
+}
+
 function slotLines(node, model, use) {
   const slot = node.slot;
   const part = node.part ?? slot;
   const width = has(model, part, 'width');
   const height = has(model, part, 'height');
   const colored = has(model, part, 'color');
+  const hidden = node.accessibilityHidden === true;
   const invoke = model.ir.slots?.[slot]?.required === true || model.ir.props?.[slot]?.required === true ? `${slot}()` : `${slot}?.invoke()`;
   let body = [invoke];
-  if (width || height || colored) {
+  if (width || height || colored || hidden) {
     use('androidx.compose.foundation.layout.Box');
     use('androidx.compose.ui.Modifier');
     const chain = [];
@@ -1207,6 +1335,10 @@ function slotLines(node, model, use) {
     if (height) {
       use('androidx.compose.foundation.layout.height');
       chain.push(`.height(${value(part, 'height')})`);
+    }
+    if (hidden) {
+      use('androidx.compose.ui.semantics.clearAndSetSemantics');
+      chain.push('.clearAndSetSemantics {}');
     }
     body = ['Box('];
     if (chain.length > 0) {

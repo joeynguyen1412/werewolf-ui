@@ -21,13 +21,14 @@ export type Bindings = Record<string, Record<string, string | ExprBinding>>
 
 export type StructureNode = {
   part?: string
-  kind: "box" | "text" | "slot" | "shape" | "field" | "spinner" | "divider"
+  kind: "box" | "text" | "slot" | "shape" | "field" | "spinner" | "divider" | "spacer"
   axis?: "horizontal" | "vertical" | "overlay"
   align?: "start" | "center" | "end" | "stretch"
   justify?: "start" | "center" | "end" | "between"
   slot?: string
   shape?: "rect" | "circle"
   when?: string
+  accessibilityHidden?: boolean
   children?: StructureNode[]
 }
 

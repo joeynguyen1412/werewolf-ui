@@ -36,13 +36,14 @@
     "icon": "Optional decorative Tabler icon before the text, 16px, in the secondary icon color, level with the first line. Hidden from screen readers.",
     "marker": "The Required note: 12px regular tertiary text at the end of the row (ms-auto), hidden from screen readers.",
     "optional": "The Optional note: the same quiet text as Required, read with the label.",
-    "info": "Optional info button after the label: a 20px circle around a 16px Tabler info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip.",
+    "info": "Optional info button after the label: a size-icon-lg circle (20px) around a 16px Tabler info icon in the secondary icon color, neutral hover and pressed overlays, focus ring. Opens the tooltip. The hit area still grows to size-target-min.",
     "hitArea": "Transparent ::before centered on the info button, never smaller than size-target-min (24px on mouse, 44px on touch)."
   },
   "props": {
     "htmlFor": {
       "type": "string",
-      "description": "The id of the control this label names. FieldLabel sets it for you."
+      "description": "The id of the control this label names. FieldLabel sets it for you.",
+      "platforms": ["web"]
     },
     "leadingIcon": {
       "type": "node",
@@ -88,13 +89,7 @@
       "required": true
     }
   },
-  "states": [
-    "default",
-    "hover",
-    "pressed",
-    "focus-visible",
-    "disabled"
-  ],
+  "states": ["default", "hover", "pressed", "focus-visible", "disabled"],
   "stateAttributes": {
     "disabled": "data-disabled"
   },
@@ -126,7 +121,9 @@
         "color": "color-icon-secondary",
         "border-radius": "radius-full",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-standard",
+        "height": "size-icon-lg",
+        "width": "size-icon-lg"
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -164,6 +161,68 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "leadingIcon",
+          "when": "leadingIcon",
+          "accessibilityHidden": true
+        },
+        {
+          "kind": "text",
+          "slot": "label"
+        },
+        {
+          "kind": "spacer"
+        },
+        {
+          "part": "marker",
+          "kind": "text",
+          "slot": "requiredText",
+          "when": "required",
+          "accessibilityHidden": true
+        },
+        {
+          "part": "optional",
+          "kind": "text",
+          "slot": "optionalText",
+          "when": "optional"
+        },
+        {
+          "part": "info",
+          "kind": "box",
+          "when": "tooltip"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "draft",
+      "android": "draft"
+    },
+    "deferred": {
+      "props": ["htmlFor", "tooltip", "tooltipLabel"]
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfLabel { Text(\"Project name\") }",
+        "kotlin": "WerewolfLabel { Text(\"Project name\") }"
+      },
+      {
+        "title": "Required",
+        "swift": "WerewolfLabel(required: true) { Text(\"Workspace name\") }",
+        "kotlin": "WerewolfLabel(required = true) { Text(\"Workspace name\") }"
+      }
+    ]
   },
   "guidelines": {
     "do": [

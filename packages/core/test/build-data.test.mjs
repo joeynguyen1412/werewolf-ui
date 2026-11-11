@@ -86,7 +86,7 @@ test('shared registry builder retains dependency names before publication and ch
   }
 });
 
-const NATIVE_PILOTS = ['badge', 'button', 'input', 'switch'];
+const NATIVE_PILOTS = ['badge', 'button', 'input', 'label', 'switch'];
 const NATIVE_RUNTIME = ['WerewolfFonts', 'WerewolfIcons', 'WerewolfModifiers', 'WerewolfSpinner', 'WerewolfTheme'];
 const NATIVE_PLATFORMS = [
   ['ios', '.swift', emitSwift],
