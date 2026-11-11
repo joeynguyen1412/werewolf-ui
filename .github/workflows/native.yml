@@ -1,8 +1,10 @@
 name: Native
 
-# Typechecks the iOS fixture and compiles the Android fixture. Run it by hand.
-# Pull requests and pushes do not run it.
+# Typechecks the iOS fixture and compiles the Android fixture. Publish calls it before staging;
+# run it by hand to check a change early. Pull requests and pushes do not run it.
+# Each runner requires its own toolchain, so a missing SDK fails the run instead of skipping.
 on:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -14,8 +16,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-latest }
-          - { os: ubuntu-latest }
+          - { os: macos-latest, require: ios }
+          - { os: ubuntu-latest, require: android }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -41,3 +43,5 @@ jobs:
         run: npm run build:cli
       - name: Regenerate fixtures and compile when the toolchain is present
         run: node scripts/native-gate.mjs
+        env:
+          WW_NATIVE_REQUIRE: ${{ matrix.require }}

@@ -82,6 +82,28 @@ test('the native gate skips a missing toolchain and the fixtures list every nati
   }
 });
 
+test('a required native platform without its toolchain fails instead of skipping', () => {
+  const result = spawnSync(process.execPath, ['scripts/native-gate.mjs'], {
+    cwd: repoRoot,
+    env: { ...process.env, WW_NATIVE_SKIP: '1', WW_NATIVE_REQUIRE: 'ios' },
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
+  assert.match(result.stderr, /iOS toolchain not found, and this run requires it/);
+  assert.doesNotMatch(result.stdout, /skip: iOS toolchain not found/);
+});
+
+test('publish waits for the native gate and each native runner requires its toolchain', async () => {
+  const native = await readFile(path.join(repoRoot, '.github/workflows/native.yml'), 'utf8');
+  assert.match(native, /workflow_call:/);
+  assert.match(native, /os: macos-latest, require: ios/);
+  assert.match(native, /os: ubuntu-latest, require: android/);
+  assert.match(native, /WW_NATIVE_REQUIRE: \$\{\{ matrix\.require \}\}/);
+  const publish = await readFile(path.join(repoRoot, '.github/workflows/publish.yml'), 'utf8');
+  assert.match(publish, /uses: \.\/\.github\/workflows\/native\.yml/);
+  assert.match(publish, /needs: \[pack, gate, platforms, native\]/);
+});
+
 async function nativeSpecs() {
   const directory = path.join(repoRoot, 'components');
   const names = (await readdir(directory)).filter((name) => name.endsWith('.spec.json')).sort();
