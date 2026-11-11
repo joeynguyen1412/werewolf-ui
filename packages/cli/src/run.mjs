@@ -29,11 +29,13 @@ const COMMAND_HELP = {
     '--module <name> selects a Gradle app module. It requires --platform android.',
   ],
   add: [
-    'npx werewolf-ui add <name|url...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',
+    'npx werewolf-ui add <name|url...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun] [--platform ios|android]',
     '  [--overwrite <component-path>] [--yes] [--json]',
     'Add preserves custom themes and refuses differing components without explicit overwrite.',
     'A name like @<namespace>/<item> installs from a remote registry in werewolf.json, or one saved by login.',
     'An https URL to a registry item JSON installs that item. It is sent no keys, and redirects are refused.',
+    '--platform ios or android writes the generated component into the configured folder. It does not run a package manager.',
+    '--platform does not install a remote registry item yet.',
   ],
   login: [
     'npx werewolf-ui login [<registry-url>|<namespace>] [--cwd <path>] [--yes] [--json]',
@@ -149,9 +151,9 @@ function parseArguments(argv) {
       continue;
     }
     if (command === 'add' && !flag.startsWith('-')) { options.names.push(flag); continue; }
-    if (command === 'add' && !['--cwd', '--package-manager', '--overwrite'].includes(flag)) throw argumentError(`Unknown add option: ${flag}. ${help}`);
+    if (command === 'add' && !['--cwd', '--package-manager', '--overwrite', '--platform'].includes(flag)) throw argumentError(`Unknown add option: ${flag}. ${help}`);
     if (command === 'theme' && !['--cwd', '--overwrite', '--color-mode', ...Object.keys(THEME_OPTIONS)].includes(flag)) throw argumentError(`Unknown theme option: ${flag}. ${help}`);
-    if (!Object.hasOwn(OPTIONS, flag) && !(command === 'init' && Object.hasOwn(INIT_FLAGS, flag)) && !(command === 'theme' && Object.hasOwn(THEME_OPTIONS, flag)) && flag !== '--overwrite') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
+    if (!Object.hasOwn(OPTIONS, flag) && !(command === 'init' && Object.hasOwn(INIT_FLAGS, flag)) && !(command === 'add' && flag === '--platform') && !(command === 'theme' && Object.hasOwn(THEME_OPTIONS, flag)) && flag !== '--overwrite') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
     const value = args[++index];
     if (flag === '--agent' && command !== 'init') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
     if (!value || value.startsWith('--') || (!['--overwrite', '--agent'].includes(flag) && seen.has(flag))) throw argumentError(`${flag} needs one explicit value and cannot be repeated.`);
@@ -218,6 +220,10 @@ async function dispatch(options, io) {
   if (options.command === 'init' && (options.platform === 'ios' || options.platform === 'android')) {
     return init({ platform: options.platform, cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), core: await loadCore(),
       overwrite: options.overwrite, colorMode: options.overrides.colorMode, nativeProject: options.nativeProject, nativeModule: options.nativeModule });
+  }
+  if (options.command === 'add' && (options.platform === 'ios' || options.platform === 'android')) {
+    return add({ platform: options.platform, cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), core: await loadCore(),
+      names: options.names, overwrite: options.overwrite }, io);
   }
   // Lint installs nothing, so it does not need a lockfile or package-manager choice.
   const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides,

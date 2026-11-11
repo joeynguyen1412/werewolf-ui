@@ -99,9 +99,15 @@ Before writing, web init checks every project requirement in one run: Node.js 20
 ```bash
 npx werewolf-ui add button input dialog --yes --json
 npx werewolf-ui add button --overwrite src/components/ui/button.tsx --yes --json
+npx werewolf-ui add button --platform ios --yes --json
+npx werewolf-ui add button --platform android --yes --json
 ```
 
-Options: `--cwd`, `--package-manager`, `--overwrite <component-path>` (repeatable). Requires `init`. Resolves registry dependencies in order, maps imports to the app's compiler aliases, installs missing npm dependencies first, then commits files. npm installs pass `--no-audit` and `--no-fund` so a stalled registry advisory request cannot hold the command. Identical files skip. Any differing component file conflicts until its exact path is passed to `--overwrite`. Existing seed and stylesheet bytes are preserved; only a missing generated stylesheet is rebuilt from the current seed.
+Options: `--cwd`, `--package-manager`, `--platform ios|android`, `--overwrite <component-path>` (repeatable). Requires `init`. Resolves registry dependencies in order, maps imports to the app's compiler aliases, installs missing npm dependencies first, then commits files. npm installs pass `--no-audit` and `--no-fund` so a stalled registry advisory request cannot hold the command. Identical files skip. Any differing component file conflicts until its exact path is passed to `--overwrite`. Existing seed and stylesheet bytes are preserved; only a missing generated stylesheet is rebuilt from the current seed.
+
+`--platform ios` writes `Werewolf<button>.swift` into `native.ios.directory`. `--platform android` writes the Kotlin file into `native.android.directory` and rewrites its package to `native.android.package`. Those files sit beside `Tokens` or `tokens`, not inside them. A repeat run writes nothing. A differing file conflicts until `--overwrite` names that exact path. `--yes` does not authorize the overwrite. The ownership record stores `{ hash, platform }` for each native component. Web files stay plain hashes. No package-manager process runs.
+
+A component with no native status for that platform returns `WW_NATIVE_UNSUPPORTED`, exit 2. The message gives `Status:` and `Deferred:`. `--platform` on a remote registry name or an item URL is rejected for now (`WW_ARGUMENT`, exit 2) and nothing is fetched.
 
 #### Remote registries
 
@@ -330,7 +336,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_LOGIN` | 1 | Sign-in failed: the registry offers no CLI sign-in, its description is invalid or points at another site, or the code was declined or expired. |
 | `WW_NATIVE_PROJECT` | 2 | No SwiftPM package, Xcode project or Gradle application module at the selected directory. Select the app directory with `--cwd`. Parent directories and nested projects are not searched. Symlinked markers are ignored. An `includeBuild` composite build is not an app module. A module that applies only the Android library plugin is not an app: pass `--module <name>`. |
 | `WW_NATIVE_SPEC` | 1 | A native-ready component spec failed a completeness check before native generation: a value, part, state or expression the spec names does not exist, or a prop is neither generated nor listed in `native.deferred`. The message names the component and the place. |
-| `WW_NATIVE_UNSUPPORTED` | 2 | That platform's emitter is not implemented yet, or the component is not generated for that platform. |
+| `WW_NATIVE_UNSUPPORTED` | 2 | That platform's emitter is not implemented yet, or the component is not generated for that platform. `add --platform` includes `Status:` and `Deferred:` for the component. |
 | `WW_NOT_INITIALIZED` | 1 | The app has no `werewolf.json`, seed or ownership record. Run `npx werewolf-ui init --yes`. |
 | `WW_PAGE` | 1 | `check` could not load a page: the app is not running at that address, or it did not finish loading in 30 seconds. |
 | `WW_OPACITY` | lint error | A color with alpha, or an opacity outside the role tokens. |
