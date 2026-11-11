@@ -17,6 +17,7 @@ const tag = readJson('./fixtures/native-swift/tag.json');
 const chip = readJson('./fixtures/native-swift/chip.json');
 const badge = manifest.items.find((item) => item.name === 'badge').spec;
 const button = manifest.items.find((item) => item.name === 'button').spec;
+const switchSpec = manifest.items.find((item) => item.name === 'switch').spec;
 const VERSION = '0.0.0-test';
 const goldenDir = new URL('./golden/ios/', import.meta.url);
 
@@ -25,7 +26,7 @@ function irFor(spec) {
 }
 
 const emitted = (spec) => emitSwift(irFor(spec), { version: VERSION });
-const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge'], ['button', button, 'WerewolfButton']];
+const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge'], ['button', button, 'WerewolfButton'], ['switch', switchSpec, 'WerewolfSwitch']];
 
 const balanced = (code) => {
   const stripped = code.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/\/\/.*$/gm, '');
@@ -392,8 +393,10 @@ struct ButtonUsage: View {
 }
 `;
 
-async function buttonDirectory(t, usage) {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-button-'));
+const buttonDirectory = (t, usage) => componentDirectory(t, button, usage);
+
+async function componentDirectory(t, spec, usage) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-native-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
   const repo = new URL('../../../', import.meta.url);
   const alias = JSON.parse(readFileSync(new URL('tokens/alias.json', repo), 'utf8'));
@@ -411,7 +414,7 @@ async function buttonDirectory(t, usage) {
     await fs.copyFile(new URL(name, runtime), target);
     sources.push(target);
   }
-  const generated = emitted(button);
+  const generated = emitted(spec);
   await fs.writeFile(path.join(dir, generated.path), generated.content);
   sources.push(path.join(dir, generated.path));
   await fs.writeFile(path.join(dir, 'Usage.swift'), usage);
@@ -423,6 +426,29 @@ const typecheck = (sources) => spawnSync('xcrun', ['swiftc', '-typecheck', '-sdk
 
 test('button: the spec examples compile against the generated Button', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await buttonDirectory(t, BUTTON_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const SWITCH_USAGE = `import SwiftUI
+
+struct SwitchUsage: View {
+    @State private var enabled = false
+
+    var body: some View {
+        VStack {
+            WerewolfSwitch(checked: enabled, onCheckedChange: { enabled = $0 }, label: Text("Email notifications"))
+            WerewolfSwitch(checked: enabled, onCheckedChange: { enabled = $0 }, label: Text("Weekly digest"), description: Text("A summary every Monday."))
+            WerewolfSwitch(isOn: $enabled, label: Text("Dark mode"))
+            WerewolfSwitch(defaultChecked: true, label: Text("Public workspace"))
+            WerewolfSwitch(size: .sm)
+        }
+    }
+}
+`;
+
+test('switch: the spec examples compile against the generated Switch', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, switchSpec, SWITCH_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });
