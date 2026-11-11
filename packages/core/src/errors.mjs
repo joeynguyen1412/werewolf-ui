@@ -1,3 +1,4 @@
+export const NATIVE_PROJECT = 'WW_NATIVE_PROJECT';
 export const NATIVE_UNSUPPORTED = 'WW_NATIVE_UNSUPPORTED';
 
 export class WerewolfError extends Error {

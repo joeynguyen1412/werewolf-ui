@@ -39,7 +39,37 @@ export async function readProjectJson(root, relativePath, { optional = false, co
   }
 }
 
-const CONFIG_KEYS = ['schemaVersion', 'framework', 'packageManager', 'css', 'seed', 'output', 'colorMode', 'aliases', 'directories'];
+const CONFIG_KEYS = ['schemaVersion', 'framework', 'packageManager', 'css', 'seed', 'output', 'colorMode', 'aliases', 'directories', 'platforms', 'native'];
+const PLATFORM_NAMES = ['web', 'ios', 'android'];
+const PACKAGE_NAME = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/;
+
+function validatePlatforms(platforms) {
+  if (!Array.isArray(platforms) || platforms.length === 0 || new Set(platforms).size !== platforms.length
+    || platforms.some(item => !PLATFORM_NAMES.includes(item))) {
+    throw projectError('WW_PROJECT_CONFIG', 'platforms must list web, ios or android once each.');
+  }
+}
+
+function requireDirectory(value, label) {
+  if (!Object.hasOwn(value, 'directory')) throw projectError('WW_PROJECT_CONFIG', `${label}.directory is required.`);
+  validateRelativePath(value.directory);
+}
+
+function validateNative(native) {
+  knownFields(native, ['ios', 'android'], 'native');
+  if (Object.hasOwn(native, 'ios')) {
+    knownFields(native.ios, ['directory'], 'native.ios');
+    requireDirectory(native.ios, 'native.ios');
+  }
+  if (Object.hasOwn(native, 'android')) {
+    knownFields(native.android, ['directory', 'package'], 'native.android');
+    requireDirectory(native.android, 'native.android');
+    if (typeof native.android.package !== 'string' || !PACKAGE_NAME.test(native.android.package)) {
+      throw projectError('WW_PROJECT_CONFIG', 'native.android.package must be a lowercase package name, such as dev.werewolfui.');
+    }
+  }
+}
+
 export function validateConfig(config, { stored = false } = {}) {
   // Remote registries live only in the stored file; project.mjs validates them.
   knownFields(config, stored ? [...CONFIG_KEYS, 'registries'] : CONFIG_KEYS, stored ? 'werewolf.json' : 'overrides');
@@ -49,6 +79,8 @@ export function validateConfig(config, { stored = false } = {}) {
   if (Object.hasOwn(config, 'framework') && !['next', 'vite', 'react'].includes(config.framework)) throw projectError('WW_PROJECT_CONFIG', 'framework must be next, vite or react.');
   if (Object.hasOwn(config, 'packageManager') && !['npm', 'pnpm', 'yarn', 'bun'].includes(config.packageManager)) throw projectError('WW_PROJECT_CONFIG', 'packageManager must be npm, pnpm, yarn or bun.');
   if (Object.hasOwn(config, 'colorMode') && !COLOR_MODES.includes(config.colorMode)) throw projectError('WW_PROJECT_CONFIG', `colorMode must be ${COLOR_MODES.join(', ')}.`);
+  if (Object.hasOwn(config, 'platforms')) validatePlatforms(config.platforms);
+  if (Object.hasOwn(config, 'native')) validateNative(config.native);
   for (const key of ['css', 'seed', 'output']) if (Object.hasOwn(config, key)) validateRelativePath(config[key]);
   for (const key of ['aliases', 'directories']) {
     if (!Object.hasOwn(config, key)) continue;
