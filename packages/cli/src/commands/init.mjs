@@ -2,6 +2,7 @@ import { seedChoices } from '../seed.mjs';
 import { WerewolfError } from '../../../core/src/errors.mjs';
 import { readPlanFile, applyWritePlan } from '../write-plan.mjs';
 import { insertThemeImport } from '../css-imports.mjs';
+import { initNative } from '../native-init.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { updateManagedBlock, agentBlockAfter, hasManagedMarkers, AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, SKILL_ROOT, resolveAgents } from '../rules.mjs';
@@ -82,7 +83,10 @@ export async function planInit({ project, core, agents = { selected: ['cursor'],
   return { files, conflicts, agents, hints };
 }
 
-export async function init({ project, core, overwrite = [], agent, env = {} }) {
+export async function init({ project, core, overwrite = [], agent, env = {}, platform, cwd, colorMode, nativeProject, nativeModule } = {}) {
+  if (platform === 'ios' || platform === 'android') {
+    return initNative({ cwd: cwd ?? project?.root, core, overwrite, colorMode, nativeProject, nativeModule, platform });
+  }
   const agents = await resolveAgents({ root: project.root, flag: agent, env });
   const plan = await planInit({ project, core, agents });
   const result = await applyWritePlan({ project, plan, overwrite });

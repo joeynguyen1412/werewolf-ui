@@ -19,11 +19,14 @@ import { COLOR_MODES } from './color-mode.mjs';
 // Entry format: usage line, indented usage continuations, description lines.
 const COMMAND_HELP = {
   init: [
-    'npx werewolf-ui init [--cwd <path>] [--css <path>] [--seed <path>] [--output <path>]',
+    'npx werewolf-ui init [--cwd <path>] [--css <path>] [--seed <path>] [--output <path>] [--platform ios|android]',
     '  [--package-manager npm|pnpm|yarn|bun] [--agent <id,...|all>] [--color-mode light|dark|system] [--overwrite <managed-path>] [--yes] [--json]',
     'Init creates tokens and agent rules. Edited files conflict; --yes does not overwrite them.',
     'Both light and dark tokens are installed. Without --color-mode, an existing app keeps the mode it shows today and a new app starts light.',
     `Agents: ${AGENT_IDS.join(', ')}. Without --agent, init keeps cursor and adds agents detected from the environment and project files.`,
+    '--platform ios or android writes werewolf.json, the seed, native token files and the runtime. A later init rewrites only those token and runtime files. Component files in the configured folder stay as they are. It adds no font files.',
+    '--project <path> selects one Xcode project when several are present. It requires --platform ios.',
+    '--module <name> selects a Gradle app module. It requires --platform android.',
   ],
   add: [
     'npx werewolf-ui add <name|url...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',
@@ -88,6 +91,8 @@ const HELP = [
 ].join('\n');
 const commandHelp = command => [...formatHelp(COMMAND_HELP[command], 'Usage: '), ...COMMON_HELP].join('\n');
 const OPTIONS = { '--cwd': 'cwd', '--css': 'css', '--seed': 'seed', '--output': 'output', '--package-manager': 'packageManager', '--agent': 'agent', '--color-mode': 'colorMode' };
+const INIT_FLAGS = { '--platform': 'platform', '--project': 'nativeProject', '--module': 'nativeModule' };
+const PLATFORMS = ['web', 'ios', 'android'];
 
 const THEME_OPTIONS = { '--accent': 'accent', '--gray-tint': 'gray-tint', '--radius-base': 'radius-base' };
 const argumentError = message => new WerewolfError('WW_ARGUMENT', message, { exitCode: 2 });
@@ -146,13 +151,19 @@ function parseArguments(argv) {
     if (command === 'add' && !flag.startsWith('-')) { options.names.push(flag); continue; }
     if (command === 'add' && !['--cwd', '--package-manager', '--overwrite'].includes(flag)) throw argumentError(`Unknown add option: ${flag}. ${help}`);
     if (command === 'theme' && !['--cwd', '--overwrite', '--color-mode', ...Object.keys(THEME_OPTIONS)].includes(flag)) throw argumentError(`Unknown theme option: ${flag}. ${help}`);
-    if (!Object.hasOwn(OPTIONS, flag) && !(command === 'theme' && Object.hasOwn(THEME_OPTIONS, flag)) && flag !== '--overwrite') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
+    if (!Object.hasOwn(OPTIONS, flag) && !(command === 'init' && Object.hasOwn(INIT_FLAGS, flag)) && !(command === 'theme' && Object.hasOwn(THEME_OPTIONS, flag)) && flag !== '--overwrite') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
     const value = args[++index];
     if (flag === '--agent' && command !== 'init') throw argumentError(`Unknown ${command} option: ${flag}. ${help}`);
     if (!value || value.startsWith('--') || (!['--overwrite', '--agent'].includes(flag) && seen.has(flag))) throw argumentError(`${flag} needs one explicit value and cannot be repeated.`);
     seen.add(flag);
     if (flag === '--overwrite') options.overwrite.push(value);
     else if (flag === '--agent') (options.agent ??= []).push(value);
+    else if (flag === '--platform') {
+      if (!PLATFORMS.includes(value)) throw new WerewolfError('WW_PLATFORM', 'Choose --platform web, ios or android.', { exitCode: 2 });
+      options.platform = value;
+    }
+    else if (flag === '--project') options.nativeProject = value;
+    else if (flag === '--module') options.nativeModule = value;
     else if (flag === '--cwd') options.cwd = value;
     else if (flag === '--color-mode') {
       if (!COLOR_MODES.includes(value)) throw argumentError(`--color-mode must be ${COLOR_MODES.join(', ')}.`);
@@ -163,6 +174,11 @@ function parseArguments(argv) {
     else options.overrides[OPTIONS[flag]] = value;
   }
   if (options.agent) options.agent = parseAgentIds(options.agent);
+  if (options.platform === 'ios' && options.nativeModule !== undefined) throw argumentError('--module selects a Gradle app module. Pass --platform android.');
+  if (options.platform === 'android' && options.nativeProject !== undefined) throw argumentError('--project selects an Xcode project. Pass --platform ios.');
+  if ((options.nativeProject !== undefined || options.nativeModule !== undefined) && options.platform !== 'ios' && options.platform !== 'android') {
+    throw argumentError('--project and --module select a native app. Pass --platform ios or android.');
+  }
   if (command === 'check' && !options.paths.length) throw argumentError('Choose one or more pages: npx werewolf-ui check http://localhost:3000/.');
   if (command === 'add' && !options.names.length) throw argumentError('Choose one or more components: npx werewolf-ui add button input.');
   if (command === 'theme' && !Object.keys(options.choices).length && options.colorMode === undefined) throw argumentError('Choose at least one theme option: npx werewolf-ui theme --accent "<hex>" or --color-mode light|dark|system.');
@@ -199,6 +215,10 @@ async function dispatch(options, io) {
   // Check reads no project files and writes only to a temporary folder; the directory only locates the browser library.
   if (options.command === 'check') return check({ urls: options.paths, projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
   if (options.command === 'mcp') return mcp({ core: await loadCore(), projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
+  if (options.command === 'init' && (options.platform === 'ios' || options.platform === 'android')) {
+    return init({ platform: options.platform, cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), core: await loadCore(),
+      overwrite: options.overwrite, colorMode: options.overrides.colorMode, nativeProject: options.nativeProject, nativeModule: options.nativeModule });
+  }
   // Lint installs nothing, so it does not need a lockfile or package-manager choice.
   const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides,
     requirePackageManager: options.command !== 'lint', requireThemeImport: options.command === 'init' });

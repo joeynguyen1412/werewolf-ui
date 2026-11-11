@@ -29,6 +29,16 @@ export function createNativeGenerator(assets) {
       checkNativeSpec(spec, { bindingProperties, tokens });
       return resolveSpec(spec, { bindingProperties, tokens });
     },
+    runtime({ platform } = {}) {
+      if (platform !== 'ios' && platform !== 'android') {
+        throw new WerewolfError('WW_PLATFORM', 'Choose --platform ios or android.', { exitCode: 2 });
+      }
+      const files = assets.native?.[platform]?.runtime;
+      if (!Array.isArray(files) || files.length === 0) {
+        throw new WerewolfError('WW_ASSETS', `The packaged catalog has no ${platform} runtime.`, { exitCode: 1 });
+      }
+      return files.map(file => ({ path: file.path, content: file.content }));
+    },
     generate({ name, platform } = {}) {
       if (platform !== 'ios' && platform !== 'android') {
         throw new WerewolfError('WW_ARGUMENT', 'platform must be ios or android.', { exitCode: 2 });
