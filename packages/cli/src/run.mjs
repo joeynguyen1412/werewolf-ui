@@ -24,8 +24,9 @@ const COMMAND_HELP = {
     'Init creates tokens and agent rules. Edited files conflict; --yes does not overwrite them.',
     'Both light and dark tokens are installed. Without --color-mode, an existing app keeps the mode it shows today and a new app starts light.',
     `Agents: ${AGENT_IDS.join(', ')}. Without --agent, init keeps cursor and adds agents detected from the environment and project files.`,
-    '--platform ios or android writes werewolf.json, the seed, native token files and the runtime. It adds no font files.',
-    'Pass --project <path> to select one Xcode project, or --module <name> to select a Gradle app module.',
+    '--platform ios or android writes werewolf.json, the seed, native token files and the runtime. A later init rewrites only those token and runtime files. Component files in the configured folder stay as they are. It adds no font files.',
+    '--project <path> selects one Xcode project when several are present. It requires --platform ios.',
+    '--module <name> selects a Gradle app module. It requires --platform android.',
   ],
   add: [
     'npx werewolf-ui add <name|url...> [--cwd <path>] [--package-manager npm|pnpm|yarn|bun]',

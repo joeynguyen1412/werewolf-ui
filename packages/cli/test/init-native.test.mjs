@@ -292,6 +292,44 @@ test('a web project keeps its config and gains the native section', async t => {
   assert.deepEqual(again.result.data.changedFiles, []);
 });
 
+test('re-init rewrites token and runtime files and leaves components in the configured folder', async t => {
+  const ios = await fixture(t);
+  await ios.write('Package.swift', 'let package = Package(name: "App")\n');
+  assert.equal((await invoke(ios, ['--platform', 'ios'])).exitCode, 0);
+  const button = 'public struct WerewolfButton: View { var body: some View { Text("owned") } }\n';
+  const badge = 'public struct WerewolfBadge: View {}\n';
+  const outside = 'let app = "owned"\n';
+  const stray = 'let note = "leave this file"\n';
+  await ios.write('Sources/Generated/WerewolfButton.swift', button);
+  await ios.write('Sources/Generated/Components/WerewolfBadge.swift', badge);
+  await ios.write('Sources/App.swift', outside);
+  await ios.write('Sources/Generated/Tokens/Notes.swift', stray);
+  const again = await invoke(ios, ['--platform', 'ios']);
+  assert.equal(again.exitCode, 0, JSON.stringify(again.result));
+  assert.equal(await ios.read('Sources/Generated/WerewolfButton.swift'), button);
+  assert.equal(await ios.read('Sources/Generated/Components/WerewolfBadge.swift'), badge);
+  assert.equal(await ios.read('Sources/App.swift'), outside);
+  assert.equal(await ios.read('Sources/Generated/Tokens/Notes.swift'), stray);
+  assert.ok(again.result.data.files.every(file => ['werewolf.json', 'tokens/seed.json', '.werewolf/managed.json'].includes(file.path)
+    || /^Sources\/Generated\/(Tokens|Runtime)\/[^/]+$/.test(file.path)));
+  assert.ok(again.result.data.files.every(file => !file.path.endsWith('WerewolfButton.swift') && !file.path.endsWith('WerewolfBadge.swift') && !file.path.endsWith('Notes.swift')));
+  const refused = await invoke(ios, ['--platform', 'ios', '--overwrite', 'Sources/Generated/WerewolfButton.swift']);
+  assert.equal(refused.exitCode, 2);
+  assert.equal(refused.result.diagnostics[0].code, 'WW_WRITE_PLAN');
+  assert.equal(await ios.read('Sources/Generated/WerewolfButton.swift'), button);
+
+  const android = await fixture(t);
+  await android.write('build.gradle', 'plugins {\n    id \'com.android.application\'\n}\n');
+  assert.equal((await invoke(android, ['--platform', 'android'])).exitCode, 0);
+  const component = 'package dev.werewolfui\n\nfun WerewolfButton() {}\n';
+  await android.write('src/main/kotlin/dev/werewolfui/WerewolfButton.kt', component);
+  const rerun = await invoke(android, ['--platform', 'android']);
+  assert.equal(rerun.exitCode, 0, JSON.stringify(rerun.result));
+  assert.equal(await android.read('src/main/kotlin/dev/werewolfui/WerewolfButton.kt'), component);
+  assert.ok(rerun.result.data.files.every(file => ['werewolf.json', 'tokens/seed.json', '.werewolf/managed.json'].includes(file.path)
+    || /^src\/main\/kotlin\/dev\/werewolfui\/(tokens|runtime)\/[^/]+$/.test(file.path)));
+});
+
 test('edited runtime files conflict, --yes does not overwrite them, and config paths cannot be overwritten', async t => {
   const app = await fixture(t);
   await app.write('Package.swift', 'let package = Package(name: "App")\n');
@@ -401,8 +439,34 @@ test('missing Geist and JetBrains Mono prints how to add them with the OFL text 
     cwd: installed.root, core, isTTY: false, env: {}, stdout: { write: chunk => { quiet += chunk; } }, stderr: { write: () => {} },
   });
   assert.equal(withGeist.exitCode, 0, JSON.stringify(withGeist.result));
-  assert.doesNotMatch(quiet, /SIL OPEN FONT LICENSE Version 1.1/);
+  assert.match(quiet, /JetBrains Mono was not found/);
+  assert.match(quiet, /SIL OPEN FONT LICENSE Version 1.1/);
+  assert.doesNotMatch(quiet, /Geist/);
   assert.equal(await installed.read('Fonts/Geist-Regular.otf'), 'font');
+
+  const mono = await fixture(t);
+  await mono.write('Package.swift', 'let package = Package(name: "App")\n');
+  await mono.write('Fonts/JetBrainsMono-Regular.ttf', 'font');
+  let sansOnly = '';
+  const withMono = await runCli(['init', '--platform', 'ios', '--yes'], {
+    cwd: mono.root, core, isTTY: false, env: {}, stdout: { write: chunk => { sansOnly += chunk; } }, stderr: { write: () => {} },
+  });
+  assert.equal(withMono.exitCode, 0, JSON.stringify(withMono.result));
+  assert.match(sansOnly, /Geist was not found/);
+  assert.doesNotMatch(sansOnly, /JetBrains Mono/);
+  assert.equal(await mono.read('Fonts/JetBrainsMono-Regular.ttf'), 'font');
+
+  const both = await fixture(t);
+  await both.write('Package.swift', 'let package = Package(name: "App")\n');
+  await both.write('Fonts/Geist-Regular.otf', 'font');
+  await both.write('Fonts/JetBrainsMono-Regular.ttf', 'font');
+  let silent = '';
+  const complete = await runCli(['init', '--platform', 'ios', '--yes'], {
+    cwd: both.root, core, isTTY: false, env: {}, stdout: { write: chunk => { silent += chunk; } }, stderr: { write: () => {} },
+  });
+  assert.equal(complete.exitCode, 0, JSON.stringify(complete.result));
+  assert.doesNotMatch(silent, /was not found/);
+  assert.doesNotMatch(silent, /SIL OPEN FONT LICENSE Version 1.1/);
 });
 
 test('help and the CLI reference describe native init', async () => {
@@ -412,8 +476,8 @@ test('help and the CLI reference describe native init', async () => {
   assert.match(result.data.help, /--project/);
   assert.match(result.data.help, /--module/);
   const docs = await fs.readFile(new URL('../../../docs/cli.md', import.meta.url), 'utf8');
-  assert.match(docs, /npx werewolf-ui init --platform ios/);
-  assert.match(docs, /npx werewolf-ui init --platform android/);
+  assert.match(docs, /npx werewolf-ui init --platform ios --project App\.xcodeproj/);
+  assert.match(docs, /npx werewolf-ui init --platform android --module app/);
   assert.match(docs, /Geist/);
   assert.match(docs, /JetBrains Mono/);
   assert.match(docs, /SIL Open Font License/);

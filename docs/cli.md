@@ -62,6 +62,8 @@ npx werewolf-ui init --cwd ./apps/web --package-manager pnpm --yes --json
 npx werewolf-ui init --agent claude,copilot --yes --json
 npx werewolf-ui init --platform ios --yes --json
 npx werewolf-ui init --platform android --yes --json
+npx werewolf-ui init --platform ios --project App.xcodeproj --yes --json
+npx werewolf-ui init --platform android --module app --yes --json
 ```
 
 | Option | Value |
@@ -82,9 +84,11 @@ Creates `werewolf.json` and the default seed only if absent; an existing valid s
 
 `--platform ios` or `--platform android` uses the native project markers instead of `package.json`. It writes `werewolf.json` (or adds `platforms` and `native` to an existing web config), the seed when it is absent, the token files and the runtime. An existing web config keeps its fields, including `registries`, and gains the native section. A repeat run writes nothing. The same write plan, ownership record, `--overwrite` and `--yes` rules apply: edited token or runtime files conflict until their exact path is passed to `--overwrite`, and `--yes` does not authorize that. `--json` lists every planned file in `data.files` with `path`, `action` and `platform`.
 
-The configured folder is `native.ios.directory` or `native.android.directory`. The first run uses `Sources/Generated` on iOS. On Android it uses `native.android.package` when that is already set, otherwise the `namespace` in the app module's build script, otherwise `package` in `src/main/AndroidManifest.xml`, otherwise `dev.werewolfui`, and the folder `src/main/kotlin/<package>`. A later run keeps the directory and package stored in `werewolf.json`. Token files go in `Tokens` or `tokens`, and the runtime in `Runtime` or `runtime`, under that folder. Kotlin packages are `<package>.tokens` and `<package>.runtime`. No package-manager process runs.
+The configured folder is `native.ios.directory` or `native.android.directory`. The first run uses `Sources/Generated` on iOS. On Android it uses `native.android.package` when that is already set, otherwise the `namespace` in the app module's build script, otherwise `package` in `src/main/AndroidManifest.xml`, otherwise `dev.werewolfui`, and the folder `src/main/kotlin/<package>`. A later run keeps the directory and package stored in `werewolf.json`. Token files go in `Tokens` or `tokens`, and the runtime in `Runtime` or `runtime`, under that folder. Kotlin packages are `<package>.tokens` and `<package>.runtime`. A later init rewrites only the files in those two folders. Component files in the configured folder, including one placed beside `Tokens` or `tokens`, stay byte for byte. `--overwrite` cannot select them. No package-manager process runs.
 
-When neither a Geist nor a JetBrains Mono font file is in the project, init prints how to add them (Xcode target or Swift package resources, and `res/font` on Android) and the SIL Open Font License, Version 1.1. It never adds font files. A mention of the names in other files is not a font file. Finding either family is enough to skip the notice.
+`--project <path>` is for iOS when the selected directory contains more than one Xcode project. `--module <name>` is for Android when the selected directory is a library module or a Gradle multi-module root. Both need `--platform`.
+
+Init checks Geist and JetBrains Mono separately, by font file name (`.ttf`, `.otf`, `.woff`, `.woff2`, `.ttc`). The notice names only the families that are missing, then how to add them (Xcode target or Swift package resources, and `res/font` on Android) and the SIL Open Font License, Version 1.1. A project that already has Geist still gets the JetBrains Mono notice, because technical text would otherwise fall back to the system font. It never adds font files. A mention of the names in other files is not a font file.
 
 `--json` adds `data.colorMode`: `value`, `source` (`flag`, `config`, `legacy`, `detected` or `default`) and, when detected, `decidedBy` and every `evidence` signal with its file and line. A hint repeats it in words. `system` puts light on `:root` and dark under `@media (prefers-color-scheme: dark)` unless the root sets `data-theme="light"`; `data-theme` switches any subtree in every mode. To change the mode later, run `theme --color-mode`: init reports a conflict when `--color-mode` differs from a stored `colorMode`. From `0.1.0-beta.1`; `0.1.0-beta.0` returns no `data.colorMode`.
 

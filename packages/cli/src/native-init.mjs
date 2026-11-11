@@ -12,11 +12,7 @@ const TOKEN_ROOT = 'dev.werewolfui';
 const PACKAGE_NAME = /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)*$/;
 const FONT_FILE = /\.(?:ttf|otf|woff2?|ttc)$/i;
 const SKIP_DIRECTORIES = new Set(['node_modules', '.git', 'dist', 'build', '.gradle', 'DerivedData', '.werewolf', '.next']);
-const FONT_NOTICE = `Geist and JetBrains Mono were not found. Werewolf uses each one when that font is installed, then the system font. Werewolf does not add font files.
-
-On iOS, add the font files to the Xcode target, or to the Swift package resources. On Android, add them under res/font. Both fonts are under the SIL Open Font License, Version 1.1. Keep each font's copyright notice, and ship this text with the files:
-
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+const FONT_LICENSE = `SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
 
 PREAMBLE
 The goals of the Open Font License (OFL) are to stimulate worldwide development of collaborative font projects, to support the font creation efforts of academic and linguistic communities, and to provide a free and open framework in which fonts may be shared and improved in partnership with others.
@@ -129,10 +125,22 @@ async function detectAndroidPackage(root, marker) {
   return (manifest && onePackage(declaredPackages(manifest), 'src/main/AndroidManifest.xml')) || TOKEN_ROOT;
 }
 
-async function fontsInstalled(root) {
+function fontNotice(missing) {
+  const names = missing.map(font => font === 'sans' ? 'Geist' : 'JetBrains Mono');
+  const found = names.length === 1 ? `${names[0]} was not found` : 'Geist and JetBrains Mono were not found';
+  const mono = missing.includes('mono') ? ' Technical text that asks for JetBrains Mono falls back to the system font.' : '';
+  return `${found}.${mono} Werewolf uses an installed copy of that font, then the system font. Werewolf does not add font files.
+
+On iOS, add the missing font files to the Xcode target, or to the Swift package resources. On Android, add them under res/font. Each missing font is under the SIL Open Font License, Version 1.1. Keep its copyright notice, and ship this text with the files:
+
+${FONT_LICENSE}`;
+}
+
+async function fontsPresent(root) {
+  const found = { sans: false, mono: false };
   const pending = [root];
   let seen = 0;
-  while (pending.length && seen < 8000) {
+  while (pending.length && seen < 8000 && !(found.sans && found.mono)) {
     const directory = pending.pop();
     let entries;
     try { entries = await fs.readdir(directory, { withFileTypes: true }); }
@@ -146,10 +154,23 @@ async function fontsInstalled(root) {
       }
       if (!entry.isFile() || !FONT_FILE.test(entry.name)) continue;
       const name = entry.name.toLowerCase();
-      if (name.includes('geist') || name.includes('jetbrainsmono') || (name.includes('jetbrains') && name.includes('mono'))) return true;
+      if (name.includes('geist')) found.sans = true;
+      if (name.includes('jetbrainsmono') || (name.includes('jetbrains') && name.includes('mono'))) found.mono = true;
     }
   }
-  return false;
+  return found;
+}
+
+function ownedNativePath(directory, platform, filePath) {
+  const normalized = validateRelativePath(filePath);
+  const root = validateRelativePath(directory);
+  const folders = platform === 'ios' ? ['Tokens', 'Runtime'] : ['tokens', 'runtime'];
+  const owned = folders.some(folder => {
+    const prefix = `${root}/${folder}/`;
+    return normalized.startsWith(prefix) && !normalized.slice(prefix.length).includes('/');
+  });
+  if (!owned) throw projectError('WW_PATH', `Native init only writes token and runtime files under ${root}.`);
+  return normalized;
 }
 
 async function fileEntry(root, file, after, ownership) {
@@ -192,7 +213,10 @@ export async function planNativeInit({ cwd, core, platform, colorMode: colorMode
     ...core.native.runtime({ platform }).map(file => ({ name: path.posix.basename(file.path), folder: folders.runtime, content: rewrite(file.content) })),
   ].sort((left, right) => `${left.folder}/${left.name}`.localeCompare(`${right.folder}/${right.name}`));
   const generated = [];
-  for (const file of sources) generated.push(await fileEntry(root, `${directory}/${file.folder}/${file.name}`, file.content, 'generated'));
+  for (const file of sources) {
+    const target = ownedNativePath(directory, platform, `${directory}/${file.folder}/${file.name}`);
+    generated.push(await fileEntry(root, target, file.content, 'generated'));
+  }
   const ledger = await readManagedFiles(root);
   conflicts.push(...generated.flatMap(file => managedConflict(file, ledger.hashes)));
   const files = [
@@ -202,7 +226,9 @@ export async function planNativeInit({ cwd, core, platform, colorMode: colorMode
     managedLedger(ledger, generated),
   ];
   const hints = [colorModeHint(resolved)];
-  if (!(await fontsInstalled(root))) hints.push(FONT_NOTICE);
+  const fonts = await fontsPresent(root);
+  const missing = ['sans', 'mono'].filter(font => !fonts[font]);
+  if (missing.length) hints.push(fontNotice(missing));
   return { project: { root }, files, conflicts, hints, colorMode: resolved };
 }
 
