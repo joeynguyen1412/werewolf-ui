@@ -1,6 +1,6 @@
 # Luật thiết kế Werewolf
 
-Token quyết định giá trị. Các luật này quyết định cách ghép chúng lại. Mỗi luật nói phải làm gì, vì sao, và chỉ một cách nên viết cùng một cách nên tránh. Tên class là tiện ích Tailwind mà `werewolf-ui init` thiết lập; token đứng sau mỗi class có cùng tên, kèm tiền tố thuộc tính (`text-sm` là `font-size-sm`, `gap-sm` là `spacing-sm`).
+Token quyết định giá trị. Các luật này quyết định cách ghép chúng lại. Mỗi luật nói phải làm gì, vì sao, và chỉ một cách nên viết cùng một cách nên tránh. Tên class là tiện ích Tailwind mà `werewolf-ui init` thiết lập; token đứng sau mỗi class có cùng tên, kèm tiền tố thuộc tính (`text-sm` là `font-size-sm`, `gap-sm` là `spacing-sm`). Những tên class đó là nền tảng web. Trên iOS và Android, cùng các token là member của `WerewolfTokens`, trong mục Native. Component có native status được cài bằng `npx werewolf-ui add <name> --platform ios` hoặc `--platform android`, không viết tay.
 
 Nếu một luật và spec riêng của component mâu thuẫn, spec thắng cho component đó. Nếu bạn cần một giá trị mà không token nào cho, hãy dừng và nói ra thay vì viết cứng giá trị đó.
 
@@ -649,6 +649,85 @@ Chỉ cắt chữ về một dòng ở chỗ có bề ngang cố định: ô b�
 <h2 className="truncate text-heading-2">{title}</h2>
 ```
 
+## Native
+
+Werewolf có ba nền tảng: web, iOS và Android. Màn hình web dùng tên class trong các file khác. Màn hình iOS hoặc Android đọc cùng các token từ `WerewolfTokens`, đưa mọi control tương tác qua helper vùng chạm, và đưa press scale qua helper giảm chuyển động.
+
+Component có native status được cài, không viết tay:
+
+```
+npx werewolf-ui add button --platform ios
+npx werewolf-ui add button --platform android
+```
+
+`npx werewolf-ui init --platform ios` hoặc `--platform android` ghi file token và runtime trước. Các lệnh `add` sau dùng cùng `--platform`. Nếu `add` báo `WW_NATIVE_UNSUPPORTED`, component đó không được sinh cho nền tảng đó. Để nó ra ngoài màn hình.
+
+#### Tokens
+
+`WerewolfTokens` được sinh từ seed. Swift nhận `WerewolfTokens.swift`: `public struct WerewolfTokens`, với `WerewolfTokens.light` và `WerewolfTokens.dark`. Kotlin nhận `WerewolfTokens.kt`: `class WerewolfTokens`, với cùng hai instance `light` và `dark`. `npx werewolf-ui theme` và `npx werewolf-ui tokens build --platform ios` hoặc `--platform android` dựng lại file. Giữ file như đã sinh.
+
+`WerewolfRoot` trên iOS và `WerewolfTheme` trên Android chọn sáng hoặc tối từ scheme của hệ thống và từ `colorMode` trong `werewolf.json`. Component đọc lựa chọn đó. Chữ trên Android dùng `WerewolfText`, lấy màu từ `LocalWerewolfContentColor`.
+
+```swift
+// Do
+@Environment(\.werewolfTheme) private var theme
+.background(theme.colorBackgroundSurface)
+// Avoid
+.background(Color.primary)
+```
+
+```kotlin
+// Do
+val theme = LocalWerewolf.current
+Modifier.background(theme.colorBackgroundSurface)
+// Avoid
+Modifier.background(Color.Black)
+```
+
+Tên token thành member camelCase: `color-accent` là `colorAccent`, `size-element-md` là `sizeElementMd`, `size-target-min` là `sizeTargetMin`. Member thời lượng là `durationFast` (`TimeInterval`) trên Swift và `durationFastMs` (`Int`, mili giây) trên Kotlin. Bóng và easing cũng là member (`shadowLow`, `easeStandard`). File native dùng kích thước touch, nên `sizeElementMd` là 36 và `sizeTargetMin` là 44. `z-index` và `spacing-safe-*` ở lại trên web và không có ở đây.
+
+#### Vùng chạm
+
+Mọi root tương tác gọi helper vùng chạm. Control giữ kích thước nhìn thấy. Helper nới vùng chạm tới `sizeTargetMin`.
+
+```swift
+control.werewolfHitArea()
+```
+
+```kotlin
+Modifier.werewolfHitArea()
+```
+
+Trên Swift, `werewolfHitArea()` đặt chiều rộng và chiều cao tối thiểu bằng `theme.sizeTargetMin` và một content shape chữ nhật. Trên Android, `Modifier.werewolfHitArea()` làm cùng việc từ `LocalWerewolf`. Một phần tĩnh, như badge, không gọi helper này.
+
+```swift
+// Do
+control.werewolfHitArea()
+// Avoid
+control.frame(minWidth: 44, minHeight: 44)
+```
+
+#### Giảm chuyển động
+
+Press scale đi qua helper giảm chuyển động. Khi giảm chuyển động bật, scale giữ ở 1. Lớp phủ pressed vẫn hiện.
+
+```swift
+control.werewolfPressScale(pressed)
+```
+
+```kotlin
+Modifier.werewolfPressScale(pressed)
+```
+
+Swift đọc `WerewolfMotion.reduced`. Android đọc `rememberReduceMotion()`, đúng khi animator duration scale bằng 0. Cả hai helper chỉ áp `scalePressed` khi chuyển động được phép.
+
+```swift
+// Do
+control.werewolfPressScale(pressed)
+// Avoid
+control.scaleEffect(pressed ? theme.scalePressed : 1)
+```
+
 ## Trước khi trả UI
 
 - Mọi giá trị là một class token; không hex, không px ngoài các giá trị arbitrary mà các luật trên chỉ.
@@ -667,6 +746,7 @@ Chỉ cắt chữ về một dòng ở chỗ có bề ngang cố định: ô b�
 - Không viền ring hay quầng sáng để chỉ vào card nổi bật: ring nghĩa là focus hoặc ô được chọn (luật 24).
 - Không lấp lánh, đũa phép, màu tím hay gradient để nói "AI" (luật 25).
 - Không có cạnh cách nhau 1 đến 3px: chúng thẳng hàng hoặc cách ít nhất `gap-sm` (luật 26).
+- Trên iOS và Android, mọi root tương tác gọi helper vùng chạm và press scale đi qua helper giảm chuyển động.
 
 ## Thấy gì, sửa gì
 

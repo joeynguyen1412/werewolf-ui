@@ -2045,3 +2045,9 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - `native.yml` is also a reusable workflow (`workflow_call`). Publish calls it as the `native` job, and `stage` needs it next to `pack`, `gate` and `platforms`. Pull requests and pushes still do not run it.
 - `scripts/native-gate.mjs` reads `WW_NATIVE_REQUIRE` (`ios`, `android`, or both). A required platform whose toolchain is missing fails the run instead of printing the skip line. The macOS runner requires `ios` and the Ubuntu runner requires `android`. Without the variable, local runs keep skipping a missing toolchain as before.
 - The gate compiles fixtures regenerated from source, not files written by the packed CLI. Packaging is still covered by `test:consumers` in the same publish run.
+
+## 2026-11-11: the design skill covers web, iOS and Android (Joey asked)
+
+- Joey: the design skill must support platforms. The 2026-11-06 choice of no `platforms/` folder stays. Rules 1 to 31 keep their numbers.
+- The joined skill, on the Design skill page in English and Vietnamese and in the one-file join, includes the Native section after the numbered rules and before the hand-back checklist. Web keeps the class names. iOS and Android read `WerewolfTokens`, call the hit-area helper on every interactive root, and send press scale through the reduce-motion helper. A component that has native status is installed with `--platform ios` or `--platform android`, never written by hand.
+- The subsections in that file are not numbered rules, so the page keeps Native as a closing section.

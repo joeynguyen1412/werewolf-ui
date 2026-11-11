@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { joinSkill, loadSkillFiles } from '../../core/src/skill-files.mjs';
 import { runCli } from '../src/run.mjs';
 import { managedInstructions, pointerInstructions, updateManagedBlock, agentBlockAfter, parseAgentIds, detectAgentsFromEnv, detectAgents, resolveAgents,
   AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, cursorInstructions, copilotInstructions, windsurfInstructions, clineInstructions } from '../src/rules.mjs';
@@ -96,4 +97,39 @@ test('agent rules and the design skill say to search MCP for an existing screen 
   const skill = await fs.readFile(new URL('../../../skills/werewolf-design/SKILL.md', import.meta.url), 'utf8');
   const start = skill.slice(skill.indexOf('## Start from the closest example'), skill.indexOf('## Which file to read'));
   assert.match(start, /Before you build a page or an effect, call the MCP `search` tool with the intent/);
+});
+
+test('the managed block tells native apps to use --platform and never to handwrite a component that has native status', async () => {
+  const managed = managedInstructions();
+  assert.match(managed, /--platform ios/);
+  assert.match(managed, /--platform android/);
+  assert.match(managed, /npx werewolf-ui init\b/);
+  assert.match(managed, /npx werewolf-ui add <name>/);
+  assert.match(managed, /Never handwrite a Werewolf component that has native status/);
+  assert.ok(RESERVED_PATHS.includes('.agents/skills/werewolf-design/references/native.md'));
+  const native = await fs.readFile(new URL('../../../skills/werewolf-design/references/native.md', import.meta.url), 'utf8');
+  assert.match(native, /^## Native\b/m);
+  assert.match(native, /WerewolfTokens/);
+  assert.match(native, /werewolfHitArea\(\)/);
+  assert.match(native, /werewolfPressScale/);
+  assert.match(native, /WerewolfMotion/);
+  assert.match(native, /rememberReduceMotion\(\)/);
+  const skill = await fs.readFile(new URL('../../../skills/werewolf-design/SKILL.md', import.meta.url), 'utf8');
+  const routes = skill.slice(skill.indexOf('## Which file to read'), skill.indexOf('## Before you hand UI back'));
+  assert.match(routes, /references\/native\.md/);
+});
+
+test('the joined design skill includes native guidance for the web, iOS and Android platforms', () => {
+  const root = path.resolve(import.meta.dirname, '../../..');
+  const joined = joinSkill(loadSkillFiles(root));
+  const native = joined.slice(joined.indexOf('\n## Native\n'), joined.indexOf('\n## Before you hand UI back'));
+  assert.match(native, /^## Native\b/m);
+  assert.match(native, /web, iOS and Android/);
+  assert.match(native, /WerewolfTokens/);
+  assert.match(native, /werewolfHitArea\(\)/);
+  assert.match(native, /werewolfPressScale/);
+  assert.match(native, /--platform ios/);
+  assert.match(native, /--platform android/);
+  assert.doesNotMatch(native, /^### /m);
+  assert.doesNotMatch(joined, /references\//);
 });

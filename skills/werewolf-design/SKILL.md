@@ -1,12 +1,12 @@
 ---
 name: werewolf-design
-description: Layout, type and composition rules for building or reviewing UI with Werewolf tokens and components. Use before writing any screen, component or className in a project that has Werewolf installed, and when reviewing UI an agent generated.
+description: Layout, type and composition rules for building or reviewing UI with Werewolf tokens and components. Use before writing any screen, component or className in a project that has Werewolf installed, before writing Swift or Kotlin that uses Werewolf, and when reviewing UI an agent generated.
 ---
 
 
 # Werewolf design rules
 
-Tokens decide the values. These rules decide how to put them together. Each rule says what to do, why, and shows one thing to write and one to avoid. Class names are the Tailwind utilities that `werewolf-ui init` sets up; the token behind each class has the same name with its property prefix (`text-sm` is `font-size-sm`, `gap-sm` is `spacing-sm`).
+Tokens decide the values. These rules decide how to put them together. Each rule says what to do, why, and shows one thing to write and one to avoid. Class names are the Tailwind utilities that `werewolf-ui init` sets up; the token behind each class has the same name with its property prefix (`text-sm` is `font-size-sm`, `gap-sm` is `spacing-sm`). Those class names are the web platform. On iOS and Android the same tokens are members of `WerewolfTokens`, in the Native section. A component that has native status is installed with `npx werewolf-ui add <name> --platform ios` or `--platform android`, never written by hand.
 
 If a rule and a component's own spec disagree, the spec wins for that component. If you need a value no token gives you, stop and say so instead of hardcoding one.
 
@@ -64,6 +64,7 @@ Paths are relative to this folder.
 | Making something float (a menu, sheet, dialog, popover or toast), including a phone screen that moves filters or a form into a sheet | `references/surfaces.md`, `references/motion.md`, `references/glass.md` |
 | Showing images, covers, avatars or anything that loads | `references/size-loading.md` |
 | Adding icons, logos, AI features or a featured item | `references/identity.md` |
+| Building or changing iOS or Android UI | `references/native.md` |
 | Reviewing UI | `references/review.md`, then the file of each rule a finding names |
 
 | Rules | File |
@@ -95,6 +96,7 @@ Paths are relative to this folder.
 - No ring or glow points at a featured card: a ring means focus or a picked tile (rule 24).
 - No sparkles, wands, purple or gradients to say "AI" (rule 25).
 - No edges 1 to 3px apart: they line up or sit at least `gap-sm` apart (rule 26).
+- On iOS and Android, every interactive root calls the hit-area helper and press scale goes through the reduce-motion helper.
 
 ## Hand the work over
 

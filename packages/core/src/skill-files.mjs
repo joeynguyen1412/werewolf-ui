@@ -11,6 +11,7 @@ export const REFERENCE_FILES = [
   'references/layout.md',
   'references/identity.md',
   'references/review.md',
+  'references/native.md',
 ];
 
 const HAND_BACK = '## Before you hand UI back';
@@ -60,6 +61,7 @@ export function joinSkill(files) {
     head(layout, SCREENS),
     files['references/identity.md'].trim(),
     cut(layout, SCREENS),
+    files['references/native.md'].trim(),
     cut(body, HAND_BACK, HAND_OVER),
     files['references/review.md'].trim(),
     cut(body, HAND_OVER),
