@@ -7,16 +7,20 @@ import { emitKotlin } from '../packages/core/src/native/kotlin/emit.mjs';
 import { emitSwift } from '../packages/core/src/native/swift/emit.mjs';
 
 const repoRoot = fileURLToPath(new URL('..', import.meta.url));
-const iosRoot = path.join(repoRoot, 'packages/cli/consumers/native/ios');
-const androidRoot = path.join(repoRoot, 'packages/cli/consumers/native/android');
+const defaultIosRoot = path.join(repoRoot, 'packages/cli/consumers/native/ios');
+const defaultAndroidRoot = path.join(repoRoot, 'packages/cli/consumers/native/android');
+let iosRoot = defaultIosRoot;
+let androidRoot = defaultAndroidRoot;
 const runtimeSource = path.join(repoRoot, 'packages/core/src/native/runtime');
 const IOS_SKIP = 'skip: iOS toolchain not found. Install Xcode with the iOS 16 simulator SDK, then run this script again.';
 const ANDROID_SKIP = 'skip: Android toolchain not found. Install JDK 21, an Android SDK with platform android-37, and keep the Gradle wrapper in the fixture, then run this script again.';
 
 export async function runNativeGate({ log = console.log } = {}) {
+  iosRoot = process.env.WW_NATIVE_IOS ? path.resolve(process.env.WW_NATIVE_IOS) : defaultIosRoot;
+  androidRoot = process.env.WW_NATIVE_ANDROID ? path.resolve(process.env.WW_NATIVE_ANDROID) : defaultAndroidRoot;
   const core = await createCore({ dataUrl: new URL('../packages/core/data/manifest.json', import.meta.url) });
   const manifest = JSON.parse(await readFile(fileURLToPath(new URL('../packages/core/data/manifest.json', import.meta.url)), 'utf8'));
-  await regenerate(core, manifest.dataVersion, log);
+  if (process.env.WW_NATIVE_REGENERATE !== '0') await regenerate(core, manifest.dataVersion, log);
   const ios = await detectIos();
   const android = await detectAndroid();
   if (!ios.available) log(IOS_SKIP);
