@@ -8,6 +8,7 @@ import { llmsTxt, markdownFor } from "@/lib/docs/all"
 import { loadDoc } from "@/lib/docs"
 import { dependencyCountFor, dependencySummary } from "@/lib/dependency-counts"
 import { nativeStatusText } from "@/lib/native-page"
+import { nativeShotsFor } from "@/lib/native-shots"
 import { firstSentence } from "@/lib/nav"
 import { SPECS } from "@/lib/specs"
 import { repoRoot } from "./helpers/tokens"
@@ -107,6 +108,12 @@ describe("installation and CLI native sections", () => {
     expect(docToMarkdown(loadDoc("cli", "vi"))).toContain(
       "## App iOS và Android",
     )
+  })
+})
+
+describe("native screenshot files", () => {
+  test("a missing folder leaves the page without shots", () => {
+    expect(nativeShotsFor("button")).toEqual([])
   })
 })
 

@@ -31,7 +31,13 @@ export function nativeShotsFromNames(
 }
 
 export function nativeShotsFor(name: string): NativeShot[] {
-  const dir = path.join(import.meta.dirname, "../public/native")
-  if (!fs.existsSync(dir)) return []
+  const here = import.meta.dirname
+  const candidates = [
+    here ? path.join(here, "../public/native") : "",
+    path.join(process.cwd(), "public/native"),
+    path.join(process.cwd(), "apps/docs/public/native"),
+  ].filter(Boolean)
+  const dir = candidates.find((candidate) => fs.existsSync(candidate))
+  if (!dir) return []
   return nativeShotsFromNames(name, fs.readdirSync(dir))
 }
