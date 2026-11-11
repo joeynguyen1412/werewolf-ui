@@ -11,6 +11,8 @@ import { missingDependencies, dependencySnapshot, dependencyChanges } from '../d
 import { installDependencies } from '../package-manager.mjs';
 import { parseItemName, resolveRemoteItems, remoteDestination, remoteWritable } from '../registries.mjs';
 import { credentialsPath, readCredentials } from '../credentials.mjs';
+import { detectNativeProject } from '../native-project.mjs';
+import { projectError, readProjectJson } from '../project-config.mjs';
 
 const uninitialized = () => new WerewolfError('WW_NOT_INITIALIZED', 'Initialize the selected app first: npx werewolf-ui init --yes.');
 const guard = (file, bytes) => ({ path: file, before: bytes, after: bytes, ownership: 'user-managed-block' });
@@ -109,8 +111,61 @@ export async function planAdd({ project, core, names }, io = {}) {
     registryItems: remote.items.map(item => item.url ?? `${item.namespace}/${item.name}`) };
 }
 
+const TOKEN_ROOT = 'dev.werewolfui';
+const packageRoot = name => name.replace(/\.(?:tokens|runtime)$/, '');
+
+export async function planNativeAdd({ cwd, core, names, platform }) {
+  const detected = await detectNativeProject({ cwd, platform });
+  const { root } = detected;
+  const configBefore = await readPlanFile(root, 'werewolf.json');
+  const stored = await readProjectJson(root, 'werewolf.json', { optional: true });
+  const seedPath = validateRelativePath(stored?.seed ?? 'tokens/seed.json');
+  const seedBefore = stored ? await readPlanFile(root, seedPath) : null;
+  const ledger = await readManagedFiles(root);
+  if (!stored || configBefore === null || seedBefore === null || ledger.before === null) throw uninitialized();
+  const directory = stored.native?.[platform]?.directory;
+  if (typeof directory !== 'string' || !directory) {
+    throw projectError('WW_PROJECT_CONFIG', `native.${platform}.directory is missing. Run npx werewolf-ui init --platform ${platform}.`);
+  }
+  const packageName = platform === 'android' ? stored.native?.android?.package : undefined;
+  if (platform === 'android' && typeof packageName !== 'string') {
+    throw projectError('WW_PROJECT_CONFIG', 'native.android.package is missing. Run npx werewolf-ui init --platform android.');
+  }
+  const parsed = names.map(parseItemName);
+  if (parsed.some(name => name.namespace !== null || name.url)) {
+    throw new WerewolfError('WW_ARGUMENT', '--platform does not install a remote registry item yet. Use a bundled component name.', { exitCode: 2 });
+  }
+  const files = new Map();
+  for (const name of parsed.map(item => item.item)) {
+    const source = core.native.source({ name, platform });
+    const target = validateRelativePath(`${String(directory).replaceAll('\\', '/')}/${path.posix.basename(source.path)}`);
+    const rootPackage = platform === 'android' ? packageRoot(packageName) : TOKEN_ROOT;
+    const content = rootPackage === TOKEN_ROOT ? source.content : source.content.replaceAll(TOKEN_ROOT, rootPackage);
+    const after = Buffer.from(content);
+    if (files.has(target)) {
+      if (!files.get(target).after.equals(after)) throw new WerewolfError('WW_CONFLICT', `Catalog sources disagree on ${target}.`);
+      continue;
+    }
+    files.set(target, { path: target, before: await readPlanFile(root, target), after, ownership: 'component', platform });
+  }
+  const components = [...files.values()];
+  const conflicts = components.filter(file => file.before !== null && !file.before.equals(file.after))
+    .map(file => ({ path: file.path, message: `Different component content exists. Preserve your edits or explicitly select --overwrite ${file.path}.` }));
+  const guards = [
+    { path: 'werewolf.json', before: configBefore, after: configBefore, ownership: 'user-managed-block' },
+    { path: seedPath, before: seedBefore, after: seedBefore, ownership: 'user-managed-block' },
+  ];
+  return { project: { root }, componentNames: [...new Set(parsed.map(item => item.item))],
+    writes: { files: [...guards, ...components, managedLedger(ledger, components)], conflicts } };
+}
+
 /** Dependencies are external side effects; file rollback never undoes their installation. */
-export async function add({ project, core, names, overwrite = [] }, io = {}) {
+export async function add({ project, core, names, overwrite = [], platform, cwd } = {}, io = {}) {
+  if (platform === 'ios' || platform === 'android') {
+    const plan = await planNativeAdd({ cwd: cwd ?? project?.root, core, names, platform });
+    const result = await applyWritePlan({ project: plan.project, plan: plan.writes, overwrite }, io);
+    return { ...result, componentNames: plan.componentNames, registryItems: [], installedDependencies: [], platform };
+  }
   const { writes, dependencySpecs, componentNames, registryItems } = await planAdd({ project, core, names }, io);
   const initialTargets = await preflightWritePlan({ project, plan: writes, overwrite }, io);
   const snapshot = await dependencySnapshot(project.root);
