@@ -15,7 +15,18 @@ const runtimeSource = path.join(repoRoot, 'packages/core/src/native/runtime');
 const IOS_SKIP = 'skip: iOS toolchain not found. Install Xcode with the iOS 16 simulator SDK, then run this script again.';
 const ANDROID_SKIP = 'skip: Android toolchain not found. Install JDK 21, an Android SDK with platform android-37, and keep the Gradle wrapper in the fixture, then run this script again.';
 
+const REQUIRE_HINT = 'WW_NATIVE_REQUIRE lists the platforms that must compile here (ios, android). A required platform without its toolchain fails instead of skipping.';
+
+export function requiredPlatforms(value = process.env.WW_NATIVE_REQUIRE) {
+  const names = (value ?? '').split(',').map((name) => name.trim()).filter(Boolean);
+  for (const name of names) {
+    if (name !== 'ios' && name !== 'android') throw new Error(`Unknown platform "${name}" in WW_NATIVE_REQUIRE. ${REQUIRE_HINT}`);
+  }
+  return new Set(names);
+}
+
 export async function runNativeGate({ log = console.log } = {}) {
+  const required = requiredPlatforms();
   iosRoot = process.env.WW_NATIVE_IOS ? path.resolve(process.env.WW_NATIVE_IOS) : defaultIosRoot;
   androidRoot = process.env.WW_NATIVE_ANDROID ? path.resolve(process.env.WW_NATIVE_ANDROID) : defaultAndroidRoot;
   const core = await createCore({ dataUrl: new URL('../packages/core/data/manifest.json', import.meta.url) });
@@ -23,6 +34,10 @@ export async function runNativeGate({ log = console.log } = {}) {
   if (process.env.WW_NATIVE_REGENERATE !== '0') await regenerate(core, manifest.dataVersion, log);
   const ios = await detectIos();
   const android = await detectAndroid();
+  const missing = [];
+  if (required.has('ios') && !ios.available) missing.push('iOS');
+  if (required.has('android') && !android.available) missing.push('Android');
+  if (missing.length > 0) throw new Error(`${missing.join(' and ')} toolchain not found, and this run requires it. ${REQUIRE_HINT}`);
   if (!ios.available) log(IOS_SKIP);
   else {
     await typecheckIos(ios.sdk);

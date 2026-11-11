@@ -125,9 +125,15 @@ jobs:
       contents: read
     uses: ./.github/workflows/consumers.yml
 
+  # Generated SwiftUI and Compose code must compile, from the same reusable workflow as a manual native run.
+  native:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/native.yml
+
   # Only this job can request the npm OIDC token, so it runs no repository or dependency code.
   stage:
-    needs: [pack, gate, platforms]
+    needs: [pack, gate, platforms, native]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:

@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 const read = async name => (await fs.readFile(new URL(`../../../.github/workflows/${name}`, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
 const workflow = await read('publish.yml');
 const consumers = await read('consumers.yml');
+const native = await read('native.yml');
 const ci = await read('ci.yml');
 const jobIn = (text, name) => {
   const start = text.indexOf(`\n  ${name}:\n`);
@@ -18,9 +19,11 @@ test('only the stage job can request the npm OIDC token', () => {
   assert.match(workflow, /^permissions: \{\}$/m);
   assert.equal(workflow.match(/id-token: write/g)?.length, 1);
   assert.match(job('stage'), /permissions:\n {6}id-token: write\n/);
-  for (const name of ['pack', 'gate', 'platforms']) assert.match(job(name), /permissions:\n {6}contents: read\n/);
+  for (const name of ['pack', 'gate', 'platforms', 'native']) assert.match(job(name), /permissions:\n {6}contents: read\n/);
   assert.match(consumers, /^permissions:\n {2}contents: read$/m);
   assert.ok(!consumers.includes('id-token'));
+  assert.match(native, /^permissions:\n {2}contents: read$/m);
+  assert.ok(!native.includes('id-token'));
 });
 
 test('the token-holding job runs no repository or dependency code', () => {
@@ -31,7 +34,7 @@ test('the token-holding job runs no repository or dependency code', () => {
   assert.match(stage, /npm install --global npm@\d+\.\d+\.\d+ --ignore-scripts/);
   // npm reads a bare "dir/file.tgz" as a GitHub owner/repo shorthand, so the tarball needs an explicit ./ prefix.
   assert.match(stage, /npm stage publish "\.\/candidate\/werewolf-ui-\$VERSION\.tgz"/);
-  assert.match(stage, /needs: \[pack, gate, platforms\]/);
+  assert.match(stage, /needs: \[pack, gate, platforms, native\]/);
   assert.match(stage, /needs\.pack\.outputs\.integrity/);
   assert.match(stage, /needs\.gate\.outputs\.integrity/);
 });
@@ -52,13 +55,19 @@ test('every release layout passes before anything is staged', () => {
   ]);
 });
 
+test('generated native code compiles before anything is staged', () => {
+  assert.match(job('native'), /uses: \.\/\.github\/workflows\/native\.yml\n/);
+  assert.match(native, /^ {2}workflow_call:$/m);
+  assert.match(native, /^ {2}workflow_dispatch:$/m);
+});
+
 test('every action in the release path is pinned to a full commit SHA', () => {
-  for (const [name, text] of [['publish.yml', workflow], ['consumers.yml', consumers]]) {
+  for (const [name, text] of [['publish.yml', workflow], ['consumers.yml', consumers], ['native.yml', native]]) {
     const uses = text.match(/uses: \S+/g) ?? [];
     assert.ok(uses.length > 0, name);
     for (const line of uses) {
-      if (line === 'uses: ./.github/workflows/consumers.yml') continue;
-      assert.match(line, /^uses: (actions|oven-sh)\/[a-z-]+@[0-9a-f]{40}$/, `${name}: ${line}`);
+      if (line === 'uses: ./.github/workflows/consumers.yml' || line === 'uses: ./.github/workflows/native.yml') continue;
+      assert.match(line, /^uses: (actions|oven-sh|android-actions)\/[a-z-]+@[0-9a-f]{40}$/, `${name}: ${line}`);
     }
   }
 });
