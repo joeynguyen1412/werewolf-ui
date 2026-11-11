@@ -26,6 +26,10 @@ for (const name of PILOTS) {
   });
 }
 
+test('the label draft spec passes every completeness check', () => {
+  passes(spec('label'));
+});
+
 test('a spec without a native block is skipped, whatever it holds', () => {
   const candidate = spec('badge');
   delete candidate.native;
@@ -196,11 +200,11 @@ test('native.resolve resolves every pilot through the packaged core', async () =
   }
 });
 
-test('native.list returns exactly the four pilots for ios and for android', async () => {
+test('native.list returns the four pilots and the label draft for ios and for android', async () => {
   const core = await createCore({ dataUrl: manifestUrl });
   for (const platform of ['ios', 'android']) {
     const listed = core.native.list({ platform });
-    assert.deepEqual(listed.map((entry) => entry.name).sort(), PILOTS, platform);
-    for (const entry of listed) assert.equal(entry.status, 'pilot');
+    assert.deepEqual(listed.map((entry) => entry.name).sort(), ['badge', 'button', 'input', 'label', 'switch'], platform);
+    for (const entry of listed) assert.equal(entry.status, entry.name === 'label' ? 'draft' : 'pilot');
   }
 });

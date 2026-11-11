@@ -21,13 +21,14 @@ export type Bindings = Record<string, Record<string, string | ExprBinding>>
 
 export type StructureNode = {
   part?: string
-  kind: "box" | "text" | "slot" | "shape" | "field" | "spinner" | "divider"
+  kind: "box" | "text" | "slot" | "shape" | "field" | "spinner" | "divider" | "spacer"
   axis?: "horizontal" | "vertical" | "overlay"
   align?: "start" | "center" | "end" | "stretch"
   justify?: "start" | "center" | "end" | "between"
   slot?: string
   shape?: "rect" | "circle"
   when?: string
+  accessibilityHidden?: boolean
   children?: StructureNode[]
 }
 
@@ -36,6 +37,7 @@ export type SpecBehavior = {
   busy?: { when: string; blocksPress?: boolean; keepsFocus?: boolean }
   clear?: { when: string; part: string }
   reveal?: { when: string; prop: string }
+  tip?: { when: string; part: string; label: string }
 }
 
 export type NativeStatus = "draft" | "pilot" | "stable" | "deprecated"

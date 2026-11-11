@@ -107,3 +107,16 @@ test('an unknown behavior key is outside the closed vocabulary', () => {
   assert.ok(kotlin.warnings.some((warning) => warning.includes('spin behavior is outside the closed vocabulary and is not emitted yet')));
   assert.throws(() => emitSwift(ir, { version: VERSION }), (error) => error.unsupported === true && /closed vocabulary/.test(error.message));
 });
+
+test('tip is in the closed vocabulary and is not emitted yet', () => {
+  const tipped = structuredClone(spec);
+  tipped.behavior = { tip: { when: 'tooltip', part: 'info', label: 'tooltipLabel' } };
+  const ir = resolveSpec(tipped, options);
+  const kotlin = emitKotlin(ir, { version: VERSION });
+  const warning = kotlin.warnings.find((item) => item.includes('tip behavior'));
+  assert.equal(warning, 'tip behavior is not emitted yet');
+  assert.throws(
+    () => emitSwift(ir, { version: VERSION }),
+    (error) => error.unsupported === true && error.message.includes('tip behavior is not emitted yet') && !/closed vocabulary/.test(error.message),
+  );
+});

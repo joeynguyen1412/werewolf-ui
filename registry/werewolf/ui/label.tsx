@@ -31,7 +31,7 @@ const labelGroupClassName = "inline-flex items-center gap-xs"
 // A 20px circle around the 16px info icon, with the neutral hover and pressed overlays and a size-target-min hit area,
 // like Token's remove button. Not transition-colors: it would fade the focus ring in from the text color.
 const labelInfoClassName = [
-  "relative inline-flex size-5 shrink-0 items-center justify-center rounded-full text-icon-secondary",
+  "relative inline-flex h-icon-lg w-icon-lg shrink-0 items-center justify-center rounded-full text-icon-secondary",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",

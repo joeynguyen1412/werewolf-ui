@@ -5,7 +5,7 @@ import { resolveManagerCommand } from '../src/package-manager.mjs';
 import { runProcess } from './process.mjs';
 
 const nativeFixtures = fileURLToPath(new URL('native/', import.meta.url));
-export const NATIVE_COMPONENTS = ['badge', 'button', 'input', 'switch'];
+export const NATIVE_COMPONENTS = ['badge', 'button', 'input', 'label', 'switch'];
 
 export async function copyNativeFixture({ platform, destination }) {
   await fs.cp(path.join(nativeFixtures, platform), destination, { recursive: true });

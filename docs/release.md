@@ -71,7 +71,7 @@ direct dependency versions and the final lockfile are retained with each case.
 
 ## Native layouts
 
-The same `npm run test:consumers` run installs that packed tarball into copies of the iOS and Android fixtures (`packages/cli/consumers/native`). It runs `init --platform` and `add` for badge, button, input and switch through the installed binary, then runs `scripts/native-gate.mjs` on those copies without regenerating the repository fixtures. A missing iOS or Android toolchain skips that platform and the script still exits 0. Joey runs this on his machine before the release that ships native.
+The same `npm run test:consumers` run installs that packed tarball into copies of the iOS and Android fixtures (`packages/cli/consumers/native`). It runs `init --platform` and `add` for badge, button, input, label and switch through the installed binary, then runs `scripts/native-gate.mjs` on those copies without regenerating the repository fixtures. A missing iOS or Android toolchain skips that platform and the script still exits 0. Joey runs this on his machine before the release that ships native.
 
 ### Manual checklist
 

@@ -2052,3 +2052,11 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Joey: the design skill must support platforms. The 2026-11-06 choice of no `platforms/` folder stays. Rules 1 to 31 keep their numbers.
 - The joined skill, on the Design skill page in English and Vietnamese and in the one-file join, includes the Native section after the numbered rules and before the hand-back checklist. Web keeps the class names. iOS and Android read `WerewolfTokens`, call the hit-area helper on every interactive root, and send press scale through the reduce-motion helper. A component that has native status is installed with `--platform ios` or `--platform android`, never written by hand.
 - The subsections in that file are not numbered rules, so the page keeps Native as a closing section.
+
+## 2026-11-11: native Label defers the info button until Tooltip (Joey asked)
+
+- The closed behavior key is `tip`, with the shape `{ when, part, label }`, the same shape as `clear`. Android already uses `hint` for a TextField placeholder, and `a11y.hint` stays the iOS accessibility hint. `tip` is known and is not emitted. Wave C draws the info button and the tooltip content together. The emitters keep the Compose imports they already have.
+- The native Label draft does not draw the info button. `tooltip` and `tooltipLabel` stay in `native.deferred.props`. `htmlFor` is web only and deferred. The info part stays in the structure so its tokens remain properties, and the emitter skips a `when` whose prop is absent.
+- The info circle uses `size-icon-lg` (20px). The web class is `h-icon-lg` and `w-icon-lg`. The hit area still grows to `size-target-min`. The Tabler info glyph lands in the commit that adds the button.
+- The note is pushed by a flexible gap before it: `Spacer()` in SwiftUI and `Spacer(Modifier.weight(1f))` in Compose. Margin stays a skipped role.
+- When the caller passes no view, `requiredText` and `optionalText` render their default strings. The Required note is hidden from assistive tech (`accessibilityHidden(true)` on iOS, `clearAndSetSemantics {}` on Android). The Optional note stays in the accessible name. The leading icon is hidden the same way.
