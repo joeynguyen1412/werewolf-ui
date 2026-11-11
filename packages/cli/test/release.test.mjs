@@ -15,10 +15,16 @@ test('release pack excludes stale build files and includes the complete offline 
     [...command.prefix, 'pack', '--dry-run', '--json', '--ignore-scripts', '-w', 'werewolf-ui'],
     { cwd: fileURLToPath(new URL('../../../', import.meta.url)), timeout: 30000 });
   const [packed] = JSON.parse(stdout);
+  const nativeNames = ['WerewolfBadge', 'WerewolfButton', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfInput', 'WerewolfModifiers', 'WerewolfSpinner', 'WerewolfSwitch', 'WerewolfTheme'];
+  const nativeFiles = [
+    ...nativeNames.map(name => `data/native/android/${name}.kt`),
+    ...nativeNames.map(name => `data/native/ios/${name}.swift`),
+  ];
   assert.deepEqual(packed.files.map(file => file.path).sort(), [
     'LICENSE', 'README.md', 'data/manifest.json', 'dist/THIRD-PARTY-NOTICES.txt',
     'dist/cli.mjs', 'dist/core.mjs', 'dist/lint.mjs', 'dist/package-manager.mjs',
     'dist/paths.mjs', 'dist/project.mjs', 'package.json',
+    ...nativeFiles,
   ].sort());
   const metadata = JSON.parse(await fs.readFile(new URL('../package.json', import.meta.url), 'utf8'));
   for (const group of ['dependencies', 'devDependencies', 'optionalDependencies']) {

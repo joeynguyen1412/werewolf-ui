@@ -9,6 +9,11 @@ import { buildRegistry } from '../src/registry.mjs';
 import { WerewolfError } from '../src/errors.mjs';
 import { validateAssets } from '../src/validate-assets.mjs';
 import { joinSkill, loadSkillFiles } from '../src/skill-files.mjs';
+import { checkNativeSpec } from '../src/native/check.mjs';
+import { emitKotlin } from '../src/native/kotlin/emit.mjs';
+import { publicType } from '../src/native/mapping/naming.mjs';
+import { resolveSpec } from '../src/native/resolve.mjs';
+import { emitSwift } from '../src/native/swift/emit.mjs';
 import { SITE_URL } from '../../../apps/docs/lib/site-url.mjs';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -64,7 +69,7 @@ export async function buildData({ root = ROOT, joinSkill: oneFile = false } = {}
   if (specs.size > 0) throw new WerewolfError('WW_ASSETS', `Specs have no registry component: ${[...specs.keys()].join(', ')}`);
   const files = loadSkillFiles(root);
   const skill = { files: oneFile ? { 'SKILL.md': joinSkill(files) } : files };
-  return validateAssets({
+  const manifest = validateAssets({
     schemaVersion: 1,
     dataVersion: version,
     siteUrl: SITE_URL,
@@ -73,11 +78,63 @@ export async function buildData({ root = ROOT, joinSkill: oneFile = false } = {}
     skill,
     bindingProperties,
   });
+  manifest.native = await collectNative(manifest);
+  return validateAssets(manifest);
+}
+
+const EMITTERS = {
+  ios: { emit: emitSwift, extension: '.swift' },
+  android: { emit: emitKotlin, extension: '.kt' },
+};
+
+const NATIVE_PATH = /^(ios|android)\/Werewolf[A-Za-z0-9]+\.(swift|kt)$/;
+
+function pilotsFor(items, platform) {
+  return items
+    .map(item => item.spec)
+    .filter(spec => typeof spec?.native?.status?.[platform] === 'string' && spec.native.status[platform].length > 0)
+    .sort((left, right) => (left.name < right.name ? -1 : left.name > right.name ? 1 : 0));
+}
+
+async function collectNative(manifest) {
+  const runtimeRoot = fileURLToPath(new URL('../src/native/runtime/', import.meta.url));
+  const options = { bindingProperties: manifest.bindingProperties, tokens: manifest.tokens };
+  const native = {};
+  for (const [platform, emitter] of Object.entries(EMITTERS)) {
+    const components = pilotsFor(manifest.items, platform).map(spec => {
+      checkNativeSpec(spec, options);
+      const emitted = emitter.emit(resolveSpec(spec, options), { version: manifest.dataVersion });
+      return { path: `${platform}/${publicType(spec.name)}${emitter.extension}`, content: emitted.content };
+    });
+    const runtimeDir = path.join(runtimeRoot, platform);
+    const names = (await fs.readdir(runtimeDir)).filter(name => name.endsWith(emitter.extension)).sort();
+    const runtime = [];
+    for (const name of names) {
+      runtime.push({ path: `${platform}/${name}`, content: await fs.readFile(path.join(runtimeDir, name), 'utf8') });
+    }
+    native[platform] = { components, runtime };
+  }
+  return native;
+}
+
+export async function writeCatalog(manifest, directory) {
+  await fs.mkdir(directory, { recursive: true });
+  await fs.writeFile(path.join(directory, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+  const nativeRoot = path.join(directory, 'native');
+  await fs.rm(nativeRoot, { recursive: true, force: true });
+  const files = ['ios', 'android'].flatMap(platform => {
+    const group = manifest.native?.[platform];
+    return group ? [...group.components, ...group.runtime] : [];
+  });
+  for (const file of files) {
+    if (!NATIVE_PATH.test(file.path)) throw new WerewolfError('WW_ASSETS', `Invalid native catalog path: ${file.path}`);
+    const destination = path.join(nativeRoot, ...file.path.split('/'));
+    await fs.mkdir(path.dirname(destination), { recursive: true });
+    await fs.writeFile(destination, file.content);
+  }
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const manifest = await buildData();
-  const out = new URL('../data/manifest.json', import.meta.url);
-  await fs.mkdir(new URL('../data/', import.meta.url), { recursive: true });
-  await fs.writeFile(out, JSON.stringify(manifest, null, 2) + '\n');
+  await writeCatalog(manifest, fileURLToPath(new URL('../data/', import.meta.url)));
 }

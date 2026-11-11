@@ -25,6 +25,7 @@
     "dist/package-manager.mjs",
     "dist/THIRD-PARTY-NOTICES.txt",
     "data/manifest.json",
+    "data/native",
     "README.md",
     "LICENSE"
   ],

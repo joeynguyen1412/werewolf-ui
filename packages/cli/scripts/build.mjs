@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { build } from 'esbuild';
+import { writeCatalog } from '../../core/scripts/build-data.mjs';
 import { readPackageData } from './package-data.mjs';
 import { bundleNotices } from './bundle-notices.mjs';
 
@@ -56,5 +57,4 @@ const extractionBuild = await build({
 await fs.writeFile(new URL('dist/THIRD-PARTY-NOTICES.txt', root), await bundleNotices({
   inputs: { ...cliBuild.metafile.inputs, ...coreBuild.metafile.inputs, ...projectBuild.metafile.inputs, ...extractionBuild.metafile.inputs },
 }));
-await fs.mkdir(new URL('data/', root), { recursive: true });
-await fs.writeFile(new URL('data/manifest.json', root), JSON.stringify(manifest, null, 2) + '\n');
+await writeCatalog(manifest, fileURLToPath(new URL('data/', root)));
