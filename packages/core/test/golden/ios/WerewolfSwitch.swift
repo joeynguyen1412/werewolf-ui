@@ -1,0 +1,737 @@
+// Generated file, must not be edited by hand. Source: components/switch.spec.json (werewolf-ui 0.0.0-test).
+import SwiftUI
+
+public enum WerewolfSwitchSize {
+    case sm
+    case md
+    case lg
+    case xl
+}
+
+public struct WerewolfSwitch: View {
+    @State private var storedChecked: Bool
+    private let isOn: Binding<Bool>?
+    private let checked: Bool
+    private let onCheckedChange: ((Bool) -> Void)?
+    private let description: AnyView?
+    private let invalid: Bool
+    private let label: AnyView?
+    private let required: Bool
+    private let requiredText: AnyView?
+    private let size: WerewolfSwitchSize
+
+    public init(
+        isOn: Binding<Bool>,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md
+    ) {
+        self.isOn = isOn
+        self.checked = false
+        self.onCheckedChange = nil
+        self._storedChecked = State(initialValue: false)
+        self.description = nil
+        self.invalid = invalid
+        self.label = nil
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    public init<Label: View>(
+        isOn: Binding<Bool>,
+        label: Label,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md,
+        description: AnyView? = nil
+    ) {
+        self.isOn = isOn
+        self.checked = false
+        self.onCheckedChange = nil
+        self._storedChecked = State(initialValue: false)
+        self.description = description
+        self.invalid = invalid
+        self.label = AnyView(label)
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    public init<Label: View, Description: View>(
+        isOn: Binding<Bool>,
+        label: Label,
+        description: Description,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md
+    ) {
+        self.isOn = isOn
+        self.checked = false
+        self.onCheckedChange = nil
+        self._storedChecked = State(initialValue: false)
+        self.description = AnyView(description)
+        self.invalid = invalid
+        self.label = AnyView(label)
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    public init(
+        checked: Bool,
+        onCheckedChange: @escaping (Bool) -> Void,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md
+    ) {
+        self.isOn = nil
+        self.checked = checked
+        self.onCheckedChange = onCheckedChange
+        self._storedChecked = State(initialValue: false)
+        self.description = nil
+        self.invalid = invalid
+        self.label = nil
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    public init<Label: View>(
+        checked: Bool,
+        onCheckedChange: @escaping (Bool) -> Void,
+        label: Label,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md,
+        description: AnyView? = nil
+    ) {
+        self.isOn = nil
+        self.checked = checked
+        self.onCheckedChange = onCheckedChange
+        self._storedChecked = State(initialValue: false)
+        self.description = description
+        self.invalid = invalid
+        self.label = AnyView(label)
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    public init<Label: View, Description: View>(
+        checked: Bool,
+        onCheckedChange: @escaping (Bool) -> Void,
+        label: Label,
+        description: Description,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md
+    ) {
+        self.isOn = nil
+        self.checked = checked
+        self.onCheckedChange = onCheckedChange
+        self._storedChecked = State(initialValue: false)
+        self.description = AnyView(description)
+        self.invalid = invalid
+        self.label = AnyView(label)
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    public init(
+        defaultChecked: Bool = false,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md
+    ) {
+        self.isOn = nil
+        self.checked = false
+        self.onCheckedChange = nil
+        self._storedChecked = State(initialValue: defaultChecked)
+        self.description = nil
+        self.invalid = invalid
+        self.label = nil
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    public init<Label: View>(
+        defaultChecked: Bool,
+        label: Label,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md,
+        description: AnyView? = nil
+    ) {
+        self.isOn = nil
+        self.checked = false
+        self.onCheckedChange = nil
+        self._storedChecked = State(initialValue: defaultChecked)
+        self.description = description
+        self.invalid = invalid
+        self.label = AnyView(label)
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    public init<Label: View>(
+        label: Label,
+        defaultChecked: Bool = false,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md,
+        description: AnyView? = nil
+    ) {
+        self.isOn = nil
+        self.checked = false
+        self.onCheckedChange = nil
+        self._storedChecked = State(initialValue: defaultChecked)
+        self.description = description
+        self.invalid = invalid
+        self.label = AnyView(label)
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    public init<Label: View, Description: View>(
+        defaultChecked: Bool,
+        label: Label,
+        description: Description,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md
+    ) {
+        self.isOn = nil
+        self.checked = false
+        self.onCheckedChange = nil
+        self._storedChecked = State(initialValue: defaultChecked)
+        self.description = AnyView(description)
+        self.invalid = invalid
+        self.label = AnyView(label)
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    public init<Label: View, Description: View>(
+        label: Label,
+        description: Description,
+        defaultChecked: Bool = false,
+        invalid: Bool = false,
+        required: Bool = false,
+        requiredText: AnyView? = nil,
+        size: WerewolfSwitchSize = .md
+    ) {
+        self.isOn = nil
+        self.checked = false
+        self.onCheckedChange = nil
+        self._storedChecked = State(initialValue: defaultChecked)
+        self.description = AnyView(description)
+        self.invalid = invalid
+        self.label = AnyView(label)
+        self.required = required
+        self.requiredText = requiredText
+        self.size = size
+    }
+
+    private var resolvedChecked: Bool {
+        if let isOn { return isOn.wrappedValue }
+        if onCheckedChange != nil { return checked }
+        return storedChecked
+    }
+
+    private var toggleBinding: Binding<Bool> {
+        if let isOn { return isOn }
+        if let onCheckedChange {
+            return Binding(get: { checked }, set: onCheckedChange)
+        }
+        return $storedChecked
+    }
+
+    public var body: some View {
+        Toggle(isOn: toggleBinding) {
+            WerewolfSwitchRendering(checked: resolvedChecked, description: description, invalid: invalid, label: label, required: required, requiredText: requiredText, size: size, onToggle: { toggleBinding.wrappedValue.toggle() })
+        }
+        .toggleStyle(WerewolfSwitchToggleStyle())
+        .werewolfToggleTrait()
+        .accessibilityValue(Text(resolvedChecked ? "On" : "Off"))
+    }
+}
+
+private struct WerewolfSwitchRendering: View {
+    @Environment(\.werewolfTheme) private var t
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.layoutDirection) private var layoutDirection
+    @State private var isPressed = false
+    @State private var isHovered = false
+    @FocusState private var isFocused: Bool
+    private let motion = WerewolfMotion()
+
+    let checked: Bool
+    let description: AnyView?
+    let invalid: Bool
+    let label: AnyView?
+    let required: Bool
+    let requiredText: AnyView?
+    let size: WerewolfSwitchSize
+    let onToggle: () -> Void
+
+    var body: some View {
+        HStack(alignment: .top, spacing: rowGap ?? 0) {
+            ZStack(alignment: .leading) {
+                Circle()
+                    .fill(thumbBackgroundColor ?? .clear)
+                    .applying(thumbWidth) { $0.frame(width: $1) }
+                    .applying(thumbHeight) { $0.frame(height: $1) }
+                    .applying(thumbBoxShadow) { $0.applyingShadows($1) }
+                    .applying(thumbOffsetInlineStart) { $0.offset(x: layoutDirection == .rightToLeft ? -$1 : $1) }
+            }
+            .applying(rootColor) { $0.foregroundStyle($1) }
+            .applying(rootWidth) { $0.frame(width: $1) }
+            .applying(rootHeight) { $0.frame(height: $1) }
+            .background(rootShape.fill(rootBackgroundColor ?? .clear))
+            .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
+            .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
+            .werewolfPressScale(rootScale != nil)
+            .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
+            .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
+            if let label {
+                VStack(alignment: .center) {
+                    label
+                        .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
+                    if let description {
+                        description
+                            .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
+                            .applying(descriptionColor) { $0.foregroundStyle($1) }
+                    }
+                }
+            }
+        }
+        .onHover { isHovered = $0 }
+        .keyboardFocus($isFocused)
+        .werewolfHitArea()
+        .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
+    }
+
+    private var stateKey: [Bool] {
+        [isPressed, isHovered, isFocused, isEnabled, checked, invalid]
+    }
+
+    private var rowGap: CGFloat? {
+        // werewolf:property=row.gap
+        return t.spacingSm
+    }
+
+    private var rootBackgroundColor: Color? {
+        // werewolf:property=root.background-color
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return t.colorBackgroundDisabled
+        }
+        // werewolf:state=checked+pressed
+        if checked && isPressed {
+            return t.colorGray
+        }
+        // werewolf:state=checked+hover
+        if checked && isHovered {
+            return t.colorGray
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorBackgroundDisabled
+        }
+        // werewolf:state=checked
+        if checked {
+            return t.colorAccent
+        }
+        // werewolf:state=default
+        return t.colorGray
+    }
+
+    private var rootBorderColor: Color? {
+        // werewolf:property=root.border-color
+        // werewolf:state=invalid
+        if invalid {
+            return t.colorBorderDanger
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var rootBorderRadius: CGFloat? {
+        // werewolf:property=root.border-radius
+        return t.radiusFull
+    }
+
+    private var rootBorderWidth: CGFloat? {
+        // werewolf:property=root.border-width
+        return t.borderWidth
+    }
+
+    private var rootColor: Color? {
+        // werewolf:property=root.color
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return nil
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorIconDisabled
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var rootHeight: CGFloat? {
+        // werewolf:property=root.height
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeElementSm / 2 + 2 * t.borderWidth
+        // werewolf:size=md
+        case .md:
+            return t.sizeElementMd / 2 + 2 * t.borderWidth
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeElementLg / 2 + 2 * t.borderWidth
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeElementXl / 2 + 2 * t.borderWidth
+        }
+    }
+
+    private var rootOutlineColor: Color? {
+        // werewolf:property=root.outline-color
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.colorFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var rootOutlineOffset: CGFloat? {
+        // werewolf:property=root.outline-offset
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var rootOutlineWidth: CGFloat? {
+        // werewolf:property=root.outline-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var rootOverlay: Color? {
+        // werewolf:property=root.overlay
+        // werewolf:state=checked+pressed
+        if checked && isPressed {
+            return t.colorOverlayPressedOnAccent
+        }
+        // werewolf:state=checked+hover
+        if checked && isHovered {
+            return t.colorOverlayHoverOnAccent
+        }
+        // werewolf:state=pressed
+        if isPressed {
+            return t.colorOverlayPressed
+        }
+        // werewolf:state=hover
+        if isHovered {
+            return t.colorOverlayHover
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var rootScale: Double? {
+        // werewolf:property=root.scale
+        // werewolf:state=checked+pressed
+        if checked && isPressed {
+            return nil
+        }
+        // werewolf:state=pressed
+        if isPressed {
+            return t.scalePressed
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var rootTransitionDuration: TimeInterval? {
+        // werewolf:property=root.transition-duration
+        return t.durationFast
+    }
+
+    private var rootTransitionTimingFunction: WerewolfEasing? {
+        // werewolf:property=root.transition-timing-function
+        return t.easeStandard
+    }
+
+    private var rootWidth: CGFloat? {
+        // werewolf:property=root.width
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeElementSm
+        // werewolf:size=md
+        case .md:
+            return t.sizeElementMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeElementLg
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeElementXl
+        }
+    }
+
+    private var thumbBackgroundColor: Color? {
+        // werewolf:property=thumb.background-color
+        return t.colorBackgroundRaised
+    }
+
+    private var thumbBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=thumb.box-shadow
+        return t.shadowLow
+    }
+
+    private var thumbHeight: CGFloat? {
+        // werewolf:property=thumb.height
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeElementSm / 2 - t.spacingXs
+        // werewolf:size=md
+        case .md:
+            return t.sizeElementMd / 2 - t.spacingXs
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeElementLg / 2 - t.spacingXs
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeElementXl / 2 - t.spacingXs
+        }
+    }
+
+    private var thumbOffsetInlineStart: CGFloat? {
+        // werewolf:property=thumb.offset-inline-start
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            // werewolf:state=checked+disabled
+            if checked && !isEnabled {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked+pressed
+            if checked && isPressed {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked+hover
+            if checked && isHovered {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked
+            if checked {
+                return t.sizeElementSm / 2 - 2 * t.borderWidth + t.spacingXs / 2
+            }
+            // werewolf:state=default
+            return t.spacingXs / 2
+        // werewolf:size=md
+        case .md:
+            // werewolf:state=checked+disabled
+            if checked && !isEnabled {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked+pressed
+            if checked && isPressed {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked+hover
+            if checked && isHovered {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked
+            if checked {
+                return t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
+            }
+            // werewolf:state=default
+            return t.spacingXs / 2
+        // werewolf:size=lg
+        case .lg:
+            // werewolf:state=checked+disabled
+            if checked && !isEnabled {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked+pressed
+            if checked && isPressed {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked+hover
+            if checked && isHovered {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked
+            if checked {
+                return t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
+            }
+            // werewolf:state=default
+            return t.spacingXs / 2
+        // werewolf:size=xl
+        case .xl:
+            // werewolf:state=checked+disabled
+            if checked && !isEnabled {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked+pressed
+            if checked && isPressed {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked+hover
+            if checked && isHovered {
+                return t.spacingXs / 2
+            }
+            // werewolf:state=checked
+            if checked {
+                return t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
+            }
+            // werewolf:state=default
+            return t.spacingXs / 2
+        }
+    }
+
+    private var thumbWidth: CGFloat? {
+        // werewolf:property=thumb.width
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeElementSm / 2 - t.spacingXs
+        // werewolf:size=md
+        case .md:
+            return t.sizeElementMd / 2 - t.spacingXs
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeElementLg / 2 - t.spacingXs
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeElementXl / 2 - t.spacingXs
+        }
+    }
+
+    private var labelFontSize: CGFloat? {
+        // werewolf:property=label.font-size
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.fontSizeXs
+        // werewolf:size=md
+        case .md:
+            return t.fontSizeSm
+        // werewolf:size=lg
+        case .lg:
+            return t.fontSizeSm
+        // werewolf:size=xl
+        case .xl:
+            return t.fontSizeSm
+        }
+    }
+
+    private var descriptionColor: Color? {
+        // werewolf:property=description.color
+        return t.colorTextSecondary
+    }
+
+    private var descriptionFontFamily: String? {
+        // werewolf:property=description.font-family
+        return t.fontFamilySans
+    }
+
+    private var descriptionFontSize: CGFloat? {
+        // werewolf:property=description.font-size
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.fontSizeXs
+        // werewolf:size=md
+        case .md:
+            return t.fontSizeSm
+        // werewolf:size=lg
+        case .lg:
+            return t.fontSizeSm
+        // werewolf:size=xl
+        case .xl:
+            return t.fontSizeSm
+        }
+    }
+
+    private var rootShape: some InsettableShape {
+        Capsule()
+    }
+
+    private var thumbShape: some InsettableShape {
+        RoundedRectangle(cornerRadius: 0)
+    }
+}
+
+private struct WerewolfSwitchToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func applying<Value, Result: View>(_ value: Value?, _ transform: (Self, Value) -> Result) -> some View {
+        if let value {
+            transform(self, value)
+        } else {
+            self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        layers.filter { !$0.inset }.reduce(AnyView(self)) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
+        }
+    }
+
+    @ViewBuilder
+    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
+        if #available(iOS 17.0, *) {
+            self.focusable().focused(focused)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func werewolfToggleTrait() -> some View {
+        if #available(iOS 17.0, *) {
+            self.accessibilityAddTraits(.isToggle)
+        } else {
+            self
+        }
+    }
+}

@@ -1,5 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
+import { behaviorWarnings, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
@@ -76,19 +77,19 @@ export function emitKotlin(ir, { version } = {}) {
 }
 
 function buildModel(ir, warnings) {
+  for (const warning of behaviorWarnings(ir.behavior)) warnings.add(warning);
   const typeName = publicType(ir.name);
-  const behavior = ir.behavior ?? {};
-  for (const name of Object.keys(behavior)) {
-    if (name !== 'busy') warnings.add(`${name} behavior is not emitted yet`);
-  }
-  const busy = behavior.busy?.when ?? null;
+  const busy = ir.behavior?.busy?.when ?? null;
   if (busy && ir.props?.[busy]?.type !== 'boolean') warnings.add(`busy when ${busy} needs a boolean prop`);
-  walkKinds(ir.structure?.root, 'root', warnings);
   const states = new Set();
   for (const combination of ir.combinations) {
     if (combination.state === 'default') continue;
     for (const atom of combination.state.split('+')) states.add(atom);
   }
+  const prepared = withStateBooleans(ir, states);
+  ir = prepared.ir;
+  const toggle = toggleOf(ir);
+  walkKinds(ir.structure?.root, 'root', warnings);
   const model = {
     ir,
     typeName,
@@ -96,6 +97,8 @@ function buildModel(ir, warnings) {
     groups: buildGroups(ir, warnings),
     pressable: Boolean(ir.props?.onPress),
     busy,
+    toggle,
+    extraBooleans: prepared.added,
     iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
     usedSlots: usedSlotNames(ir.structure?.root),
   };
@@ -184,14 +187,52 @@ function functionLines(model, use, warnings) {
   use('androidx.compose.runtime.Composable');
   use('androidx.compose.ui.Modifier');
   use('dev.werewolfui.runtime.LocalWerewolf');
-  const params = parameterLines(model, use);
+  if (!model.toggle) {
+    const params = parameterLines(model, use);
+    const lines = composable(model, params, functionBody(model, use, warnings));
+    if (!model.iconOnlyInit) return lines;
+    return [...iconOnlyWrapper(model, params), '', ...lines];
+  }
+  const omit = new Set([model.toggle.prop, model.toggle.event, model.toggle.fallback].filter(Boolean));
+  const rest = parameterLines(model, use, omit);
+  const controlled = [
+    `${model.toggle.prop}: Boolean,`,
+    `${model.toggle.event}: (Boolean) -> Unit,`,
+    ...rest,
+  ];
+  return [
+    ...composable(model, controlled, functionBody(model, use, warnings)),
+    '',
+    ...uncontrolledLines(model, use, rest),
+  ];
+}
+
+function composable(model, params, body) {
   const lines = ['@Composable', `fun ${model.typeName}(`];
   for (const param of params) lines.push(`${indent(1)}${param}`);
   lines.push(') {');
-  for (const line of functionBody(model, use, warnings)) lines.push(`${indent(1)}${line}`);
+  for (const line of body) lines.push(`${indent(1)}${line}`);
   lines.push('}');
-  if (!model.iconOnlyInit) return lines;
-  return [...iconOnlyWrapper(model, params), '', ...lines];
+  return lines;
+}
+
+function uncontrolledLines(model, use, rest) {
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.runtime.mutableStateOf');
+  use('androidx.compose.runtime.remember');
+  use('androidx.compose.runtime.setValue');
+  const fallback = model.toggle.fallback ?? 'defaultChecked';
+  const params = [`${fallback}: Boolean = false,`, ...rest];
+  const names = params.map((line) => line.replace(/,$/, '').split(':')[0].trim());
+  const body = [
+    `var ${model.toggle.prop} by remember { mutableStateOf(${fallback}) }`,
+    `${model.typeName}(`,
+    `${indent(1)}${model.toggle.prop} = ${model.toggle.prop},`,
+    `${indent(1)}${model.toggle.event} = { ${model.toggle.prop} = it },`,
+    ...names.filter((name) => name !== fallback).map((name) => `${indent(1)}${name} = ${name},`),
+    ')',
+  ];
+  return composable(model, params, body);
 }
 
 function iconOnlyWrapper(model, params) {
@@ -228,7 +269,7 @@ function functionBody(model, use, warnings) {
     use('dev.werewolfui.runtime.rememberReduceMotion');
     lines.push('val reduced = rememberReduceMotion()');
   }
-  if (needs.pressed || needs.hover || needs.focus || model.pressable) {
+  if (needs.pressed || needs.hover || needs.focus || model.pressable || model.toggle) {
     use('androidx.compose.runtime.remember');
     use('androidx.compose.foundation.interaction.MutableInteractionSource');
     lines.push('val interactionSource = remember { MutableInteractionSource() }');
@@ -280,6 +321,21 @@ function functionBody(model, use, warnings) {
       lines.push(`${indent(1)}targetValue = if (reduced || ${scaleName} == null) 1f else ${scaleName},`);
       lines.push(`${indent(1)}animationSpec = if (reduced) snap() else tween(durationMillis = ${duration}, easing = ${easing}.toCubicBezierEasing()),`);
       lines.push(`${indent(1)}label = "scale",`);
+      lines.push(')');
+    }
+    for (const group of model.groups) {
+      if (group.property !== 'offset-inline-start') continue;
+      use('androidx.compose.animation.core.animateDpAsState');
+      const raw = value(group.part, group.property);
+      const nullable = treeHasNull(groupTree(model, group));
+      if (nullable) use('androidx.compose.ui.unit.dp');
+      const target = nullable ? `(${raw} ?: 0.dp)` : raw;
+      const name = `animated${pascal(raw)}`;
+      animated.set(`${group.part}\u0000${group.property}`, name);
+      lines.push(`val ${name} by animateDpAsState(`);
+      lines.push(`${indent(1)}targetValue = ${target},`);
+      lines.push(`${indent(1)}animationSpec = if (reduced) snap() else tween(durationMillis = ${duration}, easing = ${easing}.toCubicBezierEasing()),`);
+      lines.push(`${indent(1)}label = ${JSON.stringify(raw)},`);
       lines.push(')');
     }
   }
@@ -442,11 +498,25 @@ function buildTree(entries, axes, model) {
   return same ? cases[0].node : { kind: 'switch', axis, cases };
 }
 
+function stateCovers(state, byState) {
+  if (state === 'default') return false;
+  const code = byState.get(state);
+  const atoms = state.split('+');
+  if (atoms.length < 2) return false;
+  for (const [other, otherCode] of byState) {
+    if (other === 'default' || other === state) continue;
+    const otherAtoms = other.split('+');
+    if (otherAtoms.length >= atoms.length) continue;
+    if (otherAtoms.every((atom) => atoms.includes(atom)) && otherCode !== code) return true;
+  }
+  return false;
+}
+
 function stateNode(entries) {
   const byState = new Map(entries.map((entry) => [entry.state, entry.code]));
   const base = byState.has('default') ? byState.get('default') : entries[0]?.code;
   const branches = [...byState.keys()]
-    .filter((state) => state !== 'default' && byState.get(state) !== base)
+    .filter((state) => state !== 'default' && (byState.get(state) !== base || stateCovers(state, byState)))
     .sort(compareStates)
     .map((state) => ({ state, code: byState.get(state) }));
   if (branches.length === 0) return { kind: 'leaf', code: base ?? null };
@@ -496,7 +566,7 @@ function containerLines(model, use, warnings, animated, provided, needs) {
   }
   const kind = containerKind(root);
   use(`androidx.compose.foundation.layout.${kind}`);
-  const chain = modifierLines(model, use, animated, needs);
+  const chain = modifierLines(model, use, animated, needs, nodePart(model, root), true);
   const lines = [`${kind}(`];
   if (chain.length === 0) lines.push(`${indent(1)}modifier = modifier,`);
   else {
@@ -517,56 +587,69 @@ function containerLines(model, use, warnings, animated, provided, needs) {
   return lines;
 }
 
-function modifierLines(model, use, animated, needs) {
+function modifierLines(model, use, animated, needs, part = 'root', interactive = true) {
   const lines = [];
   const add = (text) => lines.push(text.startsWith('.') ? text : `.${text}`);
   const a11y = model.ir.a11y ?? {};
   const role = a11y.native?.android?.role ?? ariaRoles[a11y.role]?.android?.role ?? null;
-  const semantics = [];
-  if (role) {
-    use('androidx.compose.ui.semantics.Role');
-    use('androidx.compose.ui.semantics.role');
-    semantics.push(`role = Role.${role}`);
+  if (interactive) {
+    const semantics = [];
+    if (role && !model.toggle) {
+      use('androidx.compose.ui.semantics.Role');
+      use('androidx.compose.ui.semantics.role');
+      semantics.push(`role = Role.${role}`);
+    }
+    if (model.ir.props?.accessibilityLabel?.type === 'string') {
+      use('androidx.compose.ui.semantics.contentDescription');
+      semantics.push('if (accessibilityLabel.isNotEmpty()) contentDescription = accessibilityLabel');
+    }
+    if (model.busy) {
+      use('androidx.compose.ui.semantics.stateDescription');
+      semantics.push(`if (${model.busy}) stateDescription = "Busy"`);
+    }
+    if (semantics.length === 1) add(`semantics { ${semantics[0]} }`);
+    else if (semantics.length > 0) {
+      use('androidx.compose.ui.semantics.semantics');
+      add('semantics {');
+      for (const line of semantics) lines.push(`${indent(1)}${line}`);
+      lines.push('}');
+    }
+    if (semantics.length === 1) use('androidx.compose.ui.semantics.semantics');
+    if (model.pressable || model.toggle || needs.pressed || needs.hover || needs.focus || a11y.role === 'button' || a11y.role === 'switch') {
+      use('dev.werewolfui.runtime.werewolfHitArea');
+      add('werewolfHitArea()');
+    }
+    if (model.toggle) {
+      use('androidx.compose.foundation.selection.toggleable');
+      use('androidx.compose.ui.semantics.Role');
+      add('toggleable(');
+      lines.push(`${indent(1)}value = ${model.toggle.prop},`);
+      lines.push(`${indent(1)}interactionSource = interactionSource,`);
+      lines.push(`${indent(1)}indication = null,`);
+      lines.push(`${indent(1)}enabled = enabled,`);
+      lines.push(`${indent(1)}role = Role.${role ?? 'Switch'},`);
+      lines.push(`${indent(1)}onValueChange = ${model.toggle.event},`);
+      lines.push(')');
+    } else if (model.pressable) {
+      use('androidx.compose.foundation.clickable');
+      const action = model.busy ? `{ if (!${model.busy}) onClick() }` : 'onClick';
+      add('clickable(');
+      lines.push(`${indent(1)}interactionSource = interactionSource,`);
+      lines.push(`${indent(1)}indication = null,`);
+      lines.push(`${indent(1)}enabled = enabled,`);
+      lines.push(`${indent(1)}onClick = ${action},`);
+      lines.push(')');
+    }
+    if (needs.hover) {
+      use('androidx.compose.foundation.hoverable');
+      add('hoverable(interactionSource = interactionSource)');
+    }
+    if (needs.focus) {
+      use('androidx.compose.foundation.focusable');
+      add('focusable(interactionSource = interactionSource)');
+    }
   }
-  if (model.ir.props?.accessibilityLabel?.type === 'string') {
-    use('androidx.compose.ui.semantics.contentDescription');
-    semantics.push('if (accessibilityLabel.isNotEmpty()) contentDescription = accessibilityLabel');
-  }
-  if (model.busy) {
-    use('androidx.compose.ui.semantics.stateDescription');
-    semantics.push(`if (${model.busy}) stateDescription = "Busy"`);
-  }
-  if (semantics.length === 1) add(`semantics { ${semantics[0]} }`);
-  else if (semantics.length > 0) {
-    use('androidx.compose.ui.semantics.semantics');
-    add('semantics {');
-    for (const line of semantics) lines.push(`${indent(1)}${line}`);
-    lines.push('}');
-  }
-  if (semantics.length === 1) use('androidx.compose.ui.semantics.semantics');
-  if (model.pressable || needs.pressed || needs.hover || needs.focus || a11y.role === 'button' || a11y.role === 'switch') {
-    use('dev.werewolfui.runtime.werewolfHitArea');
-    add('werewolfHitArea()');
-  }
-  if (model.pressable) {
-    use('androidx.compose.foundation.clickable');
-    const action = model.busy ? `{ if (!${model.busy}) onClick() }` : 'onClick';
-    add('clickable(');
-    lines.push(`${indent(1)}interactionSource = interactionSource,`);
-    lines.push(`${indent(1)}indication = null,`);
-    lines.push(`${indent(1)}enabled = enabled,`);
-    lines.push(`${indent(1)}onClick = ${action},`);
-    lines.push(')');
-  }
-  if (needs.hover) {
-    use('androidx.compose.foundation.hoverable');
-    add('hoverable(interactionSource = interactionSource)');
-  }
-  if (needs.focus) {
-    use('androidx.compose.foundation.focusable');
-    add('focusable(interactionSource = interactionSource)');
-  }
-  const scale = model.groups.find((group) => group.part === 'root' && group.property === 'scale');
+  const scale = model.groups.find((group) => group.part === part && group.property === 'scale');
   if (scale) {
     use('androidx.compose.ui.graphics.graphicsLayer');
     add('graphicsLayer {');
@@ -575,68 +658,68 @@ function modifierLines(model, use, animated, needs) {
     lines.push('}');
   }
   for (const property of ['width', 'height', 'min-width', 'min-height']) {
-    if (!has(model, 'root', property)) continue;
-    const call = sizeCall(property, value('root', property), use);
+    if (!has(model, part, property)) continue;
+    const call = sizeCall(property, value(part, property), use);
     if (call) add(call);
   }
-  if (model.ir.props?.iconOnly?.type === 'boolean' && has(model, 'root', 'height')) {
+  if (interactive && model.ir.props?.iconOnly?.type === 'boolean' && has(model, part, 'height')) {
     use('androidx.compose.foundation.layout.width');
-    add(`then(if (iconOnly) Modifier.width(${value('root', 'height')}) else Modifier)`);
+    add(`then(if (iconOnly) Modifier.width(${value(part, 'height')}) else Modifier)`);
   }
-  if (model.ir.props?.fullWidth?.type === 'boolean') {
+  if (interactive && model.ir.props?.fullWidth?.type === 'boolean') {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     add('then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)');
   }
-  const shape = `${camel('root')}Shape`;
-  if (has(model, 'root', 'background-color')) {
+  const shape = `${camel(part)}Shape`;
+  if (has(model, part, 'background-color')) {
     use('androidx.compose.foundation.background');
-    const color = paint(model, 'root', 'background-color', animated);
+    const color = paint(model, part, 'background-color', animated);
     if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
     add(`background(${color}, ${shape})`);
   }
-  if (has(model, 'root', 'border-width') && has(model, 'root', 'border-color')) {
+  if (has(model, part, 'border-width') && has(model, part, 'border-color')) {
     use('androidx.compose.foundation.border');
-    const width = paint(model, 'root', 'border-width', animated);
-    const color = paint(model, 'root', 'border-color', animated);
+    const width = paint(model, part, 'border-width', animated);
+    const color = paint(model, part, 'border-color', animated);
     if (width.includes('Color.') || color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
     add(`border(${width}, ${color}, ${shape})`);
   }
-  if (has(model, 'root', 'opacity')) {
+  if (has(model, part, 'opacity')) {
     use('androidx.compose.ui.draw.alpha');
-    add(`alpha(${value('root', 'opacity')})`);
+    add(`alpha(${value(part, 'opacity')})`);
   }
-  if (has(model, 'root', 'offset-inline-start')) {
+  if (has(model, part, 'offset-inline-start')) {
     use('androidx.compose.foundation.layout.offset');
     use('androidx.compose.ui.platform.LocalLayoutDirection');
     use('androidx.compose.ui.unit.LayoutDirection');
-    const offset = value('root', 'offset-inline-start');
+    const offset = animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start');
     add(`offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -${offset} else ${offset})`);
   }
   for (const property of ['padding', 'padding-inline', 'padding-block', 'padding-top', 'padding-bottom']) {
-    if (!has(model, 'root', property)) continue;
+    if (!has(model, part, property)) continue;
     use('androidx.compose.foundation.layout.padding');
     if (property === 'padding-inline' && model.ir.props?.iconOnly?.type === 'boolean') {
       use('androidx.compose.ui.unit.dp');
-      const padding = value('root', property);
+      const padding = value(part, property);
       add(`padding(start = if (iconOnly) 0.dp else ${padding}, end = if (iconOnly) 0.dp else ${padding})`);
       continue;
     }
-    add(paddingCall(property, value('root', property)));
+    add(paddingCall(property, value(part, property)));
   }
-  if (has(model, 'root', 'box-shadow')) {
+  if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
-    add(`werewolfShadow(${value('root', 'box-shadow')})`);
+    add(`werewolfShadow(${value(part, 'box-shadow')})`);
   }
-  if (has(model, 'root', 'overlay')) {
+  if (has(model, part, 'overlay')) {
     use('dev.werewolfui.runtime.werewolfOverlay');
     use('androidx.compose.ui.graphics.Color');
-    const overlay = value('root', 'overlay');
+    const overlay = value(part, 'overlay');
     add(`werewolfOverlay(${overlay} ?: Color.Transparent, ${shape}, ${overlay} != null)`);
   }
-  if (has(model, 'root', 'outline-color')) {
+  if (has(model, part, 'outline-color')) {
     use('dev.werewolfui.runtime.werewolfFocusRing');
     add('werewolfFocusRing(');
-    lines.push(`${indent(1)}${value('root', 'outline-color')} != null,`);
+    lines.push(`${indent(1)}${value(part, 'outline-color')} != null,`);
     lines.push(`${indent(1)}${shape},`);
     lines.push(')');
   }
@@ -658,8 +741,10 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
         : node.kind === 'text'
           ? textLines(node, model, use, animated, provided)
           : node.kind === 'shape'
-            ? shapeNodeLines(node, model, use)
-            : nestedBox(part, warnings);
+            ? shapeNodeLines(node, model, use, animated)
+            : node.kind === 'box'
+              ? nestedBoxLines(node, model, use, warnings, animated, provided)
+              : nestedBox(part, warnings);
   let condition = node.when ? whenTest(node.when, model) : null;
   if (model.busy && leading && node.kind === 'slot') condition = condition ? `(${condition}) && !${model.busy}` : `!${model.busy}`;
   if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean') {
@@ -735,14 +820,49 @@ function crossFadeLines(model, use, slot) {
   ];
 }
 
+function textStyleProvider(part, model, use, animated, invoke) {
+  use('androidx.compose.runtime.CompositionLocalProvider');
+  use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
+  use('androidx.compose.ui.text.TextStyle');
+  const fields = [];
+  if (has(model, part, 'color')) {
+    use('androidx.compose.ui.graphics.Color');
+    fields.push(`color = ${animated.get(`${part}\u0000color`) ?? value(part, 'color')}`);
+  }
+  if (has(model, part, 'font-family')) {
+    use('dev.werewolfui.runtime.LocalWerewolfFonts');
+    use('dev.werewolfui.runtime.WerewolfFontRole');
+    const family = value(part, 'font-family');
+    const token = codesFor(model, part, 'font-family').find((code) => code.startsWith('t.')) ?? 't.fontFamilySans';
+    const role = token === 't.fontFamilyMono' ? 'Mono' : 'Sans';
+    const other = role === 'Sans' ? 'Mono' : 'Sans';
+    fields.push(`fontFamily = LocalWerewolfFonts.current.resolve(when (${family}) { ${token} -> WerewolfFontRole.${role}; else -> WerewolfFontRole.${other} })`);
+  }
+  if (has(model, part, 'font-size')) fields.push(`fontSize = ${value(part, 'font-size')}`);
+  if (has(model, part, 'font-weight')) {
+    use('dev.werewolfui.runtime.werewolfFontWeight');
+    fields.push(`fontWeight = werewolfFontWeight(${value(part, 'font-weight')})`);
+  }
+  return [
+    'CompositionLocalProvider(',
+    `${indent(1)}LocalWerewolfTextStyle provides TextStyle(${fields.join(', ')}),`,
+    ') {',
+    `${indent(1)}${invoke}`,
+    '}',
+  ];
+}
+
 function textLines(node, model, use, animated, provided) {
   const part = node.part ?? node.slot ?? 'label';
   const slot = node.slot;
   const prop = slot && model.ir.props?.[slot];
   const contentSlot = slot ? model.ir.slots?.[slot] : undefined;
   if (prop?.type === 'node' || contentSlot) {
-    if (contentSlot?.required === true || prop?.required === true) return [`${slot}()`];
-    return [`${slot}?.invoke()`];
+    const invoke = contentSlot?.required === true || prop?.required === true ? `${slot}()` : `${slot}?.invoke()`;
+    if (has(model, part, 'font-size') || has(model, part, 'color') || has(model, part, 'font-family') || has(model, part, 'font-weight')) {
+      return textStyleProvider(part, model, use, animated, invoke);
+    }
+    return [invoke];
   }
   use('androidx.compose.foundation.text.BasicText');
   use('androidx.compose.ui.text.TextStyle');
@@ -826,7 +946,7 @@ function slotLines(node, model, use) {
   return body;
 }
 
-function shapeNodeLines(node, model, use) {
+function shapeNodeLines(node, model, use, animated = new Map()) {
   const part = node.part ?? 'shape';
   use('androidx.compose.foundation.layout.Box');
   use('androidx.compose.ui.Modifier');
@@ -843,9 +963,53 @@ function shapeNodeLines(node, model, use) {
   const color = has(model, part, 'background-color') ? paint(model, part, 'background-color') : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
   chain.push(`.background(${color}, ${camel(part)}Shape)`);
+  if (has(model, part, 'box-shadow')) {
+    use('dev.werewolfui.runtime.werewolfShadow');
+    chain.push(`.werewolfShadow(${value(part, 'box-shadow')})`);
+  }
+  if (has(model, part, 'offset-inline-start')) {
+    use('androidx.compose.foundation.layout.offset');
+    use('androidx.compose.ui.platform.LocalLayoutDirection');
+    use('androidx.compose.ui.unit.LayoutDirection');
+    const offset = animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start');
+    chain.push(`.offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -${offset} else ${offset})`);
+  }
   const lines = ['Box(', `${indent(1)}modifier = Modifier`];
   chain.forEach((item, index) => lines.push(`${indent(2)}${item}${index === chain.length - 1 ? ',' : ''}`));
   lines.push(')');
+  return lines;
+}
+
+function nestedBoxLines(node, model, use, warnings, animated, provided) {
+  const kind = containerKind(node);
+  use(`androidx.compose.foundation.layout.${kind}`);
+  const part = node.part;
+  const chain = part ? modifierLines(model, use, animated, { pressed: false, hover: false, focus: false }, part, false) : [];
+  const lines = [`${kind}(`];
+  if (chain.length > 0) {
+    use('androidx.compose.ui.Modifier');
+    lines.push(`${indent(1)}modifier = Modifier`);
+    chain.forEach((item, index) => lines.push(`${indent(2)}${item}${index === chain.length - 1 ? ',' : ''}`));
+  }
+  for (const line of arrangementArgs(model, node, use)) lines.push(`${indent(1)}${line}`);
+  lines.push(') {');
+  const children = node.children ?? [];
+  const firstText = children.findIndex((child) => child.kind === 'text');
+  const colorPart = part && has(model, part, 'color') && provided?.part !== part;
+  if (colorPart) {
+    use('androidx.compose.runtime.CompositionLocalProvider');
+    use('dev.werewolfui.runtime.LocalWerewolfContentColor');
+    use('androidx.compose.ui.graphics.Color');
+    lines.push(`${indent(1)}CompositionLocalProvider(LocalWerewolfContentColor provides ${paint(model, part, 'color')}) {`);
+  }
+  children.forEach((child, index) => {
+    const leading = firstText > -1 && index < firstText;
+    const inner = childLines(child, model, use, warnings, animated, provided, leading);
+    const pad = colorPart ? 2 : 1;
+    for (const line of inner) lines.push(`${indent(pad)}${line}`);
+  });
+  if (colorPart) lines.push(`${indent(1)}}`);
+  lines.push('}');
   return lines;
 }
 
@@ -854,7 +1018,7 @@ function nestedBox(part, warnings) {
   return [];
 }
 
-function parameterLines(model, use) {
+function parameterLines(model, use, omit = new Set()) {
   const required = [];
   const optional = [];
   const slots = [];
@@ -862,6 +1026,7 @@ function parameterLines(model, use) {
   const props = model.ir.props ?? {};
   if (!props.disabled && model.states.has('disabled')) optional.push({ name: 'enabled', line: 'enabled: Boolean = true' });
   for (const [prop, definition] of Object.entries(props)) {
+    if (omit.has(prop)) continue;
     const mapped = kotlinProp(prop);
     if (model.iconOnlyInit && (prop === 'iconOnly' || prop === 'accessibilityLabel')) {
       const line = prop === 'iconOnly' ? 'iconOnly: Boolean' : 'accessibilityLabel: String';
@@ -940,12 +1105,19 @@ function enumLines(model) {
   return lines;
 }
 
+function nodePart(model, node) {
+  if (node?.part) return node.part;
+  if (node && node === model.ir.structure?.root) return 'root';
+  return null;
+}
+
 function arrangementArgs(model, root, use) {
   const kind = containerKind(root);
-  const gap = has(model, 'root', 'gap') ? value('root', 'gap') : null;
+  const part = nodePart(model, root);
+  const gap = part && has(model, part, 'gap') ? value(part, 'gap') : null;
   if (kind === 'Box') {
     use('androidx.compose.ui.Alignment');
-    return [`contentAlignment = ${boxAlignment(root)},`];
+    return [`contentAlignment = ${boxAlignment(root, model)},`];
   }
   use('androidx.compose.foundation.layout.Arrangement');
   use('androidx.compose.ui.Alignment');
@@ -975,8 +1147,10 @@ function whenTest(when, model) {
 }
 
 function providedColor(model) {
-  const root = model.groups.find((group) => group.part === 'root' && group.property === 'color');
-  if (root) return root;
+  const part = nodePart(model, model.ir.structure?.root) ?? 'root';
+  const onStructure = model.groups.find((group) => group.part === part && group.property === 'color');
+  if (onStructure) return onStructure;
+  if (part !== 'root') return null;
   return model.groups.find((group) => group.property === 'color') ?? null;
 }
 
@@ -1123,9 +1297,16 @@ function crossAlignment(align, horizontal) {
   return 'Alignment.CenterHorizontally';
 }
 
-function boxAlignment(node) {
+function boxAlignment(node, model) {
+  if (model && offsetInside(node, model)) return 'Alignment.CenterStart';
   if ((node.align ?? 'center') === 'center' && (node.justify ?? 'center') === 'center') return 'Alignment.Center';
   return 'Alignment.TopStart';
+}
+
+function offsetInside(node, model) {
+  if (!node) return false;
+  if (node.part && has(model, node.part, 'offset-inline-start')) return true;
+  return (node.children ?? []).some((child) => offsetInside(child, model));
 }
 
 function walkKinds(node, part, warnings) {

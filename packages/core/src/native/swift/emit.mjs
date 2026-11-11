@@ -1,5 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
+import { behaviorWarnings, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
@@ -79,15 +80,21 @@ export function emitSwift(ir, { version } = {}) {
   writer.line('import SwiftUI');
   writer.blank();
   emitEnums(writer, model);
-  emitView(writer, model);
+  if (model.toggle) emitToggleView(writer, model);
+  else emitView(writer, model);
   if (model.pressable) emitButtonStyle(writer, model);
   emitRendering(writer, model);
+  if (model.toggle) emitToggleStyle(writer, model);
   const text = writer.toString();
-  if (text.includes('.applying(') || text.includes('.keyboardFocus(')) emitHelpers(writer, text);
+  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
 function buildModel(ir) {
+  for (const warning of behaviorWarnings(ir.behavior)) throw unsupported(`${ir.name}: ${warning}`);
+  const prepared = withStateBooleans(ir, usedStates(ir));
+  ir = prepared.ir;
+  const toggle = toggleOf(ir);
   const typeName = publicType(ir.name);
   const props = Object.entries(ir.props ?? {}).filter(([name]) => name !== 'disabled').sort(([left], [right]) => (left < right ? -1 : 1));
   const axes = Object.keys(ir.combinations[0] ?? {}).filter(key => key !== 'state' && key !== 'bindings').sort();
@@ -102,6 +109,8 @@ function buildModel(ir) {
     usedSlots: usedSlotNames(ir.structure.root),
     pressable: Boolean(ir.props?.onPress),
     busy: ir.behavior?.busy?.when,
+    toggle,
+    extraBooleans: prepared.added,
     iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
     states: usedStates(ir),
     groups: buildGroups(ir),
@@ -260,10 +269,24 @@ function buildTree(entries, axes, order) {
   return same ? children[0].node : { kind: 'switch', axis, cases: children };
 }
 
+function stateCovers(state, byState) {
+  if (state === 'default') return false;
+  const code = byState.get(state);
+  const atoms = state.split('+');
+  if (atoms.length < 2) return false;
+  for (const [other, otherCode] of byState) {
+    if (other === 'default' || other === state) continue;
+    const otherAtoms = other.split('+');
+    if (otherAtoms.length >= atoms.length) continue;
+    if (otherAtoms.every(atom => atoms.includes(atom)) && otherCode !== code) return true;
+  }
+  return false;
+}
+
 function stateNode(entries) {
   const byState = new Map(entries.map(entry => [entry.state, entry.code]));
   const base = byState.has('default') ? byState.get('default') : entries[0]?.code;
-  const branches = [...byState.keys()].filter(state => state !== 'default' && byState.get(state) !== base).sort(compareStates)
+  const branches = [...byState.keys()].filter(state => state !== 'default' && (byState.get(state) !== base || stateCovers(state, byState))).sort(compareStates)
     .map(state => ({ state, code: byState.get(state) }));
   if (branches.length === 0) return { kind: 'leaf', code: base ?? null };
   return { kind: 'states', branches, base: base ?? null };
@@ -455,8 +478,13 @@ function emitButtonStyle(writer, model) {
   writer.blank();
 }
 
+function renderingMembers(model) {
+  const skip = new Set([model.toggle?.event, model.toggle?.fallback].filter(Boolean));
+  return storedMembers(model).filter(member => member.state && !skip.has(member.name));
+}
+
 function emitRendering(writer, model) {
-  const members = storedMembers(model).filter(member => member.state);
+  const members = renderingMembers(model);
   const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
   const header = generics.length ? `private struct ${model.typeName}Rendering<${generics.join(', ')}>: View {` : `private struct ${model.typeName}Rendering: View {`;
   const flags = renderingFlags(model);
@@ -467,7 +495,8 @@ function emitRendering(writer, model) {
     if (flags.motion) writer.line('private let motion = WerewolfMotion()');
     writer.blank();
     for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
-    writer.line('let isPressed: Bool');
+    if (model.toggle) writer.line('let onToggle: () -> Void');
+    else writer.line('let isPressed: Bool');
     for (const slot of model.slots) writer.line(`let ${slot}: ${pascal(slot)}Content`);
     writer.blank();
     writer.block('var body: some View {', () => emitNode(writer, model, model.ir.structure.root, true));
@@ -488,6 +517,7 @@ function renderingFlags(model) {
     environment.push('@Environment(\\.layoutDirection) private var layoutDirection');
     model.usesLayoutDirection = true;
   }
+  if (model.toggle && states.has('pressed')) state.push('@State private var isPressed = false');
   if (states.has('hover')) state.push('@State private var isHovered = false');
   if (states.has('focus-visible')) state.push('@FocusState private var isFocused: Bool');
   return { environment, state, motion };
@@ -499,6 +529,10 @@ function stateKeyMembers(model) {
   if (model.states.has('hover')) keys.push('isHovered');
   if (model.states.has('focus-visible')) keys.push('isFocused');
   if (model.states.has('disabled')) keys.push('isEnabled');
+  if (model.toggle) keys.push(model.toggle.prop);
+  for (const name of model.extraBooleans ?? []) {
+    if (!keys.includes(name)) keys.push(name);
+  }
   return keys;
 }
 
@@ -614,13 +648,18 @@ function rootModifiers(model, part) {
   if (has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
     out.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
-  if (model.pressable) out.push('.werewolfHitArea()');
+  if (model.pressable || model.toggle) out.push('.werewolfHitArea()');
+  if (model.toggle && model.states.has('pressed')) {
+    out.push('.onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)');
+  } else if (model.toggle) {
+    out.push('.onTapGesture(perform: onToggle)');
+  }
   if (model.ir.props?.accessibilityLabel?.type === 'string') {
     out.push('.applying(accessibilityLabel.isEmpty ? nil : accessibilityLabel) { $0.accessibilityLabel($1) }');
   }
   if (model.busy) out.push(`.accessibilityValue(${model.busy} ? "Busy" : "")`);
   const trait = ariaRoles[model.ir.a11y?.role ?? 'generic']?.ios?.trait;
-  if (trait && !model.pressable) out.push(`.accessibilityAddTraits(.${trait})`);
+  if (trait && !model.pressable && !model.toggle) out.push(`.accessibilityAddTraits(.${trait})`);
   return out;
 }
 
@@ -644,33 +683,39 @@ function joinCondition(open, extra) {
   return open.replace(/^if (.*) \{$/, `if $1 && ${extra} {`);
 }
 
-function emitChild(writer, model, node, { leading = false } = {}) {
+function emitChild(writer, model, node, { leading = false, unwrapped = new Set() } = {}) {
   let open = node.when ? whenOpen(model, node.when) : null;
+  const next = new Set(unwrapped);
+  const whenProp = node.when?.split('=')[0];
+  if (whenProp && model.ir.props?.[whenProp]?.type === 'node') next.add(whenProp);
   if (model.busy && leading && node.kind === 'slot') open = open ? joinCondition(open, `!${model.busy}`) : `if !${model.busy} {`;
   if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean') {
     const hidden = `!(iconOnly && ${model.busy})`;
     open = open ? joinCondition(open, hidden) : `if ${hidden} {`;
   }
   if (open) {
-    writer.block(open, () => emitNode(writer, model, node, false));
+    writer.block(open, () => emitNode(writer, model, node, false, next));
   } else {
-    emitNode(writer, model, node, false);
+    emitNode(writer, model, node, false, next);
   }
 }
 
-function emitNode(writer, model, node, isRoot) {
+function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
   const part = node.part ?? (isRoot ? 'root' : undefined);
   const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape' }) : [];
+  if (part && !isRoot && has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
+    modifiers.push(`.animation(${animationExpression(part)}, value: stateKey)`);
+  }
   if (isRoot) modifiers.push(...rootModifiers(model, part ?? 'root'));
   switch (node.kind) {
     case 'box':
-      emitBox(writer, model, node, part, modifiers);
+      emitBox(writer, model, node, part, modifiers, unwrapped);
       return;
     case 'text':
     case 'slot': {
       if (!node.slot) throw new Error(`${model.ir.name}: a ${node.kind} node needs a slot.`);
       const isNode = isNodeSlot(model.ir, node.slot);
-      if (isNode && !node.when) {
+      if (isNode && !node.when && !unwrapped.has(node.slot)) {
         writer.block(`if let ${node.slot} {`, () => emitContent(writer, node.slot, modifiers));
         return;
       }
@@ -734,14 +779,14 @@ function emitContent(writer, slot, modifiers) {
 const VERTICAL = { start: '.top', center: '.center', end: '.bottom', stretch: '.center' };
 const HORIZONTAL = { start: '.leading', center: '.center', end: '.trailing', stretch: '.center' };
 
-function emitBox(writer, model, node, part, modifiers) {
+function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   const axis = node.axis ?? 'horizontal';
   const stack = { horizontal: 'HStack', vertical: 'VStack', overlay: 'ZStack' }[axis];
   const args = [];
   const align = node.align ?? 'center';
   if (axis === 'horizontal') args.push(`alignment: ${VERTICAL[align]}`);
   if (axis === 'vertical') args.push(`alignment: ${HORIZONTAL[align]}`);
-  if (axis === 'overlay') args.push('alignment: .center');
+  if (axis === 'overlay') args.push(`alignment: ${offsetInside(node, model) ? '.leading' : '.center'}`);
   if (axis !== 'overlay' && part && has(model, part, 'gap')) args.push(`spacing: ${value(part, 'gap')} ?? 0`);
   const justify = node.justify;
   writer.block(`${stack}(${args.join(', ')}) {`, () => {
@@ -749,11 +794,148 @@ function emitBox(writer, model, node, part, modifiers) {
     (node.children ?? []).forEach((child, index) => {
       if (axis !== 'overlay' && justify === 'between' && index > 0) writer.line('Spacer(minLength: 0)');
       const firstText = (node.children ?? []).findIndex(candidate => candidate.kind === 'text');
-      emitChild(writer, model, child, { leading: firstText > -1 && index < firstText });
+      emitChild(writer, model, child, { leading: firstText > -1 && index < firstText, unwrapped });
     });
     if (axis !== 'overlay' && justify === 'start') writer.line('Spacer(minLength: 0)');
   });
   for (const modifier of modifiers) writer.line(modifier);
+}
+
+function offsetInside(node, model) {
+  if (node.part && has(model, node.part, 'offset-inline-start')) return true;
+  return (node.children ?? []).some(child => offsetInside(child, model));
+}
+
+function structureNodeSlots(model) {
+  const names = [];
+  const visit = (node) => {
+    if (node.slot && model.ir.props?.[node.slot]?.type === 'node' && !names.includes(node.slot)) names.push(node.slot);
+    for (const child of node.children ?? []) visit(child);
+  };
+  visit(model.ir.structure.root);
+  return names;
+}
+
+function toggleMembers(model) {
+  const skip = new Set([model.toggle.event, model.toggle.fallback].filter(Boolean));
+  return storedMembers(model).filter(member => !skip.has(member.name));
+}
+
+function nodeForms(slots) {
+  const forms = [{ generic: [], plain: [...slots] }];
+  for (let count = 1; count <= slots.length; count += 1) {
+    forms.push({ generic: slots.slice(0, count), plain: slots.slice(count) });
+  }
+  return forms;
+}
+
+function emitToggleView(writer, model) {
+  const members = toggleMembers(model);
+  const slots = structureNodeSlots(model);
+  const prop = model.toggle.prop;
+  const event = model.toggle.event;
+  writer.block(`public struct ${model.typeName}: View {`, () => {
+    writer.line('@State private var storedChecked: Bool');
+    writer.line('private let isOn: Binding<Bool>?');
+    writer.line(`private let ${prop}: Bool`);
+    writer.line(`private let ${event}: ((Bool) -> Void)?`);
+    for (const member of members) {
+      if (member.name === prop) continue;
+      writer.line(`private let ${member.name}: ${member.type}`);
+    }
+    writer.blank();
+    const modes = [
+      { id: 'binding', required: ['isOn: Binding<Bool>'] },
+      { id: 'controlled', required: [`${prop}: Bool`, `${event}: @escaping (Bool) -> Void`] },
+      { id: 'uncontrolled', required: [], leadingDefault: 'defaultChecked: Bool = false' },
+    ];
+    let first = true;
+    for (const mode of modes) {
+      for (const form of nodeForms(slots)) {
+        const variants = mode.id === 'uncontrolled' && form.generic.length > 0 ? [true, false] : [false];
+        for (const defaultFirst of variants) {
+          if (!first) writer.blank();
+          first = false;
+          emitToggleInit(writer, model, members, mode, form, defaultFirst);
+        }
+      }
+    }
+    writer.blank();
+    writer.block('private var resolvedChecked: Bool {', () => {
+      writer.line('if let isOn { return isOn.wrappedValue }');
+      writer.line(`if ${event} != nil { return ${prop} }`);
+      writer.line('return storedChecked');
+    });
+    writer.blank();
+    writer.block('private var toggleBinding: Binding<Bool> {', () => {
+      writer.line('if let isOn { return isOn }');
+      writer.block(`if let ${event} {`, () => {
+        writer.line(`return Binding(get: { ${prop} }, set: ${event})`);
+      });
+      writer.line('return $storedChecked');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      const args = [];
+      for (const member of renderingMembers(model)) {
+        args.push(member.name === prop ? `${member.name}: resolvedChecked` : `${member.name}: ${member.name}`);
+      }
+      args.push('onToggle: { toggleBinding.wrappedValue.toggle() }');
+      writer.block('Toggle(isOn: toggleBinding) {', () => {
+        writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
+      });
+      writer.line(`.toggleStyle(${model.typeName}ToggleStyle())`);
+      writer.line('.werewolfToggleTrait()');
+      writer.line('.accessibilityValue(Text(resolvedChecked ? "On" : "Off"))');
+    });
+  });
+  writer.blank();
+}
+
+function emitToggleInit(writer, model, members, mode, form, defaultFirst = false) {
+  const prop = model.toggle.prop;
+  const generics = form.generic.map(name => `${pascal(name)}: View`);
+  const header = generics.length ? `public init<${generics.join(', ')}>(` : 'public init(';
+  const params = [...mode.required];
+  if (defaultFirst) params.push('defaultChecked: Bool');
+  for (const name of form.generic) params.push(`${name}: ${pascal(name)}`);
+  if (!defaultFirst && mode.leadingDefault) params.push(mode.leadingDefault);
+  const slotNames = new Set([...form.generic, ...form.plain]);
+  for (const member of members) {
+    if (member.name === prop || slotNames.has(member.name)) continue;
+    params.push(`${member.name}: ${member.type} = ${member.default}`);
+  }
+  if (form.generic.length > 0) {
+    for (const name of form.plain) {
+      const member = members.find(item => item.name === name);
+      params.push(`${name}: ${member.type} = ${member.default}`);
+    }
+  }
+  writer.block(header, () => {
+    params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+  }, ') {');
+  writer.indent(() => {
+    writer.line(`self.isOn = ${mode.id === 'binding' ? 'isOn' : 'nil'}`);
+    writer.line(`self.${prop} = ${mode.id === 'controlled' ? prop : 'false'}`);
+    writer.line(`self.${model.toggle.event} = ${mode.id === 'controlled' ? model.toggle.event : 'nil'}`);
+    writer.line(`self._storedChecked = State(initialValue: ${mode.id === 'uncontrolled' ? 'defaultChecked' : 'false'})`);
+    for (const member of members) {
+      if (member.name === prop) continue;
+      if (form.generic.includes(member.name)) writer.line(`self.${member.name} = AnyView(${member.name})`);
+      else if (slotNames.has(member.name) && form.generic.length === 0) writer.line(`self.${member.name} = nil`);
+      else writer.line(`self.${member.name} = ${member.name}`);
+    }
+  });
+  writer.line('}');
+}
+
+function emitToggleStyle(writer, model) {
+  writer.block(`private struct ${model.typeName}ToggleStyle: ToggleStyle {`, () => {
+    writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
+      writer.line('configuration.label');
+    });
+  });
+  writer.blank();
 }
 
 function emitHelpers(writer, text) {
@@ -785,6 +967,16 @@ function emitHelpers(writer, text) {
         writer.line('@ViewBuilder');
         writer.block('func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {', () => {
           writer.block('if #available(iOS 17.0, *) {', () => writer.line('self.focusable().focused(focused)'), '} else {');
+          writer.indent(() => writer.line('self'));
+          writer.line('}');
+        });
+      });
+    }
+    if (text.includes('.werewolfToggleTrait(')) {
+      helpers.push(() => {
+        writer.line('@ViewBuilder');
+        writer.block('func werewolfToggleTrait() -> some View {', () => {
+          writer.block('if #available(iOS 17.0, *) {', () => writer.line('self.accessibilityAddTraits(.isToggle)'), '} else {');
           writer.indent(() => writer.line('self'));
           writer.line('}');
         });

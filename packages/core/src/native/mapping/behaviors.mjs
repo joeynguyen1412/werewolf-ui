@@ -1,0 +1,43 @@
+const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visible']);
+
+export const behaviorKeys = ['busy', 'clear', 'reveal', 'toggle'];
+
+export function behaviorWarnings(behavior) {
+  const warnings = [];
+  for (const name of Object.keys(behavior ?? {}).sort()) {
+    if (!behaviorKeys.includes(name)) {
+      warnings.push(`${name} behavior is outside the closed vocabulary and is not emitted yet`);
+    } else if (name !== 'busy' && name !== 'toggle') {
+      warnings.push(`${name} behavior is not emitted yet`);
+    }
+  }
+  return warnings;
+}
+
+export function toggleOf(ir) {
+  const toggle = ir.behavior?.toggle;
+  if (!toggle) return null;
+  return {
+    prop: toggle.prop,
+    event: toggle.event,
+    fallback: toggle.default ?? null,
+    on: toggle.on ?? 'press',
+  };
+}
+
+export function withStateBooleans(ir, states) {
+  const props = { ...(ir.props ?? {}) };
+  const added = [];
+  for (const state of states) {
+    if (state === 'default') continue;
+    for (const atom of state.split('+')) {
+      if (STATE_ENVIRONMENT.has(atom) || added.includes(atom)) continue;
+      const name = atom.replace(/-([a-z])/g, (_, character) => character.toUpperCase());
+      if (props[name]?.type === 'boolean' || props[atom]?.type === 'boolean') continue;
+      props[name] = { type: 'boolean', default: false };
+      added.push(name);
+    }
+  }
+  if (added.length === 0) return { ir, added };
+  return { ir: { ...ir, props }, added };
+}

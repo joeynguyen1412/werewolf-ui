@@ -357,6 +357,23 @@ test('button: loadingText cross-fades with the label over duration-fast', () => 
   assert.equal(evaluate(propertyBlocks(content, 'kotlin').get('root.transition-duration'), { variant: 'solid', size: 'md' }, 'default'), 't.durationFastMs');
 });
 
+const switchSpec = catalog.items.find((item) => item.name === 'switch').spec;
+
+function emitSwitch() {
+  const ir = resolveSpec(switchSpec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  return { ir, file: emitKotlin(ir, { version: TEST_VERSION }) };
+}
+
+test('switch: every size and state resolves, and the thumb offset is right-to-left aware', () => {
+  const { ir, file } = emitSwitch();
+  assert.equal(ir.combinations.length, 4 * 10);
+  assert.deepEqual(file.warnings, []);
+  assert.equal(file.path, 'android/WerewolfSwitch.kt');
+  assert.match(file.content, /import androidx\.compose\.foundation\.selection\.toggleable/);
+  assert.doesNotMatch(file.content, /androidx\.compose\.material/);
+  golden('WerewolfSwitch.kt', file.content);
+});
+
 test('badge: the dot is a circle only when dot is set, and the label is the trailing content slot', () => {
   const { content } = emitBadge().file;
   assert.match(content, /dot: Boolean = false/);

@@ -1,7 +1,7 @@
 import { parse } from '../../src/native/expr.mjs';
 import { tokenReference } from '../../src/native/mapping/naming.mjs';
 
-const MARKER = /^\/\/ werewolf:([a-z-]+)=([\w.-]+)$/;
+const MARKER = /^\/\/ werewolf:([a-z-]+)=([\w.+-]+)$/;
 
 export const platforms = {
   swift: {
@@ -310,7 +310,7 @@ function literalProblems(source) {
 export function checkOutputRules(source, ir, platform) {
   const config = platformConfig(platform);
   const problems = [];
-  const interactive = Boolean(ir.props?.onPress);
+  const interactive = Boolean(ir.props?.onPress) || Boolean(ir.behavior?.toggle);
   if (interactive && !source.includes(config.hitArea)) problems.push(`interactive root without ${config.hitArea}`);
   if (!interactive && source.includes(config.hitArea)) problems.push(`a non-interactive root calls ${config.hitArea}`);
   const scales = ir.combinations.some((combination) => combination.bindings.some((binding) => binding.property === 'scale'));
