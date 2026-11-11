@@ -14,6 +14,13 @@ import { groupTokens, TOKEN_SECTIONS } from "@/lib/token-groups"
 import { parseJsx, printJsx } from "@/lib/jsx-lite"
 import { installCommand } from "./release"
 import { responsiveExamples } from "@/lib/responsive-examples"
+import {
+  deferredComponentNote,
+  nativeInstallCommand,
+  nativePlatforms,
+  nativeStatusText,
+  propNotes,
+} from "@/lib/native-page"
 import type { Block, Doc, DocSection } from "./types"
 
 type Tokens = Record<string, string>
@@ -100,6 +107,12 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
   const t = getDictionary(lang).componentDoc
   const { when, whenNot } = usageFor(spec.name, lang)
   const enums = Object.entries(spec.props).filter(([, p]) => p.type === "enum")
+  const nativeBlocks: Block[] = (view.native?.examples ?? []).flatMap((example) => [
+    ...(example.description ? [{ type: "p" as const, text: example.description }] : []),
+    ...(example.title ? [{ type: "p" as const, text: "**" + example.title + "**" }] : []),
+    ...(example.swift ? [{ type: "code" as const, lang: "text", code: example.swift }] : []),
+    ...(example.kotlin ? [{ type: "code" as const, lang: "text", code: example.kotlin }] : []),
+  ])
   const sections: DocSection[] = []
   const add = (id: string, title: string, blocks: Block[], sub?: DocSection[]) => {
     if (blocks.length || sub?.length) sections.push({ id, title, blocks, sections: sub })
@@ -112,6 +125,7 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
     [
       { id: "when-to-use", title: t.whenToUse, blocks: list(when) },
       { id: "when-not-to-use", title: t.whenNotToUse, blocks: list(whenNot) },
+      ...(nativeBlocks.length ? [{ id: "native-examples", title: t.nativeExamplesTitle, blocks: nativeBlocks }] : []),
     ].filter((s) => s.blocks.length)
   )
   add(
@@ -154,24 +168,28 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
   )
   const props = Object.entries(view.props)
   const slots = Object.entries(view.slots ?? {})
+  const componentNote = deferredComponentNote(view, lang)
   add(
     "props",
     t.sections.props,
-    props.length
-      ? [
-          {
-            type: "table",
-            head: [t.name, t.type, t.values, t.defaultColumn, t.description],
-            rows: props.map(([name, p]) => [
-              `\`${name}\`${p.required ? ` (${t.requiredMark})` : ""}`,
-              `\`${p.tsType ?? p.type}\``,
-              p.values?.length ? p.values.map((v) => `\`${v}\``).join(", ") : "",
-              p.default === undefined ? "" : `\`${String(p.default)}\``,
-              p.description,
-            ]),
-          },
-        ]
-      : [],
+    [
+      ...(props.length
+        ? [
+            {
+              type: "table" as const,
+              head: [t.name, t.type, t.values, t.defaultColumn, t.description],
+              rows: props.map(([name, p]) => [
+                `\`${name}\`${p.required ? ` (${t.requiredMark})` : ""}`,
+                `\`${p.tsType ?? p.type}\``,
+                p.values?.length ? p.values.map((v) => `\`${v}\``).join(", ") : "",
+                p.default === undefined ? "" : `\`${String(p.default)}\``,
+                [p.description, ...propNotes(view, name, p, lang)].filter(Boolean).join(" "),
+              ]),
+            },
+          ]
+        : []),
+      ...(componentNote ? [{ type: "p" as const, text: componentNote }] : []),
+    ],
     slots.length
       ? [
           {
@@ -215,6 +233,8 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
       : []),
     ...list(notes ?? []),
   ])
+  const platforms = nativePlatforms(view)
+  const status = nativeStatusText(view, lang)
   add("install", t.sections.install, [
     {
       type: "code",
@@ -222,12 +242,22 @@ export function componentDocFor(spec: ComponentSpec, lang: Lang): Doc {
       code: installCommand(view.name),
     },
     { type: "p", text: t.installNote },
+    ...(platforms.length
+      ? [
+          {
+            type: "code" as const,
+            lang: "bash",
+            code: platforms.map((platform) => nativeInstallCommand(view.name, platform)).join("\n"),
+          },
+          { type: "p" as const, text: t.installNoteNativeBoth },
+        ]
+      : []),
   ])
   return {
     path: `/components/${view.name}`,
     title: view.title,
     description: firstSentence(view.description),
-    intro: `${view.description}\n\n${dependencyLine(view.name, lang)}`,
+    intro: [view.description, dependencyLine(view.name, lang), status].filter(Boolean).join("\n\n"),
     sections,
   }
 }

@@ -9,6 +9,7 @@ import { componentBlurb, localizeSpec, usageFor } from "@/lib/dictionaries/local
 import type { Lang } from "@/lib/i18n"
 import { COMPONENT_GROUPS, cardSummary, componentHref, componentPath, components, componentsIn, firstSentence } from "@/lib/nav"
 import { pageMetadata } from "@/lib/seo"
+import { nativeShotsFor } from "@/lib/native-shots"
 import { SPECS } from "@/lib/specs"
 import { ComponentDoc } from "../component-doc"
 
@@ -58,7 +59,7 @@ export default async function ComponentPage({ params }: Props) {
       saveLabel={format(dict.library.save, { name: component.title })}
       removeLabel={format(dict.library.remove, { name: component.title })}
     >
-      <ComponentDoc spec={localizeSpec(spec, lang)} lang={lang} usage={usageFor(name, lang)} />
+      <ComponentDoc spec={localizeSpec(spec, lang)} lang={lang} usage={usageFor(name, lang)} shots={nativeShotsFor(name)} />
       <PagePager
         previous={neighbour(ordered[index - 1], dict.library.previous)}
         next={neighbour(ordered[index + 1], dict.library.next)}

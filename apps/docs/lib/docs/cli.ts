@@ -33,8 +33,8 @@ const en = {
     title: "Commands",
     head: ["Command", "What it does", "Writes files"],
     rows: [
-      ["`init`", "Seed, token stylesheet, CSS import and agent rules", "Yes"],
-      ["`add <name...>`", "Component source and its dependencies", "Yes, and runs the package manager"],
+      ["`init`", "Web setup, or tokens and the runtime for an iOS or Android app", "Yes"],
+      ["`add <name...>`", "Component source and its dependencies", "Yes. Web also runs the package manager"],
       ["`login [registry]`", "Signs in to a remote registry in the browser and saves its key", "The key file outside the app; adds the registry to `werewolf.json`"],
       ["`logout [namespace]`", "Removes a saved key and revokes it at the registry", "The key file only"],
       ["`theme`", "Changes seed choices and regenerates the stylesheet", "Seed and stylesheet"],
@@ -60,7 +60,7 @@ const en = {
       id: "init",
       name: "init",
       text: "Sets up an app once. Creates `werewolf.json` and the seed only if they are missing, writes the token stylesheet, adds one import after your Tailwind import, and installs the agent rules. A repeat run with no changes writes nothing.",
-      code: "npx werewolf-ui init\nnpx werewolf-ui init --cwd ./apps/web --package-manager pnpm\nnpx werewolf-ui init --agent claude,copilot",
+      code: "npx werewolf-ui init\nnpx werewolf-ui init --cwd ./apps/web --package-manager pnpm\nnpx werewolf-ui init --agent claude,copilot\nnpx werewolf-ui init --platform ios\nnpx werewolf-ui init --platform android --module app\nnpx werewolf-ui init --platform ios --project App.xcodeproj",
       options: [
         ["`--css`", "The app stylesheet that imports Tailwind"],
         ["`--seed`", "Seed path. Default `tokens/seed.json`"],
@@ -68,13 +68,16 @@ const en = {
         ["`--package-manager`", "`npm`, `pnpm`, `yarn` or `bun`, when there is no lockfile or they disagree"],
         ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` or `all`, as a comma list"],
         ["`--color-mode`", "`light`, `dark` or `system` on `:root`. Both modes are always installed. Default: the mode your app shows today, else `light`."],
+        ["`--platform`", "`web` (default), `ios`, or `android`. `ios` and `android` write the project config, the seed when it is absent, the token files and the runtime. They do not run a package manager."],
+        ["`--project`", "One Xcode project when the directory contains several."],
+        ["`--module`", "One Gradle module, including a library module or a multi-module root."],
       ],
     },
     {
       id: "add",
       name: "add",
       text: "Requires init. Resolves registry dependencies, installs missing npm packages first, maps imports to your aliases, then writes the files. Identical files are skipped; a differing file conflicts until you pass its path to `--overwrite`. A name `@<namespace>/<item>` installs from a remote registry listed under `registries` in `werewolf.json`, or saved by `login`; bare names and `@werewolf/<item>` use the catalog packed into the CLI. An https URL to a registry item JSON installs that item: it is sent no keys, and redirects are refused.",
-      code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page",
+      code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page\nnpx werewolf-ui add button --platform ios\nnpx werewolf-ui add button --platform android",
     },
     {
       id: "login",
@@ -158,6 +161,12 @@ const en = {
     title: "Diagnostic codes",
     text: "Messages are in English and may change; codes are stable. [Troubleshooting](/docs/troubleshooting) explains the common ones.",
   },
+  native: {
+    title: "Native apps",
+    lead: "`--platform ios` or `--platform android` on `init` writes `werewolf.json`, the seed when it is absent, the token files and the runtime. It does not run a package manager. `--project` selects one Xcode project. `--module` selects one Gradle module. `add <name> --platform ios` writes the Swift file. `add <name> --platform android` writes the Kotlin file and rewrites the package.",
+    code: "npx werewolf-ui init --platform ios\nnpx werewolf-ui init --platform android --module app\nnpx werewolf-ui init --platform ios --project App.xcodeproj\nnpx werewolf-ui add button --platform ios\nnpx werewolf-ui add button --platform android",
+    note: "A component with no native status returns `WW_NATIVE_UNSUPPORTED`. A remote name or an item URL with `--platform` is rejected. iOS files go in `Sources/Generated`. Android files go in `src/main/kotlin/<package>`. [Installation](/docs/installation) lists the directories, the package and the font notice.",
+  },
 }
 
 const vi: typeof en = {
@@ -168,8 +177,8 @@ const vi: typeof en = {
     title: "Các lệnh",
     head: ["Lệnh", "Làm gì", "Ghi file"],
     rows: [
-      ["`init`", "Seed, stylesheet token, CSS import và luật cho agent", "Có"],
-      ["`add <name...>`", "Mã nguồn component và dependency", "Có, và chạy package manager"],
+      ["`init`", "Thiết lập web, hoặc token và runtime cho app iOS và Android", "Có"],
+      ["`add <name...>`", "Mã nguồn component và dependency", "Có. Bản web còn chạy package manager"],
       ["`login [registry]`", "Đăng nhập registry riêng trên trình duyệt và lưu khóa", "File khóa ngoài app; thêm registry vào `werewolf.json`"],
       ["`logout [namespace]`", "Xóa khóa đã lưu và thu hồi nó ở registry", "Chỉ file khóa"],
       ["`theme`", "Đổi lựa chọn trong seed và tạo lại stylesheet", "Seed và stylesheet"],
@@ -195,7 +204,7 @@ const vi: typeof en = {
       id: "init",
       name: "init",
       text: "Thiết lập app một lần. Chỉ tạo `werewolf.json` và seed nếu chưa có, ghi stylesheet token, thêm một dòng import sau import Tailwind, và cài luật cho agent. Chạy lại khi không có gì đổi thì không ghi gì.",
-      code: "npx werewolf-ui init\nnpx werewolf-ui init --cwd ./apps/web --package-manager pnpm\nnpx werewolf-ui init --agent claude,copilot",
+      code: "npx werewolf-ui init\nnpx werewolf-ui init --cwd ./apps/web --package-manager pnpm\nnpx werewolf-ui init --agent claude,copilot\nnpx werewolf-ui init --platform ios\nnpx werewolf-ui init --platform android --module app\nnpx werewolf-ui init --platform ios --project App.xcodeproj",
       options: [
         ["`--css`", "Stylesheet của app có import Tailwind"],
         ["`--seed`", "Đường dẫn seed. Mặc định `tokens/seed.json`"],
@@ -203,13 +212,16 @@ const vi: typeof en = {
         ["`--package-manager`", "`npm`, `pnpm`, `yarn` hoặc `bun`, khi không có lockfile hoặc thông tin không khớp"],
         ["`--agent`", "`claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` hoặc `all`, phân cách bằng dấu phẩy"],
         ["`--color-mode`", "`light`, `dark` hoặc `system` trên `:root`. Luôn cài cả hai chế độ. Mặc định: chế độ app đang hiển thị, nếu không có thì `light`."],
+        ["`--platform`", "`web` (mặc định), `ios` hoặc `android`. `ios` và `android` ghi cấu hình dự án, seed khi chưa có, file token và runtime. Hai giá trị này không chạy package manager."],
+        ["`--project`", "Một project Xcode khi thư mục có nhiều project."],
+        ["`--module`", "Một module Gradle, kể cả module thư viện hoặc root nhiều module."],
       ],
     },
     {
       id: "add",
       name: "add",
       text: "Cần init trước. Giải quyết dependency trong registry, cài package npm còn thiếu trước, ánh xạ import theo alias, rồi mới ghi file. File giống hệt được bỏ qua; file khác nội dung báo xung đột cho tới khi bạn truyền đường dẫn của nó vào `--overwrite`. Tên dạng `@<namespace>/<item>` cài từ registry riêng khai báo trong `registries` của `werewolf.json`, hoặc đã lưu qua `login`; tên không có namespace và `@werewolf/<item>` dùng catalog đóng gói trong CLI. Một URL https tới file JSON của registry item sẽ cài item đó: CLI không gửi key nào, và từ chối chuyển hướng.",
-      code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page",
+      code: "npx werewolf-ui add button input dialog\nnpx werewolf-ui add button --overwrite src/components/ui/button.tsx\nnpx werewolf-ui add @acme/settings-page\nnpx werewolf-ui add button --platform ios\nnpx werewolf-ui add button --platform android",
     },
     {
       id: "login",
@@ -293,6 +305,12 @@ const vi: typeof en = {
     title: "Mã chẩn đoán",
     text: "Thông báo bằng tiếng Anh và có thể đổi; mã thì cố định. Trang [Xử lý sự cố](/docs/troubleshooting) giải thích các mã hay gặp.",
   },
+  native: {
+    title: "App iOS và Android",
+    lead: "`--platform ios` hoặc `--platform android` trên `init` ghi `werewolf.json`, seed khi chưa có, file token và runtime. Lệnh không chạy package manager. `--project` chọn một project Xcode. `--module` chọn một module Gradle. `add <name> --platform ios` ghi file Swift. `add <name> --platform android` ghi file Kotlin và đổi package.",
+    code: "npx werewolf-ui init --platform ios\nnpx werewolf-ui init --platform android --module app\nnpx werewolf-ui init --platform ios --project App.xcodeproj\nnpx werewolf-ui add button --platform ios\nnpx werewolf-ui add button --platform android",
+    note: "Component không có trạng thái native trả về `WW_NATIVE_UNSUPPORTED`. Tên registry từ xa hoặc URL item kèm `--platform` bị từ chối. File iOS nằm trong `Sources/Generated`. File Android nằm trong `src/main/kotlin/<package>`. [Cài đặt](/docs/installation) liệt kê thư mục, package và thông báo font.",
+  },
 }
 
 const copy: Translated<typeof en> = { en, vi }
@@ -315,6 +333,11 @@ export function cliDoc(lang: Lang, codes = diagnosticTable()): Doc {
     intro: c.intro,
     sections: [
       { id: "commands", title: c.overview.title, blocks: [{ type: "table", head: c.overview.head, rows: c.overview.rows }], sections: commands },
+      { id: "native", title: c.native.title, blocks: [
+        { type: "p", text: c.native.lead },
+        { type: "code", lang: "bash", code: c.native.code },
+        { type: "p", text: c.native.note },
+      ] },
       { id: "global-options", title: c.global.title, blocks: [{ type: "list", items: c.global.items }] },
       { id: "exit-codes", title: c.exit.title, blocks: [{ type: "table", head: c.exit.head, rows: c.exit.rows }] },
       { id: "conflicts", title: c.conflicts.title, blocks: [{ type: "list", items: c.conflicts.items }] },

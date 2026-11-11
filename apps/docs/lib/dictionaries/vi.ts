@@ -348,6 +348,22 @@ export const vi: Dictionary = {
     copy: "Copy",
     copied: "Đã copy",
     onlyOn: "Chỉ trên {platforms}.",
+    platform: "Nền tảng",
+    platformName: { web: "Web", ios: "iOS", android: "Android" },
+    platformProse: { web: "web", ios: "iOS", android: "Android" },
+    nativeStatus: { draft: "nháp", pilot: "thử nghiệm", stable: "ổn định", deprecated: "ngừng dùng" },
+    nativeBadge: "{platform} {status}",
+    nativeLine: "Native: {status}.",
+    deferredProp: "Chưa tạo cho {platforms}.",
+    deferredValues: "Chưa tạo trên {platforms}: {values}.",
+    deferredComponents: "Chưa tạo: {components}.",
+    installNoteNative:
+      "Chạy `npx werewolf-ui init --platform {platform}` một lần trong app trước khi thêm component. Xem [Cài đặt](/docs/installation).",
+    installNoteNativeBoth:
+      "Với iOS và Android, chạy `npx werewolf-ui init --platform ios` hoặc `npx werewolf-ui init --platform android` một lần, rồi thêm bằng `--platform`. Xem [Cài đặt](/docs/installation).",
+    nativeShot: "{title} trên {platform}, {theme}.",
+    themeName: { dark: "tối", light: "sáng" },
+    nativeExamplesTitle: "Native",
     dependencies: {
       label: "Phụ thuộc",
       npm: "npm: {direct} trực tiếp, {total} tổng",

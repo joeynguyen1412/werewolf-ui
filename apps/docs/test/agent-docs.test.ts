@@ -12,6 +12,7 @@ import { LLMS_DOCS, LLMS_OPENING, docFor, llmsTxt, markdownFor, markdownPath, pa
 import { locales } from "@/lib/i18n"
 import { components, firstSentence } from "@/lib/nav"
 import { pageMetadata, sitePaths } from "@/lib/seo"
+import { nativeStatusText } from "@/lib/native-page"
 import { SPECS } from "@/lib/specs"
 import { repoRoot } from "./helpers/tokens"
 
@@ -60,8 +61,11 @@ describe("/llms.txt", () => {
     const parts = lines.slice(lines.indexOf("## Components") + 2).filter(Boolean)
     expect(parts).toHaveLength(components.length)
     for (const c of components) {
+      const spec = SPECS[c.name]
+      const status = spec ? nativeStatusText(spec, "en") : ""
+      const native = status ? ` ${status}` : ""
       const deps = dependencySummary(dependencyCountFor(c.name))
-      expect(parts).toContain(`- [${c.title}](${SITE}/components/${c.name}.md): ${firstSentence(c.description)} ${deps}`)
+      expect(parts).toContain(`- [${c.title}](${SITE}/components/${c.name}.md): ${firstSentence(c.description)} ${deps}${native}`)
     }
   })
 
