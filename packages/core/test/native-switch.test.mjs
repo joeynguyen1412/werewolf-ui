@@ -66,7 +66,7 @@ test('swift: toggle has a binding form, a checked form and an uncontrolled form'
   assert.match(content, /\.werewolfHitArea\(\)/);
   assert.match(content, /layoutDirection == \.rightToLeft \? -\$1 : \$1/);
   assert.match(content, /motion\.animation\(easing, duration: \$0\)/);
-  assert.doesNotMatch(content, /androidx|Material/);
+  assert.deepEqual(content.match(/^import .+$/gm), ['import SwiftUI']);
 });
 
 test('kotlin: toggle is controlled or remembered, and the thumb slides with reduce motion', () => {
