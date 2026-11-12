@@ -14,9 +14,14 @@ const ids = (spec: ComponentSpec) => sectionsFor(spec).map((s) => s.id)
 test("button has every section, variants nested by prop, examples nested by title", () => {
   const spec = read("button")
   const sections = sectionsFor(spec)
-  expect(sections.map((s) => s.id)).toEqual(["preview", "usage", "variants", "examples", "guidelines", "props", "anatomy", "a11y", "install"])
+  expect(sections.map((s) => s.id)).toEqual(["preview", "usage", "support", "variants", "examples", "guidelines", "props", "anatomy", "a11y", "install"])
   expect(sections.find((s) => s.id === "variants")!.children!.map((c) => c.id)).toEqual(["variants-variant", "variants-size"])
   expect(sections.find((s) => s.id === "examples")!.children!.map((c) => c.id)).toEqual(spec.examples.map((e) => exampleId(e.title)))
+})
+
+test("Platform support appears only for components with native support", () => {
+  expect(ids(read("switch"))).toContain("support")
+  expect(ids(read("tabs"))).not.toContain("support")
 })
 
 test("a component without visual enums has no variants section", () => {

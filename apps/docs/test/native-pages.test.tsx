@@ -9,6 +9,9 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
 import { nativeShotsFromNames } from "@/lib/native-shots"
 import { SPECS } from "@/lib/specs"
+import { getDictionary } from "@/lib/dictionaries"
+import { navFor } from "@/lib/nav"
+import { withNativeLabels } from "@/lib/native-nav"
 import { repoRoot } from "./helpers/tokens"
 
 (
@@ -25,22 +28,26 @@ function row(html: string, prop: string) {
   return html.slice(start, html.indexOf("</tr>", start))
 }
 
-describe("platform switch", () => {
-  test("a component with native status offers Web, iOS and Android", () => {
+describe("platform bar", () => {
+  test("a component with native status has a bar with Web, iOS and Android, the framework and the status", () => {
     const html = markup("button")
+    expect(html).toContain('data-slot="platform-bar"')
     expect(html).toContain('data-slot="platform-switch"')
     expect(html).toContain('aria-label="Platform"')
     expect(html).toContain(">Web<")
     expect(html).toContain(">iOS<")
     expect(html).toContain(">Android<")
-    expect(html).toContain("iOS pilot")
-    expect(html).toContain("Android pilot")
+    expect(html).toContain("React")
+    expect(html).toContain("Web draft")
+    expect(html).not.toContain("iOS pilot")
+    expect(html).not.toContain('data-slot="platform-coverage"')
   })
 
-  test("a component without native status has no switch and no native badge", () => {
+  test("a component without native status has no bar, no support section and no native badge", () => {
     const html = markup("card")
+    expect(html).not.toContain('data-slot="platform-bar"')
     expect(html).not.toContain('data-slot="platform-switch"')
-    expect(html).not.toContain("iOS pilot")
+    expect(html).not.toContain('id="support"')
     expect(html).not.toContain("--platform")
   })
 
@@ -50,8 +57,8 @@ describe("platform switch", () => {
     expect(html).toContain(">Web<")
     expect(html).toContain(">iOS<")
     expect(html).toContain(">Android<")
-    expect(html).toContain("iOS thử nghiệm")
-    expect(html).toContain("Android thử nghiệm")
+    expect(html).toContain('id="support"')
+    expect(html).toContain("Hỗ trợ nền tảng")
   })
 })
 
@@ -84,59 +91,98 @@ describe("native usage and install", () => {
     })
     const click = async (label: string) => {
       const button = [
-        ...host.querySelectorAll('[data-slot="platform-switch"] button'),
+        ...host.querySelectorAll('[data-slot="platform-switch"] [role="tab"]'),
       ].find((node) => node.textContent === label)
       expect(button, label).toBeTruthy()
       await act(async () => {
-        button!.dispatchEvent(new MouseEvent("click", { bubbles: true }))
+        button!.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }))
       })
     }
     return { host, click }
   }
 
-  test("web keeps the written usage and the web install command", async () => {
+  const section = (host: HTMLElement, id: string) => host.querySelector(`section[aria-labelledby="${id}"]`)!
+
+  test("web keeps the written usage, no native code and the web install command", async () => {
     const { host } = await open("button")
-    const usage = host.querySelector('section[aria-labelledby="usage"]')
-    const install = host.querySelector('section[aria-labelledby="install"]')
-    expect(usage?.textContent).toContain("When to use")
-    expect(usage?.textContent).not.toContain("WerewolfButton(")
-    expect(install?.textContent).toContain("npx werewolf-ui add button")
-    expect(install?.textContent).not.toContain("--platform")
+    expect(section(host, "usage").textContent).toContain("When to use")
+    expect(host.textContent).not.toContain("WerewolfButton(")
+    expect(section(host, "install").textContent).toContain("npx werewolf-ui add button")
+    expect(section(host, "install").textContent).not.toContain("--platform")
+    expect(host.querySelector('[data-slot="platform-coverage"]')).toBeNull()
+    expect(host.querySelector('[data-slot="native-preview"]')).toBeNull()
   })
 
-  test("iOS usage shows the Swift examples and the ios install command", async () => {
+  test("iOS shows dark and light frames, the size, the Swift code, the coverage and two install steps", async () => {
     const { host, click } = await open("button")
     await click("iOS")
-    const usage = host.querySelector('section[aria-labelledby="usage"]')
-    const install = host.querySelector('section[aria-labelledby="install"]')
-    expect(usage?.textContent).toContain("WerewolfButton(action: { save() })")
-    expect(usage?.textContent).not.toContain("WerewolfButton(onPress")
-    expect(install?.textContent).toContain(
-      "npx werewolf-ui add button --platform ios",
-    )
-    expect(install?.textContent).toContain(
-      "npx werewolf-ui init --platform ios",
-    )
+    const preview = section(host, "preview")
+    expect(preview.querySelectorAll("[data-theme-frame]")).toHaveLength(2)
+    expect(preview.textContent).toContain("Dark")
+    expect(preview.textContent).toContain("Light")
+    expect(preview.querySelector('[data-slot="native-size"]')?.textContent).toBe("md · 36 pt tall · 44 pt hit area")
+    expect(preview.textContent).toContain("Swift")
+    expect(preview.textContent).toContain("WerewolfButton(action: { save() })")
+    expect(preview.textContent).not.toContain("WerewolfButton(onClick")
+    expect(host.querySelector('[data-slot="platform-framework"]')?.textContent).toBe("SwiftUI")
+    expect(host.querySelector('[data-slot="platform-bar"]')?.textContent).toContain("iOS pilot")
+    const coverage = host.querySelector('[data-slot="platform-coverage"]')!
+    expect(coverage.textContent).toMatch(/^\d+ of \d+ web props, \d+ of \d+ variants\./)
+    expect(coverage.querySelector("a")?.getAttribute("href")).toBe("#support")
+    const install = section(host, "install")
+    expect(install.querySelectorAll("ol > li")).toHaveLength(2)
+    expect(install.textContent).toContain("npx werewolf-ui init --platform ios")
+    expect(install.textContent).toContain("npx werewolf-ui add button --platform ios")
   })
 
-  test("Android usage shows the Kotlin examples and the android install command", async () => {
+  test("Android shows Kotlin, dp and the android install steps in Vietnamese", async () => {
     const { host, click } = await open("badge", "vi")
     await click("Android")
-    const usage = host.querySelector('section[aria-labelledby="usage"]')
-    const install = host.querySelector('section[aria-labelledby="install"]')
-    expect(usage?.textContent).toContain(
-      "WerewolfBadge(variant = WerewolfBadgeVariant.Success, dot = true)",
-    )
-    expect(usage?.textContent).not.toContain("WerewolfBadge(variant: .success")
-    expect(install?.textContent).toContain(
-      "npx werewolf-ui add badge --platform android",
-    )
-    expect(install?.textContent).toContain(
-      "npx werewolf-ui init --platform android",
-    )
+    const preview = section(host, "preview")
+    expect(preview.textContent).toContain("Kotlin")
+    expect(preview.textContent).toContain("WerewolfBadge(")
+    expect(preview.textContent).not.toContain("WerewolfBadge(variant: .success")
+    expect(host.querySelector('[data-slot="platform-framework"]')?.textContent).toBe("Jetpack Compose")
+    const install = section(host, "install")
+    expect(install.textContent).toContain("npx werewolf-ui init --platform android")
+    expect(install.textContent).toContain("npx werewolf-ui add badge --platform android")
   })
 
-  test("a supplied screenshot renders only on its platform", async () => {
+  test("the props panel lists what differs on the platform, each group with a word label", async () => {
+    const { host, click } = await open("button")
+    await click("iOS")
+    const differences = host.querySelector('[data-slot="platform-differences"]')!
+    expect(differences.textContent).toContain("Different on iOS")
+    expect(differences.querySelector('[data-difference="native"]')?.textContent).toContain("Native only")
+    expect(differences.querySelector('[data-difference="native"]')?.textContent).toContain("onPress")
+    expect(differences.querySelector('[data-difference="web"]')?.textContent).toContain("Web only")
+    expect(differences.querySelector('[data-difference="web"]')?.textContent).toContain("asChild")
+    const deferred = differences.querySelector('[data-difference="deferred"]')!
+    expect(deferred.textContent).toContain("Deferred")
+    expect(deferred.textContent).toContain("variant: glossy")
+  })
+
+  test("examples show the platform code by title and say so when an example has none", async () => {
+    const { host, click } = await open("button")
+    await click("Android")
+    const examples = section(host, "examples")
+    expect(examples.textContent).toContain("WerewolfButton(onClick = { save() })")
+    expect(examples.textContent).not.toContain("WerewolfButton(action:")
+    expect(examples.textContent).toContain("No Android code for this example. The web code is shown.")
+  })
+
+  test("accessibility adds the platform rows and keeps the keyboard table and notes", async () => {
+    const { host, click } = await open("button")
+    await click("iOS")
+    const native = host.querySelector('[data-slot="native-a11y"]')!
+    expect(native.textContent).toContain("iOS accessibility")
+    expect(native.textContent).toContain("isButton")
+    await click("Android")
+    expect(host.querySelector('[data-slot="native-a11y"]')?.textContent).toContain("Button")
+    expect(section(host, "a11y").textContent).toContain("Keys")
+  })
+
+  test("a supplied screenshot replaces the web render in its frame, only on its platform", async () => {
     const shots = [
       {
         platform: "ios" as const,
@@ -150,8 +196,60 @@ describe("native usage and install", () => {
     const image = host.querySelector("img")
     expect(image?.getAttribute("src")).toBe("/native/button-ios-dark.png")
     expect(image?.getAttribute("alt")).toBe("Button on iOS, dark.")
+    expect(host.querySelectorAll('[data-theme-frame="light"] button').length).toBeGreaterThan(0)
     await click("Android")
     expect(host.querySelector("img")).toBeNull()
+  })
+})
+
+describe("platform support section", () => {
+  test("one row per prop and indented rows for deferred values, with Yes, Deferred and No", () => {
+    const html = markup("button")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(rowOf("onPress")).toContain("|No|Yes|Yes|")
+    expect(rowOf("asChild")).toContain("|Yes|No|No|")
+    expect(rowOf("variant:glossy")).toContain("glossy|Yes|Deferred|Deferred|")
+    expect(rowOf("disabled")).toContain("|Yes|Yes|Yes|")
+    for (const col of ["Name", "Web", "iOS", "Android", "Note"]) expect(table).toContain(`>${col}<`)
+    expect(html).toContain("overflow-x-auto")
+  })
+
+  test("the selected platform's column is highlighted", async () => {
+    const root = document.createElement("div")
+    document.body.appendChild(root)
+    const r = createRoot(root)
+    await act(async () => r.render(<ComponentDoc spec={SPECS.switch} lang="en" />))
+    expect(root.querySelector('td.bg-accent-muted')).toBeNull()
+    const tab = [...root.querySelectorAll('[data-slot="platform-switch"] [role="tab"]')].find((n) => n.textContent === "Android")!
+    await act(async () => {
+      tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }))
+    })
+    const lit = [...root.querySelectorAll("td.bg-accent-muted, th.bg-accent-muted")]
+    expect(lit.length).toBeGreaterThan(1)
+    expect(lit.every((cell) => cell.getAttribute("data-platform") === "android")).toBe(true)
+    r.unmount()
+    root.remove()
+  })
+})
+
+describe("do and don't cards", () => {
+  test("use the soft status fill with no colored outline, on native and non-native pages", () => {
+    for (const name of ["button", "tabs"]) {
+      const html = markup(name)
+      const section = html.slice(html.indexOf('aria-labelledby="guidelines"'))
+      expect(section, name).toContain('data-kind="do"')
+      expect(section, name).toContain("bg-background-success")
+      expect(section, name).toContain("bg-background-danger")
+      expect(section, name).toContain("text-text-success")
+      expect(section, name).toContain("text-text-danger")
+      expect(section, name).not.toContain("border-border-success")
+      expect(section, name).not.toContain("border-border-danger")
+    }
   })
 })
 
@@ -208,5 +306,17 @@ describe("native screenshots", () => {
         : [],
     ).toEqual([])
     expect(markup("button")).not.toContain("/native/")
+  })
+})
+
+describe("components sidebar", () => {
+  test("only components with native support carry the Native label, in both languages", () => {
+    for (const lang of ["en", "vi"] as const) {
+      const dict = getDictionary(lang)
+      const items = withNativeLabels(navFor(lang, dict, "components"), lang, dict.componentDoc.nativeLabel).flatMap((g) => g.items)
+      const labelled = items.filter((i) => i.trailing).map((i) => i.href.split("/").pop())
+      expect(labelled.sort()).toEqual(["badge", "button", "input", "label", "switch"])
+      expect(items.find((i) => i.href.endsWith("/tabs"))?.trailing).toBeUndefined()
+    }
   })
 })
