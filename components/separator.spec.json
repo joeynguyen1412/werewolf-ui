@@ -77,6 +77,59 @@
       }
     }
   },
+  "structure": {
+    "root": {
+      "part": "wrapper",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "root",
+          "kind": "divider"
+        },
+        {
+          "part": "label",
+          "kind": "text",
+          "slot": "label",
+          "when": "label"
+        },
+        {
+          "part": "line",
+          "kind": "divider",
+          "when": "label"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "draft",
+      "android": "draft"
+    },
+    "deferred": {
+      "props": [
+        "decorative"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Between sections",
+        "swift": "WerewolfSeparator()",
+        "kotlin": "WerewolfSeparator()"
+      },
+      {
+        "title": "In a row",
+        "swift": "HStack { Text(\"Docs\"); WerewolfSeparator(orientation: .vertical); Text(\"Changelog\") }",
+        "kotlin": "Row { Text(\"Docs\"); WerewolfSeparator(orientation = WerewolfSeparatorOrientation.Vertical); Text(\"Changelog\") }"
+      },
+      {
+        "title": "With a label",
+        "swift": "WerewolfSeparator(label: Text(\"or\"))",
+        "kotlin": "WerewolfSeparator(label = { Text(\"or\") })"
+      }
+    ]
+  },
   "guidelines": {
     "do": [
       "Use spacing first; add a separator when spacing alone doesn't show where one group ends.",

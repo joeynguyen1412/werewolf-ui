@@ -3,6 +3,9 @@ package dev.werewolfui.gallery
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -25,6 +28,8 @@ import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfInput
 import dev.werewolfui.WerewolfInputSize
 import dev.werewolfui.WerewolfLabel
+import dev.werewolfui.WerewolfSeparator
+import dev.werewolfui.WerewolfSeparatorOrientation
 import dev.werewolfui.WerewolfSwitch
 import dev.werewolfui.WerewolfSwitchSize
 import dev.werewolfui.runtime.LocalWerewolf
@@ -55,6 +60,7 @@ private fun GalleryPage(title: String) {
         SwitchGallery()
         InputGallery()
         LabelGallery()
+        SeparatorGallery()
     }
 }
 
@@ -195,5 +201,24 @@ private fun LabelGallery() {
         GalleryHeading("Label")
         WerewolfLabel { WerewolfText("Project name") }
         WerewolfLabel(required = true) { WerewolfText("Workspace name") }
+    }
+}
+
+// werewolf:gallery=separator
+@Composable
+private fun SeparatorGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Separator")
+        WerewolfSeparator()
+        Row(
+            modifier = Modifier.height(IntrinsicSize.Min),
+            horizontalArrangement = Arrangement.spacedBy(theme.spacingMd),
+        ) {
+            WerewolfText("Docs")
+            WerewolfSeparator(orientation = WerewolfSeparatorOrientation.Vertical)
+            WerewolfText("Changelog")
+        }
+        WerewolfSeparator(label = { WerewolfText("or") })
     }
 }

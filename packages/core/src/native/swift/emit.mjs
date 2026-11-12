@@ -10,6 +10,7 @@ const PROPERTIES = {
   'border-inline-end-width': 'CGFloat',
   'border-inline-start-width': 'CGFloat',
   'border-radius': 'CGFloat',
+  'border-top-width': 'CGFloat',
   'border-width': 'CGFloat',
   'box-shadow': '[WerewolfShadowLayer]',
   color: 'Color',
@@ -662,10 +663,24 @@ function groupCodes(model, part, property) {
   return group ? [...group.entries.values()] : [];
 }
 
+function dividerParts(ir) {
+  const names = new Set();
+  const visit = (node, isRoot) => {
+    if (!node) return;
+    const part = node.part ?? (isRoot ? 'root' : undefined);
+    if (node.kind === 'divider' && part) names.add(part);
+    for (const child of node.children ?? []) visit(child, false);
+  };
+  visit(ir.structure?.root, true);
+  return names;
+}
+
 function shapeParts(model) {
   const parts = new Map();
+  const dividers = dividerParts(model.ir);
   for (const group of model.groups) {
     if (model.field && group.part === 'root') continue;
+    if (dividers.has(group.part)) continue;
     if (['background-color', 'border-color', 'border-width', 'overlay', 'outline-color', 'ring-color'].includes(group.property)) {
       parts.set(group.part, true);
     }
@@ -806,6 +821,7 @@ function emitChild(writer, model, node, { leading = false, unwrapped = new Set()
   const next = new Set(unwrapped);
   const whenProp = node.when?.split('=')[0];
   if (whenProp && model.ir.props?.[whenProp]?.type === 'node') next.add(whenProp);
+  if (open && node.kind === 'divider' && open.startsWith('if let ')) open = `if ${whenProp} != nil {`;
   if (model.busy && leading && node.kind === 'slot') open = open ? joinCondition(open, `!${model.busy}`) : `if !${model.busy} {`;
   if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean') {
     const hidden = `!(iconOnly && ${model.busy})`;
@@ -824,6 +840,10 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     return;
   }
   const part = node.part ?? (isRoot ? 'root' : undefined);
+  if (node.kind === 'divider') {
+    emitDivider(writer, model, part);
+    return;
+  }
   const action = behaviorButton(model, node);
   if (action) {
     emitBehaviorButton(writer, model, part, action);
@@ -891,6 +911,19 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     default:
       throw unsupported(`${model.ir.name}: node kind ${node.kind} is not supported by the Swift emitter yet.`);
   }
+}
+
+function emitDivider(writer, model, part) {
+  if (!part || !has(model, part, 'border-color')) throw unsupported(`${model.ir.name}: a divider needs a border-color binding on its part.`);
+  const frame = [];
+  if (has(model, part, 'border-inline-start-width')) frame.push(`width: ${value(part, 'border-inline-start-width')}`);
+  if (has(model, part, 'border-top-width')) frame.push(`height: ${value(part, 'border-top-width')}`);
+  if (frame.length === 0) throw unsupported(`${model.ir.name}: a divider needs a border-top-width or border-inline-start-width binding on its part.`);
+  writer.line('Rectangle()');
+  writer.indent(() => {
+    writer.line(`.fill(${value(part, 'border-color')} ?? .clear)`);
+    writer.line(`.frame(${frame.join(', ')})`);
+  });
 }
 
 function emitCrossFade(writer, model, slot, modifiers) {

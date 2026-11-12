@@ -29,6 +29,7 @@ private struct GalleryPage: View {
             SwitchGallery()
             InputGallery()
             LabelGallery()
+            SeparatorGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -227,6 +228,25 @@ private struct LabelGallery: View {
             GalleryHeading("Label")
             WerewolfLabel { Text("Project name") }
             WerewolfLabel(required: true) { Text("Workspace name") }
+        }
+    }
+}
+
+// werewolf:gallery=separator
+private struct SeparatorGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Separator")
+            WerewolfSeparator()
+            HStack(spacing: theme.spacingMd) {
+                Text("Docs")
+                WerewolfSeparator(orientation: .vertical)
+                Text("Changelog")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            WerewolfSeparator(label: AnyView(Text("or")))
         }
     }
 }

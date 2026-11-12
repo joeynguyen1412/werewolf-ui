@@ -29,6 +29,7 @@ function irFor(spec) {
 const emitted = (spec) => emitSwift(irFor(spec), { version: VERSION });
 const input = manifest.items.find((item) => item.name === 'input').spec;
 const label = readJson('../../../components/label.spec.json');
+const separator = readJson('../../../components/separator.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -491,6 +492,30 @@ struct LabelUsage: View {
 
 test('label: the spec examples compile against the generated Label', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, label, LABEL_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const SEPARATOR_USAGE = `import SwiftUI
+
+struct SeparatorUsage: View {
+    var body: some View {
+        VStack {
+            WerewolfSeparator()
+            HStack {
+                Text("Docs")
+                WerewolfSeparator(orientation: .vertical)
+                Text("Changelog")
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            WerewolfSeparator(label: AnyView(Text("or")))
+        }
+    }
+}
+`;
+
+test('separator: the spec examples compile against the generated Separator', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, separator, SEPARATOR_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });
