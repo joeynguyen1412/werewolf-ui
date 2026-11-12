@@ -1,11 +1,13 @@
 // The sections a component page renders, in order. ComponentDoc renders exactly these and OnThisPage lists them,
 // so the outline can't drift from the page.
 import type { ComponentSpec } from "@/lib/spec"
+import { hasNative } from "@/lib/native-page"
 import { hasPreview, visualEnums } from "@/lib/previews"
 
 export const SECTION_TITLES = {
   preview: "Preview",
   usage: "Usage",
+  support: "Platform support",
   variants: "Variants",
   examples: "Examples",
   guidelines: "Do and don't",
@@ -30,6 +32,7 @@ export function sectionsFor(spec: ComponentSpec, titles: Record<SectionId, strin
   const shown: Record<SectionId, boolean> = {
     preview: hasPreview(spec.name),
     usage: true,
+    support: hasNative(spec),
     variants: enums.length > 0,
     examples: spec.examples.length > 0,
     guidelines: rules > 0,

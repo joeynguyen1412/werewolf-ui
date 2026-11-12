@@ -5,6 +5,7 @@ import { PrefsRow } from "@/components/prefs-row"
 import { getDictionary } from "@/lib/dictionaries"
 import { localePath, type Lang } from "@/lib/i18n"
 import { navFor } from "@/lib/nav"
+import { withNativeLabels } from "@/lib/native-nav"
 
 // The components library in the docs shell (Joey, 2026-11-03): the sidebar names every group, with its icon, and every
 // component inside it. The index shows the cards straight on the canvas; a component page is one panel like a docs
@@ -15,7 +16,7 @@ export default async function ComponentsLayout({ children, params }: { children:
   const index = localePath(lang, "/components")
   return (
     <DocsShell
-      nav={navFor(lang, dict, "components")}
+      nav={withNativeLabels(navFor(lang, dict, "components"), lang, dict.componentDoc.nativeLabel)}
       label={dict.library.groupsNav}
       menuLabel={dict.library.menu}
       sheetTitle={dict.header.components}

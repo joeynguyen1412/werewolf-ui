@@ -119,10 +119,15 @@ function DocsSidebar({
     setOpened(current)
     if (current && !open.includes(current)) setOpen([...open, current])
   }
-  const link = (item: { title: string; href: string }, icon?: React.ReactNode) => (
+  const link = (item: { title: string; href: string; trailing?: string }, icon?: React.ReactNode) => (
     <SidebarItem key={item.href} asChild active={isActive(item.href, pathname)} leadingIcon={icon}>
       <Link href={item.href} prefetch>
         {item.title}
+        {item.trailing && (
+          <span data-slot="nav-trailing" className="ms-auto ps-sm text-xs text-text-secondary">
+            {item.trailing}
+          </span>
+        )}
         <LinkPending href={item.href} />
       </Link>
     </SidebarItem>

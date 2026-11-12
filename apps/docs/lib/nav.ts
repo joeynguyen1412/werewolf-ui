@@ -2,7 +2,7 @@ import registry from "../../../registry.json"
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, type Lang } from "@/lib/i18n"
 
-export type NavItem = { title: string; href: string }
+export type NavItem = { title: string; href: string; /** A small word after the title ("Native"). */ trailing?: string }
 export type NavGroup = { label: string; items: NavItem[]; group?: ComponentGroup }
 
 type RegistryItem = {

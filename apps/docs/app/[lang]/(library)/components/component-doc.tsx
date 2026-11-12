@@ -10,7 +10,6 @@ import { Input } from "@/registry/werewolf/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
-import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
 import { exampleId, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
@@ -41,12 +40,23 @@ import { installCommand } from "@/lib/docs/release"
 import { previewLabels } from "@/lib/dictionaries/preview-labels"
 import type { Lang } from "@/lib/i18n"
 import {
+  CODE_LANGUAGE,
+  FRAMEWORK,
+  defaultNativeCode,
   deferredComponentNote,
-  exampleCode,
+  nativeCoverage,
+  nativeExampleFor,
+  nativeInitCommand,
   nativeInstallCommand,
   nativePlatforms,
+  platformDifferences,
   propNotes,
+  sizeCaption,
+  supportRows,
+  touchFrameStyle,
   type DocsPlatform,
+  type NativePlatform,
+  type SupportCell,
 } from "@/lib/native-page"
 import type { NativeShot } from "@/lib/native-shots"
 import { OnThisPage } from "@/components/on-this-page"
@@ -100,41 +110,13 @@ export function ComponentDoc({
             <div className="flex min-w-0 flex-col gap-md">
               <p className="text-body text-text-secondary">{spec.description}</p>
               <DependencyBadges name={spec.name} />
-              {platforms.length > 0 && (
-                <div className="flex flex-wrap items-center gap-sm">
-                  <ToggleGroup
-                    type="single"
-                    size="sm"
-                    variant="outline"
-                    value={platform}
-                    onValueChange={(value) => {
-                      if (value === "web" || value === "ios" || value === "android") setPlatform(value)
-                    }}
-                    aria-label={t.platform}
-                    data-slot="platform-switch"
-                  >
-                    <ToggleGroupItem value="web">{t.platformName.web}</ToggleGroupItem>
-                    {platforms.map((id) => (
-                      <ToggleGroupItem key={id} value={id}>
-                        {t.platformName[id]}
-                      </ToggleGroupItem>
-                    ))}
-                  </ToggleGroup>
-                  {platforms.map((id) => (
-                    <Badge key={id} variant="outline">
-                      {format(t.nativeBadge, {
-                        platform: t.platformName[id],
-                        status: t.nativeStatus[spec.native!.status![id]!],
-                      })}
-                    </Badge>
-                  ))}
-                </div>
-              )}
+              {platforms.length > 0 && <PlatformBar spec={spec} platforms={platforms} platform={platform} onChange={setPlatform} />}
             </div>
           </header>
 
-          {shown.has("preview") && <PreviewSection spec={spec} />}
-          {shown.has("usage") && <UsageSection spec={spec} shots={shots} />}
+          {shown.has("preview") && <PreviewSection spec={spec} shots={shots} />}
+          {shown.has("usage") && <UsageSection />}
+          {shown.has("support") && <SupportSection spec={spec} />}
           {shown.has("variants") && <VariantsSection spec={spec} />}
           {shown.has("examples") && <ExamplesSection spec={spec} />}
           {shown.has("guidelines") && <GuidelinesSection spec={spec} />}
@@ -177,47 +159,15 @@ function ListBlock({ title, items }: { title: string; items: string[] }) {
   )
 }
 
-function UsageSection({ spec, shots }: { spec: ComponentSpec; shots: NativeShot[] }) {
+function UsageSection() {
   const t = useText()
-  const platform = React.useContext(DocPlatform)
   const { when, whenNot } = React.useContext(DocUsage) ?? { when: [], whenNot: [] }
-  const examples =
-    platform === "web"
-      ? []
-      : (spec.native?.examples ?? []).flatMap((example, index) => {
-          const code = exampleCode(example, platform)
-          return code ? [{ key: example.title + "-" + index, title: example.title, code }] : []
-        })
-  const images = platform === "web" ? [] : shots.filter((shot) => shot.platform === platform)
   return (
     <Section id="usage">
       <div className="grid gap-xl md:grid-cols-2">
         <ListBlock title={t.whenToUse} items={when} />
         <ListBlock title={t.whenNotToUse} items={whenNot} />
       </div>
-      {images.map((shot) => (
-        <Image
-          key={shot.src}
-          src={shot.src}
-          alt={format(t.nativeShot, {
-            title: spec.title,
-            platform: t.platformName[shot.platform],
-            theme: t.themeName[shot.theme],
-          })}
-          className="h-auto w-full border border-border [&_[data-slot=image-full]]:h-auto [&_[data-slot=image-full]]:w-full [&_[data-slot=image-full]]:object-contain"
-        />
-      ))}
-      {examples.map((example) => (
-        <div key={example.key} className="flex flex-col gap-sm">
-          <h3 className="text-sm font-medium text-text-primary">{example.title}</h3>
-          <SharedCodeBlock
-            code={example.code}
-            lang="text"
-            aria-label={example.title}
-            labels={{ copy: t.copy, copied: t.copied }}
-          />
-        </div>
-      ))}
     </Section>
   )
 }
@@ -301,7 +251,7 @@ const demoPanelClassName = "col-start-1 row-start-1 flex flex-col data-[state=in
  * A demo and its code as the two tabs of one cell. Copy sits on the tab row, outside the panels, so it shows on both
  * tabs and stays the cell's only copy button. The tab list is named by the heading above the cell.
  */
-function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: string; children: React.ReactNode }) {
+function DemoCell({ code, codeLang = "tsx", labelledBy, children }: { code: string; codeLang?: string; labelledBy: string; children: React.ReactNode }) {
   const t = useText()
   return (
     <Tabs defaultValue="preview" className="gap-0 overflow-hidden rounded-container border border-border bg-background-page">
@@ -323,18 +273,23 @@ function DemoCell({ code, labelledBy, children }: { code: string; labelledBy: st
           {children}
         </TabsContent>
         <TabsContent value="code" forceMount className={demoPanelClassName}>
-          <SharedCodeBlock code={code} lang="tsx" labels={{ copy: t.copy, copied: t.copied }} copyVisible={false} className="h-full rounded-none border-0" />
+          <SharedCodeBlock code={code} lang={codeLang} labels={{ copy: t.copy, copied: t.copied }} copyVisible={false} className="h-full rounded-none border-0" />
         </TabsContent>
       </div>
     </Tabs>
   )
 }
 
-function PreviewSection({ spec }: { spec: ComponentSpec }) {
+function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeShot[] }) {
   const t = useText()
   const lang = React.useContext(DocLang)
-  const controls = React.useMemo(() => controlsFor(spec), [spec])
-  const defaults = React.useMemo(() => localizeValues(defaultValues(controls), controls, lang), [controls, lang])
+  const platform = React.useContext(DocPlatform)
+  const allControls = React.useMemo(() => controlsFor(spec), [spec])
+  const controls = React.useMemo(
+    () => (platform === "web" ? allControls : allControls.filter((c) => !spec.props[c.name]?.platforms || spec.props[c.name]!.platforms!.includes(platform))),
+    [allControls, platform, spec],
+  )
+  const defaults = React.useMemo(() => localizeValues(defaultValues(allControls), allControls, lang), [allControls, lang])
   const [values, setValues] = React.useState<Values>(defaults)
   const inactive = inactiveControls(spec.name, values)
   const tree = previewTree(spec, values, lang)
@@ -353,6 +308,9 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
   // so they survive a switch to Code and back.
   return (
     <Section id="preview">
+      {platform !== "web" ? (
+        <NativePreview spec={spec} platform={platform} shots={shots} tree={tree} values={values} controls={controls} inactive={inactive} onChange={setValues} onReset={reset} exampleValues={example.values} />
+      ) : (
       <DemoCell code={code} labelledBy="preview">
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
         <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && !widePreview && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
@@ -379,6 +337,7 @@ function PreviewSection({ spec }: { spec: ComponentSpec }) {
           )}
         </div>
       </DemoCell>
+      )}
     </Section>
   )
 }
@@ -391,6 +350,7 @@ function ControlsPanel({
   onChange,
   onReset,
   className,
+  footer,
 }: {
   component: string
   controls: Control[]
@@ -399,6 +359,7 @@ function ControlsPanel({
   onChange: (v: Values) => void
   onReset: () => void
   className?: string
+  footer?: React.ReactNode
 }) {
   const t = useText()
   return (
@@ -431,6 +392,7 @@ function ControlsPanel({
           )
         })}
       </ul>
+      {footer}
     </div>
   )
 }
@@ -497,17 +459,26 @@ function ControlInput({
 }
 
 function ExamplesSection({ spec }: { spec: ComponentSpec }) {
+  const platform = React.useContext(DocPlatform)
   return (
     <Section id="examples" className="gap-xl">
       {spec.examples.map((example) => (
-        <ExampleCard key={example.anchor ?? example.title} title={example.title} anchor={example.anchor} description={example.description} code={example.code} />
+        <ExampleCard
+          key={example.anchor ?? example.title}
+          title={example.title}
+          anchor={example.anchor}
+          description={example.description}
+          code={example.code}
+          nativeCode={platform === "web" ? undefined : nativeExampleFor(spec, example.title, platform)}
+        />
       ))}
     </Section>
   )
 }
 
-function ExampleCard({ title, anchor, description, code }: { title: string; anchor?: string; description?: string; code: string }) {
+function ExampleCard({ title, anchor, description, code, nativeCode }: { title: string; anchor?: string; description?: string; code: string; nativeCode?: string }) {
   const t = useText()
+  const platform = React.useContext(DocPlatform)
   const lang = React.useContext(DocLang)
   const source = React.useMemo(() => localizeCode(code, lang), [code, lang])
   const tree = React.useMemo(() => responsiveExamples(parseJsx(source)), [source])
@@ -522,9 +493,10 @@ function ExampleCard({ title, anchor, description, code }: { title: string; anch
           {title}
         </h3>
         {description && <p className="text-sm text-text-secondary">{description}</p>}
+        {platform !== "web" && !nativeCode && <p className="text-sm text-text-secondary">{format(t.exampleWebFallback, { platform: t.platformName[platform] })}</p>}
       </div>
-      <DemoCell code={previewCode(tree, lang)} labelledBy={id}>
-        <div className="flex flex-wrap items-center justify-center gap-md p-md md:p-xl">
+      <DemoCell code={nativeCode ?? previewCode(tree, lang)} codeLang={nativeCode ? "text" : "tsx"} labelledBy={id}>
+        <div style={platform === "web" ? undefined : touchFrameStyle} className="flex flex-wrap items-center justify-center gap-md p-md md:p-xl">
           {/* Shown by state, an example (a toast) stays open, so it can be read next to its code. */}
           {(fits ? (
             <FitStage className="w-full">
@@ -662,12 +634,14 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
 
 function A11ySection({ spec }: { spec: ComponentSpec }) {
   const t = useText()
+  const platform = React.useContext(DocPlatform)
   const { role, keyboard, notes } = spec.a11y
   return (
     <Section id="a11y">
       <p className="text-sm text-text-secondary">
         {t.role}: <code className="font-mono text-text-primary">{role}</code>
       </p>
+      {platform !== "web" && <NativeA11y spec={spec} platform={platform} />}
       {keyboard.length > 0 && (
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-sm">
@@ -720,21 +694,14 @@ function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
   const Icon = kind === "do" ? IconCircleCheck : IconCircleX
   return (
     <div
-      className={cn(
-        "flex flex-col gap-md rounded-container border p-lg",
-        kind === "do" ? "border-border-success" : "border-border-danger"
-      )}
+      data-kind={kind}
+      className={cn("flex flex-col gap-md rounded-container p-lg", kind === "do" ? "bg-background-success" : "bg-background-danger")}
     >
-      <h3 className="flex items-center gap-sm text-sm font-medium text-text-primary">
-        <Icon
-          size={16}
-         
-          aria-hidden
-          className={kind === "do" ? "text-text-success" : "text-text-danger"}
-        />
+      <h3 className={cn("flex items-center gap-sm text-sm font-medium", kind === "do" ? "text-text-success" : "text-text-danger")}>
+        <Icon size={16} aria-hidden />
         {kind === "do" ? t.do : t.dont}
       </h3>
-      <ul className="flex list-disc flex-col gap-sm pl-lg text-sm text-text-secondary">
+      <ul className="flex list-disc flex-col gap-sm pl-lg text-sm text-text-primary">
         {items.map((item) => (
           <li key={item}>{item}</li>
         ))}
@@ -762,11 +729,26 @@ function InstallSection({ name }: { name: string }) {
   const t = useText()
   const lang = React.useContext(DocLang)
   const platform = React.useContext(DocPlatform)
-  const code = platform === "web" ? installCommand(name) : nativeInstallCommand(name, platform)
   const note = platform === "web" ? t.installNote : format(t.installNoteNative, { platform })
   return (
     <Section id="install" className="gap-sm">
-      <CodeBlock code={code} />
+      {platform === "web" ? (
+        <CodeBlock code={installCommand(name)} />
+      ) : (
+        <ol className="flex flex-col gap-md">
+          {[
+            { title: t.installStepInit, code: nativeInitCommand(platform) },
+            { title: t.installStepAdd, code: nativeInstallCommand(name, platform) },
+          ].map((step, index) => (
+            <li key={step.code} className="flex flex-col gap-sm">
+              <p className="text-sm font-medium text-text-primary">
+                {index + 1}. {step.title}
+              </p>
+              <CodeBlock code={step.code} />
+            </li>
+          ))}
+        </ol>
+      )}
       <p className="text-sm text-text-secondary">
         <Inline
           text={note}
@@ -786,4 +768,267 @@ function CodeBlock({ code }: { code: string }) {
 function CopyButton({ code, className }: { code: string; className?: string }) {
   const t = useText()
   return <SharedCopyButton code={code} labels={{ copy: t.copy, copied: t.copied }} className={className} />
+}
+
+const frameNames = { dark: "stageDark", light: "stageLight" } as const
+
+/** The platform choice for the whole page: tabs, the framework, the status, and for native the coverage with a link to the table. */
+function PlatformBar({
+  spec,
+  platforms,
+  platform,
+  onChange,
+}: {
+  spec: ComponentSpec
+  platforms: NativePlatform[]
+  platform: DocsPlatform
+  onChange: (platform: DocsPlatform) => void
+}) {
+  const t = useText()
+  const status = platform === "web" ? spec.status : spec.native!.status![platform]!
+  const coverage = nativeCoverage(spec)
+  return (
+    <div data-slot="platform-bar" className="flex flex-wrap items-center gap-x-lg gap-y-md rounded-container border border-border bg-background-surface p-md">
+      <Tabs
+        value={platform}
+        onValueChange={(value) => {
+          if (value === "web" || value === "ios" || value === "android") onChange(value)
+        }}
+        className="max-sm:w-full"
+      >
+        <TabsList variant="segmented" size="lg" fullWidth aria-label={t.platform} data-slot="platform-switch" className="max-sm:w-full">
+          {(["web", ...platforms] as DocsPlatform[]).map((id) => (
+            <TabsTrigger key={id} value={id}>
+              {t.platformName[id]}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
+      <div className="flex items-center gap-sm">
+        <span data-slot="platform-framework" className="text-sm text-text-secondary">{FRAMEWORK[platform]}</span>
+        <Badge variant="outline">{format(t.nativeBadge, { platform: t.platformName[platform], status: t.nativeStatus[status] })}</Badge>
+      </div>
+      {platform !== "web" && (
+        <p data-slot="platform-coverage" className="text-sm text-text-secondary sm:ms-auto">
+          {format(coverage.variants === undefined ? t.coverageProps : t.coverage, {
+            props: coverage.props,
+            webProps: coverage.webProps,
+            variants: coverage.variants ?? 0,
+            allVariants: coverage.allVariants ?? 0,
+          })}{" "}
+          <a href="#support" className="rounded-element text-text-primary underline underline-offset-2 focus-visible:focus-ring">
+            {t.coverageLink}
+          </a>
+        </p>
+      )}
+    </div>
+  )
+}
+
+/** The preview on a native platform: dark and light frames, the real size, the platform's code, and what differs. */
+function NativePreview({
+  spec,
+  platform,
+  shots,
+  tree,
+  values,
+  controls,
+  inactive,
+  onChange,
+  onReset,
+  exampleValues,
+}: {
+  spec: ComponentSpec
+  platform: NativePlatform
+  shots: NativeShot[]
+  tree: ReturnType<typeof previewTree>
+  values: Values
+  controls: Control[]
+  inactive: Set<string>
+  onChange: (v: Values) => void
+  onReset: () => void
+  exampleValues: ReturnType<typeof useExampleValues>["values"]
+}) {
+  const t = useText()
+  const code = defaultNativeCode(spec, platform)
+  const caption = sizeCaption(spec, platform, values.size)
+  const mine = shots.filter((shot) => shot.platform === platform)
+  const fallback = !mine.length
+  return (
+    <div data-slot="native-preview" className="overflow-hidden rounded-container border border-border bg-background-page">
+      <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
+        <div className="flex flex-col gap-md p-md md:p-xl">
+          <div className="grid gap-md sm:grid-cols-2">
+            {(["dark", "light"] as const).map((theme) => {
+              const shot = mine.find((s) => s.theme === theme)
+              return (
+                <figure key={theme} data-theme-frame={theme} className="flex min-w-0 flex-col gap-sm">
+                  <div
+                    data-theme={theme}
+                    style={touchFrameStyle}
+                    className="flex min-h-40 items-center justify-center overflow-hidden rounded-container border border-border bg-background-page p-lg text-text-primary"
+                  >
+                    {shot ? (
+                      <Image
+                        src={shot.src}
+                        alt={format(t.nativeShot, { title: spec.title, platform: t.platformName[platform], theme: t.themeName[theme] })}
+                        className="h-auto w-full [&_[data-slot=image-full]]:h-auto [&_[data-slot=image-full]]:w-full [&_[data-slot=image-full]]:object-contain"
+                      />
+                    ) : (
+                      <div key={JSON.stringify(values)} className="flex flex-col items-center justify-center gap-md">
+                        {renderJsx(tree, { components: scopeComponents, values: exampleValues })}
+                      </div>
+                    )}
+                  </div>
+                  <figcaption className="text-center text-xs text-text-secondary">{t[frameNames[theme]]}</figcaption>
+                </figure>
+              )
+            })}
+          </div>
+          {caption && (
+            <p data-slot="native-size" className="text-center font-mono text-xs text-text-secondary">
+              {format(t.sizeCaption, { size: caption.size, height: caption.height, target: caption.target, unit: caption.unit })}
+            </p>
+          )}
+          {fallback && <p className="text-center text-xs text-text-secondary">{t.stageFallback}</p>}
+        </div>
+        {controls.length > 0 && (
+          <ControlsPanel
+            component={spec.name}
+            controls={controls}
+            values={values}
+            inactive={inactive}
+            onChange={onChange}
+            onReset={onReset}
+            className="border-t border-border lg:border-t-0 lg:border-l"
+            footer={<Differences spec={spec} platform={platform} />}
+          />
+        )}
+      </div>
+      {code && (
+        <div className="flex flex-col gap-sm border-t border-border p-md">
+          <SharedCodeBlock
+            code={code}
+            lang="text"
+            title={CODE_LANGUAGE[platform]}
+            aria-label={CODE_LANGUAGE[platform]}
+            labels={{ copy: t.copy, copied: t.copied }}
+          />
+          <p className="text-xs text-text-secondary">{t.nativeCodeNote}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Props that exist on one side only, and what is deferred. Each group names itself in words, so color never carries it. */
+function Differences({ spec, platform }: { spec: ComponentSpec; platform: NativePlatform }) {
+  const t = useText()
+  const diff = platformDifferences(spec, platform)
+  const groups = [
+    { key: "native", word: t.wordNativeOnly, items: diff.nativeOnly, className: "text-text-secondary" },
+    { key: "web", word: t.wordWebOnly, items: diff.webOnly, className: "text-text-secondary" },
+    { key: "deferred", word: t.wordDeferred, items: diff.deferred, className: "text-text-warning" },
+  ].filter((group) => group.items.length > 0)
+  return (
+    <div data-slot="platform-differences" className="flex flex-col gap-sm border-t border-border pt-md">
+      <h3 className="text-sm font-medium text-text-primary">{format(t.differsTitle, { platform: t.platformName[platform] })}</h3>
+      {groups.length === 0 ? (
+        <p className="text-sm text-text-secondary">{t.differsNone}</p>
+      ) : (
+        <ul className="flex flex-col gap-sm">
+          {groups.map((group) => (
+            <li key={group.key} data-difference={group.key} className="flex flex-col gap-xs text-sm">
+              <span className={cn("text-xs font-medium", group.className)}>{group.word}</span>
+              <span className="font-mono text-xs text-text-primary">{group.items.join(", ")}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+function SupportSection({ spec }: { spec: ComponentSpec }) {
+  const t = useText()
+  const lang = React.useContext(DocLang)
+  const platform = React.useContext(DocPlatform)
+  const platforms = nativePlatforms(spec)
+  const columns = ["web", ...platforms] as DocsPlatform[]
+  const rows = supportRows(spec, lang)
+  const word: Record<SupportCell, string> = { yes: t.supportYes, deferred: t.supportDeferred, no: t.supportNo }
+  const selected = (id: DocsPlatform) => id === platform && platform !== "web"
+  return (
+    <Section id="support">
+      <p className="text-sm text-text-secondary">{t.supportIntro}</p>
+      <div className="overflow-x-auto">
+        <table data-slot="platform-support" className="w-full border-collapse text-left text-sm">
+          <thead>
+            <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
+              <th scope="col" className="py-sm pr-lg font-regular">{t.name}</th>
+              {columns.map((id) => (
+                <th key={id} scope="col" data-platform={id} className={cn("px-md py-sm font-regular", selected(id) && "bg-accent-muted text-text-on-muted")}>
+                  {t.platformName[id]}
+                </th>
+              ))}
+              <th scope="col" className="py-sm pl-md font-regular">{t.supportNote}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((row) => (
+              <tr key={`${row.name}:${row.value ?? ""}`} data-support-row={row.value ? `${row.name}:${row.value}` : row.name} className="border-b border-border align-top">
+                <td className={cn("py-sm pr-lg font-mono text-text-primary", row.value && "ps-lg")}>
+                  {row.value ? (
+                    <>
+                      <span className="sr-only">{format(t.supportValueOf, { prop: row.name })}: </span>
+                      {row.value}
+                    </>
+                  ) : (
+                    row.name
+                  )}
+                </td>
+                {columns.map((id) => (
+                  <td key={id} data-platform={id} className={cn("px-md py-sm text-text-secondary", selected(id) && "bg-accent-muted text-text-on-muted")}>
+                    {word[row[id]]}
+                  </td>
+                ))}
+                <td className="py-sm pl-md text-text-secondary">{row.notes.join(" ")}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Section>
+  )
+}
+
+function NativeA11y({ spec, platform }: { spec: ComponentSpec; platform: NativePlatform }) {
+  const t = useText()
+  const a11y = spec.native?.a11y?.[platform]
+  if (!a11y) return null
+  const rows: [string, string][] =
+    platform === "ios"
+      ? [
+          [t.a11yTraits, (spec.native!.a11y!.ios!.traits ?? []).join(", ") || t.a11yNone],
+          [t.a11yLabel, spec.native!.a11y!.ios!.label ?? t.a11yNone],
+          [t.a11yHint, spec.native!.a11y!.ios!.hint ?? t.a11yNone],
+        ]
+      : [[t.a11yRole, spec.native!.a11y!.android!.role ?? t.a11yNone]]
+  return (
+    <div data-slot="native-a11y" className="flex flex-col gap-sm">
+      <h3 className="text-sm font-medium text-text-primary">{format(t.a11yPlatformTitle, { platform: t.platformName[platform] })}</h3>
+      <div className="overflow-x-auto">
+        <table className="w-full border-collapse text-left text-sm">
+          <tbody>
+            {rows.map(([key, value]) => (
+              <tr key={key} className="border-b border-border">
+                <th scope="row" className="py-sm pr-lg font-regular text-text-secondary">{key}</th>
+                <td className="py-sm font-mono text-text-primary">{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  )
 }

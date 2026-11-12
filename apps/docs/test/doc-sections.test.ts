@@ -14,9 +14,17 @@ const ids = (spec: ComponentSpec) => sectionsFor(spec).map((s) => s.id)
 test("button has every section, variants nested by prop, examples nested by title", () => {
   const spec = read("button")
   const sections = sectionsFor(spec)
-  expect(sections.map((s) => s.id)).toEqual(["preview", "usage", "variants", "examples", "guidelines", "props", "anatomy", "a11y", "install"])
+  expect(sections.map((s) => s.id)).toEqual(["preview", "usage", "support", "variants", "examples", "guidelines", "props", "anatomy", "a11y", "install"])
   expect(sections.find((s) => s.id === "variants")!.children!.map((c) => c.id)).toEqual(["variants-variant", "variants-size"])
   expect(sections.find((s) => s.id === "examples")!.children!.map((c) => c.id)).toEqual(spec.examples.map((e) => exampleId(e.title)))
+})
+
+test("Platform support appears only for components with native support", () => {
+  const specs = fs.readdirSync(specsDir).filter((f) => f.endsWith(".spec.json")).map((f) => read(f.replace(/\.spec\.json$/, "")))
+  const native = specs.filter((spec) => spec.native?.status?.ios || spec.native?.status?.android)
+  expect(native.length).toBeGreaterThan(0)
+  for (const spec of native) expect(ids(spec)).toContain("support")
+  for (const spec of specs.filter((s) => !native.includes(s))) expect(ids(spec)).not.toContain("support")
 })
 
 test("a component without visual enums has no variants section", () => {
@@ -24,7 +32,7 @@ test("a component without visual enums has no variants section", () => {
 })
 
 // A real spec with every optional part emptied: no preview template, examples, guidelines, props, slots or anatomy.
-const bare: ComponentSpec = { ...read("card"), name: "no-template", examples: [], guidelines: undefined, props: {}, slots: undefined, anatomy: {} }
+const bare: ComponentSpec = { ...read("card"), native: undefined, name: "no-template", examples: [], guidelines: undefined, props: {}, slots: undefined, anatomy: {} }
 
 test("a spec without optional content gets only the sections every page has", () => {
   expect(ids(bare)).toEqual(["usage", "a11y", "install"])
