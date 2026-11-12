@@ -4,7 +4,10 @@
   "description": "Bề mặt có viền để nhóm nội dung liên quan. Dùng radius-container và một viền; không đổ bóng (đổ bóng chỉ dành cho các lớp nổi).",
   "props": {
     "variant": "Đặt trên Card. outline là card có viền trên trang. sunken là một vùng lõm trên background-sunken, vẫn giữ viền, cho một nhóm nhẹ hơn. Card trên trang không bao giờ đổ bóng.",
-    "size": "Đặt trên Card. Padding của mọi phần: md là spacing-xl, sm là spacing-lg cho dashboard dày."
+    "size": "Đặt trên Card. Padding của mọi phần: md là spacing-xl, sm là spacing-lg cho dashboard dày.",
+    "title": "Chỉ dành cho native: tiêu đề trong header, chữ đậm vừa, màu chính.",
+    "description": "Chỉ dành cho native: văn bản phụ dưới tiêu đề. Cần title.",
+    "footer": "Chỉ dành cho native: một hàng action hoặc meta ở dưới cùng."
   },
   "slots": {
     "header": "Header tùy chọn: title, description và một CardAction tùy chọn.",

@@ -43,6 +43,30 @@
       ],
       "default": "md",
       "description": "Set on Card. The padding of every part: md is spacing-xl, sm is spacing-lg for dense dashboards."
+    },
+    "title": {
+      "type": "node",
+      "description": "Native only: the heading in the header, medium weight, primary text.",
+      "platforms": [
+        "ios",
+        "android"
+      ]
+    },
+    "description": {
+      "type": "node",
+      "description": "Native only: supporting text under the title. Needs title.",
+      "platforms": [
+        "ios",
+        "android"
+      ]
+    },
+    "footer": {
+      "type": "node",
+      "description": "Native only: a row of actions or meta at the bottom.",
+      "platforms": [
+        "ios",
+        "android"
+      ]
     }
   },
   "slots": {
@@ -50,7 +74,8 @@
       "description": "Optional header: title, description, and an optional CardAction."
     },
     "content": {
-      "description": "Main body content."
+      "description": "Main body content.",
+      "required": true
     },
     "footer": {
       "description": "Optional footer actions or meta."
@@ -92,7 +117,110 @@
         "padding-bottom": "spacing-xl",
         "gap": "spacing-sm"
       }
+    },
+    "variants": {
+      "variant": {
+        "outline": {},
+        "sunken": {
+          "root": {
+            "background-color": "color-background-sunken"
+          }
+        }
+      }
     }
+  },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "part": "header",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "when": "title",
+          "children": [
+            {
+              "part": "title",
+              "kind": "text",
+              "slot": "title"
+            },
+            {
+              "part": "description",
+              "kind": "text",
+              "slot": "description",
+              "when": "description"
+            }
+          ]
+        },
+        {
+          "part": "content",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "content"
+            }
+          ]
+        },
+        {
+          "part": "footer",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "when": "footer",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "footer"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "draft",
+      "android": "draft"
+    },
+    "deferred": {
+      "props": [
+        "size"
+      ],
+      "size": [
+        "sm",
+        "md"
+      ],
+      "bindings": [
+        "ring-offset-color"
+      ],
+      "components": [
+        "CardHeader",
+        "CardTitle",
+        "CardDescription",
+        "CardAction",
+        "CardContent",
+        "CardFooter",
+        "CardMedia"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfCard(description: AnyView(Text(\"Your plan and invoices.\")), title: AnyView(Text(\"Billing\"))) { Text(\"Pro plan\") }",
+        "kotlin": "WerewolfCard(title = { Text(\"Billing\") }, description = { Text(\"Your plan and invoices.\") }) { Text(\"Pro plan\") }"
+      },
+      {
+        "title": "Sunken",
+        "swift": "WerewolfCard(variant: .sunken) { Text(\"Draft\") }",
+        "kotlin": "WerewolfCard(variant = WerewolfCardVariant.Sunken) { Text(\"Draft\") }"
+      }
+    ]
   },
   "guidelines": {
     "do": [
