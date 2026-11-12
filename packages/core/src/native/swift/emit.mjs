@@ -896,6 +896,10 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
       writer.indent(() => {
         for (const modifier of modifiers) writer.line(modifier);
         if (model.ir.props?.loadingLabel?.type === 'string') writer.line('.accessibilityLabel(loadingLabel)');
+        else if (isRoot && model.ir.props?.label?.type === 'string') {
+          writer.line('.accessibilityElement(children: .ignore)');
+          writer.line('.accessibilityLabel(label)');
+        }
       });
       return;
     }

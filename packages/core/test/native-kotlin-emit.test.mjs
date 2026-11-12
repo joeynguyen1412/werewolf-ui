@@ -429,6 +429,16 @@ test('card: the surface holds an optional header, the content and an optional fo
   golden('WerewolfCard.kt', file.content);
 });
 
+test('spinner: the arc takes its size from icon tokens and names itself for screen readers', () => {
+  const spec = readJson('../../../components/spinner.spec.json');
+  const ir = resolveSpec(spec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  const file = emitKotlin(ir, { version: TEST_VERSION });
+  assert.deepEqual(file.warnings, []);
+  assert.equal(file.path, 'android/WerewolfSpinner.kt');
+  assert.doesNotMatch(file.content, /androidx\.compose\.material/);
+  golden('WerewolfSpinner.kt', file.content);
+});
+
 test('switch: every size and state resolves, and the thumb offset is right-to-left aware', () => {
   const { ir, file } = emitSwitch();
   assert.equal(ir.combinations.length, 4 * 10);

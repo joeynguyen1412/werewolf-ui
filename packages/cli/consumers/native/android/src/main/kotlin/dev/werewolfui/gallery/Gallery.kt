@@ -32,6 +32,9 @@ import dev.werewolfui.WerewolfInputSize
 import dev.werewolfui.WerewolfLabel
 import dev.werewolfui.WerewolfSeparator
 import dev.werewolfui.WerewolfSeparatorOrientation
+import dev.werewolfui.WerewolfSpinner
+import dev.werewolfui.WerewolfSpinnerSize
+import dev.werewolfui.WerewolfSpinnerTone
 import dev.werewolfui.WerewolfSwitch
 import dev.werewolfui.WerewolfSwitchSize
 import dev.werewolfui.runtime.LocalWerewolf
@@ -64,6 +67,7 @@ private fun GalleryPage(title: String) {
         LabelGallery()
         SeparatorGallery()
         CardGallery()
+        SpinnerGallery()
     }
 }
 
@@ -237,6 +241,20 @@ private fun CardGallery() {
         }
         WerewolfCard(variant = WerewolfCardVariant.Sunken) {
             WerewolfText("Draft")
+        }
+    }
+}
+
+// werewolf:gallery=spinner
+@Composable
+private fun SpinnerGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Spinner")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+            WerewolfSpinner(size = WerewolfSpinnerSize.Sm, tone = WerewolfSpinnerTone.Secondary)
+            WerewolfSpinner(size = WerewolfSpinnerSize.Md, tone = WerewolfSpinnerTone.Accent)
+            WerewolfSpinner(size = WerewolfSpinnerSize.Lg, tone = WerewolfSpinnerTone.Current)
         }
     }
 }

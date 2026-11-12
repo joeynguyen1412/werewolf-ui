@@ -654,6 +654,14 @@ function containerLines(model, use, warnings, animated, provided, needs) {
   const kind = containerKind(root);
   use(`androidx.compose.foundation.layout.${kind}`);
   const chain = modifierLines(model, use, animated, needs, nodePart(model, root), true);
+  const spinnerRoot = root.kind === 'spinner';
+  if (spinnerRoot && model.ir.props?.label?.type === 'string') {
+    use('androidx.compose.ui.semantics.LiveRegionMode');
+    use('androidx.compose.ui.semantics.contentDescription');
+    use('androidx.compose.ui.semantics.liveRegion');
+    use('androidx.compose.ui.semantics.semantics');
+    chain.push('.semantics { contentDescription = label; liveRegion = LiveRegionMode.Polite }');
+  }
   const lines = [`${kind}(`];
   if (chain.length === 0) lines.push(`${indent(1)}modifier = modifier,`);
   else {
@@ -666,7 +674,7 @@ function containerLines(model, use, warnings, animated, provided, needs) {
   if (split && kind === 'Row') return addonRowLines(model, use, warnings, animated, provided, root, chain, split);
   for (const line of arrangementArgs(model, root, use)) lines.push(`${indent(1)}${line}`);
   lines.push(') {');
-  const children = root.children ?? [];
+  const children = spinnerRoot ? [{ kind: 'spinner', part: nodePart(model, root) }] : root.children ?? [];
   const firstText = children.findIndex((child) => child.kind === 'text');
   children.forEach((child, index) => {
     const leading = firstText > -1 && index < firstText;
@@ -1113,8 +1121,12 @@ function spinnerLines(node, model, use, warnings) {
   if (!has(model, part, 'color')) return [call];
   use('androidx.compose.runtime.CompositionLocalProvider');
   use('dev.werewolfui.runtime.LocalWerewolfContentColor');
+  const group = model.groups.find((candidate) => candidate.part === part && candidate.property === 'color');
+  const inherits = treeHasNull(groupTree(model, group));
+  if (inherits) use('androidx.compose.ui.graphics.Color');
+  const color = inherits ? `(${value(part, 'color')} ?: LocalWerewolfContentColor.current)` : value(part, 'color');
   return [
-    `CompositionLocalProvider(LocalWerewolfContentColor provides ${parenthesizeElvis(paint(model, part, 'color'))}) {`,
+    `CompositionLocalProvider(LocalWerewolfContentColor provides ${color}) {`,
     `${indent(1)}${call}`,
     '}',
   ];
@@ -1623,6 +1635,7 @@ function whenTest(when, model) {
 }
 
 function providedColor(model) {
+  if (model.ir.structure?.root?.kind === 'spinner') return null;
   const part = nodePart(model, model.ir.structure?.root) ?? 'root';
   const onStructure = model.groups.find((group) => group.part === part && group.property === 'color');
   if (onStructure) return onStructure;

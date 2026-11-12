@@ -31,6 +31,7 @@ private struct GalleryPage: View {
             LabelGallery()
             SeparatorGallery()
             CardGallery()
+            SpinnerGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -264,6 +265,22 @@ private struct CardGallery: View {
             }
             WerewolfCard(variant: WerewolfCardVariant.sunken) {
                 Text("Draft")
+            }
+        }
+    }
+}
+
+// werewolf:gallery=spinner
+private struct SpinnerGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Spinner")
+            HStack(spacing: theme.spacingMd) {
+                WerewolfSpinner(size: WerewolfSpinnerSize.sm, tone: WerewolfSpinnerTone.secondary)
+                WerewolfSpinner(size: WerewolfSpinnerSize.md, tone: WerewolfSpinnerTone.accent)
+                WerewolfSpinner(size: WerewolfSpinnerSize.lg, tone: WerewolfSpinnerTone.current)
             }
         }
     }

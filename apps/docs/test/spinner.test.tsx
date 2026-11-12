@@ -25,8 +25,8 @@ describe("Spinner markup", () => {
   })
 
   test.each([
-    ["sm", 16, "size-icon-md"],
-    ["md", 20, "size-icon-lg"],
+    ["sm", 16, "h-icon-md"],
+    ["md", 20, "h-icon-lg"],
     ["lg", 24, "size-6"],
   ] as const)("size=%s draws a %ipx regular arc in a box the same size", (size, px, box) => {
     const out = html(<Spinner size={size} />)
