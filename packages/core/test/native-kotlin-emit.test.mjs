@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { nativeSpecs, pascal } from '../../../scripts/native-components.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createNativeGenerator } from '../src/native/index.mjs';
@@ -99,6 +100,16 @@ function golden(fileName, content) {
     return;
   }
   assert.equal(content, readFileSync(url, 'utf8'));
+}
+
+for (const spec of nativeSpecs()) {
+  test(`${spec.name}: the Kotlin output has no warnings and matches the golden file`, () => {
+    const ir = resolveSpec(spec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+    const file = emitKotlin(ir, { version: TEST_VERSION });
+    assert.deepEqual(file.warnings, []);
+    assert.equal(file.path, `android/Werewolf${pascal(spec.name)}.kt`);
+    golden(`Werewolf${pascal(spec.name)}.kt`, file.content);
+  });
 }
 
 test('android generate writes no files and ios is not implemented yet', () => {

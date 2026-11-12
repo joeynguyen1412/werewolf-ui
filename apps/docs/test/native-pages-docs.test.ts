@@ -2,6 +2,7 @@ import fs from "node:fs"
 import path from "node:path"
 import { beforeAll, describe, expect, test } from "vitest"
 import { build } from "@werewolf-ui/tokens/build"
+import { nativeTitleList } from "../../../scripts/native-components.mjs"
 
 import { docToMarkdown } from "@/lib/docs/markdown"
 import { llmsTxt, markdownFor } from "@/lib/docs/all"
@@ -78,7 +79,7 @@ describe("installation and CLI native sections", () => {
     expect(enMd).toContain("npx werewolf-ui init --platform android")
     expect(enMd).toContain("npx werewolf-ui add button --platform ios")
     expect(enMd).toContain("npx werewolf-ui add button --platform android")
-    expect(enMd).toContain("Badge, Button, Input, Label, Switch")
+    expect(enMd).toContain(nativeTitleList())
     expect(enMd).not.toContain("\u2014")
 
     const vi = loadDoc("installation", "vi")
@@ -88,7 +89,7 @@ describe("installation and CLI native sections", () => {
     const viMd = docToMarkdown(vi)
     expect(viMd).toContain("npx werewolf-ui init --platform ios")
     expect(viMd).toContain("npx werewolf-ui add button --platform android")
-    expect(enMd).toContain("Badge, Button, Input, Label, Switch")
+    expect(enMd).toContain(nativeTitleList())
     expect(viMd).not.toContain("\u2014")
   })
 
