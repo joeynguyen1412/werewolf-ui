@@ -14,7 +14,6 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import type { ComponentSpec } from "@/lib/spec"
 import { exampleId, sectionsFor, variantId, type SectionId } from "@/lib/doc-sections"
 import { usage } from "@/lib/usage"
-import { dependencyCountFor } from "@/lib/dependency-counts"
 import { localizeCode, localizeData, localizeValues, sampleText } from "@/lib/dictionaries/samples"
 import { responsiveExamples } from "@/lib/responsive-examples"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
@@ -24,6 +23,7 @@ import {
   controlsFor,
   defaultValues,
   inactiveControls,
+  isCompactEnum,
   optionLabel,
   previewCode,
   previewTree,
@@ -109,7 +109,6 @@ export function ComponentDoc({
             <h1 className="min-w-0 font-display text-display-1 text-balance break-words">{spec.title}</h1>
             <div className="flex min-w-0 flex-col gap-md">
               <p className="text-body text-text-secondary">{spec.description}</p>
-              <DependencyBadges name={spec.name} />
               {platforms.length > 0 && <PlatformBar spec={spec} platforms={platforms} platform={platform} onChange={setPlatform} />}
             </div>
           </header>
@@ -313,7 +312,7 @@ function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeSho
       ) : (
       <DemoCell code={code} labelledBy="preview">
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
-        <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && !widePreview && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
+        <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && !widePreview && "lg:grid-cols-[minmax(0,1fr)_360px]")}>
           <div key={JSON.stringify(values)} className="flex flex-col items-center justify-center gap-md p-md md:p-xl">
             {(spec.name !== "alert" || example.alertVisible) &&
               // The 393px bottom-nav canvas scales to the cell instead of scrolling on a phone.
@@ -422,6 +421,22 @@ function ControlInput({
         checked={value === true}
         onCheckedChange={onChange}
       />
+    )
+  }
+
+  if (control.kind === "select" && isCompactEnum(control)) {
+    const label = (option: string) =>
+      control.labels?.[option] === undefined ? undefined : previewLabel(component, control.name, option)
+    return (
+      <Tabs value={String(value)} onValueChange={onChange}>
+        <TabsList variant="segmented" size="sm" aria-label={control.name} data-slot="control-segmented">
+          {control.options.map((option) => (
+            <TabsTrigger key={option} value={option} disabled={disabled}>
+              {label(option) ?? option}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </Tabs>
     )
   }
 
@@ -710,21 +725,6 @@ function RuleCard({ kind, items }: { kind: "do" | "dont"; items: string[] }) {
   )
 }
 
-function DependencyBadges({ name }: { name: string }) {
-  const t = useText().dependencies
-  const { npm, registry } = dependencyCountFor(name)
-  return (
-    <ul aria-label={t.label} data-slot="dependency-badges" className="flex flex-wrap gap-xs">
-      <li>
-        <Badge variant="outline" data-dependency="npm">{format(t.npm, npm)}</Badge>
-      </li>
-      <li>
-        <Badge variant="outline" data-dependency="registry">{format(t.registry, registry)}</Badge>
-      </li>
-    </ul>
-  )
-}
-
 function InstallSection({ name }: { name: string }) {
   const t = useText()
   const lang = React.useContext(DocLang)
@@ -796,7 +796,7 @@ function PlatformBar({
         }}
         className="max-sm:w-full"
       >
-        <TabsList variant="segmented" size="lg" fullWidth aria-label={t.platform} data-slot="platform-switch" className="max-sm:w-full">
+        <TabsList variant="segmented" size="lg" fullWidth aria-label={t.platform} data-slot="platform-switch" className="max-sm:w-full sm:w-72">
           {(["web", ...platforms] as DocsPlatform[]).map((id) => (
             <TabsTrigger key={id} value={id}>
               {t.platformName[id]}
@@ -806,7 +806,11 @@ function PlatformBar({
       </Tabs>
       <div className="flex items-center gap-sm">
         <span data-slot="platform-framework" className="text-sm text-text-secondary">{FRAMEWORK[platform]}</span>
-        <Badge variant="outline">{format(t.nativeBadge, { platform: t.platformName[platform], status: t.nativeStatus[status] })}</Badge>
+        {platform !== "web" && (
+          <span data-slot="platform-status" className="text-sm text-text-tertiary">
+            {t.nativeStatus[status]}
+          </span>
+        )}
       </div>
       {platform !== "web" && (
         <p data-slot="platform-coverage" className="text-sm text-text-secondary sm:ms-auto">
@@ -856,7 +860,7 @@ function NativePreview({
   const fallback = !mine.length
   return (
     <div data-slot="native-preview" className="overflow-hidden rounded-container border border-border bg-background-page">
-      <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_280px]")}>
+      <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_360px]")}>
         <div className="flex flex-col gap-md p-md md:p-xl">
           <div className="grid gap-md sm:grid-cols-2">
             {(["dark", "light"] as const).map((theme) => {
@@ -901,7 +905,6 @@ function NativePreview({
             onChange={onChange}
             onReset={onReset}
             className="border-t border-border lg:border-t-0 lg:border-l"
-            footer={<Differences spec={spec} platform={platform} />}
           />
         )}
       </div>
@@ -917,6 +920,9 @@ function NativePreview({
           <p className="text-xs text-text-secondary">{t.nativeCodeNote}</p>
         </div>
       )}
+      <div className="border-t border-border p-md">
+        <Differences spec={spec} platform={platform} />
+      </div>
     </div>
   )
 }
@@ -931,12 +937,12 @@ function Differences({ spec, platform }: { spec: ComponentSpec; platform: Native
     { key: "deferred", word: t.wordDeferred, items: diff.deferred, className: "text-text-warning" },
   ].filter((group) => group.items.length > 0)
   return (
-    <div data-slot="platform-differences" className="flex flex-col gap-sm border-t border-border pt-md">
+    <div data-slot="platform-differences" className="flex flex-col gap-sm">
       <h3 className="text-sm font-medium text-text-primary">{format(t.differsTitle, { platform: t.platformName[platform] })}</h3>
       {groups.length === 0 ? (
         <p className="text-sm text-text-secondary">{t.differsNone}</p>
       ) : (
-        <ul className="flex flex-col gap-sm">
+        <ul className="grid gap-md sm:grid-cols-3">
           {groups.map((group) => (
             <li key={group.key} data-difference={group.key} className="flex flex-col gap-xs text-sm">
               <span className={cn("text-xs font-medium", group.className)}>{group.word}</span>

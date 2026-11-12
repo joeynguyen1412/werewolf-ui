@@ -43,8 +43,8 @@ describe("platform bar", () => {
     expect(html).toContain(">iOS<")
     expect(html).toContain(">Android<")
     expect(html).toContain("React")
-    expect(html).toContain("Web draft")
-    expect(html).not.toContain("iOS pilot")
+    expect(html).toContain("React")
+    expect(html).not.toContain("pilot")
     expect(html).not.toContain('data-slot="platform-coverage"')
   })
 
@@ -130,7 +130,7 @@ describe("native usage and install", () => {
     expect(preview.textContent).toContain("WerewolfButton(action: { save() })")
     expect(preview.textContent).not.toContain("WerewolfButton(onClick")
     expect(host.querySelector('[data-slot="platform-framework"]')?.textContent).toBe("SwiftUI")
-    expect(host.querySelector('[data-slot="platform-bar"]')?.textContent).toContain("iOS pilot")
+    expect(host.querySelector('[data-slot="platform-status"]')?.textContent).toBe("pilot")
     const coverage = host.querySelector('[data-slot="platform-coverage"]')!
     expect(coverage.textContent).toMatch(/^\d+ of \d+ web props, \d+ of \d+ variants\./)
     expect(coverage.querySelector("a")?.getAttribute("href")).toBe("#support")

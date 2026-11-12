@@ -69,28 +69,8 @@ describe("dependency counts", () => {
   })
 })
 
-describe.each(["en", "vi"] as Lang[])("dependency badges (%s)", (lang) => {
-  const t = getDictionary(lang).componentDoc.dependencies
-
-  test.each(Object.keys(SPECS))(
-    "%s page shows its npm and registry counts",
-    (name) => {
-      const page = document.createElement("div")
-      page.innerHTML = renderToStaticMarkup(
-        <ComponentDoc spec={SPECS[name]} lang={lang} />,
-      )
-      const group = page.querySelector('[data-slot="dependency-badges"]')!
-      expect(group.getAttribute("aria-label")).toBe(t.label)
-      expect(group.closest("header")).not.toBeNull()
-      const count = expected(name)
-      expect(group.querySelector('[data-dependency="npm"]')!.textContent).toBe(
-        format(t.npm, count.npm),
-      )
-      expect(
-        group.querySelector('[data-dependency="registry"]')!.textContent,
-      ).toBe(format(t.registry, count.registry))
-    },
-  )
+test.each(Object.keys(SPECS))("%s page no longer shows dependency badges (the counts stay in Markdown, llms.txt and MCP)", (name) => {
+  expect(renderToStaticMarkup(<ComponentDoc spec={SPECS[name]} lang="en" />)).not.toContain('data-slot="dependency-badges"')
 })
 
 describe.each(["en", "vi"] as Lang[])("dependency line in component Markdown (%s)", (lang) => {

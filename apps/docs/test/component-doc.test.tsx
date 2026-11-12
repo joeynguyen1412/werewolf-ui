@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
 import { sectionsFor, variantId } from "@/lib/doc-sections"
-import { controlsFor, hasPreview, optionLabel, visualEnums } from "@/lib/previews"
+import { controlsFor, hasPreview, isCompactEnum, optionLabel, visualEnums } from "@/lib/previews"
 import { usage } from "@/lib/usage"
 import type { ComponentSpec } from "@/lib/spec"
 import { repoRoot } from "./helpers/tokens"
@@ -135,7 +135,7 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     expect(markup).not.toContain(">Props</p>")
   })
 
-  test.runIf(hasPreview(spec.name) && controlsFor(spec).length > 0)("every enum control in the props panel is a Select named after its prop", () => {
+  test.runIf(hasPreview(spec.name) && controlsFor(spec).length > 0)("every enum control in the props panel is a Select, or a segmented row for a few short values, named after its prop", () => {
     // Only the panel: a RadioGroup page shows a real radio group in its preview and examples.
     const panel = markup.match(/>Props<\/p>[\s\S]*?<\/ul>/)?.[0] ?? ""
     expect(panel.length).toBeGreaterThan(0)
@@ -147,7 +147,11 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     expect(visibleSelects).toEqual([])
     const comboboxes = [...markup.matchAll(/<button[^>]*role="combobox"[^>]*>/g)].map((m) => m[0])
     for (const control of controlsFor(spec).filter((c) => c.kind === "select")) {
-      expect(comboboxes.some((b) => b.includes(`aria-label="${control.name}"`)), control.name).toBe(true)
+      if (isCompactEnum(control)) {
+        expect(panel, control.name).toMatch(new RegExp(`role="tablist"[^>]*aria-label="${control.name}"|aria-label="${control.name}"[^>]*role="tablist"`))
+      } else {
+        expect(comboboxes.some((b) => b.includes(`aria-label="${control.name}"`)), control.name).toBe(true)
+      }
     }
   })
 
