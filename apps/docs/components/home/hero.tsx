@@ -55,7 +55,7 @@ function Blueprint() {
 
 /**
  * The hero is one raised panel inset from the viewport and filling the first screen under the header, over the
- * blueprint backdrop. The claim, one sentence and the two actions sit centered at the top; below them the six
+ * blueprint backdrop. The claim, one sentence, the two actions and the agents it works with sit centered at the top; below them the six
  * dashboard blocks fan out (drawn by the home scene, which gives this panel the `fan` slot to measure).
  */
 export function Hero({
@@ -70,13 +70,13 @@ export function Hero({
 }) {
   const glued = copy.h1.after.match(/^[,.;:!?]+/)?.[0] ?? ""
   return (
-    <section aria-labelledby="hero-title" className="p-sm md:p-lg lg:p-xl pin:h-full">
+    <section aria-labelledby="hero-title" className="px-sm pb-sm md:px-lg md:pb-lg lg:px-xl lg:pb-xl pin:h-full">
       <div
         data-slot="hero-panel"
         data-aurora=""
         data-grain=""
         data-effect-palette="aurora"
-        className="relative isolate flex flex-col overflow-clip rounded-page border border-border bg-background-surface shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,0px)-var(--spacing-xl)*2)] pin:h-full pin:min-h-0"
+        className="relative isolate flex flex-col overflow-clip rounded-page border border-border bg-background-surface shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,0px)-var(--spacing-xl))] pin:h-full pin:min-h-0"
       >
         <Blueprint />
         <div
@@ -109,6 +109,23 @@ export function Hero({
                 {copy.secondary}
               </Link>
             </Button>
+          </div>
+          {/* Plain text names under the actions (Joey, 2026-11-12): the agents `init` writes rules for. */}
+          <div
+            data-slot="hero-works-with"
+            style={step(3)}
+            className={cn("flex flex-wrap items-center justify-center gap-x-lg gap-y-xs", LOAD_REVEAL_ITEM)}
+          >
+            <span aria-hidden="true" className="text-xs text-text-tertiary">
+              {copy.worksWith.label}
+            </span>
+            <ul aria-label={copy.worksWith.label} className="flex flex-wrap justify-center gap-x-lg gap-y-xs">
+              {copy.worksWith.agents.map((agent) => (
+                <li key={agent} className="text-sm font-medium text-text-secondary">
+                  {agent}
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
         {fan}

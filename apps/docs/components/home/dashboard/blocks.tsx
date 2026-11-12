@@ -182,7 +182,11 @@ function TypesBlock({ lang, copy }: BlockProps) {
     <Block id="types" title={copy.types.title}>
       <div className="flex min-h-0 flex-1 flex-col gap-md">
         {/* The share of each type as one bar, cut in the legend's colors. */}
-        <span className="flex h-2 shrink-0 gap-2xs overflow-clip rounded-full">
+        <span
+          data-pin-target="after-1"
+          data-pin-at="end"
+          className="flex h-2 shrink-0 gap-2xs overflow-clip rounded-full"
+        >
           {CRM_TYPES.map((item) => (
             <span key={item.type} className={TYPE_CHART[item.type]} style={{ flexGrow: item.count }} />
           ))}
@@ -280,7 +284,7 @@ function ContactsBlock({ lang, copy }: BlockProps) {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {CRM_CONTACTS.map((contact) => (
+            {CRM_CONTACTS.map((contact, row) => (
               <TableRow key={contact.name}>
                 <TableCell className="py-xs">
                   <span className="flex min-w-0 items-center gap-sm">
@@ -303,7 +307,11 @@ function ContactsBlock({ lang, copy }: BlockProps) {
                   </span>
                 </TableCell>
                 <TableCell className="hidden py-xs @min-[24rem]:table-cell">
-                  <Badge size="sm" variant={TYPE_VARIANT[contact.type]}>
+                  <Badge
+                    size="sm"
+                    variant={TYPE_VARIANT[contact.type]}
+                    data-pin-target={row === 1 ? "after-2" : undefined}
+                  >
                     {copy.types.items[contact.type]}
                   </Badge>
                 </TableCell>

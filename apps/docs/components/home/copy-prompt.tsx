@@ -21,11 +21,14 @@ const CARD =
 export function CopyPrompt({
   copy,
   migrate,
+  action,
 }: {
   copy: HomeCopy["prompt"]
   migrate?: { lang: Lang; copy: HomeCopy["migrate"] }
+  /** Shown to the right of the copy button. */
+  action?: React.ReactNode
 }) {
-  const [agent, setAgent] = React.useState<AgentId>("cursor")
+  const [agent, setAgent] = React.useState<AgentId>("claude")
   const [status, setStatus] = React.useState<CopyStatus>("idle")
   const timer = React.useRef<ReturnType<typeof setTimeout>>(undefined)
   const frame = React.useRef<number>(undefined)
@@ -86,11 +89,12 @@ export function CopyPrompt({
           {text}
         </code>
       </pre>
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-sm">
         <Button variant="secondary" size="md" className="min-w-36" onClick={() => void write()}>
           {copied ? <IconCheck size={16} aria-hidden /> : <IconCopy size={16} aria-hidden />}
           {copied ? copy.copied : copy.copy}
         </Button>
+        {action}
       </div>
       <span role="status" className={cn(status === "failed" ? "text-sm text-text-secondary" : "sr-only")}>
         {copied ? copy.copied : status === "failed" ? copy.copyFailed : ""}

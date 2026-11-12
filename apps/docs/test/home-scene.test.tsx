@@ -235,7 +235,7 @@ describe("pinned scene", () => {
   test("Tab goes from the hero to the setup requirements, the app tabs, the prompt and the slider, as in the plain sections", async () => {
     mockLayout()
     const copy = homeCopy("en")
-    const expected = [copy.requirements.link, copy.migrate.label, "Cursor", copy.prompt.copy, copy.intro.slider]
+    const expected = [copy.requirements.link, copy.migrate.label, "Claude Code", copy.prompt.copy, copy.intro.slider]
     const next = (order: string[]) => order.slice(order.indexOf("Browse components") + 1, order.indexOf("Browse components") + 6)
 
     const root = await mount()
@@ -255,7 +255,7 @@ describe("pinned scene", () => {
   test("Shift+Tab from the slider goes back through the prompt, the agent toggle, the app tabs and the setup requirements to the hero", async () => {
     mockLayout()
     const copy = homeCopy("en")
-    const expected = [copy.prompt.copy, "Cursor", copy.migrate.label, copy.requirements.link, "Browse components"]
+    const expected = [copy.prompt.copy, "Claude Code", copy.migrate.label, copy.requirements.link, "Browse components"]
     const back = (order: string[]) => {
       const at = order.indexOf(copy.intro.slider)
       return order.slice(Math.max(0, at - 5), at).reverse()

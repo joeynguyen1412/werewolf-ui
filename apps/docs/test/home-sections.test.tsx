@@ -1,0 +1,106 @@
+import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, test } from "vitest"
+
+import { AgentLoop, Session } from "@/components/home/agent-loop"
+import { Bridge } from "@/components/home/bridge"
+import { ComponentWall } from "@/components/home/component-wall"
+import { SeedPlayground } from "@/components/home/seed-playground"
+import { contrastRatio, grade } from "@/components/home/seed-data"
+import { getDictionary } from "@/lib/dictionaries"
+import { homeCopy } from "@/lib/docs/home"
+import { SPECS } from "@/lib/specs"
+
+const button = {
+  variants: SPECS.button.props.variant!.values!,
+  sizes: SPECS.button.props.size!.values!,
+}
+
+describe("bridge", () => {
+  test("the statement is one h2 whose words are all lit on the server, with ten mini screens", () => {
+    const c = homeCopy("en")
+    const html = renderToStaticMarkup(<Bridge copy={c.bridge} />)
+    expect(html).toMatch(/<h2 id="bridge"/)
+    expect(html.replace(/<[^>]+>/g, "")).toContain("Screen")
+    expect(html.slice(html.indexOf('data-slot="bridge-screens"')).match(/data-lit=""/g)).toHaveLength(10)
+    expect(html).toContain('data-slot="bridge-screens"')
+    expect(html).not.toMatch(/#[0-9a-f]{6}\b|dark:/i)
+    expect(html).not.toMatch(/rounded-(container|inner|element|item|page)\b/)
+    expect(html.slice(html.indexOf('data-slot="bridge-screens"'))).toContain("rounded-[10px]")
+  })
+})
+
+describe("agent loop", () => {
+  const render = (lang: "en" | "vi") => {
+    const c = homeCopy(lang)
+    return renderToStaticMarkup(
+      <AgentLoop copy={c.loop} inside={c.inside} button={button} count={Object.keys(SPECS).length} />,
+    )
+  }
+
+  test("four steps as real buttons, the first current, beside one session panel", () => {
+    const html = render("en")
+    expect(html).toMatch(/<h2 id="loop"/)
+    const steps = [...html.matchAll(/<button[^>]*aria-controls="[^"]*"[^>]*>/g)]
+    expect(steps).toHaveLength(4)
+    expect(html.match(/aria-current="step"/g)).toHaveLength(1)
+    expect(html).toContain('data-slot="loop-panel"')
+  })
+
+  test("the MCP step lists every variant and size of the Button spec", () => {
+    const c = homeCopy("en")
+    const html = renderToStaticMarkup(
+      <Session step={1} copy={c.loop.session} inside={c.inside} button={button} count={77} />,
+    )
+    for (const value of [...button.variants, ...button.sizes]) expect(html, value).toContain(`>${value}<`)
+    expect(html).toContain("77")
+  })
+})
+
+describe("seed", () => {
+  test("controls, the live command and the contrast readout are drawn from the first render", () => {
+    const c = homeCopy("en")
+    const html = renderToStaticMarkup(<SeedPlayground dict={getDictionary("en")} copy={c.seed} dashboard={c.dashboard} />)
+    expect(html).toContain('data-slot="seed-command"')
+    expect(html).toContain("npx werewolf-ui theme")
+    expect(html).toContain('data-slot="seed-contrast"')
+    expect(html).toContain('data-slot="seed-radius"')
+  })
+
+  test("the sample screen is as tall as the controls: four contacts, the follow-ups card and the storage row", () => {
+    const c = homeCopy("en")
+    const html = renderToStaticMarkup(<SeedPlayground dict={getDictionary("en")} copy={c.seed} dashboard={c.dashboard} />)
+    const demo = html.slice(html.indexOf('data-slot="seed-demo"'))
+    expect(demo.match(/<tr[^>]*data-slot="table-row"/g)).toHaveLength(5)
+    expect(demo).toContain(c.dashboard.followups.title)
+    expect(demo).toContain(c.seed.demo.storageTitle)
+    expect(html).toMatch(/data-slot="seed"[^>]*class="[^"]*items-stretch/)
+  })
+
+  test("contrast ratios follow WCAG: black on white is 21 and the grades step down", () => {
+    expect(contrastRatio("#000000", "#ffffff")).toBeCloseTo(21, 0)
+    expect(grade(7.5)).not.toBe(grade(2))
+  })
+})
+
+describe("component wall", () => {
+  const render = (lang: "en" | "vi") =>
+    renderToStaticMarkup(
+      <ComponentWall lang={lang} copy={homeCopy(lang).wall} count={77} browse={homeCopy(lang).secondary} command="npx werewolf-ui add button" />,
+    )
+
+  test("three rows of real components, hidden from assistive tech, with a real link to the library", () => {
+    const html = render("en")
+    expect(html).toContain("77 components. One command each.")
+    expect(html.match(/data-row="\d"/g)).toHaveLength(3)
+    expect(html).toMatch(/data-slot="wall-rows" aria-hidden="true"/)
+    expect(html).toMatch(/<a[^>]*href="\/components"[^>]*>Browse components<\/a>/)
+    expect(html).toContain("motion-safe:animate-wall-left")
+    expect(html).toContain("motion-safe:animate-wall-right")
+    expect(html).toContain('data-slot="button"')
+    expect(render("vi")).toContain('href="/vi/components"')
+  })
+
+  test("the preview is inert, so nothing in it can take focus", () => {
+    expect(render("en")).toMatch(/<div inert=""[^>]*>/)
+  })
+})

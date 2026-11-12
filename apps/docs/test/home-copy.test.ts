@@ -9,7 +9,6 @@ import {
   homeCopy,
   homeDoc,
   promptFor,
-  worksWithEnabled,
 } from "@/lib/docs/home"
 import { locales } from "@/lib/i18n"
 
@@ -21,7 +20,7 @@ describe("home copy", () => {
   })
 
   test("the prompt names the picked agent and keeps the plan's instructions", () => {
-    expect(AGENTS.map((a) => a.id)).toEqual(["cursor", "claude", "copilot", "windsurf", "gemini", "cline", "other"])
+    expect(AGENTS.map((a) => a.id)).toEqual(["claude", "cursor", "copilot", "windsurf", "gemini", "cline", "other"])
     const prompt = promptFor("claude")
     expect(prompt).toContain("`npx werewolf-ui init --agent claude --yes --json`")
     expect(prompt).toContain("Don't add --overwrite.")
@@ -36,10 +35,11 @@ describe("home copy", () => {
     )
   })
 
-  test("four features, three guides and six questions in both languages", () => {
+  test("agent rules, MCP lines, three guides and six questions in both languages", () => {
     for (const lang of locales) {
       const c = homeCopy(lang)
-      expect(c.inside.cards.map((card) => card.id)).toEqual(["tokens", "cli", "rules", "mcp"])
+      expect(c.inside.rules).toHaveLength(3)
+      expect(c.inside.mcp.call).toBe('get_component("button")')
       expect(c.guides.cards.map((card) => card.href)).toEqual([
         "/docs/installation",
         "/docs/foundations/colors",
@@ -77,9 +77,19 @@ describe("home copy", () => {
     expect(md).toContain("[Read the migration guide](/docs/migration)")
   })
 
-  test("Works with stays hidden until its flag is on", () => {
-    expect(worksWithEnabled({})).toBe(false)
-    expect(worksWithEnabled({ NEXT_PUBLIC_HOME_WORKS_WITH: "1" })).toBe(true)
+  test("the new sections have copy in every language, with their placeholders and four loop steps", () => {
+    for (const lang of locales) {
+      const c = homeCopy(lang)
+      expect(c.worksWith.agents.length).toBeGreaterThan(0)
+      expect(c.bridge.title).not.toBe("")
+      expect(c.loop.steps).toHaveLength(4)
+      expect(c.loop.counter).toContain("{n}")
+      expect(c.wall.title).toContain("{n}")
+      expect(c.platforms.specFile).toContain("{name}")
+      expect(c.seed.commandLabel).not.toBe("")
+      expect(c.banner.free).not.toBe("")
+    }
+    expect(homeCopy("en").bridge.title).toBe("Screen 10 matches screen 1.")
   })
 
   test("no em dash, no price and no 'best' anywhere in the copy", () => {

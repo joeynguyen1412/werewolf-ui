@@ -26,6 +26,7 @@ import { joinSkill, loadSkillFiles } from "../../../packages/core/src/skill-file
 import { visibleText } from "./helpers/visible-text"
 import type { Block, Doc, DocSection } from "@/lib/docs/types"
 import { locales } from "@/lib/i18n"
+import { SPECS } from "@/lib/specs"
 import { components, navFor } from "@/lib/nav"
 import { sitePaths } from "@/lib/seo"
 import { repoRoot } from "./helpers/tokens"
@@ -531,7 +532,7 @@ describe("home page", () => {
       .replace(/&#x27;/g, "'")
       .replace(/&quot;/g, '"')
 
-  test("sections follow the plan: hero, setup, compare, inside, theme, Pro, FAQ, banner", () => {
+  test("sections follow the plan: hero, setup, compare, bridge, loop, seed, wall, platforms, Pro, FAQ, banner", () => {
     const c = homeCopy("en")
     const t = text(page("en"))
     expect(t).not.toContain(c.guides.title)
@@ -539,8 +540,11 @@ describe("home page", () => {
       h1Text(c),
       c.setup.title,
       c.intro.title,
-      c.inside.title,
-      c.playground.title,
+      c.bridge.title,
+      c.loop.title,
+      c.seed.title,
+      c.wall.title.replace("{n}", String(Object.keys(SPECS).length)),
+      c.platforms.title,
       c.pro.title,
       c.faq.title,
     ].map((s) => t.indexOf(s))
@@ -551,7 +555,7 @@ describe("home page", () => {
 
   test("each section after the hero opens with its labelled h2: no eyebrow, no rule between sections", () => {
     const html = page("en")
-    for (const id of ["setup", "compare", "inside", "theme", "pro", "faq", "final"]) {
+    for (const id of ["setup", "compare", "bridge", "loop", "seed", "wall", "platforms", "pro", "faq", "final"]) {
       const open = html.match(new RegExp(`<section[^>]*aria-labelledby="${id}"[^>]*>`))?.[0]
       expect(open, id).toBeDefined()
       expect(open, id).not.toMatch(/border-t/)
@@ -576,8 +580,40 @@ describe("home page", () => {
     expect(questions.at(-1)).toBe("What's free and what's Pro?")
   })
 
-  test("Works with stays out until its flag is on", () => {
-    expect(page("en")).not.toContain("Works with Cursor")
+  test("Works with sits under the hero buttons, always on, as plain agent names", () => {
+    const html = page("en")
+    expect(html).toContain('data-slot="hero-works-with"')
+    for (const agent of homeCopy("en").worksWith.agents) expect(text(html)).toContain(agent)
+  })
+
+  test("the closing banner holds the copy prompt, one Get started link beside the copy button, then the free-under-MIT line", () => {
+    for (const lang of locales) {
+      const html = page(lang)
+      const final = html.slice(html.indexOf('aria-labelledby="final"'))
+      const c = homeCopy(lang)
+      const prompt = final.indexOf('data-slot="copy-prompt"')
+      const links = [...final.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)<\/a>/g)]
+      expect(final.match(/data-slot="copy-prompt"/g)).toHaveLength(1)
+      expect(links).toHaveLength(1)
+      expect(links[0][1]).toBe(lang === "en" ? "/docs/installation" : `/${lang}/docs/installation`)
+      expect(links[0][2]).toBe(c.primary)
+      expect(final).toContain('data-variant="glossy"')
+      expect(final).toContain(`aria-label="${c.migrate.label}"`)
+      expect(final).toContain(`>${c.migrate.newApp}<`)
+      expect(final).toContain(`>${c.migrate.existingApp}<`)
+      expect(final.indexOf(`>${c.migrate.newApp}<`)).toBeLessThan(final.indexOf('role="radiogroup"'))
+      expect(final.indexOf(`>${c.prompt.copy}<`)).toBeGreaterThan(final.indexOf('role="radiogroup"'))
+      const agents = [...final.matchAll(/data-slot="logo" data-kind="brand" data-name="([a-z]+)"/g)].map((m) => m[1])
+      expect(agents[0]).toBe("claude")
+      expect(final).toContain("--agent claude")
+      expect(prompt).toBeGreaterThan(-1)
+      expect(final.indexOf(links[0][0])).toBeGreaterThan(prompt)
+      expect(final.indexOf(`>${c.prompt.copy}<`)).toBeGreaterThan(prompt)
+      expect(final.indexOf(`>${c.prompt.copy}<`)).toBeLessThan(final.indexOf(links[0][0]))
+      expect(final.indexOf("</pre>")).toBeLessThan(final.indexOf(links[0][0]))
+      expect(final.indexOf(c.banner.free)).toBeGreaterThan(final.indexOf(links[0][0]))
+      expect(text(final)).toContain(c.banner.free)
+    }
   })
 
   test("every section and the closing banner reveal their text one item after another", () => {
@@ -585,8 +621,15 @@ describe("home page", () => {
     expect(html.match(/data-reveal-item=""/g)!.length).toBeGreaterThanOrEqual(14)
     expect(html).toMatch(/<h2 id="setup" data-reveal-item="" style="--reveal-step:0"/)
     expect(html).toMatch(/<h2 id="final" data-reveal-item="" style="--reveal-step:0"/)
-    const hero = html.slice(html.indexOf('data-slot="hero-content"'), html.indexOf('data-slot="home-scene"') + html.slice(html.indexOf('data-slot="home-scene"')).indexOf("</h1>") + 2000)
-    expect(hero.match(/motion-safe:starting:opacity-0/g)).toHaveLength(3)
+    const worksWith = html.indexOf('data-slot="hero-works-with"')
+    const hero = html.slice(html.indexOf('data-slot="hero-content"'), html.indexOf("</ul>", worksWith))
+    expect(hero.match(/motion-safe:starting:opacity-0/g)).toHaveLength(4)
+    expect(hero.match(/--reveal-step:\d/g)).toEqual([
+      "--reveal-step:0",
+      "--reveal-step:1",
+      "--reveal-step:2",
+      "--reveal-step:3",
+    ])
   })
 
   test("effects are attributes only; nothing loads without the Pro zone", () => {
@@ -619,7 +662,19 @@ describe("home page", () => {
 
   test("the live demo is built from real components", () => {
     const html = page("en")
-    for (const slot of ["card", "field", "input", "switch", "table", "badge", "dialog-trigger"])
+    for (const slot of [
+      "sidebar",
+      "breadcrumb",
+      "data-trend",
+      "table",
+      "badge",
+      "input",
+      "tabs",
+      "switch",
+      "checkbox",
+      "progress",
+      "alert",
+    ])
       expect(html, slot).toContain(`data-slot="${slot}`)
     expect(html).toMatch(/<button[^>]*role="switch"[^>]*data-slot="switch" data-size="md"/)
   })

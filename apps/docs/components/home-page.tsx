@@ -2,20 +2,26 @@ import type * as React from "react"
 import Link from "next/link"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
 import { Button } from "@/registry/werewolf/ui/button"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
 import { Inline } from "@/components/doc-view"
 import { getDictionary } from "@/lib/dictionaries"
-import { homeCopy, worksWithEnabled } from "@/lib/docs/home"
+import { homeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
+import { SPECS } from "@/lib/specs"
+import { nativeInstallCommand } from "@/lib/native-page"
 import { HomeScene } from "./home/home-scene"
-import { InsideBento } from "./home/inside-bento"
+import { AgentLoop } from "./home/agent-loop"
+import { Bridge } from "./home/bridge"
+import { ComponentWall } from "./home/component-wall"
+import { CopyPrompt } from "./home/copy-prompt"
+import { Platforms } from "./home/platforms"
+import { SeedPlayground } from "./home/seed-playground"
 import { ProEffects } from "./home/zone-effects"
 import { ProScreens } from "./home/zone-screens"
 import { Reveal } from "./home/reveal"
 import { revealItem } from "./home/reveal-item"
 import { SmoothScroll } from "./home/smooth-scroll"
-import { ThemePlayground } from "./home/theme-playground"
 
 /**
  * One homepage section. Sections are separated by whitespace only (no rule, no eyebrow): the heading opens the
@@ -66,6 +72,14 @@ function Section({
   )
 }
 
+/** The Button spec's own words for the agent loop and the platforms: nothing here is typed in by hand. */
+function buttonFacts() {
+  const spec = SPECS.button
+  const variants = spec.props.variant?.values ?? []
+  const sizes = spec.props.size?.values ?? []
+  return { variants, sizes }
+}
+
 export function HomePage({
   lang,
   tokenNames,
@@ -77,6 +91,8 @@ export function HomePage({
 }) {
   const dict = getDictionary(lang)
   const c = homeCopy(lang)
+  const count = Object.keys(SPECS).length
+  const facts = buttonFacts()
   const inline = (text: string) => <Inline text={text} lang={lang} tokenNames={tokenNames} />
   return (
     <main className="flex flex-col pl-safe-left pr-safe-right">
@@ -84,15 +100,36 @@ export function HomePage({
       <SmoothScroll />
       <HomeScene lang={lang} copy={c} />
 
-      {worksWithEnabled() && <p className="px-md py-lg text-center text-sm text-text-secondary">{c.worksWith}</p>}
+      <Bridge copy={c.bridge} />
 
-      <Section id="inside" title={c.inside.title} first>
-        <InsideBento copy={c.inside} />
+      <AgentLoop
+        copy={c.loop}
+        inside={c.inside}
+        button={{ variants: facts.variants, sizes: facts.sizes }}
+        count={count}
+      />
+
+      <Section id="seed" title={c.seed.title} text={c.seed.text}>
+        <SeedPlayground dict={dict} copy={c.seed} dashboard={c.dashboard} />
       </Section>
 
-      <Section id="theme" title={c.playground.title} text={c.playground.text}>
-        <ThemePlayground dict={dict} copy={c.demoUi} />
-      </Section>
+      <ComponentWall
+        lang={lang}
+        copy={c.wall}
+        count={count}
+        browse={c.secondary}
+        command="npx werewolf-ui add button input dialog"
+      />
+
+      <Platforms
+        copy={c.platforms}
+        variants={facts.variants}
+        installs={{
+          web: "npx werewolf-ui add button",
+          ios: nativeInstallCommand("button", "ios"),
+          android: nativeInstallCommand("button", "android"),
+        }}
+      />
 
       {/* Pro gets its own dark showcase, wider than the other sections, with the heading inside it (Joey, 2026-10-31). */}
       <section aria-labelledby="pro" className="mx-auto w-full max-w-7xl px-md py-4xl md:px-xl">
@@ -130,13 +167,22 @@ export function HomePage({
             <span data-shimmer="">{c.h1.shimmer}</span>
             {c.h1.after}
           </h2>
-          <div {...revealItem(1)}>
-            <Button asChild size="lg" variant="glossy">
-              <Link href={localePath(lang, "/docs/installation")} data-pro-motion="magnetic">
-                {c.banner.cta}
-              </Link>
-            </Button>
+          <div {...revealItem(1)} className="w-full max-w-2xl text-start">
+            <CopyPrompt
+              copy={c.prompt}
+              migrate={{ lang, copy: c.migrate }}
+              action={
+                <Button asChild size="md" variant="glossy">
+                  <Link href={localePath(lang, "/docs/installation")} data-pro-motion="magnetic">
+                    {c.primary}
+                  </Link>
+                </Button>
+              }
+            />
           </div>
+          <p {...revealItem(2)} className="text-md text-text-secondary">
+            {c.banner.free}
+          </p>
         </Reveal>
       </section>
     </main>

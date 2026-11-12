@@ -13,11 +13,9 @@ type CrmListKey =
   | "removed"
 type CrmNavKey = "today" | "contacts" | "workflows" | "messages" | "activities" | "deals" | "reports" | "settings"
 
-type Env = Record<string, string | undefined>
-
 export const AGENTS = [
-  { id: "cursor", label: "Cursor" },
   { id: "claude", label: "Claude Code" },
+  { id: "cursor", label: "Cursor" },
   { id: "copilot", label: "Copilot" },
   { id: "windsurf", label: "Windsurf" },
   { id: "gemini", label: "Gemini CLI" },
@@ -45,36 +43,6 @@ export const PRO_EFFECTS = ["aurora", "shimmer", "glow", "spotlight", "magnetic"
 export type ProEffect = (typeof PRO_EFFECTS)[number]
 export type ProScreen = (typeof PRO_SCREENS)[number]
 
-export const worksWithEnabled = (env: Env = process.env) => env.NEXT_PUBLIC_HOME_WORKS_WITH === "1"
-
-export type InsideId = "tokens" | "cli" | "rules" | "mcp"
-
-type DemoUi = {
-  card: {
-    title: string
-    description: string
-    name: string
-    namePlaceholder: string
-    notifications: string
-    cancel: string
-    save: string
-  }
-  table: {
-    invoice: string
-    status: string
-    amount: string
-    paid: string
-    due: string
-  }
-  dialog: {
-    trigger: string
-    title: string
-    description: string
-    cancel: string
-    confirm: string
-  }
-}
-
 export type HomeCopy = {
   h1: { before: string; shimmer: string; after: string }
   subhead: string
@@ -93,7 +61,8 @@ export type HomeCopy = {
     copyFailed: string
     terminal: string
   }
-  worksWith: string
+  /** The agents `init` writes rules for, in plain text under the hero actions. */
+  worksWith: { label: string; agents: string[] }
   intro: {
     title: string
     text: string
@@ -106,12 +75,8 @@ export type HomeCopy = {
     afterNotes: string[]
   }
   inside: {
-    title: string
-    cards: { id: InsideId; title: string; text: string }[]
-    cli: { done: string[] }
     rules: string[]
     mcp: { call: string; reply: string }
-    demo: { mode: string; dark: string; light: string }
   }
   dashboard: {
     /** Names the sample screen for screen readers; the screen itself is a picture. */
@@ -144,7 +109,79 @@ export type HomeCopy = {
       showing: string
     }
   }
-  playground: { title: string; text: string }
+  /** The sentence between the comparison and the agent loop; its words light up as the section scrolls. */
+  bridge: { title: string; text: string }
+  /** The four moves an agent makes, each with the session panel it shows. Replaces "What's in the box" on the page. */
+  loop: {
+    title: string
+    text: string
+    stepsLabel: string
+    /** "{n}" is the step, "{total}" the count. */
+    counter: string
+    steps: { title: string; text: string; tab: string }[]
+    session: {
+      written: string
+      agent: string
+      read: string
+      ready: string
+      done: string
+      /** "{n}" is the component count. */
+      components: string
+      buttonRule: string
+      variant: string
+      size: string
+      token: string
+      dark: string
+      light: string
+      error: string
+      lintMessage: string
+      lintClean: string
+    }
+  }
+  /** The theme section: the page's real theme, driven from three choices. */
+  seed: {
+    title: string
+    text: string
+    accents: Record<"neutral" | "blue" | "purple" | "green" | "orange" | "pink", string>
+    commandLabel: string
+    contrast: {
+      title: string
+      accent: string
+      primary: string
+      secondary: string
+      fail: string
+    }
+    demo: {
+      notifications: string
+      mine: string
+      storageTitle: string
+      storageText: string
+      manage: string
+      /** "{done}" of "{total}". */
+      importing: string
+    }
+  }
+  /** `title` holds "{n}", the number of components. */
+  wall: {
+    title: string
+    text: string
+    samples: Record<
+      | "cancel" | "getStarted" | "email" | "emailPlaceholder" | "notifications" | "paid" | "due" | "failed" | "beta"
+      | "grid" | "list" | "board" | "alertTitle" | "alertText" | "volume" | "uploading" | "remember" | "revenue"
+      | "previous" | "bubble" | "rating" | "code",
+      string
+    >
+  }
+  /** One spec, three outputs. Code comes from the spec itself; these are the words around it. */
+  platforms: {
+    title: string
+    text: string
+    source: string
+    specFile: string
+    sizes: { web: string; native: string }
+    fields: { name: string; variant: string; native: string }
+    native: { ios: string; android: string }
+  }
   pro: {
     title: string
     text: string
@@ -162,14 +199,13 @@ export type HomeCopy = {
   }
   guides: { title: string; cards: { title: string; text: string; href: string }[] }
   faq: { title: string; items: { q: string; a: string }[] }
-  banner: { cta: string }
-  demoUi: DemoUi
+  banner: { free: string }
 }
 
 const copy: Translated<HomeCopy> = {
   en: {
     h1: { before: "Ship apps that look ", shimmer: "designed", after: " from the first prompt." },
-    subhead: "Your AI agent writes the code. Werewolf keeps it on-system.",
+    subhead: "Your AI agent writes the code. Werewolf keeps every screen consistent.",
     primary: "Get Started",
     secondary: "Browse components",
     setup: { title: "Set it up from your agent" },
@@ -207,7 +243,10 @@ const copy: Translated<HomeCopy> = {
       copyFailed: "Copy failed. The prompt is selected, press Cmd+C or Ctrl+C.",
       terminal: "Prefer the terminal?",
     },
-    worksWith: "Works with Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI and Cline",
+    worksWith: {
+      label: "Works with",
+      agents: ["Cursor", "Claude Code", "Codex", "Copilot", "Windsurf", "Gemini CLI", "Cline"],
+    },
     intro: {
       title: "Same prompt. Different result.",
       text: "One contacts screen from one prompt. Drag the handle: left is what your AI ships by default, right is the same prompt with Werewolf installed.",
@@ -227,33 +266,12 @@ const copy: Translated<HomeCopy> = {
       ],
     },
     inside: {
-      title: "What's in the box",
-      cards: [
-        {
-          id: "tokens",
-          title: "Tokens",
-          text: "Color, radius and spacing by role, so a new theme breaks nothing.",
-        },
-        { id: "cli", title: "CLI", text: "One command sets up tokens and rules." },
-        {
-          id: "rules",
-          title: "Agent rules",
-          text: "Rules your agent reads before it touches UI.",
-        },
-        { id: "mcp", title: "MCP", text: "Your agent looks components up instead of guessing." },
-      ],
-      cli: { done: ["Tokens ready", "Agent rules written", "Components can be added"] },
       rules: [
         "Use alias tokens. Never hardcode a color.",
         "Pick one size per region.",
         "Hover and pressed are overlays.",
       ],
       mcp: { call: 'get_component("button")', reply: "props, variants, tokens, examples" },
-      demo: {
-        mode: "Sample mode",
-        dark: "Dark",
-        light: "Light",
-      },
     },
     dashboard: {
       label: "Sample CRM screen built with Werewolf",
@@ -315,9 +333,112 @@ const copy: Translated<HomeCopy> = {
         showing: "{n} of {total}",
       },
     },
-    playground: {
-      title: "Try a theme on this page",
-      text: "Pick a mode, or open Customize for accent, gray tint and radius. The screen below, and the whole site, follow.",
+    bridge: {
+      title: "Screen 10 matches screen 1.",
+      text: "A prompt alone gives a different look every time. Werewolf gives your agent the same rules every time.",
+    },
+    loop: {
+      title: "What your agent does differently",
+      text: "Four moves between your prompt and the screen. Werewolf changes each one.",
+      stepsLabel: "Steps",
+      counter: "Step {n} of {total}",
+      steps: [
+        {
+          title: "Reads the rules",
+          text: "init writes a design skill and a block in AGENTS.md. The agent reads both before it writes UI.",
+          tab: "AGENTS.md",
+        },
+        {
+          title: "Looks components up",
+          text: "The MCP server returns props, variants, tokens and examples, so the agent stops guessing.",
+          tab: "MCP: werewolf-ui",
+        },
+        {
+          title: "Writes with role tokens",
+          text: "Colors, sizes and radii come from tokens named by role. No hex, no one-off values.",
+          tab: "src/contacts/pipeline.tsx",
+        },
+        {
+          title: "Gets checked",
+          text: "lint flags what slipped through. check opens the page at two sizes, in dark and light.",
+          tab: "Terminal",
+        },
+      ],
+      session: {
+        written: "Written by npx werewolf-ui init",
+        agent: "agent",
+        read: "Read",
+        ready: "The rules are in context before the first line of UI.",
+        done: "Done",
+        components: "{n} components",
+        buttonRule: "Use one solid button per view for the main action.",
+        variant: "variant",
+        size: "size",
+        token: "token",
+        dark: "dark",
+        light: "light",
+        error: "error",
+        lintMessage: "A hardcoded color where a semantic color token is required.",
+        lintClean: "0 errors",
+      },
+    },
+    seed: {
+      title: "One seed. The whole theme.",
+      text: "Three choices generate every value for dark and light: accent, gray tint and radius. The generator checks contrast and refuses to build a theme that fails. Try it: this page follows.",
+      accents: { neutral: "Neutral", blue: "Blue", purple: "Purple", green: "Green", orange: "Orange", pink: "Pink" },
+      commandLabel: "The same theme in your project",
+      contrast: {
+        title: "Contrast, checked on every build",
+        accent: "Text on accent",
+        primary: "Primary text on page",
+        secondary: "Secondary text on surface",
+        fail: "Fail",
+      },
+      demo: {
+        notifications: "Email notifications",
+        mine: "Only my contacts",
+        storageTitle: "Storage is nearly full",
+        storageText: "Remove unused files before your next upload.",
+        manage: "Manage files",
+        importing: "Import, {done} of {total}",
+      },
+    },
+    wall: {
+      title: "{n} components. One command each.",
+      text: "Handwritten React, styled only with tokens. Each one ships with a spec your agent can read.",
+      samples: {
+        cancel: "Cancel",
+        getStarted: "Get started",
+        email: "Email",
+        emailPlaceholder: "you@example.com",
+        notifications: "Email notifications",
+        paid: "Paid",
+        due: "Due",
+        failed: "Failed",
+        beta: "Beta",
+        grid: "Grid",
+        list: "List",
+        board: "Board",
+        alertTitle: "Your workspace is ready",
+        alertText: "Invite a teammate to start reviewing.",
+        volume: "Volume",
+        uploading: "Uploading report.pdf",
+        remember: "Remember me",
+        revenue: "Revenue",
+        previous: "vs. previous month",
+        bubble: "Sure, sending it now.",
+        rating: "Rating",
+        code: "Verification code",
+      },
+    },
+    platforms: {
+      title: "One spec. Web, iOS and Android.",
+      text: "Every component is a JSON spec first. The same spec generates the React component, a SwiftUI view and a Compose function, and tokens export with the same role names.",
+      source: "Source",
+      specFile: "components/{name}.spec.json",
+      sizes: { web: "md, 32px with a mouse", native: "md, 36px on touch" },
+      fields: { name: "name", variant: "variant", native: "native" },
+      native: { ios: "ios: pilot", android: "android: pilot" },
     },
     pro: {
       title: "Whole screens, ready to ship",
@@ -386,36 +507,11 @@ const copy: Translated<HomeCopy> = {
         },
       ],
     },
-    banner: { cta: "Get Started" },
-    demoUi: {
-      card: {
-        title: "Workspace",
-        description: "Settings for your team.",
-        name: "Name",
-        namePlaceholder: "Acme",
-        notifications: "Email notifications",
-        cancel: "Cancel",
-        save: "Save",
-      },
-      table: {
-        invoice: "Invoice",
-        status: "Status",
-        amount: "Amount",
-        paid: "Paid",
-        due: "Due",
-      },
-      dialog: {
-        trigger: "Delete workspace",
-        title: "Delete this workspace?",
-        description: "This can't be undone.",
-        cancel: "Cancel",
-        confirm: "Delete",
-      },
-    },
+    banner: { free: "Tokens, components, the CLI and the MCP server are free under MIT." },
   },
   vi: {
     h1: { before: "Ship app nhìn như ", shimmer: "có designer", after: ", ngay từ prompt đầu tiên." },
-    subhead: "AI agent viết code, Werewolf giữ nó đúng design system.",
+    subhead: "AI agent viết code, Werewolf giữ mọi màn hình nhất quán.",
     primary: "Bắt đầu",
     secondary: "Xem các component",
     setup: { title: "Cài đặt ngay trong agent của bạn" },
@@ -453,7 +549,10 @@ const copy: Translated<HomeCopy> = {
       copyFailed: "Không copy được. Prompt đã được chọn sẵn, nhấn Cmd+C hoặc Ctrl+C.",
       terminal: "Thích dùng terminal?",
     },
-    worksWith: "Dùng được với Cursor, Claude Code, Codex, Copilot, Windsurf, Gemini CLI và Cline",
+    worksWith: {
+      label: "Dùng được với",
+      agents: ["Cursor", "Claude Code", "Codex", "Copilot", "Windsurf", "Gemini CLI", "Cline"],
+    },
     intro: {
       title: "Cùng một prompt, khác hẳn kết quả.",
       text: "Một màn danh bạ từ cùng một prompt. Kéo thanh ở giữa: bên trái là UI AI tự làm, bên phải là cùng prompt đó có cài Werewolf.",
@@ -473,21 +572,8 @@ const copy: Translated<HomeCopy> = {
       ],
     },
     inside: {
-      title: "Có gì bên trong",
-      cards: [
-        { id: "tokens", title: "Tokens", text: "Màu, bo góc, khoảng cách theo vai trò, đổi theme không vỡ." },
-        { id: "cli", title: "CLI", text: "Một lệnh là có token và luật." },
-        { id: "rules", title: "Luật cho agent", text: "Luật agent đọc trước khi động vào UI." },
-        { id: "mcp", title: "MCP", text: "Agent tra đúng component thay vì đoán." },
-      ],
-      cli: { done: ["Token đã sẵn sàng", "Đã ghi luật cho agent", "Có thể thêm component"] },
       rules: ["Dùng alias token. Không hardcode màu.", "Mỗi vùng chọn một size.", "Hover và pressed là lớp phủ."],
       mcp: { call: 'get_component("button")', reply: "props, variants, tokens, examples" },
-      demo: {
-        mode: "Chế độ mẫu",
-        dark: "Tối",
-        light: "Sáng",
-      },
     },
     dashboard: {
       label: "Màn CRM mẫu làm bằng Werewolf",
@@ -549,9 +635,112 @@ const copy: Translated<HomeCopy> = {
         showing: "{n} / {total}",
       },
     },
-    playground: {
-      title: "Thử theme ngay trên trang này",
-      text: "Chọn chế độ sáng tối, hoặc mở Tùy chỉnh để đổi accent, độ ám xám và bo góc. Màn hình bên dưới, và cả trang, đổi theo.",
+    bridge: {
+      title: "Màn 10 khớp màn 1.",
+      text: "Chỉ một prompt thì mỗi lần ra một kiểu. Werewolf đưa agent cùng một bộ luật, lần nào cũng vậy.",
+    },
+    loop: {
+      title: "Agent của bạn làm khác đi thế nào",
+      text: "Bốn bước từ prompt đến màn hình. Werewolf thay đổi cả bốn.",
+      stepsLabel: "Các bước",
+      counter: "Bước {n}/{total}",
+      steps: [
+        {
+          title: "Đọc luật",
+          text: "init ghi một design skill và một khối trong AGENTS.md. Agent đọc cả hai trước khi viết UI.",
+          tab: "AGENTS.md",
+        },
+        {
+          title: "Tra component",
+          text: "MCP server trả về props, variants, token và ví dụ, nên agent không phải đoán.",
+          tab: "MCP: werewolf-ui",
+        },
+        {
+          title: "Viết bằng token theo vai trò",
+          text: "Màu, size và bo góc lấy từ token đặt tên theo vai trò. Không hex, không giá trị làm riêng.",
+          tab: "src/contacts/pipeline.tsx",
+        },
+        {
+          title: "Được kiểm tra",
+          text: "lint bắt những gì lọt qua. check mở trang ở hai kích thước, ở dark và light.",
+          tab: "Terminal",
+        },
+      ],
+      session: {
+        written: "Do npx werewolf-ui init ghi",
+        agent: "agent",
+        read: "Đọc",
+        ready: "Luật đã nằm trong ngữ cảnh trước dòng UI đầu tiên.",
+        done: "Xong",
+        components: "{n} component",
+        buttonRule: "Mỗi view dùng một nút solid cho hành động chính.",
+        variant: "variant",
+        size: "size",
+        token: "token",
+        dark: "dark",
+        light: "light",
+        error: "lỗi",
+        lintMessage: "Màu hardcode ở chỗ cần color token theo ngữ nghĩa.",
+        lintClean: "0 lỗi",
+      },
+    },
+    seed: {
+      title: "Một seed. Cả theme.",
+      text: "Ba lựa chọn tạo ra mọi giá trị cho dark và light: accent, độ ám xám và bo góc. Generator kiểm tra độ tương phản và từ chối build theme không đạt. Thử đi: cả trang này đổi theo.",
+      accents: { neutral: "Trung tính", blue: "Xanh dương", purple: "Tím", green: "Xanh lá", orange: "Cam", pink: "Hồng" },
+      commandLabel: "Cùng theme này trong dự án của bạn",
+      contrast: {
+        title: "Độ tương phản, kiểm tra ở mỗi lần build",
+        accent: "Chữ trên accent",
+        primary: "Chữ chính trên page",
+        secondary: "Chữ phụ trên surface",
+        fail: "Không đạt",
+      },
+      demo: {
+        notifications: "Thông báo qua email",
+        mine: "Chỉ liên hệ của tôi",
+        storageTitle: "Dung lượng gần đầy",
+        storageText: "Hãy xóa các file không dùng trước lần tải lên tiếp theo.",
+        manage: "Quản lý file",
+        importing: "Nhập, {done}/{total}",
+      },
+    },
+    wall: {
+      title: "{n} component. Mỗi cái một lệnh.",
+      text: "React viết tay, chỉ dùng token để tạo style. Mỗi component kèm một spec mà agent đọc được.",
+      samples: {
+        cancel: "Hủy",
+        getStarted: "Bắt đầu",
+        email: "Email",
+        emailPlaceholder: "ban@example.com",
+        notifications: "Thông báo qua email",
+        paid: "Đã trả",
+        due: "Đến hạn",
+        failed: "Lỗi",
+        beta: "Beta",
+        grid: "Lưới",
+        list: "Danh sách",
+        board: "Bảng",
+        alertTitle: "Workspace đã sẵn sàng",
+        alertText: "Mời đồng đội vào để cùng duyệt.",
+        volume: "Âm lượng",
+        uploading: "Đang tải report.pdf",
+        remember: "Ghi nhớ tôi",
+        revenue: "Doanh thu",
+        previous: "so với tháng trước",
+        bubble: "Được, mình gửi ngay.",
+        rating: "Đánh giá",
+        code: "Mã xác minh",
+      },
+    },
+    platforms: {
+      title: "Một spec. Web, iOS và Android.",
+      text: "Mỗi component là một spec JSON trước tiên. Cùng spec đó sinh ra component React, một view SwiftUI và một hàm Compose, còn token xuất ra với cùng tên theo vai trò.",
+      source: "Nguồn",
+      specFile: "components/{name}.spec.json",
+      sizes: { web: "md, 32px khi dùng chuột", native: "md, 36px khi chạm" },
+      fields: { name: "name", variant: "variant", native: "native" },
+      native: { ios: "ios: pilot", android: "android: pilot" },
     },
     pro: {
       title: "Nguyên màn hình, sẵn sàng ship",
@@ -616,32 +805,7 @@ const copy: Translated<HomeCopy> = {
         },
       ],
     },
-    banner: { cta: "Bắt đầu" },
-    demoUi: {
-      card: {
-        title: "Workspace",
-        description: "Cài đặt cho team của bạn.",
-        name: "Tên",
-        namePlaceholder: "Acme",
-        notifications: "Thông báo qua email",
-        cancel: "Hủy",
-        save: "Lưu",
-      },
-      table: {
-        invoice: "Hóa đơn",
-        status: "Trạng thái",
-        amount: "Số tiền",
-        paid: "Đã trả",
-        due: "Đến hạn",
-      },
-      dialog: {
-        trigger: "Xóa workspace",
-        title: "Xóa workspace này?",
-        description: "Không thể hoàn tác.",
-        cancel: "Hủy",
-        confirm: "Xóa",
-      },
-    },
+    banner: { free: "Token, component, CLI và MCP server miễn phí theo MIT." },
   },
 }
 
@@ -681,9 +845,12 @@ export function homeDoc(lang: Lang, labels: { getStarted: string }): Doc {
         ],
       },
       {
-        id: "inside",
-        title: c.inside.title,
-        blocks: [{ type: "list", items: c.inside.cards.map((card) => `**${card.title}.** ${card.text}`) }],
+        id: "loop",
+        title: c.loop.title,
+        blocks: [
+          { type: "p", text: c.loop.text },
+          { type: "list", items: c.loop.steps.map((step) => `**${step.title}.** ${step.text}`) },
+        ],
       },
       {
         id: "guides",
