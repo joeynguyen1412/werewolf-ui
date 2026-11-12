@@ -127,7 +127,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: rootGap ?? 0) {
             if loading {
-                WerewolfSpinner(size: iconWidth ?? 0)
+                WerewolfSpinnerArc(size: iconWidth ?? 0)
                     .applying(iconColor) { $0.foregroundStyle($1) }
                     .applying(iconWidth) { $0.frame(width: $1) }
                     .applying(iconHeight) { $0.frame(height: $1) }

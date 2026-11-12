@@ -1108,8 +1108,8 @@ function spinnerLines(node, model, use, warnings) {
     warnings.add(`${part ?? 'spinner'} kind spinner needs a width binding`);
     return [];
   }
-  use('dev.werewolfui.runtime.WerewolfSpinner');
-  const call = `WerewolfSpinner(size = ${value(part, 'width')})`;
+  use('dev.werewolfui.runtime.WerewolfSpinnerArc');
+  const call = `WerewolfSpinnerArc(size = ${value(part, 'width')})`;
   if (!has(model, part, 'color')) return [call];
   use('androidx.compose.runtime.CompositionLocalProvider');
   use('dev.werewolfui.runtime.LocalWerewolfContentColor');

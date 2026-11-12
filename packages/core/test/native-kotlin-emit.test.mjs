@@ -350,7 +350,7 @@ test('button: iconOnly requires an accessibility label, and loading drops the ac
   assert.match(content, /onClick = \{ if \(!loading\) onClick\(\) \}/);
   assert.match(content, /enabled = enabled,/);
   assert.match(content, /if \(loading\) stateDescription = "Busy"/);
-  assert.match(content, /if \(loading\) \{\n\s+CompositionLocalProvider\(LocalWerewolfContentColor provides iconColor\) \{\n\s+WerewolfSpinner\(size = iconWidth\)/);
+  assert.match(content, /if \(loading\) \{\n\s+CompositionLocalProvider\(LocalWerewolfContentColor provides iconColor\) \{\n\s+WerewolfSpinnerArc\(size = iconWidth\)/);
   assert.match(content, /\(leadingIcon != null\) && !loading/);
   assert.match(content, /!\(iconOnly && loading\)/);
   assert.doesNotMatch(content, /enabled = enabled && !loading/);

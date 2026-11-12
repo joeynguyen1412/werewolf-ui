@@ -331,7 +331,7 @@ test('button: loading keeps the element and focus, drops the action, swaps the i
   const { content } = emitted(button);
   assert.match(content, /Button\(action: loading \? \{\} : action\)/);
   assert.match(content, /\.accessibilityValue\(loading \? "Busy" : ""\)/);
-  assert.match(content, /if loading \{\n\s+WerewolfSpinner\(size: iconWidth \?\? 0\)/);
+  assert.match(content, /if loading \{\n\s+WerewolfSpinnerArc\(size: iconWidth \?\? 0\)/);
   assert.match(content, /if let leadingIcon, !loading \{/);
   assert.match(content, /if let trailingIcon \{/);
   assert.match(content, /if !\(iconOnly && loading\) \{/);
