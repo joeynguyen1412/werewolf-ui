@@ -67,6 +67,65 @@
       }
     }
   },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "vertical",
+      "align": "center",
+      "children": [
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "icon",
+          "when": "icon",
+          "accessibilityHidden": true
+        },
+        {
+          "part": "title",
+          "kind": "text",
+          "slot": "title"
+        },
+        {
+          "part": "description",
+          "kind": "text",
+          "slot": "description",
+          "when": "description"
+        },
+        {
+          "part": "actions",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "justify": "center",
+          "when": "action",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "action"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "draft",
+      "android": "draft"
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfEmptyState(title: AnyView(Text(\"No projects yet\")))",
+        "kotlin": "WerewolfEmptyState { Text(\"No projects yet\") }"
+      },
+      {
+        "title": "With description and action",
+        "swift": "WerewolfEmptyState(action: AnyView(Button(\"New project\") { }), description: AnyView(Text(\"Create one to get started.\")), title: AnyView(Text(\"No projects yet\")))",
+        "kotlin": "WerewolfEmptyState(action = { Button(onClick = {}) { Text(\"New project\") } }, description = { Text(\"Create one to get started.\") }) { Text(\"No projects yet\") }"
+      }
+    ]
+  },
   "guidelines": {
     "do": [
       "Explain why there is no content and give a useful next step.",

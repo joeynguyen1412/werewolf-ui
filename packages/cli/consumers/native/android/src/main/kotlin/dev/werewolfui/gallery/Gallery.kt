@@ -27,6 +27,7 @@ import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfCard
 import dev.werewolfui.WerewolfCardVariant
+import dev.werewolfui.WerewolfEmptyState
 import dev.werewolfui.WerewolfInput
 import dev.werewolfui.WerewolfInputSize
 import dev.werewolfui.WerewolfLabel
@@ -68,6 +69,7 @@ private fun GalleryPage(title: String) {
         SeparatorGallery()
         CardGallery()
         SpinnerGallery()
+        EmptyStateGallery()
     }
 }
 
@@ -255,6 +257,18 @@ private fun SpinnerGallery() {
             WerewolfSpinner(size = WerewolfSpinnerSize.Sm, tone = WerewolfSpinnerTone.Secondary)
             WerewolfSpinner(size = WerewolfSpinnerSize.Md, tone = WerewolfSpinnerTone.Accent)
             WerewolfSpinner(size = WerewolfSpinnerSize.Lg, tone = WerewolfSpinnerTone.Current)
+        }
+    }
+}
+
+// werewolf:gallery=empty-state
+@Composable
+private fun EmptyStateGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Empty State")
+        WerewolfEmptyState(description = { WerewolfText("Create one to get started.") }) {
+            WerewolfText("No projects yet")
         }
     }
 }

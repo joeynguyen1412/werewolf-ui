@@ -204,8 +204,8 @@ test('get_component native source is the file add --platform writes and carries 
   const trackedHandlers = toolHandlers({ core: tracked, projectRoot: '/never-read' });
   const pilots = nativeNames();
   const projects = {
-    ios: { marker: ['Package.swift', 'let package = Package(name: "App")\n'], file: name => `Sources/Generated/Werewolf${name[0].toUpperCase()}${name.slice(1)}.swift` },
-    android: { marker: ['build.gradle.kts', 'plugins {\n    id("com.android.application")\n}\nandroid {\n    namespace = "dev.werewolfui"\n}\n'], file: name => `src/main/kotlin/dev/werewolfui/Werewolf${name[0].toUpperCase()}${name.slice(1)}.kt` },
+    ios: { marker: ['Package.swift', 'let package = Package(name: "App")\n'], file: name => `Sources/Generated/Werewolf${name.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('')}.swift` },
+    android: { marker: ['build.gradle.kts', 'plugins {\n    id("com.android.application")\n}\nandroid {\n    namespace = "dev.werewolfui"\n}\n'], file: name => `src/main/kotlin/dev/werewolfui/Werewolf${name.split('-').map(part => part[0].toUpperCase() + part.slice(1)).join('')}.kt` },
   };
   for (const [platform, project] of Object.entries(projects)) {
     const root = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-mcp-native-')));
