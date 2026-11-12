@@ -34,6 +34,7 @@ private struct GalleryPage: View {
             SpinnerGallery()
             EmptyStateGallery()
             AlertGallery()
+            TokenGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -314,6 +315,28 @@ private struct AlertGallery: View {
             WerewolfAlert(title: AnyView(Text("Saved")), variant: WerewolfAlertVariant.success)
             WerewolfAlert(title: AnyView(Text("Storage almost full")), variant: WerewolfAlertVariant.warning, children: AnyView(Text("Free up space soon.")))
             WerewolfAlert(title: AnyView(Text("Payment failed")), variant: WerewolfAlertVariant.danger)
+        }
+    }
+}
+
+// werewolf:gallery=token
+private struct TokenGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Token")
+            HStack(spacing: theme.spacingXs) {
+                WerewolfToken(color: WerewolfTokenColor.pink) { Text("pink") }
+                WerewolfToken(color: WerewolfTokenColor.red) { Text("red") }
+                WerewolfToken(color: WerewolfTokenColor.orange) { Text("orange") }
+                WerewolfToken(color: WerewolfTokenColor.yellow) { Text("yellow") }
+                WerewolfToken(color: WerewolfTokenColor.green) { Text("green") }
+                WerewolfToken(color: WerewolfTokenColor.teal) { Text("teal") }
+                WerewolfToken(color: WerewolfTokenColor.blue) { Text("blue") }
+                WerewolfToken(color: WerewolfTokenColor.purple) { Text("purple") }
+                WerewolfToken(color: WerewolfTokenColor.gray) { Text("gray") }
+            }
         }
     }
 }

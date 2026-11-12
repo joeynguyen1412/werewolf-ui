@@ -40,6 +40,8 @@ import dev.werewolfui.WerewolfSpinnerSize
 import dev.werewolfui.WerewolfSpinnerTone
 import dev.werewolfui.WerewolfSwitch
 import dev.werewolfui.WerewolfSwitchSize
+import dev.werewolfui.WerewolfToken
+import dev.werewolfui.WerewolfTokenColor
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.WerewolfTheme
@@ -73,6 +75,7 @@ private fun GalleryPage(title: String) {
         SpinnerGallery()
         EmptyStateGallery()
         AlertGallery()
+        TokenGallery()
     }
 }
 
@@ -286,5 +289,25 @@ private fun AlertGallery() {
         WerewolfAlert(variant = WerewolfAlertVariant.Success) { WerewolfText("Saved") }
         WerewolfAlert(variant = WerewolfAlertVariant.Warning, children = { WerewolfText("Free up space soon.") }) { WerewolfText("Storage almost full") }
         WerewolfAlert(variant = WerewolfAlertVariant.Danger) { WerewolfText("Payment failed") }
+    }
+}
+
+// werewolf:gallery=token
+@Composable
+private fun TokenGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Token")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingXs)) {
+            WerewolfToken(color = WerewolfTokenColor.Pink) { WerewolfText("pink") }
+            WerewolfToken(color = WerewolfTokenColor.Red) { WerewolfText("red") }
+            WerewolfToken(color = WerewolfTokenColor.Orange) { WerewolfText("orange") }
+            WerewolfToken(color = WerewolfTokenColor.Yellow) { WerewolfText("yellow") }
+            WerewolfToken(color = WerewolfTokenColor.Green) { WerewolfText("green") }
+            WerewolfToken(color = WerewolfTokenColor.Teal) { WerewolfText("teal") }
+            WerewolfToken(color = WerewolfTokenColor.Blue) { WerewolfText("blue") }
+            WerewolfToken(color = WerewolfTokenColor.Purple) { WerewolfText("purple") }
+            WerewolfToken(color = WerewolfTokenColor.Gray) { WerewolfText("gray") }
+        }
     }
 }

@@ -459,6 +459,16 @@ test('alert: the banner row holds an optional icon, the title with its body and 
   golden('WerewolfAlert.kt', file.content);
 });
 
+test('token: the pill takes its hue pair and keeps the swatch and remove button deferred', () => {
+  const spec = readJson('../../../components/token.spec.json');
+  const ir = resolveSpec(spec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  const file = emitKotlin(ir, { version: TEST_VERSION });
+  assert.deepEqual(file.warnings, []);
+  assert.equal(file.path, 'android/WerewolfToken.kt');
+  assert.doesNotMatch(file.content, /androidx\.compose\.material/);
+  golden('WerewolfToken.kt', file.content);
+});
+
 test('switch: every size and state resolves, and the thumb offset is right-to-left aware', () => {
   const { ir, file } = emitSwitch();
   assert.equal(ir.combinations.length, 4 * 10);
