@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { nativeNames } from '../../../scripts/native-components.mjs';
 import { createCore } from '../src/index.mjs';
 import { createNativeGenerator } from '../src/native/index.mjs';
 
@@ -160,7 +161,7 @@ function trackHeight(ir, size, state) {
 }
 
 const TOKEN_TYPES = ['color', 'dimension', 'duration', 'number', 'fontWeight', 'fontFamily', 'shadow', 'cubicBezier'];
-const PILOTS = ['badge', 'button', 'input', 'label', 'switch'];
+const PILOTS = nativeNames();
 const packagedUrl = new URL('../data/manifest.json', import.meta.url);
 
 test('the IR carries the structure tree, the ARIA role and native.a11y, copied from the spec', async () => {

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { resolveManagerCommand } from '../src/package-manager.mjs';
+import { nativeTypeNames } from '../../../scripts/native-components.mjs';
 
 test('release pack excludes stale build files and includes the complete offline executable graph', async t => {
   const stale = new URL('../dist/release-stale-fixture.txt', import.meta.url);
@@ -15,7 +16,7 @@ test('release pack excludes stale build files and includes the complete offline 
     [...command.prefix, 'pack', '--dry-run', '--json', '--ignore-scripts', '-w', 'werewolf-ui'],
     { cwd: fileURLToPath(new URL('../../../', import.meta.url)), timeout: 30000 });
   const [packed] = JSON.parse(stdout);
-  const nativeNames = ['WerewolfBadge', 'WerewolfButton', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfInput', 'WerewolfLabel', 'WerewolfModifiers', 'WerewolfSpinner', 'WerewolfSwitch', 'WerewolfTheme'];
+  const nativeNames = [...nativeTypeNames(), 'WerewolfFonts', 'WerewolfIcons', 'WerewolfModifiers', 'WerewolfSpinner', 'WerewolfTheme'].sort();
   const nativeFiles = [
     ...nativeNames.map(name => `data/native/android/${name}.kt`),
     ...nativeNames.map(name => `data/native/ios/${name}.swift`),

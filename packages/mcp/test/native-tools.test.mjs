@@ -7,6 +7,7 @@ import { createCore } from '../../core/src/index.mjs';
 import { normalizeIndex } from '../../core/src/registry-index.mjs';
 import { remoteIndex, source } from '../../core/test/fixtures/remote-index.mjs';
 import { runCli } from '../../cli/src/run.mjs';
+import { nativeNames } from '../../../scripts/native-components.mjs';
 import { inputSchemas, outputSchemas } from '../src/schemas.mjs';
 import { toolHandlers } from '../src/server.mjs';
 
@@ -201,7 +202,7 @@ test('get_component native source is the file add --platform writes and carries 
     },
   };
   const trackedHandlers = toolHandlers({ core: tracked, projectRoot: '/never-read' });
-  const pilots = ['badge', 'button', 'input', 'label', 'switch'];
+  const pilots = nativeNames();
   const projects = {
     ios: { marker: ['Package.swift', 'let package = Package(name: "App")\n'], file: name => `Sources/Generated/Werewolf${name[0].toUpperCase()}${name.slice(1)}.swift` },
     android: { marker: ['build.gradle.kts', 'plugins {\n    id("com.android.application")\n}\nandroid {\n    namespace = "dev.werewolfui"\n}\n'], file: name => `src/main/kotlin/dev/werewolfui/Werewolf${name[0].toUpperCase()}${name.slice(1)}.kt` },

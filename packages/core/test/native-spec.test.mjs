@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { nativeNames } from '../../../scripts/native-components.mjs';
 import { createCore } from '../src/index.mjs';
 import { createNativeGenerator } from '../src/native/index.mjs';
 import { checkNativeSpec } from '../src/native/check.mjs';
@@ -8,7 +9,8 @@ import { checkNativeSpec } from '../src/native/check.mjs';
 const manifestUrl = new URL('../data/manifest.json', import.meta.url);
 const manifest = JSON.parse(readFileSync(manifestUrl, 'utf8'));
 const context = { bindingProperties: manifest.bindingProperties, tokens: manifest.tokens };
-const PILOTS = ['badge', 'button', 'input', 'switch'];
+const PILOTS = nativeNames({ status: 'pilot' });
+const DRAFTS = nativeNames({ status: 'draft' });
 
 const spec = (name) => structuredClone(manifest.items.find((item) => item.name === name).spec);
 const fails = (candidate, pattern) =>
@@ -26,9 +28,11 @@ for (const name of PILOTS) {
   });
 }
 
-test('the label draft spec passes every completeness check', () => {
-  passes(spec('label'));
-});
+for (const name of DRAFTS) {
+  test(`the ${name} draft spec passes every completeness check`, () => {
+    passes(spec(name));
+  });
+}
 
 test('a spec without a native block is skipped, whatever it holds', () => {
   const candidate = spec('badge');
@@ -200,11 +204,11 @@ test('native.resolve resolves every pilot through the packaged core', async () =
   }
 });
 
-test('native.list returns the four pilots and the label draft for ios and for android', async () => {
+test('native.list returns every pilot and draft for ios and for android', async () => {
   const core = await createCore({ dataUrl: manifestUrl });
   for (const platform of ['ios', 'android']) {
     const listed = core.native.list({ platform });
-    assert.deepEqual(listed.map((entry) => entry.name).sort(), ['badge', 'button', 'input', 'label', 'switch'], platform);
-    for (const entry of listed) assert.equal(entry.status, entry.name === 'label' ? 'draft' : 'pilot');
+    assert.deepEqual(listed.map((entry) => entry.name).sort(), nativeNames(), platform);
+    for (const entry of listed) assert.equal(entry.status, DRAFTS.includes(entry.name) ? 'draft' : 'pilot');
   }
 });

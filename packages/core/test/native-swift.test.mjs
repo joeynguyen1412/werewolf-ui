@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { nativeSpecs, pascal } from '../../../scripts/native-components.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
@@ -28,7 +29,7 @@ function irFor(spec) {
 const emitted = (spec) => emitSwift(irFor(spec), { version: VERSION });
 const input = manifest.items.find((item) => item.name === 'input').spec;
 const label = readJson('../../../components/label.spec.json');
-const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ['badge', badge, 'WerewolfBadge'], ['button', button, 'WerewolfButton'], ['switch', switchSpec, 'WerewolfSwitch'], ['input', input, 'WerewolfInput'], ['label', label, 'WerewolfLabel']];
+const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
   const stripped = code.replace(/"(?:[^"\\\n]|\\.)*"/g, '""').replace(/\/\/.*$/gm, '');

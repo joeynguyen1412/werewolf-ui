@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { runCli } from '../src/run.mjs';
+import { nativeTypeNames } from '../../../scripts/native-components.mjs';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -38,7 +39,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const packedPaths = details.files.map(file => file.path);
   for (const platform of ['ios', 'android']) {
     const extension = platform === 'ios' ? 'swift' : 'kt';
-    for (const name of ['WerewolfBadge', 'WerewolfButton', 'WerewolfInput', 'WerewolfLabel', 'WerewolfSwitch', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfModifiers', 'WerewolfSpinner', 'WerewolfTheme']) {
+    for (const name of [...nativeTypeNames(), 'WerewolfFonts', 'WerewolfIcons', 'WerewolfModifiers', 'WerewolfSpinner', 'WerewolfTheme']) {
       assert.ok(packedPaths.includes(`data/native/${platform}/${name}.${extension}`), `data/native/${platform}/${name}.${extension}`);
     }
   }

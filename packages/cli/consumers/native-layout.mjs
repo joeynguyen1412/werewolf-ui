@@ -2,10 +2,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { resolveManagerCommand } from '../src/package-manager.mjs';
+import { nativeNames } from '../../../scripts/native-components.mjs';
 import { runProcess } from './process.mjs';
 
 const nativeFixtures = fileURLToPath(new URL('native/', import.meta.url));
-export const NATIVE_COMPONENTS = ['badge', 'button', 'input', 'label', 'switch'];
+export const NATIVE_COMPONENTS = nativeNames();
 
 export async function copyNativeFixture({ platform, destination }) {
   await fs.cp(path.join(nativeFixtures, platform), destination, { recursive: true });

@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nativeNames } from '../../../scripts/native-components.mjs';
 import { buildData, writeCatalog } from '../scripts/build-data.mjs';
 import { checkNativeSpec } from '../src/native/check.mjs';
 import { emitKotlin } from '../src/native/kotlin/emit.mjs';
@@ -86,7 +87,7 @@ test('shared registry builder retains dependency names before publication and ch
   }
 });
 
-const NATIVE_PILOTS = ['badge', 'button', 'input', 'label', 'switch'];
+const NATIVE_PILOTS = nativeNames();
 const NATIVE_RUNTIME = ['WerewolfFonts', 'WerewolfIcons', 'WerewolfModifiers', 'WerewolfSpinner', 'WerewolfTheme'];
 const NATIVE_PLATFORMS = [
   ['ios', '.swift', emitSwift],
