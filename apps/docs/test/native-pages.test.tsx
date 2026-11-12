@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
 import { nativeShotsFromNames } from "@/lib/native-shots"
 import { SPECS } from "@/lib/specs"
+import { hasNative } from "@/lib/native-page"
 import { getDictionary } from "@/lib/dictionaries"
 import { navFor } from "@/lib/nav"
 import { withNativeLabels } from "@/lib/native-nav"
@@ -28,6 +29,10 @@ function row(html: string, prop: string) {
   return html.slice(start, html.indexOf("</tr>", start))
 }
 
+// Which components ship native code changes as native PRs land, so these tests read it from the specs.
+const nativeNames = Object.values(SPECS).filter(hasNative).map((spec) => spec.name).sort()
+const plain = Object.values(SPECS).find((spec) => !hasNative(spec) && (spec.guidelines?.do?.length ?? 0) > 0)!.name
+
 describe("platform bar", () => {
   test("a component with native status has a bar with Web, iOS and Android, the framework and the status", () => {
     const html = markup("button")
@@ -44,7 +49,7 @@ describe("platform bar", () => {
   })
 
   test("a component without native status has no bar, no support section and no native badge", () => {
-    const html = markup("card")
+    const html = markup(plain)
     expect(html).not.toContain('data-slot="platform-bar"')
     expect(html).not.toContain('data-slot="platform-switch"')
     expect(html).not.toContain('id="support"')
@@ -239,7 +244,7 @@ describe("platform support section", () => {
 
 describe("do and don't cards", () => {
   test("use the soft status fill with no colored outline, on native and non-native pages", () => {
-    for (const name of ["button", "tabs"]) {
+    for (const name of ["button", plain]) {
       const html = markup(name)
       const section = html.slice(html.indexOf('aria-labelledby="guidelines"'))
       expect(section, name).toContain('data-kind="do"')
@@ -315,8 +320,8 @@ describe("components sidebar", () => {
       const dict = getDictionary(lang)
       const items = withNativeLabels(navFor(lang, dict, "components"), lang, dict.componentDoc.nativeLabel).flatMap((g) => g.items)
       const labelled = items.filter((i) => i.trailing).map((i) => i.href.split("/").pop())
-      expect(labelled.sort()).toEqual(["badge", "button", "input", "label", "switch"])
-      expect(items.find((i) => i.href.endsWith("/tabs"))?.trailing).toBeUndefined()
+      expect(labelled.sort()).toEqual(nativeNames)
+      expect(items.find((i) => i.href.endsWith(`/${plain}`))?.trailing).toBeUndefined()
     }
   })
 })
