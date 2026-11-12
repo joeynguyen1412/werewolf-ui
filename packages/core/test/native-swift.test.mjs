@@ -35,6 +35,7 @@ const spinnerSpec = readJson('../../../components/spinner.spec.json');
 const emptyStateSpec = readJson('../../../components/empty-state.spec.json');
 const alertSpec = readJson('../../../components/alert.spec.json');
 const tokenSpec = readJson('../../../components/token.spec.json');
+const kbdSpec = readJson('../../../components/kbd.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -613,6 +614,25 @@ struct TokenUsage: View {
 
 test('token: the spec examples compile against the generated Token', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, tokenSpec, TOKEN_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const KBD_USAGE = `import SwiftUI
+
+struct KbdUsage: View {
+    var body: some View {
+        HStack {
+            WerewolfKbd { Text("⌘") }
+            WerewolfKbd { Text("K") }
+            WerewolfKbd(size: .sm) { Text("Esc") }
+        }
+    }
+}
+`;
+
+test('kbd: the spec examples compile against the generated Kbd', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, kbdSpec, KBD_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

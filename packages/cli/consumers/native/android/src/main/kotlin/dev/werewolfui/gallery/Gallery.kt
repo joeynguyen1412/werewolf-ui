@@ -32,6 +32,8 @@ import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfEmptyState
 import dev.werewolfui.WerewolfInput
 import dev.werewolfui.WerewolfInputSize
+import dev.werewolfui.WerewolfKbd
+import dev.werewolfui.WerewolfKbdSize
 import dev.werewolfui.WerewolfLabel
 import dev.werewolfui.WerewolfSeparator
 import dev.werewolfui.WerewolfSeparatorOrientation
@@ -76,6 +78,7 @@ private fun GalleryPage(title: String) {
         EmptyStateGallery()
         AlertGallery()
         TokenGallery()
+        KbdGallery()
     }
 }
 
@@ -308,6 +311,20 @@ private fun TokenGallery() {
             WerewolfToken(color = WerewolfTokenColor.Blue) { WerewolfText("blue") }
             WerewolfToken(color = WerewolfTokenColor.Purple) { WerewolfText("purple") }
             WerewolfToken(color = WerewolfTokenColor.Gray) { WerewolfText("gray") }
+        }
+    }
+}
+
+// werewolf:gallery=kbd
+@Composable
+private fun KbdGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Kbd")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingXs)) {
+            WerewolfKbd(size = WerewolfKbdSize.Md) { WerewolfText("⌘") }
+            WerewolfKbd(size = WerewolfKbdSize.Md) { WerewolfText("K") }
+            WerewolfKbd(size = WerewolfKbdSize.Sm) { WerewolfText("Esc") }
         }
     }
 }

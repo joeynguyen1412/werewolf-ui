@@ -66,6 +66,52 @@
       }
     }
   },
+  "structure": {
+    "root": {
+      "part": "group",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "root",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "justify": "center",
+          "children": [
+            {
+              "kind": "text",
+              "slot": "children"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "draft",
+      "android": "draft"
+    },
+    "deferred": {
+      "components": [
+        "KbdGroup"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Shortcut",
+        "swift": "HStack { WerewolfKbd { Text(\"\u2318\") }; WerewolfKbd { Text(\"K\") } }",
+        "kotlin": "Row { WerewolfKbd { Text(\"\u2318\") }; WerewolfKbd { Text(\"K\") } }"
+      },
+      {
+        "title": "Small",
+        "swift": "WerewolfKbd(size: .sm) { Text(\"Esc\") }",
+        "kotlin": "WerewolfKbd(size = WerewolfKbdSize.Sm) { Text(\"Esc\") }"
+      }
+    ]
+  },
   "guidelines": {
     "do": [
       "Render each key in its own Kbd and combine keys with KbdGroup.",
