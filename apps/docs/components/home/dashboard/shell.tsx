@@ -204,7 +204,7 @@ function PageHeader({ copy }: { copy: Copy }) {
             <IconBuildingPlus size={16} />
             {copy.actions.addCompany}
           </Button>
-          <Button variant="solid" size="md">
+          <Button variant="solid" size="md" data-pin-target="after-3" data-pin-at="end">
             <IconUserPlus size={16} />
             {copy.actions.addPerson}
           </Button>

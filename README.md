@@ -72,7 +72,7 @@ npx werewolf-ui tokens build --platform android --out exported-tokens
 
 The default `--platform web` writes CSS variables and the Tailwind v4 theme.
 
-SwiftUI and Jetpack Compose components, generated from the same JSON specs as the React ones, are in progress. The first set is Button, Switch, Input and Badge, targeting iOS 16 (Xcode 15) and Android (Jetpack Compose, minSdk 24). They are not installable through the CLI yet.
+SwiftUI and Jetpack Compose components, generated from the same JSON specs as the React ones, are in pilot. They target iOS 16 (Xcode 15) and Android (Jetpack Compose, minSdk 24). Set a project up with `npx werewolf-ui init --platform ios` (or `android`), then install a component with `npx werewolf-ui add button --platform ios`. Each component page lists its native status.
 
 ## Pro
 

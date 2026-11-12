@@ -214,6 +214,16 @@ html[data-theme-dragging] *::after {
   min-width: 0;
 }
 
+/* The bridge sentence between the comparison and the agent loop: the largest title on the page. */
+@utility text-display-statement {
+  font-size: clamp(2.5rem, 1.2rem + 5vw, 6rem);
+  line-height: 1.04;
+  letter-spacing: -0.04em;
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
 /* Footer wordmark. The card is a container, so one line of the expanded face fills its width. */
 @utility text-footer-mark {
   font-family: var(--font-display);
@@ -331,4 +341,61 @@ html.lenis body {
     var(--color-background-raised) 0%,
     transparent 70%
   );
+}
+
+/* The agent loop's session panel: each line arrives a beat after the one before (--line counts the beats). Used
+   behind motion-safe, so with reduced motion every line is simply there. */
+@keyframes loop-line {
+  from {
+    opacity: 0;
+    translate: 0 var(--spacing-xs);
+  }
+}
+@utility animate-loop-line {
+  animation: loop-line var(--duration-medium) var(--ease-enter) both;
+  animation-delay: calc(var(--duration-fast) * var(--line, 0));
+}
+
+/* The theme section's wipe (components/home/seed-playground.tsx): while it runs, the new page is revealed by the
+   script's growing circle, so the browser's own cross-fade steps aside and the old page stays under it. */
+html[data-theme-wipe]::view-transition-old(root),
+html[data-theme-wipe]::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+html[data-theme-wipe]::view-transition-old(root) {
+  z-index: 0;
+}
+html[data-theme-wipe]::view-transition-new(root) {
+  z-index: 1;
+}
+
+/* The component wall's rows (components/home/component-wall.tsx) slide by a third, because each row holds its tiles
+   three times. The speed is a pace for reading, not a UI transition, so it has no duration token. Used behind
+   motion-safe: with reduced motion the rows stand still. */
+@keyframes wall-left {
+  to {
+    translate: -33.3333% 0;
+  }
+}
+@keyframes wall-right {
+  from {
+    translate: -33.3333% 0;
+  }
+  to {
+    translate: 0 0;
+  }
+}
+@utility animate-wall-left {
+  animation: wall-left 80s linear infinite;
+}
+@utility animate-wall-right {
+  animation: wall-right 80s linear infinite;
+}
+
+/* The rows fade out at both edges of the page. */
+[data-slot="wall-rows"] {
+  --wall-mask: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+  -webkit-mask-image: var(--wall-mask);
+  mask-image: var(--wall-mask);
 }

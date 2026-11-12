@@ -5,8 +5,6 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test } from "vitest"
 
 import { ProScreens, SHOWCASE_STEP } from "@/components/home/zone-screens"
-import { ThemePlayground } from "@/components/home/theme-playground"
-import { getDictionary } from "@/lib/dictionaries"
 import { homeCopy } from "@/lib/docs/home"
 import { PREFS_STYLE_ID } from "@/lib/site-prefs"
 
@@ -30,7 +28,7 @@ describe("Pro showcase", () => {
     for (const [i, title] of ["Product activity", "Business review", "Conversion and retention", "Effects"].entries())
       expect(tabs[i][2]).toContain(title)
     expect(html).toContain('role="tabpanel"')
-    expect(html).toContain('aria-orientation="vertical"')
+    expect(html).toContain('aria-orientation="horizontal"')
   })
 
   test("without the zone: every screen is a screenshot of the Pro screen, only the first one shown", () => {
@@ -154,12 +152,45 @@ describe("Pro showcase", () => {
   })
 })
 
-describe("theme playground", () => {
-  test("mode inline, Customize opens the theme panel, the live screen below", () => {
-    const html = renderToStaticMarkup(<ThemePlayground dict={getDictionary("en")} copy={homeCopy("en").demoUi} />)
-    expect(html).toContain('aria-label="Mode"')
-    expect(html).toContain(">Customize<")
-    for (const slot of ["card", "field", "input", "switch", "table", "badge", "dialog-trigger"])
-      expect(html, slot).toContain(`data-slot="${slot}`)
+describe("Pro tabs across the top", () => {
+  test("the tab list comes before the panel, in a grid of two columns on a phone and four from lg, progress on the top edge", () => {
+    const html = renderToStaticMarkup(pro("en", false))
+    const list = html.indexOf('role="tablist"')
+    expect(list).toBeGreaterThan(-1)
+    expect(list).toBeLessThan(html.indexOf('role="tabpanel"'))
+    const open = html.slice(html.lastIndexOf("<div", list), html.indexOf(">", list))
+    expect(open).toContain("grid-cols-2")
+    expect(open).toContain("lg:grid-cols-4")
+    expect(open).not.toContain("overflow-x-auto")
+    expect(html).toMatch(/data-slot="pro-progress"/)
+    expect(html).toContain("inset-x-md top-0")
+    expect(html).not.toContain("bottom-2xs h-0.5")
+  })
+
+  test("Right, Left, Home and End move between the tabs and wrap", async () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root = createRoot(container)
+    try {
+      await act(async () => root.render(pro("en", false)))
+      const tabs = () => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+      const press = async (key: string) =>
+        act(async () => {
+          document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true }))
+        })
+      tabs()[0].focus()
+      await press("ArrowLeft")
+      expect(tabs()[3].getAttribute("aria-selected")).toBe("true")
+      await press("ArrowRight")
+      expect(tabs()[0].getAttribute("aria-selected")).toBe("true")
+      await press("End")
+      expect(tabs()[3].getAttribute("aria-selected")).toBe("true")
+      await press("Home")
+      expect(tabs()[0].getAttribute("aria-selected")).toBe("true")
+      expect(document.activeElement).toBe(tabs()[0])
+      await act(async () => root.unmount())
+    } finally {
+      container.remove()
+    }
   })
 })

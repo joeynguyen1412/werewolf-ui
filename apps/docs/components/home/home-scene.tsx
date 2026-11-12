@@ -8,7 +8,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import type { HomeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
-import { ComparePair, CompareNotes } from "./compare-pair"
+import { ALL_LIT, ComparePair, ComparePins, CompareNotes, litNotes, placePins, useHandleNudge, type PinXs } from "./compare-pair"
 import { CopyPrompt } from "./copy-prompt"
 import { DashboardBeforeScreen } from "./dashboard/before"
 import { DashboardBlock } from "./dashboard/blocks"
@@ -18,6 +18,7 @@ import { DASHBOARD_GRID, DashboardShell, gridArea } from "./dashboard/shell"
 import { Hero } from "./hero"
 import { Reveal } from "./reveal"
 import { revealItem } from "./reveal-item"
+import { usePinned } from "./pin"
 import { SMOOTH_SCROLL_EVENT } from "./smooth-scroll"
 
 /*
@@ -29,8 +30,6 @@ import { SMOOTH_SCROLL_EVENT } from "./smooth-scroll"
  * Where it can't pin (narrow or short screens, reduced motion) the same markup is plain sections: the hero, the setup
  * section with the blocks as a bento, and the comparison. The `pin:` variant (globals.css) styles the pinned version.
  */
-
-const PIN_QUERY = "(width >= 64rem) and (height >= 40rem) and (prefers-reduced-motion: no-preference)"
 
 /** The scene's length after the first screen, in screen heights. Each step below is placed on this scale. */
 const LENGTH = 4.4
@@ -187,18 +186,6 @@ function HeroStillFan({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] 
   )
 }
 
-function usePinned() {
-  return React.useSyncExternalStore(
-    (onChange) => {
-      const query = window.matchMedia(PIN_QUERY)
-      query.addEventListener("change", onChange)
-      return () => query.removeEventListener("change", onChange)
-    },
-    () => window.matchMedia(PIN_QUERY).matches,
-    () => false,
-  )
-}
-
 export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const pinned = usePinned()
   const [ready, setReady] = React.useState(false)
@@ -207,6 +194,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const [interactive, setInteractive] = React.useState(false)
   // The comparison's title is at opacity 0 until it arrives; until then screen readers skip it too.
   const [titleShown, setTitleShown] = React.useState(false)
+  // Which note of each side has its pin on screen, as the handle uncovers the screens.
+  const [lit, setLit] = React.useState(ALL_LIT)
 
   const root = React.useRef<HTMLDivElement>(null)
   const stage = React.useRef<HTMLDivElement>(null)
@@ -219,6 +208,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const beforeCanvas = React.useRef<HTMLDivElement>(null)
   const handle = React.useRef<HTMLDivElement>(null)
   const labels = React.useRef<HTMLDivElement>(null)
+  const pins = React.useRef<HTMLDivElement>(null)
   const blocks = React.useRef<(HTMLDivElement | null)[]>([])
   const bentoSlots = React.useRef<(HTMLDivElement | null)[]>([])
   const dashSlots = React.useRef<(HTMLDivElement | null)[]>([])
@@ -226,6 +216,16 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const splitRef = React.useRef(50)
   const interactiveRef = React.useRef(false)
   const titleShownRef = React.useRef(false)
+  const litKey = React.useRef("")
+  const pinsStale = React.useRef(true)
+  const pinXs = React.useRef<PinXs | undefined>(undefined)
+  // The arrival hint moves the handle through the same path as a drag, so it needs the scene's own draw.
+  const drawRef = React.useRef<() => void>(() => {})
+  const nudge = useHandleNudge((value) => {
+    splitRef.current = value
+    setSplit(value)
+    drawRef.current()
+  })
   // The size each block is laid out at, so a frame only resizes a block when it has to.
   const blockSizes = React.useRef<string[]>([])
   // The fan card under the pointer, and whether the blocks are still fanned out (hover only applies then).
@@ -331,9 +331,10 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       interactiveRef.current = done
       setInteractive(done)
       if (!done) {
+        nudge.cancel()
         splitRef.current = 50
         setSplit(50)
-      }
+      } else nudge.arm()
     }
     const shown = done ? splitRef.current : 50 * reveal
     before.current!.style.visibility = shrink === 1 ? "visible" : "hidden"
@@ -341,8 +342,31 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     handle.current!.style.opacity = String(reveal)
     // Moved with a transform, not left, so a scrolled frame never asks for layout.
     handle.current!.style.transform = `translate3d(${g.frame.x + (g.frame.w * shown) / 100}px, 0, 0)`
-    labels.current!.style.opacity = String(progress(v, [STEPS.reveal[1] - 0.2, STEPS.reveal[1]]))
-  }, [position])
+    const labelsIn = progress(v, [STEPS.reveal[1] - 0.2, STEPS.reveal[1]])
+    labels.current!.style.opacity = String(labelsIn)
+    pins.current!.style.opacity = String(labelsIn)
+    // Pins are put on their elements once the comparison is in place, and again after every measure or iframe load.
+    if (labelsIn > 0 && pinsStale.current) {
+      const container = pins.current!.querySelector<HTMLElement>('[data-slot="compare-pins"]')
+      const placed = container ? placePins(container) : null
+      if (placed) {
+        pinXs.current = placed
+        pinsStale.current = false
+      }
+    }
+    // A pin shows only where the handle has uncovered its side. The notes follow, but state changes only when a pin
+    // appears or goes, not on every scrolled frame.
+    const next = litNotes(shown, pinXs.current)
+    const key = `${next.before.join()}|${next.after.join()}`
+    if (key !== litKey.current) {
+      litKey.current = key
+      setLit(next)
+    }
+  }, [position, nudge])
+
+  React.useEffect(() => {
+    drawRef.current = render
+  }, [render])
 
   const measure = React.useCallback(() => {
     const stageEl = stage.current
@@ -403,11 +427,18 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       transform: `scale(${scale})`,
     })
     Object.assign(handle.current!.style, { left: "0px", top: `${frame.y}px`, height: `${frame.h}px` })
+    Object.assign(pins.current!.style, {
+      left: `${frame.x}px`,
+      top: `${frame.y}px`,
+      width: `${frame.w}px`,
+      height: `${frame.h}px`,
+    })
     Object.assign(labels.current!.style, {
       left: `${frame.x}px`,
       top: `${frame.y - labelRow}px`,
       width: `${frame.w}px`,
     })
+    pinsStale.current = true
     render()
   }, [render])
 
@@ -450,7 +481,15 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     // The header measures itself after mount, and the display face can change the hero's height once it loads.
     observer.observe(document.documentElement)
     void document.fonts?.ready.then(remeasure)
+    // The default AI page loads late (it mounts when the frame comes near): its pins wait for it.
+    const beforeEl = before.current
+    const loaded = () => {
+      pinsStale.current = true
+      render()
+    }
+    beforeEl?.addEventListener("load", loaded, true)
     return () => {
+      beforeEl?.removeEventListener("load", loaded, true)
       cancelAnimationFrame(frame)
       window.removeEventListener(SMOOTH_SCROLL_EVENT, now)
       window.removeEventListener("scroll", schedule)
@@ -507,6 +546,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   }
 
   const moveTo = (clientX: number) => {
+    nudge.interrupt()
     const g = geometry.current
     const box = stage.current?.getBoundingClientRect()
     if (!g || !box) return
@@ -522,6 +562,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       event.key in keys ? split + keys[event.key] : event.key === "Home" ? 0 : event.key === "End" ? 100 : null
     if (next === null) return
     event.preventDefault()
+    nudge.interrupt()
     splitRef.current = clamp(next, 0, 100)
     setSplit(splitRef.current)
     render()
@@ -684,6 +725,10 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               <Badge>{copy.intro.before}</Badge>
               <Badge variant="info">{copy.intro.after}</Badge>
             </div>
+            {/* The numbered pins sit on the screens, under the handle, and show where it has uncovered them. */}
+            <div ref={pins} className="pointer-events-none absolute opacity-0" style={{ zIndex: 3 }}>
+              <ComparePins lit={lit} />
+            </div>
             <div
               ref={handle}
               data-dragging={dragging || undefined}
@@ -694,6 +739,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               style={{ zIndex: 3 }}
               onPointerDown={(event) => {
                 if (event.button !== 0) return
+                nudge.interrupt()
                 event.currentTarget.setPointerCapture(event.pointerId)
                 setDragging(true)
               }}
@@ -732,8 +778,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
 
       {/* Pinned, the comparison's notes follow the scene; unpinned, the comparison is its own section. */}
       <div className="mx-auto hidden w-full max-w-6xl gap-lg px-md pt-2xl md:px-xl pin:grid pin:grid-cols-2">
-        <CompareNotes side="before" notes={copy.intro.beforeNotes} label={copy.intro.before} />
-        <CompareNotes side="after" notes={copy.intro.afterNotes} label={copy.intro.after} />
+        <CompareNotes side="before" notes={copy.intro.beforeNotes} label={copy.intro.before} lit={lit.before} />
+        <CompareNotes side="after" notes={copy.intro.afterNotes} label={copy.intro.after} lit={lit.after} />
       </div>
       <section aria-labelledby="compare" className="pin:hidden">
         <Reveal stagger className="mx-auto grid w-full max-w-6xl gap-2xl px-md py-4xl md:px-xl">

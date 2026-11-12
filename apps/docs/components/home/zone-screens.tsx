@@ -225,7 +225,7 @@ function useReducedMotion() {
 }
 
 /**
- * The Pro showcase (Joey, 2026-10-31): one large screen on a dark panel, the four screens listed beside it. The
+ * The Pro showcase (Joey, 2026-10-31, tabs on top 2026-11-12): one wide screen on a dark panel, the four screens as tabs across the top of it. The
  * showcase moves on by itself, a bar filling under the current screen's name; it waits while the pointer or focus is
  * on it or it is off screen, and stands still under reduced motion. With the Pro zone the screens are live; without
  * it they are pictures made from the free components.
@@ -311,13 +311,13 @@ export function ProScreens({
             <ExplorePro lang={lang} copy={copy} />
           </div>
         </div>
-        <div className="grid gap-xl lg:grid-cols-[minmax(0,1fr)_minmax(0,2.8fr)] lg:items-center">
+        <div className="flex flex-col gap-lg">
           <div
             role="tablist"
             aria-label={copy.screensLabel}
-            aria-orientation="vertical"
+            aria-orientation="horizontal"
             onKeyDown={onKeyDown}
-            className="flex gap-xs max-lg:-mx-lg max-lg:-my-xs max-lg:overflow-x-auto max-lg:px-lg max-lg:py-xs max-lg:[scrollbar-width:none] lg:flex-col"
+            className="grid grid-cols-2 gap-sm lg:grid-cols-4"
           >
             {PRO_SCREENS.map((item, i) => {
               const current = i === index
@@ -337,21 +337,21 @@ export function ProScreens({
                   className={cn(
                     // A box of two lines: radius-container keeps finite corners when the pill preset makes radius-element round
                     // (DESIGN.md 8).
-                    "relative flex shrink-0 flex-col items-start gap-2xs rounded-container px-md py-sm text-start outline-hidden",
+                    "relative flex min-w-0 flex-col items-start gap-2xs rounded-container border border-border px-md pt-md pb-sm text-start outline-hidden",
                     // 40px tall on a phone: the ::before reaches size-target-min (44px on touch) without changing the look.
                     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
                     "transition-control duration-fast ease-standard focus-visible:focus-ring",
-                    current ? "bg-background-raised shadow-low" : "hover:overlay-hover",
+                    current ? "border-border-strong bg-background-raised shadow-low" : "hover:overlay-hover",
                   )}
                 >
                   <span className={cn("text-md font-medium", current ? "text-text-primary" : "text-text-secondary")}>
                     {copy.screens[item]}
                   </span>
-                  <span className="hidden text-sm text-text-tertiary lg:block">{copy.details[item]}</span>
+                  <span className="hidden text-sm text-text-secondary lg:block">{copy.details[item]}</span>
                   {current ? (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-md bottom-2xs h-0.5 overflow-clip rounded-full bg-border"
+                      className="absolute inset-x-md top-0 h-0.5 overflow-clip rounded-full bg-background-gray"
                     >
                       <span
                         key={`${item}-${index}`}

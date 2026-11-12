@@ -284,7 +284,7 @@ body{background:#ffffff}
   <section class="kpis" id="kpis"></section>
 
   <section class="insights">
-    <div class="box"><h3>🚀 PIPELINE</h3><div id="pipeline"></div></div>
+    <div class="box"><h3 data-pin-target="before-1" data-pin-at="start">🚀 PIPELINE</h3><div id="pipeline"></div></div>
     <div class="box"><h3>🎯 CONTACT TYPES</h3><div class="types"><div class="donut" id="donut"></div><div class="legend" id="legend"></div></div></div>
     <div class="box"><h3>👑 OWNERS</h3><div id="owners"></div></div>
     <div class="box"><h3>🔥 STAY IN TOUCH</h3><div id="followups"></div></div>
@@ -294,7 +294,7 @@ body{background:#ffffff}
     <section>
       <div class="card">
         <div class="toolbar">
-          <div class="filters" id="filters">
+          <div class="filters" id="filters" data-pin-target="before-3" data-pin-at="start">
             <select class="f" id="fType"><option value="">Lead type: All</option><option>Customer</option><option>Investor</option><option>Lead</option><option>Analyst</option></select>
             <select class="f" id="fStatus"><option value="">Lead status: All</option><option>Contacted</option><option>Qualified</option><option>Proposal</option><option>Demo</option><option>Lead</option></select>
             <select class="f" id="fOwner"><option value="">Owner: All</option><option>Miguel Torres</option><option>Lan Pham</option><option>Sam Rivera</option><option>Unassigned</option></select>
@@ -401,7 +401,7 @@ function kpis(){
     ['In proposal',5,I.act,'var(--amber-soft)','var(--amber)'],
     ['Unassigned',9,I.lock,'var(--rose-soft)','var(--rose)']
   ];
-  document.getElementById('kpis').innerHTML=k.map(x=>`<div class="kpi"><div class="ic" style="background:${x[3]};color:${x[4]}"><svg viewBox="0 0 24 24">${x[2]}</svg></div><div><div class="n">${x[1]}</div><div class="l">${x[0]}</div></div></div>`).join('');
+  document.getElementById('kpis').innerHTML=k.map((x,i)=>`<div class="kpi"${i===0?' data-pin-target="before-2" data-pin-at="end"':''}><div class="ic" style="background:${x[3]};color:${x[4]}"><svg viewBox="0 0 24 24">${x[2]}</svg></div><div><div class="n">${x[1]}</div><div class="l">${x[0]}</div></div></div>`).join('');
 }
 
 /* Insight cards */

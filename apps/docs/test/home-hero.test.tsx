@@ -18,7 +18,7 @@ describe("hero", () => {
     const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]
     expect(h1.replace(/<[^>]+>/g, "")).toBe("Ship apps that look designed from the first prompt.")
     expect(h1).toMatch(/<span data-slot="hero-selection"[^>]*><span data-shimmer="">designed<\/span>/)
-    expect(html).toContain("Your AI agent writes the code. Werewolf keeps it on-system.")
+    expect(html).toContain("Your AI agent writes the code. Werewolf keeps every screen consistent.")
     expect(html).toMatch(/<a[^>]*href="\/docs\/installation"[^>]*>Get Started<\/a>/)
     // No glow behind the calls to action (Joey, 2026-10-31); the glow lives only on the Pro effects board.
     expect(html).not.toContain('data-glow=""')
@@ -27,6 +27,14 @@ describe("hero", () => {
     expect(html).not.toContain('data-slot="copy-prompt"')
     expect(html).not.toContain("npx werewolf-ui init")
     expect(html).not.toContain('data-slot="hero-specimen"')
+  })
+
+  test("Works with sits right under the buttons as a labelled list of plain names", () => {
+    const block = html.match(/<div data-slot="hero-works-with"[\s\S]*?<\/ul>/)![0]
+    expect(html.indexOf("hero-works-with")).toBeGreaterThan(html.indexOf("Browse components"))
+    expect(block).toContain(`aria-label="${homeCopy("en").worksWith.label}"`)
+    expect(block.match(/<li/g)).toHaveLength(homeCopy("en").worksWith.agents.length)
+    expect(block).not.toContain("<img")
   })
 
   test("the selection box is a blue box with a square, decorative handle on each corner", () => {
@@ -40,7 +48,7 @@ describe("hero", () => {
   })
 
   test("the hero is one inset, rounded panel carrying the aurora and grain, with the text centered", () => {
-    expect(html).toMatch(/<section[^>]*class="p-sm md:p-lg lg:p-xl/)
+    expect(html).toMatch(/<section[^>]*class="px-sm pb-sm md:px-lg md:pb-lg lg:px-xl lg:pb-xl/)
     expect(html).toMatch(/<div data-slot="hero-panel" data-aurora="" data-grain="" data-effect-palette="aurora"[^>]*class="[^"]*rounded-page/)
     expect(html).toMatch(/data-slot="hero-panel"[^>]*lg:min-h-\[calc\(100dvh-/)
     expect(html).toMatch(/data-slot="hero-content"[^>]*class="[^"]*items-center[^"]*text-center/)
@@ -97,9 +105,9 @@ describe("copy prompt", () => {
     const writeText = vi.fn(async () => {})
     stubClipboard(writeText)
     const { root, text, button, status } = await mount()
-    expect(text()).toContain("--agent cursor")
-    await act(async () => button("Claude Code").click())
     expect(text()).toContain("--agent claude")
+    await act(async () => button("Cursor").click())
+    expect(text()).toContain("--agent cursor")
     await act(async () => {
       button("Copy prompt").click()
       await new Promise((resolve) => requestAnimationFrame(resolve))
@@ -116,9 +124,9 @@ describe("copy prompt", () => {
       const logo = tab.querySelector('[data-slot="logo"]')
       return logo ? [logo.getAttribute("data-name"), logo.getAttribute("data-size"), logo.getAttribute("aria-hidden")] : null
     })
-    expect(tabs.map((tab) => tab.textContent)).toEqual(["Cursor", "Claude Code", "Copilot", "Windsurf", "Gemini CLI", "Cline", "Other"])
+    expect(tabs.map((tab) => tab.textContent)).toEqual(["Claude Code", "Cursor", "Copilot", "Windsurf", "Gemini CLI", "Cline", "Other"])
     expect(marks).toEqual([
-      ...["cursor", "claude", "copilot", "windsurf", "gemini", "cline"].map((name) => [name, "sm", "true"]),
+      ...["claude", "cursor", "copilot", "windsurf", "gemini", "cline"].map((name) => [name, "sm", "true"]),
       null,
     ])
     for (const tab of tabs.slice(0, 6)) expect(tab.querySelector('[data-slot="logo"]')!.className).toContain("size-4")
