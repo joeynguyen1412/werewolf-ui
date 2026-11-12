@@ -2025,7 +2025,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 
 
 
-## 2026-11-10: Public site and docs drop leftover pre-sale wording (Joey asked; pending review)
+## 2026-11-10: Public site and docs drop leftover pre-sale wording (Joey asked; merged)
 
 - Joey asked (via Chief of Staff, 2026-11-10) to remove leftover pre-sale wording from the sites and docs, after the READMEs were rewritten as a shipped product.
 - Public pages in this repository show no prices and no sale dates. Terms and Privacy point to the Pro pricing page for commercial prices and current refund details, and keep the already decided installation timing ("not open yet") and the 14-day refund after installation opens. The pre-sale target-missed refund clause is no longer restated on this site; the Pro site still has that clause pending Joey.
@@ -2033,7 +2033,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The stale draft `docs/landing/presale.md` ($149, "not built yet") is removed. Nothing in the public site imported it. AGENTS.md, the component backlog, and the Pro guard docs fixture no longer point at it as current copy.
 - Matching Pro site copy lives in a werewolf-pro pull request on the same branch name. Do not merge until Joey says merge.
 
-## 2026-11-10: Pro install is open, the refund is 14 days, Solo code is $59 (Joey asked; pending review)
+## 2026-11-10: Pro install is open, the refund is 14 days, Solo code is $59 (Joey asked; merged)
 
 - Joey asked to turn Pro install on. `INSTALL_OPEN` in werewolf-pro `apps/preview/lib/sales.ts` is the switch. On, the Coming badge leaves the install command on a ready item page, `TERMS.delivery` is "now" (Vietnamese "ngay bây giờ"), and the Pro sentences that said install opens later now say it is open. Off, those three go back. Terms in this repository say installation with a license key is open: `npx werewolf-ui login`, then `npx werewolf-ui add` with the name shown on the item page. Terms omit the Pro namespace because the Pro guard rejects that string outside Markdown. An item that is not built yet still shows Coming. That badge is the item's status, separate from the install switch.
 - Refunds on both sites are a full refund for any reason within 14 days after installation opens. The full refund if a pre-sale misses its target is dropped from the Pro site. This supersedes that clause in the 2026-10-19 refund entry, and the note in the entry above that the Pro site still had the clause.
