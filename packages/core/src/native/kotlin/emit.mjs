@@ -11,6 +11,7 @@ const TYPES = {
   'border-inline-end-width': 'Dp',
   'border-inline-start-width': 'Dp',
   'border-radius': 'Dp',
+  'border-top-width': 'Dp',
   'border-width': 'Dp',
   color: 'Color',
   'font-family': 'String',
@@ -47,7 +48,7 @@ const STATE_CONDITIONS = {
   'focus-visible': 'focusVisible',
 };
 const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, hover: 2, 'focus-visible': 3 };
-const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer']);
+const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer', 'divider']);
 
 const ANY_TOKEN = new Proxy({}, {
   has: () => true,
@@ -615,8 +616,10 @@ function treeHasNull(tree) {
 function shapeLines(model, use) {
   const parts = [];
   const circles = circleParts(model);
+  const dividers = dividerParts(model);
   for (const group of model.groups) {
     if (model.field && group.part === 'root') continue;
+    if (dividers.has(group.part)) continue;
     if (['background-color', 'border-color', 'border-width', 'overlay', 'outline-color', 'ring-color'].includes(group.property) && !parts.includes(group.part)) {
       parts.push(group.part);
     }
@@ -1073,19 +1076,21 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
     ? behaviorButtonLines(action, node, model, use, animated)
     : node.kind === 'field'
       ? fieldLines(node, model, use, animated)
-      : node.kind === 'spinner'
-        ? spinnerLines(node, model, use, warnings)
-        : node.kind === 'slot'
-          ? slotLines(node, model, use)
-          : node.kind === 'text' && model.busy && model.ir.props?.loadingText?.type === 'string'
-            ? crossFadeLines(model, use, node.slot)
-            : node.kind === 'text'
-              ? textLines(node, model, use, animated, provided)
-              : node.kind === 'shape'
-                ? shapeNodeLines(node, model, use, animated)
-                : node.kind === 'box'
-                  ? nestedBoxLines(node, model, use, warnings, animated, provided)
-                  : nestedBox(part, warnings);
+      : node.kind === 'divider'
+        ? dividerLines(node, model, use, warnings)
+        : node.kind === 'spinner'
+          ? spinnerLines(node, model, use, warnings)
+          : node.kind === 'slot'
+            ? slotLines(node, model, use)
+            : node.kind === 'text' && model.busy && model.ir.props?.loadingText?.type === 'string'
+              ? crossFadeLines(model, use, node.slot)
+              : node.kind === 'text'
+                ? textLines(node, model, use, animated, provided)
+                : node.kind === 'shape'
+                  ? shapeNodeLines(node, model, use, animated)
+                  : node.kind === 'box'
+                    ? nestedBoxLines(node, model, use, warnings, animated, provided)
+                    : nestedBox(part, warnings);
   if (!action && node.kind === 'text') inner = wrapChrome(node.part, model, use, animated, inner, node);
   let condition = node.when ? whenTest(node.when, model) : null;
   if (model.busy && leading && node.kind === 'slot') condition = condition ? `(${condition}) && !${model.busy}` : `!${model.busy}`;
@@ -1361,6 +1366,54 @@ function slotLines(node, model, use) {
     return [`if (${slot} != null) {`, ...body.map((line) => `${indent(1)}${line}`), '}'];
   }
   return body;
+}
+
+function dividerLines(node, model, use, warnings) {
+  const part = node.part;
+  const thickness = [
+    ['border-top-width', 'horizontal'],
+    ['border-inline-start-width', 'vertical'],
+  ].filter(([property]) => part && has(model, part, property));
+  if (!part || !has(model, part, 'border-color') || thickness.length === 0) {
+    warnings.add(`${part ?? 'divider'} kind divider needs border-color and a line width binding`);
+    return [];
+  }
+  use('androidx.compose.foundation.background');
+  use('androidx.compose.foundation.layout.Box');
+  use('androidx.compose.ui.Modifier');
+  const chain = [];
+  for (const [property, direction] of thickness) {
+    const name = value(part, property);
+    const group = model.groups.find((candidate) => candidate.part === part && candidate.property === property);
+    const nullable = treeHasNull(groupTree(model, group));
+    if (direction === 'horizontal') {
+      use('androidx.compose.foundation.layout.height');
+      chain.push(nullable ? `.then(if (${name} != null) Modifier.weight(1f).height(${name}) else Modifier)` : `.weight(1f).height(${name})`);
+    } else {
+      use('androidx.compose.foundation.layout.fillMaxHeight');
+      use('androidx.compose.foundation.layout.width');
+      chain.push(nullable ? `.then(if (${name} != null) Modifier.fillMaxHeight().width(${name}) else Modifier)` : `.fillMaxHeight().width(${name})`);
+    }
+  }
+  const fill = paint(model, part, 'border-color');
+  if (fill.includes('Color.')) use('androidx.compose.ui.graphics.Color');
+  chain.push(`.background(${fill})`);
+  const lines = ['Box(', `${indent(1)}modifier = Modifier`];
+  chain.forEach((item, index) => lines.push(`${indent(2)}${item}${index === chain.length - 1 ? ',' : ''}`));
+  lines.push(')');
+  return lines;
+}
+
+function dividerParts(model) {
+  const names = new Set();
+  const visit = (node, isRoot) => {
+    if (!node) return;
+    const part = node.part ?? (isRoot ? 'root' : undefined);
+    if (node.kind === 'divider' && part) names.add(part);
+    for (const child of node.children ?? []) visit(child, false);
+  };
+  visit(model.ir.structure?.root, true);
+  return names;
 }
 
 function shapeNodeLines(node, model, use, animated = new Map()) {
