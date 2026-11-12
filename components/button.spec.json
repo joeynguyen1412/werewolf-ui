@@ -448,22 +448,22 @@
       {
         "title": "Default",
         "swift": "WerewolfButton(action: { save() }) { Text(\"Save\") }",
-        "kotlin": "WerewolfButton(onPress = { save() }) { Text(\"Save\") }"
+        "kotlin": "WerewolfButton(onClick = { save() }) { Text(\"Save\") }"
       },
       {
         "title": "With icon",
         "swift": "WerewolfButton(leadingIcon: AnyView(Image(systemName: \"plus\")), variant: .secondary, action: { add() }) { Text(\"Add\") }",
-        "kotlin": "WerewolfButton(variant = WerewolfButtonVariant.Secondary, leadingIcon = { Icon(addIcon, contentDescription = null) }, onPress = { add() }) { Text(\"Add\") }"
+        "kotlin": "WerewolfButton(variant = WerewolfButtonVariant.Secondary, leadingIcon = { Icon(addIcon, contentDescription = null) }, onClick = { add() }) { Text(\"Add\") }"
       },
       {
         "title": "Loading",
         "swift": "WerewolfButton(loading: saving, loadingText: \"Saving\", action: { save() }) { Text(\"Save\") }",
-        "kotlin": "WerewolfButton(loading = saving, loadingText = \"Saving\", onPress = { save() }) { Text(\"Save\") }"
+        "kotlin": "WerewolfButton(loading = saving, loadingText = \"Saving\", onClick = { save() }) { Text(\"Save\") }"
       },
       {
         "title": "Icon only",
         "swift": "WerewolfButton(iconOnly: true, accessibilityLabel: \"Add item\", action: { add() }) { Image(systemName: \"plus\") }",
-        "kotlin": "WerewolfButton(iconOnly = true, accessibilityLabel = \"Add item\", onPress = { add() }) { Icon(addIcon, contentDescription = null) }"
+        "kotlin": "WerewolfButton(iconOnly = true, accessibilityLabel = \"Add item\", onClick = { add() }) { Icon(addIcon, contentDescription = null) }"
       }
     ]
   },

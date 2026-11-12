@@ -27,7 +27,7 @@ describe("page markdown and llms.txt", () => {
     expect(en).toContain("npx werewolf-ui add button --platform ios")
     expect(en).toContain("npx werewolf-ui add button --platform android")
     expect(en).toContain("WerewolfButton(action: { save() })")
-    expect(en).toContain("WerewolfButton(onPress = { save() })")
+    expect(en).toContain("WerewolfButton(onClick = { save() })")
     expect(en).toContain("Not generated for iOS and Android.")
     expect(en).toContain(
       "Deferred on iOS and Android: glossy, destructive-glossy.",
