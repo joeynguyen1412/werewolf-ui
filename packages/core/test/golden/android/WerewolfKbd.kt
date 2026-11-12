@@ -1,0 +1,103 @@
+// Generated file, must not be edited by hand. Source: components/kbd.spec.json (werewolf-ui 0.0.0-test).
+package dev.werewolfui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
+
+enum class WerewolfKbdSize {
+    Sm,
+    Md,
+}
+
+@Composable
+fun WerewolfKbd(
+    modifier: Modifier = Modifier,
+    size: WerewolfKbdSize = WerewolfKbdSize.Md,
+    children: @Composable () -> Unit,
+) {
+    val t = LocalWerewolf.current
+    // werewolf:property=group.gap
+    val groupGap = t.spacingXs
+    // werewolf:property=root.background-color
+    val rootBackgroundColor = t.colorBackgroundSurface
+    // werewolf:property=root.border-color
+    val rootBorderColor = t.colorBorder
+    // werewolf:property=root.border-radius
+    val rootBorderRadius = t.radiusInner
+    // werewolf:property=root.border-width
+    val rootBorderWidth = t.borderWidth
+    // werewolf:property=root.color
+    val rootColor = t.colorTextSecondary
+    // werewolf:property=root.font-family
+    val rootFontFamily = t.fontFamilySans
+    // werewolf:property=root.font-size
+    val rootFontSize = t.fontSizeXs
+    // werewolf:property=root.font-weight
+    val rootFontWeight = t.fontWeightMedium
+    // werewolf:property=root.height
+    val rootHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfKbdSize.Sm -> t.sizeInlineXs
+        // werewolf:size=md
+        WerewolfKbdSize.Md -> t.sizeInlineSm
+    }
+    // werewolf:property=root.min-width
+    val rootMinWidth: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfKbdSize.Sm -> t.sizeInlineXs
+        // werewolf:size=md
+        WerewolfKbdSize.Md -> t.sizeInlineSm
+    }
+    // werewolf:property=root.padding-inline
+    val rootPaddingInline = t.spacingXs
+    val rootShape = RoundedCornerShape(rootBorderRadius)
+    val rootTextStyle = LocalWerewolfFonts.current.textStyle(
+        when (rootFontFamily) {
+            t.fontFamilySans -> WerewolfFontRole.Sans
+            else -> WerewolfFontRole.Mono
+        },
+        rootFontSize,
+        rootFontWeight,
+        TextUnit.Unspecified,
+    )
+    CompositionLocalProvider(LocalWerewolfTextStyle provides rootTextStyle) {
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(groupGap, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Row(
+                modifier = Modifier
+                    .height(rootHeight)
+                    .widthIn(min = rootMinWidth)
+                    .background(rootBackgroundColor, rootShape)
+                    .border(rootBorderWidth, rootBorderColor, rootShape)
+                    .padding(start = rootPaddingInline, end = rootPaddingInline),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                CompositionLocalProvider(LocalWerewolfContentColor provides rootColor) {
+                    children()
+                }
+            }
+        }
+    }
+}

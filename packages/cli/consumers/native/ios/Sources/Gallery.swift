@@ -29,6 +29,7 @@ private struct GalleryPage: View {
             SwitchGallery()
             InputGallery()
             LabelGallery()
+            KbdGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -227,6 +228,22 @@ private struct LabelGallery: View {
             GalleryHeading("Label")
             WerewolfLabel { Text("Project name") }
             WerewolfLabel(required: true) { Text("Workspace name") }
+        }
+    }
+}
+
+// werewolf:gallery=kbd
+private struct KbdGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Kbd")
+            HStack(spacing: theme.spacingXs) {
+                WerewolfKbd(size: WerewolfKbdSize.md) { Text("⌘") }
+                WerewolfKbd(size: WerewolfKbdSize.md) { Text("K") }
+                WerewolfKbd(size: WerewolfKbdSize.sm) { Text("Esc") }
+            }
         }
     }
 }

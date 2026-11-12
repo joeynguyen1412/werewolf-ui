@@ -3,6 +3,7 @@ package dev.werewolfui.gallery
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -24,6 +25,8 @@ import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfInput
 import dev.werewolfui.WerewolfInputSize
+import dev.werewolfui.WerewolfKbd
+import dev.werewolfui.WerewolfKbdSize
 import dev.werewolfui.WerewolfLabel
 import dev.werewolfui.WerewolfSwitch
 import dev.werewolfui.WerewolfSwitchSize
@@ -55,6 +58,7 @@ private fun GalleryPage(title: String) {
         SwitchGallery()
         InputGallery()
         LabelGallery()
+        KbdGallery()
     }
 }
 
@@ -195,5 +199,19 @@ private fun LabelGallery() {
         GalleryHeading("Label")
         WerewolfLabel { WerewolfText("Project name") }
         WerewolfLabel(required = true) { WerewolfText("Workspace name") }
+    }
+}
+
+// werewolf:gallery=kbd
+@Composable
+private fun KbdGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Kbd")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingXs)) {
+            WerewolfKbd(size = WerewolfKbdSize.Md) { WerewolfText("⌘") }
+            WerewolfKbd(size = WerewolfKbdSize.Md) { WerewolfText("K") }
+            WerewolfKbd(size = WerewolfKbdSize.Sm) { WerewolfText("Esc") }
+        }
     }
 }
