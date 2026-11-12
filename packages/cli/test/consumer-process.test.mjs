@@ -41,8 +41,8 @@ test('consumer runner bounds retained output', async t => {
 test('consumer deadline returns even when an exited launcher leaves inherited pipes open', { timeout: 15000 }, async t => {
   // Windows kills a non-detached descendant with its launcher, which would release the pipes before the deadline.
   const script = 'const {spawn} = require("node:child_process"); const child = spawn(process.execPath,["-e","setInterval(() => {}, 30000)"],{stdio:["ignore",1,2],detached:process.platform==="win32"}); console.log(child.pid); child.unref();';
-  await assert.rejects(runProcess(process.execPath, ['-e', script], { cwd: process.cwd(), timeout: 1000 }), error => {
-    const pid = Number(error.processResult.stdout.trim());
+  await assert.rejects(runProcess(process.execPath, ['-e', script], { cwd: process.cwd(), timeout: 4000 }), error => {
+    const pid = Number(error.processResult.stdout.trim().split("\n").pop());
     assert.ok(Number.isInteger(pid) && pid > 0);
     t.after(() => {
       try { process.kill(pid, 'SIGKILL'); }
