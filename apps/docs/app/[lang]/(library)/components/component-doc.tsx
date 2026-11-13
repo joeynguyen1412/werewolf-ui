@@ -250,7 +250,7 @@ const demoPanelClassName = "col-start-1 row-start-1 flex flex-col data-[state=in
  * A demo and its code as the two tabs of one cell. Copy sits on the tab row, outside the panels, so it shows on both
  * tabs and stays the cell's only copy button. The tab list is named by the heading above the cell.
  */
-function DemoCell({ code, codeLang = "tsx", labelledBy, children }: { code: string; codeLang?: string; labelledBy: string; children: React.ReactNode }) {
+function DemoCell({ code, codeLang = "tsx", codeFooter, labelledBy, children }: { code: string; codeLang?: string; codeFooter?: React.ReactNode; labelledBy: string; children: React.ReactNode }) {
   const t = useText()
   return (
     <Tabs defaultValue="preview" className="gap-0 overflow-hidden rounded-container border border-border bg-background-page">
@@ -272,7 +272,10 @@ function DemoCell({ code, codeLang = "tsx", labelledBy, children }: { code: stri
           {children}
         </TabsContent>
         <TabsContent value="code" forceMount className={demoPanelClassName}>
-          <SharedCodeBlock code={code} lang={codeLang} labels={{ copy: t.copy, copied: t.copied }} copyVisible={false} className="h-full rounded-none border-0" />
+          <div className="flex flex-col">
+            <SharedCodeBlock code={code} lang={codeLang} labels={{ copy: t.copy, copied: t.copied }} copyVisible={false} className="flex-1 rounded-none border-0" />
+            {codeFooter}
+          </div>
         </TabsContent>
       </div>
     </Tabs>
@@ -788,7 +791,7 @@ function PlatformBar({
   const status = platform === "web" ? spec.status : spec.native!.status![platform]!
   const coverage = nativeCoverage(spec)
   return (
-    <div data-slot="platform-bar" className="flex flex-wrap items-center gap-x-lg gap-y-md rounded-container border border-border bg-background-surface p-md">
+    <div data-slot="platform-bar" className="flex flex-wrap items-center gap-x-lg gap-y-md">
       <Tabs
         value={platform}
         onValueChange={(value) => {
@@ -854,75 +857,68 @@ function NativePreview({
   exampleValues: ReturnType<typeof useExampleValues>["values"]
 }) {
   const t = useText()
-  const code = defaultNativeCode(spec, platform)
+  const code = defaultNativeCode(spec, platform) ?? ""
   const caption = sizeCaption(spec, platform, values.size)
   const mine = shots.filter((shot) => shot.platform === platform)
   const fallback = !mine.length
   return (
-    <div data-slot="native-preview" className="overflow-hidden rounded-container border border-border bg-background-page">
-      <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_360px]")}>
-        <div className="flex flex-col gap-md p-md md:p-xl">
-          <div className="grid gap-md sm:grid-cols-2">
-            {(["dark", "light"] as const).map((theme) => {
-              const shot = mine.find((s) => s.theme === theme)
-              return (
-                <figure key={theme} data-theme-frame={theme} className="flex min-w-0 flex-col gap-sm">
-                  <div
-                    data-theme={theme}
-                    style={touchFrameStyle}
-                    className="flex min-h-40 items-center justify-center overflow-hidden rounded-container border border-border bg-background-page p-lg text-text-primary"
-                  >
-                    {shot ? (
-                      <Image
-                        src={shot.src}
-                        alt={format(t.nativeShot, { title: spec.title, platform: t.platformName[platform], theme: t.themeName[theme] })}
-                        className="h-auto w-full [&_[data-slot=image-full]]:h-auto [&_[data-slot=image-full]]:w-full [&_[data-slot=image-full]]:object-contain"
-                      />
-                    ) : (
-                      <div key={JSON.stringify(values)} className="flex flex-col items-center justify-center gap-md">
-                        {renderJsx(tree, { components: scopeComponents, values: exampleValues })}
-                      </div>
-                    )}
-                  </div>
-                  <figcaption className="text-center text-xs text-text-secondary">{t[frameNames[theme]]}</figcaption>
-                </figure>
-              )
-            })}
+    <div data-slot="native-preview" className="flex flex-col gap-lg">
+      <DemoCell code={code} codeLang="text" labelledBy="preview" codeFooter={
+          <p className="border-t border-border p-md text-xs text-text-secondary">
+            <span className="font-mono text-text-primary">{CODE_LANGUAGE[platform]}</span> · {t.nativeCodeNote}
+          </p>
+        }>
+        <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && "lg:grid-cols-[minmax(0,1fr)_360px]")}>
+          <div className="flex min-w-0 flex-col gap-md p-md md:p-xl">
+            {/* One frame under the other: a wide component (a field, a long button) needs the full width of the cell. */}
+            <div className="flex flex-col gap-md">
+              {(["dark", "light"] as const).map((theme) => {
+                const shot = mine.find((s) => s.theme === theme)
+                return (
+                  <figure key={theme} data-theme-frame={theme} className="flex min-w-0 flex-col gap-sm">
+                    <div
+                      data-theme={theme}
+                      style={touchFrameStyle}
+                      className="flex min-h-40 items-center justify-center rounded-container border border-border bg-background-page p-lg text-text-primary"
+                    >
+                      {shot ? (
+                        <Image
+                          src={shot.src}
+                          alt={format(t.nativeShot, { title: spec.title, platform: t.platformName[platform], theme: t.themeName[theme] })}
+                          className="h-auto w-full [&_[data-slot=image-full]]:h-auto [&_[data-slot=image-full]]:w-full [&_[data-slot=image-full]]:object-contain"
+                        />
+                      ) : (
+                        <div key={JSON.stringify(values)} className="flex min-w-0 max-w-full flex-col items-center justify-center gap-md">
+                          {renderJsx(tree, { components: scopeComponents, values: exampleValues })}
+                        </div>
+                      )}
+                    </div>
+                    <figcaption className="text-center text-xs text-text-secondary">{t[frameNames[theme]]}</figcaption>
+                  </figure>
+                )
+              })}
+            </div>
+            {caption && (
+              <p data-slot="native-size" className="text-center font-mono text-xs text-text-secondary">
+                {format(t.sizeCaption, { size: caption.size, height: caption.height, target: caption.target, unit: caption.unit })}
+              </p>
+            )}
+            {fallback && <p className="text-center text-xs text-text-secondary">{t.stageFallback}</p>}
           </div>
-          {caption && (
-            <p data-slot="native-size" className="text-center font-mono text-xs text-text-secondary">
-              {format(t.sizeCaption, { size: caption.size, height: caption.height, target: caption.target, unit: caption.unit })}
-            </p>
+          {controls.length > 0 && (
+            <ControlsPanel
+              component={spec.name}
+              controls={controls}
+              values={values}
+              inactive={inactive}
+              onChange={onChange}
+              onReset={onReset}
+              className="border-t border-border lg:border-t-0 lg:border-l"
+            />
           )}
-          {fallback && <p className="text-center text-xs text-text-secondary">{t.stageFallback}</p>}
         </div>
-        {controls.length > 0 && (
-          <ControlsPanel
-            component={spec.name}
-            controls={controls}
-            values={values}
-            inactive={inactive}
-            onChange={onChange}
-            onReset={onReset}
-            className="border-t border-border lg:border-t-0 lg:border-l"
-          />
-        )}
-      </div>
-      {code && (
-        <div className="flex flex-col gap-sm border-t border-border p-md">
-          <SharedCodeBlock
-            code={code}
-            lang="text"
-            title={CODE_LANGUAGE[platform]}
-            aria-label={CODE_LANGUAGE[platform]}
-            labels={{ copy: t.copy, copied: t.copied }}
-          />
-          <p className="text-xs text-text-secondary">{t.nativeCodeNote}</p>
-        </div>
-      )}
-      <div className="border-t border-border p-md">
-        <Differences spec={spec} platform={platform} />
-      </div>
+      </DemoCell>
+      <Differences spec={spec} platform={platform} />
     </div>
   )
 }
