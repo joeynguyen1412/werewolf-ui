@@ -110,8 +110,8 @@
   },
   "native": {
     "status": {
-      "ios": "draft",
-      "android": "draft"
+      "ios": "stable",
+      "android": "stable"
     },
     "examples": [
       {

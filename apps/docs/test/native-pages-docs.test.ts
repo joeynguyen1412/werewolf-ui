@@ -24,7 +24,7 @@ const SITE = "https://www.werewolf-ui.dev"
 describe("page markdown and llms.txt", () => {
   test("the button page names native status, examples and platform install in both languages", () => {
     const en = markdownFor("/components/button", "en")!
-    expect(en).toContain("Native: iOS pilot, Android pilot.")
+    expect(en).toContain("Native: iOS stable, Android stable.")
     expect(en).toContain("npx werewolf-ui add button --platform ios")
     expect(en).toContain("npx werewolf-ui add button --platform android")
     expect(en).toContain("WerewolfButton(action: { save() })")
@@ -36,7 +36,7 @@ describe("page markdown and llms.txt", () => {
     expect(en).not.toContain("\u2014")
 
     const vi = markdownFor("/components/button", "vi")!
-    expect(vi).toContain("Native: iOS thử nghiệm, Android thử nghiệm.")
+    expect(vi).toContain("Native: iOS ổn định, Android ổn định.")
     expect(vi).toContain("npx werewolf-ui add button --platform ios")
     expect(vi).toContain("WerewolfButton(action: { save() })")
     expect(vi).not.toContain("\u2014")

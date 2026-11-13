@@ -79,7 +79,8 @@ its existing root-confined transaction.
   font-size-input 16, as Joey decides on 2026-10-13. Native dimensions keep
   points in Swift, dp for controls/targets and sp for input text in Compose.
   JSON retains the mouse base maps; web CSS also carries the touch overrides.
-  Native components remain planned for v2. See the CLI README for platform
+  Native components are generated from the specs and installed with
+  `init --platform` and `add --platform`. See the CLI README for platform
   export, seed preservation and conflict/rollback behavior.
 - `tokens/chart-palette.json` order comes from the CVD / CIEDE2000 analysis in `theme.mjs`: orange, blue, green, pink, yellow, teal, purple, then red reserved for series 8 (Joey, 2026-10-16). Pink participates in the greedy pool. `color-chart-1` through `color-chart-8` are public aliases for those ordered hue solids; `chartPalette` returns the role names in the same order. The portable writer maps a caller's chart order onto those role aliases without mutating its inputs. Series 1 is never red (`CHART_NOT_FIRST`) and must reach WCAG 3:1 on the page and surface backgrounds in both modes (`CHART_FIRST_MIN_CONTRAST`), so teal, green and orange take a lower light-mode lightness (`HUES_LIGHT_L`) and yellow is never series 1. The first 4 series reach dE00 >= 10.1 under protan, deutan and tritan simulation in both modes (tested >= 10). Series 5-8 fall to 4.57 / 4.42 / 1.45 / 4.72, so charts with more than 4 series need labels or patterns.
 - Native token files carry shadow layers and easing curves. Colors are sRGB; Display P3 output is not done yet.

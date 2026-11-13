@@ -438,7 +438,7 @@ const copy: Translated<HomeCopy> = {
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px with a mouse", native: "md, 36px on touch" },
       fields: { name: "name", variant: "variant", native: "native" },
-      native: { ios: "ios: pilot", android: "android: pilot" },
+      native: { ios: "ios: stable", android: "android: stable" },
     },
     pro: {
       title: "Whole screens, ready to ship",
@@ -740,7 +740,7 @@ const copy: Translated<HomeCopy> = {
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px khi dùng chuột", native: "md, 36px khi chạm" },
       fields: { name: "name", variant: "variant", native: "native" },
-      native: { ios: "ios: pilot", android: "android: pilot" },
+      native: { ios: "ios: stable", android: "android: stable" },
     },
     pro: {
       title: "Nguyên màn hình, sẵn sàng ship",

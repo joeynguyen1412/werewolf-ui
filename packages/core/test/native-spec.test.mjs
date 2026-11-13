@@ -9,8 +9,7 @@ import { checkNativeSpec } from '../src/native/check.mjs';
 const manifestUrl = new URL('../data/manifest.json', import.meta.url);
 const manifest = JSON.parse(readFileSync(manifestUrl, 'utf8'));
 const context = { bindingProperties: manifest.bindingProperties, tokens: manifest.tokens };
-const PILOTS = nativeNames({ status: 'pilot' });
-const DRAFTS = nativeNames({ status: 'draft' });
+const NATIVE = nativeNames();
 
 const spec = (name) => structuredClone(manifest.items.find((item) => item.name === name).spec);
 const fails = (candidate, pattern) =>
@@ -22,21 +21,11 @@ const fails = (candidate, pattern) =>
   });
 const passes = (candidate) => assert.doesNotThrow(() => checkNativeSpec(candidate, context));
 
-for (const name of PILOTS) {
-  test(`the ${name} pilot spec passes every completeness check`, () => {
+for (const name of NATIVE) {
+  test(`the ${name} native spec passes every completeness check`, () => {
     passes(spec(name));
   });
 }
-
-for (const name of DRAFTS) {
-  test(`the ${name} draft spec passes every completeness check`, () => {
-    passes(spec(name));
-  });
-}
-
-test('the card draft spec passes every completeness check', () => {
-  passes(spec('card'));
-});
 
 test('a spec without a native block is skipped, whatever it holds', () => {
   const candidate = spec('badge');
@@ -199,20 +188,20 @@ test('native.resolve runs the checks before building the IR', () => {
   assert.equal(good.resolve({ name: 'badge' }).name, 'badge');
 });
 
-test('native.resolve resolves every pilot through the packaged core', async () => {
+test('native.resolve resolves every native component through the packaged core', async () => {
   const core = await createCore({ dataUrl: manifestUrl });
-  for (const name of PILOTS) {
+  for (const name of NATIVE) {
     const ir = core.native.resolve({ name });
     assert.equal(ir.name, name);
     assert.ok(ir.combinations.length > 0, name);
   }
 });
 
-test('native.list returns every pilot and draft for ios and for android', async () => {
+test('native.list returns every native component as stable for ios and for android', async () => {
   const core = await createCore({ dataUrl: manifestUrl });
   for (const platform of ['ios', 'android']) {
     const listed = core.native.list({ platform });
     assert.deepEqual(listed.map((entry) => entry.name).sort(), nativeNames(), platform);
-    for (const entry of listed) assert.equal(entry.status, DRAFTS.includes(entry.name) ? 'draft' : 'pilot');
+    for (const entry of listed) assert.equal(entry.status, 'stable', entry.name);
   }
 });

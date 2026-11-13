@@ -590,7 +590,7 @@ The seven requested components below are built in `feat/feedback-command-compone
 ## Out of scope for this backlog
 
 - Unbounded visualization grammars and chart forms outside the approved dashboard inventory. Chart itself is in Wave 2, approved on 2026-10-16.
-- Native SwiftUI and Compose components (v2).
+- Native SwiftUI and Compose components. They are generated from the specs and tracked in DECISIONS.md, not in this backlog.
 - Pro items: screens (whole pages, app templates) and large agent components are Pro and are built in the private Pro repository, never here (Joey, 2026-10-17).
 
 ## Build waves (Joey, 2026-10-15)

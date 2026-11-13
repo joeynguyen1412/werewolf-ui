@@ -1828,16 +1828,16 @@ Joey: dark first is the niche choice, so user projects should not get it by defa
 - The packed catalog of beta.1 (`data/manifest.json` in the npm tarball) has 81 items, the same names as `CLI_CATALOG` and `registry.json`, so no component page is newer than the CLI. The install note that said `add <name>` works "from the next CLI release" (`installNoteNewer`, English and Vietnamese) had no page left and is removed; the registry command fallback (`installCommand`) and the Troubleshooting list of newer components stay for the next component that reaches the registry before a release.
 - The Style line at the top now says dark first applies to this site and repository only, matching the 2026-11-03 color mode decision and beta.1, where `init` follows the app's mode and starts a new app light.
 
-## 2026-11-04: one layer order for the app shell, screen patterns and rules 27 to 31 (Joey decided; pending review)
+## 2026-11-04: one layer order for the app shell, screen patterns and rules 27 to 31 (Joey decided; merged in #311)
 
 - Three sources disagreed on the app shell layers: DESIGN.md 9.4 (canvas page, panel surface), its "App screens drawn on the site" table (canvas sunken, panel page, cards page) and the Pro app-shell guide (canvas sunken, panel page, cards surface). Joey chose the Pro order: the canvas and `Sidebar inset` are `color-background-sunken`, `SidebarInset` is `color-background-page`, and cards on it keep the Card fill, `color-background-surface`, with a border. In light mode page is white and surface a step off white, so a card reads mostly by its border.
 - `Sidebar inset` and `SidebarInset` now ship with those fills (`registry/werewolf/ui/sidebar.tsx`, the sidebar spec and its Vietnamese copy, `apps/docs/test/sidebar-inset.test.tsx`). The docs sidebar, the homepage CRM scene and Pro already set the same fills by hand, so nothing they draw changes. The CRM scene still draws its cards with the page fill; it is not redrawn in this change.
 - Rule 22 is renamed "App content sits in one inset panel". It also says how a metrics frame stacks below md, when a record opens in a Sheet or on its own page, and points to the topbar layout.
-- New, pending review: DESIGN.md 9.8 Topbar layout (navigation as one flat row, no limit on the number of links, sticky 56px header with a border, content straight on the page, BottomNav below md) and 9.9 Small screens. Rules 27 to 31 in DESIGN.md 15 and the design skill: wells inside a dialog with several regions, tables on a phone, overlays below md, partial permissions, truncation. Joey: a dialog has no limit on what it holds, so the phone frame follows the content (fits or has to scroll), not a field count.
+- New, merged in #311: DESIGN.md 9.8 Topbar layout (navigation as one flat row, no limit on the number of links, sticky 56px header with a border, content straight on the page, BottomNav below md) and 9.9 Small screens. Rules 27 to 31 in DESIGN.md 15 and the design skill: wells inside a dialog with several regions, tables on a phone, overlays below md, partial permissions, truncation. Joey: a dialog has no limit on what it holds, so the phone frame follows the content (fits or has to scroll), not a field count.
 - A docs page shows them: [Screen patterns](/docs/screen-patterns) (EN and VI), with seven rendered pairs built from registry components (`apps/docs/components/screen-pairs.tsx`). The dialog rule (27) is text only: Joey dropped its pair on 2026-11-05 because the "avoid" side still looks good; it breaks the layer rule, not the eye.
 - Pro keeps the screens and their recipes. Planned recipes and the small-screen behavior of each Pro block go in werewolf-pro `blocks/` for agents to read, not on a page (Joey, 2026-11-04).
 
-## 2026-11-05: On this page as a reading rail (Joey asked; pending review)
+## 2026-11-05: On this page as a reading rail (Joey asked; merged in #312)
 
 - The docs pages and component pages share `OnThisPage` (`apps/docs/components/on-this-page.tsx`). Joey compared six prototypes and kept a combination of a moving indicator and a reading progress rail. It is a docs site component, not a registry component.
 - The rail is one 1px line in `color-border`. Under nested links it steps in 12px with a rounded bend, and back out after them. The part already read is `color-accent`, also 1px, and ends in a 6px accent dot that follows the reading position continuously between headings and eases over `duration-medium` after an anchor click (no easing under reduced motion). Only the last 28px of the read part glows; the rest is a plain line. Links already read use `color-text-tertiary`, the current link `color-text-primary`.
@@ -1850,7 +1850,7 @@ Joey: dark first is the niche choice, so user projects should not get it by defa
 - Pro Solo list price is $99 one-time through Polar (was $149, decided 2026-10-17). Early-bird is $59 for the first 30 days from launch, then back to $99. The team license from $299 stays. This replaces the 2026-10-17 Solo $149 price and the 2026-11-01 early-bird 75% decision.
 - Joey changes prices in Polar himself. Docs and sales copy do not hardcode the live checkout price; Polar is the source of truth. This log records the decided figures; changing Polar needs no deploy.
 
-## 2026-11-05: registry index discovery in MCP (Joey approved the design; implementation pending review)
+## 2026-11-05: registry index discovery in MCP (Joey approved the design; implementation merged in #314)
 
 Design: [docs/specs/2026-11-05-registry-index-discovery-design.md](specs/2026-11-05-registry-index-discovery-design.md). Plan: [docs/plans/2026-11-05-registry-index-discovery.md](plans/2026-11-05-registry-index-discovery.md). This answers the open item "whether MCP lists Pro items to users without a key" in [docs/proposals/pro-repo-split.md](proposals/pro-repo-split.md).
 
@@ -1908,7 +1908,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Dependency ceiling: npm moves down to 7. The registry ceiling moves up from 9 to 10, because a component that draws an icon now pulls the `icons` item (sidebar, color-picker and message-list are the heaviest, at 10). The ceiling only moves down (2026-10-19); Joey approved this one raise on 2026-11-07, because the `icons` item replaces an npm package in every component that draws an icon. From 10 it only moves down again. Source: `DEPENDENCY_CEILING` in `packages/core/src/dependency-count.mjs`.
 - `components.json` no longer sets `iconLibrary`. The CLI still accepts the field so an existing app is not rejected, and nothing reads the value.
 
-## 2026-11-07: Segmented Tabs, tight inset (Joey 2026-11-07; pending review)
+## 2026-11-07: Segmented Tabs, tight inset (Joey 2026-11-07; merged in #321)
 
 - Joey compared five segmented looks (tight inset, soft without border, pill, attached, solid accent) at every size in both themes and chose the tight inset.
 - The track padding drops from `spacing-xs` to `spacing-2xs` and the gap between tabs from `spacing-xs` to `spacing-2xs`. The selected segment is 22, 26, 30 and 38px tall at `sm`, `md`, `lg` and `xl` (was 18, 22, 26 and 34px), so 14px text no longer fills an `sm` segment.
@@ -1923,7 +1923,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The Segmented Tabs change from #321 stays; only its icon examples go back to Tabler names.
 - A later return to IconMCP is a new decision here, after the gaps that blocked it are named.
 
-## 2026-11-08: Segmented Tabs corners follow the track radius (Joey 2026-11-08; pending review)
+## 2026-11-08: Segmented Tabs corners follow the track radius (Joey 2026-11-08; merged in #324)
 
 - Joey reported square segments in a pill track: `radius-inner` stops at 6px while a pill `radius-element` is 9999px.
 - The segment's corner (indicator and first-paint mark) is now `radius-element` less the track's `spacing-2xs` padding and `border-width`, a `calc` of the three tokens like Card's media corner. Corners are concentric at every preset: 1, 5 and 9px at sharp, default and round, a full pill at pill.
@@ -1934,9 +1934,9 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Requested by Joey. `Toaster` takes `position` (`bottom-right` default, plus `bottom-left`, `bottom-center`, `top-right`, `top-left`, `top-center`); a `toast({ position })` call can pick another, which adds a stack there while it has toasts. Stacks hang away from their edge, and a swipe dismisses toward the nearest side (sideways in a corner, toward the edge at the center).
 - A toast's icon, text and buttons share its horizontal center line; with a description the icon stays level with the title.
 - The component page and the index card preview a toast as one button that shows a real toast on the screen, no longer inside the cell (the inline stack jittered). The JSX subset gains `onClick={() => fn({ ... })}` with literal arguments; the toast with an action uses a docs handler because an element is not a literal.
-- Pending review.
+- Merged in #325.
 
-## 2026-11-08: Inline size tokens (Joey 2026-11-08; pending review)
+## 2026-11-08: Inline size tokens (Joey 2026-11-08; merged in #327)
 
 - Joey decided, as part of generating native components from specs, that small marks get named heights. Public tokens `size-inline-xs` (16px), `size-inline-sm` (20px) and `size-inline-md` (24px). They are shared non-color tokens: the same in both modes and not raised on touch.
 - Tailwind classes `h-`, `w-`, `size-`, `min-h-` and `min-w-` with `inline-xs|sm|md`, registered in `cn`.
@@ -1944,7 +1944,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The Badge spec gains the `size` variant that `badge.tsx` already had (`sm` padding `spacing-xs`). The Input spec gains a `groupButton` part with its height and minimum width.
 - Avatar keeps the numeric scale.
 
-## 2026-11-08: Native components generated from specs, staged (Joey 2026-11-08; pending review)
+## 2026-11-08: Native components generated from specs, staged (Joey 2026-11-08; merged: design and plan in #335, init and add in #358 and #359)
 
 - Joey decides to start native components now instead of in v2. SwiftUI and Jetpack Compose components are generated from `components/*.spec.json`, not handwritten and not a theme-only offering. This supersedes the v1/v2 line in the base entry at the top of this log for components; tokens and theme for native stay as they are.
 - Pilot: Button, Switch, Input, Badge. Staged in three phases: spec audit, neutral spec layer and a small native theme runtime (light, dark, build-time accent); the generator in `packages/core` with golden and token-binding tests; then `npx werewolf-ui init` and `add` with `--platform ios|android`, docs pages, MCP and rollout waves.
@@ -1960,14 +1960,14 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
   - Native-only props: in the shared spec with `platforms`.
 - No code, dependency, token, seed, threshold or component API change in this entry; the inline size tokens come with their own PR.
 
-## 2026-11-09: Native pilot spec details (Joey delegated, 2026-11-09; pending review)
+## 2026-11-09: Native pilot spec details (Joey delegated, 2026-11-09; merged in #335, offset key in #333)
 
 - Joey asked the coordinating session to settle three details found while making the pilot specs native-ready.
 - Badge dot: the 6px dot stays an expression, `spacing-2xs * 3`, for the pilot. No new token until a second component needs a status dot; then a `size-dot` token is proposed here.
 - Switch thumb position: a new binding key, `offset-inline-start` with role `offset` (SwiftUI `.offset(x:)`, Compose `Modifier.offset(x =)`, mirrored for right to left), replaces the borrowed `padding-inline` on the thumb. The key is internal spec vocabulary, not a public token.
 - Switch structure: the outermost node is the label `row`, with the track as `root` inside it; without a label the row is only the track. Kept as built.
 
-## 2026-11-09: Icon size tokens (Joey 2026-11-09; pending review)
+## 2026-11-09: Icon size tokens (Joey 2026-11-09; merged in #343)
 
 - Joey decided, while generating native Button and Badge, that the box of an icon a component draws gets named sizes instead of numeric steps. Public tokens `size-icon-sm` (12px), `size-icon-md` (16px) and `size-icon-lg` (20px). They are shared non-color tokens: the same in both modes and not raised on touch, because an icon does not grow on touch; its target does.
 - Tailwind classes `size-icon-*`, `h-icon-*` and `w-icon-*`, registered in `cn`. They sit beside `size-element-*` and `size-inline-*`.
@@ -1975,7 +1975,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The Tabler `size={12|16|20}` props stay: AGENTS.md and DESIGN.md 9.1 require a size on every icon, and a CSS variable is not a valid value for the SVG width attribute. The numbers equal the tokens.
 - Specs bind icon parts (Button, Toggle, Tabs, Input, Badge, Token, Label, Avatar) to the tokens through width and height, and the class tests check the default-size class. Avatar `xl` (24px) and the non-icon `size-4` and `size-5` boxes (dots, swatches, checkboxes, avatars) stay on the numeric scale.
 
-## 2026-11-09: Navbar submenu and container collapse (pending review)
+## 2026-11-09: Navbar submenu and container collapse (merged in #344 and #345)
 
 - Navbar gains one level of link submenu, `NavbarMenu`. This supersedes the "links only" line in the 2026-10-22 entry. A menubar (`role="menubar"`) stays out: the submenu is a list of the same `NavbarLink`s, not commands. Commands stay DropdownMenu. Deep sections stay Sidebar. A submenu does not contain another submenu.
 - On a wide bar the panel is Popover. In the slide-in menu the same links are a disclosure, not a second dialog. Following a link closes the panel and, from the slide-in menu, the sheet. Only one submenu is open at a time. An active child sets `data-current` on the submenu button and leaves `aria-current="page"` on the link.
@@ -2061,7 +2061,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The note is pushed by a flexible gap before it: `Spacer()` in SwiftUI and `Spacer(Modifier.weight(1f))` in Compose. Margin stays a skipped role.
 - When the caller passes no view, `requiredText` and `optionalText` render their default strings. The Required note is hidden from assistive tech (`accessibilityHidden(true)` on iOS, `clearAndSetSemantics {}` on Android). The Optional note stays in the accessible name. The leading icon is hidden the same way.
 
-## 2026-11-12: the platform is a page mode on component pages with native support (pending review)
+## 2026-11-12: the platform is a page mode on component pages with native support (merged in #372, follow-ups in #380)
 
 - Design "A · Platform as page mode" from Joey's Design canvas. Only components with native status (Badge, Button, Input, Label, Switch) change; every other page keeps its sections, apart from the Do and don't restyle.
 - A platform bar under the description replaces the small toggle and the two status badges: segmented Tabs (Web, iOS, Android; full width on a phone), the framework (React, SwiftUI, Jetpack Compose), one outline Badge with the selected platform's status, and on native a coverage line from the spec with a link to `#support`. The choice drives the whole page through the existing `DocPlatform` context.
@@ -2081,9 +2081,19 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Proposed closed behavior key `pulse`, with the shape `{ part, duration }`: the part whose opacity loops, and the duration token of one cycle. It is known and is not emitted yet, like `tip` was. The emitters come in the next commit, after review of the key: SwiftUI repeats a forever animation on opacity and Compose uses an infinite transition, both gated by the reduce-motion helper, so the block stays still when motion is reduced.
 - The rest of Skeleton uses the existing vocabularies: `shape` and `box` kinds, size and corner bindings, and a derived bar for the text shape. SkeletonGroup stays deferred until Skeleton itself is reviewed.
 
-## 2026-11-13: native Skeleton generated (pending review)
+## 2026-11-13: native Skeleton generated (merged in #381)
 
 - `pulse` is approved and emitted: SwiftUI `werewolfPulse(duration:)` loops the opacity between 1 and 0.5 with an ease-in-out cycle of `duration-loop`, and Compose `werewolfPulse(durationMs)` does the same with an infinite transition. Both hold still under reduce motion, like the web `motion-safe:animate-pulse`. This replaces "not emitted yet" in the entry above.
 - Shapes: text, circular and control. Text is a 24pt line (`spacing-xl`) with a 16pt bar (`spacing-lg`), the size of body text; native has no ambient font size, so there is no per-size text. Circular takes the Avatar sizes through expressions over spacing tokens (24, 32, 40; xl is the 40 circle). Control uses the element heights. Text and control fill the width they are given.
 - Deferred: `rectangular` (needs an aspect ratio role in the binding vocabulary, a separate decision), `width`, `height`, `lines`, `label` and SkeletonGroup. Natively, size a skeleton with the caller's frame or modifier, repeat it for lines, and group the loading region with the platform's own busy semantics.
 - Generic emitter changes: `native.deferred.<prop>` now drops the named values of any enum prop, not only `variant`; Compose guards nullable width, height and corner radius; a filled block with no content, or only conditional children, fills the width when it has no width of its own.
+
+## 2026-11-13: Release 0.1.0-beta.2 with native components (Joey asked; merged)
+
+- Joey asked (Werewolf Product room, 2026-11-13) to fix the decisions, prepare the PR for the next release and update the docs, because this release ships native support. Joey merges and publishes.
+- Version: `werewolf-ui` moves from `0.1.0-beta.1` to `0.1.0-beta.2` (Joey confirmed, 2026-11-13). It is bumped in the same places as beta.1. `@werewolf-ui/core`, `@werewolf-ui/mcp` and `@werewolf-ui/tokens` are private workspace packages bundled into the CLI and stay `0.0.0`. Publish still stages with `--tag beta` and waits for the native compile gate (2026-11-11). Steps and changelog: [release.md](release.md#release-010-beta2).
+- Native in this release: `init --platform ios|android` (#358) and `add <name> --platform ios|android` (#359). Generated for SwiftUI and Jetpack Compose on `main`: Alert, Badge, Button, Card, EmptyState, Input, Kbd, Label, Separator, Skeleton, Spinner, Switch and Token. All 13 move to native status `stable` for iOS and Android in this release (Joey, 2026-11-13: the pilot components go up too, and each publish updates them step by step). Before, Badge, Button, Input and Switch were `pilot` and the others `draft`. The web `status` of each spec does not change. `--platform` does not install a remote registry item. Baseline iOS 16 with Xcode 15 and Android minSdk 24.
+- Supersedes the native line of the 2026-11-10 README entry ("in progress", `init --platform` and `add --platform` "not on main yet"): both commands are on `main` and in this release. The docs drop the last "tokens only", "planned for v2" and "in pilot" lines about native components: `docs/cli.md`, the Theming and Introduction pages in English and Vietnamese, the CLI and tokens READMEs, DESIGN.md, AGENTS.md and the component backlog. The overlay blend helper stays planned.
+- Changelog: the beta.2 note and Site updates rows from 2026-11-05 to 2026-11-13, in English and Vietnamese, as the 2026-11-04 rule asks. `CLI_VERSION` and `RELEASES` move in the same PR. The publish date is not decided (Joey, 2026-11-13), so the beta.2 entry in `RELEASES` has no date: `date` is optional for the newest entry, and the changelog heading shows only the version until the publish record adds the date.
+- Status labels, checked with `gh pr list --state merged` and `git log -S` on `main` on 2026-11-13: the entries above from 2026-11-04 to 2026-11-13 that said pending review are marked merged with their PRs (#311, #312, #314, #321, #324, #325, #327, #335, #343, #344 and #345, #372 and #380, #381). DESIGN.md rules 27 to 31 lose their "Pending review" label too (Joey, 2026-11-13; merged in #311).
+- This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.

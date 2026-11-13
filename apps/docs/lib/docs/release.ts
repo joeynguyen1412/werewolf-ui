@@ -4,7 +4,7 @@ import { components } from "@/lib/nav"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 
 /** The version `latest` and `beta` point to on npm. */
-export const CLI_VERSION = "0.1.0-beta.1"
+export const CLI_VERSION = "0.1.0-beta.2"
 
 /** Every registry item packed into CLI_VERSION (`data/manifest.json`), components and support items alike. */
 export const CLI_CATALOG: readonly string[] = [
@@ -20,10 +20,12 @@ export const CLI_CATALOG: readonly string[] = [
   "time-picker", "timeline", "toast", "toggle", "toggle-group", "token", "tokenizer", "tokens", "tooltip", "utils",
 ]
 
-export type Release = { version: string; date: string }
+/** `date` is left out until the version is on npm; the publish record adds it. */
+export type Release = { version: string; date?: string }
 
-/** Published versions, newest first. Dates are the npm publish dates (UTC). */
+/** Versions, newest first. Dates are the npm publish dates (UTC); only the newest may be undated. */
 export const RELEASES: readonly Release[] = [
+  { version: "0.1.0-beta.2" },
   { version: "0.1.0-beta.1", date: "2026-11-04" },
   { version: "0.1.0-beta.0", date: "2026-11-03" },
   { version: "0.1.0-alpha.4", date: "2026-10-29" },
