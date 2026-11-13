@@ -148,7 +148,7 @@ export function changelogDoc(lang: Lang): Doc {
           if (!note) throw new Error(`changelog has no ${lang} note for ${r.version}`)
           return {
             id: `v${r.version.replace(/\./g, "-")}`,
-            title: `${r.version} (${r.date})`,
+            title: r.date ? `${r.version} (${r.date})` : r.version,
             blocks: [
               { type: "p", text: note },
               { type: "code", lang: "bash", code: `npx werewolf-ui@${r.version} --version` },

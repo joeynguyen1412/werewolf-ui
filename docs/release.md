@@ -278,8 +278,9 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.1.0-beta.2
 
-Proposed in the release PR, not published yet. The version is bumped from
-`0.1.0-beta.1` to `0.1.0-beta.2` in the same places as beta.1: the package,
+Not published yet; Joey confirmed the version on 2026-11-13 and the publish
+date is not decided. The version is bumped from `0.1.0-beta.1` to
+`0.1.0-beta.2` in the same places as beta.1: the package,
 the lockfile, the `version` fallback in `run.mjs`, the packed README tarball
 name, the release, catalog and native emit tests, and the version header of
 the native consumer fixtures (regenerated with `scripts/native-gate.mjs`).
@@ -290,8 +291,9 @@ for the native compile gate (`native` job, iOS on macOS and Android on
 Ubuntu) before `stage`.
 
 As with beta.1, the docs move in the same PR as the bump: `CLI_VERSION`,
-`RELEASES` (dated 2026-11-13, the planned publish date in UTC; correct it if
-the publish lands on another UTC day), the changelog note and Site updates
+`RELEASES` (beta.2 without a date: `date` is optional for the newest entry
+only, and the changelog heading shows just the version until the publish
+record adds the npm publish date), the changelog note and Site updates
 rows in English and Vietnamese, `README.md`, `docs/mcp.md`, `docs/cli.md` and
 the "next npm release" notes on the AI agents page. Run the publish right
 after the merge so the site does not name a version npm does not have yet.
@@ -331,7 +333,8 @@ PR 381):
 4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
    `0.1.0-beta.2`. Moving `latest` is Joey's call, after a clean install
    check: `npm dist-tag add werewolf-ui@0.1.0-beta.2 latest`.
-5. Record the publish here (time, commit, runs, integrity, tags) and mark the
+5. Record the publish here (time, commit, runs, integrity, tags), add the
+   npm publish date (UTC) to the beta.2 entry in `RELEASES`, and mark the
    DECISIONS entry published.
 
 ## Release 0.1.0-beta.1
