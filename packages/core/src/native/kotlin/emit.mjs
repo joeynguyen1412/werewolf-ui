@@ -811,7 +811,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       add('clickable(');
       lines.push(`${indent(1)}interactionSource = interactionSource,`);
       lines.push(`${indent(1)}indication = null,`);
-      lines.push(`${indent(1)}enabled = enabled,`);
+      if (model.states.has('disabled') || model.ir.props?.disabled) lines.push(`${indent(1)}enabled = enabled,`);
       lines.push(`${indent(1)}onClick = ${action},`);
       lines.push(')');
     }
@@ -1216,7 +1216,7 @@ function crossFadeLines(model, use, slot) {
   ];
 }
 
-function textStyleProvider(part, model, use, animated, invoke) {
+function textStyleProvider(part, model, use, animated, invoke, underline = false) {
   use('androidx.compose.runtime.CompositionLocalProvider');
   use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
   use('androidx.compose.ui.text.TextStyle');
@@ -1239,6 +1239,10 @@ function textStyleProvider(part, model, use, animated, invoke) {
     use('dev.werewolfui.runtime.werewolfFontWeight');
     fields.push(`fontWeight = werewolfFontWeight(${value(part, 'font-weight')})`);
   }
+  if (underline) {
+    use('androidx.compose.ui.text.style.TextDecoration');
+    fields.push('textDecoration = TextDecoration.Underline');
+  }
   return [
     'CompositionLocalProvider(',
     `${indent(1)}LocalWerewolfTextStyle provides TextStyle(${fields.join(', ')}),`,
@@ -1258,8 +1262,8 @@ function textLines(node, model, use, animated, provided) {
       return nodeDefaultLines(node, model, use, animated, slot, prop.default);
     }
     const invoke = contentSlot?.required === true || prop?.required === true ? `${slot}()` : `${slot}?.invoke()`;
-    if (has(model, part, 'font-size') || has(model, part, 'color') || has(model, part, 'font-family') || has(model, part, 'font-weight')) {
-      return textStyleProvider(part, model, use, animated, invoke);
+    if (node.underline || has(model, part, 'font-size') || has(model, part, 'color') || has(model, part, 'font-family') || has(model, part, 'font-weight')) {
+      return textStyleProvider(part, model, use, animated, invoke, node.underline === true);
     }
     return [invoke];
   }
@@ -1297,6 +1301,10 @@ function textLines(node, model, use, animated, provided) {
     lines.push(`${indent(2)}fontWeight = werewolfFontWeight(${value(part, 'font-weight')}),`);
   }
   if (has(model, part, 'line-height')) lines.push(`${indent(2)}lineHeight = ${value(part, 'line-height')},`);
+  if (node.underline) {
+    use('androidx.compose.ui.text.style.TextDecoration');
+    lines.push(`${indent(2)}textDecoration = TextDecoration.Underline,`);
+  }
   lines.push(`${indent(1)}),`);
   lines.push(')');
   return lines;
@@ -1306,7 +1314,7 @@ function nodeDefaultLines(node, model, use, animated, slot, fallback) {
   const part = node.part ?? slot;
   const hidden = node.accessibilityHidden === true;
   const styled = has(model, part, 'font-size') || has(model, part, 'color') || has(model, part, 'font-family') || has(model, part, 'font-weight');
-  let present = styled ? textStyleProvider(part, model, use, animated, `${slot}()`) : [`${slot}()`];
+  let present = styled || node.underline ? textStyleProvider(part, model, use, animated, `${slot}()`, node.underline === true) : [`${slot}()`];
   if (hidden) {
     use('androidx.compose.foundation.layout.Box');
     use('androidx.compose.ui.Modifier');

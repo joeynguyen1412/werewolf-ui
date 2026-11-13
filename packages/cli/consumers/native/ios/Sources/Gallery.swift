@@ -37,6 +37,7 @@ private struct GalleryPage: View {
             TokenGallery()
             KbdGallery()
             SkeletonGallery()
+            LinkGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -383,6 +384,21 @@ private struct SkeletonGallery: View {
             WerewolfSkeleton(shape: WerewolfSkeletonShape.control, size: WerewolfSkeletonSize.md)
             WerewolfSkeleton(shape: WerewolfSkeletonShape.control, size: WerewolfSkeletonSize.lg)
             WerewolfSkeleton(shape: WerewolfSkeletonShape.control, size: WerewolfSkeletonSize.xl)
+        }
+    }
+}
+
+// werewolf:gallery=link
+private struct LinkGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Link")
+            HStack(spacing: theme.spacingMd) {
+                WerewolfLink(variant: WerewolfLinkVariant.default, action: {}) { Text("Read the docs") }
+                WerewolfLink(variant: WerewolfLinkVariant.subtle, action: {}) { Text("Terms") }
+            }
         }
     }
 }

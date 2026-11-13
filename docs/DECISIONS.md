@@ -2103,3 +2103,15 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-11-13: Release 0.1.0-beta.2 (PR 382) merged on 2026-11-13 at 08:38:23 UTC and published on 2026-11-13 at 09:18:18 UTC from `9c880af`, through Publish runs #15 (dry run) and #16 and stage `230c3bdf-2634-444b-948f-5cb0daf576df`. `latest` and `beta` point to `0.1.0-beta.2`, `alpha` stays on `0.1.0-alpha.4`; Joey moved `latest`. The publish record is in [release.md](release.md#release-010-beta2).
 - `RELEASES` dates beta.2 2026-11-13, the npm publish date in UTC. With no undated entry left, `date` is required again on every entry and the changelog heading always shows it, as before PR 382.
 - The packed catalog of beta.2 (`data/manifest.json` in the npm tarball) has 80 items, the same names as `CLI_CATALOG`, and `data/native` carries the 13 generated components for iOS and Android. The README, `docs/cli.md`, `docs/mcp.md` and the AI agents page already name beta.2 and its dist tags, so they do not change.
+
+## 2026-11-13: native Link needs an underline on text nodes (asks Joey)
+
+- Both Link variants keep an underline so the link is not told apart by color alone. The closed vocabularies cannot say it: a binding value is a token, and no role covers text decoration.
+- Proposed: a boolean `underline` on a structure node of kind `text`. SwiftUI applies `.underline()` and Compose adds `textDecoration = TextDecoration.Underline` to the text style it provides. The attribute sits next to `accessibilityHidden`, which is also a fixed flag on a node. It adds no behavior key and no binding role.
+- The native Link draft will leave `href`, `target`, `rel`, `external` and `asChild` deferred and take a native-only `onPress`, so the app decides how to open a destination. The external icon waits for an icon kind.
+
+## 2026-11-13: native Link generated (pending review)
+
+- `underline` on text nodes is approved. The label is underlined in both variants and keeps the hover color change and the focus ring.
+- Native Link is a pressable row: label, then an optional trailing `icon` slot in the link icon color. `onPress` is native only (`action` in SwiftUI, `onClick` in Compose); the app decides how to open a destination. `href`, `target`, `rel`, `external` and `asChild` are deferred.
+- Generic emitter change: Compose adds `enabled` to `clickable` only when the component has a disabled state or prop, so a pressable component without one compiles.

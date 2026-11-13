@@ -37,6 +37,7 @@ const alertSpec = readJson('../../../components/alert.spec.json');
 const tokenSpec = readJson('../../../components/token.spec.json');
 const kbdSpec = readJson('../../../components/kbd.spec.json');
 const skeletonSpec = readJson('../../../components/skeleton.spec.json');
+const linkSpec = readJson('../../../components/link.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -653,6 +654,24 @@ struct SkeletonUsage: View {
 
 test('skeleton: the spec examples compile against the generated Skeleton', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, skeletonSpec, SKELETON_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const LINK_USAGE = `import SwiftUI
+
+struct LinkUsage: View {
+    var body: some View {
+        VStack {
+            WerewolfLink(action: { }) { Text("Read the docs") }
+            WerewolfLink(variant: .subtle, action: { }) { Text("Terms") }
+        }
+    }
+}
+`;
+
+test('link: the spec examples compile against the generated Link', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, linkSpec, LINK_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

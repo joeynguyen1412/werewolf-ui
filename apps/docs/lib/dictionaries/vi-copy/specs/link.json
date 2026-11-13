@@ -8,7 +8,9 @@
     "asChild": "Style một link con duy nhất hoặc router adapter, không lồng anchor.",
     "href": "Đích cho anchor gốc. Router adapter con có thể tự cung cấp đích.",
     "target": "target điều hướng gốc. _blank gộp noopener và noreferrer vào rel.",
-    "rel": "Các giá trị relationship. Giá trị hiện có được giữ khi thêm giá trị an toàn cho _blank."
+    "rel": "Các giá trị relationship. Giá trị hiện có được giữ khi thêm giá trị an toàn cho _blank.",
+    "onPress": "Chỉ có trên native: được gọi khi nhấn link. Ứng dụng quyết định cách mở đích.",
+    "icon": "Chỉ có trên native: icon tùy chọn ở cuối, dùng màu icon của link."
   },
   "slots": {
     "children": "Tên đích nhìn thấy, hoặc link con duy nhất khi asChild là true."

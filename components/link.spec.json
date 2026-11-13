@@ -59,6 +59,22 @@
     "rel": {
       "type": "string",
       "description": "Relationship values. Existing values are retained when safe values are added for _blank."
+    },
+    "onPress": {
+      "type": "function",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: called when the link is pressed. The app decides how to open the destination."
+    },
+    "icon": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: an optional trailing icon, in the link icon color."
     }
   },
   "states": [
@@ -110,6 +126,54 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "label",
+          "kind": "text",
+          "slot": "children",
+          "underline": true
+        },
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "icon",
+          "when": "icon"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "asChild",
+        "external",
+        "href",
+        "rel",
+        "target"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfLink(action: { }) { Text(\"Read the docs\") }",
+        "kotlin": "WerewolfLink(onClick = { }) { Text(\"Read the docs\") }"
+      },
+      {
+        "title": "Subtle",
+        "swift": "WerewolfLink(variant: .subtle, action: { }) { Text(\"Terms\") }",
+        "kotlin": "WerewolfLink(variant = WerewolfLinkVariant.Subtle, onClick = { }) { Text(\"Terms\") }"
+      }
+    ]
   },
   "guidelines": {
     "do": [
