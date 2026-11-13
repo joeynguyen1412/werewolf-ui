@@ -71,9 +71,10 @@ npx werewolf-ui add button --platform android
 
 init --platform writes werewolf.json, the seed, the native token files and the
 runtime. add --platform writes the generated component into the configured
-folder and runs no package manager. Generated today: Alert, Badge, Button, Card, EmptyState, Input, Kbd, Label, Separator, Skeleton, Spinner, Switch and Token. A component
-without native status for that platform returns WW_NATIVE_UNSUPPORTED with its
-status and deferred props. --platform does not install a remote registry item.
+folder and runs no package manager. Generated today: Alert, Badge, Button,
+Card, EmptyState, Input, Kbd, Label, Separator, Skeleton, Spinner, Switch and
+Token. A component without native status for that platform returns
+WW_NATIVE_UNSUPPORTED with its status and deferred props. --platform does not install a remote registry item.
 iOS 16 (Xcode 15) and Android minSdk 24 are the baseline.
 
 ## Consumer lint (C3, shipped in PR #129)

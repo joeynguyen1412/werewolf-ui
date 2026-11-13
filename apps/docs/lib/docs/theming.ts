@@ -70,7 +70,7 @@ const en = {
   },
   exportTokens: {
     title: "Export tokens to other platforms",
-    text: "Export the tokens of an initialized app to a directory inside it. Every export writes `json/dark.json` and `json/light.json`, plus the files of one platform: `web/` (CSS and the Tailwind theme), `ios/` (SwiftUI) or `android/` (Compose). Run the command once per platform. Native files use the touch sizes and contain tokens only. For native components, run `init --platform ios` or `--platform android`, then `add <name> --platform ios` or `--platform android`.",
+    text: "Export the tokens of an initialized app to a directory inside it. Every export writes `json/dark.json` and `json/light.json`, plus the files of one platform: `web/` (CSS and the Tailwind theme), `ios/` (SwiftUI) or `android/` (Compose). Run the command once per platform. The exported native files use the touch sizes and contain tokens only. For native components, run `init --platform ios` or `--platform android`, then `add <name> --platform ios` or `--platform android`.",
   },
   manual: {
     title: "Without the CLI",
@@ -121,7 +121,7 @@ const vi: typeof en = {
   },
   exportTokens: {
     title: "Xuất token sang nền tảng khác",
-    text: "Xuất token của app đã khởi tạo vào một thư mục bên trong app. Mỗi lần xuất ghi `json/dark.json` và `json/light.json`, cộng file của một nền tảng: `web/` (CSS và theme Tailwind), `ios/` (SwiftUI) hoặc `android/` (Compose). Chạy lệnh một lần cho mỗi nền tảng. File native dùng kích thước cảm ứng và chỉ chứa token. Để dùng component native, chạy `init --platform ios` hoặc `--platform android`, rồi `add <name> --platform ios` hoặc `--platform android`.",
+    text: "Xuất token của app đã khởi tạo vào một thư mục bên trong app. Mỗi lần xuất ghi `json/dark.json` và `json/light.json`, cộng file của một nền tảng: `web/` (CSS và theme Tailwind), `ios/` (SwiftUI) hoặc `android/` (Compose). Chạy lệnh một lần cho mỗi nền tảng. File native xuất ra dùng kích thước cảm ứng và chỉ chứa token. Để dùng component native, chạy `init --platform ios` hoặc `--platform android`, rồi `add <name> --platform ios` hoặc `--platform android`.",
   },
   manual: {
     title: "Không dùng CLI",
