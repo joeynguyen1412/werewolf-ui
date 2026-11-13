@@ -2098,7 +2098,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Status labels, checked with `gh pr list --state merged` and `git log -S` on `main` on 2026-11-13: the entries above from 2026-11-04 to 2026-11-13 that said pending review are marked merged with their PRs (#311, #312, #314, #321, #324, #325, #327, #335, #343, #344 and #345, #372 and #380, #381). DESIGN.md rules 27 to 31 lose their "Pending review" label too (Joey, 2026-11-13; merged in #311).
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
-## 2026-11-13: docs after the 0.1.0-beta.2 publish (Joey asked; pending review)
+## 2026-11-13: docs after the 0.1.0-beta.2 publish (Joey asked; merged)
 
 - Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-11-13: Release 0.1.0-beta.2 (PR 382) merged on 2026-11-13 at 08:38:23 UTC and published on 2026-11-13 at 09:18:18 UTC from `9c880af`, through Publish runs #15 (dry run) and #16 and stage `230c3bdf-2634-444b-948f-5cb0daf576df`. `latest` and `beta` point to `0.1.0-beta.2`, `alpha` stays on `0.1.0-alpha.4`; Joey moved `latest`. The publish record is in [release.md](release.md#release-010-beta2).
 - `RELEASES` dates beta.2 2026-11-13, the npm publish date in UTC. With no undated entry left, `date` is required again on every entry and the changelog heading always shows it, as before PR 382.
