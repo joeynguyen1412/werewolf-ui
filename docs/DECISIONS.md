@@ -2088,7 +2088,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Deferred: `rectangular` (needs an aspect ratio role in the binding vocabulary, a separate decision), `width`, `height`, `lines`, `label` and SkeletonGroup. Natively, size a skeleton with the caller's frame or modifier, repeat it for lines, and group the loading region with the platform's own busy semantics.
 - Generic emitter changes: `native.deferred.<prop>` now drops the named values of any enum prop, not only `variant`; Compose guards nullable width, height and corner radius; a filled block with no content, or only conditional children, fills the width when it has no width of its own.
 
-## 2026-11-13: Release 0.1.0-beta.2 with native components (Joey asked; pending review)
+## 2026-11-13: Release 0.1.0-beta.2 with native components (Joey asked; merged)
 
 - Joey asked (Werewolf Product room, 2026-11-13) to fix the decisions, prepare the PR for the next release and update the docs, because this release ships native support. Joey merges and publishes.
 - Version: `werewolf-ui` moves from `0.1.0-beta.1` to `0.1.0-beta.2`, proposed, Joey confirms at merge. It is bumped in the same places as beta.1. `@werewolf-ui/core`, `@werewolf-ui/mcp` and `@werewolf-ui/tokens` are private workspace packages bundled into the CLI and stay `0.0.0`. Publish still stages with `--tag beta` and waits for the native compile gate (2026-11-11). Steps and changelog: [release.md](release.md#release-010-beta2).
