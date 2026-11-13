@@ -662,7 +662,7 @@ One step on screen at a time. Moving between steps keeps the panel in place and 
 
 ### 9.8 Topbar layout
 
-Pending review (Joey decided the shape 2026-11-04). The `topbar` shell of a screen recipe: an app whose navigation is one flat row, with no groups or nested items. There is no limit on the number of links on desktop; navigation that needs groups or levels uses the Sidebar (9.4). No new tokens.
+Merged in #311 (Joey decided the shape 2026-11-04). The `topbar` shell of a screen recipe: an app whose navigation is one flat row, with no groups or nested items. There is no limit on the number of links on desktop; navigation that needs groups or levels uses the Sidebar (9.4). No new tokens.
 
 | Region | Classes | Tokens |
 | --- | --- | --- |
@@ -677,7 +677,7 @@ The content sits straight on the page: there is no inset panel (rule 22 is the S
 
 ### 9.9 Small screens
 
-Pending review (Joey, 2026-11-04). What each part of a screen does below md. Breakpoints change the layout only (9); none of these changes a component's size.
+Merged in #311 (Joey, 2026-11-04). What each part of a screen does below md. Breakpoints change the layout only (9); none of these changes a component's size.
 
 | Part | Below md |
 | --- | --- |
@@ -803,8 +803,8 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 - Text on hue solids is not allowed (5.2).
 - Never make text lighter with opacity. Secondary text uses the text tokens, which keep their contrast; opacity is only the three role tokens (7.3).
 - Disabled controls use `color-text-disabled` and must also be non-interactive (`disabled` or `aria-disabled`), not just grey.
-- Partial permissions (pending review, 2026-11-04): hide what the person's role can never use, its navigation item too; keep visible and disabled what they could get, with the reason in helper text or in a Tooltip on a focusable wrapper. A value they can read but not change is text, not a disabled field (rule 30).
-- Long text (pending review, 2026-11-04): truncate only in fixed-width slots (table cells, list rows, Sidebar items, tabs) and keep a way to read it all; headings, body, errors and toasts wrap. Numbers and dates follow the page language (`Intl`) (rule 31).
+- Partial permissions (merged in #311, 2026-11-04): hide what the person's role can never use, its navigation item too; keep visible and disabled what they could get, with the reason in helper text or in a Tooltip on a focusable wrapper. A value they can read but not change is text, not a disabled field (rule 30).
+- Long text (merged in #311, 2026-11-04): truncate only in fixed-width slots (table cells, list rows, Sidebar items, tabs) and keep a way to read it all; headings, body, errors and toasts wrap. Numbers and dates follow the page language (`Intl`) (rule 31).
 - Dialogs: scrim behind (`color-overlay-scrim`), focus moved into the dialog and returned on close.
 - Motion: respect `prefers-reduced-motion` (11).
 - Touch targets: 44px minimum on touch, handled by the `pointer: coarse` block and `size-target-min` (9). Controls shorter than 44px on touch (`sm`, `md`) keep their look and extend their hit area; inputs can't, so touch-first screens use Input `lg` or `xl` (9).
