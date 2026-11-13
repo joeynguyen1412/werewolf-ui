@@ -73,7 +73,7 @@ Because `color-text-accent` equals `color-text-primary` in dark, links must be u
   - SwiftUI and Compose: camelCase, `colorBorder`, one type per mode (`WerewolfDark`, `WerewolfLight`).
   - Tailwind v4 (class naming approved by Joey, 2026-10-05): `web/tailwind.css` declares the same CSS variables (with the same `:root` / theme / `pointer: coarse` split as `werewolf.css`, so touch sizes hold in both themes) and registers utilities that point at them. A color class is the utility plus the token name without `color-` (`bg-background-surface`, `text-text-on-accent`, `border-border`), and each utility only knows the tokens made for its property. Tailwind's default palette and scales are cleared. Hover and pressed are the `overlay-hover` and `overlay-pressed` utilities, layered on the fill. Full rules: AGENTS.md, "Tailwind classes and components".
 - Colors are sRGB hex in all outputs. Alpha colors are 8 digit hex on web, `opacity` in Swift, ARGB in Kotlin.
-- CSS outputs include shadows and easing; native files gain them in phase 0 (pending).
+- CSS outputs include shadows and easing; the native token files carry them too.
 
 ## 5. Color
 
@@ -491,7 +491,7 @@ Each step is a bundle. A control of a given size takes its height and the text, 
 - **Input text:** inputs, selects and textareas use `font-size-input`. iOS Safari zooms the page when an input's font is under 16px, so it is 16px on touch.
 - **Breakpoints are for layout only:** number of columns, sidebar to tab bar, page padding. Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px and add no custom ones. Never change a component's size at a breakpoint.
 - **Build:** non-color tokens live in one `:root` block in `werewolf.css`, theme blocks hold only colors, and the touch block comes last, so `[data-theme="light"]` can never re-declare a size and undo touch. Standalone `dark.css` and `light.css` get the same touch block with their own selector. `packages/tokens/test/touch.test.mjs` checks the ladder in both themes and that a seed with `density` fails the build.
-- **Native (E1, shipped in #134):** Joey chooses the touch column for Swift and Compose on 2026-10-13: `sm` 28, `md` 36, `lg` 44, `xl` 48, `size-target-min` 44 and `font-size-input` 16. Dimensions keep points in Swift, `dp` for control sizes/targets and `sp` for input text in Compose. Web CSS and mode JSON keep their existing base values; JSON describes the mouse base, while web CSS also carries the coarse-pointer overrides. Native components remain planned for v2.
+- **Native (E1, shipped in #134):** Joey chooses the touch column for Swift and Compose on 2026-10-13: `sm` 28, `md` 36, `lg` 44, `xl` 48, `size-target-min` 44 and `font-size-input` 16. Dimensions keep points in Swift, `dp` for control sizes/targets and `sp` for input text in Compose. Web CSS and mode JSON keep their existing base values; JSON describes the mouse base, while web CSS also carries the coarse-pointer overrides. Native components are generated from the specs and use the same touch column.
 
 Components whose `size` prop is a control height accept `sm`, `md`, `lg` and `xl`, with `md` as the default: Button, Toggle, ToggleGroup, Input, Select, Combobox, Tabs, Textarea, Tokenizer, Switch, ColorPicker and Skeleton (`shape="control"`; a circular `xl` equals the `lg` circle, because Avatar has no `xl`). Parts that read `size-element-md` themselves (table header, calendar navigation, Command, dropdown menu items, sidebar rail, accordion title) are 32px on mouse and 36px on touch.
 
@@ -662,7 +662,7 @@ One step on screen at a time. Moving between steps keeps the panel in place and 
 
 ### 9.8 Topbar layout
 
-Pending review (Joey decided the shape 2026-11-04). The `topbar` shell of a screen recipe: an app whose navigation is one flat row, with no groups or nested items. There is no limit on the number of links on desktop; navigation that needs groups or levels uses the Sidebar (9.4). No new tokens.
+Merged in #311 (Joey decided the shape 2026-11-04). The `topbar` shell of a screen recipe: an app whose navigation is one flat row, with no groups or nested items. There is no limit on the number of links on desktop; navigation that needs groups or levels uses the Sidebar (9.4). No new tokens.
 
 | Region | Classes | Tokens |
 | --- | --- | --- |
@@ -677,7 +677,7 @@ The content sits straight on the page: there is no inset panel (rule 22 is the S
 
 ### 9.9 Small screens
 
-Pending review (Joey, 2026-11-04). What each part of a screen does below md. Breakpoints change the layout only (9); none of these changes a component's size.
+Merged in #311 (Joey, 2026-11-04). What each part of a screen does below md. Breakpoints change the layout only (9); none of these changes a component's size.
 
 | Part | Below md |
 | --- | --- |
@@ -803,8 +803,8 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 - Text on hue solids is not allowed (5.2).
 - Never make text lighter with opacity. Secondary text uses the text tokens, which keep their contrast; opacity is only the three role tokens (7.3).
 - Disabled controls use `color-text-disabled` and must also be non-interactive (`disabled` or `aria-disabled`), not just grey.
-- Partial permissions (pending review, 2026-11-04): hide what the person's role can never use, its navigation item too; keep visible and disabled what they could get, with the reason in helper text or in a Tooltip on a focusable wrapper. A value they can read but not change is text, not a disabled field (rule 30).
-- Long text (pending review, 2026-11-04): truncate only in fixed-width slots (table cells, list rows, Sidebar items, tabs) and keep a way to read it all; headings, body, errors and toasts wrap. Numbers and dates follow the page language (`Intl`) (rule 31).
+- Partial permissions (merged in #311, 2026-11-04): hide what the person's role can never use, its navigation item too; keep visible and disabled what they could get, with the reason in helper text or in a Tooltip on a focusable wrapper. A value they can read but not change is text, not a disabled field (rule 30).
+- Long text (merged in #311, 2026-11-04): truncate only in fixed-width slots (table cells, list rows, Sidebar items, tabs) and keep a way to read it all; headings, body, errors and toasts wrap. Numbers and dates follow the page language (`Intl`) (rule 31).
 - Dialogs: scrim behind (`color-overlay-scrim`), focus moved into the dialog and returned on close.
 - Motion: respect `prefers-reduced-motion` (11).
 - Touch targets: 44px minimum on touch, handled by the `pointer: coarse` block and `size-target-min` (9). Controls shorter than 44px on touch (`sm`, `md`) keep their look and extend their hit area; inputs can't, so touch-first screens use Input `lg` or `xl` (9).
@@ -860,10 +860,10 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 24 | Don't ring the thing you want noticed | A ring is focus (`focus-ring`) or a picked tile (`ring-accent`), never emphasis. Lift a featured card by position, its own surface, a `Badge` or its primary Button |
 | 25 | AI features show what the AI does | No sparkle, wand or star decoration, no purple or gradient as the AI color: the accent stays the product's. Show the request, a typing indicator, the answer arriving in place, then sources |
 | 26 | Edges line up or sit a gap apart | No edges 1 to 3px apart: align them exactly or part them by at least `spacing-sm`. Dots, badges and rings sit inside their parent's padding |
-| 27 | A dialog with several regions puts each in a sunken well | Pending review. Two or more regions: `bg-background-sunken border border-border`, no shadow, 4px or 8px in, radius `max(radius-page - gap, 0)`. No raised or surface card inside a dialog. One region and AlertDialog stay flat (8) |
-| 28 | A table on a phone either scrolls or becomes rows | Pending review. Compare columns: scroll sideways, first column `sticky start-0 border-e`. Records: two lines a row, 44px at least, other columns on the record's page. Never shrink the text (9.9) |
-| 29 | Below md, an overlay changes frame by what it holds | Pending review. AlertDialog and a dialog that fits stay dialogs; one that scrolls becomes a bottom Sheet `lg` or `full`; a form with its own link is a page with a sticky `border-t` bar (9.9) |
-| 30 | Hide what a role can never use, explain what it can't use yet | Pending review. Hidden: never allowed. Disabled with a reason (helper text, Tooltip on a focusable wrapper): could be allowed. Read-only values are text (13) |
-| 31 | Cut text only where the slot has a fixed width | Pending review. `truncate` in table cells, list rows, Sidebar items and tabs, with a way to read it all; headings, body, errors and toasts wrap; numbers and dates through `Intl` in mono `tabular-nums` (13) |
+| 27 | A dialog with several regions puts each in a sunken well | Merged in #311. Two or more regions: `bg-background-sunken border border-border`, no shadow, 4px or 8px in, radius `max(radius-page - gap, 0)`. No raised or surface card inside a dialog. One region and AlertDialog stay flat (8) |
+| 28 | A table on a phone either scrolls or becomes rows | Merged in #311. Compare columns: scroll sideways, first column `sticky start-0 border-e`. Records: two lines a row, 44px at least, other columns on the record's page. Never shrink the text (9.9) |
+| 29 | Below md, an overlay changes frame by what it holds | Merged in #311. AlertDialog and a dialog that fits stay dialogs; one that scrolls becomes a bottom Sheet `lg` or `full`; a form with its own link is a page with a sticky `border-t` bar (9.9) |
+| 30 | Hide what a role can never use, explain what it can't use yet | Merged in #311. Hidden: never allowed. Disabled with a reason (helper text, Tooltip on a focusable wrapper): could be allowed. Read-only values are text (13) |
+| 31 | Cut text only where the slot has a fixed width | Merged in #311. `truncate` in table cells, list rows, Sidebar items and tabs, with a way to read it all; headings, body, errors and toasts wrap; numbers and dates through `Intl` in mono `tabular-nums` (13) |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`. Rule 19 is enforced now: `apps/docs/test/registry-classes.test.ts` fails on a raw opacity class or a color alpha in `registry/` and the docs site.

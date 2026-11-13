@@ -99,7 +99,7 @@ test('search platform keeps generated components and still returns tokens and ru
 test('get_component returns native status and deferred, and generated source when platform is set', async () => {
   const button = ok(await handlers.get_component({ name: 'button' }), 'get_component');
   assert.deepEqual(button.native, {
-    status: { ios: 'pilot', android: 'pilot' },
+    status: { ios: 'stable', android: 'stable' },
     deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'] },
     dataVersion: core.dataVersion,
   });

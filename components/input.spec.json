@@ -349,7 +349,7 @@
     "reveal": { "when": "showPasswordToggle", "prop": "secure" }
   },
   "native": {
-    "status": { "ios": "pilot", "android": "pilot" },
+    "status": { "ios": "stable", "android": "stable" },
     "deferred": {
       "props": ["type"],
       "components": ["InputGroup", "InputGroupButton", "InputGroupAddon"]

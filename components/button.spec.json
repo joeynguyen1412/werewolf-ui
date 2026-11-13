@@ -435,7 +435,7 @@
     "busy": { "when": "loading", "blocksPress": true, "keepsFocus": true }
   },
   "native": {
-    "status": { "ios": "pilot", "android": "pilot" },
+    "status": { "ios": "stable", "android": "stable" },
     "deferred": {
       "variant": ["glossy", "destructive-glossy"],
       "props": ["asChild", "type"]
