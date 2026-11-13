@@ -34,6 +34,10 @@ for (const name of DRAFTS) {
   });
 }
 
+test('the card draft spec passes every completeness check', () => {
+  passes(spec('card'));
+});
+
 test('a spec without a native block is skipped, whatever it holds', () => {
   const candidate = spec('badge');
   delete candidate.native;

@@ -25,6 +25,8 @@ import dev.werewolfui.WerewolfBadgeVariant
 import dev.werewolfui.WerewolfButton
 import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
+import dev.werewolfui.WerewolfCard
+import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfInput
 import dev.werewolfui.WerewolfInputSize
 import dev.werewolfui.WerewolfLabel
@@ -61,6 +63,7 @@ private fun GalleryPage(title: String) {
         InputGallery()
         LabelGallery()
         SeparatorGallery()
+        CardGallery()
     }
 }
 
@@ -220,5 +223,20 @@ private fun SeparatorGallery() {
             WerewolfText("Changelog")
         }
         WerewolfSeparator(label = { WerewolfText("or") })
+    }
+}
+
+// werewolf:gallery=card
+@Composable
+private fun CardGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Card")
+        WerewolfCard(title = { WerewolfText("Billing") }, description = { WerewolfText("Your plan and invoices.") }, variant = WerewolfCardVariant.Outline) {
+            WerewolfText("Pro plan")
+        }
+        WerewolfCard(variant = WerewolfCardVariant.Sunken) {
+            WerewolfText("Draft")
+        }
     }
 }

@@ -30,6 +30,7 @@ const emitted = (spec) => emitSwift(irFor(spec), { version: VERSION });
 const input = manifest.items.find((item) => item.name === 'input').spec;
 const label = readJson('../../../components/label.spec.json');
 const separator = readJson('../../../components/separator.spec.json');
+const cardSpec = readJson('../../../components/card.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -516,6 +517,25 @@ struct SeparatorUsage: View {
 
 test('separator: the spec examples compile against the generated Separator', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, separator, SEPARATOR_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const CARD_USAGE = `import SwiftUI
+
+struct CardUsage: View {
+    var body: some View {
+        VStack {
+            WerewolfCard(description: AnyView(Text("Your plan and invoices.")), title: AnyView(Text("Billing"))) { Text("Pro plan") }
+            WerewolfCard(variant: .sunken) { Text("Draft") }
+            WerewolfCard(footer: AnyView(Text("3 seats")), title: AnyView(Text("Team"))) { Text("Members") }
+        }
+    }
+}
+`;
+
+test('card: the spec examples compile against the generated Card', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, cardSpec, CARD_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

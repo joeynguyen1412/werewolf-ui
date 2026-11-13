@@ -85,10 +85,10 @@ test('search platform keeps generated components and still returns tokens and ru
   const components = ok(await handlers.search({ query: 'button', kind: 'component', platform: 'ios', limit: 50 }), 'search');
   assert.ok(components.items.some(item => item.name === 'button'));
   assert.ok(components.items.every(item => item.kind === 'component' && ready.has(item.name)));
-  const card = ok(await handlers.search({ query: 'card', kind: 'component', platform: 'android', limit: 50 }), 'search');
-  assert.equal(card.items.some(item => item.name === 'card'), false);
-  const webCard = ok(await handlers.search({ query: 'card', kind: 'component', limit: 50 }), 'search');
-  assert.equal(webCard.items.some(item => item.name === 'card'), true);
+  const table = ok(await handlers.search({ query: 'table', kind: 'component', platform: 'android', limit: 50 }), 'search');
+  assert.equal(table.items.some(item => item.name === 'table'), false);
+  const webTable = ok(await handlers.search({ query: 'table', kind: 'component', limit: 50 }), 'search');
+  assert.equal(webTable.items.some(item => item.name === 'table'), true);
   const tokens = ok(await handlers.search({ query: 'color-text-primary', kind: 'token', platform: 'ios' }), 'search');
   assert.ok(tokens.items.some(item => item.kind === 'token' && item.name === 'color-text-primary'));
   const rules = ok(await handlers.search({ query: 'text', kind: 'rule', platform: 'android' }), 'search');

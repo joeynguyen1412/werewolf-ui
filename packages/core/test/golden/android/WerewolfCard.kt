@@ -1,0 +1,134 @@
+// Generated file, must not be edited by hand. Source: components/card.spec.json (werewolf-ui 0.0.0-test).
+package dev.werewolfui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.werewolfFontWeight
+
+enum class WerewolfCardVariant {
+    Outline,
+    Sunken,
+}
+
+@Composable
+fun WerewolfCard(
+    modifier: Modifier = Modifier,
+    variant: WerewolfCardVariant = WerewolfCardVariant.Outline,
+    description: (@Composable () -> Unit)? = null,
+    footer: (@Composable () -> Unit)? = null,
+    title: (@Composable () -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val t = LocalWerewolf.current
+    // werewolf:property=root.background-color
+    val rootBackgroundColor: Color = when (variant) {
+        // werewolf:variant=outline
+        WerewolfCardVariant.Outline -> t.colorBackgroundSurface
+        // werewolf:variant=sunken
+        WerewolfCardVariant.Sunken -> t.colorBackgroundSunken
+    }
+    // werewolf:property=root.border-color
+    val rootBorderColor = t.colorBorder
+    // werewolf:property=root.border-radius
+    val rootBorderRadius = t.radiusContainer
+    // werewolf:property=root.border-width
+    val rootBorderWidth = t.borderWidth
+    // werewolf:property=root.color
+    val rootColor = t.colorTextPrimary
+    // werewolf:property=root.font-family
+    val rootFontFamily = t.fontFamilySans
+    // werewolf:property=header.gap
+    val headerGap = t.spacingSm
+    // werewolf:property=header.padding
+    val headerPadding = t.spacingXl
+    // werewolf:property=title.color
+    val titleColor = t.colorTextPrimary
+    // werewolf:property=title.font-size
+    val titleFontSize = t.fontSizeMd
+    // werewolf:property=title.font-weight
+    val titleFontWeight = t.fontWeightMedium
+    // werewolf:property=description.color
+    val descriptionColor = t.colorTextSecondary
+    // werewolf:property=description.font-size
+    val descriptionFontSize = t.fontSizeSm
+    // werewolf:property=content.padding-bottom
+    val contentPaddingBottom = t.spacingXl
+    // werewolf:property=content.padding-inline
+    val contentPaddingInline = t.spacingXl
+    // werewolf:property=footer.gap
+    val footerGap = t.spacingSm
+    // werewolf:property=footer.padding-bottom
+    val footerPaddingBottom = t.spacingXl
+    // werewolf:property=footer.padding-inline
+    val footerPaddingInline = t.spacingXl
+    val rootShape = RoundedCornerShape(rootBorderRadius)
+    CompositionLocalProvider(LocalWerewolfContentColor provides rootColor) {
+        Column(
+            modifier = modifier
+                .background(rootBackgroundColor, rootShape)
+                .border(rootBorderWidth, rootBorderColor, rootShape),
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.Start,
+        ) {
+            if (title != null) {
+                Column(
+                    modifier = Modifier
+                        .padding(headerPadding),
+                    verticalArrangement = Arrangement.spacedBy(headerGap, Alignment.CenterVertically),
+                    horizontalAlignment = Alignment.Start,
+                ) {
+                    CompositionLocalProvider(
+                        LocalWerewolfTextStyle provides TextStyle(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                    ) {
+                        title?.invoke()
+                    }
+                    if (description != null) {
+                        CompositionLocalProvider(
+                            LocalWerewolfTextStyle provides TextStyle(color = descriptionColor, fontSize = descriptionFontSize),
+                        ) {
+                            description?.invoke()
+                        }
+                    }
+                }
+            }
+            Column(
+                modifier = Modifier
+                    .padding(start = contentPaddingInline, end = contentPaddingInline)
+                    .padding(bottom = contentPaddingBottom),
+                verticalArrangement = Arrangement.Top,
+                horizontalAlignment = Alignment.Start,
+            ) {
+                content()
+            }
+            if (footer != null) {
+                Row(
+                    modifier = Modifier
+                        .padding(start = footerPaddingInline, end = footerPaddingInline)
+                        .padding(bottom = footerPaddingBottom),
+                    horizontalArrangement = Arrangement.spacedBy(footerGap, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (footer != null) {
+                        footer?.invoke()
+                    }
+                }
+            }
+        }
+    }
+}

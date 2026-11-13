@@ -30,6 +30,7 @@ private struct GalleryPage: View {
             InputGallery()
             LabelGallery()
             SeparatorGallery()
+            CardGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -247,6 +248,23 @@ private struct SeparatorGallery: View {
             }
             .fixedSize(horizontal: false, vertical: true)
             WerewolfSeparator(label: AnyView(Text("or")))
+        }
+    }
+}
+
+// werewolf:gallery=card
+private struct CardGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Card")
+            WerewolfCard(description: AnyView(Text("Your plan and invoices.")), title: AnyView(Text("Billing")), variant: WerewolfCardVariant.outline) {
+                Text("Pro plan")
+            }
+            WerewolfCard(variant: WerewolfCardVariant.sunken) {
+                Text("Draft")
+            }
         }
     }
 }
