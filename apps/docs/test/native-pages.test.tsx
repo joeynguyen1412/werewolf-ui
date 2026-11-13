@@ -167,6 +167,19 @@ describe("native usage and install", () => {
     expect(deferred.textContent).toContain("variant: glossy")
   })
 
+  test("the differences stay inside the card on both the Preview and the Code tab", async () => {
+    const { host, click } = await open("button")
+    await click("iOS")
+    const card = host.querySelector('[data-slot="native-preview"]')!
+    expect(card.querySelector('[data-slot="platform-differences"]')).not.toBeNull()
+    const tab = [...card.querySelectorAll('[role="tab"]')].find((n) => n.textContent === "Code")!
+    await act(async () => {
+      tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }))
+    })
+    expect(card.querySelector('[data-slot="platform-differences"]')).not.toBeNull()
+    expect(tab.getAttribute("data-state")).toBe("active")
+  })
+
   test("examples show the platform code by title and say so when an example has none", async () => {
     const { host, click } = await open("button")
     await click("Android")

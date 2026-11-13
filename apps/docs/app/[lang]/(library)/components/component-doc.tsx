@@ -250,7 +250,7 @@ const demoPanelClassName = "col-start-1 row-start-1 flex flex-col data-[state=in
  * A demo and its code as the two tabs of one cell. Copy sits on the tab row, outside the panels, so it shows on both
  * tabs and stays the cell's only copy button. The tab list is named by the heading above the cell.
  */
-function DemoCell({ code, codeLang = "tsx", codeFooter, labelledBy, children }: { code: string; codeLang?: string; codeFooter?: React.ReactNode; labelledBy: string; children: React.ReactNode }) {
+function DemoCell({ code, codeLang = "tsx", codeFooter, cardFooter, labelledBy, children }: { code: string; codeLang?: string; codeFooter?: React.ReactNode; cardFooter?: React.ReactNode; labelledBy: string; children: React.ReactNode }) {
   const t = useText()
   return (
     <Tabs defaultValue="preview" className="gap-0 overflow-hidden rounded-container border border-border bg-background-page">
@@ -278,6 +278,7 @@ function DemoCell({ code, codeLang = "tsx", codeFooter, labelledBy, children }: 
           </div>
         </TabsContent>
       </div>
+      {cardFooter && <div className="border-t border-border p-md">{cardFooter}</div>}
     </Tabs>
   )
 }
@@ -862,8 +863,8 @@ function NativePreview({
   const mine = shots.filter((shot) => shot.platform === platform)
   const fallback = !mine.length
   return (
-    <div data-slot="native-preview" className="flex flex-col gap-lg">
-      <DemoCell code={code} codeLang="text" labelledBy="preview" codeFooter={
+    <div data-slot="native-preview">
+      <DemoCell code={code} codeLang="text" labelledBy="preview" cardFooter={<Differences spec={spec} platform={platform} />} codeFooter={
           <p className="border-t border-border p-md text-xs text-text-secondary">
             <span className="font-mono text-text-primary">{CODE_LANGUAGE[platform]}</span> · {t.nativeCodeNote}
           </p>
@@ -918,7 +919,6 @@ function NativePreview({
           )}
         </div>
       </DemoCell>
-      <Differences spec={spec} platform={platform} />
     </div>
   )
 }
