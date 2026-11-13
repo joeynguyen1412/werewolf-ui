@@ -637,13 +637,34 @@ function shapeLines(model, use) {
       lines.push(`val ${name} = CircleShape`);
     } else if (codes.length > 0) {
       use('androidx.compose.foundation.shape.RoundedCornerShape');
-      lines.push(`val ${name} = RoundedCornerShape(${value(part, 'border-radius')})`);
+      const radius = value(part, 'border-radius');
+      if (isNullable(model, part, 'border-radius')) {
+        use('androidx.compose.ui.unit.dp');
+        lines.push(`val ${name} = RoundedCornerShape(${radius} ?: 0.dp)`);
+      } else lines.push(`val ${name} = RoundedCornerShape(${radius})`);
     } else {
       use('androidx.compose.ui.graphics.RectangleShape');
       lines.push(`val ${name} = RectangleShape`);
     }
   }
   return lines;
+}
+
+function isNullable(model, part, property) {
+  const group = model.groups.find((candidate) => candidate.part === part && candidate.property === property);
+  return Boolean(group) && treeHasNull(groupTree(model, group));
+}
+
+function isFilledBlock(model, part) {
+  const visit = (node, isRoot) => {
+    if ((node.part ?? (isRoot ? 'root' : undefined)) === part) return node.kind === 'box' && (node.children ?? []).every((child) => child.when);
+    for (const child of node.children ?? []) {
+      const found = visit(child, false);
+      if (found !== undefined) return found;
+    }
+    return undefined;
+  };
+  return visit(model.ir.structure.root, true) === true;
 }
 
 function containerLines(model, use, warnings, animated, provided, needs) {
@@ -814,7 +835,18 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   for (const property of ['width', 'height', 'min-width', 'min-height']) {
     if (!has(model, part, property)) continue;
     const call = sizeCall(property, value(part, property), use);
-    if (call) add(call);
+    if (!call) continue;
+    if (isNullable(model, part, property)) {
+      use('androidx.compose.ui.Modifier');
+      add(`then(if (${value(part, property)} != null) Modifier.${call} else Modifier)`);
+    } else add(call);
+  }
+  if (isFilledBlock(model, part) && has(model, part, 'background-color')) {
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    if (has(model, part, 'width')) {
+      use('androidx.compose.ui.Modifier');
+      add(`then(if (${value(part, 'width')} == null) Modifier.fillMaxWidth() else Modifier)`);
+    } else add('fillMaxWidth()');
   }
   if (interactive && model.ir.props?.iconOnly?.type === 'boolean' && has(model, part, 'height')) {
     use('androidx.compose.foundation.layout.width');

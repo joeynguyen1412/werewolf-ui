@@ -239,3 +239,22 @@ test('without alias data the bindings keep their old shape', () => {
   const width = native.resolve({ name: 'switch' }).combinations[0].bindings.find(binding => binding.property === 'width');
   assert.deepEqual(width, { part: 'root', role: 'size', property: 'width', token: 'size-element-md', value: 36 });
 });
+
+test('values named under native.deferred for any enum prop leave its values and combinations', () => {
+  const manifest = JSON.parse(readFileSync(new URL('../data/manifest.json', import.meta.url), 'utf8'));
+  const probe = createNativeGenerator({
+    items: [{ name: 'probe', spec: {
+      name: 'probe',
+      props: { shape: { type: 'enum', values: ['text', 'wide'], default: 'text' } },
+      states: ['default'],
+      tokens: { base: {}, variants: { shape: { text: { root: { height: 'size-element-md' } }, wide: { root: { height: 'size-element-lg' } } } } },
+      structure: { root: { kind: 'box' } },
+      native: { status: { ios: 'pilot' }, deferred: { shape: ['wide'] } },
+    } }],
+    bindingProperties,
+    tokens: manifest.tokens,
+  });
+  const ir = probe.resolve({ name: 'probe' });
+  assert.deepEqual(ir.props.shape.values, ['text']);
+  assert.deepEqual(ir.combinations.map(row => row.shape), ['text']);
+});

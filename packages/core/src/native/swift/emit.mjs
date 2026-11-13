@@ -713,7 +713,7 @@ function fontRole(model, part) {
   return groupCodes(model, part, 'font-family').some(code => /Mono/.test(code)) ? '.mono' : '.sans';
 }
 
-function partModifiers(model, part, { isShape = false, textOnly = false } = {}) {
+function partModifiers(model, part, { isShape = false, textOnly = false, filled = false } = {}) {
   const out = [];
   const apply = (property, body) => out.push(`.applying(${value(part, property)}) { ${body} }`);
   if (has(model, part, 'font-size')) {
@@ -734,6 +734,9 @@ function partModifiers(model, part, { isShape = false, textOnly = false } = {}) 
   if (has(model, part, 'padding-bottom')) apply('padding-bottom', '$0.padding(.bottom, $1)');
   if (has(model, part, 'width')) apply('width', '$0.frame(width: $1)');
   if (has(model, part, 'height')) apply('height', '$0.frame(height: $1)');
+  if (filled && has(model, part, 'background-color')) {
+    out.push(has(model, part, 'width') ? `.frame(maxWidth: ${value(part, 'width')} == nil ? .infinity : nil)` : '.frame(maxWidth: .infinity)');
+  }
   if (part === 'root' && has(model, part, 'height') && model.ir.props?.iconOnly?.type === 'boolean') {
     out.push(`.applying(iconOnly ? ${value(part, 'height')} : nil) { $0.frame(width: $1) }`);
   }
@@ -855,7 +858,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     emitField(writer, model, part);
     return;
   }
-  const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape' }) : [];
+  const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape', filled: node.kind === 'box' && (node.children ?? []).every(child => child.when) }) : [];
   const edge = addonEdgeModifier(model, node, part);
   if (edge) modifiers.push(edge);
   if (part && !isRoot && has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
