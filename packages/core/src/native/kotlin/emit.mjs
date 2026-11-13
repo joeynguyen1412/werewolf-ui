@@ -1597,6 +1597,10 @@ function parameterLines(model, use, omit = new Set()) {
       optional.push({ name: prop, line: `${prop}: Boolean = ${definition.default === true ? 'true' : 'false'}` });
       continue;
     }
+    if (definition.type === 'number') {
+      optional.push({ name: prop, line: `${prop}: Float = ${Number(definition.default ?? 0)}f` });
+      continue;
+    }
     if (definition.type === 'string') {
       if (definition.default === undefined && prop !== 'loadingText') required.push({ name: prop, function: false, line: `${prop}: String` });
       else optional.push({ name: prop, line: `${prop}: String = ${JSON.stringify(definition.default ?? '')}` });

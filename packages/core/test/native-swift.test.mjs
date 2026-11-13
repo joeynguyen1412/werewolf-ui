@@ -38,6 +38,7 @@ const tokenSpec = readJson('../../../components/token.spec.json');
 const kbdSpec = readJson('../../../components/kbd.spec.json');
 const skeletonSpec = readJson('../../../components/skeleton.spec.json');
 const linkSpec = readJson('../../../components/link.spec.json');
+const textareaSpec = readJson('../../../components/textarea.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -62,6 +63,7 @@ function numericLiteralsOutsideTokens(code) {
       const before = body.slice(0, match.index).trimEnd();
       const after = body.slice(match.index + value.length).trimStart();
       const arithmetic = /[*/+-]$/.test(before) || /^[*/+-]/.test(after);
+      if (/:\s*Double\s*=$/.test(before)) continue;
       if (!arithmetic) found.push(`${value} in: ${line.trim()}`);
     }
   }
@@ -672,6 +674,26 @@ struct LinkUsage: View {
 
 test('link: the spec examples compile against the generated Link', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, linkSpec, LINK_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const TEXTAREA_USAGE = `import SwiftUI
+
+struct TextareaUsage: View {
+    @State private var note = ""
+
+    var body: some View {
+        VStack {
+            WerewolfTextarea(value: note, onValueChange: { note = $0 }, placeholder: "Add a comment")
+            WerewolfTextarea(value: note, onValueChange: { note = $0 }, rows: 6)
+        }
+    }
+}
+`;
+
+test('textarea: the spec examples compile against the generated Textarea', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, textareaSpec, TEXTAREA_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

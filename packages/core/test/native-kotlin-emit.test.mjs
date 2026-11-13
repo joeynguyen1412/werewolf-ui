@@ -73,6 +73,7 @@ function lintKotlin(source, fileName) {
     if (expression) continue;
     for (const match of line.matchAll(/(?<![\w.])(\d+(?:\.\d+)?)f?\b/g)) {
       const value = Number(match[1]);
+      if (/:\s*(Double|Float)\s*=\s*$/.test(line.slice(0, match.index))) continue;
       if (value !== 0 && value !== 1) problems.push(`numeric literal ${match[0]}`);
     }
   }
@@ -500,6 +501,18 @@ test('link: the label is underlined and the link is a pressable box', () => {
   assert.match(file.content, /TextDecoration\.Underline/);
   assert.doesNotMatch(file.content, /androidx\.compose\.material/);
   golden('WerewolfLink.kt', file.content);
+});
+
+test('textarea: the field wraps over rows lines in a vertical group', () => {
+  const spec = readJson('../../../components/textarea.spec.json');
+  const ir = resolveSpec(spec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  const file = emitKotlin(ir, { version: TEST_VERSION });
+  assert.deepEqual(file.warnings, []);
+  assert.equal(file.path, 'android/WerewolfTextarea.kt');
+  assert.match(file.content, /singleLine = false/);
+  assert.doesNotMatch(file.content, /PasswordVisualTransformation\(\)/);
+  assert.doesNotMatch(file.content, /androidx\.compose\.material/);
+  golden('WerewolfTextarea.kt', file.content);
 });
 
 test('switch: every size and state resolves, and the thumb offset is right-to-left aware', () => {

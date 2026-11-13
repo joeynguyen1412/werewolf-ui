@@ -117,6 +117,7 @@ function buildModel(ir) {
     reveal: revealOf(ir),
     pulse: pulseOf(ir),
     field: hasKind(ir.structure.root, 'field'),
+    multilineField: hasMultiline(ir.structure.root),
     addons: hasAddon(ir.structure.root),
     toggle,
     extraBooleans: prepared.added,
@@ -451,7 +452,7 @@ function storedMembers(model) {
     } else if (prop.type === 'string') {
       members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: true });
     } else if (prop.type === 'number') {
-      members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: false });
+      members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: name === 'rows' && model.multilineField });
     } else if (prop.type === 'node') {
       members.push({ name, type: 'AnyView?', initType: model.field ? '(any View)?' : 'AnyView?', default: 'nil', state: true, erase: model.field });
     } else if (prop.type === 'function') {
@@ -466,6 +467,12 @@ function storedMembers(model) {
     }
   }
   return members;
+}
+
+function hasMultiline(node) {
+  if (!node) return false;
+  if (node.kind === 'field' && node.multiline === true) return true;
+  return (node.children ?? []).some(hasMultiline);
 }
 
 function emitView(writer, model) {

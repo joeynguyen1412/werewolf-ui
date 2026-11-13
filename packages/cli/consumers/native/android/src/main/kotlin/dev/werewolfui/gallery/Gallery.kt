@@ -49,6 +49,8 @@ import dev.werewolfui.WerewolfSpinnerSize
 import dev.werewolfui.WerewolfSpinnerTone
 import dev.werewolfui.WerewolfSwitch
 import dev.werewolfui.WerewolfSwitchSize
+import dev.werewolfui.WerewolfTextarea
+import dev.werewolfui.WerewolfTextareaSize
 import dev.werewolfui.WerewolfToken
 import dev.werewolfui.WerewolfTokenColor
 import dev.werewolfui.runtime.LocalWerewolf
@@ -88,6 +90,7 @@ private fun GalleryPage(title: String) {
         KbdGallery()
         SkeletonGallery()
         LinkGallery()
+        TextareaGallery()
     }
 }
 
@@ -372,6 +375,30 @@ private fun LinkGallery() {
         Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
             WerewolfLink(variant = WerewolfLinkVariant.Default, onClick = {}) { WerewolfText("Read the docs") }
             WerewolfLink(variant = WerewolfLinkVariant.Subtle, onClick = {}) { WerewolfText("Terms") }
+        }
+    }
+}
+
+// werewolf:gallery=textarea
+@Composable
+private fun TextareaGallery() {
+    val theme = LocalWerewolf.current
+    val sizes = listOf(
+        WerewolfTextareaSize.Sm,
+        WerewolfTextareaSize.Md,
+        WerewolfTextareaSize.Lg,
+        WerewolfTextareaSize.Xl,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Textarea")
+        for (size in sizes) {
+            var value by remember(size) { mutableStateOf("") }
+            WerewolfTextarea(
+                onValueChange = { value = it },
+                placeholder = "Add a comment",
+                value = value,
+                size = size,
+            )
         }
     }
 }
