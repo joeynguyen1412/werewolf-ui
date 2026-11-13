@@ -33,6 +33,7 @@ private struct GalleryPage: View {
             CardGallery()
             SpinnerGallery()
             EmptyStateGallery()
+            AlertGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -298,6 +299,21 @@ private struct EmptyStateGallery: View {
                 description: AnyView(Text("Create one to get started.")),
                 title: AnyView(Text("No projects yet"))
             )
+        }
+    }
+}
+
+// werewolf:gallery=alert
+private struct AlertGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Alert")
+            WerewolfAlert(title: AnyView(Text("Heads up")), variant: WerewolfAlertVariant.info)
+            WerewolfAlert(title: AnyView(Text("Saved")), variant: WerewolfAlertVariant.success)
+            WerewolfAlert(title: AnyView(Text("Storage almost full")), variant: WerewolfAlertVariant.warning, children: AnyView(Text("Free up space soon.")))
+            WerewolfAlert(title: AnyView(Text("Payment failed")), variant: WerewolfAlertVariant.danger)
         }
     }
 }

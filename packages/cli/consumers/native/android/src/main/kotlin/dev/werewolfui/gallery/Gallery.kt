@@ -19,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import dev.werewolfui.WerewolfAlert
+import dev.werewolfui.WerewolfAlertVariant
 import dev.werewolfui.WerewolfBadge
 import dev.werewolfui.WerewolfBadgeSize
 import dev.werewolfui.WerewolfBadgeVariant
@@ -70,6 +72,7 @@ private fun GalleryPage(title: String) {
         CardGallery()
         SpinnerGallery()
         EmptyStateGallery()
+        AlertGallery()
     }
 }
 
@@ -270,5 +273,18 @@ private fun EmptyStateGallery() {
         WerewolfEmptyState(description = { WerewolfText("Create one to get started.") }) {
             WerewolfText("No projects yet")
         }
+    }
+}
+
+// werewolf:gallery=alert
+@Composable
+private fun AlertGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Alert")
+        WerewolfAlert(variant = WerewolfAlertVariant.Info) { WerewolfText("Heads up") }
+        WerewolfAlert(variant = WerewolfAlertVariant.Success) { WerewolfText("Saved") }
+        WerewolfAlert(variant = WerewolfAlertVariant.Warning, children = { WerewolfText("Free up space soon.") }) { WerewolfText("Storage almost full") }
+        WerewolfAlert(variant = WerewolfAlertVariant.Danger) { WerewolfText("Payment failed") }
     }
 }

@@ -33,6 +33,7 @@ const separator = readJson('../../../components/separator.spec.json');
 const cardSpec = readJson('../../../components/card.spec.json');
 const spinnerSpec = readJson('../../../components/spinner.spec.json');
 const emptyStateSpec = readJson('../../../components/empty-state.spec.json');
+const alertSpec = readJson('../../../components/alert.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -575,6 +576,24 @@ struct EmptyStateUsage: View {
 
 test('empty-state: the spec examples compile against the generated Empty State', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, emptyStateSpec, EMPTY_STATE_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const ALERT_USAGE = `import SwiftUI
+
+struct AlertUsage: View {
+    var body: some View {
+        VStack {
+            WerewolfAlert(title: AnyView(Text("Heads up")))
+            WerewolfAlert(title: AnyView(Text("Storage almost full")), variant: .warning, children: AnyView(Text("Free up space soon.")))
+        }
+    }
+}
+`;
+
+test('alert: the spec examples compile against the generated Alert', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, alertSpec, ALERT_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

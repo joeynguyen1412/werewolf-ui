@@ -449,6 +449,16 @@ test('empty-state: the title is the trailing content and the icon is hidden from
   golden('WerewolfEmptyState.kt', file.content);
 });
 
+test('alert: the banner row holds an optional icon, the title with its body and an optional action', () => {
+  const spec = readJson('../../../components/alert.spec.json');
+  const ir = resolveSpec(spec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  const file = emitKotlin(ir, { version: TEST_VERSION });
+  assert.deepEqual(file.warnings, []);
+  assert.equal(file.path, 'android/WerewolfAlert.kt');
+  assert.doesNotMatch(file.content, /androidx\.compose\.material/);
+  golden('WerewolfAlert.kt', file.content);
+});
+
 test('switch: every size and state resolves, and the thumb offset is right-to-left aware', () => {
   const { ir, file } = emitSwitch();
   assert.equal(ir.combinations.length, 4 * 10);

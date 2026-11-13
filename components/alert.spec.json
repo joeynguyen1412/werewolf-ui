@@ -175,6 +175,76 @@
       }
     }
   },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "start",
+      "children": [
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "icon",
+          "when": "icon",
+          "accessibilityHidden": true
+        },
+        {
+          "part": "content",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "part": "title",
+              "kind": "text",
+              "slot": "title"
+            },
+            {
+              "part": "body",
+              "kind": "text",
+              "slot": "children"
+            },
+            {
+              "part": "actions",
+              "kind": "slot",
+              "slot": "action",
+              "when": "action"
+            }
+          ]
+        },
+        {
+          "part": "close",
+          "kind": "box",
+          "when": "dismissible"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "draft",
+      "android": "draft"
+    },
+    "deferred": {
+      "props": [
+        "dismissible",
+        "dismissLabel",
+        "onDismiss"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfAlert(title: AnyView(Text(\"Heads up\")))",
+        "kotlin": "WerewolfAlert { Text(\"Heads up\") }"
+      },
+      {
+        "title": "Warning with body",
+        "swift": "WerewolfAlert(title: AnyView(Text(\"Storage almost full\")), variant: .warning, children: AnyView(Text(\"Free up space soon.\")))",
+        "kotlin": "WerewolfAlert(variant = WerewolfAlertVariant.Warning, children = { Text(\"Free up space soon.\") }) { Text(\"Storage almost full\") }"
+      }
+    ]
+  },
   "guidelines": {
     "do": [
       "Write a short title and explain the next step in the body.",
