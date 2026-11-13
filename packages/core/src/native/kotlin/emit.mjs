@@ -1,6 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
@@ -104,6 +104,7 @@ function buildModel(ir, warnings) {
     busy,
     clear: clearOf(ir),
     reveal: revealOf(ir),
+    pulse: pulseOf(ir),
     field: hasKind(ir.structure?.root, 'field'),
     addons: hasAddon(ir.structure?.root),
     toggle,
@@ -911,6 +912,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     lines.push(`${indent(1)}${value(part, 'outline-color')} != null,`);
     lines.push(`${indent(1)}${shape},`);
     lines.push(')');
+  }
+  if (model.pulse?.part === part) {
+    use('dev.werewolfui.runtime.werewolfPulse');
+    add(`werewolfPulse(t.${camel(model.pulse.duration)}Ms)`);
   }
   return lines;
 }

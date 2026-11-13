@@ -2,7 +2,7 @@ const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visibl
 
 export const behaviorKeys = ['busy', 'clear', 'pulse', 'reveal', 'tip', 'toggle'];
 
-const emittedBehaviors = new Set(['busy', 'clear', 'reveal', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'clear', 'pulse', 'reveal', 'toggle']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];
@@ -20,6 +20,12 @@ export function clearOf(ir) {
   const clear = ir.behavior?.clear;
   if (!clear) return null;
   return { when: clear.when, part: clear.part ?? null };
+}
+
+export function pulseOf(ir) {
+  const pulse = ir.behavior?.pulse;
+  if (!pulse) return null;
+  return { part: pulse.part, duration: pulse.duration };
 }
 
 export function revealOf(ir) {

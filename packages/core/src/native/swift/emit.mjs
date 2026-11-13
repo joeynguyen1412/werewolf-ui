@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
@@ -115,6 +115,7 @@ function buildModel(ir) {
     busy: ir.behavior?.busy?.when,
     clear: clearOf(ir),
     reveal: revealOf(ir),
+    pulse: pulseOf(ir),
     field: hasKind(ir.structure.root, 'field'),
     addons: hasAddon(ir.structure.root),
     toggle,
@@ -760,6 +761,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false } = {}) 
   if (has(model, part, 'scale')) out.push(`.werewolfPressScale(${value(part, 'scale')} != nil)`);
   if (has(model, part, 'outline-color')) out.push(`.werewolfFocusRing(${value(part, 'outline-color')} != nil, in: ${shape})`);
   if (has(model, part, 'ring-color')) out.push(`.werewolfFocusRing(${value(part, 'ring-color')}, in: ${shape})`);
+  if (model.pulse?.part === part) out.push(`.werewolfPulse(duration: t.${camel(model.pulse.duration)})`);
   return out;
 }
 

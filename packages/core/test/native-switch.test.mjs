@@ -121,16 +121,15 @@ test('tip is in the closed vocabulary and is not emitted yet', () => {
   );
 });
 
-test('pulse is in the closed vocabulary and is not emitted yet', () => {
+test('pulse loops the opacity of its part, timed by its duration token', () => {
   const pulsed = structuredClone(spec);
-  pulsed.behavior = { pulse: { part: 'root', duration: 'duration-loop' } };
+  pulsed.behavior = { ...pulsed.behavior, pulse: { part: 'root', duration: 'duration-loop' } };
   assert.ok(behaviorKeys.includes('pulse'));
   const ir = resolveSpec(pulsed, options);
   assert.deepEqual(ir.behavior.pulse, { part: 'root', duration: 'duration-loop' });
   const kotlin = emitKotlin(ir, { version: VERSION });
-  assert.equal(kotlin.warnings.find((item) => item.includes('pulse behavior')), 'pulse behavior is not emitted yet');
-  assert.throws(
-    () => emitSwift(ir, { version: VERSION }),
-    (error) => error.unsupported === true && error.message.includes('pulse behavior is not emitted yet') && !/closed vocabulary/.test(error.message),
-  );
+  assert.deepEqual(kotlin.warnings, []);
+  assert.match(kotlin.content, /\.werewolfPulse\(t\.durationLoopMs\)/);
+  const swift = emitSwift(ir, { version: VERSION });
+  assert.match(swift.content, /\.werewolfPulse\(duration: t\.durationLoop\)/);
 });

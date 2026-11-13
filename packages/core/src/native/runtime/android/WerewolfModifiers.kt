@@ -4,8 +4,13 @@ package dev.werewolfui.runtime
 import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.heightIn
@@ -113,4 +118,20 @@ fun Modifier.werewolfPressScale(pressed: Boolean): Modifier {
         scaleX = scale
         scaleY = scale
     }
+}
+
+@Composable
+fun Modifier.werewolfPulse(durationMs: Int): Modifier {
+    if (rememberReduceMotion()) return this
+    val transition = rememberInfiniteTransition(label = "werewolfPulse")
+    val alpha by transition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = durationMs / 2, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "werewolfPulseAlpha",
+    )
+    return this.graphicsLayer { this.alpha = alpha }
 }
