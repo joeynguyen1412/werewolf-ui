@@ -1,0 +1,94 @@
+// Generated file, must not be edited by hand. Source: components/empty-state.spec.json (werewolf-ui 0.0.0-test).
+package dev.werewolfui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.werewolfFontWeight
+
+
+@Composable
+fun WerewolfEmptyState(
+    modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
+    description: (@Composable () -> Unit)? = null,
+    icon: (@Composable () -> Unit)? = null,
+    title: @Composable () -> Unit,
+) {
+    val t = LocalWerewolf.current
+    // werewolf:property=root.font-family
+    val rootFontFamily = t.fontFamilySans
+    // werewolf:property=root.gap
+    val rootGap = t.spacingLg
+    // werewolf:property=root.padding
+    val rootPadding = t.spacing2xl
+    // werewolf:property=icon.color
+    val iconColor = t.colorIconSecondary
+    // werewolf:property=title.color
+    val titleColor = t.colorTextPrimary
+    // werewolf:property=title.font-size
+    val titleFontSize = t.fontSizeMd
+    // werewolf:property=title.font-weight
+    val titleFontWeight = t.fontWeightMedium
+    // werewolf:property=description.color
+    val descriptionColor = t.colorTextSecondary
+    // werewolf:property=description.font-size
+    val descriptionFontSize = t.fontSizeSm
+    // werewolf:property=actions.gap
+    val actionsGap = t.spacingSm
+    CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+        Column(
+            modifier = modifier
+                .padding(rootPadding),
+            verticalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterVertically),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            if (icon != null) {
+                Box(
+                    modifier = Modifier
+                        .clearAndSetSemantics {},
+                ) {
+                    CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+                        icon()
+                    }
+                }
+            }
+            CompositionLocalProvider(
+                LocalWerewolfTextStyle provides TextStyle(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+            ) {
+                title()
+            }
+            if (description != null) {
+                CompositionLocalProvider(
+                    LocalWerewolfTextStyle provides TextStyle(color = descriptionColor, fontSize = descriptionFontSize),
+                ) {
+                    description?.invoke()
+                }
+            }
+            if (action != null) {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(actionsGap, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (action != null) {
+                        action?.invoke()
+                    }
+                }
+            }
+        }
+    }
+}

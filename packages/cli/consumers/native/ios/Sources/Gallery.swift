@@ -32,6 +32,7 @@ private struct GalleryPage: View {
             SeparatorGallery()
             CardGallery()
             SpinnerGallery()
+            EmptyStateGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -282,6 +283,21 @@ private struct SpinnerGallery: View {
                 WerewolfSpinner(size: WerewolfSpinnerSize.md, tone: WerewolfSpinnerTone.accent)
                 WerewolfSpinner(size: WerewolfSpinnerSize.lg, tone: WerewolfSpinnerTone.current)
             }
+        }
+    }
+}
+
+// werewolf:gallery=empty-state
+private struct EmptyStateGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Empty State")
+            WerewolfEmptyState(
+                description: AnyView(Text("Create one to get started.")),
+                title: AnyView(Text("No projects yet"))
+            )
         }
     }
 }
