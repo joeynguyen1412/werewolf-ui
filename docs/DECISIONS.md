@@ -2087,3 +2087,9 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Shapes: text, circular and control. Text is a 24pt line (`spacing-xl`) with a 16pt bar (`spacing-lg`), the size of body text; native has no ambient font size, so there is no per-size text. Circular takes the Avatar sizes through expressions over spacing tokens (24, 32, 40; xl is the 40 circle). Control uses the element heights. Text and control fill the width they are given.
 - Deferred: `rectangular` (needs an aspect ratio role in the binding vocabulary, a separate decision), `width`, `height`, `lines`, `label` and SkeletonGroup. Natively, size a skeleton with the caller's frame or modifier, repeat it for lines, and group the loading region with the platform's own busy semantics.
 - Generic emitter changes: `native.deferred.<prop>` now drops the named values of any enum prop, not only `variant`; Compose guards nullable width, height and corner radius; a filled block with no content, or only conditional children, fills the width when it has no width of its own.
+
+## 2026-11-13: native Link needs an underline on text nodes (asks Joey)
+
+- Both Link variants keep an underline so the link is not told apart by color alone. The closed vocabularies cannot say it: a binding value is a token, and no role covers text decoration.
+- Proposed: a boolean `underline` on a structure node of kind `text`. SwiftUI applies `.underline()` and Compose adds `textDecoration = TextDecoration.Underline` to the text style it provides. The attribute sits next to `accessibilityHidden`, which is also a fixed flag on a node. It adds no behavior key and no binding role.
+- The native Link draft will leave `href`, `target`, `rel`, `external` and `asChild` deferred and take a native-only `onPress`, so the app decides how to open a destination. The external icon waits for an icon kind.

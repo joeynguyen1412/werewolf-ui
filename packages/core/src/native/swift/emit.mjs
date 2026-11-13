@@ -865,6 +865,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     modifiers.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
   if (isRoot) modifiers.push(...rootModifiers(model, part ?? 'root'));
+  if (node.underline) modifiers.push('.underline()');
   if (node.accessibilityHidden) modifiers.push('.accessibilityHidden(true)');
   switch (node.kind) {
     case 'box':

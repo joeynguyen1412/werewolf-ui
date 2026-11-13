@@ -332,6 +332,7 @@
           "pattern": "^[a-z][a-zA-Z0-9]*(=[A-Za-z0-9_-]+)?$"
         },
         "accessibilityHidden": { "type": "boolean" },
+        "underline": { "type": "boolean" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/structureNode" } }
       },
       "allOf": [
