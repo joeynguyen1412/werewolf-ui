@@ -35,6 +35,7 @@ private struct GalleryPage: View {
             EmptyStateGallery()
             AlertGallery()
             TokenGallery()
+            KbdGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -336,6 +337,22 @@ private struct TokenGallery: View {
                 WerewolfToken(color: WerewolfTokenColor.blue) { Text("blue") }
                 WerewolfToken(color: WerewolfTokenColor.purple) { Text("purple") }
                 WerewolfToken(color: WerewolfTokenColor.gray) { Text("gray") }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=kbd
+private struct KbdGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Kbd")
+            HStack(spacing: theme.spacingXs) {
+                WerewolfKbd(size: WerewolfKbdSize.md) { Text("⌘") }
+                WerewolfKbd(size: WerewolfKbdSize.md) { Text("K") }
+                WerewolfKbd(size: WerewolfKbdSize.sm) { Text("Esc") }
             }
         }
     }
