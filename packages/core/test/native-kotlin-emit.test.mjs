@@ -129,7 +129,7 @@ test('android generate writes no files and ios is not implemented yet', () => {
   });
   assert.throws(() => native.generate({ name: 'missing', platform: 'android' }), { code: 'WW_COMPONENT', exitCode: 2 });
   assert.throws(() => native.generate({ name: 'static-box', platform: 'web' }), { code: 'WW_ARGUMENT', exitCode: 2 });
-  assert.match(first.files[0].content, /^\/\/ Generated file, must not be edited by hand\. Source: components\/static-box\.spec\.json \(werewolf-ui 0\.1\.0-beta\.1\)\./);
+  assert.match(first.files[0].content, /^\/\/ Generated file, must not be edited by hand\. Source: components\/static-box\.spec\.json \(werewolf-ui 0\.1\.0-beta\.2\)\./);
   assert.throws(() => emitKotlin(resolveSpec(staticBox, { bindingProperties, tokens: tokenBag }), { spec: staticBox, tokens: tokenBag }), /version/);
 });
 
