@@ -1,6 +1,6 @@
 # Local MCP tools
 
-The CLI includes a stdio server with seven read-only tools. `check_page` shipped in `0.1.0-beta.0`. `get_skill_file` reads one file of the design skill. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-beta.1` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
+The CLI includes a stdio server with seven read-only tools. `check_page` shipped in `0.1.0-beta.0`. `get_skill_file` reads one file of the design skill. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-beta.2` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
 
 ## Connect the published package
 
@@ -9,7 +9,7 @@ Node 20 or newer and npx must be available to the client process. Configure this
 ```json
 {
   "command": "npx",
-  "args": ["--yes", "werewolf-ui@0.1.0-beta.1", "mcp", "--cwd", "/absolute/path/to/app"]
+  "args": ["--yes", "werewolf-ui@0.1.0-beta.2", "mcp", "--cwd", "/absolute/path/to/app"]
 }
 ```
 
@@ -65,9 +65,9 @@ Disk selections must be explicit relative source files: .js, .jsx, .ts, .tsx, .m
 
 `check_page` opens one page of the app running on this computer: `localhost`, a `*.localhost` name, `127.0.0.1` or `::1`. Any other host returns `WW_URL`, so the tool never reaches another site. It loads the page at 1440px with a mouse and at 390px with touch, in dark and light, waits for it to settle, scrolls through it once and saves full-page screenshots to a new folder under the system temp directory; it writes nothing in the project. Each page has findings named `overflow`, `small-target`, `heading-in-picture`, `hidden-text`, `near-tangent` or `page-error` (the same checks as `npx werewolf-ui check`, see [docs/cli.md](cli.md)). Open the screenshots to review the page; a page without findings is not proof that it is right. It needs `playwright-core` and its Chromium in the project, or `CHROME_PATH`; otherwise `WW_BROWSER`. A page that does not load returns `WW_PAGE`. One call takes several seconds per view.
 
-## Remote registry indexes (not released yet)
+## Remote registry indexes (from 0.1.0-beta.2)
 
-Shipped on `main` for the next npm release; the published `0.1.0-beta.1` reads only the bundled catalog. Design: [docs/specs/2026-11-05-registry-index-discovery-design.md](specs/2026-11-05-registry-index-discovery-design.md).
+Ships in `0.1.0-beta.2`; `0.1.0-beta.1` and earlier read only the bundled catalog. Design: [docs/specs/2026-11-05-registry-index-discovery-design.md](specs/2026-11-05-registry-index-discovery-design.md).
 
 `list_components`, `search` and `get_component` also show screens, effects and motion pieces from other registries, so an agent finds them by intent before the user signs in:
 

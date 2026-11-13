@@ -276,6 +276,64 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.1.0-beta.2
+
+Proposed in the release PR, not published yet. The version is bumped from
+`0.1.0-beta.1` to `0.1.0-beta.2` in the same places as beta.1: the package,
+the lockfile, the `version` fallback in `run.mjs`, the packed README tarball
+name, the release, catalog and native emit tests, and the version header of
+the native consumer fixtures (regenerated with `scripts/native-gate.mjs`).
+`@werewolf-ui/core`, `@werewolf-ui/mcp` and `@werewolf-ui/tokens` are private
+workspace packages bundled into the CLI, so they keep `0.0.0`. The Publish
+workflow still stages with dist tag `beta`, and since PR 361 it also waits
+for the native compile gate (`native` job, iOS on macOS and Android on
+Ubuntu) before `stage`.
+
+As with beta.1, the docs move in the same PR as the bump: `CLI_VERSION`,
+`RELEASES` (dated 2026-11-13, the planned publish date in UTC; correct it if
+the publish lands on another UTC day), the changelog note and Site updates
+rows in English and Vietnamese, `README.md`, `docs/mcp.md`, `docs/cli.md` and
+the "next npm release" notes on the AI agents page. Run the publish right
+after the merge so the site does not name a version npm does not have yet.
+
+Changelog against `0.1.0-beta.1` (`git log 698b167..` on `main`, PR 309 to
+PR 381):
+
+- Native components: `init --platform ios|android` (PR 358) on a detected
+  SwiftPM, Xcode or Gradle app (PR 357) and `add <name> --platform
+  ios|android` (PR 359), from generated components bundled in the catalog
+  (PR 356). Generated for SwiftUI and Jetpack Compose: Alert, Badge, Button,
+  Card, EmptyState, Input, Kbd, Label, Separator, Skeleton, Spinner, Switch
+  and Token (PR 328 to PR 381). Packed consumer layouts (PR 360) and the
+  compile gate (PR 355, PR 361, PR 366) cover them.
+- MCP: native platform filter and generated source (PR 363), remote registry
+  index discovery (PR 314) and `get_skill_file` (PR 317).
+- Agent rules: the design skill installs as `SKILL.md` and `references/`
+  (PR 317) and covers native install (PR 362).
+- Tokens: `size-inline-*` (PR 327) and `size-icon-*` (PR 343).
+- Catalog: FilterBar removed (PR 315), 80 items and 77 components, with the
+  Navbar submenu (PR 344, PR 345), NumberInput drag (PR 346, PR 347), Toast
+  positions (PR 325) and Segmented Tabs (PR 321, PR 324).
+- Site only, not in the tarball: the component page platform mode (PR 372,
+  PR 380), native docs pages (PR 364), screen patterns (PR 311), the reading
+  rail (PR 312), legal pages (PR 316), copy passes (PR 318, PR 319, PR 349,
+  PR 350), homepage sections (PR 367) and layout fixes (PR 310, PR 348).
+
+1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
+   `0.1.0-beta.2` and `dry_run` checked. Wait for green, the `native` job
+   included.
+2. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.2.tgz --tag beta`.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
+   `0.1.0-beta.2`. Moving `latest` is Joey's call, after a clean install
+   check: `npm dist-tag add werewolf-ui@0.1.0-beta.2 latest`.
+5. Record the publish here (time, commit, runs, integrity, tags) and mark the
+   DECISIONS entry published.
+
 ## Release 0.1.0-beta.1
 
 `werewolf-ui@0.1.0-beta.1` is published on 2026-11-04 at 16:24:05 UTC from

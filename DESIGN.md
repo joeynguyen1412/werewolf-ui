@@ -73,7 +73,7 @@ Because `color-text-accent` equals `color-text-primary` in dark, links must be u
   - SwiftUI and Compose: camelCase, `colorBorder`, one type per mode (`WerewolfDark`, `WerewolfLight`).
   - Tailwind v4 (class naming approved by Joey, 2026-10-05): `web/tailwind.css` declares the same CSS variables (with the same `:root` / theme / `pointer: coarse` split as `werewolf.css`, so touch sizes hold in both themes) and registers utilities that point at them. A color class is the utility plus the token name without `color-` (`bg-background-surface`, `text-text-on-accent`, `border-border`), and each utility only knows the tokens made for its property. Tailwind's default palette and scales are cleared. Hover and pressed are the `overlay-hover` and `overlay-pressed` utilities, layered on the fill. Full rules: AGENTS.md, "Tailwind classes and components".
 - Colors are sRGB hex in all outputs. Alpha colors are 8 digit hex on web, `opacity` in Swift, ARGB in Kotlin.
-- CSS outputs include shadows and easing; native files gain them in phase 0 (pending).
+- CSS outputs include shadows and easing; the native token files carry them too.
 
 ## 5. Color
 
@@ -491,7 +491,7 @@ Each step is a bundle. A control of a given size takes its height and the text, 
 - **Input text:** inputs, selects and textareas use `font-size-input`. iOS Safari zooms the page when an input's font is under 16px, so it is 16px on touch.
 - **Breakpoints are for layout only:** number of columns, sidebar to tab bar, page padding. Use Tailwind's defaults `sm` 640, `md` 768, `lg` 1024px and add no custom ones. Never change a component's size at a breakpoint.
 - **Build:** non-color tokens live in one `:root` block in `werewolf.css`, theme blocks hold only colors, and the touch block comes last, so `[data-theme="light"]` can never re-declare a size and undo touch. Standalone `dark.css` and `light.css` get the same touch block with their own selector. `packages/tokens/test/touch.test.mjs` checks the ladder in both themes and that a seed with `density` fails the build.
-- **Native (E1, shipped in #134):** Joey chooses the touch column for Swift and Compose on 2026-10-13: `sm` 28, `md` 36, `lg` 44, `xl` 48, `size-target-min` 44 and `font-size-input` 16. Dimensions keep points in Swift, `dp` for control sizes/targets and `sp` for input text in Compose. Web CSS and mode JSON keep their existing base values; JSON describes the mouse base, while web CSS also carries the coarse-pointer overrides. Native components remain planned for v2.
+- **Native (E1, shipped in #134):** Joey chooses the touch column for Swift and Compose on 2026-10-13: `sm` 28, `md` 36, `lg` 44, `xl` 48, `size-target-min` 44 and `font-size-input` 16. Dimensions keep points in Swift, `dp` for control sizes/targets and `sp` for input text in Compose. Web CSS and mode JSON keep their existing base values; JSON describes the mouse base, while web CSS also carries the coarse-pointer overrides. Native components are generated from the specs and use the same touch column.
 
 Components whose `size` prop is a control height accept `sm`, `md`, `lg` and `xl`, with `md` as the default: Button, Toggle, ToggleGroup, Input, Select, Combobox, Tabs, Textarea, Tokenizer, Switch, ColorPicker and Skeleton (`shape="control"`; a circular `xl` equals the `lg` circle, because Avatar has no `xl`). Parts that read `size-element-md` themselves (table header, calendar navigation, Command, dropdown menu items, sidebar rail, accordion title) are 32px on mouse and 36px on touch.
 

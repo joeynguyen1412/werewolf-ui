@@ -2,7 +2,7 @@
 
 Werewolf UI is a design system for anyone in tech who builds apps with AI coding agents: designers, design engineers and engineers. It gives the agent a small set of role-based tokens, handwritten React components and written rules, so the screens it generates look designed and stay consistent.
 
-The CLI and MCP server are on npm as `werewolf-ui@0.1.0-beta.1` (dist tags `latest` and `beta`).
+The CLI and MCP server are on npm as `werewolf-ui@0.1.0-beta.2` (dist tags `latest` and `beta`).
 
 Docs: https://www.werewolf-ui.dev (English and Vietnamese).
 
@@ -72,7 +72,9 @@ npx werewolf-ui tokens build --platform android --out exported-tokens
 
 The default `--platform web` writes CSS variables and the Tailwind v4 theme.
 
-SwiftUI and Jetpack Compose components, generated from the same JSON specs as the React ones, are in pilot. They target iOS 16 (Xcode 15) and Android (Jetpack Compose, minSdk 24). Set a project up with `npx werewolf-ui init --platform ios` (or `android`), then install a component with `npx werewolf-ui add button --platform ios`. Each component page lists its native status.
+SwiftUI and Jetpack Compose components are generated from the same JSON specs as the React ones and install with the CLI. They target iOS 16 (Xcode 15) and Android (Jetpack Compose, minSdk 24). Set a project up with `npx werewolf-ui init --platform ios` (or `android`), then install a component with `npx werewolf-ui add button --platform ios`.
+
+Native components today: Alert, Badge, Button, Card, EmptyState, Input, Kbd, Label, Separator, Skeleton, Spinner, Switch and Token. Each component page shows its native status and the props a platform leaves out. A component without native status returns `WW_NATIVE_UNSUPPORTED`.
 
 ## Pro
 
