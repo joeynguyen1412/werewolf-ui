@@ -43,7 +43,10 @@ async function renderPage(name: string) {
   await act(async () => root.render(<ComponentDoc spec={load(name)} />))
 }
 
-const trigger = (prop: string) => container.querySelector<HTMLButtonElement>(`[role="combobox"][aria-label="${prop}"]`)!
+// An enum with a few short values is a segmented row: its current value is the active tab. Otherwise it is a Select.
+const trigger = (prop: string) =>
+  (container.querySelector<HTMLButtonElement>(`[role="combobox"][aria-label="${prop}"]`) ??
+    container.querySelector<HTMLButtonElement>(`[role="tablist"][aria-label="${prop}"] [role="tab"][data-state="active"]`))!
 
 function propsPanel() {
   return container.querySelector("#preview")?.closest("section")
@@ -63,9 +66,15 @@ test("props controls use the UI font", async () => {
     expect(name.className).toContain("font-sans")
     expect(name.className).not.toContain("font-mono")
   }
-  await act(async () => trigger("mode").focus())
+  // The listbox font is checked on a Select that stays one: Button's variant has too many values to be a segmented row.
+  await act(async () => root.unmount())
+  container.remove()
+  await renderPage("button")
+  const select = trigger("variant")
+  expect(select.getAttribute("role")).toBe("combobox")
+  await act(async () => select.focus())
   await act(async () => {
-    trigger("mode").dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }))
+    select.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }))
   })
   const options = [...document.querySelectorAll('[role="option"]')]
   expect(options.length).toBeGreaterThan(0)
