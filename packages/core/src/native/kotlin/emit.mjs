@@ -811,7 +811,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       add('clickable(');
       lines.push(`${indent(1)}interactionSource = interactionSource,`);
       lines.push(`${indent(1)}indication = null,`);
-      lines.push(`${indent(1)}enabled = enabled,`);
+      if (model.states.has('disabled') || model.ir.props?.disabled) lines.push(`${indent(1)}enabled = enabled,`);
       lines.push(`${indent(1)}onClick = ${action},`);
       lines.push(')');
     }

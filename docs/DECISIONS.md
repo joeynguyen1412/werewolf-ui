@@ -2093,3 +2093,9 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Both Link variants keep an underline so the link is not told apart by color alone. The closed vocabularies cannot say it: a binding value is a token, and no role covers text decoration.
 - Proposed: a boolean `underline` on a structure node of kind `text`. SwiftUI applies `.underline()` and Compose adds `textDecoration = TextDecoration.Underline` to the text style it provides. The attribute sits next to `accessibilityHidden`, which is also a fixed flag on a node. It adds no behavior key and no binding role.
 - The native Link draft will leave `href`, `target`, `rel`, `external` and `asChild` deferred and take a native-only `onPress`, so the app decides how to open a destination. The external icon waits for an icon kind.
+
+## 2026-11-13: native Link generated (pending review)
+
+- `underline` on text nodes is approved. The label is underlined in both variants and keeps the hover color change and the focus ring.
+- Native Link is a pressable row: label, then an optional trailing `icon` slot in the link icon color. `onPress` is native only (`action` in SwiftUI, `onClick` in Compose); the app decides how to open a destination. `href`, `target`, `rel`, `external` and `asChild` are deferred.
+- Generic emitter change: Compose adds `enabled` to `clickable` only when the component has a disabled state or prop, so a pressable component without one compiles.

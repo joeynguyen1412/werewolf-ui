@@ -37,6 +37,8 @@ import dev.werewolfui.WerewolfInputSize
 import dev.werewolfui.WerewolfKbd
 import dev.werewolfui.WerewolfKbdSize
 import dev.werewolfui.WerewolfLabel
+import dev.werewolfui.WerewolfLink
+import dev.werewolfui.WerewolfLinkVariant
 import dev.werewolfui.WerewolfSeparator
 import dev.werewolfui.WerewolfSeparatorOrientation
 import dev.werewolfui.WerewolfSkeleton
@@ -85,6 +87,7 @@ private fun GalleryPage(title: String) {
         TokenGallery()
         KbdGallery()
         SkeletonGallery()
+        LinkGallery()
     }
 }
 
@@ -357,5 +360,18 @@ private fun SkeletonGallery() {
         WerewolfSkeleton(shape = WerewolfSkeletonShape.Control, size = WerewolfSkeletonSize.Md)
         WerewolfSkeleton(shape = WerewolfSkeletonShape.Control, size = WerewolfSkeletonSize.Lg)
         WerewolfSkeleton(shape = WerewolfSkeletonShape.Control, size = WerewolfSkeletonSize.Xl)
+    }
+}
+
+// werewolf:gallery=link
+@Composable
+private fun LinkGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Link")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+            WerewolfLink(variant = WerewolfLinkVariant.Default, onClick = {}) { WerewolfText("Read the docs") }
+            WerewolfLink(variant = WerewolfLinkVariant.Subtle, onClick = {}) { WerewolfText("Terms") }
+        }
     }
 }
