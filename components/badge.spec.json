@@ -297,7 +297,7 @@
     }
   },
   "native": {
-    "status": { "ios": "pilot", "android": "pilot" },
+    "status": { "ios": "stable", "android": "stable" },
     "examples": [
       {
         "title": "Status",

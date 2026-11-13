@@ -30,8 +30,8 @@ describe("platforms markup", () => {
     const group = html.slice(html.indexOf('role="radiogroup"'))
     for (const value of PLATFORM_VARIANTS) expect(group).toContain(`>${value}</button>`)
     expect(html.match(/data-state="on"/g)).toHaveLength(1)
-    expect(html).toContain("ios: pilot")
-    expect(html).toContain("android: pilot")
+    expect(html).toContain("ios: stable")
+    expect(html).toContain("android: stable")
   })
 
   test("three outputs, each with its platform, file, a real Button, the code and the install line", () => {
@@ -70,7 +70,7 @@ describe("platforms markup", () => {
     const vi = renderToStaticMarkup(element("vi"))
     expect(vi).toContain("Một spec. Web, iOS và Android.")
     expect(vi).toContain(">Nguồn<")
-    expect(vi).toContain("ios: pilot")
+    expect(vi).toContain("ios: stable")
   })
 })
 

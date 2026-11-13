@@ -205,8 +205,8 @@
   },
   "native": {
     "status": {
-      "ios": "draft",
-      "android": "draft"
+      "ios": "stable",
+      "android": "stable"
     },
     "deferred": {
       "props": ["htmlFor", "tooltip", "tooltipLabel"]

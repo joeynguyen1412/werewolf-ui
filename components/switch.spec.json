@@ -267,7 +267,7 @@
     "toggle": { "prop": "checked", "default": "defaultChecked", "event": "onCheckedChange", "on": "press" }
   },
   "native": {
-    "status": { "ios": "pilot", "android": "pilot" },
+    "status": { "ios": "stable", "android": "stable" },
     "deferred": { "props": ["name", "value"] },
     "a11y": {
       "ios": { "traits": [], "label": "label", "hint": "description" },
