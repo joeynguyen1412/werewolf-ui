@@ -36,6 +36,7 @@ const emptyStateSpec = readJson('../../../components/empty-state.spec.json');
 const alertSpec = readJson('../../../components/alert.spec.json');
 const tokenSpec = readJson('../../../components/token.spec.json');
 const kbdSpec = readJson('../../../components/kbd.spec.json');
+const skeletonSpec = readJson('../../../components/skeleton.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -633,6 +634,25 @@ struct KbdUsage: View {
 
 test('kbd: the spec examples compile against the generated Kbd', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, kbdSpec, KBD_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const SKELETON_USAGE = `import SwiftUI
+
+struct SkeletonUsage: View {
+    var body: some View {
+        VStack {
+            WerewolfSkeleton()
+            WerewolfSkeleton(shape: .circular, size: .lg)
+            WerewolfSkeleton(shape: .control, size: .lg)
+        }
+    }
+}
+`;
+
+test('skeleton: the spec examples compile against the generated Skeleton', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, skeletonSpec, SKELETON_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

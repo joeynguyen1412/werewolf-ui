@@ -91,8 +91,8 @@ function nativeProps(spec, deferredProps, deferredVariants) {
   for (const [name, prop] of Object.entries(spec.props ?? {})) {
     if (deferredProps.has(name) || webOnly(prop)) continue;
     const copy = structuredClone(prop);
-    if (name === 'variant' && Array.isArray(copy.values)) {
-      copy.values = copy.values.filter(value => !deferredVariants.has(value));
+    if (Array.isArray(copy.values)) {
+      copy.values = copy.values.filter(value => !isDeferredValue(spec, name, value, deferredVariants));
     }
     props[name] = copy;
   }
@@ -145,7 +145,16 @@ function valuesFor(spec, name, deferredVariants) {
   for (const value of fromCompounds) {
     if (!values.includes(String(value))) values.push(String(value));
   }
-  return name === 'variant' ? values.filter(value => !deferredVariants.has(value)) : values;
+  return values.filter(value => !isDeferredValue(spec, name, value, deferredVariants));
+}
+
+const DEFERRED_META = new Set(['props', 'variant', 'bindings', 'components']);
+
+function isDeferredValue(spec, name, value, deferredVariants) {
+  if (name === 'variant' && deferredVariants.has(value)) return true;
+  if (DEFERRED_META.has(name)) return false;
+  const named = spec.native?.deferred?.[name];
+  return Array.isArray(named) && named.includes(String(value));
 }
 
 function product(axes) {

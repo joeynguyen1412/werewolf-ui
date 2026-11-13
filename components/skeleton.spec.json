@@ -76,7 +76,15 @@
         "text": {
           "bar": {
             "background-color": "color-background-gray",
-            "border-radius": "radius-inner"
+            "border-radius": "radius-inner",
+            "height": {
+              "expr": "spacing-lg"
+            }
+          },
+          "line": {
+            "height": {
+              "expr": "spacing-xl"
+            }
           }
         },
         "circular": {
@@ -143,6 +151,139 @@
             "height": "size-element-xl"
           }
         }
+      },
+      {
+        "when": {
+          "shape": "circular",
+          "size": "sm"
+        },
+        "bindings": {
+          "root": {
+            "height": {
+              "expr": "spacing-xl"
+            },
+            "width": {
+              "expr": "spacing-xl"
+            }
+          }
+        }
+      },
+      {
+        "when": {
+          "shape": "circular",
+          "size": "md"
+        },
+        "bindings": {
+          "root": {
+            "height": {
+              "expr": "spacing-2xl"
+            },
+            "width": {
+              "expr": "spacing-2xl"
+            }
+          }
+        }
+      },
+      {
+        "when": {
+          "shape": "circular",
+          "size": "lg"
+        },
+        "bindings": {
+          "root": {
+            "height": {
+              "expr": "spacing-2xl + spacing-sm"
+            },
+            "width": {
+              "expr": "spacing-2xl + spacing-sm"
+            }
+          }
+        }
+      },
+      {
+        "when": {
+          "shape": "circular",
+          "size": "xl"
+        },
+        "bindings": {
+          "root": {
+            "height": {
+              "expr": "spacing-2xl + spacing-sm"
+            },
+            "width": {
+              "expr": "spacing-2xl + spacing-sm"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "line",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "justify": "center",
+          "when": "shape=text",
+          "children": [
+            {
+              "part": "bar",
+              "kind": "box"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "pulse": {
+      "part": "root",
+      "duration": "duration-loop"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "draft",
+      "android": "draft"
+    },
+    "deferred": {
+      "props": [
+        "height",
+        "label",
+        "lines",
+        "width"
+      ],
+      "shape": [
+        "rectangular"
+      ],
+      "bindings": [
+        "animation-duration"
+      ],
+      "components": [
+        "SkeletonGroup"
+      ]
+    },
+    "examples": [
+      {
+        "title": "A line of text",
+        "swift": "WerewolfSkeleton()",
+        "kotlin": "WerewolfSkeleton()"
+      },
+      {
+        "title": "An avatar",
+        "swift": "WerewolfSkeleton(shape: .circular, size: .lg)",
+        "kotlin": "WerewolfSkeleton(shape = WerewolfSkeletonShape.Circular, size = WerewolfSkeletonSize.Lg)"
+      },
+      {
+        "title": "A control",
+        "swift": "WerewolfSkeleton(shape: .control, size: .lg)",
+        "kotlin": "WerewolfSkeleton(shape = WerewolfSkeletonShape.Control, size = WerewolfSkeletonSize.Lg)"
       }
     ]
   },

@@ -479,6 +479,18 @@ test('kbd: the key is a bordered box around its label', () => {
   golden('WerewolfKbd.kt', file.content);
 });
 
+test('skeleton: the block pulses on duration-loop through the reduce-motion helper and has no rectangular case', () => {
+  const spec = readJson('../../../components/skeleton.spec.json');
+  const ir = resolveSpec(spec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  const file = emitKotlin(ir, { version: TEST_VERSION });
+  assert.deepEqual(file.warnings, []);
+  assert.equal(file.path, 'android/WerewolfSkeleton.kt');
+  assert.match(file.content, /\.werewolfPulse\(t\.durationLoopMs\)/);
+  assert.doesNotMatch(file.content, /Rectangular/);
+  assert.doesNotMatch(file.content, /androidx\.compose\.material/);
+  golden('WerewolfSkeleton.kt', file.content);
+});
+
 test('switch: every size and state resolves, and the thumb offset is right-to-left aware', () => {
   const { ir, file } = emitSwitch();
   assert.equal(ir.combinations.length, 4 * 10);

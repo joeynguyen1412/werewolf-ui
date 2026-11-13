@@ -87,3 +87,22 @@ extension View {
         modifier(WerewolfPressScaleModifier(pressed: pressed))
     }
 }
+
+private struct WerewolfPulseModifier: ViewModifier {
+    private let motion = WerewolfMotion()
+    let duration: TimeInterval
+    @State private var dimmed = false
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(dimmed && !motion.reduced ? 0.5 : 1)
+            .animation(motion.reduced ? nil : .easeInOut(duration: duration / 2).repeatForever(autoreverses: true), value: dimmed)
+            .onAppear { dimmed = true }
+    }
+}
+
+extension View {
+    public func werewolfPulse(duration: TimeInterval) -> some View {
+        modifier(WerewolfPulseModifier(duration: duration))
+    }
+}

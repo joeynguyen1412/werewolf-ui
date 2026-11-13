@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
@@ -115,6 +115,7 @@ function buildModel(ir) {
     busy: ir.behavior?.busy?.when,
     clear: clearOf(ir),
     reveal: revealOf(ir),
+    pulse: pulseOf(ir),
     field: hasKind(ir.structure.root, 'field'),
     addons: hasAddon(ir.structure.root),
     toggle,
@@ -712,7 +713,7 @@ function fontRole(model, part) {
   return groupCodes(model, part, 'font-family').some(code => /Mono/.test(code)) ? '.mono' : '.sans';
 }
 
-function partModifiers(model, part, { isShape = false, textOnly = false } = {}) {
+function partModifiers(model, part, { isShape = false, textOnly = false, filled = false } = {}) {
   const out = [];
   const apply = (property, body) => out.push(`.applying(${value(part, property)}) { ${body} }`);
   if (has(model, part, 'font-size')) {
@@ -733,6 +734,9 @@ function partModifiers(model, part, { isShape = false, textOnly = false } = {}) 
   if (has(model, part, 'padding-bottom')) apply('padding-bottom', '$0.padding(.bottom, $1)');
   if (has(model, part, 'width')) apply('width', '$0.frame(width: $1)');
   if (has(model, part, 'height')) apply('height', '$0.frame(height: $1)');
+  if (filled && has(model, part, 'background-color')) {
+    out.push(has(model, part, 'width') ? `.frame(maxWidth: ${value(part, 'width')} == nil ? .infinity : nil)` : '.frame(maxWidth: .infinity)');
+  }
   if (part === 'root' && has(model, part, 'height') && model.ir.props?.iconOnly?.type === 'boolean') {
     out.push(`.applying(iconOnly ? ${value(part, 'height')} : nil) { $0.frame(width: $1) }`);
   }
@@ -760,6 +764,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false } = {}) 
   if (has(model, part, 'scale')) out.push(`.werewolfPressScale(${value(part, 'scale')} != nil)`);
   if (has(model, part, 'outline-color')) out.push(`.werewolfFocusRing(${value(part, 'outline-color')} != nil, in: ${shape})`);
   if (has(model, part, 'ring-color')) out.push(`.werewolfFocusRing(${value(part, 'ring-color')}, in: ${shape})`);
+  if (model.pulse?.part === part) out.push(`.werewolfPulse(duration: t.${camel(model.pulse.duration)})`);
   return out;
 }
 
@@ -853,7 +858,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     emitField(writer, model, part);
     return;
   }
-  const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape' }) : [];
+  const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape', filled: node.kind === 'box' && (node.children ?? []).every(child => child.when) }) : [];
   const edge = addonEdgeModifier(model, node, part);
   if (edge) modifiers.push(edge);
   if (part && !isRoot && has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {

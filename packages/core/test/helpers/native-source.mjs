@@ -281,6 +281,7 @@ export function boundReferences(ir, platform) {
       for (const reference of expectedReferences(binding, selection, platform)) bound.add(reference);
     }
   }
+  if (ir.behavior?.pulse) bound.add(tokenReference(ir.behavior.pulse.duration, { platform, type: 'duration' }));
   return bound;
 }
 

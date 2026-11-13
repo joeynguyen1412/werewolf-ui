@@ -36,6 +36,7 @@ private struct GalleryPage: View {
             AlertGallery()
             TokenGallery()
             KbdGallery()
+            SkeletonGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -354,6 +355,34 @@ private struct KbdGallery: View {
                 WerewolfKbd(size: WerewolfKbdSize.md) { Text("K") }
                 WerewolfKbd(size: WerewolfKbdSize.sm) { Text("Esc") }
             }
+        }
+    }
+}
+
+// werewolf:gallery=skeleton
+private struct SkeletonGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Skeleton")
+            HStack(spacing: theme.spacingSm) {
+                WerewolfSkeleton(shape: WerewolfSkeletonShape.circular, size: WerewolfSkeletonSize.lg)
+                VStack(alignment: .leading, spacing: 0) {
+                    WerewolfSkeleton(shape: WerewolfSkeletonShape.text, size: WerewolfSkeletonSize.md)
+                        .frame(width: 128)
+                    WerewolfSkeleton(shape: WerewolfSkeletonShape.text, size: WerewolfSkeletonSize.md)
+                }
+            }
+            HStack(spacing: theme.spacingSm) {
+                WerewolfSkeleton(shape: WerewolfSkeletonShape.circular, size: WerewolfSkeletonSize.sm)
+                WerewolfSkeleton(shape: WerewolfSkeletonShape.circular, size: WerewolfSkeletonSize.md)
+                WerewolfSkeleton(shape: WerewolfSkeletonShape.circular, size: WerewolfSkeletonSize.xl)
+            }
+            WerewolfSkeleton(shape: WerewolfSkeletonShape.control, size: WerewolfSkeletonSize.sm)
+            WerewolfSkeleton(shape: WerewolfSkeletonShape.control, size: WerewolfSkeletonSize.md)
+            WerewolfSkeleton(shape: WerewolfSkeletonShape.control, size: WerewolfSkeletonSize.lg)
+            WerewolfSkeleton(shape: WerewolfSkeletonShape.control, size: WerewolfSkeletonSize.xl)
         }
     }
 }
