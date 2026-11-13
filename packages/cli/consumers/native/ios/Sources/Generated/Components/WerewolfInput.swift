@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/input.spec.json (werewolf-ui 0.1.0-beta.1).
+// Generated file, must not be edited by hand. Source: components/input.spec.json (werewolf-ui 0.1.0-beta.2).
 import SwiftUI
 
 public enum WerewolfKeyboard {

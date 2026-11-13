@@ -20,7 +20,7 @@ test('catalog returns source, draft spec, usage and transitive dependencies toge
   assert.equal(Object.hasOwn(button, 'rules'), false);
   const surfaces = core.search({ query: 'concentric', kind: 'rule' }).items;
   assert.deepEqual(surfaces.map(item => item.name), ['references/surfaces.md']);
-  assert.equal(button.dataVersion, '0.1.0-beta.1');
+  assert.equal(button.dataVersion, '0.1.0-beta.2');
   assert.throws(() => core.getComponent({ name: 'missing-component' }), { code: 'WW_COMPONENT' });
 });
 

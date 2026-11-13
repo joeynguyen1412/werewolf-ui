@@ -12,7 +12,7 @@ const staticBox = readJson('./fixtures/native/static-box.json');
 const pressableBox = readJson('./fixtures/native/pressable-box.json');
 const bindingProperties = readJson('../../../components/binding-properties.json');
 const TEST_VERSION = '0.0.0-test';
-const catalogVersion = '0.1.0-beta.1';
+const catalogVersion = '0.1.0-beta.2';
 
 const tokenNames = [
   'radius-element', 'size-inline-md', 'spacing-md', 'font-family-sans', 'font-size-sm', 'font-weight-medium',

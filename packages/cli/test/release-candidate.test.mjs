@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { verifyCandidate } from '../scripts/release-candidate.mjs';
 
-const VERSION = '0.1.0-beta.1';
+const VERSION = '0.1.0-beta.2';
 const BYTES = Buffer.from('tested candidate bytes');
 
 async function evidence(t, { bytes = BYTES, cases, version = VERSION } = {}) {
