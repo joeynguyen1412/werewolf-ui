@@ -1960,6 +1960,10 @@ export function controlsFor(spec: ComponentSpec): Control[] {
   return [...props, ...(t?.content ?? []).map((c) => withLabels(spec, c))]
 }
 
+/** A few short values read faster as one segmented row than as a menu. More values, or longer ones, keep the Select. */
+export const isCompactEnum = (control: Control) =>
+  control.kind === "select" && control.options.length >= 2 && control.options.length <= 4 && control.options.every((option) => option.length <= 8)
+
 export const defaultValues = (controls: Control[]): Values => Object.fromEntries(controls.map((c) => [c.name, c.default]))
 
 /** Props that do not apply with the current selection. Keep them visible but disabled. */

@@ -15,6 +15,7 @@ import {
 } from "@/registry/werewolf/ui/sidebar"
 import { GROUP_ICONS } from "@/lib/group-icons"
 import { isActive, type NavGroup } from "@/lib/nav"
+import { Badge } from "@/registry/werewolf/ui/badge"
 import { LinkPending, NavPendingContent } from "@/components/nav-pending"
 import { CanvasPanel, PanelCrop } from "@/components/canvas-panel"
 import { DocsPageBar } from "@/components/sticky-page-bar"
@@ -120,13 +121,17 @@ function DocsSidebar({
     if (current && !open.includes(current)) setOpen([...open, current])
   }
   const link = (item: { title: string; href: string; trailing?: string }, icon?: React.ReactNode) => (
-    <SidebarItem key={item.href} asChild active={isActive(item.href, pathname)} leadingIcon={icon}>
+    <SidebarItem key={item.href} asChild active={isActive(item.href, pathname)} leadingIcon={icon} className={item.trailing ? "[&_[data-slot=sidebar-item-label]]:flex-1" : undefined}>
       <Link href={item.href} prefetch>
-        {item.title}
-        {item.trailing && (
-          <span data-slot="nav-trailing" className="ms-auto ps-sm text-xs text-text-secondary">
-            {item.trailing}
+        {item.trailing ? (
+          <span className="flex items-center justify-between gap-sm">
+            {item.title}
+            <Badge data-slot="nav-trailing" size="sm">
+              {item.trailing}
+            </Badge>
           </span>
+        ) : (
+          item.title
         )}
         <LinkPending href={item.href} />
       </Link>

@@ -43,8 +43,8 @@ describe("platform bar", () => {
     expect(html).toContain(">iOS<")
     expect(html).toContain(">Android<")
     expect(html).toContain("React")
-    expect(html).toContain("Web draft")
-    expect(html).not.toContain("iOS pilot")
+    expect(html).toContain("React")
+    expect(html).not.toContain("pilot")
     expect(html).not.toContain('data-slot="platform-coverage"')
   })
 
@@ -130,7 +130,7 @@ describe("native usage and install", () => {
     expect(preview.textContent).toContain("WerewolfButton(action: { save() })")
     expect(preview.textContent).not.toContain("WerewolfButton(onClick")
     expect(host.querySelector('[data-slot="platform-framework"]')?.textContent).toBe("SwiftUI")
-    expect(host.querySelector('[data-slot="platform-bar"]')?.textContent).toContain("iOS pilot")
+    expect(host.querySelector('[data-slot="platform-status"]')?.textContent).toBe("pilot")
     const coverage = host.querySelector('[data-slot="platform-coverage"]')!
     expect(coverage.textContent).toMatch(/^\d+ of \d+ web props, \d+ of \d+ variants\./)
     expect(coverage.querySelector("a")?.getAttribute("href")).toBe("#support")
@@ -165,6 +165,19 @@ describe("native usage and install", () => {
     const deferred = differences.querySelector('[data-difference="deferred"]')!
     expect(deferred.textContent).toContain("Deferred")
     expect(deferred.textContent).toContain("variant: glossy")
+  })
+
+  test("the differences stay inside the card on both the Preview and the Code tab", async () => {
+    const { host, click } = await open("button")
+    await click("iOS")
+    const card = host.querySelector('[data-slot="native-preview"]')!
+    expect(card.querySelector('[data-slot="platform-differences"]')).not.toBeNull()
+    const tab = [...card.querySelectorAll('[role="tab"]')].find((n) => n.textContent === "Code")!
+    await act(async () => {
+      tab.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, button: 0 }))
+    })
+    expect(card.querySelector('[data-slot="platform-differences"]')).not.toBeNull()
+    expect(tab.getAttribute("data-state")).toBe("active")
   })
 
   test("examples show the platform code by title and say so when an example has none", async () => {
