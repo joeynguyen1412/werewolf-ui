@@ -65,8 +65,55 @@
           }
         },
         "current": {}
+      },
+      "size": {
+        "sm": {
+          "root": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
+          }
+        },
+        "md": {
+          "root": {
+            "height": "size-icon-lg",
+            "width": "size-icon-lg"
+          }
+        },
+        "lg": {
+          "root": {
+            "height": {
+              "expr": "size-icon-md * 3 / 2"
+            },
+            "width": {
+              "expr": "size-icon-md * 3 / 2"
+            }
+          }
+        }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "kind": "spinner"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "draft",
+      "android": "draft"
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfSpinner()",
+        "kotlin": "WerewolfSpinner()"
+      },
+      {
+        "title": "Named",
+        "swift": "WerewolfSpinner(label: \"Loading comments\", tone: .accent)",
+        "kotlin": "WerewolfSpinner(label = \"Loading comments\", tone = WerewolfSpinnerTone.Accent)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

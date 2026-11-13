@@ -44,7 +44,7 @@ import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
-import dev.werewolfui.runtime.WerewolfSpinner
+import dev.werewolfui.runtime.WerewolfSpinnerArc
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
@@ -633,7 +633,7 @@ fun WerewolfButton(
         ) {
             if (loading) {
                 CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-                    WerewolfSpinner(size = iconWidth)
+                    WerewolfSpinnerArc(size = iconWidth)
                 }
             }
             if ((leadingIcon != null) && !loading) {

@@ -9,8 +9,8 @@ const tokensRoot = new URL('../../../tokens/', import.meta.url);
 const readJson = async (url) => JSON.parse(await fs.readFile(url, 'utf8'));
 
 const PLATFORMS = {
-  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinner'] },
-  android: { dir: 'android', ext: '.kt', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinner'] },
+  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc'] },
+  android: { dir: 'android', ext: '.kt', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc'] },
 };
 
 const sources = {};
@@ -141,8 +141,8 @@ test('SwiftUI icons: SF Symbol defaults, every glyph replaceable, delivered thro
 });
 
 test('SwiftUI spinner: a trimmed arc in the foreground style that turns once per loop and holds still under reduced motion', () => {
-  const code = sources.ios.WerewolfSpinner;
-  assert.match(code, /public struct WerewolfSpinner: View/);
+  const code = sources.ios.WerewolfSpinnerArc;
+  assert.match(code, /public struct WerewolfSpinnerArc: View/);
   assert.match(code, /public init\(size: CGFloat\)/);
   assert.match(code, /\.trim\(from: 0, to: /);
   assert.match(code, /\.stroke\(style: StrokeStyle\(lineWidth: /);
@@ -156,8 +156,8 @@ test('SwiftUI spinner: a trimmed arc in the foreground style that turns once per
 });
 
 test('Compose spinner: a trimmed arc in the content color that turns once per loop and holds still under reduced motion', () => {
-  const code = sources.android.WerewolfSpinner;
-  assert.match(code, /fun WerewolfSpinner\(size: Dp, modifier: Modifier = Modifier\)/);
+  const code = sources.android.WerewolfSpinnerArc;
+  assert.match(code, /fun WerewolfSpinnerArc\(size: Dp, modifier: Modifier = Modifier\)/);
   assert.match(code, /Canvas\(/);
   assert.match(code, /sweepAngle = 270f/);
   assert.match(code, /Stroke\(width = stroke\.toPx\(\), cap = StrokeCap\.Round\)/);

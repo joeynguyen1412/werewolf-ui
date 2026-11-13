@@ -31,6 +31,7 @@ const input = manifest.items.find((item) => item.name === 'input').spec;
 const label = readJson('../../../components/label.spec.json');
 const separator = readJson('../../../components/separator.spec.json');
 const cardSpec = readJson('../../../components/card.spec.json');
+const spinnerSpec = readJson('../../../components/spinner.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -331,7 +332,7 @@ test('button: loading keeps the element and focus, drops the action, swaps the i
   const { content } = emitted(button);
   assert.match(content, /Button\(action: loading \? \{\} : action\)/);
   assert.match(content, /\.accessibilityValue\(loading \? "Busy" : ""\)/);
-  assert.match(content, /if loading \{\n\s+WerewolfSpinner\(size: iconWidth \?\? 0\)/);
+  assert.match(content, /if loading \{\n\s+WerewolfSpinnerArc\(size: iconWidth \?\? 0\)/);
   assert.match(content, /if let leadingIcon, !loading \{/);
   assert.match(content, /if let trailingIcon \{/);
   assert.match(content, /if !\(iconOnly && loading\) \{/);
@@ -536,6 +537,25 @@ struct CardUsage: View {
 
 test('card: the spec examples compile against the generated Card', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, cardSpec, CARD_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const SPINNER_USAGE = `import SwiftUI
+
+struct SpinnerUsage: View {
+    var body: some View {
+        HStack {
+            WerewolfSpinner()
+            WerewolfSpinner(label: "Loading comments", tone: .accent)
+            WerewolfSpinner(size: .lg, tone: .current)
+        }
+    }
+}
+`;
+
+test('spinner: the spec examples compile against the generated Spinner', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, spinnerSpec, SPINNER_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

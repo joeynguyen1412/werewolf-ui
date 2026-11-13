@@ -892,10 +892,14 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     }
     case 'spinner': {
       if (!part || !has(model, part, 'width')) throw unsupported(`${model.ir.name}: a spinner needs a width binding on its part.`);
-      writer.line(`WerewolfSpinner(size: ${value(part, 'width')} ?? 0)`);
+      writer.line(`WerewolfSpinnerArc(size: ${value(part, 'width')} ?? 0)`);
       writer.indent(() => {
         for (const modifier of modifiers) writer.line(modifier);
         if (model.ir.props?.loadingLabel?.type === 'string') writer.line('.accessibilityLabel(loadingLabel)');
+        else if (isRoot && model.ir.props?.label?.type === 'string') {
+          writer.line('.accessibilityElement(children: .ignore)');
+          writer.line('.accessibilityLabel(label)');
+        }
       });
       return;
     }

@@ -20,7 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 
 @Composable
-fun WerewolfSpinner(size: Dp, modifier: Modifier = Modifier) {
+fun WerewolfSpinnerArc(size: Dp, modifier: Modifier = Modifier) {
     val reduced = rememberReduceMotion()
     val theme = LocalWerewolf.current
     val color = LocalWerewolfContentColor.current

@@ -350,7 +350,7 @@ test('button: iconOnly requires an accessibility label, and loading drops the ac
   assert.match(content, /onClick = \{ if \(!loading\) onClick\(\) \}/);
   assert.match(content, /enabled = enabled,/);
   assert.match(content, /if \(loading\) stateDescription = "Busy"/);
-  assert.match(content, /if \(loading\) \{\n\s+CompositionLocalProvider\(LocalWerewolfContentColor provides iconColor\) \{\n\s+WerewolfSpinner\(size = iconWidth\)/);
+  assert.match(content, /if \(loading\) \{\n\s+CompositionLocalProvider\(LocalWerewolfContentColor provides iconColor\) \{\n\s+WerewolfSpinnerArc\(size = iconWidth\)/);
   assert.match(content, /\(leadingIcon != null\) && !loading/);
   assert.match(content, /!\(iconOnly && loading\)/);
   assert.doesNotMatch(content, /enabled = enabled && !loading/);
@@ -427,6 +427,16 @@ test('card: the surface holds an optional header, the content and an optional fo
   assert.equal(file.path, 'android/WerewolfCard.kt');
   assert.doesNotMatch(file.content, /androidx\.compose\.material/);
   golden('WerewolfCard.kt', file.content);
+});
+
+test('spinner: the arc takes its size from icon tokens and names itself for screen readers', () => {
+  const spec = readJson('../../../components/spinner.spec.json');
+  const ir = resolveSpec(spec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+  const file = emitKotlin(ir, { version: TEST_VERSION });
+  assert.deepEqual(file.warnings, []);
+  assert.equal(file.path, 'android/WerewolfSpinner.kt');
+  assert.doesNotMatch(file.content, /androidx\.compose\.material/);
+  golden('WerewolfSpinner.kt', file.content);
 });
 
 test('switch: every size and state resolves, and the thumb offset is right-to-left aware', () => {

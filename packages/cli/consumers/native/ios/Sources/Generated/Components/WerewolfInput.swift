@@ -536,7 +536,7 @@ private struct WerewolfInputRendering: View {
             }
             textField
             if loading {
-                WerewolfSpinner(size: groupIconWidth ?? 0)
+                WerewolfSpinnerArc(size: groupIconWidth ?? 0)
                     .applying(groupIconColor) { $0.foregroundStyle($1) }
                     .applying(groupIconWidth) { $0.frame(width: $1) }
                     .applying(groupIconHeight) { $0.frame(height: $1) }

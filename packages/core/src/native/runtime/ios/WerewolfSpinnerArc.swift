@@ -1,7 +1,7 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
 import SwiftUI
 
-public struct WerewolfSpinner: View {
+public struct WerewolfSpinnerArc: View {
     @Environment(\.werewolfTheme) private var theme
     @State private var turning = false
     private let motion = WerewolfMotion()
