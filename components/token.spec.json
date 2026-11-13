@@ -38,7 +38,17 @@
   "props": {
     "color": {
       "type": "enum",
-      "values": ["pink", "red", "orange", "yellow", "green", "teal", "blue", "purple", "gray"],
+      "values": [
+        "pink",
+        "red",
+        "orange",
+        "yellow",
+        "green",
+        "teal",
+        "blue",
+        "purple",
+        "gray"
+      ],
       "default": "pink",
       "description": "Soft pair: background-<hue> with text-<hue>. Never the solid. pink is the default so tokens stand apart from status badges."
     },
@@ -73,7 +83,12 @@
       "description": "Optional leading icon. Use either an icon or a swatch, not both."
     }
   },
-  "states": ["default", "hover", "pressed", "focus-visible"],
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible"
+  ],
   "tokens": {
     "base": {
       "root": {
@@ -209,6 +224,67 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "swatch",
+          "kind": "shape",
+          "shape": "circle",
+          "when": "swatch"
+        },
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "icon"
+        },
+        {
+          "part": "avatar",
+          "kind": "slot",
+          "slot": "avatar",
+          "when": "avatar"
+        },
+        {
+          "kind": "text",
+          "slot": "label"
+        },
+        {
+          "part": "remove",
+          "kind": "box",
+          "when": "onRemove"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "draft",
+      "android": "draft"
+    },
+    "deferred": {
+      "props": [
+        "swatch",
+        "onRemove",
+        "removeLabel",
+        "disabled"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfToken { Text(\"spacing-md\") }",
+        "kotlin": "WerewolfToken { Text(\"spacing-md\") }"
+      },
+      {
+        "title": "Hue",
+        "swift": "WerewolfToken(color: .blue) { Text(\"color-accent\") }",
+        "kotlin": "WerewolfToken(color = WerewolfTokenColor.Blue) { Text(\"color-accent\") }"
+      }
+    ]
   },
   "guidelines": {
     "do": [

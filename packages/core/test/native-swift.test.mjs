@@ -34,6 +34,7 @@ const cardSpec = readJson('../../../components/card.spec.json');
 const spinnerSpec = readJson('../../../components/spinner.spec.json');
 const emptyStateSpec = readJson('../../../components/empty-state.spec.json');
 const alertSpec = readJson('../../../components/alert.spec.json');
+const tokenSpec = readJson('../../../components/token.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -594,6 +595,24 @@ struct AlertUsage: View {
 
 test('alert: the spec examples compile against the generated Alert', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, alertSpec, ALERT_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const TOKEN_USAGE = `import SwiftUI
+
+struct TokenUsage: View {
+    var body: some View {
+        HStack {
+            WerewolfToken { Text("spacing-md") }
+            WerewolfToken(color: .blue) { Text("color-accent") }
+        }
+    }
+}
+`;
+
+test('token: the spec examples compile against the generated Token', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, tokenSpec, TOKEN_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });
