@@ -38,6 +38,7 @@ private struct GalleryPage: View {
             KbdGallery()
             SkeletonGallery()
             LinkGallery()
+            TextareaGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -398,6 +399,32 @@ private struct LinkGallery: View {
             HStack(spacing: theme.spacingMd) {
                 WerewolfLink(variant: WerewolfLinkVariant.default, action: {}) { Text("Read the docs") }
                 WerewolfLink(variant: WerewolfLinkVariant.subtle, action: {}) { Text("Terms") }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=textarea
+private struct TextareaGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var values: [String: String] = [:]
+    private let sizes: [WerewolfTextareaSize] = [
+        WerewolfTextareaSize.sm,
+        WerewolfTextareaSize.md,
+        WerewolfTextareaSize.lg,
+        WerewolfTextareaSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Textarea")
+            ForEach(sizes, id: \.self) { size in
+                WerewolfTextarea(
+                    value: values[String(describing: size)] ?? "",
+                    onValueChange: { values[String(describing: size)] = $0 },
+                    placeholder: "Add a comment",
+                    size: size
+                )
             }
         }
     }

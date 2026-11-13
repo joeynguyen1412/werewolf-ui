@@ -11,7 +11,10 @@
     "maxLength": "Giới hạn gốc về số ký tự. Với showCount, bộ đếm hiện 34 / 160.",
     "showCount": "Hiện số ký tự đã gõ ở góc dưới cuối field, trên tổng maxLength khi có. Textarea được mô tả bởi bộ đếm; trình đọc màn hình chỉ nghe số ký tự còn lại khi gần giới hạn, sau khi ngừng gõ.",
     "countLabel": "Câu trình đọc màn hình nghe khi gần giới hạn, nhận số ký tự còn lại. Mặc định là \"12 characters left\"; truyền một hàm đã dịch trên trang ngôn ngữ khác.",
-    "invalid": "Đặt aria-invalid, để viền chuyển sang màu danger. Ghép với văn bản lỗi màu color-text-danger nối qua aria-describedby."
+    "invalid": "Đặt aria-invalid, để viền chuyển sang màu danger. Ghép với văn bản lỗi màu color-text-danger nối qua aria-describedby.",
+    "value": "Chỉ có trên native: nội dung trong ô. Dùng cùng onValueChange.",
+    "onValueChange": "Chỉ có trên native: được gọi với nội dung mới sau mỗi lần sửa.",
+    "placeholder": "Chỉ có trên native: gợi ý hiện khi ô trống. Trên web là thuộc tính placeholder."
   },
   "slots": {},
   "anatomy": {

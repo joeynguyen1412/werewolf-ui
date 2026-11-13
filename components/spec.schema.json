@@ -333,6 +333,7 @@
         },
         "accessibilityHidden": { "type": "boolean" },
         "underline": { "type": "boolean" },
+        "multiline": { "type": "boolean" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/structureNode" } }
       },
       "allOf": [

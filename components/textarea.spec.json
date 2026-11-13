@@ -34,13 +34,22 @@
   "props": {
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl"],
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
       "default": "md",
       "description": "Padding and minimum height, matching the Input of the same size. Use the size of the other fields in the form."
     },
     "resize": {
       "type": "enum",
-      "values": ["none", "vertical", "both"],
+      "values": [
+        "none",
+        "vertical",
+        "both"
+      ],
       "default": "vertical",
       "description": "Which way the user can drag the corner. vertical keeps the width of the form; none for a fixed box, such as a chat composer."
     },
@@ -76,9 +85,45 @@
       "type": "boolean",
       "default": false,
       "description": "Sets aria-invalid, which draws the danger border. Pair it with error text in color-text-danger linked through aria-describedby."
+    },
+    "value": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: the text in the field. Pair it with onValueChange; the field keeps no state of its own."
+    },
+    "onValueChange": {
+      "type": "function",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: called with the new text after every edit.",
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ]
+    },
+    "placeholder": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: hint text shown while the field is empty. On web it is the placeholder attribute."
     }
   },
-  "states": ["default", "focus-visible", "disabled", "invalid", "hover"],
+  "states": [
+    "default",
+    "focus-visible",
+    "disabled",
+    "invalid",
+    "hover"
+  ],
   "tokens": {
     "base": {
       "root": {
@@ -202,6 +247,60 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "group",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "part": "root",
+          "kind": "field",
+          "multiline": true,
+          "children": [
+            {
+              "part": "placeholder",
+              "kind": "text",
+              "slot": "placeholder",
+              "when": "placeholder"
+            }
+          ]
+        },
+        {
+          "part": "count",
+          "kind": "box",
+          "when": "showCount"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "countLabel",
+        "maxLength",
+        "resize",
+        "showCount"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfTextarea(value: note, onValueChange: { note = $0 }, placeholder: \"Add a comment\")",
+        "kotlin": "WerewolfTextarea(value = note, onValueChange = { note = it }, placeholder = \"Add a comment\")"
+      },
+      {
+        "title": "Six lines",
+        "swift": "WerewolfTextarea(value: note, onValueChange: { note = $0 }, rows: 6)",
+        "kotlin": "WerewolfTextarea(value = note, onValueChange = { note = it }, rows = 6f)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

@@ -2115,3 +2115,14 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - `underline` on text nodes is approved. The label is underlined in both variants and keeps the hover color change and the focus ring.
 - Native Link is a pressable row: label, then an optional trailing `icon` slot in the link icon color. `onPress` is native only (`action` in SwiftUI, `onClick` in Compose); the app decides how to open a destination. `href`, `target`, `rel`, `external` and `asChild` are deferred.
 - Generic emitter change: Compose adds `enabled` to `clickable` only when the component has a disabled state or prop, so a pressable component without one compiles.
+
+## 2026-11-13: native Textarea needs a multiline field (asks Joey)
+
+- Textarea is the Input field with several lines. The closed vocabularies have the `field` kind but only for one line.
+- Proposed: a boolean `multiline` on a `field` node, with the visible line count taken from the spec's existing number prop `rows` (default 3). SwiftUI draws `TextField(axis: .vertical)` with `lineLimit(Int(rows), reservesSpace: true)` and the placeholder at the top leading corner. Compose draws `BasicTextField` with `singleLine = false` and `minLines` and `maxLines` set to `rows`. A multiline field has no secure or keyboard variants, so those parts are not emitted. The text scrolls after `rows` lines, like the web textarea.
+- The native Textarea draft will add native-only `value`, `onValueChange` and `placeholder` props like Input, defer `resize`, `maxLength`, `showCount` and `countLabel`, and keep the web chrome (raised fill, strong border, container radius, focus ring) on the root.
+
+## 2026-11-13: native Textarea generated (pending review)
+
+- `multiline` on field nodes is approved. Native Textarea is a vertical group around the multiline field, with Input's native-only `value`, `onValueChange` and `placeholder`. `resize`, `maxLength`, `showCount` and `countLabel` are deferred, so the count part is not drawn.
+- Generic emitter changes: Compose declares a number prop as a `Float` parameter with its spec default; the SwiftUI rendering struct receives `rows` when a multiline field is present; the output lints allow a declared number default.

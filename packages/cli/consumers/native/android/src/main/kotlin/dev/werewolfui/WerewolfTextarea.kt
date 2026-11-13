@@ -1,0 +1,329 @@
+// Generated file, must not be edited by hand. Source: components/textarea.spec.json (werewolf-ui 0.1.0-beta.2).
+package dev.werewolfui
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.rememberReduceMotion
+import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfFocusRing
+import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.tokens.WerewolfEasing
+import dev.werewolfui.tokens.WerewolfShadowLayer
+
+enum class WerewolfTextareaSize {
+    Sm,
+    Md,
+    Lg,
+    Xl,
+}
+
+@Composable
+fun WerewolfTextarea(
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    value: String,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    invalid: Boolean = false,
+    readOnly: Boolean = false,
+    rows: Float = 3f,
+    size: WerewolfTextareaSize = WerewolfTextareaSize.Md,
+) {
+    val t = LocalWerewolf.current
+    val reduced = rememberReduceMotion()
+    val interactionSource = remember { MutableInteractionSource() }
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val focusVisible by interactionSource.collectIsFocusedAsState()
+    val fieldFocus = remember { FocusRequester() }
+    // werewolf:property=group.background-color
+    val groupBackgroundColor = t.colorBackgroundRaised
+    // werewolf:property=group.border-color
+    val groupBorderColor: Color = run {
+        // werewolf:state=invalid
+        if (invalid) {
+            return@run t.colorBorderDanger
+        }
+        // werewolf:state=hover
+        if (hovered) {
+            return@run t.colorBorderControl
+        }
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.colorFocusRing
+        }
+        // werewolf:state=default
+        t.colorBorderStrong
+    }
+    // werewolf:property=group.border-radius
+    val groupBorderRadius = t.radiusContainer
+    // werewolf:property=group.border-width
+    val groupBorderWidth = t.borderWidth
+    // werewolf:property=group.box-shadow
+    val groupBoxShadow = t.shadowLow
+    // werewolf:property=group.color
+    val groupColor: Color = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=default
+        t.colorTextPrimary
+    }
+    // werewolf:property=group.font-family
+    val groupFontFamily = t.fontFamilySans
+    // werewolf:property=group.font-size
+    val groupFontSize = t.fontSizeInput
+    // werewolf:property=group.line-height
+    val groupLineHeight = t.bodyLeading
+    // werewolf:property=group.padding-block
+    val groupPaddingBlock: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfTextareaSize.Sm -> t.spacingXs
+        // werewolf:size=md
+        WerewolfTextareaSize.Md -> t.spacingXs
+        // werewolf:size=lg
+        WerewolfTextareaSize.Lg -> t.spacingSm
+        // werewolf:size=xl
+        WerewolfTextareaSize.Xl -> t.spacingMd
+    }
+    // werewolf:property=group.padding-inline
+    val groupPaddingInline: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfTextareaSize.Sm -> t.spacingMd
+        // werewolf:size=md
+        WerewolfTextareaSize.Md -> t.spacingMd
+        // werewolf:size=lg
+        WerewolfTextareaSize.Lg -> t.spacingMd
+        // werewolf:size=xl
+        WerewolfTextareaSize.Xl -> t.spacingLg
+    }
+    // werewolf:property=group.ring-color
+    val groupRingColor: Color? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.colorBorder
+        }
+        // werewolf:state=default
+        null
+    }
+    // werewolf:property=group.transition-duration
+    val groupTransitionDuration = t.durationFastMs
+    // werewolf:property=group.transition-timing-function
+    val groupTransitionTimingFunction = t.easeStandard
+    // werewolf:property=root.background-color
+    val rootBackgroundColor = t.colorBackgroundRaised
+    // werewolf:property=root.border-color
+    val rootBorderColor: Color = run {
+        // werewolf:state=invalid
+        if (invalid) {
+            return@run t.colorBorderDanger
+        }
+        // werewolf:state=hover
+        if (hovered) {
+            return@run t.colorBorderControl
+        }
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.colorFocusRing
+        }
+        // werewolf:state=default
+        t.colorBorderStrong
+    }
+    // werewolf:property=root.border-radius
+    val rootBorderRadius = t.radiusContainer
+    // werewolf:property=root.border-width
+    val rootBorderWidth = t.borderWidth
+    // werewolf:property=root.box-shadow
+    val rootBoxShadow = t.shadowLow
+    // werewolf:property=root.color
+    val rootColor: Color = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=default
+        t.colorTextPrimary
+    }
+    // werewolf:property=root.font-family
+    val rootFontFamily = t.fontFamilySans
+    // werewolf:property=root.font-size
+    val rootFontSize = t.fontSizeInput
+    // werewolf:property=root.line-height
+    val rootLineHeight = t.bodyLeading
+    // werewolf:property=root.min-height
+    val rootMinHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfTextareaSize.Sm -> t.sizeElementSm
+        // werewolf:size=md
+        WerewolfTextareaSize.Md -> t.sizeElementMd
+        // werewolf:size=lg
+        WerewolfTextareaSize.Lg -> t.sizeElementLg
+        // werewolf:size=xl
+        WerewolfTextareaSize.Xl -> t.sizeElementXl
+    }
+    // werewolf:property=root.padding-block
+    val rootPaddingBlock: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfTextareaSize.Sm -> t.spacingXs
+        // werewolf:size=md
+        WerewolfTextareaSize.Md -> t.spacingXs
+        // werewolf:size=lg
+        WerewolfTextareaSize.Lg -> t.spacingSm
+        // werewolf:size=xl
+        WerewolfTextareaSize.Xl -> t.spacingMd
+    }
+    // werewolf:property=root.padding-inline
+    val rootPaddingInline: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfTextareaSize.Sm -> t.spacingMd
+        // werewolf:size=md
+        WerewolfTextareaSize.Md -> t.spacingMd
+        // werewolf:size=lg
+        WerewolfTextareaSize.Lg -> t.spacingMd
+        // werewolf:size=xl
+        WerewolfTextareaSize.Xl -> t.spacingLg
+    }
+    // werewolf:property=root.ring-color
+    val rootRingColor: Color? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.colorBorder
+        }
+        // werewolf:state=default
+        null
+    }
+    // werewolf:property=root.transition-duration
+    val rootTransitionDuration = t.durationFastMs
+    // werewolf:property=root.transition-timing-function
+    val rootTransitionTimingFunction = t.easeStandard
+    // werewolf:property=placeholder.color
+    val placeholderColor = t.colorTextSecondary
+    // werewolf:property=count.color
+    val countColor = t.colorTextTertiary
+    // werewolf:property=count.font-family
+    val countFontFamily = t.fontFamilyMono
+    // werewolf:property=count.font-size
+    val countFontSize = t.fontSizeXs
+    val groupShape = RoundedCornerShape(groupBorderRadius)
+    val animatedGroupBackgroundColor by animateColorAsState(
+        targetValue = groupBackgroundColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "groupBackgroundColor",
+    )
+    val animatedGroupColor by animateColorAsState(
+        targetValue = groupColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "groupColor",
+    )
+    val animatedRootBackgroundColor by animateColorAsState(
+        targetValue = rootBackgroundColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "rootBackgroundColor",
+    )
+    val animatedRootColor by animateColorAsState(
+        targetValue = rootColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "rootColor",
+    )
+    val animatedPlaceholderColor by animateColorAsState(
+        targetValue = placeholderColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "placeholderColor",
+    )
+    val animatedCountColor by animateColorAsState(
+        targetValue = countColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "countColor",
+    )
+    CompositionLocalProvider(LocalWerewolfContentColor provides animatedGroupColor) {
+        Column(
+            modifier = modifier
+                .werewolfHitArea()
+                .fillMaxWidth()
+                .hoverable(interactionSource = interactionSource)
+                .background(animatedGroupBackgroundColor, groupShape)
+                .border(groupBorderWidth, groupBorderColor, groupShape)
+                .padding(start = groupPaddingInline, end = groupPaddingInline)
+                .padding(top = groupPaddingBlock, bottom = groupPaddingBlock)
+                .werewolfShadow(groupBoxShadow)
+                .werewolfFocusRing(
+                    groupRingColor,
+                    groupShape,
+                ),
+            verticalArrangement = Arrangement.Top,
+            horizontalAlignment = Alignment.Start,
+        ) {
+            val fieldStyle = TextStyle(
+                color = animatedRootColor,
+                fontSize = rootFontSize,
+                fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }),
+            )
+            BasicTextField(
+                value = value,
+                onValueChange = { next -> if (!readOnly) onValueChange(next) },
+                modifier = Modifier
+                    .weight(1f)
+                    .focusRequester(fieldFocus),
+                enabled = enabled,
+                readOnly = readOnly,
+                textStyle = fieldStyle,
+                singleLine = false,
+                minLines = rows.toInt(),
+                maxLines = rows.toInt(),
+                visualTransformation = VisualTransformation.None,
+                interactionSource = interactionSource,
+                decorationBox = { inner ->
+                    Box {
+                        if (value.isEmpty() && placeholder.isNotEmpty()) {
+                            BasicText(
+                                text = placeholder,
+                                style = TextStyle(
+                                    color = animatedPlaceholderColor,
+                                    fontSize = rootFontSize,
+                                    fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }),
+                                ),
+                            )
+                        }
+                        inner()
+                    }
+                },
+            )
+        }
+    }
+}
