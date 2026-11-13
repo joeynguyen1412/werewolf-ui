@@ -120,3 +120,17 @@ test('tip is in the closed vocabulary and is not emitted yet', () => {
     (error) => error.unsupported === true && error.message.includes('tip behavior is not emitted yet') && !/closed vocabulary/.test(error.message),
   );
 });
+
+test('pulse is in the closed vocabulary and is not emitted yet', () => {
+  const pulsed = structuredClone(spec);
+  pulsed.behavior = { pulse: { part: 'root', duration: 'duration-loop' } };
+  assert.ok(behaviorKeys.includes('pulse'));
+  const ir = resolveSpec(pulsed, options);
+  assert.deepEqual(ir.behavior.pulse, { part: 'root', duration: 'duration-loop' });
+  const kotlin = emitKotlin(ir, { version: VERSION });
+  assert.equal(kotlin.warnings.find((item) => item.includes('pulse behavior')), 'pulse behavior is not emitted yet');
+  assert.throws(
+    () => emitSwift(ir, { version: VERSION }),
+    (error) => error.unsupported === true && error.message.includes('pulse behavior is not emitted yet') && !/closed vocabulary/.test(error.message),
+  );
+});
