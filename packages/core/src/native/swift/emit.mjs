@@ -855,7 +855,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     return;
   }
   if (node.kind === 'field') {
-    emitField(writer, model, part);
+    emitField(writer, model, part, node);
     return;
   }
   const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape', filled: node.kind === 'box' && (node.children ?? []).every(child => child.when) }) : [];
@@ -1038,8 +1038,9 @@ function addonEdgeModifier(model, node, part) {
   return `.overlay(alignment: ${alignment}) { Rectangle().fill(${color}).frame(width: ${value(part, property)} ?? 0) }`;
 }
 
-function emitField(writer, model, part) {
+function emitField(writer, model, part, node) {
   model.textField = part;
+  model.multiline = node?.multiline === true;
   writer.line('textField');
 }
 
@@ -1051,20 +1052,26 @@ function emitTextField(writer, model) {
   writer.blank();
   writer.line('@ViewBuilder');
   writer.block('private var textField: some View {', () => {
-  writer.block('ZStack(alignment: .leading) {', () => {
+  writer.block(`ZStack(alignment: ${model.multiline ? '.topLeading' : '.leading'}) {`, () => {
     writer.block('if value.isEmpty && !placeholder.isEmpty {', () => {
       writer.line('Text(placeholder)');
       writer.line('.allowsHitTesting(false)');
       for (const modifier of fontMods) writer.line(modifier);
       writer.line('.applying(placeholderColor) { $0.foregroundStyle($1) }');
     });
-    writer.line('Group {');
-    writer.indent(() => {
-      writer.block(`if ${condition} {`, () => writer.line('SecureField("", text: fieldText)'));
-      writer.block('else {', () => writer.line('TextField("", text: fieldText)'));
-    });
-    writer.line('}');
-    writer.line('.textFieldStyle(.plain)');
+    if (model.multiline) {
+      writer.line('TextField("", text: fieldText, axis: .vertical)');
+      writer.line('.textFieldStyle(.plain)');
+      writer.line('.lineLimit(Int(rows), reservesSpace: true)');
+    } else {
+      writer.line('Group {');
+      writer.indent(() => {
+        writer.block(`if ${condition} {`, () => writer.line('SecureField("", text: fieldText)'));
+        writer.block('else {', () => writer.line('TextField("", text: fieldText)'));
+      });
+      writer.line('}');
+      writer.line('.textFieldStyle(.plain)');
+    }
     for (const modifier of textMods) writer.line(modifier);
   });
   if (model.states.has('focus-visible')) writer.line('.focused($isFocused)');

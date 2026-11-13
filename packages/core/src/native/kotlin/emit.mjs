@@ -983,17 +983,18 @@ function fieldLines(node, model, use, animated) {
   const placeholderColor = has(model, 'placeholder', 'color') ? paint(model, 'placeholder', 'color', animated) : 'Color.Unspecified';
   if (`${color} ${placeholderColor}`.includes('Color.')) use('androidx.compose.ui.graphics.Color');
   const family = has(model, node.part ?? 'root', 'font-family') ? fontFamilyExpression(model, node.part ?? 'root') : 'LocalWerewolfFonts.current.resolve(WerewolfFontRole.Sans)';
+  const multiline = node.multiline === true;
   const obscured = model.reveal ? 'secure && !passwordShown' : 'secure';
   const keyboardType = enumTypeName(model, 'keyboard');
   const keyboards = { default: 'KeyboardType.Text', email: 'KeyboardType.Email', number: 'KeyboardType.Decimal', phone: 'KeyboardType.Phone', url: 'KeyboardType.Uri' };
-  const lines = [
-    `val obscured = ${obscured}`,
-    'val keyboardType = when (keyboard) {',
-  ];
-  for (const name of model.ir.props.keyboard?.values ?? []) {
-    lines.push(`${indent(1)}${keyboardType}.${kotlinEnumCase(name)} -> ${keyboards[name]}`);
+  const lines = multiline ? [] : [`val obscured = ${obscured}`];
+  if (!multiline) {
+    lines.push('val keyboardType = when (keyboard) {');
+    for (const name of model.ir.props.keyboard?.values ?? []) {
+      lines.push(`${indent(1)}${keyboardType}.${kotlinEnumCase(name)} -> ${keyboards[name]}`);
+    }
+    lines.push('}');
   }
-  lines.push('}');
   lines.push('val fieldStyle = TextStyle(');
   lines.push(`${indent(1)}color = ${color},`);
   if (has(model, node.part ?? 'root', 'font-size')) lines.push(`${indent(1)}fontSize = ${value(node.part ?? 'root', 'font-size')},`);
@@ -1008,9 +1009,16 @@ function fieldLines(node, model, use, animated) {
   lines.push(`${indent(1)}enabled = enabled,`);
   lines.push(`${indent(1)}readOnly = readOnly,`);
   lines.push(`${indent(1)}textStyle = fieldStyle,`);
-  lines.push(`${indent(1)}keyboardOptions = KeyboardOptions(keyboardType = keyboardType),`);
-  lines.push(`${indent(1)}singleLine = true,`);
-  lines.push(`${indent(1)}visualTransformation = if (obscured) PasswordVisualTransformation() else VisualTransformation.None,`);
+  if (multiline) {
+    lines.push(`${indent(1)}singleLine = false,`);
+    lines.push(`${indent(1)}minLines = rows.toInt(),`);
+    lines.push(`${indent(1)}maxLines = rows.toInt(),`);
+    lines.push(`${indent(1)}visualTransformation = VisualTransformation.None,`);
+  } else {
+    lines.push(`${indent(1)}keyboardOptions = KeyboardOptions(keyboardType = keyboardType),`);
+    lines.push(`${indent(1)}singleLine = true,`);
+    lines.push(`${indent(1)}visualTransformation = if (obscured) PasswordVisualTransformation() else VisualTransformation.None,`);
+  }
   lines.push(`${indent(1)}interactionSource = interactionSource,`);
   lines.push(`${indent(1)}decorationBox = { inner ->`);
   lines.push(`${indent(2)}Box {`);
