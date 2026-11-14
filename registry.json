@@ -298,7 +298,7 @@
       "description": "A field-looking trigger that opens hours and minutes, for picking a time of day. The value is a 24-hour HH:mm string.",
       "categories": ["Forms"],
       "dependencies": ["@tabler/icons-react@^3.49.0"],
-      "registryDependencies": ["@werewolf/utils", "@werewolf/tokens", "@werewolf/popover"],
+      "registryDependencies": ["@werewolf/utils", "@werewolf/behaviors", "@werewolf/tokens", "@werewolf/popover"],
       "files": [{ "path": "registry/werewolf/ui/time-picker.tsx", "type": "registry:ui" }]
     },
     {
@@ -1156,6 +1156,7 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/behaviors",
         "@werewolf/tokens",
         "@werewolf/input",
         "@werewolf/select"
@@ -1350,6 +1351,7 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/behaviors",
         "@werewolf/tokens",
         "@werewolf/combobox",
         "@werewolf/select",

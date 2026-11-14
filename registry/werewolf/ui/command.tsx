@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useListNavigation } from "@/registry/werewolf/lib/behaviors"
 import { comboboxEmptyClassName, comboboxItemClassName, comboboxListClassName } from "@/registry/werewolf/ui/combobox"
 import { selectLabelClassName, selectSeparatorClassName } from "@/registry/werewolf/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/registry/werewolf/ui/dialog"
@@ -97,12 +98,6 @@ function filterEntries(entries: Entry[], search: string): Entry[] {
     return index > 0 && visible[index - 1].kind !== "separator" && visible.slice(index + 1).some(next => next.kind !== "separator")
   })
 }
-function adjacentOption(options: Option[], activeValue: string | undefined, direction: number, loop: boolean) {
-  const current = options.findIndex(option => option.value === activeValue)
-  const next = current + direction
-  const index = loop ? (next + options.length) % options.length : Math.max(0, Math.min(options.length - 1, next))
-  return options[index]?.value
-}
 function optionId(listId: string, value: string) {
   return `${listId}_${value.split("").map(character => character.charCodeAt(0).toString(16)).join("_")}`
 }
@@ -156,7 +151,7 @@ function CommandResults({ entries, listId, label, activeValue, onHighlight, onAc
     })}
   </ul>
 }
-function useCommandState({ children, search, defaultSearch = "", onSearchChange, loop = true }: CommandProps) {
+function useCommandState({ children, search, defaultSearch = "", onSearchChange }: CommandProps) {
   const [internalSearch, setInternalSearch] = React.useState(defaultSearch)
   const [highlighted, setHighlighted] = React.useState<string>()
   const query = search ?? internalSearch
@@ -168,18 +163,20 @@ function useCommandState({ children, search, defaultSearch = "", onSearchChange,
     if (search === undefined) { setInternalSearch(value); setHighlighted(undefined) }
     onSearchChange?.(value)
   }
-  const navigate = (key: string) => {
-    if (key === "Home") setHighlighted(enabled[0]?.value)
-    else if (key === "End") setHighlighted(enabled[enabled.length - 1]?.value)
-    else setHighlighted(adjacentOption(enabled, activeValue, key === "ArrowDown" ? 1 : -1, loop))
-  }
-  return { query, entries, options, enabled, activeValue, changeSearch, navigate, setHighlighted }
+  return { query, entries, options, enabled, activeValue, changeSearch, setHighlighted }
 }
 function Command({ className, label, placeholder = "Search actions…", emptyText = "No results found.", ...props }: CommandProps) {
-  const { children, search, defaultSearch, onSearchChange, loop, ...native } = props
-  const state = useCommandState({ label, children, search, defaultSearch, onSearchChange, loop })
+  const { children, search, defaultSearch, onSearchChange, loop = true, ...native } = props
+  const state = useCommandState({ label, children, search, defaultSearch, onSearchChange })
   const closeDialog = React.useContext(CommandDialogContext)
   const listId = React.useId()
+  const navigation = useListNavigation({
+    items: state.enabled,
+    highlighted: state.activeValue,
+    onHighlight: state.setHighlighted,
+    loop,
+    getId: (value) => optionId(listId, value),
+  })
   const inputRef = React.useRef<HTMLInputElement>(null)
   const composing = React.useRef(false)
   const activeId = state.activeValue === undefined ? undefined : optionId(listId, state.activeValue)
@@ -196,9 +193,8 @@ function Command({ className, label, placeholder = "Search actions…", emptyTex
     native.onKeyDown?.(event)
     if (!(event.target instanceof HTMLInputElement) || event.target !== event.currentTarget.querySelector("input")) return
     if (composing.current || event.nativeEvent.isComposing || event.keyCode === 229 || event.defaultPrevented) return
-    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
-      event.preventDefault(); state.navigate(event.key)
-    } else if (event.key === "Enter") {
+    if (navigation.onKeyDown(event)) return
+    if (event.key === "Enter") {
       event.preventDefault()
       const option = state.enabled.find(item => item.value === state.activeValue)
       if (option) activate(option)

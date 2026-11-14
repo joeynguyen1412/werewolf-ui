@@ -6,6 +6,7 @@ import { IconChevronDown, IconCheck } from "@tabler/icons-react"
 import { type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useListNavigation } from "@/registry/werewolf/lib/behaviors"
 import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/ui/input"
 import {
   selectContentClassName,
@@ -185,13 +186,16 @@ function Combobox({
     setOpen(false)
   }
 
-  const move = (step: 1 | -1) => {
-    if (!enabled.length) return
-    const at = enabled.findIndex((o) => o.value === highlighted)
-    const next = at === -1 ? (step === 1 ? 0 : enabled.length - 1) : Math.min(Math.max(at + step, 0), enabled.length - 1)
-    setHighlighted(enabled[next].value)
-    document.getElementById(idOf(enabled[next].value))?.scrollIntoView({ block: "nearest" })
-  }
+  const navigation = useListNavigation({
+    items: enabled,
+    highlighted,
+    onHighlight: (next) => {
+      setHighlighted(next)
+      document.getElementById(idOf(next))?.scrollIntoView({ block: "nearest" })
+    },
+    homeEnd: false,
+    getId: idOf,
+  })
 
   const openAt = (start: "selected" | "first" | "last") => {
     setOpen(true)
@@ -264,14 +268,13 @@ function Combobox({
             onKeyDown={(event) => {
               onKeyDown?.(event)
               if (event.defaultPrevented) return
+              if (open && navigation.onKeyDown(event)) return
               if (event.key === "ArrowDown") {
                 event.preventDefault()
-                if (open) move(1)
-                else openAt("selected")
+                openAt("selected")
               } else if (event.key === "ArrowUp") {
                 event.preventDefault()
-                if (open) move(-1)
-                else openAt("last")
+                openAt("last")
               } else if (event.key === "Enter" && open) {
                 const option = enabled.find((o) => o.value === highlighted)
                 if (option) {

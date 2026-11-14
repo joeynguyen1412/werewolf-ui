@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconClock } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { moveIndex } from "@/registry/werewolf/lib/behaviors"
 import {
   Popover,
   PopoverContent,
@@ -96,16 +97,11 @@ function TimeColumn({
       ),
     ]
     const index = items.indexOf(document.activeElement as HTMLButtonElement)
-    const move = (next: number) => {
-      event.preventDefault()
-      items[next]?.focus()
-    }
-    if (event.key === "ArrowDown")
-      move(Math.min(items.length - 1, index < 0 ? 0 : index + 1))
-    else if (event.key === "ArrowUp")
-      move(Math.max(0, index < 0 ? 0 : index - 1))
-    else if (event.key === "Home") move(0)
-    else if (event.key === "End") move(items.length - 1)
+    const vertical = event.key === "ArrowDown" || event.key === "ArrowUp"
+    const next = index < 0 && vertical ? 0 : moveIndex(index, items.length, event.key)
+    if (next === null) return
+    event.preventDefault()
+    items[next]?.focus()
   }
   return (
     <div className="flex w-16 flex-col gap-2xs">
