@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 
+import { expectRovingFocus } from "./helpers/keyboard";
 import spec from "../../../components/time-picker.spec.json";
 import { bindingsFor, type ComponentSpec } from "@/lib/spec";
 import {
@@ -74,6 +75,16 @@ describe("TimePicker", () => {
     );
     const label = container.querySelector("label")!;
     expect(label.getAttribute("for")).toBe(trigger().id);
+  });
+
+  test("shared keyboard behaviors: arrows, Home and End move focus through a column without wrapping", async () => {
+    await act(async () => root.render(<TimePicker />));
+    await act(async () => trigger().click());
+    await expectRovingFocus(options("hour"), {
+      orientation: "vertical",
+      loop: false,
+      tabStop: false,
+    });
   });
 
   test("picking an hour then a minute sends HH:mm and closes", async () => {

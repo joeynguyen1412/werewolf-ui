@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test } from "vitest"
 
+import { expectKeySteps } from "./helpers/keyboard"
 import spec from "../../../components/carousel.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
@@ -121,6 +122,17 @@ describe("Carousel interaction", () => {
     expect(track().style.transform).toBe("translate3d(-200%, 0, 0)")
     act(() => key("Home"))
     expect(track().style.transform).toBe("translate3d(0%, 0, 0)")
+  })
+
+  test("shared keyboard behaviors: arrows step the slide, Home and End jump, and a looping carousel wraps", async () => {
+    await act(async () => root.render(<Photos />))
+    await expectKeySteps(region(), () => track().style.transform, [
+      { key: "ArrowRight", expected: "translate3d(-100%, 0, 0)" },
+      { key: "End", expected: "translate3d(-200%, 0, 0)" },
+      { key: "ArrowRight", expected: "translate3d(0%, 0, 0)" },
+      { key: "ArrowLeft", expected: "translate3d(-200%, 0, 0)" },
+      { key: "Home", expected: "translate3d(0%, 0, 0)" },
+    ])
   })
 
   test("a controlled index stays where the parent puts it", () => {

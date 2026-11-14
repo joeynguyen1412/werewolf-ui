@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test } from "vitest"
 
+import { expectKeySteps } from "./helpers/keyboard"
 import spec from "../../../components/resizable-panels.spec.json"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
@@ -93,6 +94,18 @@ describe("ResizablePanels", () => {
     expect(separator().getAttribute("aria-valuenow")).toBe("20")
     expect(layouts.at(-1)).toEqual([20, 80])
     expect(panels().map((panel) => panel.style.flexGrow)).toEqual(["20", "80"])
+  })
+
+  test("shared keyboard behaviors: arrows step by keyboardStep, Home and End stop at the limits", async () => {
+    await act(async () => root.render(group({ keyboardStep: 10 })))
+    await expectKeySteps(separator(), () => separator().getAttribute("aria-valuenow")!, [
+      { key: "ArrowRight", expected: "40" },
+      { key: "ArrowLeft", expected: "30" },
+      { key: "Home", expected: "20" },
+      { key: "ArrowLeft", expected: "20" },
+      { key: "End", expected: "60" },
+      { key: "ArrowRight", expected: "60" },
+    ])
   })
 
   test("a vertical group takes the up and down arrows and a horizontal separator", async () => {

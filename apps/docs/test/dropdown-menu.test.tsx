@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
 import { IconTrash } from "@tabler/icons-react"
 
+import { expectEscapeRestoresFocus } from "./helpers/keyboard"
 import spec from "../../../components/dropdown-menu.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
@@ -134,6 +135,11 @@ describe("DropdownMenu in the browser", () => {
     await key(items()[0], "Escape")
     expect(menu()).toBeNull()
     expect(document.activeElement).toBe(trigger())
+  })
+
+  test("shared keyboard behaviors: Escape closes the layer and focus returns to the trigger", async () => {
+    await act(async () => root.render(<Actions />))
+    await expectEscapeRestoresFocus(trigger(), () => key(trigger(), "Enter"), () => menu())
   })
 
   test("items carry their look: disabled, shortcut at the end, destructive with its icon first", async () => {

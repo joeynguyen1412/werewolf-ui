@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 import type { Editor } from "@tiptap/react"
 
+import { expectRovingFocus } from "./helpers/keyboard"
 import spec from "../../../components/rich-text-editor.spec.json"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
@@ -78,6 +79,12 @@ describe("RichTextEditor", () => {
     expect(text.getAttribute("aria-required")).toBe("true")
     expect(text.getAttribute("aria-placeholder")).toBe("Write here")
     expect(slot(container, "rich-text-editor-placeholder")!.getAttribute("aria-hidden")).toBe("true")
+  })
+
+  test("shared keyboard behaviors: the toolbar keeps one tab stop and arrows, Home and End wrap through enabled tools", async () => {
+    await mount(<RichTextEditor aria-label="Notes" />)
+    const toolbar = slot(container, "rich-text-editor-toolbar")!
+    await expectRovingFocus(slots(toolbar, "rich-text-editor-tool").filter((b) => !(b as HTMLButtonElement).disabled), { loop: true })
   })
 
   test("the default toolbar has five groups and one tab stop", async () => {

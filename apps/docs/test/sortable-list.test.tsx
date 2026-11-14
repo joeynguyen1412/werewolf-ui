@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test } from "vitest"
 
+import { expectKeySteps } from "./helpers/keyboard"
 import spec from "../../../components/sortable-list.spec.json"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
@@ -98,6 +99,18 @@ describe("SortableList", () => {
     expect(status()).toBe("Dropped Alpha at position 4 of 4.")
     expect(handle("Alpha").getAttribute("aria-pressed")).toBe("false")
     expect(changes.at(-1)).toEqual(["b", "c", "d", "a"])
+  })
+
+  test("shared keyboard behaviors: a picked up row steps with arrows and jumps with Home and End", async () => {
+    await act(async () => root.render(list()))
+    await key(handle("Beta"), " ")
+    await expectKeySteps(handle("Beta"), () => names().join(","), [
+      { key: "ArrowDown", expected: "Alpha,Gamma,Beta,Delta" },
+      { key: "ArrowUp", expected: "Alpha,Beta,Gamma,Delta" },
+      { key: "End", expected: "Alpha,Gamma,Delta,Beta" },
+      { key: "ArrowDown", expected: "Alpha,Gamma,Delta,Beta" },
+      { key: "Home", expected: "Beta,Alpha,Gamma,Delta" },
+    ])
   })
 
   test("arrows do nothing until a row is picked up, and stop at the ends", async () => {

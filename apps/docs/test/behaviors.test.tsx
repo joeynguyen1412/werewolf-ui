@@ -12,6 +12,7 @@ import {
   useRovingFocus,
   useTypeahead,
 } from "@/registry/werewolf/lib/behaviors"
+import { expectEscapeRestoresFocus, expectTypeahead } from "./helpers/keyboard"
 
 (
   globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }
@@ -507,5 +508,78 @@ describe("useTypeahead", () => {
     expect(press(field, " ").defaultPrevented).toBe(false)
     expect(press(field, "z").defaultPrevented).toBe(false)
     expect(onMatch).not.toHaveBeenCalled()
+  })
+})
+
+describe("keyboard test helpers", () => {
+  const labels = ["Alder", "Birch", "Aspen", "Cedar"]
+
+  function Row() {
+    const [current, setCurrent] = React.useState(0)
+    const roving = useRovingFocus({ count: labels.length })
+    const typeahead = useTypeahead({
+      getLabel: (index) => labels[index],
+      count: labels.length,
+      onMatch: (index) => {
+        setCurrent(index)
+        roving.setActiveIndex(index)
+        document.getElementById(`item-${index}`)?.focus()
+      },
+    })
+    return (
+      <div>
+        {labels.map((label, index) => {
+          const props = roving.getItemProps(index)
+          return (
+            <button
+              key={label}
+              id={`item-${index}`}
+              type="button"
+              {...props}
+              onKeyDown={(event) => {
+                if (!typeahead.onKeyDown(event, current)) props.onKeyDown(event)
+              }}
+            >
+              {label}
+            </button>
+          )
+        })}
+      </div>
+    )
+  }
+
+  function Layer() {
+    const [open, setOpen] = React.useState(false)
+    const trigger = React.useRef<HTMLButtonElement>(null)
+    return (
+      <div>
+        <button ref={trigger} type="button" onClick={() => setOpen(true)}>
+          Open
+        </button>
+        {open && (
+          <div
+            role="dialog"
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return
+              setOpen(false)
+              trigger.current?.focus()
+            }}
+          >
+            <input aria-label="Inside" autoFocus />
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  test("expectTypeahead drives a prefix match and a repeated letter", async () => {
+    await act(async () => root.render(<Row />))
+    await expectTypeahead(host, [...host.querySelectorAll("button")], labels)
+  })
+
+  test("expectEscapeRestoresFocus checks a layer that closes on Escape", async () => {
+    await act(async () => root.render(<Layer />))
+    const open = host.querySelector("button")!
+    await expectEscapeRestoresFocus(open, () => open.click(), () => host.querySelector('[role="dialog"]'))
   })
 })
