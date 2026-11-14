@@ -2,7 +2,7 @@ const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visibl
 
 export const behaviorKeys = ['busy', 'clear', 'pulse', 'reveal', 'select', 'tip', 'toggle'];
 
-const emittedBehaviors = new Set(['busy', 'clear', 'pulse', 'reveal', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'clear', 'pulse', 'reveal', 'select', 'toggle']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];

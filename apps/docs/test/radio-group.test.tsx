@@ -9,7 +9,7 @@ import spec from "../../../components/radio-group.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { labelDescriptionClassName, labelRowClassName } from "@/registry/werewolf/ui/label"
+import { labelClassName, labelDescriptionClassName, labelRowClassName } from "@/registry/werewolf/ui/label"
 import {
   RadioGroup,
   RadioGroupItem,
@@ -145,6 +145,8 @@ describe("RadioGroup matches components/radio-group.spec.json", () => {
       root: new Set(radioGroupVariants({ orientation }).split(/\s+/)),
       item: itemClasses,
       hitArea: itemClasses,
+      indicator: itemClasses,
+      label: new Set(labelClassName.split(" ")),
       row: new Set(labelRowClassName.split(" ")),
       description: new Set(labelDescriptionClassName.split(" ")),
     }

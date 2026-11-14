@@ -117,6 +117,7 @@ async function nativeSpecs() {
 }
 
 function enumValues(spec, prop) {
+  if (spec.native?.deferred?.props?.includes(prop)) return [];
   const values = spec.props?.[prop]?.type === 'enum' ? spec.props[prop].values : [];
   const deferred = new Set(spec.native?.deferred?.[prop] ?? []);
   return values.filter((value) => !deferred.has(value));

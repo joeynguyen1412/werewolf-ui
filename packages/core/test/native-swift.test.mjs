@@ -40,6 +40,7 @@ const skeletonSpec = readJson('../../../components/skeleton.spec.json');
 const linkSpec = readJson('../../../components/link.spec.json');
 const textareaSpec = readJson('../../../components/textarea.spec.json');
 const checkboxSpec = readJson('../../../components/checkbox.spec.json');
+const radioGroupSpec = readJson('../../../components/radio-group.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -130,7 +131,8 @@ for (const [name, spec, typeName] of FIXTURES) {
         assert.match(lines[index - 1], /^\s*\/\/ werewolf:[a-z-]+=[\w-]+$/, `case without a marker: ${line.trim()}`);
       }
     }
-    for (const variant of Object.keys(spec.tokens.variants?.variant ?? {}).filter((value) => !spec.native?.deferred?.variant?.includes(value))) {
+    const variantDeferred = spec.native?.deferred?.props?.includes('variant');
+    for (const variant of Object.keys(variantDeferred ? {} : spec.tokens.variants?.variant ?? {}).filter((value) => !spec.native?.deferred?.variant?.includes(value))) {
       assert.ok(content.includes(`// werewolf:variant=${variant}`), `marker for variant ${variant}`);
     }
   });
@@ -719,6 +721,33 @@ struct CheckboxUsage: View {
 
 test('checkbox: the spec examples compile against the generated Checkbox', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, checkboxSpec, CHECKBOX_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const RADIO_GROUP_USAGE = `import SwiftUI
+
+struct RadioGroupUsage: View {
+    @State private var plan: String? = "pro"
+
+    var body: some View {
+        VStack {
+            WerewolfRadioGroup(value: plan, onValueChange: { plan = $0 }) {
+                WerewolfRadioGroupItem(value: "free", label: Text("Free"))
+                WerewolfRadioGroupItem(value: "pro", label: Text("Pro"), description: Text("Unlimited projects."))
+            }
+            WerewolfRadioGroup(defaultValue: "day", orientation: .horizontal) {
+                WerewolfRadioGroupItem(value: "day", label: Text("Day"))
+                WerewolfRadioGroupItem(value: "week", label: Text("Week"))
+                    .disabled(true)
+            }
+        }
+    }
+}
+`;
+
+test('radio group: the spec examples compile against the generated RadioGroup', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, radioGroupSpec, RADIO_GROUP_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

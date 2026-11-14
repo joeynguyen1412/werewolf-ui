@@ -40,7 +40,7 @@
   "padding-inline": { "role": "inset" },
   "ring-color": { "role": "focusRing" },
   "ring-offset-color": { "role": "focusRing", "native": "skip" },
-  "row-gap": { "role": "gap" },
+  "row-gap": { "role": "gap", "native": "skip" },
   "scale": { "role": "scale" },
   "scrollbar-color": { "role": "scrollbar", "native": "skip" },
   "stroke": { "role": "stroke" },

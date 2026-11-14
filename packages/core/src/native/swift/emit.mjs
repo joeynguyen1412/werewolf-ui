@@ -2,6 +2,7 @@ import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
+import { selectOf, splitSelect } from '../mapping/select.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
 const PROPERTIES = {
@@ -18,6 +19,7 @@ const PROPERTIES = {
   'font-size': 'CGFloat',
   'font-weight': 'Double',
   gap: 'CGFloat',
+  'column-gap': 'CGFloat',
   height: 'CGFloat',
   'line-height': 'CGFloat',
   'min-height': 'CGFloat',
@@ -78,6 +80,7 @@ function unsupported(message) {
 export function emitSwift(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitSwift needs a version string.');
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
+  if (selectOf(ir)) return emitSelect(ir, version);
   const model = buildModel(ir);
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -94,11 +97,175 @@ export function emitSwift(ir, { version } = {}) {
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
+function emitSelect(source, version) {
+  const { select, group, item } = splitSelect(source);
+  const groupModel = buildModel(group);
+  const itemModel = buildModel(item);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, groupModel);
+  emitSelectContext(writer, groupModel);
+  emitSelectGroupView(writer, groupModel, select);
+  emitRendering(writer, groupModel);
+  emitSelectItemView(writer, itemModel, select);
+  emitRendering(writer, itemModel);
+  emitToggleStyle(writer, itemModel);
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
+}
+
+function emitSelectContext(writer, model) {
+  const name = `${model.typeName}Selection`;
+  writer.block(`fileprivate struct ${name} {`, () => {
+    writer.line('let value: String?');
+    writer.line('let select: (String) -> Void');
+  });
+  writer.blank();
+  writer.block(`private struct ${model.typeName}Key: EnvironmentKey {`, () => {
+    writer.line(`static let defaultValue = ${name}(value: nil, select: { _ in })`);
+  });
+  writer.blank();
+  writer.block('private extension EnvironmentValues {', () => {
+    writer.block(`var ${selectEnvironment(model)}: ${name} {`, () => {
+      writer.line(`get { self[${model.typeName}Key.self] }`);
+      writer.line(`set { self[${model.typeName}Key.self] = newValue }`);
+    });
+  });
+  writer.blank();
+}
+
+function selectEnvironment(model) {
+  return `werewolf${pascal(model.ir.name.replace(/-item$/, ''))}`;
+}
+
+function selectSkips(model) {
+  const select = model.ir.behavior?.select;
+  if (!select) return [];
+  if (model.ir.selectRole === 'item') return [select.prop];
+  return [select.prop, select.event, select.default].filter(Boolean);
+}
+
+function emitSelectGroupView(writer, model, select) {
+  const skip = new Set(selectSkips(model));
+  const members = storedMembers(model).filter(member => !skip.has(member.name));
+  const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
+  const environment = selectEnvironment(model);
+  writer.block(`public struct ${model.typeName}<${generics.join(', ')}>: View {`, () => {
+    writer.line(`@State private var stored${pascal(select.prop)}: String?`);
+    writer.line(`private let ${select.prop}: String?`);
+    writer.line(`private let ${select.event}: ((String) -> Void)?`);
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    for (const slot of model.slots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
+    writer.blank();
+    const forms = [
+      { required: [`${select.prop}: String?`, `${select.event}: @escaping (String) -> Void`], seed: 'nil', controlled: true },
+      { required: [], leading: `${select.fallback ?? 'defaultValue'}: String? = nil`, seed: select.fallback ?? 'defaultValue', controlled: false },
+    ];
+    forms.forEach((form, index) => {
+      if (index > 0) writer.blank();
+      const params = [...form.required];
+      if (form.leading) params.push(form.leading);
+      for (const member of members) params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.initType ?? member.type} = ${member.default}`);
+      for (const slot of model.slots) params.push(`@ViewBuilder ${slot}: () -> ${pascal(slot)}Content`);
+      writer.block('public init(', () => {
+        params.forEach((param, position) => writer.line(`${param}${position < params.length - 1 ? ',' : ''}`));
+      }, ') {');
+      writer.indent(() => {
+        writer.line(`self.${select.prop} = ${form.controlled ? select.prop : 'nil'}`);
+        writer.line(`self.${select.event} = ${form.controlled ? select.event : 'nil'}`);
+        writer.line(`self._stored${pascal(select.prop)} = State(initialValue: ${form.seed})`);
+        for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
+        for (const slot of model.slots) writer.line(`self.${slot} = ${slot}()`);
+      });
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block(`private var resolved${pascal(select.prop)}: String? {`, () => {
+      writer.line(`if ${select.event} != nil { return ${select.prop} }`);
+      writer.line(`return stored${pascal(select.prop)}`);
+    });
+    writer.blank();
+    writer.block('private func select(_ picked: String) {', () => {
+      writer.line(`if let ${select.event} { ${select.event}(picked) }`);
+      writer.line(`else { stored${pascal(select.prop)} = picked }`);
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
+      writer.indent(() => {
+        writer.line(`.environment(\\.${environment}, ${model.typeName}Selection(value: resolved${pascal(select.prop)}, select: select))`);
+        writer.line('.accessibilityElement(children: .contain)');
+      });
+    });
+  });
+  writer.blank();
+}
+
+function emitSelectItemView(writer, model, select) {
+  const skip = new Set(selectSkips(model));
+  const members = storedMembers(model).filter(member => !skip.has(member.name) && member.name !== 'checked');
+  const slots = structureNodeSlots(model);
+  const environment = selectEnvironment(model);
+  writer.block(`public struct ${model.typeName}: View {`, () => {
+    writer.line(`@Environment(\\.${environment}) private var group`);
+    writer.line(`private let ${select.prop}: String`);
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    writer.blank();
+    nodeForms(slots).forEach((form, index) => {
+      if (index > 0) writer.blank();
+      const generics = form.generic.map(name => `${pascal(name)}: View`);
+      const header = generics.length ? `public init<${generics.join(', ')}>(` : 'public init(';
+      const params = [`${select.prop}: String`];
+      for (const name of form.generic) params.push(`${name}: ${pascal(name)}`);
+      const slotNames = new Set([...form.generic, ...form.plain]);
+      for (const member of members) {
+        if (slotNames.has(member.name)) continue;
+        params.push(`${member.name}: ${member.type} = ${member.default}`);
+      }
+      if (form.generic.length > 0) {
+        for (const name of form.plain) {
+          const member = members.find(item => item.name === name);
+          params.push(`${name}: ${member.type} = ${member.default}`);
+        }
+      }
+      writer.block(header, () => {
+        params.forEach((param, position) => writer.line(`${param}${position < params.length - 1 ? ',' : ''}`));
+      }, ') {');
+      writer.indent(() => {
+        writer.line(`self.${select.prop} = ${select.prop}`);
+        for (const member of members) {
+          if (form.generic.includes(member.name)) writer.line(`self.${member.name} = AnyView(${member.name})`);
+          else if (slotNames.has(member.name) && form.generic.length === 0) writer.line(`self.${member.name} = nil`);
+          else writer.line(`self.${member.name} = ${member.name}`);
+        }
+      });
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('private var checked: Bool {', () => writer.line(`group.${select.prop} == ${select.prop}`));
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      const args = renderingMembers(model).map(member => `${member.name}: ${member.name}`);
+      args.push(`onToggle: { group.select(${select.prop}) }`);
+      writer.line(`Toggle(isOn: Binding(get: { checked }, set: { _ in group.select(${select.prop}) })) {`);
+      writer.indent(() => writer.line(`${model.typeName}Rendering(${args.join(', ')})`));
+      writer.line('}');
+      writer.line(`.toggleStyle(${model.typeName}ToggleStyle())`);
+      writer.line('.accessibilityAddTraits(checked ? .isSelected : [])');
+      writer.line('.accessibilityValue(Text(checked ? "selected" : "not selected"))');
+    });
+  });
+  writer.blank();
+}
+
 function buildModel(ir) {
   for (const warning of behaviorWarnings(ir.behavior)) throw unsupported(`${ir.name}: ${warning}`);
   const prepared = withStateBooleans(ir, usedStates(ir));
   ir = prepared.ir;
-  const toggle = toggleOf(ir);
+  const toggle = ir.selectRole === 'item' ? { prop: 'checked', event: null, fallback: null, on: 'press' } : toggleOf(ir);
   const typeName = publicType(ir.name);
   const props = Object.entries(ir.props ?? {}).filter(([name]) => name !== 'disabled').sort(([left], [right]) => (left < right ? -1 : 1));
   const axes = Object.keys(ir.combinations[0] ?? {}).filter(key => key !== 'state' && key !== 'bindings').sort();
@@ -588,7 +755,7 @@ function emitButtonStyle(writer, model) {
 }
 
 function renderingMembers(model) {
-  const skip = new Set([model.toggle?.event, model.toggle?.fallback].filter(Boolean));
+  const skip = new Set([model.toggle?.event, model.toggle?.fallback, ...selectSkips(model)].filter(Boolean));
   return storedMembers(model).filter(member => member.state && !skip.has(member.name));
 }
 
@@ -730,7 +897,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     const lineHeight = has(model, part, 'line-height') ? `, lineHeight: ${value(part, 'line-height')}` : '';
     out.push(`.applying(${value(part, 'font-size')}) { $0.werewolfFont(${fontRole(model, part)}, size: $1, weight: ${weight}${lineHeight}) }`);
   }
-  if (has(model, part, 'color')) apply('color', '$0.foregroundStyle($1)');
+  if (has(model, part, 'color') && !(isShape && !has(model, part, 'background-color'))) apply('color', '$0.foregroundStyle($1)');
   if (textOnly) return out;
   if (part === 'addon') out.push('.frame(maxHeight: .infinity)');
   if (has(model, part, 'padding')) apply('padding', '$0.padding($1)');
@@ -923,7 +1090,8 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
       return;
     }
     case 'shape': {
-      const fill = part && has(model, part, 'background-color') ? `.fill(${value(part, 'background-color')} ?? .clear)` : '.fill(.clear)';
+      const fillProperty = part && has(model, part, 'background-color') ? 'background-color' : part && has(model, part, 'color') ? 'color' : null;
+      const fill = fillProperty ? `.fill(${value(part, fillProperty)} ?? .clear)` : '.fill(.clear)';
       writer.line(node.shape === 'circle' ? 'Circle()' : 'Rectangle()');
       writer.indent(() => {
         writer.line(fill);
@@ -1159,7 +1327,8 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   if (axis === 'horizontal') args.push(`alignment: ${VERTICAL[align]}`);
   if (axis === 'vertical') args.push(`alignment: ${HORIZONTAL[align]}`);
   if (axis === 'overlay') args.push(`alignment: ${offsetInside(node, model) ? '.leading' : '.center'}`);
-  if (axis !== 'overlay' && part && has(model, part, 'gap')) args.push(`spacing: ${value(part, 'gap')} ?? 0`);
+  const gapProperty = axis === 'horizontal' && part && has(model, part, 'column-gap') ? 'column-gap' : 'gap';
+  if (axis !== 'overlay' && part && has(model, part, gapProperty)) args.push(`spacing: ${value(part, gapProperty)} ?? 0`);
   const justify = node.justify;
   writer.block(`${stack}(${args.join(', ')}) {`, () => {
     if (axis !== 'overlay' && (justify === 'end')) writer.line('Spacer(minLength: 0)');

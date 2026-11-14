@@ -43,10 +43,10 @@ test('the spec schema has a select behavior and a second structure tree for the 
   assert.deepEqual(schema.properties.structure.properties.item, { $ref: '#/$defs/structureNode' });
 });
 
-test('behavior keys stay the closed vocabulary in the spec schema, and select is not emitted yet', () => {
+test('behavior keys stay the closed vocabulary in the spec schema, and select is emitted', () => {
   assert.deepEqual(behaviorKeys, Object.keys(schema.properties.behavior.properties).sort());
   assert.ok(behaviorKeys.includes('select'));
-  assert.deepEqual(behaviorWarnings({ select: {} }), ['select behavior is not emitted yet']);
+  assert.deepEqual(behaviorWarnings({ select: {} }), []);
 });
 
 test('a select spec with an option tree passes the completeness checks', () => {
