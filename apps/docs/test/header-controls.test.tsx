@@ -209,6 +209,8 @@ describe("SiteHeader markup", () => {
     const tag = out.match(/<header[^>]*>/)?.[0] ?? ""
     for (const c of ["sticky", "top-0", "z-sticky", "pt-safe-top", "pl-safe-left", "pr-safe-right"])
       expect(tag).toContain(c)
+    // An open mega menu goes above the page's sticky bars, which share the header's layer and come later.
+    expect(tag).toContain("has-[[data-slot=mega-nav-shell][data-open]]:z-overlay")
     // The page runs on under the header (Joey, 2026-10-27): no rule between them.
     expect(tag).not.toMatch(/\bborder-(b|border)\b/)
     expect(tag).not.toContain("material-thin")
