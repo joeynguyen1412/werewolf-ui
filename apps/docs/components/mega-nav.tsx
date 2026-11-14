@@ -11,6 +11,7 @@ import { GROUP_ICONS } from "@/lib/group-icons";
 import { parsePathname, writeLangCookie, type Lang } from "@/lib/i18n";
 import type { ComponentGroup, NavGroup } from "@/lib/nav";
 import { publicPath } from "@/lib/site-zone";
+import { Separator } from "@/registry/werewolf/ui/separator";
 import { LogoMark } from "./logo-mark";
 
 export type MegaNavComponentGroup = {
@@ -222,7 +223,7 @@ export function MegaNav({
             aria-label={home.label}
             className="relative flex size-element-md items-center justify-center rounded-element outline-hidden focus-visible:focus-ring"
           >
-            <LogoMark className="size-element-md" />
+            <LogoMark className="size-6" />
           </Link>
           {trigger("docs", docs.label)}
           {trigger("components", components.label)}
@@ -238,7 +239,7 @@ export function MegaNav({
           </a>
           {actions && (
             <>
-              <span aria-hidden className="mx-xs h-4 w-px bg-border" />
+              <Separator orientation="vertical" className="mx-xs h-4 self-center" />
               <div data-slot="mega-nav-actions" className="flex items-center gap-2xs">
                 {actions}
               </div>

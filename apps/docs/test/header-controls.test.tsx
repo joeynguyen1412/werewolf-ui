@@ -163,12 +163,17 @@ describe("SiteHeader markup", () => {
     expect(out).not.toContain('data-slot="site-header-fade"')
   })
 
-  test("search shows its label only from xl, so the row stays on one line", () => {
+  test("search is a ghost icon button at every width, set apart from the menu by a separator", () => {
     const out = header("en")
     const search = out.match(/<button[^>]*data-slot="header-search"[^>]*>/)?.[0] ?? ""
-    expect(search).toContain("xl:w-56")
+    expect(search).toContain('data-icon-only="true"')
+    expect(search).toContain('data-variant="ghost"')
     expect(search).toContain('aria-label="Search')
-    expect(out).toMatch(/<span class="hidden xl:inline">/)
+    expect(out).not.toMatch(/<span class="hidden xl:inline">/)
+    const bar = out.slice(out.indexOf('data-slot="mega-nav-bar"'), out.indexOf('role="region"'))
+    const separator = bar.search(/data-orientation="vertical"/)
+    expect(separator).toBeGreaterThan(bar.indexOf(">Pro<"))
+    expect(separator).toBeLessThan(bar.indexOf('data-slot="header-search"'))
   })
 })
 

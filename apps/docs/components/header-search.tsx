@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation"
 import { IconSearch } from "@tabler/icons-react"
 
 import { Button } from "@/registry/werewolf/ui/button"
-import { Kbd } from "@/registry/werewolf/ui/kbd"
 import type { Dictionary } from "@/lib/dictionaries"
 import { SearchPalette, type SearchPaletteGroup } from "@/components/search-palette"
 
@@ -35,18 +34,12 @@ export function HeaderSearch({ groups, labels }: { groups: SearchPaletteGroup[];
         data-slot="header-search"
         variant="ghost"
         size="md"
+        iconOnly
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
         aria-label={labels.title}
-        className="justify-between gap-sm font-regular text-text-secondary max-xl:size-element-md max-xl:justify-center max-xl:px-0 xl:w-56"
       >
-        <span className="flex min-w-0 items-center gap-sm">
-          <IconSearch size={16} aria-hidden />
-          <span className="hidden xl:inline">{labels.trigger}</span>
-        </span>
-        <Kbd size="sm" className="hidden xl:inline-flex">
-          ⌘K
-        </Kbd>
+        <IconSearch size={16} aria-hidden />
       </Button>
       <SearchPalette
         open={open}
