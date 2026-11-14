@@ -40,7 +40,7 @@ export function LibraryPage({
       >
         <p
           aria-hidden
-          className="min-w-0 flex-1 truncate text-heading-3 text-text-primary opacity-0 transition-opacity duration-fast ease-standard group-data-stuck/bar:opacity-100"
+          className="min-w-0 flex-1 truncate text-heading-3 text-text-primary opacity-0 transition-opacity duration-fast ease-standard md:group-data-stuck/bar:opacity-100"
         >
           {title}
         </p>

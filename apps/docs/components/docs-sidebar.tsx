@@ -68,8 +68,8 @@ export function DocsShell({
           className={`sticky top-[var(--site-header-height,8rem)] z-sticky flex h-element-lg items-center gap-sm pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] md:hidden ${article ? "bg-background-page" : "bg-background-sunken"}`}
         >
           <SidebarTrigger label={menuLabel} />
-          {article ? (
-            <DocsCrumb section={label} label={crumbLabel ?? label} />
+          {crumbLabel ? (
+            <DocsCrumb section={sheetTitle ?? label} label={crumbLabel} />
           ) : (
             <span className="text-sm font-medium text-text-secondary">{label}</span>
           )}
@@ -85,17 +85,17 @@ export function DocsShell({
           />
         </div>
         {article ? (
-          <div data-slot="docs-article" className="min-w-0 flex-1 pl-safe-left pr-safe-right max-md:isolate">
+          <div data-slot="docs-article" data-docs-content="" className="min-w-0 flex-1 pl-safe-left pr-safe-right max-md:isolate">
             <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
             <PanelCrop className="bg-background-page" />
           </div>
         ) : barePaths.includes(pathname) ? (
-          <div data-canvas="" className="min-w-0 flex-1 pl-safe-left pr-safe-right max-md:isolate md:pl-0">
+          <div data-canvas="" data-docs-content="" className="min-w-0 flex-1 pl-safe-left pr-safe-right max-md:isolate md:pl-0">
             <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
             <PanelCrop />
           </div>
         ) : (
-          <CanvasPanel belowBar className="min-w-0 flex-1 pl-safe-left pr-safe-right md:me-sm md:pl-0">
+          <CanvasPanel belowBar data-docs-content="" className="min-w-0 flex-1 pl-safe-left pr-safe-right md:me-sm md:pl-0">
             {copyPage ? (
               <DocsPageBar actions={copyPage}>
                 <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>

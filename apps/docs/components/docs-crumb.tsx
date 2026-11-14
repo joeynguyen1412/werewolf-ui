@@ -24,9 +24,7 @@ export function DocsCrumb({
 
   React.useEffect(() => {
     const bar = ref.current?.closest<HTMLElement>("[data-slot=docs-bar]");
-    const article = document.querySelector<HTMLElement>(
-      "[data-slot=docs-article]",
-    );
+    const article = document.querySelector<HTMLElement>("[data-docs-content]");
     if (!bar || !article) return;
     let frame = 0;
     const update = () => {
@@ -36,7 +34,8 @@ export function DocsCrumb({
         ? heading.getBoundingClientRect().bottom <=
           bar.getBoundingClientRect().bottom
         : false;
-      const next = covered ? (heading?.textContent?.trim() ?? "") : "";
+      const text = covered ? (heading?.textContent?.trim() ?? "") : "";
+      const next = text === section ? "" : text;
       setTitle((current) => (current === next ? current : next));
     };
     const schedule = () => {
@@ -57,7 +56,7 @@ export function DocsCrumb({
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [pathname]);
+  }, [pathname, section]);
 
   return (
     <Breadcrumb
