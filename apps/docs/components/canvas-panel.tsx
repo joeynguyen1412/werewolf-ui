@@ -49,12 +49,15 @@ export function CanvasPanel({
  * both, so no text shows through the glass. Render it inside the page's content, a panel or a list straight on the
  * canvas, and make that content its own stacking layer there (`max-md:isolate`), so nothing in it rises above the crop.
  */
-export function PanelCrop() {
+export function PanelCrop({ className }: { className?: string }) {
   return (
     <div
       aria-hidden
       data-slot="panel-crop"
-      className="pointer-events-none fixed inset-x-0 top-0 z-sticky h-[calc(var(--site-header-height,4rem)+var(--size-element-lg))] bg-background-sunken md:hidden"
+      className={cn(
+        "pointer-events-none fixed inset-x-0 top-0 z-sticky h-[calc(var(--site-header-height,4rem)+var(--size-element-lg))] bg-background-sunken md:hidden",
+        className,
+      )}
     />
   )
 }

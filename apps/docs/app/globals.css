@@ -109,6 +109,12 @@ body:has([data-canvas]) [data-slot="site-frame"] {
   border-color: transparent;
 }
 
+@media (width < 48rem) {
+  [data-slot="site-frame"] {
+    border-color: transparent;
+  }
+}
+
 body:has([data-canvas]) [data-slot="site-header-material"] {
   background-color: var(--color-background-sunken);
   -webkit-backdrop-filter: none;

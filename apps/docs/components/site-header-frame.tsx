@@ -7,14 +7,13 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { parsePathname } from "@/lib/i18n"
 import { publicPath } from "@/lib/site-zone"
 
-// A docs page and favorites keep the solid bar: their panel paints over content that scrolls past its edges.
-// Component pages scroll under the glass, the same as the component index.
+// Favorites keep the solid bar: its panel paints over content that scrolls past its edges.
 function scrollsUnderHeader(path: string) {
-  if (path === "/favorites" || path.startsWith("/docs")) return false
+  if (path === "/favorites") return false
   return true
 }
 
-export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
+export function SiteHeaderFrame({ children, center }: { children: React.ReactNode; center?: React.ReactNode }) {
   const header = React.useRef<HTMLElement>(null)
   const overlay = scrollsUnderHeader(parsePathname(publicPath(usePathname() ?? "/")).path)
   const [scrolled, setScrolled] = React.useState(false)
@@ -80,6 +79,14 @@ export function SiteHeaderFrame({ children }: { children: React.ReactNode }) {
       <div data-slot="site-header-content" className="relative">
         {children}
       </div>
+      {center && (
+        <div
+          data-slot="site-header-center"
+          className="pointer-events-none absolute inset-x-0 top-0 hidden justify-center pt-[calc(var(--spacing-sm)+var(--spacing-safe-top))] md:flex"
+        >
+          <div className="pointer-events-auto">{center}</div>
+        </div>
+      )}
     </header>
   )
 }

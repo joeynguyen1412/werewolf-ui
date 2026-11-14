@@ -13,6 +13,7 @@ export const en = {
     docsMenu: "Docs menu",
     mainNavigation: "Main",
     docsNavigation: "Docs",
+    breadcrumb: "Breadcrumb",
   },
   header: {
     docs: "Docs",

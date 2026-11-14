@@ -7,7 +7,8 @@ import { ScreenPair } from "@/components/screen-pairs"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
-import { OnThisPage } from "@/components/on-this-page"
+import { ArticleOutline } from "@/components/article-outline"
+import { CopyPageButton } from "@/components/copy-page-button"
 import { getDictionary } from "@/lib/dictionaries"
 import type { Block, DemoId, Doc, DocSection } from "@/lib/docs/types"
 import { localePath, type Lang } from "@/lib/i18n"
@@ -199,7 +200,7 @@ function SectionView({ section, level, ctx }: { section: DocSection; level: 2 | 
   const Heading = `h${level}` as "h2" | "h3" | "h4"
   const headingClass =
     level === 2
-      ? "text-heading-3"
+      ? "text-heading-1"
       : level === 3
         ? "text-body font-medium text-text-primary"
         : "text-sm font-medium text-text-primary"
@@ -223,33 +224,40 @@ function SectionView({ section, level, ctx }: { section: DocSection; level: 2 | 
   )
 }
 
-/** A docs page: title, intro, sections, and from xl the outline on the right. Text is capped at 720px. */
 export function DocView({ doc, lang, tokenNames }: { doc: Doc; lang: Lang; tokenNames: ReadonlySet<string> }) {
   const ctx = { lang, tokenNames }
+  const dict = getDictionary(lang)
   const outline = doc.sections.map((s) => ({
     id: s.id,
     title: s.title,
     children: s.sections?.map((c) => ({ id: c.id, title: c.title })),
   }))
   return (
-    <div className="mx-auto flex max-w-6xl gap-2xl px-md py-2xl md:px-xl">
-      <main className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-3xl">
-        <header className="flex flex-col gap-md">
-          <h1 className="font-display text-heading-1">{doc.title}</h1>
-          <p className="text-body text-text-secondary">
-            <Inline text={doc.intro} {...ctx} />
-          </p>
-        </header>
-        {doc.sections.map((section) => (
-          <SectionView key={section.id} section={section} level={2} ctx={ctx} />
-        ))}
-        {doc.outro && (
-          <p className="text-sm text-text-secondary">
-            <Inline text={doc.outro} {...ctx} />
-          </p>
-        )}
-      </main>
-      <OnThisPage sections={outline} label={getDictionary(lang).nav.onThisPage} />
+    <div className="mx-auto flex max-w-6xl flex-col px-md pb-5xl md:px-xl">
+      <header className="flex flex-col gap-lg pt-3xl pb-3xl md:pt-5xl md:pb-4xl">
+        <h1 className="font-display text-display-1">{doc.title}</h1>
+        <p className="max-w-[640px] text-body text-text-secondary">
+          <Inline text={doc.intro} {...ctx} />
+        </p>
+        <div>
+          <CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />
+        </div>
+      </header>
+      <div className="flex gap-3xl">
+        <aside className="sticky top-[calc(var(--site-header-height,8rem)+var(--spacing-xl))] hidden max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-3xl))] w-56 shrink-0 self-start overflow-y-auto lg:block">
+          <ArticleOutline sections={outline} label={dict.nav.onThisPage} />
+        </aside>
+        <main className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-4xl lg:ms-auto">
+          {doc.sections.map((section) => (
+            <SectionView key={section.id} section={section} level={2} ctx={ctx} />
+          ))}
+          {doc.outro && (
+            <p className="text-sm text-text-secondary">
+              <Inline text={doc.outro} {...ctx} />
+            </p>
+          )}
+        </main>
+      </div>
     </div>
   )
 }

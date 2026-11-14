@@ -23,6 +23,7 @@ export default async function ComponentsLayout({ children, params }: { children:
       footer={<PrefsRow lang={lang} dict={dict} />}
       overview={{ title: dict.library.allComponents, href: index, icon: <IconLayoutGrid size={20} aria-hidden /> }}
       barePaths={[index]}
+      crumbLabel={dict.site.breadcrumb}
     >
       {children}
     </DocsShell>

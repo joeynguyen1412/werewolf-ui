@@ -2,16 +2,18 @@ import type * as React from "react"
 import Link from "next/link"
 
 import { Button } from "@/registry/werewolf/ui/button"
-import { getDictionary } from "@/lib/dictionaries"
-import { localePath, type Lang } from "@/lib/i18n"
+import { format, getDictionary } from "@/lib/dictionaries"
+import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { AccountSlot } from "./account-slot"
 import { HeaderSearch } from "./header-search"
 import { LogoMark } from "./logo-mark"
 import { MobileMenu } from "./mobile-menu"
-import { PresaleBar } from "./presale-bar"
+import { BreakpointSlot } from "./breakpoint-slot"
 import type { SearchPaletteGroup } from "./search-palette"
 import { SiteHeaderFrame } from "./site-header-frame"
-import { SiteNav } from "./site-nav"
+import { MegaNav } from "./mega-nav"
+import { groupSlug } from "@/lib/group-icons"
+import { COMPONENT_GROUPS, componentHref, componentsIn, navFor } from "@/lib/nav"
 
 export type SiteHeaderProps = {
   lang: Lang
@@ -23,35 +25,65 @@ export type SiteHeaderProps = {
 
 export function SiteHeader({ lang, searchGroups, proAccounts = false, account, cta }: SiteHeaderProps) {
   const dict = getDictionary(lang)
+  const componentsIndex = localePath(lang, "/components")
+  const actions = (
+    <>
+      <HeaderSearch groups={searchGroups} labels={dict.search} />
+      {account === undefined ? <AccountSlot lang={lang} enabled={proAccounts} dict={dict.account} /> : account}
+      {cta === undefined ? (
+        <Button asChild size="md" variant="glossy" className="hidden sm:inline-flex">
+          <Link href={localePath(lang, "/docs/installation")}>{dict.header.getStarted}</Link>
+        </Button>
+      ) : (
+        cta
+      )}
+    </>
+  )
+  const nav = (
+    <MegaNav
+      lang={lang}
+      label={dict.site.mainNavigation}
+      home={{ href: localePath(lang, "/"), label: dict.site.name }}
+      docs={{ label: dict.header.docs, groups: navFor(lang, dict) }}
+      components={{
+        label: dict.header.components,
+        all: { label: dict.library.allComponents, href: componentsIndex },
+        groups: COMPONENT_GROUPS.map((group) => {
+          const items = componentsIn(group)
+          return {
+            group,
+            label: dict.groups[group],
+            count: format(dict.library.groupCount, { count: items.length }),
+            href: `${componentsIndex}#group-${groupSlug(group)}`,
+            items: items.slice(0, MEGA_NAV_GROUP_ITEMS).map((c) => ({ title: c.title, href: componentHref(c.name, lang) })),
+          }
+        }),
+      }}
+      pro={{ label: dict.header.pro, href: proPath(lang) }}
+      actions={<BreakpointSlot at="md-up">{actions}</BreakpointSlot>}
+    />
+  )
   return (
-    <SiteHeaderFrame>
-      <PresaleBar lang={lang} dict={dict.presale} />
+    <SiteHeaderFrame center={nav}>
       <div
         data-slot="site-header-row"
-        className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-md gap-y-sm px-md py-sm md:grid md:grid-cols-[minmax(min-content,1fr)_auto_minmax(max-content,1fr)] md:flex-nowrap md:px-xl"
+        className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-md gap-y-sm px-md py-sm"
       >
         <MobileMenu lang={lang} dict={dict} />
         <Link
           href={localePath(lang, "/")}
           // 32px tall: the ::before reaches size-target-min on touch (44px), like Button.
-          className="relative flex items-center gap-sm justify-self-start rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2"
+          className="relative flex items-center gap-sm justify-self-start md:hidden rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2"
         >
           <LogoMark className="size-8" />
           {dict.site.name}
         </Link>
-        <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} className="hidden md:block" />
-        <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-sm md:flex-nowrap md:justify-self-end">
-          <HeaderSearch groups={searchGroups} labels={dict.search} />
-          {account === undefined ? <AccountSlot lang={lang} enabled={proAccounts} dict={dict.account} /> : account}
-          {cta === undefined ? (
-            <Button asChild size="md" variant="glossy" className="hidden sm:inline-flex">
-              <Link href={localePath(lang, "/docs/installation")}>{dict.header.getStarted}</Link>
-            </Button>
-          ) : (
-            cta
-          )}
+        <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-sm md:hidden">
+          <BreakpointSlot at="below-md">{actions}</BreakpointSlot>
         </div>
       </div>
     </SiteHeaderFrame>
   )
 }
+
+const MEGA_NAV_GROUP_ITEMS = 4
