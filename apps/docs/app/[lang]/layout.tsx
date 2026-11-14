@@ -16,6 +16,7 @@ import { proZoneEnabled } from "@/lib/site-zone"
 import { searchGroups } from "@/lib/search-groups"
 import { prefsScript } from "@/lib/site-prefs"
 import { SITE_URL } from "@/lib/site-url.mjs"
+import { fetchZoneMenu } from "@/lib/zone-menu"
 import "../globals.css"
 
 // `variable`, not `className`: the font-family-* tokens already name Geist and JetBrains Mono, and next/font
@@ -54,6 +55,7 @@ export default async function RootLayout({
   if (!isLang(lang)) notFound()
   const dict = getDictionary(lang)
   const proZone = proZoneEnabled()
+  const proMenu = await fetchZoneMenu(lang)
   return (
     <html lang={lang} suppressHydrationWarning className={`${geist.variable} ${mono.variable} ${display.variable}`}>
       <head>
@@ -78,6 +80,7 @@ export default async function RootLayout({
               lang={lang}
               searchGroups={searchGroups(lang, dict)}
               proAccounts={proZone}
+              proMenu={proMenu}
             />
             {/* Pages render their own <main>; this wrapper is only the skip-link target. */}
             <div id="content" tabIndex={-1} className="flex-1 outline-hidden">

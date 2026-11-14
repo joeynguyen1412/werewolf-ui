@@ -2202,6 +2202,14 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Small generic changes: a shape node with a `color` binding and no `background-color` fills with that color (the dot of the picked option takes the on-accent icon color, as on web); the SwiftUI and Compose emitters take `column-gap` as the gap of a horizontal box; a nullable gap is guarded with `?: 0.dp` on Compose.
 - Status is `stable` for both platforms, as for Checkbox. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it). The Swift usage test and `native-gate` cover it where the toolchains exist.
 
+## 2026-11-14: rail menus for Components and Pro (Joey asked; pending review)
+
+- Components and Pro open a panel in two columns. The first column holds the big folders (the eight component groups; the Pro kinds Screens, Blocks and Effects) in `text-lg`, with no counts. Hovering or focusing a folder shows its items in the second column, in up to three columns of ten lines (the folder's group names count as lines); past 30 lines the folder's "All" link takes over. Every pane stays in the markup, `hidden` while it is not shown. Up and Down move between folders, Right enters the list. Docs keeps its four-column grid.
+- The panel keeps one height for every folder (`min-h-72`) so the capsule does not jump while the pointer moves down the first column.
+- Pro has the same panel on this site. The list comes from the Pro zone's public `/pro/menu.json` (titles and links only, in both languages), read on the server with a one hour cache and checked strictly (only `/pro/...` paths, bounded sizes). This repository still holds no Pro list. Without `WEREWOLF_PRO_ORIGIN`, or when the file cannot be read, "Pro" stays a plain link.
+- Get Pro sits at the bottom right of the Pro panel and links to `/pricing`, which goes to the Pro zone when it is connected. The bar keeps one call to action in both headers, Get started (Vietnamese: Bắt đầu; this replaces Cài vào dự án from 2026-10-08, the Installation page stays Cài đặt in the sidebar). The phone menu is unchanged.
+- This site cannot hide Get Pro for license holders (the zone does it with `data-pro-access`; the docs only keep a localStorage hint).
+
 ## 2026-11-14: native Progress needs a meter kind, a progress behavior and a percent text (asks Joey)
 
 - Progress is a bar, a ring or a half ring that fills to value out of max, with a quiet "40%" and a pulse when the amount is unknown. The closed vocabularies cannot say it. A binding value is a token or an expression over tokens, so no node can be "as long as the share that is done"; no shape draws an arc; no text can be a number written as a percentage; and nothing tells the platform that the control is a progress meter with a value.

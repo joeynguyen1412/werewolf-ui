@@ -70,8 +70,8 @@ describe("dictionaries", () => {
     expect(() => format("{count} components", {})).toThrow(/count/)
   })
 
-  test("the button is Cài vào dự án, the sidebar page is Cài đặt", () => {
-    expect(vi.header.getStarted).toBe("Cài vào dự án")
+  test("the button is Bắt đầu, the sidebar page is Cài đặt", () => {
+    expect(vi.header.getStarted).toBe("Bắt đầu")
     expect(vi.nav.installation).toBe("Cài đặt")
     expect(getDictionary("vi")).toBe(vi)
   })

@@ -20,6 +20,7 @@ export const en = {
     components: "Components",
     features: "Features",
     pro: "Pro",
+    getPro: "Get Pro",
     soon: "Soon",
     getStarted: "Get started",
     mode: "Mode",
