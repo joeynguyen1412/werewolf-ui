@@ -2163,3 +2163,11 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Exception to the no-references rule, for this page only: `apps/docs/test/no-references.test.ts` exempts exactly two files, `apps/docs/lib/docs/references.ts` and its test `apps/docs/test/references-page.test.ts`. Every other file keeps the rule, and nothing may be described there as a source of inspiration or an API copy; the page says what is imported or copied as data and what Werewolf replaces.
 - Rows are factual only: a project is listed when the repo imports it, copies data from it or follows its schema or specification. Licenses and repository URLs come from each package's published metadata (checked 2026-11-14). The page lists no prices and no dates.
 - Open: Joey to confirm the four named sources and that the exemption is acceptable.
+
+## 2026-11-14: References page adds the behaviors source (requested by the repository owner; pending review)
+
+- The References page now has five rows in its first table, not four: the owner named a project whose idea is reusable behaviors (roving focus, typeahead, selection, resizing) and an agent-readable page. It is listed with its repository, its site and what Werewolf writes itself. Werewolf has no dependency on it; the shared keyboard behaviors from #389 are our own code.
+- The page also gains an architecture row for the shared behaviors module and its keyboard test helpers.
+- The earlier line in this log that says the page names four sources is out of date; the table in the page is the current list.
+- Open: the license of that project was not read (its repository could not be opened from the session's network), so its license cell says "See repository". Joey to fill it in before this ships.
+- Note: the registry model row (`components.json` and `registry.json` schemas) was added by the agent because both files point at that schema; Joey to keep or drop it.

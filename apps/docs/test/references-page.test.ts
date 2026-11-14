@@ -8,11 +8,15 @@ const tables = (lang: "en" | "vi") =>
   referencesDoc(lang).sections.flatMap((s) => s.blocks.filter((b): b is Extract<Block, { type: "table" }> => b.type === "table"))
 
 describe("References page", () => {
-  test("names the four sources the design follows, each with its repository link", () => {
+  test("names the sources the design follows, each with its repository link", () => {
     const md = docToMarkdown(referencesDoc("en"))
-    for (const repo of ["shadcn-ui/ui", "shadcn-ui/cn", "radix-ui/primitives", "tabler/tabler-icons"]) {
+    for (const repo of ["shadcn-ui/ui", "shadcn-ui/cn", "radix-ui/primitives", "vercel-labs/ui", "tabler/tabler-icons"]) {
       expect(md).toContain(`[${repo}](https://github.com/${repo})`)
     }
+  })
+
+  test("links UI SDK to its site as well as its repository", () => {
+    for (const lang of locales) expect(docToMarkdown(referencesDoc(lang))).toContain("[ui-sdk.dev](https://ui-sdk.dev)")
   })
 
   test.each(locales)("%s: every table row fills every column and has a link", (lang) => {

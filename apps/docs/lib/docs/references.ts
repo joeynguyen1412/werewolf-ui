@@ -42,6 +42,15 @@ const DIRECT: Source[] = [
     },
   },
   {
+    name: "UI SDK",
+    repo: "vercel-labs/ui",
+    license: "See repository",
+    used: {
+      en: "The idea of behaviors as the unit of reuse: keyboard navigation, roving focus, typeahead, selection and resizing written once and shared, and a page that agents can read and operate without screenshots. Werewolf writes its own (`registry/werewolf/lib/behaviors.ts`) and has no dependency on it; Toolbar, Tree and a virtualized list are on the backlog and the agent bridge is a proposal. Site: [ui-sdk.dev](https://ui-sdk.dev).",
+      vi: "Ý tưởng coi behavior là đơn vị tái sử dụng: điều hướng bàn phím, roving focus, typeahead, chọn và đổi kích thước được viết một lần rồi dùng chung, cùng một trang mà agent có thể đọc và thao tác không cần ảnh chụp màn hình. Werewolf tự viết phần của mình (`registry/werewolf/lib/behaviors.ts`) và không phụ thuộc vào nó; Toolbar, Tree và virtualized list nằm trong backlog, còn agent bridge mới là đề xuất. Site: [ui-sdk.dev](https://ui-sdk.dev).",
+    },
+  },
+  {
     name: "Tabler Icons",
     repo: "tabler/tabler-icons",
     license: "MIT",
@@ -331,6 +340,14 @@ const PARTS: Part[] = [
     },
   },
   {
+    name: "Shared behaviors",
+    where: "`registry/werewolf/lib/behaviors.ts`, `apps/docs/test/helpers/keyboard.ts`",
+    what: {
+      en: "One tested set of keyboard behaviors (`moveIndex`, `moveGridIndex`, `stepValue`, `useRovingFocus`, `useListNavigation`, `useTypeahead`) used by Command, Combobox, TimePicker, the RichTextEditor toolbar, EmojiPicker, Carousel, SortableList and ResizablePanels, with test helpers for roving focus, list navigation, typeahead and Escape. It is one registry item with no npm dependency.",
+      vi: "Một bộ behavior bàn phím đã được test (`moveIndex`, `moveGridIndex`, `stepValue`, `useRovingFocus`, `useListNavigation`, `useTypeahead`), dùng chung cho Command, Combobox, TimePicker, toolbar của RichTextEditor, EmojiPicker, Carousel, SortableList và ResizablePanels, kèm test helper cho roving focus, điều hướng danh sách, typeahead và Escape. Đây là một registry item, không có dependency npm.",
+    },
+  },
+  {
     name: "Registry",
     where: "`registry.json`, `registry/werewolf/`, `components.json`",
     what: {
@@ -444,7 +461,7 @@ const copy: Translated<Copy> = {
       "Everything here is something this repository imports, copies data from or follows. Each project keeps its own license and authors; Werewolf copies none of their design and links to every repository so you can read the source.",
     direct: {
       title: "What Werewolf follows most closely",
-      text: "Four projects shape how Werewolf is delivered and built. For each one, the table says what is kept and what Werewolf replaces.",
+      text: "These projects shape how Werewolf is delivered and built. For each one, the table says what Werewolf takes and what it writes itself.",
       head: ["Project", "Repository", "License", "What Werewolf takes"],
     },
     standards: {
@@ -478,7 +495,7 @@ const copy: Translated<Copy> = {
       "Mọi mục ở đây là thứ repo này import, chép dữ liệu từ đó hoặc làm theo. Mỗi dự án giữ giấy phép và tác giả của nó; Werewolf không chép thiết kế của họ và dẫn link tới từng repo để bạn đọc mã nguồn.",
     direct: {
       title: "Những gì Werewolf bám sát nhất",
-      text: "Bốn dự án định hình cách Werewolf được phân phối và xây dựng. Với mỗi dự án, bảng cho biết phần giữ lại và phần Werewolf thay bằng của mình.",
+      text: "Các dự án này định hình cách Werewolf được phân phối và xây dựng. Với mỗi dự án, bảng cho biết Werewolf lấy gì và tự viết phần nào.",
       head: ["Dự án", "Repo", "Giấy phép", "Werewolf lấy gì"],
     },
     standards: {
