@@ -18,6 +18,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
 
   checkStructure(context);
   checkSelect(context);
+  checkProgress(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
   checkEnumValues(context, groups);
   checkParts(context, groups);
@@ -35,6 +36,27 @@ function tokenNames(tokens) {
 
 function checkStructure({ spec }) {
   if (!spec.structure?.root) fail(spec, 'structure', 'a native-ready spec needs a structure with a root node.', 'structure');
+}
+
+function usesProgress(node) {
+  if (!node) return false;
+  if (node.kind === 'meter' || node.percent === true) return true;
+  return (node.children ?? []).some(usesProgress);
+}
+
+function checkProgress({ spec }) {
+  const progress = spec.behavior?.progress;
+  if (!progress) {
+    if (usesProgress(spec.structure?.root) || usesProgress(spec.structure?.item)) {
+      fail(spec, 'progress', 'a meter or a percent text needs the progress behavior.', 'behavior.progress');
+    }
+    return;
+  }
+  for (const key of ['value', 'max']) {
+    if (spec.props?.[progress[key]]?.type !== 'number') {
+      fail(spec, 'progress', `behavior.progress.${key} names ${progress[key]}, which is not a number prop.`, `behavior.progress.${key}`);
+    }
+  }
 }
 
 function checkSelect({ spec }) {
@@ -64,6 +86,7 @@ function structureParts(spec) {
   if (!root.part) parts.add('root');
   const visit = (node) => {
     if (node.part) parts.add(node.part);
+    if (node.kind === 'meter' && node.indicator) parts.add(node.indicator);
     for (const child of node.children ?? []) visit(child);
   };
   visit(root);
