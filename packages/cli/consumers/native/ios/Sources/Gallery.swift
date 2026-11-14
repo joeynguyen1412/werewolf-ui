@@ -43,6 +43,7 @@ private struct GalleryPage: View {
             RadioGroupGallery()
             ProgressGallery()
             AvatarGallery()
+            ToggleGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -530,6 +531,36 @@ private struct AvatarGallery: View {
                     Text("MK")
                 }
             }
+        }
+    }
+}
+
+// werewolf:gallery=toggle
+private struct ToggleGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var bold = false
+    private let variants: [WerewolfToggleVariant] = [
+        WerewolfToggleVariant.default,
+        WerewolfToggleVariant.outline,
+    ]
+    private let sizes: [WerewolfToggleSize] = [
+        WerewolfToggleSize.sm,
+        WerewolfToggleSize.md,
+        WerewolfToggleSize.lg,
+        WerewolfToggleSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Toggle")
+            ForEach(variants, id: \.self) { variant in
+                HStack(spacing: theme.spacingSm) {
+                    ForEach(sizes, id: \.self) { size in
+                        WerewolfToggle(defaultPressed: size == .md, label: Text("Bold"), size: size, variant: variant)
+                    }
+                }
+            }
+            WerewolfToggle(pressed: bold, onPressedChange: { bold = $0 }, label: Image(systemName: "bold"), accessibilityLabel: "Bold", iconOnly: true)
         }
     }
 }

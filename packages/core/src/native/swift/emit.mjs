@@ -267,6 +267,7 @@ function buildModel(ir) {
   const prepared = withStateBooleans(ir, usedStates(ir));
   ir = prepared.ir;
   const toggle = ir.selectRole === 'item' ? { prop: 'checked', event: null, fallback: null, on: 'press' } : toggleOf(ir);
+  const toggleAtom = toggle ? onAtom(toggle, usedStates(ir)) : null;
   const typeName = publicType(ir.name);
   const props = Object.entries(ir.props ?? {}).filter(([name]) => name !== 'disabled').sort(([left], [right]) => (left < right ? -1 : 1));
   const axes = Object.keys(ir.combinations[0] ?? {}).filter(key => key !== 'state' && key !== 'bindings').sort();
@@ -288,6 +289,7 @@ function buildModel(ir) {
     multilineField: hasMultiline(ir.structure.root),
     addons: hasAddon(ir.structure.root),
     toggle,
+    toggleAtom,
     progress: ir.behavior?.progress ?? null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     icons: hasKind(ir.structure.root, 'icon'),
@@ -761,7 +763,7 @@ function emitButtonStyle(writer, model) {
 }
 
 function renderingMembers(model) {
-  const skip = new Set([model.toggle?.event, model.toggle?.fallback, ...selectSkips(model)].filter(Boolean));
+  const skip = new Set([model.toggle?.event, model.toggle?.fallback, ...(model.toggle && toggleAlias(model) ? [model.toggle.prop] : []), ...selectSkips(model)].filter(Boolean));
   return storedMembers(model).filter(member => member.state && !skip.has(member.name));
 }
 
@@ -818,7 +820,7 @@ function stateKeyMembers(model) {
   if (model.states.has('hover')) keys.push('isHovered');
   if (model.states.has('focus-visible')) keys.push('isFocused');
   if (model.states.has('disabled')) keys.push('isEnabled');
-  if (model.toggle) keys.push(model.toggle.prop);
+  if (model.toggle) keys.push(model.toggleAtom);
   for (const name of model.extraBooleans ?? []) {
     if (!keys.includes(name)) keys.push(name);
   }
@@ -1468,8 +1470,18 @@ function structureNodeSlots(model) {
   return names;
 }
 
+function onAtom(toggle, states) {
+  if (states.has('checked') || toggle.prop === 'checked') return 'checked';
+  if (states.has('selected')) return 'selected';
+  return toggle.prop;
+}
+
+function toggleAlias(model) {
+  return model.toggle && model.toggleAtom !== model.toggle.prop ? model.toggleAtom : null;
+}
+
 function toggleMembers(model) {
-  const skip = new Set([model.toggle.event, model.toggle.fallback].filter(Boolean));
+  const skip = new Set([model.toggle.event, model.toggle.fallback, toggleAlias(model)].filter(Boolean));
   return storedMembers(model).filter(member => !skip.has(member.name));
 }
 
@@ -1500,7 +1512,7 @@ function emitToggleView(writer, model) {
     const modes = [
       { id: 'binding', required: ['isOn: Binding<Bool>'] },
       { id: 'controlled', required: [`${prop}: Bool`, `${event}: @escaping (Bool) -> Void`] },
-      { id: 'uncontrolled', required: [], leadingDefault: 'defaultChecked: Bool = false' },
+      { id: 'uncontrolled', required: [], leadingDefault: `${model.toggle.fallback ?? 'defaultChecked'}: Bool = false` },
     ];
     let first = true;
     for (const mode of modes) {
@@ -1539,7 +1551,7 @@ function emitToggleView(writer, model) {
     writer.block('public var body: some View {', () => {
       const args = [];
       for (const member of renderingMembers(model)) {
-        if (member.name === prop) args.push(model.triState ? `${member.name}: resolvedChecked && !resolvedIndeterminate` : `${member.name}: resolvedChecked`);
+        if (member.name === prop || member.name === toggleAlias(model)) args.push(model.triState ? `${member.name}: resolvedChecked && !resolvedIndeterminate` : `${member.name}: resolvedChecked`);
         else if (model.triState && member.name === 'indeterminate') args.push('indeterminate: resolvedIndeterminate');
         else args.push(`${member.name}: ${member.name}`);
       }
@@ -1567,7 +1579,8 @@ function emitToggleInit(writer, model, members, mode, form, defaultFirst = false
   const generics = form.generic.map(name => `${pascal(name)}: View`);
   const header = generics.length ? `public init<${generics.join(', ')}>(` : 'public init(';
   const params = [...mode.required];
-  if (defaultFirst) params.push('defaultChecked: Bool');
+  const fallback = model.toggle.fallback ?? 'defaultChecked';
+  if (defaultFirst) params.push(`${fallback}: Bool`);
   for (const name of form.generic) params.push(`${name}: ${pascal(name)}`);
   if (!defaultFirst && mode.leadingDefault) params.push(mode.leadingDefault);
   const slotNames = new Set([...form.generic, ...form.plain]);
@@ -1588,7 +1601,7 @@ function emitToggleInit(writer, model, members, mode, form, defaultFirst = false
     writer.line(`self.isOn = ${mode.id === 'binding' ? 'isOn' : 'nil'}`);
     writer.line(`self.${prop} = ${mode.id === 'controlled' ? prop : 'false'}`);
     writer.line(`self.${model.toggle.event} = ${mode.id === 'controlled' ? model.toggle.event : 'nil'}`);
-    writer.line(`self._storedChecked = State(initialValue: ${mode.id === 'uncontrolled' ? 'defaultChecked' : 'false'})`);
+    writer.line(`self._storedChecked = State(initialValue: ${mode.id === 'uncontrolled' ? fallback : 'false'})`);
     if (model.triState) writer.line('self._storedIndeterminate = State(initialValue: indeterminate)');
     for (const member of members) {
       if (member.name === prop) continue;

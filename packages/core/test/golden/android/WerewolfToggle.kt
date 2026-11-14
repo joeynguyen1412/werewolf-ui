@@ -1,0 +1,395 @@
+// Generated file, must not be edited by hand. Source: components/toggle.spec.json (werewolf-ui 0.0.0-test).
+package dev.werewolfui
+
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.rememberReduceMotion
+import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfFocusRing
+import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfOverlay
+import dev.werewolfui.tokens.WerewolfEasing
+
+enum class WerewolfToggleSize {
+    Sm,
+    Md,
+    Lg,
+    Xl,
+}
+
+enum class WerewolfToggleVariant {
+    Default,
+    Outline,
+}
+
+@Composable
+fun WerewolfToggle(
+    pressed: Boolean,
+    onPressedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    accessibilityLabel: String = "",
+    enabled: Boolean = true,
+    iconOnly: Boolean = false,
+    size: WerewolfToggleSize = WerewolfToggleSize.Md,
+    variant: WerewolfToggleVariant = WerewolfToggleVariant.Default,
+    icon: (@Composable () -> Unit)? = null,
+    label: (@Composable () -> Unit)? = null,
+) {
+    val t = LocalWerewolf.current
+    val selected = pressed
+    val reduced = rememberReduceMotion()
+    val interactionSource = remember { MutableInteractionSource() }
+    val pressedNow by interactionSource.collectIsPressedAsState()
+    val hovered by interactionSource.collectIsHoveredAsState()
+    val focusVisible by interactionSource.collectIsFocusedAsState()
+    // werewolf:property=root.background-color
+    val rootBackgroundColor: Color? = when (variant) {
+        // werewolf:variant=default
+        WerewolfToggleVariant.Default -> run {
+            // werewolf:state=selected+disabled
+            if (selected && !enabled) {
+                return@run t.colorBackgroundDisabled
+            }
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run t.colorBackgroundDisabled
+            }
+            // werewolf:state=selected
+            if (selected) {
+                return@run t.colorAccentMuted
+            }
+            // werewolf:state=default
+            null
+        }
+        // werewolf:variant=outline
+        WerewolfToggleVariant.Outline -> run {
+            // werewolf:state=selected+disabled
+            if (selected && !enabled) {
+                return@run t.colorBackgroundDisabled
+            }
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run t.colorBackgroundDisabled
+            }
+            // werewolf:state=selected
+            if (selected) {
+                return@run t.colorAccentMuted
+            }
+            // werewolf:state=default
+            t.colorBackgroundSurface
+        }
+    }
+    // werewolf:property=root.border-color
+    val rootBorderColor: Color? = when (variant) {
+        // werewolf:variant=default
+        WerewolfToggleVariant.Default -> null
+        // werewolf:variant=outline
+        WerewolfToggleVariant.Outline -> t.colorBorder
+    }
+    // werewolf:property=root.border-radius
+    val rootBorderRadius = t.radiusElement
+    // werewolf:property=root.border-width
+    val rootBorderWidth = t.borderWidth
+    // werewolf:property=root.color
+    val rootColor: Color = run {
+        // werewolf:state=selected+disabled
+        if (selected && !enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=selected
+        if (selected) {
+            return@run t.colorTextOnMuted
+        }
+        // werewolf:state=default
+        t.colorTextPrimary
+    }
+    // werewolf:property=root.font-family
+    val rootFontFamily = t.fontFamilySans
+    // werewolf:property=root.font-size
+    val rootFontSize: TextUnit = when (size) {
+        // werewolf:size=sm
+        WerewolfToggleSize.Sm -> t.fontSizeSm
+        // werewolf:size=md
+        WerewolfToggleSize.Md -> t.fontSizeSm
+        // werewolf:size=lg
+        WerewolfToggleSize.Lg -> t.fontSizeSm
+        // werewolf:size=xl
+        WerewolfToggleSize.Xl -> t.fontSizeMd
+    }
+    // werewolf:property=root.font-weight
+    val rootFontWeight = t.fontWeightMedium
+    // werewolf:property=root.gap
+    val rootGap: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfToggleSize.Sm -> t.spacingXs
+        // werewolf:size=md
+        WerewolfToggleSize.Md -> t.spacingSm
+        // werewolf:size=lg
+        WerewolfToggleSize.Lg -> t.spacingSm
+        // werewolf:size=xl
+        WerewolfToggleSize.Xl -> t.spacingSm
+    }
+    // werewolf:property=root.height
+    val rootHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfToggleSize.Sm -> t.sizeElementSm
+        // werewolf:size=md
+        WerewolfToggleSize.Md -> t.sizeElementMd
+        // werewolf:size=lg
+        WerewolfToggleSize.Lg -> t.sizeElementLg
+        // werewolf:size=xl
+        WerewolfToggleSize.Xl -> t.sizeElementXl
+    }
+    // werewolf:property=root.outline-color
+    val rootOutlineColor: Color? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.colorFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
+    // werewolf:property=root.outline-offset
+    val rootOutlineOffset: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineOffsetFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
+    // werewolf:property=root.outline-width
+    val rootOutlineWidth: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
+    // werewolf:property=root.overlay
+    val rootOverlay: Color? = run {
+        // werewolf:state=pressed
+        if (pressedNow) {
+            return@run t.colorOverlayPressed
+        }
+        // werewolf:state=hover
+        if (hovered) {
+            return@run t.colorOverlayHover
+        }
+        // werewolf:state=default
+        null
+    }
+    // werewolf:property=root.padding-inline
+    val rootPaddingInline: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfToggleSize.Sm -> t.spacingMd
+        // werewolf:size=md
+        WerewolfToggleSize.Md -> t.spacingMd
+        // werewolf:size=lg
+        WerewolfToggleSize.Lg -> t.spacingLg
+        // werewolf:size=xl
+        WerewolfToggleSize.Xl -> t.spacingXl
+    }
+    // werewolf:property=root.scale
+    val rootScale: Float? = run {
+        // werewolf:state=pressed
+        if (pressedNow) {
+            return@run t.scalePressed
+        }
+        // werewolf:state=default
+        null
+    }
+    // werewolf:property=root.transition-duration
+    val rootTransitionDuration = t.durationFastMs
+    // werewolf:property=root.transition-timing-function
+    val rootTransitionTimingFunction = t.easeStandard
+    // werewolf:property=icon.color
+    val iconColor: Color = run {
+        // werewolf:state=selected+disabled
+        if (selected && !enabled) {
+            return@run t.colorIconDisabled
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorIconDisabled
+        }
+        // werewolf:state=selected
+        if (selected) {
+            return@run t.colorIconAccent
+        }
+        // werewolf:state=default
+        t.colorIconPrimary
+    }
+    // werewolf:property=icon.height
+    val iconHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfToggleSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfToggleSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfToggleSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfToggleSize.Xl -> t.sizeIconLg
+    }
+    // werewolf:property=icon.width
+    val iconWidth: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfToggleSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfToggleSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfToggleSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfToggleSize.Xl -> t.sizeIconLg
+    }
+    val rootShape = RoundedCornerShape(rootBorderRadius)
+    val animatedRootBackgroundColor by animateColorAsState(
+        targetValue = rootBackgroundColor ?: Color.Transparent,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "rootBackgroundColor",
+    )
+    val animatedRootColor by animateColorAsState(
+        targetValue = rootColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "rootColor",
+    )
+    val animatedIconColor by animateColorAsState(
+        targetValue = iconColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "iconColor",
+    )
+    val scale by animateFloatAsState(
+        targetValue = if (reduced || rootScale == null) 1f else rootScale,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "scale",
+    )
+    val rootTextStyle = LocalWerewolfFonts.current.textStyle(
+        when (rootFontFamily) {
+            t.fontFamilySans -> WerewolfFontRole.Sans
+            else -> WerewolfFontRole.Mono
+        },
+        rootFontSize,
+        rootFontWeight,
+        TextUnit.Unspecified,
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides animatedRootColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
+        Row(
+            modifier = modifier
+                .semantics { if (accessibilityLabel.isNotEmpty()) contentDescription = accessibilityLabel }
+                .werewolfHitArea()
+                .toggleable(
+                    value = pressed,
+                    interactionSource = interactionSource,
+                    indication = null,
+                    enabled = enabled,
+                    role = Role.Button,
+                    onValueChange = onPressedChange,
+                )
+                .hoverable(interactionSource = interactionSource)
+                .focusable(interactionSource = interactionSource)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+                .height(rootHeight)
+                .then(if (iconOnly) Modifier.width(rootHeight) else Modifier)
+                .background(animatedRootBackgroundColor, rootShape)
+                .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
+                .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
+                .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
+                .werewolfFocusRing(
+                    rootOutlineColor != null,
+                    rootShape,
+                ),
+            horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Box(
+                    modifier = Modifier
+                        .width(iconWidth)
+                        .height(iconHeight),
+                ) {
+                    CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+                        icon()
+                    }
+                }
+            }
+            label?.invoke()
+        }
+    }
+}
+
+@Composable
+fun WerewolfToggle(
+    defaultPressed: Boolean = false,
+    modifier: Modifier = Modifier,
+    accessibilityLabel: String = "",
+    enabled: Boolean = true,
+    iconOnly: Boolean = false,
+    size: WerewolfToggleSize = WerewolfToggleSize.Md,
+    variant: WerewolfToggleVariant = WerewolfToggleVariant.Default,
+    icon: (@Composable () -> Unit)? = null,
+    label: (@Composable () -> Unit)? = null,
+) {
+    var pressed by remember { mutableStateOf(defaultPressed) }
+    WerewolfToggle(
+        pressed = pressed,
+        onPressedChange = { pressed = it },
+        modifier = modifier,
+        accessibilityLabel = accessibilityLabel,
+        enabled = enabled,
+        iconOnly = iconOnly,
+        size = size,
+        variant = variant,
+        icon = icon,
+        label = label,
+    )
+}

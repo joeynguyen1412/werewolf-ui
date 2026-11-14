@@ -185,6 +185,7 @@ function buildModel(ir, warnings) {
   const prepared = withStateBooleans(ir, states);
   ir = prepared.ir;
   const toggle = ir.selectRole === 'item' ? { prop: 'checked', event: null, fallback: null, on: 'press' } : toggleOf(ir);
+  const toggleAtom = toggle ? (states.has('checked') || toggle.prop === 'checked' ? 'checked' : states.has('selected') ? 'selected' : toggle.prop) : null;
   walkKinds(ir.structure?.root, 'root', warnings);
   const model = {
     ir,
@@ -199,10 +200,11 @@ function buildModel(ir, warnings) {
     field: hasKind(ir.structure?.root, 'field'),
     addons: hasAddon(ir.structure?.root),
     toggle,
+    toggleAtom,
     progress: ir.behavior?.progress ?? null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     extraBooleans: prepared.added,
-    iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
+    iconOnlyInit: !toggle && ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
     usedSlots: usedSlotNames(ir.structure?.root),
   };
   model.emitted = emittedParts(ir);
@@ -355,7 +357,7 @@ function functionLines(model, use, warnings) {
     if (!model.iconOnlyInit) return lines;
     return [...iconOnlyWrapper(model, params), '', ...lines];
   }
-  const omit = new Set([model.toggle.prop, model.toggle.event, model.toggle.fallback].filter(Boolean));
+  const omit = new Set([model.toggle.prop, model.toggle.event, model.toggle.fallback, toggleAlias(model)].filter(Boolean));
   const rest = parameterLines(model, use, omit);
   const controlled = [
     `${model.toggle.prop}: Boolean,`,
@@ -367,6 +369,10 @@ function functionLines(model, use, warnings) {
     '',
     ...uncontrolledLines(model, use, rest),
   ];
+}
+
+function toggleAlias(model) {
+  return model.toggle && model.toggleAtom !== model.toggle.prop ? model.toggleAtom : null;
 }
 
 function composable(model, params, body) {
@@ -426,6 +432,7 @@ function functionBody(model, use, warnings) {
     const { value: valueName, max: maxName } = model.progress;
     lines.push(`val progressFraction: Float? = ${valueName}?.let { if (${maxName} > 0f) (it / ${maxName}).coerceIn(0f, 1f) else 0f }`);
   }
+  if (toggleAlias(model)) lines.push(`val ${toggleAlias(model)} = ${model.toggle.prop}`);
   if (model.ir.selectRole === 'item') {
     const select = model.ir.behavior.select;
     lines.push(`val group = ${selectLocal({ typeName: model.typeName.replace(/Item$/, '') })}.current`);
@@ -456,7 +463,7 @@ function functionBody(model, use, warnings) {
   if (declared.pressed) {
     use('androidx.compose.runtime.getValue');
     use('androidx.compose.foundation.interaction.collectIsPressedAsState');
-    lines.push('val pressed by interactionSource.collectIsPressedAsState()');
+    lines.push(`val ${model.ir.props?.pressed ? 'pressedNow' : 'pressed'} by interactionSource.collectIsPressedAsState()`);
   }
   if (declared.hover) {
     use('androidx.compose.runtime.getValue');
@@ -2004,6 +2011,7 @@ function axisNames(model) {
 }
 
 function atomCondition(atom, ir) {
+  if (atom === 'pressed' && ir.props?.pressed?.type === 'boolean') return 'pressedNow';
   if (atom === 'disabled' && ir.selectRole === 'item') return '!isEnabled';
   if (STATE_CONDITIONS[atom]) return STATE_CONDITIONS[atom];
   const name = ident(atom);
