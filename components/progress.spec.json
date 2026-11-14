@@ -191,7 +191,7 @@
       "part": "wrapper",
       "kind": "box",
       "axis": "vertical",
-      "align": "start",
+      "align": "center",
       "children": [
         {
           "part": "header",

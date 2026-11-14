@@ -438,7 +438,7 @@ fun WerewolfSwitch(
         if (label != null) {
             Column(
                 verticalArrangement = Arrangement.Top,
-                horizontalAlignment = Alignment.CenterHorizontally,
+                horizontalAlignment = Alignment.Start,
             ) {
                 CompositionLocalProvider(
                     LocalWerewolfTextStyle provides TextStyle(fontSize = labelFontSize),
