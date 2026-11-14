@@ -48,7 +48,7 @@ const STATE_CONDITIONS = {
   'focus-visible': 'focusVisible',
 };
 const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, hover: 2, 'focus-visible': 3 };
-const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer', 'divider']);
+const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer', 'divider', 'icon']);
 
 const ANY_TOKEN = new Proxy({}, {
   has: () => true,
@@ -1127,7 +1127,9 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
   }
   let inner = action
     ? behaviorButtonLines(action, node, model, use, animated)
-    : node.kind === 'field'
+    : node.kind === 'icon'
+      ? iconLines(node, model, use, warnings, animated)
+      : node.kind === 'field'
       ? fieldLines(node, model, use, animated)
       : node.kind === 'divider'
         ? dividerLines(node, model, use, warnings)
@@ -1153,6 +1155,29 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
   }
   if (!condition) return inner;
   return [`if (${condition}) {`, ...inner.map((line) => `${indent(1)}${line}`), '}'];
+}
+
+function iconLines(node, model, use, warnings, animated) {
+  const part = node.part;
+  if (!part || !has(model, part, 'width') || !has(model, part, 'height') || !has(model, part, 'color')) {
+    warnings.add(`${part ?? 'icon'} kind icon needs width, height and color bindings`);
+    return [];
+  }
+  use('androidx.compose.foundation.Image');
+  use('androidx.compose.foundation.layout.size');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.graphics.ColorFilter');
+  use('dev.werewolfui.runtime.LocalWerewolfIcons');
+  const color = paint(model, part, 'color', animated);
+  if (String(color).includes('Color.')) use('androidx.compose.ui.graphics.Color');
+  return [
+    'Image(',
+    `${indent(1)}imageVector = LocalWerewolfIcons.current.${node.glyph},`,
+    `${indent(1)}contentDescription = null,`,
+    `${indent(1)}colorFilter = ColorFilter.tint(${color}),`,
+    `${indent(1)}modifier = Modifier.size(width = ${value(part, 'width')}, height = ${value(part, 'height')}),`,
+    ')',
+  ];
 }
 
 function spinnerLines(node, model, use, warnings) {

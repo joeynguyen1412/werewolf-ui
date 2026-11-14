@@ -120,6 +120,7 @@ function buildModel(ir) {
     multilineField: hasMultiline(ir.structure.root),
     addons: hasAddon(ir.structure.root),
     toggle,
+    icons: hasKind(ir.structure.root, 'icon'),
     extraBooleans: prepared.added,
     iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
     states: usedStates(ir),
@@ -632,7 +633,7 @@ function renderingFlags(model) {
   if (model.reveal) state.push('@State private var passwordShown = false');
   if (states.has('hover')) state.push('@State private var isHovered = false');
   if (states.has('focus-visible')) state.push('@FocusState private var isFocused: Bool');
-  if (model.clear || model.reveal) environment.push('@Environment(\\.werewolfIcons) private var werewolfIcons');
+  if (model.clear || model.reveal || model.icons) environment.push('@Environment(\\.werewolfIcons) private var werewolfIcons');
   return { environment, state, motion };
 }
 
@@ -865,6 +866,10 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     emitField(writer, model, part, node);
     return;
   }
+  if (node.kind === 'icon') {
+    emitIconNode(writer, model, node, part);
+    return;
+  }
   const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape', filled: node.kind === 'box' && (node.children ?? []).every(child => child.when) }) : [];
   const edge = addonEdgeModifier(model, node, part);
   if (edge) modifiers.push(edge);
@@ -928,6 +933,20 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     default:
       throw unsupported(`${model.ir.name}: node kind ${node.kind} is not supported by the Swift emitter yet.`);
   }
+}
+
+function emitIconNode(writer, model, node, part) {
+  if (!part || !has(model, part, 'width') || !has(model, part, 'height') || !has(model, part, 'color')) {
+    throw unsupported(`${model.ir.name}: an icon needs width, height and color bindings on its part.`);
+  }
+  writer.line(`werewolfIcons.${node.glyph}`);
+  writer.indent(() => {
+    writer.line('.resizable()');
+    writer.line('.scaledToFit()');
+    writer.line(`.frame(width: ${value(part, 'width')} ?? 0, height: ${value(part, 'height')} ?? 0)`);
+    writer.line(`.foregroundStyle(${value(part, 'color')} ?? .clear)`);
+    writer.line('.accessibilityHidden(true)');
+  });
 }
 
 function emitDivider(writer, model, part) {

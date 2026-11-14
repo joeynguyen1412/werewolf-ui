@@ -130,7 +130,7 @@ test('SwiftUI fonts scale with Dynamic Type in all three steps, and line height 
 
 test('SwiftUI icons: SF Symbol defaults, every glyph replaceable, delivered through the environment', () => {
   const code = sources.ios.WerewolfIcons;
-  const glyphs = { clear: 'xmark.circle.fill', eye: 'eye', eyeOff: 'eye.slash', chevronDown: 'chevron.down', check: 'checkmark' };
+  const glyphs = { clear: 'xmark.circle.fill', eye: 'eye', eyeOff: 'eye.slash', chevronDown: 'chevron.down', check: 'checkmark', minus: 'minus' };
   for (const [glyph, symbol] of Object.entries(glyphs)) {
     assert.match(code, new RegExp(`public var ${glyph}: Image`), `${glyph} is replaceable`);
     assert.ok(code.includes(`Image(systemName: "${symbol}")`), `${glyph} defaults to ${symbol}`);
@@ -217,7 +217,7 @@ test('Compose line heights are sp tokens, which follow the system font scale', a
 
 test('Compose icons: outline glyphs built in code as ImageVector, replaceable, no copied artwork or icon package', () => {
   const code = sources.android.WerewolfIcons;
-  for (const glyph of ['clear', 'eye', 'eyeOff', 'chevronDown', 'check']) {
+  for (const glyph of ['clear', 'eye', 'eyeOff', 'chevronDown', 'check', 'minus']) {
     assert.match(code, new RegExp(`val ${glyph}: ImageVector`), `${glyph} is replaceable`);
   }
   assert.match(code, /ImageVector\.Builder\(/);
