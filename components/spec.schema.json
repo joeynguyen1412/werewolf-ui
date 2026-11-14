@@ -132,11 +132,14 @@
       }
     },
     "structure": {
-      "description": "Machine-readable twin of `anatomy` for native generation: a tree of rendered parts under `root`. A part may appear more than once (leading and trailing icon). Optional.",
+      "description": "Machine-readable twin of `anatomy` for native generation: a tree of rendered parts under `root`. A part may appear more than once (leading and trailing icon). `item` is the tree of one option of a component that holds a list of options, named by behavior.select. Optional.",
       "type": "object",
       "additionalProperties": false,
       "required": ["root"],
-      "properties": { "root": { "$ref": "#/$defs/structureNode" } }
+      "properties": {
+        "root": { "$ref": "#/$defs/structureNode" },
+        "item": { "$ref": "#/$defs/structureNode" }
+      }
     },
     "behavior": {
       "description": "Named behaviors with a fixed generator template. A behavior outside this list belongs in native.deferred, not here.",
@@ -199,6 +202,18 @@
             "when": { "$ref": "#/$defs/propName" },
             "part": { "$ref": "#/$defs/propName" },
             "label": { "$ref": "#/$defs/propName" }
+          }
+        },
+        "select": {
+          "description": "One value picked from the options of the group: prop holds it, default seeds the uncontrolled form, event reports a change, item names the part of structure.item that is the option itself.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "event", "item"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "item": { "$ref": "#/$defs/propName" }
           }
         }
       }

@@ -17,6 +17,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   const context = { spec, bindingProperties: bindingProperties ?? {}, tokenNames: tokenNames(tokens), deferred };
 
   checkStructure(context);
+  checkSelect(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
   checkEnumValues(context, groups);
   checkParts(context, groups);
@@ -36,6 +37,27 @@ function checkStructure({ spec }) {
   if (!spec.structure?.root) fail(spec, 'structure', 'a native-ready spec needs a structure with a root node.', 'structure');
 }
 
+function checkSelect({ spec }) {
+  const select = spec.behavior?.select;
+  if (!select) return;
+  if (!spec.structure?.item) fail(spec, 'select', 'a select behavior needs structure.item, the tree of one option.', 'structure.item');
+  for (const key of ['prop', 'event']) {
+    if (!spec.props?.[select[key]]) fail(spec, 'select', `behavior.select.${key} names ${select[key]}, which is not a prop.`, `behavior.select.${key}`);
+  }
+  if (select.default !== undefined && !spec.props?.[select.default]) {
+    fail(spec, 'select', `behavior.select.default names ${select.default}, which is not a prop.`, 'behavior.select.default');
+  }
+  const optionParts = new Set();
+  const visit = (node) => {
+    if (node.part) optionParts.add(node.part);
+    for (const child of node.children ?? []) visit(child);
+  };
+  visit(spec.structure.item);
+  if (!optionParts.has(select.item)) {
+    fail(spec, 'select', `behavior.select.item names ${select.item}, which is not a part of structure.item.`, 'behavior.select.item');
+  }
+}
+
 function structureParts(spec) {
   const parts = new Set();
   const root = spec.structure.root;
@@ -45,6 +67,7 @@ function structureParts(spec) {
     for (const child of node.children ?? []) visit(child);
   };
   visit(root);
+  if (spec.structure.item) visit(spec.structure.item);
   return parts;
 }
 
