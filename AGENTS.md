@@ -202,27 +202,28 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 ## Workflow
 
 1. Never commit on `main` or push to it. If your checkout is shared with other agents, do not switch its branch or edit files in it.
-2. Work in your own git worktree, branched from the latest `origin/main`. Every worktree lives in one folder, `werewolf-ui.worktrees/`, next to the main clone. Never create `werewolf-ui-<topic>` folders beside the clone, and never put a worktree inside another checkout. From any checkout of the repo:
+2. Before any edit, create your own git worktree from the latest `origin/main`. Do not work in the main clone. Every worktree lives in one folder, `werewolf-ui.worktrees/`, next to the main clone. Never create `werewolf-ui-<topic>` folders beside the clone, and never put a worktree inside another checkout. From any checkout of the repo:
    ```bash
    cd "$(git rev-parse --path-format=absolute --git-common-dir)/.."
    git fetch origin
    git worktree add ../werewolf-ui.worktrees/<topic> -b <type>/<topic> origin/main
    cd ../werewolf-ui.worktrees/<topic> && npm ci
    ```
-   If your tool already put you in a worktree it manages (for example under `.claude/worktrees/`), stay there. Never copy untracked folders (`.claude/`, `node_modules/`, build output) from another checkout into yours; `npm ci` installs what you need.
+   If your tool already put you in a worktree it manages (for example under `.claude/worktrees/`), stay there and rename the branch to `<type>/<topic>` before the first commit. Never copy untracked folders (`.claude/`, `node_modules/`, build output) from another checkout into yours; `npm ci` installs what you need.
    Do not touch other agents' worktrees.
-3. Branch names are `<type>/<topic>`: the type is `feat`, `fix`, `docs` or `chore` (the commit type of the main change), the topic a few kebab-case words that say what changes, for example `feat/theme-generator`, `docs/color-rules`, `feat/button-loading-crossfade`. Never push a branch under a name a tool made up (an agent or session prefix, random words, an id or a hash). If your tool created the branch, rename it with `git branch -m <type>/<topic>` before the first push (Joey, 2026-11-02).
+3. Branch names are `<type>/<topic>` only. The type is `feat`, `fix`, `docs` or `chore` (the commit type of the main change). The topic is a few kebab-case words that say what changes: `feat/theme-generator`, `docs/color-rules`, `feat/button-loading-crossfade`. Never use a tool prefix, a random two-word name, a session id or a hash. `claude/relaxed-dirac-h4h3ng`, `claude/tabs-component-segmented-underline-463070`, `codex/05bd` and `feat/upbeat-ramanujan` are all wrong. If your tool created the branch, rename it with `git branch -m <type>/<topic>` before the first commit (Joey, 2026-11-02, restated 2026-11-14).
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
 5. Joey approves before every push (Joey, 2026-11-01: a push runs the pre-push hook and takes a long time). Work and commit locally, then show Joey the result (screenshots for UI) and wait. Push and open or update the PR only after he says it is final. This holds for follow-up commits on an open PR too.
    Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.
 6. Chief of Staff reviews. Joey merges. Agents do not merge their own PRs.
-7. Once your PR is merged or closed (`gh pr view <number> --json state`), remove your worktree and branch from the main clone. Leave a worktree in place while it has uncommitted changes or commits that are not on `origin/main`.
+7. When the PR is merged (`gh pr view <number> --json state,mergedAt`), delete the worktree and the local branch in the same step. Do the same if the PR is closed with no further work. Do not leave merged worktrees or their branches on disk.
    ```bash
    cd "$(git rev-parse --path-format=absolute --git-common-dir)/.."
    git worktree remove ../werewolf-ui.worktrees/<topic>
    git branch -D <type>/<topic>
    git worktree prune
    ```
+   If the tool worktree is under `.claude/worktrees/` or `.codex/worktrees/`, pass that path to `git worktree remove` instead. Leave a worktree in place only while the PR is still open, or while it has uncommitted changes or commits that are not on `origin/main`.
 8. CI does not run automatically on pull requests or pushes (only **Pro guard** does). Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
 9. Install the pre-push hook once per clone or worktree: `git config core.hooksPath .githooks` (`npm ci` and `npm install` also set it through the `prepare` script). The hook first runs `node scripts/deslop-comments.mjs --diff origin/main --check` (fails on narrative comments in changed files; write why, not what; never `--strict`), then `npm run build:cli`, `npm test` and the docs typecheck before every push.
 10. Never use `--no-verify` (or any other way to skip the hook). If the hook fails, fix the failure.
