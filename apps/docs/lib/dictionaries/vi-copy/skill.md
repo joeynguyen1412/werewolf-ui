@@ -278,7 +278,7 @@ Header, toolbar hoặc footer sticky nhận `border-b border-border` (hoặc `bo
 
 ### 13. Hover và nhấn chuyển dần trong 160ms
 
-Checked by: judgment
+Checked by: lint WW_TRANSITION, judgment
 
 Các thay đổi hover, nhấn và focus dùng `duration-fast` (160ms) với `ease-standard`. Trên bất kỳ thứ gì có overlay hover hoặc pressed, dùng `transition-control`: nó fade màu, bóng, tỉ lệ nhấn và overlay, vốn là một lớp gradient mà một `background-color` được liệt kê không fade được. Trên phần tử không có overlay, hãy liệt kê các thuộc tính màu của nó. Không bao giờ dùng `transition-colors` hoặc `transition-all`: chúng gồm `outline-color`, nên vòng focus sẽ fade vào thay vì hiện ngay. Bản thân vòng không bao giờ được animate.
 
