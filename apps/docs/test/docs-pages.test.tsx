@@ -121,7 +121,7 @@ describe("every written docs page exists in both languages", () => {
       const n = getDictionary(lang).nav
       return [
         n.introduction, n.installation, n.migration, n.designSkill, n.usage, n.screenPatterns, n.theming, n.agents, n.accessibility,
-        n.typography, n.iconography, n.cli, n.troubleshooting, n.changelog,
+        n.typography, n.iconography, n.cli, n.troubleshooting, n.changelog, n.references,
       ]
     }
     for (const lang of locales) expect(names(lang)).toEqual(nav(lang))

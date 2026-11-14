@@ -8,6 +8,9 @@ import { describe, expect, it } from 'vitest';
 // product or company as a source. Names are stored as SHA-256 hashes so this file names no one either.
 const ROOT = path.resolve(__dirname, '../../..');
 const SELF = 'apps/docs/test/no-references.test.ts';
+// The only files allowed to name the projects Werewolf builds on: the References page and its test (requested by the
+// repository owner, 2026-11-14). Everything else keeps the rule.
+const EXEMPT = new Set(['apps/docs/lib/docs/references.ts', 'apps/docs/test/references-page.test.ts']);
 const SKIP = /(^|\/)(package-lock\.json|node_modules\/|dist\/|\.next\/)|\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf|pdf)$/;
 
 const sha = (w: string) => createHash('sha256').update(w).digest('hex');
@@ -75,7 +78,7 @@ describe('no references to other libraries, products or companies', () => {
 
   it('tracked files are clean', () => {
     const files = execFileSync('git', ['ls-files'], { cwd: ROOT, encoding: 'utf8' })
-      .split('\n').filter((f) => f && f !== SELF && !SKIP.test(f));
+      .split('\n').filter((f) => f && f !== SELF && !EXEMPT.has(f) && !SKIP.test(f));
     const hits: string[] = [];
     for (const f of files) {
       let text: string;

@@ -85,7 +85,7 @@ describe("docs sidebar", () => {
       "/docs/iconography",
       "/docs/tokens",
     ])
-    expect(nav[3].items.map((i) => i.href)).toEqual(["/docs/cli", "/docs/troubleshooting", "/docs/changelog"])
+    expect(nav[3].items.map((i) => i.href)).toEqual(["/docs/cli", "/docs/troubleshooting", "/docs/changelog", "/docs/references"])
   })
 
   test("renders in the Werewolf Sidebar with one current page", () => {
