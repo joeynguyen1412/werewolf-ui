@@ -2,7 +2,7 @@ import type * as React from "react"
 import Link from "next/link"
 
 import { Button } from "@/registry/werewolf/ui/button"
-import { format, getDictionary } from "@/lib/dictionaries"
+import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { AccountSlot } from "./account-slot"
 import { HeaderSearch } from "./header-search"
@@ -13,17 +13,20 @@ import type { SearchPaletteGroup } from "./search-palette"
 import { SiteHeaderFrame } from "./site-header-frame"
 import { MegaNav } from "./mega-nav"
 import { groupSlug } from "@/lib/group-icons"
+import type { ZoneMenu } from "@/lib/zone-menu"
 import { COMPONENT_GROUPS, componentHref, componentsIn, navFor } from "@/lib/nav"
 
 export type SiteHeaderProps = {
   lang: Lang
   searchGroups: SearchPaletteGroup[]
   proAccounts?: boolean
+  /** The connected Pro zone's menu. Without it, "Pro" stays a plain link. */
+  proMenu?: ZoneMenu | null
   account?: React.ReactNode
   cta?: React.ReactNode
 }
 
-export function SiteHeader({ lang, searchGroups, proAccounts = false, account, cta }: SiteHeaderProps) {
+export function SiteHeader({ lang, searchGroups, proAccounts = false, proMenu = null, account, cta }: SiteHeaderProps) {
   const dict = getDictionary(lang)
   const componentsIndex = localePath(lang, "/components")
   const actions = (
@@ -53,13 +56,16 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, account, c
           return {
             group,
             label: dict.groups[group],
-            count: format(dict.library.groupCount, { count: items.length }),
             href: `${componentsIndex}#group-${groupSlug(group)}`,
-            items: items.slice(0, MEGA_NAV_GROUP_ITEMS).map((c) => ({ title: c.title, href: componentHref(c.name, lang) })),
+            items: items.map((c) => ({ title: c.title, href: componentHref(c.name, lang) })),
           }
         }),
       }}
-      pro={{ label: dict.header.pro, href: proPath(lang) }}
+      pro={{
+        label: dict.header.pro,
+        href: proPath(lang),
+        menu: proMenu && { ...proMenu, buy: { label: dict.header.getPro, href: localePath(lang, "/pricing") } },
+      }}
       actions={<BreakpointSlot at="md-up">{actions}</BreakpointSlot>}
     />
   )
@@ -85,5 +91,3 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, account, c
     </SiteHeaderFrame>
   )
 }
-
-const MEGA_NAV_GROUP_ITEMS = 4

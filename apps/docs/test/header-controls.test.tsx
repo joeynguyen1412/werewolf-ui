@@ -133,7 +133,65 @@ describe("SiteHeader markup", () => {
     expect(out).toContain('href="/vi/docs/installation"')
     expect(out).toContain('href="/pro/vi"')
     expect(out).not.toContain('href="/vi/pro"')
-    for (const label of ["Tài liệu", "Component", "Pro", "Cài vào dự án"]) expect(out).toContain(label)
+    for (const label of ["Tài liệu", "Component", "Pro", "Bắt đầu"]) expect(out).toContain(label)
+  })
+
+  describe("the Pro menu", () => {
+    const proMenu = {
+      all: { title: "All Pro resources", href: "/pro/library" },
+      kinds: [
+        {
+          id: "screens",
+          label: "Screens",
+          all: { title: "All Screens", href: "/pro/screens" },
+          groups: [{ label: "Finance", items: [{ title: "Cash health", href: "/pro/screens/cash-health" }] }],
+        },
+        { id: "effects", label: "Effects", all: { title: "All Effects", href: "/pro/effects" }, groups: [] },
+      ],
+    }
+    const withMenu = (lang: "en" | "vi" = "en") =>
+      renderToStaticMarkup(<SiteHeader lang={lang} searchGroups={searchGroups(lang, getDictionary(lang))} proMenu={proMenu} />)
+
+    test("without the zone's menu, Pro stays a link", () => {
+      const out = header()
+      expect(out).toMatch(/<a[^>]*href="\/pro"[^>]*>Pro<\/a>/)
+      expect(out).not.toContain("Get Pro")
+    })
+
+    test("with it, Pro is a menu button like Docs and Components, and its panel lists the kinds and their items", () => {
+      const out = withMenu()
+      const bar = out.slice(out.indexOf('data-slot="mega-nav-bar"'), out.indexOf('role="region"'))
+      const items = [...bar.matchAll(/<(a|button)[^>]*>(.*?)<\/\1>/g)].map((m) => m[2].replace(/<[^>]+>/g, ""))
+      expect(items.slice(0, 4)).toEqual(["", "Docs", "Components", "Pro"])
+      expect(bar).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Pro/)
+      for (const href of ["/pro/screens", "/pro/effects", "/pro/screens/cash-health", "/pro/library"]) expect(out).toContain(`href="${href}"`)
+      expect(out).toContain(">All Pro resources<")
+    })
+
+    test("Get Pro sits at the end of the panel's footer and leads to the pricing page; the bar keeps Get started", () => {
+      const out = withMenu()
+      const panel = out.slice(out.indexOf('id="', out.indexOf("Cash health") - 3000))
+      const footer = out.slice(out.lastIndexOf(">All Pro resources<"))
+      expect(footer.indexOf("Get Pro")).toBeGreaterThan(-1)
+      expect(footer).toMatch(/<a[^>]*href="\/pricing"/)
+      expect(panel).toBeTruthy()
+      expect(out).toContain(">Get started<")
+      expect(withMenu("vi")).toContain("Mua Pro")
+      expect(withMenu("vi")).toContain('href="/vi/pricing"')
+    })
+
+    test("the first column is the big folders at text-lg, with no counts", () => {
+      const out = withMenu()
+      const rail = out.match(/<a[^>]*href="\/pro\/screens"[^>]*>/)?.[0] ?? ""
+      expect(rail).toContain("text-lg")
+      expect(out).not.toMatch(/\d+ components/)
+    })
+  })
+
+  test("Components lists every component of a group in its panel, not only the first few", () => {
+    const out = header()
+    expect(out).toContain('href="/components/button"')
+    expect(out).toContain('href="/components/rich-text-editor"')
   })
 
   test("the menu button shows below md and the section links from md", () => {
