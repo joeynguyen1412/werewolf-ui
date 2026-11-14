@@ -31,6 +31,18 @@
       ]
     },
     {
+      "name": "behaviors",
+      "type": "registry:lib",
+      "title": "Shared keyboard behaviors",
+      "description": "moveIndex, moveGridIndex and stepValue (pure key handling with loop, RTL and disabled skipping), useRovingFocus (one tab stop), useListNavigation (highlight that follows the keys while focus stays in the field) and useTypeahead (prefix matching of typed letters). No dependency.",
+      "files": [
+        {
+          "path": "registry/werewolf/lib/behaviors.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
       "name": "tokens",
       "type": "registry:file",
       "title": "Tokens",
