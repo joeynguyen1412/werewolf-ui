@@ -72,7 +72,7 @@ export function SiteNav({
 
   return (
     <nav aria-label={label} className={className}>
-      <ul ref={list} className="relative flex flex-col gap-xs md:flex-row md:items-center md:rounded-[calc(var(--radius-element)+var(--spacing-2xs))] md:bg-background-sunken md:p-2xs">
+      <ul ref={list} className="relative flex flex-col gap-xs md:flex-row md:items-center md:rounded-[calc(var(--radius-element)+var(--spacing-2xs))] md:border md:border-border md:bg-background-sunken md:in-data-[theme=light]:bg-background-gray md:p-2xs">
         {pill && (
           <li role="presentation" aria-hidden className="contents">
             <span

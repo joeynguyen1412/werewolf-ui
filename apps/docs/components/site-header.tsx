@@ -28,7 +28,7 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, account, c
       <PresaleBar lang={lang} dict={dict.presale} />
       <div
         data-slot="site-header-row"
-        className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-md gap-y-sm px-md py-sm md:grid md:grid-cols-[1fr_auto_1fr] md:flex-nowrap md:px-xl"
+        className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-md gap-y-sm px-md py-sm md:grid md:grid-cols-[minmax(min-content,1fr)_auto_minmax(max-content,1fr)] md:flex-nowrap md:px-xl"
       >
         <MobileMenu lang={lang} dict={dict} />
         <Link
@@ -40,7 +40,7 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, account, c
           {dict.site.name}
         </Link>
         <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} className="hidden md:block" />
-        <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-sm md:justify-self-end">
+        <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-sm md:flex-nowrap md:justify-self-end">
           <HeaderSearch groups={searchGroups} labels={dict.search} />
           {account === undefined ? <AccountSlot lang={lang} enabled={proAccounts} dict={dict.account} /> : account}
           {cta === undefined ? (
