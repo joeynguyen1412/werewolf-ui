@@ -40,6 +40,7 @@ private struct GalleryPage: View {
             LinkGallery()
             TextareaGallery()
             CheckboxGallery()
+            RadioGroupGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -446,6 +447,28 @@ private struct CheckboxGallery: View {
             WerewolfCheckbox(checked: true, onCheckedChange: { _ in }, label: Text("Sign in with SSO"))
                 .disabled(true)
             WerewolfCheckbox(checked: false, onCheckedChange: { _ in }, label: Text("I accept the terms"), invalid: true)
+        }
+    }
+}
+
+// werewolf:gallery=radio-group
+private struct RadioGroupGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var plan: String? = "pro"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("RadioGroup")
+            WerewolfRadioGroup(value: plan, onValueChange: { plan = $0 }) {
+                WerewolfRadioGroupItem(value: "free", label: Text("Free"))
+                WerewolfRadioGroupItem(value: "pro", label: Text("Pro"), description: Text("Unlimited projects."))
+                WerewolfRadioGroupItem(value: "team", label: Text("Team"))
+                    .disabled(true)
+            }
+            WerewolfRadioGroup(defaultValue: "day", orientation: .horizontal) {
+                WerewolfRadioGroupItem(value: "day", label: Text("Day"))
+                WerewolfRadioGroupItem(value: "week", label: Text("Week"))
+            }
         }
     }
 }

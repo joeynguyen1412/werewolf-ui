@@ -65,7 +65,8 @@
     },
     "onValueChange": {
       "type": "function",
-      "description": "Set on RadioGroup. Called with the value of the newly picked option."
+      "description": "Set on RadioGroup. Called with the value of the newly picked option.",
+      "params": [{ "name": "value", "type": "string" }]
     },
     "disabled": {
       "type": "boolean",
@@ -111,6 +112,8 @@
   "tokens": {
     "base": {
       "item": {
+        "width": { "expr": "size-icon-md" },
+        "height": { "expr": "size-icon-md" },
         "border-radius": "radius-full",
         "border-width": "border-width",
         "border-color": "color-border-strong",
@@ -119,6 +122,17 @@
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
         "box-shadow": "shadow-low"
+      },
+      "indicator": {
+        "color": "color-icon-on-accent",
+        "width": { "expr": "size-icon-md * 3 / 8" },
+        "height": { "expr": "size-icon-md * 3 / 8" }
+      },
+      "label": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -215,6 +229,87 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "part": "root",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "when": "orientation=vertical",
+          "children": [{ "kind": "slot", "slot": "items" }]
+        },
+        {
+          "part": "root",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "start",
+          "when": "orientation=horizontal",
+          "children": [{ "kind": "slot", "slot": "items" }]
+        }
+      ]
+    },
+    "item": {
+      "part": "row",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "start",
+      "children": [
+        {
+          "part": "item",
+          "kind": "box",
+          "axis": "overlay",
+          "children": [{ "part": "indicator", "kind": "shape", "shape": "circle", "when": "checked" }]
+        },
+        {
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "when": "label",
+          "children": [
+            { "part": "label", "kind": "text", "slot": "label" },
+            { "part": "description", "kind": "text", "slot": "description", "when": "description" }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "select": { "prop": "value", "default": "defaultValue", "event": "onValueChange", "item": "item" }
+  },
+  "native": {
+    "status": { "ios": "stable", "android": "stable" },
+    "deferred": {
+      "props": ["name", "required", "variant"],
+      "variant": ["card"],
+      "bindings": ["row-gap"]
+    },
+    "a11y": {
+      "ios": { "traits": [], "label": "label", "hint": "description" },
+      "android": { "role": "RadioButton" }
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfRadioGroup(value: plan, onValueChange: { plan = $0 }) {\n    WerewolfRadioGroupItem(value: \"free\", label: Text(\"Free\"))\n    WerewolfRadioGroupItem(value: \"pro\", label: Text(\"Pro\"), description: Text(\"Unlimited projects.\"))\n}",
+        "kotlin": "WerewolfRadioGroup(value = plan, onValueChange = { plan = it }) {\n    WerewolfRadioGroupItem(value = \"free\", label = { Text(\"Free\") })\n    WerewolfRadioGroupItem(value = \"pro\", label = { Text(\"Pro\") }, description = { Text(\"Unlimited projects.\") })\n}"
+      },
+      {
+        "title": "Short options in a row",
+        "swift": "WerewolfRadioGroup(defaultValue: \"day\", orientation: .horizontal) {\n    WerewolfRadioGroupItem(value: \"day\", label: Text(\"Day\"))\n    WerewolfRadioGroupItem(value: \"week\", label: Text(\"Week\"))\n}",
+        "kotlin": "WerewolfRadioGroup(defaultValue = \"day\", orientation = WerewolfRadioGroupOrientation.Horizontal) {\n    WerewolfRadioGroupItem(value = \"day\", label = { Text(\"Day\") })\n    WerewolfRadioGroupItem(value = \"week\", label = { Text(\"Week\") })\n}"
+      },
+      {
+        "title": "A disabled option",
+        "swift": "WerewolfRadioGroup(defaultValue: \"eu\") {\n    WerewolfRadioGroupItem(value: \"eu\", label: Text(\"Europe\"))\n    WerewolfRadioGroupItem(value: \"ap\", label: Text(\"Asia Pacific\"))\n        .disabled(true)\n}",
+        "kotlin": "WerewolfRadioGroup(defaultValue = \"eu\") {\n    WerewolfRadioGroupItem(value = \"eu\", label = { Text(\"Europe\") })\n    WerewolfRadioGroupItem(value = \"ap\", label = { Text(\"Asia Pacific\") }, enabled = false)\n}"
+      }
+    ]
   },
   "guidelines": {
     "do": [

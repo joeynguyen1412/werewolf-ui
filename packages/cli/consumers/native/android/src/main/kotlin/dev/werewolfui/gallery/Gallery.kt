@@ -40,6 +40,9 @@ import dev.werewolfui.WerewolfKbdSize
 import dev.werewolfui.WerewolfLabel
 import dev.werewolfui.WerewolfLink
 import dev.werewolfui.WerewolfLinkVariant
+import dev.werewolfui.WerewolfRadioGroup
+import dev.werewolfui.WerewolfRadioGroupItem
+import dev.werewolfui.WerewolfRadioGroupOrientation
 import dev.werewolfui.WerewolfSeparator
 import dev.werewolfui.WerewolfSeparatorOrientation
 import dev.werewolfui.WerewolfSkeleton
@@ -93,6 +96,7 @@ private fun GalleryPage(title: String) {
         LinkGallery()
         TextareaGallery()
         CheckboxGallery()
+        RadioGroupGallery()
     }
 }
 
@@ -442,5 +446,24 @@ private fun CheckboxGallery() {
             invalid = true,
             label = { WerewolfText("I accept the terms") },
         )
+    }
+}
+
+// werewolf:gallery=radio-group
+@Composable
+private fun RadioGroupGallery() {
+    val theme = LocalWerewolf.current
+    var plan by remember { mutableStateOf<String?>("pro") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("RadioGroup")
+        WerewolfRadioGroup(value = plan, onValueChange = { plan = it }) {
+            WerewolfRadioGroupItem(value = "free", label = { WerewolfText("Free") })
+            WerewolfRadioGroupItem(value = "pro", label = { WerewolfText("Pro") }, description = { WerewolfText("Unlimited projects.") })
+            WerewolfRadioGroupItem(value = "team", label = { WerewolfText("Team") }, enabled = false)
+        }
+        WerewolfRadioGroup(defaultValue = "day", orientation = WerewolfRadioGroupOrientation.Horizontal) {
+            WerewolfRadioGroupItem(value = "day", label = { WerewolfText("Day") })
+            WerewolfRadioGroupItem(value = "week", label = { WerewolfText("Week") })
+        }
     }
 }

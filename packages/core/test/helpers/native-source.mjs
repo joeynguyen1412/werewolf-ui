@@ -324,6 +324,7 @@ function drawnParts(ir) {
     for (const child of node.children ?? []) visit(child, false);
   };
   visit(ir.structure?.root, true);
+  visit(ir.structure?.item, false);
   return parts;
 }
 

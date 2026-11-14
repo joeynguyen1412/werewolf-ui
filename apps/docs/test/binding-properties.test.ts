@@ -86,6 +86,7 @@ test("binding properties cover every spec key, with a closed role and a native f
     "filter-blur",
     "margin-bottom",
     "ring-offset-color",
+    "row-gap",
     "scrollbar-color",
     "z-index",
   ]);

@@ -3,6 +3,7 @@ import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
+import { selectOf, splitSelect } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
 
 const TYPES = {
@@ -18,6 +19,7 @@ const TYPES = {
   'font-size': 'TextUnit',
   'font-weight': 'Float',
   gap: 'Dp',
+  'column-gap': 'Dp',
   height: 'Dp',
   'line-height': 'TextUnit',
   'min-height': 'Dp',
@@ -58,6 +60,7 @@ const ANY_TOKEN = new Proxy({}, {
 
 export function emitKotlin(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
+  if (selectOf(ir)) return emitSelect(ir, version);
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
@@ -81,6 +84,93 @@ export function emitKotlin(ir, { version } = {}) {
   };
 }
 
+function emitSelect(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const { select, group, item } = splitSelect(source);
+  const groupModel = buildModel(group, warnings);
+  const itemModel = buildModel(item, warnings);
+  for (const model of [groupModel, itemModel]) {
+    for (const entry of model.groups) typeImport(TYPES[entry.property], use);
+  }
+  const lines = [
+    ...enumLines(groupModel),
+    '',
+    ...selectContextLines(groupModel, use),
+    '',
+    ...selectGroupLines(groupModel, select, use, warnings),
+    '',
+    ...selectItemLines(itemModel, select, use, warnings),
+  ];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${groupModel.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function selectLocal(model) {
+  return `Local${model.typeName}`;
+}
+
+function selectContextLines(model, use) {
+  use('androidx.compose.runtime.staticCompositionLocalOf');
+  const name = `${model.typeName}Selection`;
+  return [
+    `internal class ${name}(`,
+    `${indent(1)}val value: String?,`,
+    `${indent(1)}val onValueChange: (String) -> Unit,`,
+    `${indent(1)}val enabled: Boolean,`,
+    ')',
+    '',
+    `internal val ${selectLocal(model)} = staticCompositionLocalOf { ${name}(null, {}, true) }`,
+  ];
+}
+
+function selectGroupLines(model, select, use, warnings) {
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.ui.Modifier');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  const omit = new Set([select.prop, select.event, select.fallback].filter(Boolean));
+  const rest = parameterLines(model, use, omit);
+  const fallback = select.fallback ?? 'defaultValue';
+  const controlled = [`${select.prop}: String?,`, `${select.event}: (String) -> Unit,`, ...rest];
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.runtime.mutableStateOf');
+  use('androidx.compose.runtime.remember');
+  use('androidx.compose.runtime.setValue');
+  const uncontrolledParams = [`${fallback}: String? = null,`, ...rest];
+  const names = rest.map((line) => line.replace(/,$/, '').split(':')[0].trim());
+  const uncontrolledBody = [
+    `var ${select.prop} by remember { mutableStateOf(${fallback}) }`,
+    `${model.typeName}(`,
+    `${indent(1)}${select.prop} = ${select.prop},`,
+    `${indent(1)}${select.event} = { ${select.prop} = it },`,
+    ...names.map((name) => `${indent(1)}${name} = ${name},`),
+    ')',
+  ];
+  return [
+    ...composable(model, controlled, functionBody(model, use, warnings)),
+    '',
+    ...composable(model, uncontrolledParams, uncontrolledBody),
+  ];
+}
+
+function selectItemLines(model, select, use, warnings) {
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.ui.Modifier');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  const params = parameterLines(model, use, new Set(['checked']));
+  return composable(model, params, functionBody(model, use, warnings));
+}
+
 function buildModel(ir, warnings) {
   for (const warning of behaviorWarnings(ir.behavior)) warnings.add(warning);
   const typeName = publicType(ir.name);
@@ -93,7 +183,7 @@ function buildModel(ir, warnings) {
   }
   const prepared = withStateBooleans(ir, states);
   ir = prepared.ir;
-  const toggle = toggleOf(ir);
+  const toggle = ir.selectRole === 'item' ? { prop: 'checked', event: null, fallback: null, on: 'press' } : toggleOf(ir);
   walkKinds(ir.structure?.root, 'root', warnings);
   const model = {
     ir,
@@ -329,6 +419,12 @@ function iconOnlyWrapper(model, params) {
 
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
+  if (model.ir.selectRole === 'item') {
+    const select = model.ir.behavior.select;
+    lines.push(`val group = ${selectLocal({ typeName: model.typeName.replace(/Item$/, '') })}.current`);
+    lines.push(`val checked = group.value == ${select.prop}`);
+    lines.push('val isEnabled = enabled && group.enabled');
+  }
   const declared = {
     pressed: model.states.has('pressed'),
     hover: model.states.has('hover'),
@@ -440,6 +536,10 @@ function functionBody(model, use, warnings) {
   if (textStyle.length > 0) {
     use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
     provides.push('LocalWerewolfTextStyle provides rootTextStyle');
+  }
+  if (model.ir.selectRole === 'group') {
+    const select = model.ir.behavior.select;
+    provides.push(`${selectLocal(model)} provides ${model.typeName}Selection(${select.prop}, ${select.event}, enabled)`);
   }
   if (provides.length === 0) {
     lines.push(...tree);
@@ -767,7 +867,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   const role = a11y.native?.android?.role ?? ariaRoles[a11y.role]?.android?.role ?? null;
   if (interactive) {
     const semantics = [];
-    if (role && !model.toggle) {
+    if (role && !model.toggle && model.ir.selectRole !== 'group') {
       use('androidx.compose.ui.semantics.Role');
       use('androidx.compose.ui.semantics.role');
       semantics.push(`role = Role.${role}`);
@@ -797,7 +897,23 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.foundation.layout.fillMaxWidth');
       add('fillMaxWidth()');
     }
-    if (model.toggle && model.triState) {
+    if (model.ir.selectRole === 'group') {
+      use('androidx.compose.foundation.selection.selectableGroup');
+      add('selectableGroup()');
+    }
+    if (model.ir.selectRole === 'item') {
+      use('androidx.compose.foundation.selection.selectable');
+      use('androidx.compose.ui.semantics.Role');
+      const select = model.ir.behavior.select;
+      add('selectable(');
+      lines.push(`${indent(1)}selected = checked,`);
+      lines.push(`${indent(1)}interactionSource = interactionSource,`);
+      lines.push(`${indent(1)}indication = null,`);
+      lines.push(`${indent(1)}enabled = isEnabled,`);
+      lines.push(`${indent(1)}role = Role.${role ?? 'RadioButton'},`);
+      lines.push(`${indent(1)}onClick = { group.onValueChange(${select.prop}) },`);
+      lines.push(')');
+    } else if (model.toggle && model.triState) {
       use('androidx.compose.foundation.selection.triStateToggleable');
       use('androidx.compose.ui.semantics.Role');
       use('androidx.compose.ui.state.ToggleableState');
@@ -1536,7 +1652,8 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
     use('androidx.compose.foundation.layout.height');
     chain.push(`.height(${value(part, 'height')})`);
   }
-  const color = has(model, part, 'background-color') ? paint(model, part, 'background-color') : 'Color.Transparent';
+  const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
+  const color = fillProperty ? paint(model, part, fillProperty) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
   chain.push(`.background(${color}, ${camel(part)}Shape)`);
   if (has(model, part, 'box-shadow')) {
@@ -1699,7 +1816,12 @@ function nodePart(model, node) {
 function arrangementArgs(model, root, use) {
   const kind = containerKind(root);
   const part = nodePart(model, root);
-  const gap = part && has(model, part, 'gap') ? value(part, 'gap') : null;
+  const gapProperty = kind === 'Row' && part && has(model, part, 'column-gap') ? 'column-gap' : 'gap';
+  let gap = part && has(model, part, gapProperty) ? value(part, gapProperty) : null;
+  if (gap && isNullable(model, part, gapProperty)) {
+    use('androidx.compose.ui.unit.dp');
+    gap = `(${gap} ?: 0.dp)`;
+  }
   if (kind === 'Box') {
     use('androidx.compose.ui.Alignment');
     return [`contentAlignment = ${boxAlignment(root, model)},`];
@@ -1803,6 +1925,7 @@ function axisNames(model) {
 }
 
 function atomCondition(atom, ir) {
+  if (atom === 'disabled' && ir.selectRole === 'item') return '!isEnabled';
   if (STATE_CONDITIONS[atom]) return STATE_CONDITIONS[atom];
   const name = ident(atom);
   const prop = ir.props?.[name] ?? ir.props?.[atom];

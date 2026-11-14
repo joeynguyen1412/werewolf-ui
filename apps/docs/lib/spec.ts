@@ -39,6 +39,7 @@ export type SpecBehavior = {
   clear?: { when: string; part: string }
   reveal?: { when: string; prop: string }
   tip?: { when: string; part: string; label: string }
+  select?: { prop: string; default?: string; event: string; item: string }
 }
 
 export type NativeStatus = "draft" | "pilot" | "stable" | "deprecated"
@@ -75,7 +76,7 @@ export type ComponentSpec = {
   }
   /** State selectors the component places on its root or on repeated state-owning parts. */
   stateAttributes?: Record<string, string>
-  structure?: { root: StructureNode }
+  structure?: { root: StructureNode; item?: StructureNode }
   behavior?: SpecBehavior
   native?: SpecNative
   guidelines?: { do?: string[]; dont?: string[] }
