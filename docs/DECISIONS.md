@@ -2175,3 +2175,9 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 ## 2026-11-14: behaviors source license read (pending review)
 
 - The license of the behaviors source named on the References page is Apache-2.0, read from the `LICENSE` file and the `package.json` of each of its packages in a shallow clone at commit `220c1a0`. The page now says so, which closes the open item in the entry above. Werewolf copies none of its code, so no notice is carried here.
+
+## 2026-11-14: References page intro and footer (requested by the repository owner; pending review)
+
+- The intro now says the page lists everything the repository references, learns from or takes inspiration from, that each project has its own license and authors, that every repository is linked, and that Werewolf does not copy their design. It replaces the earlier intro that said only what is imported, copied as data or followed.
+- The closing note that told readers to fix a row in `references.ts` is removed from the page.
+- Rows stay factual. The owner's wording in the intro does not turn a row into a claim about code: Werewolf copies no design, and the two data copies (flags, brand marks) stay named with their licenses.

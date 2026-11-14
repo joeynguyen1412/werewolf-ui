@@ -450,7 +450,6 @@ type Copy = {
   }
   parts: { title: string; text: string; head: string[] }
   services: { title: string; text: string; head: string[] }
-  outro: string
 }
 
 const copy: Translated<Copy> = {
@@ -458,7 +457,7 @@ const copy: Translated<Copy> = {
     title: "References",
     description: "The projects, standards, architecture and services Werewolf is built on, with links to their repositories.",
     intro:
-      "Everything here is something this repository imports, copies data from or follows. Each project keeps its own license and authors; Werewolf copies none of their design and links to every repository so you can read the source.",
+      "Everything this repository references, learns from or takes inspiration from. Each project has its own license and authors, and every repository is linked so you can read the source. Werewolf does not copy their design.",
     direct: {
       title: "What Werewolf follows most closely",
       text: "These projects shape how Werewolf is delivered and built. For each one, the table says what Werewolf takes and what it writes itself.",
@@ -485,14 +484,12 @@ const copy: Translated<Copy> = {
       text: "The hosted systems the project depends on.",
       head: ["Service", "Link", "Used for"],
     },
-    outro:
-      "Found something this page misses or gets wrong? Fix the row in `apps/docs/lib/docs/references.ts`; the page, its Markdown version and its Vietnamese version all come from that file.",
   },
   vi: {
     title: "Tham khảo",
     description: "Các dự án, chuẩn kỹ thuật, kiến trúc và dịch vụ mà Werewolf được xây dựng trên đó, kèm link repo.",
     intro:
-      "Mọi mục ở đây là thứ repo này import, chép dữ liệu từ đó hoặc làm theo. Mỗi dự án giữ giấy phép và tác giả của nó; Werewolf không chép thiết kế của họ và dẫn link tới từng repo để bạn đọc mã nguồn.",
+      "Mọi thứ repo này tham khảo, học hỏi hoặc lấy cảm hứng. Mỗi dự án đều có giấy phép và tác giả riêng, kèm link tới từng repo để bạn đọc mã nguồn. Werewolf không sao chép thiết kế của họ.",
     direct: {
       title: "Những gì Werewolf bám sát nhất",
       text: "Các dự án này định hình cách Werewolf được phân phối và xây dựng. Với mỗi dự án, bảng cho biết Werewolf lấy gì và tự viết phần nào.",
@@ -519,8 +516,6 @@ const copy: Translated<Copy> = {
       text: "Các hệ thống bên ngoài mà dự án phụ thuộc.",
       head: ["Dịch vụ", "Link", "Dùng để"],
     },
-    outro:
-      "Thấy mục nào thiếu hoặc sai? Sửa dòng đó trong `apps/docs/lib/docs/references.ts`; trang web, bản Markdown và bản tiếng Việt đều lấy từ file đó.",
   },
 }
 
@@ -588,6 +583,5 @@ export function referencesDoc(lang: Lang): Doc {
         ],
       },
     ],
-    outro: c.outro,
   }
 }
