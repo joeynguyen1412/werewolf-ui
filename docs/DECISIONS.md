@@ -2231,3 +2231,10 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Limits: a bar with `showValue` and no `label` does not draw the percentage on native (it sits in the label row on web); the value stays in the accessibility value. A ring is left aligned in its column; on web it is centered. The Compose and SwiftUI arcs were not compared pixel by pixel with the web.
 - `apps/docs/test/progress.test.tsx` maps the `track` part to the bar track classes for the ring variants too, because the ring track color is now bound in the spec (`background-color: color-background-gray`; the web ring draws the same token as an inline variable).
 - Status is `stable` for both platforms, as for Checkbox and RadioGroup. Not verified: the generated SwiftUI and Compose code, and the runtime meter, were not compiled (no iOS or Android toolchain on the machine that generated it).
+
+## 2026-11-14: native label alignment and Progress ring centered (Joey asked; pending review)
+
+- Switch and Checkbox: the box that holds the label and description now has `align: start`, so a description sits under the start of the label instead of being centered under it (SwiftUI `VStack(alignment: .leading)`, Compose `horizontalAlignment = Alignment.Start`). RadioGroup already had it.
+- Progress: the wrapper aligns at the center, so a ring or half ring sits centered under its label as on web; the bar and the label row still span the width. On Compose a nested row with a spacer child now fills the width, so the percentage reaches the end of the label row (before, the spacer collapsed and the percentage sat next to the label). The Label root row is not changed.
+- Native status stays `stable` for every native component (the `native.list` test requires it); no status was changed.
+- Still open from the Progress entry: a bar with `showValue` and no `label` does not draw the percentage on native.

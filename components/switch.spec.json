@@ -254,6 +254,7 @@
         {
           "kind": "box",
           "axis": "vertical",
+          "align": "start",
           "when": "label",
           "children": [
             { "part": "label", "kind": "text", "slot": "label" },

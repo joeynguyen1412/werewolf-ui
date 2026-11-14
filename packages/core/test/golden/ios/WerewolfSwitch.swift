@@ -310,7 +310,7 @@ private struct WerewolfSwitchRendering: View {
             .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
             .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
             if let label {
-                VStack(alignment: .center) {
+                VStack(alignment: .leading) {
                     label
                         .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                     if let description {

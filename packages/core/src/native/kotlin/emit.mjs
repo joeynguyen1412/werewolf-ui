@@ -1743,6 +1743,10 @@ function nestedBoxLines(node, model, use, warnings, animated, provided) {
   use(`androidx.compose.foundation.layout.${kind}`);
   const part = node.part;
   const chain = part ? modifierLines(model, use, animated, { pressed: false, hover: false, focus: false }, part, false) : [];
+  if (kind === 'Row' && (node.children ?? []).some((child) => child.kind === 'spacer')) {
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    chain.push('.fillMaxWidth()');
+  }
   const lines = [`${kind}(`];
   if (chain.length > 0) {
     use('androidx.compose.ui.Modifier');

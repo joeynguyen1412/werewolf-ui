@@ -54,7 +54,7 @@ private struct WerewolfProgressRendering: View {
     let isPressed: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: wrapperGap ?? 0) {
+        VStack(alignment: .center, spacing: wrapperGap ?? 0) {
             if let label {
                 HStack(alignment: .center, spacing: headerGap ?? 0) {
                     label
