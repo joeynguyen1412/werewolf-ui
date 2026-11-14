@@ -1078,10 +1078,10 @@ const TEMPLATES: Record<string, Template> = {
   },
   card: {
     content: [toggle("header", true), toggle("action", false), toggle("footer", true)],
-    build: (_spec, v) => [
+    build: (spec, v) => [
       el(
         "Card",
-        {},
+        propAttrs(spec, v),
         v.header &&
           el(
             "CardHeader",
