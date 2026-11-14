@@ -6,6 +6,7 @@ import { changelogDoc } from "./changelog"
 import { cliDoc } from "./cli"
 import { iconographyDoc } from "./iconography"
 import { migrationDoc } from "./migration"
+import { referencesDoc } from "./references"
 import { screenPatternsDoc } from "./screen-patterns"
 import { installationDoc } from "./installation"
 import { introductionDoc } from "./introduction"
@@ -32,6 +33,7 @@ export const DOC_SLUGS = [
   "cli",
   "troubleshooting",
   "changelog",
+  "references",
 ] as const
 export type DocSlug = (typeof DOC_SLUGS)[number]
 
@@ -57,6 +59,8 @@ export function loadDoc(slug: DocSlug, lang: Lang): Doc {
       return troubleshootingDoc(lang)
     case "changelog":
       return changelogDoc(lang)
+    case "references":
+      return referencesDoc(lang)
     case "installation":
       return installationDoc(lang)
     case "migration":

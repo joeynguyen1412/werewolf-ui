@@ -99,6 +99,7 @@ export function navFor(lang: Lang, dict: Dictionary, area: "docs" | "components"
         item(dict.nav.cli, docsPath("cli")),
         item(dict.nav.troubleshooting, docsPath("troubleshooting")),
         item(dict.nav.changelog, docsPath("changelog")),
+        item(dict.nav.references, docsPath("references")),
       ],
     },
   ]
