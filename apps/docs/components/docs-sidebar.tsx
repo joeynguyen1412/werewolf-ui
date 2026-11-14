@@ -73,6 +73,7 @@ export function DocsShell({
           ) : (
             <span className="text-sm font-medium text-text-secondary">{label}</span>
           )}
+          <div data-slot="docs-bar-end" className="ms-auto flex shrink-0 items-center gap-sm empty:hidden" />
         </div>
         <div className={article ? "hidden" : "hidden md:sticky md:top-[var(--site-header-height,8rem)] md:block md:pl-safe-left md:h-[calc(100dvh-var(--site-header-height,8rem))] md:shrink-0"}>
           <DocsSidebar
