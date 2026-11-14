@@ -59,10 +59,10 @@ test('the spec schema has a meter kind with a closed form, a progress behavior a
   assert.equal(progress.additionalProperties, false);
 });
 
-test('behavior keys stay the closed vocabulary in the spec schema, and progress is not emitted yet', () => {
+test('behavior keys stay the closed vocabulary in the spec schema, and progress is emitted', () => {
   assert.deepEqual(behaviorKeys, Object.keys(schema.properties.behavior.properties).sort());
   assert.ok(behaviorKeys.includes('progress'));
-  assert.deepEqual(behaviorWarnings({ progress: {} }), ['progress behavior is not emitted yet']);
+  assert.deepEqual(behaviorWarnings({ progress: {} }), []);
 });
 
 test('a progress spec with a meter and a percent text passes the completeness checks', () => {
