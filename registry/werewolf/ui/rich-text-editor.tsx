@@ -26,6 +26,7 @@ import {
 } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useRovingFocus } from "@/registry/werewolf/lib/behaviors"
 import { Input, InputGroup, InputGroupButton } from "@/registry/werewolf/ui/input"
 import { Toggle, toggleVariants } from "@/registry/werewolf/ui/toggle"
 import { Tooltip, TooltipGroup } from "@/registry/werewolf/ui/tooltip"
@@ -481,29 +482,17 @@ function RichTextEditor({
 
   // Toolbar: one tab stop, arrow keys move between buttons (roving tabindex).
   const toolbarRef = React.useRef<HTMLDivElement>(null)
-  const [focusTool, setFocusTool] = React.useState<RichTextTool | undefined>(undefined)
-  const enabledTools = tools.filter((tool) => editable && (state?.enabled[tool] ?? TOOLS[tool].can === undefined))
-  const tabStop = focusTool && enabledTools.includes(focusTool) ? focusTool : enabledTools[0]
-  const toolButtons = () => [...(toolbarRef.current?.querySelectorAll<HTMLButtonElement>('[data-slot="rich-text-editor-tool"]') ?? [])].filter((b) => !b.disabled)
-
-  const onToolbarKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-    const buttons = toolButtons()
-    const at = buttons.indexOf(document.activeElement as HTMLButtonElement)
-    if (at === -1) return
-    let next: number | undefined
-    if (event.key === "ArrowRight") next = (at + 1) % buttons.length
-    else if (event.key === "ArrowLeft") next = (at - 1 + buttons.length) % buttons.length
-    else if (event.key === "Home") next = 0
-    else if (event.key === "End") next = buttons.length - 1
-    else if (event.key === "Escape") {
+  const flatTools = groups.flat()
+  const isToolEnabled = (tool: RichTextTool) => editable && !!editor && (state?.enabled[tool] ?? TOOLS[tool].can === undefined)
+  const roving = useRovingFocus({
+    count: flatTools.length,
+    disabled: (index) => !isToolEnabled(flatTools[index]),
+    onEscape: (event) => {
       event.preventDefault()
       editor?.commands.focus()
-      return
-    }
-    if (next === undefined) return
-    event.preventDefault()
-    buttons[next]?.focus()
-  }
+    },
+  })
+  const toolButtons = () => [...(toolbarRef.current?.querySelectorAll<HTMLButtonElement>('[data-slot="rich-text-editor-tool"]') ?? [])].filter((b) => !b.disabled)
 
   // Link row: an address field under the toolbar for the selection or the link at the caret.
   const [linkOpen, setLinkOpen] = React.useState(false)
@@ -599,7 +588,6 @@ function RichTextEditor({
             aria-disabled={disabled || undefined}
             data-slot="rich-text-editor-toolbar"
             className={toolbarClassName}
-            onKeyDown={onToolbarKeyDown}
           >
             {groups.map((group, g) => (
               <React.Fragment key={g}>
@@ -609,15 +597,14 @@ function RichTextEditor({
                   const Icon = def.icon
                   const label = labels[tool]
                   const keys = def.keys ? shortcut(def.keys, mac) : undefined
-                  const isEnabled = editable && !!editor && (state?.enabled[tool] ?? def.can === undefined)
+                  const isEnabled = isToolEnabled(tool)
                   const common = {
                     "data-slot": "rich-text-editor-tool",
                     "data-tool": tool,
                     "aria-label": label,
                     "aria-keyshortcuts": keys?.aria,
                     disabled: !isEnabled,
-                    tabIndex: tool === tabStop ? 0 : -1,
-                    onFocus: () => setFocusTool(tool),
+                    ...roving.getItemProps(flatTools.indexOf(tool)),
                     // Prevented because a press on a toolbar button would otherwise move the caret and selection out of the text.
                     onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
                   }

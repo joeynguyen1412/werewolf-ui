@@ -1844,6 +1844,7 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/behaviors",
         "@werewolf/tokens",
         "@werewolf/input"
       ],
@@ -1874,6 +1875,7 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/behaviors",
         "@werewolf/tokens",
         "@werewolf/toggle",
         "@werewolf/tooltip",
