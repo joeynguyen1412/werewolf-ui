@@ -78,7 +78,7 @@ export function AccountSlot({ lang, enabled, dict }: { lang: Lang; enabled: bool
       <DropdownMenuTrigger asChild>
         <Button
           data-slot="account-slot"
-          variant="ghost"
+          variant="secondary"
           size="md"
           iconOnly
           aria-label={signedIn ? format(dict.menuFor, { email: account.email }) : dict.menu}
