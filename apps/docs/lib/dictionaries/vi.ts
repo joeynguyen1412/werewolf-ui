@@ -265,6 +265,7 @@ export const vi: Dictionary = {
     navigate: "để di chuyển",
     select: "để mở",
     close: "để đóng",
+    back: "Đóng tìm kiếm",
     up: "Mũi tên lên",
     down: "Mũi tên xuống",
     enter: "Phím Enter",

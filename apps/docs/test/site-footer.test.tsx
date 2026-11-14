@@ -23,6 +23,7 @@ describe("site footer", () => {
       "/components",
       "/pro",
       "/features",
+      "/docs/references",
       "/llms.txt",
       "https://www.npmjs.com/package/werewolf-ui",
       "https://github.com/joeynguyen1412/werewolf-ui/blob/main/LICENSE",

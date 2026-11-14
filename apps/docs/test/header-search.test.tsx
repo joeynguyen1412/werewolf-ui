@@ -132,4 +132,50 @@ describe("header search", () => {
     })
     expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
+
+  test("below md the palette is a full-screen page: a back button, no key hints, a list that fills the room", async () => {
+    await act(async () => trigger().click())
+    const panel = document.querySelector<HTMLElement>('[role="dialog"]')!
+    for (const name of ["max-md:h-(--search-height,100dvh)", "max-md:rounded-none", "max-md:max-w-none", "max-md:pb-safe-bottom"])
+      expect(panel.className, name).toContain(name)
+    const footer = panel.querySelector('[data-slot="search-palette-footer"]')!
+    expect(footer.className).toContain("max-md:hidden")
+    const command = panel.querySelector('[data-slot="command"]')!
+    expect(command.className).toContain("max-md:flex-1")
+    expect(command.className).toContain("max-md:[&_[data-slot=command-list]]:max-h-none")
+    expect(command.className).toContain("max-md:[&_[data-slot=command-item]]:min-h-(--size-element-lg)")
+
+    const bar = panel.querySelector('[data-slot="search-palette-bar"]')!
+    expect(bar.className).toContain("md:hidden")
+    const back = bar.querySelector("button")!
+    expect(back.getAttribute("aria-label")).toBe("Close search")
+    await act(async () => back.click())
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+  })
+
+  test("the panel follows the visual viewport, so the keyboard never covers the list", async () => {
+    const listeners = new Map<string, () => void>()
+    const viewport = {
+      height: 400,
+      offsetTop: 12,
+      addEventListener: (type: string, fn: () => void) => listeners.set(type, fn),
+      removeEventListener: (type: string) => listeners.delete(type),
+    }
+    Object.defineProperty(window, "visualViewport", { configurable: true, value: viewport })
+    try {
+      await act(async () => trigger().click())
+      const panel = document.querySelector<HTMLElement>('[role="dialog"]')!
+      expect(panel.style.getPropertyValue("--search-height")).toBe("400px")
+      expect(panel.style.getPropertyValue("--search-top")).toBe("12px")
+      viewport.height = 320
+      viewport.offsetTop = 0
+      await act(async () => listeners.get("resize")!())
+      expect(panel.style.getPropertyValue("--search-height")).toBe("320px")
+      expect(panel.style.getPropertyValue("--search-top")).toBe("0px")
+    } finally {
+      await act(async () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true })))
+      Object.defineProperty(window, "visualViewport", { configurable: true, value: undefined })
+    }
+    expect(listeners.size).toBe(0)
+  })
 })

@@ -266,6 +266,7 @@ export const en = {
     navigate: "to navigate",
     select: "to open",
     close: "to close",
+    back: "Close search",
     up: "Up arrow",
     down: "Down arrow",
     enter: "Enter",
