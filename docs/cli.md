@@ -368,11 +368,13 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_SYMLINK` | lint warning | A symbolic link was skipped during traversal. |
 | `WW_TOKEN_PROPERTY` | lint error | A real token used for a property it does not supply. |
 | `WW_TOKEN_UNKNOWN` | lint error | A token name that does not exist. |
+| `WW_TRANSITION` | lint error | `transition-colors`, `transition-all`, or a transition property list of `all`, `colors` or `outline-color`. The focus ring fades in. Use `transition-control`, or list only the properties that should move. |
 | `WW_TRUNCATED` | 1 (lint) | The diagnostic limit was reached; rerun on fewer files. |
 | `WW_URL` | 2 | Not an `http` or `https` URL, or (MCP `check_page`) not a page on this computer. |
 | `WW_VIEWPORT_HEIGHT` | lint error | A page height in `vh` (`h-screen`, `min-h-screen`, `100vh`). Use `dvh` (`h-dvh`, `min-h-dvh`) so mobile browser bars do not cut off the bottom of the page; `h-screen` has an exact fix. |
 | `WW_WRITE` | 1 | A file transaction failed. Retained backup paths are listed if rollback was incomplete. |
 | `WW_WRITE_PLAN` | 2 | `--overwrite` names a path this command does not manage, or an internal write plan is invalid. |
+| `WW_Z_INDEX` | lint error | A numeric or arbitrary z-index (`z-50`, `z-[60]`, `z-index: 40`, `calc(var(--z-index-sticky) + 1)`). Stack with `z-base`, `z-sticky`, `z-overlay`, `z-popover`, `z-toast` or `z-tooltip`. `z-(--z-index-toast)` and `var(--z-index-*)` stay valid. `after:-z-1` under a label stays allowed. |
 
 ## Limitations
 
