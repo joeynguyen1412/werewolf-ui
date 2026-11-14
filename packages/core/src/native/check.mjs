@@ -2,7 +2,7 @@ import { WerewolfError } from '../errors.mjs';
 import { parse } from './expr.mjs';
 import { states as stateTable } from './mapping/states.mjs';
 
-const DEFERRED_META = new Set(['props', 'bindings', 'components']);
+const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts']);
 const NON_NODE_PARTS = new Set(['hitArea']);
 
 function fail(spec, rule, message, place) {
@@ -144,8 +144,9 @@ function checkEnumValues({ spec }, groups) {
   }
 }
 
-function checkParts({ spec }, groups) {
+function checkParts({ spec, deferred }, groups) {
   const known = structureParts(spec);
+  for (const name of Array.isArray(deferred.parts) ? deferred.parts : []) known.add(name);
   for (const group of groups) {
     if (group.skipped) continue;
     for (const part of Object.keys(group.bindings ?? {})) {
@@ -254,6 +255,9 @@ function checkProps({ spec, deferred }) {
 }
 
 function checkDeferred({ spec, bindingProperties, deferred }) {
+  for (const name of Array.isArray(deferred.parts) ? deferred.parts : []) {
+    if (spec.anatomy && !Object.hasOwn(spec.anatomy, name)) fail(spec, 'deferred-entry', `deferred part ${name} is not a part in the anatomy.`, 'native.deferred.parts');
+  }
   for (const name of Array.isArray(deferred.props) ? deferred.props : []) {
     if (!spec.props?.[name]) fail(spec, 'deferred-entry', `deferred prop ${name} is not a prop of this component.`, 'native.deferred.props');
   }

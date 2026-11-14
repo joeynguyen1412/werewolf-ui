@@ -12,6 +12,7 @@ const PROPERTIES = {
   'border-inline-start-width': 'CGFloat',
   'border-radius': 'CGFloat',
   'border-top-width': 'CGFloat',
+  'border-bottom-width': 'CGFloat',
   'border-width': 'CGFloat',
   'box-shadow': '[WerewolfShadowLayer]',
   color: 'Color',
@@ -120,13 +121,16 @@ function emitSelect(source, version) {
 
 function emitSelectContext(writer, model) {
   const name = `${model.typeName}Selection`;
+  const inherited = model.ir.selectInherited ?? [];
   writer.block(`fileprivate struct ${name} {`, () => {
     writer.line('let value: String?');
     writer.line('let select: (String) -> Void');
+    for (const prop of inherited) writer.line(`let ${prop}: ${enumTypeName(model, prop)}`);
   });
   writer.blank();
   writer.block(`private struct ${model.typeName}Key: EnvironmentKey {`, () => {
-    writer.line(`static let defaultValue = ${name}(value: nil, select: { _ in })`);
+    const defaults = inherited.map(prop => `${prop}: .${swiftEnumCase(String(model.ir.props[prop].default ?? model.ir.props[prop].values[0]))}`);
+    writer.line(`static let defaultValue = ${name}(${['value: nil', 'select: { _ in }', ...defaults].join(', ')})`);
   });
   writer.blank();
   writer.block('private extension EnvironmentValues {', () => {
@@ -139,7 +143,7 @@ function emitSelectContext(writer, model) {
 }
 
 function selectEnvironment(model) {
-  return `werewolf${pascal(model.ir.name.replace(/-item$/, ''))}`;
+  return `werewolf${pascal(model.ir.selectBase ?? model.ir.name)}`;
 }
 
 function selectSkips(model) {
@@ -197,7 +201,8 @@ function emitSelectGroupView(writer, model, select) {
     writer.block('public var body: some View {', () => {
       writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
       writer.indent(() => {
-        writer.line(`.environment(\\.${environment}, ${model.typeName}Selection(value: resolved${pascal(select.prop)}, select: select))`);
+        const inheritedArgs = (model.ir.selectInherited ?? []).map(prop => `, ${prop}: ${prop}`).join('');
+        writer.line(`.environment(\\.${environment}, ${model.typeName}Selection(value: resolved${pascal(select.prop)}, select: select${inheritedArgs}))`);
         writer.line('.accessibilityElement(children: .contain)');
       });
     });
@@ -207,7 +212,8 @@ function emitSelectGroupView(writer, model, select) {
 
 function emitSelectItemView(writer, model, select) {
   const skip = new Set(selectSkips(model));
-  const members = storedMembers(model).filter(member => !skip.has(member.name) && member.name !== 'checked');
+  const inherited = new Set(model.ir.selectInherited ?? []);
+  const members = storedMembers(model).filter(member => !skip.has(member.name) && !inherited.has(member.name) && member.name !== 'checked' && member.name !== model.toggleAtom);
   const slots = structureNodeSlots(model);
   const environment = selectEnvironment(model);
   writer.block(`public struct ${model.typeName}: View {`, () => {
@@ -249,7 +255,7 @@ function emitSelectItemView(writer, model, select) {
     writer.block('private var checked: Bool {', () => writer.line(`group.${select.prop} == ${select.prop}`));
     writer.blank();
     writer.block('public var body: some View {', () => {
-      const args = renderingMembers(model).map(member => `${member.name}: ${member.name}`);
+      const args = renderingMembers(model).map(member => inherited.has(member.name) ? `${member.name}: group.${member.name}` : member.name === model.toggleAtom ? `${member.name}: checked` : `${member.name}: ${member.name}`);
       args.push(`onToggle: { group.select(${select.prop}) }`);
       writer.line(`Toggle(isOn: Binding(get: { checked }, set: { _ in group.select(${select.prop}) })) {`);
       writer.indent(() => writer.line(`${model.typeName}Rendering(${args.join(', ')})`));
@@ -938,6 +944,9 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     const width = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
     out.push(`.overlay(${shape}.strokeBorder(${color}, lineWidth: ${width}))`);
   }
+  if (has(model, part, 'border-bottom-width') && has(model, part, 'border-color')) {
+    out.push(`.overlay(alignment: .bottom) { Rectangle().fill(${value(part, 'border-color')} ?? .clear).frame(height: ${value(part, 'border-bottom-width')} ?? 0) }`);
+  }
   if (has(model, part, 'overlay')) {
     out.push(`.werewolfOverlay(${value(part, 'overlay')} ?? .clear, in: ${shape}, active: ${value(part, 'overlay')} != nil)`);
   }
@@ -1121,7 +1130,8 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     case 'shape': {
       const fillProperty = part && has(model, part, 'background-color') ? 'background-color' : part && has(model, part, 'color') ? 'color' : null;
       const fill = fillProperty ? `.fill(${value(part, fillProperty)} ?? .clear)` : '.fill(.clear)';
-      writer.line(node.shape === 'circle' ? 'Circle()' : 'Rectangle()');
+      const rounded = node.shape !== 'circle' && part && has(model, part, 'border-radius');
+      writer.line(node.shape === 'circle' ? 'Circle()' : rounded ? `${camel(part)}Shape` : 'Rectangle()');
       writer.indent(() => {
         writer.line(fill);
         for (const modifier of modifiers) writer.line(modifier);
@@ -1471,7 +1481,7 @@ function structureNodeSlots(model) {
 }
 
 function onAtom(toggle, states) {
-  if (states.has('checked') || toggle.prop === 'checked') return 'checked';
+  if (states.has('checked')) return 'checked';
   if (states.has('selected')) return 'selected';
   return toggle.prop;
 }

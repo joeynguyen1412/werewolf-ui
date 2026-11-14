@@ -44,6 +44,7 @@ const radioGroupSpec = readJson('../../../components/radio-group.spec.json');
 const progressSpec = readJson('../../../components/progress.spec.json');
 const avatarSpec = readJson('../../../components/avatar.spec.json');
 const toggleSpec = readJson('../../../components/toggle.spec.json');
+const tabsSpec = readJson('../../../components/tabs.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -823,6 +824,37 @@ struct ToggleUsage: View {
 
 test('toggle: the spec examples compile against the generated Toggle', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, toggleSpec, TOGGLE_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const TABS_USAGE = `import SwiftUI
+
+struct TabsUsage: View {
+    @State private var tab: String? = "overview"
+
+    var body: some View {
+        VStack {
+            WerewolfTabs(value: tab, onValueChange: { tab = $0 }) {
+                WerewolfTabsTrigger(value: "overview", label: AnyView(Text("Overview")))
+                WerewolfTabsTrigger(value: "activity", label: AnyView(Text("Activity")))
+            } content: {
+                Text(tab ?? "")
+            }
+            WerewolfTabs(defaultValue: "overview", size: .sm, variant: .segmented) {
+                WerewolfTabsTrigger(value: "overview", icon: AnyView(Image(systemName: "house")), label: AnyView(Text("Overview")))
+                WerewolfTabsTrigger(value: "billing", label: AnyView(Text("Billing")))
+                    .disabled(true)
+            } content: {
+                Text("Panel")
+            }
+        }
+    }
+}
+`;
+
+test('tabs: the spec examples compile against the generated Tabs', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, tabsSpec, TABS_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });
