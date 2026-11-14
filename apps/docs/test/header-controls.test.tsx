@@ -87,16 +87,18 @@ describe("SiteHeader markup", () => {
   const header = (lang: "en" | "vi" = "en", extra: { proAccounts?: boolean } = {}) =>
     renderToStaticMarkup(<SiteHeader lang={lang} searchGroups={searchGroups(lang, getDictionary(lang))} {...extra} />)
 
-  test("wordmark, then Docs, Components and Pro; Features has left the header", () => {
+  test("wordmark below md; from md the mega menu holds the logo, Docs, Components and Pro; Features has left the header", () => {
     const out = header()
     const row = out.slice(out.indexOf('data-slot="site-header-row"'))
-    const links = [...row.matchAll(/<a[^>]*href="(\/[^"]*)"[^>]*>(.*?)<\/a>/g)].map((m) => [m[1], m[2].replace(/<[^>]+>/g, "")])
-    expect(links.slice(0, 4)).toEqual([
-      ["/", "werewolf-ui"],
-      ["/docs/introduction", "Docs"],
-      ["/components", "Components"],
-      ["/pro", "Pro"],
-    ])
+    const wordmark = row.match(/<a[^>]*href="\/"[^>]*>(?:(?!<\/a>).)*werewolf-ui<\/a>/)?.[0] ?? ""
+    expect(wordmark).toContain("md:hidden")
+    const bar = out.slice(out.indexOf('data-slot="mega-nav-bar"'))
+    const items = [...bar.matchAll(/<(a|button)[^>]*>(.*?)<\/\1>/g)].map((m) => m[2].replace(/<[^>]+>/g, ""))
+    expect(items.slice(0, 4)).toEqual(["", "Docs", "Components", "Pro"])
+    expect(bar.match(/<a[^>]*aria-label="werewolf-ui"[^>]*>/)?.[0]).toContain('href="/"')
+    expect(bar).toMatch(/<a[^>]*href="\/pro"/)
+    for (const href of ["/docs/introduction", "/docs/installation", "/components", "/components#group-forms"])
+      expect(out).toContain(`href="${href}"`)
     expect(out).not.toContain('href="/features"')
   })
 
@@ -116,14 +118,14 @@ describe("SiteHeader markup", () => {
     expect(header("en", { proAccounts: true })).toMatch(/<span[^>]*data-slot="account-slot"/)
   })
 
-  test("the pre-sale bar sits inside the sticky header, above the row", () => {
+  test("the header has no pre-sale bar; from md search, account and Get started sit in the mega menu bar", () => {
     const out = header()
-    const start = out.indexOf('data-slot="site-header"')
-    const bar = out.indexOf('data-slot="presale-bar"')
-    expect(start).toBeGreaterThan(-1)
-    expect(bar).toBeGreaterThan(start)
-    expect(bar).toBeLessThan(out.indexOf('data-slot="site-header-row"'))
-    expect(bar).toBeLessThan(out.indexOf("</header>"))
+    expect(out).not.toContain('data-slot="presale-bar"')
+    const bar = out.slice(out.indexOf('data-slot="mega-nav-bar"'), out.indexOf('role="region"'))
+    const actions = bar.indexOf('data-slot="mega-nav-actions"')
+    expect(actions).toBeGreaterThan(-1)
+    expect(bar.indexOf('data-slot="header-search"')).toBeGreaterThan(actions)
+    expect(bar.indexOf(">Get started<")).toBeGreaterThan(actions)
   })
 
   test("Vietnamese links keep the /vi prefix and use the Vietnamese labels", () => {
@@ -138,10 +140,13 @@ describe("SiteHeader markup", () => {
     const out = header()
     const tag = (re: RegExp) => out.match(re)?.[0] ?? ""
     expect(tag(/<button[^>]*aria-label="Open navigation"[^>]*>/)).toContain("md:hidden")
-    expect(tag(/<nav[^>]*aria-label="Main"[^>]*>/)).toContain("hidden md:block")
+    const center = tag(/<div[^>]*data-slot="site-header-center"[^>]*>/)
+    expect(center).toMatch(/\bhidden\b/)
+    expect(center).toContain("md:flex")
   })
 
   test("the sticky header sits on z-sticky, draws no border and pads itself by the safe area", () => {
+    pathname = "/favorites"
     const out = header()
     const tag = out.match(/<header[^>]*>/)?.[0] ?? ""
     for (const c of ["sticky", "top-0", "z-sticky", "pt-safe-top", "pl-safe-left", "pr-safe-right"])
@@ -251,7 +256,12 @@ describe("header controls in the browser", () => {
     } finally {
       Object.defineProperty(window, "scrollY", { value: 0, configurable: true })
     }
-    for (const path of ["/docs/tokens", "/favorites", "/docs/installation"]) {
+    for (const path of ["/docs/tokens", "/docs/installation"]) {
+      pathname = path
+      await act(async () => root.render(<SiteHeaderFrame><p>row</p></SiteHeaderFrame>))
+      expect(container.querySelector('[data-slot="site-header-fade"]'), path).not.toBeNull()
+    }
+    for (const path of ["/favorites"]) {
       pathname = path
       await act(async () => root.render(<SiteHeaderFrame><p>row</p></SiteHeaderFrame>))
       expect(container.querySelector('[data-slot="site-header-fade"]'), path).toBeNull()

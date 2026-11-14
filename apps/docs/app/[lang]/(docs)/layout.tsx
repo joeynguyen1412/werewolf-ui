@@ -1,4 +1,3 @@
-import { CopyPageButton } from "@/components/copy-page-button"
 import { DocsShell } from "@/components/docs-sidebar"
 import { PrefsRow } from "@/components/prefs-row"
 import { getDictionary } from "@/lib/dictionaries"
@@ -21,7 +20,7 @@ export default async function DocsLayout({
       menuLabel={dict.site.docsMenu}
       sheetTitle={dict.header.docs}
       loadingLabel={dict.site.loadingPage}
-      copyPage={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />}
+      article
       footer={<PrefsRow lang={lang} dict={dict} />}
     >
       {children}

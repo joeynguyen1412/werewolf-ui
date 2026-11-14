@@ -2132,3 +2132,10 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - An agent starts every task in a new git worktree from `origin/main`, under `werewolf-ui.worktrees/` next to the clone (Pro: `werewolf-pro.worktrees/`). It does not edit the main clone.
 - When the PR is merged, the agent deletes that worktree and its local branch in the same step. Closed PRs with no further work are cleaned the same way.
 - Branch names stay `<type>/<topic>` (`feat`, `fix`, `docs`, `chore`, then kebab-case words for the change). Tool prefixes and random names (`claude/relaxed-dirac-h4h3ng`, session ids, hashes) are renamed with `git branch -m` before the first commit. Restates 2026-11-02. Rule in AGENTS.md, Workflow steps 2, 3 and 7.
+
+## 2026-11-14: mega menu header and article docs pages (Joey asked; pending review)
+
+- From md the site header is one floating glass capsule (`material-thick`): logo, Docs, Components, Pro, then search, account and Get started. Docs and Components open a mega menu: the capsule itself grows into the panel (width and height, `duration-medium`, `ease-enter`), the panel content fades and settles in, and switching sections resizes the same glass. Hover opens it with a short delay, click and keyboard toggle it, Escape closes and returns focus. Below md the row and the menu sheet stay as before.
+- The capsule sits outside `site-header-content`: that element carries the view transition name and is a backdrop root, so glass inside it could not blur the page.
+- The pre-sale bar left the header. The component and its dismissal script stay in the repository.
+- Docs pages drop the desktop sidebar and the canvas panel: a large title and intro with Copy page, then a sticky outline of the page's sections on the left and the text on the right. Docs navigation lives in the mega menu; below md the docs sheet stays. Docs pages now scroll under the header fade.

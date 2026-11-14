@@ -18,7 +18,7 @@ const linkClassName = [
   "hover:text-text-primary aria-[current=true]:text-text-primary outline-hidden focus-visible:focus-ring",
 ].join(" ")
 
-type Outline = {
+export type Outline = {
   id: string
   title: string
   children?: { id: string; title: string }[]
@@ -92,7 +92,7 @@ function useTween(target: number) {
   return value
 }
 
-function useReading(ids: string[]) {
+export function useReading(ids: string[]) {
   const [state, setState] = React.useState({ active: 0, fraction: 0 })
 
   React.useEffect(() => {

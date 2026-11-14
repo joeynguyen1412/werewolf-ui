@@ -36,6 +36,7 @@ export function DocsShell({
   overview,
   barePaths = [],
   sheetTitle,
+  article = false,
   children,
 }: {
   nav: NavGroup[]
@@ -51,6 +52,7 @@ export function DocsShell({
   barePaths?: string[]
   /** The section's name beside the close button of the phone sheet: Docs or Components. */
   sheetTitle?: string
+  article?: boolean
   children: React.ReactNode
 }) {
   // Unprefixed English URLs are rewritten to /en on the server. Use the public path in both renders.
@@ -58,11 +60,11 @@ export function DocsShell({
   return (
     <SidebarProvider collapsible="none">
       <div className="md:flex">
-        <div className="sticky top-[var(--site-header-height,8rem)] z-sticky flex h-element-lg items-center gap-sm bg-background-sunken pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] md:hidden">
+        <div className={`sticky top-[var(--site-header-height,8rem)] z-sticky flex h-element-lg items-center gap-sm pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] md:hidden ${article ? "bg-background-page" : "bg-background-sunken"}`}>
           <SidebarTrigger label={menuLabel} />
           <span className="text-sm font-medium text-text-secondary">{label}</span>
         </div>
-        <div className="hidden md:sticky md:top-[var(--site-header-height,8rem)] md:block md:pl-safe-left md:h-[calc(100dvh-var(--site-header-height,8rem))] md:shrink-0">
+        <div className={article ? "hidden" : "hidden md:sticky md:top-[var(--site-header-height,8rem)] md:block md:pl-safe-left md:h-[calc(100dvh-var(--site-header-height,8rem))] md:shrink-0"}>
           <DocsSidebar
             nav={nav}
             label={label}
@@ -72,7 +74,11 @@ export function DocsShell({
             sheetTitle={sheetTitle}
           />
         </div>
-        {barePaths.includes(pathname) ? (
+        {article ? (
+          <div data-slot="docs-article" className="min-w-0 flex-1 pl-safe-left pr-safe-right">
+            <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
+          </div>
+        ) : barePaths.includes(pathname) ? (
           <div data-canvas="" className="min-w-0 flex-1 pl-safe-left pr-safe-right max-md:isolate md:pl-0">
             <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
             <PanelCrop />
