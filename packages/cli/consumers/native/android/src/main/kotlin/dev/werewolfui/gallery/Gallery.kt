@@ -40,6 +40,9 @@ import dev.werewolfui.WerewolfKbdSize
 import dev.werewolfui.WerewolfLabel
 import dev.werewolfui.WerewolfLink
 import dev.werewolfui.WerewolfLinkVariant
+import dev.werewolfui.WerewolfProgress
+import dev.werewolfui.WerewolfProgressSize
+import dev.werewolfui.WerewolfProgressVariant
 import dev.werewolfui.WerewolfRadioGroup
 import dev.werewolfui.WerewolfRadioGroupItem
 import dev.werewolfui.WerewolfRadioGroupOrientation
@@ -97,6 +100,7 @@ private fun GalleryPage(title: String) {
         TextareaGallery()
         CheckboxGallery()
         RadioGroupGallery()
+        ProgressGallery()
     }
 }
 
@@ -464,6 +468,27 @@ private fun RadioGroupGallery() {
         WerewolfRadioGroup(defaultValue = "day", orientation = WerewolfRadioGroupOrientation.Horizontal) {
             WerewolfRadioGroupItem(value = "day", label = { WerewolfText("Day") })
             WerewolfRadioGroupItem(value = "week", label = { WerewolfText("Week") })
+        }
+    }
+}
+
+// werewolf:gallery=progress
+@Composable
+private fun ProgressGallery() {
+    val theme = LocalWerewolf.current
+    val sizes = listOf(
+        WerewolfProgressSize.Sm,
+        WerewolfProgressSize.Md,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Progress")
+        WerewolfProgress(value = 40f, label = { WerewolfText("Uploading report.pdf") }, showValue = true, variant = WerewolfProgressVariant.Bar)
+        WerewolfProgress(label = { WerewolfText("Preparing your export") }, variant = WerewolfProgressVariant.Bar)
+        for (size in sizes) {
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingLg)) {
+                WerewolfProgress(value = 72f, showValue = true, size = size, variant = WerewolfProgressVariant.Circle)
+                WerewolfProgress(value = 72f, showValue = true, size = size, variant = WerewolfProgressVariant.Semicircle)
+            }
         }
     }
 }
