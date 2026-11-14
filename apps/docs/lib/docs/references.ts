@@ -44,7 +44,7 @@ const DIRECT: Source[] = [
   {
     name: "UI SDK",
     repo: "vercel-labs/ui",
-    license: "See repository",
+    license: "Apache-2.0",
     used: {
       en: "The idea of behaviors as the unit of reuse: keyboard navigation, roving focus, typeahead, selection and resizing written once and shared, and a page that agents can read and operate without screenshots. Werewolf writes its own (`registry/werewolf/lib/behaviors.ts`) and has no dependency on it; Toolbar, Tree and a virtualized list are on the backlog and the agent bridge is a proposal. Site: [ui-sdk.dev](https://ui-sdk.dev).",
       vi: "Ý tưởng coi behavior là đơn vị tái sử dụng: điều hướng bàn phím, roving focus, typeahead, chọn và đổi kích thước được viết một lần rồi dùng chung, cùng một trang mà agent có thể đọc và thao tác không cần ảnh chụp màn hình. Werewolf tự viết phần của mình (`registry/werewolf/lib/behaviors.ts`) và không phụ thuộc vào nó; Toolbar, Tree và virtualized list nằm trong backlog, còn agent bridge mới là đề xuất. Site: [ui-sdk.dev](https://ui-sdk.dev).",

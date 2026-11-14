@@ -2171,3 +2171,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - The earlier line in this log that says the page names four sources is out of date; the table in the page is the current list.
 - Open: the license of that project was not read (its repository could not be opened from the session's network), so its license cell says "See repository". Joey to fill it in before this ships.
 - Note: the registry model row (`components.json` and `registry.json` schemas) was added by the agent because both files point at that schema; Joey to keep or drop it.
+
+## 2026-11-14: behaviors source license read (pending review)
+
+- The license of the behaviors source named on the References page is Apache-2.0, read from the `LICENSE` file and the `package.json` of each of its packages in a shallow clone at commit `220c1a0`. The page now says so, which closes the open item in the entry above. Werewolf copies none of its code, so no notice is carried here.
