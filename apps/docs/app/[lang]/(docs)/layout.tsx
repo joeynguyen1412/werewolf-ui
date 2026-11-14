@@ -21,6 +21,7 @@ export default async function DocsLayout({
       sheetTitle={dict.header.docs}
       loadingLabel={dict.site.loadingPage}
       article
+      crumbLabel={dict.site.breadcrumb}
       footer={<PrefsRow lang={lang} dict={dict} />}
     >
       {children}

@@ -12,6 +12,7 @@ export const vi: Dictionary = {
     docsMenu: "Menu tài liệu",
     mainNavigation: "Chính",
     docsNavigation: "Tài liệu",
+    breadcrumb: "Đường dẫn",
   },
   header: {
     docs: "Tài liệu",

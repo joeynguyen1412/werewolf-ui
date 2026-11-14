@@ -19,6 +19,7 @@ import { Badge } from "@/registry/werewolf/ui/badge"
 import { LinkPending, NavPendingContent } from "@/components/nav-pending"
 import { CanvasPanel, PanelCrop } from "@/components/canvas-panel"
 import { DocsPageBar } from "@/components/sticky-page-bar"
+import { DocsCrumb } from "@/components/docs-crumb"
 
 // The docs pages' sidebar and content panel, laid out like a Pro app screen: the sidebar sits on the gray canvas
 // with the header, and the page is one panel on bg-background-page lifted off it (globals.css, data-canvas). The
@@ -37,6 +38,7 @@ export function DocsShell({
   barePaths = [],
   sheetTitle,
   article = false,
+  crumbLabel,
   children,
 }: {
   nav: NavGroup[]
@@ -53,6 +55,7 @@ export function DocsShell({
   /** The section's name beside the close button of the phone sheet: Docs or Components. */
   sheetTitle?: string
   article?: boolean
+  crumbLabel?: string
   children: React.ReactNode
 }) {
   // Unprefixed English URLs are rewritten to /en on the server. Use the public path in both renders.
@@ -60,9 +63,16 @@ export function DocsShell({
   return (
     <SidebarProvider collapsible="none">
       <div className="md:flex">
-        <div className={`sticky top-[var(--site-header-height,8rem)] z-sticky flex h-element-lg items-center gap-sm pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] md:hidden ${article ? "bg-background-page" : "bg-background-sunken"}`}>
+        <div
+          data-slot="docs-bar"
+          className={`sticky top-[var(--site-header-height,8rem)] z-sticky flex h-element-lg items-center gap-sm pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] md:hidden ${article ? "bg-background-page" : "bg-background-sunken"}`}
+        >
           <SidebarTrigger label={menuLabel} />
-          <span className="text-sm font-medium text-text-secondary">{label}</span>
+          {article ? (
+            <DocsCrumb section={label} label={crumbLabel ?? label} />
+          ) : (
+            <span className="text-sm font-medium text-text-secondary">{label}</span>
+          )}
         </div>
         <div className={article ? "hidden" : "hidden md:sticky md:top-[var(--site-header-height,8rem)] md:block md:pl-safe-left md:h-[calc(100dvh-var(--site-header-height,8rem))] md:shrink-0"}>
           <DocsSidebar
@@ -75,8 +85,9 @@ export function DocsShell({
           />
         </div>
         {article ? (
-          <div data-slot="docs-article" className="min-w-0 flex-1 pl-safe-left pr-safe-right">
+          <div data-slot="docs-article" className="min-w-0 flex-1 pl-safe-left pr-safe-right max-md:isolate">
             <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
+            <PanelCrop className="bg-background-page" />
           </div>
         ) : barePaths.includes(pathname) ? (
           <div data-canvas="" className="min-w-0 flex-1 pl-safe-left pr-safe-right max-md:isolate md:pl-0">
