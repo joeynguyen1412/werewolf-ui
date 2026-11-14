@@ -47,12 +47,14 @@ export function SiteHeaderFrame({ children, center }: { children: React.ReactNod
   // No rule under the header: the page runs on under it, and once content scrolls below it the glass sets it apart.
   // Where the page scrolls under the header, the glass reaches past it and fades out, so what scrolls under it blurs
   // more the higher it goes, with no edge (Joey, 2026-10-30; globals.css, site-header-fade).
+  // While a mega menu is open the header goes above the page's own sticky bars (the page title bar, the docs sidebar):
+  // they come later in the page and share its layer, so they would paint over the panel.
   return (
     <header
       ref={header}
       data-slot="site-header"
       data-overlay={clear ? "" : undefined}
-      className="sticky top-0 z-sticky pt-safe-top pl-safe-left pr-safe-right"
+      className="sticky top-0 z-sticky pt-safe-top pl-safe-left pr-safe-right has-[[data-slot=mega-nav-shell][data-open]]:z-overlay"
     >
       {overlay ? (
         <span
