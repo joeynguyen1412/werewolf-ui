@@ -2,10 +2,13 @@ import { colorNamespaces } from '@werewolf-ui/tokens/tailwind';
 import { splitCandidate, compare } from './utilities.mjs';
 import { rankSuggestions, uniqueTypo, colorSuggestions, parseColor } from './suggest.mjs';
 
-export const RULE_CODES = Object.freeze(['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER']);
+export const RULE_CODES = Object.freeze(['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER', 'WW_TRANSITION', 'WW_Z_INDEX']);
 const VIEWPORT_HEIGHT = /\d(?:\.\d+)?vh\b/;
 const HEIGHT_PROPERTY = /^(?:(?:min-|max-)?height|(?:min-|max-)?block-size)$/;
-const PUBLIC_PREFIX = /^(?:color-|radius-|size-|spacing-|line-height-|font-(?:size|weight|family)-|shadow-|blur-|saturate-|opacity-|duration-|ease-|scale-|border-width(?:$|-)|outline-(?:width|offset)-|heading-\d+-|body-)/;
+const PUBLIC_PREFIX = /^(?:color-|radius-|size-|spacing-|line-height-|font-(?:size|weight|family)-|shadow-|blur-|saturate-|opacity-|duration-|ease-|scale-|border-width(?:$|-)|outline-(?:width|offset)-|heading-\d+-|body-|z-index-)/;
+const OUTLINE_TRANSITION = /\b(?:all|colors|outline-color)\b/i;
+const Z_CLASS = /^(-?)z-(.+)$/;
+const Z_STEPS = ['sticky', 'overlay', 'popover'];
 const SPACING_CLASS = /^(-?)(p[xysetrbl]?|m[xysetrbl]?|gap(?:-[xy])?|space-[xy])-(.+)$/;
 const SPACING_PROPERTY = /^(?:padding|margin)(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?$|^(?:column-|row-)?gap$/;
 const COLOR_PROPERTY = /^(?:color|background(?:-color|-image)?|border(?:-(?:top|right|bottom|left|block|inline))?(?:-color)?|outline(?:-color)?|box-shadow|text-shadow|fill|stroke|caret-color|accent-color|text-decoration(?:-color)?)$/;
@@ -158,7 +161,45 @@ function declarationRules(site, file, utilities) {
   if (property === 'opacity' && !RESET.has(value) && !/^(?:0(?:\.0+)?|1(?:\.0+)?|0%|100%)$/.test(value) && !variables.some(name => utilities.names.has(name) && name.startsWith('opacity-'))) {
     diagnostics.push(report(site, file, 'WW_OPACITY', 'Use a role opacity token; text uses semantic text colors.', (compatible ?? []).map(n => `var(--${n})`)));
   }
+  if ((property === 'transition' || property === 'transition-property') && OUTLINE_TRANSITION.test(value)) diagnostics.push(transitionReport(site, file));
+  if (property === 'z-index' && !RESET.has(value.trim()) && value.trim() !== 'auto' && !onlyZTokens(value, utilities)) {
+    const names = variableNames(value);
+    if (!names.some(name => name.startsWith('z-index-') && !utilities.names.has(name))) diagnostics.push(zReport(site, file));
+  }
   return diagnostics;
+}
+
+function onlyZTokens(value, utilities) {
+  const names = variableNames(value);
+  if (!names.length || names.some(name => !utilities.names.has(name) || !name.startsWith('z-index-'))) return false;
+  return value.replace(/var\(\s*--[\w-]+\s*\)/g, '').replace(/[\s,]/g, '') === '';
+}
+
+function transitionReport(site, file) {
+  return report(site, file, 'WW_TRANSITION', 'transition-colors and transition-all include outline-color, so the focus ring fades in. Use transition-control, or list only the properties that should move.', site.kind === 'class' ? ['transition-control'] : []);
+}
+
+function zReport(site, file) {
+  const suggestions = site.kind === 'class'
+    ? Z_STEPS.map(step => replacementClass(site.value, `z-${step}`))
+    : Z_STEPS.map(step => `var(--z-index-${step})`);
+  return report(site, file, 'WW_Z_INDEX', 'Stack with a z-index token: z-sticky, z-overlay, z-popover, z-toast or z-tooltip.', suggestions);
+}
+
+function zTokenClass(base, utilities) {
+  return Boolean(utilities.metadata.get(base)?.tokens.some(name => name.startsWith('z-index-')));
+}
+
+function tabsIndicator(base, variants) {
+  return base === '-z-1' && variants.includes('after');
+}
+
+function declaredProperty(arbitrary) {
+  if (!arbitrary) return null;
+  if (arbitrary.property) return arbitrary.property;
+  if (arbitrary.root === 'transition' || arbitrary.root === 'transition-property') return 'transition-property';
+  if (arbitrary.root === 'z') return 'z-index';
+  return arbitraryProperty(arbitrary.root, arbitrary.value, arbitrary.type) ?? null;
 }
 
 function arbitraryValue(base, utilities) {
@@ -215,14 +256,14 @@ function classRules(site, file, utilities) {
   if (screenHeight) {
     diagnostics.push(report(site, file, 'WW_VIEWPORT_HEIGHT', 'Use dynamic viewport units: h-screen is 100vh, which ignores mobile browser bars.', [replacementClass(site.value, `${screenHeight[2]}-dvh`)], replacementClass(site.value, `${screenHeight[2]}-dvh`)));
   }
+  if (base === 'transition-all' || base === 'transition-colors') diagnostics.push(transitionReport(site, file));
   const arbitrary = arbitraryValue(base, utilities);
+  const property = declaredProperty(arbitrary);
+  if (Z_CLASS.test(base) && !tabsIndicator(base, variants) && property !== 'z-index' && !zTokenClass(base, utilities)) diagnostics.push(zReport(site, file));
   if (arbitrary && /^(?:min|max)-h$/.test(arbitrary.root ?? '') && VIEWPORT_HEIGHT.test(arbitrary.value)) {
     diagnostics.push(report(site, file, 'WW_VIEWPORT_HEIGHT', 'Use dynamic viewport units (dvh): vh ignores mobile browser bars and cuts off the bottom of the page.', [replacementClass(site.value, `${arbitrary.root}-dvh`)]));
   }
-  if (arbitrary && !spacing) {
-    const property = arbitrary.property ?? arbitraryProperty(arbitrary.root, arbitrary.value, arbitrary.type);
-    if (property) diagnostics.push(...declarationRules({ ...site, property, value: arbitrary.value, editOffsets: null }, file, utilities));
-  }
+  if (arbitrary && !spacing && property) diagnostics.push(...declarationRules({ ...site, property, value: arbitrary.value, editOffsets: null }, file, utilities));
   const color = COLOR_UTILITY.exec(base);
   if (color && /^(?:white|black|[a-z]+-\d{2,3})(?:\/.*)?$/.test(color[2]) && !utilities.available(base)) {
     diagnostics.push(report(site, file, 'WW_CLASS_REMOVED', 'This palette utility has no generated system output.', suggest()));

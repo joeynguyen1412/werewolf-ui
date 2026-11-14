@@ -879,6 +879,11 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.ui.semantics.role');
       semantics.push(`role = Role.${role}`);
     }
+    if (a11y.role === 'img' && model.ir.props?.alt?.type === 'string') {
+      use('androidx.compose.ui.semantics.contentDescription');
+      use('androidx.compose.ui.semantics.hideFromAccessibility');
+      semantics.push('if (alt.isEmpty()) hideFromAccessibility() else contentDescription = alt');
+    }
     if (model.ir.props?.accessibilityLabel?.type === 'string') {
       use('androidx.compose.ui.semantics.contentDescription');
       semantics.push('if (accessibilityLabel.isNotEmpty()) contentDescription = accessibilityLabel');
@@ -1012,6 +1017,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     const color = paint(model, part, 'background-color', animated);
     if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
     add(`background(${color}, ${shape})`);
+    if (part === 'root' && clipsContent(model, part)) {
+      use('androidx.compose.ui.draw.clip');
+      add(`clip(${shape})`);
+    }
     if (model.addons && part !== 'root' && part !== 'addon' && has(model, part, 'border-radius')) {
       use('androidx.compose.ui.draw.clip');
       add(`clip(${shape})`);
@@ -2080,6 +2089,11 @@ function crossAlignment(align, horizontal) {
   if (align === 'start') return 'Alignment.Start';
   if (align === 'end') return 'Alignment.End';
   return 'Alignment.CenterHorizontally';
+}
+
+function clipsContent(model, part) {
+  const root = model.ir.structure?.root;
+  return root?.kind === 'box' && root.axis === 'overlay' && (root.children ?? []).some((child) => child.kind === 'slot') && has(model, part, 'border-radius');
 }
 
 function boxAlignment(node, model) {

@@ -54,6 +54,24 @@ const cases = [
   ['WW_PLACEHOLDER', 'export const App = () => <a href={""}>Docs</a>;'],
   ['WW_PLACEHOLDER', 'export const App = () => <img alt="Team" src="" />;'],
   ['WW_PLACEHOLDER', 'export const rows = [{ name: "Acme", note: "Lorem ipsum" }];', 'src/data.ts'],
+  ['WW_TRANSITION', jsx('transition-colors')],
+  ['WW_TRANSITION', jsx('hover:transition-all')],
+  ['WW_TRANSITION', jsx('transition-[outline-color]')],
+  ['WW_TRANSITION', jsx('md:transition-[color,outline-color]')],
+  ['WW_TRANSITION', '.x { transition: all 150ms; }', 'x.css'],
+  ['WW_TRANSITION', '.x { transition-property: colors; }', 'x.css'],
+  ['WW_TRANSITION', 'export const App = () => <div style={{ transition: "all" }} />;'],
+  ['WW_Z_INDEX', jsx('z-50')],
+  ['WW_Z_INDEX', jsx('data-[state=open]:z-40')],
+  ['WW_Z_INDEX', jsx('z-[60]')],
+  ['WW_Z_INDEX', jsx('z-(--layer)')],
+  ['WW_Z_INDEX', jsx('z-[calc(var(--z-index-sticky)+1)]')],
+  ['WW_Z_INDEX', jsx('-z-10')],
+  ['WW_Z_INDEX', jsx('-z-1')],
+  ['WW_Z_INDEX', '.x { z-index: 40; }', 'x.css'],
+  ['WW_Z_INDEX', '.x { z-index: calc(var(--z-index-sticky) + 1); }', 'x.css'],
+  ['WW_Z_INDEX', 'export const App = () => <div style={{ zIndex: 50 }} />;'],
+  ['WW_Z_INDEX', 'export const App = () => <div style={{ zIndex: -1 }} />;'],
 ];
 for (const [code, content, path] of cases) test(`${code}: ${content}`, async () => {
   const result = await run(content, path);
@@ -75,6 +93,9 @@ const valid = [
   '.x { color: var(--app-text); padding: var(--spacing-md); font-size: var(--font-size-md); border-color: var(--color-border); }',
   'const text = "#fff dark:bg-red-500"; export const App = () => <a href="#fff">#fff</a>;',
   jsx('h-dvh min-h-dvh max-h-svh h-[calc(100dvh-var(--spacing-lg))] min-h-[50dvh]'),
+  jsx('z-base z-sticky z-overlay z-popover z-toast z-tooltip focus-visible:z-tooltip after:-z-1 hover:after:-z-1 z-(--z-index-toast) hover:z-(--z-index-overlay) transition transition-control hover:transition-opacity transition-[color] transition-[translate,opacity] transition-[grid-template-rows]'),
+  '.x { z-index: var(--z-index-sticky); z-index: auto; transition-property: color, background-color; transition: opacity 160ms; }',
+  'export const App = () => <div style={{ zIndex: "var(--z-index-overlay)", transitionProperty: "opacity" }} />;',
   '.x { min-height: 100dvh; height: 100svh; }',
   '// TODO: wire the API\nexport const App = () => <a href="#pricing" title="Pricing">Pricing <span>{/* FIXME later */}</span></a>;',
   'const kind = "TODO"; export const App = ({ todo }) => <Badge variant="TODO" data-state={kind}>Tasks to do</Badge>;',
@@ -296,6 +317,31 @@ test('h-screen gets an exact dynamic unit fix that keeps variants', async () => 
   const [css] = (await run('.x { height: 100vh; }', 'x.css')).diagnostics;
   assert.equal(css.fix?.replacement, '100dvh');
   assert.equal((await run(jsx('h-[100vh]'))).diagnostics.filter(d => d.code === 'WW_VIEWPORT_HEIGHT').length, 1);
+});
+test('transition and stacking rules report once, suggest a token, and stay off when not selected', async () => {
+  for (const [content, code, path] of [
+    [jsx('transition-all'), 'WW_TRANSITION', 'src/App.tsx'],
+    [jsx('z-[60]'), 'WW_Z_INDEX', 'src/App.tsx'],
+    [jsx('z-[calc(var(--z-index-sticky)+1)]'), 'WW_Z_INDEX', 'src/App.tsx'],
+  ]) {
+    const result = await run(content, path);
+    const diagnostics = result.diagnostics.filter(d => d.code === code);
+    assert.equal(diagnostics.length, 1, JSON.stringify(result.diagnostics));
+    assert.equal(diagnostics[0].fix, null);
+  }
+  const [colors] = (await run(jsx('hover:transition-colors'))).diagnostics;
+  assert.equal(colors.code, 'WW_TRANSITION');
+  assert.deepEqual(colors.suggestions, ['transition-control']);
+  const [layer] = (await run(jsx('z-50'))).diagnostics;
+  assert.equal(layer.code, 'WW_Z_INDEX');
+  assert.deepEqual(layer.suggestions, ['z-sticky', 'z-overlay', 'z-popover']);
+  const [css] = (await run('.x { z-index: 40; }', 'x.css')).diagnostics;
+  assert.deepEqual(css.suggestions, ['var(--z-index-sticky)', 'var(--z-index-overlay)', 'var(--z-index-popover)']);
+  assert.deepEqual((await run(jsx('z-50 transition-all'), 'src/App.tsx', { rules: ['WW_SPACING'] })).diagnostics, []);
+  assert.deepEqual((await run(jsx('z-[var(--z-index-sticky)]'))).diagnostics, []);
+  assert.deepEqual((await run(jsx('z-(--z-index-toast)'))).diagnostics, []);
+  assert.deepEqual((await run(jsx('z-(--z-index-nope)'))).diagnostics.map(d => d.code), ['WW_TOKEN_UNKNOWN']);
+  assert.deepEqual((await run('.x { z-index: var(--z-index-nope); }', 'x.css')).diagnostics.map(d => d.code), ['WW_TOKEN_UNKNOWN']);
 });
 test('placeholder copy points at the text and can be switched off with the rules option', async () => {
   const content = 'export const App = () => <p>Lorem ipsum</p>;';
