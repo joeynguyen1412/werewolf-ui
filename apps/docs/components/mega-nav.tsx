@@ -42,7 +42,7 @@ const OPEN_DELAY = 60;
 const CLOSE_DELAY = 160;
 
 const itemClassName = [
-  "relative inline-flex h-element-md items-center gap-xs rounded-full px-md font-sans text-sm font-medium text-text-secondary",
+  "relative inline-flex h-element-md items-center gap-xs rounded-element px-md font-sans text-sm font-medium text-text-secondary",
   "transition-control duration-fast ease-standard",
   "outline-hidden hover:overlay-hover hover:text-text-primary focus-visible:focus-ring",
   "data-current:text-text-primary aria-expanded:text-text-primary aria-expanded:overlay-hover",
@@ -205,8 +205,8 @@ export function MegaNav({
         data-slot="mega-nav-shell"
         data-open={open ? "" : undefined}
         className={cn(
-          "absolute top-0 left-1/2 -translate-x-1/2 overflow-hidden material-thick shadow-low",
-          "rounded-[calc(var(--radius-container)+var(--spacing-xs))]",
+          "absolute top-0 left-1/2 flex -translate-x-1/2 flex-col overflow-clip material-thick shadow-low",
+          "box-content rounded-[calc(var(--radius-element)+var(--spacing-xs)+var(--border-width))]",
           "transition-[width,height,box-shadow] duration-medium ease-enter motion-reduce:transition-none",
           "data-open:shadow-high",
         )}
@@ -215,14 +215,14 @@ export function MegaNav({
         <div
           ref={bar}
           data-slot="mega-nav-bar"
-          className="absolute top-0 left-1/2 flex w-max -translate-x-1/2 items-center gap-2xs p-xs"
+          className="mx-auto flex w-max shrink-0 items-center gap-2xs p-xs"
         >
           <Link
             href={home.href}
             aria-label={home.label}
-            className="relative flex size-element-md items-center justify-center rounded-full outline-hidden focus-visible:focus-ring"
+            className="relative flex size-element-md items-center justify-center rounded-element outline-hidden focus-visible:focus-ring"
           >
-            <LogoMark className="size-6" />
+            <LogoMark className="size-element-md" />
           </Link>
           {trigger("docs", docs.label)}
           {trigger("components", components.label)}
@@ -238,8 +238,8 @@ export function MegaNav({
           </a>
           {actions && (
             <>
-              <span aria-hidden className="mx-xs h-5 w-px bg-border" />
-              <div data-slot="mega-nav-actions" className="flex items-center gap-xs">
+              <span aria-hidden className="mx-xs h-4 w-px bg-border" />
+              <div data-slot="mega-nav-actions" className="flex items-center gap-2xs">
                 {actions}
               </div>
             </>
@@ -378,7 +378,7 @@ function MegaPanel({
       inert={!active}
       data-active={active ? "" : undefined}
       className={cn(
-        "absolute left-1/2 w-max -translate-x-1/2 px-md pt-xs pb-md",
+        "absolute left-1/2 w-max -translate-x-1/2 p-xs",
         "opacity-0 transition-[opacity,translate] duration-medium ease-enter motion-reduce:transition-none",
         "motion-safe:translate-y-[calc(var(--spacing-sm)*-1)]",
         "data-active:translate-y-0 data-active:opacity-100",

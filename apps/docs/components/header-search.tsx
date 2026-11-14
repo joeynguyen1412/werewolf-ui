@@ -33,7 +33,7 @@ export function HeaderSearch({ groups, labels }: { groups: SearchPaletteGroup[];
     <>
       <Button
         data-slot="header-search"
-        variant="secondary"
+        variant="ghost"
         size="md"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
