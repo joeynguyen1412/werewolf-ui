@@ -125,6 +125,7 @@ export const LLMS_DOCS = [
   "/docs/cli",
   "/docs/troubleshooting",
   "/docs/changelog",
+  "/docs/references",
 ] as const
 
 export const LLMS_OPENING =

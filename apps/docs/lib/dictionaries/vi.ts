@@ -235,6 +235,7 @@ export const vi: Dictionary = {
     cli: "CLI",
     troubleshooting: "Xử lý sự cố và FAQ",
     changelog: "Changelog",
+    references: "Tham khảo",
     typography: "Kiểu chữ",
     iconography: "Icon",
     foundations: "Nền tảng",

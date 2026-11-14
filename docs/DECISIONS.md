@@ -2155,3 +2155,11 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Generic emitter changes: a toggle component with a boolean `indeterminate` prop gets the tri-state rules above; a toggle with the `checkbox` role reads "checked" and "unchecked" instead of "On" and "Off". The label part binds the Label tokens, so the web test maps the `label` part to the shared Label classes.
 - `name`, `value` and `requiredText` are deferred. Native status is `stable` for both platforms, as for Link and Textarea after the beta.2 status change (the `native.list` test requires it).
 - Not verified here: the SwiftUI and Compose output was not compiled (no iOS SDK or Android SDK on the machine that generated it). The native gate and the Swift usage test cover it where the toolchains exist.
+
+## 2026-11-14: References docs page names what the repo builds on (requested by the repository owner; pending review)
+
+- New docs page `/docs/references` (Reference group, last), data in `apps/docs/lib/docs/references.ts`, English and Vietnamese, with `.md` and `llms.txt` entries like every other page.
+- It lists, with a repository link and a license for each: the four projects the design follows most closely (the registry model, the class helper, the headless primitives and the icon set), the standards and ideas behind tokens and contrast, the libraries and tools the repo imports, both typefaces, the architecture parts, and the hosted services.
+- Exception to the no-references rule, for this page only: `apps/docs/test/no-references.test.ts` exempts exactly two files, `apps/docs/lib/docs/references.ts` and its test `apps/docs/test/references-page.test.ts`. Every other file keeps the rule, and nothing may be described there as a source of inspiration or an API copy; the page says what is imported or copied as data and what Werewolf replaces.
+- Rows are factual only: a project is listed when the repo imports it, copies data from it or follows its schema or specification. Licenses and repository URLs come from each package's published metadata (checked 2026-11-14). The page lists no prices and no dates.
+- Open: Joey to confirm the four named sources and that the exemption is acceptable.

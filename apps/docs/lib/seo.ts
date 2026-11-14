@@ -22,6 +22,7 @@ export const sitePaths = (): string[] => [
   "/docs/cli",
   "/docs/troubleshooting",
   "/docs/changelog",
+  "/docs/references",
   "/components",
   ...components.map((c) => componentPath(c.name)),
   "/features",

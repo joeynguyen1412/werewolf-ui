@@ -236,6 +236,7 @@ export const en = {
     cli: "CLI",
     troubleshooting: "Troubleshooting and FAQ",
     changelog: "Changelog",
+    references: "References",
     typography: "Typography",
     iconography: "Iconography",
     foundations: "Foundations",
