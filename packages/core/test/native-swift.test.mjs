@@ -39,6 +39,7 @@ const kbdSpec = readJson('../../../components/kbd.spec.json');
 const skeletonSpec = readJson('../../../components/skeleton.spec.json');
 const linkSpec = readJson('../../../components/link.spec.json');
 const textareaSpec = readJson('../../../components/textarea.spec.json');
+const checkboxSpec = readJson('../../../components/checkbox.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -694,6 +695,30 @@ struct TextareaUsage: View {
 
 test('textarea: the spec examples compile against the generated Textarea', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, textareaSpec, TEXTAREA_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const CHECKBOX_USAGE = `import SwiftUI
+
+struct CheckboxUsage: View {
+    @State private var subscribed = false
+    @State private var allSelected = false
+
+    var body: some View {
+        VStack {
+            WerewolfCheckbox(checked: subscribed, onCheckedChange: { subscribed = $0 }, label: Text("Email me product updates"))
+            WerewolfCheckbox(checked: subscribed, onCheckedChange: { subscribed = $0 }, label: Text("Weekly digest"), description: Text("A summary every Monday."))
+            WerewolfCheckbox(checked: allSelected, onCheckedChange: { allSelected = $0 }, label: Text("Select all rows"), indeterminate: true)
+            WerewolfCheckbox(isOn: $subscribed, label: Text("Accept"))
+            WerewolfCheckbox(defaultChecked: true, label: Text("Remember me"))
+        }
+    }
+}
+`;
+
+test('checkbox: the spec examples compile against the generated Checkbox', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, checkboxSpec, CHECKBOX_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

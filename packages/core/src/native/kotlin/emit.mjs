@@ -48,7 +48,7 @@ const STATE_CONDITIONS = {
   'focus-visible': 'focusVisible',
 };
 const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, hover: 2, 'focus-visible': 3 };
-const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer', 'divider']);
+const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer', 'divider', 'icon']);
 
 const ANY_TOKEN = new Proxy({}, {
   has: () => true,
@@ -108,6 +108,7 @@ function buildModel(ir, warnings) {
     field: hasKind(ir.structure?.root, 'field'),
     addons: hasAddon(ir.structure?.root),
     toggle,
+    triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     extraBooleans: prepared.added,
     iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
     usedSlots: usedSlotNames(ir.structure?.root),
@@ -292,12 +293,14 @@ function uncontrolledLines(model, use, rest) {
   const fallback = model.toggle.fallback ?? 'defaultChecked';
   const params = [`${fallback}: Boolean = false,`, ...rest];
   const names = params.map((line) => line.replace(/,$/, '').split(':')[0].trim());
+  const mixed = model.triState;
   const body = [
     `var ${model.toggle.prop} by remember { mutableStateOf(${fallback}) }`,
+    ...(mixed ? ['var mixed by remember { mutableStateOf(indeterminate) }'] : []),
     `${model.typeName}(`,
     `${indent(1)}${model.toggle.prop} = ${model.toggle.prop},`,
-    `${indent(1)}${model.toggle.event} = { ${model.toggle.prop} = it },`,
-    ...names.filter((name) => name !== fallback).map((name) => `${indent(1)}${name} = ${name},`),
+    `${indent(1)}${model.toggle.event} = { ${mixed ? 'mixed = false; ' : ''}${model.toggle.prop} = it },`,
+    ...names.filter((name) => name !== fallback).map((name) => `${indent(1)}${name} = ${mixed && name === 'indeterminate' ? 'mixed' : name},`),
     ')',
   ];
   return composable(model, params, body);
@@ -794,7 +797,20 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.foundation.layout.fillMaxWidth');
       add('fillMaxWidth()');
     }
-    if (model.toggle) {
+    if (model.toggle && model.triState) {
+      use('androidx.compose.foundation.selection.triStateToggleable');
+      use('androidx.compose.ui.semantics.Role');
+      use('androidx.compose.ui.state.ToggleableState');
+      const { prop, event } = model.toggle;
+      add('triStateToggleable(');
+      lines.push(`${indent(1)}state = if (indeterminate) ToggleableState.Indeterminate else if (${prop}) ToggleableState.On else ToggleableState.Off,`);
+      lines.push(`${indent(1)}interactionSource = interactionSource,`);
+      lines.push(`${indent(1)}indication = null,`);
+      lines.push(`${indent(1)}enabled = enabled,`);
+      lines.push(`${indent(1)}role = Role.${role ?? 'Checkbox'},`);
+      lines.push(`${indent(1)}onClick = { ${event}(indeterminate || !${prop}) },`);
+      lines.push(')');
+    } else if (model.toggle) {
       use('androidx.compose.foundation.selection.toggleable');
       use('androidx.compose.ui.semantics.Role');
       add('toggleable(');
@@ -1127,7 +1143,9 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
   }
   let inner = action
     ? behaviorButtonLines(action, node, model, use, animated)
-    : node.kind === 'field'
+    : node.kind === 'icon'
+      ? iconLines(node, model, use, warnings, animated)
+      : node.kind === 'field'
       ? fieldLines(node, model, use, animated)
       : node.kind === 'divider'
         ? dividerLines(node, model, use, warnings)
@@ -1153,6 +1171,29 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
   }
   if (!condition) return inner;
   return [`if (${condition}) {`, ...inner.map((line) => `${indent(1)}${line}`), '}'];
+}
+
+function iconLines(node, model, use, warnings, animated) {
+  const part = node.part;
+  if (!part || !has(model, part, 'width') || !has(model, part, 'height') || !has(model, part, 'color')) {
+    warnings.add(`${part ?? 'icon'} kind icon needs width, height and color bindings`);
+    return [];
+  }
+  use('androidx.compose.foundation.Image');
+  use('androidx.compose.foundation.layout.size');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.graphics.ColorFilter');
+  use('dev.werewolfui.runtime.LocalWerewolfIcons');
+  const color = paint(model, part, 'color', animated);
+  if (String(color).includes('Color.')) use('androidx.compose.ui.graphics.Color');
+  return [
+    'Image(',
+    `${indent(1)}imageVector = LocalWerewolfIcons.current.${node.glyph},`,
+    `${indent(1)}contentDescription = null,`,
+    `${indent(1)}colorFilter = ColorFilter.tint(${color}),`,
+    `${indent(1)}modifier = Modifier.size(width = ${value(part, 'width')}, height = ${value(part, 'height')}),`,
+    ')',
+  ];
 }
 
 function spinnerLines(node, model, use, warnings) {
@@ -1685,6 +1726,7 @@ function whenTest(when, model) {
     if (definition.type === 'node') return `${parameter} != null`;
     if (definition.type === 'string') return `${parameter}.isNotEmpty()`;
     if (prop === 'disabled') return '!enabled';
+    if (model.triState && prop === model.toggle.prop) return `${parameter} && !indeterminate`;
     return parameter;
   }
   if (definition.type === 'enum') return `${parameter} == ${enumTypeName(model, prop)}.${kotlinEnumCase(expected)}`;

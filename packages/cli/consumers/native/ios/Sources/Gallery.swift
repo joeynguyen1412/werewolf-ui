@@ -39,6 +39,7 @@ private struct GalleryPage: View {
             SkeletonGallery()
             LinkGallery()
             TextareaGallery()
+            CheckboxGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -426,6 +427,25 @@ private struct TextareaGallery: View {
                     size: size
                 )
             }
+        }
+    }
+}
+
+// werewolf:gallery=checkbox
+private struct CheckboxGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var subscribed = false
+    @State private var digest = true
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Checkbox")
+            WerewolfCheckbox(checked: subscribed, onCheckedChange: { subscribed = $0 }, label: Text("Email me product updates"))
+            WerewolfCheckbox(checked: digest, onCheckedChange: { digest = $0 }, label: Text("Weekly digest"), description: Text("A summary every Monday."))
+            WerewolfCheckbox(checked: false, onCheckedChange: { _ in }, label: Text("Select all rows"), indeterminate: true)
+            WerewolfCheckbox(checked: true, onCheckedChange: { _ in }, label: Text("Sign in with SSO"))
+                .disabled(true)
+            WerewolfCheckbox(checked: false, onCheckedChange: { _ in }, label: Text("I accept the terms"), invalid: true)
         }
     }
 }
