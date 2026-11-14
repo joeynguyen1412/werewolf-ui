@@ -42,6 +42,7 @@ private struct GalleryPage: View {
             CheckboxGallery()
             RadioGroupGallery()
             ProgressGallery()
+            AvatarGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -491,6 +492,42 @@ private struct ProgressGallery: View {
                 HStack(spacing: theme.spacingLg) {
                     WerewolfProgress(value: 72, showValue: true, size: size, variant: WerewolfProgressVariant.circle)
                     WerewolfProgress(value: 72, showValue: true, size: size, variant: WerewolfProgressVariant.semicircle)
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=avatar
+private struct AvatarGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    private let sizes: [WerewolfAvatarSize] = [
+        WerewolfAvatarSize.xs,
+        WerewolfAvatarSize.sm,
+        WerewolfAvatarSize.md,
+        WerewolfAvatarSize.lg,
+        WerewolfAvatarSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Avatar")
+            HStack(spacing: theme.spacingSm) {
+                ForEach(sizes, id: \.self) { size in
+                    WerewolfAvatar(alt: "Ada Lovelace", color: WerewolfAvatarColor.blue, size: size, variant: WerewolfAvatarVariant.soft) {
+                        Text("AL")
+                    }
+                }
+            }
+            HStack(spacing: theme.spacingSm) {
+                WerewolfAvatar(alt: "Grace Hopper", color: WerewolfAvatarColor.green, variant: WerewolfAvatarVariant.solid) {
+                    Text("GH")
+                }
+                WerewolfAvatar(alt: "Acme", color: WerewolfAvatarColor.purple, shape: WerewolfAvatarShape.square, variant: WerewolfAvatarVariant.solid) {
+                    Text("AC")
+                }
+                WerewolfAvatar(alt: "", color: WerewolfAvatarColor.gray) {
+                    Text("MK")
                 }
             }
         }

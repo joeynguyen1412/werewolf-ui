@@ -2232,6 +2232,13 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - `apps/docs/test/progress.test.tsx` maps the `track` part to the bar track classes for the ring variants too, because the ring track color is now bound in the spec (`background-color: color-background-gray`; the web ring draws the same token as an inline variable).
 - Status is `stable` for both platforms, as for Checkbox and RadioGroup. Not verified: the generated SwiftUI and Compose code, and the runtime meter, were not compiled (no iOS or Android toolchain on the machine that generated it).
 
+## 2026-11-14: native Avatar generated (pending review)
+
+- No new kind, behavior key or binding role. One spec generates `WerewolfAvatar` for SwiftUI and Compose: `variant` (soft or solid) with `color` (nine hues, the soft pair or the solid with its `color-text-on-<hue>`), `size` (xs to xl, as expressions over spacing tokens: 20, 24, 32, 40 and 48), and `shape` (circle or square). The corner radius moved from the base binding to a `shape` variant (`radius-full` or `radius-element`), so each shape binds its own class on web.
+- The fallback is the trailing content (`fallback`, the initials as a view). Native-only `icon` (soft variant, sized by the avatar) and `image` (a view the app supplies, drawn over the fallback) are node props. The overlay root clips to the shape.
+- Accessibility mapping rule added to the fixed ARIA table: for role `img` with a string prop named `alt`, `alt` is the accessibility label, and an empty `alt` hides the element from assistive tech (SwiftUI `.accessibilityLabel(alt)` with `.accessibilityHidden(alt.isEmpty)` on an ignoring element; Compose `Role.Image` with `contentDescription` or `hideFromAccessibility()`). `alt` is required on native too: a string prop with `required: true` has no default in the SwiftUI initializer.
+- Deferred: `src` (the image dependency would be a new library, so the app loads and passes the view), `name` (initials and a stable hue from a string), `delayMs`, `status` and `statusLabel` (a dot on the bottom end edge needs corner alignment of an overlay child). The photo fade-in is the app's view.
+- Status is `stable` for both platforms. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it).
 ## 2026-11-14: lint flags focus-ring transitions and numeric z-index
 
 - `npx werewolf-ui lint` gains `WW_TRANSITION` and `WW_Z_INDEX`. Lint now has thirteen rule codes.

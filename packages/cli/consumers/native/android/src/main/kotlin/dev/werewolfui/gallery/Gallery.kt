@@ -23,6 +23,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.WerewolfAlert
 import dev.werewolfui.WerewolfAlertVariant
+import dev.werewolfui.WerewolfAvatar
+import dev.werewolfui.WerewolfAvatarColor
+import dev.werewolfui.WerewolfAvatarShape
+import dev.werewolfui.WerewolfAvatarSize
+import dev.werewolfui.WerewolfAvatarVariant
 import dev.werewolfui.WerewolfBadge
 import dev.werewolfui.WerewolfBadgeSize
 import dev.werewolfui.WerewolfBadgeVariant
@@ -101,6 +106,7 @@ private fun GalleryPage(title: String) {
         CheckboxGallery()
         RadioGroupGallery()
         ProgressGallery()
+        AvatarGallery()
     }
 }
 
@@ -488,6 +494,40 @@ private fun ProgressGallery() {
             Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingLg)) {
                 WerewolfProgress(value = 72f, showValue = true, size = size, variant = WerewolfProgressVariant.Circle)
                 WerewolfProgress(value = 72f, showValue = true, size = size, variant = WerewolfProgressVariant.Semicircle)
+            }
+        }
+    }
+}
+
+// werewolf:gallery=avatar
+@Composable
+private fun AvatarGallery() {
+    val theme = LocalWerewolf.current
+    val sizes = listOf(
+        WerewolfAvatarSize.Xs,
+        WerewolfAvatarSize.Sm,
+        WerewolfAvatarSize.Md,
+        WerewolfAvatarSize.Lg,
+        WerewolfAvatarSize.Xl,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Avatar")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+            for (size in sizes) {
+                WerewolfAvatar(alt = "Ada Lovelace", color = WerewolfAvatarColor.Blue, size = size, variant = WerewolfAvatarVariant.Soft) {
+                    WerewolfText("AL")
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+            WerewolfAvatar(alt = "Grace Hopper", color = WerewolfAvatarColor.Green, variant = WerewolfAvatarVariant.Solid) {
+                WerewolfText("GH")
+            }
+            WerewolfAvatar(alt = "Acme", color = WerewolfAvatarColor.Purple, shape = WerewolfAvatarShape.Square, variant = WerewolfAvatarVariant.Solid) {
+                WerewolfText("AC")
+            }
+            WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Gray) {
+                WerewolfText("MK")
             }
         }
     }

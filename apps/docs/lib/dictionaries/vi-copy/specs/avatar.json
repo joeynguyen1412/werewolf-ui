@@ -12,7 +12,9 @@
     "name": "Suy ra chữ viết tắt (một hoặc hai chữ) khi không có children và, khi không có color, một hue cố định từ tên.",
     "delayMs": "Khi có src, số mili giây chờ trước khi hiện fallback, để ảnh tải nhanh không làm nháy chữ viết tắt.",
     "status": "Một chấm ở cạnh dưới cuối: solid success, warning, danger hoặc gray trên viền background-surface; away có thêm cạnh border-warning, vì màu warning dưới 3:1 trên bề mặt sáng. Cũng thêm vào tên của avatar (\"Ada Lovelace, Online\").",
-    "statusLabel": "Từ status được đọc; mặc định Online, Away, Busy hoặc Offline. Dịch ở đây."
+    "statusLabel": "Từ status được đọc; mặc định Online, Away, Busy hoặc Offline. Dịch ở đây.",
+    "image": "Chỉ có trên native: ảnh, một view bạn tự cung cấp. Nó được vẽ đè lên fallback và cắt theo hình dạng. Việc tải ảnh từ xa do app lo.",
+    "icon": "Chỉ có trên native: một icon hiện trong vòng tròn ở biến thể soft, theo cỡ của avatar. Truyền nó thay cho chữ cái đầu khi người đó không có tên."
   },
   "slots": {
     "fallback": "Một hoặc hai chữ cái đầu, chẳng hạn AL. Trên variant soft, một icon cho người không có tên."

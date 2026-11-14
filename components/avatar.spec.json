@@ -101,6 +101,22 @@
     "statusLabel": {
       "type": "string",
       "description": "The status word read out; defaults to Online, Away, Busy or Offline. Translate it here."
+    },
+    "image": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: the photo, a view you supply. It is drawn over the fallback and clipped to the shape. Remote loading is up to the app."
+    },
+    "icon": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: an icon shown in the circle on the soft variant, sized by the avatar. Pass it instead of the initials for someone without a name."
     }
   },
   "slots": {
@@ -115,7 +131,6 @@
   "tokens": {
     "base": {
       "root": {
-        "border-radius": "radius-full",
         "font-family": "font-family-sans",
         "font-weight": "font-weight-medium"
       },
@@ -128,7 +143,13 @@
       "size": {
         "xs": {
           "root": {
-            "font-size": "font-size-xs"
+            "font-size": "font-size-xs",
+            "width": {
+              "expr": "spacing-lg + spacing-xs"
+            },
+            "height": {
+              "expr": "spacing-lg + spacing-xs"
+            }
           },
           "icon": {
             "height": "size-icon-sm",
@@ -137,7 +158,13 @@
         },
         "sm": {
           "root": {
-            "font-size": "font-size-xs"
+            "font-size": "font-size-xs",
+            "width": {
+              "expr": "spacing-xl"
+            },
+            "height": {
+              "expr": "spacing-xl"
+            }
           },
           "icon": {
             "height": "size-icon-sm",
@@ -146,7 +173,13 @@
         },
         "md": {
           "root": {
-            "font-size": "font-size-sm"
+            "font-size": "font-size-sm",
+            "width": {
+              "expr": "spacing-2xl"
+            },
+            "height": {
+              "expr": "spacing-2xl"
+            }
           },
           "icon": {
             "height": "size-icon-md",
@@ -155,7 +188,13 @@
         },
         "lg": {
           "root": {
-            "font-size": "font-size-md"
+            "font-size": "font-size-md",
+            "width": {
+              "expr": "spacing-2xl + spacing-sm"
+            },
+            "height": {
+              "expr": "spacing-2xl + spacing-sm"
+            }
           },
           "icon": {
             "height": "size-icon-lg",
@@ -164,7 +203,33 @@
         },
         "xl": {
           "root": {
-            "font-size": "font-size-lg"
+            "font-size": "font-size-lg",
+            "width": {
+              "expr": "spacing-3xl"
+            },
+            "height": {
+              "expr": "spacing-3xl"
+            }
+          },
+          "icon": {
+            "width": {
+              "expr": "size-icon-lg"
+            },
+            "height": {
+              "expr": "size-icon-lg"
+            }
+          }
+        }
+      },
+      "shape": {
+        "circle": {
+          "root": {
+            "border-radius": "radius-full"
+          }
+        },
+        "square": {
+          "root": {
+            "border-radius": "radius-element"
           }
         }
       }
@@ -412,6 +477,77 @@
             "color": "color-text-on-pink"
           }
         }
+      }
+    ]
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "overlay",
+      "align": "center",
+      "children": [
+        {
+          "part": "fallback",
+          "kind": "slot",
+          "slot": "fallback"
+        },
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "icon",
+          "when": "icon"
+        },
+        {
+          "part": "image",
+          "kind": "slot",
+          "slot": "image",
+          "when": "image"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "name",
+        "src",
+        "delayMs",
+        "status",
+        "statusLabel"
+      ]
+    },
+    "a11y": {
+      "ios": {
+        "traits": [],
+        "label": "alt",
+        "hint": null
+      }
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfAvatar(alt: \"Ada Lovelace\", color: .blue) {\n    Text(\"AL\")\n}",
+        "kotlin": "WerewolfAvatar(alt = \"Ada Lovelace\", color = WerewolfAvatarColor.Blue) {\n    Text(\"AL\")\n}"
+      },
+      {
+        "title": "With photo",
+        "swift": "WerewolfAvatar(alt: \"Ada Lovelace\", image: AnyView(Image(\"ada\").resizable().scaledToFill())) {\n    Text(\"AL\")\n}",
+        "kotlin": "WerewolfAvatar(alt = \"Ada Lovelace\", image = { Image(painterResource(R.drawable.ada), contentDescription = null, contentScale = ContentScale.Crop) }) {\n    Text(\"AL\")\n}"
+      },
+      {
+        "title": "Next to a name",
+        "swift": "WerewolfAvatar(alt: \"\", color: .green) {\n    Text(\"MK\")\n}",
+        "kotlin": "WerewolfAvatar(alt = \"\", color = WerewolfAvatarColor.Green) {\n    Text(\"MK\")\n}"
+      },
+      {
+        "title": "Square",
+        "swift": "WerewolfAvatar(alt: \"Acme\", color: .purple, shape: .square, variant: .solid) {\n    Text(\"AC\")\n}",
+        "kotlin": "WerewolfAvatar(alt = \"Acme\", color = WerewolfAvatarColor.Purple, shape = WerewolfAvatarShape.Square, variant = WerewolfAvatarVariant.Solid) {\n    Text(\"AC\")\n}"
       }
     ]
   },

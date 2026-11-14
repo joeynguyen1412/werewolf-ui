@@ -622,7 +622,7 @@ function storedMembers(model) {
     } else if (prop.type === 'boolean') {
       members.push({ name, type: 'Bool', default: prop.default === true ? 'true' : 'false', state: true });
     } else if (prop.type === 'string') {
-      members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: true });
+      members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: true, required: prop.required === true });
     } else if (prop.type === 'number') {
       if (model.progress?.value === name) members.push({ name, type: 'Double?', default: 'nil', state: true });
       else members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: (name === 'rows' && model.multilineField) || model.progress?.max === name });
@@ -694,6 +694,7 @@ function emitView(writer, model) {
 const INIT_FIRST = ['value', 'onValueChange', 'placeholder', 'keyboard', 'leadingIcon', 'clearable', 'secure', 'showPasswordToggle'];
 
 function initMembers(members) {
+  if (members.some(member => member.required)) return [...members.filter(member => member.required), ...initMembers(members.filter(member => !member.required))];
   if (!members.some(member => member.name === 'value')) return members;
   return [...members].sort((left, right) => {
     const rank = (name) => {
@@ -715,6 +716,7 @@ function emitInit(writer, model, members, form) {
     for (const member of initMembers(members)) {
       if (required.has(member.name) || form.skip.includes(member.name)) continue;
       if (member.erase) params.push(`${member.name}: ${pascal(member.name)}Slot? = nil as WerewolfAbsentSlot?`);
+      else if (member.required) params.push(`${member.name}: ${member.type}`);
       else params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.initType ?? member.type} = ${member.default}`);
     }
     if (model.pressable) params.push(`${swiftProp('onPress')}: @escaping () -> Void`);
@@ -976,6 +978,11 @@ function rootModifiers(model, part) {
     const busyValue = model.ir.props?.loadingLabel?.type === 'string' ? 'loadingLabel' : '"Busy"';
     out.push(`.accessibilityValue(${model.busy} ? ${busyValue} : "")`);
   }
+  if (model.ir.a11y?.role === 'img' && model.ir.props?.alt?.type === 'string') {
+    out.push('.accessibilityElement(children: .ignore)');
+    out.push('.accessibilityLabel(alt)');
+    out.push('.accessibilityHidden(alt.isEmpty)');
+  }
   if (model.progress) {
     out.push('.accessibilityElement(children: .combine)');
     out.push('.accessibilityValue(Text(progressValueText))');
@@ -1057,6 +1064,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
   if (part && !isRoot && has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
     modifiers.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
+  if (isRoot && clipsContent(model, node, part ?? 'root')) modifiers.push('.clipShape(rootShape)');
   if (isRoot) modifiers.push(...rootModifiers(model, part ?? 'root'));
   if (node.underline) modifiers.push('.underline()');
   if (node.accessibilityHidden) modifiers.push('.accessibilityHidden(true)');
@@ -1173,6 +1181,10 @@ function emitMeter(writer, model, node, part) {
   writer.block('WerewolfMeter(', () => {
     args.forEach((arg, index) => writer.line(`${arg}${index < args.length - 1 ? ',' : ''}`));
   }, ')');
+}
+
+function clipsContent(model, node, part) {
+  return node.kind === 'box' && node.axis === 'overlay' && (node.children ?? []).some(child => child.kind === 'slot') && has(model, part, 'border-radius') && has(model, part, 'background-color');
 }
 
 function emitDivider(writer, model, part) {
