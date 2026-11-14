@@ -42,6 +42,7 @@ const textareaSpec = readJson('../../../components/textarea.spec.json');
 const checkboxSpec = readJson('../../../components/checkbox.spec.json');
 const radioGroupSpec = readJson('../../../components/radio-group.spec.json');
 const progressSpec = readJson('../../../components/progress.spec.json');
+const avatarSpec = readJson('../../../components/avatar.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -770,6 +771,34 @@ struct ProgressUsage: View {
 
 test('progress: the spec examples compile against the generated Progress', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, progressSpec, PROGRESS_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const AVATAR_USAGE = `import SwiftUI
+
+struct AvatarUsage: View {
+    var body: some View {
+        HStack {
+            WerewolfAvatar(alt: "Ada Lovelace", color: .blue) {
+                Text("AL")
+            }
+            WerewolfAvatar(alt: "Ada Lovelace", image: AnyView(Image(systemName: "person").resizable().scaledToFill())) {
+                Text("AL")
+            }
+            WerewolfAvatar(alt: "", color: .green) {
+                Text("MK")
+            }
+            WerewolfAvatar(alt: "Acme", color: .purple, shape: .square, variant: .solid) {
+                Text("AC")
+            }
+        }
+    }
+}
+`;
+
+test('avatar: the spec examples compile against the generated Avatar', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, avatarSpec, AVATAR_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });
