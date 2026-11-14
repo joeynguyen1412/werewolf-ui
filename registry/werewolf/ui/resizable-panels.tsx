@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconGripHorizontal, IconGripVertical } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { stepValue } from "@/registry/werewolf/lib/behaviors"
 
 type Orientation = "horizontal" | "vertical"
 
@@ -175,16 +176,14 @@ function ResizableHandle({ label, withHandle = false, className, onKeyDown, onPo
   const keyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event)
     if (event.defaultPrevented) return
-    const back = horizontal ? "ArrowLeft" : "ArrowUp"
-    const forward = horizontal ? "ArrowRight" : "ArrowDown"
-    // In a right-to-left row the first panel is on the right, so the arrows swap.
     const rtl = horizontal && getComputedStyle(event.currentTarget).direction === "rtl"
-    const step = group.keyboardStep
-    let target: number | null = null
-    if (event.key === back) target = size + (rtl ? step : -step)
-    else if (event.key === forward) target = size + (rtl ? -step : step)
-    else if (event.key === "Home") target = min
-    else if (event.key === "End") target = max
+    const target = stepValue(size, event.key, {
+      min,
+      max,
+      step: group.keyboardStep,
+      dir: rtl ? "rtl" : "ltr",
+      orientation: horizontal ? "horizontal" : "vertical",
+    })
     if (target === null) return
     event.preventDefault()
     group.resize(index, target)

@@ -4,6 +4,7 @@ import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 import spec from "../../../components/command.spec.json"
+import { expectListNavigation } from "./helpers/keyboard"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { comboboxEmptyClassName } from "@/registry/werewolf/ui/combobox"
 import { selectLabelClassName } from "@/registry/werewolf/ui/select"
@@ -307,4 +308,12 @@ test("Command applies every token bound by its spec", () => {
       .map(utility => `${part}: ${utility}`)
   })
   expect(undocumented).toEqual([])
+})
+
+describe("Command shared keyboard behaviors", () => {
+  test("arrows, Home and End move the active option and loop at the ends", async () => {
+    await act(async () => root.render(<Actions />))
+    await act(async () => field().focus())
+    await expectListNavigation(field(), () => options().filter(option => option.getAttribute("aria-disabled") !== "true"), { loop: true })
+  })
 })

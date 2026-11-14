@@ -4,6 +4,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeEach, describe, expect, test } from "vitest"
 
+import { expectRovingFocus } from "./helpers/keyboard"
 import spec from "../../../components/emoji-picker.spec.json"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
@@ -105,6 +106,12 @@ describe("EmojiPicker", () => {
     const search = container.querySelector<HTMLInputElement>('input[type="search"]')!
     await act(async () => setValue(search, "THÚMBS"))
     expect(container.querySelector('[aria-label="thumbs up"]')).not.toBeNull()
+  })
+
+  test("shared keyboard behaviors: Left, Right, Home and End move through the grid without wrapping", async () => {
+    await act(async () => root.render(<EmojiPicker columns={8} />))
+    const items = [...container.querySelectorAll<HTMLButtonElement>('[data-slot="emoji-picker-item"]')]
+    await expectRovingFocus(items, { loop: false })
   })
 
   test("the arrow keys move through the grid, Up from the first row returns to search", async () => {

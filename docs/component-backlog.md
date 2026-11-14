@@ -569,6 +569,9 @@ The seven requested components below are built in `feat/feedback-command-compone
 | **ContextMenu** | Right-click menus | same items as DropdownMenu (on main; expanded previews and examples pending review) |
 | **BottomNav** | Mobile top-level navigation below md | `label`, `value`, `showLabels`, `href`, `icon`, `activeIcon`, `count`, `asChild` (on main; floating capsule redesign and optional visible labels pending review) |
 | **Stepper** | Steps of a flow in order (Tabs must not be used for this) | `steps` (with optional `icon`), `current`, `orientation`, `size` (built, pending review) |
+| **Toolbar** (P2) | A row of Toggle, Button and ToggleGroup that takes one Tab stop; RichTextEditor's toolbar moves onto it later | `role="toolbar"`, `orientation`, required `aria-label`, `dir`, separators; arrows, Home and End move between items through `useRovingFocus` in `lib/behaviors.ts` |
+| **Tree** (P2) | Nested lists such as a file tree or an outline | `role="tree"` with expandable items; Right opens or goes to the first child, Left closes or goes to the parent; typeahead through `useTypeahead`; `selectionMode` (single or multiple), optional checkboxes, `expanded` / `defaultExpanded` / `onExpandedChange`, `value` / `onValueChange`; file tree example |
+| **Virtualized list** (P3) | Long lists in Table, ConversationList, MessageList and Command with many results. A behavior, not a component | `useVirtualList({ count, estimateSize, overscan })` returns the visible range and the offsets; no new npm dependency |
 
 ## Open questions
 

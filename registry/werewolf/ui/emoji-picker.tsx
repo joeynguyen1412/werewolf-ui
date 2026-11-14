@@ -17,6 +17,7 @@ import {
 
 import { EMOJI_CATEGORIES, type Emoji, type EmojiCategory } from "@/registry/werewolf/lib/emoji-data"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { moveGridIndex } from "@/registry/werewolf/lib/behaviors"
 import { Input } from "@/registry/werewolf/ui/input"
 
 export type { Emoji, EmojiCategory }
@@ -184,42 +185,22 @@ function EmojiPicker({
     const index = Number(target.dataset.index)
     const { start, length, offset } = place(index)
     const column = offset % columns
-    let next: number | null = null
-    switch (event.key) {
-      case "ArrowRight":
-        next = index + 1
-        break
-      case "ArrowLeft":
-        next = index - 1
-        break
-      case "ArrowDown": {
-        if (offset + columns < length) next = index + columns
-        else if (Math.floor(offset / columns) < Math.floor((length - 1) / columns)) next = start + length - 1
-        else next = Math.min(start + length + column, flat.length - 1)
-        break
-      }
-      case "ArrowUp": {
-        if (offset >= columns) next = index - columns
-        else if (start === 0) {
-          event.preventDefault()
-          searchRef.current?.focus()
-          return
-        } else {
-          const previous = place(start - 1)
-          const lastRow = Math.floor((previous.length - 1) / columns) * columns
-          next = previous.start + Math.min(lastRow + column, previous.length - 1)
-        }
-        break
-      }
-      case "Home":
-        next = 0
-        break
-      case "End":
-        next = flat.length - 1
-        break
-      default:
+    let next: number | null
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      const within = moveGridIndex(offset, length, columns, event.key)
+      if (within !== null && within !== offset) next = start + within
+      else if (event.key === "ArrowDown") next = Math.min(start + length + column, flat.length - 1)
+      else if (start === 0) {
+        event.preventDefault()
+        searchRef.current?.focus()
         return
-    }
+      } else {
+        const previous = place(start - 1)
+        const lastRow = Math.floor((previous.length - 1) / columns) * columns
+        next = previous.start + Math.min(lastRow + column, previous.length - 1)
+      }
+    } else next = moveGridIndex(index, flat.length, columns, event.key)
+    if (next === null) return
     event.preventDefault()
     if (next !== null && next >= 0 && next < flat.length) focusItem(next)
   }

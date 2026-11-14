@@ -5,6 +5,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
 
+import { expectEscapeRestoresFocus } from "./helpers/keyboard"
 import spec from "../../../components/popover.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
@@ -90,6 +91,11 @@ describe("Popover in the browser", () => {
     await tick()
     expect(panel()).toBeNull()
     expect(document.activeElement).toBe(trigger())
+  })
+
+  test("shared keyboard behaviors: Escape closes the layer and focus returns to the trigger", async () => {
+    await act(async () => root.render(<Share />))
+    await expectEscapeRestoresFocus(trigger(), () => trigger().click(), () => panel())
   })
 
   test("PopoverClose closes it", async () => {

@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconChevronLeft, IconChevronRight } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { moveIndex } from "@/registry/werewolf/lib/behaviors"
 
 const carouselRootClassName = "relative isolate w-full min-w-0 max-w-full"
 
@@ -121,21 +122,10 @@ function Carousel({
     const target = event.target
     if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) return
     const rtl = getComputedStyle(event.currentTarget).direction === "rtl"
-    const forward = rtl ? "ArrowLeft" : "ArrowRight"
-    const back = rtl ? "ArrowRight" : "ArrowLeft"
-    if (event.key === forward) {
-      event.preventDefault()
-      commit(shown + 1)
-    } else if (event.key === back) {
-      event.preventDefault()
-      commit(shown - 1)
-    } else if (event.key === "Home") {
-      event.preventDefault()
-      commit(0)
-    } else if (event.key === "End") {
-      event.preventDefault()
-      commit(count - 1)
-    }
+    const next = moveIndex(shown, count, event.key, { orientation: "horizontal", loop, dir: rtl ? "rtl" : "ltr" })
+    if (next === null) return
+    event.preventDefault()
+    commit(next)
   }
 
   return (

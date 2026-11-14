@@ -6,6 +6,7 @@ import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
 import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 
+import { expectEscapeRestoresFocus, expectListNavigation } from "./helpers/keyboard"
 import spec from "../../../components/combobox.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
@@ -86,6 +87,16 @@ describe("Combobox in the browser", () => {
       setter.call(input(), text)
       input().dispatchEvent(new Event("input", { bubbles: true }))
     })
+
+  test("shared keyboard behaviors: arrows move the active option without wrapping, and Escape closes with focus kept", async () => {
+    await act(async () => root.render(<Fruits />))
+    await act(async () => input().focus())
+    await key("ArrowDown")
+    const enabledOptions = () => options().filter((option) => option.getAttribute("aria-disabled") !== "true")
+    await expectListNavigation(input(), enabledOptions, { homeEnd: false })
+    await key("Escape")
+    await expectEscapeRestoresFocus(input(), () => key("ArrowDown"), () => document.querySelector('[role="listbox"]'))
+  })
 
   test("the menu fits a short viewport and updates its limit when the viewport resizes", async () => {
     const previousHeight = window.innerHeight
