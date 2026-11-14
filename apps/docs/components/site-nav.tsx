@@ -72,12 +72,12 @@ export function SiteNav({
 
   return (
     <nav aria-label={label} className={className}>
-      <ul ref={list} className="relative flex flex-col gap-xs md:flex-row md:items-center">
+      <ul ref={list} className="relative flex flex-col gap-xs md:flex-row md:items-center md:rounded-[calc(var(--radius-element)+var(--spacing-2xs))] md:bg-background-sunken md:p-2xs">
         {pill && (
           <li role="presentation" aria-hidden className="contents">
             <span
               data-slot="site-nav-pill"
-              className="pointer-events-none absolute inset-y-0 start-0 hidden rounded-element bg-background-raised transition-[translate,width] duration-medium ease-standard motion-reduce:transition-none md:block"
+              className="pointer-events-none absolute inset-y-2xs start-0 hidden rounded-element bg-background-raised shadow-low transition-[translate,width] duration-medium ease-standard motion-reduce:transition-none md:block"
               style={{ width: pill.width, translate: `${pill.x}px 0` }}
             />
           </li>

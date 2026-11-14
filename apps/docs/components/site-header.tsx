@@ -28,19 +28,19 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, account, c
       <PresaleBar lang={lang} dict={dict.presale} />
       <div
         data-slot="site-header-row"
-        className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-md gap-y-sm px-md py-sm md:px-xl"
+        className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-md gap-y-sm px-md py-sm md:grid md:grid-cols-[1fr_auto_1fr] md:flex-nowrap md:px-xl"
       >
         <MobileMenu lang={lang} dict={dict} />
         <Link
           href={localePath(lang, "/")}
           // 32px tall: the ::before reaches size-target-min on touch (44px), like Button.
-          className="relative flex items-center gap-sm rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2"
+          className="relative flex items-center gap-sm justify-self-start rounded-element font-mono text-sm text-text-primary outline-hidden focus-visible:focus-ring before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2"
         >
           <LogoMark className="size-8" />
           {dict.site.name}
         </Link>
         <SiteNav lang={lang} dict={dict.header} label={dict.site.mainNavigation} className="hidden md:block" />
-        <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-sm">
+        <div className="ms-auto flex min-w-0 flex-wrap items-center justify-end gap-sm md:justify-self-end">
           <HeaderSearch groups={searchGroups} labels={dict.search} />
           {account === undefined ? <AccountSlot lang={lang} enabled={proAccounts} dict={dict.account} /> : account}
           {cta === undefined ? (
