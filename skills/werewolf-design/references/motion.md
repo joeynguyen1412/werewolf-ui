@@ -2,7 +2,7 @@
 
 ### 13. Hover and press fade over 160ms
 
-Checked by: judgment
+Checked by: lint WW_TRANSITION, judgment
 
 Hover, press and focus changes use `duration-fast` (160ms) with `ease-standard`. On anything with a hover or pressed overlay, use `transition-control`: it fades the colors, the shadow, the press scale and the overlay, which is a gradient layer that a listed `background-color` can't fade. On an element with no overlay, list its color properties. Never `transition-colors` or `transition-all`: they include `outline-color`, so the focus ring would fade in instead of appearing at once. The ring itself is never animated.
 
