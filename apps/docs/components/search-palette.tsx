@@ -10,7 +10,14 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { Kbd, KbdGroup } from "@/registry/werewolf/ui/kbd"
 
 /** keywords: more words that find an item, besides its title. */
-export type SearchPaletteGroup = { label: string; items: { title: string; href: string; keywords?: string[] }[] }
+export type SearchPaletteItem = {
+  title: string
+  href: string
+  keywords?: string[]
+  /** A page of the other site (docs or Pro are separate apps behind one domain): opened with a full page load. */
+  external?: boolean
+}
+export type SearchPaletteGroup = { label: string; items: SearchPaletteItem[] }
 
 export type SearchPaletteLabels = {
   title: string
@@ -74,7 +81,8 @@ const fullScreenClassName = [
 
 // The list fills what the bar and field leave, scrolls inside it, and each row is at least a finger tall.
 const fullScreenCommandClassName = [
-  "max-md:min-h-0 max-md:flex-1",
+  // Air between the bar's line and the field, whose focus halo reaches past its edge.
+  "max-md:min-h-0 max-md:flex-1 max-md:px-sm max-md:pt-md",
   "max-md:[&_[data-slot=command-list]]:max-h-none max-md:[&_[data-slot=command-list]]:min-h-0 max-md:[&_[data-slot=command-list]]:flex-1",
   "max-md:[&_[data-slot=command-item]]:min-h-(--size-element-lg)",
 ].join(" ")
@@ -90,7 +98,7 @@ export function SearchPalette({
   onOpenChange: (open: boolean) => void
   groups: SearchPaletteGroup[]
   labels: SearchPaletteLabels
-  onSelect: (href: string) => void
+  onSelect: (item: SearchPaletteItem) => void
 }) {
   const contentRef = React.useRef<HTMLDivElement>(null)
   const returnFocus = React.useRef<HTMLElement | null>(null)
@@ -149,7 +157,7 @@ export function SearchPalette({
             index > 0 && <CommandSeparator key={`separator-${group.label}`} />,
             <CommandGroup key={group.label} heading={group.label}>
               {group.items.map((item) => (
-                <CommandItem key={item.href} value={item.href} keywords={[item.title, ...(item.keywords ?? [])]} onSelect={() => onSelect(item.href)}>
+                <CommandItem key={item.href} value={item.href} keywords={[item.title, ...(item.keywords ?? [])]} onSelect={() => onSelect(item)}>
                   {item.title}
                 </CommandItem>
               ))}

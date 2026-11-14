@@ -46,9 +46,10 @@ export function HeaderSearch({ groups, labels }: { groups: SearchPaletteGroup[];
         onOpenChange={setOpen}
         groups={groups}
         labels={labels}
-        onSelect={(href) => {
+        onSelect={(item) => {
           setOpen(false)
-          router.push(href)
+          if (item.external) window.location.assign(item.href)
+          else router.push(item.href)
         }}
       />
     </>

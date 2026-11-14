@@ -6,6 +6,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vi
 import { HeaderSearch } from "@/components/header-search"
 import { getDictionary } from "@/lib/dictionaries"
 import { navFor } from "@/lib/nav"
+import type { ZoneMenu } from "@/lib/zone-menu"
 import { searchGroups } from "@/lib/search-groups"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -46,7 +47,7 @@ describe("header search", () => {
 
   test("the trigger names the search and opens a dialog only when used", () => {
     expect(trigger().getAttribute("aria-haspopup")).toBe("dialog")
-    expect(trigger().getAttribute("aria-label")).toBe("Search docs")
+    expect(trigger().getAttribute("aria-label")).toBe("Search")
     expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 
@@ -82,11 +83,11 @@ describe("header search", () => {
     const panel = document.querySelector<HTMLElement>('[role="dialog"]')!
     expect(panel.querySelector('[data-slot="dialog-close-button"]')).toBeNull()
     const title = document.getElementById(panel.getAttribute("aria-labelledby")!)!
-    expect(title.textContent).toBe("Search docs")
+    expect(title.textContent).toBe("Search")
     expect(title.className).toContain("sr-only")
     expect(document.getElementById(panel.getAttribute("aria-describedby")!)!.className).toContain("sr-only")
     expect(document.activeElement).toBe(panel.querySelector('[data-slot="command-input"]'))
-    expect(panel.querySelector<HTMLInputElement>('[data-slot="command-input"]')!.placeholder).toBe("Search docs…")
+    expect(panel.querySelector<HTMLInputElement>('[data-slot="command-input"]')!.placeholder).toBe("Search docs and components…")
 
     const footer = panel.querySelector('[data-slot="search-palette-footer"]')!
     expect(footer.textContent).toContain("to navigate")
@@ -177,5 +178,71 @@ describe("header search", () => {
       Object.defineProperty(window, "visualViewport", { configurable: true, value: undefined })
     }
     expect(listeners.size).toBe(0)
+  })
+
+  describe("with the Pro zone's menu", () => {
+    const proMenu: ZoneMenu = {
+      all: { title: "All Pro resources", href: "/pro/library" },
+      kinds: [
+        {
+          id: "screens",
+          label: "Screens",
+          all: { title: "All Screens", href: "/pro/screens" },
+          groups: [{ label: "Finance", items: [{ title: "Cash health", href: "/pro/screens/cash-health" }] }],
+        },
+      ],
+    }
+    const open = async (menu: ZoneMenu | null) => {
+      await act(async () => root.render(<HeaderSearch groups={searchGroups("en", en, menu)} labels={en.search} />))
+      await act(async () => trigger().click())
+    }
+
+    test("one list covers docs, components and the Pro kinds", async () => {
+      await open(proMenu)
+      const panel = document.querySelector('[role="dialog"]')!
+      const labels = [...panel.querySelectorAll('[role="group"]')].map((group) => group.getAttribute("aria-label"))
+      expect(labels.at(-1)).toBe("Pro: Screens")
+      expect(labels).toContain(navFor("en", en, "components")[0].label)
+      const names = [...panel.querySelectorAll('[role="option"]')].map((item) => item.textContent)
+      expect(names).toEqual(expect.arrayContaining(["Installation", "Button", "All Screens", "Cash health"]))
+    })
+
+    test("a Pro result opens with a full page load, a docs result through the router", async () => {
+      const assign = vi.fn()
+      vi.stubGlobal("location", { ...window.location, assign })
+      try {
+        await open(proMenu)
+        const pick = async (name: string) => {
+          const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((item) => item.textContent === name)!
+          await act(async () => option.click())
+        }
+        await pick("Cash health")
+        expect(assign).toHaveBeenCalledWith("/pro/screens/cash-health")
+        expect(push).not.toHaveBeenCalled()
+        await act(async () => trigger().click())
+        await pick("Button")
+        expect(push).toHaveBeenCalledWith("/components/button")
+        expect(assign).toHaveBeenCalledTimes(1)
+      } finally {
+        vi.unstubAllGlobals()
+      }
+    })
+
+    test("a Pro item is found by its category word", async () => {
+      await open(proMenu)
+      const input = document.querySelector<HTMLInputElement>('[data-slot="command-input"]')!
+      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!
+      await act(async () => {
+        setter.call(input, "finance")
+        input.dispatchEvent(new Event("input", { bubbles: true }))
+      })
+      expect([...document.querySelectorAll('[role="option"]')].map((item) => item.textContent)).toEqual(["Cash health"])
+    })
+
+    test("without the menu there are no Pro groups", async () => {
+      await open(null)
+      const labels = [...document.querySelectorAll('[role="group"]')].map((group) => group.getAttribute("aria-label"))
+      expect(labels.some((label) => label?.startsWith("Pro"))).toBe(false)
+    })
   })
 })

@@ -2258,3 +2258,10 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - New `search.back` label ("Close search" / "Đóng tìm kiếm"). The palette is mirrored in werewolf-pro, which has the same change.
 - Search results on a phone stay as before before typing (Get started first), because people look for docs pages and components.
 - Pro's copy of the docs menu (`apps/preview/lib/docs-nav.ts`) had no References, so the page was missing from the Docs panel there. It now lists References (Vietnamese: Tham khảo), and the Resources column of both footers links to it.
+
+## 2026-11-14: one search for the whole site, and room above the field on phones (Joey asked)
+
+- The header search covers docs pages, components and the Pro library (screens, blocks, effects), on both sites. On the docs site the Pro entries come from the zone's public `/pro/menu.json` (titles and links, one group per kind, labelled `Pro: <kind>`, found also by their category word); without `WEREWOLF_PRO_ORIGIN` there are none. On Pro the docs pages and components come from its copy of the docs menu. Docs and Pro are separate apps behind one domain, so an entry of the other site opens with a full page load (`external: true`); the rest use the router.
+- Search copy changed to match: title "Search" (Vietnamese "Tìm kiếm"), placeholder "Search docs and components…", and "Search docs, components and Pro…" when the zone is connected (`search.placeholderPro`).
+- On phones the field has `spacing-md` above it, under the bar's line, so its focus halo no longer touches the line.
+

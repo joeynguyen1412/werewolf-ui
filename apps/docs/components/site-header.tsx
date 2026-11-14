@@ -31,7 +31,7 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, proMenu = 
   const componentsIndex = localePath(lang, "/components")
   const actions = (
     <>
-      <HeaderSearch groups={searchGroups} labels={dict.search} />
+      <HeaderSearch groups={searchGroups} labels={{ ...dict.search, placeholder: proMenu ? dict.search.placeholderPro : dict.search.placeholder }} />
       {account === undefined ? <AccountSlot lang={lang} enabled={proAccounts} dict={dict.account} /> : account}
       {cta === undefined ? (
         <Button asChild size="md" variant="glossy" className="hidden sm:inline-flex">
