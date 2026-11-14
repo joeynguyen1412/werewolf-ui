@@ -63,6 +63,9 @@ import dev.werewolfui.WerewolfSwitch
 import dev.werewolfui.WerewolfSwitchSize
 import dev.werewolfui.WerewolfTextarea
 import dev.werewolfui.WerewolfTextareaSize
+import dev.werewolfui.WerewolfToggle
+import dev.werewolfui.WerewolfToggleSize
+import dev.werewolfui.WerewolfToggleVariant
 import dev.werewolfui.WerewolfToken
 import dev.werewolfui.WerewolfTokenColor
 import dev.werewolfui.runtime.LocalWerewolf
@@ -107,6 +110,7 @@ private fun GalleryPage(title: String) {
         RadioGroupGallery()
         ProgressGallery()
         AvatarGallery()
+        ToggleGallery()
     }
 }
 
@@ -530,5 +534,33 @@ private fun AvatarGallery() {
                 WerewolfText("MK")
             }
         }
+    }
+}
+
+// werewolf:gallery=toggle
+@Composable
+private fun ToggleGallery() {
+    val theme = LocalWerewolf.current
+    val variants = listOf(
+        WerewolfToggleVariant.Default,
+        WerewolfToggleVariant.Outline,
+    )
+    val sizes = listOf(
+        WerewolfToggleSize.Sm,
+        WerewolfToggleSize.Md,
+        WerewolfToggleSize.Lg,
+        WerewolfToggleSize.Xl,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Toggle")
+        for (variant in variants) {
+            Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                for (size in sizes) {
+                    WerewolfToggle(defaultPressed = size == WerewolfToggleSize.Md, label = { WerewolfText("Bold") }, size = size, variant = variant)
+                }
+            }
+        }
+        var bold by remember { mutableStateOf(false) }
+        WerewolfToggle(pressed = bold, onPressedChange = { bold = it }, label = { WerewolfText("B") }, accessibilityLabel = "Bold", iconOnly = true)
     }
 }

@@ -9,7 +9,10 @@
     "iconOnly": "Làm button vuông. Button chỉ có icon cần aria-label.",
     "pressed": "Trạng thái bật hoặc tắt controlled. Đi cùng onPressedChange.",
     "defaultPressed": "Trạng thái ban đầu khi uncontrolled.",
-    "onPressedChange": "Nhận trạng thái boolean được yêu cầu sau khi kích hoạt."
+    "onPressedChange": "Nhận trạng thái boolean được yêu cầu sau khi kích hoạt.",
+    "label": "Chỉ có trên native: nội dung, chữ hoặc một icon. Với iconOnly, truyền icon và đặt tên cho toggle bằng accessibilityLabel.",
+    "icon": "Chỉ có trên native: một icon đặt trước nhãn.",
+    "accessibilityLabel": "Chỉ có trên native: tên mà VoiceOver và TalkBack đọc khi toggle chỉ có icon. Đặt cùng iconOnly, như aria-label trên web."
   },
   "slots": {},
   "anatomy": {
