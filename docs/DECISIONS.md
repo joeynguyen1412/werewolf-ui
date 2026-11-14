@@ -2126,3 +2126,9 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 
 - `multiline` on field nodes is approved. Native Textarea is a vertical group around the multiline field, with Input's native-only `value`, `onValueChange` and `placeholder`. `resize`, `maxLength`, `showCount` and `countLabel` are deferred, so the count part is not drawn.
 - Generic emitter changes: Compose declares a number prop as a `Float` parameter with its spec default; the SwiftUI rendering struct receives `rows` when a multiline field is present; the output lints allow a declared number default.
+
+## 2026-11-14: worktree lifecycle and branch names (Joey)
+
+- An agent starts every task in a new git worktree from `origin/main`, under `werewolf-ui.worktrees/` next to the clone (Pro: `werewolf-pro.worktrees/`). It does not edit the main clone.
+- When the PR is merged, the agent deletes that worktree and its local branch in the same step. Closed PRs with no further work are cleaned the same way.
+- Branch names stay `<type>/<topic>` (`feat`, `fix`, `docs`, `chore`, then kebab-case words for the change). Tool prefixes and random names (`claude/relaxed-dirac-h4h3ng`, session ids, hashes) are renamed with `git branch -m` before the first commit. Restates 2026-11-02. Rule in AGENTS.md, Workflow steps 2, 3 and 7.
