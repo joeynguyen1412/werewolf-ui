@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconGripVertical } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { moveIndex } from "@/registry/werewolf/lib/behaviors"
 
 export type SortableListLabels = {
   /** Name of an item's handle. Default "Move {label}". */
@@ -179,12 +180,7 @@ function SortableList({
       }
       return
     }
-    const to =
-      event.key === "ArrowUp" || event.key === "ArrowLeft" ? index - 1
-      : event.key === "ArrowDown" || event.key === "ArrowRight" ? index + 1
-      : event.key === "Home" ? 0
-      : event.key === "End" ? order.length - 1
-      : null
+    const to = moveIndex(index, order.length, event.key, { orientation: "both" })
     if (to !== null) {
       event.preventDefault()
       if (to < 0 || to >= order.length || to === index) return

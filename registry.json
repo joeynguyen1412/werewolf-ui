@@ -334,6 +334,7 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/behaviors",
         "@werewolf/tokens"
       ],
       "files": [
@@ -1576,6 +1577,7 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/behaviors",
         "@werewolf/tokens"
       ],
       "files": [
@@ -1624,6 +1626,7 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/behaviors",
         "@werewolf/tokens"
       ],
       "files": [
