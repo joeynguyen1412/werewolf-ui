@@ -10,7 +10,7 @@ import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { Checkbox, checkboxClassName } from "@/registry/werewolf/ui/checkbox"
-import { Label, labelDescriptionClassName, labelRowClassName, labelRowControlClassName } from "@/registry/werewolf/ui/label"
+import { Label, labelClassName, labelDescriptionClassName, labelRowClassName, labelRowControlClassName } from "@/registry/werewolf/ui/label"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -203,8 +203,9 @@ describe("Checkbox in the browser", () => {
 
 describe("Checkbox matches components/checkbox.spec.json", () => {
   test("every bound token is a class, compound states joined in order (aria-checked:hover:)", () => {
-    // The box's own parts, then the row and description, which come from the shared LabelRow.
+    // The box's own parts, then the row, label and description, which come from the shared LabelRow and Label.
     const byPart: Record<string, Set<string>> = {
+      label: new Set(labelClassName.split(" ")),
       row: new Set(labelRowClassName.split(" ")),
       description: new Set(labelDescriptionClassName.split(" ")),
     }

@@ -31,6 +31,7 @@ import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfCard
 import dev.werewolfui.WerewolfCardVariant
+import dev.werewolfui.WerewolfCheckbox
 import dev.werewolfui.WerewolfEmptyState
 import dev.werewolfui.WerewolfInput
 import dev.werewolfui.WerewolfInputSize
@@ -91,6 +92,7 @@ private fun GalleryPage(title: String) {
         SkeletonGallery()
         LinkGallery()
         TextareaGallery()
+        CheckboxGallery()
     }
 }
 
@@ -400,5 +402,45 @@ private fun TextareaGallery() {
                 size = size,
             )
         }
+    }
+}
+
+// werewolf:gallery=checkbox
+@Composable
+private fun CheckboxGallery() {
+    val theme = LocalWerewolf.current
+    var subscribed by remember { mutableStateOf(false) }
+    var digest by remember { mutableStateOf(true) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Checkbox")
+        WerewolfCheckbox(
+            checked = subscribed,
+            onCheckedChange = { subscribed = it },
+            label = { WerewolfText("Email me product updates") },
+        )
+        WerewolfCheckbox(
+            checked = digest,
+            onCheckedChange = { digest = it },
+            label = { WerewolfText("Weekly digest") },
+            description = { WerewolfText("A summary every Monday.") },
+        )
+        WerewolfCheckbox(
+            checked = false,
+            onCheckedChange = {},
+            indeterminate = true,
+            label = { WerewolfText("Select all rows") },
+        )
+        WerewolfCheckbox(
+            checked = true,
+            onCheckedChange = {},
+            enabled = false,
+            label = { WerewolfText("Sign in with SSO") },
+        )
+        WerewolfCheckbox(
+            checked = false,
+            onCheckedChange = {},
+            invalid = true,
+            label = { WerewolfText("I accept the terms") },
+        )
     }
 }

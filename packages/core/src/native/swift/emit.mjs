@@ -120,6 +120,7 @@ function buildModel(ir) {
     multilineField: hasMultiline(ir.structure.root),
     addons: hasAddon(ir.structure.root),
     toggle,
+    triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     icons: hasKind(ir.structure.root, 'icon'),
     extraBooleans: prepared.added,
     iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
@@ -1249,6 +1250,7 @@ function emitToggleView(writer, model) {
   const event = model.toggle.event;
   writer.block(`public struct ${model.typeName}: View {`, () => {
     writer.line('@State private var storedChecked: Bool');
+    if (model.triState) writer.line('@State private var storedIndeterminate: Bool');
     writer.line('private let isOn: Binding<Bool>?');
     writer.line(`private let ${prop}: Bool`);
     writer.line(`private let ${event}: ((Bool) -> Void)?`);
@@ -1280,26 +1282,43 @@ function emitToggleView(writer, model) {
       writer.line('return storedChecked');
     });
     writer.blank();
+    if (model.triState) {
+      writer.block('private var resolvedIndeterminate: Bool {', () => {
+        writer.line(`if isOn != nil || ${event} != nil { return indeterminate }`);
+        writer.line('return storedIndeterminate');
+      });
+      writer.blank();
+    }
     writer.block('private var toggleBinding: Binding<Bool> {', () => {
       writer.line('if let isOn { return isOn }');
       writer.block(`if let ${event} {`, () => {
         writer.line(`return Binding(get: { ${prop} }, set: ${event})`);
       });
-      writer.line('return $storedChecked');
+      if (model.triState) writer.line('return Binding(get: { storedChecked }, set: { storedChecked = $0; storedIndeterminate = false })');
+      else writer.line('return $storedChecked');
     });
     writer.blank();
     writer.block('public var body: some View {', () => {
       const args = [];
       for (const member of renderingMembers(model)) {
-        args.push(member.name === prop ? `${member.name}: resolvedChecked` : `${member.name}: ${member.name}`);
+        if (member.name === prop) args.push(model.triState ? `${member.name}: resolvedChecked && !resolvedIndeterminate` : `${member.name}: resolvedChecked`);
+        else if (model.triState && member.name === 'indeterminate') args.push('indeterminate: resolvedIndeterminate');
+        else args.push(`${member.name}: ${member.name}`);
       }
-      args.push('onToggle: { toggleBinding.wrappedValue.toggle() }');
+      args.push(model.triState
+        ? 'onToggle: { toggleBinding.wrappedValue = resolvedIndeterminate ? true : !toggleBinding.wrappedValue }'
+        : 'onToggle: { toggleBinding.wrappedValue.toggle() }');
       writer.block('Toggle(isOn: toggleBinding) {', () => {
         writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
       });
       writer.line(`.toggleStyle(${model.typeName}ToggleStyle())`);
       writer.line('.werewolfToggleTrait()');
-      writer.line('.accessibilityValue(Text(resolvedChecked ? "On" : "Off"))');
+      if (model.ir.a11y?.role === 'checkbox') {
+        const mixed = model.triState ? 'resolvedIndeterminate ? "mixed" : ' : '';
+        writer.line(`.accessibilityValue(Text(${mixed}resolvedChecked ? "checked" : "unchecked"))`);
+      } else {
+        writer.line('.accessibilityValue(Text(resolvedChecked ? "On" : "Off"))');
+      }
     });
   });
   writer.blank();
@@ -1332,6 +1351,7 @@ function emitToggleInit(writer, model, members, mode, form, defaultFirst = false
     writer.line(`self.${prop} = ${mode.id === 'controlled' ? prop : 'false'}`);
     writer.line(`self.${model.toggle.event} = ${mode.id === 'controlled' ? model.toggle.event : 'nil'}`);
     writer.line(`self._storedChecked = State(initialValue: ${mode.id === 'uncontrolled' ? 'defaultChecked' : 'false'})`);
+    if (model.triState) writer.line('self._storedIndeterminate = State(initialValue: indeterminate)');
     for (const member of members) {
       if (member.name === prop) continue;
       if (form.generic.includes(member.name)) writer.line(`self.${member.name} = AnyView(${member.name})`);
