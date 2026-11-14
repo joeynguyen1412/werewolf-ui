@@ -245,9 +245,9 @@ describe("Progress matches components/progress.spec.json", () => {
       label: new Set(progressLabelClassName.split(" ")),
       value: new Set(progressValueClassName.split(" ")),
     }
+    parts.track = new Set(progressTrackClassName.split(" "))
     if (variant === "bar") {
       parts.root = new Set(progressVariants({ size }).split(" "))
-      parts.track = new Set(progressTrackClassName.split(" "))
     }
     return parts
   }

@@ -41,6 +41,7 @@ private struct GalleryPage: View {
             TextareaGallery()
             CheckboxGallery()
             RadioGroupGallery()
+            ProgressGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -468,6 +469,29 @@ private struct RadioGroupGallery: View {
             WerewolfRadioGroup(defaultValue: "day", orientation: .horizontal) {
                 WerewolfRadioGroupItem(value: "day", label: Text("Day"))
                 WerewolfRadioGroupItem(value: "week", label: Text("Week"))
+            }
+        }
+    }
+}
+
+// werewolf:gallery=progress
+private struct ProgressGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    private let sizes: [WerewolfProgressSize] = [
+        WerewolfProgressSize.sm,
+        WerewolfProgressSize.md,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Progress")
+            WerewolfProgress(value: 40, label: AnyView(Text("Uploading report.pdf")), showValue: true, variant: WerewolfProgressVariant.bar)
+            WerewolfProgress(label: AnyView(Text("Preparing your export")), variant: WerewolfProgressVariant.bar)
+            ForEach(sizes, id: \.self) { size in
+                HStack(spacing: theme.spacingLg) {
+                    WerewolfProgress(value: 72, showValue: true, size: size, variant: WerewolfProgressVariant.circle)
+                    WerewolfProgress(value: 72, showValue: true, size: size, variant: WerewolfProgressVariant.semicircle)
+                }
             }
         }
     }

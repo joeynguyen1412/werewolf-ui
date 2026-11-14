@@ -37,6 +37,7 @@ const TYPES = {
   'padding-top': 'Dp',
   'ring-color': 'Color',
   scale: 'Float',
+  stroke: 'Color',
   'box-shadow': 'List<WerewolfShadowLayer>',
   'transition-duration': 'Int',
   'transition-timing-function': 'WerewolfEasing',
@@ -50,7 +51,7 @@ const STATE_CONDITIONS = {
   'focus-visible': 'focusVisible',
 };
 const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, hover: 2, 'focus-visible': 3 };
-const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer', 'divider', 'icon']);
+const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer', 'divider', 'icon', 'meter']);
 
 const ANY_TOKEN = new Proxy({}, {
   has: () => true,
@@ -198,6 +199,7 @@ function buildModel(ir, warnings) {
     field: hasKind(ir.structure?.root, 'field'),
     addons: hasAddon(ir.structure?.root),
     toggle,
+    progress: ir.behavior?.progress ?? null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     extraBooleans: prepared.added,
     iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
@@ -219,6 +221,7 @@ function emittedParts(ir) {
     if (name && !ir.props?.[name]) return;
     const part = node.part ?? (isRoot ? 'root' : null);
     if (part) parts.add(part);
+    if (node.kind === 'meter' && node.indicator) parts.add(node.indicator);
     for (const child of node.children ?? []) visit(child, false);
   };
   visit(ir.structure?.root, true);
@@ -419,6 +422,10 @@ function iconOnlyWrapper(model, params) {
 
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
+  if (model.progress) {
+    const { value: valueName, max: maxName } = model.progress;
+    lines.push(`val progressFraction: Float? = ${valueName}?.let { if (${maxName} > 0f) (it / ${maxName}).coerceIn(0f, 1f) else 0f }`);
+  }
   if (model.ir.selectRole === 'item') {
     const select = model.ir.behavior.select;
     lines.push(`val group = ${selectLocal({ typeName: model.typeName.replace(/Item$/, '') })}.current`);
@@ -876,6 +883,13 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.ui.semantics.contentDescription');
       semantics.push('if (accessibilityLabel.isNotEmpty()) contentDescription = accessibilityLabel');
     }
+    if (model.progress && part === 'wrapper') {
+      use('androidx.compose.foundation.progressSemantics');
+      use('androidx.compose.ui.Modifier');
+      use('androidx.compose.ui.semantics.semantics');
+      add('semantics(mergeDescendants = true) {}');
+      add('then(if (progressFraction != null) Modifier.progressSemantics(progressFraction) else Modifier.progressSemantics())');
+    }
     if (model.busy) {
       use('androidx.compose.ui.semantics.stateDescription');
       const busyValue = model.ir.props?.loadingLabel?.type === 'string' ? 'loadingLabel' : '"Busy"';
@@ -1259,7 +1273,9 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
   }
   let inner = action
     ? behaviorButtonLines(action, node, model, use, animated)
-    : node.kind === 'icon'
+    : node.kind === 'meter'
+      ? meterLines(node, model, use, warnings)
+      : node.kind === 'icon'
       ? iconLines(node, model, use, warnings, animated)
       : node.kind === 'field'
       ? fieldLines(node, model, use, animated)
@@ -1287,6 +1303,45 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
   }
   if (!condition) return inner;
   return [`if (${condition}) {`, ...inner.map((line) => `${indent(1)}${line}`), '}'];
+}
+
+function guarded(model, part, property, fallback, use) {
+  const raw = value(part, property);
+  if (!isNullable(model, part, property)) return raw;
+  if (fallback.includes('dp')) use('androidx.compose.ui.unit.dp');
+  return `(${raw} ?: ${fallback})`;
+}
+
+function meterLines(node, model, use, warnings) {
+  const part = node.part;
+  const indicator = node.indicator;
+  if (!part || !has(model, part, 'height')) {
+    warnings.add(`${part ?? 'meter'} kind meter needs a height binding`);
+    return [];
+  }
+  use('dev.werewolfui.runtime.WerewolfMeter');
+  use('dev.werewolfui.runtime.WerewolfMeterForm');
+  const form = { bar: 'Bar', ring: 'Ring', 'half-ring': 'HalfRing' }[node.form];
+  use('androidx.compose.ui.graphics.Color');
+  const fills = ['stroke', 'background-color'].filter((property) => has(model, indicator, property)).map((property) => value(indicator, property));
+  const fill = [...fills, 'Color.Transparent'].join(' ?: ');
+  const track = has(model, part, 'background-color') ? paint(model, part, 'background-color') : 'Color.Transparent';
+  const animated = has(model, indicator, 'transition-duration') && has(model, indicator, 'transition-timing-function');
+  use('androidx.compose.ui.unit.dp');
+  return [
+    'WerewolfMeter(',
+    `${indent(1)}form = WerewolfMeterForm.${form},`,
+    `${indent(1)}fraction = progressFraction,`,
+    `${indent(1)}trackColor = ${track},`,
+    `${indent(1)}indicatorColor = ${fill},`,
+    `${indent(1)}thickness = ${guarded(model, part, 'height', '0.dp', use)},`,
+    `${indent(1)}gap = ${has(model, part, 'gap') ? guarded(model, part, 'gap', '0.dp', use) : '0.dp'},`,
+    `${indent(1)}diameter = ${has(model, part, 'width') ? guarded(model, part, 'width', '0.dp', use) : '0.dp'},`,
+    `${indent(1)}durationMs = ${animated ? guarded(model, indicator, 'transition-duration', '0', use) : '0'},`,
+    `${indent(1)}easing = ${animated ? guarded(model, indicator, 'transition-timing-function', 't.easeStandard', use) : 't.easeStandard'},`,
+    `${indent(1)}pulseMs = ${model.pulse ? `t.${camel(model.pulse.duration)}Ms` : '0'},`,
+    ')',
+  ];
 }
 
 function iconLines(node, model, use, warnings, animated) {
@@ -1434,8 +1489,17 @@ function textLines(node, model, use, animated, provided) {
   }
   use('androidx.compose.foundation.text.BasicText');
   use('androidx.compose.ui.text.TextStyle');
-  const text = prop?.type === 'string' ? slot : part;
-  const lines = ['BasicText(', `${indent(1)}text = ${text},`, `${indent(1)}style = TextStyle(`];
+  const text = node.percent ? 'WerewolfMeterText.percent(progressFraction)' : prop?.type === 'string' ? slot : part;
+  const lines = ['BasicText(', `${indent(1)}text = ${text},`];
+  if (node.percent) {
+    use('androidx.compose.ui.Modifier');
+    use('androidx.compose.ui.semantics.hideFromAccessibility');
+    use('androidx.compose.ui.semantics.semantics');
+    use('dev.werewolfui.runtime.WerewolfMeterText');
+    lines.push(`${indent(1)}modifier = Modifier.semantics { hideFromAccessibility() },`);
+  }
+  lines.push(`${indent(1)}style = TextStyle(`);
+  if (node.percent) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
   const ownColor = has(model, part, 'color');
   if (ownColor && !(provided && provided.part === part)) {
     const color = animated.get(`${part}\u0000color`) ?? value(part, 'color');
@@ -1472,6 +1536,7 @@ function textLines(node, model, use, animated, provided) {
   }
   lines.push(`${indent(1)}),`);
   lines.push(')');
+  if (node.percent) return ['if (progressFraction != null) {', ...lines.map((line) => `${indent(1)}${line}`), '}'];
   return lines;
 }
 
@@ -1756,7 +1821,8 @@ function parameterLines(model, use, omit = new Set()) {
       continue;
     }
     if (definition.type === 'number') {
-      optional.push({ name: prop, line: `${prop}: Float = ${Number(definition.default ?? 0)}f` });
+      if (model.progress?.value === prop) optional.push({ name: prop, line: `${prop}: Float? = null` });
+      else optional.push({ name: prop, line: `${prop}: Float = ${Number(definition.default ?? 0)}f` });
       continue;
     }
     if (definition.type === 'string') {
@@ -2013,6 +2079,7 @@ function crossAlignment(align, horizontal) {
 }
 
 function boxAlignment(node, model) {
+  if (node.axis === 'overlay' && node.align === 'end') return 'Alignment.BottomCenter';
   if (model && offsetInside(node, model)) return 'Alignment.CenterStart';
   if ((node.align ?? 'center') === 'center' && (node.justify ?? 'center') === 'center') return 'Alignment.Center';
   return 'Alignment.TopStart';

@@ -41,6 +41,7 @@ const linkSpec = readJson('../../../components/link.spec.json');
 const textareaSpec = readJson('../../../components/textarea.spec.json');
 const checkboxSpec = readJson('../../../components/checkbox.spec.json');
 const radioGroupSpec = readJson('../../../components/radio-group.spec.json');
+const progressSpec = readJson('../../../components/progress.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -748,6 +749,27 @@ struct RadioGroupUsage: View {
 
 test('radio group: the spec examples compile against the generated RadioGroup', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, radioGroupSpec, RADIO_GROUP_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const PROGRESS_USAGE = `import SwiftUI
+
+struct ProgressUsage: View {
+    var body: some View {
+        VStack {
+            WerewolfProgress(value: 40, label: AnyView(Text("Uploading report.pdf")), showValue: true)
+            WerewolfProgress(value: 3, max: 12, label: AnyView(Text("Importing files")))
+            WerewolfProgress(label: AnyView(Text("Preparing your export")))
+            WerewolfProgress(value: 72, showValue: true, size: .sm, variant: .circle)
+            WerewolfProgress(value: 72, showValue: true, variant: .semicircle)
+        }
+    }
+}
+`;
+
+test('progress: the spec examples compile against the generated Progress', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, progressSpec, PROGRESS_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

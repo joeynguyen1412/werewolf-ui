@@ -39,7 +39,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   const packedPaths = details.files.map(file => file.path);
   for (const platform of ['ios', 'android']) {
     const extension = platform === 'ios' ? 'swift' : 'kt';
-    for (const name of [...nativeTypeNames(), 'WerewolfFonts', 'WerewolfIcons', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme']) {
+    for (const name of [...nativeTypeNames(), 'WerewolfFonts', 'WerewolfIcons', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme']) {
       assert.ok(packedPaths.includes(`data/native/${platform}/${name}.${extension}`), `data/native/${platform}/${name}.${extension}`);
     }
   }

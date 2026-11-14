@@ -28,7 +28,11 @@
   "props": {
     "variant": {
       "type": "enum",
-      "values": ["bar", "circle", "semicircle"],
+      "values": [
+        "bar",
+        "circle",
+        "semicircle"
+      ],
       "default": "bar",
       "description": "bar is the track. circle is a full ring. semicircle is the top half, open along the bottom."
     },
@@ -43,7 +47,10 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md"],
+      "values": [
+        "sm",
+        "md"
+      ],
       "default": "md",
       "description": "On a circle or half circle, sm is 80px across and md is 112px. The stroke stays 12px at both, the same as the bar."
     },
@@ -57,9 +64,19 @@
       "description": "Shows the percentage: at the end of the label row on a bar, in the middle of a circle, along the bottom of a half circle. Screen readers get it either way."
     }
   },
-  "states": ["default"],
+  "states": [
+    "default"
+  ],
   "tokens": {
     "base": {
+      "track": {
+        "height": {
+          "expr": "spacing-md"
+        },
+        "gap": {
+          "expr": "spacing-xs"
+        }
+      },
       "wrapper": {
         "gap": "spacing-xs"
       },
@@ -93,6 +110,9 @@
           }
         },
         "circle": {
+          "track": {
+            "background-color": "color-background-gray"
+          },
           "indicator": {
             "stroke": "color-accent",
             "transition-duration": "duration-medium",
@@ -100,6 +120,9 @@
           }
         },
         "semicircle": {
+          "track": {
+            "background-color": "color-background-gray"
+          },
           "indicator": {
             "stroke": "color-accent",
             "transition-duration": "duration-medium",
@@ -107,7 +130,198 @@
           }
         }
       }
+    },
+    "compoundVariants": [
+      {
+        "when": {
+          "variant": "circle",
+          "size": "sm"
+        },
+        "bindings": {
+          "track": {
+            "width": {
+              "expr": "spacing-4xl + spacing-lg"
+            }
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "circle",
+          "size": "md"
+        },
+        "bindings": {
+          "track": {
+            "width": {
+              "expr": "spacing-5xl + spacing-lg"
+            }
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "semicircle",
+          "size": "sm"
+        },
+        "bindings": {
+          "track": {
+            "width": {
+              "expr": "spacing-4xl + spacing-lg"
+            }
+          }
+        }
+      },
+      {
+        "when": {
+          "variant": "semicircle",
+          "size": "md"
+        },
+        "bindings": {
+          "track": {
+            "width": {
+              "expr": "spacing-5xl + spacing-lg"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "structure": {
+    "root": {
+      "part": "wrapper",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "part": "header",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "when": "label",
+          "children": [
+            {
+              "part": "label",
+              "kind": "text",
+              "slot": "label"
+            },
+            {
+              "kind": "spacer"
+            },
+            {
+              "kind": "box",
+              "axis": "horizontal",
+              "when": "variant=bar",
+              "children": [
+                {
+                  "part": "value",
+                  "kind": "text",
+                  "percent": true,
+                  "when": "showValue"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "part": "track",
+          "kind": "meter",
+          "form": "bar",
+          "indicator": "indicator",
+          "when": "variant=bar"
+        },
+        {
+          "kind": "box",
+          "axis": "overlay",
+          "align": "center",
+          "when": "variant=circle",
+          "children": [
+            {
+              "part": "track",
+              "kind": "meter",
+              "form": "ring",
+              "indicator": "indicator"
+            },
+            {
+              "part": "value",
+              "kind": "text",
+              "percent": true,
+              "when": "showValue"
+            }
+          ]
+        },
+        {
+          "kind": "box",
+          "axis": "overlay",
+          "align": "end",
+          "when": "variant=semicircle",
+          "children": [
+            {
+              "part": "track",
+              "kind": "meter",
+              "form": "half-ring",
+              "indicator": "indicator"
+            },
+            {
+              "part": "value",
+              "kind": "text",
+              "percent": true,
+              "when": "showValue"
+            }
+          ]
+        }
+      ]
     }
+  },
+  "behavior": {
+    "progress": {
+      "value": "value",
+      "max": "max"
+    },
+    "pulse": {
+      "part": "indicator",
+      "duration": "duration-loop"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "a11y": {
+      "ios": {
+        "traits": [],
+        "label": "label",
+        "hint": null
+      }
+    },
+    "examples": [
+      {
+        "title": "Upload",
+        "swift": "WerewolfProgress(value: 40, label: AnyView(Text(\"Uploading report.pdf\")), showValue: true)",
+        "kotlin": "WerewolfProgress(value = 40f, label = { Text(\"Uploading report.pdf\") }, showValue = true)"
+      },
+      {
+        "title": "A count of files",
+        "swift": "WerewolfProgress(value: 3, label: AnyView(Text(\"Importing files\")), max: 12, showValue: true)",
+        "kotlin": "WerewolfProgress(value = 3f, label = { Text(\"Importing files\") }, max = 12f, showValue = true)"
+      },
+      {
+        "title": "Unknown amount",
+        "swift": "WerewolfProgress(label: AnyView(Text(\"Preparing your export\")))",
+        "kotlin": "WerewolfProgress(label = { Text(\"Preparing your export\") })"
+      },
+      {
+        "title": "Circle",
+        "swift": "WerewolfProgress(value: 72, showValue: true, variant: .circle)",
+        "kotlin": "WerewolfProgress(value = 72f, showValue = true, variant = WerewolfProgressVariant.Circle)"
+      },
+      {
+        "title": "Half circle",
+        "swift": "WerewolfProgress(value: 72, showValue: true, variant: .semicircle)",
+        "kotlin": "WerewolfProgress(value = 72f, showValue = true, variant = WerewolfProgressVariant.Semicircle)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

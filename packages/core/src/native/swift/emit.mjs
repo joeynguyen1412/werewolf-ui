@@ -36,6 +36,7 @@ const PROPERTIES = {
   'padding-inline': 'CGFloat',
   'ring-color': 'Color',
   scale: 'Double',
+  stroke: 'Color',
   'transition-duration': 'TimeInterval',
   'transition-timing-function': 'WerewolfEasing',
   width: 'CGFloat',
@@ -287,6 +288,7 @@ function buildModel(ir) {
     multilineField: hasMultiline(ir.structure.root),
     addons: hasAddon(ir.structure.root),
     toggle,
+    progress: ir.behavior?.progress ?? null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     icons: hasKind(ir.structure.root, 'icon'),
     extraBooleans: prepared.added,
@@ -311,6 +313,7 @@ function emittedParts(ir) {
     if (name && !ir.props?.[name]) return;
     const part = node.part ?? (isRoot ? 'root' : null);
     if (part) parts.add(part);
+    if (node.kind === 'meter' && node.indicator) parts.add(node.indicator);
     for (const child of node.children ?? []) visit(child, false);
   };
   visit(ir.structure?.root, true);
@@ -621,7 +624,8 @@ function storedMembers(model) {
     } else if (prop.type === 'string') {
       members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: true });
     } else if (prop.type === 'number') {
-      members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: name === 'rows' && model.multilineField });
+      if (model.progress?.value === name) members.push({ name, type: 'Double?', default: 'nil', state: true });
+      else members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: (name === 'rows' && model.multilineField) || model.progress?.max === name });
     } else if (prop.type === 'node') {
       members.push({ name, type: 'AnyView?', initType: model.field ? '(any View)?' : 'AnyView?', default: 'nil', state: true, erase: model.field });
     } else if (prop.type === 'function') {
@@ -778,6 +782,7 @@ function emitRendering(writer, model) {
     writer.block('var body: some View {', () => emitNode(writer, model, model.ir.structure.root, true));
     emitStateKey(writer, model, flags);
     emitGroups(writer, model);
+    if (model.progress) emitProgressAccessors(writer, model);
     emitShapes(writer, model);
     if (model.segment) emitSegments(writer, model);
     if (model.textField) emitTextField(writer, model);
@@ -971,6 +976,10 @@ function rootModifiers(model, part) {
     const busyValue = model.ir.props?.loadingLabel?.type === 'string' ? 'loadingLabel' : '"Busy"';
     out.push(`.accessibilityValue(${model.busy} ? ${busyValue} : "")`);
   }
+  if (model.progress) {
+    out.push('.accessibilityElement(children: .combine)');
+    out.push('.accessibilityValue(Text(progressValueText))');
+  }
   const trait = ariaRoles[model.ir.a11y?.role ?? 'generic']?.ios?.trait;
   if (trait && !model.pressable && !model.toggle) out.push(`.accessibilityAddTraits(.${trait})`);
   return out;
@@ -1038,6 +1047,10 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     emitIconNode(writer, model, node, part);
     return;
   }
+  if (node.kind === 'meter') {
+    emitMeter(writer, model, node, part);
+    return;
+  }
   const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape', filled: node.kind === 'box' && (node.children ?? []).every(child => child.when) }) : [];
   const edge = addonEdgeModifier(model, node, part);
   if (edge) modifiers.push(edge);
@@ -1053,6 +1066,12 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
       return;
     case 'text':
     case 'slot': {
+      if (node.percent) {
+        writer.block('if let progressFraction {', () => {
+          emitContent(writer, 'Text(WerewolfMeterText.percent(progressFraction))', [...modifiers, '.monospacedDigit()', '.accessibilityHidden(true)']);
+        });
+        return;
+      }
       if (!node.slot) throw new Error(`${model.ir.name}: a ${node.kind} node needs a slot.`);
       const prop = model.ir.props?.[node.slot];
       if (prop?.type === 'node' && !unwrapped.has(node.slot)) {
@@ -1116,6 +1135,44 @@ function emitIconNode(writer, model, node, part) {
     writer.line(`.foregroundStyle(${value(part, 'color')} ?? .clear)`);
     writer.line('.accessibilityHidden(true)');
   });
+}
+
+function emitProgressAccessors(writer, model) {
+  const { value: valueName, max: maxName } = model.progress;
+  writer.blank();
+  writer.block('private var progressFraction: Double? {', () => {
+    writer.line(`guard let ${valueName}, ${maxName} > 0 else { return nil }`);
+    writer.line(`return Swift.min(Swift.max(${valueName} / ${maxName}, 0), 1)`);
+  });
+  writer.blank();
+  writer.block('private var progressValueText: String {', () => {
+    writer.line('progressFraction.map(WerewolfMeterText.percent) ?? ""');
+  });
+}
+
+function emitMeter(writer, model, node, part) {
+  if (!part || !has(model, part, 'height')) throw unsupported(`${model.ir.name}: a meter needs a height binding on its part.`);
+  const indicator = node.indicator;
+  const form = { bar: '.bar', ring: '.ring', 'half-ring': '.halfRing' }[node.form];
+  const track = has(model, part, 'background-color') ? `${value(part, 'background-color')} ?? .clear` : '.clear';
+  const fills = ['stroke', 'background-color'].filter(property => has(model, indicator, property)).map(property => value(indicator, property));
+  const fill = fills.length > 0 ? `${fills.join(' ?? ')} ?? .clear` : '.clear';
+  const motion = has(model, indicator, 'transition-duration') && has(model, indicator, 'transition-timing-function') ? animationExpression(indicator) : 'nil';
+  const pulse = model.pulse ? `t.${camel(model.pulse.duration)}` : '0';
+  const args = [
+    `form: ${form}`,
+    'fraction: progressFraction',
+    `track: ${track}`,
+    `indicator: ${fill}`,
+    `thickness: ${value(part, 'height')} ?? 0`,
+    `gap: ${has(model, part, 'gap') ? `${value(part, 'gap')} ?? 0` : '0'}`,
+    `diameter: ${has(model, part, 'width') ? `${value(part, 'width')} ?? 0` : '0'}`,
+    `animation: ${motion}`,
+    `pulse: ${pulse}`,
+  ];
+  writer.block('WerewolfMeter(', () => {
+    args.forEach((arg, index) => writer.line(`${arg}${index < args.length - 1 ? ',' : ''}`));
+  }, ')');
 }
 
 function emitDivider(writer, model, part) {
@@ -1326,7 +1383,7 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   const align = node.align ?? 'center';
   if (axis === 'horizontal') args.push(`alignment: ${VERTICAL[align]}`);
   if (axis === 'vertical') args.push(`alignment: ${HORIZONTAL[align]}`);
-  if (axis === 'overlay') args.push(`alignment: ${offsetInside(node, model) ? '.leading' : '.center'}`);
+  if (axis === 'overlay') args.push(`alignment: ${node.align === 'end' ? '.bottom' : offsetInside(node, model) ? '.leading' : '.center'}`);
   const gapProperty = axis === 'horizontal' && part && has(model, part, 'column-gap') ? 'column-gap' : 'gap';
   if (axis !== 'overlay' && part && has(model, part, gapProperty)) args.push(`spacing: ${value(part, gapProperty)} ?? 0`);
   const justify = node.justify;
