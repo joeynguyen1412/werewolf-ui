@@ -21,10 +21,10 @@ Every time is in the `TIMING` table at the top of that file (ms; the long motion
 | Step | What happens | Time |
 | --- | --- | --- |
 | Start | After the headline reveal | 500 |
-| 1 Composer | An empty composer (box padding, text on top, toolbar row with the send button under it) fades in over the user's message place, caret blinking | 200 + 350 wait |
+| 1 Composer | The composer (box padding, text on top, toolbar row with the send button under it) is on screen from the first paint with its placeholder, over the user's message place; the caret blinks | 350 wait |
 | 2 Typing | The prompt, a character at a time, random 25 to 45 each, +160 after a comma | about 1500 |
 | 3 Enter | A beat, then the send button is pressed (`scale-pressed`, pressed overlay) | 300 + 140 |
-| 4 Sent | The user's bubble takes the composer's place (FLIP: transform and opacity); the composer fades out | 300 |
+| 4 Sent | The composer's box shrinks to the message's box (`clip-path: inset() round`, no scaling), its fill turns accent, its text fades while the message's text fades in at its final place (`--ease-standard`) | 300 |
 | 5 Agent | Avatar and a small bubble with three dots in, then the reply word by word (40 to 60 each); the bubble grows with the words, the dots fade as the first word fades in | 200 + 650 + about 450 |
 | 6 Screen | The frame (`duration-slow`), its rail and top bar after 150, the six blocks from 300, 70 apart (`duration-medium`, `ease-enter`) | about 1000 |
 
@@ -32,6 +32,7 @@ About 5 seconds in all. Rules:
 
 - Only transform and opacity animate (Web Animations). Text streams by revealing spans that are already laid out; React does not re-render the hero. No `will-change`.
 - The server HTML is the end state. `data-hero-seq="pending"` draws the start state only with `(scripting: enabled)` and no reduced-motion preference; every part is hidden by opacity, never display, so each box is final from the first paint (layout shift 0) and the scene measures the frame's slots in place. The frame's look is its own layer, so the slots never move.
+- If the script has not started 4 seconds after load (a failed or very slow bundle), CSS shows the end state by itself (`data-hero-seq` still `pending`; pinned, the scene's blocks need the script and stay empty).
 - It plays once per page load, pauses while the tab is hidden, and goes to the end state when the page is scrolled, something in the hero takes focus, or it cannot run (reduced motion, no scripting, no Web Animations).
 - The composer is absolute over the user's message place (it reserves no room). The reply has an invisible slot holding its final box; `reply-live` is the bubble that hugs the streamed words, sized from its text by the script and eased with `duration-fast`, inside `contain: layout paint`. Bubbles carry no shadow (paint containment would cut it). Avatars are `md`.
 - Pinned, the scene's own blocks come in on the same clock (`scene-block-in`). On phones the same script runs on the stacked layout; the swipe row of cards arrives where the frame would.

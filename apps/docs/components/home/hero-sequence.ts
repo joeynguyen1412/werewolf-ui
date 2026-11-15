@@ -13,8 +13,7 @@ import { PIN_QUERY } from "./pin"
 export const TIMING = {
   /** After load, for the headline's own reveal to finish. */
   start: 500,
-  composerIn: 200,
-  /** The caret blinks in the empty composer before the first character. */
+  /** The caret blinks in the composer, which is there from the first paint, before the first character. */
   caretWait: 350,
   /** Per character, picked at random in this range. */
   char: [25, 45],
@@ -23,7 +22,7 @@ export const TIMING = {
   /** From the last character to the press on the send button. */
   beforeSend: 300,
   press: 140,
-  /** The composer becomes the message (FLIP). */
+  /** The composer's box shrinks to the message's (clip-path), its fill turns accent and the text changes places by fading. */
   send: 300,
   agentIn: 200,
   /** The agent's dots, before its first word. */
@@ -70,6 +69,7 @@ export function startHeroSequence(root: HTMLElement): () => void {
   const token = (name: string, fallback: number) => parseFloat(style.getPropertyValue(name)) || fallback
   const duration = { fast: token("--duration-fast", 160), medium: token("--duration-medium", 250), slow: token("--duration-slow", 400) }
   const easing = style.getPropertyValue("--ease-enter").trim() || "cubic-bezier(0.05, 0.7, 0.1, 1)"
+  const standard = style.getPropertyValue("--ease-standard").trim() || "cubic-bezier(0.2, 0, 0, 1)"
   const tokenMs = (key: keyof typeof TIMING.tokens) => duration[TIMING.tokens[key]]
 
   const one = (name: string) => root.querySelector<HTMLElement>(`[data-seq="${name}"]`)
@@ -96,9 +96,10 @@ export function startHeroSequence(root: HTMLElement): () => void {
   // The slot is the widest the bubble may get: at that width the words wrap, as in the final reply.
   const fit = () => {
     if (!live || !liveText || !slot) return
-    liveText.style.maxWidth = `${Math.max(0, slot.clientWidth - 2)}px`
-    live.style.width = `${liveText.offsetWidth + 2}px`
-    live.style.height = `${liveText.offsetHeight + 2}px`
+    liveText.style.maxWidth = `${Math.max(0, slot.getBoundingClientRect().width - 2)}px`
+    const box = liveText.getBoundingClientRect()
+    live.style.width = `${box.width + 2}px`
+    live.style.height = `${box.height + 2}px`
   }
 
   const animations: Animation[] = []
@@ -149,11 +150,10 @@ export function startHeroSequence(root: HTMLElement): () => void {
     for (const step of steps) step.cancel()
     steps.clear()
     for (const animation of animations) animation.cancel()
-    for (const el of [...chars, ...sceneBlocks, placeholder]) el?.style.removeProperty("opacity")
+    for (const el of [...chars, placeholder]) el?.style.removeProperty("opacity")
     for (const el of [...words, live, liveText]) el?.removeAttribute("style")
     composer.querySelectorAll("[data-caret]").forEach((el) => el.removeAttribute("data-caret"))
     send?.removeAttribute("data-pressed")
-    bubble.style.removeProperty("transform-origin")
     root.dataset.heroSeq = "done"
     win.removeEventListener("scroll", onScroll)
     doc.removeEventListener("visibilitychange", onVisibility)
@@ -168,7 +168,7 @@ export function startHeroSequence(root: HTMLElement): () => void {
     for (const step of steps) hidden ? step.pause() : step.resume()
     for (const animation of animations) {
       if (hidden && animation.playState === "running") animation.pause()
-      else if (!hidden && animation.playState === "paused") animation.play()
+      else if (!hidden && animation.playState === "paused" && !held.has(animation)) animation.play()
     }
   }
   win.addEventListener("scroll", onScroll, { passive: true })
@@ -176,11 +176,19 @@ export function startHeroSequence(root: HTMLElement): () => void {
   root.closest("section")?.addEventListener("focusin", end)
 
   fit()
-  // Pinned scene blocks have no pending style of their own: hold them hidden until their turn.
-  for (const el of sceneBlocks) el.style.opacity = "0"
 
-  const rise = (el: Element | null | undefined, ms: number, delay = 0) =>
-    play(el, [{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }], { duration: ms, delay })
+  const riseFrames: Keyframe[] = [{ opacity: 0, translate: "0 8px" }, { opacity: 1, translate: "0 0" }]
+  const rise = (el: Element | null | undefined, ms: number, delay = 0) => play(el, riseFrames, { duration: ms, delay })
+  // Pinned scene blocks have no pending style of their own: a paused animation holds each one hidden until its turn.
+  // It is cancelled at the end with the rest, so the block's own style never changes and its CSS transition never restarts.
+  const held = new Set<Animation>()
+  const sceneHeld = sceneBlocks.map((el) => {
+    const animation = el.animate(riseFrames, { easing, fill: "both", duration: tokenMs("block") })
+    animation.pause()
+    animations.push(animation)
+    held.add(animation)
+    return animation
+  })
 
   const caretTo = (el: HTMLElement) => {
     composer.querySelectorAll("[data-caret]").forEach((node) => node.removeAttribute("data-caret"))
@@ -190,11 +198,10 @@ export function startHeroSequence(root: HTMLElement): () => void {
   const run = async () => {
     await wait(TIMING.start)
     root.dataset.heroSeq = "running"
-    // 1. The empty composer, its caret blinking.
-    rise(composer, TIMING.composerIn)
+    // 1. The composer, already on screen with its placeholder, shows its caret blinking.
     lead.setAttribute("data-caret", "")
     lead.setAttribute("data-blink", "")
-    await wait(TIMING.composerIn + TIMING.caretWait)
+    await wait(TIMING.caretWait)
 
     // 2. The prompt types in.
     lead.removeAttribute("data-blink")
@@ -211,14 +218,21 @@ export function startHeroSequence(root: HTMLElement): () => void {
     await wait(TIMING.press)
     composer.querySelectorAll("[data-caret]").forEach((node) => node.removeAttribute("data-caret"))
 
-    // 4. The message is sent: the user's bubble takes the composer's place and settles into its own (FLIP).
+    // 4. The message is sent. The composer's box shrinks to the message's box (clip-path, so no text or corner is ever
+    // scaled) while its fill turns accent and its text fades; the message's own text fades in at its final place.
     const from = composer.getBoundingClientRect()
     const to = bubble.getBoundingClientRect()
-    bubble.style.transformOrigin = "0 0"
-    const flip = `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / (to.width || 1)}, ${from.height / (to.height || 1)})`
-    play(bubble, [{ transform: flip, opacity: 0 }, { opacity: 1, offset: 0.35 }, { transform: "none", opacity: 1 }], { duration: TIMING.send })
-    play(composer, [{ opacity: 1 }, { opacity: 0 }], { duration: TIMING.send * 0.6 })
-    rise(one("you-avatar"), TIMING.send)
+    const radius = (el: HTMLElement) => {
+      const css = win.getComputedStyle(el)
+      return [css.borderTopLeftRadius, css.borderTopRightRadius, css.borderBottomRightRadius, css.borderBottomLeftRadius].join(" ")
+    }
+    const shrunk = `inset(${to.top - from.top}px ${from.right - to.right}px ${from.bottom - to.bottom}px ${to.left - from.left}px round ${radius(bubble)})`
+    // The start leaves room for the box's shadow, which a bare inset(0) would cut.
+    play(composer, [{ clipPath: `inset(-16px round ${radius(composer)})`, opacity: 1 }, { clipPath: shrunk, opacity: 1, offset: 0.85 }, { clipPath: shrunk, opacity: 0 }], { duration: TIMING.send, easing: standard })
+    play(one("composer-fill"), [{ opacity: 0 }, { opacity: 1 }], { duration: TIMING.send * 0.6, easing: standard })
+    for (const part of all("composer-body")) play(part, [{ opacity: 1 }, { opacity: 0 }], { duration: TIMING.send * 0.4, easing: standard })
+    play(bubble, [{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: TIMING.send, easing: standard })
+    play(one("you-avatar"), riseFrames, { duration: TIMING.send, easing: standard })
     await wait(TIMING.send)
     send?.removeAttribute("data-pressed")
 
@@ -248,11 +262,12 @@ export function startHeroSequence(root: HTMLElement): () => void {
     const cards = one("cards")
     const finals: (Animation | null)[] = []
     if (cards) finals.push(rise(cards, tokenMs("block"), TIMING.blocksAfter))
-    ;[copies, sceneBlocks].forEach((list) =>
-      list.forEach((el, index) =>
-        finals.push(rise(el, tokenMs("block"), TIMING.blocksAfter + index * TIMING.blockStep)),
-      ),
-    )
+    copies.forEach((el, index) => finals.push(rise(el, tokenMs("block"), TIMING.blocksAfter + index * TIMING.blockStep)))
+    sceneHeld.forEach((animation, index) => {
+      animation.effect?.updateTiming({ delay: TIMING.blocksAfter + index * TIMING.blockStep })
+      animation.play()
+      finals.push(animation)
+    })
     await Promise.all([...finals, ...animations].map((animation) => animation?.finished))
     end()
   }
@@ -269,7 +284,6 @@ export function startHeroSequence(root: HTMLElement): () => void {
     for (const step of steps) step.cancel()
     steps.clear()
     for (const animation of animations) animation.cancel()
-    for (const el of sceneBlocks) el.style.removeProperty("opacity")
     win.removeEventListener("scroll", onScroll)
     doc.removeEventListener("visibilitychange", onVisibility)
     root.closest("section")?.removeEventListener("focusin", end)

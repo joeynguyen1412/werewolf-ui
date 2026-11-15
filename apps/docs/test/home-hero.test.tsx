@@ -93,8 +93,13 @@ describe("hero", () => {
     // The real composer's anatomy: its box padding, the text on top and the toolbar row under it with the send button.
     const box = stage.match(/data-seq="composer" data-slot="hero-composer" class="([^"]*)"/)![1]
     for (const cls of ["flex-col", "px-md", "py-sm", "rounded-container", "absolute"]) expect(box.split(" "), cls).toContain(cls)
-    expect(composer.indexOf("<p ")).toBeLessThan(composer.indexOf('class="flex items-center gap-sm"'))
-    expect(composer.indexOf('class="flex items-center gap-sm"')).toBeLessThan(composer.indexOf('data-seq="send"'))
+    // On screen from the first paint with its placeholder (no opacity of its own in the pending state).
+    expect(composer).toContain("Message your agent")
+    expect(composer).toContain('data-seq="composer-fill"')
+    const toolbar = composer.indexOf('data-seq="composer-body" class="flex items-center gap-sm')
+    expect(toolbar).toBeGreaterThan(-1)
+    expect(composer.indexOf("<p ")).toBeLessThan(toolbar)
+    expect(toolbar).toBeLessThan(composer.indexOf('data-seq="send"'))
     // The agent: a slot that holds the final reply, and a live bubble that hugs the streamed words, contained.
     expect(stage).toMatch(/data-seq="reply-slot"/)
     expect(stage).toMatch(/data-seq="reply" class="[^"]*max-w-full[^"]*"/)
@@ -105,7 +110,12 @@ describe("hero", () => {
     const chat = stage.slice(0, stage.indexOf('data-slot="hero-frame"'))
     expect(chat).toContain("size-8 text-sm")
     expect(chat).not.toContain("size-6 text-xs")
-    expect(chat).toContain("size-element-md")
+    // The agent's mark is the same 32px as the user's avatar on every input (size-element-md grows on touch).
+    expect(chat).toMatch(/data-seq="agent-avatar" class="[^"]*size-8/)
+    expect(chat).not.toContain("size-element-md")
+    // The typing bubble uses the indicator's own plain variant.
+    expect(chat).toMatch(/data-variant="plain" class="[^"]*h-lh/)
+    expect(chat).not.toContain("border-transparent bg-transparent")
     expect(stage.match(/data-seq="word"/g)).toHaveLength(homeCopy("en").chat.reply.split(" ").length)
     expect(stage).toContain('data-seq="typing"')
     expect(html).toMatch(/<div data-slot="hero-frame" aria-hidden="true" inert=""/)

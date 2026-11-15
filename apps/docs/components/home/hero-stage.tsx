@@ -53,14 +53,16 @@ function HeroChat({ copy }: { copy: HomeCopy["chat"] }) {
           is still empty then: it reserves no room of its own, so the chat's final height is there from the first paint. */}
       <div className="relative">
         <div data-seq="composer" data-slot="hero-composer" className={cn(composerRootClassName, "absolute inset-x-0 top-0")}>
-          <p className="relative min-w-0 font-sans text-input leading-(--body-leading) text-text-primary">
+          {/* The accent the box turns into while it shrinks to the message: a layer under the text, cross-faded in. */}
+          <span data-seq="composer-fill" aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] bg-accent opacity-0" />
+          <p data-seq="composer-body" className="relative min-w-0 font-sans text-input leading-(--body-leading) text-text-primary">
             <span data-seq="lead" className="relative inline-block w-0" />
             <Chars text={copy.prompt} />
             <span data-seq="placeholder" className="absolute inset-0 text-text-secondary">
               {copy.placeholder}
             </span>
           </p>
-          <div className={composerToolbarClassName}>
+          <div data-seq="composer-body" className={cn(composerToolbarClassName, "relative")}>
             <div className={composerActionsClassName} />
             <Button
               data-seq="send"
@@ -89,7 +91,7 @@ function HeroChat({ copy }: { copy: HomeCopy["chat"] }) {
       <div data-slot="hero-chat-agent" className="flex items-start gap-sm">
         <span
           data-seq="agent-avatar"
-          className="flex size-element-md shrink-0 items-center justify-center rounded-full border border-border bg-background-surface text-icon-primary"
+          className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-background-surface text-icon-primary"
         >
           <IconSparkles size={20} />
         </span>
@@ -116,7 +118,7 @@ function HeroChat({ copy }: { copy: HomeCopy["chat"] }) {
                 </span>
               ))}
               <span data-seq="typing" className="absolute inset-y-0 start-md flex items-center">
-                <span className={cn(messageListTypingBubbleClassName, "border-transparent bg-transparent px-0 py-0")}>
+                <span data-variant="plain" className={messageListTypingBubbleClassName}>
                   {[0, 1, 2].map((dot) => (
                     <span
                       key={dot}

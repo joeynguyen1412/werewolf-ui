@@ -353,7 +353,6 @@ html.lenis body {
   }
   [data-hero-seq]:not([data-hero-seq="done"]) [data-seq="composer"] {
     visibility: visible;
-    opacity: 0;
   }
   [data-hero-seq]:not([data-hero-seq="done"]) :is(
       [data-seq="bubble"],
@@ -367,6 +366,41 @@ html.lenis body {
       [data-seq="cards"]
     ) {
     opacity: 0;
+  }
+  /* If the script has not started 4 seconds after load (a failed or very slow bundle), the end state shows by itself. */
+  [data-hero-seq="pending"] :is(
+      [data-seq="bubble"],
+      [data-seq="you-avatar"],
+      [data-seq="agent-avatar"],
+      [data-seq="char"],
+      [data-seq="frame-chrome"],
+      [data-seq="rail"],
+      [data-seq="bar"],
+      [data-seq="block"],
+      [data-seq="cards"]
+    ) {
+    animation: hero-seq-show 0s linear 4s forwards;
+  }
+  [data-hero-seq="pending"] [data-seq="reply"] {
+    animation: hero-seq-reveal 0s linear 4s forwards;
+  }
+  [data-hero-seq="pending"] [data-seq="composer"] {
+    animation: hero-seq-hide 0s linear 4s forwards;
+  }
+}
+@keyframes hero-seq-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hero-seq-reveal {
+  to {
+    visibility: visible;
+  }
+}
+@keyframes hero-seq-hide {
+  to {
+    visibility: hidden;
   }
 }
 /* The caret is the right edge of the last typed character; it blinks only while the composer waits. */

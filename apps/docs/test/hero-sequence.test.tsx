@@ -57,7 +57,7 @@ describe("hero sequence", () => {
   test("the table of timings is in one place and totals about five seconds", () => {
     const typing = homeCopy("en").chat.prompt.length * ((TIMING.char[0] + TIMING.char[1]) / 2)
     const total =
-      TIMING.start + TIMING.composerIn + TIMING.caretWait + typing + TIMING.beforeSend + TIMING.press + TIMING.send +
+      TIMING.start + TIMING.caretWait + typing + TIMING.beforeSend + TIMING.press + TIMING.send +
       TIMING.agentIn + TIMING.dots + 9 * ((TIMING.word[0] + TIMING.word[1]) / 2) + TIMING.frameGap + TIMING.blocksAfter + 5 * TIMING.blockStep + 250
     expect(total).toBeGreaterThan(4500)
     expect(total).toBeLessThan(6000)
@@ -68,7 +68,7 @@ describe("hero sequence", () => {
     const { root, stage } = await mount()
     expect(stage.dataset.heroSeq).toBe("pending")
     const chars = [...stage.querySelectorAll<HTMLElement>('[data-seq="char"]')]
-    await run(TIMING.start + TIMING.composerIn + TIMING.caretWait + 1000)
+    await run(TIMING.start + TIMING.caretWait + 1000)
     // Typing is under way: some characters are shown, in order, and not all of them.
     const shown = chars.filter((c) => c.style.opacity === "1").length
     expect(shown).toBeGreaterThan(5)
@@ -78,10 +78,15 @@ describe("hero sequence", () => {
     await run(6000)
     expect(stage.dataset.heroSeq).toBe("done")
     expect(stage.querySelector("[data-caret]")).toBeNull()
-    // The message is the shared element: it animates only transform and opacity.
-    const flip = recorded.find((r) => r.el.getAttribute("data-seq") === "bubble")!
-    expect(Object.keys(flip.keyframes[0]).sort()).toEqual(["opacity", "transform"])
-    for (const r of recorded) for (const frame of r.keyframes) for (const key of Object.keys(frame)) expect(["opacity", "transform", "translate", "offset"], key).toContain(key)
+    // The composer's box shrinks to the message's by clip-path: nothing is ever scaled, so no text or corner is stretched.
+    const morph = recorded.find((r) => r.el.getAttribute("data-seq") === "composer")!
+    expect(morph.keyframes.every((f) => "clipPath" in f)).toBe(true)
+    expect(String(morph.keyframes[1].clipPath)).toMatch(/^inset\(.*round /)
+    for (const r of recorded) for (const frame of r.keyframes) for (const key of Object.keys(frame)) expect(["opacity", "transform", "translate", "clipPath", "offset"], key).toContain(key)
+    expect(recorded.some((r) => r.keyframes.some((f) => /scale\(/.test(String(f.transform))))).toBe(true)
+    for (const r of recorded.filter((r) => ["composer", "bubble", "composer-fill"].includes(r.el.getAttribute("data-seq") ?? ""))) {
+      for (const f of r.keyframes) expect(String(f.transform ?? "")).not.toContain("scale")
+    }
     await act(async () => root.unmount())
   })
 
@@ -132,5 +137,9 @@ describe("hero sequence", () => {
     // Without them the composer is hidden and everything else is shown.
     expect(css.indexOf('[data-seq="composer"] {\n  visibility: hidden')).toBeGreaterThan(-1)
     expect(css.indexOf('[data-seq="composer"] {\n  visibility: hidden')).toBeLessThan(css.indexOf("@media (scripting: enabled)"))
+    // The composer shows from the first paint; if the script has not started after 4s the end state shows by itself.
+    expect(css).toMatch(/\[data-seq="composer"\] \{\s*visibility: visible;\s*\}/)
+    expect(css).toMatch(/\[data-hero-seq="pending"\] \[data-seq="composer"\] \{\s*animation: hero-seq-hide 0s linear 4s forwards/)
+    expect(css).toContain("@keyframes hero-seq-show")
   })
 })
