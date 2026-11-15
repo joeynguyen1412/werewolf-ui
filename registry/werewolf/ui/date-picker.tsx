@@ -13,17 +13,27 @@ import {
 } from "@/registry/werewolf/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldFocusClassName,
+  fieldDisabledClassName,
+} from "@/registry/werewolf/lib/field-surface"
 
 // Token bindings mirror components/date-picker.spec.json. A field-looking trigger that opens a Calendar in a Popover.
 // The trigger has the same field look as Input md: raised fill, light edge, input font size.
 const datePickerTriggerClassName = [
   "inline-flex w-96 max-w-full min-w-0 items-center justify-start gap-sm",
-  "h-element-md rounded-element border border-border-strong bg-background-raised shadow-low px-md",
+  "h-element-md rounded-element px-md",
+  fieldSurfaceClassName,
   "font-sans text-input text-text-primary",
   "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-  "outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
+  "outline-hidden",
+  fieldHoverClassName,
+  fieldFocusClassName,
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
-  "disabled:pointer-events-none disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+  fieldDisabledClassName,
+  "disabled:[&_svg]:text-icon-disabled",
   // Invalid draws the danger border, like Input, and keeps it while focused.
   "aria-invalid:border-border-danger",
 ].join(" ")

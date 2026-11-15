@@ -6,20 +6,31 @@ import { IconChevronDown, IconChevronUp, IconCheck, IconSelector } from "@tabler
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldFocusClassName,
+  fieldDisabledClassName,
+} from "@/registry/werewolf/lib/field-surface"
 
 // Token bindings mirror components/select.spec.json. The trigger shares Input's fill, border and sizes.
 const selectTriggerVariants = cva(
   [
     "relative flex w-full min-w-0 items-center justify-between gap-sm",
-    "rounded-element border border-border-strong bg-background-raised shadow-low font-sans text-input text-text-primary",
+    "rounded-element",
+    fieldSurfaceClassName,
+    "font-sans text-input text-text-primary",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-    "outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
+    "outline-hidden",
+    fieldHoverClassName,
+    fieldFocusClassName,
     "data-placeholder:text-text-secondary",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
     // sm is 28px; the hit area keeps it a 44px target on touch without changing its look.
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-    "disabled:pointer-events-none disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+    fieldDisabledClassName,
+    "disabled:[&_svg]:text-icon-disabled",
     "aria-invalid:border-border-danger",
   ],
   {

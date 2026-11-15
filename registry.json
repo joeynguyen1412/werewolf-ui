@@ -7,13 +7,17 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "cn",
-      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens.",
+      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look.",
       "dependencies": [
         "cn@0.4.0"
       ],
       "files": [
         {
           "path": "registry/werewolf/lib/utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/field-surface.ts",
           "type": "registry:lib"
         }
       ]
@@ -296,10 +300,24 @@
       "type": "registry:ui",
       "title": "TimePicker",
       "description": "A field-looking trigger that opens hours and minutes, for picking a time of day. The value is a 24-hour HH:mm string.",
-      "categories": ["Forms"],
-      "dependencies": ["@tabler/icons-react@^3.49.0"],
-      "registryDependencies": ["@werewolf/utils", "@werewolf/behaviors", "@werewolf/tokens", "@werewolf/popover"],
-      "files": [{ "path": "registry/werewolf/ui/time-picker.tsx", "type": "registry:ui" }]
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/tokens",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/time-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
     },
     {
       "name": "card",

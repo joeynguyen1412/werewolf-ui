@@ -4,6 +4,12 @@ import * as React from "react"
 import { IconClock } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldFocusClassName,
+  fieldDisabledClassName,
+} from "@/registry/werewolf/lib/field-surface"
 import { moveIndex } from "@/registry/werewolf/lib/behaviors"
 import {
   Popover,
@@ -14,12 +20,16 @@ import {
 // Token bindings mirror components/time-picker.spec.json. The trigger matches DatePicker: a field that opens a popover.
 const timePickerTriggerClassName = [
   "inline-flex w-96 max-w-full min-w-0 items-center justify-start gap-sm",
-  "h-element-md rounded-element border border-border-strong bg-background-raised shadow-low px-md",
+  "h-element-md rounded-element px-md",
+  fieldSurfaceClassName,
   "font-sans text-input text-text-primary",
   "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-  "outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
+  "outline-hidden",
+  fieldHoverClassName,
+  fieldFocusClassName,
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
-  "disabled:pointer-events-none disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+  fieldDisabledClassName,
+  "disabled:[&_svg]:text-icon-disabled",
   "aria-invalid:border-border-danger",
 ].join(" ")
 

@@ -5,6 +5,14 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { IconEye, IconEyeOff, IconLoader2, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldFocusClassName,
+  fieldHasFocusClassName,
+  fieldDisabledClassName,
+  fieldHasDisabledClassName,
+} from "@/registry/werewolf/lib/field-surface"
 
 // Token bindings mirror components/input.spec.json. Every color, radius, height, spacing, font and motion value
 // is a token class.
@@ -13,12 +21,16 @@ const inputVariants = cva(
     "flex w-full min-w-0",
     // A raised field with a light edge at rest; the edge steps up to border-control on hover and to the focus-ring
     // color on focus, with a soft ring-border halo (DECISIONS 2026-10-20). Invalid keeps border-danger while focused.
-    "rounded-element border border-border-strong bg-background-raised shadow-low font-sans text-input text-text-primary",
+    "rounded-element",
+    fieldSurfaceClassName,
+    "font-sans text-input text-text-primary",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-    "outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
+    "outline-hidden",
+    fieldHoverClassName,
+    fieldFocusClassName,
     "placeholder:text-text-secondary",
-    "disabled:pointer-events-none disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:shadow-none disabled:text-text-disabled",
+    fieldDisabledClassName,
     "aria-invalid:border-border-danger",
   ],
   {
@@ -43,9 +55,11 @@ const inputGroupVariants = cva(
     "flex w-full min-w-0 cursor-text items-center",
     "rounded-element border border-border-strong bg-background-raised shadow-low font-sans text-input text-text-primary",
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-    "hover:border-border-control has-focus-visible:border-focus-ring has-focus-visible:ring-4 has-focus-visible:ring-border",
+    fieldHoverClassName,
+    fieldHasFocusClassName,
     "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
-    "has-disabled:pointer-events-none has-disabled:border-dashed has-disabled:border-border-strong has-disabled:bg-transparent has-disabled:shadow-none has-disabled:text-text-disabled has-disabled:[&_svg]:text-icon-disabled",
+    fieldHasDisabledClassName,
+    "has-disabled:[&_svg]:text-icon-disabled",
     "has-aria-invalid:border-border-danger",
   ],
   {
