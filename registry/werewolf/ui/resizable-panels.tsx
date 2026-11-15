@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { IconGripHorizontal, IconGripVertical } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { stepValue } from "@/registry/werewolf/lib/behaviors"
@@ -47,10 +48,8 @@ export const resizableHandleOrientationClassNames: Record<Orientation, string> =
   vertical: "h-0 cursor-row-resize border-t before:w-full before:min-h-(--size-target-min)",
 }
 export const resizableGripClassName =
-  "relative z-sticky flex items-center justify-center rounded-inner border border-border bg-background-raised bevel-raised shadow-low text-icon-secondary"
+  "relative z-sticky flex items-center justify-center rounded-inner border border-border bg-background-raised [&_svg]:text-icon-secondary"
 const gripSizeClassNames: Record<Orientation, string> = { horizontal: "h-6 w-4", vertical: "h-4 w-6" }
-const gripLinesClassNames: Record<Orientation, string> = { horizontal: "flex gap-2xs", vertical: "flex flex-col gap-2xs" }
-const gripLineClassNames: Record<Orientation, string> = { horizontal: "h-3 w-px bg-current", vertical: "h-px w-3 bg-current" }
 
 const DEFAULT_MIN = 10
 const DEFAULT_MAX = 90
@@ -240,11 +239,7 @@ function ResizableHandle({ label, withHandle = false, className, onKeyDown, onPo
     >
       {withHandle && (
         <span data-slot="resizable-grip" aria-hidden="true" className={cn(resizableGripClassName, gripSizeClassNames[group.orientation])}>
-          <span className={gripLinesClassNames[group.orientation]}>
-            <span className={gripLineClassNames[group.orientation]} />
-            <span className={gripLineClassNames[group.orientation]} />
-            <span className={gripLineClassNames[group.orientation]} />
-          </span>
+          {horizontal ? <IconGripVertical size={16} /> : <IconGripHorizontal size={16} />}
         </span>
       )}
     </div>

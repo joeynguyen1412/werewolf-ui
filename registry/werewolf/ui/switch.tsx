@@ -9,7 +9,7 @@ import { LabelRow } from "@/registry/werewolf/ui/label"
 
 // Token bindings mirror components/switch.spec.json. A track with a thumb that slides to the end when on. Off: the
 // soft gray fill inside a light border-strong edge that steps up to border-control on hover, like Checkbox; on: the accent. The track is recessed (shadow-inset)
-// and the thumb is a raised knob (bevel-raised and a low shadow) in both states. Disabled flattens the thumb to the track's icon-disabled color.
+// and the thumb is a raised knob (a low shadow) in both states. Disabled flattens the thumb to the track's icon-disabled color.
 const switchCva = cva(
   [
     "relative inline-flex shrink-0 items-center",
@@ -50,7 +50,7 @@ const switchVariants = (...args: Parameters<typeof switchCva>) => cn(switchCva(.
 // not at all under prefers-reduced-motion. In a right-to-left page it starts at the right and travels left.
 const switchThumbCva = cva(
   [
-    "pointer-events-none block rounded-full bg-background-raised bevel-raised shadow-low data-disabled:bg-current data-disabled:bg-none data-disabled:shadow-none data-disabled:inset-shadow-none motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-standard",
+    "pointer-events-none block rounded-full bg-background-raised shadow-low data-disabled:bg-current data-disabled:shadow-none motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-standard",
     "translate-x-[calc(var(--spacing-xs)/2)] rtl:-translate-x-[calc(var(--spacing-xs)/2)]",
   ],
   {

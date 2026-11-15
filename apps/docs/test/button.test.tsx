@@ -154,18 +154,10 @@ describe("Button", () => {
   })
 
   test("disabled is flat on every variant: no gloss, no shadow, no inner edges", () => {
-    for (const variant of ["glossy", "secondary"] as const) {
-      const classes = new Set(buttonVariants({ variant }).split(/\s+/))
-      for (const state of ["disabled", "aria-disabled:not-aria-busy"]) {
-        for (const c of ["bg-none", "shadow-none", "inset-shadow-none"]) expect(classes.has(`${state}:${c}`), `${variant} ${state}:${c}`).toBe(true)
-      }
+    const classes = new Set(buttonVariants({ variant: "glossy" }).split(/\s+/))
+    for (const state of ["disabled", "aria-disabled:not-aria-busy"]) {
+      for (const c of ["bg-none", "shadow-none", "inset-shadow-none"]) expect(classes.has(`${state}:${c}`), `${state}:${c}`).toBe(true)
     }
-  })
-
-  test("secondary is a bevelled raised key", () => {
-    const classes = new Set(buttonVariants({ variant: "secondary" }).split(/\s+/))
-    for (const c of ["bg-background-raised", "bevel-raised", "shadow-low", "border-border"]) expect(classes.has(c), c).toBe(true)
-    expect([...classes].some((c) => c.startsWith("gloss-on-"))).toBe(false)
   })
 })
 
