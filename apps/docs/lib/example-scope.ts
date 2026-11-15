@@ -714,6 +714,11 @@ export const exampleHandlers = {
   menuSort: "name",
   setMenuSort: (_value: string) => {},
   viLocale,
+  levelMarks: [
+    { value: 0, label: "Lo" },
+    { value: 50, label: "Mid" },
+    { value: 100, label: "Hi" },
+  ],
   noIcon: null,
   dismissAlert: () => {},
   ...sampleStepSets,

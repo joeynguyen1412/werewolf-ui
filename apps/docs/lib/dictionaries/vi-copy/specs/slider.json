@@ -1,7 +1,7 @@
 {
   "name": "slider",
-  "card": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo tay nắm dọc một track tách đôi. Mỗi giá trị một tay nắm. orientation: horizontal, vertical. variant: default, steps. Cần aria-label hoặc aria-labelledby; thumbLabels đặt tên mỗi tay nắm của một khoảng. Tooltip luôn hiện giá trị khi kéo. showValue in giá trị cạnh track.",
-  "description": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo tay nắm dọc track: âm lượng, một khoảng giá, một mức zoom. Track tách ra quanh mỗi tay nắm: phần range màu accent phía trước, phần nền xám nhạt phía sau, mỗi phần kết thúc bằng một chấm nhỏ. variant steps vẽ một nấc ở mỗi bước và tay nắm dừng đúng các nấc đó. Phím mũi tên dịch tay nắm một bước. Tooltip trên tay nắm hiện giá trị khi kéo hoặc dịch bằng bàn phím. showValue in giá trị cạnh track.",
+  "card": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo một núm nổi dọc một thanh rãnh lõm. Mỗi giá trị một núm. orientation: horizontal, vertical. variant: default, steps. Cần aria-label hoặc aria-labelledby; thumbLabels đặt tên mỗi tay nắm của một khoảng. Tooltip luôn hiện giá trị khi kéo. showValue in giá trị cạnh track.",
+  "description": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo một núm nổi dọc một thanh rãnh lõm: âm lượng, một khoảng giá, một mức zoom. Phần range màu accent chạy từ đầu tới núm, trên nền track xám nhạt. variant steps vẽ một vạch dưới track ở mỗi bước và núm dừng đúng các vạch đó. marks đặt một vạch và một nhãn dưới track ở mỗi giá trị bạn đặt tên. Phím mũi tên dịch núm một bước. Tooltip trên núm hiện giá trị khi kéo hoặc dịch bằng bàn phím. showValue in giá trị cạnh track.",
   "props": {
     "defaultValue": "Mỗi thumb một số, trong một mảng: [40], hoặc [20, 80] cho một khoảng. Giá trị ở lần render đầu, khi bạn không kiểm soát nó.",
     "value": "Các giá trị dạng mảng, khi bạn kiểm soát chúng. Đi cùng onValueChange.",
@@ -9,10 +9,11 @@
     "onValueCommit": "Được gọi một lần khi người dùng thả hoặc bấm một phím. Lưu hoặc fetch ở đây.",
     "min": "Giá trị thấp nhất.",
     "max": "Giá trị cao nhất.",
-    "variant": "default là track trơn, có chấm dừng ở đầu kia. steps vẽ một nấc ở mỗi bước, và tay nắm dừng đúng các nấc đó. Không truyền step thì các nấc chia khoảng thành bốn phần đều.",
-    "step": "Một lần bấm phím mũi tên dịch thumb bao xa. Với variant steps, đây cũng là khoảng cách giữa các nấc. Nhiều hơn 21 nấc thì không vẽ.",
+    "variant": "default là track trơn. steps vẽ một vạch dưới track ở mỗi bước, và núm dừng đúng các vạch đó. Không truyền step thì các vạch chia khoảng thành bốn phần đều.",
+    "marks": "{ value: number; label: string }[] tùy chọn. Một vạch và một nhãn dưới track ở mỗi giá trị (bên phải khi dọc), ở cả hai variant. Mark trùng giá trị hiện tại được nhấn mạnh. Nhãn chỉ để trang trí cho người nhìn thấy; trình đọc màn hình đọc giá trị, nên dùng formatValue khi nhãn mang ý nghĩa. (Schema của spec không có kiểu mảng, nên prop được khai báo là string.)",
+    "step": "Một lần bấm phím mũi tên dịch thumb bao xa. Với variant steps, đây cũng là khoảng cách giữa các vạch. Nhiều hơn 21 vạch thì không vẽ.",
     "orientation": "horizontal lấp chiều rộng của phần tử cha. vertical lấp chiều cao của phần tử cha, ít nhất 160px.",
-    "disabled": "Không focus được và không dịch được; range, các tay nắm và chấm kết thúc chuyển sang màu disabled.",
+    "disabled": "Không focus được và không dịch được; range, các vạch của núm và các vạch dưới track chuyển sang màu disabled, núm phẳng xuống.",
     "name": "Tên form. Trong form, mỗi giá trị được gửi dưới tên này.",
     "thumbLabels": "string[] tùy chọn, một tên accessible cho mỗi thumb, theo thứ tự, cho một khoảng (Giá tối thiểu, Giá tối đa). Mỗi tên thay aria-label trên thumb đó. (Schema của spec không có kiểu mảng, nên prop được khai báo là string.)",
     "showValue": "In giá trị cạnh track, hoặc bên dưới khi slider dọc. Tooltip vẫn hiện khi kéo hoặc dùng bàn phím.",
@@ -20,13 +21,15 @@
   },
   "slots": {},
   "anatomy": {
-    "root": "Slider: một hàng rộng bằng phần tử cha (một cột khi vertical), cao 32px, chứa các đoạn track và tay nắm. Nó giữ tâm hai tay nắm trong --slider-start và --slider-end, và khe hở cạnh tay nắm trong --slider-gap (cách tâm tay nắm 6px khi nghỉ, 8px khi nhấn).",
-    "track": "Phần còn lại của track: một đoạn 12px nền xám nhạt từ tay nắm cuối tới hết track (và, với một khoảng, từ đầu track tới tay nắm đầu). Bo tròn hẳn cả hai đầu, giống phần range, để phần xám và phần màu có cùng một dáng.",
-    "range": "Range: một đoạn 12px màu accent từ đầu track tới tay nắm, hoặc giữa hai tay nắm của một khoảng, dừng cách mỗi tay nắm cùng một khe hở. Bo tròn hẳn cả hai đầu.",
-    "indicator": "Chấm kết thúc: một chấm accent 4px cách cuối track spacing-xs, nằm trong đoạn xám chạm tới đó, nên bị cắt đi khi tay nắm tới gần. Một khoảng có thêm một chấm ở đầu track. variant steps vẽ chấm đó ở mỗi nấc, căn giữa track.",
-    "thumb": "Khung của tay nắm: 4px theo chiều track và 32px chiều ngang, căn giữa track. Vòng focus bao quanh nó.",
-    "mark": "Tay nắm: ::after của thumb, một thanh accent bo tròn hẳn. Nó dài ra 36px khi hover và mỏng còn 2px khi nhấn, trong khi khe hở hai bên mở ra 8px, nên track như tách ra quanh tay nắm.",
-    "hitArea": "::before trong suốt, căn giữa mỗi tay nắm, không nhỏ hơn size-target-min.",
+    "root": "Slider: một hàng rộng bằng phần tử cha (một cột khi vertical), cao 32px, chứa track, range, các vạch và các núm. Nó giữ tâm hai núm trong --slider-start và --slider-end. Với marks, nó chừa chỗ bên dưới (bên phải khi dọc) cho các nhãn.",
+    "track": "Rãnh lõm: một thanh 12px bo tròn hẳn, nền xám nhạt với shadow-inset, dài bằng cả slider.",
+    "range": "Phần tô accent trên track, từ đầu tới núm, hoặc giữa hai núm của một khoảng. Bo tròn hẳn, có shadow-inset. Nó dừng ở tâm núm.",
+    "thumb": "Một núm: phím nổi 24px theo chiều track và 32px chiều ngang, căn giữa track. Border-border, background-raised, bevel-raised và shadow-low. Vòng focus bao quanh nó, và nó co lại theo scale-pressed khi nhấn.",
+    "gloss": "Vát cạnh của núm: bevel-raised, mặt sáng và hai viền trong vẽ từ color-overlay-highlight-on-raised và color-overlay-shade-on-raised. Disabled bỏ nó đi.",
+    "grip": "Ba vạch 1px, dài 12px, ở giữa núm, xoay theo hướng của slider. Màu icon phụ; chỉ để trang trí.",
+    "indicator": "Một vạch dưới track (bên phải khi dọc): 1px nhân 6px, cách mép dưới của slider spacing-xs để núm không che nó, một vạch ở mỗi bước với variant steps và ở mỗi mark. Vạch ở giá trị hiện tại màu accent.",
+    "label": "Chữ của một mark: chữ phụ 14px dưới vạch của nó, chữ chính và đậm vừa khi giá trị của nó là giá trị hiện tại. Chỉ để trang trí: aria-hidden.",
+    "hitArea": "::before trong suốt, căn giữa mỗi núm, không nhỏ hơn size-target-min.",
     "value": "Tooltip giá trị: bề mặt của Tooltip (nền inverse, chữ inverse 14px, radius-element, shadow-med), cách 4px phía trên tay nắm ngang hoặc bên phải tay nắm dọc. Nó được vẽ bên trong tay nắm, nên phần tử cha có overflow hidden sẽ cắt nó. showValue in giá trị cạnh track bằng chữ secondary 14px, và bên dưới track khi slider dọc."
   },
   "guidelines": {
@@ -68,8 +71,9 @@
       "Mỗi thumb là một slider với aria-valuenow, aria-valuemin và aria-valuemax. Type bắt buộc aria-label hoặc aria-labelledby trên Slider, và mọi thumb nhận tên đó; đặt tên riêng cho mỗi thumb của một khoảng bằng thumbLabels (Giá tối thiểu, Giá tối đa).",
       "Tooltip giá trị hiện khi một thumb được kéo, và khi thumb có focus bàn phím; nó là aria-hidden, vì trình đọc màn hình đọc aria-valuenow, hoặc aria-valuetext khi có formatValue. showValue in cùng giá trị đó cạnh track, cũng aria-hidden.",
       "Với formatValue, mỗi thumb có aria-valuetext, nên trình đọc màn hình đọc \"$40\", không phải \"40\".",
-      "Tay nắm rộng 4px, nhưng vùng chạm là size-target-min (24px với chuột, 44px với cảm ứng), và nhấn ở bất kỳ đâu trên slider sẽ đưa tay nắm gần nhất tới đó.",
-      "Disabled thì không trượt, và đổi range, các tay nắm cùng chấm kết thúc sang màu disabled."
+      "Núm rộng 24px và vùng chạm ít nhất là size-target-min (24px với chuột, 44px với cảm ứng); nhấn ở bất kỳ đâu trên slider sẽ đưa núm gần nhất tới đó.",
+      "Các vạch của núm, các vạch dưới track và nhãn mark là trang trí aria-hidden. Trình đọc màn hình đọc giá trị (aria-valuenow, hoặc aria-valuetext khi có formatValue), nên một nhãn như Mid không bao giờ là cách duy nhất để biết giá trị: truyền formatValue khi nhãn mang ý nghĩa.",
+      "Disabled thì không trượt, và đổi range, các vạch của núm cùng các vạch dưới track sang màu disabled; núm phẳng xuống."
     ]
   },
   "examples": [
@@ -81,8 +85,12 @@
       "description": "Hai giá trị tạo hai thumb, mỗi thumb một tên riêng."
     },
     {
+      "title": "Các mark",
+      "description": "marks đặt tên một vạch và một nhãn dưới track ở mỗi giá trị. Mark ở giá trị hiện tại được nhấn mạnh."
+    },
+    {
       "title": "Nấc cố định",
-      "description": "variant steps dừng ở các nấc đều. showValue in giá trị cạnh track. Tooltip vẫn hiện khi kéo."
+      "description": "variant steps dừng ở các vạch đều. showValue in giá trị cạnh track. Tooltip vẫn hiện khi kéo."
     },
     {
       "title": "Disabled"

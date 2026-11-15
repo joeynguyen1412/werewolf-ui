@@ -193,7 +193,7 @@ function collect(bindings, selection, into, skipped, seenSkips, bindingPropertie
       if (!definition) throw new Error(`Unknown binding property ${property}.`);
       const expr = raw && typeof raw === 'object' ? raw.expr : undefined;
       const token = typeof raw === 'string' ? raw : undefined;
-      if (definition.native === 'skip') {
+      if (definition.native === 'skip' || definition.native === 'deferred') {
         const entry = { part, property, role: definition.role, ...(expr ? { expr } : { token }) };
         const key = JSON.stringify(entry);
         if (!seenSkips.has(key)) {

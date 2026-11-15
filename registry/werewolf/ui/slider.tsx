@@ -6,100 +6,80 @@ import * as SliderPrimitive from "@radix-ui/react-slider"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
-// Token bindings mirror components/slider.spec.json. A split track: a 12px bar that parts around each thumb. The part
-// before the thumb (the range) is the accent fill, the part after it the soft gray fill, and each ends in a small stop
-// dot at the track's end. The thumb is a 4px by 32px accent handle centered on the track, with a gap on each side.
-// Disabled turns the range, the handle and the dots to the disabled icon color through bg-current (a bg- class can't
-// take an icon token), like Switch's thumb.
+// Token bindings mirror components/slider.spec.json. A recessed rail: a 12px track in the soft gray fill with the accent
+// range over it, both with shadow-inset. The thumb is a raised knob (24px by 32px, bevel-raised) with three grip lines,
+// centered on the track. Disabled turns the range and the grip to the disabled icon color through bg-current (a bg-
+// class can't take an icon token), and the knob lies flat.
 //
-// Geometry: the primitive measures the thumb (4px along the track) and keeps its center spacing-2xs from each end, so a
-// thumb at p (0 to 1) has its center at spacing-2xs + p * (100% - 2 * spacing-2xs). Each segment stops --slider-gap from
-// that center: spacing-2xs + spacing-xs at rest (a 4px gap beside the 4px handle), spacing-sm while pressed, so the track
-// opens up around the handle as it thins. The root holds the two thumb centers as --slider-start and --slider-end, from
-// the fractions it sets inline, and each segment sizes itself from them.
+// Geometry: the primitive measures the thumb and keeps it inside the track, so its center sits half a thumb (3 steps of
+// the base spacing, 12px) from each end: a thumb at p (0 to 1) has its center at half + p * (100% - 2 * half). The root
+// holds the two thumb centers as --slider-start and --slider-end, from the fractions it sets inline; the range and the
+// ticks size themselves from the same half.
 const sliderClassName = [
   "group/slider relative flex shrink-0 touch-none items-center select-none",
   "data-[orientation=horizontal]:h-8 data-[orientation=horizontal]:w-full",
   "data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-8 data-[orientation=vertical]:flex-col",
-  "[--slider-gap:calc(var(--spacing-2xs)_+_var(--spacing-xs))] data-pressing:[--slider-gap:var(--spacing-sm)]",
-  "[--slider-start:calc(var(--spacing-2xs)_+_(100%_-_2_*_var(--spacing-2xs))_*_var(--slider-low,0))]",
-  "[--slider-end:calc(var(--spacing-2xs)_+_(100%_-_2_*_var(--spacing-2xs))_*_var(--slider-high,0))]",
+  "[--slider-half:calc(var(--spacing)_*_3)]",
+  "[--slider-start:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-low,0))]",
+  "[--slider-end:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-high,0))]",
   // A press or a key step glides the thumb to the new value; a drag follows the pointer with no lag. These sit on the
-  // root so they outrank the parts' own transitions, and the segments, the dots and the handle move together.
+  // root so they outrank the parts' own transitions, and the range and the thumb move together.
   "[&>span:has(>[role=slider])]:motion-safe:transition-[left,right,bottom] [&>span:has(>[role=slider])]:duration-medium [&>span:has(>[role=slider])]:ease-standard",
-  "data-dragging:[&>span:has(>[role=slider])]:transition-none data-dragging:[&>[data-slot=slider-track]]:transition-none data-dragging:[&>[data-slot=slider-range]]:transition-none",
+  "data-dragging:[&>span:has(>[role=slider])]:transition-none data-dragging:[&>[data-slot=slider-range]]:transition-none",
 ].join(" ")
 
-// One segment of the track, fully round at both ends.
-const sliderSegmentClassName = [
-  "pointer-events-none absolute overflow-hidden rounded-full",
+const sliderRailClassName = [
+  "pointer-events-none absolute rounded-full shadow-inset",
   "group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
   "group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:w-3 group-data-[orientation=vertical]/slider:-translate-x-1/2",
-  "motion-safe:transition-[inset-inline-start,width,bottom,height] duration-medium ease-standard",
 ].join(" ")
 
 const sliderTrackClassName = [
-  sliderSegmentClassName,
+  sliderRailClassName,
+  "group-data-[orientation=horizontal]/slider:inset-x-0 group-data-[orientation=vertical]/slider:inset-y-0",
   "bg-background-gray",
 ].join(" ")
 
 const sliderRangeClassName = [
-  sliderSegmentClassName,
+  sliderRailClassName,
   "bg-accent in-data-disabled:bg-current in-data-disabled:text-icon-disabled",
+  "motion-safe:transition-[inset-inline-start,width,bottom,height] duration-medium ease-standard",
 ].join(" ")
 
-// Each segment's place along the track. before: from the track's start to the first thumb of a range. range: from the
-// start (or the first thumb) to the last thumb. after: from the last thumb to the track's end.
-const segmentClassName = {
+// The range from the track's start (or the first thumb) to the last thumb's center.
+const rangeClassName = {
   horizontal: {
-    before:
-      "start-0 w-[max(0px,calc(var(--slider-start)_-_var(--slider-gap)))]",
-    single: "start-0 w-[max(0px,calc(var(--slider-end)_-_var(--slider-gap)))]",
-    range:
-      "start-[calc(var(--slider-start)_+_var(--slider-gap))] w-[max(0px,calc(var(--slider-end)_-_var(--slider-start)_-_2_*_var(--slider-gap)))]",
-    after:
-      "start-[calc(var(--slider-end)_+_var(--slider-gap))] w-[max(0px,calc(100%_-_var(--slider-end)_-_var(--slider-gap)))]",
+    single: "start-0 w-[var(--slider-end)]",
+    range: "start-[var(--slider-start)] w-[calc(var(--slider-end)_-_var(--slider-start))]",
   },
   vertical: {
-    before:
-      "bottom-0 h-[max(0px,calc(var(--slider-start)_-_var(--slider-gap)))]",
-    single: "bottom-0 h-[max(0px,calc(var(--slider-end)_-_var(--slider-gap)))]",
-    range:
-      "bottom-[calc(var(--slider-start)_+_var(--slider-gap))] h-[max(0px,calc(var(--slider-end)_-_var(--slider-start)_-_2_*_var(--slider-gap)))]",
-    after:
-      "bottom-[calc(var(--slider-end)_+_var(--slider-gap))] h-[max(0px,calc(100%_-_var(--slider-end)_-_var(--slider-gap)))]",
+    single: "bottom-0 h-[var(--slider-end)]",
+    range: "bottom-[var(--slider-start)] h-[calc(var(--slider-end)_-_var(--slider-start))]",
   },
 } as const
 
-// The stop dot at the track's end, inside the segment that reaches it, so it is clipped away once a handle gets close.
-const sliderStopClassName = [
-  "absolute size-1 rounded-full bg-accent in-data-disabled:bg-current in-data-disabled:text-icon-disabled",
-  "group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
-  "group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:-translate-x-1/2",
-].join(" ")
-
-const stopPlacement = {
-  horizontal: { start: "start-xs", end: "end-xs" },
-  vertical: { start: "bottom-xs", end: "top-xs" },
-} as const
-
-// The thumb is the handle's box: 4px along the track and 32px across, centered on the track. The handle itself is its
-// ::after, so it can thin to 2px while pressed and grow on hover without changing the box the primitive measures.
+// The thumb is a raised knob: 24px along the track and 32px across, centered on the track, with a grip of three lines.
 const sliderThumbClassName = [
-  "relative block shrink-0 rounded-full outline-hidden",
-  "data-[orientation=horizontal]:h-8 data-[orientation=horizontal]:w-1",
-  "data-[orientation=vertical]:h-1 data-[orientation=vertical]:w-8",
+  "relative flex shrink-0 items-center justify-center rounded-inner outline-hidden",
+  "border border-border bg-background-raised bevel-raised shadow-low",
+  "data-[orientation=horizontal]:h-8 data-[orientation=horizontal]:w-6",
+  "data-[orientation=vertical]:h-6 data-[orientation=vertical]:w-8",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  // The handle.
-  "after:absolute after:top-1/2 after:left-1/2 after:-translate-1/2 after:rounded-full after:bg-accent",
-  "motion-safe:after:transition-[width,height] after:duration-fast after:ease-standard",
-  "data-[orientation=horizontal]:after:h-8 data-[orientation=horizontal]:after:w-1",
-  "data-[orientation=vertical]:after:h-1 data-[orientation=vertical]:after:w-8",
-  "group-hover/slider:data-[orientation=horizontal]:after:h-9 group-hover/slider:data-[orientation=vertical]:after:w-9",
-  "group-data-pressing/slider:data-[orientation=horizontal]:after:w-0.5 group-data-pressing/slider:data-[orientation=vertical]:after:h-0.5",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "focus-visible:focus-ring",
-  "in-data-disabled:after:bg-current in-data-disabled:text-icon-disabled",
+  "in-data-disabled:bg-background-disabled in-data-disabled:bg-none in-data-disabled:shadow-none in-data-disabled:inset-shadow-none",
+].join(" ")
+
+const sliderGripClassName = [
+  "pointer-events-none flex gap-2xs text-icon-secondary in-data-disabled:text-icon-disabled",
+  "group-data-[orientation=vertical]/slider:flex-col",
+].join(" ")
+
+const sliderGripLineClassName = [
+  "bg-current",
+  "group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:w-px",
+  "group-data-[orientation=vertical]/slider:h-px group-data-[orientation=vertical]/slider:w-3",
 ].join(" ")
 
 // The value over a thumb while it is dragged or moved with the keyboard. It is Tooltip's surface (inverse fill, 14px
@@ -119,12 +99,26 @@ const sliderValuePlacement = {
 const sliderReadoutClassName =
   "shrink-0 font-sans text-sm text-text-secondary tabular-nums"
 
-const sliderStepClassName = [
-  "pointer-events-none absolute size-1 rounded-full bg-accent",
-  "in-data-disabled:bg-current in-data-disabled:text-icon-disabled",
-  "group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
-  "group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:-translate-x-1/2",
+const sliderPositionClassName = "[--slider-pos:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-at,0))] group-data-[orientation=horizontal]/slider:start-[var(--slider-pos)] group-data-[orientation=vertical]/slider:bottom-[var(--slider-pos)]"
+
+const sliderTickClassName = [
+  sliderPositionClassName,
+  "pointer-events-none absolute text-icon-secondary in-data-disabled:text-icon-disabled",
+  "group-data-[orientation=horizontal]/slider:top-[calc(100%_+_var(--spacing-xs))] group-data-[orientation=horizontal]/slider:h-1.5 group-data-[orientation=horizontal]/slider:w-px group-data-[orientation=horizontal]/slider:-translate-x-1/2",
+  "group-data-[orientation=vertical]/slider:left-[calc(100%_+_var(--spacing-xs))] group-data-[orientation=vertical]/slider:h-px group-data-[orientation=vertical]/slider:w-1.5 group-data-[orientation=vertical]/slider:translate-y-1/2",
 ].join(" ")
+
+const sliderTickRestClassName = "bg-current"
+const sliderTickActiveClassName = "bg-accent in-data-disabled:bg-current"
+
+const sliderMarkLabelClassName = [
+  sliderPositionClassName,
+  "pointer-events-none absolute font-sans text-sm text-text-secondary whitespace-nowrap tabular-nums",
+  "group-data-[orientation=horizontal]/slider:top-[calc(100%_+_var(--spacing-xs)_*_2_+_var(--spacing)_*_1.5)] group-data-[orientation=horizontal]/slider:-translate-x-1/2",
+  "group-data-[orientation=vertical]/slider:left-[calc(100%_+_var(--spacing-xs)_*_2_+_var(--spacing)_*_1.5)] group-data-[orientation=vertical]/slider:translate-y-1/2",
+].join(" ")
+
+const sliderMarkLabelActiveClassName = "font-medium text-text-primary"
 
 // Every thumb is named: by aria-label or aria-labelledby on the slider, which each thumb takes, or one name per thumb
 // in a range (thumbLabels).
@@ -140,8 +134,10 @@ type SliderProps = React.ComponentProps<typeof SliderPrimitive.Root> &
   SliderName & {
     /** One name per thumb in a range, in order: ["Minimum price", "Maximum price"]. */
     thumbLabels?: string[]
-    /** default is a smooth track. steps draws a stop at each step, and the thumb lands on those stops. */
+    /** default is a smooth track. steps draws a tick at each step, and the thumb lands on those ticks. */
     variant?: "default" | "steps"
+    /** A tick and a label beside the track at each value. Labels are decoration: screen readers read the value. */
+    marks?: { value: number; label: string }[]
     showValue?: boolean
     /** Writes a value for the tooltip, the printed value and screen readers (aria-valuetext): (value) => `$${value}`. */
     formatValue?: (value: number, index: number) => string
@@ -193,6 +189,11 @@ function SliderThumb({
       onKeyDown={() => setKeyboard(true)}
       onPointerDown={() => setKeyboard(false)}
     >
+      <span aria-hidden="true" data-slot="slider-grip" className={sliderGripClassName}>
+        <span className={sliderGripLineClassName} />
+        <span className={sliderGripLineClassName} />
+        <span className={sliderGripLineClassName} />
+      </span>
       {open && valueText !== undefined ? (
         <span
           data-slot="slider-value"
@@ -236,6 +237,7 @@ function Slider({
   "aria-labelledby": ariaLabelledby,
   thumbLabels,
   variant = "default",
+  marks,
   showValue = false,
   formatValue,
   step,
@@ -285,7 +287,9 @@ function Slider({
   const range = count > 1
   const low = range ? fraction(Math.min(...values)) : 0
   const high = count > 0 ? fraction(Math.max(...values)) : 0
-  const segment = segmentClassName[orientation]
+  const rangeClass = rangeClassName[orientation]
+  const markValues = new Set((marks ?? []).map((mark) => mark.value))
+  const ticks = [...new Set([...notches, ...markValues])]
 
   const control = (
     <SliderPrimitive.Root
@@ -297,7 +301,11 @@ function Slider({
       min={min}
       max={max}
       step={resolvedStep}
-      className={cn(sliderClassName, showValue ? "min-w-0 flex-1" : className)}
+      className={cn(
+        sliderClassName,
+        marks?.length && "data-[orientation=horizontal]:mb-2xl data-[orientation=vertical]:me-3xl",
+        showValue ? "min-w-0 flex-1" : className,
+      )}
       style={{
         ...style,
         ["--slider-low" as string]: low,
@@ -315,60 +323,44 @@ function Slider({
       }}
       {...props}
     >
-      {range ? (
-        <span
-          data-slot="slider-track"
-          aria-hidden="true"
-          className={cn(sliderTrackClassName, segment.before)}
-        >
-          {notches.length === 0 ? (
-            <span
-              data-slot="slider-stop"
-              className={cn(
-                sliderStopClassName,
-                stopPlacement[orientation].start,
-              )}
-            />
-          ) : null}
-        </span>
-      ) : null}
+      <span
+        data-slot="slider-track"
+        aria-hidden="true"
+        className={sliderTrackClassName}
+      />
       <span
         data-slot="slider-range"
         aria-hidden="true"
         className={cn(
           sliderRangeClassName,
-          range ? segment.range : segment.single,
+          range ? rangeClass.range : rangeClass.single,
         )}
       />
-      <span
-        data-slot="slider-track"
-        aria-hidden="true"
-        className={cn(sliderTrackClassName, segment.after)}
-      >
-        {notches.length === 0 ? (
-          <span
-            data-slot="slider-stop"
-            className={cn(sliderStopClassName, stopPlacement[orientation].end)}
-          />
-        ) : null}
-      </span>
-      {notches.map((stop, index) => (
+      {ticks.map((tick) => (
         <span
-          key={index}
+          key={tick}
           data-slot="slider-step"
           aria-hidden="true"
-          className={sliderStepClassName}
-          style={{
-            insetInlineStart:
-              orientation === "horizontal"
-                ? `calc((100% - 2 * var(--spacing-2xs)) * ${fraction(stop)})`
-                : undefined,
-            bottom:
-              orientation === "vertical"
-                ? `calc((100% - 2 * var(--spacing-2xs)) * ${fraction(stop)})`
-                : undefined,
-          }}
+          className={cn(
+            sliderTickClassName,
+            values.includes(tick) ? sliderTickActiveClassName : sliderTickRestClassName,
+          )}
+          style={{ ["--slider-at" as string]: fraction(tick) }}
         />
+      ))}
+      {(marks ?? []).map((mark) => (
+        <span
+          key={mark.value}
+          data-slot="slider-mark"
+          aria-hidden="true"
+          className={cn(
+            sliderMarkLabelClassName,
+            values.includes(mark.value) && sliderMarkLabelActiveClassName,
+          )}
+          style={{ ["--slider-at" as string]: fraction(mark.value) }}
+        >
+          {mark.label}
+        </span>
       ))}
       {Array.from({ length: count }, (_, i) => {
         const current = values[i]
@@ -430,9 +422,11 @@ function Slider({
 export {
   Slider,
   sliderClassName,
+  sliderGripClassName,
+  sliderMarkLabelClassName,
   sliderRangeClassName,
-  sliderStopClassName,
   sliderThumbClassName,
+  sliderTickClassName,
   sliderTrackClassName,
   sliderValueClassName,
   type SliderProps,
