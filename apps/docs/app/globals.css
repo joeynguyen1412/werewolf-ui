@@ -339,7 +339,18 @@ html.lenis body {
 [data-seq="typing"] {
   opacity: 0;
 }
+/* The reply: the slot is the final bubble; the live bubble hugs the streamed words and only exists while the script plays. */
+[data-seq="reply-live"] {
+  display: none;
+}
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-hero-seq]:not([data-hero-seq="done"]) [data-seq="reply"] {
+    visibility: hidden;
+  }
+  [data-hero-seq]:not([data-hero-seq="done"]) [data-seq="reply-live"] {
+    display: block;
+    opacity: 0;
+  }
   [data-hero-seq]:not([data-hero-seq="done"]) [data-seq="composer"] {
     visibility: visible;
     opacity: 0;
@@ -348,9 +359,7 @@ html.lenis body {
       [data-seq="bubble"],
       [data-seq="you-avatar"],
       [data-seq="agent-avatar"],
-      [data-seq="reply"],
       [data-seq="char"],
-      [data-seq="word"],
       [data-seq="frame-chrome"],
       [data-seq="rail"],
       [data-seq="bar"],

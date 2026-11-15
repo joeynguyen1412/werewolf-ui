@@ -7,7 +7,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Avatar } from "@/registry/werewolf/ui/avatar"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { Button } from "@/registry/werewolf/ui/button"
-import { composerRootClassName } from "@/registry/werewolf/ui/composer"
+import { composerActionsClassName, composerRootClassName, composerToolbarClassName } from "@/registry/werewolf/ui/composer"
 import { messageListDotClassName, messageListTypingBubbleClassName } from "@/registry/werewolf/ui/message-list"
 import type { HomeCopy } from "@/lib/docs/home"
 import type { Lang } from "@/lib/i18n"
@@ -48,33 +48,33 @@ function Chars({ text }: { text: string }) {
 
 function HeroChat({ copy }: { copy: HomeCopy["chat"] }) {
   return (
-    <div data-slot="hero-chat" className="flex w-full flex-col gap-sm" aria-hidden="true">
-      {/* One grid cell for both: the composer is drawn over the place of the message it becomes. */}
-      <div className="grid">
-        <div
-          data-seq="composer"
-          data-slot="hero-composer"
-          className={cn(composerRootClassName, "col-start-1 row-start-1 flex-row items-center self-start py-xs")}
-        >
-          <p className="relative min-w-0 flex-1 text-sm text-text-primary">
+    <div data-slot="hero-chat" className="flex w-full flex-col gap-md" aria-hidden="true">
+      {/* The composer is drawn over the place of the message it becomes and may reach down over the agent's row, which
+          is still empty then: it reserves no room of its own, so the chat's final height is there from the first paint. */}
+      <div className="relative">
+        <div data-seq="composer" data-slot="hero-composer" className={cn(composerRootClassName, "absolute inset-x-0 top-0")}>
+          <p className="relative min-w-0 font-sans text-input leading-(--body-leading) text-text-primary">
             <span data-seq="lead" className="relative inline-block w-0" />
             <Chars text={copy.prompt} />
             <span data-seq="placeholder" className="absolute inset-0 text-text-secondary">
               {copy.placeholder}
             </span>
           </p>
-          <Button
-            data-seq="send"
-            size="sm"
-            iconOnly
-            aria-label={copy.send}
-            tabIndex={-1}
-            className="data-pressed:overlay-pressed-on-accent motion-safe:data-pressed:scale-pressed"
-          >
-            <IconArrowUp size={16} />
-          </Button>
+          <div className={composerToolbarClassName}>
+            <div className={composerActionsClassName} />
+            <Button
+              data-seq="send"
+              size="sm"
+              iconOnly
+              aria-label={copy.send}
+              tabIndex={-1}
+              className="data-pressed:overlay-pressed-on-accent motion-safe:data-pressed:scale-pressed"
+            >
+              <IconArrowUp size={16} />
+            </Button>
+          </div>
         </div>
-        <div data-slot="hero-chat-you" className="col-start-1 row-start-1 flex items-start justify-end gap-sm self-start">
+        <div data-slot="hero-chat-you" className="flex items-start justify-end gap-sm">
           <p
             data-seq="bubble"
             className="max-w-[85%] rounded-container rounded-ee-inner bg-accent px-md py-sm text-sm text-text-on-accent"
@@ -82,38 +82,56 @@ function HeroChat({ copy }: { copy: HomeCopy["chat"] }) {
             {copy.prompt}
           </p>
           <span data-seq="you-avatar" className="flex">
-            <Avatar alt={copy.you} name={CRM_USER} size="sm" />
+            <Avatar alt={copy.you} name={CRM_USER} size="md" />
           </span>
         </div>
       </div>
       <div data-slot="hero-chat-agent" className="flex items-start gap-sm">
         <span
           data-seq="agent-avatar"
-          className="flex size-element-sm shrink-0 items-center justify-center rounded-full border border-border bg-background-surface text-icon-primary"
+          className="flex size-element-md shrink-0 items-center justify-center rounded-full border border-border bg-background-surface text-icon-primary"
         >
-          <IconSparkles size={16} />
+          <IconSparkles size={20} />
         </span>
-        <p
-          data-seq="reply"
-          className="relative rounded-container rounded-es-inner border border-border bg-background-surface px-md py-sm text-sm text-text-primary shadow-low"
-        >
-          {copy.reply.split(" ").map((word, index, words) => (
-            <span key={index} data-seq="word">
-              {word}
-              {index < words.length - 1 ? " " : ""}
-            </span>
-          ))}
-          <span data-seq="typing" className="absolute inset-0 flex items-center px-md">
-            <span className={cn(messageListTypingBubbleClassName, "border-transparent bg-transparent px-0")}>
-              {[0, 1, 2].map((dot) => (
-                <span
-                  key={dot}
-                  className={cn(messageListDotClassName, dot === 1 && "[animation-delay:calc(var(--duration-loop)*0.15)]", dot === 2 && "[animation-delay:calc(var(--duration-loop)*0.3)]")}
-                />
+        {/* The slot holds the reply's final box. While the script plays it stays invisible and a bubble that hugs the
+            streamed words is drawn over it (reply-live); then the slot shows and the live bubble goes. */}
+        <div data-seq="reply-slot" className="relative flex min-w-0 flex-1">
+          <p
+            data-seq="reply"
+            className="max-w-full rounded-container rounded-es-inner border border-border bg-background-surface px-md py-sm text-sm text-text-primary"
+          >
+            {copy.reply}
+          </p>
+          <div
+            data-seq="reply-live"
+            className="absolute start-0 top-0 overflow-clip rounded-container rounded-es-inner border border-border bg-background-surface transition-[width,height] duration-fast ease-standard [contain:layout_paint]"
+          >
+            <div data-seq="reply-text" className="relative w-max min-w-14 px-md py-sm text-sm text-text-primary">
+              {/* A line of the text's height, so the bubble is as tall as one line of words before the first one arrives. */}
+              <span aria-hidden="true" className="inline-block h-lh w-0 align-top" />
+              {copy.reply.split(" ").map((word, index, words) => (
+                <span key={index} data-seq="word" className="hidden">
+                  {word}
+                  {index < words.length - 1 ? " " : ""}
+                </span>
               ))}
-            </span>
-          </span>
-        </p>
+              <span data-seq="typing" className="absolute inset-y-0 start-md flex items-center">
+                <span className={cn(messageListTypingBubbleClassName, "border-transparent bg-transparent px-0 py-0")}>
+                  {[0, 1, 2].map((dot) => (
+                    <span
+                      key={dot}
+                      className={cn(
+                        messageListDotClassName,
+                        dot === 1 && "[animation-delay:calc(var(--duration-loop)*0.15)]",
+                        dot === 2 && "[animation-delay:calc(var(--duration-loop)*0.3)]",
+                      )}
+                    />
+                  ))}
+                </span>
+              </span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   )

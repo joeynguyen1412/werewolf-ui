@@ -90,6 +90,22 @@ describe("hero", () => {
     const composer = stage.slice(stage.indexOf('data-seq="composer"'), stage.indexOf('data-slot="hero-chat-you"'))
     expect(composer.replace(/<[^>]+>/g, "")).toContain(prompt + "Message your agent")
     expect(composer).toContain('data-seq="send"')
+    // The real composer's anatomy: its box padding, the text on top and the toolbar row under it with the send button.
+    const box = stage.match(/data-seq="composer" data-slot="hero-composer" class="([^"]*)"/)![1]
+    for (const cls of ["flex-col", "px-md", "py-sm", "rounded-container", "absolute"]) expect(box.split(" "), cls).toContain(cls)
+    expect(composer.indexOf("<p ")).toBeLessThan(composer.indexOf('class="flex items-center gap-sm"'))
+    expect(composer.indexOf('class="flex items-center gap-sm"')).toBeLessThan(composer.indexOf('data-seq="send"'))
+    // The agent: a slot that holds the final reply, and a live bubble that hugs the streamed words, contained.
+    expect(stage).toMatch(/data-seq="reply-slot"/)
+    expect(stage).toMatch(/data-seq="reply" class="[^"]*max-w-full[^"]*"/)
+    const live = stage.match(/data-seq="reply-live" class="([^"]*)"/)![1]
+    for (const cls of ["absolute", "transition-[width,height]", "duration-fast", "ease-standard", "[contain:layout_paint]"]) expect(live.split(" "), cls).toContain(cls)
+    expect(live).not.toMatch(/scale/)
+    // Both avatars are one step up (md).
+    const chat = stage.slice(0, stage.indexOf('data-slot="hero-frame"'))
+    expect(chat).toContain("size-8 text-sm")
+    expect(chat).not.toContain("size-6 text-xs")
+    expect(chat).toContain("size-element-md")
     expect(stage.match(/data-seq="word"/g)).toHaveLength(homeCopy("en").chat.reply.split(" ").length)
     expect(stage).toContain('data-seq="typing"')
     expect(html).toMatch(/<div data-slot="hero-frame" aria-hidden="true" inert=""/)

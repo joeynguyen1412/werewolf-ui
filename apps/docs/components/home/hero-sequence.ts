@@ -89,6 +89,17 @@ export function startHeroSequence(root: HTMLElement): () => void {
     return () => {}
   }
 
+  const live = one("reply-live")
+  const liveText = one("reply-text")
+  const slot = one("reply-slot")
+  // The slot is the widest the bubble may get: at that width the words wrap, as in the final reply.
+  const fit = () => {
+    if (!live || !liveText || !slot) return
+    liveText.style.maxWidth = `${Math.max(0, slot.clientWidth - 2)}px`
+    live.style.width = `${liveText.offsetWidth + 2}px`
+    live.style.height = `${liveText.offsetHeight + 2}px`
+  }
+
   const animations: Animation[] = []
   const steps = new Set<Step>()
   let ended = false
@@ -137,7 +148,8 @@ export function startHeroSequence(root: HTMLElement): () => void {
     for (const step of steps) step.cancel()
     steps.clear()
     for (const animation of animations) animation.cancel()
-    for (const el of [...chars, ...words, ...sceneBlocks, placeholder]) el?.style.removeProperty("opacity")
+    for (const el of [...chars, ...sceneBlocks, placeholder]) el?.style.removeProperty("opacity")
+    for (const el of [...words, live, liveText]) el?.removeAttribute("style")
     composer.querySelectorAll("[data-caret]").forEach((el) => el.removeAttribute("data-caret"))
     send?.removeAttribute("data-pressed")
     bubble.style.removeProperty("transform-origin")
@@ -162,6 +174,7 @@ export function startHeroSequence(root: HTMLElement): () => void {
   doc.addEventListener("visibilitychange", onVisibility)
   root.closest("section")?.addEventListener("focusin", end)
 
+  fit()
   // Pinned scene blocks have no pending style of their own: hold them hidden until their turn.
   for (const el of sceneBlocks) el.style.opacity = "0"
 
@@ -208,18 +221,23 @@ export function startHeroSequence(root: HTMLElement): () => void {
     await wait(TIMING.send)
     send?.removeAttribute("data-pressed")
 
-    // 5. The agent: its avatar and bubble, the dots, then the reply word by word.
+    // 5. The agent: its avatar and a small bubble with the dots, then the reply word by word. The bubble hugs what it
+    // holds: it is sized from its text, and `reply-live` eases that size (its only layout change, contained).
     const message = tokenMs("message")
     rise(one("agent-avatar"), message)
-    rise(one("reply"), message)
+    rise(live, message)
+    fit()
     const typing = one("typing")
     play(typing, [{ opacity: 0 }, { opacity: 1 }], { duration: TIMING.agentIn })
     await wait(TIMING.agentIn + TIMING.dots)
     play(typing, [{ opacity: 1 }, { opacity: 0 }], { duration: duration.fast })
     for (const word of words) {
       await wait(between(TIMING.word))
-      word.style.opacity = "1"
+      word.style.display = "inline"
+      play(word, [{ opacity: 0 }, { opacity: 1 }], { duration: duration.fast })
+      fit()
     }
+    await wait(duration.fast)
 
     // 6. The screen: the frame, then its rail and bar, then the six blocks one after another (the row on phones).
     await wait(TIMING.frameGap)
