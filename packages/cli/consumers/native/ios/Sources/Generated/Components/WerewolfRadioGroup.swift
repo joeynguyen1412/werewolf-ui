@@ -119,7 +119,7 @@ private struct WerewolfRadioGroupRendering<ItemsContent: View>: View {
 }
 
 public struct WerewolfRadioGroupItem: View {
-    @Environment(\.werewolfRadioGroup) private var group
+    @Environment(\.werewolfRadioGroup) private var selection
     private let value: String
     private let description: AnyView?
     private let invalid: Bool
@@ -160,12 +160,12 @@ public struct WerewolfRadioGroupItem: View {
     }
 
     private var checked: Bool {
-        group.value == value
+        selection.value == value
     }
 
     public var body: some View {
-        Toggle(isOn: Binding(get: { checked }, set: { _ in group.select(value) })) {
-            WerewolfRadioGroupItemRendering(checked: checked, description: description, invalid: invalid, label: label, onToggle: { group.select(value) })
+        Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(value) })) {
+            WerewolfRadioGroupItemRendering(checked: checked, description: description, invalid: invalid, label: label, onToggle: { selection.select(value) })
         }
         .toggleStyle(WerewolfRadioGroupItemToggleStyle())
         .accessibilityAddTraits(checked ? .isSelected : [])

@@ -48,10 +48,10 @@ test('swift: the group hands the picked value and the pick action to its options
 
 test('swift: an option is selected when its value is the picked one, and reads selected or not selected', () => {
   const { swift } = emitted();
-  assert.match(swift, /@Environment\(\\\.werewolfRadioGroup\) private var group/);
+  assert.match(swift, /@Environment\(\\\.werewolfRadioGroup\) private var selection/);
   assert.match(swift, /value: String,\n\s+label: Label,/);
-  assert.match(swift, /private var checked: Bool \{\n\s+group\.value == value\n\s+\}/);
-  assert.match(swift, /Toggle\(isOn: Binding\(get: \{ checked \}, set: \{ _ in group\.select\(value\) \}\)\)/);
+  assert.match(swift, /private var checked: Bool \{\n\s+selection\.value == value\n\s+\}/);
+  assert.match(swift, /Toggle\(isOn: Binding\(get: \{ checked \}, set: \{ _ in selection\.select\(value\) \}\)\)/);
   assert.match(swift, /\.accessibilityAddTraits\(checked \? \.isSelected : \[\]\)/);
   assert.match(swift, /\.accessibilityValue\(Text\(checked \? "selected" : "not selected"\)\)/);
   assert.match(swift, /\.werewolfHitArea\(\)/);

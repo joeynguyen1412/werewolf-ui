@@ -127,7 +127,7 @@ private struct WerewolfToggleGroupRendering<ItemsContent: View>: View {
 }
 
 public struct WerewolfToggleGroupItem: View {
-    @Environment(\.werewolfToggleGroup) private var group
+    @Environment(\.werewolfToggleGroup) private var selection
     private let value: String
     private let accessibilityLabel: String
     private let icon: AnyView?
@@ -175,12 +175,12 @@ public struct WerewolfToggleGroupItem: View {
     }
 
     private var checked: Bool {
-        group.value == value
+        selection.value == value
     }
 
     public var body: some View {
-        Toggle(isOn: Binding(get: { checked }, set: { _ in group.select(value) })) {
-            WerewolfToggleGroupItemRendering(accessibilityLabel: accessibilityLabel, icon: icon, iconOnly: iconOnly, label: label, selected: checked, size: group.size, variant: group.variant, onToggle: { group.select(value) })
+        Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(value) })) {
+            WerewolfToggleGroupItemRendering(accessibilityLabel: accessibilityLabel, icon: icon, iconOnly: iconOnly, label: label, selected: checked, size: selection.size, variant: selection.variant, onToggle: { selection.select(value) })
         }
         .toggleStyle(WerewolfToggleGroupItemToggleStyle())
         .accessibilityAddTraits(checked ? .isSelected : [])
@@ -201,8 +201,8 @@ private struct WerewolfToggleGroupItemRendering: View {
     let iconOnly: Bool
     let label: AnyView?
     let selected: Bool
-    let size: WerewolfToggleGroupItemSize
-    let variant: WerewolfToggleGroupItemVariant
+    let size: WerewolfToggleGroupSize
+    let variant: WerewolfToggleGroupVariant
     let onToggle: () -> Void
 
     var body: some View {
