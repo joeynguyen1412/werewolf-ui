@@ -189,6 +189,8 @@ export type HomeCopy = {
     text: string
     cta: string
     screensLabel: string
+    /** The link over each screenshot, to that screen on the Pro site. "{name}" is the screen's name. */
+    open: string
     screens: Record<ProScreen, string>
     /** One line under each screen name in the showcase list. */
     details: Record<ProScreen, string>
@@ -455,6 +457,7 @@ const copy: Translated<HomeCopy> = {
       text: "Pro adds complete screens built only from Werewolf components and tokens. Each one follows your theme, in light and dark.",
       cta: "Explore Pro",
       screensLabel: "Pro screens",
+      open: "Open {name} in Pro",
       screens: {
         activity: "Product activity",
         business: "Business review",
@@ -765,6 +768,7 @@ const copy: Translated<HomeCopy> = {
       text: "Pro có sẵn các màn hình hoàn chỉnh, chỉ dùng component và token của Werewolf. Màn nào cũng theo theme của bạn, cả sáng lẫn tối.",
       cta: "Xem Pro",
       screensLabel: "Màn hình Pro",
+      open: "Mở {name} trong Pro",
       screens: {
         activity: "Hoạt động sản phẩm",
         business: "Báo cáo kinh doanh",
