@@ -180,12 +180,27 @@ describe("SiteHeader markup", () => {
       expect(withMenu("vi")).toContain('href="/vi/pricing"')
     })
 
-    test("the first column is the big folders at text-lg, with no counts", () => {
+    test("the first column is the folders at text-sm, with no counts", () => {
       const out = withMenu()
       const rail = out.match(/<a[^>]*href="\/pro\/screens"[^>]*>/)?.[0] ?? ""
-      expect(rail).toContain("text-lg")
+      expect(rail).toContain("text-sm")
+      expect(rail).toContain("min-h-element-md")
+      expect(rail).not.toContain("text-lg")
       expect(out).not.toMatch(/\d+ components/)
     })
+  })
+
+  test("the submenu stays inside the safe area", () => {
+    const out = header()
+    expect(out).toContain(
+      "max-w-[calc(100vw-2*(max(var(--spacing-safe-left),var(--spacing-safe-right))+var(--spacing-md)+var(--spacing-xs)))]",
+    )
+    expect(out).toContain(
+      "max-h-[calc(100dvh-var(--site-header-height,3.5rem)-var(--spacing-safe-bottom)-var(--spacing-md))]",
+    )
+    expect(out).toContain(
+      "max-w-[calc(100vw-2*(max(var(--spacing-safe-left),var(--spacing-safe-right))+var(--spacing-md)))]",
+    )
   })
 
   test("Components lists every component of a group in its panel, not only the first few", () => {

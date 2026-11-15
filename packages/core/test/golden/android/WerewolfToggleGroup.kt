@@ -170,7 +170,7 @@ fun WerewolfToggleGroupItem(
     // werewolf:property=root.background-color
     val rootBackgroundColor: Color? = when (variant) {
         // werewolf:variant=default
-        WerewolfToggleGroupItemVariant.Default -> run {
+        WerewolfToggleGroupVariant.Default -> run {
             // werewolf:state=selected+disabled
             if (selected && !isEnabled) {
                 return@run t.colorBackgroundDisabled
@@ -187,7 +187,7 @@ fun WerewolfToggleGroupItem(
             null
         }
         // werewolf:variant=outline
-        WerewolfToggleGroupItemVariant.Outline -> run {
+        WerewolfToggleGroupVariant.Outline -> run {
             // werewolf:state=selected+disabled
             if (selected && !isEnabled) {
                 return@run t.colorBackgroundDisabled
@@ -207,9 +207,9 @@ fun WerewolfToggleGroupItem(
     // werewolf:property=root.border-color
     val rootBorderColor: Color? = when (variant) {
         // werewolf:variant=default
-        WerewolfToggleGroupItemVariant.Default -> null
+        WerewolfToggleGroupVariant.Default -> null
         // werewolf:variant=outline
-        WerewolfToggleGroupItemVariant.Outline -> t.colorBorder
+        WerewolfToggleGroupVariant.Outline -> t.colorBorder
     }
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusElement
@@ -244,37 +244,37 @@ fun WerewolfToggleGroupItem(
     // werewolf:property=root.font-size
     val rootFontSize: TextUnit = when (size) {
         // werewolf:size=sm
-        WerewolfToggleGroupItemSize.Sm -> t.fontSizeSm
+        WerewolfToggleGroupSize.Sm -> t.fontSizeSm
         // werewolf:size=md
-        WerewolfToggleGroupItemSize.Md -> t.fontSizeSm
+        WerewolfToggleGroupSize.Md -> t.fontSizeSm
         // werewolf:size=lg
-        WerewolfToggleGroupItemSize.Lg -> t.fontSizeSm
+        WerewolfToggleGroupSize.Lg -> t.fontSizeSm
         // werewolf:size=xl
-        WerewolfToggleGroupItemSize.Xl -> t.fontSizeMd
+        WerewolfToggleGroupSize.Xl -> t.fontSizeMd
     }
     // werewolf:property=root.font-weight
     val rootFontWeight = t.fontWeightMedium
     // werewolf:property=root.gap
     val rootGap: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfToggleGroupItemSize.Sm -> t.spacingXs
+        WerewolfToggleGroupSize.Sm -> t.spacingXs
         // werewolf:size=md
-        WerewolfToggleGroupItemSize.Md -> t.spacingSm
+        WerewolfToggleGroupSize.Md -> t.spacingSm
         // werewolf:size=lg
-        WerewolfToggleGroupItemSize.Lg -> t.spacingSm
+        WerewolfToggleGroupSize.Lg -> t.spacingSm
         // werewolf:size=xl
-        WerewolfToggleGroupItemSize.Xl -> t.spacingSm
+        WerewolfToggleGroupSize.Xl -> t.spacingSm
     }
     // werewolf:property=root.height
     val rootHeight: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfToggleGroupItemSize.Sm -> t.sizeElementSm
+        WerewolfToggleGroupSize.Sm -> t.sizeElementSm
         // werewolf:size=md
-        WerewolfToggleGroupItemSize.Md -> t.sizeElementMd
+        WerewolfToggleGroupSize.Md -> t.sizeElementMd
         // werewolf:size=lg
-        WerewolfToggleGroupItemSize.Lg -> t.sizeElementLg
+        WerewolfToggleGroupSize.Lg -> t.sizeElementLg
         // werewolf:size=xl
-        WerewolfToggleGroupItemSize.Xl -> t.sizeElementXl
+        WerewolfToggleGroupSize.Xl -> t.sizeElementXl
     }
     // werewolf:property=root.outline-color
     val rootOutlineColor: Color? = run {
@@ -319,13 +319,13 @@ fun WerewolfToggleGroupItem(
     // werewolf:property=root.padding-inline
     val rootPaddingInline: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfToggleGroupItemSize.Sm -> t.spacingMd
+        WerewolfToggleGroupSize.Sm -> t.spacingMd
         // werewolf:size=md
-        WerewolfToggleGroupItemSize.Md -> t.spacingMd
+        WerewolfToggleGroupSize.Md -> t.spacingMd
         // werewolf:size=lg
-        WerewolfToggleGroupItemSize.Lg -> t.spacingLg
+        WerewolfToggleGroupSize.Lg -> t.spacingLg
         // werewolf:size=xl
-        WerewolfToggleGroupItemSize.Xl -> t.spacingXl
+        WerewolfToggleGroupSize.Xl -> t.spacingXl
     }
     // werewolf:property=root.scale
     val rootScale: Float? = run {

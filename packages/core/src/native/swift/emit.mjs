@@ -103,7 +103,6 @@ function emitSelect(source, version) {
   const { select, group, item } = splitSelect(source);
   const groupModel = buildModel(group);
   const itemModel = buildModel(item);
-  itemModel.enumOwner = groupModel.typeName;
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
   writer.line('import SwiftUI');
@@ -603,8 +602,9 @@ function emitTree(writer, model, tree) {
 
 function enumTypeName(model, name) {
   if (name === 'keyboard') return 'WerewolfKeyboard';
-  const inherited = model.enumOwner && (model.ir.selectInherited ?? []).includes(name);
-  return `${inherited ? model.enumOwner : model.typeName}${pascal(name)}`;
+  const inherited = model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(name);
+  const owner = inherited ? publicType(model.ir.selectBase) : model.typeName;
+  return `${owner}${pascal(name)}`;
 }
 
 function emitEnums(writer, model) {

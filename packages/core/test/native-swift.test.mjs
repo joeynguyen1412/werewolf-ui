@@ -764,7 +764,7 @@ struct ProgressUsage: View {
     var body: some View {
         VStack {
             WerewolfProgress(value: 40, label: AnyView(Text("Uploading report.pdf")), showValue: true)
-            WerewolfProgress(value: 3, label: AnyView(Text("Importing files")), max: 12)
+            WerewolfProgress(value: 3, label: AnyView(Text("Importing files")), max: 12, showValue: true)
             WerewolfProgress(label: AnyView(Text("Preparing your export")))
             WerewolfProgress(value: 72, showValue: true, size: .sm, variant: .circle)
             WerewolfProgress(value: 72, showValue: true, variant: .semicircle)
