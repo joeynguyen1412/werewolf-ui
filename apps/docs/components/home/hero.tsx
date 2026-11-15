@@ -99,55 +99,55 @@ export function Hero({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
           data-slot="hero-layout"
           className="relative mx-auto grid w-full max-w-[96rem] flex-1 items-center gap-2xl pb-2xl md:px-2xl lg:grid-cols-2 lg:gap-3xl lg:pt-3xl pin:pb-xl still:pb-xl"
         >
-        <div
-          data-slot="hero-content"
-          className={cn(
-            "relative flex w-full min-w-0 flex-col items-center gap-xl px-lg pt-4xl text-center md:px-0 lg:items-start lg:pt-0 lg:text-start",
-          )}
-        >
-          <h1 id="hero-title" style={step(0)} className={cn("font-display text-display-1 text-balance", LOAD_REVEAL_ITEM)}>
-            {copy.h1.before}
-            {/* Punctuation right after the phrase stays on its line, never at the start of the next. */}
-            <span className="whitespace-nowrap">
-              <Selection>{copy.h1.shimmer}</Selection>
-              {glued}
-            </span>
-            {copy.h1.after.slice(glued.length)}
-          </h1>
-          <p style={step(1)} className={cn("max-w-xl text-lg text-text-secondary", LOAD_REVEAL_ITEM)}>
-            {copy.subhead}
-          </p>
-          <div style={step(2)} className={cn("flex flex-wrap justify-center gap-md lg:justify-start", LOAD_REVEAL_ITEM)}>
-            <Button asChild size="lg" variant="glossy">
-              <Link href={localePath(lang, "/docs/installation")} data-pro-motion="magnetic">
-                {copy.primary}
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href={localePath(lang, "/components")} data-pro-motion="magnetic">
-                {copy.secondary}
-              </Link>
-            </Button>
-          </div>
-          {/* Plain text names under the actions (Joey, 2026-11-12): the agents `init` writes rules for. */}
           <div
-            data-slot="hero-works-with"
-            style={step(3)}
-            className={cn("flex flex-wrap items-center justify-center gap-x-lg gap-y-xs lg:justify-start", LOAD_REVEAL_ITEM)}
+            data-slot="hero-content"
+            className={cn(
+              "relative flex w-full min-w-0 flex-col items-center gap-xl px-lg pt-4xl text-center md:px-0 lg:items-start lg:pt-0 lg:text-start",
+            )}
           >
-            <span aria-hidden="true" className="text-xs text-text-tertiary">
-              {copy.worksWith.label}
-            </span>
-            <ul aria-label={copy.worksWith.label} className="flex flex-wrap justify-center gap-x-lg gap-y-xs lg:justify-start">
-              {copy.worksWith.agents.map((agent) => (
-                <li key={agent} className="text-sm font-medium text-text-secondary">
-                  {agent}
-                </li>
-              ))}
-            </ul>
+            <h1 id="hero-title" style={step(0)} className={cn("font-display text-display-1 text-balance", LOAD_REVEAL_ITEM)}>
+              {copy.h1.before}
+              {/* Punctuation right after the phrase stays on its line, never at the start of the next. */}
+              <span className="whitespace-nowrap">
+                <Selection>{copy.h1.shimmer}</Selection>
+                {glued}
+              </span>
+              {copy.h1.after.slice(glued.length)}
+            </h1>
+            <p style={step(1)} className={cn("max-w-xl text-lg text-text-secondary", LOAD_REVEAL_ITEM)}>
+              {copy.subhead}
+            </p>
+            <div style={step(2)} className={cn("flex flex-wrap justify-center gap-md lg:justify-start", LOAD_REVEAL_ITEM)}>
+              <Button asChild size="lg" variant="glossy">
+                <Link href={localePath(lang, "/docs/installation")} data-pro-motion="magnetic">
+                  {copy.primary}
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="secondary">
+                <Link href={localePath(lang, "/components")} data-pro-motion="magnetic">
+                  {copy.secondary}
+                </Link>
+              </Button>
+            </div>
+            {/* Plain text names under the actions (Joey, 2026-11-12): the agents `init` writes rules for. */}
+            <div
+              data-slot="hero-works-with"
+              style={step(3)}
+              className={cn("flex flex-wrap items-center justify-center gap-x-lg gap-y-xs lg:justify-start", LOAD_REVEAL_ITEM)}
+            >
+              <span aria-hidden="true" className="text-xs text-text-tertiary">
+                {copy.worksWith.label}
+              </span>
+              <ul aria-label={copy.worksWith.label} className="flex flex-wrap justify-center gap-x-lg gap-y-xs lg:justify-start">
+                {copy.worksWith.agents.map((agent) => (
+                  <li key={agent} className="text-sm font-medium text-text-secondary">
+                    {agent}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
-        </div>
-        <HeroStage lang={lang} copy={copy} />
+          <HeroStage lang={lang} copy={copy} />
         </div>
       </div>
     </section>

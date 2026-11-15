@@ -5,9 +5,10 @@ import { PIN_QUERY } from "./pin"
  * becoming the user's message, the agent's dots and reply, then the app frame and its six blocks. Every time is here,
  * in ms; `tokens` are motion tokens read from the page's CSS, so the sequence follows the theme's motion.
  *
- * Only transform and opacity ever change, so nothing reflows: every element's final box is laid out from the first
- * paint and hidden by CSS (`[data-hero-seq="pending"]` in globals.css). Text streams by revealing pre-rendered spans,
- * so React never re-renders the hero for a character. The server HTML is the end state; the script plays once.
+ * Transform and opacity are all that change in the page's flow: every element's final box is laid out from the first
+ * paint and hidden by CSS (`[data-hero-seq="pending"]` in globals.css). The one exception is the agent's live bubble,
+ * which is absolute, contained (`contain: layout paint`) and sized from its words. Text streams by revealing spans, so
+ * React never re-renders the hero for a character. The server HTML is the end state; the script plays once.
  */
 export const TIMING = {
   /** After load, for the headline's own reveal to finish. */

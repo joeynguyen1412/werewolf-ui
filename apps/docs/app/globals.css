@@ -331,8 +331,8 @@ html.lenis body {
 
 /* The hero's scripted sequence (components/home/hero-sequence.ts). The server HTML is the end state. While the script
    is going to play, this is the state it starts from: the composer shows, everything that arrives later is hidden. Only
-   with scripting and motion allowed; otherwise the end state shows at once. Hidden by opacity, never by display, so
-   every box is laid out from the first paint. */
+   with scripting and motion allowed; otherwise the end state shows at once. Parts in the page's flow are hidden by
+   opacity or visibility, never display, so every box is laid out from the first paint. */
 [data-seq="composer"] {
   visibility: hidden;
 }
