@@ -7,7 +7,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
 // Token bindings mirror components/slider.spec.json. A recessed rail: a 12px track in the soft gray fill with the accent
-// range over it, both with shadow-inset. The thumb is a raised knob (16px by 24px, bevel-raised) with one 2px grip line,
+// range over it, both with shadow-inset. The thumb is a raised knob (16px by 24px) with one 2px grip line,
 // centered on the track. Disabled turns the range and the grip to the disabled icon color through bg-current, since
 // a background class cannot take an icon token, and the knob lies flat.
 //
@@ -61,18 +61,18 @@ const rangeClassName = {
 // The thumb is a raised knob: 16px along the track and 24px across, centered on the track, with one 2px grip line.
 const sliderThumbClassName = [
   "group/thumb relative flex shrink-0 items-center justify-center rounded-inner outline-hidden",
-  "border border-border bg-background-raised bevel-raised shadow-low",
+  "border border-border bg-background-raised shadow-low",
   "data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-4",
   "data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-6",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "focus-visible:focus-ring",
-  "in-data-disabled:bg-background-disabled in-data-disabled:bg-none in-data-disabled:shadow-none in-data-disabled:inset-shadow-none",
+  "in-data-disabled:bg-background-disabled in-data-disabled:shadow-none",
 ].join(" ")
 
 const sliderGripClassName = [
-  "pointer-events-none rounded-full bg-current text-icon-secondary",
+  "pointer-events-none rounded-full bg-current text-text-tertiary",
   "transition-[color] duration-fast ease-standard motion-reduce:transition-none",
   "group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:w-0.5",
   "group-data-[orientation=vertical]/slider:h-0.5 group-data-[orientation=vertical]/slider:w-3",

@@ -37,13 +37,6 @@ describe("Toggle markup and styles", () => {
     expect(out).toContain("aspect-square px-0")
   })
 
-  test("outline is a raised key like Button secondary and lies flat when disabled", () => {
-    const outline = toggleVariants({ variant: "outline" }).split(/\s+/)
-    expect(outline).toEqual(expect.arrayContaining(["border-border", "bg-background-raised", "bevel-raised", "shadow-low", "disabled:bg-none", "disabled:shadow-none", "disabled:inset-shadow-none"]))
-    expect(outline).not.toContain("bg-background-surface")
-    expect(toggleVariants({ variant: "default" }).split(/\s+/)).not.toContain("shadow-low")
-  })
-
   test("selection uses the soft accent pair and disabled selection keeps disabled colors", () => {
     const classes = toggleVariants().split(/\s+/)
     expect(classes).toEqual(expect.arrayContaining([

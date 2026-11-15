@@ -2362,3 +2362,11 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Deferred, listed in the Platform support table: typing into the number (the web text field), the keys ArrowUp and ArrowDown, Home and End and Enter, `name` and `required` (they belong to a web form). An app that needs a typed number uses `WerewolfInput` next to its own buttons. The group keeps the root focus look from the spec, but nothing inside it takes keyboard focus except the buttons.
 - Differences from the web: the number has no fixed width (`w-12` has no token), so the box grows with the digits; the minus and plus tap areas are the element size, square, and the hit-area helper extends them to the minimum target.
 - Status is `stable` for both platforms. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it), and no device, VoiceOver or TalkBack check was made.
+
+## 2026-11-16: bevel paused, Slider grip lighter (Joey asked; pending review)
+
+- Paused for now: the bevel (`bevel-raised`) is off every component. Button `secondary`, Toggle `outline`, ToggleGroup `outline`, segmented Tabs, the Slider knob, the Switch thumb and the ResizablePanels handle are back to their style before the tactile PR (a plain raised fill with `shadow-low`; Toggle outline is the surface again, the ResizablePanels handle is the Tabler grip icon again).
+- Kept: `shadow-inset`, the Slider and Switch sizes, the field surface, the DatePicker and TimePicker `size`. Nothing in the tokens moved.
+- Lowest risk for the tokens: the `bevel-raised` utility and the two tokens `color-overlay-highlight-on-raised` and `color-overlay-shade-on-raised` stay in the build unused. Removing them would change the color token count from 136 to 134, the token hash snapshots, the generated native token files and the `cn` gloss group. Removing them is a later decision.
+- Native: the Toggle and ToggleGroup goldens are back to the ones before the tactile PR, since the raised outline came with the bevel.
+- Slider grip: the line inside the knob is `color-text-tertiary` at rest (it was `color-icon-secondary`, which read almost black on the light knob). It still turns accent on hover, focus and drag. There is no tertiary icon token, so the text token is used for this decorative line.

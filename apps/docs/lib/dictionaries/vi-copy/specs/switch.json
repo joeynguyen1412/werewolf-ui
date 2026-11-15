@@ -18,7 +18,7 @@
   "slots": {},
   "anatomy": {
     "root": "Track: một rãnh lõm (shadow-inset), radius-full, viền border-strong (border-control khi hover, như Checkbox) trên nền xám nhạt; khi bật, accent phủ đến mép. Rộng bằng size-element-* và cao bằng một nửa cộng hai viền, nên theo cảm ứng. Chuột: md 32 x 18px, lg 36 x 20px, xl 44 x 24px; cảm ứng: md 36 x 20px, lg 44 x 24px, xl 48 x 26px.",
-    "thumb": "Thumb: núm nổi (background-raised, bevel-raised và shadow-low), vòng tròn cách mép trong một nửa spacing-xs (2px), chiều cao bên trong trừ spacing-xs: 12px (md), 14px (lg) hoặc 18px (xl) trên chuột. Lấy màu icon của track: secondary khi tắt, on-accent khi bật.",
+    "thumb": "Thumb: núm nổi (background-raised và shadow-low), vòng tròn cách mép trong một nửa spacing-xs (2px), chiều cao bên trong trừ spacing-xs: 12px (md), 14px (lg) hoặc 18px (xl) trên chuột. Lấy màu icon của track: secondary khi tắt, on-accent khi bật.",
     "hitArea": "::before trong suốt, căn giữa track, không bao giờ ngắn hơn size-target-min (24px trên chuột, 44px trên cảm ứng).",
     "row": "Khi có label: hàng chứa switch, rồi Label và description, gap-sm. Dùng chung với Checkbox và RadioGroup.",
     "label": "Khi có label: một Label sau switch, thẳng hàng với switch ở dòng đầu. 14px ở md, lg và xl.",

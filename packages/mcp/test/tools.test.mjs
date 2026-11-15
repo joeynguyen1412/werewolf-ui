@@ -68,7 +68,7 @@ test('five tools return core data inside one versioned envelope', async () => {
         { sourcePath: 'dist/tokens/web/tailwind.css', target: 'styles/werewolf.css' },
         { sourcePath: 'registry/werewolf/ui/button.tsx', target: 'components/ui/button.tsx' },
       ],
-      native: { status: { ios: 'stable', android: 'stable' }, deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'], bindings: ['gloss-highlight', 'gloss-shade'] }, dataVersion: core.dataVersion } }],
+      native: { status: { ios: 'stable', android: 'stable' }, deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'] }, dataVersion: core.dataVersion } }],
     ['generate_theme', { seed: {} }, await core.generateTheme({ seed: {} })],
     ['lint', { files }, await core.lint({ files, options: {} })],
   ]) {

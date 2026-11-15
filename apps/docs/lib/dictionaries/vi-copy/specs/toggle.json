@@ -3,7 +3,7 @@
   "card": "Một button có trạng thái bật hoặc tắt được giữ lại.",
   "description": "Button bật hoặc tắt một lựa chọn định dạng hoặc chế độ view. Trạng thái được chọn dùng nền accent mềm.",
   "props": {
-    "variant": "Trong suốt khi tắt, hoặc một phím nổi có viền trung tính cho outline, như Button secondary.",
+    "variant": "Trong suốt khi tắt, hoặc một surface có viền trung tính cho outline.",
     "size": "Chiều cao control, cỡ chữ và icon, cùng các bước với Button: sm 28px, md 32px (mặc định), lg 36px, xl 44px với chuột; trên cảm ứng md là 36px, lg 44px và xl 48px. Control nhỏ vẫn giữ vùng nhấn tối thiểu.",
     "disabled": "Chặn focus và lựa chọn, và dùng màu disabled.",
     "iconOnly": "Làm button vuông. Button chỉ có icon cần aria-label.",
@@ -16,7 +16,7 @@
   },
   "slots": {},
   "anatomy": {
-    "root": "Toggle button, trong suốt theo mặc định hoặc phím nổi có viền ở outline. Khi bật dùng cặp accent mềm.",
+    "root": "Toggle button, trong suốt theo mặc định hoặc surface có viền ở outline. Khi bật dùng cặp accent mềm.",
     "icon": "Icon trang trí tùy chọn, 16px ở sm, md và lg và 20px ở xl.",
     "hitArea": "Pseudo-element trong suốt kéo đích của button tới size-target-min."
   },
