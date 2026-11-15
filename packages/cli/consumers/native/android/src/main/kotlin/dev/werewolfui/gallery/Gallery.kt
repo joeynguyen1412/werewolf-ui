@@ -216,7 +216,6 @@ private fun BadgeGallery() {
 private fun SwitchGallery() {
     val theme = LocalWerewolf.current
     val sizes = listOf(
-        WerewolfSwitchSize.Sm,
         WerewolfSwitchSize.Md,
         WerewolfSwitchSize.Lg,
         WerewolfSwitchSize.Xl,

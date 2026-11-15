@@ -2,7 +2,6 @@
 import SwiftUI
 
 public enum WerewolfSwitchSize {
-    case sm
     case md
     case lg
     case xl
@@ -25,7 +24,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md
+        size: WerewolfSwitchSize = .lg
     ) {
         self.isOn = isOn
         self.checked = false
@@ -45,7 +44,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md,
+        size: WerewolfSwitchSize = .lg,
         description: AnyView? = nil
     ) {
         self.isOn = isOn
@@ -67,7 +66,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md
+        size: WerewolfSwitchSize = .lg
     ) {
         self.isOn = isOn
         self.checked = false
@@ -87,7 +86,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md
+        size: WerewolfSwitchSize = .lg
     ) {
         self.isOn = nil
         self.checked = checked
@@ -108,7 +107,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md,
+        size: WerewolfSwitchSize = .lg,
         description: AnyView? = nil
     ) {
         self.isOn = nil
@@ -131,7 +130,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md
+        size: WerewolfSwitchSize = .lg
     ) {
         self.isOn = nil
         self.checked = checked
@@ -150,7 +149,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md
+        size: WerewolfSwitchSize = .lg
     ) {
         self.isOn = nil
         self.checked = false
@@ -170,7 +169,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md,
+        size: WerewolfSwitchSize = .lg,
         description: AnyView? = nil
     ) {
         self.isOn = nil
@@ -191,7 +190,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md,
+        size: WerewolfSwitchSize = .lg,
         description: AnyView? = nil
     ) {
         self.isOn = nil
@@ -213,7 +212,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md
+        size: WerewolfSwitchSize = .lg
     ) {
         self.isOn = nil
         self.checked = false
@@ -234,7 +233,7 @@ public struct WerewolfSwitch: View {
         invalid: Bool = false,
         required: Bool = false,
         requiredText: AnyView? = nil,
-        size: WerewolfSwitchSize = .md
+        size: WerewolfSwitchSize = .lg
     ) {
         self.isOn = nil
         self.checked = false
@@ -344,11 +343,11 @@ private struct WerewolfSwitchRendering: View {
         }
         // werewolf:state=checked+pressed
         if checked && isPressed {
-            return t.colorGray
+            return t.colorBackgroundGray
         }
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return t.colorGray
+            return t.colorBackgroundGray
         }
         // werewolf:state=disabled
         if !isEnabled {
@@ -359,7 +358,7 @@ private struct WerewolfSwitchRendering: View {
             return t.colorAccent
         }
         // werewolf:state=default
-        return t.colorGray
+        return t.colorBackgroundGray
     }
 
     private var rootBorderColor: Color? {
@@ -399,9 +398,6 @@ private struct WerewolfSwitchRendering: View {
     private var rootHeight: CGFloat? {
         // werewolf:property=root.height
         switch size {
-        // werewolf:size=sm
-        case .sm:
-            return t.sizeElementSm / 2 + 2 * t.borderWidth
         // werewolf:size=md
         case .md:
             return t.sizeElementMd / 2 + 2 * t.borderWidth
@@ -493,9 +489,6 @@ private struct WerewolfSwitchRendering: View {
     private var rootWidth: CGFloat? {
         // werewolf:property=root.width
         switch size {
-        // werewolf:size=sm
-        case .sm:
-            return t.sizeElementSm
         // werewolf:size=md
         case .md:
             return t.sizeElementMd
@@ -521,9 +514,6 @@ private struct WerewolfSwitchRendering: View {
     private var thumbHeight: CGFloat? {
         // werewolf:property=thumb.height
         switch size {
-        // werewolf:size=sm
-        case .sm:
-            return t.sizeElementSm / 2 - t.spacingXs
         // werewolf:size=md
         case .md:
             return t.sizeElementMd / 2 - t.spacingXs
@@ -539,26 +529,6 @@ private struct WerewolfSwitchRendering: View {
     private var thumbOffsetInlineStart: CGFloat? {
         // werewolf:property=thumb.offset-inline-start
         switch size {
-        // werewolf:size=sm
-        case .sm:
-            // werewolf:state=checked+disabled
-            if checked && !isEnabled {
-                return t.spacingXs / 2
-            }
-            // werewolf:state=checked+pressed
-            if checked && isPressed {
-                return t.spacingXs / 2
-            }
-            // werewolf:state=checked+hover
-            if checked && isHovered {
-                return t.spacingXs / 2
-            }
-            // werewolf:state=checked
-            if checked {
-                return t.sizeElementSm / 2 - 2 * t.borderWidth + t.spacingXs / 2
-            }
-            // werewolf:state=default
-            return t.spacingXs / 2
         // werewolf:size=md
         case .md:
             // werewolf:state=checked+disabled
@@ -625,9 +595,6 @@ private struct WerewolfSwitchRendering: View {
     private var thumbWidth: CGFloat? {
         // werewolf:property=thumb.width
         switch size {
-        // werewolf:size=sm
-        case .sm:
-            return t.sizeElementSm / 2 - t.spacingXs
         // werewolf:size=md
         case .md:
             return t.sizeElementMd / 2 - t.spacingXs
@@ -642,20 +609,7 @@ private struct WerewolfSwitchRendering: View {
 
     private var labelFontSize: CGFloat? {
         // werewolf:property=label.font-size
-        switch size {
-        // werewolf:size=sm
-        case .sm:
-            return t.fontSizeXs
-        // werewolf:size=md
-        case .md:
-            return t.fontSizeSm
-        // werewolf:size=lg
-        case .lg:
-            return t.fontSizeSm
-        // werewolf:size=xl
-        case .xl:
-            return t.fontSizeSm
-        }
+        return t.fontSizeSm
     }
 
     private var descriptionColor: Color? {
@@ -670,20 +624,7 @@ private struct WerewolfSwitchRendering: View {
 
     private var descriptionFontSize: CGFloat? {
         // werewolf:property=description.font-size
-        switch size {
-        // werewolf:size=sm
-        case .sm:
-            return t.fontSizeXs
-        // werewolf:size=md
-        case .md:
-            return t.fontSizeSm
-        // werewolf:size=lg
-        case .lg:
-            return t.fontSizeSm
-        // werewolf:size=xl
-        case .xl:
-            return t.fontSizeSm
-        }
+        return t.fontSizeSm
     }
 
     private var rootShape: some InsettableShape {

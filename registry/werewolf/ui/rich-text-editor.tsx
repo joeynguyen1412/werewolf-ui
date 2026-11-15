@@ -26,6 +26,10 @@ import {
 } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+} from "@/registry/werewolf/lib/field-surface"
 import { useRovingFocus } from "@/registry/werewolf/lib/behaviors"
 import { Input, InputGroup, InputGroupButton } from "@/registry/werewolf/ui/input"
 import { Toggle, toggleVariants } from "@/registry/werewolf/ui/toggle"
@@ -36,10 +40,11 @@ import { Tooltip, TooltipGroup } from "@/registry/werewolf/ui/tooltip"
 // shows its focus on the box, since the editable area itself has no outline.
 const rootClassName = [
   "flex w-full min-w-0 flex-col",
-  "rounded-container border border-border-strong bg-background-raised shadow-low",
+  "rounded-container",
+  fieldSurfaceClassName,
   "font-sans text-input leading-(--body-leading) text-text-primary",
   "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-  "hover:border-border-control",
+  fieldHoverClassName,
   // data-focused is set while the editable text has focus, not while a toolbar button has it.
   "data-focused:border-focus-ring data-focused:ring-4 data-focused:ring-border",
   "data-invalid:border-border-danger",

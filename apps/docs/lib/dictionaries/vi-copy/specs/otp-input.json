@@ -11,7 +11,7 @@
     "onValueChange": "Được gọi với mã đã lọc trên mỗi lần đổi.",
     "onComplete": "Được gọi một lần mỗi khi mã đạt đủ độ dài trong lúc người dùng gõ, để việc xác minh có thể bắt đầu.",
     "size": "Kích thước ô, và khoảng cách quanh gạch ngang của field split. lg theo mặc định (44px trên cảm ứng), md trong form đặc, xl cho bước xác minh hero. Không có sm: một ô mã 28px quá nhỏ để đọc và chạm.",
-    "disabled": "Làm input disabled; các ô nhận nền và chữ disabled.",
+    "disabled": "Làm input disabled; các ô có viền nét đứt trên nền trong suốt, với chữ disabled, như mọi field khác.",
     "invalid": "Mọi ô nhận viền danger, input đặt aria-invalid.",
     "required": "Thuộc tính required chuẩn trên input.",
     "name": "Tên field của form, được form bao ngoài gửi đi."

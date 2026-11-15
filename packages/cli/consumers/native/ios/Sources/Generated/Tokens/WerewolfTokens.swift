@@ -130,6 +130,8 @@ public struct WerewolfTokens {
     public let colorOverlayShadeOnAccent: Color
     public let colorOverlayHighlightOnDanger: Color
     public let colorOverlayShadeOnDanger: Color
+    public let colorOverlayHighlightOnRaised: Color
+    public let colorOverlayShadeOnRaised: Color
     public let colorOverlayHighlightOnMaterial: Color
     public let colorGray: Color
     public let colorRed: Color
@@ -202,6 +204,7 @@ public struct WerewolfTokens {
     public let shadowLow: [WerewolfShadowLayer]
     public let shadowMed: [WerewolfShadowLayer]
     public let shadowHigh: [WerewolfShadowLayer]
+    public let shadowInset: [WerewolfShadowLayer]
     public let blurSm: CGFloat
     public let blurMd: CGFloat
     public let blurLg: CGFloat
@@ -360,6 +363,8 @@ public struct WerewolfTokens {
         colorOverlayShadeOnAccent = isDark ? WerewolfDark.colorOverlayShadeOnAccent : WerewolfLight.colorOverlayShadeOnAccent
         colorOverlayHighlightOnDanger = isDark ? WerewolfDark.colorOverlayHighlightOnDanger : WerewolfLight.colorOverlayHighlightOnDanger
         colorOverlayShadeOnDanger = isDark ? WerewolfDark.colorOverlayShadeOnDanger : WerewolfLight.colorOverlayShadeOnDanger
+        colorOverlayHighlightOnRaised = isDark ? WerewolfDark.colorOverlayHighlightOnRaised : WerewolfLight.colorOverlayHighlightOnRaised
+        colorOverlayShadeOnRaised = isDark ? WerewolfDark.colorOverlayShadeOnRaised : WerewolfLight.colorOverlayShadeOnRaised
         colorOverlayHighlightOnMaterial = isDark ? WerewolfDark.colorOverlayHighlightOnMaterial : WerewolfLight.colorOverlayHighlightOnMaterial
         colorGray = isDark ? WerewolfDark.colorGray : WerewolfLight.colorGray
         colorRed = isDark ? WerewolfDark.colorRed : WerewolfLight.colorRed
@@ -432,6 +437,7 @@ public struct WerewolfTokens {
         shadowLow = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.4), x: 0, y: 1, blur: 3, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0588), x: 0, y: 1, blur: 2, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.102), x: 0, y: 1, blur: 3, spread: 0, inset: false)]
         shadowMed = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.502), x: 0, y: 4, blur: 16, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0588), x: 0, y: 2, blur: 4, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.102), x: 0, y: 8, blur: 16, spread: 0, inset: false)]
         shadowHigh = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.6), x: 0, y: 16, blur: 40, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0784), x: 0, y: 4, blur: 8, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.1608), x: 0, y: 24, blur: 48, spread: 0, inset: false)]
+        shadowInset = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.702), x: 0, y: 1, blur: 3, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.2), x: 0, y: 1, blur: 2, spread: 0, inset: true)]
         blurSm = isDark ? WerewolfDark.blurSm : WerewolfLight.blurSm
         blurMd = isDark ? WerewolfDark.blurMd : WerewolfLight.blurMd
         blurLg = isDark ? WerewolfDark.blurLg : WerewolfLight.blurLg

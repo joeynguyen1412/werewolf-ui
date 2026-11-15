@@ -1,7 +1,7 @@
 {
   "name": "tabs",
   "card": "Chuyển giữa các panel tại chỗ. Variant: underline, segmented. Size: sm, md, lg. Tab hiện chữ, icon và chữ, hoặc chỉ icon. fullWidth chia đều chiều rộng.",
-  "description": "Chuyển giữa các panel nội dung liên quan tại chỗ. Hai kiểu: underline, một thanh dưới tab được chọn trên baseline xuyên hàng, và segmented, một đoạn nổi trong track sunken. Mỗi tab hiện chữ, icon và chữ, hoặc chỉ icon.",
+  "description": "Chuyển giữa các panel nội dung liên quan tại chỗ. Hai kiểu: underline, một thanh dưới tab được chọn trên baseline xuyên hàng, và segmented, một đoạn nổi có vát cạnh trong track sunken lõm. Mỗi tab hiện chữ, icon và chữ, hoặc chỉ icon.",
   "props": {
     "variant": "Đặt trên TabsList. underline: các phần của một trang hoặc một card. segmented: chuyển view của cùng nội dung trong chỗ nhỏ, chẳng hạn Lưới và Danh sách, hoặc một bộ lọc cạnh các control khác.",
     "size": "Đặt trên TabsList. Chiều cao list lấy từ size-element-*: sm 28px, md 32px (mặc định), lg 36px, xl 44px với chuột; trên cảm ứng md là 36px, lg 44px và xl 48px. Khớp Button hoặc Input bên cạnh; dùng lg hoặc xl cho các phần chính của một màn hình trên cảm ứng.",

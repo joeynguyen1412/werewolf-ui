@@ -35,7 +35,7 @@ const touch = {
 };
 const ladders = { mouse, touch };
 
-const SIZES = ['sm', 'md', 'lg', 'xl'];
+const SIZES = ['md', 'lg', 'xl'];
 
 const calcOf = (text, marker) => {
   const at = text.indexOf(marker);
@@ -113,9 +113,9 @@ for (const [name, tokens] of Object.entries(ladders)) {
   }
 }
 
-test('the touch ladder gives track heights 16, 20, 24 and 26 for sm, md, lg and xl', () => {
+test('the touch ladder gives track heights 20, 24 and 26 for md, lg and xl', () => {
   const heights = SIZES.map((size) => evaluate(spec.tokens.base.root.height.expr, { tokens: touch, props: { size } }));
-  assert.deepEqual(heights, [16, 20, 24, 26]);
+  assert.deepEqual(heights, [20, 24, 26]);
 });
 
 test('the thumb stays inside the track at every size on both ladders', () => {

@@ -4,6 +4,12 @@ import * as React from "react"
 import { IconClock } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldFocusClassName,
+  fieldDisabledClassName,
+} from "@/registry/werewolf/lib/field-surface"
 import { moveIndex } from "@/registry/werewolf/lib/behaviors"
 import {
   Popover,
@@ -12,16 +18,30 @@ import {
 } from "@/registry/werewolf/ui/popover"
 
 // Token bindings mirror components/time-picker.spec.json. The trigger matches DatePicker: a field that opens a popover.
-const timePickerTriggerClassName = [
-  "inline-flex w-96 max-w-full min-w-0 items-center justify-start gap-sm",
-  "h-element-md rounded-element border border-border-strong bg-background-raised shadow-low px-md",
+const timePickerTriggerBase = [
+  "relative inline-flex w-96 max-w-full min-w-0 items-center justify-start gap-sm",
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  "rounded-element",
+  fieldSurfaceClassName,
   "font-sans text-input text-text-primary",
   "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-  "outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
+  "outline-hidden",
+  fieldHoverClassName,
+  fieldFocusClassName,
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
-  "disabled:pointer-events-none disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+  fieldDisabledClassName,
+  "disabled:[&_svg]:text-icon-disabled",
   "aria-invalid:border-border-danger",
 ].join(" ")
+
+const timePickerTriggerClassNames = {
+  sm: cn(timePickerTriggerBase, "h-element-sm px-md"),
+  md: cn(timePickerTriggerBase, "h-element-md px-md"),
+  lg: cn(timePickerTriggerBase, "h-element-lg px-md"),
+  xl: cn(timePickerTriggerBase, "h-element-xl px-lg"),
+}
+
+type TimePickerSize = keyof typeof timePickerTriggerClassNames
 
 const optionClassName = [
   "flex h-element-sm w-full shrink-0 items-center justify-center rounded-item px-sm",
@@ -48,6 +68,7 @@ type TimePickerProps = Omit<
   placeholder?: string
   disabled?: boolean
   modal?: boolean
+  size?: TimePickerSize
   hourLabel?: string
   minuteLabel?: string
   name?: string
@@ -153,6 +174,7 @@ function TimePicker(timePickerProps: TimePickerProps) {
     placeholder = "Pick a time",
     disabled = false,
     modal,
+    size = "md",
     hourLabel = "Hours",
     minuteLabel = "Minutes",
     name,
@@ -215,11 +237,11 @@ function TimePicker(timePickerProps: TimePickerProps) {
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
             aria-describedby={describedBy}
-            className={cn(timePickerTriggerClassName, className)}
+            className={cn(timePickerTriggerClassNames[size], className)}
             {...props}
           >
             <IconClock
-              size={16}
+              size={size === "xl" ? 20 : 16}
               aria-hidden="true"
               data-slot="time-picker-icon"
             />
@@ -266,4 +288,4 @@ function TimePicker(timePickerProps: TimePickerProps) {
   )
 }
 
-export { TimePicker, timePickerTriggerClassName, type TimePickerProps }
+export { TimePicker, timePickerTriggerClassNames, type TimePickerSize, type TimePickerProps }

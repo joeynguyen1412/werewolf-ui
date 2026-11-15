@@ -647,9 +647,10 @@ const TEMPLATES: Record<string, Template> = {
     propDefaults: { placeholder: "" },
     build: (spec, v, lang) => {
       const copy = pickerCopy[lang].date
-      const { disabled, mode, numberOfMonths } = propAttrs(spec, v)
+      const { disabled, mode, numberOfMonths, size } = propAttrs(spec, v)
       return [el("DatePicker", {
         mode,
+        size,
         numberOfMonths: toNumber(numberOfMonths),
         placeholder: String(v.placeholder ?? "") || (v.mode === "range" ? copy.rangePlaceholder : copy.placeholder),
         disabled,
@@ -1255,11 +1256,13 @@ const TEMPLATES: Record<string, Template> = {
   },
   slider: {
     // A visible label names the thumb. defaultValue takes one number, or two separated by a comma for a range, which
-    // also names each thumb. value has no control here (see inactiveControls).
-    content: [],
+    // also names each thumb. value has no control here (see inactiveControls). marks switches on three labels, Lo, Mid
+    // and Hi, shared with the Marks example.
+    content: [toggle("marks", false)],
+    replaces: ["marks"],
     propDefaults: { defaultValue: "60" },
     build: (spec, v) => {
-      const { defaultValue, min, max, step, ...attrs } = propAttrs(spec, v, ["value"])
+      const { defaultValue, min, max, step, ...attrs } = propAttrs(spec, v, ["value", "marks"])
       const values = String(defaultValue ?? "")
         .split(",")
         .map((n) => n.trim())
@@ -1279,6 +1282,7 @@ const TEMPLATES: Record<string, Template> = {
             min: toNumber(min),
             max: toNumber(max),
             step: toNumber(step),
+            marks: v.marks === true ? { ref: "levelMarks" } : undefined,
             // A vertical slider fills the column under its label, not the column's whole height.
             className: vertical ? "flex-1" : undefined,
             ...attrs,

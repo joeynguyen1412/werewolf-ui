@@ -533,6 +533,16 @@
         "$value": "{_derived.overlay.shade-on-danger}",
         "$description": "Black layer at the bottom of a glossy color-danger fill, and its bottom inner edge. Text on it keeps 4.5:1; fully transparent when it can't. Only through the gloss-on-danger utility."
       },
+      "highlight-on-raised": {
+        "$type": "color",
+        "$value": "{_derived.overlay.highlight-on-raised}",
+        "$description": "Light layer at the top of a raised knob, thumb or key, and its top inner edge. Text on it keeps 4.5:1. Only through the bevel-raised utility."
+      },
+      "shade-on-raised": {
+        "$type": "color",
+        "$value": "{_derived.overlay.shade-on-raised}",
+        "$description": "Dark layer at the bottom of a raised knob, thumb or key, and its bottom inner edge. Text on it keeps 4.5:1. Only through the bevel-raised utility."
+      },
       "highlight-on-material": {
         "$type": "color",
         "$value": "{_derived.material.highlight}",
@@ -922,6 +932,10 @@
     "high": {
       "$type": "shadow",
       "$value": "{_derived.shadow.high}"
+    },
+    "inset": {
+      "$type": "shadow",
+      "$value": "{_derived.shadow.inset}"
     }
   },
   "blur": {

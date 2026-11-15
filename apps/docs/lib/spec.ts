@@ -319,6 +319,8 @@ const strip = (token: string, prefix: string) => {
   return token.slice(prefix.length)
 }
 
+const glossUtility = (solid: string) => (solid === "raised" ? "bevel-raised" : `gloss-on-${solid}`)
+
 /** The Tailwind class that applies `token` to `property`, without state, part or motion variants. */
 export function utilityFor(property: string, token: string): string {
   switch (property) {
@@ -341,10 +343,14 @@ export function utilityFor(property: string, token: string): string {
     case "overlay":
       return strip(token, "color-") // color-overlay-hover-on-accent -> overlay-hover-on-accent
     // One utility draws both gloss layers: color-overlay-highlight-on-accent and -shade-on-accent -> gloss-on-accent.
+    // The raised bevel is its own utility: color-overlay-highlight-on-raised and -shade-on-raised -> bevel-raised.
     case "gloss-highlight":
-      return `gloss-on-${strip(token, "color-overlay-highlight-on-")}`
+      return glossUtility(strip(token, "color-overlay-highlight-on-"))
     case "gloss-shade":
-      return `gloss-on-${strip(token, "color-overlay-shade-on-")}`
+      return glossUtility(strip(token, "color-overlay-shade-on-"))
+    // The recessed rail of a tactile control: shadow-inset already matches the Tailwind class name.
+    case "inset-shadow":
+      return token
     // A ring-1 edge drawn as a shadow (raised Button), or the ring-4 halo of a focused field.
     case "ring-color":
       return `ring-${strip(token, "color-")}`

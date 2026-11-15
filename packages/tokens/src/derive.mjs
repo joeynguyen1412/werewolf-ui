@@ -78,6 +78,9 @@ export function deriveColors(seed, mode) {
       // Gloss on the solids with a glossy Button: highlight-on-accent, shade-on-accent, highlight-on-danger, ...
       ...Object.fromEntries(GLOSSY_SOLIDS.flatMap((s) =>
         ['highlight', 'shade'].map((layer) => [`${layer}-on-${s}`, h(`overlay-${layer}-on-${s}`)]))),
+      // Bevel of a raised knob, thumb or key.
+      'highlight-on-raised': h('overlay-highlight-on-raised'),
+      'shade-on-raised': h('overlay-shade-on-raised'),
     },
   };
 }
@@ -178,10 +181,17 @@ export const SHADOW_EDGE = {
   light: [],
   dark: [{ inset: true, color: '#ffffff1a', offsetX: '0px', offsetY: '1px', blur: '0px', spread: '0px' }],
 };
+// A recessed rail or track (tactile controls): one inset layer, darker in dark where black on near-black barely shows.
+// Not a drop level, so it never receives SHADOW_EDGE.
+const inset = (alpha, y, blur) => ({ inset: true, color: `#000000${alpha}`, offsetX: '0px', offsetY: `${y}px`, blur: `${blur}px`, spread: '0px' });
+export const SHADOW_INSET = { light: [inset('33', 1, 2)], dark: [inset('b3', 1, 3)] };
 export function deriveShadows(mode) {
   if (mode !== 'dark' && mode !== 'light') throw new Error(`mode must be "dark" or "light", got "${mode}"`);
   const edge = SHADOW_EDGE[mode];
-  return Object.fromEntries(Object.entries(SHADOW_DROP[mode]).map(([level, d]) => [level, edge.length ? [d, ...edge] : d]));
+  return {
+    ...Object.fromEntries(Object.entries(SHADOW_DROP[mode]).map(([level, d]) => [level, edge.length ? [d, ...edge] : d])),
+    inset: SHADOW_INSET[mode],
+  };
 }
 
 export function derivedTokens(seed, mode) {

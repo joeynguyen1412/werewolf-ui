@@ -4,6 +4,12 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldHasInputFocusClassName,
+  fieldHasDisabledClassName,
+} from "@/registry/werewolf/lib/field-surface"
 import { inputInGroupClassName } from "@/registry/werewolf/ui/input"
 import { Token } from "@/registry/werewolf/ui/token"
 
@@ -14,11 +20,14 @@ import { Token } from "@/registry/werewolf/ui/token"
 const tokenizerCva = cva(
   [
     "flex w-full min-w-0 cursor-text flex-wrap items-center gap-xs py-xs ps-sm pe-md",
-    "rounded-container border border-border-strong bg-background-raised shadow-low font-sans text-input text-text-primary",
+    "rounded-container",
+    fieldSurfaceClassName,
+    "font-sans text-input text-text-primary",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-    "hover:border-border-control has-[input:focus-visible]:border-focus-ring has-[input:focus-visible]:ring-4 has-[input:focus-visible]:ring-border",
-    "has-disabled:pointer-events-none has-disabled:border-dashed has-disabled:border-border-strong has-disabled:bg-transparent has-disabled:shadow-none has-disabled:text-text-disabled",
+    fieldHoverClassName,
+    fieldHasInputFocusClassName,
+    fieldHasDisabledClassName,
     "has-aria-invalid:border-border-danger",
   ],
   {

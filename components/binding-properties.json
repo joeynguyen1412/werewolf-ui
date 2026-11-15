@@ -24,6 +24,7 @@
   "gloss-highlight": { "role": "gloss", "native": "deferred" },
   "gloss-shade": { "role": "gloss", "native": "deferred" },
   "height": { "role": "size" },
+  "inset-shadow": { "role": "elevation", "native": "deferred" },
   "line-height": { "role": "type" },
   "margin-bottom": { "role": "margin", "native": "skip" },
   "min-height": { "role": "minSize" },

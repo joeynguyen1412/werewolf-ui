@@ -1,9 +1,9 @@
 {
   "name": "switch",
-  "card": "Bật hoặc tắt một cài đặt ngay. Size: sm, md. label đặt tên phía sau switch, description là dòng thứ hai dưới tên.",
-  "description": "Bật hoặc tắt một cài đặt ngay, không có Save. Một track với thumb trượt đến đầu kia khi bật: viền control trên nền sunken khi tắt, accent khi bật. label đặt tên phía sau switch, và description là dòng thứ hai dưới tên.",
+  "card": "Bật hoặc tắt một cài đặt ngay. Size: md, lg, xl, mặc định lg. label đặt tên phía sau switch, description là dòng thứ hai dưới tên.",
+  "description": "Bật hoặc tắt một cài đặt ngay, không có Save. Một track với thumb trượt đến đầu kia khi bật: viền nhạt trên nền xám nhạt khi tắt, accent khi bật. label đặt tên phía sau switch, và description là dòng thứ hai dưới tên.",
   "props": {
-    "size": "Chiều rộng track lấy từ size-element-*, nên theo cảm ứng; label và description đổi cỡ theo (12, 13, 14px, và 14px ở xl). md cho trang cài đặt và panel prop; sm trong hàng dày và toolbar, chẳng hạn một table; lg và xl cạnh Input và Button cùng size.",
+    "size": "Chiều rộng track lấy từ size-element-*, nên theo cảm ứng; label và description là 14px ở mọi size. lg là mặc định, cho trang cài đặt và panel prop; md trong hàng dày và toolbar, chẳng hạn một table; xl cạnh Input và Button xl.",
     "label": "Tên nhìn thấy, phía sau switch. Nhấn vào label thì toggle switch. Đặt tên cài đặt, không đặt tên hành động: Thông báo email.",
     "description": "Dòng thứ hai dưới label: việc bật sẽ làm gì. Cần label.",
     "requiredText": "Ghi chú Required hiện khi có required và label, cho trang bằng ngôn ngữ khác.",
@@ -17,19 +17,19 @@
   },
   "slots": {},
   "anatomy": {
-    "root": "Track: radius-full, viền control trên nền sunken; khi bật, accent phủ đến mép. Rộng bằng size-element-* và cao bằng một nửa cộng hai viền, nên theo cảm ứng. Chuột: sm 28 x 16px, md 32 x 18px, lg 36 x 20px, xl 44 x 24px; cảm ứng: md 36 x 20px, lg 44 x 24px, xl 48 x 26px.",
-    "thumb": "Thumb: vòng tròn cách mép trong một nửa spacing-xs (2px), chiều cao bên trong trừ spacing-xs: 10px (sm), 12px (md), 14px (lg) hoặc 18px (xl) trên chuột. Lấy màu icon của track: secondary khi tắt, on-accent khi bật.",
+    "root": "Track: một rãnh lõm (shadow-inset), radius-full, viền border-strong (border-control khi hover, như Checkbox) trên nền xám nhạt; khi bật, accent phủ đến mép. Rộng bằng size-element-* và cao bằng một nửa cộng hai viền, nên theo cảm ứng. Chuột: md 32 x 18px, lg 36 x 20px, xl 44 x 24px; cảm ứng: md 36 x 20px, lg 44 x 24px, xl 48 x 26px.",
+    "thumb": "Thumb: núm nổi (background-raised, bevel-raised và shadow-low), vòng tròn cách mép trong một nửa spacing-xs (2px), chiều cao bên trong trừ spacing-xs: 12px (md), 14px (lg) hoặc 18px (xl) trên chuột. Lấy màu icon của track: secondary khi tắt, on-accent khi bật.",
     "hitArea": "::before trong suốt, căn giữa track, không bao giờ ngắn hơn size-target-min (24px trên chuột, 44px trên cảm ứng).",
     "row": "Khi có label: hàng chứa switch, rồi Label và description, gap-sm. Dùng chung với Checkbox và RadioGroup.",
-    "label": "Khi có label: một Label sau switch, thẳng hàng với switch ở dòng đầu. 12px ở sm, 14px ở md, lg và xl.",
+    "label": "Khi có label: một Label sau switch, thẳng hàng với switch ở dòng đầu. 14px ở md, lg và xl.",
     "description": "Khi có description: chữ secondary dưới label, gap-xs, cùng size với label."
   },
   "guidelines": {
     "do": [
       "Dùng cho cài đặt có hiệu lực ngay, và áp dụng thay đổi trong onCheckedChange.",
       "Đặt tên cài đặt trong label, và nói việc bật làm gì trong description.",
-      "Dùng sm trong hàng dày và toolbar, chẳng hạn một table, khi tên nằm ở cột khác (aria-label). Panel prop dùng md, để switch vẫn dễ nhấn trên điện thoại.",
-      "Khớp size của control xung quanh: md với Input md trên trang cài đặt, lg hoặc xl với Input và Button cùng size."
+      "Dùng md trong hàng dày và toolbar, chẳng hạn một table, khi tên nằm ở cột khác (aria-label). Panel prop giữ lg mặc định, để switch vẫn dễ nhấn trên điện thoại.",
+      "Khớp size của control xung quanh: lg với Input lg trên trang cài đặt, md trong hàng dày, xl với Input và Button xl."
     ],
     "dont": [
       "Đừng dùng trong form chờ Save; dùng Checkbox.",
@@ -54,7 +54,7 @@
       "Thay đổi có hiệu lực ngay. Lựa chọn chờ Save là Checkbox.",
       "Bật và tắt khác nhau bởi vị trí thumb lẫn nền, nên trạng thái không chỉ dựa vào màu.",
       "Thumb chỉ trượt khi người dùng cho phép motion; dưới prefers-reduced-motion thì nhảy.",
-      "Trên chuột, track cao 16px (sm), 18px (md), 20px (lg) hoặc 24px (xl), nhưng vùng nhấn không bao giờ nhỏ hơn size-target-min (24px trên chuột, 44px trên cảm ứng). Trên cảm ứng, md, lg và xl lớn theo size-element-md, -lg và -xl; sm giữ nguyên hình và dựa vào vùng nhấn.",
+      "Trên chuột, track cao 18px (md), 20px (lg) hoặc 24px (xl), nhưng vùng nhấn không bao giờ nhỏ hơn size-target-min (24px trên chuột, 44px trên cảm ứng). Trên cảm ứng, md, lg và xl lớn theo size-element-md, -lg và -xl.",
       "Ở trang phải sang trái, thumb bắt đầu bên phải và trượt sang trái khi bật."
     ]
   },
@@ -70,7 +70,7 @@
     },
     {
       "title": "Trong một hàng table",
-      "description": "sm, cho hàng dày và toolbar. Tên nằm ở cột khác, nên switch dùng aria-label."
+      "description": "md, size nhỏ nhất, cho hàng dày và toolbar. Tên nằm ở cột khác, nên switch dùng aria-label."
     },
     {
       "title": "Cạnh control lớn",

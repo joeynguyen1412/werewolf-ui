@@ -176,7 +176,10 @@ describe("Tabs markup", () => {
     expect(segmented.filter((c) => /^aria-selected:(after:)?bg-/.test(c))).toEqual(["aria-selected:after:bg-background-raised"])
     for (const classes of [underline, segmented]) expect(classes).toContain("in-data-indicator:after:hidden")
     expect(split(tabsIndicatorVariants({ variant: "underline" }))).toContain("bg-accent")
-    expect(split(tabsIndicatorVariants({ variant: "segmented" }))).toEqual(expect.arrayContaining(["bg-background-raised", "shadow-low"]))
+    expect(split(tabsIndicatorVariants({ variant: "segmented" }))).toEqual(expect.arrayContaining(["bg-background-raised", "bevel-raised", "shadow-low"]))
+    expect(segmented).toContain("aria-selected:after:bevel-raised")
+    expect(split(tabsListVariants({ variant: "segmented" }))).toContain("shadow-inset")
+    expect(split(tabsListVariants({ variant: "underline" }))).not.toContain("shadow-inset")
   })
 
   test("the indicator slides only when the user allows motion; panels fade in, and not under reduced motion", () => {

@@ -127,7 +127,7 @@ private struct WerewolfToggleGroupRendering<ItemsContent: View>: View {
 }
 
 public struct WerewolfToggleGroupItem: View {
-    @Environment(\.werewolfToggleGroup) private var group
+    @Environment(\.werewolfToggleGroup) private var selection
     private let value: String
     private let accessibilityLabel: String
     private let icon: AnyView?
@@ -175,12 +175,12 @@ public struct WerewolfToggleGroupItem: View {
     }
 
     private var checked: Bool {
-        group.value == value
+        selection.value == value
     }
 
     public var body: some View {
-        Toggle(isOn: Binding(get: { checked }, set: { _ in group.select(value) })) {
-            WerewolfToggleGroupItemRendering(accessibilityLabel: accessibilityLabel, icon: icon, iconOnly: iconOnly, label: label, selected: checked, size: group.size, variant: group.variant, onToggle: { group.select(value) })
+        Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(value) })) {
+            WerewolfToggleGroupItemRendering(accessibilityLabel: accessibilityLabel, icon: icon, iconOnly: iconOnly, label: label, selected: checked, size: selection.size, variant: selection.variant, onToggle: { selection.select(value) })
         }
         .toggleStyle(WerewolfToggleGroupItemToggleStyle())
         .accessibilityAddTraits(checked ? .isSelected : [])
@@ -201,8 +201,8 @@ private struct WerewolfToggleGroupItemRendering: View {
     let iconOnly: Bool
     let label: AnyView?
     let selected: Bool
-    let size: WerewolfToggleGroupItemSize
-    let variant: WerewolfToggleGroupItemVariant
+    let size: WerewolfToggleGroupSize
+    let variant: WerewolfToggleGroupVariant
     let onToggle: () -> Void
 
     var body: some View {
@@ -223,6 +223,7 @@ private struct WerewolfToggleGroupItemRendering: View {
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
+        .applying(rootBoxShadow) { $0.applyingShadows($1) }
         .werewolfPressScale(rootScale != nil)
         .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
         .onHover { isHovered = $0 }
@@ -271,7 +272,7 @@ private struct WerewolfToggleGroupItemRendering: View {
                 return t.colorAccentMuted
             }
             // werewolf:state=default
-            return t.colorBackgroundSurface
+            return t.colorBackgroundRaised
         }
     }
 
@@ -295,6 +296,18 @@ private struct WerewolfToggleGroupItemRendering: View {
     private var rootBorderWidth: CGFloat? {
         // werewolf:property=root.border-width
         return t.borderWidth
+    }
+
+    private var rootBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.box-shadow
+        switch variant {
+        // werewolf:variant=default
+        case .default:
+            return nil
+        // werewolf:variant=outline
+        case .outline:
+            return t.shadowLow
+        }
     }
 
     private var rootColor: Color? {
@@ -497,6 +510,12 @@ private extension View {
             transform(self, value)
         } else {
             self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        layers.filter { !$0.inset }.reduce(AnyView(self)) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 

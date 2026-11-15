@@ -13,26 +13,47 @@ import {
 } from "@/registry/werewolf/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldFocusClassName,
+  fieldDisabledClassName,
+} from "@/registry/werewolf/lib/field-surface"
 
 // Token bindings mirror components/date-picker.spec.json. A field-looking trigger that opens a Calendar in a Popover.
 // The trigger has the same field look as Input md: raised fill, light edge, input font size.
-const datePickerTriggerClassName = [
-  "inline-flex w-96 max-w-full min-w-0 items-center justify-start gap-sm",
-  "h-element-md rounded-element border border-border-strong bg-background-raised shadow-low px-md",
+const datePickerTriggerBase = [
+  "relative inline-flex w-96 max-w-full min-w-0 items-center justify-start gap-sm",
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  "rounded-element",
+  fieldSurfaceClassName,
   "font-sans text-input text-text-primary",
   "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-  "outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
+  "outline-hidden",
+  fieldHoverClassName,
+  fieldFocusClassName,
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
-  "disabled:pointer-events-none disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+  fieldDisabledClassName,
+  "disabled:[&_svg]:text-icon-disabled",
   // Invalid draws the danger border, like Input, and keeps it while focused.
   "aria-invalid:border-border-danger",
 ].join(" ")
+
+const datePickerTriggerClassNames = {
+  sm: cn(datePickerTriggerBase, "h-element-sm px-md"),
+  md: cn(datePickerTriggerBase, "h-element-md px-md"),
+  lg: cn(datePickerTriggerBase, "h-element-lg px-md"),
+  xl: cn(datePickerTriggerBase, "h-element-xl px-lg"),
+}
+
+type DatePickerSize = keyof typeof datePickerTriggerClassNames
 
 type DatePickerProps = CalendarSharedProps & {
   /** Text shown while nothing is picked. */
   placeholder?: string
   /** Whether the popover blocks interaction outside it. */
   modal?: boolean
+  size?: DatePickerSize
 } & (CalendarSingleValueProps | CalendarRangeValueProps) &
   Omit<React.ComponentProps<"button">, "value" | "defaultValue" | "disabled" | "children" | "type">
 
@@ -76,6 +97,7 @@ function DatePicker(datePickerProps: DatePickerProps) {
     rangeEndLabel,
     placeholder = "Pick a date",
     modal,
+    size = "md",
     className,
     "aria-label": ariaLabel,
     "aria-describedby": ariaDescribedBy,
@@ -129,10 +151,10 @@ function DatePicker(datePickerProps: DatePickerProps) {
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}
           aria-describedby={describedBy}
-          className={cn(datePickerTriggerClassName, className)}
+          className={cn(datePickerTriggerClassNames[size], className)}
           {...props}
         >
-          <IconCalendar size={16} aria-hidden="true" data-slot="date-picker-icon" />
+          <IconCalendar size={size === "xl" ? 20 : 16} aria-hidden="true" data-slot="date-picker-icon" />
           <span id={valueId} className={empty && disabled !== true ? "truncate text-text-secondary" : "truncate"}>
             {current && !empty ? formatValue(current, locale) : placeholder}
           </span>
@@ -174,4 +196,4 @@ function DatePicker(datePickerProps: DatePickerProps) {
   )
 }
 
-export { DatePicker, datePickerTriggerClassName, type DatePickerProps }
+export { DatePicker, datePickerTriggerClassNames, type DatePickerSize, type DatePickerProps }

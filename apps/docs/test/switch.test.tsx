@@ -15,16 +15,16 @@ import { Switch, switchThumbVariants, switchVariants } from "@/registry/werewolf
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const switchSpec = spec as ComponentSpec
-type Size = "sm" | "md" | "lg" | "xl"
+type Size = "md" | "lg" | "xl"
 const sizes = switchSpec.props.size.values as Size[]
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string, slot: string) => new Set(markup.match(new RegExp(`data-slot="${slot}"[^>]*class="([^"]*)"`))![1].split(" "))
 const classesOfTag = (markup: string, tag: string) => new Set(markup.match(new RegExp(`<${tag}[^>]*class="([^"]*)"`))![1].split(" "))
 
-// On mouse, then on touch, from the token values in DESIGN.md 9: size-element-sm|md|lg|xl, border-width 1px,
+// On mouse, then on touch, from the token values in DESIGN.md 9: size-element-md|lg|xl, border-width 1px,
 // spacing-xs 4px. Track width, track height, thumb, thumb offset when on.
-const MOUSE = { sm: 28, md: 32, lg: 36, xl: 44 }
-const TOUCH = { sm: 28, md: 36, lg: 44, xl: 48 }
+const MOUSE = { md: 32, lg: 36, xl: 44 }
+const TOUCH = { md: 36, lg: 44, xl: 48 }
 const geometry = (element: number) => {
   const border = 1
   const xs = 4
@@ -36,7 +36,7 @@ const geometry = (element: number) => {
 const evaluate = (cls: string, element: number) => {
   const expr = cls
     .match(/\[calc\((.*)\)\]$/)![1]
-    .replace(/var\(--size-element-(sm|md|lg|xl)\)/g, String(element))
+    .replace(/var\(--size-element-(md|lg|xl)\)/g, String(element))
     .replace(/var\(--border-width\)/g, "1")
     .replace(/var\(--spacing-xs\)/g, "4")
   expect(expr, cls).toMatch(/^[\d+\-*/. ()]+$/)
@@ -48,11 +48,11 @@ describe("Switch markup", () => {
     const out = html(<Switch aria-label="Dark mode" />)
     expect(out).toMatch(/^<button type="button" role="switch" aria-checked="false"/)
     expect(out).toContain('data-slot="switch-thumb"')
-    expect(out).toContain('data-size="md"')
+    expect(out).toContain('data-size="lg"')
   })
 
   test("label and description share the LabelRow: the label points at the switch, the description is linked", () => {
-    const out = html(<Switch label="Email notifications" description="When someone mentions you." />)
+    const out = html(<Switch size="md" label="Email notifications" description="When someone mentions you." />)
     const id = out.match(/role="switch"[^>]* id="([^"]+)"/)![1]
     const described = out.match(/role="switch"[^>]* aria-describedby="([^"]+)"/)![1]
     expect(out).toMatch(new RegExp(`^<div data-slot="label-row" class="${labelRowClassName}">`))
@@ -60,13 +60,13 @@ describe("Switch markup", () => {
     expect(out).toContain(`id="${described}" class="${labelDescriptionClassName}">When someone mentions you.</p>`)
   })
 
-  test("a raised thumb on a gray track, the accent when on; disabled, the thumb takes the track's icon-disabled color", () => {
+  test("a raised thumb on a soft gray track with a light edge that darkens on hover, the accent when on; disabled, the thumb takes the track's icon-disabled color", () => {
     const thumb = switchThumbVariants().split(" ")
-    for (const c of ["bg-background-raised", "shadow-low", "data-disabled:bg-current", "data-disabled:shadow-none"]) {
+    for (const c of ["bg-background-raised", "bevel-raised", "shadow-low", "data-disabled:bg-current", "data-disabled:bg-none", "data-disabled:shadow-none", "data-disabled:inset-shadow-none"]) {
       expect(thumb, c).toContain(c)
     }
     const track = switchVariants().split(" ")
-    for (const c of ["bg-gray", "aria-checked:bg-accent", "disabled:bg-background-disabled", "disabled:text-icon-disabled"]) {
+    for (const c of ["bg-background-gray", "border-border-strong", "hover:border-border-control", "aria-checked:border-transparent", "aria-checked:hover:border-transparent", "shadow-inset", "aria-checked:bg-accent", "disabled:bg-background-disabled", "disabled:text-icon-disabled"]) {
       expect(track, c).toContain(c)
     }
   })
@@ -104,15 +104,13 @@ describe("Switch markup", () => {
     }
   })
 
-  test("the sizes on mouse: sm 28 by 16 (thumb 10), md 32 by 18 (12), lg 36 by 20 (14), xl 44 by 24 (18)", () => {
-    expect(geometry(MOUSE.sm)).toMatchObject({ width: 28, height: 16, thumb: 10, on: 14 })
+  test("the sizes on mouse: md 32 by 18 (thumb 12), lg 36 by 20 (14), xl 44 by 24 (18)", () => {
     expect(geometry(MOUSE.md)).toMatchObject({ width: 32, height: 18, thumb: 12, on: 16 })
     expect(geometry(MOUSE.lg)).toMatchObject({ width: 36, height: 20, thumb: 14, on: 18 })
     expect(geometry(MOUSE.xl)).toMatchObject({ width: 44, height: 24, thumb: 18, on: 22 })
   })
 
-  test("the sizes on touch: sm keeps 28 by 16, md 36 by 20, lg 44 by 24, xl 48 by 26", () => {
-    expect(geometry(TOUCH.sm)).toMatchObject({ width: 28, height: 16, thumb: 10 })
+  test("the sizes on touch: md 36 by 20, lg 44 by 24, xl 48 by 26", () => {
     expect(geometry(TOUCH.md)).toMatchObject({ width: 36, height: 20, thumb: 14 })
     expect(geometry(TOUCH.lg)).toMatchObject({ width: 44, height: 24, thumb: 18 })
     expect(geometry(TOUCH.xl)).toMatchObject({ width: 48, height: 26, thumb: 20 })
@@ -147,7 +145,7 @@ describe("Switch markup", () => {
 
   test.each(sizes)("size=%s: the label and description step with the size (xl keeps lg's text); md matches Checkbox and RadioGroup", (size) => {
     const out = html(<Switch size={size} label="Email notifications" description="When someone mentions you." />)
-    const want = { sm: "text-xs", md: "text-sm", lg: "text-sm", xl: "text-sm" }[size]
+    const want = { md: "text-sm", lg: "text-sm", xl: "text-sm" }[size]
     for (const classes of [classesOf(out, "label-row"), classesOfTag(out, "label"), classesOf(out, "label-description")]) {
       expect(classes).toContain(want)
       for (const other of ["text-xs", "text-sm", "text-md"].filter((c) => c !== want)) expect(classes).not.toContain(other)
@@ -159,9 +157,9 @@ describe("Switch markup", () => {
     }
   })
 
-  test("no size is md", () => {
-    expect(html(<Switch aria-label="A" />)).toBe(html(<Switch size="md" aria-label="A" />))
-    expect(html(<Switch label="A" description="B" id="x" />)).toBe(html(<Switch size="md" label="A" description="B" id="x" />))
+  test("no size is lg", () => {
+    expect(html(<Switch aria-label="A" />)).toBe(html(<Switch size="lg" aria-label="A" />))
+    expect(html(<Switch label="A" description="B" id="x" />)).toBe(html(<Switch size="lg" label="A" description="B" id="x" />))
     expect(labelRowSizeClassName.md).toBe("")
   })
 
@@ -238,9 +236,9 @@ describe("Switch in the browser", () => {
 })
 
 describe("Switch matches components/switch.spec.json", () => {
-  test("the spec lists sm, md, lg and xl, md by default", () => {
-    expect(sizes).toEqual(["sm", "md", "lg", "xl"])
-    expect(switchSpec.props.size.default).toBe("md")
+  test("the spec lists md, lg and xl, lg by default: there is no smaller size", () => {
+    expect(sizes).toEqual(["md", "lg", "xl"])
+    expect(switchSpec.props.size.default).toBe("lg")
   })
 
   test.each(sizes)("size=%s applies every bound token", (size) => {

@@ -55,7 +55,6 @@ import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
 enum class WerewolfSwitchSize {
-    Sm,
     Md,
     Lg,
     Xl,
@@ -69,7 +68,7 @@ fun WerewolfSwitch(
     enabled: Boolean = true,
     invalid: Boolean = false,
     required: Boolean = false,
-    size: WerewolfSwitchSize = WerewolfSwitchSize.Md,
+    size: WerewolfSwitchSize = WerewolfSwitchSize.Lg,
     description: (@Composable () -> Unit)? = null,
     label: (@Composable () -> Unit)? = null,
     requiredText: (@Composable () -> Unit)? = null,
@@ -90,11 +89,11 @@ fun WerewolfSwitch(
         }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
-            return@run t.colorGray
+            return@run t.colorBackgroundGray
         }
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run t.colorGray
+            return@run t.colorBackgroundGray
         }
         // werewolf:state=disabled
         if (!enabled) {
@@ -105,7 +104,7 @@ fun WerewolfSwitch(
             return@run t.colorAccent
         }
         // werewolf:state=default
-        t.colorGray
+        t.colorBackgroundGray
     }
     // werewolf:property=root.border-color
     val rootBorderColor: Color? = run {
@@ -135,8 +134,6 @@ fun WerewolfSwitch(
     }
     // werewolf:property=root.height
     val rootHeight: Dp = when (size) {
-        // werewolf:size=sm
-        WerewolfSwitchSize.Sm -> t.sizeElementSm / 2 + 2 * t.borderWidth
         // werewolf:size=md
         WerewolfSwitchSize.Md -> t.sizeElementMd / 2 + 2 * t.borderWidth
         // werewolf:size=lg
@@ -211,8 +208,6 @@ fun WerewolfSwitch(
     val rootTransitionTimingFunction = t.easeStandard
     // werewolf:property=root.width
     val rootWidth: Dp = when (size) {
-        // werewolf:size=sm
-        WerewolfSwitchSize.Sm -> t.sizeElementSm
         // werewolf:size=md
         WerewolfSwitchSize.Md -> t.sizeElementMd
         // werewolf:size=lg
@@ -226,8 +221,6 @@ fun WerewolfSwitch(
     val thumbBoxShadow = t.shadowLow
     // werewolf:property=thumb.height
     val thumbHeight: Dp = when (size) {
-        // werewolf:size=sm
-        WerewolfSwitchSize.Sm -> t.sizeElementSm / 2 - t.spacingXs
         // werewolf:size=md
         WerewolfSwitchSize.Md -> t.sizeElementMd / 2 - t.spacingXs
         // werewolf:size=lg
@@ -237,27 +230,6 @@ fun WerewolfSwitch(
     }
     // werewolf:property=thumb.offset-inline-start
     val thumbOffsetInlineStart: Dp = when (size) {
-        // werewolf:size=sm
-        WerewolfSwitchSize.Sm -> run {
-            // werewolf:state=checked+disabled
-            if (checked && !enabled) {
-                return@run t.spacingXs / 2
-            }
-            // werewolf:state=checked+pressed
-            if (checked && pressed) {
-                return@run t.spacingXs / 2
-            }
-            // werewolf:state=checked+hover
-            if (checked && hovered) {
-                return@run t.spacingXs / 2
-            }
-            // werewolf:state=checked
-            if (checked) {
-                return@run t.sizeElementSm / 2 - 2 * t.borderWidth + t.spacingXs / 2
-            }
-            // werewolf:state=default
-            t.spacingXs / 2
-        }
         // werewolf:size=md
         WerewolfSwitchSize.Md -> run {
             // werewolf:state=checked+disabled
@@ -324,8 +296,6 @@ fun WerewolfSwitch(
     }
     // werewolf:property=thumb.width
     val thumbWidth: Dp = when (size) {
-        // werewolf:size=sm
-        WerewolfSwitchSize.Sm -> t.sizeElementSm / 2 - t.spacingXs
         // werewolf:size=md
         WerewolfSwitchSize.Md -> t.sizeElementMd / 2 - t.spacingXs
         // werewolf:size=lg
@@ -334,31 +304,13 @@ fun WerewolfSwitch(
         WerewolfSwitchSize.Xl -> t.sizeElementXl / 2 - t.spacingXs
     }
     // werewolf:property=label.font-size
-    val labelFontSize: TextUnit = when (size) {
-        // werewolf:size=sm
-        WerewolfSwitchSize.Sm -> t.fontSizeXs
-        // werewolf:size=md
-        WerewolfSwitchSize.Md -> t.fontSizeSm
-        // werewolf:size=lg
-        WerewolfSwitchSize.Lg -> t.fontSizeSm
-        // werewolf:size=xl
-        WerewolfSwitchSize.Xl -> t.fontSizeSm
-    }
+    val labelFontSize = t.fontSizeSm
     // werewolf:property=description.color
     val descriptionColor = t.colorTextSecondary
     // werewolf:property=description.font-family
     val descriptionFontFamily = t.fontFamilySans
     // werewolf:property=description.font-size
-    val descriptionFontSize: TextUnit = when (size) {
-        // werewolf:size=sm
-        WerewolfSwitchSize.Sm -> t.fontSizeXs
-        // werewolf:size=md
-        WerewolfSwitchSize.Md -> t.fontSizeSm
-        // werewolf:size=lg
-        WerewolfSwitchSize.Lg -> t.fontSizeSm
-        // werewolf:size=xl
-        WerewolfSwitchSize.Xl -> t.fontSizeSm
-    }
+    val descriptionFontSize = t.fontSizeSm
     val rootShape = CircleShape
     val thumbShape = CircleShape
     val animatedRootBackgroundColor by animateColorAsState(
@@ -464,7 +416,7 @@ fun WerewolfSwitch(
     enabled: Boolean = true,
     invalid: Boolean = false,
     required: Boolean = false,
-    size: WerewolfSwitchSize = WerewolfSwitchSize.Md,
+    size: WerewolfSwitchSize = WerewolfSwitchSize.Lg,
     description: (@Composable () -> Unit)? = null,
     label: (@Composable () -> Unit)? = null,
     requiredText: (@Composable () -> Unit)? = null,

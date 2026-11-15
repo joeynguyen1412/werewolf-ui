@@ -464,7 +464,7 @@ struct SwitchUsage: View {
             WerewolfSwitch(checked: enabled, onCheckedChange: { enabled = $0 }, label: Text("Weekly digest"), description: Text("A summary every Monday."))
             WerewolfSwitch(isOn: $enabled, label: Text("Dark mode"))
             WerewolfSwitch(defaultChecked: true, label: Text("Public workspace"))
-            WerewolfSwitch(size: .sm)
+            WerewolfSwitch(size: .md)
         }
     }
 }
@@ -764,7 +764,7 @@ struct ProgressUsage: View {
     var body: some View {
         VStack {
             WerewolfProgress(value: 40, label: AnyView(Text("Uploading report.pdf")), showValue: true)
-            WerewolfProgress(value: 3, max: 12, label: AnyView(Text("Importing files")))
+            WerewolfProgress(value: 3, label: AnyView(Text("Importing files")), max: 12, showValue: true)
             WerewolfProgress(label: AnyView(Text("Preparing your export")))
             WerewolfProgress(value: 72, showValue: true, size: .sm, variant: .circle)
             WerewolfProgress(value: 72, showValue: true, variant: .semicircle)

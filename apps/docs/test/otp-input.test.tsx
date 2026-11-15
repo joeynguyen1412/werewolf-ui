@@ -217,7 +217,7 @@ describe("OtpInput", () => {
     expect(otpSpec.props.size.values).not.toContain("sm")
   })
 
-  test("invalid sets aria-invalid and the danger border on every slot; disabled uses the disabled fill", () => {
+  test("invalid sets aria-invalid and the danger border on every slot; disabled follows the field language", () => {
     const plain = html(<OtpInput />)
     expect(plain).not.toContain('aria-invalid="true"')
     const invalid = mount(<OtpInput invalid />)
@@ -225,7 +225,9 @@ describe("OtpInput", () => {
     expect(invalid.container.querySelectorAll(".border-border-danger")).toHaveLength(6)
     const disabled = mount(<OtpInput disabled />)
     expect(inputOf(disabled.container).disabled).toBe(true)
-    expect(disabled.container.querySelectorAll(".bg-background-disabled")).toHaveLength(6)
+    expect(disabled.container.querySelectorAll(".bg-background-disabled")).toHaveLength(0)
+    expect(disabled.container.querySelectorAll(".border-dashed.border-border-strong.bg-transparent.text-text-disabled")).toHaveLength(6)
+    expect(disabled.container.querySelector('[data-slot="otp-input-group"]')?.classList.contains("shadow-none")).toBe(true)
   })
 
   test("controlled value drives the slots and typing reports through onValueChange", () => {

@@ -2,6 +2,11 @@
 
 import * as React from "react"
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldFocusClassName,
+} from "@/registry/werewolf/lib/field-surface"
 import { useListNavigation } from "@/registry/werewolf/lib/behaviors"
 import { comboboxEmptyClassName, comboboxItemClassName, comboboxListClassName } from "@/registry/werewolf/ui/combobox"
 import { selectLabelClassName, selectSeparatorClassName } from "@/registry/werewolf/ui/select"
@@ -10,8 +15,11 @@ import { Kbd } from "@/registry/werewolf/ui/kbd"
 
 const commandClassName = "flex w-full flex-col gap-sm rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xs font-sans text-text-primary"
 const commandInputClassName = [
-  "h-element-md w-full rounded-element border border-border-strong bg-background-raised shadow-low px-md text-input text-text-primary transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-  "placeholder:text-text-secondary outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
+  "h-element-md w-full rounded-element px-md text-input text-text-primary transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
+  fieldSurfaceClassName,
+  "placeholder:text-text-secondary outline-hidden",
+  fieldHoverClassName,
+  fieldFocusClassName,
 ].join(" ")
 const commandItemClassName = cn(comboboxItemClassName, "justify-start [&_svg]:shrink-0 [&_svg]:text-icon-primary data-disabled:[&_svg]:text-icon-disabled")
 const commandShortcutClassName = "ms-auto shrink-0"

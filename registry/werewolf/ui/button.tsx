@@ -34,7 +34,7 @@ const buttonVariants = cva(
         solid: "bg-accent shadow-low text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
         // A raised key: the raised fill and low shadow inside a border-border edge. A ring outside the border would leave
         // a 1px gap above the dark mode's lit top edge and read as a double line.
-        secondary: "border-border bg-background-raised shadow-low text-text-primary [&_svg]:text-icon-secondary hover:overlay-hover active:overlay-pressed",
+        secondary: "border-border bg-background-raised bevel-raised shadow-low text-text-primary [&_svg]:text-icon-secondary hover:overlay-hover active:overlay-pressed",
         // Agents guess this name first. Label and icon use the danger solid's own on-tokens
         // (4.53:1) and overlays, the only pairing allowed on color-danger.
         // A strong action that is not the main one: the muted accent fill with its own on-muted text.

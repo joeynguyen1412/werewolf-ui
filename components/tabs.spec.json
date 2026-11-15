@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "tabs",
   "title": "Tabs",
-  "description": "Switches between panels of related content in place. Two looks: underline, a bar under the selected tab on a baseline across the row, and segmented, a raised segment in a sunken track. Each tab shows text, an icon and text, or only an icon.",
+  "description": "Switches between panels of related content in place. Two looks: underline, a bar under the selected tab on a baseline across the row, and segmented, a bevelled raised segment in a recessed sunken track. Each tab shows text, an icon and text, or only an icon.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -183,7 +183,8 @@
             "border-color": "color-border",
             "border-radius": "radius-element",
             "padding": "spacing-2xs",
-            "gap": "spacing-2xs"
+            "gap": "spacing-2xs",
+            "inset-shadow": "shadow-inset"
           },
           "trigger": {
             "height": { "expr": "size-element-${size} - spacing-2xs * 2 - border-width * 2" }
@@ -195,7 +196,9 @@
             "background-color": "color-background-raised",
             "border-width": "border-width",
             "border-color": "color-border",
-            "box-shadow": "shadow-low"
+            "box-shadow": "shadow-low",
+            "gloss-highlight": "color-overlay-highlight-on-raised",
+            "gloss-shade": "color-overlay-shade-on-raised"
           }
         }
       },
@@ -326,7 +329,9 @@
               "background-color": "color-background-raised",
               "border-width": "border-width",
               "border-color": "color-border",
-              "box-shadow": "shadow-low"
+              "box-shadow": "shadow-low",
+              "gloss-highlight": "color-overlay-highlight-on-raised",
+              "gloss-shade": "color-overlay-shade-on-raised"
             }
           }
         }
@@ -378,7 +383,8 @@
     "deferred": {
       "props": ["iconOnly", "fullWidth", "pending", "pendingLabel", "orientation", "activationMode"],
       "parts": ["indicator", "content"],
-      "components": ["TabsContent"]
+      "components": ["TabsContent"],
+      "bindings": ["gloss-highlight", "gloss-shade", "inset-shadow"]
     },
     "a11y": {
       "ios": { "traits": [], "label": "label", "hint": null },

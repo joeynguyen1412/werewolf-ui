@@ -25,9 +25,10 @@
     ]
   },
   "anatomy": {
-    "root": "The trigger button: the same field look as Input md.",
-    "icon": "A decorative Tabler Calendar icon at the start, 16px, secondary.",
+    "root": "The trigger button: the same field look as Input, in the size you set.",
+    "icon": "A decorative Tabler Calendar icon at the start, 16px (20px in xl), secondary.",
     "label": "The picked date, formatted long; in range mode both ends in the medium format joined by an en dash (one date for a one-day range); or the placeholder in secondary text.",
+    "hitArea": "Transparent ::before centered on the trigger, never smaller than size-target-min (24px on mouse, 44px on touch), so sm, md and lg stay easy to tap.",
     "content": "The Popover that holds a Calendar."
   },
   "props": {
@@ -111,6 +112,17 @@
       "default": "Pick a date",
       "description": "Text shown in the trigger while no date is picked. It also names the dialog when there is no aria-label."
     },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "default": "md",
+      "description": "Trigger height from size-element-*, the same steps as Input and Select: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. Match the Input or Button next to it."
+    },
     "modal": {
       "type": "boolean",
       "default": false,
@@ -128,8 +140,6 @@
   "tokens": {
     "base": {
       "root": {
-        "height": "size-element-md",
-        "padding-inline": "spacing-md",
         "gap": "spacing-sm",
         "border-radius": "radius-element",
         "border-color": "color-border-strong",
@@ -143,6 +153,38 @@
       },
       "icon": {
         "color": "color-icon-secondary"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "root": {
+            "height": "size-element-sm",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "md": {
+          "root": {
+            "height": "size-element-md",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "lg": {
+          "root": {
+            "height": "size-element-lg",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "xl": {
+          "root": {
+            "height": "size-element-xl",
+            "padding-inline": "spacing-lg"
+          }
+        }
       }
     },
     "states": {
@@ -175,7 +217,7 @@
   },
   "guidelines": {
     "do": [
-      "Use DatePicker in forms, next to Input fields with the same md size.",
+      "Use DatePicker in forms, next to Input fields of the same size.",
       "Name it with a Label pointing at its id, and describe it with aria-describedby, like any field.",
       "Disable days that can never be picked, such as past days or closed days, over a minDate and maxDate."
     ],

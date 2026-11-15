@@ -38,8 +38,7 @@
     "panel": "One panel. It grows by its share and scrolls on its own when the content is larger.",
     "handle": "The 1px line between two panels, focusable and draggable.",
     "hitArea": "The transparent ::before across the line, size-target-min wide.",
-    "grip": "The optional small tile on the line that shows where to grab.",
-    "icon": "The grip icon in the tile, 16px."
+    "grip": "The optional small knob on the line that shows where to grab: a raised, bevelled key (bevel-raised, shadow-low) with three 1px lines, turned to match the orientation."
   },
   "props": {
     "orientation": {
@@ -114,9 +113,10 @@
         "border-radius": "radius-inner",
         "border-width": "border-width",
         "border-color": "color-border",
-        "background-color": "color-background-raised"
-      },
-      "icon": {
+        "background-color": "color-background-raised",
+        "box-shadow": "shadow-low",
+        "gloss-highlight": "color-overlay-highlight-on-raised",
+        "gloss-shade": "color-overlay-shade-on-raised",
         "color": "color-icon-secondary"
       }
     },

@@ -330,7 +330,7 @@ function emitSelectItemView(writer, model, select) {
   const slots = structureNodeSlots(model);
   const environment = selectEnvironment(model);
   writer.block(`public struct ${model.typeName}: View {`, () => {
-    writer.line(`@Environment(\\.${environment}) private var group`);
+    writer.line(`@Environment(\\.${environment}) private var selection`);
     writer.line(`private let ${select.prop}: String`);
     for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
     writer.blank();
@@ -365,12 +365,12 @@ function emitSelectItemView(writer, model, select) {
       writer.line('}');
     });
     writer.blank();
-    writer.block('private var checked: Bool {', () => writer.line(`group.${select.prop} == ${select.prop}`));
+    writer.block('private var checked: Bool {', () => writer.line(`selection.${select.prop} == ${select.prop}`));
     writer.blank();
     writer.block('public var body: some View {', () => {
-      const args = renderingMembers(model).map(member => inherited.has(member.name) ? `${member.name}: group.${member.name}` : member.name === model.toggleAtom ? `${member.name}: checked` : `${member.name}: ${member.name}`);
-      args.push(`onToggle: { group.select(${select.prop}) }`);
-      writer.line(`Toggle(isOn: Binding(get: { checked }, set: { _ in group.select(${select.prop}) })) {`);
+      const args = renderingMembers(model).map(member => inherited.has(member.name) ? `${member.name}: selection.${member.name}` : member.name === model.toggleAtom ? `${member.name}: checked` : `${member.name}: ${member.name}`);
+      args.push(`onToggle: { selection.select(${select.prop}) }`);
+      writer.line(`Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(${select.prop}) })) {`);
       writer.indent(() => writer.line(`${model.typeName}Rendering(${args.join(', ')})`));
       writer.line('}');
       writer.line(`.toggleStyle(${model.typeName}ToggleStyle())`);
@@ -711,7 +711,9 @@ function emitTree(writer, model, tree) {
 
 function enumTypeName(model, name) {
   if (name === 'keyboard') return 'WerewolfKeyboard';
-  return `${model.enumType ?? model.typeName}${pascal(name)}`;
+  const inherited = model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(name);
+  const owner = model.enumType ?? (inherited ? publicType(model.ir.selectBase) : model.typeName);
+  return `${owner}${pascal(name)}`;
 }
 
 function emitEnums(writer, model) {

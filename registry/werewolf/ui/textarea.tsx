@@ -4,6 +4,12 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/registry/werewolf/lib/utils";
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldFocusClassName,
+  fieldHasFocusClassName,
+} from "@/registry/werewolf/lib/field-surface";
 
 // Token bindings mirror components/textarea.spec.json. Input's field box over several lines: same fill, border,
 // text and states, with container corners so pill presets stay finite. One line plus padding matches the Input
@@ -11,11 +17,14 @@ import { cn } from "@/registry/werewolf/lib/utils";
 const textareaCva = cva(
   [
     "flex w-full min-w-0",
-    "rounded-container border border-border-strong bg-background-raised shadow-low",
+    "rounded-container",
+    fieldSurfaceClassName,
     "font-sans text-input leading-(--body-leading) text-text-primary",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-    "outline-hidden hover:border-border-control focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border",
+    "outline-hidden",
+    fieldHoverClassName,
+    fieldFocusClassName,
     "placeholder:text-text-secondary",
     // No pointer-events-none, unlike Input: a disabled textarea may hold more text than it shows, and must still scroll.
     "disabled:cursor-not-allowed disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:shadow-none disabled:text-text-disabled",
@@ -53,7 +62,8 @@ const textareaGroupCva = cva(
     "rounded-container border border-border-strong bg-background-raised shadow-low",
     "font-sans text-input leading-(--body-leading) text-text-primary",
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-    "hover:border-border-control has-focus-visible:border-focus-ring has-focus-visible:ring-4 has-focus-visible:ring-border",
+    fieldHoverClassName,
+    fieldHasFocusClassName,
     "has-disabled:cursor-not-allowed has-disabled:border-dashed has-disabled:border-border-strong has-disabled:bg-transparent has-disabled:shadow-none has-disabled:text-text-disabled",
     "has-aria-invalid:border-border-danger",
   ],

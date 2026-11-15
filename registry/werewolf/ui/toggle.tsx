@@ -15,7 +15,7 @@ const toggleVariants = cva(
     "motion-safe:active:scale-pressed outline-hidden focus-visible:focus-ring",
     "hover:overlay-hover active:overlay-pressed",
     "data-[state=on]:bg-accent-muted data-[state=on]:text-text-on-muted data-[state=on]:[&_svg]:text-icon-accent",
-    "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+    "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:bg-none disabled:shadow-none disabled:inset-shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
     // Selected styles are more specific than disabled alone, so selected disabled items bind the disabled pair too.
     "data-[state=on]:disabled:bg-background-disabled data-[state=on]:disabled:text-text-disabled data-[state=on]:disabled:[&_svg]:text-icon-disabled",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
@@ -24,7 +24,7 @@ const toggleVariants = cva(
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border-border bg-background-surface",
+        outline: "border-border bg-background-raised bevel-raised shadow-low",
       },
       // Same steps as Button: text 14px in sm, md and lg, 16px in xl; icons 16px up to lg, 20px in xl.
       size: {

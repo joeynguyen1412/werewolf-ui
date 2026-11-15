@@ -92,7 +92,7 @@
     "disabled": {
       "type": "boolean",
       "default": false,
-      "description": "Disables the input; the cells take the disabled fill and text."
+      "description": "Disables the input; the cells take a dashed edge on a transparent fill, with disabled text, like every other field."
     },
     "invalid": {
       "type": "boolean",
@@ -193,7 +193,7 @@
       },
       "disabled": {
         "slot": {
-          "background-color": "color-background-disabled",
+          "border-color": "color-border-strong",
           "color": "color-text-disabled"
         }
       },
