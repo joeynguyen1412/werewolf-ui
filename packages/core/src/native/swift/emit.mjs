@@ -602,7 +602,9 @@ function emitTree(writer, model, tree) {
 
 function enumTypeName(model, name) {
   if (name === 'keyboard') return 'WerewolfKeyboard';
-  return `${model.typeName}${pascal(name)}`;
+  const inherited = model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(name);
+  const owner = inherited ? publicType(model.ir.selectBase) : model.typeName;
+  return `${owner}${pascal(name)}`;
 }
 
 function emitEnums(writer, model) {

@@ -2019,7 +2019,7 @@ function value(part, property) {
 function caseLabel(model, axis, axisValue) {
   const prop = model.ir.props?.[axis];
   if (prop?.type === 'boolean') return axisValue === 'true' || axisValue === true ? 'true' : 'false';
-  return `${model.typeName}${pascal(axis)}.${kotlinEnumCase(String(axisValue))}`;
+  return `${enumTypeName(model, axis)}.${kotlinEnumCase(String(axisValue))}`;
 }
 
 function axisNames(model) {
@@ -2148,7 +2148,9 @@ function walkKinds(node, part, warnings) {
 
 function enumTypeName(model, prop) {
   if (prop === 'keyboard') return 'WerewolfKeyboard';
-  return `${model.typeName}${pascal(prop)}`;
+  const inherited = model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(prop);
+  const owner = inherited ? publicType(model.ir.selectBase) : model.typeName;
+  return `${owner}${pascal(prop)}`;
 }
 
 function kotlinParamType(type) {

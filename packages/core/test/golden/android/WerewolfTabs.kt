@@ -227,7 +227,7 @@ fun WerewolfTabsTrigger(
     // werewolf:property=mark.background-color
     val markBackgroundColor: Color? = when (variant) {
         // werewolf:variant=underline
-        WerewolfTabsTriggerVariant.Underline -> run {
+        WerewolfTabsVariant.Underline -> run {
             // werewolf:state=selected
             if (selected) {
                 return@run t.colorAccent
@@ -236,7 +236,7 @@ fun WerewolfTabsTrigger(
             null
         }
         // werewolf:variant=segmented
-        WerewolfTabsTriggerVariant.Segmented -> run {
+        WerewolfTabsVariant.Segmented -> run {
             // werewolf:state=selected
             if (selected) {
                 return@run t.colorBackgroundRaised
@@ -248,9 +248,9 @@ fun WerewolfTabsTrigger(
     // werewolf:property=mark.border-color
     val markBorderColor: Color? = when (variant) {
         // werewolf:variant=underline
-        WerewolfTabsTriggerVariant.Underline -> null
+        WerewolfTabsVariant.Underline -> null
         // werewolf:variant=segmented
-        WerewolfTabsTriggerVariant.Segmented -> run {
+        WerewolfTabsVariant.Segmented -> run {
             // werewolf:state=selected
             if (selected) {
                 return@run t.colorBorder
@@ -262,16 +262,16 @@ fun WerewolfTabsTrigger(
     // werewolf:property=mark.border-radius
     val markBorderRadius: Dp? = when (variant) {
         // werewolf:variant=underline
-        WerewolfTabsTriggerVariant.Underline -> null
+        WerewolfTabsVariant.Underline -> null
         // werewolf:variant=segmented
-        WerewolfTabsTriggerVariant.Segmented -> t.radiusElement - t.spacing2xs
+        WerewolfTabsVariant.Segmented -> t.radiusElement - t.spacing2xs
     }
     // werewolf:property=mark.border-width
     val markBorderWidth: Dp? = when (variant) {
         // werewolf:variant=underline
-        WerewolfTabsTriggerVariant.Underline -> null
+        WerewolfTabsVariant.Underline -> null
         // werewolf:variant=segmented
-        WerewolfTabsTriggerVariant.Segmented -> run {
+        WerewolfTabsVariant.Segmented -> run {
             // werewolf:state=selected
             if (selected) {
                 return@run t.borderWidth
@@ -283,9 +283,9 @@ fun WerewolfTabsTrigger(
     // werewolf:property=mark.box-shadow
     val markBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
         // werewolf:variant=underline
-        WerewolfTabsTriggerVariant.Underline -> null
+        WerewolfTabsVariant.Underline -> null
         // werewolf:variant=segmented
-        WerewolfTabsTriggerVariant.Segmented -> run {
+        WerewolfTabsVariant.Segmented -> run {
             // werewolf:state=selected
             if (selected) {
                 return@run t.shadowLow
@@ -297,21 +297,21 @@ fun WerewolfTabsTrigger(
     // werewolf:property=mark.height
     val markHeight: Dp? = when (variant) {
         // werewolf:variant=underline
-        WerewolfTabsTriggerVariant.Underline -> t.spacing2xs
+        WerewolfTabsVariant.Underline -> t.spacing2xs
         // werewolf:variant=segmented
-        WerewolfTabsTriggerVariant.Segmented -> null
+        WerewolfTabsVariant.Segmented -> null
     }
     // werewolf:property=trigger.border-radius
     val triggerBorderRadius: Dp? = when (variant) {
         // werewolf:variant=underline
-        WerewolfTabsTriggerVariant.Underline -> t.radiusElement
+        WerewolfTabsVariant.Underline -> t.radiusElement
         // werewolf:variant=segmented
-        WerewolfTabsTriggerVariant.Segmented -> null
+        WerewolfTabsVariant.Segmented -> null
     }
     // werewolf:property=trigger.color
     val triggerColor: Color = when (variant) {
         // werewolf:variant=underline
-        WerewolfTabsTriggerVariant.Underline -> run {
+        WerewolfTabsVariant.Underline -> run {
             // werewolf:state=disabled
             if (!isEnabled) {
                 return@run t.colorTextDisabled
@@ -324,7 +324,7 @@ fun WerewolfTabsTrigger(
             t.colorTextSecondary
         }
         // werewolf:variant=segmented
-        WerewolfTabsTriggerVariant.Segmented -> run {
+        WerewolfTabsVariant.Segmented -> run {
             // werewolf:state=disabled
             if (!isEnabled) {
                 return@run t.colorTextDisabled
@@ -346,56 +346,56 @@ fun WerewolfTabsTrigger(
     // werewolf:property=trigger.font-size
     val triggerFontSize: TextUnit = when (size) {
         // werewolf:size=sm
-        WerewolfTabsTriggerSize.Sm -> t.fontSizeSm
+        WerewolfTabsSize.Sm -> t.fontSizeSm
         // werewolf:size=md
-        WerewolfTabsTriggerSize.Md -> t.fontSizeSm
+        WerewolfTabsSize.Md -> t.fontSizeSm
         // werewolf:size=lg
-        WerewolfTabsTriggerSize.Lg -> t.fontSizeSm
+        WerewolfTabsSize.Lg -> t.fontSizeSm
         // werewolf:size=xl
-        WerewolfTabsTriggerSize.Xl -> t.fontSizeMd
+        WerewolfTabsSize.Xl -> t.fontSizeMd
     }
     // werewolf:property=trigger.font-weight
     val triggerFontWeight = t.fontWeightMedium
     // werewolf:property=trigger.gap
     val triggerGap: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfTabsTriggerSize.Sm -> t.spacingXs
+        WerewolfTabsSize.Sm -> t.spacingXs
         // werewolf:size=md
-        WerewolfTabsTriggerSize.Md -> t.spacingSm
+        WerewolfTabsSize.Md -> t.spacingSm
         // werewolf:size=lg
-        WerewolfTabsTriggerSize.Lg -> t.spacingSm
+        WerewolfTabsSize.Lg -> t.spacingSm
         // werewolf:size=xl
-        WerewolfTabsTriggerSize.Xl -> t.spacingSm
+        WerewolfTabsSize.Xl -> t.spacingSm
     }
     // werewolf:property=trigger.height
     val triggerHeight: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfTabsTriggerSize.Sm -> when (variant) {
+        WerewolfTabsSize.Sm -> when (variant) {
             // werewolf:variant=underline
-            WerewolfTabsTriggerVariant.Underline -> t.sizeElementSm - t.spacingXs - t.borderWidth
+            WerewolfTabsVariant.Underline -> t.sizeElementSm - t.spacingXs - t.borderWidth
             // werewolf:variant=segmented
-            WerewolfTabsTriggerVariant.Segmented -> t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
+            WerewolfTabsVariant.Segmented -> t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
         }
         // werewolf:size=md
-        WerewolfTabsTriggerSize.Md -> when (variant) {
+        WerewolfTabsSize.Md -> when (variant) {
             // werewolf:variant=underline
-            WerewolfTabsTriggerVariant.Underline -> t.sizeElementMd - t.spacingXs - t.borderWidth
+            WerewolfTabsVariant.Underline -> t.sizeElementMd - t.spacingXs - t.borderWidth
             // werewolf:variant=segmented
-            WerewolfTabsTriggerVariant.Segmented -> t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
+            WerewolfTabsVariant.Segmented -> t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
         }
         // werewolf:size=lg
-        WerewolfTabsTriggerSize.Lg -> when (variant) {
+        WerewolfTabsSize.Lg -> when (variant) {
             // werewolf:variant=underline
-            WerewolfTabsTriggerVariant.Underline -> t.sizeElementLg - t.spacingXs - t.borderWidth
+            WerewolfTabsVariant.Underline -> t.sizeElementLg - t.spacingXs - t.borderWidth
             // werewolf:variant=segmented
-            WerewolfTabsTriggerVariant.Segmented -> t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
+            WerewolfTabsVariant.Segmented -> t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
         }
         // werewolf:size=xl
-        WerewolfTabsTriggerSize.Xl -> when (variant) {
+        WerewolfTabsSize.Xl -> when (variant) {
             // werewolf:variant=underline
-            WerewolfTabsTriggerVariant.Underline -> t.sizeElementXl - t.spacingXs - t.borderWidth
+            WerewolfTabsVariant.Underline -> t.sizeElementXl - t.spacingXs - t.borderWidth
             // werewolf:variant=segmented
-            WerewolfTabsTriggerVariant.Segmented -> t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
+            WerewolfTabsVariant.Segmented -> t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
         }
     }
     // werewolf:property=trigger.outline-color
@@ -428,7 +428,7 @@ fun WerewolfTabsTrigger(
     // werewolf:property=trigger.overlay
     val triggerOverlay: Color? = when (variant) {
         // werewolf:variant=underline
-        WerewolfTabsTriggerVariant.Underline -> run {
+        WerewolfTabsVariant.Underline -> run {
             // werewolf:state=pressed
             if (pressed) {
                 return@run t.colorOverlayPressed
@@ -441,18 +441,18 @@ fun WerewolfTabsTrigger(
             null
         }
         // werewolf:variant=segmented
-        WerewolfTabsTriggerVariant.Segmented -> null
+        WerewolfTabsVariant.Segmented -> null
     }
     // werewolf:property=trigger.padding-inline
     val triggerPaddingInline: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfTabsTriggerSize.Sm -> t.spacingSm
+        WerewolfTabsSize.Sm -> t.spacingSm
         // werewolf:size=md
-        WerewolfTabsTriggerSize.Md -> t.spacingSm
+        WerewolfTabsSize.Md -> t.spacingSm
         // werewolf:size=lg
-        WerewolfTabsTriggerSize.Lg -> t.spacingMd
+        WerewolfTabsSize.Lg -> t.spacingMd
         // werewolf:size=xl
-        WerewolfTabsTriggerSize.Xl -> t.spacingLg
+        WerewolfTabsSize.Xl -> t.spacingLg
     }
     // werewolf:property=trigger.scale
     val triggerScale: Float? = run {
@@ -470,7 +470,7 @@ fun WerewolfTabsTrigger(
     // werewolf:property=icon.color
     val iconColor: Color = when (variant) {
         // werewolf:variant=underline
-        WerewolfTabsTriggerVariant.Underline -> run {
+        WerewolfTabsVariant.Underline -> run {
             // werewolf:state=disabled
             if (!isEnabled) {
                 return@run t.colorIconDisabled
@@ -483,7 +483,7 @@ fun WerewolfTabsTrigger(
             t.colorIconSecondary
         }
         // werewolf:variant=segmented
-        WerewolfTabsTriggerVariant.Segmented -> run {
+        WerewolfTabsVariant.Segmented -> run {
             // werewolf:state=disabled
             if (!isEnabled) {
                 return@run t.colorIconDisabled
@@ -503,24 +503,24 @@ fun WerewolfTabsTrigger(
     // werewolf:property=icon.height
     val iconHeight: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfTabsTriggerSize.Sm -> t.sizeIconMd
+        WerewolfTabsSize.Sm -> t.sizeIconMd
         // werewolf:size=md
-        WerewolfTabsTriggerSize.Md -> t.sizeIconMd
+        WerewolfTabsSize.Md -> t.sizeIconMd
         // werewolf:size=lg
-        WerewolfTabsTriggerSize.Lg -> t.sizeIconMd
+        WerewolfTabsSize.Lg -> t.sizeIconMd
         // werewolf:size=xl
-        WerewolfTabsTriggerSize.Xl -> t.sizeIconLg
+        WerewolfTabsSize.Xl -> t.sizeIconLg
     }
     // werewolf:property=icon.width
     val iconWidth: Dp = when (size) {
         // werewolf:size=sm
-        WerewolfTabsTriggerSize.Sm -> t.sizeIconMd
+        WerewolfTabsSize.Sm -> t.sizeIconMd
         // werewolf:size=md
-        WerewolfTabsTriggerSize.Md -> t.sizeIconMd
+        WerewolfTabsSize.Md -> t.sizeIconMd
         // werewolf:size=lg
-        WerewolfTabsTriggerSize.Lg -> t.sizeIconMd
+        WerewolfTabsSize.Lg -> t.sizeIconMd
         // werewolf:size=xl
-        WerewolfTabsTriggerSize.Xl -> t.sizeIconLg
+        WerewolfTabsSize.Xl -> t.sizeIconLg
     }
     val markShape = RoundedCornerShape(markBorderRadius ?: 0.dp)
     val triggerShape = RoundedCornerShape(triggerBorderRadius ?: 0.dp)

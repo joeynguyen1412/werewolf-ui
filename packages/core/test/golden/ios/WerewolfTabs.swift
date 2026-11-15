@@ -270,8 +270,8 @@ private struct WerewolfTabsTriggerRendering: View {
     private let motion = WerewolfMotion()
 
     let selected: Bool
-    let size: WerewolfTabsTriggerSize
-    let variant: WerewolfTabsTriggerVariant
+    let size: WerewolfTabsSize
+    let variant: WerewolfTabsVariant
     let icon: AnyView?
     let label: AnyView?
     let onToggle: () -> Void

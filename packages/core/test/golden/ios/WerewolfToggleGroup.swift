@@ -201,8 +201,8 @@ private struct WerewolfToggleGroupItemRendering: View {
     let iconOnly: Bool
     let label: AnyView?
     let selected: Bool
-    let size: WerewolfToggleGroupItemSize
-    let variant: WerewolfToggleGroupItemVariant
+    let size: WerewolfToggleGroupSize
+    let variant: WerewolfToggleGroupVariant
     let onToggle: () -> Void
 
     var body: some View {
