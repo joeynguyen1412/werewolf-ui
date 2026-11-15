@@ -2325,3 +2325,9 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 
 - The first column of the Components and Pro menus was `text-lg` (18px) on a `min-h-element-lg` row (2026-11-14). Joey asked for a smaller size that fits the items beside it. The folders are now `text-sm` (14px) and `min-h-element-md`, the same size as those items and as the folder title in the pane. The 20px icons stay. The Pro preview menu uses the same classes.
 
+
+## 2026-11-15: menu panels keep the safe area (Joey asked; pending review)
+
+- The Docs, Components and Pro panels are a fixed width (40rem and 52rem) centered on the bar. Below about 880px, and on a short landscape screen, that box crosses the viewport. Joey asked for a safe area on the submenu.
+- A panel's width is at most the viewport minus `spacing-md` and the larger of the left and right safe-area insets, taken on both sides, so a centered panel stays clear of a notch. The panel's own `spacing-xs` padding sits inside that limit. Below the header, the panel stops `spacing-md` above the bottom safe area and the rest scrolls.
+- Wide screens keep 40rem and 52rem. The Pro preview menu uses the same limits.

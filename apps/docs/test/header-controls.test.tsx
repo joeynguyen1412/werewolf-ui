@@ -190,6 +190,19 @@ describe("SiteHeader markup", () => {
     })
   })
 
+  test("the submenu stays inside the safe area", () => {
+    const out = header()
+    expect(out).toContain(
+      "max-w-[calc(100vw-2*(max(var(--spacing-safe-left),var(--spacing-safe-right))+var(--spacing-md)+var(--spacing-xs)))]",
+    )
+    expect(out).toContain(
+      "max-h-[calc(100dvh-var(--site-header-height,3.5rem)-var(--spacing-safe-bottom)-var(--spacing-md))]",
+    )
+    expect(out).toContain(
+      "max-w-[calc(100vw-2*(max(var(--spacing-safe-left),var(--spacing-safe-right))+var(--spacing-md)))]",
+    )
+  })
+
   test("Components lists every component of a group in its panel, not only the first few", () => {
     const out = header()
     expect(out).toContain('href="/components/button"')

@@ -75,6 +75,12 @@ const panelLinkClassName = [
   "aria-[current=page]:text-text-primary aria-[current=page]:font-medium",
 ].join(" ");
 
+// The panel is centered on the bar, so both sides use the larger safe inset or a notch still covers it.
+const submenuWidthClassName =
+  "max-w-[calc(100vw-2*(max(var(--spacing-safe-left),var(--spacing-safe-right))+var(--spacing-md)+var(--spacing-xs)))]";
+const submenuHeightClassName =
+  "max-h-[calc(100dvh-var(--site-header-height,3.5rem)-var(--spacing-safe-bottom)-var(--spacing-md))] overflow-y-auto overscroll-contain";
+
 // The pane beside a folder follows hover and focus.
 const railClassName = [
   "relative flex min-h-element-md items-center gap-md rounded-element px-md font-sans text-sm font-medium text-text-primary",
@@ -195,7 +201,7 @@ function RailPanel({
   };
 
   return (
-    <div className="flex w-[52rem] flex-col gap-xs">
+    <div className={cn("flex w-[52rem] flex-col gap-xs", submenuWidthClassName)}>
       <div className="flex min-h-72">
         <ul ref={rail} className="flex w-56 shrink-0 flex-col gap-2xs border-e border-border pe-xs">
           {rows.map((row, index) => (
@@ -408,6 +414,7 @@ export function MegaNav({
         data-open={open ? "" : undefined}
         className={cn(
           "absolute top-0 left-1/2 flex -translate-x-1/2 flex-col overflow-clip material-thick shadow-low",
+          "max-w-[calc(100vw-2*(max(var(--spacing-safe-left),var(--spacing-safe-right))+var(--spacing-md)))]",
           "box-content rounded-[calc(var(--radius-element)+var(--spacing-xs)+var(--border-width))]",
           "transition-[width,height,box-shadow] duration-medium ease-enter motion-reduce:transition-none",
           "data-open:shadow-high",
@@ -459,7 +466,7 @@ export function MegaNav({
           top={barSize.height}
           label={docs.label}
         >
-          <div className="grid w-[40rem] grid-cols-4 gap-md">
+          <div className={cn("grid w-[40rem] grid-cols-4 gap-md", submenuWidthClassName)}>
             {docs.groups.map((group) => (
               <div key={group.label} className="flex flex-col gap-xs">
                 <p className="px-sm text-xs font-medium text-text-tertiary">
@@ -612,6 +619,7 @@ function MegaPanel({
       data-active={active ? "" : undefined}
       className={cn(
         "absolute left-1/2 w-max -translate-x-1/2 p-xs",
+        submenuHeightClassName,
         "opacity-0 transition-[opacity,translate] duration-medium ease-enter motion-reduce:transition-none",
         "motion-safe:translate-y-[calc(var(--spacing-sm)*-1)]",
         "data-active:translate-y-0 data-active:opacity-100",
