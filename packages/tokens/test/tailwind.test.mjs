@@ -35,12 +35,13 @@ test('every color token is reachable through a utility; hover and pressed overla
   const unreachable = colors.filter((n) => !reachable.has(n)).sort();
   const layers = colors.filter((n) => /^color-overlay-(hover|pressed)/.test(n)).sort();
   const material = colors.filter((n) => /material/.test(n)).sort();
-  const gloss = colors.filter((n) => /^color-overlay-(highlight|shade)-on-/.test(n) && !material.includes(n)).sort();
+  const bevel = ['color-overlay-highlight-on-raised', 'color-overlay-shade-on-raised'];
+  const gloss = colors.filter((n) => /^color-overlay-(highlight|shade)-on-/.test(n) && !material.includes(n) && !bevel.includes(n)).sort();
   assert.equal(layers.length, 12); // generic hover and pressed, plus hover and pressed on accent, danger, success, warning, info
   assert.equal(gloss.length, 4); // highlight and shade on accent and danger
   assert.equal(material.length, 6); // four fills, the edge and the top highlight
   for (const n of material) assert.ok(/@utility material-thin \{[^}]*/.test(css) && css.includes(`var(--${n})`), `${n} unused by material-*`);
-  assert.deepEqual(unreachable, [...layers, ...gloss, ...material].sort());
+  assert.deepEqual(unreachable, [...layers, ...gloss, ...bevel, ...material].sort());
   assert.deepEqual(names.filter((n) => /^color-chart-\d+$/.test(n)), Array.from({ length: 8 }, (_, i) => `color-chart-${i + 1}`));
   const chart = Array.from({ length: 8 }, (_, i) => `chart-${i + 1}`);
   for (const ns of ['background-color', 'fill', 'stroke']) {
@@ -62,6 +63,13 @@ test('every color token is reachable through a utility; hover and pressed overla
   background-origin: border-box;
 }`), `missing @utility gloss-on-${s}`);
   }
+  assert.ok(!/gloss-on-raised/.test(css), 'the raised bevel must not make a gloss utility');
+  assert.ok(css.includes(`@utility bevel-raised {
+  --werewolf-gloss: linear-gradient(var(--color-overlay-highlight-on-raised), transparent 45%, var(--color-overlay-shade-on-raised));
+  --tw-inset-shadow: inset 0 var(--border-width) 0 var(--color-overlay-highlight-on-raised), inset 0 calc(var(--border-width) * -1) 0 var(--color-overlay-shade-on-raised);
+  --werewolf-shadow-edge: 0 0 #0000;
+  background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
+}`), 'missing @utility bevel-raised');
   // Not inherited: a child with an overlay must not pick up its glossy parent's sheen.
   assert.ok(css.includes('@property --werewolf-gloss {\n  syntax: "*";\n  inherits: false;\n}'), 'missing @property --werewolf-gloss');
   for (const t of reachable) assert.ok(names.includes(t), `namespace points at unknown token ${t}`);
@@ -244,6 +252,22 @@ test('material utilities: fill, blur and saturation, highlights, and every fallb
 test('no opacity-material tokens: the alpha is baked into the material colors', () => {
   assert.ok(!names.some((n) => n.startsWith('opacity-material')), 'opacity-material-* must not ship');
   assert.ok(!css.includes('--opacity-material'), 'opacity-material-* in tailwind.css');
+});
+
+test('shadow-inset is a recessed rail: its own variable per mode, no drop layer, no dark edge, and no drop-shadow utility', () => {
+  const darkBlock = blockOf(':root, [data-theme="dark"]');
+  const lightBlock = blockOf('[data-theme="light"]');
+  assert.ok(darkBlock.includes(`--werewolf-shadow-inset: ${dark['shadow-inset']};`), 'dark rail');
+  assert.ok(lightBlock.includes(`--werewolf-shadow-inset: ${light['shadow-inset']};`), 'light rail');
+  assert.ok(dark['shadow-inset'].startsWith('inset ') && !dark['shadow-inset'].includes(','), 'dark rail is one inset layer');
+  assert.ok(light['shadow-inset'].startsWith('inset ') && !light['shadow-inset'].includes(','), 'light rail is one inset layer');
+  assert.ok(!darkBlock.includes('--werewolf-shadow-inset: 0 0 #0000') && !/--werewolf-shadow-edge-default: inset 0px 1px 3px/.test(darkBlock), 'the rail is never the shared edge');
+  assert.ok(css.includes('@utility shadow-inset {\n  --tw-inset-shadow: var(--werewolf-shadow-inset);'), 'missing @utility shadow-inset');
+  const body = css.slice(css.indexOf('@utility shadow-inset {'), css.indexOf('}', css.indexOf('@utility shadow-inset {')));
+  assert.ok(!body.includes('--werewolf-shadow-edge'), 'shadow-inset takes no edge');
+  assert.ok(body.includes('var(--tw-ring-shadow'), 'shadow-inset sits with a ring or the focus gap');
+  assert.ok(!css.includes('@utility drop-shadow-inset'), 'an inset rail has no SVG drop shadow');
+  assert.ok(!css.includes('--werewolf-drop-shadow-inset'), 'an inset rail has no SVG drop shadow variable');
 });
 
 test('transition-control fades colors, shadow, press scale and the overlay, never the focus ring', () => {

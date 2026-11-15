@@ -17,7 +17,7 @@ How to read values in this file:
 3. **One seed, full theme.** Three choices (accent, gray tint, radius) generate every value for dark and light mode. Users theme by changing the seed, not by overriding tokens one by one.
 4. **Contrast is built in.** The generator checks every text and boundary pair and refuses to build a theme that fails. Accessibility is not a manual review step.
 5. **Neutral JSON is the source.** DTCG token files (and later component specs) drive web, iOS, Android, docs and the playground. No platform owns the truth.
-6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows. One exception (approved 2026-10-14): the glossy Button variants (5.6) may raise the one main action of a view with a sheen and a shadow. A second exception (2026-10-21): the docs homepage may show decorative effects loaded from the Pro zone, under the Pro effects rules, and the docs site footer may sit on the Pro aurora on every page; see docs/DECISIONS.md.
+6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows. One exception (approved 2026-10-14): the glossy Button variants (5.6) may raise the one main action of a view with a sheen and a shadow. A tactile exception (2026-11-15, pending review): knobs, thumbs, selected segments and neutral keys take a bevel, and their rails a recessed inner shadow (5.6, 7.1). A second exception (2026-10-21): the docs homepage may show decorative effects loaded from the Pro zone, under the Pro effects rules, and the docs site footer may sit on the Pro aurora on every page; see docs/DECISIONS.md.
 
 ## 2. Visual direction
 
@@ -151,7 +151,7 @@ Values (dark / light). Hue values do not depend on the accent (any seed gives th
 
 `color-text-on-<hue>` (text on the solid, used by the solid Avatar fallback) is white or `#0a0a0a`, whichever contrasts more: `#0a0a0a` for red, orange, yellow, green, teal, blue and pink; white for gray and purple. Lowest ratio 4.53 (red), tested >= 4.5 in both modes. There is no `color-icon-on-<hue>`.
 
-Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status tokens (5.3) add 16 names (4 statuses x 4 properties). The 8 on-status tokens (5.3) bring the total to 95; the solid overlays (5.6) and the disabled tokens (5.8) add 12 more, 107; the gloss layers (5.6) add 4, 111; the material colors (5.8) add 6, 117; chart series aliases add 8 and their soft background aliases add 8, 133. The chart marker border adds one, 134 in all.
+Total color tokens per mode: 26 core + 45 hue (9 hues x 5) = 71. Status tokens (5.3) add 16 names (4 statuses x 4 properties). The 8 on-status tokens (5.3) bring the total to 95; the solid overlays (5.6) and the disabled tokens (5.8) add 12 more, 107; the gloss layers (5.6) add 4, 111; the material colors (5.8) add 6, 117; chart series aliases add 8 and their soft background aliases add 8, 133. The chart marker border adds one, 134; the raised bevel (5.6) adds two, 136 in all.
 
 Do:
 - Badge or banner: `color-background-<hue>` + `color-text-<hue>`, plus `color-border-<hue>` if it needs an outline. This pair always reaches 4.5:1.
@@ -306,6 +306,15 @@ How they are generated (`glossLayers` in `theme.mjs`): the highlight is white an
 
 On web, one utility draws both layers: `gloss-on-accent` / `gloss-on-danger` paints the sheen as a background image and the edges as inset shadows that show through the element's `shadow-*` class. On web the solved layers are not drawn: the look is measured from a reference key, which has no sheen at the top and gets lighter, not darker, toward the bottom. It is fixed white, the same in every theme (`GLOSS_EDGE` in `tailwind.mjs`): a lift from 55% of the height to 0.14 at the bottom (about 0.05 under the label's lowest line), a 1px rim at 0.14, a 1px line at 0.28 along the top with a soft 1px fade inward, and a 1px line at 0.3 along the bottom with a glow (0.22) about 3px in, still below the label (tuned by Joey, 2026-10-31). The glossy variants have no border (`border-0`): inset shadows stop at the padding box, so a transparent border would leave an unlit 1px line outside the rim. The hover and pressed overlays paint over the sheen instead of replacing it. Don't use the gloss layers as fills on their own, and don't put gloss on anything but these two Button variants.
 
+**Bevel on raised keys.** Knobs, thumbs, selected segments and neutral keys (Button `secondary`, Toggle `outline`) get a lighter sibling of the gloss (Joey, 2026-11-15, pending review): `bevel-raised`. It sits on `color-background-raised`, never on a solid, and is drawn from two fixed layers per mode that are solved against the page text:
+
+| Token | Layer on | Dark | Light |
+| --- | --- | --- | --- |
+| `color-overlay-highlight-on-raised` | `color-background-raised` | `#ffffff0f` | `#ffffff` |
+| `color-overlay-shade-on-raised` | `color-background-raised` | `#00000033` | `#00000012` |
+
+The highlight is white at 6% in dark and fully opaque in light (raised is white there, so the face has nothing to lift off); the shade is black at 20% in dark and 7% in light. Kept light on purpose (Joey, 2026-11-15: the first values, 12% and 35%, read too glossy). `theme.mjs` (`BEVEL_RAISED`) checks that `color-text-primary` keeps 4.5:1 over both ends and that the top is at least OKLCH L 0.05 lighter than the bottom, the same delta check the gloss has. The utility paints a face gradient from the highlight, through transparent at 45%, to the shade, plus a 1px highlight line along the top and a 1px shade line along the bottom as inset shadows, and replaces the dark shadow edge (`--werewolf-shadow-edge`) like `gloss-on-*` does. Always pair it with `bg-background-raised` and a `shadow-*` class: the inset lines show through the element's box shadow. Hover and pressed overlays paint over the bevel. A disabled element lies flat: `bg-none`, `shadow-none` and `inset-shadow-none`. `gloss-on-<solid>` stays Button-only; `bevel-raised` is allowed only on knobs, thumbs, selected segments and neutral keys.
+
 Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and Compose (overlay composited on a fill) is **planned**, not built.
 
 ### 5.7 Charts
@@ -373,6 +382,8 @@ Elevation in dark comes from three things together, because a black shadow can b
 - **An edge.** Every dark level ends with the same layer, `inset 0px 1px 0px 0px #ffffff1a`: a 1px line of white at 10% along the inside of the top edge, as if lit from above. It is part of the token, so every component with a `shadow-*` class gets it with no change. It is inset, so it sits inside the layer's own border (or ring) and never draws a second outline beside it. Light has no edge: the border does that job there.
 
 Light uses two layers at every level: tight contact and soft spread. Dark values are unchanged.
+
+`shadow-inset` is not an elevation level: it is the recessed rail or track of a tactile control (Slider and Progress tracks, the Switch track, the segmented Tabs track). One inset layer, `inset 0px 1px 2px 0px #00000033` in light and `inset 0px 1px 3px 0px #000000b3` in dark (Joey, 2026-11-15, pending review; black on a near-black page needs more alpha). It never receives the dark edge, has no `drop-shadow-*` twin, and is never used on cards, fields or floating layers. The utility sets `--tw-inset-shadow`, so a ring or the focus gap on the same element still adds up.
 
 The `drop-shadow-low/med/high` utilities apply the same role's outer shadow layers to an SVG silhouette. They omit inset edges and derive their filters from the existing shadow tokens; they add no public shadow roles.
 
@@ -865,5 +876,6 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | 29 | Below md, an overlay changes frame by what it holds | Merged in #311. AlertDialog and a dialog that fits stay dialogs; one that scrolls becomes a bottom Sheet `lg` or `full`; a form with its own link is a page with a sticky `border-t` bar (9.9) |
 | 30 | Hide what a role can never use, explain what it can't use yet | Merged in #311. Hidden: never allowed. Disabled with a reason (helper text, Tooltip on a focusable wrapper): could be allowed. Read-only values are text (13) |
 | 31 | Cut text only where the slot has a fixed width | Merged in #311. `truncate` in table cells, list rows, Sidebar items and tabs, with a way to read it all; headings, body, errors and toasts wrap; numbers and dates through `Intl` in mono `tabular-nums` (13) |
+| 32 | Knobs, thumbs and keys are raised, their rails recessed | Pending review (Joey, 2026-11-15). A knob, thumb, selected segment or neutral key is `border border-border bg-background-raised bevel-raised shadow-low`, flat when disabled (`bg-none shadow-none inset-shadow-none`); its rail or track keeps its fill and adds `shadow-inset`. The active indicator (range, selected tick and label) is `color-accent`. The three grip lines are `bg-current` with `text-icon-secondary`, drawn inline. No uppercase or letter-spaced labels. Never `gloss-on-*` (Button only), never `shadow-inset` on a card, field or floating layer (5.6, 7.1) |
 
 Enforced by tests (planned, in the rules PR): no `font-bold`, no `tracking-*`, no `border` with `shadow-*` on the same element in `registry/`. Rule 19 is enforced now: `apps/docs/test/registry-classes.test.ts` fails on a raw opacity class or a color alpha in `registry/` and the docs site.

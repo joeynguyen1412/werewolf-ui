@@ -223,6 +223,13 @@ function glossLayers(fill, on, states) {
 }
 
 /**
+ * Bevel of a raised knob, thumb or key (bevel-raised): a white highlight at the top and a black shade at the bottom,
+ * fixed per mode and checked against the page text. Light has nothing to lift off a white raised fill, so its
+ * highlight is the fill itself; the shade carries the edge.
+ */
+export const BEVEL_RAISED = { light: { highlight: 1, shade: 0.07 }, dark: { highlight: 0.06, shade: 0.2 } };
+
+/**
  * Achromatic seeds: OKLCH chroma below this counts as grey. gray-tint chroma tops out at 0.02, so tinted
  * greys count too. An achromatic seed that fails 3:1 on a mode's page is inverted (see generateTheme).
  */
@@ -433,6 +440,9 @@ export function generateTheme(seedIn) {
       t[`overlay-shade-on-${s}`] = shade;
     }
 
+    t['overlay-highlight-on-raised'] = make(1, 0, 0, BEVEL_RAISED[mode].highlight);
+    t['overlay-shade-on-raised'] = make(0, 0, 0, BEVEL_RAISED[mode].shade);
+
     // deriveColors throws if any check fails, so a seed that breaks a rule cannot build
     check(mode, 'text-primary', t['text-primary'], 'background-surface', surface, 'wcag', 7);
     check(mode, 'text-secondary', t['text-secondary'], 'background-surface', surface, 'wcag', 4.5);
@@ -507,6 +517,14 @@ export function generateTheme(seedIn) {
       const value = ends.highlight.l - ends.shade.l;
       checks.push({ mode, token: `overlay-highlight-on-${s}`, on: `overlay-shade-on-${s}`, metric: 'delta-l', value: Math.round(value * 1000) / 1000, min: GLOSS_MIN_DELTA_L, pass: value >= GLOSS_MIN_DELTA_L });
     }
+    const bevelEnds = {};
+    for (const layer of ['highlight', 'shade']) {
+      const token = `overlay-${layer}-on-raised`;
+      bevelEnds[layer] = composite(t[token], t['background-raised']);
+      check(mode, 'text-primary', t['text-primary'], `background-raised + ${token}`, bevelEnds[layer], 'wcag', 4.5);
+    }
+    const bevelSpread = bevelEnds.highlight.l - bevelEnds.shade.l;
+    checks.push({ mode, token: 'overlay-highlight-on-raised', on: 'overlay-shade-on-raised', metric: 'delta-l', value: Math.round(bevelSpread * 1000) / 1000, min: GLOSS_MIN_DELTA_L, pass: bevelSpread >= GLOSS_MIN_DELTA_L });
     for (const [k, v] of Object.entries(t)) if (!displayable(v._c)) checks.push({ mode, token: k, metric: 'gamut', pass: false });
   }
 
