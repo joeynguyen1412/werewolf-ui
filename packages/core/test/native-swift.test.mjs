@@ -46,6 +46,7 @@ const avatarSpec = readJson('../../../components/avatar.spec.json');
 const toggleSpec = readJson('../../../components/toggle.spec.json');
 const tabsSpec = readJson('../../../components/tabs.spec.json');
 const toggleGroupSpec = readJson('../../../components/toggle-group.spec.json');
+const fieldSpec = readJson('../../../components/field.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -887,6 +888,34 @@ struct ToggleGroupUsage: View {
 
 test('toggle group: the spec examples compile against the generated ToggleGroup', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, toggleGroupSpec, TOGGLE_GROUP_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const FIELD_USAGE = `import SwiftUI
+
+struct FieldUsage: View {
+    @State private var email = ""
+
+    var body: some View {
+        VStack {
+            WerewolfField(description: AnyView(Text("We only use it for receipts."))) {
+                Text("Email")
+            } control: {
+                TextField("you@example.com", text: $email)
+            }
+            WerewolfField(error: AnyView(Text("Enter a valid email."))) {
+                Text("Email")
+            } control: {
+                TextField("you@example.com", text: $email)
+            }
+        }
+    }
+}
+`;
+
+test('field: the spec examples compile against the generated Field', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, fieldSpec, FIELD_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });
