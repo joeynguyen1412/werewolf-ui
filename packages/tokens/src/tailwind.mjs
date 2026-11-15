@@ -275,8 +275,8 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   // A raised knob, thumb or key: the solved highlight and shade as a face gradient and two inner edges, over the
   // element's own raised fill. The gradient sits in --werewolf-gloss so hover and pressed overlays still paint over it.
   const bevelRaised = `@utility bevel-raised {
-  --werewolf-gloss: linear-gradient(var(--color-overlay-highlight-on-raised), transparent 35%, transparent 65%, var(--color-overlay-shade-on-raised));
-  --tw-inset-shadow: inset 0 var(--border-width) 0 color-mix(in srgb, var(--color-overlay-highlight-on-raised) 50%, transparent), inset 0 calc(var(--border-width) * -1) 0 color-mix(in srgb, var(--color-overlay-shade-on-raised) 50%, transparent);
+  --werewolf-gloss: linear-gradient(var(--color-overlay-highlight-on-raised), transparent 25%, transparent 75%, var(--color-overlay-shade-on-raised));
+  --tw-inset-shadow: inset 0 var(--border-width) 0 color-mix(in srgb, var(--color-overlay-highlight-on-raised) 35%, transparent), inset 0 calc(var(--border-width) * -1) 0 color-mix(in srgb, var(--color-overlay-shade-on-raised) 35%, transparent);
   --werewolf-shadow-edge: ${NO_SHADOW};
   background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
 }`;
