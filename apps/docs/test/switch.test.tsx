@@ -62,11 +62,11 @@ describe("Switch markup", () => {
 
   test("a raised thumb on a gray track, the accent when on; disabled, the thumb takes the track's icon-disabled color", () => {
     const thumb = switchThumbVariants().split(" ")
-    for (const c of ["bg-background-raised", "shadow-low", "data-disabled:bg-current", "data-disabled:shadow-none"]) {
+    for (const c of ["bg-background-raised", "bevel-raised", "shadow-low", "data-disabled:bg-current", "data-disabled:bg-none", "data-disabled:shadow-none", "data-disabled:inset-shadow-none"]) {
       expect(thumb, c).toContain(c)
     }
     const track = switchVariants().split(" ")
-    for (const c of ["bg-gray", "aria-checked:bg-accent", "disabled:bg-background-disabled", "disabled:text-icon-disabled"]) {
+    for (const c of ["bg-gray", "shadow-inset", "aria-checked:bg-accent", "disabled:bg-background-disabled", "disabled:text-icon-disabled"]) {
       expect(track, c).toContain(c)
     }
   })
