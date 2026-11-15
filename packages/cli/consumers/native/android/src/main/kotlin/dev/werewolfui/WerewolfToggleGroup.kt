@@ -218,9 +218,9 @@ fun WerewolfToggleGroupItem(
     // werewolf:property=root.box-shadow
     val rootBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
         // werewolf:variant=default
-        WerewolfToggleGroupItemVariant.Default -> null
+        WerewolfToggleGroupVariant.Default -> null
         // werewolf:variant=outline
-        WerewolfToggleGroupItemVariant.Outline -> t.shadowLow
+        WerewolfToggleGroupVariant.Outline -> t.shadowLow
     }
     // werewolf:property=root.color
     val rootColor: Color = run {
