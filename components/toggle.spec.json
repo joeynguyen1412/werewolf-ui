@@ -140,7 +140,9 @@
           "root": {
             "background-color": "color-background-raised",
             "border-color": "color-border",
-            "box-shadow": "shadow-low"
+            "box-shadow": "shadow-low",
+            "gloss-highlight": "color-overlay-highlight-on-raised",
+            "gloss-shade": "color-overlay-shade-on-raised"
           }
         }
       },
@@ -281,6 +283,12 @@
     "status": {
       "ios": "stable",
       "android": "stable"
+    },
+    "deferred": {
+      "bindings": [
+        "gloss-highlight",
+        "gloss-shade"
+      ]
     },
     "a11y": {
       "ios": {

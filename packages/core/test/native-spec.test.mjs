@@ -161,7 +161,7 @@ test('every prop is generated or listed in native.deferred', () => {
   fails(notEnum, /deferred loading.*not an enum/);
 
   const unknownKey = spec('button');
-  unknownKey.native.deferred.bindings = ['made-up'];
+  unknownKey.native.deferred.bindings = [...(unknownKey.native.deferred.bindings ?? []), 'made-up'];
   fails(unknownKey, /unknown binding property made-up/);
 });
 

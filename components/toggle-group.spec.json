@@ -189,7 +189,9 @@
           "root": {
             "background-color": "color-background-raised",
             "border-color": "color-border",
-            "box-shadow": "shadow-low"
+            "box-shadow": "shadow-low",
+            "gloss-highlight": "color-overlay-highlight-on-raised",
+            "gloss-shade": "color-overlay-shade-on-raised"
           }
         }
       },
@@ -369,6 +371,10 @@
         "ArrowLeft, ArrowRight",
         "ArrowUp, ArrowDown",
         "Home, End"
+      ],
+      "bindings": [
+        "gloss-highlight",
+        "gloss-shade"
       ]
     },
     "a11y": {
