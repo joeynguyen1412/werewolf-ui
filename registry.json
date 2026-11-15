@@ -1639,9 +1639,6 @@
       "categories": [
         "Layout"
       ],
-      "dependencies": [
-        "@tabler/icons-react@^3.49.0"
-      ],
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/behaviors",
