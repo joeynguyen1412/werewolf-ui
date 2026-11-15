@@ -1,7 +1,7 @@
 {
   "name": "progress",
   "card": "Thanh, vòng tròn hoặc nửa vòng cho biết một việc đã xong bao nhiêu, vẽ như track 12px của Slider. Phần xám là track riêng, cách accent 4px. variant: bar, circle, semicircle. Không có value thì indeterminate. label đặt tên, showValue thêm phần trăm; không có label thì cần aria-label hoặc aria-labelledby.",
-  "description": "Thanh, vòng tròn hoặc nửa vòng cho biết một việc đã xong bao nhiêu khi biết được lượng: một lần tải lên, một lần nhập, dung lượng đã dùng. Mỗi dạng là track 12px giống Slider. Accent là phần đã xong. Phần xám là một track riêng, cách 4px, và không có chấm tròn ở cuối. Không có value thì cho thấy việc đang chạy mà không nói còn bao nhiêu. label đặt tên việc, và showValue thêm phần trăm.",
+  "description": "Thanh, vòng tròn hoặc nửa vòng cho biết một việc đã xong bao nhiêu khi biết được lượng: một lần tải lên, một lần nhập, dung lượng đã dùng. Mỗi dạng là track 12px giống Slider, và thanh là một rãnh lõm như nó. Accent là phần đã xong. Phần xám là một track riêng, cách 4px, và không có chấm tròn ở cuối. Không có value thì cho thấy việc đang chạy mà không nói còn bao nhiêu. label đặt tên việc, và showValue thêm phần trăm.",
   "props": {
     "variant": "bar là thanh. circle là vòng tròn đủ. semicircle là nửa trên, hở dọc đáy.",
     "value": "Phần đã xong, từ 0 đến max. Bỏ qua, hoặc truyền null, khi không biết lượng: đồng hồ indeterminate.",

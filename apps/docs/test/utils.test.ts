@@ -79,10 +79,12 @@ describe("cn declares every class the token build generates", () => {
   })
 
   test("gloss utilities match the solids that have highlight and shade tokens", () => {
-    const solids = names.flatMap((n) => (n === "color-overlay-highlight-on-material" ? [] : n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1] ?? []))
+    const solids = names.flatMap((n) => (n === "color-overlay-highlight-on-material" || n === "color-overlay-highlight-on-raised" ? [] : n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1] ?? []))
     expect(solids.length).toBeGreaterThan(0)
     for (const s of solids) expect(names).toContain(`color-overlay-shade-on-${s}`)
-    expect(new Set(werewolfClasses.classGroups.gloss)).toEqual(new Set(solids.map((s) => `gloss-on-${s}`)))
+    expect(names).toContain("color-overlay-highlight-on-raised")
+    expect(names).toContain("color-overlay-shade-on-raised")
+    expect(new Set(werewolfClasses.classGroups.gloss)).toEqual(new Set([...solids.map((s) => `gloss-on-${s}`), "bevel-raised"]))
   })
 })
 
@@ -122,6 +124,15 @@ describe("spacing, blur, scale, opacity and focus ring", () => {
     expect(cn("gloss-on-accent", "gloss-on-danger")).toBe("gloss-on-danger")
     expect(cn("bg-accent", "gloss-on-accent", "hover:overlay-hover-on-accent", "shadow-med")).toBe("bg-accent gloss-on-accent hover:overlay-hover-on-accent shadow-med")
     expect(cn("disabled:shadow-none", "disabled:inset-shadow-none", "disabled:bg-none")).toBe("disabled:shadow-none disabled:inset-shadow-none disabled:bg-none")
+  })
+
+  test("the raised bevel is one surface treatment, and shadow-inset merges with the other shadows", () => {
+    expect(cn("gloss-on-accent", "bevel-raised")).toBe("bevel-raised")
+    expect(cn("bevel-raised", "gloss-on-accent")).toBe("gloss-on-accent")
+    expect(cn("bg-background-raised", "bevel-raised", "shadow-low", "hover:overlay-hover")).toBe("bg-background-raised bevel-raised shadow-low hover:overlay-hover")
+    expect(cn("shadow-low", "shadow-inset")).toBe("shadow-inset")
+    expect(cn("shadow-inset", "shadow-low")).toBe("shadow-low")
+    expect(cn("disabled:bg-none", "bevel-raised")).toBe("disabled:bg-none bevel-raised")
   })
 })
 

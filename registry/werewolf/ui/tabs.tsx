@@ -28,7 +28,7 @@ const tabsListVariants = cva(tabsListBaseClassName, {
       ],
       // A sunken track; the selected tab is a raised segment inside it. w-fit: the track hugs its tabs. p-2xs and gap-2xs:
       // the segment keeps 22px of a 28px sm track for 14px text.
-      segmented: "inline-flex w-fit gap-2xs rounded-element border border-border bg-background-sunken p-2xs",
+      segmented: "inline-flex w-fit gap-2xs rounded-element border border-border bg-background-sunken p-2xs shadow-inset",
     },
     size: {
       sm: "h-element-sm",
@@ -89,7 +89,7 @@ const tabsTriggerVariants = cva(
         segmented: [
           "isolate rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] hover:text-text-primary hover:[&_svg]:text-icon-primary",
           "after:absolute after:inset-0 after:-z-1 after:rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]",
-          "aria-selected:after:border aria-selected:after:border-border aria-selected:after:bg-background-raised aria-selected:after:shadow-low in-data-indicator:after:hidden",
+          "aria-selected:after:border aria-selected:after:border-border aria-selected:after:bg-background-raised aria-selected:after:bevel-raised aria-selected:after:shadow-low in-data-indicator:after:hidden",
         ],
       },
       // Text and icons step like Button (14px text in sm, md and lg, 16px in xl; 16px icons up to lg, 20px in
@@ -135,7 +135,7 @@ const tabsIndicatorVariants = cva(
       variant: {
         // Over the list's 1px baseline: -bottom-px puts the bar's lower pixel on the border.
         underline: "-bottom-px h-0.5 bg-accent",
-        segmented: "top-0 rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] border border-border bg-background-raised shadow-low",
+        segmented: "top-0 rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] border border-border bg-background-raised bevel-raised shadow-low",
       },
     },
     defaultVariants: {

@@ -7,15 +7,24 @@ import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-react"
 import { Button } from "@/registry/werewolf/ui/button"
 import { inputTextDisabledClassName, inputTextVariants } from "@/registry/werewolf/ui/input"
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldHasFocusClassName,
+  fieldDataDisabledClassName,
+} from "@/registry/werewolf/lib/field-surface"
 
 // Token bindings mirror components/number-input.spec.json. The root owns the field box; the nested text input stays
 // transparent and lets the root show its focus, disabled, invalid and read-only states.
 const numberInputVariants = cva(
   [
-    "relative flex w-full min-w-0 items-center gap-xs border border-border-strong bg-background-raised shadow-low",
+    "relative flex w-full min-w-0 items-center gap-xs",
+    fieldSurfaceClassName,
     "rounded-element transition-control duration-fast ease-standard",
-    "hover:border-border-control has-focus-visible:border-focus-ring has-focus-visible:ring-4 has-focus-visible:ring-border",
-    "data-disabled:pointer-events-none data-disabled:border-dashed data-disabled:border-border-strong data-disabled:bg-transparent data-disabled:shadow-none data-disabled:text-text-disabled has-aria-invalid:border-border-danger",
+    fieldHoverClassName,
+    fieldHasFocusClassName,
+    fieldDataDisabledClassName,
+    "has-aria-invalid:border-border-danger",
     "data-read-only:bg-background-surface",
   ],
   {
@@ -530,8 +539,7 @@ function NumberInput({
       cursor: document.body.style.cursor,
       userSelect: document.body.style.userSelect,
     }
-    // The pointer leaves the handle on a long drag. Document listeners follow it because pointer capture
-    // throws in environments that do not implement it.
+    // The pointer leaves the handle on a long drag, so document listeners follow it: pointer capture is missing in some environments.
     const move = (pointer: PointerEvent) => {
       const bag = scrubBagRef.current
       if (!bag || pointer.pointerId !== bag.session.pointerId) return

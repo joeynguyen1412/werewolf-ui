@@ -7,13 +7,17 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "cn",
-      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens.",
+      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look.",
       "dependencies": [
         "cn@0.4.0"
       ],
       "files": [
         {
           "path": "registry/werewolf/lib/utils.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/field-surface.ts",
           "type": "registry:lib"
         }
       ]
@@ -270,7 +274,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "DatePicker",
-      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date or a range in a form (mode: single, range). The same value props as Calendar, plus placeholder and modal.",
+      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date or a range in a form (mode: single, range). The same value props as Calendar, plus placeholder and modal. Sizes: sm, md, lg, xl.",
       "categories": [
         "Forms"
       ],
@@ -295,11 +299,25 @@
       "name": "time-picker",
       "type": "registry:ui",
       "title": "TimePicker",
-      "description": "A field-looking trigger that opens hours and minutes, for picking a time of day. The value is a 24-hour HH:mm string.",
-      "categories": ["Forms"],
-      "dependencies": ["@tabler/icons-react@^3.49.0"],
-      "registryDependencies": ["@werewolf/utils", "@werewolf/behaviors", "@werewolf/tokens", "@werewolf/popover"],
-      "files": [{ "path": "registry/werewolf/ui/time-picker.tsx", "type": "registry:ui" }]
+      "description": "A field-looking trigger that opens hours and minutes, for picking a time of day. The value is a 24-hour HH:mm string. Sizes: sm, md, lg, xl.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/tokens",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/time-picker.tsx",
+          "type": "registry:ui"
+        }
+      ]
     },
     {
       "name": "card",
@@ -668,7 +686,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "Turns a setting on or off at once. Sizes: sm, md, lg, xl. label puts its name after it, description a second line under the name.",
+      "description": "Turns a setting on or off at once. Sizes: md, lg, xl, lg by default. label puts its name after it, description a second line under the name.",
       "categories": [
         "Forms"
       ],
@@ -1620,9 +1638,6 @@
       "description": "Panels side by side or stacked, with a line between them that the user drags or moves with the arrow keys. Sizes are percents, with limits per panel.",
       "categories": [
         "Layout"
-      ],
-      "dependencies": [
-        "@tabler/icons-react@^3.49.0"
       ],
       "registryDependencies": [
         "@werewolf/utils",

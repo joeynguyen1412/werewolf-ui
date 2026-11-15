@@ -24,7 +24,7 @@ export const GLOSS_EDGE = {
   fade: 'rgb(255 255 255 / 0.1)',
   glow: 'rgb(255 255 255 / 0.22)',
 };
-const glossSolid = (n) => n !== 'color-overlay-highlight-on-material' && n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1];
+const glossSolid = (n) => !['color-overlay-highlight-on-material', 'color-overlay-highlight-on-raised'].includes(n) && n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1];
 // The material (glass) colors are only drawn through the material-* utilities, which carry the blur, the highlights and
 // every fallback. A bare bg-background-material-thin would be see-through with no blur and no solid fallback.
 const isMaterial = (n) => /(^|-)material(-|$)/.test(n);
@@ -161,8 +161,11 @@ export function dropShadowFilter(value) {
 
 // Per mode: --werewolf-shadow-<level> (drop layers only) and --werewolf-shadow-edge-default (the edge every level
 // shares). Internal variables of the Tailwind output, not tokens.
+// shadow-inset is a recessed rail, not a drop level: it has no drop layer and never takes the edge, so it is written
+// on its own below.
+const isDropShadow = (n) => /^shadow-[a-z]+$/.test(n) && n !== 'shadow-inset';
 export function shadowLayers(tokens) {
-  const levels = Object.keys(tokens).filter((n) => /^shadow-[a-z]+$/.test(n));
+  const levels = Object.keys(tokens).filter(isDropShadow);
   const split = levels.map((n) => [n, splitShadow(tokens[n])]);
   const edges = new Set(split.map(([, s]) => s.edge));
   if (edges.size > 1) throw new Error(`shadow levels must share one edge, got ${[...edges].join(' | ')}`);
@@ -170,6 +173,7 @@ export function shadowLayers(tokens) {
     ...split.map(([n, s]) => `--werewolf-${n}: ${s.drop};`),
     ...levels.map(n => `--werewolf-drop-${n}: ${dropShadowFilter(tokens[n])};`),
     ...(levels.length ? [`--werewolf-shadow-edge-default: ${[...edges][0]};`] : []),
+    ...('shadow-inset' in tokens ? [`--werewolf-shadow-inset: ${tokens['shadow-inset']};`] : []),
   ];
 }
 
@@ -262,11 +266,25 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   // element: gloss sets it to nothing (the gloss draws its own edges), and so can any layer with its own edge
   // (material). Not inherited, so a menu inside such a layer keeps its edge. The fallbacks keep box-shadow valid when
   // no Tailwind shadow or ring utility has registered the --tw-* properties.
-  const shadowNames = names.filter((n) => /^shadow-[a-z]+$/.test(n));
+  const shadowNames = names.filter(isDropShadow);
   const shadowProperty = `@property --werewolf-shadow-edge {\n  syntax: "*";\n  inherits: false;\n}`;
   const shadow = (n) => `@utility ${n} {
   --tw-shadow: var(--werewolf-${n}), var(--werewolf-shadow-edge, var(--werewolf-shadow-edge-default));
   box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow);
+}`;
+  // A raised knob, thumb or key: the solved highlight and shade as a face gradient and two inner edges, over the
+  // element's own raised fill. The gradient sits in --werewolf-gloss so hover and pressed overlays still paint over it.
+  const bevelRaised = `@utility bevel-raised {
+  --werewolf-gloss: linear-gradient(var(--color-overlay-highlight-on-raised), transparent 25%, transparent 75%, var(--color-overlay-shade-on-raised));
+  --tw-inset-shadow: inset 0 var(--border-width) 0 color-mix(in srgb, var(--color-overlay-highlight-on-raised) 35%, transparent), inset 0 calc(var(--border-width) * -1) 0 color-mix(in srgb, var(--color-overlay-shade-on-raised) 35%, transparent);
+  --werewolf-shadow-edge: ${NO_SHADOW};
+  background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
+}`;
+  // A recessed rail: the inset layer rides on --tw-inset-shadow like gloss does, so a ring or focus gap on the same
+  // element still adds up. Never the dark edge: that is a raised element's light line.
+  const insetShadow = `@utility shadow-inset {
+  --tw-inset-shadow: var(--werewolf-shadow-inset);
+  box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow, ${NO_SHADOW});
 }`;
   // Not inherited, so a child with an overlay doesn't pick up its glossy parent's sheen.
   const glossProperty = `@property --werewolf-gloss {\n  syntax: "*";\n  inherits: false;\n}`;
@@ -370,10 +388,12 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
     shadowProperty,
     ...shadowNames.map(shadow),
     ...shadowNames.map(n => `@utility drop-${n} {\n  filter: var(--werewolf-drop-${n});\n}`),
+    ...(names.includes('shadow-inset') ? [insetShadow] : []),
     '',
     '/* Gloss: a lit-from-above sheen and inner edges on a solid (glossy Button). Pair with bg-<solid> and a shadow-* class. */',
     glossProperty,
     ...glossy.map(gloss),
+    ...(names.includes('color-overlay-highlight-on-raised') ? [bevelRaised] : []),
     '',
     ...(materials.length ? [
       '/* Glass, the material levels: material-thin (bars), material-thick (sheets, popovers, dialogs, menus), material-refract (fixed-size',

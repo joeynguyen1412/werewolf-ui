@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "slider",
   "title": "Slider",
-  "description": "Picks a number, or a range of two, by dragging a handle along a track: a volume, a price range, a zoom level. The track splits around each handle: the accent range before it, the soft gray rest after it, each ending in a small stop dot. variant steps draws a stop at each step and the thumb lands on those stops. The arrow keys move it one step. A tooltip over the handle shows the value while it is dragged or moved with the keyboard. showValue prints the value beside the track.",
+  "description": "Picks a number, or a range of two, by dragging a raised knob along a recessed rail: a volume, a price range, a zoom level. The accent range runs from the start to the knob over the soft gray track. variant steps draws a tick under the track at each step and the thumb lands on those ticks. marks puts a tick and a label under the track at each value you name. The arrow keys move it one step. A tooltip over the knob shows the value while it is dragged or moved with the keyboard. showValue prints the value beside the track.",
   "status": "draft",
   "element": "span",
   "a11y": {
@@ -33,18 +33,21 @@
       "Each thumb is a slider with aria-valuenow, aria-valuemin and aria-valuemax. The type requires aria-label or aria-labelledby on Slider, which every thumb takes; give each thumb of a range its own name with thumbLabels (Minimum price, Maximum price).",
       "The value tooltip shows while a thumb is dragged, and while it has keyboard focus; it is aria-hidden, since screen readers read aria-valuenow, or aria-valuetext when formatValue is set. showValue prints the same value beside the track, also aria-hidden.",
       "With formatValue, every thumb gets aria-valuetext, so a screen reader says \"$40\", not \"40\".",
-      "The handle is 4px wide, but its hit area is size-target-min (24px on mouse, 44px on touch), and a press anywhere on the slider moves the nearest handle there.",
-      "Disabled slides nowhere and turns the range, the handles and the stop dots to the disabled color."
+      "The knob is 16px wide and its hit area is at least size-target-min (24px on mouse, 44px on touch); a press anywhere on the slider moves the nearest knob there.",
+      "The grip lines, the ticks and the mark labels are aria-hidden decoration. A screen reader reads the value (aria-valuenow, or aria-valuetext with formatValue), so a label such as Mid is never the only way to know the value: pass formatValue when a label carries meaning.",
+      "Disabled slides nowhere and turns the range, the grip line and the ticks to the disabled color; the knob lies flat."
     ]
   },
   "anatomy": {
-    "root": "Slider: a row as wide as its parent (a column when vertical), 32px tall, that holds the track segments and the handles. It holds the two handle centers as --slider-start and --slider-end, and the gap beside a handle as --slider-gap (6px from the handle's center at rest, 8px while pressed).",
-    "track": "The rest of the track: a 12px segment in the soft gray fill from the last handle to the end (and, in a range, from the start to the first handle). Fully round at both ends, like the range, so the gray and the accent parts have the same shape.",
-    "range": "The range: a 12px segment in the accent fill from the start to the handle, or between the two handles of a range, stopping the same gap short of each handle. Fully round at both ends.",
-    "indicator": "The stop dot: a 4px accent dot spacing-xs from the track's end, inside the gray segment that reaches it, so it is clipped away as a handle gets close. A range also has one at the start. variant steps draws that dot at each step instead, centered on the track.",
-    "thumb": "A handle's box: 4px along the track and 32px across, centered on the track. The focus ring goes around it.",
-    "mark": "The handle: the thumb's ::after, a fully round accent bar. It grows to 36px on hover and thins to 2px while pressed, while the gap beside it opens to 8px, so the track parts around it.",
-    "hitArea": "Transparent ::before centered on each handle, never smaller than size-target-min.",
+    "root": "Slider: a row as wide as its parent (a column when vertical), 24px tall, that holds the track, the range, the ticks and the knobs. It holds the two knob centers as --slider-start and --slider-end. With marks it leaves room below (to the right when vertical) for the labels.",
+    "track": "The recessed rail: a 12px, fully round bar in the soft gray fill with shadow-inset, the full length of the slider.",
+    "range": "The accent fill over the track, from the start to the knob, or between the two knobs of a range. Fully round, with shadow-inset. It ends at the knob's center.",
+    "thumb": "A knob: a raised key 16px along the track and 24px across, centered on the track. Border-border, background-raised, bevel-raised and shadow-low. The focus ring goes around it, and it shrinks to scale-pressed while pressed.",
+    "gloss": "The bevel on the knob: bevel-raised, the lit face and two inner edges drawn from color-overlay-highlight-on-raised and color-overlay-shade-on-raised. Disabled drops it.",
+    "grip": "One 2px line, 12px long, in the middle of the knob, turned to match the orientation. Secondary icon color at rest; accent while the pointer is over the knob, while it has keyboard focus and while it is pressed. Decorative.",
+    "indicator": "A tick under the track (to the right when vertical): 1px by 6px, spacing-xs below the slider's bottom edge so the knob never covers it, one at each step with variant steps and at each mark. The tick at a current value is accent.",
+    "label": "The text of a mark: 14px secondary text under its tick, primary and medium while its value is the current one. Decorative: aria-hidden.",
+    "hitArea": "Transparent ::before centered on each knob, never smaller than size-target-min.",
     "value": "The value tooltip: Tooltip's surface (inverse fill, inverse 14px text, radius-element, shadow-med), 4px above a horizontal handle or to the right of a vertical one. It is drawn inside the handle, so a parent with overflow hidden clips it. showValue prints the value beside the track in 14px secondary text, under the track when the slider is vertical."
   },
   "props": {
@@ -78,12 +81,16 @@
       "type": "enum",
       "values": ["default", "steps"],
       "default": "default",
-      "description": "default is a smooth track with a stop dot at the far end. steps draws a stop at each step, and the thumb lands on those stops. With no step, the stops split the range into four even parts."
+      "description": "default is a smooth track. steps draws a tick under the track at each step, and the thumb lands on those ticks. With no step, the ticks split the range into four even parts."
+    },
+    "marks": {
+      "type": "string",
+      "description": "Optional { value: number; label: string }[]. A tick and a label under the track at each value (to the right when vertical), in either variant. The mark equal to the current value is emphasised. Labels are decoration for sighted users; screen readers read the value, so use formatValue when a label carries meaning. (The spec schema has no array type, so it is declared as string.)"
     },
     "step": {
       "type": "number",
       "default": 1,
-      "description": "How far one arrow key press moves the thumb. On variant steps this is also the distance between stops. More than 21 stops are not drawn."
+      "description": "How far one arrow key press moves the thumb. On variant steps this is also the distance between stops. More than 21 ticks are not drawn."
     },
     "orientation": {
       "type": "enum",
@@ -94,7 +101,7 @@
     "disabled": {
       "type": "boolean",
       "default": false,
-      "description": "Can't be focused or moved; the range, the handles and the stop dots turn to the disabled color."
+      "description": "Can't be focused or moved; the range, the grip and the ticks turn to the disabled color and the knob lies flat."
     },
     "name": {
       "type": "string",
@@ -123,27 +130,41 @@
       "track": {
         "border-radius": "radius-full",
         "background-color": "color-background-gray",
-        "transition-duration": "duration-medium",
-        "transition-timing-function": "ease-standard"
+        "inset-shadow": "shadow-inset"
       },
       "range": {
         "border-radius": "radius-full",
         "background-color": "color-accent",
+        "inset-shadow": "shadow-inset",
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-standard"
       },
-      "indicator": {
-        "border-radius": "radius-full",
-        "background-color": "color-accent"
-      },
       "thumb": {
-        "border-radius": "radius-full"
-      },
-      "mark": {
-        "border-radius": "radius-full",
-        "background-color": "color-accent",
+        "border-radius": "radius-inner",
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "box-shadow": "shadow-low",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
+      },
+      "gloss": {
+        "gloss-highlight": "color-overlay-highlight-on-raised",
+        "gloss-shade": "color-overlay-shade-on-raised"
+      },
+      "grip": {
+        "border-radius": "radius-full",
+        "color": "color-icon-secondary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "indicator": {
+        "color": "color-icon-secondary"
+      },
+      "label": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -176,6 +197,9 @@
           "color": "color-icon-disabled"
         },
         "thumb": {
+          "background-color": "color-background-disabled"
+        },
+        "grip": {
           "color": "color-icon-disabled"
         },
         "indicator": {
@@ -207,8 +231,13 @@
       "code": "<Slider\n  aria-label=\"Price\"\n  thumbLabels={[\"Minimum price\", \"Maximum price\"]}\n  defaultValue={[20, 80]}\n  step={5}\n  className=\"max-w-xs\"\n/>"
     },
     {
+      "title": "Marks",
+      "description": "marks names a tick and a label under the track at each value. The mark at the current value is emphasised.",
+      "code": "<div className=\"w-full max-w-xs\">\n  <Slider aria-label=\"Level\" defaultValue={[50]} variant=\"steps\" marks={levelMarks} />\n</div>"
+    },
+    {
       "title": "Fixed steps",
-      "description": "variant steps lands on even stops. showValue prints the value beside the track. The tooltip still shows while dragging.",
+      "description": "variant steps lands on even ticks. showValue prints the value beside the track. The tooltip still shows while dragging.",
       "code": "<Slider aria-label=\"Zoom\" defaultValue={[50]} variant=\"steps\" showValue className=\"max-w-xs\" />"
     },
     {

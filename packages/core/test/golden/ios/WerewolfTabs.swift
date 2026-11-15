@@ -232,7 +232,7 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
 }
 
 public struct WerewolfTabsTrigger: View {
-    @Environment(\.werewolfTabs) private var group
+    @Environment(\.werewolfTabs) private var selection
     private let value: String
     private let icon: AnyView?
     private let label: AnyView?
@@ -248,12 +248,12 @@ public struct WerewolfTabsTrigger: View {
     }
 
     private var checked: Bool {
-        group.value == value
+        selection.value == value
     }
 
     public var body: some View {
-        Toggle(isOn: Binding(get: { checked }, set: { _ in group.select(value) })) {
-            WerewolfTabsTriggerRendering(selected: checked, size: group.size, variant: group.variant, icon: icon, label: label, onToggle: { group.select(value) })
+        Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(value) })) {
+            WerewolfTabsTriggerRendering(selected: checked, size: selection.size, variant: selection.variant, icon: icon, label: label, onToggle: { selection.select(value) })
         }
         .toggleStyle(WerewolfTabsTriggerToggleStyle())
         .accessibilityAddTraits(checked ? .isSelected : [])

@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, expectTypeOf, test, vi } from 
 import spec from "../../../components/date-picker.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { type CalendarProps, type DateRange } from "@/registry/werewolf/ui/calendar"
-import { DatePicker, datePickerTriggerClassName, type DatePickerProps } from "@/registry/werewolf/ui/date-picker"
+import { DatePicker, datePickerTriggerClassNames, type DatePickerProps } from "@/registry/werewolf/ui/date-picker"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -247,7 +247,7 @@ describe("DatePicker in range mode", () => {
 
 describe("DatePicker classes", () => {
   test("the trigger has the Input field look", () => {
-    expect(datePickerTriggerClassName.split(" ")).toEqual(
+    expect(datePickerTriggerClassNames.md.split(" ")).toEqual(
       expect.arrayContaining([
         "h-element-md",
         "rounded-element",
@@ -267,14 +267,25 @@ describe("DatePicker classes", () => {
 })
 
 describe("DatePicker matches components/date-picker.spec.json", () => {
-  test("every bound token is a class on its part", () => {
-    // The icon is styled from the trigger's own classes, so both parts read the same class list.
-    const trigger = new Set(datePickerTriggerClassName.split(" "))
-    const byPart: Record<string, Set<string>> = { root: trigger, icon: trigger }
-    const missing = bindingsFor(datePickerSpec, {})
+  const sizes = datePickerSpec.props.size.values as (keyof typeof datePickerTriggerClassNames)[]
+
+  test.each(sizes)("size=%s: every bound token is a class on its part", (size) => {
+    const trigger = new Set(datePickerTriggerClassNames[size].split(" "))
+    const byPart: Record<string, Set<string>> = { root: trigger, icon: trigger, hitArea: trigger }
+    const missing = bindingsFor(datePickerSpec, { size })
       .filter((b) => !byPart[b.part]?.has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])
+  })
+
+  test("each size renders its height class and the icon steps up in xl", () => {
+    expect(sizes).toEqual(["sm", "md", "lg", "xl"])
+    for (const size of sizes) {
+      const out = renderToStaticMarkup(<DatePicker size={size} />)
+      expect(out).toContain(`h-element-${size}`)
+      expect(out).toMatch(new RegExp(`<svg[^>]*width="${size === "xl" ? 20 : 16}"`))
+    }
+    expect(renderToStaticMarkup(<DatePicker />)).toContain("h-element-md")
   })
 })
 

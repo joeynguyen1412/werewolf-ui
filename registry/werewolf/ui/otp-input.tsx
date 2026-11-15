@@ -8,7 +8,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // Token bindings mirror components/otp-input.spec.json. One real input (autocomplete one-time-code) carries the
 // value, so the platform can fill the code from a message (DECISIONS 2026-10-15); the cells are a visual layer only.
 // The cells sit joined in one group (DECISIONS 2026-10-29): shared borders, no gap, only the outer corners round.
-// variant="split" draws two joined groups with a dash between them (8 cells by default, 4 - 4).
+// The split variant draws two joined groups with a dash between them, 8 cells by default, 4 and 4.
 const otpInputVariants = cva(
   [
     // isolate: the z-sticky that lifts the active cell over its neighbours stays inside the field.
@@ -163,7 +163,7 @@ function OtpInput({
       {groups.map((group, groupIndex) => (
         <React.Fragment key={group[0] ?? groupIndex}>
           {groupIndex > 0 && <div aria-hidden="true" data-slot="otp-input-separator" className={otpSeparatorClassName} />}
-          <div aria-hidden="true" data-slot="otp-input-group" className={otpGroupClassName}>
+          <div aria-hidden="true" data-slot="otp-input-group" className={cn(otpGroupClassName, disabled && "shadow-none")}>
             {group.map((index) => (
               <div
                 key={index}
@@ -172,7 +172,7 @@ function OtpInput({
                 className={cn(
                   otpSlotVariants({ size }),
                   invalid && "border-border-danger",
-                  disabled && "border-transparent bg-background-disabled text-text-disabled",
+                  disabled && "border-dashed border-border-strong bg-transparent text-text-disabled",
                 )}
               >
                 {value[index] ? (

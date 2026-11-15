@@ -5,16 +5,24 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { IconMinus, IconPlus } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldHasFocusClassName,
+  fieldDataDisabledClassName,
+} from "@/registry/werewolf/lib/field-surface"
 
 // Token bindings mirror components/counter.spec.json. Minus, the value, then plus, only as wide as the count.
 const counterVariants = cva(
   [
     "inline-flex w-fit items-center gap-0",
-    "rounded-element border border-border-strong bg-background-raised shadow-low",
+    "rounded-element",
+    fieldSurfaceClassName,
     "font-sans text-input text-text-primary",
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-    "hover:border-border-control has-focus-visible:border-focus-ring has-focus-visible:ring-4 has-focus-visible:ring-border",
-    "data-disabled:pointer-events-none data-disabled:border-dashed data-disabled:border-border-strong data-disabled:bg-transparent data-disabled:text-text-disabled data-disabled:shadow-none",
+    fieldHoverClassName,
+    fieldHasFocusClassName,
+    fieldDataDisabledClassName,
     "data-read-only:bg-background-surface",
     "has-aria-invalid:border-border-danger",
   ],

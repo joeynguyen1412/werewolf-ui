@@ -261,8 +261,8 @@ describe("variants", () => {
     expect(byName.dialog).toEqual(["size"])
     expect(byName.calendar).toEqual(["weekStartsOn", "captionLayout"])
     expect(byName.chart).toEqual(["table", "xScale"])
-    // The closed trigger looks the same for every first weekday.
-    expect(byName["date-picker"]).toEqual([])
+    // The closed trigger looks the same for every first weekday, so only the size varies.
+    expect(byName["date-picker"]).toEqual(["size"])
   })
 
   test("one tree per value, in spec order, with unique ids across the group", () => {

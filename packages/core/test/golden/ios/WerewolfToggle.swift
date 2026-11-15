@@ -314,6 +314,7 @@ private struct WerewolfToggleRendering: View {
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
+        .applying(rootBoxShadow) { $0.applyingShadows($1) }
         .werewolfPressScale(rootScale != nil)
         .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
         .onHover { isHovered = $0 }
@@ -362,7 +363,7 @@ private struct WerewolfToggleRendering: View {
                 return t.colorAccentMuted
             }
             // werewolf:state=default
-            return t.colorBackgroundSurface
+            return t.colorBackgroundRaised
         }
     }
 
@@ -386,6 +387,18 @@ private struct WerewolfToggleRendering: View {
     private var rootBorderWidth: CGFloat? {
         // werewolf:property=root.border-width
         return t.borderWidth
+    }
+
+    private var rootBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.box-shadow
+        switch variant {
+        // werewolf:variant=default
+        case .default:
+            return nil
+        // werewolf:variant=outline
+        case .outline:
+            return t.shadowLow
+        }
     }
 
     private var rootColor: Color? {
@@ -624,6 +637,12 @@ private extension View {
             transform(self, value)
         } else {
             self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        layers.filter { !$0.inset }.reduce(AnyView(self)) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 

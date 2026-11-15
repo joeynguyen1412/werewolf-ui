@@ -29,9 +29,10 @@
     ]
   },
   "anatomy": {
-    "root": "The trigger button: the same field look as DatePicker and Input md.",
-    "icon": "A decorative Tabler clock icon at the start, 16px, secondary.",
+    "root": "The trigger button: the same field look as DatePicker and Input, in the size you set.",
+    "icon": "A decorative Tabler clock icon at the start, 16px (20px in xl), secondary.",
     "label": "The picked time as HH:mm, or the placeholder in secondary text.",
+    "hitArea": "Transparent ::before centered on the trigger, never smaller than size-target-min (24px on mouse, 44px on touch), so sm, md and lg stay easy to tap.",
     "content": "The Popover: a column of hours and a column of minutes."
   },
   "props": {
@@ -64,6 +65,17 @@
       "default": false,
       "description": "Disables the trigger."
     },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "default": "md",
+      "description": "Trigger height from size-element-*, the same steps as Input and Select: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. Match the Input or Button next to it."
+    },
     "modal": {
       "type": "boolean",
       "default": false,
@@ -88,8 +100,6 @@
   "tokens": {
     "base": {
       "root": {
-        "height": "size-element-md",
-        "padding-inline": "spacing-md",
         "gap": "spacing-sm",
         "border-radius": "radius-element",
         "border-color": "color-border-strong",
@@ -104,6 +114,38 @@
       },
       "icon": {
         "color": "color-icon-secondary"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "root": {
+            "height": "size-element-sm",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "md": {
+          "root": {
+            "height": "size-element-md",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "lg": {
+          "root": {
+            "height": "size-element-lg",
+            "padding-inline": "spacing-md"
+          }
+        },
+        "xl": {
+          "root": {
+            "height": "size-element-xl",
+            "padding-inline": "spacing-lg"
+          }
+        }
       }
     },
     "states": {

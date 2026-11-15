@@ -4,6 +4,11 @@ import * as React from "react"
 import { IconArrowBackUp, IconPlayerStop, IconSend, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import {
+  fieldSurfaceClassName,
+  fieldHoverClassName,
+  fieldHasTextareaFocusClassName,
+} from "@/registry/werewolf/lib/field-surface"
 import { Button } from "@/registry/werewolf/ui/button"
 
 export type ComposerLabels = {
@@ -22,10 +27,12 @@ export type ComposerLabels = {
 // a focused tool keeps just its own ring.
 export const composerRootClassName = cn(
   "flex w-full min-w-0 cursor-text flex-col gap-sm font-sans",
-  "rounded-container border border-border-strong bg-background-raised px-md py-sm shadow-low",
+  "rounded-container px-md py-sm",
+  fieldSurfaceClassName,
   "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
-  "hover:border-border-control has-[textarea:focus-visible]:border-focus-ring has-[textarea:focus-visible]:ring-4 has-[textarea:focus-visible]:ring-border",
-  "data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-border-strong data-disabled:bg-transparent data-disabled:shadow-none"
+  fieldHoverClassName,
+  fieldHasTextareaFocusClassName,
+  "data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-border-strong data-disabled:bg-transparent data-disabled:shadow-none data-disabled:text-text-disabled"
 )
 export const composerAttachmentsClassName = "flex flex-wrap gap-sm"
 export const composerInputClassName = cn(

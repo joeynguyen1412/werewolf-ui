@@ -25,7 +25,7 @@
     ]
   },
   "anatomy": {
-    "root": "The toggle button, transparent by default or a bordered surface in outline. On uses the soft accent pair.",
+    "root": "The toggle button, transparent by default or a raised key with a neutral border in outline. On uses the soft accent pair.",
     "icon": "An optional decorative icon, 16px in sm, md and lg and 20px in xl.",
     "hitArea": "A transparent pseudo-element that extends the button target to size-target-min."
   },
@@ -37,7 +37,7 @@
         "outline"
       ],
       "default": "default",
-      "description": "Transparent when off, or a surface with a neutral border for outline."
+      "description": "Transparent when off, or a raised key with a neutral border for outline, like Button secondary."
     },
     "size": {
       "type": "enum",
@@ -138,8 +138,11 @@
         "default": {},
         "outline": {
           "root": {
-            "background-color": "color-background-surface",
-            "border-color": "color-border"
+            "background-color": "color-background-raised",
+            "border-color": "color-border",
+            "box-shadow": "shadow-low",
+            "gloss-highlight": "color-overlay-highlight-on-raised",
+            "gloss-shade": "color-overlay-shade-on-raised"
           }
         }
       },
@@ -280,6 +283,12 @@
     "status": {
       "ios": "stable",
       "android": "stable"
+    },
+    "deferred": {
+      "bindings": [
+        "gloss-highlight",
+        "gloss-shade"
+      ]
     },
     "a11y": {
       "ios": {

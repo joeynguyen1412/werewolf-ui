@@ -889,6 +889,20 @@
       },
       {
         "scope": "variant=secondary",
+        "part": "root",
+        "property": "gloss-highlight",
+        "token": "color-overlay-highlight-on-raised",
+        "className": "bevel-raised"
+      },
+      {
+        "scope": "variant=secondary",
+        "part": "root",
+        "property": "gloss-shade",
+        "token": "color-overlay-shade-on-raised",
+        "className": "bevel-raised"
+      },
+      {
+        "scope": "variant=secondary",
         "part": "icon",
         "property": "color",
         "token": "color-icon-secondary",
@@ -1093,6 +1107,20 @@
         "property": "box-shadow",
         "token": "shadow-low",
         "className": "shadow-low"
+      },
+      {
+        "scope": "variant=secondary",
+        "part": "root",
+        "property": "gloss-highlight",
+        "token": "color-overlay-highlight-on-raised",
+        "className": "bevel-raised"
+      },
+      {
+        "scope": "variant=secondary",
+        "part": "root",
+        "property": "gloss-shade",
+        "token": "color-overlay-shade-on-raised",
+        "className": "bevel-raised"
       },
       {
         "scope": "variant=secondary",
@@ -1303,6 +1331,20 @@
       },
       {
         "scope": "variant=secondary",
+        "part": "root",
+        "property": "gloss-highlight",
+        "token": "color-overlay-highlight-on-raised",
+        "className": "bevel-raised"
+      },
+      {
+        "scope": "variant=secondary",
+        "part": "root",
+        "property": "gloss-shade",
+        "token": "color-overlay-shade-on-raised",
+        "className": "bevel-raised"
+      },
+      {
+        "scope": "variant=secondary",
         "part": "icon",
         "property": "color",
         "token": "color-icon-secondary",
@@ -1507,6 +1549,20 @@
         "property": "box-shadow",
         "token": "shadow-low",
         "className": "shadow-low"
+      },
+      {
+        "scope": "variant=secondary",
+        "part": "root",
+        "property": "gloss-highlight",
+        "token": "color-overlay-highlight-on-raised",
+        "className": "bevel-raised"
+      },
+      {
+        "scope": "variant=secondary",
+        "part": "root",
+        "property": "gloss-shade",
+        "token": "color-overlay-shade-on-raised",
+        "className": "bevel-raised"
       },
       {
         "scope": "variant=secondary",

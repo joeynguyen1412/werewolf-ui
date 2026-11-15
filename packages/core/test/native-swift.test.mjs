@@ -464,7 +464,7 @@ struct SwitchUsage: View {
             WerewolfSwitch(checked: enabled, onCheckedChange: { enabled = $0 }, label: Text("Weekly digest"), description: Text("A summary every Monday."))
             WerewolfSwitch(isOn: $enabled, label: Text("Dark mode"))
             WerewolfSwitch(defaultChecked: true, label: Text("Public workspace"))
-            WerewolfSwitch(size: .sm)
+            WerewolfSwitch(size: .md)
         }
     }
 }

@@ -137,10 +137,18 @@ describe("ResizablePanels", () => {
     expect(layouts).toEqual([[40, 60]])
   })
 
-  test("withHandle shows a decorative grip", () => {
-    const out = document.createElement("div")
-    out.innerHTML = renderToStaticMarkup(group({}, true))
-    expect(out.querySelector('[data-slot="resizable-grip"]')?.getAttribute("aria-hidden")).toBe("true")
+  test("withHandle shows a decorative bevelled knob with three grip lines turned to the orientation", () => {
+    for (const [orientation, line] of [["horizontal", "w-px"], ["vertical", "h-px"]] as const) {
+      const out = document.createElement("div")
+      out.innerHTML = renderToStaticMarkup(group({ orientation }, true))
+      const grip = out.querySelector('[data-slot="resizable-grip"]')!
+      expect(grip.getAttribute("aria-hidden")).toBe("true")
+      expect(["rounded-inner", "border", "border-border", "bg-background-raised", "bevel-raised", "shadow-low"].filter((c) => !grip.classList.contains(c))).toEqual([])
+      expect(grip.querySelectorAll("svg")).toHaveLength(0)
+      const lines = [...grip.querySelectorAll("span span span")]
+      expect(lines).toHaveLength(3)
+      expect(lines.every((l) => l.classList.contains(line) && l.classList.contains("bg-current"))).toBe(true)
+    }
   })
 
   test("every token binding in the spec appears as a class on its part", () => {
@@ -150,7 +158,6 @@ describe("ResizablePanels", () => {
       handle: "resizable-handle",
       hitArea: "resizable-handle",
       grip: "resizable-grip",
-      icon: "resizable-grip",
     }
     for (const orientation of ["horizontal", "vertical"] as const) {
       const out = document.createElement("div")
