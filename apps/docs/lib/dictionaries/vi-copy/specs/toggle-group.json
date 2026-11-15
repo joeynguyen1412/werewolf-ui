@@ -13,9 +13,14 @@
     "onValueChange": "Nhận một string cho single hoặc một mảng string cho multiple. Xóa lựa chọn single báo một string rỗng.",
     "orientation": "Điều khiển layout và các phím mũi tên dùng để điều hướng.",
     "dir": "Hướng chữ, được kế thừa khi bỏ qua. RTL đảo các mũi tên ngang.",
-    "loop": "Vòng điều hướng mũi tên ở hai đầu khi true."
+    "loop": "Vòng điều hướng mũi tên ở hai đầu khi true.",
+    "label": "Chỉ có trên native, đặt trên một item: nội dung, chữ hoặc một icon. Với iconOnly, truyền icon và đặt tên cho item bằng accessibilityLabel.",
+    "icon": "Chỉ có trên native, đặt trên một item: một icon đặt trước nhãn.",
+    "accessibilityLabel": "Chỉ có trên native, đặt trên một item: tên mà VoiceOver và TalkBack đọc khi item chỉ có icon. Đặt cùng iconOnly, như aria-label trên web."
   },
-  "slots": {},
+  "slots": {
+    "items": "Hai ToggleGroupItem trở lên, mỗi item có một value riêng."
+  },
   "anatomy": {
     "root": "Toggle button, trong suốt theo mặc định hoặc surface có viền ở outline. Khi bật dùng cặp accent mềm.",
     "icon": "Icon trang trí tùy chọn, 16px ở sm, md và lg và 20px ở xl.",

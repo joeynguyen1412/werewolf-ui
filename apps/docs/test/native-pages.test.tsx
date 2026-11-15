@@ -237,6 +237,23 @@ describe("platform support section", () => {
     expect(html).toContain("overflow-x-auto")
   })
 
+  test("a native ToggleGroup lists multiple, dir, loop and the arrow keys as deferred", () => {
+    const html = markup("toggle-group")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(rowOf("type:multiple")).toContain("multiple|Yes|Deferred|Deferred|")
+    expect(rowOf("dir")).toContain("|Yes|Deferred|Deferred|")
+    expect(rowOf("loop")).toContain("|Yes|Deferred|Deferred|")
+    for (const keys of ["ArrowLeft, ArrowRight", "ArrowUp, ArrowDown", "Home, End"]) {
+      expect(rowOf(`keyboard:${keys}`)).toContain(`${keys}|Yes|Deferred|Deferred|`)
+    }
+    expect(rowOf("value")).toContain("|Yes|Yes|Yes|")
+  })
+
   test("the selected platform's column is highlighted", async () => {
     const root = document.createElement("div")
     document.body.appendChild(root)

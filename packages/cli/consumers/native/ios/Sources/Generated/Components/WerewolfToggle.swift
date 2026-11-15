@@ -44,31 +44,31 @@ public struct WerewolfToggle: View {
         self.variant = variant
     }
 
-    public init<Icon: View>(
+    public init<Label: View>(
         isOn: Binding<Bool>,
-        icon: Icon,
+        label: Label,
         accessibilityLabel: String = "",
         iconOnly: Bool = false,
         size: WerewolfToggleSize = .md,
         variant: WerewolfToggleVariant = .default,
-        label: AnyView? = nil
+        icon: AnyView? = nil
     ) {
         self.isOn = isOn
         self.pressed = false
         self.onPressedChange = nil
         self._storedChecked = State(initialValue: false)
         self.accessibilityLabel = accessibilityLabel
-        self.icon = AnyView(icon)
+        self.icon = icon
         self.iconOnly = iconOnly
-        self.label = label
+        self.label = AnyView(label)
         self.size = size
         self.variant = variant
     }
 
-    public init<Icon: View, Label: View>(
+    public init<Label: View, Icon: View>(
         isOn: Binding<Bool>,
-        icon: Icon,
         label: Label,
+        icon: Icon,
         accessibilityLabel: String = "",
         iconOnly: Bool = false,
         size: WerewolfToggleSize = .md,
@@ -106,33 +106,33 @@ public struct WerewolfToggle: View {
         self.variant = variant
     }
 
-    public init<Icon: View>(
+    public init<Label: View>(
         pressed: Bool,
         onPressedChange: @escaping (Bool) -> Void,
-        icon: Icon,
+        label: Label,
         accessibilityLabel: String = "",
         iconOnly: Bool = false,
         size: WerewolfToggleSize = .md,
         variant: WerewolfToggleVariant = .default,
-        label: AnyView? = nil
+        icon: AnyView? = nil
     ) {
         self.isOn = nil
         self.pressed = pressed
         self.onPressedChange = onPressedChange
         self._storedChecked = State(initialValue: false)
         self.accessibilityLabel = accessibilityLabel
-        self.icon = AnyView(icon)
+        self.icon = icon
         self.iconOnly = iconOnly
-        self.label = label
+        self.label = AnyView(label)
         self.size = size
         self.variant = variant
     }
 
-    public init<Icon: View, Label: View>(
+    public init<Label: View, Icon: View>(
         pressed: Bool,
         onPressedChange: @escaping (Bool) -> Void,
-        icon: Icon,
         label: Label,
+        icon: Icon,
         accessibilityLabel: String = "",
         iconOnly: Bool = false,
         size: WerewolfToggleSize = .md,
@@ -169,52 +169,52 @@ public struct WerewolfToggle: View {
         self.variant = variant
     }
 
-    public init<Icon: View>(
+    public init<Label: View>(
         defaultPressed: Bool,
-        icon: Icon,
+        label: Label,
         accessibilityLabel: String = "",
         iconOnly: Bool = false,
         size: WerewolfToggleSize = .md,
         variant: WerewolfToggleVariant = .default,
-        label: AnyView? = nil
+        icon: AnyView? = nil
     ) {
         self.isOn = nil
         self.pressed = false
         self.onPressedChange = nil
         self._storedChecked = State(initialValue: defaultPressed)
         self.accessibilityLabel = accessibilityLabel
-        self.icon = AnyView(icon)
+        self.icon = icon
         self.iconOnly = iconOnly
-        self.label = label
+        self.label = AnyView(label)
         self.size = size
         self.variant = variant
     }
 
-    public init<Icon: View>(
-        icon: Icon,
+    public init<Label: View>(
+        label: Label,
         defaultPressed: Bool = false,
         accessibilityLabel: String = "",
         iconOnly: Bool = false,
         size: WerewolfToggleSize = .md,
         variant: WerewolfToggleVariant = .default,
-        label: AnyView? = nil
+        icon: AnyView? = nil
     ) {
         self.isOn = nil
         self.pressed = false
         self.onPressedChange = nil
         self._storedChecked = State(initialValue: defaultPressed)
         self.accessibilityLabel = accessibilityLabel
-        self.icon = AnyView(icon)
+        self.icon = icon
         self.iconOnly = iconOnly
-        self.label = label
+        self.label = AnyView(label)
         self.size = size
         self.variant = variant
     }
 
-    public init<Icon: View, Label: View>(
+    public init<Label: View, Icon: View>(
         defaultPressed: Bool,
-        icon: Icon,
         label: Label,
+        icon: Icon,
         accessibilityLabel: String = "",
         iconOnly: Bool = false,
         size: WerewolfToggleSize = .md,
@@ -232,9 +232,9 @@ public struct WerewolfToggle: View {
         self.variant = variant
     }
 
-    public init<Icon: View, Label: View>(
-        icon: Icon,
+    public init<Label: View, Icon: View>(
         label: Label,
+        icon: Icon,
         defaultPressed: Bool = false,
         accessibilityLabel: String = "",
         iconOnly: Bool = false,
