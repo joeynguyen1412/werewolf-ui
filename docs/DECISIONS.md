@@ -2264,3 +2264,17 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Generic changes: a trigger inherits the group props its look depends on. When the bindings of the option parts differ across the values of a group enum prop (`variant` and `size` here, none for RadioGroup, whose goldens did not change), the list hands that prop to its options through the environment value or composition local, and the option reads it instead of taking a parameter. The option type is named after the select item part (`TabsTrigger`, `RadioGroupItem`); a spec can name the on state `selected` as well as `checked`.
 - New small support: `native.deferred.parts` (bindings of a listed part are not generated and are not checked against the structure), and the `border-bottom-width` binding property (a bottom border drawn with an overlay or `drawBehind`). A `rect` shape with a corner radius is drawn with that radius in SwiftUI.
 - Status is `stable` for both platforms. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it); the mark and bottom border were not compared by eye with the web.
+
+## 2026-11-14: search is a full-screen page on phones, and Pro lists References (Joey asked)
+
+- Below `md` the header search is no longer a centered dialog. It fills the visible screen: a bar with a back button and the title, the field, and a list that takes all the room above the keyboard, with rows at least `size-element-lg` tall (44px on touch). The key hints (arrows, Enter, Esc) are hidden there, since there is no keyboard to press. From `md` up the palette is unchanged.
+- The panel is sized by the visual viewport (`--search-height`, `--search-top`, read with `useSyncExternalStore`, subscribed only while open), because a phone keyboard shrinks the visual viewport and not the layout viewport; `100dvh` stays the fallback. The panel keeps the safe-area insets.
+- New `search.back` label ("Close search" / "Đóng tìm kiếm"). The palette is mirrored in werewolf-pro, which has the same change.
+- Search results on a phone stay as before before typing (Get started first), because people look for docs pages and components.
+- Pro's copy of the docs menu (`apps/preview/lib/docs-nav.ts`) had no References, so the page was missing from the Docs panel there. It now lists References (Vietnamese: Tham khảo), and the Resources column of both footers links to it.
+
+## 2026-11-14: one search for the whole site, and room above the field on phones (Joey asked)
+
+- The header search covers docs pages, components and the Pro library (screens, blocks, effects), on both sites. On the docs site the Pro entries come from the zone's public `/pro/menu.json` (titles and links, one group per kind, labelled `Pro: <kind>`, found also by their category word); without `WEREWOLF_PRO_ORIGIN` there are none. On Pro the docs pages and components come from its copy of the docs menu. Docs and Pro are separate apps behind one domain, so an entry of the other site opens with a full page load (`external: true`); the rest use the router.
+- Search copy changed to match: title "Search" (Vietnamese "Tìm kiếm"), placeholder "Search docs and components…", and "Search docs, components and Pro…" when the zone is connected (`search.placeholderPro`).
+- On phones the field has `spacing-md` above it, under the bar's line, so its focus halo no longer touches the line.

@@ -61,6 +61,11 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
           href: localePath(lang, "/docs/installation"),
           internal: true,
         },
+        {
+          label: dict.nav.references,
+          href: localePath(lang, "/docs/references"),
+          internal: true,
+        },
         { label: "llms.txt", href: "/llms.txt" },
         { label: "npm", href: NPM_URL },
       ],

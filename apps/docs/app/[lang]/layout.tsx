@@ -78,7 +78,7 @@ export default async function RootLayout({
           <NavPendingProvider>
             <SiteHeader
               lang={lang}
-              searchGroups={searchGroups(lang, dict)}
+              searchGroups={searchGroups(lang, dict, proMenu)}
               proAccounts={proZone}
               proMenu={proMenu}
             />
