@@ -1,4 +1,4 @@
-// Takes the three Pro showcase screenshots on the homepage (components/home/showcase-shots/*.webp): each Pro render
+// Takes the three Pro showcase screenshots on the homepage (the three .webp files in components/home/showcase-shots): each Pro render
 // page opened in dark at the dashboard canvas size, at 2x, once the page has hydrated and its fades have finished.
 //
 //   npm run capture:pro-shots -w @werewolf-ui/docs -- [--out <dir>]
