@@ -8,8 +8,8 @@ import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
 // Token bindings mirror components/slider.spec.json. A recessed rail: a 12px track in the soft gray fill with the accent
 // range over it, both with shadow-inset. The thumb is a raised knob (24px by 32px, bevel-raised) with three grip lines,
-// centered on the track. Disabled turns the range and the grip to the disabled icon color through bg-current (a bg-
-// class can't take an icon token), and the knob lies flat.
+// centered on the track. Disabled turns the range and the grip to the disabled icon color through bg-current, since
+// a background class cannot take an icon token, and the knob lies flat.
 //
 // Geometry: the primitive measures the thumb and keeps it inside the track, so its center sits half a thumb (3 steps of
 // the base spacing, 12px) from each end: a thumb at p (0 to 1) has its center at half + p * (100% - 2 * half). The root

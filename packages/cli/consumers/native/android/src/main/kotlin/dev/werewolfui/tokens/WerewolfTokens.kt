@@ -130,8 +130,6 @@ class WerewolfTokens private constructor(val isDark: Boolean) {
     val colorOverlayShadeOnAccent: Color = if (isDark) WerewolfDark.colorOverlayShadeOnAccent else WerewolfLight.colorOverlayShadeOnAccent
     val colorOverlayHighlightOnDanger: Color = if (isDark) WerewolfDark.colorOverlayHighlightOnDanger else WerewolfLight.colorOverlayHighlightOnDanger
     val colorOverlayShadeOnDanger: Color = if (isDark) WerewolfDark.colorOverlayShadeOnDanger else WerewolfLight.colorOverlayShadeOnDanger
-    val colorOverlayHighlightOnRaised: Color = if (isDark) WerewolfDark.colorOverlayHighlightOnRaised else WerewolfLight.colorOverlayHighlightOnRaised
-    val colorOverlayShadeOnRaised: Color = if (isDark) WerewolfDark.colorOverlayShadeOnRaised else WerewolfLight.colorOverlayShadeOnRaised
     val colorOverlayHighlightOnMaterial: Color = if (isDark) WerewolfDark.colorOverlayHighlightOnMaterial else WerewolfLight.colorOverlayHighlightOnMaterial
     val colorGray: Color = if (isDark) WerewolfDark.colorGray else WerewolfLight.colorGray
     val colorRed: Color = if (isDark) WerewolfDark.colorRed else WerewolfLight.colorRed
@@ -210,9 +208,6 @@ class WerewolfTokens private constructor(val isDark: Boolean) {
     val shadowHigh: List<WerewolfShadowLayer> =
         if (isDark) listOf(WerewolfShadowLayer(Color(0x99000000), 0.dp, 16.dp, 40.dp, 0.dp, false), WerewolfShadowLayer(Color(0x1AFFFFFF), 0.dp, 1.dp, 0.dp, 0.dp, true))
         else listOf(WerewolfShadowLayer(Color(0x14000000), 0.dp, 4.dp, 8.dp, 0.dp, false), WerewolfShadowLayer(Color(0x29000000), 0.dp, 24.dp, 48.dp, 0.dp, false))
-    val shadowInset: List<WerewolfShadowLayer> =
-        if (isDark) listOf(WerewolfShadowLayer(Color(0xB3000000), 0.dp, 1.dp, 3.dp, 0.dp, true))
-        else listOf(WerewolfShadowLayer(Color(0x33000000), 0.dp, 1.dp, 2.dp, 0.dp, true))
     val blurSm: Dp = if (isDark) WerewolfDark.blurSm else WerewolfLight.blurSm
     val blurMd: Dp = if (isDark) WerewolfDark.blurMd else WerewolfLight.blurMd
     val blurLg: Dp = if (isDark) WerewolfDark.blurLg else WerewolfLight.blurLg

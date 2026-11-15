@@ -267,9 +267,9 @@ export const CHART_FIRST_BACKGROUNDS = ['page', 'surface'];
 const CHART_FLOOR_SERIES = 4;
 export const STATUS = { danger: 'red', success: 'green', warning: 'yellow', info: 'blue' };
 /**
- * Status solids that take white text and icons (Joey, 2026-10-09). Their solid is the hue solid darkened just enough
- * for white (solveWhiteSolid); the soft fill, text and border stay aliases of the hue. The other status solids are
- * aliases of their hue solid.
+ * Status solids that take white text and icons (Joey, 2026-10-09). Each is its hue solid, darkened just enough for
+ * white text by solveWhiteSolid. The soft fill, text and border stay aliases of the hue. The other status solids are
+ * plain aliases of their hue solid.
  */
 export const WHITE_ON_STATUS = ['danger', 'info'];
 export const HUE_COLOR_NAMES = Object.keys(HUES).flatMap((h) => [h, `background-${h}`, `border-${h}`, `text-${h}`]);

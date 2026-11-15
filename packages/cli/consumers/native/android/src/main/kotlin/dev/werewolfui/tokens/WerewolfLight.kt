@@ -118,8 +118,6 @@ object WerewolfLight {
     val colorOverlayShadeOnAccent = Color(0x33000000)
     val colorOverlayHighlightOnDanger = Color(0x00FFFFFF)
     val colorOverlayShadeOnDanger = Color(0x33000000)
-    val colorOverlayHighlightOnRaised = Color(0xFFFFFFFF)
-    val colorOverlayShadeOnRaised = Color(0x12000000)
     val colorOverlayHighlightOnMaterial = Color(0x80FFFFFF)
     val colorGray = Color(0xFF747474)
     val colorRed = Color(0xFFE72C35)

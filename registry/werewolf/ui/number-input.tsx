@@ -539,8 +539,7 @@ function NumberInput({
       cursor: document.body.style.cursor,
       userSelect: document.body.style.userSelect,
     }
-    // The pointer leaves the handle on a long drag. Document listeners follow it because pointer capture
-    // throws in environments that do not implement it.
+    // The pointer leaves the handle on a long drag, so document listeners follow it: pointer capture is missing in some environments.
     const move = (pointer: PointerEvent) => {
       const bag = scrubBagRef.current
       if (!bag || pointer.pointerId !== bag.session.pointerId) return

@@ -114,8 +114,6 @@ public enum WerewolfDark {
     public static let colorOverlayShadeOnAccent = Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.2)
     public static let colorOverlayHighlightOnDanger = Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0)
     public static let colorOverlayShadeOnDanger = Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.2)
-    public static let colorOverlayHighlightOnRaised = Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.0392)
-    public static let colorOverlayShadeOnRaised = Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.1216)
     public static let colorOverlayHighlightOnMaterial = Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.1608)
     public static let colorGray = Color(.sRGB, red: 0.4549, green: 0.4549, blue: 0.4549, opacity: 1)
     public static let colorRed = Color(.sRGB, red: 0.9059, green: 0.1725, blue: 0.2078, opacity: 1)
