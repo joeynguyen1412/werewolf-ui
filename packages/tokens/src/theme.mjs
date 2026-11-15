@@ -227,7 +227,7 @@ function glossLayers(fill, on, states) {
  * fixed per mode and checked against the page text. Light has nothing to lift off a white raised fill, so its
  * highlight is the fill itself; the shade carries the edge.
  */
-export const BEVEL_RAISED = { light: { highlight: 1, shade: 0.07 }, dark: { highlight: 0.06, shade: 0.2 } };
+export const BEVEL_RAISED = { light: { highlight: 1, shade: 0.07 }, dark: { highlight: 0.04, shade: 0.12 } };
 
 /**
  * Achromatic seeds: OKLCH chroma below this counts as grey. gray-tint chroma tops out at 0.02, so tinted

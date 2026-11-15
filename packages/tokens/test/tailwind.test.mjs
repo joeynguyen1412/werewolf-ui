@@ -65,8 +65,8 @@ test('every color token is reachable through a utility; hover and pressed overla
   }
   assert.ok(!/gloss-on-raised/.test(css), 'the raised bevel must not make a gloss utility');
   assert.ok(css.includes(`@utility bevel-raised {
-  --werewolf-gloss: linear-gradient(var(--color-overlay-highlight-on-raised), transparent 45%, var(--color-overlay-shade-on-raised));
-  --tw-inset-shadow: inset 0 var(--border-width) 0 var(--color-overlay-highlight-on-raised), inset 0 calc(var(--border-width) * -1) 0 var(--color-overlay-shade-on-raised);
+  --werewolf-gloss: linear-gradient(var(--color-overlay-highlight-on-raised), transparent 35%, transparent 65%, var(--color-overlay-shade-on-raised));
+  --tw-inset-shadow: inset 0 var(--border-width) 0 color-mix(in srgb, var(--color-overlay-highlight-on-raised) 50%, transparent), inset 0 calc(var(--border-width) * -1) 0 color-mix(in srgb, var(--color-overlay-shade-on-raised) 50%, transparent);
   --werewolf-shadow-edge: 0 0 #0000;
   background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss);
 }`), 'missing @utility bevel-raised');
