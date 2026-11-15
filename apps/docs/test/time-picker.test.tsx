@@ -9,7 +9,7 @@ import spec from "../../../components/time-picker.spec.json";
 import { bindingsFor, type ComponentSpec } from "@/lib/spec";
 import {
   TimePicker,
-  timePickerTriggerClassName,
+  timePickerTriggerClassNames,
 } from "@/registry/werewolf/ui/time-picker";
 import { Field, FieldControl, FieldLabel } from "@/registry/werewolf/ui/field";
 
@@ -113,18 +113,31 @@ describe("TimePicker", () => {
 });
 
 describe("TimePicker matches components/time-picker.spec.json", () => {
-  test("every bound token is a class on its part", () => {
-    const trigger = new Set(timePickerTriggerClassName.split(" "));
+  const sizes = timePickerSpec.props.size.values as (keyof typeof timePickerTriggerClassNames)[];
+
+  test.each(sizes)("size=%s: every bound token is a class on its part", (size) => {
+    const trigger = new Set(timePickerTriggerClassNames[size].split(" "));
     const byPart: Record<string, Set<string>> = {
       root: trigger,
       icon: trigger,
+      hitArea: trigger,
     };
-    const missing = bindingsFor(timePickerSpec, {})
+    const missing = bindingsFor(timePickerSpec, { size })
       .filter((binding) => !byPart[binding.part]?.has(binding.className))
       .map(
         (binding) =>
           `${binding.scope} ${binding.part}.${binding.property} = ${binding.token} (expected class ${binding.className})`,
       );
     expect(missing).toEqual([]);
+  });
+
+  test("each size renders its height class and the icon steps up in xl", () => {
+    expect(sizes).toEqual(["sm", "md", "lg", "xl"]);
+    for (const size of sizes) {
+      const out = renderToStaticMarkup(<TimePicker size={size} />);
+      expect(out).toContain(`h-element-${size}`);
+      expect(out).toMatch(new RegExp(`<svg[^>]*width="${size === "xl" ? 20 : 16}"`));
+    }
+    expect(renderToStaticMarkup(<TimePicker />)).toContain("h-element-md");
   });
 });

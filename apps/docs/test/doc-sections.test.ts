@@ -28,7 +28,7 @@ test("Platform support appears only for components with native support", () => {
 })
 
 test("a component without visual enums has no variants section", () => {
-  expect(sectionsFor(read("date-picker")).map((s) => s.id)).not.toContain("variants")
+  expect(sectionsFor(read("composer")).map((s) => s.id)).not.toContain("variants")
 })
 
 // A real spec with every optional part emptied: no preview template, examples, guidelines, props, slots or anatomy.

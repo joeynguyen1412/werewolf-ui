@@ -274,7 +274,7 @@
       "name": "date-picker",
       "type": "registry:ui",
       "title": "DatePicker",
-      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date or a range in a form (mode: single, range). The same value props as Calendar, plus placeholder and modal.",
+      "description": "A field-looking trigger that opens a Calendar in a Popover, for picking one date or a range in a form (mode: single, range). The same value props as Calendar, plus placeholder and modal. Sizes: sm, md, lg, xl.",
       "categories": [
         "Forms"
       ],
@@ -299,7 +299,7 @@
       "name": "time-picker",
       "type": "registry:ui",
       "title": "TimePicker",
-      "description": "A field-looking trigger that opens hours and minutes, for picking a time of day. The value is a 24-hour HH:mm string.",
+      "description": "A field-looking trigger that opens hours and minutes, for picking a time of day. The value is a 24-hour HH:mm string. Sizes: sm, md, lg, xl.",
       "categories": [
         "Forms"
       ],

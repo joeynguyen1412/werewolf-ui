@@ -17,18 +17,20 @@
     "rangeStartLabel": "Mode range. Được thêm vào tên truy cập của ngày bắt đầu trong Calendar; dịch nó theo locale.",
     "rangeEndLabel": "Mode range. Được thêm vào tên truy cập của ngày kết thúc trong Calendar; dịch nó theo locale.",
     "placeholder": "Chữ hiện trong trigger khi chưa chọn ngày. Nó cũng đặt tên dialog khi không có aria-label.",
+    "size": "Chiều cao của trigger theo size-element-*, cùng các bước với Input và Select: sm 28px, md 32px (mặc định), lg 36px, xl 44px với chuột; trên cảm ứng md là 36px, lg 44px và xl 48px. Khớp với Input hoặc Button bên cạnh.",
     "modal": "Popover đang mở có chặn tương tác với phần còn lại của trang hay không."
   },
   "slots": {},
   "anatomy": {
-    "root": "Button trigger: cùng vẻ field như Input md.",
-    "icon": "Icon Tabler Calendar trang trí ở đầu, 16px, màu phụ.",
+    "root": "Button trigger: cùng vẻ field như Input, theo size bạn đặt.",
+    "icon": "Icon Tabler Calendar trang trí ở đầu, 16px (20px ở xl), màu phụ.",
     "label": "Ngày đã chọn, định dạng long; ở mode range thì hai đầu ở định dạng medium, nối bằng en dash (một ngày nếu khoảng chỉ có một ngày); hoặc placeholder bằng chữ phụ.",
+    "hitArea": "::before trong suốt căn giữa trigger, không nhỏ hơn size-target-min (24px với chuột, 44px với cảm ứng), nên sm, md và lg vẫn dễ chạm.",
     "content": "Popover chứa một Calendar."
   },
   "guidelines": {
     "do": [
-      "Dùng DatePicker trong form, cạnh các field Input với cùng size md.",
+      "Dùng DatePicker trong form, cạnh các field Input cùng size.",
       "Đặt tên bằng một Label trỏ tới id của nó, và mô tả bằng aria-describedby, như mọi field.",
       "Vô hiệu những ngày không bao giờ chọn được, chẳng hạn ngày đã qua hoặc ngày đóng, ngoài minDate và maxDate."
     ],

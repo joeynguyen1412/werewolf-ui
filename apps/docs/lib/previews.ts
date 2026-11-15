@@ -647,9 +647,10 @@ const TEMPLATES: Record<string, Template> = {
     propDefaults: { placeholder: "" },
     build: (spec, v, lang) => {
       const copy = pickerCopy[lang].date
-      const { disabled, mode, numberOfMonths } = propAttrs(spec, v)
+      const { disabled, mode, numberOfMonths, size } = propAttrs(spec, v)
       return [el("DatePicker", {
         mode,
+        size,
         numberOfMonths: toNumber(numberOfMonths),
         placeholder: String(v.placeholder ?? "") || (v.mode === "range" ? copy.rangePlaceholder : copy.placeholder),
         disabled,

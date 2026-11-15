@@ -11,7 +11,7 @@ function tree(name: string, values = {}, lang: "en" | "vi" = "en") {
 
 test("picker controls expose useful choices and leave the public API intact", () => {
   expect(controlsFor(SPECS["color-picker"]).map(c => c.name)).toEqual(["defaultValue", "variant", "triggerLabel", "size", "swatches", "disabled", "invalid"])
-  expect(controlsFor(SPECS["date-picker"]).map(c => c.name)).toEqual(["mode", "disabled", "numberOfMonths", "placeholder"])
+  expect(controlsFor(SPECS["date-picker"]).map(c => c.name)).toEqual(["mode", "disabled", "numberOfMonths", "placeholder", "size"])
   for (const name of ["showHexField", "name", "onValueChange", "onOpenChange", "areaLabel"]) expect(SPECS["color-picker"].props[name]).toBeDefined()
   for (const name of ["locale", "minDate", "maxDate", "value", "onValueChange"]) expect(SPECS["date-picker"].props[name]).toBeDefined()
 })
