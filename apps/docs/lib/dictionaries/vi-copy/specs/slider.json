@@ -24,9 +24,9 @@
     "root": "Slider: một hàng rộng bằng phần tử cha (một cột khi vertical), cao 24px, chứa track, range, các vạch và các núm. Nó giữ tâm hai núm trong --slider-start và --slider-end. Với marks, nó chừa chỗ bên dưới (bên phải khi dọc) cho các nhãn.",
     "track": "Rãnh lõm: một thanh 12px bo tròn hẳn, nền xám nhạt với shadow-inset, dài bằng cả slider.",
     "range": "Phần tô accent trên track, từ đầu tới núm, hoặc giữa hai núm của một khoảng. Bo tròn hẳn, có shadow-inset. Nó dừng ở tâm núm.",
-    "thumb": "Một núm: phím nổi 20px theo chiều track và 24px chiều ngang, căn giữa track. Border-border, background-raised, bevel-raised và shadow-low. Vòng focus bao quanh nó, và nó co lại theo scale-pressed khi nhấn.",
+    "thumb": "Một núm: phím nổi 16px theo chiều track và 24px chiều ngang, căn giữa track. Border-border, background-raised, bevel-raised và shadow-low. Vòng focus bao quanh nó, và nó co lại theo scale-pressed khi nhấn.",
     "gloss": "Vát cạnh của núm: bevel-raised, mặt sáng và hai viền trong vẽ từ color-overlay-highlight-on-raised và color-overlay-shade-on-raised. Disabled bỏ nó đi.",
-    "grip": "Ba vạch 1px, dài 12px, ở giữa núm, xoay theo hướng của slider. Màu icon phụ; chỉ để trang trí.",
+    "grip": "Một vạch 2px dài 12px, ở giữa núm, xoay theo hướng của slider. Màu icon phụ khi nghỉ; màu accent khi con trỏ ở trên núm, khi có focus bàn phím và khi đang nhấn. Chỉ để trang trí.",
     "indicator": "Một vạch dưới track (bên phải khi dọc): 1px nhân 6px, cách mép dưới của slider spacing-xs để núm không che nó, một vạch ở mỗi bước với variant steps và ở mỗi mark. Vạch ở giá trị hiện tại màu accent.",
     "label": "Chữ của một mark: chữ phụ 14px dưới vạch của nó, chữ chính và đậm vừa khi giá trị của nó là giá trị hiện tại. Chỉ để trang trí: aria-hidden.",
     "hitArea": "::before trong suốt, căn giữa mỗi núm, không nhỏ hơn size-target-min.",
@@ -71,7 +71,7 @@
       "Mỗi thumb là một slider với aria-valuenow, aria-valuemin và aria-valuemax. Type bắt buộc aria-label hoặc aria-labelledby trên Slider, và mọi thumb nhận tên đó; đặt tên riêng cho mỗi thumb của một khoảng bằng thumbLabels (Giá tối thiểu, Giá tối đa).",
       "Tooltip giá trị hiện khi một thumb được kéo, và khi thumb có focus bàn phím; nó là aria-hidden, vì trình đọc màn hình đọc aria-valuenow, hoặc aria-valuetext khi có formatValue. showValue in cùng giá trị đó cạnh track, cũng aria-hidden.",
       "Với formatValue, mỗi thumb có aria-valuetext, nên trình đọc màn hình đọc \"$40\", không phải \"40\".",
-      "Núm rộng 20px và vùng chạm ít nhất là size-target-min (24px với chuột, 44px với cảm ứng); nhấn ở bất kỳ đâu trên slider sẽ đưa núm gần nhất tới đó.",
+      "Núm rộng 16px và vùng chạm ít nhất là size-target-min (24px với chuột, 44px với cảm ứng); nhấn ở bất kỳ đâu trên slider sẽ đưa núm gần nhất tới đó.",
       "Các vạch của núm, các vạch dưới track và nhãn mark là trang trí aria-hidden. Trình đọc màn hình đọc giá trị (aria-valuenow, hoặc aria-valuetext khi có formatValue), nên một nhãn như Mid không bao giờ là cách duy nhất để biết giá trị: truyền formatValue khi nhãn mang ý nghĩa.",
       "Disabled thì không trượt, và đổi range, các vạch của núm cùng các vạch dưới track sang màu disabled; núm phẳng xuống."
     ]

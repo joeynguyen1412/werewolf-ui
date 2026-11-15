@@ -7,19 +7,19 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
 // Token bindings mirror components/slider.spec.json. A recessed rail: a 12px track in the soft gray fill with the accent
-// range over it, both with shadow-inset. The thumb is a raised knob (20px by 24px, bevel-raised) with three grip lines,
+// range over it, both with shadow-inset. The thumb is a raised knob (16px by 24px, bevel-raised) with one 2px grip line,
 // centered on the track. Disabled turns the range and the grip to the disabled icon color through bg-current, since
 // a background class cannot take an icon token, and the knob lies flat.
 //
-// Geometry: the primitive measures the thumb and keeps it inside the track, so its center sits half a thumb (2.5 steps of
-// the base spacing, 10px) from each end: a thumb at p (0 to 1) has its center at half + p * (100% - 2 * half). The root
+// Geometry: the primitive measures the thumb and keeps it inside the track, so its center sits half a thumb (2 steps of
+// the base spacing, 8px) from each end: a thumb at p (0 to 1) has its center at half + p * (100% - 2 * half). The root
 // holds the two thumb centers as --slider-start and --slider-end, from the fractions it sets inline; the range and the
 // ticks size themselves from the same half.
 const sliderClassName = [
   "group/slider relative flex shrink-0 touch-none items-center select-none",
   "data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-full",
   "data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-6 data-[orientation=vertical]:flex-col",
-  "[--slider-half:calc(var(--spacing)_*_2.5)]",
+  "[--slider-half:calc(var(--spacing)_*_2)]",
   "[--slider-start:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-low,0))]",
   "[--slider-end:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-high,0))]",
   // A press or a key step glides the thumb to the new value; a drag follows the pointer with no lag. These sit on the
@@ -58,12 +58,12 @@ const rangeClassName = {
   },
 } as const
 
-// The thumb is a raised knob: 20px along the track and 24px across, centered on the track, with a grip of three lines.
+// The thumb is a raised knob: 16px along the track and 24px across, centered on the track, with one 2px grip line.
 const sliderThumbClassName = [
-  "relative flex shrink-0 items-center justify-center rounded-inner outline-hidden",
+  "group/thumb relative flex shrink-0 items-center justify-center rounded-inner outline-hidden",
   "border border-border bg-background-raised bevel-raised shadow-low",
-  "data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-5",
-  "data-[orientation=vertical]:h-5 data-[orientation=vertical]:w-6",
+  "data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-4",
+  "data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-6",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
@@ -72,14 +72,12 @@ const sliderThumbClassName = [
 ].join(" ")
 
 const sliderGripClassName = [
-  "pointer-events-none flex gap-2xs text-icon-secondary in-data-disabled:text-icon-disabled",
-  "group-data-[orientation=vertical]/slider:flex-col",
-].join(" ")
-
-const sliderGripLineClassName = [
-  "bg-current",
-  "group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:w-px",
-  "group-data-[orientation=vertical]/slider:h-px group-data-[orientation=vertical]/slider:w-3",
+  "pointer-events-none rounded-full bg-current text-icon-secondary",
+  "transition-[color] duration-fast ease-standard motion-reduce:transition-none",
+  "group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:w-0.5",
+  "group-data-[orientation=vertical]/slider:h-0.5 group-data-[orientation=vertical]/slider:w-3",
+  "group-hover/thumb:text-icon-accent group-focus-visible/thumb:text-icon-accent group-data-pressing/slider:text-icon-accent",
+  "in-data-disabled:text-icon-disabled in-data-disabled:group-hover/thumb:text-icon-disabled",
 ].join(" ")
 
 // The value over a thumb while it is dragged or moved with the keyboard. It is Tooltip's surface (inverse fill, 14px
@@ -189,11 +187,7 @@ function SliderThumb({
       onKeyDown={() => setKeyboard(true)}
       onPointerDown={() => setKeyboard(false)}
     >
-      <span aria-hidden="true" data-slot="slider-grip" className={sliderGripClassName}>
-        <span className={sliderGripLineClassName} />
-        <span className={sliderGripLineClassName} />
-        <span className={sliderGripLineClassName} />
-      </span>
+      <span aria-hidden="true" data-slot="slider-grip" className={sliderGripClassName} />
       {open && valueText !== undefined ? (
         <span
           data-slot="slider-value"

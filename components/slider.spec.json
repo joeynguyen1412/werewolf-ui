@@ -33,18 +33,18 @@
       "Each thumb is a slider with aria-valuenow, aria-valuemin and aria-valuemax. The type requires aria-label or aria-labelledby on Slider, which every thumb takes; give each thumb of a range its own name with thumbLabels (Minimum price, Maximum price).",
       "The value tooltip shows while a thumb is dragged, and while it has keyboard focus; it is aria-hidden, since screen readers read aria-valuenow, or aria-valuetext when formatValue is set. showValue prints the same value beside the track, also aria-hidden.",
       "With formatValue, every thumb gets aria-valuetext, so a screen reader says \"$40\", not \"40\".",
-      "The knob is 20px wide and its hit area is at least size-target-min (24px on mouse, 44px on touch); a press anywhere on the slider moves the nearest knob there.",
+      "The knob is 16px wide and its hit area is at least size-target-min (24px on mouse, 44px on touch); a press anywhere on the slider moves the nearest knob there.",
       "The grip lines, the ticks and the mark labels are aria-hidden decoration. A screen reader reads the value (aria-valuenow, or aria-valuetext with formatValue), so a label such as Mid is never the only way to know the value: pass formatValue when a label carries meaning.",
-      "Disabled slides nowhere and turns the range, the grip and the ticks to the disabled color; the knob lies flat."
+      "Disabled slides nowhere and turns the range, the grip line and the ticks to the disabled color; the knob lies flat."
     ]
   },
   "anatomy": {
     "root": "Slider: a row as wide as its parent (a column when vertical), 24px tall, that holds the track, the range, the ticks and the knobs. It holds the two knob centers as --slider-start and --slider-end. With marks it leaves room below (to the right when vertical) for the labels.",
     "track": "The recessed rail: a 12px, fully round bar in the soft gray fill with shadow-inset, the full length of the slider.",
     "range": "The accent fill over the track, from the start to the knob, or between the two knobs of a range. Fully round, with shadow-inset. It ends at the knob's center.",
-    "thumb": "A knob: a raised key 20px along the track and 24px across, centered on the track. Border-border, background-raised, bevel-raised and shadow-low. The focus ring goes around it, and it shrinks to scale-pressed while pressed.",
+    "thumb": "A knob: a raised key 16px along the track and 24px across, centered on the track. Border-border, background-raised, bevel-raised and shadow-low. The focus ring goes around it, and it shrinks to scale-pressed while pressed.",
     "gloss": "The bevel on the knob: bevel-raised, the lit face and two inner edges drawn from color-overlay-highlight-on-raised and color-overlay-shade-on-raised. Disabled drops it.",
-    "grip": "Three 1px lines, 12px long, in the middle of the knob, turned to match the orientation. Secondary icon color; decorative.",
+    "grip": "One 2px line, 12px long, in the middle of the knob, turned to match the orientation. Secondary icon color at rest; accent while the pointer is over the knob, while it has keyboard focus and while it is pressed. Decorative.",
     "indicator": "A tick under the track (to the right when vertical): 1px by 6px, spacing-xs below the slider's bottom edge so the knob never covers it, one at each step with variant steps and at each mark. The tick at a current value is accent.",
     "label": "The text of a mark: 14px secondary text under its tick, primary and medium while its value is the current one. Decorative: aria-hidden.",
     "hitArea": "Transparent ::before centered on each knob, never smaller than size-target-min.",
@@ -153,7 +153,10 @@
         "gloss-shade": "color-overlay-shade-on-raised"
       },
       "grip": {
-        "color": "color-icon-secondary"
+        "border-radius": "radius-full",
+        "color": "color-icon-secondary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
       },
       "indicator": {
         "color": "color-icon-secondary"

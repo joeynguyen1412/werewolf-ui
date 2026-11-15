@@ -235,11 +235,12 @@ describe("Slider in the browser", () => {
     expect(label.className.split(" ")).toContain("group-data-[orientation=vertical]/slider:bottom-[var(--slider-pos)]")
   })
 
-  test("the thumb is a knob with three aria-hidden grip lines, and no slider gap is computed", async () => {
+  test("the thumb is a knob with one aria-hidden 2px grip line, and no slider gap is computed", async () => {
     await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
-    const grip = thumbs()[0].querySelector('[data-slot="slider-grip"]')!
-    expect(grip.getAttribute("aria-hidden")).toBe("true")
-    expect(grip.children).toHaveLength(3)
+    const grips = thumbs()[0].querySelectorAll('[data-slot="slider-grip"]')
+    expect(grips).toHaveLength(1)
+    expect(grips[0].getAttribute("aria-hidden")).toBe("true")
+    expect(grips[0].children).toHaveLength(0)
     expect(container.innerHTML).not.toContain("--slider-gap")
   })
 
@@ -308,7 +309,7 @@ describe("Slider classes", () => {
     )
   })
 
-  test("the thumb is a raised knob: 20px by 24px, the bevel, the low shadow, the pressed scale", () => {
+  test("the thumb is a raised knob: 16px by 24px, the bevel, the low shadow, the pressed scale", () => {
     expect(sliderThumbClassName.split(" ")).toEqual(
       expect.arrayContaining([
         "rounded-inner",
@@ -318,8 +319,8 @@ describe("Slider classes", () => {
         "bevel-raised",
         "shadow-low",
         "data-[orientation=horizontal]:h-6",
-        "data-[orientation=horizontal]:w-5",
-        "data-[orientation=vertical]:h-5",
+        "data-[orientation=horizontal]:w-4",
+        "data-[orientation=vertical]:h-4",
         "data-[orientation=vertical]:w-6",
         "motion-safe:active:scale-pressed",
         "before:min-h-(--size-target-min)",
@@ -328,8 +329,7 @@ describe("Slider classes", () => {
       ])
     )
     expect(sliderThumbClassName).not.toMatch(/after:/)
-    expect(sliderThumbClassName).not.toContain("group-hover")
-    expect(sliderThumbClassName).not.toContain("group-data-pressing")
+    expect(sliderThumbClassName).toContain("group/thumb")
   })
 
   test("the knob is as tall as the slider, so it sits centered on the rail", () => {
@@ -344,8 +344,23 @@ describe("Slider classes", () => {
     expect(sliderClassName).not.toContain("--slider-gap")
   })
 
-  test("the grip is three 1px lines in the secondary icon color", () => {
-    expect(sliderGripClassName.split(" ")).toContain("text-icon-secondary")
+  test("the grip is one 2px line: secondary icon color, accent on hover, focus and while pressed", () => {
+    const classes = sliderGripClassName.split(" ")
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "rounded-full",
+        "bg-current",
+        "text-icon-secondary",
+        "group-data-[orientation=horizontal]/slider:h-3",
+        "group-data-[orientation=horizontal]/slider:w-0.5",
+        "group-data-[orientation=vertical]/slider:h-0.5",
+        "group-data-[orientation=vertical]/slider:w-3",
+        "group-hover/thumb:text-icon-accent",
+        "group-focus-visible/thumb:text-icon-accent",
+        "group-data-pressing/slider:text-icon-accent",
+      ])
+    )
+    expect(classes).not.toContain("transition-colors")
   })
 
   test("a press or a key step glides, a drag follows the pointer with no transition", () => {
