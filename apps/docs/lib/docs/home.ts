@@ -63,6 +63,8 @@ export type HomeCopy = {
   }
   /** The agents `init` writes rules for, in plain text under the hero actions. */
   worksWith: { label: string; agents: string[] }
+  /** The chat in the hero: what the person asks and what the agent answers. A picture, never read out. */
+  chat: { you: string; agent: string; placeholder: string; send: string; prompt: string; reply: string }
   intro: {
     title: string
     text: string
@@ -244,6 +246,14 @@ const copy: Translated<HomeCopy> = {
       copied: "Copied",
       copyFailed: "Copy failed. The prompt is selected, press Cmd+C or Ctrl+C.",
       terminal: "Prefer the terminal?",
+    },
+    chat: {
+      you: "You",
+      agent: "Agent",
+      placeholder: "Message your agent",
+      send: "Send",
+      prompt: "Build a CRM dashboard for my contacts.",
+      reply: "Done: six blocks, all from Werewolf tokens and components.",
     },
     worksWith: {
       label: "Works with",
@@ -551,6 +561,14 @@ const copy: Translated<HomeCopy> = {
       copied: "Đã copy",
       copyFailed: "Không copy được. Prompt đã được chọn sẵn, nhấn Cmd+C hoặc Ctrl+C.",
       terminal: "Thích dùng terminal?",
+    },
+    chat: {
+      you: "Bạn",
+      agent: "Agent",
+      placeholder: "Nhắn cho agent",
+      send: "Gửi",
+      prompt: "Làm một dashboard CRM cho danh sách liên hệ của tôi.",
+      reply: "Xong: sáu khối, đều từ token và component của Werewolf.",
     },
     worksWith: {
       label: "Dùng được với",

@@ -5,6 +5,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import type { HomeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
+import { HeroStage } from "./hero-stage"
 import { LOAD_REVEAL_ITEM } from "./reveal-item"
 
 const step = (n: number) => ({ "--reveal-step": n }) as React.CSSProperties
@@ -32,103 +33,122 @@ function Selection({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The hero's backdrop (Joey, 2026-10-30): a light from above on the panel and a blueprint grid under it, fine lines
- * with a cross at every crossing, lit where the light falls and fading out below. Neutral token colors. With the Pro
- * zone the aurora draws over it too (back on 2026-10-31).
+ * The canvas of a design tool (Joey, 2026-11-15): a sunken fill with a soft light from above and a grid of dots, background and border tokens only.
+ * Decorative.
  */
-function Blueprint() {
+function Backdrop() {
   return (
     <div data-slot="hero-backdrop" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
       <div data-slot="hero-spotlight" className="absolute inset-0" />
-      <svg data-slot="hero-grid" className="absolute inset-0 size-full">
+      <svg data-slot="hero-dots" className="absolute inset-0 size-full">
         <defs>
-          <pattern id="hero-blueprint" width="32" height="32" x="50%" patternUnits="userSpaceOnUse">
-            <path d="M16 0V32M0 16H32" fill="none" stroke="var(--color-border)" strokeWidth="1" />
-            <path d="M16 11V21M11 16H21" fill="none" stroke="var(--color-border-strong)" strokeWidth="1" />
+          <pattern id="hero-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="1" fill="var(--color-border-strong)" />
           </pattern>
         </defs>
-        <rect width="100%" height="100%" fill="url(#hero-blueprint)" />
+        <rect width="100%" height="100%" fill="url(#hero-dots)" />
       </svg>
     </div>
   )
 }
 
+const RULER_X = Array.from({ length: 13 }, (_, i) => i * 200)
+const RULER_Y = Array.from({ length: 8 }, (_, i) => i * 200)
+
 /**
- * The hero is one raised panel inset from the viewport and filling the first screen under the header, over the
- * blueprint backdrop. The claim, one sentence, the two actions and the agents it works with sit centered at the top; below them the six
- * dashboard blocks fan out (drawn by the home scene, which gives this panel the `fan` slot to measure).
+ * Rulers along the top and left inner edges, as in a design tool: a tick every 8px, 50px and 100px, a number every
+ * 200px (ticks are drawn in globals.css). Decorative, from md, hidden in forced colors.
  */
-export function Hero({
-  lang,
-  copy,
-  fan,
-}: {
-  lang: Lang
-  copy: HomeCopy
-  /** The empty area under the actions where the scene lays out the fan of blocks. */
-  fan?: React.ReactNode
-}) {
+function Rulers() {
+  return (
+    <div data-slot="hero-rulers" aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
+      <div data-slot="hero-ruler-x" className="absolute inset-x-0 top-0 overflow-clip">
+        {RULER_X.map((n) => (
+          <span key={n} style={{ left: `calc(var(--ruler) + ${n}px)` }} className="absolute top-0 ps-xs font-mono text-xs leading-none text-text-tertiary">
+            {n}
+          </span>
+        ))}
+      </div>
+      <div data-slot="hero-ruler-y" className="absolute inset-y-0 left-0 overflow-clip">
+        {RULER_Y.map((n) => (
+          <span
+            key={n}
+            style={{ top: `calc(var(--ruler) + ${n}px)` }}
+            className="absolute left-0 pt-xs font-mono text-xs leading-none text-text-tertiary [writing-mode:vertical-rl] rotate-180"
+          >
+            {n}
+          </span>
+        ))}
+      </div>
+      <span data-slot="hero-ruler-corner" className="absolute top-0 left-0 bg-background-surface" />
+    </div>
+  )
+}
+
+export function Hero({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const glued = copy.h1.after.match(/^[,.;:!?]+/)?.[0] ?? ""
   return (
     <section aria-labelledby="hero-title" className="px-sm pb-sm md:px-lg md:pb-lg lg:px-xl lg:pb-xl pin:h-full">
       <div
         data-slot="hero-panel"
-        data-aurora=""
-        data-grain=""
-        data-effect-palette="aurora"
-        className="relative isolate flex flex-col overflow-clip rounded-page border border-border bg-background-surface shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,0px)-var(--spacing-xl))] pin:h-full pin:min-h-0"
+        className="relative isolate flex flex-col overflow-clip rounded-page border border-border bg-background-sunken shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,3.5rem)-var(--spacing-xl))] pin:h-full pin:min-h-0"
       >
-        <Blueprint />
+        <Backdrop />
+        <Rulers />
         <div
-          data-slot="hero-content"
-          className={cn(
-            "relative mx-auto flex w-full max-w-4xl flex-col items-center gap-xl px-lg pt-4xl text-center md:px-2xl",
-            "my-auto pb-2xl md:pb-4xl pin:my-0 pin:pb-xl still:my-0 still:pb-xl",
-          )}
+          data-slot="hero-layout"
+          className="relative mx-auto grid w-full max-w-[96rem] flex-1 items-center gap-2xl pb-2xl md:px-2xl lg:grid-cols-2 lg:gap-3xl lg:pt-3xl pin:pb-xl still:pb-xl"
         >
-          <h1 id="hero-title" style={step(0)} className={cn("font-display text-display-1 text-balance", LOAD_REVEAL_ITEM)}>
-            {copy.h1.before}
-            {/* Punctuation right after the phrase stays on its line, never at the start of the next. */}
-            <span className="whitespace-nowrap">
-              <Selection>{copy.h1.shimmer}</Selection>
-              {glued}
-            </span>
-            {copy.h1.after.slice(glued.length)}
-          </h1>
-          <p style={step(1)} className={cn("max-w-xl text-lg text-text-secondary", LOAD_REVEAL_ITEM)}>
-            {copy.subhead}
-          </p>
-          <div style={step(2)} className={cn("flex flex-wrap justify-center gap-md", LOAD_REVEAL_ITEM)}>
-            <Button asChild size="lg" variant="glossy">
-              <Link href={localePath(lang, "/docs/installation")} data-pro-motion="magnetic">
-                {copy.primary}
-              </Link>
-            </Button>
-            <Button asChild size="lg" variant="secondary">
-              <Link href={localePath(lang, "/components")} data-pro-motion="magnetic">
-                {copy.secondary}
-              </Link>
-            </Button>
-          </div>
-          {/* Plain text names under the actions (Joey, 2026-11-12): the agents `init` writes rules for. */}
           <div
-            data-slot="hero-works-with"
-            style={step(3)}
-            className={cn("flex flex-wrap items-center justify-center gap-x-lg gap-y-xs", LOAD_REVEAL_ITEM)}
+            data-slot="hero-content"
+            className={cn(
+              "relative flex w-full min-w-0 flex-col items-center gap-xl px-lg pt-4xl text-center md:px-0 lg:items-start lg:pt-0 lg:text-start",
+            )}
           >
-            <span aria-hidden="true" className="text-xs text-text-tertiary">
-              {copy.worksWith.label}
-            </span>
-            <ul aria-label={copy.worksWith.label} className="flex flex-wrap justify-center gap-x-lg gap-y-xs">
-              {copy.worksWith.agents.map((agent) => (
-                <li key={agent} className="text-sm font-medium text-text-secondary">
-                  {agent}
-                </li>
-              ))}
-            </ul>
+            <h1 id="hero-title" style={step(0)} className={cn("font-display text-display-1 text-balance", LOAD_REVEAL_ITEM)}>
+              {copy.h1.before}
+              {/* Punctuation right after the phrase stays on its line, never at the start of the next. */}
+              <span className="whitespace-nowrap">
+                <Selection>{copy.h1.shimmer}</Selection>
+                {glued}
+              </span>
+              {copy.h1.after.slice(glued.length)}
+            </h1>
+            <p style={step(1)} className={cn("max-w-xl text-lg text-text-secondary", LOAD_REVEAL_ITEM)}>
+              {copy.subhead}
+            </p>
+            <div style={step(2)} className={cn("flex flex-wrap justify-center gap-md lg:justify-start", LOAD_REVEAL_ITEM)}>
+              <Button asChild size="lg" variant="glossy">
+                <Link href={localePath(lang, "/docs/installation")} data-pro-motion="magnetic">
+                  {copy.primary}
+                </Link>
+              </Button>
+              <Button asChild size="lg" variant="secondary">
+                <Link href={localePath(lang, "/components")} data-pro-motion="magnetic">
+                  {copy.secondary}
+                </Link>
+              </Button>
+            </div>
+            {/* Plain text names under the actions (Joey, 2026-11-12): the agents `init` writes rules for. */}
+            <div
+              data-slot="hero-works-with"
+              style={step(3)}
+              className={cn("flex flex-wrap items-center justify-center gap-x-lg gap-y-xs lg:justify-start", LOAD_REVEAL_ITEM)}
+            >
+              <span aria-hidden="true" className="text-xs text-text-tertiary">
+                {copy.worksWith.label}
+              </span>
+              <ul aria-label={copy.worksWith.label} className="flex flex-wrap justify-center gap-x-lg gap-y-xs lg:justify-start">
+                {copy.worksWith.agents.map((agent) => (
+                  <li key={agent} className="text-sm font-medium text-text-secondary">
+                    {agent}
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
+          <HeroStage lang={lang} copy={copy} />
         </div>
-        {fan}
       </div>
     </section>
   )

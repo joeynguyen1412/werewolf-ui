@@ -565,7 +565,7 @@ describe("home page", () => {
     // frame; section heads have none.
     const outsideDemo = html
       .replace(/data-slot="setup-bento"[\s\S]*?id="compare-scene"/, "")
-      .replace(/<div data-slot="hero-cards"[\s\S]*?<\/section>/, "</section>")
+      .replace(/<div data-slot="hero-stage"[\s\S]*?<\/section>/, "</section>")
       .replace(/<div data-slot="dashboard-shell"[\s\S]*?<\/section>/g, "</section>")
       .replace(/<div data-slot="compare"[\s\S]*?<\/section>/, "</section>")
     expect(outsideDemo).not.toContain("tabler-icon-chevron-right")
@@ -634,8 +634,9 @@ describe("home page", () => {
 
   test("effects are attributes only; nothing loads without the Pro zone", () => {
     const html = page("en")
-    // The hero, plus one sample of each on the Pro effects board.
-    expect(html.match(/data-aurora=""/g)).toHaveLength(2)
+    // One sample of each on the Pro effects board; the hero is a plain canvas (Joey, 2026-11-15).
+    expect(html.match(/data-aurora=""/g)).toHaveLength(1)
+    expect(html.match(/data-grain=""/g)).toHaveLength(1)
     expect(html.match(/data-shimmer=""/g)).toHaveLength(3)
     expect(html).not.toContain("data-beam")
     // Only the Pro effects board's sample glows; no call to action does (Joey, 2026-10-31).
