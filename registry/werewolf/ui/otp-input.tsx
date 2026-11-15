@@ -163,7 +163,7 @@ function OtpInput({
       {groups.map((group, groupIndex) => (
         <React.Fragment key={group[0] ?? groupIndex}>
           {groupIndex > 0 && <div aria-hidden="true" data-slot="otp-input-separator" className={otpSeparatorClassName} />}
-          <div aria-hidden="true" data-slot="otp-input-group" className={otpGroupClassName}>
+          <div aria-hidden="true" data-slot="otp-input-group" className={cn(otpGroupClassName, disabled && "shadow-none")}>
             {group.map((index) => (
               <div
                 key={index}
@@ -172,7 +172,7 @@ function OtpInput({
                 className={cn(
                   otpSlotVariants({ size }),
                   invalid && "border-border-danger",
-                  disabled && "border-transparent bg-background-disabled text-text-disabled",
+                  disabled && "border-dashed border-border-strong bg-transparent text-text-disabled",
                 )}
               >
                 {value[index] ? (
