@@ -19,6 +19,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkStructure(context);
   checkSelect(context);
   checkProgress(context);
+  checkStep(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
   checkEnumValues(context, groups);
   checkParts(context, groups);
@@ -56,6 +57,23 @@ function checkProgress({ spec }) {
     if (spec.props?.[progress[key]]?.type !== 'number') {
       fail(spec, 'progress', `behavior.progress.${key} names ${progress[key]}, which is not a number prop.`, `behavior.progress.${key}`);
     }
+  }
+}
+
+function checkStep({ spec }) {
+  const step = spec.behavior?.step;
+  if (!step) return;
+  const numbers = ['prop', 'default', 'min', 'max', 'step'];
+  for (const key of numbers) {
+    if (step[key] === undefined) continue;
+    if (spec.props?.[step[key]]?.type !== 'number') {
+      fail(spec, 'step', `behavior.step.${key} names ${step[key]}, which is not a number prop.`, `behavior.step.${key}`);
+    }
+  }
+  if (!spec.props?.[step.event]) fail(spec, 'step', `behavior.step.event names ${step.event}, which is not a prop.`, 'behavior.step.event');
+  const parts = structureParts(spec);
+  for (const key of ['decrement', 'increment', 'display']) {
+    if (!parts.has(step[key])) fail(spec, 'step', `behavior.step.${key} names ${step[key]}, which is not a part of structure.`, `behavior.step.${key}`);
   }
 }
 
