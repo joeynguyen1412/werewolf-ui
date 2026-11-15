@@ -38,6 +38,13 @@ export const TIMING = {
   tokens: { frame: "slow", rail: "medium", block: "medium", message: "medium" },
 } as const
 
+/**
+ * When the end state shows by itself if the script has not started (`hero-seq-show` in globals.css, which carries the
+ * same time). A script that starts around or after it must not play: it would hide the finished hero and replay it.
+ */
+export const FALLBACK_MS = 4000
+const FALLBACK_MARGIN = 200
+
 const SKIP = Symbol("hero-sequence-skip")
 const REDUCED = "(prefers-reduced-motion: reduce)"
 
@@ -58,7 +65,14 @@ export function startHeroSequence(root: HTMLElement): () => void {
     typeof win.matchMedia === "function" &&
     !win.matchMedia(REDUCED).matches &&
     win.matchMedia("(scripting: enabled)").matches
-  if (played || !supported || win.scrollY > 8) {
+  // How long the CSS fallback has been running for this hero (its animation, so a hero inserted by a later navigation
+  // counts from its own start), or 0 when there is none.
+  const fallbackElapsed = () => {
+    const animation = root.querySelector("[data-seq=bubble]")?.getAnimations?.().find((a) => (a as CSSAnimation).animationName === "hero-seq-show")
+    return Number(animation?.currentTime ?? 0)
+  }
+  const late = (ahead = 0) => fallbackElapsed() + ahead >= FALLBACK_MS - FALLBACK_MARGIN
+  if (played || !supported || win.scrollY > 8 || late(TIMING.start)) {
     root.dataset.heroSeq = "done"
     played = true
     return () => {}
@@ -197,6 +211,7 @@ export function startHeroSequence(root: HTMLElement): () => void {
 
   const run = async () => {
     await wait(TIMING.start)
+    if (late()) return end()
     root.dataset.heroSeq = "running"
     // 1. The composer, already on screen with its placeholder, shows its caret blinking.
     lead.setAttribute("data-caret", "")

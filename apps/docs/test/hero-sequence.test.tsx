@@ -4,7 +4,7 @@ import { createRoot } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 
 import { HeroStage } from "@/components/home/hero-stage"
-import { TIMING } from "@/components/home/hero-sequence"
+import { FALLBACK_MS, TIMING } from "@/components/home/hero-sequence"
 import { homeCopy } from "@/lib/docs/home"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -37,6 +37,7 @@ describe("hero sequence", () => {
     document.body.append(container)
   })
   afterEach(() => {
+    delete (Element.prototype as { getAnimations?: unknown }).getAnimations
     vi.useRealTimers()
     container.remove()
   })
@@ -112,6 +113,53 @@ describe("hero sequence", () => {
     await act(async () => section.dispatchEvent(new FocusEvent("focusin", { bubbles: true })))
     expect(host.querySelector<HTMLElement>('[data-slot="hero-stage"]')!.dataset.heroSeq).toBe("done")
     await act(async () => root.unmount())
+  })
+
+  test("a script that starts after the 4s fallback went off shows the end state once: it never hides the hero and replays", async () => {
+    // The CSS fallback animation has been running for this long when the script starts.
+    const elapsed = (ms: number) => {
+      Element.prototype.getAnimations = function () {
+        return [{ animationName: "hero-seq-show", currentTime: ms } as unknown as Animation]
+      }
+    }
+    elapsed(FALLBACK_MS + 300)
+    let late = await mount()
+    expect(late.stage.dataset.heroSeq).toBe("done")
+    await run(9000)
+    expect(late.stage.dataset.heroSeq).toBe("done")
+    expect(recorded).toHaveLength(0)
+    expect(late.stage.querySelector("[data-caret]")).toBeNull()
+    await act(async () => late.root.unmount())
+    container.replaceChildren()
+
+    // Early enough to play, but the 500ms start lands past the fallback: it stops before `running`, never after.
+    vi.resetModules()
+    elapsed(FALLBACK_MS - TIMING.start - 400)
+    late = await mount()
+    expect(late.stage.dataset.heroSeq).toBe("pending")
+    elapsed(FALLBACK_MS + 100)
+    await run(TIMING.start + 50)
+    expect(late.stage.dataset.heroSeq).toBe("done")
+    expect(recorded).toHaveLength(0)
+    await act(async () => late.root.unmount())
+    container.replaceChildren()
+
+    // Well before the fallback it plays as usual.
+    vi.resetModules()
+    elapsed(300)
+    const early = await mount()
+    await run(TIMING.start + 100)
+    expect(early.stage.dataset.heroSeq).toBe("running")
+    await act(async () => early.root.unmount())
+  })
+
+  test("the fallback time in the script is the one in the CSS", async () => {
+    const { readFileSync } = await import("node:fs")
+    const path = await import("node:path")
+    const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8")
+    expect(css).toContain(`hero-seq-show 0s linear ${FALLBACK_MS / 1000}s forwards`)
+    expect(css).toContain(`hero-seq-reveal 0s linear ${FALLBACK_MS / 1000}s forwards`)
+    expect(css).toContain(`hero-seq-hide 0s linear ${FALLBACK_MS / 1000}s forwards`)
   })
 
   test("reduced motion or no scripting: the end state at once, nothing typed or animated", async () => {
