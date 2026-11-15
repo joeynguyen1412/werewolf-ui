@@ -3,6 +3,7 @@ import { evaluate } from './expr.mjs';
 export function resolveSpec(spec, { bindingProperties, tokens }) {
   const deferredVariants = new Set(spec.native?.deferred?.variant ?? []);
   const deferredProps = new Set(spec.native?.deferred?.props ?? []);
+  const deferredParts = new Set(spec.native?.deferred?.parts ?? []);
   const darkNumbers = numericTokens(tokens.defaults, 'dark');
   const lightNumbers = numericTokens(tokens.defaults, 'light');
   const types = tokenTypes(tokens.alias);
@@ -35,7 +36,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
       const combination = {};
       for (const name of Object.keys(selection).sort()) combination[name] = selection[name];
       combination.state = state;
-      combination.bindings = bindings;
+      combination.bindings = bindings.filter(binding => !deferredParts.has(binding.part));
       combinations.push(combination);
     }
   }
@@ -148,7 +149,7 @@ function valuesFor(spec, name, deferredVariants) {
   return values.filter(value => !isDeferredValue(spec, name, value, deferredVariants));
 }
 
-const DEFERRED_META = new Set(['props', 'variant', 'bindings', 'components']);
+const DEFERRED_META = new Set(['props', 'variant', 'bindings', 'components', 'parts']);
 
 function isDeferredValue(spec, name, value, deferredVariants) {
   if (name === 'variant' && deferredVariants.has(value)) return true;

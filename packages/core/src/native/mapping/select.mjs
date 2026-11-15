@@ -21,6 +21,13 @@ function treeNames(node, found = new Set()) {
   return found;
 }
 
+function changesState(ir, row, keep) {
+  const shown = (candidate) => JSON.stringify(candidate.bindings.filter(binding => keep.has(binding.part)));
+  const same = (other) => Object.entries(row).every(([key, value]) => key === 'state' || key === 'bindings' || other[key] === value);
+  const base = ir.combinations.find(other => other.state === 'default' && same(other));
+  return !base || shown(base) !== shown(row);
+}
+
 function restrict(ir, parts, { states, axes }) {
   const keep = new Set([...parts, 'hitArea']);
   const first = new Map();
@@ -30,7 +37,8 @@ function restrict(ir, parts, { states, axes }) {
   }
   const combinations = [];
   for (const row of ir.combinations) {
-    if (!states && row.state !== 'default') continue;
+    if (states === false && row.state !== 'default') continue;
+    if (states === 'bound' && row.state !== 'default' && !changesState(ir, row, keep)) continue;
     if ([...first].some(([name, value]) => row[name] !== value)) continue;
     const next = { ...row, bindings: row.bindings.filter(binding => keep.has(binding.part)) };
     for (const name of axes) delete next[name];
@@ -47,6 +55,24 @@ function axisNames(ir) {
   return [...names];
 }
 
+function inheritedAxes(ir, candidates, itemParts) {
+  const keep = new Set([...itemParts, 'hitArea']);
+  const inherited = [];
+  for (const name of candidates) {
+    const seen = new Map();
+    let differs = false;
+    for (const row of ir.combinations) {
+      const others = Object.entries(row).filter(([key]) => key !== name && key !== 'bindings');
+      const key = JSON.stringify(others);
+      const bindings = JSON.stringify(row.bindings.filter(binding => keep.has(binding.part)));
+      if (seen.has(key) && seen.get(key) !== bindings) differs = true;
+      seen.set(key, bindings);
+    }
+    if (differs) inherited.push(name);
+  }
+  return inherited.sort();
+}
+
 export function splitSelect(ir) {
   const select = selectOf(ir);
   const itemTree = ir.structure.item;
@@ -58,21 +84,31 @@ export function splitSelect(ir) {
   const pick = (names) => Object.fromEntries(Object.entries(ir.props ?? {}).filter(([name]) => names.has(name)));
   const slotsOf = (names) => Object.fromEntries(Object.entries(ir.slots ?? {}).filter(([name]) => names.has(name)));
   const axes = axisNames(ir);
+  const itemParts = treeParts(itemTree);
+  const inherited = inheritedAxes(ir, axes.filter(name => !itemProps.has(name) && ir.props?.[name]?.type === 'enum'), itemParts);
+  for (const name of inherited) itemProps.add(name);
+  const groupParts = treeParts(ir.structure.root);
+  const groupAffecting = inheritedAxes(ir, axes.filter(name => !groupProps.has(name) && ir.props?.[name]?.type === 'enum'), groupParts);
+  for (const name of [...inherited, ...groupAffecting]) groupProps.add(name);
   const itemAxes = axes.filter(name => !itemProps.has(name));
   const groupAxes = axes.filter(name => !groupProps.has(name));
   const group = {
     ...ir,
     selectRole: 'group',
+    selectBase: ir.name,
+    selectInherited: inherited,
     structure: groupTree,
     props: pick(groupProps),
     slots: slotsOf(groupNames),
     parts: ir.parts?.filter(entry => treeParts(ir.structure.root).has(entry.part)),
-    combinations: restrict(ir, treeParts(ir.structure.root), { states: false, axes: groupAxes }),
+    combinations: restrict(ir, treeParts(ir.structure.root), { states: 'bound', axes: groupAxes }),
   };
   const item = {
     ...ir,
-    name: `${ir.name}-item`,
+    name: `${ir.name}-${select.item}`,
     selectRole: 'item',
+    selectBase: ir.name,
+    selectInherited: inherited,
     structure: { root: itemTree },
     props: pick(itemProps),
     slots: slotsOf(itemNames),

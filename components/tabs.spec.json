@@ -83,7 +83,8 @@
     },
     "onValueChange": {
       "type": "function",
-      "description": "Set on Tabs. Called with the value of the newly selected tab."
+      "description": "Set on Tabs. Called with the value of the newly selected tab.",
+      "params": [{ "name": "value", "type": "string" }]
     },
     "pending": {
       "type": "boolean",
@@ -165,7 +166,11 @@
             "padding-bottom": "spacing-xs"
           },
           "trigger": {
-            "border-radius": "radius-element"
+            "border-radius": "radius-element",
+            "height": { "expr": "size-element-${size} - spacing-xs - border-width" }
+          },
+          "mark": {
+            "height": { "expr": "spacing-2xs" }
           },
           "indicator": {
             "background-color": "color-accent"
@@ -179,6 +184,12 @@
             "border-radius": "radius-element",
             "padding": "spacing-2xs",
             "gap": "spacing-2xs"
+          },
+          "trigger": {
+            "height": { "expr": "size-element-${size} - spacing-2xs * 2 - border-width * 2" }
+          },
+          "mark": {
+            "border-radius": { "expr": "radius-element - spacing-2xs" }
           },
           "indicator": {
             "background-color": "color-background-raised",
@@ -321,6 +332,75 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "part": "list",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [{ "kind": "slot", "slot": "list" }]
+        },
+        { "part": "content", "kind": "slot", "slot": "content" }
+      ]
+    },
+    "item": {
+      "kind": "box",
+      "axis": "overlay",
+      "align": "end",
+      "children": [
+        { "part": "mark", "kind": "shape", "shape": "rect", "when": "selected" },
+        {
+          "part": "trigger",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "justify": "center",
+          "children": [
+            { "part": "icon", "kind": "slot", "slot": "icon" },
+            { "part": "label", "kind": "text", "slot": "label" }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "select": { "prop": "value", "default": "defaultValue", "event": "onValueChange", "item": "trigger" }
+  },
+  "native": {
+    "status": { "ios": "stable", "android": "stable" },
+    "deferred": {
+      "props": ["iconOnly", "fullWidth", "pending", "pendingLabel", "orientation", "activationMode"],
+      "parts": ["indicator", "content"],
+      "components": ["TabsContent"]
+    },
+    "a11y": {
+      "ios": { "traits": [], "label": "label", "hint": null },
+      "android": { "role": "Tab" }
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfTabs(value: tab, onValueChange: { tab = $0 }) {\n    WerewolfTabsTrigger(value: \"overview\", label: AnyView(Text(\"Overview\")))\n    WerewolfTabsTrigger(value: \"activity\", label: AnyView(Text(\"Activity\")))\n} content: {\n    Text(tab)\n}",
+        "kotlin": "WerewolfTabs(value = tab, onValueChange = { tab = it }, list = {\n    WerewolfTabsTrigger(value = \"overview\", label = { Text(\"Overview\") })\n    WerewolfTabsTrigger(value = \"activity\", label = { Text(\"Activity\") })\n}) {\n    Text(tab)\n}"
+      },
+      {
+        "title": "With icons",
+        "swift": "WerewolfTabs(defaultValue: \"overview\", variant: .segmented) {\n    WerewolfTabsTrigger(value: \"overview\", icon: AnyView(Image(systemName: \"house\")), label: AnyView(Text(\"Overview\")))\n    WerewolfTabsTrigger(value: \"settings\", icon: AnyView(Image(systemName: \"gear\")), label: AnyView(Text(\"Settings\")))\n} content: {\n    Text(\"Panel\")\n}",
+        "kotlin": "WerewolfTabs(defaultValue = \"overview\", variant = WerewolfTabsVariant.Segmented, list = {\n    WerewolfTabsTrigger(value = \"overview\", icon = { Icon(homeIcon, contentDescription = null) }, label = { Text(\"Overview\") })\n    WerewolfTabsTrigger(value = \"settings\", icon = { Icon(gearIcon, contentDescription = null) }, label = { Text(\"Settings\") })\n}) {\n    Text(\"Panel\")\n}"
+      },
+      {
+        "title": "Disabled tab",
+        "swift": "WerewolfTabs(defaultValue: \"overview\") {\n    WerewolfTabsTrigger(value: \"overview\", label: AnyView(Text(\"Overview\")))\n    WerewolfTabsTrigger(value: \"billing\", label: AnyView(Text(\"Billing\")))\n        .disabled(true)\n} content: {\n    Text(\"Panel\")\n}",
+        "kotlin": "WerewolfTabs(defaultValue = \"overview\", list = {\n    WerewolfTabsTrigger(value = \"overview\", label = { Text(\"Overview\") })\n    WerewolfTabsTrigger(value = \"billing\", label = { Text(\"Billing\") }, enabled = false)\n}) {\n    Text(\"Panel\")\n}"
+      }
+    ]
   },
   "guidelines": {
     "do": [

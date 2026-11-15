@@ -61,6 +61,10 @@ import dev.werewolfui.WerewolfSpinnerSize
 import dev.werewolfui.WerewolfSpinnerTone
 import dev.werewolfui.WerewolfSwitch
 import dev.werewolfui.WerewolfSwitchSize
+import dev.werewolfui.WerewolfTabs
+import dev.werewolfui.WerewolfTabsSize
+import dev.werewolfui.WerewolfTabsTrigger
+import dev.werewolfui.WerewolfTabsVariant
 import dev.werewolfui.WerewolfTextarea
 import dev.werewolfui.WerewolfTextareaSize
 import dev.werewolfui.WerewolfToggle
@@ -111,6 +115,7 @@ private fun GalleryPage(title: String) {
         ProgressGallery()
         AvatarGallery()
         ToggleGallery()
+        TabsGallery()
     }
 }
 
@@ -562,5 +567,40 @@ private fun ToggleGallery() {
         }
         var bold by remember { mutableStateOf(false) }
         WerewolfToggle(pressed = bold, onPressedChange = { bold = it }, label = { WerewolfText("B") }, accessibilityLabel = "Bold", iconOnly = true)
+    }
+}
+
+// werewolf:gallery=tabs
+@Composable
+private fun TabsGallery() {
+    val theme = LocalWerewolf.current
+    val variants = listOf(
+        WerewolfTabsVariant.Underline,
+        WerewolfTabsVariant.Segmented,
+    )
+    val sizes = listOf(
+        WerewolfTabsSize.Sm,
+        WerewolfTabsSize.Md,
+        WerewolfTabsSize.Lg,
+        WerewolfTabsSize.Xl,
+    )
+    var tab by remember { mutableStateOf<String?>("overview") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Tabs")
+        for (variant in variants) {
+            for (size in sizes) {
+                WerewolfTabs(
+                    value = tab,
+                    onValueChange = { tab = it },
+                    size = size,
+                    variant = variant,
+                    list = {
+                        WerewolfTabsTrigger(value = "overview", label = { WerewolfText("Overview") })
+                        WerewolfTabsTrigger(value = "activity", label = { WerewolfText("Activity") })
+                        WerewolfTabsTrigger(value = "settings", label = { WerewolfText("Settings") }, enabled = false)
+                    },
+                ) {}
+            }
+        }
     }
 }

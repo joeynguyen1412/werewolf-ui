@@ -13,6 +13,7 @@ const TYPES = {
   'border-inline-start-width': 'Dp',
   'border-radius': 'Dp',
   'border-top-width': 'Dp',
+  'border-bottom-width': 'Dp',
   'border-width': 'Dp',
   color: 'Color',
   'font-family': 'String',
@@ -124,14 +125,20 @@ function selectLocal(model) {
 function selectContextLines(model, use) {
   use('androidx.compose.runtime.staticCompositionLocalOf');
   const name = `${model.typeName}Selection`;
+  const inherited = model.ir.selectInherited ?? [];
+  const defaults = inherited.map((prop) => {
+    const definition = model.ir.props[prop];
+    return `${enumTypeName(model, prop)}.${kotlinEnumCase(String(definition.default ?? definition.values[0]))}`;
+  });
   return [
     `internal class ${name}(`,
     `${indent(1)}val value: String?,`,
     `${indent(1)}val onValueChange: (String) -> Unit,`,
     `${indent(1)}val enabled: Boolean,`,
+    ...inherited.map((prop) => `${indent(1)}val ${prop}: ${enumTypeName(model, prop)},`),
     ')',
     '',
-    `internal val ${selectLocal(model)} = staticCompositionLocalOf { ${name}(null, {}, true) }`,
+    `internal val ${selectLocal(model)} = staticCompositionLocalOf { ${name}(${['null', '{}', 'true', ...defaults].join(', ')}) }`,
   ];
 }
 
@@ -168,7 +175,7 @@ function selectItemLines(model, select, use, warnings) {
   use('androidx.compose.runtime.Composable');
   use('androidx.compose.ui.Modifier');
   use('dev.werewolfui.runtime.LocalWerewolf');
-  const params = parameterLines(model, use, new Set(['checked']));
+  const params = parameterLines(model, use, new Set(['checked', ...(toggleAlias(model) ? [toggleAlias(model)] : []), ...(model.ir.selectInherited ?? [])]));
   return composable(model, params, functionBody(model, use, warnings));
 }
 
@@ -185,7 +192,7 @@ function buildModel(ir, warnings) {
   const prepared = withStateBooleans(ir, states);
   ir = prepared.ir;
   const toggle = ir.selectRole === 'item' ? { prop: 'checked', event: null, fallback: null, on: 'press' } : toggleOf(ir);
-  const toggleAtom = toggle ? (states.has('checked') || toggle.prop === 'checked' ? 'checked' : states.has('selected') ? 'selected' : toggle.prop) : null;
+  const toggleAtom = toggle ? (states.has('checked') ? 'checked' : states.has('selected') ? 'selected' : toggle.prop) : null;
   walkKinds(ir.structure?.root, 'root', warnings);
   const model = {
     ir,
@@ -432,12 +439,14 @@ function functionBody(model, use, warnings) {
     const { value: valueName, max: maxName } = model.progress;
     lines.push(`val progressFraction: Float? = ${valueName}?.let { if (${maxName} > 0f) (it / ${maxName}).coerceIn(0f, 1f) else 0f }`);
   }
-  if (toggleAlias(model)) lines.push(`val ${toggleAlias(model)} = ${model.toggle.prop}`);
+  if (toggleAlias(model) && model.ir.selectRole !== 'item') lines.push(`val ${toggleAlias(model)} = ${model.toggle.prop}`);
   if (model.ir.selectRole === 'item') {
     const select = model.ir.behavior.select;
-    lines.push(`val group = ${selectLocal({ typeName: model.typeName.replace(/Item$/, '') })}.current`);
+    lines.push(`val group = ${selectLocal({ typeName: publicType(model.ir.selectBase) })}.current`);
     lines.push(`val checked = group.value == ${select.prop}`);
     lines.push('val isEnabled = enabled && group.enabled');
+    for (const prop of model.ir.selectInherited ?? []) lines.push(`val ${prop} = group.${prop}`);
+    if (toggleAlias(model)) lines.push(`val ${toggleAlias(model)} = checked`);
   }
   const declared = {
     pressed: model.states.has('pressed'),
@@ -553,7 +562,7 @@ function functionBody(model, use, warnings) {
   }
   if (model.ir.selectRole === 'group') {
     const select = model.ir.behavior.select;
-    provides.push(`${selectLocal(model)} provides ${model.typeName}Selection(${select.prop}, ${select.event}, enabled)`);
+    provides.push(`${selectLocal(model)} provides ${model.typeName}Selection(${[select.prop, select.event, 'enabled', ...(model.ir.selectInherited ?? [])].join(', ')})`);
   }
   if (provides.length === 0) {
     lines.push(...tree);
@@ -1032,6 +1041,18 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.ui.draw.clip');
       add(`clip(${shape})`);
     }
+  }
+  if (has(model, part, 'border-bottom-width') && has(model, part, 'border-color')) {
+    use('androidx.compose.ui.draw.drawBehind');
+    use('androidx.compose.ui.geometry.Offset');
+    use('androidx.compose.ui.geometry.Size');
+    use('androidx.compose.ui.graphics.Color');
+    use('androidx.compose.ui.unit.dp');
+    const edge = guarded(model, part, 'border-bottom-width', '0.dp', use);
+    add('drawBehind {');
+    lines.push(`${indent(1)}val edge = ${edge}.toPx()`);
+    lines.push(`${indent(1)}drawRect(color = ${paint(model, part, 'border-color', animated)}, topLeft = Offset(0f, size.height - edge), size = Size(size.width, edge))`);
+    lines.push('}');
   }
   if (has(model, part, 'border-width') && has(model, part, 'border-color')) {
     use('androidx.compose.foundation.border');
@@ -1850,7 +1871,7 @@ function parameterLines(model, use, omit = new Set()) {
       else optional.push({ name: prop, line: `${prop}: String = ${JSON.stringify(definition.default ?? '')}` });
     }
   }
-  for (const [slot, definition] of Object.entries(model.ir.slots ?? {})) {
+  for (const [slot, definition] of Object.entries(model.ir.slots ?? {}).sort(([left], [right]) => (left < right ? -1 : 1))) {
     if (props[slot] || !model.usedSlots.has(slot)) continue;
     use('androidx.compose.runtime.Composable');
     if (definition?.required === true) {
