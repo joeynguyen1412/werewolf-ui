@@ -37,7 +37,49 @@
     "root": "The group that draws the field box, only as wide as the count. The minus button, the value and the plus button sit in one row.",
     "decrement": "The minus button at the start (Tabler minus, 16px, 20px at xl).",
     "input": "The text spinbutton in the middle, centered, with tabular numbers.",
-    "increment": "The plus button at the end (Tabler plus, 16px, 20px at xl)."
+    "increment": "The plus button at the end (Tabler plus, 16px, 20px at xl).",
+    "decrementIcon": "The minus mark inside the minus button, in the icon color, 16px (20px at xl).",
+    "incrementIcon": "The plus mark inside the plus button, in the icon color, 16px (20px at xl)."
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "decrement",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "justify": "center",
+          "children": [{ "part": "decrementIcon", "kind": "icon", "glyph": "minus" }]
+        },
+        { "part": "input", "kind": "text" },
+        {
+          "part": "increment",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "justify": "center",
+          "children": [{ "part": "incrementIcon", "kind": "icon", "glyph": "plus" }]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "step": {
+      "prop": "value",
+      "default": "defaultValue",
+      "event": "onValueChange",
+      "min": "min",
+      "max": "max",
+      "step": "step",
+      "decrement": "decrement",
+      "increment": "increment",
+      "display": "input"
+    }
   },
   "props": {
     "value": {
@@ -141,18 +183,50 @@
         "color": "color-text-primary"
       },
       "decrement": {
-        "color": "color-icon-primary"
+        "color": "color-icon-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
       },
       "increment": {
-        "color": "color-icon-primary"
+        "color": "color-icon-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "decrementIcon": {
+        "color": "color-icon-primary",
+        "width": "size-icon-md",
+        "height": "size-icon-md"
+      },
+      "incrementIcon": {
+        "color": "color-icon-primary",
+        "width": "size-icon-md",
+        "height": "size-icon-md"
       }
     },
     "variants": {
       "size": {
-        "sm": { "root": { "height": "size-element-sm" } },
-        "md": { "root": { "height": "size-element-md" } },
-        "lg": { "root": { "height": "size-element-lg" } },
-        "xl": { "root": { "height": "size-element-xl" } }
+        "sm": {
+          "root": { "height": "size-element-sm" },
+          "decrement": { "height": "size-element-sm", "width": "size-element-sm" },
+          "increment": { "height": "size-element-sm", "width": "size-element-sm" }
+        },
+        "md": {
+          "root": { "height": "size-element-md" },
+          "decrement": { "height": "size-element-md", "width": "size-element-md" },
+          "increment": { "height": "size-element-md", "width": "size-element-md" }
+        },
+        "lg": {
+          "root": { "height": "size-element-lg" },
+          "decrement": { "height": "size-element-lg", "width": "size-element-lg" },
+          "increment": { "height": "size-element-lg", "width": "size-element-lg" }
+        },
+        "xl": {
+          "root": { "height": "size-element-xl" },
+          "decrement": { "height": "size-element-xl", "width": "size-element-xl" },
+          "increment": { "height": "size-element-xl", "width": "size-element-xl" },
+          "decrementIcon": { "width": "size-icon-lg", "height": "size-icon-lg" },
+          "incrementIcon": { "width": "size-icon-lg", "height": "size-icon-lg" }
+        }
       }
     },
     "states": {
@@ -194,7 +268,9 @@
         },
         "input": { "color": "color-text-disabled" },
         "decrement": { "color": "color-icon-disabled" },
-        "increment": { "color": "color-icon-disabled" }
+        "increment": { "color": "color-icon-disabled" },
+        "decrementIcon": { "color": "color-icon-disabled" },
+        "incrementIcon": { "color": "color-icon-disabled" }
       },
       "invalid": {
         "root": { "border-color": "color-border-danger" }
@@ -232,5 +308,34 @@
       "title": "Disabled",
       "code": "<Field className=\"w-full max-w-sm\" disabled>\n  <FieldLabel>Seats</FieldLabel>\n  <FieldControl>\n    <Counter defaultValue={4} />\n  </FieldControl>\n</Field>"
     }
-  ]
+  ],
+  "native": {
+    "status": { "ios": "stable", "android": "stable" },
+    "deferred": {
+      "props": ["name", "required"],
+      "keyboard": ["ArrowUp / ArrowDown", "Home / End", "Enter"]
+    },
+    "examples": [
+      {
+        "title": "Guests",
+        "swift": "WerewolfCounter(value: guests, onValueChange: { guests = $0 }, min: 1, max: 8)",
+        "kotlin": "WerewolfCounter(value = guests, onValueChange = { guests = it }, min = 1f, max = 8f)"
+      },
+      {
+        "title": "Uncontrolled",
+        "swift": "WerewolfCounter(defaultValue: 2, min: 1, max: 8)",
+        "kotlin": "WerewolfCounter(defaultValue = 2.0, min = 1f, max = 8f)"
+      },
+      {
+        "title": "Half steps",
+        "swift": "WerewolfCounter(defaultValue: 1, step: 0.5)",
+        "kotlin": "WerewolfCounter(defaultValue = 1f, step = 0.5f)"
+      },
+      {
+        "title": "Named buttons",
+        "swift": "WerewolfCounter(defaultValue: 1, decrementLabel: \"Remove one\", incrementLabel: \"Add one\")",
+        "kotlin": "WerewolfCounter(defaultValue = 1f, decrementLabel = \"Remove one\", incrementLabel = \"Add one\")"
+      }
+    ]
+  }
 }

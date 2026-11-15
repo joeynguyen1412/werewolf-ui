@@ -214,6 +214,23 @@
             "max": { "$ref": "#/$defs/propName" }
           }
         },
+        "step": {
+          "description": "A number changed in fixed steps by two buttons: prop holds it, default seeds the uncontrolled form, event reports a change, min, max and step are number props (a missing max means no upper limit), decrement and increment name the two button parts, display names the text part that writes the number.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "event", "decrement", "increment", "display"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "min": { "$ref": "#/$defs/propName" },
+            "max": { "$ref": "#/$defs/propName" },
+            "step": { "$ref": "#/$defs/propName" },
+            "decrement": { "$ref": "#/$defs/propName" },
+            "increment": { "$ref": "#/$defs/propName" },
+            "display": { "$ref": "#/$defs/propName" }
+          }
+        },
         "select": {
           "description": "One value picked from the options of the group: prop holds it, default seeds the uncontrolled form, event reports a change, item names the part of structure.item that is the option itself.",
           "type": "object",
@@ -352,7 +369,7 @@
         "justify": { "enum": ["start", "center", "end", "between"] },
         "slot": { "$ref": "#/$defs/propName" },
         "shape": { "enum": ["rect", "circle"] },
-        "glyph": { "enum": ["check", "minus"] },
+        "glyph": { "enum": ["check", "minus", "plus"] },
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },
         "percent": { "type": "boolean" },

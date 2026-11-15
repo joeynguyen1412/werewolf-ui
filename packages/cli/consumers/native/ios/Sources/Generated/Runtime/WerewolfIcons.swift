@@ -8,6 +8,7 @@ public struct WerewolfIcons {
     public var chevronDown: Image
     public var check: Image
     public var minus: Image
+    public var plus: Image
 
     public init(
         clear: Image = Image(systemName: "xmark.circle.fill"),
@@ -15,7 +16,8 @@ public struct WerewolfIcons {
         eyeOff: Image = Image(systemName: "eye.slash"),
         chevronDown: Image = Image(systemName: "chevron.down"),
         check: Image = Image(systemName: "checkmark"),
-        minus: Image = Image(systemName: "minus")
+        minus: Image = Image(systemName: "minus"),
+        plus: Image = Image(systemName: "plus")
     ) {
         self.clear = clear
         self.eye = eye
@@ -23,6 +25,7 @@ public struct WerewolfIcons {
         self.chevronDown = chevronDown
         self.check = check
         self.minus = minus
+        self.plus = plus
     }
 }
 

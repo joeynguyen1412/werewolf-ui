@@ -3,6 +3,7 @@ import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { selectOf, splitSelect } from '../mapping/select.mjs';
+import { splitStep, stepOf } from '../mapping/step.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
 const PROPERTIES = {
@@ -83,6 +84,7 @@ export function emitSwift(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitSwift needs a version string.');
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
   if (selectOf(ir)) return emitSelect(ir, version);
+  if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   const model = buildModel(ir);
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -117,6 +119,111 @@ function emitSelect(source, version) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
   return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
+}
+
+function emitStep(source, version) {
+  const { step, group, decrement, increment } = splitStep(source);
+  const groupModel = buildModel(group);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, groupModel);
+  emitStepView(writer, groupModel, step);
+  emitRendering(writer, groupModel);
+  for (const button of [decrement, increment]) {
+    const model = buildModel(button);
+    emitView(writer, model);
+    emitButtonStyle(writer, model);
+    emitRendering(writer, model);
+  }
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
+}
+
+const STEP_FIRST = ['min', 'max', 'step'];
+
+function stepMembers(model) {
+  const hidden = new Set([model.step.prop, model.step.fallback, model.step.event].filter(Boolean));
+  const rank = (name) => {
+    const index = STEP_FIRST.indexOf(name);
+    return index < 0 ? STEP_FIRST.length : index;
+  };
+  return storedMembers(model)
+    .filter(member => !hidden.has(member.name))
+    .sort((left, right) => rank(left.name) - rank(right.name) || (left.name < right.name ? -1 : 1));
+}
+
+function emitStepView(writer, model, step) {
+  const members = stepMembers(model);
+  const { prop, event, fallback } = step;
+  writer.block(`public struct ${model.typeName}: View {`, () => {
+    writer.line(`@State private var stored${pascal(prop)}: Double`);
+    writer.line('private let isControlled: Bool');
+    writer.line(`private let ${prop}: Double`);
+    writer.line(`private let ${event}: ((Double) -> Void)?`);
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    writer.blank();
+    const forms = [
+      { required: [`${prop}: Double`, `${event}: @escaping (Double) -> Void`], controlled: true },
+      { required: [`${fallback ?? 'defaultValue'}: Double = ${model.ir.props[fallback ?? 'defaultValue']?.default ?? 0}`, `${event}: ((Double) -> Void)? = nil`], controlled: false },
+    ];
+    forms.forEach((form, index) => {
+      if (index > 0) writer.blank();
+      const params = [...form.required];
+      for (const member of members) params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.type} = ${member.default}`);
+      writer.block('public init(', () => {
+        params.forEach((param, position) => writer.line(`${param}${position < params.length - 1 ? ',' : ''}`));
+      }, ') {');
+      writer.indent(() => {
+        writer.line(`self.isControlled = ${form.controlled}`);
+        writer.line(`self.${prop} = ${form.controlled ? prop : '0'}`);
+        writer.line(`self.${event} = ${event}`);
+        const seed = form.controlled ? prop : `Swift.max(${step.min}, ${step.max}.map { Swift.min(${fallback ?? 'defaultValue'}, $0) } ?? ${fallback ?? 'defaultValue'})`;
+        writer.line(`self._stored${pascal(prop)} = State(initialValue: ${seed})`);
+        for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
+      });
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block(`private var resolved${pascal(prop)}: Double {`, () => {
+      writer.line(`isControlled ? ${prop} : stored${pascal(prop)}`);
+    });
+    writer.blank();
+    writer.block('private func commit(_ direction: Double) {', () => {
+      writer.line(`let moved = ${step.min} + ((resolved${pascal(prop)} + direction * ${step.step} - ${step.min}) / ${step.step}).rounded() * ${step.step}`);
+      writer.line(`let capped = ${step.max}.map { Swift.min(moved, $0) } ?? moved`);
+      writer.line(`let next = Swift.max(capped, ${step.min})`);
+      writer.line(`guard next != resolved${pascal(prop)} else { return }`);
+      writer.line(`if !isControlled { stored${pascal(prop)} = next }`);
+      writer.line(`${event}?(next)`);
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      const args = renderingMembers(model).map(member => `${member.name}: ${member.name}`);
+      args.push(`current: resolved${pascal(prop)}`);
+      args.push(`atMin: resolved${pascal(prop)} <= ${step.min}`);
+      args.push(`atMax: ${step.max}.map { resolved${pascal(prop)} >= $0 } ?? false`);
+      args.push('onStep: { commit($0) }');
+      writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
+    });
+  });
+  writer.blank();
+}
+
+function emitStepButton(writer, model, part) {
+  const direction = part === model.step.decrement ? 'Decrement' : 'Increment';
+  const label = part === model.step.decrement ? 'decrementLabel' : 'incrementLabel';
+  const sign = part === model.step.decrement ? '-1' : '1';
+  const limit = part === model.step.decrement ? 'atMin' : 'atMax';
+  writer.block('if !readOnly {', () => {
+    writer.line(`${model.typeName}${direction}(size: size, ${swiftProp('onPress')}: { onStep(${sign}) })`);
+    writer.indent(() => {
+      writer.line(`.disabled(${limit})`);
+      writer.line(`.accessibilityLabel(${label})`);
+    });
+  });
 }
 
 function emitSelectContext(writer, model) {
@@ -303,6 +410,8 @@ function buildModel(ir) {
     toggle,
     toggleAtom,
     progress: ir.behavior?.progress ?? null,
+    step: stepOf(ir),
+    enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     icons: hasKind(ir.structure.root, 'icon'),
     extraBooleans: prepared.added,
@@ -603,7 +712,7 @@ function emitTree(writer, model, tree) {
 function enumTypeName(model, name) {
   if (name === 'keyboard') return 'WerewolfKeyboard';
   const inherited = model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(name);
-  const owner = inherited ? publicType(model.ir.selectBase) : model.typeName;
+  const owner = model.enumType ?? (inherited ? publicType(model.ir.selectBase) : model.typeName);
   return `${owner}${pascal(name)}`;
 }
 
@@ -641,6 +750,8 @@ function storedMembers(model) {
       members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: true, required: prop.required === true });
     } else if (prop.type === 'number') {
       if (model.progress?.value === name) members.push({ name, type: 'Double?', default: 'nil', state: true });
+      else if (model.step?.max === name) members.push({ name, type: 'Double?', default: 'nil', state: false });
+      else if (model.step) members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: false });
       else members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: (name === 'rows' && model.multilineField) || model.progress?.max === name });
     } else if (prop.type === 'node') {
       members.push({ name, type: 'AnyView?', initType: model.field ? '(any View)?' : 'AnyView?', default: 'nil', state: true, erase: model.field });
@@ -667,7 +778,8 @@ function hasMultiline(node) {
 function emitView(writer, model) {
   const members = storedMembers(model);
   const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
-  const header = generics.length ? `public struct ${model.typeName}<${generics.join(', ')}>: View {` : `public struct ${model.typeName}: View {`;
+  const access = model.ir.stepRole === 'button' ? 'private' : 'public';
+  const header = generics.length ? `${access} struct ${model.typeName}<${generics.join(', ')}>: View {` : `${access} struct ${model.typeName}: View {`;
   writer.block(header, () => {
     for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
     if (model.pressable) writer.line(`private let ${swiftProp('onPress')}: () -> Void`);
@@ -777,7 +889,7 @@ function emitButtonStyle(writer, model) {
 }
 
 function renderingMembers(model) {
-  const skip = new Set([model.toggle?.event, model.toggle?.fallback, ...(model.toggle && toggleAlias(model) ? [model.toggle.prop] : []), ...selectSkips(model)].filter(Boolean));
+  const skip = new Set([...(model.step ? [model.step.prop, model.step.fallback, model.step.event] : []), model.toggle?.event, model.toggle?.fallback, ...(model.toggle && toggleAlias(model) ? [model.toggle.prop] : []), ...selectSkips(model)].filter(Boolean));
   return storedMembers(model).filter(member => member.state && !skip.has(member.name));
 }
 
@@ -794,13 +906,19 @@ function emitRendering(writer, model) {
     writer.blank();
     for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
     if (model.toggle) writer.line('let onToggle: () -> Void');
-    else writer.line('let isPressed: Bool');
+    else if (model.step) {
+      writer.line('let current: Double');
+      writer.line('let atMin: Bool');
+      writer.line('let atMax: Bool');
+      writer.line('let onStep: (Double) -> Void');
+    } else writer.line('let isPressed: Bool');
     for (const slot of model.slots) writer.line(`let ${slot}: ${pascal(slot)}Content`);
     writer.blank();
     writer.block('var body: some View {', () => emitNode(writer, model, model.ir.structure.root, true));
     emitStateKey(writer, model, flags);
     emitGroups(writer, model);
     if (model.progress) emitProgressAccessors(writer, model);
+    if (model.step) emitStepAccessors(writer, model);
     emitShapes(writer, model);
     if (model.segment) emitSegments(writer, model);
     if (model.textField) emitTextField(writer, model);
@@ -1002,6 +1120,11 @@ function rootModifiers(model, part) {
     out.push('.accessibilityLabel(alt)');
     out.push('.accessibilityHidden(alt.isEmpty)');
   }
+  if (model.step) {
+    out.push('.accessibilityElement(children: .contain)');
+    out.push('.accessibilityValue(Text(formattedValue))');
+    out.push('.accessibilityAdjustableAction { stepFromAccessibility($0) }');
+  }
   if (model.progress) {
     out.push('.accessibilityElement(children: .combine)');
     out.push('.accessibilityValue(Text(progressValueText))');
@@ -1060,6 +1183,10 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     emitDivider(writer, model, part);
     return;
   }
+  if (model.step && part && (part === model.step.decrement || part === model.step.increment)) {
+    emitStepButton(writer, model, part);
+    return;
+  }
   const action = behaviorButton(model, node);
   if (action) {
     emitBehaviorButton(writer, model, part, action);
@@ -1097,6 +1224,10 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
         writer.block('if let progressFraction {', () => {
           emitContent(writer, 'Text(WerewolfMeterText.percent(progressFraction))', [...modifiers, '.monospacedDigit()', '.accessibilityHidden(true)']);
         });
+        return;
+      }
+      if (model.step && part === model.step.display) {
+        emitContent(writer, 'Text(formattedValue)', [...modifiers, '.monospacedDigit()', '.accessibilityHidden(true)']);
         return;
       }
       if (!node.slot) throw new Error(`${model.ir.name}: a ${node.kind} node needs a slot.`);
@@ -1165,6 +1296,22 @@ function emitIconNode(writer, model, node, part) {
   });
 }
 
+function emitStepAccessors(writer, model) {
+  writer.blank();
+  writer.block('private var formattedValue: String {', () => {
+    writer.line('current.rounded() == current && abs(current) < 1e15 ? String(Int(current)) : String(current)');
+  });
+  writer.blank();
+  writer.block('private func stepFromAccessibility(_ direction: AccessibilityAdjustmentDirection) {', () => {
+    writer.line('guard !readOnly else { return }');
+    writer.line('switch direction {');
+    writer.line('case .increment: if !atMax { onStep(1) }');
+    writer.line('case .decrement: if !atMin { onStep(-1) }');
+    writer.line('@unknown default: break');
+    writer.line('}');
+  });
+}
+
 function emitProgressAccessors(writer, model) {
   const { value: valueName, max: maxName } = model.progress;
   writer.blank();
@@ -1204,6 +1351,7 @@ function emitMeter(writer, model, node, part) {
 }
 
 function clipsContent(model, node, part) {
+  if (model.step && node.kind === 'box') return has(model, part, 'border-radius');
   return node.kind === 'box' && node.axis === 'overlay' && (node.children ?? []).some(child => child.kind === 'slot') && has(model, part, 'border-radius') && has(model, part, 'background-color');
 }
 
