@@ -264,26 +264,160 @@ html.lenis body {
   overflow: clip;
 }
 
-/* The homepage hero's backdrop (Joey, 2026-10-30). The light falls from above the middle of the panel and the panel
-   darkens toward its edges; the blueprint grid shows where the light is and fades out before the fan of blocks. */
+/* The homepage hero's canvas (Joey, 2026-11-15): a light gray sunken surface with a soft light from above and a grid of
+   dots, background and border tokens only, and thin rulers along the top and left inner edges. */
 [data-slot="hero-spotlight"] {
-  background-image: radial-gradient(
-    ellipse 55% 85% at 50% -12%,
-    var(--color-background-raised) 0%,
-    var(--color-background-surface) 55%,
-    var(--color-background-sunken) 100%
-  );
+  background-image: radial-gradient(ellipse 70% 80% at 28% -10%, var(--color-background-surface) 0%, transparent 70%);
+}
+[data-slot="hero-dots"] {
+  --dots-mask: radial-gradient(ellipse 85% 85% at 50% 45%, black 35%, transparent 100%);
+  -webkit-mask-image: var(--dots-mask);
+  mask-image: var(--dots-mask);
 }
 
-[data-slot="hero-grid"] {
-  --grid-mask: radial-gradient(ellipse 60% 75% at 50% 0%, black 0%, 55%, transparent 100%);
-  -webkit-mask-image: var(--grid-mask);
-  mask-image: var(--grid-mask);
+/* Rulers (spans in components/home/hero.tsx): a short tick every 8px, a medium one every 50px and a long one every
+   100px, the number beside the long tick every 200px. */
+[data-slot="hero-rulers"] {
+  --ruler: 1rem;
 }
-
+[data-slot="hero-ruler-x"] {
+  height: var(--ruler);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-background-surface);
+  background-image:
+    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 50px),
+    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 8px);
+  background-size:
+    100% 0.625rem,
+    100% 0.375rem,
+    100% 0.1875rem;
+  background-position:
+    var(--ruler) 100%,
+    var(--ruler) 100%,
+    var(--ruler) 100%;
+  background-repeat: no-repeat;
+}
+[data-slot="hero-ruler-y"] {
+  width: var(--ruler);
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-background-surface);
+  background-image:
+    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 50px),
+    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 8px);
+  background-size:
+    0.625rem 100%,
+    0.375rem 100%,
+    0.1875rem 100%;
+  background-position:
+    100% var(--ruler),
+    100% var(--ruler),
+    100% var(--ruler);
+  background-repeat: no-repeat;
+}
+[data-slot="hero-ruler-corner"] {
+  width: var(--ruler);
+  height: var(--ruler);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
 @media (forced-colors: active) {
-  [data-slot="hero-backdrop"] {
+  [data-slot="hero-rulers"],
+  [data-slot="hero-dots"] {
     display: none;
+  }
+}
+
+/* The hero's scripted sequence (components/home/hero-sequence.ts). The server HTML is the end state. While the script
+   is going to play, this is the state it starts from: the composer shows, everything that arrives later is hidden. Only
+   with scripting and motion allowed; otherwise the end state shows at once. Parts in the page's flow are hidden by
+   opacity or visibility, never display, so every box is laid out from the first paint. */
+[data-seq="composer"] {
+  visibility: hidden;
+}
+[data-seq="typing"] {
+  opacity: 0;
+}
+/* The reply: the slot is the final bubble; the live bubble hugs the streamed words and only exists while the script plays. */
+[data-seq="reply-live"] {
+  display: none;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-hero-seq]:not([data-hero-seq="done"]) [data-seq="reply"] {
+    visibility: hidden;
+  }
+  [data-hero-seq]:not([data-hero-seq="done"]) [data-seq="reply-live"] {
+    display: block;
+    opacity: 0;
+  }
+  [data-hero-seq]:not([data-hero-seq="done"]) [data-seq="composer"] {
+    visibility: visible;
+  }
+  [data-hero-seq]:not([data-hero-seq="done"]) :is(
+      [data-seq="bubble"],
+      [data-seq="you-avatar"],
+      [data-seq="agent-avatar"],
+      [data-seq="char"],
+      [data-seq="frame-chrome"],
+      [data-seq="rail"],
+      [data-seq="bar"],
+      [data-seq="block"],
+      [data-seq="cards"]
+    ) {
+    opacity: 0;
+  }
+  /* If the script has not started 4 seconds after load (a failed or very slow bundle), the end state shows by itself. */
+  [data-hero-seq="pending"] :is(
+      [data-seq="bubble"],
+      [data-seq="you-avatar"],
+      [data-seq="agent-avatar"],
+      [data-seq="char"],
+      [data-seq="frame-chrome"],
+      [data-seq="rail"],
+      [data-seq="bar"],
+      [data-seq="block"],
+      [data-seq="cards"]
+    ) {
+    animation: hero-seq-show 0s linear 4s forwards;
+  }
+  [data-hero-seq="pending"] [data-seq="reply"] {
+    animation: hero-seq-reveal 0s linear 4s forwards;
+  }
+  [data-hero-seq="pending"] [data-seq="composer"] {
+    animation: hero-seq-hide 0s linear 4s forwards;
+  }
+}
+@keyframes hero-seq-show {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes hero-seq-reveal {
+  to {
+    visibility: visible;
+  }
+}
+@keyframes hero-seq-hide {
+  to {
+    visibility: hidden;
+  }
+}
+/* The caret is the right edge of the last typed character; it blinks only while the composer waits. */
+[data-seq="composer"] [data-caret]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.125rem;
+  right: 0;
+  width: 1px;
+  background: var(--color-text-primary);
+}
+[data-seq="composer"] [data-caret][data-blink]::after {
+  animation: caret-blink 1s steps(1, end) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
   }
 }
 

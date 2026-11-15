@@ -73,7 +73,7 @@ export const gridArea = (id: DashboardBlockId): React.CSSProperties => ({ gridAr
 
 const canvasSidebar = "flex bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]"
 
-function AppRail({ copy }: { copy: Copy }) {
+export function AppRail({ copy }: { copy: Copy }) {
   const items = [
     { key: "today", icon: <IconCalendarEvent size={20} /> },
     { key: "contacts", icon: <IconUsers size={20} /> },
