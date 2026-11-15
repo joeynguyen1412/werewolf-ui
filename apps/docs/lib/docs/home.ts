@@ -63,6 +63,8 @@ export type HomeCopy = {
   }
   /** The agents `init` writes rules for, in plain text under the hero actions. */
   worksWith: { label: string; agents: string[] }
+  /** The chat in the hero: what the person asks and what the agent answers. A picture, never read out. */
+  chat: { you: string; agent: string; placeholder: string; send: string; prompt: string; reply: string }
   intro: {
     title: string
     text: string
@@ -187,6 +189,8 @@ export type HomeCopy = {
     text: string
     cta: string
     screensLabel: string
+    /** The link over each screenshot, to that screen on the Pro site. "{name}" is the screen's name. */
+    open: string
     screens: Record<ProScreen, string>
     /** One line under each screen name in the showcase list. */
     details: Record<ProScreen, string>
@@ -242,6 +246,14 @@ const copy: Translated<HomeCopy> = {
       copied: "Copied",
       copyFailed: "Copy failed. The prompt is selected, press Cmd+C or Ctrl+C.",
       terminal: "Prefer the terminal?",
+    },
+    chat: {
+      you: "You",
+      agent: "Agent",
+      placeholder: "Message your agent",
+      send: "Send",
+      prompt: "Build a CRM dashboard for my contacts.",
+      reply: "Done: six blocks, all from Werewolf tokens and components.",
     },
     worksWith: {
       label: "Works with",
@@ -445,6 +457,7 @@ const copy: Translated<HomeCopy> = {
       text: "Pro adds complete screens built only from Werewolf components and tokens. Each one follows your theme, in light and dark.",
       cta: "Explore Pro",
       screensLabel: "Pro screens",
+      open: "Open {name} in Pro",
       screens: {
         activity: "Product activity",
         business: "Business review",
@@ -548,6 +561,14 @@ const copy: Translated<HomeCopy> = {
       copied: "Đã copy",
       copyFailed: "Không copy được. Prompt đã được chọn sẵn, nhấn Cmd+C hoặc Ctrl+C.",
       terminal: "Thích dùng terminal?",
+    },
+    chat: {
+      you: "Bạn",
+      agent: "Agent",
+      placeholder: "Nhắn cho agent",
+      send: "Gửi",
+      prompt: "Làm một dashboard CRM cho danh sách liên hệ của tôi.",
+      reply: "Xong: sáu khối, đều từ token và component của Werewolf.",
     },
     worksWith: {
       label: "Dùng được với",
@@ -747,6 +768,7 @@ const copy: Translated<HomeCopy> = {
       text: "Pro có sẵn các màn hình hoàn chỉnh, chỉ dùng component và token của Werewolf. Màn nào cũng theo theme của bạn, cả sáng lẫn tối.",
       cta: "Xem Pro",
       screensLabel: "Màn hình Pro",
+      open: "Mở {name} trong Pro",
       screens: {
         activity: "Hoạt động sản phẩm",
         business: "Báo cáo kinh doanh",
