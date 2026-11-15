@@ -38,9 +38,15 @@ const probe = (change = (spec) => spec) => change({
 test('the spec schema has a select behavior and a second structure tree for the option', () => {
   const select = schema.properties.behavior.properties.select;
   assert.deepEqual(select.required, ['prop', 'event', 'item']);
-  assert.deepEqual(Object.keys(select.properties).sort(), ['default', 'event', 'item', 'prop']);
+  assert.deepEqual(Object.keys(select.properties).sort(), ['clearable', 'default', 'event', 'item', 'prop']);
   assert.equal(select.additionalProperties, false);
   assert.deepEqual(schema.properties.structure.properties.item, { $ref: '#/$defs/structureNode' });
+});
+
+test('select can be clearable: pressing the picked option clears the value', () => {
+  const select = schema.properties.behavior.properties.select;
+  assert.deepEqual(select.properties.clearable, { type: 'boolean' });
+  assert.deepEqual(select.required, ['prop', 'event', 'item']);
 });
 
 test('behavior keys stay the closed vocabulary in the spec schema, and select is emitted', () => {
