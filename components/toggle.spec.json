@@ -309,7 +309,7 @@
       },
       {
         "title": "Icon with text",
-        "swift": "WerewolfToggle(defaultPressed: false, icon: Image(systemName: \"bold\"), label: Text(\"Bold\"))",
+        "swift": "WerewolfToggle(defaultPressed: false, label: Text(\"Bold\"), icon: Image(systemName: \"bold\"))",
         "kotlin": "WerewolfToggle(defaultPressed = false, icon = { Icon(boldIcon, contentDescription = null) }, label = { Text(\"Bold\") })"
       }
     ]

@@ -149,7 +149,7 @@ function valuesFor(spec, name, deferredVariants) {
   return values.filter(value => !isDeferredValue(spec, name, value, deferredVariants));
 }
 
-const DEFERRED_META = new Set(['props', 'variant', 'bindings', 'components', 'parts']);
+const DEFERRED_META = new Set(['props', 'variant', 'bindings', 'components', 'parts', 'keyboard']);
 
 function isDeferredValue(spec, name, value, deferredVariants) {
   if (name === 'variant' && deferredVariants.has(value)) return true;

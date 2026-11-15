@@ -94,7 +94,13 @@
     },
     "onValueChange": {
       "type": "function",
-      "description": "Receives a string for single or a string array for multiple. Clearing single selection reports an empty string."
+      "description": "Receives a string for single or a string array for multiple. Clearing single selection reports an empty string.",
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ]
     },
     "orientation": {
       "type": "enum",
@@ -118,6 +124,31 @@
       "type": "boolean",
       "default": true,
       "description": "Wraps arrow navigation at either end when true."
+    },
+    "label": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only, on an item: the content, text or an icon. With iconOnly, pass the icon and name the item with accessibilityLabel."
+    },
+    "icon": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only, on an item: an icon before the label."
+    },
+    "accessibilityLabel": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "default": "",
+      "description": "Native only, on an item: the name read by VoiceOver and TalkBack when the item shows only an icon. Set it with iconOnly, as aria-label is on web."
     }
   },
   "states": [
@@ -247,6 +278,125 @@
   "stateAttributes": {
     "selected": "data-[state=on]",
     "selected+disabled": "data-[state=on]:disabled"
+  },
+  "slots": {
+    "items": {
+      "description": "Two or more ToggleGroupItem, each with a unique value.",
+      "required": true
+    }
+  },
+  "structure": {
+    "root": {
+      "part": "wrapper",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "part": "wrapper",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "when": "orientation=horizontal",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "items"
+            }
+          ]
+        },
+        {
+          "part": "wrapper",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "when": "orientation=vertical",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "items"
+            }
+          ]
+        }
+      ]
+    },
+    "item": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "justify": "center",
+      "children": [
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "icon",
+          "when": "icon"
+        },
+        {
+          "part": "label",
+          "kind": "text",
+          "slot": "label"
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "select": {
+      "prop": "value",
+      "default": "defaultValue",
+      "event": "onValueChange",
+      "item": "root",
+      "clearable": true
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "type",
+        "dir",
+        "loop"
+      ],
+      "type": [
+        "multiple"
+      ],
+      "keyboard": [
+        "ArrowLeft, ArrowRight",
+        "ArrowUp, ArrowDown",
+        "Home, End"
+      ]
+    },
+    "a11y": {
+      "ios": {
+        "traits": [],
+        "label": "label",
+        "hint": null
+      },
+      "android": {
+        "role": "RadioButton"
+      }
+    },
+    "examples": [
+      {
+        "title": "Optional alignment",
+        "swift": "WerewolfToggleGroup(value: align, onValueChange: { align = $0.isEmpty ? nil : $0 }) {\n    WerewolfToggleGroupItem(value: \"left\", label: Text(\"Left\"))\n    WerewolfToggleGroupItem(value: \"center\", label: Text(\"Center\"))\n    WerewolfToggleGroupItem(value: \"right\", label: Text(\"Right\"))\n}",
+        "kotlin": "WerewolfToggleGroup(value = align, onValueChange = { align = it.ifEmpty { null } }) {\n    WerewolfToggleGroupItem(value = \"left\", label = { Text(\"Left\") })\n    WerewolfToggleGroupItem(value = \"center\", label = { Text(\"Center\") })\n    WerewolfToggleGroupItem(value = \"right\", label = { Text(\"Right\") })\n}"
+      },
+      {
+        "title": "Vertical view choices",
+        "swift": "WerewolfToggleGroup(defaultValue: \"list\", orientation: .vertical, variant: .outline) {\n    WerewolfToggleGroupItem(value: \"list\", label: Text(\"List\"))\n    WerewolfToggleGroupItem(value: \"grid\", label: Text(\"Grid\"))\n}",
+        "kotlin": "WerewolfToggleGroup(defaultValue = \"list\", orientation = WerewolfToggleGroupOrientation.Vertical, variant = WerewolfToggleGroupVariant.Outline) {\n    WerewolfToggleGroupItem(value = \"list\", label = { Text(\"List\") })\n    WerewolfToggleGroupItem(value = \"grid\", label = { Text(\"Grid\") })\n}"
+      },
+      {
+        "title": "Icon-only alignment",
+        "swift": "WerewolfToggleGroup(defaultValue: \"left\") {\n    WerewolfToggleGroupItem(value: \"left\", label: AnyView(Image(systemName: \"text.alignleft\")), accessibilityLabel: \"Left\", iconOnly: true)\n    WerewolfToggleGroupItem(value: \"center\", label: AnyView(Image(systemName: \"text.aligncenter\")), accessibilityLabel: \"Center\", iconOnly: true)\n}",
+        "kotlin": "WerewolfToggleGroup(defaultValue = \"left\") {\n    WerewolfToggleGroupItem(value = \"left\", label = { Icon(leftIcon, contentDescription = null) }, accessibilityLabel = \"Left\", iconOnly = true)\n    WerewolfToggleGroupItem(value = \"center\", label = { Icon(centerIcon, contentDescription = null) }, accessibilityLabel = \"Center\", iconOnly = true)\n}"
+      }
+    ]
   },
   "guidelines": {
     "do": [

@@ -6,7 +6,7 @@ import type { ComponentSpec, PropSpec } from "@/lib/spec"
 export type DocsPlatform = "web" | "ios" | "android"
 export type NativePlatform = "ios" | "android"
 
-const DEFERRED_KEYS = new Set(["props", "components"])
+const DEFERRED_KEYS = new Set(["props", "components", "parts", "keyboard"])
 
 export function nativePlatforms(spec: ComponentSpec): NativePlatform[] {
   const status = spec.native?.status
@@ -180,6 +180,9 @@ export function supportRows(spec: ComponentSpec, lang: Lang): SupportRow[] {
       rows.push({ name, value, web: "yes", ios: "deferred", android: "deferred", notes: [] })
     }
   }
+  for (const keys of spec.native?.deferred?.keyboard ?? []) {
+    rows.push({ name: "keyboard", value: keys, web: "yes", ios: "deferred", android: "deferred", notes: [] })
+  }
   return rows
 }
 
@@ -213,6 +216,7 @@ export function platformDifferences(spec: ComponentSpec, platform: NativePlatfor
   const deferred = [
     ...deferredProps.filter((n) => !webOnly.includes(n)),
     ...Object.entries(spec.native?.deferred ?? {}).flatMap(([name, values]) => (DEFERRED_KEYS.has(name) ? [] : values.map((v) => `${name}: ${v}`))),
+    ...(spec.native?.deferred?.keyboard ?? []).map((keys) => `keyboard: ${keys}`),
     ...(spec.native?.deferred?.components ?? []),
   ]
   return { nativeOnly, webOnly, deferred }

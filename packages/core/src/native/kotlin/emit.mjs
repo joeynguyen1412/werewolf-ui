@@ -160,7 +160,7 @@ function selectGroupLines(model, select, use, warnings) {
     `var ${select.prop} by remember { mutableStateOf(${fallback}) }`,
     `${model.typeName}(`,
     `${indent(1)}${select.prop} = ${select.prop},`,
-    `${indent(1)}${select.event} = { ${select.prop} = it },`,
+    `${indent(1)}${select.event} = { ${select.prop} = ${select.clearable ? 'it.ifEmpty { null }' : 'it'} },`,
     ...names.map((name) => `${indent(1)}${name} = ${name},`),
     ')',
   ];
@@ -562,7 +562,8 @@ function functionBody(model, use, warnings) {
   }
   if (model.ir.selectRole === 'group') {
     const select = model.ir.behavior.select;
-    provides.push(`${selectLocal(model)} provides ${model.typeName}Selection(${[select.prop, select.event, 'enabled', ...(model.ir.selectInherited ?? [])].join(', ')})`);
+    const pick = select.clearable ? `{ ${select.event}(if (it == ${select.prop}) "" else it) }` : select.event;
+    provides.push(`${selectLocal(model)} provides ${model.typeName}Selection(${[select.prop, pick, 'enabled', ...(model.ir.selectInherited ?? [])].join(', ')})`);
   }
   if (provides.length === 0) {
     lines.push(...tree);

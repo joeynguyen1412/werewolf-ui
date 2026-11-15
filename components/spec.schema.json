@@ -223,7 +223,8 @@
             "prop": { "$ref": "#/$defs/propName" },
             "default": { "$ref": "#/$defs/propName" },
             "event": { "$ref": "#/$defs/propName" },
-            "item": { "$ref": "#/$defs/propName" }
+            "item": { "$ref": "#/$defs/propName" },
+            "clearable": { "type": "boolean" }
           }
         }
       }

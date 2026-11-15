@@ -45,6 +45,7 @@ private struct GalleryPage: View {
             AvatarGallery()
             ToggleGallery()
             TabsGallery()
+            ToggleGroupGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -595,6 +596,42 @@ private struct TabsGallery: View {
                         EmptyView()
                     }
                 }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=toggle-group
+private struct ToggleGroupGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var align: String? = "left"
+    private let variants: [WerewolfToggleGroupVariant] = [
+        WerewolfToggleGroupVariant.default,
+        WerewolfToggleGroupVariant.outline,
+    ]
+    private let sizes: [WerewolfToggleGroupSize] = [
+        WerewolfToggleGroupSize.sm,
+        WerewolfToggleGroupSize.md,
+        WerewolfToggleGroupSize.lg,
+        WerewolfToggleGroupSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("ToggleGroup")
+            ForEach(variants, id: \.self) { variant in
+                ForEach(sizes, id: \.self) { size in
+                    WerewolfToggleGroup(value: align, onValueChange: { align = $0.isEmpty ? nil : $0 }, orientation: WerewolfToggleGroupOrientation.horizontal, size: size, variant: variant) {
+                        WerewolfToggleGroupItem(value: "left", label: Text("Left"))
+                        WerewolfToggleGroupItem(value: "center", label: Text("Center"))
+                        WerewolfToggleGroupItem(value: "right", label: Text("Right"))
+                            .disabled(true)
+                    }
+                }
+            }
+            WerewolfToggleGroup(defaultValue: "list", orientation: WerewolfToggleGroupOrientation.vertical) {
+                WerewolfToggleGroupItem(value: "list", label: Text("List"))
+                WerewolfToggleGroupItem(value: "grid", label: Text("Grid"))
             }
         }
     }

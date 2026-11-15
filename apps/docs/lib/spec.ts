@@ -43,7 +43,7 @@ export type SpecBehavior = {
   reveal?: { when: string; prop: string }
   tip?: { when: string; part: string; label: string }
   progress?: { value: string; max: string }
-  select?: { prop: string; default?: string; event: string; item: string }
+  select?: { prop: string; default?: string; event: string; item: string; clearable?: boolean }
 }
 
 export type NativeStatus = "draft" | "pilot" | "stable" | "deprecated"

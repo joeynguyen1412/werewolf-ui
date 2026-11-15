@@ -68,6 +68,11 @@ import dev.werewolfui.WerewolfTabsVariant
 import dev.werewolfui.WerewolfTextarea
 import dev.werewolfui.WerewolfTextareaSize
 import dev.werewolfui.WerewolfToggle
+import dev.werewolfui.WerewolfToggleGroup
+import dev.werewolfui.WerewolfToggleGroupItem
+import dev.werewolfui.WerewolfToggleGroupOrientation
+import dev.werewolfui.WerewolfToggleGroupSize
+import dev.werewolfui.WerewolfToggleGroupVariant
 import dev.werewolfui.WerewolfToggleSize
 import dev.werewolfui.WerewolfToggleVariant
 import dev.werewolfui.WerewolfToken
@@ -116,6 +121,7 @@ private fun GalleryPage(title: String) {
         AvatarGallery()
         ToggleGallery()
         TabsGallery()
+        ToggleGroupGallery()
     }
 }
 
@@ -601,6 +607,45 @@ private fun TabsGallery() {
                     },
                 ) {}
             }
+        }
+    }
+}
+
+// werewolf:gallery=toggle-group
+@Composable
+private fun ToggleGroupGallery() {
+    val theme = LocalWerewolf.current
+    val variants = listOf(
+        WerewolfToggleGroupVariant.Default,
+        WerewolfToggleGroupVariant.Outline,
+    )
+    val sizes = listOf(
+        WerewolfToggleGroupSize.Sm,
+        WerewolfToggleGroupSize.Md,
+        WerewolfToggleGroupSize.Lg,
+        WerewolfToggleGroupSize.Xl,
+    )
+    var align by remember { mutableStateOf<String?>("left") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("ToggleGroup")
+        for (variant in variants) {
+            for (size in sizes) {
+                WerewolfToggleGroup(
+                    value = align,
+                    onValueChange = { align = it.ifEmpty { null } },
+                    orientation = WerewolfToggleGroupOrientation.Horizontal,
+                    size = size,
+                    variant = variant,
+                ) {
+                    WerewolfToggleGroupItem(value = "left", label = { WerewolfText("Left") })
+                    WerewolfToggleGroupItem(value = "center", label = { WerewolfText("Center") })
+                    WerewolfToggleGroupItem(value = "right", label = { WerewolfText("Right") }, enabled = false)
+                }
+            }
+        }
+        WerewolfToggleGroup(defaultValue = "list", orientation = WerewolfToggleGroupOrientation.Vertical) {
+            WerewolfToggleGroupItem(value = "list", label = { WerewolfText("List") })
+            WerewolfToggleGroupItem(value = "grid", label = { WerewolfText("Grid") })
         }
     }
 }

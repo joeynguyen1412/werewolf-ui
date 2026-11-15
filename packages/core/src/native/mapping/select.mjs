@@ -1,7 +1,7 @@
 export function selectOf(ir) {
   const select = ir.behavior?.select;
   if (!select) return null;
-  return { prop: select.prop, fallback: select.default ?? null, event: select.event, item: select.item };
+  return { prop: select.prop, fallback: select.default ?? null, event: select.event, item: select.item, clearable: select.clearable === true };
 }
 
 function treeParts(root, found = new Set(), isRoot = true) {
@@ -73,13 +73,18 @@ function inheritedAxes(ir, candidates, itemParts) {
   return inherited.sort();
 }
 
+function groupNamesHas(ir, name) {
+  return treeNames(ir.structure.root).has(name);
+}
+
 export function splitSelect(ir) {
   const select = selectOf(ir);
   const itemTree = ir.structure.item;
   const groupTree = { root: ir.structure.root };
   const itemNames = treeNames(itemTree);
   const groupNames = treeNames(ir.structure.root);
-  const itemProps = new Set([select.prop, 'disabled', ...itemNames]);
+  const itemOnly = ['iconOnly', 'accessibilityLabel'].filter(name => ir.props?.[name] && !groupNamesHas(ir, name));
+  const itemProps = new Set([select.prop, 'disabled', ...itemNames, ...itemOnly]);
   const groupProps = new Set([select.prop, select.event, ...(select.fallback ? [select.fallback] : []), 'disabled', ...groupNames]);
   const pick = (names) => Object.fromEntries(Object.entries(ir.props ?? {}).filter(([name]) => names.has(name)));
   const slotsOf = (names) => Object.fromEntries(Object.entries(ir.slots ?? {}).filter(([name]) => names.has(name)));
@@ -105,7 +110,7 @@ export function splitSelect(ir) {
   };
   const item = {
     ...ir,
-    name: `${ir.name}-${select.item}`,
+    name: `${ir.name}-${select.item === 'root' ? 'item' : select.item}`,
     selectRole: 'item',
     selectBase: ir.name,
     selectInherited: inherited,

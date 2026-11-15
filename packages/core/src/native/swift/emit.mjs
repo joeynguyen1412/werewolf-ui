@@ -194,8 +194,14 @@ function emitSelectGroupView(writer, model, select) {
     });
     writer.blank();
     writer.block('private func select(_ picked: String) {', () => {
-      writer.line(`if let ${select.event} { ${select.event}(picked) }`);
-      writer.line(`else { stored${pascal(select.prop)} = picked }`);
+      if (select.clearable) {
+        writer.line(`let next = picked == resolved${pascal(select.prop)} ? "" : picked`);
+        writer.line(`if let ${select.event} { ${select.event}(next) }`);
+        writer.line(`else { stored${pascal(select.prop)} = next.isEmpty ? nil : next }`);
+      } else {
+        writer.line(`if let ${select.event} { ${select.event}(picked) }`);
+        writer.line(`else { stored${pascal(select.prop)} = picked }`);
+      }
     });
     writer.blank();
     writer.block('public var body: some View {', () => {
@@ -1477,7 +1483,7 @@ function structureNodeSlots(model) {
     for (const child of node.children ?? []) visit(child);
   };
   visit(model.ir.structure.root);
-  return names;
+  return names.sort((left, right) => Number(right === 'label') - Number(left === 'label'));
 }
 
 function onAtom(toggle, states) {

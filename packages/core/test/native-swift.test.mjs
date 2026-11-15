@@ -45,6 +45,7 @@ const progressSpec = readJson('../../../components/progress.spec.json');
 const avatarSpec = readJson('../../../components/avatar.spec.json');
 const toggleSpec = readJson('../../../components/toggle.spec.json');
 const tabsSpec = readJson('../../../components/tabs.spec.json');
+const toggleGroupSpec = readJson('../../../components/toggle-group.spec.json');
 const FIXTURES = [['tag', tag, 'WerewolfTag'], ['chip', chip, 'WerewolfChip'], ...nativeSpecs().map((spec) => [spec.name, spec, `Werewolf${pascal(spec.name)}`])];
 
 const balanced = (code) => {
@@ -815,7 +816,7 @@ struct ToggleUsage: View {
             WerewolfToggle(pressed: bold, onPressedChange: { bold = $0 }, label: Text("Bold"))
             WerewolfToggle(defaultPressed: true, label: Text("Italic"))
             WerewolfToggle(defaultPressed: false, label: Image(systemName: "bold"), accessibilityLabel: "Bold", iconOnly: true)
-            WerewolfToggle(defaultPressed: false, icon: Image(systemName: "bold"), label: Text("Bold"))
+            WerewolfToggle(defaultPressed: false, label: Text("Bold"), icon: Image(systemName: "bold"))
             WerewolfToggle(isOn: $bold, label: Text("Underline"), variant: .outline)
         }
     }
@@ -855,6 +856,37 @@ struct TabsUsage: View {
 
 test('tabs: the spec examples compile against the generated Tabs', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const result = typecheck(await componentDirectory(t, tabsSpec, TABS_USAGE));
+  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
+  assert.equal(result.stderr.trim(), '', result.stderr);
+});
+
+const TOGGLE_GROUP_USAGE = `import SwiftUI
+
+struct ToggleGroupUsage: View {
+    @State private var align: String? = "left"
+
+    var body: some View {
+        VStack {
+            WerewolfToggleGroup(value: align, onValueChange: { align = $0.isEmpty ? nil : $0 }) {
+                WerewolfToggleGroupItem(value: "left", label: Text("Left"))
+                WerewolfToggleGroupItem(value: "center", label: Text("Center"))
+                WerewolfToggleGroupItem(value: "right", label: Text("Right"))
+                    .disabled(true)
+            }
+            WerewolfToggleGroup(defaultValue: "list", orientation: .vertical, variant: .outline) {
+                WerewolfToggleGroupItem(value: "list", label: Text("List"))
+                WerewolfToggleGroupItem(value: "grid", label: Text("Grid"))
+            }
+            WerewolfToggleGroup(defaultValue: "left") {
+                WerewolfToggleGroupItem(value: "left", label: AnyView(Image(systemName: "text.alignleft")), accessibilityLabel: "Left", iconOnly: true)
+            }
+        }
+    }
+}
+`;
+
+test('toggle group: the spec examples compile against the generated ToggleGroup', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const result = typecheck(await componentDirectory(t, toggleGroupSpec, TOGGLE_GROUP_USAGE));
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });

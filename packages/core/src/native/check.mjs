@@ -2,7 +2,7 @@ import { WerewolfError } from '../errors.mjs';
 import { parse } from './expr.mjs';
 import { states as stateTable } from './mapping/states.mjs';
 
-const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts']);
+const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts', 'keyboard']);
 const NON_NODE_PARTS = new Set(['hitArea']);
 
 function fail(spec, rule, message, place) {
@@ -255,6 +255,10 @@ function checkProps({ spec, deferred }) {
 }
 
 function checkDeferred({ spec, bindingProperties, deferred }) {
+  const keyRows = new Set((spec.a11y?.keyboard ?? []).map(row => row.keys));
+  for (const keys of Array.isArray(deferred.keyboard) ? deferred.keyboard : []) {
+    if (!keyRows.has(keys)) fail(spec, 'deferred-entry', `deferred keyboard row ${keys} is not a keys entry of a11y.keyboard.`, 'native.deferred.keyboard');
+  }
   for (const name of Array.isArray(deferred.parts) ? deferred.parts : []) {
     if (spec.anatomy && !Object.hasOwn(spec.anatomy, name)) fail(spec, 'deferred-entry', `deferred part ${name} is not a part in the anatomy.`, 'native.deferred.parts');
   }

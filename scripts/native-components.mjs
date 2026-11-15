@@ -10,7 +10,7 @@ export function nativeSpecs() {
     const status = spec.native?.status;
     if (status && (typeof status.ios === 'string' || typeof status.android === 'string')) specs.push(spec);
   }
-  return specs;
+  return specs.sort((left, right) => (left.name < right.name ? -1 : 1));
 }
 
 export function nativeNames({ status } = {}) {
