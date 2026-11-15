@@ -1,6 +1,7 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
 import { selectOf, splitSelect } from '../mapping/select.mjs';
@@ -63,6 +64,7 @@ const ANY_TOKEN = new Proxy({}, {
 export function emitKotlin(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
   if (selectOf(ir)) return emitSelect(ir, version);
+  if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
@@ -116,6 +118,95 @@ function emitSelect(source, version) {
     }),
     warnings: [...warnings].sort(),
   };
+}
+
+function emitStep(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const { step, group, decrement, increment } = splitStep(source);
+  const groupModel = buildModel(group, warnings);
+  const buttons = [buildModel(decrement, warnings), buildModel(increment, warnings)];
+  for (const model of [groupModel, ...buttons]) {
+    for (const entry of model.groups) typeImport(TYPES[entry.property], use);
+  }
+  const lines = [
+    ...enumLines(groupModel),
+    '',
+    ...stepGroupLines(groupModel, step, use, warnings),
+  ];
+  for (const model of buttons) {
+    lines.push('', ...composable(model, parameterLines(model, use), functionBody(model, use, warnings)));
+  }
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${groupModel.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function stepGroupLines(model, step, use, warnings) {
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.ui.Modifier');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.runtime.mutableStateOf');
+  use('androidx.compose.runtime.remember');
+  use('androidx.compose.runtime.setValue');
+  const fallback = step.fallback ?? 'defaultValue';
+  const omit = new Set([step.prop, step.event, step.fallback].filter(Boolean));
+  const rest = parameterLines(model, use, omit);
+  const controlled = [`${step.prop}: Float,`, `${step.event}: (Float) -> Unit,`, ...rest];
+  const seed = `${fallback}.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`;
+  const uncontrolled = [`${fallback}: Float = ${Number(model.ir.props[fallback]?.default ?? 0)}f,`, `${step.event}: (Float) -> Unit = {},`, ...rest];
+  const names = rest.map((line) => line.replace(/,$/, '').split(':')[0].trim());
+  const body = [
+    `var ${step.prop} by remember { mutableStateOf(${seed}) }`,
+    `${model.typeName}(`,
+    `${indent(1)}${step.prop} = ${step.prop},`,
+    `${indent(1)}${step.event} = { ${step.prop} = it; ${step.event}(it) },`,
+    ...names.map((name) => `${indent(1)}${name} = ${name},`),
+    ')',
+  ];
+  return [
+    ...composable(model, controlled, functionBody(model, use, warnings)),
+    '',
+    ...composable(model, uncontrolled, body),
+  ];
+}
+
+function stepPreludeLines(model, step) {
+  return [
+    `val atMin = ${step.prop} <= ${step.min}`,
+    `val atMax = ${step.max} != null && ${step.prop} >= ${step.max}`,
+    `val formattedValue = if (${step.prop} % 1f == 0f) ${step.prop}.toLong().toString() else ${step.prop}.toString()`,
+    'val onStep: (Float) -> Unit = { direction ->',
+    `${indent(1)}val moved = ${step.min} + Math.round((${step.prop} + direction * ${step.step} - ${step.min}) / ${step.step}) * ${step.step}`,
+    `${indent(1)}val next = moved.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`,
+    `${indent(1)}if (next != ${step.prop}) ${step.event}(next)`,
+    '}',
+  ];
+}
+
+function stepButtonLines(model, node, use) {
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.semantics.contentDescription');
+  use('androidx.compose.ui.semantics.semantics');
+  const decrement = node.part === model.step.decrement;
+  return [
+    `${model.typeName.replace(/Rendering$/, '')}${decrement ? 'Decrement' : 'Increment'}(`,
+    `${indent(1)}onClick = { onStep(${decrement ? '-1f' : '1f'}) },`,
+    `${indent(1)}enabled = enabled && !${decrement ? 'atMin' : 'atMax'},`,
+    `${indent(1)}size = size,`,
+    `${indent(1)}modifier = Modifier.semantics { contentDescription = ${decrement ? 'decrementLabel' : 'incrementLabel'} },`,
+    ')',
+  ];
 }
 
 function selectLocal(model) {
@@ -209,6 +300,8 @@ function buildModel(ir, warnings) {
     toggle,
     toggleAtom,
     progress: ir.behavior?.progress ?? null,
+    step: stepOf(ir),
+    enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     extraBooleans: prepared.added,
     iconOnlyInit: !toggle && ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
@@ -383,7 +476,7 @@ function toggleAlias(model) {
 }
 
 function composable(model, params, body) {
-  const lines = ['@Composable', `fun ${model.typeName}(`];
+  const lines = ['@Composable', `${model.ir.stepRole === 'button' ? 'private fun' : 'fun'} ${model.typeName}(`];
   for (const param of params) lines.push(`${indent(1)}${param}`);
   lines.push(') {');
   for (const line of body) lines.push(`${indent(1)}${line}`);
@@ -435,6 +528,7 @@ function iconOnlyWrapper(model, params) {
 
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
+  if (model.step) lines.push(...stepPreludeLines(model, model.step));
   if (model.progress) {
     const { value: valueName, max: maxName } = model.progress;
     lines.push(`val progressFraction: Float? = ${valueName}?.let { if (${maxName} > 0f) (it / ${maxName}).coerceIn(0f, 1f) else 0f }`);
@@ -458,7 +552,8 @@ function functionBody(model, use, warnings) {
     hover: model.tracked.has('hover'),
     focus: model.tracked.has('focus-visible'),
   };
-  const hasMotion = has(model, 'root', 'transition-duration') && has(model, 'root', 'transition-timing-function');
+  const rootPart = model.ir.stepRole === 'button' ? nodePart(model, model.ir.structure?.root) : 'root';
+  const hasMotion = has(model, rootPart, 'transition-duration') && has(model, rootPart, 'transition-timing-function');
   const hasScale = model.groups.some((group) => group.property === 'scale' && model.emitted.has(group.part));
   if (hasMotion || hasScale || model.busy) {
     use('dev.werewolfui.runtime.rememberReduceMotion');
@@ -504,8 +599,8 @@ function functionBody(model, use, warnings) {
     use('androidx.compose.animation.core.tween');
     use('androidx.compose.animation.core.snap');
     use('dev.werewolfui.runtime.toCubicBezierEasing');
-    const duration = value('root', 'transition-duration');
-    const easing = value('root', 'transition-timing-function');
+    const duration = value(rootPart, 'transition-duration');
+    const easing = value(rootPart, 'transition-timing-function');
     for (const group of model.groups) {
       if (group.property !== 'background-color' && group.property !== 'color') continue;
       use('androidx.compose.animation.animateColorAsState');
@@ -1304,6 +1399,10 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
     return ['Spacer(Modifier.weight(1f))'];
   }
   const part = node.part ?? node.slot ?? 'child';
+  if (model.step && (part === model.step.decrement || part === model.step.increment)) {
+    const call = stepButtonLines(model, node, use);
+    return ['if (!readOnly) {', ...call.map((line) => `${indent(1)}${line}`), '}'];
+  }
   const action = behaviorButton(model, node);
   if (!action && !SUPPORTED_KINDS.has(node.kind)) {
     warnings.add(`${part} kind ${node.kind} is not emitted yet`);
@@ -1527,7 +1626,8 @@ function textLines(node, model, use, animated, provided) {
   }
   use('androidx.compose.foundation.text.BasicText');
   use('androidx.compose.ui.text.TextStyle');
-  const text = node.percent ? 'WerewolfMeterText.percent(progressFraction)' : prop?.type === 'string' ? slot : part;
+  const stepDisplay = model.step && part === model.step.display;
+  const text = node.percent ? 'WerewolfMeterText.percent(progressFraction)' : stepDisplay ? 'formattedValue' : prop?.type === 'string' ? slot : part;
   const lines = ['BasicText(', `${indent(1)}text = ${text},`];
   if (node.percent) {
     use('androidx.compose.ui.Modifier');
@@ -1537,7 +1637,7 @@ function textLines(node, model, use, animated, provided) {
     lines.push(`${indent(1)}modifier = Modifier.semantics { hideFromAccessibility() },`);
   }
   lines.push(`${indent(1)}style = TextStyle(`);
-  if (node.percent) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
+  if (node.percent || stepDisplay) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
   const ownColor = has(model, part, 'color');
   if (ownColor && !(provided && provided.part === part)) {
     const color = animated.get(`${part}\u0000color`) ?? value(part, 'color');
@@ -1863,7 +1963,7 @@ function parameterLines(model, use, omit = new Set()) {
       continue;
     }
     if (definition.type === 'number') {
-      if (model.progress?.value === prop) optional.push({ name: prop, line: `${prop}: Float? = null` });
+      if (model.progress?.value === prop || model.step?.max === prop) optional.push({ name: prop, line: `${prop}: Float? = null` });
       else optional.push({ name: prop, line: `${prop}: Float = ${Number(definition.default ?? 0)}f` });
       continue;
     }
@@ -2019,7 +2119,7 @@ function value(part, property) {
 function caseLabel(model, axis, axisValue) {
   const prop = model.ir.props?.[axis];
   if (prop?.type === 'boolean') return axisValue === 'true' || axisValue === true ? 'true' : 'false';
-  return `${model.typeName}${pascal(axis)}.${kotlinEnumCase(String(axisValue))}`;
+  return `${model.enumType ?? model.typeName}${pascal(axis)}.${kotlinEnumCase(String(axisValue))}`;
 }
 
 function axisNames(model) {
@@ -2123,6 +2223,7 @@ function crossAlignment(align, horizontal) {
 
 function clipsContent(model, part) {
   const root = model.ir.structure?.root;
+  if (model.step) return has(model, part, 'border-radius');
   return root?.kind === 'box' && root.axis === 'overlay' && (root.children ?? []).some((child) => child.kind === 'slot') && has(model, part, 'border-radius');
 }
 
@@ -2148,7 +2249,7 @@ function walkKinds(node, part, warnings) {
 
 function enumTypeName(model, prop) {
   if (prop === 'keyboard') return 'WerewolfKeyboard';
-  return `${model.typeName}${pascal(prop)}`;
+  return `${model.enumType ?? model.typeName}${pascal(prop)}`;
 }
 
 function kotlinParamType(type) {

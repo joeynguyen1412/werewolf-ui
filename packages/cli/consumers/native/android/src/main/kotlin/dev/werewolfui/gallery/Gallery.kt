@@ -37,6 +37,8 @@ import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfCard
 import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCheckbox
+import dev.werewolfui.WerewolfCounter
+import dev.werewolfui.WerewolfCounterSize
 import dev.werewolfui.WerewolfEmptyState
 import dev.werewolfui.WerewolfField
 import dev.werewolfui.WerewolfInput
@@ -124,6 +126,7 @@ private fun GalleryPage(title: String) {
         TabsGallery()
         ToggleGroupGallery()
         FieldGallery()
+        CounterGallery()
     }
 }
 
@@ -665,5 +668,21 @@ private fun FieldGallery() {
         WerewolfField(label = { WerewolfLabel { WerewolfText("Email") } }, error = { WerewolfText("Enter a valid email.") }) {
             WerewolfInput(value = email, onValueChange = { email = it }, invalid = true)
         }
+    }
+}
+
+// werewolf:gallery=counter
+@Composable
+private fun CounterGallery() {
+    val theme = LocalWerewolf.current
+    var guests by remember { mutableStateOf(2f) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Counter")
+        for (size in listOf(WerewolfCounterSize.Sm, WerewolfCounterSize.Md, WerewolfCounterSize.Lg, WerewolfCounterSize.Xl)) {
+            WerewolfCounter(value = guests, onValueChange = { guests = it }, min = 1f, max = 8f, size = size)
+        }
+        WerewolfCounter(defaultValue = 4f, readOnly = true)
+        WerewolfCounter(defaultValue = 1f, step = 0.5f, invalid = true)
+        WerewolfCounter(defaultValue = 3f, enabled = false)
     }
 }

@@ -72,10 +72,10 @@ test('the spec schema has a step behavior and a plus glyph', () => {
   assert.deepEqual(schema.$defs.structureNode.properties.glyph, { enum: ['check', 'minus', 'plus'] });
 });
 
-test('behavior keys stay the closed vocabulary in the spec schema, and step is named but not emitted yet', () => {
+test('behavior keys stay the closed vocabulary in the spec schema, and step is emitted', () => {
   assert.deepEqual(behaviorKeys, Object.keys(schema.properties.behavior.properties).sort());
   assert.ok(behaviorKeys.includes('step'));
-  assert.deepEqual(behaviorWarnings({ step: {} }), ['step behavior is not emitted yet']);
+  assert.deepEqual(behaviorWarnings({ step: {} }), []);
 });
 
 test('a step spec with two buttons and a display passes the completeness checks', () => {

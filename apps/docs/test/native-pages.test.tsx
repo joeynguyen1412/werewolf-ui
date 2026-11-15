@@ -254,6 +254,23 @@ describe("platform support section", () => {
     expect(rowOf("value")).toContain("|Yes|Yes|Yes|")
   })
 
+  test("a native Counter lists its keyboard and typing rows as deferred and keeps the step props", () => {
+    const html = markup("counter")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const keys of ["ArrowUp / ArrowDown", "Home / End", "Enter"]) {
+      expect(rowOf(`keyboard:${keys}`)).toContain(`${keys}|Yes|Deferred|Deferred|`)
+    }
+    expect(rowOf("name")).toContain("|Yes|Deferred|Deferred|")
+    expect(rowOf("required")).toContain("|Yes|Deferred|Deferred|")
+    expect(rowOf("min")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("step")).toContain("|Yes|Yes|Yes|")
+  })
+
   test("the selected platform's column is highlighted", async () => {
     const root = document.createElement("div")
     document.body.appendChild(root)

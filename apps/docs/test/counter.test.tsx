@@ -224,6 +224,15 @@ describe("Counter matches components/counter.spec.json", () => {
         return classesOn(
           container.querySelector('button[aria-label="Increase"]'),
         )
+      if (name === "decrementIcon" || name === "incrementIcon") {
+        const button = container.querySelector(
+          `button[aria-label="${name === "decrementIcon" ? "Decrease" : "Increase"}"]`,
+        )
+        return new Set([
+          ...classesOn(button),
+          ...classesOn(button?.querySelector("svg") ?? null),
+        ])
+      }
       return new Set<string>()
     }
     const alias = (binding: ReturnType<typeof bindingsFor>[number]) => {
@@ -239,6 +248,16 @@ describe("Counter matches components/counter.spec.json", () => {
       }
       if (binding.part === "root" && binding.state === "invalid")
         return "has-aria-invalid:border-border-danger"
+      if (binding.part.endsWith("Icon") && !binding.state) {
+        if (binding.property === "color")
+          return binding.className.replace("[&_svg]:", "")
+        return `size-${binding.token.replace("size-", "")}`
+      }
+      if (
+        (binding.part === "decrement" || binding.part === "increment") &&
+        (binding.property === "height" || binding.property === "width")
+      )
+        return binding.property === "height" ? "h-full" : "aspect-square"
       return binding.className
     }
     const missing = bindingsFor(counterSpec, { size: "md" })
@@ -252,10 +271,20 @@ describe("Counter matches components/counter.spec.json", () => {
   test.each(sizes)("size=%s has its height token", (size) => {
     const { container } = mount(<Counter size={size} />)
     const root = classesOn(container.querySelector('[data-slot="counter"]'))
-    for (const binding of bindingsFor(counterSpec, { size }).filter(
-      (item) => item.scope === `size=${size}`,
-    )) {
+    const bindings = bindingsFor(counterSpec, { size }).filter(
+      (item) => item.scope === `size=${size}` && item.part === "root",
+    )
+    expect(bindings.length).toBeGreaterThan(0)
+    for (const binding of bindings) {
       expect(root, binding.className).toContain(binding.className)
     }
+    const icon = container.querySelector('button[aria-label="Decrease"] svg')
+    const tokens = bindingsFor(counterSpec, { size })
+      .filter((item) => item.part === "decrementIcon" && !item.state)
+      .map((item) => item.token)
+    expect(tokens).toContain(size === "xl" ? "size-icon-lg" : "size-icon-md")
+    expect(classesOn(icon)).toContain(
+      size === "xl" ? "size-icon-lg" : "size-icon-md",
+    )
   })
 })

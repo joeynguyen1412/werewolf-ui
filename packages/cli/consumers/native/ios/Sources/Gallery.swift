@@ -47,6 +47,7 @@ private struct GalleryPage: View {
             TabsGallery()
             ToggleGroupGallery()
             FieldGallery()
+            CounterGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -656,6 +657,31 @@ private struct FieldGallery: View {
             } control: {
                 WerewolfInput(value: email, onValueChange: { email = $0 }, invalid: true)
             }
+        }
+    }
+}
+
+// werewolf:gallery=counter
+private struct CounterGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var guests: Double = 2
+    private let sizes: [WerewolfCounterSize] = [
+        WerewolfCounterSize.sm,
+        WerewolfCounterSize.md,
+        WerewolfCounterSize.lg,
+        WerewolfCounterSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Counter")
+            ForEach(sizes, id: \.self) { size in
+                WerewolfCounter(value: guests, onValueChange: { guests = $0 }, min: 1, max: 8, size: size)
+            }
+            WerewolfCounter(defaultValue: 4, readOnly: true)
+            WerewolfCounter(defaultValue: 1, step: 0.5, invalid: true)
+            WerewolfCounter(defaultValue: 3)
+                .disabled(true)
         }
     }
 }
