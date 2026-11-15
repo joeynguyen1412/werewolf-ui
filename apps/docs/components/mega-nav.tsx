@@ -75,9 +75,9 @@ const panelLinkClassName = [
   "aria-[current=page]:text-text-primary aria-[current=page]:font-medium",
 ].join(" ");
 
-// A big folder in the first column: large text, the pane beside it follows hover and focus.
+// The pane beside a folder follows hover and focus.
 const railClassName = [
-  "relative flex min-h-element-lg items-center gap-md rounded-element px-md font-sans text-lg font-medium text-text-primary",
+  "relative flex min-h-element-md items-center gap-md rounded-element px-md font-sans text-sm font-medium text-text-primary",
   "transition-control duration-fast ease-standard",
   "outline-hidden hover:overlay-hover focus-visible:focus-ring",
   "data-active:overlay-hover",

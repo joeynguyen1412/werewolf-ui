@@ -180,10 +180,12 @@ describe("SiteHeader markup", () => {
       expect(withMenu("vi")).toContain('href="/vi/pricing"')
     })
 
-    test("the first column is the big folders at text-lg, with no counts", () => {
+    test("the first column is the folders at text-sm, with no counts", () => {
       const out = withMenu()
       const rail = out.match(/<a[^>]*href="\/pro\/screens"[^>]*>/)?.[0] ?? ""
-      expect(rail).toContain("text-lg")
+      expect(rail).toContain("text-sm")
+      expect(rail).toContain("min-h-element-md")
+      expect(rail).not.toContain("text-lg")
       expect(out).not.toMatch(/\d+ components/)
     })
   })
