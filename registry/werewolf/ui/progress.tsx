@@ -24,13 +24,13 @@ const progressVariants = (...args: Parameters<typeof progressCva>) =>
 // Two separate pills. The accent is the part that is done. The gray is the rest, and it starts spacing-xs (4px)
 // after the accent, so the tracks do not touch. Each end stays round because the pill is the segment, not a mask.
 const progressIndicatorClassName = [
-  "absolute inset-y-0 rounded-full bg-accent",
+  "absolute inset-y-0 rounded-full bg-accent shadow-inset",
   "motion-safe:transition-[width,inset-inline-start] duration-medium ease-standard",
   "data-[state=indeterminate]:motion-safe:animate-pulse",
 ].join(" ")
 
 const progressTrackClassName = [
-  "absolute inset-y-0 rounded-full bg-background-gray",
+  "absolute inset-y-0 rounded-full bg-background-gray shadow-inset",
   "motion-safe:transition-[width,inset-inline-start] duration-medium ease-standard",
 ].join(" ")
 
