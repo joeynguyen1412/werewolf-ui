@@ -12,7 +12,7 @@ const manifest = JSON.parse(readFileSync(new URL('../data/manifest.json', import
 const schema = JSON.parse(readFileSync(new URL('../../../components/spec.schema.json', import.meta.url), 'utf8'));
 const spec = manifest.items.find((item) => item.name === 'switch').spec;
 const options = { bindingProperties: manifest.bindingProperties, tokens: manifest.tokens };
-const SIZES = ['sm', 'md', 'lg', 'xl'];
+const SIZES = ['md', 'lg', 'xl'];
 const STATES = ['default', 'checked', 'disabled', 'focus-visible'];
 
 function irFor() {
@@ -32,8 +32,8 @@ test('behavior keys are the closed vocabulary in the spec schema', () => {
 test('switch geometry numbers are on the IR and the offset role is offset', () => {
   const ir = irFor();
   assert.deepEqual(ir.behavior, spec.behavior);
-  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'default', 'root', 'height').value), [16, 20, 24, 26]);
-  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'checked', 'root', 'height').value), [16, 20, 24, 26]);
+  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'default', 'root', 'height').value), [20, 24, 26]);
+  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'checked', 'root', 'height').value), [20, 24, 26]);
   for (const size of SIZES) {
     const thumb = binding(ir, size, 'default', 'thumb', 'height');
     const width = binding(ir, size, 'default', 'thumb', 'width');
@@ -48,9 +48,9 @@ test('switch geometry numbers are on the IR and the offset role is offset', () =
     assert.ok(checked.value > rest.value, `${size} moves toward the end`);
     assert.equal(rest.expr, 'spacing-xs / 2');
   }
-  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'default', 'thumb', 'height').value), [10, 14, 18, 20]);
-  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'default', 'thumb', 'offset-inline-start').value), [2, 2, 2, 2]);
-  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'checked', 'thumb', 'offset-inline-start').value), [14, 18, 22, 24]);
+  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'default', 'thumb', 'height').value), [14, 18, 20]);
+  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'default', 'thumb', 'offset-inline-start').value), [2, 2, 2]);
+  assert.deepEqual(SIZES.map((size) => binding(ir, size, 'checked', 'thumb', 'offset-inline-start').value), [18, 22, 24]);
 });
 
 test('swift: toggle has a binding form, a checked form and an uncontrolled form', () => {
@@ -95,7 +95,7 @@ test('kotlin: toggle is controlled or remembered, and the thumb slides with redu
     assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'checked'), 't.colorAccent');
     assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'disabled'), 't.colorBackgroundDisabled');
     assert.equal(evaluate(blocks.get('root.outline-color'), { size }, 'focus-visible'), 't.colorFocusRing');
-    assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'default'), 't.colorGray');
+    assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'default'), 't.colorBackgroundGray');
   }
 });
 

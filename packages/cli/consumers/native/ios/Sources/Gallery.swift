@@ -169,7 +169,6 @@ private struct SwitchGallery: View {
     @Environment(\.werewolfTheme) private var theme
     @State private var checks: [String: Bool] = [:]
     private let sizes: [WerewolfSwitchSize] = [
-        WerewolfSwitchSize.sm,
         WerewolfSwitchSize.md,
         WerewolfSwitchSize.lg,
         WerewolfSwitchSize.xl,

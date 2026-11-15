@@ -686,7 +686,7 @@
       "name": "switch",
       "type": "registry:ui",
       "title": "Switch",
-      "description": "Turns a setting on or off at once. Sizes: sm, md, lg, xl. label puts its name after it, description a second line under the name.",
+      "description": "Turns a setting on or off at once. Sizes: md, lg, xl, lg by default. label puts its name after it, description a second line under the name.",
       "categories": [
         "Forms"
       ],

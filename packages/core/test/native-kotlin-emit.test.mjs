@@ -517,7 +517,7 @@ test('textarea: the field wraps over rows lines in a vertical group', () => {
 
 test('switch: every size and state resolves, and the thumb offset is right-to-left aware', () => {
   const { ir, file } = emitSwitch();
-  assert.equal(ir.combinations.length, 4 * 10);
+  assert.equal(ir.combinations.length, 3 * 10);
   assert.deepEqual(file.warnings, []);
   assert.equal(file.path, 'android/WerewolfSwitch.kt');
   assert.match(file.content, /import androidx\.compose\.foundation\.selection\.toggleable/);

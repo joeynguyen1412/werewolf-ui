@@ -23,29 +23,28 @@
       "The change applies at once. A choice that waits for Save is a Checkbox.",
       "On and off differ by the thumb's position as well as the fill, so the state never relies on color alone.",
       "The thumb slides only when the user allows motion; under prefers-reduced-motion it jumps.",
-      "On mouse the track is 16px (sm), 18px (md), 20px (lg) or 24px (xl) tall, but its hit area is never smaller than size-target-min (24px on mouse, 44px on touch). On touch md, lg and xl grow with size-element-md, -lg and -xl; sm keeps its look and relies on the hit area.",
+      "On mouse the track is 18px (md), 20px (lg) or 24px (xl) tall, but its hit area is never smaller than size-target-min (24px on mouse, 44px on touch). On touch md, lg and xl grow with size-element-md, -lg and -xl.",
       "In a right-to-left page the thumb starts at the right and slides left when on."
     ]
   },
   "anatomy": {
-    "root": "The track: a recessed rail (shadow-inset), radius-full, control border on the sunken fill; on, the accent fills it to the edge. As wide as size-element-* and as tall as half of it plus the two borders, so it follows touch. Mouse: sm 28 by 16px, md 32 by 18px, lg 36 by 20px, xl 44 by 24px; touch: md 36 by 20px, lg 44 by 24px, xl 48 by 26px.",
-    "thumb": "The thumb, a raised knob (background-raised, bevel-raised and shadow-low), offset from the inside start edge (offset-inline-start is that distance): a circle half of spacing-xs (2px) from the inner edge, the inside height minus spacing-xs: 10px (sm), 12px (md), 14px (lg) or 18px (xl) on mouse. It takes the track's icon color: secondary when off, on-accent when on.",
+    "root": "The track: a recessed rail (shadow-inset), radius-full, control border on the soft gray fill; on, the accent fills it to the edge. As wide as size-element-* and as tall as half of it plus the two borders, so it follows touch. Mouse: md 32 by 18px, lg 36 by 20px, xl 44 by 24px; touch: md 36 by 20px, lg 44 by 24px, xl 48 by 26px.",
+    "thumb": "The thumb, a raised knob (background-raised, bevel-raised and shadow-low), offset from the inside start edge (offset-inline-start is that distance): a circle half of spacing-xs (2px) from the inner edge, the inside height minus spacing-xs: 12px (md), 14px (lg) or 18px (xl) on mouse. It takes the track's icon color: secondary when off, on-accent when on.",
     "hitArea": "Transparent ::before centered on the track, never shorter than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the switch, then the Label and the description, gap-sm. Shared with Checkbox and RadioGroup.",
-    "label": "With label: a Label after the switch, level with it on its first line. 12px at sm, 14px at md, lg and xl.",
+    "label": "With label: a Label after the switch, level with it on its first line. 14px at md, lg and xl.",
     "description": "With description: secondary text under the label, gap-xs, the same size as the label."
   },
   "props": {
     "size": {
       "type": "enum",
       "values": [
-        "sm",
         "md",
         "lg",
         "xl"
       ],
-      "default": "md",
-      "description": "Track width from size-element-*, so it follows touch; the label and description step with it (12px at sm, 14px at md, lg and xl). md for settings pages and props panels; sm in dense rows and toolbars, such as a table; lg and xl next to Inputs and Buttons of the same size."
+      "default": "lg",
+      "description": "Track width from size-element-*, so it follows touch; the label and description are 14px at every size. lg is the default, for settings pages and props panels; md in dense rows and toolbars, such as a table; xl next to xl Inputs and Buttons."
     },
     "label": {
       "type": "node",
@@ -111,7 +110,7 @@
       "root": {
         "border-radius": "radius-full",
         "border-width": "border-width",
-        "background-color": "color-gray",
+        "background-color": "color-background-gray",
         "inset-shadow": "shadow-inset",
         "height": { "expr": "size-element-${size} / 2 + 2 * border-width" },
         "transition-duration": "duration-fast",
@@ -140,17 +139,6 @@
     },
     "variants": {
       "size": {
-        "sm": {
-          "root": {
-            "width": "size-element-sm"
-          },
-          "label": {
-            "font-size": "font-size-xs"
-          },
-          "description": {
-            "font-size": "font-size-xs"
-          }
-        },
         "md": {
           "root": {
             "width": "size-element-md"
@@ -294,8 +282,8 @@
     "do": [
       "Use it for a setting that takes effect at once, and apply the change in onCheckedChange.",
       "Name the setting in the label, and say what on does in the description.",
-      "Use sm in dense rows and toolbars, such as a table, where the name sits in another column (aria-label). A props panel takes md, so the switch stays easy to hit on a phone.",
-      "Match the size of the controls around it: md with md Inputs on a settings page, lg or xl with Inputs and Buttons of the same size."
+      "Use md in dense rows and toolbars, such as a table, where the name sits in another column (aria-label). A props panel keeps the default lg, so the switch stays easy to hit on a phone.",
+      "Match the size of the controls around it: lg with lg Inputs on a settings page, md in a dense row, xl with xl Inputs and Buttons."
     ],
     "dont": [
       "Don't use it in a form that waits for Save; use Checkbox.",
@@ -318,8 +306,8 @@
     },
     {
       "title": "In a table row",
-      "description": "sm, for dense rows and toolbars. The name is in another column, so the switch takes aria-label.",
-      "code": "<Switch size=\"sm\" aria-label=\"Enable the deploy webhook\" defaultChecked />"
+      "description": "md, the smallest size, for dense rows and toolbars. The name is in another column, so the switch takes aria-label.",
+      "code": "<Switch size=\"md\" aria-label=\"Enable the deploy webhook\" defaultChecked />"
     },
     {
       "title": "Next to large controls",

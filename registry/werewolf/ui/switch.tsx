@@ -8,13 +8,12 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { LabelRow } from "@/registry/werewolf/ui/label"
 
 // Token bindings mirror components/switch.spec.json. A track with a thumb that slides to the end when on. Off: the
-// gray solid, which holds 3:1 on page and surface in both modes; on: the accent. The track is recessed (shadow-inset)
-// and the thumb is a raised knob (bevel-raised and a low shadow) in both states. Disabled, the thumb is bg-current and takes the track's icon-disabled color, since a bg- class
-// can't take an icon token.
+// soft gray fill inside a border-control edge, which holds 3:1 on page and surface in both modes; on: the accent. The track is recessed (shadow-inset)
+// and the thumb is a raised knob (bevel-raised and a low shadow) in both states. Disabled flattens the thumb to the track's icon-disabled color.
 const switchCva = cva(
   [
     "relative inline-flex shrink-0 items-center",
-    "rounded-full border border-transparent bg-gray shadow-inset",
+    "rounded-full border border-border-control bg-background-gray shadow-inset",
     // Hit area: a transparent ::before, never shorter than size-target-min (24px on mouse, 44px on touch).
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
     // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
@@ -22,25 +21,24 @@ const switchCva = cva(
     "outline-hidden focus-visible:focus-ring",
     "hover:overlay-hover active:overlay-pressed",
     "aria-invalid:border-border-danger",
-    "aria-checked:bg-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
+    "aria-checked:border-transparent aria-checked:bg-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
+    "aria-checked:aria-invalid:border-border-danger",
     "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-icon-disabled",
     "aria-checked:disabled:bg-background-disabled",
   ],
   {
     variants: {
       // Sizes come from the element scale, so they follow touch like Button: the track is as wide as size-element-*
-      // and as tall as half of it plus the two borders, so the inside of the track is 2:1. On mouse: sm 28 by 16,
-      // md 32 by 18, lg 36 by 20, xl 44 by 24; on touch md is 36 by 20, lg 44 by 24 and xl 48 by 26, sm keeps its
-      // look and relies on the hit area.
+      // and as tall as half of it plus the two borders, so the inside of the track is 2:1. On mouse: md 32 by 18,
+      // lg 36 by 20 and xl 44 by 24; on touch md is 36 by 20, lg 44 by 24 and xl 48 by 26. lg is the default.
       size: {
-        sm: "w-element-sm h-[calc(var(--size-element-sm)/2+2*var(--border-width))]",
         md: "w-element-md h-[calc(var(--size-element-md)/2+2*var(--border-width))]",
         lg: "w-element-lg h-[calc(var(--size-element-lg)/2+2*var(--border-width))]",
         xl: "w-element-xl h-[calc(var(--size-element-xl)/2+2*var(--border-width))]",
       },
     },
     defaultVariants: {
-      size: "md",
+      size: "lg",
     },
   }
 )
@@ -58,11 +56,6 @@ const switchThumbCva = cva(
   {
     variants: {
       size: {
-        sm: [
-          "size-[calc(var(--size-element-sm)/2-var(--spacing-xs))]",
-          "data-[state=checked]:translate-x-[calc(var(--size-element-sm)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
-          "rtl:data-[state=checked]:-translate-x-[calc(var(--size-element-sm)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
-        ],
         md: [
           "size-[calc(var(--size-element-md)/2-var(--spacing-xs))]",
           "data-[state=checked]:translate-x-[calc(var(--size-element-md)/2-2*var(--border-width)+var(--spacing-xs)/2)]",
@@ -81,7 +74,7 @@ const switchThumbCva = cva(
       },
     },
     defaultVariants: {
-      size: "md",
+      size: "lg",
     },
   }
 )
@@ -105,7 +98,7 @@ type SwitchProps = React.ComponentProps<typeof SwitchPrimitive.Root> &
 
 function Switch({
   className,
-  size = "md",
+  size = "lg",
   label,
   description,
   requiredText,
@@ -138,8 +131,7 @@ function Switch({
       required={props.required}
       requiredText={requiredText}
       disabled={props.disabled}
-      // The label and description step 12, 13 and 14px for sm, md and lg; xl keeps the lg text (14px).
-      size={size === "xl" ? "lg" : (size ?? "md")}
+      size={size === "xl" ? "lg" : (size ?? "lg")}
       className={className}
     >
       {track}

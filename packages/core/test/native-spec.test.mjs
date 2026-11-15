@@ -107,7 +107,7 @@ test('every token in an expr must exist, for each value of the props it names', 
 
   const unknownValue = spec('switch');
   unknownValue.tokens.base.root.height = { expr: 'nope-${size} / 2' };
-  fails(unknownValue, /nope-sm/);
+  fails(unknownValue, /nope-md/);
 
   const notEnum = spec('switch');
   notEnum.tokens.base.root.height = { expr: 'size-element-${disabled} / 2' };
