@@ -48,6 +48,8 @@ import dev.werewolfui.WerewolfKbdSize
 import dev.werewolfui.WerewolfLabel
 import dev.werewolfui.WerewolfLink
 import dev.werewolfui.WerewolfLinkVariant
+import dev.werewolfui.WerewolfMetadata
+import dev.werewolfui.WerewolfMetadataOrientation
 import dev.werewolfui.WerewolfProgress
 import dev.werewolfui.WerewolfProgressSize
 import dev.werewolfui.WerewolfProgressVariant
@@ -127,6 +129,7 @@ private fun GalleryPage(title: String) {
         ToggleGroupGallery()
         FieldGallery()
         CounterGallery()
+        MetadataGallery()
     }
 }
 
@@ -683,5 +686,17 @@ private fun CounterGallery() {
         WerewolfCounter(defaultValue = 4f, readOnly = true)
         WerewolfCounter(defaultValue = 1f, step = 0.5f, invalid = true)
         WerewolfCounter(defaultValue = 3f, enabled = false)
+    }
+}
+
+// werewolf:gallery=metadata
+@Composable
+private fun MetadataGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Metadata")
+        WerewolfMetadata(label = { WerewolfText("Status") }) { WerewolfText("Active") }
+        WerewolfMetadata(label = { WerewolfText("Owner") }, leadingIcon = { WerewolfText("@") }) { WerewolfText("Mira Chen") }
+        WerewolfMetadata(label = { WerewolfText("Created") }, orientation = WerewolfMetadataOrientation.Vertical) { WerewolfText("Oct 6, 2026") }
     }
 }
