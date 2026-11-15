@@ -26,7 +26,7 @@ describe("home scene", () => {
     expect(html).toContain('data-slot="copy-prompt"')
   })
 
-  test("six different blocks, each once in the bento, in fan order", () => {
+  test("six different blocks, each once in the bento, in order", () => {
     const html = scene()
     const bento = html.slice(html.indexOf('data-slot="setup-bento"'), html.indexOf('id="compare-scene"'))
     const ids = [...bento.matchAll(/data-slot="dashboard-block" data-block="([a-z]+)"/g)].map((m) => m[1])
@@ -47,19 +47,19 @@ describe("home scene", () => {
     }
   })
 
-  test("reduced motion on a wide screen: the six blocks stay in the hero as a still fan and in the setup bento", () => {
+  test("reduced motion on a wide screen: the six blocks stay in the hero's app frame and in the setup bento", () => {
     const html = scene()
-    const fan = html.match(/<div data-slot="hero-fan-still" aria-hidden="true" inert="" class="([^"]*)">/)!
-    for (const cls of ["hidden", "still:block", "flex-1"]) expect(fan[1].split(" ")).toContain(cls)
-    const cards = html.slice(fan.index!, html.indexOf('id="setup"'))
-    expect([...cards.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1])).toEqual([...DASHBOARD_BLOCKS])
-    // Placed once by CSS, on the pinned fan's arc: the middle two lean by half a step, the outer ones by two and a half.
-    const angles = [...cards.matchAll(/rotate:(-?[\d.]+)deg/g)].map((m) => Number(m[1]))
-    expect(angles).toEqual([-12, -7.2, -2.4, 2.4, 7.2, 12])
-    // The cards themselves never move: no transition or animation on the placed wrappers.
-    const placed = [...cards.matchAll(/<div class="(absolute top-\(--spacing-2xl\)[^"]*)" style="rotate/g)].map((m) => m[1])
-    expect(placed).toHaveLength(6)
-    for (const cls of placed) expect(cls).not.toMatch(/transition|animate-|starting:/)
+    const frame = html.match(/<div data-slot="hero-frame" aria-hidden="true" inert="" class="([^"]*)">/)!
+    for (const cls of ["hidden", "md:flex", "shadow-med", "bg-background-surface"]) expect(frame[1].split(" ")).toContain(cls)
+    const cards = html.slice(frame.index!, html.indexOf('data-slot="hero-cards"'))
+    expect([...cards.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1])).toEqual(
+      DASHBOARD_BLOCKS.flatMap((id) => [id, id]),
+    )
+    // The copies in the frame are hidden only while the scene is pinned; reduced motion (still) shows them as they are.
+    const copies = [...cards.matchAll(/<div style="[^"]*" class="(absolute inset-0 [^"]*pin:hidden[^"]*)"/g)].map((m) => m[1])
+    expect(copies).toHaveLength(6)
+    for (const cls of copies) expect(cls).toContain("motion-safe:starting:opacity-0")
+    expect(html).not.toContain("hero-fan-still")
     // Setup keeps its bento beside the prompt (Joey): nothing hides it under reduced motion.
     expect(html).not.toContain("still:hidden")
     expect(html).toMatch(/data-slot="setup-bento" class="[^"]*md:grid/)
@@ -86,7 +86,7 @@ describe("home scene", () => {
     const html = scene()
     const row = html.match(/<div data-slot="hero-cards" aria-hidden="true" tabindex="-1" class="([^"]*)">/)!
     for (const cls of ["snap-x", "overflow-x-auto", "md:hidden"]) expect(row[1]).toContain(cls)
-    const cards = html.slice(row.index!, html.indexOf('data-slot="hero-fan-still"'))
+    const cards = html.slice(row.index!, html.indexOf('id="setup"'))
     expect([...cards.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1])).toEqual([...DASHBOARD_BLOCKS])
     expect(cards.match(/<div inert="" class="[^"]*snap-center/g)).toHaveLength(6)
     expect(html).toMatch(/data-slot="setup-bento" class="hidden [^"]*md:grid/)
@@ -104,10 +104,11 @@ describe("home scene", () => {
     expect(html).toMatch(/pin:pointer-events-auto pin:will-change-transform/)
   })
 
-  test("a fan card rises above the others under the pointer", () => {
+  test("the blocks take no pointer hover: they start in the hero frame and only follow the scroll", () => {
     const html = scene()
-    expect(html).toContain("pin:data-hover:-translate-y-(--spacing-lg)")
-    expect(html).toContain("pin:group-data-hover/block:shadow-high")
+    expect(html).not.toContain("pin:data-hover")
+    expect(html).not.toContain("group-data-hover/block")
+    expect(html).toContain('data-phase="hero"')
   })
 
   test("the dashboard sits in the site's layout: content in one floating panel on the gray canvas", () => {
@@ -214,7 +215,7 @@ describe("pinned scene", () => {
     expect(blocks).toHaveLength(6)
     for (const block of blocks) {
       expect(block.style.transform).toContain("translate3d(")
-      expect(block.dataset.phase).toBe("fan")
+      expect(block.dataset.phase).toBe("hero")
     }
     await act(async () => root.unmount())
   })
@@ -341,7 +342,7 @@ describe("pinned scene", () => {
     const block = container.querySelector<HTMLElement>('[data-slot="scene-block"]')!
     const sizes = new Set<string>()
     const transforms = new Set<string>()
-    // The first block's fly runs from 0.08 to 0.88; through its first half it keeps the fan card's layout size.
+    // The first block's fly runs from 0.08 to 0.88; through its first half it keeps the bento layout size.
     for (const v of [0, 0.1, 0.2, 0.3, 0.4]) {
       scrolled = v * 800
       await act(async () => {

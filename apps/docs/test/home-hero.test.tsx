@@ -47,29 +47,57 @@ describe("hero", () => {
     expect(box[0]).not.toContain("italic")
   })
 
-  test("the hero is one inset, rounded panel carrying the aurora and grain, with the text centered", () => {
+  test("the hero is one inset, rounded panel on a sunken canvas with no aurora or grain, text left from lg", () => {
     expect(html).toMatch(/<section[^>]*class="px-sm pb-sm md:px-lg md:pb-lg lg:px-xl lg:pb-xl/)
-    expect(html).toMatch(/<div data-slot="hero-panel" data-aurora="" data-grain="" data-effect-palette="aurora"[^>]*class="[^"]*rounded-page/)
-    expect(html).toMatch(/data-slot="hero-panel"[^>]*lg:min-h-\[calc\(100dvh-/)
-    expect(html).toMatch(/data-slot="hero-content"[^>]*class="[^"]*items-center[^"]*text-center/)
+    const panel = html.match(/<div data-slot="hero-panel"[^>]*>/)![0]
+    expect(panel).toContain("rounded-page")
+    expect(panel).toContain("bg-background-sunken")
+    expect(panel).toMatch(/lg:min-h-\[calc\(100dvh-/)
+    for (const attr of ["data-aurora", "data-grain", "data-effect-palette"]) expect(html, attr).not.toContain(attr)
+    expect(html).not.toContain("hero-grid")
+    expect(html).not.toContain("hero-blueprint")
+    expect(html).toMatch(/data-slot="hero-content"[^>]*class="[^"]*items-center[^"]*text-center[^"]*lg:items-start[^"]*lg:text-start/)
     expect(html).toMatch(/<h1[^>]*class="[^"]*font-display[^"]*text-display-1/)
   })
 
-  test("a light from above and a neutral blueprint grid sit behind the text, decorative only", () => {
-    const backdrop = html.match(/<div data-slot="hero-backdrop" aria-hidden="true"[\s\S]*?<\/svg><\/div>/)![0]
+  test("rulers frame the canvas: decorative, from md, ticks every 100px with a mono tertiary number", () => {
+    const rulers = html.match(/<div data-slot="hero-rulers"[^>]*>/)![0]
+    expect(rulers).toContain('aria-hidden="true"')
+    expect(rulers).toContain("hidden md:block")
+    expect(html).toContain('data-slot="hero-ruler-x"')
+    expect(html).toContain('data-slot="hero-ruler-y"')
+    const numbers = [...html.matchAll(/<span style="[^"]*" class="[^"]*font-mono text-xs[^"]*text-text-tertiary[^"]*">(\d+)<\/span>/g)].map((m) => m[1])
+    expect(numbers.slice(0, 3)).toEqual(["0", "100", "200"])
+    expect(html.indexOf("hero-rulers")).toBeLessThan(html.indexOf("hero-content"))
+  })
+
+  test("the soft light behind the canvas uses background tokens only", () => {
+    const backdrop = html.match(/<div data-slot="hero-backdrop" aria-hidden="true"[\s\S]*?<\/div><\/div>/)![0]
     expect(backdrop).toContain('data-slot="hero-spotlight"')
-    expect(backdrop).toContain('fill="url(#hero-blueprint)"')
-    // Fine lines and a cross at each crossing, in border tokens only.
-    expect(backdrop).toContain('stroke="var(--color-border)"')
-    expect(backdrop).toContain('stroke="var(--color-border-strong)"')
     expect(backdrop).not.toMatch(/#[0-9a-f]{3,8}"|rgb\(/i)
-    expect(html.indexOf("hero-backdrop")).toBeLessThan(html.indexOf("hero-content"))
+  })
+
+  test("the stage is a hidden chat above an app frame holding the six block places, then the phone row", () => {
+    const stage = html.slice(html.indexOf('data-slot="hero-stage"'))
+    expect(stage).toContain("Build a CRM dashboard for my contacts.".split(" ")[0])
+    expect(stage.match(/data-slot="hero-chat-word"/g)).toHaveLength("Build a CRM dashboard for my contacts.".split(" ").length)
+    expect(html).toMatch(/<div data-slot="hero-chat"[^>]*aria-hidden="true"/)
+    expect(html).toMatch(/<div data-slot="hero-frame" aria-hidden="true" inert=""/)
+    expect(stage.match(/data-slot="hero-frame-slot"/g)).toHaveLength(6)
+    expect(stage.indexOf("hero-chat")).toBeLessThan(stage.indexOf("hero-frame"))
+    expect(stage.indexOf("hero-frame")).toBeLessThan(stage.indexOf("hero-cards"))
+    // The frame floats on the canvas.
+    expect(html.match(/<div data-slot="hero-frame"[^>]*class="([^"]*)"/)![1]).toMatch(/bg-background-surface[^"]*shadow-med|shadow-med[^"]*bg-background-surface/)
+    // Reduced motion shows everything at once: every motion class is motion-safe only.
+    expect(stage).not.toMatch(/(?<!motion-safe:)starting:(opacity|translate)/)
   })
 
   test("Vietnamese hero keeps the comma after the phrase on the phrase's line", () => {
     const vi_ = renderToStaticMarkup(<Hero lang="vi" copy={homeCopy("vi")} />)
     expect(vi_).toContain('href="/vi/docs/installation"')
     expect(vi_).toMatch(/<span class="whitespace-nowrap"><span data-slot="hero-selection"[\s\S]*?có designer[\s\S]*?<\/span><\/span>,<\/span>/)
+    expect(vi_.match(/data-slot="hero-chat-word"/g)).toHaveLength(homeCopy("vi").chat.prompt.split(" ").length)
+    expect(vi_).toContain("Xong")
   })
 })
 

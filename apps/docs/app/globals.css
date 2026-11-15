@@ -264,25 +264,56 @@ html.lenis body {
   overflow: clip;
 }
 
-/* The homepage hero's backdrop (Joey, 2026-10-30). The light falls from above the middle of the panel and the panel
-   darkens toward its edges; the blueprint grid shows where the light is and fades out before the fan of blocks. */
+/* The homepage hero's canvas (Joey, 2026-11-15): a sunken design-tool surface with a soft light from above, background
+   tokens only, and rulers along the top and left inner edges. */
 [data-slot="hero-spotlight"] {
-  background-image: radial-gradient(
-    ellipse 55% 85% at 50% -12%,
-    var(--color-background-raised) 0%,
-    var(--color-background-surface) 55%,
-    var(--color-background-sunken) 100%
-  );
+  background-image: radial-gradient(ellipse 70% 80% at 28% -10%, var(--color-background-surface) 0%, transparent 70%);
 }
 
-[data-slot="hero-grid"] {
-  --grid-mask: radial-gradient(ellipse 60% 75% at 50% 0%, black 0%, 55%, transparent 100%);
-  -webkit-mask-image: var(--grid-mask);
-  mask-image: var(--grid-mask);
+/* Rulers: a tick every 8px, a long tick every 100px, the number beside it (spans in components/home/hero.tsx). */
+[data-slot="hero-rulers"] {
+  --ruler: 1.25rem;
 }
-
+[data-slot="hero-ruler-x"] {
+  height: var(--ruler);
+  padding-inline-start: var(--ruler);
+  border-bottom: 1px solid var(--color-border);
+  background-color: var(--color-background-surface);
+  background-image:
+    repeating-linear-gradient(to right, var(--color-border-strong) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 8px);
+  background-size:
+    100% 100%,
+    100% 0.25rem;
+  background-position:
+    var(--ruler) 100%,
+    var(--ruler) 100%;
+  background-repeat: no-repeat;
+}
+[data-slot="hero-ruler-y"] {
+  width: var(--ruler);
+  padding-block-start: var(--ruler);
+  border-right: 1px solid var(--color-border);
+  background-color: var(--color-background-surface);
+  background-image:
+    repeating-linear-gradient(to bottom, var(--color-border-strong) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 8px);
+  background-size:
+    100% 100%,
+    0.25rem 100%;
+  background-position:
+    100% var(--ruler),
+    100% var(--ruler);
+  background-repeat: no-repeat;
+}
+[data-slot="hero-ruler-corner"] {
+  width: var(--ruler);
+  height: var(--ruler);
+  border-right: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--color-border);
+}
 @media (forced-colors: active) {
-  [data-slot="hero-backdrop"] {
+  [data-slot="hero-rulers"] {
     display: none;
   }
 }

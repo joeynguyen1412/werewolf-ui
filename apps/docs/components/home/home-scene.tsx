@@ -16,14 +16,15 @@ import { DASHBOARD_BLOCKS } from "./dashboard/data"
 import { DashboardScreen } from "./dashboard/screen"
 import { DASHBOARD_GRID, DashboardShell, gridArea } from "./dashboard/shell"
 import { Hero } from "./hero"
+import { heroTimeline } from "./hero-stage"
 import { Reveal } from "./reveal"
 import { revealItem } from "./reveal-item"
 import { usePinned } from "./pin"
 import { SMOOTH_SCROLL_EVENT } from "./smooth-scroll"
 
 /*
- * The first three screens of the homepage as one pinned scene (Joey, 2026-10-30). Six CRM blocks start fanned
- * out under the hero, fly down into a bento beside the setup prompt, grow into one whole dashboard, and that
+ * The first three screens of the homepage as one pinned scene (Joey, 2026-10-30). Six CRM blocks start in the
+ * app frame of the hero (Joey, 2026-11-15), fly down into a bento beside the setup prompt, grow into one whole dashboard, and that
  * dashboard shrinks into the "Same prompt. Different result." comparison, where the default AI version slides in from
  * the left. Scroll drives every step, so scrolling back plays it in reverse.
  *
@@ -67,12 +68,6 @@ const BENTO_AREA: Record<(typeof DASHBOARD_BLOCKS)[number], string> = {
   owners: "md:[grid-area:owners]",
   followups: "md:[grid-area:followups]",
 }
-// A gentle arc (Joey, 2026-10-30): small turns on a wide circle, a short gap under the actions.
-const FAN_ANGLE = 4.8
-const FAN_GAP = 40
-/** How far a fan card rises under the pointer, in px (the 16px spacing-lg step). */
-const HOVER_LIFT = 16
-
 type Rect = { x: number; y: number; w: number; h: number }
 type Pose = Rect & { r: number; k: number }
 
@@ -96,34 +91,14 @@ type Geometry = {
   height: number
   width: number
   top: number
-  fan: Pose[]
+  /** Where each block starts: its place in the hero's app frame. */
+  start: Pose[]
   bento: Rect[]
   dash: Rect[]
   shell: Rect
   /** Where the dashboard lands in the comparison, and how much it shrinks to get there. */
   frame: Rect
   scale: number
-}
-
-/**
- * Phones (Joey, 2026-10-30): the six blocks sit under the actions as one row to swipe through, each card snapping to
- * the middle with the next one showing at the edge. They are a picture: the cards are inert, the row still scrolls.
- */
-function HeroCards({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) {
-  return (
-    <div
-      data-slot="hero-cards"
-      aria-hidden="true"
-      tabIndex={-1}
-      className="flex snap-x snap-mandatory scroll-px-lg gap-md overflow-x-auto overscroll-x-contain px-lg pt-xs pb-xl [scrollbar-width:none] md:hidden"
-    >
-      {DASHBOARD_BLOCKS.map((id) => (
-        <div key={id} inert className="h-72 w-[78%] max-w-80 shrink-0 snap-center rounded-container shadow-low">
-          <DashboardBlock id={id} lang={lang} copy={copy} />
-        </div>
-      ))}
-    </div>
-  )
 }
 
 function withCode(text: string) {
@@ -152,40 +127,6 @@ function SetupLead({ lang, lead, requirements }: { lang: Lang; lead: string; req
   )
 }
 
-/**
- * The fan without motion, for wide and tall screens that ask for reduced motion: the same six cards on the same arc
- * as the pinned scene's first frame, placed by CSS, so the hero shows the product with nothing moving.
- */
-function HeroStillFan({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) {
-  const radius = 175 // in cqw: the pinned fan's radius is 1.75 times the zone's width
-  const top = Math.cos(((FAN_ANGLE / 2) * Math.PI) / 180)
-  return (
-    <div
-      data-slot="hero-fan-still"
-      aria-hidden="true"
-      inert
-      className="@container relative hidden min-h-80 flex-1 still:block"
-    >
-      {DASHBOARD_BLOCKS.map((id, index) => {
-        const angle = (index - (DASHBOARD_BLOCKS.length - 1) / 2) * FAN_ANGLE
-        const rad = (angle * Math.PI) / 180
-        return (
-          <div
-            key={id}
-            className="absolute top-(--spacing-2xl) left-1/2 aspect-10/7 w-[clamp(180px,20cqw,300px)] rounded-container shadow-med"
-            style={{
-              rotate: `${Number(angle.toFixed(3))}deg`,
-              translate: `calc(-50% + ${(radius * Math.sin(rad)).toFixed(3)}cqw) ${(radius * (top - Math.cos(rad))).toFixed(3)}cqw`,
-            }}
-          >
-            <DashboardBlock id={id} lang={lang} copy={copy} />
-          </div>
-        )
-      })}
-    </div>
-  )
-}
-
 export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const pinned = usePinned()
   const [ready, setReady] = React.useState(false)
@@ -200,7 +141,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const root = React.useRef<HTMLDivElement>(null)
   const stage = React.useRef<HTMLDivElement>(null)
   const hero = React.useRef<HTMLDivElement>(null)
-  const fanZone = React.useRef<HTMLDivElement>(null)
   const setupText = React.useRef<HTMLDivElement>(null)
   const shell = React.useRef<HTMLDivElement>(null)
   const head = React.useRef<HTMLDivElement>(null)
@@ -228,21 +168,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   })
   // The size each block is laid out at, so a frame only resizes a block when it has to.
   const blockSizes = React.useRef<string[]>([])
-  // The fan card under the pointer, and whether the blocks are still fanned out (hover only applies then).
-  const hoverRef = React.useRef(-1)
-  const fannedRef = React.useRef(true)
-
-  const setHover = React.useCallback((index: number) => {
-    if (index === hoverRef.current) return
-    hoverRef.current = index
-    blocks.current.forEach((block, i) => {
-      if (!block) return
-      block.style.zIndex = i === index ? "2" : "1"
-      if (i === index) block.dataset.hover = ""
-      else delete block.dataset.hover
-    })
-  }, [])
-
   /** How far into the scene the page is scrolled, on the scale above. */
   const position = React.useCallback(() => {
     const g = geometry.current
@@ -282,7 +207,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       const delay = index * STAGGER
       const t1 = ease(progress(v, [STEPS.fly[0] + 0.08 + delay, STEPS.fly[1] - 0.12 + delay]))
       const t2 = ease(progress(v, [STEPS.merge[0] + delay, STEPS.merge[1] - 0.2 + delay]))
-      let p = mixPose(g.fan[index], pose(g.bento[index]), t1)
+      // It starts in the hero's frame and rides the hero up as the page scrolls, then settles into its bento cell.
+      let p = mixPose({ ...g.start[index], y: g.start[index].y - g.height * fly }, pose(g.bento[index]), t1)
       // A small lift on the way, so a block travels on an arc rather than a ruler.
       p.y -= Math.sin(Math.PI * t1) * 32
       p = mixPose(p, pose(g.dash[index]), t2)
@@ -295,10 +221,10 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
           k,
         }
       }
-      // The block is laid out at the size of the pose it is nearest to (fan, bento or dashboard) and scaled the rest
+      // The block is laid out at the size of the pose it is nearest to (frame, bento or dashboard) and scaled the rest
       // of the way, so moving costs no layout: it only resizes, once, halfway through each move. At rest it is laid
       // out at exactly its pose's size, as before.
-      const layout = t2 > 0 ? (t2 < 0.5 ? g.bento[index] : g.dash[index]) : t1 < 0.5 ? g.fan[index] : g.bento[index]
+      const layout = t2 > 0 ? (t2 < 0.5 ? g.bento[index] : g.dash[index]) : g.bento[index]
       const size = `${layout.w}px ${layout.h}px`
       if (blockSizes.current[index] !== size) {
         blockSizes.current[index] = size
@@ -311,11 +237,9 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       const hh = (p.k * p.h) / 2
       block.style.transform = `translate3d(${p.x + hw}px, ${p.y + hh}px, 0) rotate(${p.r}deg) translate(${-hw}px, ${-hh}px) scale(${sx}, ${sy})`
       // Written only when it changes: every attribute write restyles the block and its contents.
-      const phase = t2 > 0 ? "dash" : t1 === 0 ? "fan" : t1 < 1 ? "fly" : "rest"
+      const phase = t2 > 0 ? "dash" : t1 === 0 ? "hero" : t1 < 1 ? "fly" : "rest"
       if (block.dataset.phase !== phase) block.dataset.phase = phase
     })
-    fannedRef.current = fly === 0
-    if (!fannedRef.current) setHover(-1)
 
     // 4. The comparison: the title arrives, then the default AI screen slides in from the left to the middle.
     const title = progress(v, [STEPS.compare[0] + 0.2, STEPS.compare[1]])
@@ -370,7 +294,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
 
   const measure = React.useCallback(() => {
     const stageEl = stage.current
-    if (!stageEl || !fanZone.current || !shell.current) return
+    if (!stageEl || !hero.current || !shell.current) return
     for (const el of [hero.current, setupText.current, shell.current, head.current]) if (el) el.style.transform = ""
     const box = stageEl.getBoundingClientRect()
     const rel = (el: Element | null): Rect => {
@@ -378,18 +302,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }
     }
 
-    const zone = rel(fanZone.current)
-    const w = clamp(zone.w * 0.2, 180, 300)
-    const h = w * 0.7
-    const radius = zone.w * 1.75
-    const middle = zone.y + h / 2 + FAN_GAP + radius * Math.cos((FAN_ANGLE / 2) * (Math.PI / 180))
-    const fan = DASHBOARD_BLOCKS.map((_, index) => {
-      const angle = (index - (DASHBOARD_BLOCKS.length - 1) / 2) * FAN_ANGLE
-      const rad = (angle * Math.PI) / 180
-      const cx = zone.x + zone.w / 2 + radius * Math.sin(rad)
-      const cy = middle - radius * Math.cos(rad)
-      return pose({ x: cx - w / 2, y: cy - h / 2, w, h }, angle)
-    })
+    const slots = [...hero.current.querySelectorAll('[data-slot="hero-frame-slot"]')]
+    const start = DASHBOARD_BLOCKS.map((id) => pose(rel(slots.find((slot) => (slot as HTMLElement).dataset.block === id) ?? null)))
 
     const shellRect = rel(shell.current)
     const headRect = rel(head.current)
@@ -406,7 +320,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       height: box.height,
       width: box.width,
       top: parseFloat(getComputedStyle(stageEl).top) || 0,
-      fan,
+      start,
       bento: bentoSlots.current.map(rel),
       dash: dashSlots.current.map(rel),
       shell: shellRect,
@@ -498,29 +412,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     }
   }, [pinned, measure, render])
 
-  // The bento is inert, so the cards never get the pointer themselves: find the card under it by turning the pointer
-  // into each card's own frame. The raised card is checked first, then the cards from the top of the stack down.
-  const onPointerMove = (event: React.PointerEvent) => {
-    const g = geometry.current
-    const box = stage.current?.getBoundingClientRect()
-    if (!g || !box || !fannedRef.current || event.pointerType === "touch") return
-    const px = event.clientX - box.left
-    const py = event.clientY - box.top
-    const order = g.fan.map((_, i) => g.fan.length - 1 - i)
-    if (hoverRef.current >= 0) order.unshift(hoverRef.current)
-    const hit = order.find((i) => {
-      const p = g.fan[i]
-      const lift = i === hoverRef.current ? HOVER_LIFT : 0
-      const dx = px - (p.x + p.w / 2)
-      const dy = py - (p.y + p.h / 2 - lift)
-      const rad = (-p.r * Math.PI) / 180
-      const lx = dx * Math.cos(rad) - dy * Math.sin(rad)
-      const ly = dx * Math.sin(rad) + dy * Math.cos(rad)
-      return Math.abs(lx) <= p.w / 2 && Math.abs(ly) <= p.h / 2
-    })
-    setHover(hit ?? -1)
-  }
-
   // Tabbing into a part of the scene that is off screen scrolls the page to where that part stands still. It runs
   // again a frame later, in case the browser scrolled the focused element into view itself after the focus event.
   const onFocus = (event: React.FocusEvent) => {
@@ -569,6 +460,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   }
 
   const d = copy.dashboard
+  const timeline = heroTimeline(copy.chat.prompt)
   return (
     <>
       <div
@@ -579,25 +471,13 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       >
         <div
           ref={stage}
-          onPointerMove={pinned ? onPointerMove : undefined}
-          onPointerLeave={pinned ? () => setHover(-1) : undefined}
           onFocus={pinned ? onFocus : undefined}
           // Clipped below, but open upward by the header's height: what scrolls off the top passes under the header
           // and blurs there, like the rest of the page, instead of being cut at the header's edge (Joey, 2026-10-31).
           className="relative pin:sticky pin:top-(--site-header-height) pin:h-[calc(100dvh-var(--site-header-height,0px))] pin:[clip-path:inset(calc(var(--site-header-height,0px)*-1)_0_0_0)]"
         >
           <div ref={hero} className="pin:absolute pin:inset-0 pin:will-change-transform">
-            <Hero
-              lang={lang}
-              copy={copy}
-              fan={
-                <>
-                  <div ref={fanZone} aria-hidden="true" className="hidden min-h-0 flex-1 pin:block" />
-                  <HeroCards lang={lang} copy={d} />
-                  <HeroStillFan lang={lang} copy={d} />
-                </>
-              }
-            />
+            <Hero lang={lang} copy={copy} />
           </div>
 
           {/* Pinned, this layer sits on the hero. The section and the full-height grid let the pointer through
@@ -643,26 +523,23 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                         blocks.current[index] = el
                       }}
                       data-slot="scene-block"
-                      data-phase="fan"
+                      data-phase="hero"
                       style={pinned ? { zIndex: 1 } : undefined}
                       className={cn(
                         "group/block size-full rounded-container",
                         "pin:invisible pin:absolute pin:top-0 pin:left-0 pin:origin-top-left pin:will-change-transform pin:group-data-ready/scene:visible",
-                        "pin:transition-[translate] pin:duration-medium pin:ease-standard",
-                        "pin:data-hover:-translate-y-(--spacing-lg)",
                       )}
                     >
                       {/* The shadow sits on the card itself, so it arrives with the card and never before it. */}
                       <div
                         className={cn(
                           "size-full rounded-container",
-                          "pin:group-data-[phase=fan]/block:shadow-med pin:group-data-[phase=fly]/block:shadow-high pin:group-data-[phase=rest]/block:shadow-low",
-                          "pin:group-data-hover/block:shadow-high",
-                          "pin:transition-[opacity,translate,box-shadow] pin:duration-slow pin:ease-enter",
+                          "pin:group-data-[phase=hero]/block:shadow-low pin:group-data-[phase=fly]/block:shadow-high pin:group-data-[phase=rest]/block:shadow-low",
+                          "pin:transition-[opacity,translate,box-shadow] pin:duration-medium pin:ease-enter",
                           "pin:translate-y-(--spacing-2xl) pin:opacity-0",
                           "pin:group-data-ready/scene:translate-y-0 pin:group-data-ready/scene:opacity-100",
                         )}
-                        style={{ transitionDelay: `calc(var(--duration-fast) * ${index + 3})` }}
+                        style={{ transitionDelay: `calc(var(--duration-fast) * ${timeline.block(index)})` }}
                       >
                         <DashboardBlock id={id} lang={lang} copy={d} />
                       </div>
