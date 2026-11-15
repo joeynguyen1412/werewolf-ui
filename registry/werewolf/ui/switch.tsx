@@ -8,20 +8,20 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { LabelRow } from "@/registry/werewolf/ui/label"
 
 // Token bindings mirror components/switch.spec.json. A track with a thumb that slides to the end when on. Off: the
-// soft gray fill inside a border-control edge, which holds 3:1 on page and surface in both modes; on: the accent. The track is recessed (shadow-inset)
+// soft gray fill inside a light border-strong edge that steps up to border-control on hover, like Checkbox; on: the accent. The track is recessed (shadow-inset)
 // and the thumb is a raised knob (bevel-raised and a low shadow) in both states. Disabled flattens the thumb to the track's icon-disabled color.
 const switchCva = cva(
   [
     "relative inline-flex shrink-0 items-center",
-    "rounded-full border border-border-control bg-background-gray shadow-inset",
+    "rounded-full border border-border-strong bg-background-gray shadow-inset",
     // Hit area: a transparent ::before, never shorter than size-target-min (24px on mouse, 44px on touch).
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
     // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
     "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
     "outline-hidden focus-visible:focus-ring",
-    "hover:overlay-hover active:overlay-pressed",
+    "hover:border-border-control hover:overlay-hover active:overlay-pressed",
     "aria-invalid:border-border-danger",
-    "aria-checked:border-transparent aria-checked:bg-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
+    "aria-checked:border-transparent aria-checked:hover:border-transparent aria-checked:bg-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
     "aria-checked:aria-invalid:border-border-danger",
     "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-icon-disabled",
     "aria-checked:disabled:bg-background-disabled",

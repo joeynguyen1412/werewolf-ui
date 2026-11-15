@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "switch",
   "title": "Switch",
-  "description": "Turns a setting on or off at once, with no Save. A track with a thumb that slides to the end when on: the control border on the sunken fill when off, the accent when on. label puts its name after it, and description a second line under the name.",
+  "description": "Turns a setting on or off at once, with no Save. A track with a thumb that slides to the end when on: a light edge on the soft gray fill when off, the accent when on. label puts its name after it, and description a second line under the name.",
   "status": "draft",
   "element": "button",
   "a11y": {
@@ -28,7 +28,7 @@
     ]
   },
   "anatomy": {
-    "root": "The track: a recessed rail (shadow-inset), radius-full, control border on the soft gray fill; on, the accent fills it to the edge. As wide as size-element-* and as tall as half of it plus the two borders, so it follows touch. Mouse: md 32 by 18px, lg 36 by 20px, xl 44 by 24px; touch: md 36 by 20px, lg 44 by 24px, xl 48 by 26px.",
+    "root": "The track: a recessed rail (shadow-inset), radius-full, a border-strong edge (border-control on hover, like Checkbox) on the soft gray fill; on, the accent fills it to the edge. As wide as size-element-* and as tall as half of it plus the two borders, so it follows touch. Mouse: md 32 by 18px, lg 36 by 20px, xl 44 by 24px; touch: md 36 by 20px, lg 44 by 24px, xl 48 by 26px.",
     "thumb": "The thumb, a raised knob (background-raised, bevel-raised and shadow-low), offset from the inside start edge (offset-inline-start is that distance): a circle half of spacing-xs (2px) from the inner edge, the inside height minus spacing-xs: 12px (md), 14px (lg) or 18px (xl) on mouse. It takes the track's icon color: secondary when off, on-accent when on.",
     "hitArea": "Transparent ::before centered on the track, never shorter than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the switch, then the Label and the description, gap-sm. Shared with Checkbox and RadioGroup.",

@@ -60,13 +60,13 @@ describe("Switch markup", () => {
     expect(out).toContain(`id="${described}" class="${labelDescriptionClassName}">When someone mentions you.</p>`)
   })
 
-  test("a raised thumb on a soft gray track with a control edge, the accent when on; disabled, the thumb takes the track's icon-disabled color", () => {
+  test("a raised thumb on a soft gray track with a light edge that darkens on hover, the accent when on; disabled, the thumb takes the track's icon-disabled color", () => {
     const thumb = switchThumbVariants().split(" ")
     for (const c of ["bg-background-raised", "bevel-raised", "shadow-low", "data-disabled:bg-current", "data-disabled:bg-none", "data-disabled:shadow-none", "data-disabled:inset-shadow-none"]) {
       expect(thumb, c).toContain(c)
     }
     const track = switchVariants().split(" ")
-    for (const c of ["bg-background-gray", "border-border-control", "aria-checked:border-transparent", "shadow-inset", "aria-checked:bg-accent", "disabled:bg-background-disabled", "disabled:text-icon-disabled"]) {
+    for (const c of ["bg-background-gray", "border-border-strong", "hover:border-border-control", "aria-checked:border-transparent", "aria-checked:hover:border-transparent", "shadow-inset", "aria-checked:bg-accent", "disabled:bg-background-disabled", "disabled:text-icon-disabled"]) {
       expect(track, c).toContain(c)
     }
   })
