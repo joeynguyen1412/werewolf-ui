@@ -197,6 +197,7 @@
       },
       "disabled": {
         "root": {
+          "color": "color-text-disabled",
           "border-color": "color-border-strong"
         },
         "input": {

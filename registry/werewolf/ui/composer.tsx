@@ -32,7 +32,7 @@ export const composerRootClassName = cn(
   "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
   fieldHoverClassName,
   fieldHasTextareaFocusClassName,
-  "data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-border-strong data-disabled:bg-transparent data-disabled:shadow-none"
+  "data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-border-strong data-disabled:bg-transparent data-disabled:shadow-none data-disabled:text-text-disabled"
 )
 export const composerAttachmentsClassName = "flex flex-wrap gap-sm"
 export const composerInputClassName = cn(

@@ -143,6 +143,7 @@ describe("Composer", () => {
     expect(slot(out, "composer")?.hasAttribute("data-disabled")).toBe(true)
     expect(out.querySelector("textarea")?.hasAttribute("disabled")).toBe(true)
     expect(out.querySelector('button[type="submit"]')?.hasAttribute("disabled")).toBe(true)
+    expect(slot(out, "composer")?.classList.contains("data-disabled:text-text-disabled")).toBe(true)
   })
 
   test("attachments sit above the text and actions at the start of the toolbar", () => {
