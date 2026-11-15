@@ -10,9 +10,7 @@ import { ZoneLink } from "@/components/zone-link"
 import { PRO_EFFECTS, PRO_SCREENS, type HomeCopy, type ProEffect, type ProScreen } from "@/lib/docs/home"
 import { proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
-import { PREFS_STYLE_ID, prefersLight, resolveTheme, storedTheme, subscribePrefs } from "@/lib/site-prefs"
 
-import { CanvasFrame } from "./canvas-frame"
 import { DASHBOARD_CANVAS } from "./dashboard/data"
 import activityShot from "./showcase-shots/activity.webp"
 import businessShot from "./showcase-shots/business.webp"
@@ -31,94 +29,11 @@ function useMounted() {
   )
 }
 
-function currentMode(): "light" | "dark" {
-  const attr = document.documentElement.getAttribute("data-theme")
-  if (attr === "light" || attr === "dark") return attr
-  try {
-    return resolveTheme(storedTheme(), prefersLight())
-  } catch {
-    return "dark"
-  }
-}
-
-function syncFrame(frame: HTMLIFrameElement | null) {
-  try {
-    const doc = frame?.contentDocument
-    if (!doc) return
-    doc.documentElement.setAttribute("data-theme", currentMode())
-    let style = doc.getElementById(PREFS_STYLE_ID)
-    if (!style) {
-      style = doc.createElement("style")
-      style.id = PREFS_STYLE_ID
-      doc.head.append(style)
-    }
-    style.textContent = document.getElementById(PREFS_STYLE_ID)?.textContent ?? ""
-  } catch {
-    return
-  }
-}
-
-function rendered(frame: HTMLIFrameElement) {
-  return Boolean(frame.contentDocument?.querySelector("[data-render]"))
-}
-
-function ProFrame({
-  lang,
-  screen,
-  title,
-  onFail,
-}: {
-  lang: Lang
-  screen: ProScreen
-  title: string
-  onFail: () => void
-}) {
-  const ref = React.useRef<HTMLIFrameElement>(null)
-  const [src] = React.useState(() => `${proHref(lang, `/render/screens/${screen}`)}?theme=${currentMode()}`)
-  const failRef = React.useRef(onFail)
-  React.useEffect(() => {
-    failRef.current = onFail
-  })
-
-  React.useEffect(() => {
-    const frame = ref.current
-    const doc = frame?.contentDocument
-    if (frame && doc?.readyState === "complete" && doc.URL !== "about:blank") {
-      if (rendered(frame)) syncFrame(frame)
-      else failRef.current()
-    }
-    const sync = () => syncFrame(ref.current)
-    const unsubscribe = subscribePrefs(sync)
-    const observer = new MutationObserver(sync)
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["data-theme"],
-    })
-    return () => {
-      unsubscribe()
-      observer.disconnect()
-    }
-  }, [])
-
-  return (
-    <iframe
-      ref={ref}
-      src={src}
-      title={title}
-      loading="lazy"
-      className="absolute inset-0 size-full"
-      onLoad={(event) => {
-        if (rendered(event.currentTarget)) syncFrame(event.currentTarget)
-        else onFail()
-      }}
-    />
-  )
-}
-
 /**
  * A screenshot of each Pro screen, taken at 2x from the Pro zone's render page in dark (the showcase panel is always
- * dark; the Pro library is English only, so one set serves both languages). It is the default everywhere; with the Pro
- * zone the live frame takes its place.
+ * dark; the Pro library is English only, so one set serves both languages), made by
+ * `npm run capture:pro-shots -w @werewolf-ui/docs`. The homepage never loads the live screens (Joey, 2026-11-15):
+ * each picture links to its screen on the Pro site.
  */
 const PRO_SCREENSHOTS: Record<Exclude<ProScreen, "effects">, StaticImageData> = {
   activity: activityShot,
@@ -227,8 +142,8 @@ function useReducedMotion() {
 /**
  * The Pro showcase (Joey, 2026-10-31, tabs on top 2026-11-12): one wide screen on a dark panel, the four screens as tabs across the top of it. The
  * showcase moves on by itself, a bar filling under the current screen's name; it waits while the pointer or focus is
- * on it or it is off screen, and stands still under reduced motion. With the Pro zone the screens are live; without
- * it they are pictures made from the free components.
+ * on it or it is off screen, and stands still under reduced motion. The screens are screenshots that link to the Pro
+ * site; the effects board plays with the Pro zone.
  */
 export function ProScreens({
   lang,
@@ -247,7 +162,6 @@ export function ProScreens({
   const [index, setIndex] = React.useState(0)
   const [held, setHeld] = React.useState(false)
   const [visible, setVisible] = React.useState(false)
-  const [failed, setFailed] = React.useState<ReadonlySet<ProScreen>>(() => new Set())
   const root = React.useRef<HTMLDivElement>(null)
   const tabs = React.useRef<(HTMLButtonElement | null)[]>([])
   const id = React.useId()
@@ -390,7 +304,6 @@ export function ProScreens({
             >
               {PRO_SCREENS.map((item) => {
                 const shown = item === screen
-                const live = enabled && mounted && !failed.has(item)
                 return (
                   <div
                     key={item}
@@ -414,21 +327,12 @@ export function ProScreens({
                           sizes="(min-width: 80rem) 56rem, (min-width: 64rem) 70vw, 100vw"
                           className="object-cover object-top-left"
                         />
-                        {/* The live screen, drawn at desktop size and scaled down like the screenshot under it, which
-                            shows while it loads and stays if it fails. */}
-                        {live ? (
-                          <CanvasFrame
-                            canvas={DASHBOARD_CANVAS}
-                            className="absolute inset-0 size-full rounded-none border-0"
-                          >
-                            <ProFrame
-                              lang={lang}
-                              screen={item}
-                              title={copy.screens[item]}
-                              onFail={() => setFailed((current) => new Set(current).add(item))}
-                            />
-                          </CanvasFrame>
-                        ) : null}
+                        <ZoneLink
+                          lang={lang}
+                          href={proHref(lang, `/screens/${item}`)}
+                          aria-label={copy.open.replace("{name}", copy.screens[item])}
+                          className="absolute inset-0 outline-hidden transition-control duration-fast ease-standard hover:overlay-hover focus-visible:focus-ring focus-visible:-outline-offset-2!"
+                        />
                       </>
                     )}
                   </div>

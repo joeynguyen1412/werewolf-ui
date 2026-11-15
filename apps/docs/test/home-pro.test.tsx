@@ -6,7 +6,6 @@ import { describe, expect, test } from "vitest"
 
 import { ProScreens, SHOWCASE_STEP } from "@/components/home/zone-screens"
 import { homeCopy } from "@/lib/docs/home"
-import { PREFS_STYLE_ID } from "@/lib/site-prefs"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -76,58 +75,46 @@ describe("Pro showcase", () => {
     expect(html).toContain("1 / 4")
   })
 
-  test("with the zone: each screen is a live frame from /pro, lazy and titled, following the theme without reloading", async () => {
-    document.documentElement.setAttribute("data-theme", "light")
-    const docsStyle = document.createElement("style")
-    docsStyle.id = PREFS_STYLE_ID
-    docsStyle.textContent = ":root{--accent-test:1}"
-    document.head.append(docsStyle)
-    const container = document.createElement("div")
-    document.body.append(container)
-    const root = createRoot(container)
-    try {
-      await act(async () => root.render(pro("vi", true)))
-      const frames = [...container.querySelectorAll("iframe")]
-      expect(frames.map((f) => f.getAttribute("src"))).toEqual([
-        "/pro/vi/render/screens/activity?theme=light",
-        "/pro/vi/render/screens/business?theme=light",
-        "/pro/vi/render/screens/conversion?theme=light",
-      ])
-      const frame = frames[0]
-      expect(frame.getAttribute("loading")).toBe("lazy")
-      expect(frame.getAttribute("title")).toBe("Hoạt động sản phẩm")
-      const frameDoc = document.implementation.createHTMLDocument()
-      Object.defineProperty(frame, "contentDocument", {
-        configurable: true,
-        value: frameDoc,
-      })
-      await act(async () => document.documentElement.setAttribute("data-theme", "dark"))
-      expect(container.querySelector("iframe")).toBe(frame)
-      expect(frameDoc.documentElement.getAttribute("data-theme")).toBe("dark")
-      expect(frameDoc.getElementById(PREFS_STYLE_ID)!.textContent).toBe(":root{--accent-test:1}")
-      await act(async () => root.unmount())
-    } finally {
-      container.remove()
-      docsStyle.remove()
-      document.documentElement.removeAttribute("data-theme")
+  test("never an iframe, with the zone on or off, in either language", () => {
+    for (const lang of ["en", "vi"] as const)
+      for (const enabled of [true, false]) expect(renderToStaticMarkup(pro(lang, enabled)), `${lang} ${enabled}`).not.toContain("<iframe")
+  })
+
+  test("each screen is its screenshot under a link to that screen on the Pro site, named from the screen", () => {
+    for (const [lang, prefix, names] of [
+      ["en", "/pro", ["Product activity", "Business review", "Conversion and retention"]],
+      ["vi", "/pro/vi", ["Hoạt động sản phẩm", homeCopy("vi").pro.screens.business, homeCopy("vi").pro.screens.conversion]],
+    ] as const) {
+      for (const enabled of [true, false]) {
+        const html = renderToStaticMarkup(pro(lang, enabled))
+        ;(["activity", "business", "conversion"] as const).forEach((screen, i) => {
+          const block = html.match(new RegExp(`<div data-screen="${screen}"[\\s\\S]*?(?=<div data-screen=|$)`))![0]
+          expect(decodeURIComponent(block.match(/<img[^>]*src="([^"]+)"/)![1]), screen).toContain(`media/${screen}.webp`)
+          const link = block.match(/<a [^>]*>/)![0]
+          expect(link).toContain(`href="${prefix}/screens/${screen}"`)
+          expect(link).toContain(`aria-label="${lang === "en" ? `Open ${names[i]} in Pro` : `Mở ${names[i]} trong Pro`}"`)
+          expect(link).toContain("focus-visible:focus-ring")
+          expect(link).toContain("hover:overlay-hover")
+        })
+      }
     }
   })
 
-  test("a frame whose document has no rendered screen falls back to the screenshot", async () => {
-    const container = document.createElement("div")
-    document.body.append(container)
-    const root = createRoot(container)
-    try {
-      await act(async () => root.render(pro("en", true)))
-      const frame = container.querySelector("iframe")!
-      await act(async () => frame.dispatchEvent(new Event("load")))
-      const first = container.querySelector('[data-screen="activity"]')!
-      expect(first.querySelector("iframe")).toBeNull()
-      expect(decodeURIComponent(first.querySelector("img")!.getAttribute("src")!)).toContain("media/activity.webp")
-      await act(async () => root.unmount())
-    } finally {
-      container.remove()
+  test("a screen that is not shown is inert, so its link is not in the tab order", () => {
+    const html = renderToStaticMarkup(pro("en", false))
+    const hidden = [...html.matchAll(/<div data-screen="(business|conversion)" aria-hidden="true" inert="" /g)]
+    expect(hidden).toHaveLength(2)
+    expect(html).toMatch(/<div data-screen="activity" class=/)
+  })
+
+  test("the effects board does not link anywhere and is the same with the zone on or off", () => {
+    const board = (enabled: boolean) => {
+      const html = renderToStaticMarkup(pro("en", enabled))
+      return html.slice(html.indexOf('data-slot="pro-effects"'))
     }
+    expect(board(true)).not.toContain("<a ")
+    expect(board(false)).toContain("The effects play with Pro.")
+    expect(board(true)).not.toContain("The effects play with Pro.")
   })
 
   test("clicking a tab or pressing the arrow keys changes the screen", async () => {
