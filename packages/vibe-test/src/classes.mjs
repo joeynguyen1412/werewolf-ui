@@ -71,6 +71,7 @@ export function classList(tokens, { short = false } = {}) {
     // Glass: one class per level draws the fill, blur, saturation, highlights and fallbacks; the highlight has no class.
     else if ((m = /^color-background-material-([a-z]+)$/.exec(n))) add(`material-${m[1]}`, `${v} fill, backdrop blur ${tokens[`blur-material-${m[1]}`]} and saturate ${tokens[`saturate-material-${m[1]}`]}, edge and top highlights, solid fallback`);
     else if (n === 'color-overlay-highlight-on-material' || n === 'color-border-material-edge') continue;
+    else if (n === 'color-overlay-highlight-on-raised') add('bevel-raised', `face ${v} to ${tokens['color-overlay-shade-on-raised']} with inner edges, on a raised fill`);
     else if ((m = /^color-overlay-highlight-on-([a-z]+)$/.exec(n))) add(`gloss-on-${m[1]}`, `sheen ${v} to ${tokens[`color-overlay-shade-on-${m[1]}`]} with inner edges`);
     else if ((m = /^font-family-(.+)$/.exec(n))) add(`font-${m[1]}`, v);
     else if ((m = /^font-size-(.+)$/.exec(n))) add(`text-${m[1]}`, v);

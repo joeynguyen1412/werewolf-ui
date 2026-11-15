@@ -64,10 +64,11 @@ test('five tools return core data inside one versioned envelope', async () => {
     ['get_component', { name: 'button' }, { ...await core.getComponent({ name: 'button' }), installCommand: 'npx werewolf-ui add button',
       destinations: [
         { sourcePath: 'registry/werewolf/lib/utils.ts', target: 'lib/utils.ts' },
+        { sourcePath: 'registry/werewolf/lib/field-surface.ts', target: 'lib/field-surface.ts' },
         { sourcePath: 'dist/tokens/web/tailwind.css', target: 'styles/werewolf.css' },
         { sourcePath: 'registry/werewolf/ui/button.tsx', target: 'components/ui/button.tsx' },
       ],
-      native: { status: { ios: 'stable', android: 'stable' }, deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'] }, dataVersion: core.dataVersion } }],
+      native: { status: { ios: 'stable', android: 'stable' }, deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'], bindings: ['gloss-highlight', 'gloss-shade'] }, dataVersion: core.dataVersion } }],
     ['generate_theme', { seed: {} }, await core.generateTheme({ seed: {} })],
     ['lint', { files }, await core.lint({ files, options: {} })],
   ]) {

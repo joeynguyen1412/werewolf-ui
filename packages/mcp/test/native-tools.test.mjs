@@ -100,7 +100,7 @@ test('get_component returns native status and deferred, and generated source whe
   const button = ok(await handlers.get_component({ name: 'button' }), 'get_component');
   assert.deepEqual(button.native, {
     status: { ios: 'stable', android: 'stable' },
-    deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'] },
+    deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'], bindings: ['gloss-highlight', 'gloss-shade'] },
     dataVersion: core.dataVersion,
   });
   assert.equal(button.installCommand, 'npx werewolf-ui add button');
