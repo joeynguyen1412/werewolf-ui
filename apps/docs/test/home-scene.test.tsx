@@ -50,15 +50,14 @@ describe("home scene", () => {
   test("reduced motion on a wide screen: the six blocks stay in the hero's app frame and in the setup bento", () => {
     const html = scene()
     const frame = html.match(/<div data-slot="hero-frame" aria-hidden="true" inert="" class="([^"]*)">/)!
-    for (const cls of ["hidden", "md:flex", "shadow-med", "bg-background-surface"]) expect(frame[1].split(" ")).toContain(cls)
+    for (const cls of ["hidden", "md:block", "aspect-4/5"]) expect(frame[1].split(" ")).toContain(cls)
     const cards = html.slice(frame.index!, html.indexOf('data-slot="hero-cards"'))
     expect([...cards.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1])).toEqual(
       DASHBOARD_BLOCKS.flatMap((id) => [id, id]),
     )
     // The copies in the frame are hidden only while the scene is pinned; reduced motion (still) shows them as they are.
-    const copies = [...cards.matchAll(/<div style="[^"]*" class="(absolute inset-0 [^"]*pin:hidden[^"]*)"/g)].map((m) => m[1])
+    const copies = [...cards.matchAll(/<div data-seq="block" class="([^"]*pin:hidden[^"]*)"/g)].map((m) => m[1])
     expect(copies).toHaveLength(6)
-    for (const cls of copies) expect(cls).toContain("motion-safe:starting:opacity-0")
     expect(html).not.toContain("hero-fan-still")
     // Setup keeps its bento beside the prompt (Joey): nothing hides it under reduced motion.
     expect(html).not.toContain("still:hidden")
@@ -72,7 +71,7 @@ describe("home scene", () => {
   test("the pinned parts are styled only under the pin variant, so the plain sections need no script", () => {
     const html = scene()
     expect(html).toContain("pin:sticky")
-    expect(html).toContain("pin:h-[calc((100dvh-var(--site-header-height,0px))*5.4)]")
+    expect(html).toContain("pin:h-[calc((100dvh-var(--site-header-height,3.5rem))*5.4)]")
     // The pinned frame and its comparison are hidden outside the pin; the plain comparison is hidden inside it.
     expect(html).toMatch(/<div data-slot="compare-layer" class="pointer-events-none hidden pin:absolute pin:inset-0 pin:block">/)
     expect(html).toMatch(/<section aria-labelledby="compare" class="pin:hidden">/)
@@ -84,7 +83,7 @@ describe("home scene", () => {
 
   test("phones swipe the six blocks in the hero, and setup is only the prompt", () => {
     const html = scene()
-    const row = html.match(/<div data-slot="hero-cards" aria-hidden="true" tabindex="-1" class="([^"]*)">/)!
+    const row = html.match(/<div data-slot="hero-cards" data-seq="cards" aria-hidden="true" tabindex="-1" class="([^"]*)">/)!
     for (const cls of ["snap-x", "overflow-x-auto", "md:hidden"]) expect(row[1]).toContain(cls)
     const cards = html.slice(row.index!, html.indexOf('id="setup"'))
     expect([...cards.matchAll(/data-block="([a-z]+)"/g)].map((m) => m[1])).toEqual([...DASHBOARD_BLOCKS])

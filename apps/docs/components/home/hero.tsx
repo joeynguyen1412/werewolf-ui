@@ -33,23 +33,31 @@ function Selection({ children }: { children: React.ReactNode }) {
 }
 
 /**
- * The canvas of a design tool (Joey, 2026-11-15): a sunken fill with a soft light from above, background tokens only.
+ * The canvas of a design tool (Joey, 2026-11-15): a sunken fill with a soft light from above and a grid of dots, background and border tokens only.
  * Decorative.
  */
 function Backdrop() {
   return (
     <div data-slot="hero-backdrop" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
       <div data-slot="hero-spotlight" className="absolute inset-0" />
+      <svg data-slot="hero-dots" className="absolute inset-0 size-full">
+        <defs>
+          <pattern id="hero-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="10" cy="10" r="1" fill="var(--color-border-strong)" />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#hero-dots)" />
+      </svg>
     </div>
   )
 }
 
-const RULER_X = Array.from({ length: 25 }, (_, i) => i * 100)
-const RULER_Y = Array.from({ length: 15 }, (_, i) => i * 100)
+const RULER_X = Array.from({ length: 13 }, (_, i) => i * 200)
+const RULER_Y = Array.from({ length: 8 }, (_, i) => i * 200)
 
 /**
- * Rulers along the top and left inner edges, as in a design tool: a tick every 8px, a long tick and a number every
- * 100px (ticks are drawn in globals.css). Decorative, from md, hidden in forced colors.
+ * Rulers along the top and left inner edges, as in a design tool: a tick every 8px, 50px and 100px, a number every
+ * 200px (ticks are drawn in globals.css). Decorative, from md, hidden in forced colors.
  */
 function Rulers() {
   return (
@@ -83,7 +91,7 @@ export function Hero({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     <section aria-labelledby="hero-title" className="px-sm pb-sm md:px-lg md:pb-lg lg:px-xl lg:pb-xl pin:h-full">
       <div
         data-slot="hero-panel"
-        className="relative isolate flex flex-col overflow-clip rounded-page border border-border bg-background-sunken shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,0px)-var(--spacing-xl))] pin:h-full pin:min-h-0"
+        className="relative isolate flex flex-col overflow-clip rounded-page border border-border bg-background-sunken shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,3.5rem)-var(--spacing-xl))] pin:h-full pin:min-h-0"
       >
         <Backdrop />
         <Rulers />

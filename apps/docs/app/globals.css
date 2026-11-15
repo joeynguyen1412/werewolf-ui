@@ -264,44 +264,54 @@ html.lenis body {
   overflow: clip;
 }
 
-/* The homepage hero's canvas (Joey, 2026-11-15): a sunken design-tool surface with a soft light from above, background
-   tokens only, and rulers along the top and left inner edges. */
+/* The homepage hero's canvas (Joey, 2026-11-15): a light gray sunken surface with a soft light from above and a grid of
+   dots, background and border tokens only, and thin rulers along the top and left inner edges. */
 [data-slot="hero-spotlight"] {
   background-image: radial-gradient(ellipse 70% 80% at 28% -10%, var(--color-background-surface) 0%, transparent 70%);
 }
+[data-slot="hero-dots"] {
+  --dots-mask: radial-gradient(ellipse 85% 85% at 50% 45%, black 35%, transparent 100%);
+  -webkit-mask-image: var(--dots-mask);
+  mask-image: var(--dots-mask);
+}
 
-/* Rulers: a tick every 8px, a long tick every 100px, the number beside it (spans in components/home/hero.tsx). */
+/* Rulers (spans in components/home/hero.tsx): a short tick every 8px, a medium one every 50px and a long one every
+   100px, the number beside the long tick every 200px. */
 [data-slot="hero-rulers"] {
-  --ruler: 1.25rem;
+  --ruler: 1rem;
 }
 [data-slot="hero-ruler-x"] {
   height: var(--ruler);
-  padding-inline-start: var(--ruler);
   border-bottom: 1px solid var(--color-border);
   background-color: var(--color-background-surface);
   background-image:
-    repeating-linear-gradient(to right, var(--color-border-strong) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 50px),
     repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 8px);
   background-size:
-    100% 100%,
-    100% 0.25rem;
+    100% 0.625rem,
+    100% 0.375rem,
+    100% 0.1875rem;
   background-position:
+    var(--ruler) 100%,
     var(--ruler) 100%,
     var(--ruler) 100%;
   background-repeat: no-repeat;
 }
 [data-slot="hero-ruler-y"] {
   width: var(--ruler);
-  padding-block-start: var(--ruler);
   border-right: 1px solid var(--color-border);
   background-color: var(--color-background-surface);
   background-image:
-    repeating-linear-gradient(to bottom, var(--color-border-strong) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 100px),
+    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 50px),
     repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 8px);
   background-size:
-    100% 100%,
-    0.25rem 100%;
+    0.625rem 100%,
+    0.375rem 100%,
+    0.1875rem 100%;
   background-position:
+    100% var(--ruler),
     100% var(--ruler),
     100% var(--ruler);
   background-repeat: no-repeat;
@@ -313,8 +323,58 @@ html.lenis body {
   border-bottom: 1px solid var(--color-border);
 }
 @media (forced-colors: active) {
-  [data-slot="hero-rulers"] {
+  [data-slot="hero-rulers"],
+  [data-slot="hero-dots"] {
     display: none;
+  }
+}
+
+/* The hero's scripted sequence (components/home/hero-sequence.ts). The server HTML is the end state. While the script
+   is going to play, this is the state it starts from: the composer shows, everything that arrives later is hidden. Only
+   with scripting and motion allowed; otherwise the end state shows at once. Hidden by opacity, never by display, so
+   every box is laid out from the first paint. */
+[data-seq="composer"] {
+  visibility: hidden;
+}
+[data-seq="typing"] {
+  opacity: 0;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-hero-seq]:not([data-hero-seq="done"]) [data-seq="composer"] {
+    visibility: visible;
+    opacity: 0;
+  }
+  [data-hero-seq]:not([data-hero-seq="done"]) :is(
+      [data-seq="bubble"],
+      [data-seq="you-avatar"],
+      [data-seq="agent-avatar"],
+      [data-seq="reply"],
+      [data-seq="char"],
+      [data-seq="word"],
+      [data-seq="frame-chrome"],
+      [data-seq="rail"],
+      [data-seq="bar"],
+      [data-seq="block"],
+      [data-seq="cards"]
+    ) {
+    opacity: 0;
+  }
+}
+/* The caret is the right edge of the last typed character; it blinks only while the composer waits. */
+[data-seq="composer"] [data-caret]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0.125rem;
+  right: 0;
+  width: 1px;
+  background: var(--color-text-primary);
+}
+[data-seq="composer"] [data-caret][data-blink]::after {
+  animation: caret-blink 1s steps(1, end) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
   }
 }
 

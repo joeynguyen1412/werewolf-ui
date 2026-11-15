@@ -16,7 +16,6 @@ import { DASHBOARD_BLOCKS } from "./dashboard/data"
 import { DashboardScreen } from "./dashboard/screen"
 import { DASHBOARD_GRID, DashboardShell, gridArea } from "./dashboard/shell"
 import { Hero } from "./hero"
-import { heroTimeline } from "./hero-stage"
 import { Reveal } from "./reveal"
 import { revealItem } from "./reveal-item"
 import { usePinned } from "./pin"
@@ -460,21 +459,20 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   }
 
   const d = copy.dashboard
-  const timeline = heroTimeline(copy.chat.prompt)
   return (
     <>
       <div
         ref={root}
         data-slot="home-scene"
         data-ready={ready ? "" : undefined}
-        className="group/scene relative pin:h-[calc((100dvh-var(--site-header-height,0px))*5.4)]"
+        className="group/scene relative pin:h-[calc((100dvh-var(--site-header-height,3.5rem))*5.4)]"
       >
         <div
           ref={stage}
           onFocus={pinned ? onFocus : undefined}
           // Clipped below, but open upward by the header's height: what scrolls off the top passes under the header
           // and blurs there, like the rest of the page, instead of being cut at the header's edge (Joey, 2026-10-31).
-          className="relative pin:sticky pin:top-(--site-header-height) pin:h-[calc(100dvh-var(--site-header-height,0px))] pin:[clip-path:inset(calc(var(--site-header-height,0px)*-1)_0_0_0)]"
+          className="relative pin:sticky pin:top-(--site-header-height) pin:h-[calc(100dvh-var(--site-header-height,3.5rem))] pin:[clip-path:inset(calc(var(--site-header-height,3.5rem)*-1)_0_0_0)]"
         >
           <div ref={hero} className="pin:absolute pin:inset-0 pin:will-change-transform">
             <Hero lang={lang} copy={copy} />
@@ -532,6 +530,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                     >
                       {/* The shadow sits on the card itself, so it arrives with the card and never before it. */}
                       <div
+                        data-slot="scene-block-in"
                         className={cn(
                           "size-full rounded-container",
                           "pin:group-data-[phase=hero]/block:shadow-low pin:group-data-[phase=fly]/block:shadow-high pin:group-data-[phase=rest]/block:shadow-low",
@@ -539,7 +538,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                           "pin:translate-y-(--spacing-2xl) pin:opacity-0",
                           "pin:group-data-ready/scene:translate-y-0 pin:group-data-ready/scene:opacity-100",
                         )}
-                        style={{ transitionDelay: `calc(var(--duration-fast) * ${timeline.block(index)})` }}
+                        style={{ transitionDelay: `calc(var(--duration-fast) * ${index * 0.4})` }}
                       >
                         <DashboardBlock id={id} lang={lang} copy={d} />
                       </div>

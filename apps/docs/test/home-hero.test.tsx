@@ -60,43 +60,56 @@ describe("hero", () => {
     expect(html).toMatch(/<h1[^>]*class="[^"]*font-display[^"]*text-display-1/)
   })
 
-  test("rulers frame the canvas: decorative, from md, ticks every 100px with a mono tertiary number", () => {
+  test("rulers frame the canvas: decorative, from md, a mono tertiary number every 200px", () => {
     const rulers = html.match(/<div data-slot="hero-rulers"[^>]*>/)![0]
     expect(rulers).toContain('aria-hidden="true"')
     expect(rulers).toContain("hidden md:block")
     expect(html).toContain('data-slot="hero-ruler-x"')
     expect(html).toContain('data-slot="hero-ruler-y"')
     const numbers = [...html.matchAll(/<span style="[^"]*" class="[^"]*font-mono text-xs[^"]*text-text-tertiary[^"]*">(\d+)<\/span>/g)].map((m) => m[1])
-    expect(numbers.slice(0, 3)).toEqual(["0", "100", "200"])
+    expect(numbers.slice(0, 3)).toEqual(["0", "200", "400"])
     expect(html.indexOf("hero-rulers")).toBeLessThan(html.indexOf("hero-content"))
   })
 
-  test("the soft light behind the canvas uses background tokens only", () => {
-    const backdrop = html.match(/<div data-slot="hero-backdrop" aria-hidden="true"[\s\S]*?<\/div><\/div>/)![0]
+  test("the canvas is a soft light and a dot grid in tokens only: no lines, no crosses", () => {
+    const backdrop = html.match(/<div data-slot="hero-backdrop" aria-hidden="true"[\s\S]*?<\/svg><\/div>/)![0]
     expect(backdrop).toContain('data-slot="hero-spotlight"')
+    expect(backdrop).toContain('fill="url(#hero-dots)"')
+    expect(backdrop).toContain('<circle cx="10" cy="10" r="1" fill="var(--color-border-strong)"')
+    expect(backdrop).not.toMatch(/<path|stroke=/)
     expect(backdrop).not.toMatch(/#[0-9a-f]{3,8}"|rgb\(/i)
   })
 
-  test("the stage is a hidden chat above an app frame holding the six block places, then the phone row", () => {
+  test("the stage is a hidden chat (composer, sent message, reply) above an app frame, then the phone row", () => {
+    const prompt = "Build a CRM dashboard for my contacts."
     const stage = html.slice(html.indexOf('data-slot="hero-stage"'))
-    expect(stage).toContain("Build a CRM dashboard for my contacts.".split(" ")[0])
-    expect(stage.match(/data-slot="hero-chat-word"/g)).toHaveLength("Build a CRM dashboard for my contacts.".split(" ").length)
+    expect(stage).toMatch(/^data-slot="hero-stage" data-hero-seq="pending"/)
     expect(html).toMatch(/<div data-slot="hero-chat"[^>]*aria-hidden="true"/)
+    // The server HTML holds the final text: the sent message whole, the typed copy in the composer, the reply by word.
+    expect(stage).toMatch(new RegExp(`data-seq="bubble"[^>]*>${prompt}</p>`))
+    const composer = stage.slice(stage.indexOf('data-seq="composer"'), stage.indexOf('data-slot="hero-chat-you"'))
+    expect(composer.replace(/<[^>]+>/g, "")).toContain(prompt + "Message your agent")
+    expect(composer).toContain('data-seq="send"')
+    expect(stage.match(/data-seq="word"/g)).toHaveLength(homeCopy("en").chat.reply.split(" ").length)
+    expect(stage).toContain('data-seq="typing"')
     expect(html).toMatch(/<div data-slot="hero-frame" aria-hidden="true" inert=""/)
     expect(stage.match(/data-slot="hero-frame-slot"/g)).toHaveLength(6)
     expect(stage.indexOf("hero-chat")).toBeLessThan(stage.indexOf("hero-frame"))
     expect(stage.indexOf("hero-frame")).toBeLessThan(stage.indexOf("hero-cards"))
-    // The frame floats on the canvas.
-    expect(html.match(/<div data-slot="hero-frame"[^>]*class="([^"]*)"/)![1]).toMatch(/bg-background-surface[^"]*shadow-med|shadow-med[^"]*bg-background-surface/)
-    // Reduced motion shows everything at once: every motion class is motion-safe only.
-    expect(stage).not.toMatch(/(?<!motion-safe:)starting:(opacity|translate)/)
+    // The frame's look is its own layer, so the slots never move: the floating look sits on that layer.
+    const chrome = stage.match(/data-seq="frame-chrome" class="([^"]*)"/)![1]
+    for (const cls of ["bg-background-surface", "shadow-med", "rounded-container"]) expect(chrome).toContain(cls)
+    expect(html.match(/<div data-slot="hero-frame"[^>]*class="([^"]*)"/)![1]).not.toMatch(/overflow|shadow|bg-/)
+    // Motion lives in the script, not in classes that would play with reduced motion.
+    expect(stage).not.toMatch(/starting:/)
   })
 
   test("Vietnamese hero keeps the comma after the phrase on the phrase's line", () => {
     const vi_ = renderToStaticMarkup(<Hero lang="vi" copy={homeCopy("vi")} />)
     expect(vi_).toContain('href="/vi/docs/installation"')
     expect(vi_).toMatch(/<span class="whitespace-nowrap"><span data-slot="hero-selection"[\s\S]*?có designer[\s\S]*?<\/span><\/span>,<\/span>/)
-    expect(vi_.match(/data-slot="hero-chat-word"/g)).toHaveLength(homeCopy("vi").chat.prompt.split(" ").length)
+    expect(vi_.match(/data-seq="word"/g)).toHaveLength(homeCopy("vi").chat.reply.split(" ").length)
+    expect(vi_).toContain("Nhắn cho agent")
     expect(vi_).toContain("Xong")
   })
 })

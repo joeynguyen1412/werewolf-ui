@@ -10,13 +10,30 @@ Joey, 2026-11-15. Status: built, pending review.
 
 ## Canvas
 
-- Panel fill `bg-background-sunken`, a soft light from above in `globals.css` (`hero-spotlight`, background tokens only).
-- Rulers (`hero-rulers`): a strip on the top and left inner edges. 8px ticks in `color-border`, a long tick and a number every 100px (`color-border-strong`, `font-mono text-xs text-text-tertiary`). `aria-hidden`, from `md`, `display: none` in forced colors.
+- Panel fill `bg-background-sunken`, a soft light from above in `globals.css` (`hero-spotlight`, background tokens only), and a dot grid: an SVG pattern of 1px dots every 20px in `color-border-strong`, masked to fade toward the edges. No lines, no crosses.
+- Rulers (`hero-rulers`): a 16px strip on the top and left inner edges, over the dots. Ticks in `color-border`: short every 8px, medium every 50px, long every 100px; a `font-mono text-xs text-text-tertiary` number every 200px (`text-xs` is the smallest type token). `aria-hidden`, from `md`, `display: none` in forced colors.
 - The frame floats on it: `bg-background-surface`, `shadow-med`, `rounded-container`, 4:5, no taller than the room under the header and chat.
 
-## Motion (all `motion-safe:`)
+## Sequence (`components/home/hero-sequence.ts`)
 
-One clock in steps of `duration-fast` (`heroTimeline` in `hero-stage.tsx`): the headline items 0 to 3, the user bubble 4, each prompt word 0.4 apart, the reply, then the blocks one step apart. Each part fades and rises with `duration-medium` and `ease-enter`. With reduced motion everything is shown at once.
+Every time is in the `TIMING` table at the top of that file (ms; the long motions read the `--duration-*` tokens).
+
+| Step | What happens | Time |
+| --- | --- | --- |
+| Start | After the headline reveal | 500 |
+| 1 Composer | An empty composer fades in, caret blinking | 200 + 350 wait |
+| 2 Typing | The prompt, a character at a time, random 25 to 45 each, +160 after a comma | about 1500 |
+| 3 Enter | A beat, then the send button is pressed (`scale-pressed`, pressed overlay) | 300 + 140 |
+| 4 Sent | The user's bubble takes the composer's place (FLIP: transform and opacity); the composer fades out | 300 |
+| 5 Agent | Avatar and bubble in, three dots, then the reply word by word, 40 to 60 each | 200 + 650 + about 450 |
+| 6 Screen | The frame (`duration-slow`), its rail and top bar after 150, the six blocks from 300, 70 apart (`duration-medium`, `ease-enter`) | about 1000 |
+
+About 5 seconds in all. Rules:
+
+- Only transform and opacity animate (Web Animations). Text streams by revealing spans that are already laid out; React does not re-render the hero. No `will-change`.
+- The server HTML is the end state. `data-hero-seq="pending"` draws the start state only with `(scripting: enabled)` and no reduced-motion preference; every part is hidden by opacity, never display, so each box is final from the first paint (layout shift 0) and the scene measures the frame's slots in place. The frame's look is its own layer, so the slots never move.
+- It plays once per page load, pauses while the tab is hidden, and goes to the end state when the page is scrolled, something in the hero takes focus, or it cannot run (reduced motion, no scripting, no Web Animations).
+- Pinned, the scene's own blocks come in on the same clock (`scene-block-in`). On phones the same script runs on the stacked layout; the swipe row of cards arrives where the frame would.
 
 ## Scene handoff
 
@@ -30,4 +47,4 @@ One clock in steps of `duration-fast` (`heroTimeline` in `hero-stage.tsx`): the 
 
 ## Tests
 
-`home-hero.test.tsx` (no aurora, grain or effect palette on the panel; rulers decorative; chat and frame hidden; selection box in EN and VI), `home-scene.test.tsx` (frame slots, no hover, `hero` phase), `docs-pages.test.tsx` (one `data-aurora` and one `data-grain` left, on the Pro board).
+`hero-sequence.test.tsx` (order, end state, scroll and focus jump, reduced motion and no scripting, only transform and opacity), `home-hero.test.tsx` (no aurora, grain or effect palette on the panel; rulers decorative; chat and frame hidden; selection box in EN and VI), `home-scene.test.tsx` (frame slots, no hover, `hero` phase), `docs-pages.test.tsx` (one `data-aurora` and one `data-grain` left, on the Pro board).
