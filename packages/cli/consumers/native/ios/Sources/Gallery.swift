@@ -46,6 +46,7 @@ private struct GalleryPage: View {
             ToggleGallery()
             TabsGallery()
             ToggleGroupGallery()
+            FieldGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -632,6 +633,28 @@ private struct ToggleGroupGallery: View {
             WerewolfToggleGroup(defaultValue: "list", orientation: WerewolfToggleGroupOrientation.vertical) {
                 WerewolfToggleGroupItem(value: "list", label: Text("List"))
                 WerewolfToggleGroupItem(value: "grid", label: Text("Grid"))
+            }
+        }
+    }
+}
+
+// werewolf:gallery=field
+private struct FieldGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var email = ""
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingLg) {
+            GalleryHeading("Field")
+            WerewolfField(description: AnyView(Text("We only use it for receipts."))) {
+                WerewolfLabel { Text("Email") }
+            } control: {
+                WerewolfInput(value: email, onValueChange: { email = $0 }, placeholder: "you@example.com")
+            }
+            WerewolfField(error: AnyView(Text("Enter a valid email."))) {
+                WerewolfLabel { Text("Email") }
+            } control: {
+                WerewolfInput(value: email, onValueChange: { email = $0 }, invalid: true)
             }
         }
     }

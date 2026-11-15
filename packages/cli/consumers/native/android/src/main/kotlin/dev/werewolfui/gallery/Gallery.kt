@@ -38,6 +38,7 @@ import dev.werewolfui.WerewolfCard
 import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCheckbox
 import dev.werewolfui.WerewolfEmptyState
+import dev.werewolfui.WerewolfField
 import dev.werewolfui.WerewolfInput
 import dev.werewolfui.WerewolfInputSize
 import dev.werewolfui.WerewolfKbd
@@ -122,6 +123,7 @@ private fun GalleryPage(title: String) {
         ToggleGallery()
         TabsGallery()
         ToggleGroupGallery()
+        FieldGallery()
     }
 }
 
@@ -646,6 +648,22 @@ private fun ToggleGroupGallery() {
         WerewolfToggleGroup(defaultValue = "list", orientation = WerewolfToggleGroupOrientation.Vertical) {
             WerewolfToggleGroupItem(value = "list", label = { WerewolfText("List") })
             WerewolfToggleGroupItem(value = "grid", label = { WerewolfText("Grid") })
+        }
+    }
+}
+
+// werewolf:gallery=field
+@Composable
+private fun FieldGallery() {
+    val theme = LocalWerewolf.current
+    var email by remember { mutableStateOf("") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingLg)) {
+        GalleryHeading("Field")
+        WerewolfField(label = { WerewolfLabel { WerewolfText("Email") } }, description = { WerewolfText("We only use it for receipts.") }) {
+            WerewolfInput(value = email, onValueChange = { email = it }, placeholder = "you@example.com")
+        }
+        WerewolfField(label = { WerewolfLabel { WerewolfText("Email") } }, error = { WerewolfText("Enter a valid email.") }) {
+            WerewolfInput(value = email, onValueChange = { email = it }, invalid = true)
         }
     }
 }

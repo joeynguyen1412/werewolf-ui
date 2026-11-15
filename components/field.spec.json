@@ -106,6 +106,72 @@
       }
     }
   },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "kind": "slot",
+          "slot": "label"
+        },
+        {
+          "kind": "slot",
+          "slot": "control"
+        },
+        {
+          "part": "description",
+          "kind": "text",
+          "slot": "description"
+        },
+        {
+          "part": "error",
+          "kind": "text",
+          "slot": "error"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "orientation",
+        "id",
+        "name",
+        "required",
+        "disabled",
+        "invalid"
+      ],
+      "orientation": [
+        "horizontal"
+      ]
+    },
+    "a11y": {
+      "ios": {
+        "traits": [],
+        "label": null,
+        "hint": null
+      }
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfField(description: AnyView(Text(\"We only use it for receipts.\"))) {\n    WerewolfLabel { Text(\"Email\") }\n} control: {\n    WerewolfInput(value: email, onValueChange: { email = $0 })\n}",
+        "kotlin": "WerewolfField(label = { WerewolfLabel { Text(\"Email\") } }, description = { Text(\"We only use it for receipts.\") }) {\n    WerewolfInput(value = email, onValueChange = { email = it })\n}"
+      },
+      {
+        "title": "With an error",
+        "swift": "WerewolfField(error: AnyView(Text(\"Enter a valid email.\"))) {\n    WerewolfLabel { Text(\"Email\") }\n} control: {\n    WerewolfInput(value: email, onValueChange: { email = $0 }, invalid: true)\n}",
+        "kotlin": "WerewolfField(label = { WerewolfLabel { Text(\"Email\") } }, error = { Text(\"Enter a valid email.\") }) {\n    WerewolfInput(value = email, onValueChange = { email = it }, invalid = true)\n}"
+      }
+    ]
+  },
   "guidelines": {
     "do": [
       "Use Field for every form control that has a label, so the ids are always linked.",
