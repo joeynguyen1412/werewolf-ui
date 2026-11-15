@@ -308,7 +308,7 @@ describe("Slider classes", () => {
     )
   })
 
-  test("the thumb is a raised knob: 24px by 32px, the bevel, the low shadow, the pressed scale", () => {
+  test("the thumb is a raised knob: 20px by 24px, the bevel, the low shadow, the pressed scale", () => {
     expect(sliderThumbClassName.split(" ")).toEqual(
       expect.arrayContaining([
         "rounded-inner",
@@ -317,10 +317,10 @@ describe("Slider classes", () => {
         "bg-background-raised",
         "bevel-raised",
         "shadow-low",
-        "data-[orientation=horizontal]:h-8",
-        "data-[orientation=horizontal]:w-6",
-        "data-[orientation=vertical]:h-6",
-        "data-[orientation=vertical]:w-8",
+        "data-[orientation=horizontal]:h-6",
+        "data-[orientation=horizontal]:w-5",
+        "data-[orientation=vertical]:h-5",
+        "data-[orientation=vertical]:w-6",
         "motion-safe:active:scale-pressed",
         "before:min-h-(--size-target-min)",
         "before:min-w-(--size-target-min)",
@@ -333,8 +333,8 @@ describe("Slider classes", () => {
   })
 
   test("the knob is as tall as the slider, so it sits centered on the rail", () => {
-    expect(sliderClassName.split(" ")).toContain("data-[orientation=horizontal]:h-8")
-    expect(sliderThumbClassName.split(" ")).toContain("data-[orientation=horizontal]:h-8")
+    expect(sliderClassName.split(" ")).toContain("data-[orientation=horizontal]:h-6")
+    expect(sliderThumbClassName.split(" ")).toContain("data-[orientation=horizontal]:h-6")
     expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["group-data-[orientation=horizontal]/slider:top-1/2", "group-data-[orientation=horizontal]/slider:-translate-y-1/2"]))
   })
 
