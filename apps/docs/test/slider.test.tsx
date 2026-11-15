@@ -305,18 +305,17 @@ describe("Slider classes", () => {
     expect(sliderRangeClassName.split(" ")).toEqual(expect.arrayContaining(["in-data-disabled:bg-current", "in-data-disabled:text-icon-disabled"]))
     expect(sliderGripClassName.split(" ")).toContain("in-data-disabled:text-icon-disabled")
     expect(sliderThumbClassName.split(" ")).toEqual(
-      expect.arrayContaining(["in-data-disabled:bg-background-disabled", "in-data-disabled:bg-none", "in-data-disabled:shadow-none", "in-data-disabled:inset-shadow-none"])
+      expect.arrayContaining(["in-data-disabled:bg-background-disabled", "in-data-disabled:shadow-none"])
     )
   })
 
-  test("the thumb is a raised knob: 16px by 24px, the bevel, the low shadow, the pressed scale", () => {
+  test("the thumb is a raised knob: 16px by 24px, the low shadow, the pressed scale", () => {
     expect(sliderThumbClassName.split(" ")).toEqual(
       expect.arrayContaining([
         "rounded-inner",
         "border",
         "border-border",
         "bg-background-raised",
-        "bevel-raised",
         "shadow-low",
         "data-[orientation=horizontal]:h-6",
         "data-[orientation=horizontal]:w-4",
@@ -344,13 +343,13 @@ describe("Slider classes", () => {
     expect(sliderClassName).not.toContain("--slider-gap")
   })
 
-  test("the grip is one 2px line: secondary icon color, accent on hover, focus and while pressed", () => {
+  test("the grip is one 2px line: tertiary text color, accent on hover, focus and while pressed", () => {
     const classes = sliderGripClassName.split(" ")
     expect(classes).toEqual(
       expect.arrayContaining([
         "rounded-full",
         "bg-current",
-        "text-icon-secondary",
+        "text-text-tertiary",
         "group-data-[orientation=horizontal]/slider:h-3",
         "group-data-[orientation=horizontal]/slider:w-0.5",
         "group-data-[orientation=vertical]/slider:h-0.5",
@@ -392,7 +391,6 @@ describe("Slider matches components/slider.spec.json", () => {
       indicator: new Set(sliderTickClassName.split(" ")),
       label: new Set(sliderMarkLabelClassName.split(" ")),
       grip: new Set(sliderGripClassName.split(" ")),
-      gloss: thumb,
       thumb,
       hitArea: thumb,
       value: new Set(sliderValueClassName.split(" ")),

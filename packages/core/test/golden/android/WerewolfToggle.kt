@@ -47,9 +47,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfOverlay
-import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
-import dev.werewolfui.tokens.WerewolfShadowLayer
 
 enum class WerewolfToggleSize {
     Sm,
@@ -117,7 +115,7 @@ fun WerewolfToggle(
                 return@run t.colorAccentMuted
             }
             // werewolf:state=default
-            t.colorBackgroundRaised
+            t.colorBackgroundSurface
         }
     }
     // werewolf:property=root.border-color
@@ -131,13 +129,6 @@ fun WerewolfToggle(
     val rootBorderRadius = t.radiusElement
     // werewolf:property=root.border-width
     val rootBorderWidth = t.borderWidth
-    // werewolf:property=root.box-shadow
-    val rootBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
-        // werewolf:variant=default
-        WerewolfToggleVariant.Default -> null
-        // werewolf:variant=outline
-        WerewolfToggleVariant.Outline -> t.shadowLow
-    }
     // werewolf:property=root.color
     val rootColor: Color = run {
         // werewolf:state=selected+disabled
@@ -352,7 +343,6 @@ fun WerewolfToggle(
                 .background(animatedRootBackgroundColor, rootShape)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
-                .werewolfShadow(rootBoxShadow)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
                     rootOutlineColor != null,

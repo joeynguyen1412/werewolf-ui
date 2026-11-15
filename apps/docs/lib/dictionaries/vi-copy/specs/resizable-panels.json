@@ -20,7 +20,8 @@
     "panel": "Một panel. Giãn theo phần của nó và tự cuộn khi nội dung lớn hơn.",
     "handle": "Đường kẻ 1px giữa hai panel, focus được và kéo được.",
     "hitArea": "::before trong suốt ngang qua đường kẻ, rộng size-target-min.",
-    "grip": "Núm nhỏ tùy chọn trên đường kẻ cho thấy chỗ cần nắm: một phím nổi có vát cạnh (bevel-raised, shadow-low) với ba vạch 1px, xoay theo hướng."
+    "grip": "Ô nhỏ tùy chọn trên đường kẻ cho thấy chỗ cần nắm.",
+    "icon": "Icon tay nắm trong ô, 16px."
   },
   "guidelines": {
     "do": [

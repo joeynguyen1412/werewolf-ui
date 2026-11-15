@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "tabs",
   "title": "Tabs",
-  "description": "Switches between panels of related content in place. Two looks: underline, a bar under the selected tab on a baseline across the row, and segmented, a bevelled raised segment in a recessed sunken track. Each tab shows text, an icon and text, or only an icon.",
+  "description": "Switches between panels of related content in place. Two looks: underline, a bar under the selected tab on a baseline across the row, and segmented, a raised segment in a recessed sunken track. Each tab shows text, an icon and text, or only an icon.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -196,9 +196,7 @@
             "background-color": "color-background-raised",
             "border-width": "border-width",
             "border-color": "color-border",
-            "box-shadow": "shadow-low",
-            "gloss-highlight": "color-overlay-highlight-on-raised",
-            "gloss-shade": "color-overlay-shade-on-raised"
+            "box-shadow": "shadow-low"
           }
         }
       },
@@ -329,9 +327,7 @@
               "background-color": "color-background-raised",
               "border-width": "border-width",
               "border-color": "color-border",
-              "box-shadow": "shadow-low",
-              "gloss-highlight": "color-overlay-highlight-on-raised",
-              "gloss-shade": "color-overlay-shade-on-raised"
+              "box-shadow": "shadow-low"
             }
           }
         }
@@ -384,7 +380,7 @@
       "props": ["iconOnly", "fullWidth", "pending", "pendingLabel", "orientation", "activationMode"],
       "parts": ["indicator", "content"],
       "components": ["TabsContent"],
-      "bindings": ["gloss-highlight", "gloss-shade", "inset-shadow"]
+      "bindings": ["inset-shadow"]
     },
     "a11y": {
       "ios": { "traits": [], "label": "label", "hint": null },
