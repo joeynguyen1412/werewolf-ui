@@ -1,0 +1,756 @@
+// Generated file, must not be edited by hand. Source: components/tabs.spec.json (werewolf-ui 0.1.0-beta.2).
+import SwiftUI
+
+public enum WerewolfTabsSize {
+    case sm
+    case md
+    case lg
+    case xl
+}
+
+public enum WerewolfTabsVariant {
+    case underline
+    case segmented
+}
+
+fileprivate struct WerewolfTabsSelection {
+    let value: String?
+    let select: (String) -> Void
+    let size: WerewolfTabsSize
+    let variant: WerewolfTabsVariant
+}
+
+private struct WerewolfTabsKey: EnvironmentKey {
+    static let defaultValue = WerewolfTabsSelection(value: nil, select: { _ in }, size: .md, variant: .underline)
+}
+
+private extension EnvironmentValues {
+    var werewolfTabs: WerewolfTabsSelection {
+        get { self[WerewolfTabsKey.self] }
+        set { self[WerewolfTabsKey.self] = newValue }
+    }
+}
+
+public struct WerewolfTabs<ListContent: View, ContentContent: View>: View {
+    @State private var storedValue: String?
+    private let value: String?
+    private let onValueChange: ((String) -> Void)?
+    private let size: WerewolfTabsSize
+    private let variant: WerewolfTabsVariant
+    private let list: ListContent
+    private let content: ContentContent
+
+    public init(
+        value: String?,
+        onValueChange: @escaping (String) -> Void,
+        size: WerewolfTabsSize = .md,
+        variant: WerewolfTabsVariant = .underline,
+        @ViewBuilder list: () -> ListContent,
+        @ViewBuilder content: () -> ContentContent
+    ) {
+        self.value = value
+        self.onValueChange = onValueChange
+        self._storedValue = State(initialValue: nil)
+        self.size = size
+        self.variant = variant
+        self.list = list()
+        self.content = content()
+    }
+
+    public init(
+        defaultValue: String? = nil,
+        size: WerewolfTabsSize = .md,
+        variant: WerewolfTabsVariant = .underline,
+        @ViewBuilder list: () -> ListContent,
+        @ViewBuilder content: () -> ContentContent
+    ) {
+        self.value = nil
+        self.onValueChange = nil
+        self._storedValue = State(initialValue: defaultValue)
+        self.size = size
+        self.variant = variant
+        self.list = list()
+        self.content = content()
+    }
+
+    private var resolvedValue: String? {
+        if onValueChange != nil { return value }
+        return storedValue
+    }
+
+    private func select(_ picked: String) {
+        if let onValueChange { onValueChange(picked) }
+        else { storedValue = picked }
+    }
+
+    public var body: some View {
+        WerewolfTabsRendering(size: size, variant: variant, isPressed: false, list: list, content: content)
+            .environment(\.werewolfTabs, WerewolfTabsSelection(value: resolvedValue, select: select, size: size, variant: variant))
+            .accessibilityElement(children: .contain)
+    }
+}
+
+private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: View {
+    @Environment(\.werewolfTheme) private var t
+
+    let size: WerewolfTabsSize
+    let variant: WerewolfTabsVariant
+    let isPressed: Bool
+    let list: ListContent
+    let content: ContentContent
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: rootGap ?? 0) {
+            HStack(alignment: .center, spacing: listGap ?? 0) {
+                list
+            }
+            .applying(listPadding) { $0.padding($1) }
+            .applying(listPaddingBottom) { $0.padding(.bottom, $1) }
+            .applying(listHeight) { $0.frame(height: $1) }
+            .background(listShape.fill(listBackgroundColor ?? .clear))
+            .overlay(listShape.strokeBorder(listBorderColor ?? .clear, lineWidth: listBorderWidth ?? 0))
+            .overlay(alignment: .bottom) { Rectangle().fill(listBorderColor ?? .clear).frame(height: listBorderBottomWidth ?? 0) }
+            content
+        }
+    }
+
+    private var rootGap: CGFloat? {
+        // werewolf:property=root.gap
+        return t.spacingLg
+    }
+
+    private var listBackgroundColor: Color? {
+        // werewolf:property=list.background-color
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            return t.colorBackgroundSunken
+        }
+    }
+
+    private var listBorderBottomWidth: CGFloat? {
+        // werewolf:property=list.border-bottom-width
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return t.borderWidth
+        // werewolf:variant=segmented
+        case .segmented:
+            return nil
+        }
+    }
+
+    private var listBorderColor: Color? {
+        // werewolf:property=list.border-color
+        return t.colorBorder
+    }
+
+    private var listBorderRadius: CGFloat? {
+        // werewolf:property=list.border-radius
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            return t.radiusElement
+        }
+    }
+
+    private var listBorderWidth: CGFloat? {
+        // werewolf:property=list.border-width
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            return t.borderWidth
+        }
+    }
+
+    private var listGap: CGFloat? {
+        // werewolf:property=list.gap
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return t.spacingXs
+        // werewolf:variant=segmented
+        case .segmented:
+            return t.spacing2xs
+        }
+    }
+
+    private var listHeight: CGFloat? {
+        // werewolf:property=list.height
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeElementSm
+        // werewolf:size=md
+        case .md:
+            return t.sizeElementMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeElementLg
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeElementXl
+        }
+    }
+
+    private var listPadding: CGFloat? {
+        // werewolf:property=list.padding
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            return t.spacing2xs
+        }
+    }
+
+    private var listPaddingBottom: CGFloat? {
+        // werewolf:property=list.padding-bottom
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return t.spacingXs
+        // werewolf:variant=segmented
+        case .segmented:
+            return nil
+        }
+    }
+
+    private var listShape: some InsettableShape {
+        RoundedRectangle(cornerRadius: listBorderRadius ?? 0)
+    }
+}
+
+public struct WerewolfTabsTrigger: View {
+    @Environment(\.werewolfTabs) private var group
+    private let value: String
+    private let icon: AnyView?
+    private let label: AnyView?
+
+    public init(
+        value: String,
+        icon: AnyView? = nil,
+        label: AnyView? = nil
+    ) {
+        self.value = value
+        self.icon = icon
+        self.label = label
+    }
+
+    private var checked: Bool {
+        group.value == value
+    }
+
+    public var body: some View {
+        Toggle(isOn: Binding(get: { checked }, set: { _ in group.select(value) })) {
+            WerewolfTabsTriggerRendering(selected: checked, size: group.size, variant: group.variant, icon: icon, label: label, onToggle: { group.select(value) })
+        }
+        .toggleStyle(WerewolfTabsTriggerToggleStyle())
+        .accessibilityAddTraits(checked ? .isSelected : [])
+        .accessibilityValue(Text(checked ? "selected" : "not selected"))
+    }
+}
+
+private struct WerewolfTabsTriggerRendering: View {
+    @Environment(\.werewolfTheme) private var t
+    @Environment(\.isEnabled) private var isEnabled
+    @State private var isPressed = false
+    @State private var isHovered = false
+    @FocusState private var isFocused: Bool
+    private let motion = WerewolfMotion()
+
+    let selected: Bool
+    let size: WerewolfTabsTriggerSize
+    let variant: WerewolfTabsTriggerVariant
+    let icon: AnyView?
+    let label: AnyView?
+    let onToggle: () -> Void
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            if selected {
+                markShape
+                    .fill(markBackgroundColor ?? .clear)
+                    .applying(markHeight) { $0.frame(height: $1) }
+                    .overlay(markShape.strokeBorder(markBorderColor ?? .clear, lineWidth: markBorderWidth ?? 0))
+                    .applying(markBoxShadow) { $0.applyingShadows($1) }
+            }
+            HStack(alignment: .center, spacing: triggerGap ?? 0) {
+                if let icon {
+                    icon
+                        .applying(iconColor) { $0.foregroundStyle($1) }
+                        .applying(iconWidth) { $0.frame(width: $1) }
+                        .applying(iconHeight) { $0.frame(height: $1) }
+                }
+                if let label {
+                    label
+                }
+            }
+            .applying(triggerFontSize) { $0.werewolfFont(.sans, size: $1, weight: triggerFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+            .applying(triggerColor) { $0.foregroundStyle($1) }
+            .applying(triggerPaddingInline) { $0.padding(.horizontal, $1) }
+            .applying(triggerHeight) { $0.frame(height: $1) }
+            .werewolfOverlay(triggerOverlay ?? .clear, in: triggerShape, active: triggerOverlay != nil)
+            .werewolfPressScale(triggerScale != nil)
+            .werewolfFocusRing(triggerOutlineColor != nil, in: triggerShape)
+            .animation(triggerTransitionTimingFunction.flatMap { easing in triggerTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
+        }
+        .onHover { isHovered = $0 }
+        .keyboardFocus($isFocused)
+        .werewolfHitArea()
+        .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
+    }
+
+    private var stateKey: [Bool] {
+        [isPressed, isHovered, isFocused, isEnabled, selected]
+    }
+
+    private var rootGap: CGFloat? {
+        // werewolf:property=root.gap
+        return t.spacingLg
+    }
+
+    private var markBackgroundColor: Color? {
+        // werewolf:property=mark.background-color
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            // werewolf:state=selected
+            if selected {
+                return t.colorAccent
+            }
+            // werewolf:state=default
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            // werewolf:state=selected
+            if selected {
+                return t.colorBackgroundRaised
+            }
+            // werewolf:state=default
+            return nil
+        }
+    }
+
+    private var markBorderColor: Color? {
+        // werewolf:property=mark.border-color
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            // werewolf:state=selected
+            if selected {
+                return t.colorBorder
+            }
+            // werewolf:state=default
+            return nil
+        }
+    }
+
+    private var markBorderRadius: CGFloat? {
+        // werewolf:property=mark.border-radius
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            return t.radiusElement - t.spacing2xs
+        }
+    }
+
+    private var markBorderWidth: CGFloat? {
+        // werewolf:property=mark.border-width
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            // werewolf:state=selected
+            if selected {
+                return t.borderWidth
+            }
+            // werewolf:state=default
+            return nil
+        }
+    }
+
+    private var markBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=mark.box-shadow
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            // werewolf:state=selected
+            if selected {
+                return t.shadowLow
+            }
+            // werewolf:state=default
+            return nil
+        }
+    }
+
+    private var markHeight: CGFloat? {
+        // werewolf:property=mark.height
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return t.spacing2xs
+        // werewolf:variant=segmented
+        case .segmented:
+            return nil
+        }
+    }
+
+    private var triggerBorderRadius: CGFloat? {
+        // werewolf:property=trigger.border-radius
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return t.radiusElement
+        // werewolf:variant=segmented
+        case .segmented:
+            return nil
+        }
+    }
+
+    private var triggerColor: Color? {
+        // werewolf:property=trigger.color
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            // werewolf:state=disabled
+            if !isEnabled {
+                return t.colorTextDisabled
+            }
+            // werewolf:state=selected
+            if selected {
+                return t.colorTextPrimary
+            }
+            // werewolf:state=default
+            return t.colorTextSecondary
+        // werewolf:variant=segmented
+        case .segmented:
+            // werewolf:state=disabled
+            if !isEnabled {
+                return t.colorTextDisabled
+            }
+            // werewolf:state=hover
+            if isHovered {
+                return t.colorTextPrimary
+            }
+            // werewolf:state=selected
+            if selected {
+                return t.colorTextPrimary
+            }
+            // werewolf:state=default
+            return t.colorTextSecondary
+        }
+    }
+
+    private var triggerFontFamily: String? {
+        // werewolf:property=trigger.font-family
+        return t.fontFamilySans
+    }
+
+    private var triggerFontSize: CGFloat? {
+        // werewolf:property=trigger.font-size
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.fontSizeSm
+        // werewolf:size=md
+        case .md:
+            return t.fontSizeSm
+        // werewolf:size=lg
+        case .lg:
+            return t.fontSizeSm
+        // werewolf:size=xl
+        case .xl:
+            return t.fontSizeMd
+        }
+    }
+
+    private var triggerFontWeight: Double? {
+        // werewolf:property=trigger.font-weight
+        return t.fontWeightMedium
+    }
+
+    private var triggerGap: CGFloat? {
+        // werewolf:property=trigger.gap
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.spacingXs
+        // werewolf:size=md
+        case .md:
+            return t.spacingSm
+        // werewolf:size=lg
+        case .lg:
+            return t.spacingSm
+        // werewolf:size=xl
+        case .xl:
+            return t.spacingSm
+        }
+    }
+
+    private var triggerHeight: CGFloat? {
+        // werewolf:property=trigger.height
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            switch variant {
+            // werewolf:variant=underline
+            case .underline:
+                return t.sizeElementSm - t.spacingXs - t.borderWidth
+            // werewolf:variant=segmented
+            case .segmented:
+                return t.sizeElementSm - t.spacing2xs * 2 - t.borderWidth * 2
+            }
+        // werewolf:size=md
+        case .md:
+            switch variant {
+            // werewolf:variant=underline
+            case .underline:
+                return t.sizeElementMd - t.spacingXs - t.borderWidth
+            // werewolf:variant=segmented
+            case .segmented:
+                return t.sizeElementMd - t.spacing2xs * 2 - t.borderWidth * 2
+            }
+        // werewolf:size=lg
+        case .lg:
+            switch variant {
+            // werewolf:variant=underline
+            case .underline:
+                return t.sizeElementLg - t.spacingXs - t.borderWidth
+            // werewolf:variant=segmented
+            case .segmented:
+                return t.sizeElementLg - t.spacing2xs * 2 - t.borderWidth * 2
+            }
+        // werewolf:size=xl
+        case .xl:
+            switch variant {
+            // werewolf:variant=underline
+            case .underline:
+                return t.sizeElementXl - t.spacingXs - t.borderWidth
+            // werewolf:variant=segmented
+            case .segmented:
+                return t.sizeElementXl - t.spacing2xs * 2 - t.borderWidth * 2
+            }
+        }
+    }
+
+    private var triggerOutlineColor: Color? {
+        // werewolf:property=trigger.outline-color
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.colorFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var triggerOutlineOffset: CGFloat? {
+        // werewolf:property=trigger.outline-offset
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var triggerOutlineWidth: CGFloat? {
+        // werewolf:property=trigger.outline-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var triggerOverlay: Color? {
+        // werewolf:property=trigger.overlay
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            // werewolf:state=pressed
+            if isPressed {
+                return t.colorOverlayPressed
+            }
+            // werewolf:state=hover
+            if isHovered {
+                return t.colorOverlayHover
+            }
+            // werewolf:state=default
+            return nil
+        // werewolf:variant=segmented
+        case .segmented:
+            return nil
+        }
+    }
+
+    private var triggerPaddingInline: CGFloat? {
+        // werewolf:property=trigger.padding-inline
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.spacingSm
+        // werewolf:size=md
+        case .md:
+            return t.spacingSm
+        // werewolf:size=lg
+        case .lg:
+            return t.spacingMd
+        // werewolf:size=xl
+        case .xl:
+            return t.spacingLg
+        }
+    }
+
+    private var triggerScale: Double? {
+        // werewolf:property=trigger.scale
+        // werewolf:state=pressed
+        if isPressed {
+            return t.scalePressed
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var triggerTransitionDuration: TimeInterval? {
+        // werewolf:property=trigger.transition-duration
+        return t.durationFast
+    }
+
+    private var triggerTransitionTimingFunction: WerewolfEasing? {
+        // werewolf:property=trigger.transition-timing-function
+        return t.easeStandard
+    }
+
+    private var iconColor: Color? {
+        // werewolf:property=icon.color
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            // werewolf:state=disabled
+            if !isEnabled {
+                return t.colorIconDisabled
+            }
+            // werewolf:state=selected
+            if selected {
+                return t.colorIconPrimary
+            }
+            // werewolf:state=default
+            return t.colorIconSecondary
+        // werewolf:variant=segmented
+        case .segmented:
+            // werewolf:state=disabled
+            if !isEnabled {
+                return t.colorIconDisabled
+            }
+            // werewolf:state=hover
+            if isHovered {
+                return t.colorIconPrimary
+            }
+            // werewolf:state=selected
+            if selected {
+                return t.colorIconPrimary
+            }
+            // werewolf:state=default
+            return t.colorIconSecondary
+        }
+    }
+
+    private var iconHeight: CGFloat? {
+        // werewolf:property=icon.height
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
+    }
+
+    private var iconWidth: CGFloat? {
+        // werewolf:property=icon.width
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
+    }
+
+    private var markShape: some InsettableShape {
+        RoundedRectangle(cornerRadius: markBorderRadius ?? 0)
+    }
+
+    private var triggerShape: some InsettableShape {
+        RoundedRectangle(cornerRadius: triggerBorderRadius ?? 0)
+    }
+}
+
+private struct WerewolfTabsTriggerToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+    }
+}
+
+private extension View {
+    @ViewBuilder
+    func applying<Value, Result: View>(_ value: Value?, _ transform: (Self, Value) -> Result) -> some View {
+        if let value {
+            transform(self, value)
+        } else {
+            self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        layers.filter { !$0.inset }.reduce(AnyView(self)) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
+        }
+    }
+
+    @ViewBuilder
+    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
+        if #available(iOS 17.0, *) {
+            self.focusable().focused(focused)
+        } else {
+            self
+        }
+    }
+}

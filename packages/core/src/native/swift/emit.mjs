@@ -12,6 +12,7 @@ const PROPERTIES = {
   'border-inline-start-width': 'CGFloat',
   'border-radius': 'CGFloat',
   'border-top-width': 'CGFloat',
+  'border-bottom-width': 'CGFloat',
   'border-width': 'CGFloat',
   'box-shadow': '[WerewolfShadowLayer]',
   color: 'Color',
@@ -120,13 +121,16 @@ function emitSelect(source, version) {
 
 function emitSelectContext(writer, model) {
   const name = `${model.typeName}Selection`;
+  const inherited = model.ir.selectInherited ?? [];
   writer.block(`fileprivate struct ${name} {`, () => {
     writer.line('let value: String?');
     writer.line('let select: (String) -> Void');
+    for (const prop of inherited) writer.line(`let ${prop}: ${enumTypeName(model, prop)}`);
   });
   writer.blank();
   writer.block(`private struct ${model.typeName}Key: EnvironmentKey {`, () => {
-    writer.line(`static let defaultValue = ${name}(value: nil, select: { _ in })`);
+    const defaults = inherited.map(prop => `${prop}: .${swiftEnumCase(String(model.ir.props[prop].default ?? model.ir.props[prop].values[0]))}`);
+    writer.line(`static let defaultValue = ${name}(${['value: nil', 'select: { _ in }', ...defaults].join(', ')})`);
   });
   writer.blank();
   writer.block('private extension EnvironmentValues {', () => {
@@ -139,7 +143,7 @@ function emitSelectContext(writer, model) {
 }
 
 function selectEnvironment(model) {
-  return `werewolf${pascal(model.ir.name.replace(/-item$/, ''))}`;
+  return `werewolf${pascal(model.ir.selectBase ?? model.ir.name)}`;
 }
 
 function selectSkips(model) {
@@ -197,7 +201,8 @@ function emitSelectGroupView(writer, model, select) {
     writer.block('public var body: some View {', () => {
       writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
       writer.indent(() => {
-        writer.line(`.environment(\\.${environment}, ${model.typeName}Selection(value: resolved${pascal(select.prop)}, select: select))`);
+        const inheritedArgs = (model.ir.selectInherited ?? []).map(prop => `, ${prop}: ${prop}`).join('');
+        writer.line(`.environment(\\.${environment}, ${model.typeName}Selection(value: resolved${pascal(select.prop)}, select: select${inheritedArgs}))`);
         writer.line('.accessibilityElement(children: .contain)');
       });
     });
@@ -207,7 +212,8 @@ function emitSelectGroupView(writer, model, select) {
 
 function emitSelectItemView(writer, model, select) {
   const skip = new Set(selectSkips(model));
-  const members = storedMembers(model).filter(member => !skip.has(member.name) && member.name !== 'checked');
+  const inherited = new Set(model.ir.selectInherited ?? []);
+  const members = storedMembers(model).filter(member => !skip.has(member.name) && !inherited.has(member.name) && member.name !== 'checked' && member.name !== model.toggleAtom);
   const slots = structureNodeSlots(model);
   const environment = selectEnvironment(model);
   writer.block(`public struct ${model.typeName}: View {`, () => {
@@ -249,7 +255,7 @@ function emitSelectItemView(writer, model, select) {
     writer.block('private var checked: Bool {', () => writer.line(`group.${select.prop} == ${select.prop}`));
     writer.blank();
     writer.block('public var body: some View {', () => {
-      const args = renderingMembers(model).map(member => `${member.name}: ${member.name}`);
+      const args = renderingMembers(model).map(member => inherited.has(member.name) ? `${member.name}: group.${member.name}` : member.name === model.toggleAtom ? `${member.name}: checked` : `${member.name}: ${member.name}`);
       args.push(`onToggle: { group.select(${select.prop}) }`);
       writer.line(`Toggle(isOn: Binding(get: { checked }, set: { _ in group.select(${select.prop}) })) {`);
       writer.indent(() => writer.line(`${model.typeName}Rendering(${args.join(', ')})`));
@@ -267,6 +273,7 @@ function buildModel(ir) {
   const prepared = withStateBooleans(ir, usedStates(ir));
   ir = prepared.ir;
   const toggle = ir.selectRole === 'item' ? { prop: 'checked', event: null, fallback: null, on: 'press' } : toggleOf(ir);
+  const toggleAtom = toggle ? onAtom(toggle, usedStates(ir)) : null;
   const typeName = publicType(ir.name);
   const props = Object.entries(ir.props ?? {}).filter(([name]) => name !== 'disabled').sort(([left], [right]) => (left < right ? -1 : 1));
   const axes = Object.keys(ir.combinations[0] ?? {}).filter(key => key !== 'state' && key !== 'bindings').sort();
@@ -288,6 +295,7 @@ function buildModel(ir) {
     multilineField: hasMultiline(ir.structure.root),
     addons: hasAddon(ir.structure.root),
     toggle,
+    toggleAtom,
     progress: ir.behavior?.progress ?? null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     icons: hasKind(ir.structure.root, 'icon'),
@@ -761,7 +769,7 @@ function emitButtonStyle(writer, model) {
 }
 
 function renderingMembers(model) {
-  const skip = new Set([model.toggle?.event, model.toggle?.fallback, ...selectSkips(model)].filter(Boolean));
+  const skip = new Set([model.toggle?.event, model.toggle?.fallback, ...(model.toggle && toggleAlias(model) ? [model.toggle.prop] : []), ...selectSkips(model)].filter(Boolean));
   return storedMembers(model).filter(member => member.state && !skip.has(member.name));
 }
 
@@ -818,7 +826,7 @@ function stateKeyMembers(model) {
   if (model.states.has('hover')) keys.push('isHovered');
   if (model.states.has('focus-visible')) keys.push('isFocused');
   if (model.states.has('disabled')) keys.push('isEnabled');
-  if (model.toggle) keys.push(model.toggle.prop);
+  if (model.toggle) keys.push(model.toggleAtom);
   for (const name of model.extraBooleans ?? []) {
     if (!keys.includes(name)) keys.push(name);
   }
@@ -935,6 +943,9 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
     const width = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
     out.push(`.overlay(${shape}.strokeBorder(${color}, lineWidth: ${width}))`);
+  }
+  if (has(model, part, 'border-bottom-width') && has(model, part, 'border-color')) {
+    out.push(`.overlay(alignment: .bottom) { Rectangle().fill(${value(part, 'border-color')} ?? .clear).frame(height: ${value(part, 'border-bottom-width')} ?? 0) }`);
   }
   if (has(model, part, 'overlay')) {
     out.push(`.werewolfOverlay(${value(part, 'overlay')} ?? .clear, in: ${shape}, active: ${value(part, 'overlay')} != nil)`);
@@ -1119,7 +1130,8 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     case 'shape': {
       const fillProperty = part && has(model, part, 'background-color') ? 'background-color' : part && has(model, part, 'color') ? 'color' : null;
       const fill = fillProperty ? `.fill(${value(part, fillProperty)} ?? .clear)` : '.fill(.clear)';
-      writer.line(node.shape === 'circle' ? 'Circle()' : 'Rectangle()');
+      const rounded = node.shape !== 'circle' && part && has(model, part, 'border-radius');
+      writer.line(node.shape === 'circle' ? 'Circle()' : rounded ? `${camel(part)}Shape` : 'Rectangle()');
       writer.indent(() => {
         writer.line(fill);
         for (const modifier of modifiers) writer.line(modifier);
@@ -1468,8 +1480,18 @@ function structureNodeSlots(model) {
   return names;
 }
 
+function onAtom(toggle, states) {
+  if (states.has('checked')) return 'checked';
+  if (states.has('selected')) return 'selected';
+  return toggle.prop;
+}
+
+function toggleAlias(model) {
+  return model.toggle && model.toggleAtom !== model.toggle.prop ? model.toggleAtom : null;
+}
+
 function toggleMembers(model) {
-  const skip = new Set([model.toggle.event, model.toggle.fallback].filter(Boolean));
+  const skip = new Set([model.toggle.event, model.toggle.fallback, toggleAlias(model)].filter(Boolean));
   return storedMembers(model).filter(member => !skip.has(member.name));
 }
 
@@ -1500,7 +1522,7 @@ function emitToggleView(writer, model) {
     const modes = [
       { id: 'binding', required: ['isOn: Binding<Bool>'] },
       { id: 'controlled', required: [`${prop}: Bool`, `${event}: @escaping (Bool) -> Void`] },
-      { id: 'uncontrolled', required: [], leadingDefault: 'defaultChecked: Bool = false' },
+      { id: 'uncontrolled', required: [], leadingDefault: `${model.toggle.fallback ?? 'defaultChecked'}: Bool = false` },
     ];
     let first = true;
     for (const mode of modes) {
@@ -1539,7 +1561,7 @@ function emitToggleView(writer, model) {
     writer.block('public var body: some View {', () => {
       const args = [];
       for (const member of renderingMembers(model)) {
-        if (member.name === prop) args.push(model.triState ? `${member.name}: resolvedChecked && !resolvedIndeterminate` : `${member.name}: resolvedChecked`);
+        if (member.name === prop || member.name === toggleAlias(model)) args.push(model.triState ? `${member.name}: resolvedChecked && !resolvedIndeterminate` : `${member.name}: resolvedChecked`);
         else if (model.triState && member.name === 'indeterminate') args.push('indeterminate: resolvedIndeterminate');
         else args.push(`${member.name}: ${member.name}`);
       }
@@ -1567,7 +1589,8 @@ function emitToggleInit(writer, model, members, mode, form, defaultFirst = false
   const generics = form.generic.map(name => `${pascal(name)}: View`);
   const header = generics.length ? `public init<${generics.join(', ')}>(` : 'public init(';
   const params = [...mode.required];
-  if (defaultFirst) params.push('defaultChecked: Bool');
+  const fallback = model.toggle.fallback ?? 'defaultChecked';
+  if (defaultFirst) params.push(`${fallback}: Bool`);
   for (const name of form.generic) params.push(`${name}: ${pascal(name)}`);
   if (!defaultFirst && mode.leadingDefault) params.push(mode.leadingDefault);
   const slotNames = new Set([...form.generic, ...form.plain]);
@@ -1588,7 +1611,7 @@ function emitToggleInit(writer, model, members, mode, form, defaultFirst = false
     writer.line(`self.isOn = ${mode.id === 'binding' ? 'isOn' : 'nil'}`);
     writer.line(`self.${prop} = ${mode.id === 'controlled' ? prop : 'false'}`);
     writer.line(`self.${model.toggle.event} = ${mode.id === 'controlled' ? model.toggle.event : 'nil'}`);
-    writer.line(`self._storedChecked = State(initialValue: ${mode.id === 'uncontrolled' ? 'defaultChecked' : 'false'})`);
+    writer.line(`self._storedChecked = State(initialValue: ${mode.id === 'uncontrolled' ? fallback : 'false'})`);
     if (model.triState) writer.line('self._storedIndeterminate = State(initialValue: indeterminate)');
     for (const member of members) {
       if (member.name === prop) continue;

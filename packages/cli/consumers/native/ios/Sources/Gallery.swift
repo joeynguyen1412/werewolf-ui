@@ -43,6 +43,8 @@ private struct GalleryPage: View {
             RadioGroupGallery()
             ProgressGallery()
             AvatarGallery()
+            ToggleGallery()
+            TabsGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -528,6 +530,70 @@ private struct AvatarGallery: View {
                 }
                 WerewolfAvatar(alt: "", color: WerewolfAvatarColor.gray) {
                     Text("MK")
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=toggle
+private struct ToggleGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var bold = false
+    private let variants: [WerewolfToggleVariant] = [
+        WerewolfToggleVariant.default,
+        WerewolfToggleVariant.outline,
+    ]
+    private let sizes: [WerewolfToggleSize] = [
+        WerewolfToggleSize.sm,
+        WerewolfToggleSize.md,
+        WerewolfToggleSize.lg,
+        WerewolfToggleSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Toggle")
+            ForEach(variants, id: \.self) { variant in
+                HStack(spacing: theme.spacingSm) {
+                    ForEach(sizes, id: \.self) { size in
+                        WerewolfToggle(defaultPressed: size == .md, label: Text("Bold"), size: size, variant: variant)
+                    }
+                }
+            }
+            WerewolfToggle(pressed: bold, onPressedChange: { bold = $0 }, label: Image(systemName: "bold"), accessibilityLabel: "Bold", iconOnly: true)
+        }
+    }
+}
+
+// werewolf:gallery=tabs
+private struct TabsGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var tab: String? = "overview"
+    private let variants: [WerewolfTabsVariant] = [
+        WerewolfTabsVariant.underline,
+        WerewolfTabsVariant.segmented,
+    ]
+    private let sizes: [WerewolfTabsSize] = [
+        WerewolfTabsSize.sm,
+        WerewolfTabsSize.md,
+        WerewolfTabsSize.lg,
+        WerewolfTabsSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Tabs")
+            ForEach(variants, id: \.self) { variant in
+                ForEach(sizes, id: \.self) { size in
+                    WerewolfTabs(value: tab, onValueChange: { tab = $0 }, size: size, variant: variant) {
+                        WerewolfTabsTrigger(value: "overview", label: AnyView(Text("Overview")))
+                        WerewolfTabsTrigger(value: "activity", label: AnyView(Text("Activity")))
+                        WerewolfTabsTrigger(value: "settings", label: AnyView(Text("Settings")))
+                            .disabled(true)
+                    } content: {
+                        EmptyView()
+                    }
                 }
             }
         }

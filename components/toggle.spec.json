@@ -71,7 +71,38 @@
     },
     "onPressedChange": {
       "type": "function",
-      "description": "Receives the requested boolean state after activation."
+      "description": "Receives the requested boolean state after activation.",
+      "params": [
+        {
+          "name": "pressed",
+          "type": "boolean"
+        }
+      ]
+    },
+    "label": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: the content, text or an icon. With iconOnly, pass the icon and name the toggle with accessibilityLabel."
+    },
+    "icon": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: an icon before the label."
+    },
+    "accessibilityLabel": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "default": "",
+      "description": "Native only: the name read by VoiceOver and TalkBack when the toggle shows only an icon. Set it with iconOnly, as aria-label is on web."
     }
   },
   "states": [
@@ -214,6 +245,74 @@
   "stateAttributes": {
     "selected": "data-[state=on]",
     "selected+disabled": "data-[state=on]:disabled"
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "justify": "center",
+      "children": [
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "icon",
+          "when": "icon"
+        },
+        {
+          "part": "label",
+          "kind": "text",
+          "slot": "label"
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "toggle": {
+      "prop": "pressed",
+      "default": "defaultPressed",
+      "event": "onPressedChange",
+      "on": "press"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "a11y": {
+      "ios": {
+        "traits": [],
+        "label": "label",
+        "hint": null
+      },
+      "android": {
+        "role": "Button"
+      }
+    },
+    "examples": [
+      {
+        "title": "Formatting",
+        "swift": "WerewolfToggle(pressed: bold, onPressedChange: { bold = $0 }, label: Text(\"Bold\"))",
+        "kotlin": "WerewolfToggle(pressed = bold, onPressedChange = { bold = it }, label = { Text(\"Bold\") })"
+      },
+      {
+        "title": "Selected initially",
+        "swift": "WerewolfToggle(defaultPressed: true, label: Text(\"Italic\"))",
+        "kotlin": "WerewolfToggle(defaultPressed = true, label = { Text(\"Italic\") })"
+      },
+      {
+        "title": "Icon only",
+        "swift": "WerewolfToggle(defaultPressed: false, label: Image(systemName: \"bold\"), accessibilityLabel: \"Bold\", iconOnly: true)",
+        "kotlin": "WerewolfToggle(defaultPressed = false, label = { Icon(boldIcon, contentDescription = null) }, accessibilityLabel = \"Bold\", iconOnly = true)"
+      },
+      {
+        "title": "Icon with text",
+        "swift": "WerewolfToggle(defaultPressed: false, icon: Image(systemName: \"bold\"), label: Text(\"Bold\"))",
+        "kotlin": "WerewolfToggle(defaultPressed = false, icon = { Icon(boldIcon, contentDescription = null) }, label = { Text(\"Bold\") })"
+      }
+    ]
   },
   "guidelines": {
     "do": [
