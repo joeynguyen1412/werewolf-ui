@@ -88,7 +88,7 @@ test('shared registry builder retains dependency names before publication and ch
 });
 
 const NATIVE_PILOTS = nativeNames();
-const NATIVE_RUNTIME = ['WerewolfFonts', 'WerewolfIcons', 'WerewolfLayers', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme', 'WerewolfToaster'];
+const NATIVE_RUNTIME = ['WerewolfFonts', 'WerewolfIcons', 'WerewolfLayers', 'WerewolfList', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme', 'WerewolfToaster'];
 const ANDROID_ONLY_RUNTIME = ['WerewolfBackdropBlur'];
 const NATIVE_PLATFORMS = [
   ['ios', '.swift', emitSwift],
