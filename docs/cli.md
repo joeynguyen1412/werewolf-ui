@@ -107,7 +107,9 @@ Options: `--cwd`, `--package-manager`, `--platform ios|android`, `--overwrite <c
 
 `--platform ios` writes `Werewolf<button>.swift` into `native.ios.directory`. `--platform android` writes the Kotlin file into `native.android.directory` and rewrites its package to `native.android.package`. Those files sit beside `Tokens` or `tokens`, not inside them. A repeat run writes nothing. A differing file conflicts until `--overwrite` names that exact path. `--yes` does not authorize the overwrite. The ownership record stores `{ hash, platform }` for each native component. Web files stay plain hashes. No package-manager process runs.
 
-A component with no native status for that platform returns `WW_NATIVE_UNSUPPORTED`, exit 2. The message gives `Status:` and `Deferred:`. `--platform` on a remote registry name or an item URL is rejected for now (`WW_ARGUMENT`, exit 2) and nothing is fetched.
+A component with no native status for that platform returns `WW_NATIVE_UNSUPPORTED`, exit 2. The message gives `Status:` and `Deferred:`.
+
+`add @<namespace>/<item> --platform ios` (or `android`) installs a remote native item, for example a licensed Pro screen: `npx werewolf-ui add @werewolf-pro/<item> --platform ios`. The item is fetched with the key saved by `login` (or the project's registry headers) before any file is planned. It installs only the files of that platform, typed `registry:native-ios` or `registry:native-android`, with `target` relative to `native.<platform>.directory` (Swift files end in `.swift`, Kotlin files in `.kt`; targets under `Tokens` or `tokens`, hidden folders or outside the folder are refused with `WW_REGISTRY_RESPONSE`). Web files in the item are ignored. The free components in its `registryDependencies` install through the bundled path above. On Android, every `package` and `import` line that starts with `dev.werewolfui` is rewritten to `native.android.package`; nothing else in the file changes. Without a valid key the command stops with `WW_REGISTRY_AUTH` (or `WW_REGISTRY_ACCESS`) and names `npx werewolf-ui login <namespace>`. An item, or a bundled dependency, with no output for the platform returns `WW_NATIVE_UNSUPPORTED` and names it. Nothing is written in any of these cases. `data.registryItems` lists the remote items installed.
 
 #### Remote registries
 
@@ -380,6 +382,6 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 
 - Alpha release. `0.1.0-alpha.0` has no provenance attestation because the repository is private; see the [publication record](release.md#publication-record).
 - Component APIs are draft and follow each spec's status.
-- Native components are generated for Alert, Badge, Button, Card, EmptyState, Input, Kbd, Label, Separator, Skeleton, Spinner, Switch and Token. Other components return `WW_NATIVE_UNSUPPORTED` with `--platform ios` or `android`, and `--platform` does not install remote registry items.
+- Native components are generated for Alert, Badge, Button, Card, EmptyState, Input, Kbd, Label, Separator, Skeleton, Spinner, Switch and Token. Other components return `WW_NATIVE_UNSUPPORTED` with `--platform ios` or `android`, and a remote item installs for a platform only if it ships files for it.
 - MCP lint uses the packaged default seed; CLI lint reads the consumer seed for color suggestions, so suggestions can differ.
 - Registry installation through the docs site keeps working alongside the CLI.

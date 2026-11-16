@@ -170,7 +170,8 @@ export async function requestJson(url, { method = 'GET', headers = {}, body, fet
 }
 
 const ITEM_TYPES = ['registry:ui', 'registry:lib', 'registry:hook', 'registry:block', 'registry:component', 'registry:file', 'registry:item'];
-const FILE_TYPES = ['registry:ui', 'registry:lib', 'registry:hook', 'registry:block', 'registry:component', 'registry:file'];
+export const NATIVE_FILE_TYPES = { ios: 'registry:native-ios', android: 'registry:native-android' };
+const FILE_TYPES = ['registry:ui', 'registry:lib', 'registry:hook', 'registry:block', 'registry:component', 'registry:file', ...Object.values(NATIVE_FILE_TYPES)];
 const UNSUPPORTED = ['devDependencies', 'cssVars', 'css', 'envVars', 'tailwind'];
 
 export function validateItem(data, { namespace, name }) {
