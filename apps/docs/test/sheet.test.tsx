@@ -159,6 +159,7 @@ describe("Sheet matches components/sheet.spec.json", () => {
       hitArea: new Set(dialogCloseClassName.split(" ")),
     }
     const missing = bindingsFor(sheetSpec, { side, size })
+      .filter((b) => b.part !== "handle" && b.part !== "handleRow")
       .filter((b) => !byPart[b.part]?.has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])

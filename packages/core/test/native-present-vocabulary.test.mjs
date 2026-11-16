@@ -105,7 +105,7 @@ test('swift: a binding, a required title and the content closure go to werewolfP
   assert.match(swift, /public struct WerewolfPresentSheet<ContentContent: View>: View \{/);
   assert.match(swift, /isPresented: Binding<Bool>,\n\s+title: String,/);
   assert.doesNotMatch(swift, /defaultOpen|onOpenChange/);
-  assert.match(swift, /\.werewolfPresent\(isPresented, layer: \.sheet, title: title, dismissOnScrim: true, swipeToDismiss: swipeToDismiss\) \{/);
+  assert.match(swift, /\.werewolfPresent\(isPresented, layer: \.sheet, title: title, detent: detent, dismissOnScrim: true, swipeToDismiss: swipeToDismiss\) \{/);
   assert.match(swift, /WerewolfPresentSheetRendering\(/);
   assert.doesNotMatch(swift, /\.sheet\(|DragGesture|colorOverlayScrim/);
 });
@@ -126,7 +126,7 @@ test('compose: open and onOpenChange are real parameters and WerewolfPresent wra
   const code = kotlin.content;
   assert.match(code, /fun WerewolfPresentSheet\(\n\s+open: Boolean,\n\s+onOpenChange: \(Boolean\) -> Unit,\n\s+title: String,/);
   assert.doesNotMatch(code, /defaultOpen/);
-  assert.match(code, /WerewolfPresent\(\n\s+open = open,\n\s+layer = WerewolfLayer\.Sheet,\n\s+title = title,\n\s+onDismissRequest = \{ onOpenChange\(false\) \},\n\s+dismissOnScrim = true,\n\s+swipeToDismiss = swipeToDismiss,\n\s+\) \{/);
+  assert.match(code, /WerewolfPresent\(\n\s+open = open,\n\s+layer = WerewolfLayer\.Sheet,\n\s+title = title,\n\s+onDismissRequest = \{ onOpenChange\(false\) \},\n\s+detent = detent,\n\s+dismissOnScrim = true,\n\s+swipeToDismiss = swipeToDismiss,\n\s+\) \{/);
   assert.match(code, /import dev\.werewolfui\.runtime\.WerewolfLayer\n/);
   assert.match(code, /import dev\.werewolfui\.runtime\.WerewolfPresent\n/);
   assert.doesNotMatch(code, /androidx\.activity|BackHandler|androidx\.compose\.material/);

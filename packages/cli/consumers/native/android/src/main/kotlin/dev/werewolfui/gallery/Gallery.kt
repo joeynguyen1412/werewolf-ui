@@ -60,6 +60,8 @@ import dev.werewolfui.WerewolfRadioGroupItem
 import dev.werewolfui.WerewolfRadioGroupOrientation
 import dev.werewolfui.WerewolfSeparator
 import dev.werewolfui.WerewolfSeparatorOrientation
+import dev.werewolfui.WerewolfSheet
+import dev.werewolfui.WerewolfSheetSize
 import dev.werewolfui.WerewolfSkeleton
 import dev.werewolfui.WerewolfSkeletonShape
 import dev.werewolfui.WerewolfSkeletonSize
@@ -133,6 +135,7 @@ private fun GalleryPage(title: String) {
         CounterGallery()
         MetadataGallery()
         ButtonGroupGallery()
+        SheetGallery()
     }
 }
 
@@ -718,5 +721,51 @@ private fun ButtonGroupGallery() {
             WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Rename") }
             WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Destructive) { WerewolfText("Delete") }
         }
+    }
+}
+
+// werewolf:gallery=sheet
+@Composable
+private fun SheetGallery() {
+    val theme = LocalWerewolf.current
+    var opened by remember { mutableStateOf<WerewolfSheetSize?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Sheet")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+            WerewolfButton(onClick = { opened = WerewolfSheetSize.Sm }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Small") }
+            WerewolfButton(onClick = { opened = WerewolfSheetSize.Md }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Medium") }
+            WerewolfButton(onClick = { opened = WerewolfSheetSize.Lg }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Large") }
+            WerewolfButton(onClick = { opened = WerewolfSheetSize.Full }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Full") }
+        }
+        WerewolfSheet(
+            open = opened == WerewolfSheetSize.Sm,
+            onOpenChange = { if (!it) opened = null },
+            title = "Sort projects",
+            size = WerewolfSheetSize.Sm,
+            description = { WerewolfText("Choose how the list is ordered.") },
+            footer = { WerewolfButton(onClick = { opened = null }) { WerewolfText("Done") } },
+        ) { WerewolfText("Recently edited") }
+        WerewolfSheet(
+            open = opened == WerewolfSheetSize.Md,
+            onOpenChange = { if (!it) opened = null },
+            title = "Edit project",
+            size = WerewolfSheetSize.Md,
+            description = { WerewolfText("Changes are visible to everyone on your team.") },
+            footer = { WerewolfButton(onClick = { opened = null }) { WerewolfText("Save") } },
+        ) { WerewolfText("Werewolf") }
+        WerewolfSheet(
+            open = opened == WerewolfSheetSize.Lg,
+            onOpenChange = { if (!it) opened = null },
+            title = "Filters",
+            size = WerewolfSheetSize.Lg,
+        ) { WerewolfText("Status, owner and date") }
+        WerewolfSheet(
+            open = opened == WerewolfSheetSize.Full,
+            onOpenChange = { if (!it) opened = null },
+            title = "Details",
+            size = WerewolfSheetSize.Full,
+            swipeToDismiss = false,
+            footer = { WerewolfButton(onClick = { opened = null }) { WerewolfText("Close") } },
+        ) { WerewolfText("The whole screen") }
     }
 }

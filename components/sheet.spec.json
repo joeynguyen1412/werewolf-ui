@@ -36,14 +36,18 @@
     "footer": "Actions at the end of the panel, however short the content is.",
     "close": "Icon button in the corner that closes the sheet, the same as Dialog's.",
     "icon": "Tabler X in the close button, 16px.",
-    "hitArea": "Transparent ::before on the close button, never smaller than size-target-min."
+    "hitArea": "Transparent ::before on the close button, never smaller than size-target-min.",
+    "handleRow": "Native only. The row that centers the drag handle above the title.",
+    "handle": "Native only. The drag handle of a bottom sheet: a small rounded bar that also closes the sheet when activated (handleLabel names it)."
   },
   "props": {
     "open": {
       "type": "boolean",
-      "description": "Set on Sheet. Whether it is open, when you control it. Pair it with onOpenChange.",
+      "description": "Set on Sheet. Whether it is open, when you control it. Pair it with onOpenChange. Native: isPresented (SwiftUI Binding) or open (Compose).",
       "platforms": [
-        "web"
+        "web",
+        "ios",
+        "android"
       ]
     },
     "defaultOpen": {
@@ -51,14 +55,43 @@
       "default": false,
       "description": "Set on Sheet. Opens it on first render, when you don't control it.",
       "platforms": [
-        "web"
+        "web",
+        "ios",
+        "android"
       ]
     },
     "onOpenChange": {
       "type": "function",
-      "description": "Set on Sheet. Called with true or false when it opens or closes (trigger, close button, Escape, scrim).",
+      "description": "Set on Sheet. Called with true or false when it opens or closes (trigger, close button, Escape, scrim). Native: called with false when the handle, a swipe, the scrim or the system back action closes it.",
       "platforms": [
-        "web"
+        "web",
+        "ios",
+        "android"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "The name of the sheet, drawn as its title and read by assistive technology (the native SheetTitle). Required: a sheet without a name does not compile.",
+      "platforms": [
+        "ios",
+        "android"
+      ]
+    },
+    "description": {
+      "type": "node",
+      "description": "Optional supporting text under the title.",
+      "platforms": [
+        "ios",
+        "android"
+      ]
+    },
+    "footer": {
+      "type": "node",
+      "description": "Actions at the end of the sheet.",
+      "platforms": [
+        "ios",
+        "android"
       ]
     },
     "side": {
@@ -114,7 +147,8 @@
       "description": "Optional SheetDescription."
     },
     "content": {
-      "description": "The body: fields, details, a list. It scrolls with the panel."
+      "description": "The body: fields, details, a list. It scrolls with the panel.",
+      "required": true
     },
     "footer": {
       "description": "SheetFooter with the actions."
@@ -170,6 +204,12 @@
       "hitArea": {
         "min-height": "size-target-min",
         "min-width": "size-target-min"
+      },
+      "handle": {
+        "background-color": "color-border-strong",
+        "border-radius": "radius-full",
+        "width": "size-element-xl",
+        "height": { "expr": "spacing-xs" }
       }
     },
     "variants": {
@@ -378,5 +418,119 @@
       "description": "Short choices on a phone, with the main action one tap away.",
       "code": "<Sheet>\n  <SheetTrigger asChild>\n    <Button variant=\"secondary\">Sort</Button>\n  </SheetTrigger>\n  <SheetContent side=\"bottom\" size=\"sm\">\n    <SheetHeader>\n      <SheetTitle>Sort projects</SheetTitle>\n    </SheetHeader>\n    <RadioGroup aria-label=\"Sort projects\" defaultValue=\"recent\">\n      <RadioGroupItem value=\"recent\" label=\"Recently edited\" />\n      <RadioGroupItem value=\"name\" label=\"Name\" />\n    </RadioGroup>\n  </SheetContent>\n</Sheet>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "content",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "part": "handleRow",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "justify": "center",
+          "when": "swipeToDismiss",
+          "children": [
+            {
+              "part": "handle",
+              "kind": "shape",
+              "shape": "rect"
+            }
+          ]
+        },
+        {
+          "part": "header",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "part": "title",
+              "kind": "text",
+              "slot": "title"
+            },
+            {
+              "part": "description",
+              "kind": "text",
+              "slot": "description",
+              "when": "description"
+            }
+          ]
+        },
+        {
+          "kind": "slot",
+          "slot": "content"
+        },
+        {
+          "part": "footer",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "justify": "end",
+          "when": "footer",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "footer"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "present": {
+      "layer": "sheet",
+      "prop": "open",
+      "default": "defaultOpen",
+      "event": "onOpenChange",
+      "dismissOnScrim": true,
+      "swipe": "swipeToDismiss"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "showCloseButton"
+      ],
+      "side": [
+        "top",
+        "right",
+        "left"
+      ],
+      "bindings": [
+        "ring-offset-color"
+      ],
+      "parts": [
+        "overlay",
+        "close",
+        "icon",
+        "hitArea"
+      ],
+      "states": [
+        "hover",
+        "pressed",
+        "focus-visible"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Sort projects",
+        "swift": "WerewolfSheet(isPresented: $open, title: \"Sort projects\", size: .sm) { Text(\"Recently edited\") }",
+        "kotlin": "WerewolfSheet(open = open, onOpenChange = { open = it }, title = \"Sort projects\", size = WerewolfSheetSize.Sm) { WerewolfText(\"Recently edited\") }"
+      },
+      {
+        "title": "Edit details",
+        "swift": "WerewolfSheet(isPresented: $open, title: \"Edit project\", description: AnyView(Text(\"Changes are visible to everyone on your team.\")), footer: AnyView(WerewolfButton(action: { open = false }) { Text(\"Save\") })) { WerewolfInput(value: name, onValueChange: { name = $0 }) }",
+        "kotlin": "WerewolfSheet(open = open, onOpenChange = { open = it }, title = \"Edit project\", description = { WerewolfText(\"Changes are visible to everyone on your team.\") }, footer = { WerewolfButton(onClick = { open = false }) { WerewolfText(\"Save\") } }) { WerewolfInput(value = name, onValueChange = { name = it }) }"
+      }
+    ]
+  }
 }

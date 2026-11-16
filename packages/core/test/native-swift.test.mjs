@@ -10,6 +10,7 @@ import { renderTokens } from '@werewolf-ui/tokens/write';
 import { readSeed } from '@werewolf-ui/tokens/build';
 import { resolveSpec } from '../src/native/resolve.mjs';
 import { emitSwift } from '../src/native/swift/emit.mjs';
+import { runtimeOwned } from '../src/native/mapping/behaviors.mjs';
 import { evaluate, propertyBlocks } from './helpers/native-source.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../data/manifest.json', import.meta.url), 'utf8'));
@@ -122,7 +123,7 @@ for (const [name, spec, typeName] of FIXTURES) {
     const ir = irFor(spec);
     for (const combination of ir.combinations) {
       for (const binding of combination.bindings) {
-        if (binding.part === 'hitArea' || !binding.token) continue;
+        if (binding.part === 'hitArea' || !binding.token || runtimeOwned(ir, binding, 'swift')) continue;
         const reference = `t.${binding.token.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase())}`;
         assert.ok(content.includes(reference), `${name}: ${reference} (${binding.part}.${binding.property})`);
       }
