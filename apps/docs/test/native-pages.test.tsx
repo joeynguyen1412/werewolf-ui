@@ -282,6 +282,19 @@ describe("platform support section", () => {
     }
   })
 
+  test("a native ButtonGroup lists attached, size and variant as deferred and the separator as not generated", () => {
+    const html = markup("button-group")
+    expect(html).toContain("Not generated: ButtonGroupSeparator.")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const key of ["attached", "size", "variant"]) expect(rowOf(key)).toContain("|Yes|Deferred|Deferred|")
+    for (const key of ["orientation", "fullWidth"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+  })
+
   test("the selected platform's column is highlighted", async () => {
     const root = document.createElement("div")
     document.body.appendChild(root)

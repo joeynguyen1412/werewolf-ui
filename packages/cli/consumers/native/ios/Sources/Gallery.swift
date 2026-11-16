@@ -49,6 +49,7 @@ private struct GalleryPage: View {
             FieldGallery()
             CounterGallery()
             MetadataGallery()
+            ButtonGroupGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -696,6 +697,25 @@ private struct MetadataGallery: View {
             WerewolfMetadata(label: AnyView(Text("Status"))) { Text("Active") }
             WerewolfMetadata(label: AnyView(Text("Owner")), leadingIcon: AnyView(Image(systemName: "person"))) { Text("Mira Chen") }
             WerewolfMetadata(label: AnyView(Text("Created")), orientation: WerewolfMetadataOrientation.vertical) { Text("Oct 6, 2026") }
+        }
+    }
+}
+
+// werewolf:gallery=button-group
+private struct ButtonGroupGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("ButtonGroup")
+            WerewolfButtonGroup {
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: {}) { Text("Copy") }
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: {}) { Text("Paste") }
+            }
+            WerewolfButtonGroup(orientation: WerewolfButtonGroupOrientation.vertical) {
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: {}) { Text("Rename") }
+                WerewolfButton(variant: WerewolfButtonVariant.destructive, action: {}) { Text("Delete") }
+            }
         }
     }
 }

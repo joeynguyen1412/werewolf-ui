@@ -210,6 +210,7 @@ const PART_VARIANT: Record<string, string> = {
   connector: "",
   decrement: "",
   increment: "",
+  column: "",
   decrementIcon: "[&_svg]:",
   incrementIcon: "[&_svg]:",
   ellipsis: "",
