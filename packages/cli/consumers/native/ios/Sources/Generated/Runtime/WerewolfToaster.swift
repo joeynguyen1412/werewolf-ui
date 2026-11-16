@@ -2,7 +2,7 @@
 import SwiftUI
 import UIKit
 
-public enum WerewolfToastVariant {
+public enum WerewolfToastKind {
     case neutral, success, danger, warning, info
 }
 
@@ -10,7 +10,7 @@ public struct WerewolfToastItem: Identifiable {
     public let id: String
     public var title: String
     public var description: String?
-    public var variant: WerewolfToastVariant
+    public var variant: WerewolfToastKind
     public var actionLabel: String?
     public var action: (() -> Void)?
     public var dismissible: Bool
@@ -21,7 +21,7 @@ public struct WerewolfToastItem: Identifiable {
         id: String,
         title: String,
         description: String? = nil,
-        variant: WerewolfToastVariant = .neutral,
+        variant: WerewolfToastKind = .neutral,
         actionLabel: String? = nil,
         action: (() -> Void)? = nil,
         dismissible: Bool = true,
@@ -45,6 +45,8 @@ public final class WerewolfToaster: ObservableObject {
     @Published public private(set) var items: [WerewolfToastItem] = []
     public var maxVisible: Int
     public let defaultDuration: TimeInterval
+    // Set to draw each toast with the generated WerewolfToast surface instead of the built-in card.
+    public var surface: ((WerewolfToastItem, @escaping () -> Void) -> AnyView)?
     var exitDelay: TimeInterval = 0
 
     private var waiting: [WerewolfToastItem] = []
@@ -63,7 +65,7 @@ public final class WerewolfToaster: ObservableObject {
         id: String = UUID().uuidString,
         title: String,
         description: String? = nil,
-        variant: WerewolfToastVariant = .neutral,
+        variant: WerewolfToastKind = .neutral,
         actionLabel: String? = nil,
         action: (() -> Void)? = nil,
         dismissible: Bool = true,
@@ -170,7 +172,7 @@ struct WerewolfToastStack: View {
         let count = toaster.items.count
         ZStack(alignment: .bottom) {
             ForEach(Array(toaster.items.enumerated()), id: \.element.id) { index, item in
-                WerewolfToastCard(item: item, depth: count - 1 - index, touching: $touching) { toaster.dismiss(item.id) }
+                WerewolfToastCard(item: item, surface: toaster.surface, depth: count - 1 - index, touching: $touching) { toaster.dismiss(item.id) }
                     .zIndex(Double(index))
             }
         }
@@ -193,13 +195,22 @@ private struct WerewolfToastCard: View {
     @State private var appeared = false
     @State private var drag: CGFloat = 0
     let item: WerewolfToastItem
+    let surface: ((WerewolfToastItem, @escaping () -> Void) -> AnyView)?
     let depth: Int
     @Binding var touching: Bool
     let dismiss: () -> Void
 
     private var shown: Bool { appeared && !item.closing }
 
-    var body: some View {
+    @ViewBuilder private var card: some View {
+        if let surface {
+            surface(item, dismiss)
+        } else {
+            builtIn
+        }
+    }
+
+    private var builtIn: some View {
         HStack(alignment: .top, spacing: theme.spacingSm) {
             VStack(alignment: .leading, spacing: theme.spacingXs) {
                 Text(item.title)
@@ -222,15 +233,20 @@ private struct WerewolfToastCard: View {
             }
             Spacer(minLength: 0)
             if item.dismissible {
-                Button(action: dismiss) { icons.clear.foregroundStyle(theme.colorIconSecondary) }
+                Button(action: dismiss) { icons.x.foregroundStyle(theme.colorIconSecondary) }
                     .accessibilityLabel("Dismiss")
                     .werewolfHitArea()
             }
         }
         .padding(theme.spacingLg)
-        .frame(maxWidth: theme.sizePanelMd, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(RoundedRectangle(cornerRadius: theme.radiusContainer).fill(theme.colorBackgroundRaised))
         .overlay(RoundedRectangle(cornerRadius: theme.radiusContainer).strokeBorder(theme.colorBorder, lineWidth: theme.borderWidth))
+    }
+
+    var body: some View {
+        card
+        .frame(maxWidth: theme.sizePanelMd)
         .padding(.horizontal, theme.spacingLg)
         .scaleEffect(1 - CGFloat(depth) * WerewolfToaster.stackScale)
         .offset(y: drag - CGFloat(depth) * theme.spacingSm)

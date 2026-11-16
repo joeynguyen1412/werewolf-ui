@@ -40,6 +40,9 @@ describe("legal pages", () => {
       "werewolf-account",
       "werewolf-pro-access",
       "Vercel Web Analytics",
+      "PostHog",
+      "HMAC-SHA256",
+      "Do Not Track",
       "Polar",
       "pro_email",
       "Resend",
@@ -50,7 +53,7 @@ describe("legal pages", () => {
       expect(text).toContain(fact)
     }
     const vietnamese = vi.legal.privacy.map((section) => section.body).join("\n")
-    for (const fact of ["werewolf-lang", "werewolf-docs-prefs", "werewolf-favorites", "werewolf-account", "Polar", "SHA-256", "pro_email"]) {
+    for (const fact of ["werewolf-lang", "werewolf-docs-prefs", "werewolf-favorites", "werewolf-account", "Polar", "SHA-256", "pro_email", "PostHog", "Do Not Track"]) {
       expect(vietnamese).toContain(fact)
     }
   })
@@ -67,7 +70,7 @@ describe("legal pages", () => {
         }}
       />,
     )
-    expect(out).toContain("Updated 10 November 2026")
+    expect(out).toContain("Updated 16 November 2026")
     expect(out.match(/<h2 /g)).toHaveLength(en.legal.terms.length)
     expect(out).toContain('href="https://example.com/LICENSE"')
     expect(out).toContain('href="/pro/pricing"')

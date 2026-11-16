@@ -43,7 +43,7 @@ export const vi: Dictionary = {
   legal: {
     termsTitle: "Điều khoản",
     privacyTitle: "Quyền riêng tư",
-    updated: "Cập nhật 10 tháng 11 năm 2026",
+    updated: "Cập nhật 16 tháng 11 năm 2026",
     pricing: "Giá",
     terms: [
       {
@@ -126,7 +126,7 @@ export const vi: Dictionary = {
       {
         id: "analytics",
         title: "Lượt xem trang",
-        body: "Lượt xem trang được đếm bằng Vercel Web Analytics. Site này không thêm tracker phân tích nào khác.",
+        body: "Lượt xem trang được đếm bằng Vercel Web Analytics. Phễu bán hàng được đếm bằng PostHog tại EU. PostHog được tải mà không dùng cookie: không ghi cookie hay localStorage, và trình duyệt gửi Do Not Track thì không bị đếm. Các sự kiện là lượt xem trang, pro_cta_clicked, pricing_viewed, plan_selected, login_started, login_succeeded, checkout_started, thanks_viewed, pro_item_opened, pro_code_copied, order_paid, order_refunded, license_first_use và pro_item_installed_cli. Sau khi đăng nhập, tài khoản là HMAC-SHA256 của email đã viết thường. Email không được gửi đi. Không ghi lại phiên sử dụng.",
       },
       {
         id: "sign-in",

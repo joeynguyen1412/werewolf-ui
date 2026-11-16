@@ -38,7 +38,9 @@
     "description": "Optional second line: 14px secondary text.",
     "action": "ToastAction: one small secondary Button, such as Undo.",
     "close": "The Dismiss button: a 24px icon button with a Tabler X, 16px, secondary.",
-    "hitArea": "Transparent ::before on the Dismiss button, never smaller than size-target-min."
+    "hitArea": "Transparent ::before on the Dismiss button, never smaller than size-target-min.",
+    "content": "The text column beside the icon: title, description and action, gap-xs apart.",
+    "closeIcon": "The X inside the Dismiss button: 16px (size-icon-md), in the secondary icon color."
   },
   "props": {
     "variant": {
@@ -64,7 +66,10 @@
         "top-center"
       ],
       "default": "bottom-right",
-      "description": "Where the toast shows. Set on the Toaster for all its toasts, or on one toast() call. Corners swipe sideways to dismiss; the centers swipe toward their edge."
+      "description": "Where the toast shows. Set on the Toaster for all its toasts, or on one toast() call. Corners swipe sideways to dismiss; the centers swipe toward their edge.",
+      "platforms": [
+        "web"
+      ]
     },
     "title": {
       "type": "node",
@@ -78,7 +83,10 @@
     "duration": {
       "type": "number",
       "default": 4000,
-      "description": "How long it stays, in ms. Make it longer for a toast with an action or a long description."
+      "description": "How long it stays, in ms. Make it longer for a toast with an action or a long description.",
+      "platforms": [
+        "web"
+      ]
     },
     "action": {
       "type": "node",
@@ -91,11 +99,43 @@
     },
     "open": {
       "type": "boolean",
-      "description": "Set on Toast shown with state. Whether it is shown. Pair it with onOpenChange."
+      "description": "Set on Toast shown with state. Whether it is shown. Pair it with onOpenChange.",
+      "platforms": [
+        "web"
+      ]
     },
     "onOpenChange": {
       "type": "function",
-      "description": "Set on Toast shown with state. Called with false when the time is up, or on Dismiss, Escape or a swipe."
+      "description": "Set on Toast shown with state. Called with false when the time is up, or on Dismiss, Escape or a swipe.",
+      "platforms": [
+        "web"
+      ]
+    },
+    "icon": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only. The status icon beside the title. The toaster supplies the one for the variant; a free-standing surface passes its own, or none for the default variant."
+    },
+    "dismissLabel": {
+      "type": "string",
+      "default": "Dismiss",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only. The accessibility label of the Dismiss button. On the web it is labels.dismiss on the Toaster."
+    },
+    "onDismiss": {
+      "type": "function",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "params": [],
+      "description": "Native only. Called when the Dismiss button is pressed. The toaster closes the toast; a free-standing surface removes itself."
     }
   },
   "slots": {
@@ -149,6 +189,14 @@
       "hitArea": {
         "min-height": "size-target-min",
         "min-width": "size-target-min"
+      },
+      "closeIcon": {
+        "color": "color-icon-secondary",
+        "width": "size-icon-md",
+        "height": "size-icon-md"
+      },
+      "content": {
+        "gap": "spacing-xs"
       }
     },
     "variants": {
@@ -239,5 +287,109 @@
       "description": "Press the button several times. The toasts overlap, the newest in front; hover or focus the stack to spread it out. Only the 3 newest show at once.",
       "code": "<Button variant=\"secondary\" onClick={() => toast({ variant: \"success\", title: \"Changes saved\" })}>Show toast</Button>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "icon",
+          "when": "icon",
+          "accessibilityHidden": true
+        },
+        {
+          "part": "content",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "part": "title",
+              "kind": "text",
+              "slot": "title"
+            },
+            {
+              "part": "description",
+              "kind": "text",
+              "slot": "description",
+              "when": "description"
+            },
+            {
+              "part": "action",
+              "kind": "slot",
+              "slot": "action",
+              "when": "action"
+            }
+          ]
+        },
+        {
+          "kind": "spacer"
+        },
+        {
+          "part": "close",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "justify": "center",
+          "when": "dismissible",
+          "press": "onDismiss",
+          "label": "dismissLabel",
+          "children": [
+            {
+              "part": "closeIcon",
+              "kind": "icon",
+              "glyph": "x"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "position",
+        "duration",
+        "open",
+        "onOpenChange"
+      ],
+      "keyboard": [
+        "F8"
+      ],
+      "parts": [
+        "viewport"
+      ],
+      "bindings": [
+        "ring-offset-color"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Surface",
+        "description": "The surface alone. The toaster draws it above the safe area and the bottom bar.",
+        "swift": "WerewolfToast(title: AnyView(Text(\"Changes saved\")), variant: .success, onDismiss: {})",
+        "kotlin": "WerewolfToast(variant = WerewolfToastVariant.Success, onDismiss = {}) { Text(\"Changes saved\") }"
+      },
+      {
+        "title": "Shown through the toaster",
+        "description": "Call show from an event handler. The queue, timers, announcement and placement belong to the toaster.",
+        "swift": "@Environment(\\.werewolfToaster) private var toaster\n// ...\ntoaster.show(title: \"Changes saved\", variant: .success, duration: 4)",
+        "kotlin": "val toaster = LocalWerewolfToaster.current\n// ...\ntoaster.show(title = \"Changes saved\", variant = WerewolfToastKind.Success, durationMs = 4000)"
+      },
+      {
+        "title": "With an action",
+        "description": "One action. It also lives elsewhere in the app, since the toast closes on its own.",
+        "swift": "toaster.show(title: \"Project archived\", actionLabel: \"Undo\", action: undo)",
+        "kotlin": "toaster.show(title = \"Project archived\", actionLabel = \"Undo\", onAction = undo)"
+      }
+    ]
+  }
 }

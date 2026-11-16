@@ -1,6 +1,7 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { withoutPressStates } from '../mapping/press.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
@@ -70,7 +71,7 @@ export function emitKotlin(ir, { version } = {}) {
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
-  const model = buildModel(ir, warnings);
+  const model = buildModel(withoutPressStates(ir), warnings);
   for (const group of model.groups) typeImport(TYPES[group.property], use);
   const lines = [
     ...enumLines(model),
@@ -1453,6 +1454,33 @@ function behaviorButtonLines(behavior, node, model, use, animated) {
   return ['if (value.isNotEmpty() && enabled && !readOnly) {', ...body.map((line) => `${indent(1)}${line}`), '}'];
 }
 
+function pressLines(node, model, use, warnings, animated) {
+  const icon = (node.children ?? []).find((child) => child.kind === 'icon');
+  if (!icon || (node.children ?? []).length !== 1) {
+    warnings.add(`${node.part ?? 'press'} a pressed box holds exactly one icon`);
+    return [];
+  }
+  use('androidx.compose.foundation.clickable');
+  use('androidx.compose.foundation.layout.Box');
+  use('androidx.compose.ui.Alignment');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.semantics.Role');
+  use('androidx.compose.ui.semantics.contentDescription');
+  use('androidx.compose.ui.semantics.semantics');
+  use('dev.werewolfui.runtime.werewolfHitArea');
+  return [
+    'Box(',
+    `${indent(1)}modifier = Modifier`,
+    `${indent(2)}.werewolfHitArea()`,
+    `${indent(2)}.semantics { contentDescription = ${node.label} }`,
+    `${indent(2)}.clickable(role = Role.Button, onClick = ${node.press}),`,
+    `${indent(1)}contentAlignment = Alignment.Center,`,
+    ') {',
+    ...iconLines(icon, model, use, warnings, animated).map((line) => `${indent(1)}${line}`),
+    '}',
+  ];
+}
+
 function wrapChrome(part, model, use, animated, inner, node) {
   if (!part || part === 'root') return inner;
   const edges = node?.slot === 'leadingText' ? 'end' : node?.slot === 'trailingText' ? 'start' : null;
@@ -1479,6 +1507,11 @@ function childLines(node, model, use, warnings, animated, provided, leading) {
   if (model.step && (part === model.step.decrement || part === model.step.increment)) {
     const call = stepButtonLines(model, node, use);
     return ['if (!readOnly) {', ...call.map((line) => `${indent(1)}${line}`), '}'];
+  }
+  if (node.press) {
+    const pressed = pressLines(node, model, use, warnings, animated);
+    const test = node.when ? whenTest(node.when, model) : null;
+    return test ? [`if (${test}) {`, ...pressed.map((line) => `${indent(1)}${line}`), '}'] : pressed;
   }
   const action = behaviorButton(model, node);
   if (!action && !SUPPORTED_KINDS.has(node.kind)) {

@@ -1,3 +1,4 @@
+import { withoutPressStates } from '../src/native/mapping/press.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -102,7 +103,7 @@ for (const platform of PLATFORMS) {
       label: `fixture ${name}`,
       name,
       spec,
-      ir: resolveSpec(spec, options),
+      ir: withoutPressStates(resolveSpec(spec, options)),
     };
     try {
       const output = platform.emit(candidate.ir);
@@ -120,7 +121,7 @@ for (const platform of PLATFORMS) {
       label: `component ${name}`,
       name,
       spec,
-      ir: core.native.resolve({ name }),
+      ir: withoutPressStates(core.native.resolve({ name })),
     };
     try {
       const output = platform.emit(candidate.ir);
