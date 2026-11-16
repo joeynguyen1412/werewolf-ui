@@ -90,3 +90,16 @@ test('npm names are checked and capped, and an index keeps at most 500 entries',
   assert.equal(result.entries.length, 500);
   assert.equal(result.dropped, 100);
 });
+
+test('platforms are kept, validated by the schema and a bad list drops its entry', () => {
+  const withPlatforms = { ...screen, platforms: ['ios', 'android'] };
+  const { entries } = normalizeIndex(remoteIndex([withPlatforms]), { namespace: '@acme', ...source });
+  assert.deepEqual(entries[0].platforms, ['ios', 'android']);
+  assert.equal(validate(remoteIndex([withPlatforms])), true, JSON.stringify(validate.errors));
+  assert.equal(validate(remoteIndex([{ ...screen, platforms: ['desktop'] }])), false);
+  assert.equal(validate(remoteIndex([{ ...screen, platforms: [] }])), false);
+  assert.equal(normalizeIndex(remoteIndex([screen]), { namespace: '@acme', ...source }).entries[0].platforms, undefined);
+  for (const bad of [['desktop'], [], 'ios', ['ios', 'ios']]) {
+    assert.deepEqual(normalizeIndex(remoteIndex([{ ...screen, platforms: bad }]), { namespace: '@acme', ...source }), { namespace: '@acme', entries: [], dropped: 1 }, JSON.stringify(bad));
+  }
+});

@@ -9,7 +9,7 @@ import { writeCredentials } from '../src/credentials.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
 const TEMPLATE = 'https://registry.example/r/{name}.json';
-const NAMESPACE = '@werewolf-pro';
+const NAMESPACE = '@acme';
 
 const SWIFT = 'import SwiftUI\n\nstruct HomeScreen: View {\n    var body: some View { Text("home") }\n}\n';
 const KOTLIN = [
@@ -120,7 +120,7 @@ test('writes nothing without a valid Pro license', async t => {
     const result = await app.add([`${NAMESPACE}/home`], { fetch: registry({ key: 'other' }).fetch });
     assert.equal(result.exitCode, 1, JSON.stringify(result.result));
     assert.equal(result.result.diagnostics[0].code, 'WW_REGISTRY_AUTH');
-    assert.match(result.result.diagnostics[0].message, /npx werewolf-ui login @werewolf-pro/);
+    assert.match(result.result.diagnostics[0].message, /npx werewolf-ui login @acme/);
     assert.deepEqual(await app.snapshot(), before);
   }
 });

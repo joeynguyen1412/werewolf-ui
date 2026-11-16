@@ -13,6 +13,7 @@ const SHELLS = ['sidebar', 'topbar', 'focus', 'steps', 'marketing'];
 const LAYOUTS = ['split', 'state'];
 const APPLIES = ['attribute', 'wrapper', 'hook', 'component'];
 const ACCESS = ['key', 'open'];
+const PLATFORMS = ['web', 'ios', 'android'];
 export const REMOTE_KINDS = Object.freeze([...KINDS]);
 export const MAX_ENTRIES = 500;
 
@@ -73,10 +74,12 @@ function cleanEntry(raw, { namespace, registry, index }) {
   const npm = Array.isArray(raw.needs.npm) ? raw.needs.npm.filter(name => typeof name === 'string' && name.length <= 214 && NPM.test(name)).slice(0, 20) : [];
   const preview = Object.fromEntries(['image', 'video'].map(key => [key, cleanUrl(raw.preview?.[key])]).filter(([, url]) => url));
   const guide = cleanUrl(raw.guide);
+  if (raw.platforms !== undefined && (!Array.isArray(raw.platforms) || !raw.platforms.length || new Set(raw.platforms).size !== raw.platforms.length
+    || raw.platforms.some(platform => !PLATFORMS.includes(platform)))) return null;
   const avoidWhen = lines(raw.avoidWhen, 20);
   const entry = {
     name: `${namespace}/${raw.name}`, namespace, kind: raw.kind, title, summary, useWhen, ...(avoidWhen.length && { avoidWhen }),
-    item: raw.item, ...(Object.keys(preview).length && { preview }), usage, needs: { client: raw.needs.client, npm }, access: raw.access,
+    ...(raw.platforms && { platforms: [...raw.platforms] }), item: raw.item, ...(Object.keys(preview).length && { preview }), usage, needs: { client: raw.needs.client, npm }, access: raw.access,
     ...(guide && { guide }),
   };
   if (raw.kind === 'screen') {
@@ -117,6 +120,9 @@ export function normalizeIndex(data, { namespace, registry, index }) {
   return { namespace, entries, dropped };
 }
 
+/** Entries that install on a platform. An entry without `platforms` is web only. */
+export const entriesForPlatform = (entries, platform) => entries.filter(entry => (entry.platforms ?? ['web']).includes(platform));
+
 /** A short fingerprint of the remote set, so a cursor goes stale when the remote entries change. */
 export function remoteFingerprint(entries) {
   let hash = 0;
@@ -125,8 +131,8 @@ export function remoteFingerprint(entries) {
 }
 
 /** The compact record list_components returns for a remote entry. */
-export function remoteListRecord({ name, namespace, kind, title, summary, item, access, useWhen, source }) {
-  return { name, namespace, kind, title, summary, item, access, useWhen, source };
+export function remoteListRecord({ name, namespace, kind, title, summary, item, access, useWhen, platforms, source }) {
+  return { name, namespace, kind, title, summary, item, access, useWhen, ...(platforms && { platforms }), source };
 }
 
 /**
@@ -136,9 +142,9 @@ export function remoteListRecord({ name, namespace, kind, title, summary, item, 
 export function remoteSearchRecords(entries, { normalized, terms, kind }) {
   return entries.filter(entry => (kind === 'all' || kind === entry.kind)
     && terms.every(term => [entry.name, entry.title, entry.summary, ...entry.useWhen].join('\n').toLowerCase().includes(term)))
-    .map(({ name, namespace, kind: entryKind, title, summary, item, access, source }) => {
+    .map(({ name, namespace, kind: entryKind, title, summary, item, access, platforms, source }) => {
       const short = name.slice(namespace.length + 1);
-      return { kind: entryKind, name, namespace, title, description: summary, item, access, source,
+      return { kind: entryKind, name, namespace, title, description: summary, item, access, ...(platforms && { platforms }), source,
         score: short === normalized || name === normalized ? 3 : name.includes(normalized) ? 2 : 1 };
     });
 }
