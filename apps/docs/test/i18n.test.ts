@@ -160,6 +160,12 @@ describe("proxy", () => {
   const visit = (path: string, headers: Record<string, string>) =>
     proxy(new NextRequest(`http://localhost:3100${path}`, { headers }))
 
+  test("the ingest proxy keeps its path", () => {
+    const res = visit("/ingest/e", { "accept-language": "vi-VN" })
+    expect(res.headers.get("x-middleware-rewrite")).toBeNull()
+    expect(res.headers.get("location")).toBeNull()
+  })
+
   test("a first visit from Vietnam opens the Vietnamese home page", () => {
     const res = visit("/", { "x-vercel-ip-country": "VN", "accept-language": "en-US,en;q=0.9" })
     expect(res.status).toBe(307)

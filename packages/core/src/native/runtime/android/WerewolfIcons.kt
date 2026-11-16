@@ -106,6 +106,15 @@ object WerewolfIconDefaults {
             lineTo(12f, 19f)
         }
     }
+
+    val x: ImageVector by lazy {
+        glyph("WerewolfX") {
+            moveTo(6f, 6f)
+            lineTo(18f, 18f)
+            moveTo(18f, 6f)
+            lineTo(6f, 18f)
+        }
+    }
 }
 
 class WerewolfIcons(
@@ -117,6 +126,7 @@ class WerewolfIcons(
     val check: ImageVector = WerewolfIconDefaults.check,
     val minus: ImageVector = WerewolfIconDefaults.minus,
     val plus: ImageVector = WerewolfIconDefaults.plus,
+    val x: ImageVector = WerewolfIconDefaults.x,
 )
 
 val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons() }

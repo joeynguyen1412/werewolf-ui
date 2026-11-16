@@ -2,7 +2,7 @@ import { WerewolfError } from '../errors.mjs';
 import { parse } from './expr.mjs';
 import { states as stateTable } from './mapping/states.mjs';
 
-const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts', 'keyboard']);
+const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts', 'keyboard', 'states']);
 const NON_NODE_PARTS = new Set(['hitArea']);
 
 function fail(spec, rule, message, place) {
@@ -308,6 +308,9 @@ function checkDeferred({ spec, bindingProperties, deferred }) {
   }
   for (const name of Array.isArray(deferred.props) ? deferred.props : []) {
     if (!spec.props?.[name]) fail(spec, 'deferred-entry', `deferred prop ${name} is not a prop of this component.`, 'native.deferred.props');
+  }
+  for (const name of Array.isArray(deferred.states) ? deferred.states : []) {
+    if (!(spec.states ?? []).includes(name)) fail(spec, 'deferred-entry', `deferred state ${name} is not one of the states of this component.`, 'native.deferred.states');
   }
   for (const name of Array.isArray(deferred.bindings) ? deferred.bindings : []) {
     if (!bindingProperties[name]) fail(spec, 'deferred-entry', `unknown binding property ${name} in native.deferred.bindings.`, 'native.deferred.bindings');

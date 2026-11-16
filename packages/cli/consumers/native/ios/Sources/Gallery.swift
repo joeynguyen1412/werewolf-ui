@@ -51,6 +51,9 @@ private struct GalleryPage: View {
             MetadataGallery()
             ButtonGroupGallery()
             ListGallery()
+            SheetGallery()
+
+            ToastGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -751,6 +754,57 @@ private struct ListGallery: View {
                 WerewolfListItem(onSelectedChange: { on in if on { picked.insert("acme") } else { picked.remove("acme") } }, selected: picked.contains("acme")) { Text("Acme Inc") }
                 WerewolfListItem(onSelectedChange: { on in if on { picked.insert("globex") } else { picked.remove("globex") } }, selected: picked.contains("globex")) { Text("Globex") }
             }
+
+// werewolf:gallery=sheet
+private struct SheetGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var opened: WerewolfSheetSize?
+
+    private func binding(_ size: WerewolfSheetSize) -> Binding<Bool> {
+        Binding(get: { opened == size }, set: { if !$0 { opened = nil } })
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Sheet")
+            HStack(spacing: theme.spacingSm) {
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { opened = WerewolfSheetSize.sm }) { Text("Small") }
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { opened = WerewolfSheetSize.md }) { Text("Medium") }
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { opened = WerewolfSheetSize.lg }) { Text("Large") }
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { opened = WerewolfSheetSize.full }) { Text("Full") }
+            }
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.sm), title: "Sort projects", size: WerewolfSheetSize.sm, description: AnyView(Text("Choose how the list is ordered.")), footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Done") })) {
+                Text("Recently edited")
+            }
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.md), title: "Edit project", size: WerewolfSheetSize.md, description: AnyView(Text("Changes are visible to everyone on your team.")), footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Save") })) {
+                WerewolfInput(value: "Werewolf", onValueChange: { _ in })
+            }
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.lg), title: "Filters", size: WerewolfSheetSize.lg) {
+                Text("Status, owner and date")
+            }
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.full), title: "Details", size: WerewolfSheetSize.full, swipeToDismiss: false, footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Close") })) {
+                Text("The whole screen")
+            }
+
+// werewolf:gallery=toast
+private struct ToastGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    private let variants: [WerewolfToastVariant] = [
+        WerewolfToastVariant.`default`,
+        WerewolfToastVariant.success,
+        WerewolfToastVariant.danger,
+        WerewolfToastVariant.warning,
+        WerewolfToastVariant.info,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Toast")
+            ForEach(variants, id: \.self) { variant in
+                WerewolfToast(title: AnyView(Text("Changes saved")), variant: variant, onDismiss: {})
+            }
+            WerewolfToast(title: AnyView(Text("Project archived")), description: AnyView(Text("It moved to History.")), action: AnyView(Text("Undo")), onDismiss: {})
+            WerewolfToast(title: AnyView(Text("Link copied")), dismissible: false)
         }
     }
 }

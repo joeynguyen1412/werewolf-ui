@@ -389,7 +389,7 @@
         "justify": { "enum": ["start", "center", "end", "between"] },
         "slot": { "$ref": "#/$defs/propName" },
         "shape": { "enum": ["rect", "circle"] },
-        "glyph": { "enum": ["check", "minus", "plus", "chevron-end"] },
+        "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end"] },
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },
         "percent": { "type": "boolean" },
@@ -401,10 +401,13 @@
         "accessibilityHidden": { "type": "boolean" },
         "underline": { "type": "boolean" },
         "multiline": { "type": "boolean" },
+        "press": { "description": "On a box: the function prop that the box calls when it is pressed. The box is drawn as a plain button that wraps its children; label names the string prop that is the button's accessibility label.", "$ref": "#/$defs/propName" },
+        "label": { "description": "With press: the string prop that names the pressed box for assistive technology.", "$ref": "#/$defs/propName" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/structureNode" } }
       },
       "allOf": [
         { "if": { "properties": { "kind": { "const": "slot" } }, "required": ["kind"] }, "then": { "properties": { "slot": true }, "required": ["slot"] } },
+        { "if": { "properties": { "press": true }, "required": ["press"] }, "then": { "properties": { "kind": { "const": "box" }, "label": true }, "required": ["label"] } },
         { "if": { "properties": { "kind": { "const": "shape" } }, "required": ["kind"] }, "then": { "properties": { "shape": true }, "required": ["shape"] } },
         { "if": { "properties": { "kind": { "const": "icon" } }, "required": ["kind"] }, "then": { "properties": { "glyph": true }, "required": ["glyph"] } },
         { "if": { "properties": { "kind": { "const": "meter" } }, "required": ["kind"] }, "then": { "properties": { "form": true, "indicator": true }, "required": ["form", "indicator"] } }
