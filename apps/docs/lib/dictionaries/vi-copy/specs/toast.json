@@ -11,7 +11,10 @@
     "action": "Một ToastAction, chẳng hạn Hoàn tác. altText của nó nói còn làm việc đó ở đâu.",
     "dismissible": "Button Đóng thông báo. Giữ nó, để toast không bao giờ che nội dung người dùng cần.",
     "open": "Đặt trên Toast hiện bằng state. Có đang hiện hay không. Đi cùng onOpenChange.",
-    "onOpenChange": "Đặt trên Toast hiện bằng state. Được gọi với false khi hết giờ, hoặc khi bấm Đóng thông báo, Escape hoặc vuốt."
+    "onOpenChange": "Đặt trên Toast hiện bằng state. Được gọi với false khi hết giờ, hoặc khi bấm Đóng thông báo, Escape hoặc vuốt.",
+    "icon": "Chỉ trên native. Icon trạng thái cạnh tiêu đề. Toaster cấp icon theo variant; surface đứng riêng tự truyền icon, hoặc bỏ trống cho variant default.",
+    "dismissLabel": "Chỉ trên native. Nhãn trợ năng của nút Đóng thông báo. Trên web là labels.dismiss của Toaster.",
+    "onDismiss": "Chỉ trên native. Được gọi khi nhấn nút Đóng thông báo. Toaster đóng toast; surface đứng riêng tự gỡ mình."
   },
   "slots": {
     "toaster": "Một Toaster, mount một lần ở root của app. position (mặc định bottom-right) chọn góc hoặc giữa mép; một lần gọi toast() có thể chọn chỗ khác, khi đó một chồng mới xuất hiện ở đó. stack (bật mặc định) cho các toast chồng lên nhau; maxVisible (mặc định 3) đặt số toast hiện cùng lúc. labels ({ region, dismiss }) đặt chữ trình đọc màn hình đọc theo ngôn ngữ của trang; mặc định là Notifications và Dismiss."
@@ -24,7 +27,9 @@
     "description": "Dòng thứ hai tùy chọn: chữ secondary 14px.",
     "action": "ToastAction: một Button secondary nhỏ, chẳng hạn Hoàn tác.",
     "close": "Button Đóng thông báo: icon button 24px với Tabler X, 16px, secondary.",
-    "hitArea": "::before trong suốt trên button Đóng thông báo, không bao giờ nhỏ hơn size-target-min."
+    "hitArea": "::before trong suốt trên button Đóng thông báo, không bao giờ nhỏ hơn size-target-min.",
+    "content": "Cột chữ cạnh icon: tiêu đề, mô tả và hành động, cách nhau gap-xs.",
+    "closeIcon": "Dấu X trong nút Đóng thông báo: 16px (size-icon-md), màu icon phụ."
   },
   "guidelines": {
     "do": [

@@ -74,6 +74,8 @@ import dev.werewolfui.WerewolfTabsTrigger
 import dev.werewolfui.WerewolfTabsVariant
 import dev.werewolfui.WerewolfTextarea
 import dev.werewolfui.WerewolfTextareaSize
+import dev.werewolfui.WerewolfToast
+import dev.werewolfui.WerewolfToastVariant
 import dev.werewolfui.WerewolfToggle
 import dev.werewolfui.WerewolfToggleGroup
 import dev.werewolfui.WerewolfToggleGroupItem
@@ -133,6 +135,7 @@ private fun GalleryPage(title: String) {
         CounterGallery()
         MetadataGallery()
         ButtonGroupGallery()
+        ToastGallery()
     }
 }
 
@@ -718,5 +721,19 @@ private fun ButtonGroupGallery() {
             WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Rename") }
             WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Destructive) { WerewolfText("Delete") }
         }
+    }
+}
+
+// werewolf:gallery=toast
+@Composable
+private fun ToastGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Toast")
+        for (variant in listOf(WerewolfToastVariant.Default, WerewolfToastVariant.Success, WerewolfToastVariant.Danger, WerewolfToastVariant.Warning, WerewolfToastVariant.Info)) {
+            WerewolfToast(variant = variant, onDismiss = {}) { WerewolfText("Changes saved") }
+        }
+        WerewolfToast(description = { WerewolfText("It moved to History.") }, action = { WerewolfText("Undo") }, onDismiss = {}) { WerewolfText("Project archived") }
+        WerewolfToast(dismissible = false) { WerewolfText("Link copied") }
     }
 }
