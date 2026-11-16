@@ -269,6 +269,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
 
     var body: some View {
         content
+            .background(theme.colorBackgroundSurface)
             .offset(x: (live ?? resting) * direction)
             .transaction { transaction in
                 if live != nil { transaction.animation = nil }

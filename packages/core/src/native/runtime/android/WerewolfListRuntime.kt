@@ -146,6 +146,8 @@ class WerewolfListRegistry {
 
 val LocalWerewolfListRegistry = staticCompositionLocalOf { WerewolfListRegistry() }
 
+val LocalWerewolfLineLimit = compositionLocalOf { Int.MAX_VALUE }
+
 val LocalWerewolfRowPress = staticCompositionLocalOf<(() -> Unit) -> Unit> { { perform -> perform() } }
 
 @Composable
@@ -313,6 +315,7 @@ fun Modifier.werewolfSwipeActions(
     return this
         .onGloballyPositioned { rootX = it.positionInRoot().x }
         .offset { IntOffset((((state.live ?: state.offset.value)) * direction).roundToInt(), 0) }
+        .background(theme.colorBackgroundSurface)
         .draggable(
             state = dragState,
             orientation = Orientation.Horizontal,

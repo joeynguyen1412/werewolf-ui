@@ -46,57 +46,71 @@
       "part": "root",
       "kind": "box",
       "axis": "vertical",
+      "align": "start",
       "children": [
         {
           "kind": "slot",
-          "slot": "items"
+          "slot": "content"
         }
       ]
     },
     "item": {
-      "part": "listItem",
+      "part": "listRow",
       "kind": "box",
-      "axis": "horizontal",
-      "align": "center",
+      "axis": "vertical",
+      "align": "stretch",
       "children": [
         {
-          "part": "leading",
-          "kind": "slot",
-          "slot": "leading",
-          "when": "leading"
+          "part": "separator",
+          "kind": "divider",
+          "when": "variant=grouped"
         },
         {
+          "part": "listItem",
           "kind": "box",
-          "axis": "vertical",
-          "align": "start",
+          "axis": "horizontal",
+          "align": "center",
           "children": [
             {
-              "part": "title",
-              "kind": "text",
-              "slot": "title"
+              "part": "leading",
+              "kind": "slot",
+              "slot": "leading",
+              "when": "leading"
             },
             {
-              "part": "supporting",
-              "kind": "text",
-              "slot": "supporting",
-              "when": "supporting"
+              "kind": "box",
+              "axis": "vertical",
+              "align": "start",
+              "children": [
+                {
+                  "part": "title",
+                  "kind": "text",
+                  "slot": "title"
+                },
+                {
+                  "part": "supporting",
+                  "kind": "text",
+                  "slot": "supporting",
+                  "when": "supporting"
+                }
+              ]
+            },
+            {
+              "kind": "spacer"
+            },
+            {
+              "part": "trailing",
+              "kind": "slot",
+              "slot": "trailing",
+              "when": "trailing"
+            },
+            {
+              "part": "chevron",
+              "kind": "icon",
+              "glyph": "chevron-end",
+              "when": "chevron"
             }
           ]
-        },
-        {
-          "kind": "spacer"
-        },
-        {
-          "part": "trailing",
-          "kind": "slot",
-          "slot": "trailing",
-          "when": "trailing"
-        },
-        {
-          "part": "chevron",
-          "kind": "icon",
-          "glyph": "chevron-end",
-          "when": "chevron"
         }
       ]
     }
@@ -140,6 +154,9 @@
     },
     "href": {
       "type": "string",
+      "platforms": [
+        "web"
+      ],
       "description": "On ListItem. With it the row is a link."
     },
     "onPress": {
@@ -155,7 +172,13 @@
     "onSelectedChange": {
       "type": "function",
       "tsType": "(selected: boolean) => void",
-      "description": "On ListItem. Called with the next value when the row is pressed in selection mode."
+      "description": "On ListItem. Called with the next value when the row is pressed in selection mode.",
+      "params": [
+        {
+          "name": "selected",
+          "type": "boolean"
+        }
+      ]
     },
     "disabled": {
       "type": "boolean",
@@ -187,7 +210,7 @@
     }
   },
   "slots": {
-    "items": {
+    "content": {
       "description": "The ListItem rows of the list. On native the app supplies them as the content closure.",
       "required": true
     },
@@ -234,15 +257,18 @@
         "color": "color-icon-secondary"
       },
       "title": {
+        "font-family": "font-family-sans",
         "font-size": "font-size-sm",
         "font-weight": "font-weight-medium",
         "color": "color-text-primary"
       },
       "supporting": {
+        "font-family": "font-family-sans",
         "font-size": "font-size-xs",
         "color": "color-text-secondary"
       },
       "trailing": {
+        "font-family": "font-family-sans",
         "font-size": "font-size-sm",
         "color": "color-text-secondary",
         "gap": "spacing-sm"
@@ -261,6 +287,10 @@
             "border-color": "color-border",
             "border-width": "border-width",
             "border-radius": "radius-container"
+          },
+          "separator": {
+            "border-color": "color-border",
+            "border-top-width": "border-width"
           }
         },
         "cards": {
@@ -355,5 +385,44 @@
       "description": "Every row is a checkbox named by its title. Hold selected in your state and update it from onSelectedChange.",
       "code": "<List selectionMode label=\"Customers\" className=\"w-full max-w-sm\">\n  <ListItem title=\"Acme Inc\" selected />\n  <ListItem title=\"Globex\" />\n</List>"
     }
-  ]
+  ],
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "checkbox"
+    ],
+    "deferred": {
+      "props": [
+        "href"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Grouped",
+        "description": "One Card box with a divider between rows, for settings.",
+        "swift": "WerewolfList(label: \"Account\") {\n    WerewolfListItem(action: { open(.profile) }, chevron: true, supporting: AnyView(Text(\"Name, photo and email\"))) { Text(\"Profile\") }\n    WerewolfListItem(action: { open(.billing) }, chevron: true, supporting: AnyView(Text(\"Plan and invoices\"))) { Text(\"Billing\") }\n    WerewolfListItem(trailing: AnyView(Text(\"English\"))) { Text(\"Language\") }\n}",
+        "kotlin": "WerewolfList(label = \"Account\") {\n    WerewolfListItem(title = { Text(\"Profile\") }, onClick = { open(Screen.Profile) }, chevron = true, supporting = { Text(\"Name, photo and email\") })\n    WerewolfListItem(title = { Text(\"Billing\") }, onClick = { open(Screen.Billing) }, chevron = true, supporting = { Text(\"Plan and invoices\") })\n    WerewolfListItem(title = { Text(\"Language\") }, trailing = { Text(\"English\") })\n}"
+      },
+      {
+        "title": "Cards with swipe actions",
+        "description": "One box per row, the form a Table takes on a phone. Pair swipe actions with a More button or a detail screen so swipe is never the only way.",
+        "swift": "WerewolfList(label: \"Customers\", variant: .cards) {\n    ForEach(customers) { customer in\n        WerewolfListItem(\n            action: { open(customer) },\n            chevron: true,\n            supporting: AnyView(Text(\"\\(customer.plan), \\(customer.mrr) MRR\")),\n            trailing: AnyView(WerewolfBadge(variant: .success) { Text(\"Active\") }),\n            trailingActions: [WerewolfListAction(label: \"Delete\", tone: .danger, action: { delete(customer) }, icon: { Image(systemName: \"trash\") })]\n        ) { Text(customer.name) }\n    }\n}",
+        "kotlin": "WerewolfList(label = \"Customers\", variant = WerewolfListVariant.Cards) {\n    customers.forEach { customer ->\n        WerewolfListItem(\n            title = { Text(customer.name) },\n            onClick = { open(customer) },\n            chevron = true,\n            supporting = { Text(\"${customer.plan}, ${customer.mrr} MRR\") },\n            trailing = { WerewolfBadge(variant = WerewolfBadgeVariant.Success) { Text(\"Active\") } },\n            trailingActions = listOf(WerewolfListAction(label = \"Delete\", onClick = { delete(customer) }, tone = WerewolfListActionTone.Danger) { Icon(Icons.Delete, contentDescription = null) }),\n        )\n    }\n}"
+      },
+      {
+        "title": "Selection mode",
+        "description": "Every row is a checkbox named by its title. The screen owns the set of selected ids.",
+        "swift": "WerewolfList(label: \"Customers\", selectionMode: true) {\n    ForEach(customers) { customer in\n        WerewolfListItem(\n            onSelectedChange: { on in if on { picked.insert(customer.id) } else { picked.remove(customer.id) } },\n            selected: picked.contains(customer.id)\n        ) { Text(customer.name) }\n    }\n}",
+        "kotlin": "WerewolfList(label = \"Customers\", selectionMode = true) {\n    customers.forEach { customer ->\n        WerewolfListItem(\n            title = { Text(customer.name) },\n            selected = customer.id in picked,\n            onSelectedChange = { on -> picked = if (on) picked + customer.id else picked - customer.id },\n        )\n    }\n}"
+      },
+      {
+        "title": "Truncation on Compose",
+        "description": "A Compose row cannot cut your Text for you. Pass the row's line limit to it so a name is cut with an ellipsis at normal sizes and wraps at large text.",
+        "kotlin": "WerewolfListItem(title = { Text(customer.name, maxLines = LocalWerewolfLineLimit.current, overflow = TextOverflow.Ellipsis) })"
+      }
+    ]
+  }
 }

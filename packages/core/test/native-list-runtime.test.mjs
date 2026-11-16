@@ -4,8 +4,8 @@ import fs from 'node:fs/promises';
 
 const root = new URL('../src/native/runtime/', import.meta.url);
 const read = (path) => fs.readFile(new URL(path, root), 'utf8').catch(() => '');
-const swift = await read('ios/WerewolfList.swift');
-const kotlin = await read('android/WerewolfList.kt');
+const swift = await read('ios/WerewolfListRuntime.swift');
+const kotlin = await read('android/WerewolfListRuntime.kt');
 const swiftModifiers = await read('ios/WerewolfModifiers.swift');
 const kotlinModifiers = await read('android/WerewolfModifiers.kt');
 
@@ -13,8 +13,8 @@ const HEADER = '// Werewolf native runtime. Hand-written, independent of the see
 const code = (text) => text.replace(/\/\/.*$/gm, '');
 
 test('the list runtime exists on both platforms with the runtime header', () => {
-  assert.ok(swift.startsWith(HEADER), 'ios/WerewolfList.swift');
-  assert.ok(kotlin.startsWith(HEADER), 'android/WerewolfList.kt');
+  assert.ok(swift.startsWith(HEADER), 'ios/WerewolfListRuntime.swift');
+  assert.ok(kotlin.startsWith(HEADER), 'android/WerewolfListRuntime.kt');
 });
 
 test('public names are present on both platforms', () => {

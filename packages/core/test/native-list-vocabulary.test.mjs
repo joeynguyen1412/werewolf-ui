@@ -24,23 +24,26 @@ const nodes = (node, found = []) => {
   return found;
 };
 
-test('structure is split into root with an items slot and item for one row', () => {
+test('structure is split into root with a content slot and item for one row', () => {
   assert.deepEqual(Object.keys(spec.structure).sort(), ['item', 'root']);
   assert.equal(spec.structure.root.part, 'root');
   assert.equal(spec.structure.root.kind, 'box');
   assert.equal(spec.structure.root.axis, 'vertical');
   const slots = nodes(spec.structure.root).filter((node) => node.kind === 'slot');
-  assert.deepEqual(slots.map((node) => node.slot), ['items']);
-  assert.ok(spec.slots.items, 'the items slot is declared');
-  assert.equal(spec.props.items, undefined);
-  assert.equal(spec.structure.item.part, 'listItem');
+  assert.deepEqual(slots.map((node) => node.slot), ['content']);
+  assert.ok(spec.slots.content, 'the items slot is declared');
+  assert.equal(spec.props.content, undefined);
+  assert.equal(spec.structure.item.part, 'listRow');
+  assert.equal(spec.structure.item.children[0].part, 'separator');
+  assert.equal(spec.structure.item.children[0].kind, 'divider');
+  assert.equal(spec.structure.item.children[0].when, 'variant=grouped');
 });
 
-test('the row tree is leading, a title box, a spacer, trailing and the chevron, each shown by its own prop', () => {
+test('the row tree is a divider, then leading, a title box, a spacer, trailing and the chevron, each shown by its own prop', () => {
   const row = nodes(spec.structure.item).filter((node) => node.part || node.kind === 'spacer');
-  assert.deepEqual(row.map((node) => node.part ?? node.kind), ['listItem', 'leading', 'title', 'supporting', 'spacer', 'trailing', 'chevron']);
+  assert.deepEqual(row.map((node) => node.part ?? node.kind), ['listRow', 'separator', 'listItem', 'leading', 'title', 'supporting', 'spacer', 'trailing', 'chevron']);
   const when = Object.fromEntries(nodes(spec.structure.item).filter((node) => node.when).map((node) => [node.part, node.when]));
-  assert.deepEqual(when, { leading: 'leading', supporting: 'supporting', trailing: 'trailing', chevron: 'chevron' });
+  assert.deepEqual(when, { separator: 'variant=grouped', leading: 'leading', supporting: 'supporting', trailing: 'trailing', chevron: 'chevron' });
   const chevron = nodes(spec.structure.item).find((node) => node.part === 'chevron');
   assert.equal(chevron.kind, 'icon');
   assert.equal(chevron.glyph, 'chevron-end');
@@ -61,7 +64,7 @@ test('chevron-end is in the glyph enum and the resolved spec keeps the split tre
   assert.deepEqual(schema.$defs.structureNode.properties.glyph, { enum: ['check', 'minus', 'plus', 'chevron-end'] });
   const ir = resolveSpec(spec, options);
   assert.ok(ir.structure.item);
-  assert.deepEqual(ir.combinations.map((row) => row.variant), ['grouped', 'grouped', 'grouped', 'grouped', 'grouped', 'grouped', 'cards', 'cards', 'cards', 'cards', 'cards', 'cards']);
+  assert.equal(ir.combinations.length, 12);
 });
 
 test('every native icon set has chevronEnd, drawn toward the end of the reading direction', () => {

@@ -50,6 +50,7 @@ private struct GalleryPage: View {
             CounterGallery()
             MetadataGallery()
             ButtonGroupGallery()
+            ListGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -715,6 +716,40 @@ private struct ButtonGroupGallery: View {
             WerewolfButtonGroup(orientation: WerewolfButtonGroupOrientation.vertical) {
                 WerewolfButton(variant: WerewolfButtonVariant.secondary, action: {}) { Text("Rename") }
                 WerewolfButton(variant: WerewolfButtonVariant.destructive, action: {}) { Text("Delete") }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=list
+private struct ListGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var picked = Set<String>()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("List")
+            WerewolfList(label: "Account", variant: WerewolfListVariant.grouped) {
+                WerewolfListItem(action: {}, chevron: true, supporting: AnyView(Text("Name, photo and email"))) { Text("Profile") }
+                WerewolfListItem(action: {}, chevron: true, supporting: AnyView(Text("Plan and invoices"))) { Text("Billing") }
+                WerewolfListItem(trailing: AnyView(Text("English"))) { Text("Language") }
+            }
+            WerewolfList(label: "Customers", variant: WerewolfListVariant.cards) {
+                WerewolfListItem(
+                    action: {},
+                    chevron: true,
+                    selected: true,
+                    supporting: AnyView(Text("Pro plan, $1,240 MRR")),
+                    trailing: AnyView(WerewolfBadge(variant: WerewolfBadgeVariant.success) { Text("Active") }),
+                    trailingActions: [WerewolfListAction(label: "Delete", tone: WerewolfListActionTone.danger, action: {}, icon: { Image(systemName: "trash") })]
+                ) { Text("Acme Inc") }
+                WerewolfListItem(action: {}, supporting: AnyView(Text("Team plan, $890 MRR"))) { Text("Globex") }
+                WerewolfListItem(supporting: AnyView(Text("Off"))) { Text("Disabled row") }
+                    .disabled(true)
+            }
+            WerewolfList(label: "Pick customers", selectionMode: true) {
+                WerewolfListItem(onSelectedChange: { on in if on { picked.insert("acme") } else { picked.remove("acme") } }, selected: picked.contains("acme")) { Text("Acme Inc") }
+                WerewolfListItem(onSelectedChange: { on in if on { picked.insert("globex") } else { picked.remove("globex") } }, selected: picked.contains("globex")) { Text("Globex") }
             }
         }
     }

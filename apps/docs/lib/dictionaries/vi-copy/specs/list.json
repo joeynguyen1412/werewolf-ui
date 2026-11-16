@@ -20,6 +20,7 @@
     "trailingActions": "Chỉ native, trên ListItem: các hành động hiện ra khi vuốt về phía đầu, như Xóa với tone danger. Không hiển thị trên web."
   },
   "slots": {
+    "content": "Các hàng ListItem của danh sách. Trên native, ứng dụng đưa chúng vào qua closure nội dung.",
     "leading": "Dấu tùy chọn ở đầu hàng.",
     "title": "Chữ chính của hàng.",
     "supporting": "Dòng thứ hai tùy chọn.",

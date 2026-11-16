@@ -4,7 +4,7 @@ import { behaviorWarnings, clearOf, presentOf, pulseOf, revealOf, toggleOf, with
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
-import { selectOf, splitSelect } from '../mapping/select.mjs';
+import { itemsOf, selectOf, splitItems, splitSelect } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
 
 const TYPES = {
@@ -65,6 +65,7 @@ const ANY_TOKEN = new Proxy({}, {
 export function emitKotlin(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
   if (selectOf(ir)) return emitSelect(ir, version);
+  if (itemsOf(ir)) return emitItems(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   const warnings = new Set();
   const imports = new Set();
@@ -119,6 +120,95 @@ function emitSelect(source, version) {
     }),
     warnings: [...warnings].sort(),
   };
+}
+
+function emitItems(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const { group, item } = splitItems(source);
+  const groupModel = buildModel(group, warnings);
+  const itemModel = buildModel(item, warnings);
+  for (const model of [groupModel, itemModel]) {
+    for (const entry of model.groups) typeImport(TYPES[entry.property], use);
+  }
+  const lines = [
+    ...enumLines(groupModel),
+    '',
+    ...itemsContextLines(groupModel, use),
+    '',
+    ...itemsGroupLines(groupModel, use, warnings),
+    '',
+    ...itemsItemLines(itemModel, use, warnings),
+  ];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${groupModel.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function itemsContextLines(model, use) {
+  use('androidx.compose.runtime.staticCompositionLocalOf');
+  const name = `${model.typeName}Inherited`;
+  const inherited = model.ir.itemsInherited ?? [];
+  const defaults = inherited.map((prop) => {
+    const definition = model.ir.props[prop];
+    return `${enumTypeName(model, prop)}.${kotlinEnumCase(String(definition.default ?? definition.values[0]))}`;
+  });
+  return [
+    `internal class ${name}(`,
+    ...inherited.map((prop) => `${indent(1)}val ${prop}: ${enumTypeName(model, prop)},`),
+    ')',
+    '',
+    `internal val ${itemsLocal(model)} = staticCompositionLocalOf { ${name}(${defaults.join(', ')}) }`,
+  ];
+}
+
+function itemsGroupLines(model, use, warnings) {
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.foundation.layout.ColumnScope');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  const type = enumTypeName(model, 'variant');
+  const fallback = model.ir.props.variant.default ?? model.ir.props.variant.values[0];
+  const params = [
+    'label: String,',
+    'modifier: Modifier = Modifier,',
+    `variant: ${type} = ${type}.${kotlinEnumCase(String(fallback))},`,
+    'selectionMode: Boolean = false,',
+    'content: @Composable ColumnScope.() -> Unit,',
+  ];
+  return composable(model, params, functionBody(model, use, warnings));
+}
+
+function itemsItemLines(model, use, warnings) {
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.ui.Modifier');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  use('dev.werewolfui.runtime.WerewolfListAction');
+  const slot = '@Composable () -> Unit';
+  const params = [
+    `title: ${slot},`,
+    'modifier: Modifier = Modifier,',
+    'onClick: (() -> Unit)? = null,',
+    'selected: Boolean = false,',
+    'onSelectedChange: ((Boolean) -> Unit)? = null,',
+    'enabled: Boolean = true,',
+    'chevron: Boolean = false,',
+    'leadingActions: List<WerewolfListAction> = emptyList(),',
+    'trailingActions: List<WerewolfListAction> = emptyList(),',
+    `leading: (${slot})? = null,`,
+    `supporting: (${slot})? = null,`,
+    `trailing: (${slot})? = null,`,
+  ];
+  return composable(model, params, functionBody(model, use, warnings));
 }
 
 function emitStep(source, version) {
@@ -552,6 +642,7 @@ function iconOnlyWrapper(model, params) {
 
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
+  if (model.ir.itemsRole === 'item') lines.push(...itemsEarlyLines(model, use));
   if (model.step) lines.push(...stepPreludeLines(model, model.step));
   if (model.progress) {
     const { value: valueName, max: maxName } = model.progress;
@@ -576,7 +667,7 @@ function functionBody(model, use, warnings) {
     hover: model.tracked.has('hover'),
     focus: model.tracked.has('focus-visible'),
   };
-  const rootPart = model.ir.stepRole === 'button' ? nodePart(model, model.ir.structure?.root) : 'root';
+  const rootPart = model.ir.stepRole === 'button' ? nodePart(model, model.ir.structure?.root) : model.ir.itemsRole === 'item' ? 'listItem' : 'root';
   const hasMotion = has(model, rootPart, 'transition-duration') && has(model, rootPart, 'transition-timing-function');
   const hasScale = model.groups.some((group) => group.property === 'scale' && model.emitted.has(group.part));
   if (hasMotion || hasScale || model.busy) {
@@ -588,6 +679,7 @@ function functionBody(model, use, warnings) {
     use('androidx.compose.foundation.interaction.MutableInteractionSource');
     lines.push('val interactionSource = remember { MutableInteractionSource() }');
   }
+  if (model.ir.itemsRole === 'item') lines.push(...itemsInteractionLines(model, use));
   if (declared.pressed) {
     use('androidx.compose.runtime.getValue');
     use('androidx.compose.foundation.interaction.collectIsPressedAsState');
@@ -684,20 +776,116 @@ function functionBody(model, use, warnings) {
     const pick = select.clearable ? `{ ${select.event}(if (it == ${select.prop}) "" else it) }` : select.event;
     provides.push(`${selectLocal(model)} provides ${model.typeName}Selection(${[select.prop, pick, 'enabled', ...(model.ir.selectInherited ?? [])].join(', ')})`);
   }
-  if (provides.length === 0) {
-    lines.push(...tree);
+  if (model.ir.itemsRole === 'group') {
+    provides.push(`${itemsLocal(model)} provides ${model.typeName}Inherited(variant)`);
+  }
+  if (model.ir.itemsRole === 'item') {
+    use('dev.werewolfui.runtime.LocalWerewolfLineLimit');
+    provides.push('LocalWerewolfLineLimit provides if (largeText) Int.MAX_VALUE else 1');
+  }
+  const wrapped = model.ir.itemsRole === 'item' ? itemsSwipeWrap(tree, use) : tree;
+  const inner = [];
+  if (provides.length === 0) inner.push(...wrapped);
+  else {
+    use('androidx.compose.runtime.CompositionLocalProvider');
+    if (provides.length === 1) inner.push(`CompositionLocalProvider(${provides[0]}) {`);
+    else {
+      inner.push('CompositionLocalProvider(');
+      for (const item of provides) inner.push(`${indent(1)}${item},`);
+      inner.push(') {');
+    }
+    for (const line of wrapped) inner.push(`${indent(1)}${line}`);
+    inner.push('}');
+  }
+  if (model.ir.itemsRole === 'group') {
+    use('dev.werewolfui.runtime.WerewolfListScope');
+    lines.push(`WerewolfListScope(cards = variant == ${enumTypeName(model, 'variant')}.Cards, selectionMode = selectionMode) {`);
+    for (const line of inner) lines.push(`${indent(1)}${line}`);
+    lines.push('}');
     return lines;
   }
-  use('androidx.compose.runtime.CompositionLocalProvider');
-  if (provides.length === 1) lines.push(`CompositionLocalProvider(${provides[0]}) {`);
-  else {
-    lines.push('CompositionLocalProvider(');
-    for (const item of provides) lines.push(`${indent(1)}${item},`);
-    lines.push(') {');
-  }
-  for (const line of tree) lines.push(`${indent(1)}${line}`);
-  lines.push('}');
+  lines.push(...inner);
   return lines;
+}
+
+function itemsLocal(model) {
+  return `Local${publicType(model.ir.itemsBase ?? model.ir.name)}Inherited`;
+}
+
+function itemsEarlyLines(model, use) {
+  use('dev.werewolfui.runtime.LocalWerewolfList');
+  use('dev.werewolfui.runtime.LocalWerewolfRowPress');
+  use('dev.werewolfui.runtime.rememberLargeText');
+  return [
+    `val inherited = ${itemsLocal(model)}.current`,
+    'val variant = inherited.variant',
+    'val list = LocalWerewolfList.current',
+    'val selectionMode = list.selectionMode',
+    'val rowPress = LocalWerewolfRowPress.current',
+    'val largeText = rememberLargeText()',
+  ];
+}
+
+function itemsInteractionLines(model, use) {
+  use('androidx.compose.foundation.clickable');
+  use('androidx.compose.foundation.selection.toggleable');
+  use('androidx.compose.foundation.layout.Arrangement');
+  use('androidx.compose.foundation.layout.Row');
+  use('androidx.compose.ui.Alignment');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.semantics.Role');
+  use('androidx.compose.ui.semantics.clearAndSetSemantics');
+  use('androidx.compose.ui.semantics.selected');
+  use('androidx.compose.ui.semantics.semantics');
+  return [
+    'val pressable = enabled && (selectionMode || onClick != null)',
+    'val rowInteraction: Modifier = if (selectionMode) {',
+    `${indent(1)}Modifier.toggleable(`,
+    `${indent(2)}value = selected,`,
+    `${indent(2)}interactionSource = interactionSource,`,
+    `${indent(2)}indication = null,`,
+    `${indent(2)}enabled = enabled,`,
+    `${indent(2)}role = Role.Checkbox,`,
+    `${indent(2)}onValueChange = { rowPress { onSelectedChange?.invoke(!selected) } },`,
+    `${indent(1)})`,
+    '} else if (onClick != null) {',
+    `${indent(1)}Modifier`,
+    `${indent(2)}.clickable(`,
+    `${indent(3)}interactionSource = interactionSource,`,
+    `${indent(3)}indication = null,`,
+    `${indent(3)}enabled = enabled,`,
+    `${indent(3)}role = Role.Button,`,
+    `${indent(3)}onClick = { rowPress(onClick) },`,
+    `${indent(2)})`,
+    `${indent(2)}.semantics { this.selected = selected }`,
+    '} else {',
+    `${indent(1)}Modifier.semantics(mergeDescendants = true) { this.selected = selected }`,
+    '}',
+    'val markedLeading: (@Composable () -> Unit)? = if (selectionMode) {',
+    `${indent(1)}{`,
+    `${indent(2)}Row(horizontalArrangement = Arrangement.spacedBy(t.spacingMd), verticalAlignment = Alignment.CenterVertically) {`,
+    `${indent(3)}WerewolfCheckbox(checked = selected, onCheckedChange = { }, modifier = Modifier.clearAndSetSemantics { })`,
+    `${indent(3)}leading?.invoke()`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    '} else {',
+    `${indent(1)}leading`,
+    '}',
+  ];
+}
+
+function itemsSwipeWrap(tree, use) {
+  use('dev.werewolfui.runtime.WerewolfSwipeRow');
+  const first = tree.findIndex((line) => /^\s*modifier = modifier/.test(line));
+  const next = tree.map((line, index) => (index === first ? line.replace('modifier = modifier', 'modifier = modifier.then(swipe)') : line));
+  return [
+    'WerewolfSwipeRow(',
+    `${indent(1)}leading = if (selectionMode) emptyList() else leadingActions,`,
+    `${indent(1)}trailing = if (selectionMode) emptyList() else trailingActions,`,
+    ') { swipe ->',
+    ...next.map((line) => `${indent(1)}${line}`),
+    '}',
+  ];
 }
 
 function rootTextStyleLines(model, use) {
@@ -1048,15 +1236,34 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       lines.push('}');
     }
     if (semantics.length === 1) use('androidx.compose.ui.semantics.semantics');
-    if (model.pressable || model.toggle || model.field || needs.pressed || needs.hover || needs.focus || a11y.role === 'button' || a11y.role === 'switch') {
+    if (model.ir.itemsRole === 'item') {
+      use('dev.werewolfui.runtime.werewolfHitArea');
+      use('androidx.compose.ui.Modifier');
+      add('then(if (pressable) Modifier.werewolfHitArea() else Modifier)');
+    } else if (model.pressable || model.toggle || model.field || needs.pressed || needs.hover || needs.focus || a11y.role === 'button' || a11y.role === 'switch') {
       use('dev.werewolfui.runtime.werewolfHitArea');
       add('werewolfHitArea()');
+    }
+    if (model.ir.itemsRole === 'group' && part === (nodePart(model, model.ir.structure?.root) ?? 'root')) {
+      use('dev.werewolfui.runtime.werewolfListClosesOnScroll');
+      use('androidx.compose.ui.semantics.CollectionInfo');
+      use('androidx.compose.ui.semantics.collectionInfo');
+      use('androidx.compose.ui.semantics.contentDescription');
+      use('androidx.compose.ui.semantics.semantics');
+      add('werewolfListClosesOnScroll()');
+      add('semantics {');
+      lines.push(`${indent(1)}collectionInfo = CollectionInfo(rowCount = -1, columnCount = 1)`);
+      lines.push(`${indent(1)}contentDescription = label`);
+      lines.push('}');
     }
     if (interactive && model.field) {
       use('androidx.compose.foundation.layout.fillMaxWidth');
       add('fillMaxWidth()');
     }
-    if (model.ir.selectRole === 'group') {
+    if (model.ir.itemsRole === 'item') {
+      use('dev.werewolfui.runtime.werewolfHitArea');
+      add('then(rowInteraction)');
+    } else if (model.ir.selectRole === 'group') {
       use('androidx.compose.foundation.selection.selectableGroup');
       add('selectableGroup()');
     }
@@ -1096,7 +1303,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       lines.push(`${indent(1)}role = Role.${role ?? 'Switch'},`);
       lines.push(`${indent(1)}onValueChange = ${model.toggle.event},`);
       lines.push(')');
-    } else if (model.pressable) {
+    } else if (model.pressable && model.ir.itemsRole !== 'item') {
       use('androidx.compose.foundation.clickable');
       const action = model.busy ? `{ if (!${model.busy}) onClick() }` : 'onClick';
       add('clickable(');
@@ -1106,13 +1313,14 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       lines.push(`${indent(1)}onClick = ${action},`);
       lines.push(')');
     }
+    const row = model.ir.itemsRole === 'item';
     if (needs.hover) {
       use('androidx.compose.foundation.hoverable');
-      add('hoverable(interactionSource = interactionSource)');
+      add(row ? 'then(if (pressable) Modifier.hoverable(interactionSource = interactionSource) else Modifier)' : 'hoverable(interactionSource = interactionSource)');
     }
     if (needs.focus && !model.field) {
       use('androidx.compose.foundation.focusable');
-      add('focusable(interactionSource = interactionSource)');
+      add(row ? 'then(if (pressable) Modifier.focusable(interactionSource = interactionSource) else Modifier)' : 'focusable(interactionSource = interactionSource)');
     }
   }
   const scale = model.groups.find((group) => group.part === part && group.property === 'scale');
@@ -1180,8 +1388,9 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   }
   if (has(model, part, 'border-width') && has(model, part, 'border-color')) {
     use('androidx.compose.foundation.border');
-    const width = paint(model, part, 'border-width', animated);
+    const width = paint(model, part, 'border-width', animated).replace('?: Color.Transparent', '?: 0.dp');
     const color = paint(model, part, 'border-color', animated);
+    if (width.includes('0.dp')) use('androidx.compose.ui.unit.dp');
     if (width.includes('Color.') || color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
     add(`border(${width}, ${color}, ${shape})`);
   }
@@ -1250,6 +1459,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     add('werewolfFocusRing(');
     lines.push(`${indent(1)}${value(part, 'outline-color')} != null,`);
     lines.push(`${indent(1)}${shape},`);
+    if (model.ir.itemsRole === 'item' && model.ir.props?.variant) {
+      const fallback = model.ir.props.variant.default ?? model.ir.props.variant.values[0];
+      lines.push(`${indent(1)}inside = variant == ${enumTypeName(model, 'variant')}.${kotlinEnumCase(String(fallback))},`);
+    }
     lines.push(')');
   }
   if (model.pulse?.part === part) {
@@ -1524,7 +1737,7 @@ function iconLines(node, model, use, warnings, animated) {
   if (String(color).includes('Color.')) use('androidx.compose.ui.graphics.Color');
   return [
     'Image(',
-    `${indent(1)}imageVector = LocalWerewolfIcons.current.${node.glyph},`,
+    `${indent(1)}imageVector = LocalWerewolfIcons.current.${camel(node.glyph)},`,
     `${indent(1)}contentDescription = null,`,
     `${indent(1)}colorFilter = ColorFilter.tint(${color}),`,
     `${indent(1)}modifier = Modifier.size(width = ${value(part, 'width')}, height = ${value(part, 'height')}),`,
@@ -1774,7 +1987,7 @@ function fallbackText(part, model, use, animated, fallback, hidden) {
 }
 
 function slotLines(node, model, use) {
-  const slot = node.slot;
+  const slot = model.ir.itemsRole === 'item' && node.slot === 'leading' ? 'markedLeading' : node.slot;
   const part = node.part ?? slot;
   const width = has(model, part, 'width');
   const height = has(model, part, 'height');
@@ -1841,7 +2054,9 @@ function dividerLines(node, model, use, warnings) {
     const nullable = treeHasNull(groupTree(model, group));
     if (direction === 'horizontal') {
       use('androidx.compose.foundation.layout.height');
-      chain.push(nullable ? `.then(if (${name} != null) Modifier.weight(1f).height(${name}) else Modifier)` : `.weight(1f).height(${name})`);
+      const across = model.ir.itemsRole ? 'fillMaxWidth()' : 'weight(1f)';
+      if (model.ir.itemsRole) use('androidx.compose.foundation.layout.fillMaxWidth');
+      chain.push(nullable ? `.then(if (${name} != null) Modifier.${across}.height(${name}) else Modifier)` : `.${across}.height(${name})`);
     } else {
       use('androidx.compose.foundation.layout.fillMaxHeight');
       use('androidx.compose.foundation.layout.width');
@@ -2082,7 +2297,7 @@ function whenTest(when, model) {
   const expected = match[2];
   const definition = model.ir.props?.[prop] ?? {};
   const mapped = kotlinProp(prop);
-  const parameter = mapped?.parameter ?? (typeof mapped === 'string' ? mapped : prop);
+  const parameter = model.ir.itemsRole === 'item' && prop === 'leading' ? 'markedLeading' : (mapped?.parameter ?? (typeof mapped === 'string' ? mapped : prop));
   if (expected === undefined) {
     if (definition.type === 'node') return `${parameter} != null`;
     if (definition.type === 'string') return `${parameter}.isNotEmpty()`;
@@ -2254,6 +2469,7 @@ function crossAlignment(align, horizontal) {
 
 function clipsContent(model, part) {
   const root = model.ir.structure?.root;
+  if (model.ir.itemsRole === 'group') return root?.kind === 'box' && has(model, part, 'border-radius') && has(model, part, 'background-color');
   if (model.step) return has(model, part, 'border-radius');
   return root?.kind === 'box' && root.axis === 'overlay' && (root.children ?? []).some((child) => child.kind === 'slot') && has(model, part, 'border-radius');
 }
@@ -2280,8 +2496,9 @@ function walkKinds(node, part, warnings) {
 
 function enumTypeName(model, prop) {
   if (prop === 'keyboard') return 'WerewolfKeyboard';
-  const inherited = model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(prop);
-  const owner = model.enumType ?? (inherited ? publicType(model.ir.selectBase) : model.typeName);
+  const inherited = (model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(prop))
+    || (model.ir.itemsRole === 'item' && (model.ir.itemsInherited ?? []).includes(prop));
+  const owner = model.enumType ?? (inherited ? publicType(model.ir.selectBase ?? model.ir.itemsBase) : model.typeName);
   return `${owner}${pascal(prop)}`;
 }
 

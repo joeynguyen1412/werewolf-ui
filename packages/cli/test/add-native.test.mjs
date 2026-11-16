@@ -172,3 +172,23 @@ test('help and the CLI reference describe native add', async () => {
   assert.match(docs, /[Dd]eferred/);
   assert.doesNotMatch(docs, /\u2014/);
 });
+
+test('add list --platform installs the Checkbox its selection mark needs', async t => {
+  for (const [platform, marker, folder, extension] of [['ios', 'Package.swift', 'Sources/Generated', 'swift'], ['android', null, 'src/main/kotlin/dev/werewolfui', 'kt']]) {
+    const app = await fixture(t);
+    if (platform === 'ios') await app.write(marker, 'let package = Package(name: "App")\n');
+    else {
+      await app.write('settings.gradle.kts', 'rootProject.name = "app"\n');
+      await app.write('build.gradle.kts', 'plugins { id("com.android.application") }\nandroid { namespace = "dev.example.app" }\n');
+      await app.write('src/main/AndroidManifest.xml', '<manifest package="dev.example.app" />\n');
+    }
+    assert.equal((await init(app, ['--platform', platform])).exitCode, 0);
+    const directory = JSON.parse(await app.read('werewolf.json')).native[platform].directory;
+    const result = await add(app, ['list', '--platform', platform]);
+    assert.equal(result.exitCode, 0, JSON.stringify(result.result));
+    assert.deepEqual(result.result.data.componentNames, ['list', 'checkbox']);
+    assert.ok((await app.read(`${directory}/WerewolfList.${extension}`)).length > 0, platform);
+    assert.ok((await app.read(`${directory}/WerewolfCheckbox.${extension}`)).length > 0, platform);
+    void folder;
+  }
+});
