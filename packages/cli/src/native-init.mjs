@@ -125,6 +125,13 @@ async function detectAndroidPackage(root, marker) {
   return (manifest && onePackage(declaredPackages(manifest), 'src/main/AndroidManifest.xml')) || TOKEN_ROOT;
 }
 
+const ANDROID_LAYERS_HINT = [
+  'Android layers (sheets, dialogs and toasts): add implementation("androidx.activity:activity-compose") to the module that holds the Werewolf runtime.',
+  'It is Apache-2.0 and only the layer runtime imports it, so the back button closes the open layer before the screen behind it.',
+  'Predictive back needs android:enableOnBackInvokedCallback="true" on the application element, which Werewolf never edits.',
+  'Layers and the keyboard need the app to draw edge to edge (enableEdgeToEdge) or use windowSoftInputMode="adjustResize".',
+].join(' ');
+
 function fontNotice(missing) {
   const names = missing.map(font => font === 'sans' ? 'Geist' : 'JetBrains Mono');
   const found = names.length === 1 ? `${names[0]} was not found` : 'Geist and JetBrains Mono were not found';
@@ -226,6 +233,7 @@ export async function planNativeInit({ cwd, core, platform, colorMode: colorMode
     managedLedger(ledger, generated),
   ];
   const hints = [colorModeHint(resolved)];
+  if (platform === 'android') hints.push(ANDROID_LAYERS_HINT);
   const fonts = await fontsPresent(root);
   const missing = ['sans', 'mono'].filter(font => !fonts[font]);
   if (missing.length) hints.push(fontNotice(missing));

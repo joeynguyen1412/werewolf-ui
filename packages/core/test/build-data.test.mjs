@@ -88,7 +88,8 @@ test('shared registry builder retains dependency names before publication and ch
 });
 
 const NATIVE_PILOTS = nativeNames();
-const NATIVE_RUNTIME = ['WerewolfFonts', 'WerewolfIcons', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme'];
+const NATIVE_RUNTIME = ['WerewolfFonts', 'WerewolfIcons', 'WerewolfLayers', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme', 'WerewolfToaster'];
+const ANDROID_ONLY_RUNTIME = ['WerewolfBackdropBlur'];
 const NATIVE_PLATFORMS = [
   ['ios', '.swift', emitSwift],
   ['android', '.kt', emitKotlin],
@@ -99,7 +100,8 @@ test('data build writes generated native pilots and runtime for ios and android'
   for (const [platform, extension, emit] of NATIVE_PLATFORMS) {
     const group = manifest.native[platform];
     const componentPaths = NATIVE_PILOTS.map(name => `${platform}/${publicType(name)}${extension}`);
-    const runtimePaths = NATIVE_RUNTIME.map(name => `${platform}/${name}${extension}`);
+    const runtimeNames = platform === 'android' ? [...NATIVE_RUNTIME, ...ANDROID_ONLY_RUNTIME].sort() : NATIVE_RUNTIME;
+    const runtimePaths = runtimeNames.map(name => `${platform}/${name}${extension}`);
     assert.deepEqual(group.components.map(file => file.path), componentPaths);
     assert.deepEqual(group.runtime.map(file => file.path), runtimePaths);
     for (const name of NATIVE_PILOTS) {

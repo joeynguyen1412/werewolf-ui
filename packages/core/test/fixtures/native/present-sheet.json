@@ -1,0 +1,106 @@
+{
+  "name": "present-sheet",
+  "props": {
+    "open": {
+      "type": "boolean",
+      "description": "Whether the sheet is shown."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the sheet starts shown."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "tsType": "(open: boolean) => void",
+      "params": [
+        {
+          "name": "open",
+          "type": "boolean"
+        }
+      ],
+      "description": "Called when the sheet asks to open or close."
+    },
+    "swipeToDismiss": {
+      "type": "boolean",
+      "default": true,
+      "description": "Whether a downward drag closes the sheet."
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md"
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "a11y": {
+    "role": "dialog"
+  },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "vertical",
+      "children": [
+        {
+          "part": "handle",
+          "kind": "shape",
+          "shape": "rect"
+        },
+        {
+          "part": "body",
+          "kind": "box",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "content"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "present": {
+      "layer": "sheet",
+      "prop": "open",
+      "default": "defaultOpen",
+      "event": "onOpenChange",
+      "dismissOnScrim": true,
+      "swipe": "swipeToDismiss"
+    }
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-raised",
+        "border-radius": "radius-page",
+        "padding": "spacing-xl",
+        "gap": "spacing-lg",
+        "box-shadow": "shadow-high"
+      },
+      "handle": {
+        "background-color": "color-border-strong",
+        "border-radius": "radius-full",
+        "width": "size-element-xl",
+        "height": "spacing-xs"
+      }
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "draft",
+      "android": "draft"
+    }
+  },
+  "slots": {
+    "content": {
+      "description": "The body of the sheet.",
+      "required": true
+    }
+  }
+}

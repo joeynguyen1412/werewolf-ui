@@ -60,7 +60,7 @@ test("binding properties cover every spec key, with a closed role and a native f
   expect(table.height).toEqual({ role: "size" });
   expect(table["min-height"]).toEqual({ role: "minSize" });
   expect(table["padding-inline"]).toEqual({ role: "inset" });
-  expect(table["margin-bottom"]).toEqual({ role: "margin", native: "skip" });
+  expect(table["margin-bottom"]).toEqual({ role: "margin" });
   expect(table.gap).toEqual({ role: "gap" });
   expect(table["offset-inline-start"]).toEqual({ role: "offset" });
   expect(table["font-size"]).toEqual({ role: "type" });
@@ -84,7 +84,6 @@ test("binding properties cover every spec key, with a closed role and a native f
   expect(flagged("skip")).toEqual([
     "animation-duration",
     "filter-blur",
-    "margin-bottom",
     "ring-offset-color",
     "row-gap",
     "scrollbar-color",

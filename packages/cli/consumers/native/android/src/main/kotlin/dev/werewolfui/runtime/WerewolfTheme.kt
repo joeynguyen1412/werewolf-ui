@@ -31,6 +31,7 @@ fun WerewolfTheme(
         LocalWerewolfFonts provides fonts,
         LocalWerewolfIcons provides icons,
         LocalWerewolfContentColor provides theme.colorTextPrimary,
-        content = content,
-    )
+    ) {
+        WerewolfLayerHost(content)
+    }
 }

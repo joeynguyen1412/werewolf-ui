@@ -20,6 +20,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkSelect(context);
   checkProgress(context);
   checkStep(context);
+  checkPresent(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
   checkEnumValues(context, groups);
   checkParts(context, groups);
@@ -74,6 +75,31 @@ function checkStep({ spec }) {
   const parts = structureParts(spec);
   for (const key of ['decrement', 'increment', 'display']) {
     if (!parts.has(step[key])) fail(spec, 'step', `behavior.step.${key} names ${step[key]}, which is not a part of structure.`, `behavior.step.${key}`);
+  }
+}
+
+const PRESENT_LAYERS = ['sheet', 'dialog'];
+
+function checkPresent({ spec }) {
+  const present = spec.behavior?.present;
+  if (!present) return;
+  if (!PRESENT_LAYERS.includes(present.layer)) {
+    fail(spec, 'present', `behavior.present.layer is ${present.layer}, which is not one of ${PRESENT_LAYERS.join(', ')}.`, 'behavior.present.layer');
+  }
+  for (const key of ['prop', 'default', 'swipe']) {
+    if (present[key] === undefined) continue;
+    if (spec.props?.[present[key]]?.type !== 'boolean') {
+      fail(spec, 'present', `behavior.present.${key} names ${present[key]}, which is not a boolean prop.`, `behavior.present.${key}`);
+    }
+  }
+  if (spec.props?.[present.event]?.type !== 'function') {
+    fail(spec, 'present', `behavior.present.event names ${present.event}, which is not a function prop.`, 'behavior.present.event');
+  }
+  if (present.dismissOnScrim !== undefined && typeof present.dismissOnScrim !== 'boolean') {
+    fail(spec, 'present', 'behavior.present.dismissOnScrim is not a boolean.', 'behavior.present.dismissOnScrim');
+  }
+  if (spec.props?.title && spec.props.title.type !== 'string') {
+    fail(spec, 'present', 'a presented surface names itself with title, so the title prop must be a string.', 'props.title');
   }
 }
 

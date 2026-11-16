@@ -29,7 +29,10 @@ export const roles = {
     swift: { modifier: 'padding', arguments: ['edges', 'length'] },
     kotlin: { modifier: 'padding', arguments: ['edges', 'length'] },
   },
-  margin: { native: 'skip' },
+  margin: {
+    swift: { modifier: 'padding', arguments: ['edges', 'length'] },
+    kotlin: { modifier: 'padding', arguments: ['edges', 'length'] },
+  },
   minSize: {
     swift: { modifier: 'frame', arguments: ['minHeight'] },
     kotlin: { modifier: 'heightIn', arguments: ['min'] },
