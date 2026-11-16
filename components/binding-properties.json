@@ -26,7 +26,7 @@
   "height": { "role": "size" },
   "inset-shadow": { "role": "elevation", "native": "deferred" },
   "line-height": { "role": "type" },
-  "margin-bottom": { "role": "margin", "native": "skip" },
+  "margin-bottom": { "role": "margin" },
   "min-height": { "role": "minSize" },
   "min-width": { "role": "minSize" },
   "offset-inline-start": { "role": "offset" },
