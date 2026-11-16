@@ -161,6 +161,19 @@
             "motion"
           ]
         },
+        "platforms": {
+          "description": "Platforms the entry installs on: npx werewolf-ui add <namespace>/<item> [--platform ios|android]. An entry without this field is web only.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "web",
+              "ios",
+              "android"
+            ]
+          }
+        },
         "title": {
           "type": "string",
           "minLength": 1,

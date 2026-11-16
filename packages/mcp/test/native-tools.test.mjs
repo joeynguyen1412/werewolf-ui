@@ -151,6 +151,31 @@ test('ios and android pages leave out remote registry entries', async () => {
   assert.deepEqual(web.items.map(item => item.name), ['@acme/glow']);
 });
 
+test('platform ios and android keep the remote entries whose platforms include them', async () => {
+  const native = {
+    name: 'native-home', kind: 'screen', title: 'Native home', summary: 'A home screen for a phone app.', useWhen: ['build a home screen for a phone app'],
+    item: 'native-home', usage: { api: 'HomeScreen()', example: 'HomeScreen()' }, needs: { client: false, npm: [] }, access: 'key',
+    recipe: { shell: 'focus', regions: [{ region: 'main', components: ['button'] }] }, platforms: ['ios', 'android'],
+  };
+  const both = { ...native, name: 'both-home', title: 'Both home', item: 'both-home', platforms: ['web', 'ios'] };
+  const web = { ...native, name: 'web-home', title: 'Web home', item: 'web-home', platforms: undefined };
+  const entries = normalizeIndex(remoteIndex([native, both, web]), { namespace: '@acme', ...source }).entries;
+  const remote = {
+    async load() { return { entries, warnings: [] }; },
+    async keyStatus() { return { keyAvailable: false, signIn: null }; },
+  };
+  const remoteHandlers = toolHandlers({ core, projectRoot: '/never-read', remote });
+  const names = async (tool, args) => ok(await remoteHandlers[tool]({ limit: 50, ...args }), tool).items.filter(item => item.namespace).map(item => item.name).sort();
+  assert.deepEqual(await names('list_components', { platform: 'ios', category: 'screen' }), ['@acme/both-home', '@acme/native-home']);
+  assert.deepEqual(await names('list_components', { platform: 'android', category: 'screen' }), ['@acme/native-home']);
+  assert.deepEqual(await names('list_components', { category: 'screen' }), ['@acme/both-home', '@acme/web-home']);
+  assert.deepEqual(await names('search', { query: 'home', platform: 'ios' }), ['@acme/both-home', '@acme/native-home']);
+  assert.deepEqual(await names('search', { query: 'home', platform: 'android' }), ['@acme/native-home']);
+  assert.deepEqual(await names('search', { query: 'home' }), ['@acme/both-home', '@acme/web-home']);
+  const listed = ok(await remoteHandlers.list_components({ platform: 'ios', category: 'screen' }), 'list_components');
+  assert.deepEqual(listed.items.find(item => item.name === '@acme/native-home').platforms, ['ios', 'android']);
+});
+
 test('platform ios on a remote name is an argument error and does not read the index', async () => {
   let loaded = 0;
   const remote = {

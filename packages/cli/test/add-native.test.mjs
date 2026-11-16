@@ -134,7 +134,7 @@ test('a component without native status fails with its status and deferred list'
   assert.deepEqual(await snapshot(app.root), before);
 });
 
-test('--platform rejects a remote registry item and writes nothing', async t => {
+test('--platform with an unconfigured remote registry writes nothing', async t => {
   const app = await fixture(t);
   await app.write('Package.swift', 'let package = Package(name: "App")\n');
   assert.equal((await init(app, ['--platform', 'ios'])).exitCode, 0);
@@ -142,11 +142,7 @@ test('--platform rejects a remote registry item and writes nothing', async t => 
   let fetched = 0;
   const named = await add(app, ['@acme/button', '--platform', 'ios'], { fetch: () => { fetched += 1; throw new Error('fetched'); } });
   assert.equal(named.exitCode, 2);
-  assert.equal(named.result.diagnostics[0].code, 'WW_ARGUMENT');
-  assert.match(named.result.diagnostics[0].message, /remote/);
-  const url = await add(app, ['https://example.com/r/button.json', '--platform', 'ios'], { fetch: () => { fetched += 1; throw new Error('fetched'); } });
-  assert.equal(url.exitCode, 2);
-  assert.equal(url.result.diagnostics[0].code, 'WW_ARGUMENT');
+  assert.equal(named.result.diagnostics[0].code, 'WW_REGISTRY_UNKNOWN');
   assert.equal(fetched, 0);
   assert.deepEqual(await snapshot(app.root), before);
 });
