@@ -615,6 +615,17 @@ function functionBody(model, use, warnings) {
     use('androidx.compose.ui.focus.FocusRequester');
     lines.push('val fieldFocus = remember { FocusRequester() }');
   }
+  if (hasInitialFocus(model.ir.structure?.root)) {
+    use('androidx.compose.runtime.LaunchedEffect');
+    use('androidx.compose.runtime.remember');
+    use('androidx.compose.runtime.withFrameNanos');
+    use('androidx.compose.ui.focus.FocusRequester');
+    lines.push('val initialFocus = remember { FocusRequester() }');
+    lines.push('LaunchedEffect(Unit) {');
+    lines.push(`${indent(1)}withFrameNanos { }`);
+    lines.push(`${indent(1)}initialFocus.requestFocus()`);
+    lines.push('}');
+  }
   for (const group of model.groups) lines.push(...propertyLines(model, group, use));
   for (const line of shapeLines(model, use)) lines.push(line);
   const animated = new Map();
@@ -903,7 +914,7 @@ function isNullable(model, part, property) {
 
 function isFilledBlock(model, part) {
   const visit = (node, isRoot) => {
-    if ((node.part ?? (isRoot ? 'root' : undefined)) === part) return node.kind === 'box' && (node.children ?? []).every((child) => child.when);
+    if ((node.part ?? (isRoot ? 'root' : undefined)) === part) return node.kind === 'box' && (node.fillWidth === true || (node.children ?? []).every((child) => child.when));
     for (const child of node.children ?? []) {
       const found = visit(child, false);
       if (found !== undefined) return found;
@@ -1642,7 +1653,7 @@ function textLines(node, model, use, animated, provided) {
   const slot = node.slot;
   const prop = slot && model.ir.props?.[slot];
   const contentSlot = slot ? model.ir.slots?.[slot] : undefined;
-  if (prop?.type === 'node' || contentSlot) {
+  if (prop?.type === 'node' || (contentSlot && !prop)) {
     if (prop?.type === 'node' && typeof prop.default === 'string') {
       return nodeDefaultLines(node, model, use, animated, slot, prop.default);
     }
@@ -1773,6 +1784,12 @@ function fallbackText(part, model, use, animated, fallback, hidden) {
   return lines;
 }
 
+function hasInitialFocus(node) {
+  if (!node) return false;
+  if (node.initialFocus === true) return true;
+  return (node.children ?? []).some(hasInitialFocus);
+}
+
 function slotLines(node, model, use) {
   const slot = node.slot;
   const part = node.part ?? slot;
@@ -1780,12 +1797,18 @@ function slotLines(node, model, use) {
   const height = has(model, part, 'height');
   const colored = has(model, part, 'color');
   const hidden = node.accessibilityHidden === true;
+  const focused = node.initialFocus === true;
   const invoke = model.ir.slots?.[slot]?.required === true || model.ir.props?.[slot]?.required === true ? `${slot}()` : `${slot}?.invoke()`;
   let body = [invoke];
-  if (width || height || colored || hidden) {
+  if (width || height || colored || hidden || focused) {
     use('androidx.compose.foundation.layout.Box');
     use('androidx.compose.ui.Modifier');
     const chain = [];
+    if (focused) {
+      use('androidx.compose.foundation.focusGroup');
+      use('androidx.compose.ui.focus.focusRequester');
+      chain.push('.focusRequester(initialFocus)', '.focusGroup()');
+    }
     if (width) {
       use('androidx.compose.foundation.layout.width');
       chain.push(`.width(${value(part, 'width')})`);

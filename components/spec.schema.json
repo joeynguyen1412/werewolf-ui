@@ -393,6 +393,8 @@
           "pattern": "^[a-z][a-zA-Z0-9]*(=[A-Za-z0-9_-]+)?$"
         },
         "accessibilityHidden": { "type": "boolean" },
+        "fillWidth": { "description": "A box with a fill takes the whole width its container offers, like a pill whose children are all conditional.", "type": "boolean" },
+        "initialFocus": { "description": "The node takes accessibility and keyboard focus when the component appears, for example Cancel in an AlertDialog.", "type": "boolean" },
         "underline": { "type": "boolean" },
         "multiline": { "type": "boolean" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/structureNode" } }

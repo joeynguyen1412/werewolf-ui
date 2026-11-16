@@ -50,6 +50,7 @@ private struct GalleryPage: View {
             CounterGallery()
             MetadataGallery()
             ButtonGroupGallery()
+            AlertDialogGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -715,6 +716,29 @@ private struct ButtonGroupGallery: View {
             WerewolfButtonGroup(orientation: WerewolfButtonGroupOrientation.vertical) {
                 WerewolfButton(variant: WerewolfButtonVariant.secondary, action: {}) { Text("Rename") }
                 WerewolfButton(variant: WerewolfButtonVariant.destructive, action: {}) { Text("Delete") }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=alert-dialog
+private struct AlertDialogGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var confirming = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("AlertDialog")
+            WerewolfButton(variant: WerewolfButtonVariant.destructiveSoft, action: { confirming = true }) { Text("Delete project") }
+            WerewolfAlertDialog(
+                isPresented: $confirming,
+                title: "Delete project?",
+                description: "This removes the project and all its files. You can't undo it.",
+                size: WerewolfAlertDialogSize.md
+            ) {
+                WerewolfButton(fullWidth: true, variant: WerewolfButtonVariant.destructive, action: { confirming = false }) { Text("Delete project") }
+            } cancel: {
+                WerewolfButton(fullWidth: true, variant: WerewolfButtonVariant.secondary, action: { confirming = false }) { Text("Cancel") }
             }
         }
     }

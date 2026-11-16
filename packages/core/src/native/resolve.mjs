@@ -4,6 +4,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
   const deferredVariants = new Set(spec.native?.deferred?.variant ?? []);
   const deferredProps = new Set(spec.native?.deferred?.props ?? []);
   const deferredParts = new Set(spec.native?.deferred?.parts ?? []);
+  const deferredBindings = new Set(spec.native?.deferred?.bindings ?? []);
   const darkNumbers = numericTokens(tokens.defaults, 'dark');
   const lightNumbers = numericTokens(tokens.defaults, 'light');
   const types = tokenTypes(tokens.alias);
@@ -27,6 +28,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
         const matches = Object.entries(compound.when).every(([prop, value]) => (selection[prop] ?? defaultValue(spec, prop)) === value);
         if (matches) collect(compound.bindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
       }
+      const beforeState = bindings.length;
       if (spec.tokens?.states?.[state]) collect(spec.tokens.states[state], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
       for (const prop of Object.keys(spec.tokens?.variantStates ?? {}).sort()) {
         const value = selection[prop] ?? defaultValue(spec, prop);
@@ -36,7 +38,9 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
       const combination = {};
       for (const name of Object.keys(selection).sort()) combination[name] = selection[name];
       combination.state = state;
-      combination.bindings = bindings.filter(binding => !deferredParts.has(binding.part));
+      combination.bindings = bindings.filter(binding => !deferredParts.has(binding.part) && !deferredBindings.has(binding.property));
+      const stateOwn = bindings.slice(beforeState).filter(binding => !deferredParts.has(binding.part) && !deferredBindings.has(binding.property));
+      if (state !== 'default' && stateOwn.length === 0 && (deferredParts.size > 0 || deferredBindings.size > 0) && (spec.tokens?.states?.[state] || Object.values(spec.tokens?.variantStates ?? {}).some(byValue => Object.values(byValue).some(byState => byState[state])))) continue;
       combinations.push(combination);
     }
   }
