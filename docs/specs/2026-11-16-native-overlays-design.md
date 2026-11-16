@@ -1,6 +1,6 @@
 # Native layered surfaces (wave C): addendum
 
-Date: 2026-11-16. Status: addendum proposed for Joey's review; no decision below is final until he answers the [open questions](#open-questions-for-joey). Nothing here is built; this PR changes docs only. Checked against `origin/main` at `8acc11f`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md) ("Motion", "Dependency policy") and answers task 2.8, wave C, of [docs/plans/2026-11-08-native-codegen-plan.md](../plans/2026-11-08-native-codegen-plan.md): "starts with a spec addendum for Joey".
+Date: 2026-11-16. Status: addendum proposed; Joey answered eight of the nine questions on 2026-11-16 (see [Joey's answers](#joeys-answers-2026-11-16)) and this version follows them; still pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `8acc11f`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md) ("Motion", "Dependency policy") and answers task 2.8, wave C, of [docs/plans/2026-11-08-native-codegen-plan.md](../plans/2026-11-08-native-codegen-plan.md): "starts with a spec addendum for Joey".
 
 ## Why now
 
@@ -20,114 +20,119 @@ Out: any implementation, the List component's own design (only what Select needs
 - `sheet`, `alert-dialog`, `toast`, `select` and `bottom-nav` have no `structure`, `behavior` or `native` block yet. `binding-properties.json` marks `margin-bottom` (BottomNav's gap above the safe area) `native: skip`, `z-index`, `filter-blur` and `ring-offset-color` `native: skip`, and `inset-shadow` `deferred`.
 - Web motion for layers (DESIGN.md 11, `packages/tokens/src/tailwind.mjs`): enter with `ease-enter`, `duration-slow` for dialogs, sheets and scrims, `duration-medium` for toasts; exit with `animate-exit-*` keyframes on `ease-exit`: `fade` and `scale` (to 0.95) take `duration-fast`, `slide-*` and `collapse` take `duration-medium`. Layers stack `z-sticky` < `z-overlay` < `z-popover` < `z-toast` < `z-tooltip`.
 
+## Joey's answers (2026-11-16)
+
+These replace the first draft's recommendations where they differ. Sections below are written to match them.
+
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | iOS presentation | System `.sheet` with detents. Do not rebuild it: it has the swipe, VoiceOver and survives iOS updates. |
+| 2 | Reduce motion | Same as the web, not stricter: movement is dropped and the fade stays; closing layers only fade (DESIGN.md 11). |
+| 3 | `activity-compose` | Allowed, for the overlay layers only (sheet, dialog, menu). Without it the back button cannot close the open layer, which is a real bug. Apache-2.0 like the four artifacts. |
+| 4 | Blur under BottomNav | Yes. BottomNav is a floating layer, so glass is allowed (rule 20, two glass layers at most). With Reduce Transparency on it becomes a solid fill, the web fallback. |
+| 5 | `md` and the native default size | Native keeps the web prop defaults (the Switch `lg` from #407 is the example). `md` is generated; the larger touch heights are already in the tokens, so no separate native default. |
+| 6 | Modals over the bottom bar | Yes, Sheet and dialog cover everything including the bottom bar. |
+| 7 | Toast position | Bottom center on phones, above BottomNav and the safe area. Corners are for wide screens. |
+| 8 | List | Its addendum is next, because many Pro screens depend on List. |
+| 9 | Dialog | Not answered: Joey needs to read the spec first. Still open ([questions](#open-questions-for-joey)). |
+
 ## Decisions
 
-Each decision names the option picked and why.
+Each decision names the option picked and why. Where Joey's answer changed the first draft it says so.
 
-### 1. Presentation: one runtime layer host on both platforms
+### 1. Presentation: the system sheet on iOS, a runtime layer on Android
 
-Options considered:
+Joey's answer 1 reverses the first draft, which proposed one runtime host on both platforms.
 
-| Option | iOS | Android |
+| Surface | iOS | Android |
 | --- | --- | --- |
-| System presentation | `.sheet` with `presentationDetents` (iOS 16) | none in `compose.ui` or `compose.foundation` without a component library; the closest is `androidx.compose.ui.window.Dialog` as a bottom-anchored window |
-| Runtime layer host (picked) | A `ZStack` layer above the app content, mounted by `WerewolfRoot` | A `Box` layer above the app content, mounted by `WerewolfTheme` |
+| Sheet | **System `.sheet`** with `presentationDetents` (iOS 16) | **Runtime layer** drawn by `WerewolfLayerHost`, because `compose.ui` and `compose.foundation` have no bottom sheet without a component library |
+| AlertDialog | Runtime layer (a centered, token-drawn card; the system alert cannot carry the Werewolf look) | Runtime layer |
+| Toast | Runtime layer (the toaster) | Runtime layer (the toaster) |
 
-Picked: **the runtime layer host on both platforms**, a handwritten helper like Meter, not generated. The generated Sheet, AlertDialog and Toast are the surfaces drawn inside it.
+Why the system sheet on iOS: it provides drag physics, the swipe, VoiceOver modality, keyboard handling and rotation, and it keeps working when iOS changes. Rebuilding it would be code to maintain against every OS release. Android has no equivalent without a library, so the runtime draws it and uses `activity-compose` for back (decision 3).
 
-Why:
+**How the Werewolf surface, scrim and radius are drawn:**
 
-1. **Stacking matches the web.** On the web a toast sits above a dialog (`z-toast` > `z-overlay`) and a confirmation sits above a sheet. A system sheet is its own presentation: a toast, or an AlertDialog opened from inside the sheet, would draw behind it unless re-hosted inside every presentation. Android `Dialog` windows have the same problem for a Toast. One host with ordered layers gives one rule on both platforms: sheet below dialog below toast.
-2. **The Werewolf surface is drawn from tokens.** A system sheet owns its dimming color, its corner radius before iOS 16.4 and its animation. The Werewolf scrim is `color-overlay-scrim`, the corners are `radius-page`, the motion is `ease-enter` / `ease-exit` and the three durations. Only a host we draw can use them on every OS version in the baseline (iOS 16).
-3. **Reduce motion can be honored exactly** (decision 7). A system presentation cannot be told to show its end state at once on every OS version.
-4. **One vocabulary.** The same host, the same layer kinds and the same motion table serve both platforms and every later layered surface (Dialog, Popover on a phone).
+- **iOS Sheet.** The generated surface fills the sheet's content and sets `presentationBackground` to `color-background-raised` and `presentationCornerRadius` to `radius-page` (both iOS 16.4; on 16.0 to 16.3 the system corners show and the fill still reaches them, listed in the component's native notes). `presentationDragIndicator` is `.hidden` and the generated handle part is drawn instead, so it uses `color-border-strong`. The **scrim is the system's dimming**: `color-overlay-scrim` cannot be applied to a system sheet. This is a known difference from the web, shown in the props panel "Different on iOS".
+- **Android Sheet and both platforms' AlertDialog.** The host draws the scrim as a full-bleed fill of `colorOverlayScrim` (tappable when dismissible, with an accessibility action named by `dismissLabel`, default `Close`) and places the generated surface: bottom-anchored full width for a Sheet, centered with a maximum width for an AlertDialog (`size-panel-lg` for `md`, `size-panel-md` for `sm`, never wider than the screen minus `spacing-lg` on each side, DESIGN.md 9.9).
+- The generated surface draws its own fill (`color-background-raised`), 1px border (`color-border`, only on the edge that faces the content), `shadow-high`, padding `spacing-xl`, gap `spacing-lg` and corners: top corners `radius-page` for a bottom Sheet of size `sm`, `md` and `lg` and none for `full`; all four for an AlertDialog. These are bindings the generator already handles (roles `fill`, `stroke`, `strokeWidth`, `corner`, `elevation`, `inset`, `gap`). On the iOS system sheet the shadow and border are the system's, so those bindings are skipped there and listed in the native notes.
+- The bottom safe area is added to the surface's own `spacing-xl` bottom padding, the native twin of `pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]`. On the iOS system sheet the platform already supplies it.
 
-What is given up, stated plainly: the system sheet's drag physics and rubber-banding, iPad form-sheet and popover adaptation, and the free modal behavior of a separate window. The runtime rebuilds the parts users feel (drag to dismiss with the spec's thresholds, scrim tap, back, modal accessibility, keyboard avoidance), and the manual checklist covers VoiceOver, TalkBack and the keyboard on a device. Whether that trade is acceptable is open question 1, because it is a product call about platform feel; the recommendation is yes.
+**Layering consequence, and how it is handled.** A system sheet is its own presentation, so a layer in the root host would draw behind it. Rule: `werewolfPresent` mounts a nested `WerewolfLayerHost` inside every system sheet, and AlertDialog and Toast calls from inside the sheet go to the **innermost host**. The toast then appears inside the sheet's bounds (above its bottom padding) while it is open, and in the root host after it closes. This keeps one rule on both platforms: sheet, then dialog, then toast. It is the one place the system sheet costs us fidelity, and the manual gate covers it.
 
-**How the surface, scrim and radius are drawn on the host:**
+### 2. Detents `sm`, `md`, `lg`, `full`
 
-- The host draws the **scrim** as a full-bleed fill of `colorOverlayScrim`, tappable when the layer is dismissible, with an accessibility action named by `dismissLabel` (default `Close`).
-- The generated surface (spec `content` part) draws its own fill (`color-background-raised`), 1px border (`color-border`, only on the edge that faces the content, as on the web), `shadow-high`, padding `spacing-xl`, gap `spacing-lg` and corners. For a bottom Sheet the top corners are `radius-page` for sizes `sm` and `lg`, none for `full`, the web compound variants. For an AlertDialog all four corners are `radius-page`. This is bindings the generator already handles (roles `fill`, `stroke`, `strokeWidth`, `corner`, `elevation`, `inset`, `gap`).
-- The host places the surface: bottom-anchored full width for a Sheet, centered with a maximum width for an AlertDialog (`size-panel-lg` for `md`, `size-panel-md` for `sm`, and never wider than the screen minus `spacing-lg` on each side, DESIGN.md 9.9), bottom-center above the inset for a Toast. Placement and layering are the runtime's; they are not spec bindings.
-- The surface is clipped to its corners so the scrim and the content never show a seam; the shadow is drawn outside the clip with the existing elevation emitter (approximated, like the rest of the native shadows).
-- The bottom safe area is added by the host to the surface's own `spacing-xl` bottom padding, the native twin of `pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]`. The side and top safe areas are added to the left, right and (for `full`) top padding the same way.
+Joey's answer 5: the native prop defaults are the web's, so the four web sizes are all generated and the default stays `md`. The larger touch heights are already in `size-element-*`, so there is no second native default.
 
-### 2. Detents `sm`, `lg`, `full`
+The web sizes for a bottom Sheet are maximum heights: the sheet hugs its content up to the cap, then scrolls.
 
-The web sizes for a bottom Sheet are maximum heights (`max-h-1/3`, `1/2`, `3/4`, `h-dvh`): the sheet hugs its content up to the cap, then scrolls. Natively:
+| Size | Cap | iOS detent | Android |
+| --- | --- | --- | --- |
+| `sm` | one third of the host | `.height(min(content, cap))`, where the cap is `.fraction(1/3)` of the container | content height up to the cap |
+| `md` (default) | one half | same, cap `.fraction(1/2)` | same |
+| `lg` | three quarters | same, cap `.fraction(3/4)` | same |
+| `full` | the host height, no corners | `.large`, corner radius zero | the host height |
 
-| Native size | Web size | Height |
-| --- | --- | --- |
-| `sm` | `sm` | Content height, at most one third of the host height |
-| `lg` | `lg` | Content height, at most three quarters of the host height |
-| `full` | `full` | The host height (top safe area included in the top padding), no corners |
-
-- `md` (the web default, one half) is **not generated natively** and is listed in the Sheet's `native.deferred.variant`. Hugging content makes the step between `sm`, `md` and `lg` invisible on a phone for most content; the three left are the three jobs of DESIGN.md 9.9 (short choice, scrolling content, full page). The native default is `lg` (hug up to three quarters), which is the safe choice: short content hugs and tall content scrolls; `sm` is chosen when a short list must stay short. The props table shows "Different on iOS and Android" for `size`.
-- There are no resting snap points and no expand gesture in v1: a Sheet is one height. A resizable detent is deferred.
-- Heights are fractions of the host (the usable area inside the safe area, the keyboard excluded while it is up), not points, so no number enters a spec binding. The fractions are the web's own caps, held in one named table in the runtime (`WerewolfDetent`) and compared with `sheet.tsx` by a test (testing item 4).
-- Only the bottom edge exists natively (`side="bottom"`). `top`, `left` and `right` stay web only and are listed as deferred. The Sidebar sheet and a form in a right Sheet become a bottom Sheet on phones already (DESIGN.md 9.9), which is what the native screens use.
+- On iOS 16 a custom height detent needs the content height measured (`GeometryReader` or a preference) and the sheet re-sized when it changes; the generated surface does that once in the presenter, so every Sheet hugs. Detent fractions are held in one named table in the runtime (`WerewolfDetent`) and a test compares them with the caps in `sheet.tsx`.
+- No resting snap points or expand gesture in v1: one height per Sheet. The system's own drag-to-expand is switched off by offering one detent.
+- Only the bottom edge exists natively. `top`, `left` and `right` stay web only, listed as deferred; DESIGN.md 9.9 already turns the Sidebar sheet and a right form Sheet into bottom Sheets on phones.
 
 ### 3. Dismissal
 
 | Gesture | Sheet | AlertDialog | Toast |
 | --- | --- | --- | --- |
-| Swipe down | Yes, when `swipeToDismiss` (default true), from the handle or header always, from the body only when its scroll is at the top | No | Down, toward the edge (bottom-center) |
-| Scrim tap | Yes, when `dismissOnScrim` (default true) | **No** (as on the web) | Not a scrim |
-| Android back, predictive back | Closes (see below) | Cancels | Not handled; a toast never takes the back event |
+| Swipe down | Yes when `swipeToDismiss` (default true). iOS: the system's. Android: the runtime's | No | Down, toward the edge |
+| Scrim tap | Yes when `dismissOnScrim` (default true; iOS: tap outside the system sheet) | **No** (as on the web) | Not a scrim |
+| Android back, predictive back | Closes the topmost layer | Cancels | Never handled |
 | Escape (VoiceOver two-finger scrub), TalkBack dismiss action | Closes | Cancels | Dismisses the focused toast |
-| Close button | `showCloseButton` deferred natively (decision 4); the drag handle is the visible affordance | None | `dismissible` Dismiss button, kept |
+| Close button | `showCloseButton` deferred natively; the drag handle is the visible affordance | None | `dismissible` Dismiss button, kept |
 
-Swipe thresholds are the spec's own, applied by the runtime: release closes when the drag passes 25 percent of the sheet height or 80pt/dp, or the release speed is at least 500pt/s (0.5 px/ms) downward; otherwise the sheet snaps back over `durationMedium` with `easeStandard`. Dragging up is resisted and never grows the sheet. The scrim fades with the offset. These are behavior constants, not design tokens: they live once in the runtime as named constants (`WerewolfSheetDismiss.distanceFraction`, `.distance`, `.velocity`) and a test compares them with `sheet.spec.json`'s `swipeToDismiss` text so the two cannot drift (testing item 4).
+On Android the runtime applies the spec's own swipe thresholds: release closes when the drag passes 25 percent of the sheet height or 80dp, or the release speed is at least 500dp/s (0.5 px/ms) downward; otherwise it snaps back over `durationMedium` with `easeStandard`. Dragging up is resisted and never grows the sheet, and the scrim fades with the offset. These are behavior constants held once in the runtime (`WerewolfSheetDismiss`) and a test compares them with `sheet.spec.json`'s `swipeToDismiss` text. iOS uses the system's thresholds; `swipeToDismiss = false` becomes `.interactiveDismissDisabled()`.
 
-**Android back.** The host handles back so a layer closes before the screen behind it: the topmost dismissible layer consumes back, an AlertDialog consumes it as Cancel. This needs a back handler, and `compose.ui`, `compose.foundation`, `compose.animation` and `compose.runtime` do not all provide one on every BOM: the platform back dispatcher is reached through `androidx.activity:activity-compose` (`BackHandler`, `PredictiveBackHandler`), which every Compose app already has, but which the dependency policy does not list. This is open question 3. Until Joey answers, the runtime is specified as: back closes the topmost layer with its normal exit animation; predictive back is honored by the system's own back-gesture preview only (the sheet does **not** follow the gesture progress in v1), and progress-following is deferred. Predictive back needs `android:enableOnBackInvokedCallback="true"` in the app's manifest, which `init --platform android` prints as a hint (it never edits the manifest).
+**Android back (Joey's answer 3).** Allowed: `androidx.activity:activity-compose` (Apache-2.0), used only by the overlay layers (Sheet, AlertDialog and later Dialog, Popover and menu layers) through `BackHandler`, and `PredictiveBackHandler` when the app opts in. The topmost dismissible layer consumes back, so the open layer closes before the screen behind it; an AlertDialog consumes it as Cancel. Nothing else generated may import it, and a runtime test enforces both. The dependency is recorded in the dependency policy and the `init --platform android` hint (Apache-2.0 check named in the PR body that adds it). Predictive back needs `android:enableOnBackInvokedCallback="true"`, which the hint prints and never edits. In v1 the sheet does not follow the predictive gesture's progress; it plays its normal exit on commit, and progress-following is deferred.
 
 ### 4. Modal accessibility
 
-A Sheet and an AlertDialog are modal: everything behind them is not reachable by assistive technology or keyboard, and they get a name.
+A Sheet and an AlertDialog are modal and named.
 
 | Need | iOS | Android |
 | --- | --- | --- |
-| Modal | `.accessibilityAddTraits(.isModal)` on the surface, content behind `.accessibilityHidden(true)` while a modal layer is open | The content behind gets `semantics { hideFromAccessibility }` where the BOM offers it, and `Modifier.clearAndSetSemantics {}` on older BOMs (the content stays visible, it is only removed from the accessibility tree); the surface is `isTraversalGroup` with `paneTitle` |
-| Name | `.accessibilityLabel(title)` on the surface and, when the title is a view, `accessibilityElement(children: .contain)`; AlertDialog also exposes its description as the hint | `semantics { paneTitle = title }` on the surface (TalkBack announces it when the pane appears) |
-| Focus on open | `@AccessibilityFocusState` moves VoiceOver to the title (Sheet) or to Cancel (AlertDialog, as the web) | `FocusRequester` on the title (Sheet) or Cancel (AlertDialog); the pane title is announced by TalkBack |
-| Close | `.accessibilityAction(.escape)` (two-finger scrub) and a named scrim action | `semantics { dismiss { } }` and a named scrim action |
-| Return | Focus returns to the control that opened the layer (the host remembers it) | Same |
+| Modal | Sheet: the system sheet is modal for VoiceOver already. AlertDialog (runtime layer): `.accessibilityAddTraits(.isModal)` on the surface and `.accessibilityHidden(true)` on the content behind | The content behind gets `hideFromAccessibility` semantics where the BOM offers it, else `clearAndSetSemantics {}`; the surface is a traversal group with `paneTitle` |
+| Name | `.accessibilityLabel(title)` on the surface; AlertDialog also exposes the description | `semantics { paneTitle = title }` |
+| Focus on open | `@AccessibilityFocusState` to the title (Sheet) or to Cancel (AlertDialog, as the web) | `FocusRequester` on the title or Cancel |
+| Close | System gestures, `.accessibilityAction(.escape)` on runtime layers, a named scrim action | `semantics { dismiss { } }` and a named scrim action |
+| Return | Focus returns to the opener (the host remembers it) | Same |
 
-- The title is required: a Sheet or AlertDialog without a `title` (the spec's `SheetTitle` / `AlertDialogTitle`) does not compile; the same rule as `iconOnly` Buttons taking a required label. `description` is required on AlertDialog, as on the web.
-- The drag handle is one accessibility element named by `handleLabel` (default `Close`) that closes the sheet when activated, as the spec says, so the swipe is never the only way.
-- Keyboard rows in the spec (`Escape`, `Tab` trap) are not generated; hardware keyboards close with Escape through the same dismissal path, and Tab stays inside the surface because the content behind is out of the focus order.
-- The scrim and its action are the only extra element; they carry `Close` (Sheet) or nothing (AlertDialog, where the scrim is inert and not exposed).
+- The title is required: a Sheet or AlertDialog without `title` does not compile, like an `iconOnly` Button without a label. `description` is required on AlertDialog.
+- The drag handle is one accessibility element named by `handleLabel` (default `Close`) that closes the sheet, so the swipe is never the only way.
+- Keyboard rows in the spec are not generated; a hardware Escape closes through the same dismissal path.
 
 ### 5. Keyboard avoidance (Sheet with fields)
 
-The Sheet is bottom-anchored inside the host, so the keyboard inset is read from the platform and applied once:
-
-- iOS: the host respects the keyboard safe area (it does not ignore it), so the surface rises with the keyboard. The usable height for the cap is measured with the keyboard up, so `lg` never grows taller than the space left.
-- Android: the host reads `WindowInsets.ime` (Compose `foundation` insets API) and pads the surface's bottom by it; the app must resize for insets (`enableEdgeToEdge`, or `windowSoftInputMode="adjustResize"` on older setups), which the init hint also states.
-- The focused field is scrolled into view inside the Sheet body (a scroll container is the surface's body when its content exceeds the cap).
-- The keyboard inset replaces, not adds to, the bottom safe area while it is up (the keyboard already covers it), as the system does.
-- Dragging the sheet down while a field is focused first dismisses the keyboard (interactive dismissal is not rebuilt; the drag past the threshold closes both).
+- iOS: the system sheet moves with the keyboard and measures the cap with it up; the focused field scrolls into view in the sheet body.
+- Android: the host reads `WindowInsets.ime` and pads the surface's bottom by it; the app must resize for insets (`enableEdgeToEdge`, or `windowSoftInputMode="adjustResize"` on older setups), which the init hint states. The keyboard inset replaces, not adds to, the bottom safe area while it is up.
+- Dragging a Sheet down while a field is focused first dismisses the keyboard.
 
 ### 6. Motion mapping: `ease-enter`, `ease-exit` and exit durations
 
-The 2026-11-08 design said enter and exit motion "is not needed by the pilots" and left a table for wave C. This is that table. The tokens are all native outputs already (`easeEnter`, `easeExit`, `durationFast`, `durationMedium`, `durationSlow`); what is new is the mapping, which lives in one runtime table (`WerewolfLayerMotion`) so no component repeats it.
+The 2026-11-08 design left this table to wave C. The tokens are all native outputs already (`easeEnter`, `easeExit`, `durationFast`, `durationMedium`, `durationSlow`); what is new is the mapping, held in one runtime table (`WerewolfLayerMotion`) so no component repeats it. It applies to the runtime layers: the Android Sheet, AlertDialog on both platforms and Toast on both. The iOS system sheet animates itself (`presentationDetents` has no timing hook), a difference listed in the native notes.
 
 | Layer | Enter | Exit |
 | --- | --- | --- |
-| Scrim | Fade in, `durationSlow`, `easeEnter` (the web overlay transition) | Fade out, `durationFast`, `easeExit` (`animate-exit-fade`) |
-| Sheet surface (bottom) | Rises from below its own height to rest with a fade, `durationSlow`, `easeEnter` (`transition-[translate,opacity]`, `starting:`) | Slides down its own height and fades, `durationMedium`, `easeExit` (`animate-exit-slide-bottom`) |
-| AlertDialog surface | Scale from 0.95 to 1 and fade, `durationSlow`, `easeEnter` (`starting:scale-95 starting:opacity-0`) | Scale to 0.95 and fade, `durationFast`, `easeExit` (`animate-exit-scale`) |
+| Scrim (runtime layers) | Fade in, `durationSlow`, `easeEnter` | Fade out, `durationFast`, `easeExit` (`animate-exit-fade`) |
+| Android Sheet surface | Rises from below its own height with a fade, `durationSlow`, `easeEnter` | Slides down its own height and fades, `durationMedium`, `easeExit` (`animate-exit-slide-bottom`) |
+| AlertDialog surface | Scale 0.95 to 1 and fade, `durationSlow`, `easeEnter` | Scale to 0.95 and fade, `durationFast`, `easeExit` (`animate-exit-scale`) |
 | Toast | Rises from below the edge and fades, `durationMedium`, `easeEnter` | Slides down toward the edge and fades, `durationMedium`, `easeExit` (`animate-exit-slide-bottom`) |
-| Snap back after an aborted drag | `durationMedium`, `easeStandard` | None |
+| Snap back after an aborted drag (Android) | `durationMedium`, `easeStandard` | None |
 
-- A layer stays mounted while its exit runs, then is removed (the native twin of `data-[state=closed]:animate-exit-*`), so the screen behind never flashes.
-- The 0.95 of the scale motion is the web keyframe's own number. It is held as one named constant (`WerewolfLayerMotion.dialogScale`) and a test reads `packages/tokens/src/tailwind.mjs` and fails if the web value changes, the same pattern as the Switch `calc()` equivalence test (testing item 4).
-- Which exit duration an exit takes follows the web rule in `tailwind.mjs` (`slide-*` and `collapse`: medium; `fade`, `scale`: fast); the test derives it from that function instead of copying it.
-- Animations run on the `animation` role the generator already emits for tokens (`motion`); the layer motion is a runtime helper because the vocabulary has no `starting` or `exit` concept and adding one would be the first step to the second compiler the 2026-11-08 design warns about (see [Vocabulary](#vocabulary-the-smallest-addition)).
+- A layer stays mounted while its exit runs, then is removed (the native twin of `data-[state=closed]:animate-exit-*`).
+- The 0.95 is the web keyframe's own number, one named constant (`WerewolfLayerMotion.dialogScale`). A test reads `packages/tokens/src/tailwind.mjs` and fails if the web value or any exit duration changes (the `switch-equivalence.test.mjs` pattern).
+- The mapping is a runtime helper because the vocabulary has no `starting` or `exit` concept, and adding one is the first step to the second compiler the 2026-11-08 design warns about.
 
 ### 7. Reduce motion
 
-When the system reduce-motion setting is on (`WerewolfMotion.reduced` on iOS, `rememberReduceMotion()` on Android), **every enter and exit shows its end state at once**: the layer appears or disappears in a single frame with no translation, scale or fade, the scrim included. Dragging a Sheet still follows the finger (that is direct manipulation, not decoration), but the snap back and the dismiss finish at once. The Toast stack, the progress of a queue, and every other animated change in this addendum use the same helper. This is stricter than the web (a fade under `prefers-reduced-motion`) and is the rule asked for this wave; the web keeps its fade.
+Joey's answer 2: **the same as the web.** With the system setting on (`WerewolfMotion.reduced` on iOS, `rememberReduceMotion()` on Android), the runtime layers drop movement and scale and keep the fade: a Sheet surface, Toast and AlertDialog enter with `opacity` only, and closing layers **only fade** (DESIGN.md 11: `animate-exit-*` become `animate-exit-fade`). Durations and easings stay (`durationFast` for an exit). A drag still follows the finger; the snap back and the dismiss become fades. The stack of Toasts changes without moving. The iOS system sheet follows the system's own reduce-motion behavior. This keeps native and web in step and replaces the first draft's "end state at once".
 
 ### 8. Toast: placement above `werewolfBottomInset`, and its queue
 
@@ -142,10 +147,10 @@ Meaning: the height, measured from the bottom edge of the **safe area**, that an
 
 - The shell sets it. In the common case it does not need to: the generated `WerewolfBottomNav` reports the height it occupies (its capsule plus its bottom gap) to the host, which exposes it through the same value. An app with its own bar sets the value itself: `.environment(\.werewolfBottomInset, 56)` on iOS, `CompositionLocalProvider(LocalWerewolfBottomInset provides 56.dp)` on Android. An explicit value wins over a reported one.
 - **Toast** sits at its bottom-center position `spacing-lg` above the safe area **plus** `werewolfBottomInset`, so it never covers the navigation bar.
-- **Sheet and AlertDialog do not consume it.** They are modal and draw above the bar with the scrim over it, as on the web (`z-overlay` above `z-sticky`). The instruction listed the contract as for "Toast and Sheet"; the Sheet reads it in no v1 case, and the value stays general so a non-modal bottom surface can adopt it later. If Joey wants a modal sheet to stop above the bar instead, that is a different product choice (open question 6).
+- **Sheet and AlertDialog do not consume it (Joey's answer 6).** They are modal and cover everything including the bottom bar, as on the web (`z-overlay` above `z-sticky`) and as both platforms do. The brief listed the contract for "Toast and Sheet"; the Sheet reads it in no v1 case, and the value stays general so a non-modal bottom surface can adopt it later.
 - It is read when the layer is placed and again on change (the bar can hide or resize, for example when the keyboard opens), and the Toast animates to its new position with `durationMedium` and `easeStandard` (instant under reduce motion).
 
-**Placement.** Native v1 has `bottom-center` only. The other five positions (corners, `top-center`) are listed in `native.deferred`. `bottom-center` is the phone placement: full width up to `size-panel-md`, centered, `spacing-lg` from the sides.
+**Placement (Joey's answer 7).** On phones the Toast is bottom center, above BottomNav and the safe area. The other five positions (corners, `top-center`) are listed in `native.deferred`; the corner positions fit wide screens and wait for them. Width is the screen up to `size-panel-md`, centered, `spacing-lg` from the sides.
 
 **Queue (runtime, not generated).** `WerewolfToaster` is the one host for toasts; the app calls `toaster.show(...)` (Swift: `@Environment(\.werewolfToaster)`; Kotlin: `LocalWerewolfToaster.current`). Rules, taken from the web spec:
 
@@ -157,11 +162,13 @@ Meaning: the height, measured from the bottom edge of the **safe area**, that an
 
 ### 9. BottomNav: glass surface and motion on native
 
-**Surface.** The web capsule is `material-thin`: `color-background-material-thin`, blur, saturation, `color-border-material-edge` and `shadow-med`, on `radius-full`. Natively:
+**Surface (Joey's answer 4).** The web capsule is `material-thin`: `color-background-material-thin`, backdrop blur, saturation, `color-border-material-edge` and `shadow-med`, on `radius-full`. BottomNav is a floating layer, so glass is allowed (rule 20: two glass layers at most on a screen, never on the page, cards or list rows). Natively:
 
-- **Picked: the token fill plus the token edge and shadow, with no backdrop blur in v1.** `color-background-material-thin` is solved at build time so primary and secondary text keep 4.5:1 over pure black and over pure white with no help from blur (DESIGN.md 5.8), so the capsule is legible and on-system with nothing else. It is the same on both platforms.
-- Backdrop blur is not reproduced. SwiftUI has no arbitrary-radius backdrop blur except a system `Material`, whose tint would stack on the token fill and change the contrast the build solved; Compose has no backdrop blur without a library. `filter-blur` is already `native: skip` and stays so. Adding a system `Material` under the token fill on iOS is open question 4; the recommendation is not to, until Joey sees it on a device.
-- The capsule's gap above the safe area (`margin-bottom: spacing-sm`) is today `native: skip` in `binding-properties.json`. This addendum **activates the existing `margin` role** for `margin-bottom` so the generated BottomNav owns its gap (otherwise every app re-types it): the emitter writes an outer bottom padding on the component's root, outside the background. This is the only binding-vocabulary change; it needs no new role, only `native: skip` removed. Nothing else binds `margin-bottom`, so no other component moves (a test pins that).
+- **iOS:** the token fill over a system `Material` background (`.ultraThinMaterial` for `material-thin`), with the token edge and `shadow-med`. The token alpha was solved against pure black and pure white with no help from blur (DESIGN.md 5.8); a system material only moves the backdrop toward mid-tones between those extremes, so the contrast guarantee should hold. The manual gate confirms it on a device, in both modes.
+- **Reduce Transparency on** (`accessibilityReduceTransparency`): the capsule becomes the solid `color-background-surface`, the web fallback, with no blur and no highlight edge, exactly as the web's `@supports not` and `prefers-reduced-transparency` rule.
+- **Android:** `compose.ui` and `compose.foundation` have no backdrop blur. `Modifier.blur` blurs the element's own content, not what is behind it, and a backdrop effect needs a captured layer or a library. So Android draws the token fill with its edge and shadow, with no blur, and the solid fallback applies when the app asks for it. This is a stated platform difference, not an omission; Android 12+ backdrop blur is deferred.
+- `filter-blur` stays `native: skip` in the spec; blur is part of the generated BottomNav's platform helper, not a binding.
+- The capsule's gap above the safe area (`margin-bottom: spacing-sm`) is today `native: skip` in `binding-properties.json`. This addendum **activates the existing `margin` role** for `margin-bottom` so the generated BottomNav owns its gap: the emitter writes an outer bottom padding on the root, outside the background. This is the only binding-vocabulary change (no new role); nothing else binds `margin-bottom`, so a test pins that.
 - BottomNav reports its occupied height to the host for `werewolfBottomInset`: the capsule height plus the gap, measured, not computed from tokens.
 
 **Items and motion.** Items keep their bindings (`size-element-xl` minimum height, `color-icon-*`, selected `color-accent-muted`, the filled `activeIcon`). Pressed is the existing overlay and press scale through the reduce-motion helper. The selection indicator is one pill that slides between equal-width items over `durationMedium` and `easeStandard` (the spec's `indicator`), moved by an animated offset; under reduce motion it jumps. The count badge keeps the AGENTS.md exception (solid `color-danger`, `color-text-on-danger`, `radius-full`). Navigation is `selectedValue` plus `onSelect`, controlled only; BottomNav never navigates by itself (as `value` on the web). `showLabels` and `countLabel` map to props. Accessibility: a container named by `label` holding one button per destination, the current one with the selected trait (`.isSelected` on iOS, `selected = true` on Android), which is the native reading of `aria-current="page"`. They are not exposed as tabs, because the web spec says they are links and not tabs. `asChild` and `href` are web only.
@@ -171,7 +178,7 @@ BottomNav is not a layer: it is a normal view the app places at the bottom of it
 ### 10. Select: options open in a bottom Sheet built on a List
 
 - The Select trigger is generated from its spec like Input (same fill, border, sizes, `invalid`, `disabled`, `placeholder`, `leadingIcon`, chevron from `WerewolfIcons.chevronDown`). Activating it presents a **bottom Sheet** whose body is a `WerewolfList`.
-- **Sheet size:** `sm` while the options fit in a third of the host, otherwise `lg` (the Sheet already hugs, so Select asks for `lg` and lets content decide, with one rule: no search field in v1). This is the "Short choice (sort, pick one): a bottom Sheet `size="sm"`" row of DESIGN.md 9.9, extended to long lists by the cap.
+- **Sheet size:** `sm`, the "Short choice (sort, pick one)" row of DESIGN.md 9.9. The Sheet hugs its content, so a short list is short; a list taller than a third scrolls inside it (no search field in v1). A long list may ask for `lg` through a native-only `sheetSize` prop (default `sm`).
 - **What Select needs from List** (the List component's own design is a separate document and is not decided here): single-select rows with a title, optional leading icon and a trailing `check` indicator on the selected one (`WerewolfIcons.check`); a row minimum height of `size-element-lg` (44pt touch-first); group headings and separators (the web `SelectLabel`, `SelectSeparator`); the `select` behavior already in the vocabulary (`behavior.select` with an `item` tree) as the contract between a List and the thing that owns the value. Select does not redraw rows; it passes `value`, options and `onValueChange` to the List and closes the Sheet on a pick, after the Sheet's exit starts so focus returns to the trigger.
 - **Sheet title:** a Sheet needs a name (decision 4), so Select gets a native-only required prop `sheetTitle` (`platforms: ["ios", "android"]`), shown as the Sheet title and read by assistive technology. The web `aria-label` rule does not apply.
 - Props that stay web only and are listed deferred: `position`, `side`, `align`, `sideOffset`, `item-aligned`, `name`, `required`, `dir`, typeahead (`A to Z`) and the keyboard rows. `open` / `defaultOpen` / `onOpenChange` are generated because the host controls the layer.
@@ -206,7 +213,7 @@ The 2026-11-08 design flags "the generator grows into a second compiler" as a ri
    - The generator output is a public view that takes `isPresented` (Swift `Binding<Bool>`, Kotlin `open` / `onOpenChange`), `title` and the content closures, and hands the generated surface to the runtime presenter (`werewolfPresent(...)` on iOS, `WerewolfPresent(...)` on Android). The emitted code never builds a gesture, a scrim or an animation itself.
 2. **Role activation:** `margin-bottom` goes from `native: skip` to the existing `margin` role (decision 9). No new role, no new kind.
 3. **No new `kind`.** The handle is a `shape` (`rect`) with `radius-full`, `size-element-xl` by `spacing-xs`, `color-border-strong`; the dialog and sheet frames are `box`es; the toaster's icons use the existing `icon` kind with glyph names the runtime already has plus `x` for Dismiss (one new glyph, replaceable like the others; `xmark` on iOS, a stroked path on Android).
-4. **Runtime files** (new, handwritten, seed independent, listed in `runtime()`): `WerewolfLayers.swift` / `WerewolfLayers.kt` (host, layer ordering, scrim, drag, back, modal accessibility, detents, motion table, bottom inset), `WerewolfToaster.swift` / `WerewolfToaster.kt` (queue and timers). They import only `SwiftUI` and, on Android, `androidx.compose.ui`, `foundation`, `animation`, `runtime` (and `androidx.activity.compose` only if open question 3 is answered yes).
+4. **Runtime files** (new, handwritten, seed independent, listed in `runtime()`): `WerewolfLayers.swift` / `WerewolfLayers.kt` (host, layer ordering, scrim, Android drag, back, modal accessibility for runtime layers, detents, motion table, bottom inset; on iOS also the system-sheet presenter and the nested host), `WerewolfToaster.swift` / `WerewolfToaster.kt` (queue and timers). They import `SwiftUI` and, on Android, `androidx.compose.ui`, `foundation`, `animation`, `runtime`, plus `androidx.activity.compose` in the layer runtime only (Joey's answer 3).
 
 Everything else (stack spread, hover pause, `F8`, `position`, `maxVisible`) is a runtime parameter or a deferred prop, never a binding or a behavior.
 
@@ -217,9 +224,9 @@ Names later tasks use. They follow the naming rules of the 2026-11-08 design (`W
 | Piece | iOS | Android |
 | --- | --- | --- |
 | Presentation kind | behavior `present`, `layer`: `sheet`, `dialog` | same spec; Kotlin `WerewolfLayer.Sheet`, `WerewolfLayer.Dialog` |
-| Layer host (mounted by the root) | `WerewolfLayerHost` inside `WerewolfRoot` | `WerewolfLayerHost` inside `WerewolfTheme` |
+| Layer host (mounted by the root; on iOS also nested in every system sheet) | `WerewolfLayerHost` inside `WerewolfRoot` | `WerewolfLayerHost` inside `WerewolfTheme` |
 | Present helper (used by generated code) | `View.werewolfPresent(_ isPresented: Binding<Bool>, layer: WerewolfLayer, title: String, onDismiss:…) { surface }` | `@Composable WerewolfPresent(open, layer, title, onDismissRequest) { surface }` |
-| Detent | `WerewolfDetent`: `.sm`, `.lg`, `.full` | `WerewolfDetent.Sm`, `.Lg`, `.Full` |
+| Detent | `WerewolfDetent`: `.sm`, `.md`, `.lg`, `.full` | `WerewolfDetent.Sm`, `.Md`, `.Lg`, `.Full` |
 | Motion table | `WerewolfLayerMotion` (enter, exit, durations and easings from `WerewolfTokens`) | same |
 | Toast host | `WerewolfToaster`, `@Environment(\.werewolfToaster)` | `WerewolfToaster`, `LocalWerewolfToaster` |
 | Bottom inset | `EnvironmentValues.werewolfBottomInset: CGFloat`, `View.werewolfBottomInset(_:)` | `LocalWerewolfBottomInset: ProvidableCompositionLocal<Dp>` |
@@ -231,9 +238,9 @@ Generated components: `WerewolfSheet`, `WerewolfAlertDialog`, `WerewolfToast` (s
 
 | Component | Generated natively | Deferred or web only |
 | --- | --- | --- |
-| Sheet | `size` `sm`, `lg`, `full`, `open`/`isPresented`, `onOpenChange`, title, description, footer, handle, `swipeToDismiss`, `handleLabel`, scrim tap | `side` other than `bottom`, `size` `md`, `showCloseButton` (the handle, the scrim and back close it, and a footer Cancel is advised) |
+| Sheet | `size` `sm`, `md`, `lg`, `full`, `open`/`isPresented`, `onOpenChange`, title, description, footer, handle, `swipeToDismiss`, `handleLabel`, scrim tap | `side` other than `bottom`, `showCloseButton` (the handle, the scrim and back close it, and a footer Cancel is advised) |
 | AlertDialog | `size`, `isPresented`, title, required description, Cancel and action, media | `trigger`, `asChild`; scrim tap and corner close are absent by design |
-| Toast | Surface, `variant`, `title`, `description`, `action`, `dismissible`, `duration`, queue, `maxVisible` (toaster) | `position` other than `bottom-center`, hover spread, `F8`, `open`/`onOpenChange` on a free-standing Toast |
+| Toast | Surface, `variant`, `title`, `description`, `action`, `dismissible`, `duration`, queue, `maxVisible` (toaster), bottom center | `position` other than bottom center, hover spread, `F8`, `open`/`onOpenChange` on a free-standing Toast |
 | BottomNav | Capsule, items, `activeIcon`, `count`, `showLabels`, `label`, `countLabel`, indicator motion, `werewolfBottomInset` report | `href`, `asChild`, `onClick`, router `value` coupling (replaced by `selectedValue`/`onSelect`) |
 | Select | Trigger, `size`, `invalid`, `disabled`, `placeholder`, `leadingIcon`, `value`, `onValueChange`, `sheetTitle`, options in a Sheet list | `position`, `side`, `align`, `sideOffset`, `name`, `required`, `dir`, typeahead |
 
@@ -243,39 +250,38 @@ The strategy of the 2026-11-08 design holds: nothing here needs Xcode, Gradle, a
 
 1. **Spec and vocabulary.** `present` validates (each `layer`, optional keys, an unknown `layer`, a missing event, a non-boolean `prop`, `layer: "toast"` all fail with `WW_NATIVE_SPEC`); `margin-bottom` is `role: margin` with no `native`, and only BottomNav binds it.
 2. **Goldens and structural lint** for Sheet, AlertDialog, Toast, BottomNav and Select, both platforms; the existing output rules (no hardcoded color, no stray numeric literal, balanced braces, header, no em dash).
-3. **Token binding checks** (native twin of `button.test.tsx`): each expected token appears as its camelCase reference in the branch of its variant and state, including `radiusPage` on the top corners for `sm` and `lg` and not on `full`, `shadowHigh`, `colorOverlayScrim` only in the runtime host, `sizePanelLg` / `sizePanelMd` in AlertDialog.
-4. **Equivalence tests against the web** (the pattern of `switch-equivalence.test.mjs`): the detent fractions equal the caps in `sheet.tsx`; the swipe thresholds equal the numbers in `sheet.spec.json`'s `swipeToDismiss` text; the dialog scale and each exit duration equal what `tailwind.mjs` writes for `animate-exit-*`; the enter durations equal the `transition` classes of `dialog.tsx`, `sheet.tsx` and `toast.tsx`.
-5. **Runtime tests** (`native-runtime.test.mjs` style): the layer runtime files exist for both platforms; public names are present (`WerewolfLayerHost`, `werewolfPresent`, `WerewolfDetent`, `WerewolfToaster`, `werewolfBottomInset`, `LocalWerewolfBottomInset`); every motion reads `WerewolfMotion.reduced` / `rememberReduceMotion()`; no import of a Compose component library; layer order is `sheet` < `dialog` < `toast`; the inset default is zero.
+3. **Token binding checks** (native twin of `button.test.tsx`): each expected token appears as its camelCase reference in the branch of its variant and state, including `radiusPage` on the top corners for `sm`, `md` and `lg` and not on `full`, `shadowHigh`, `colorOverlayScrim` only in the runtime host, `sizePanelLg` / `sizePanelMd` in AlertDialog, and the `margin-bottom` gap and the Reduce Transparency solid fallback in BottomNav.
+4. **Equivalence tests against the web** (the pattern of `switch-equivalence.test.mjs`): the detent fractions equal the caps in `sheet.tsx`; the Android swipe thresholds equal the numbers in `sheet.spec.json`'s `swipeToDismiss` text; the dialog scale and each exit duration equal what `tailwind.mjs` writes for `animate-exit-*`; the enter durations equal the `transition` classes of `dialog.tsx`, `sheet.tsx` and `toast.tsx`; reduce motion leaves only a fade.
+5. **Runtime tests** (`native-runtime.test.mjs` style): the layer runtime files exist for both platforms; public names are present (`WerewolfLayerHost`, `werewolfPresent`, `WerewolfDetent`, `WerewolfToaster`, `werewolfBottomInset`, `LocalWerewolfBottomInset`); every motion reads `WerewolfMotion.reduced` / `rememberReduceMotion()` and reduces to a fade; no import of a Compose component library; `androidx.activity.compose` appears only in the layer runtime file and nowhere in generated components; layer order is sheet, dialog, toast; the inset default is zero; the iOS Sheet uses `presentationDetents`, `presentationBackground` and `presentationCornerRadius` behind `#available`.
 6. **Determinism and output checks** as for every component.
-7. **Manual gate** (by hand on Joey's machine, added to `docs/release.md`'s native checklist): VoiceOver and TalkBack on a Sheet (modal, name, focus, close), AlertDialog (focus on Cancel), Toast (announced, not focused) and BottomNav; keyboard up with a field in a Sheet; Android back with and without predictive back; reduce motion on and off; both modes; a Toast above BottomNav; a Toast above an open Sheet; the Sheet drag on a physical device. The 2026-11-08 limit stands: no one on the machine that writes the generator has a toolchain, so none of this is verified by the PR that adds the code.
+7. **Manual gate** (by hand on Joey's machine, added to `docs/release.md`'s native checklist): The iOS system sheet with a Toast and an AlertDialog opened from inside it (nested host); BottomNav with Reduce Transparency on and off in both modes; VoiceOver and TalkBack on a Sheet (modal, name, focus, close), AlertDialog (focus on Cancel), Toast (announced, not focused) and BottomNav; keyboard up with a field in a Sheet; Android back with and without predictive back; reduce motion on and off; both modes; a Toast above BottomNav; a Toast above an open Sheet; the Sheet drag on a physical device. The 2026-11-08 limit stands: no one on the machine that writes the generator has a toolchain, so none of this is verified by the PR that adds the code.
 
 ## Risks
 
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
-| A runtime host loses system sheet feel (physics, iPad adaptation, free modality) | Native screens feel less native | Rebuild the spec thresholds, the escape action and back; manual device checklist; open question 1; a later `system` presentation can sit behind the same `present` key without a spec change |
-| Android back and predictive back need a dependency outside the four allowed artifacts | Policy exception | Open question 3; v1 works without progress-following |
+| Android has no system sheet, so the runtime rebuilds drag, modality and back there | Android Sheet feels less native than iOS | The spec thresholds, `semantics` actions and `BackHandler`; manual device checklist |
+| Android back needs `activity-compose` outside the four artifacts | Policy change | Allowed by Joey (answer 3), limited to the overlay layers and enforced by a runtime test; predictive back progress deferred |
 | Modal accessibility is rebuilt by hand | Wrong focus or leaks behind the layer | One implementation in the runtime, a manual TalkBack and VoiceOver gate before the release that ships it |
 | Hiding the content behind a layer from accessibility depends on the BOM version | Older BOMs show duplicate content to TalkBack | `clearAndSetSemantics` fallback; baseline recorded in the component's native notes |
-| No backdrop blur on BottomNav | Flatter than the web | The fill is solved to be legible alone; open question 4 |
+| No backdrop blur on Android BottomNav, system `Material` stacked on the token fill on iOS | Android flatter than iOS; iOS contrast could drift | The fill is solved to be legible alone; the manual gate checks iOS contrast in both modes; blur on Android 12+ deferred |
+| The iOS system sheet cannot take the scrim token, shadow or timing | Native differs from web | Listed in the props panel and native notes; surface fill and radius still come from tokens (iOS 16.4+) |
+| A Toast or dialog opened inside a system sheet | Draws behind the sheet | Nested host inside every system sheet; manual gate |
 | Behavior constants (25%, 80, 500, 0.95) live in the runtime | Drift from the web | Equivalence tests (testing item 4) |
 | `present` grows into a layer language | Second compiler | Two layers only, no placement or gesture keys, Toast excluded on purpose |
 
 ## Open questions for Joey
 
-1. **Runtime layer host, or system presentation on iOS?** Picked here: the host on both platforms. The cost is losing system sheet physics and iPad adaptation. *Recommendation:* the host; try it on a phone and decide again only if the drag feels wrong. If not, a hybrid (system `.sheet` on iOS only, host on Android) keeps the look but breaks stacking and reduce-motion parity.
-2. **Reduce motion shows the end state at once on native, stricter than the web's fade.** Instruction followed as written. *Recommendation:* keep it; it is the platform's own meaning of the setting.
-3. **A back handler needs `androidx.activity:activity-compose` (Apache-2.0) beside the four allowed artifacts.** Every Compose app already has it. *Recommendation:* allow it for `BackHandler` only, record it in the dependency policy, and list it in each Android install hint; without it Sheet and AlertDialog cannot close on the back button before the screen behind does.
-4. **Backdrop blur under BottomNav on iOS.** v1 uses the token fill alone. *Recommendation:* no blur until he has looked at it on a device; adding a system material later changes the solved contrast and needs a check.
-5. **`size` `md` is not generated for a native Sheet; the native default is `lg`.** *Recommendation:* accept; it matches the three jobs of DESIGN.md 9.9 and hugging makes the half step invisible.
-6. **Sheet and AlertDialog cover the bottom bar; only Toast avoids it.** The brief listed the contract for Toast and Sheet. *Recommendation:* keep modals above the bar (as on the web); the value stays available for a non-modal bottom surface later. Say if he wants modal Sheets to stop above the bar.
-7. **Toast positions: `bottom-center` only in v1.** *Recommendation:* accept; add `top-center` only if a screen needs it.
-8. **The List component** (separate design) owns the row rules Select needs: heights, check indicator, groups. *Recommendation:* write List's addendum next, before Select starts.
-9. **Dialog** (non-alert) joins the `dialog` layer later. *Recommendation:* include it in this wave's second commit set, since it only differs by scrim tap and a close button.
+Eight of the nine first-draft questions are answered ([Joey's answers](#joeys-answers-2026-11-16)). What is left:
+
+1. **Dialog (non-alert).** Not answered yet: Joey needs to read the spec. It differs from AlertDialog by scrim tap, a corner close and no required description, and would use the same `dialog` layer. *Recommendation:* add it right after AlertDialog, in the same wave.
+2. **iOS system sheet and the scrim.** The system dims with its own color, not `color-overlay-scrim`, and the shadow and border are the system's. *Recommendation:* accept the difference and show it in the props panel; the surface fill and corner radius still come from tokens on iOS 16.4 and later.
+3. **Two glass layers.** BottomNav counts as one (rule 20). A screen that also shows a glass header, or a glass popover over it, is at the limit. *Recommendation:* no native component other than BottomNav uses glass in this wave.
+4. **Android backdrop blur** is deferred (no platform API without a library). *Recommendation:* ship the token fill and revisit when Android 12 is the baseline.
 
 ## Suggested order of work
 
-None of this starts before Joey answers. In order, each its own commit: (a) the `present` vocabulary and the `margin` role activation, with their tests; (b) the layer runtime (host, motion table, detents, inset) for both platforms, with equivalence tests; (c) Sheet; (d) AlertDialog; (e) Toast and the toaster; (f) BottomNav; (g) List (its own addendum); (h) Select. The wave-C line in the 2026-11-08 plan stays accurate: it needed this addendum first.
+None of this starts before Joey says the addendum is final. In order, each its own commit: (a) the `present` vocabulary and the `margin` role activation, with their tests; (b) the layer runtime (host, motion table, detents, inset) for both platforms, with equivalence tests; (c) Sheet; (d) AlertDialog; (e) Toast and the toaster; (f) BottomNav; (g) List (its own addendum, next, since many Pro screens depend on it); (h) Select. The wave-C line in the 2026-11-08 plan stays accurate: it needed this addendum first.
 
 ## What this changes in the repository
 
