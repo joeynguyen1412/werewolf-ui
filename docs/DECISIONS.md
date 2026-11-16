@@ -2417,6 +2417,23 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Open for Joey (recommendations in the addendum): the look of the tiles, long lists, "item x of y" on iOS, a selection helper, equal-height rows, wide trailing content at the largest text size, full swipe.
 - Not verified: nothing here was compiled or run on a device.
 
+## 2026-11-16: native List, Joey answered the seven questions (pending review)
+
+- Joey took every recommendation in [docs/specs/2026-11-16-native-list-design.md](specs/2026-11-16-native-list-design.md): (1) swipe actions are solid tiles, `colorAccent` for `default` and `colorDanger` for `danger`, with their `...On...` text and icon tokens; (2) long lists: plain stack, page long data, a lazy form only when a Pro screen needs it, as its own addendum; (3) "item x of y" on iOS is accepted for v1; (4) no selection helper, per-row `selected` and `onSelectedChange`; (5) no equal-height rows, heights follow content; (6) wide trailing content at the largest text size is deferred; (7) no full swipe to commit in v1.
+- Native generation of List is unblocked. Work follows the addendum's order: (a) the `structure` split into `root` and `item`, the `chevron-end` glyph and the type table for the two actions props; (b) the list runtime on both platforms; (c) generated `WerewolfList` and `WerewolfListItem`; (d) docs page and `docs/release.md`. Select consuming it is a later session.
+- Vocabulary added in (a): the `chevron-end` glyph (`WerewolfIcons.chevronEnd`, `chevron.forward` on iOS, a drawn auto-mirrored vector on Android) and a two-entry native type table (`leadingActions`, `trailingActions`). No new behavior key, kind, role or token.
+- Not verified: nothing here was compiled or run on a device.
+
+
+## 2026-11-16: native List generated (pending review)
+
+- `WerewolfList` and `WerewolfListItem` are generated for SwiftUI and Compose from `components/list.spec.json` (status stable on both). `structure` is `root` (a `content` slot) and `item` (a `listRow` with a divider part drawn only in `grouped`, then the row). The shared emitters split a spec that has `structure.item` and no `select` behavior into a container and a row (`splitItems`); the container publishes its variant to rows through an environment value and the handwritten runtime (`WerewolfListRuntime.swift` and `.kt`) owns the list context, the open row, swipe, long press, large text and the row button style.
+- Names: the runtime files are `WerewolfListRuntime.*` because `WerewolfList.*` is the generated component. Both rows take the title as the trailing closure on SwiftUI and the first `title` parameter on Compose; optional slots are `AnyView?` on SwiftUI as in Badge. `href` is web only (`platforms: ["web"]`).
+- `native.requires` (new, spec schema): `add --platform` also installs the Checkbox that selection mode uses as its decorative mark, because native `add` copies one file per component.
+- Compose cannot set `maxLines` on the app's Text, so the row provides `LocalWerewolfLineLimit` (1, or unlimited at large text) and the docs example shows the app passing it.
+- The Kotlin emitter now writes a nullable `border-width` with `?: 0.dp` (it wrote `?: Color.Transparent`, which also changed the Tabs golden).
+- Not verified: no Xcode, Android SDK or device was available, so nothing was compiled or run. The manual checklist is in `docs/release.md`.
+
 ## 2026-11-16: native Sheet generated (pending review)
 
 - `WerewolfSheet` for SwiftUI and Compose is step (c) of the overlay addendum. It uses `behavior.present` with layer `sheet`: iOS presents through the system `.sheet` with detents (`werewolfPresent`), Android through the runtime layer with back handling (`WerewolfPresent`). The emitted code builds no gesture, scrim, animation or system sheet itself.

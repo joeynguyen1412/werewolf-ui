@@ -121,3 +121,65 @@ export function splitSelect(ir) {
   };
   return { select, group, item };
 }
+
+export function itemsOf(ir) {
+  if (!ir.structure?.item || ir.behavior?.select) return null;
+  return { item: ir.structure.item.part ?? 'item' };
+}
+
+const ITEM_HANDLED = ['onPress', 'selected', 'disabled'];
+
+export function splitItems(ir) {
+  const itemTree = ir.structure.item;
+  const groupTree = { root: ir.structure.root };
+  const itemNames = treeNames(itemTree);
+  const groupNames = treeNames(ir.structure.root);
+  const handled = new Set(['onSelectedChange', 'leadingActions', 'trailingActions']);
+  const itemProps = new Set([...itemNames, ...ITEM_HANDLED]);
+  const groupProps = new Set(['label', 'selectionMode', 'disabled', ...groupNames]);
+  const slotsOf = (names) => Object.fromEntries(Object.entries(ir.slots ?? {}).filter(([name]) => names.has(name)));
+  const pick = (names, extra = {}) => ({
+    ...Object.fromEntries(Object.entries(ir.props ?? {}).filter(([name]) => names.has(name))),
+    ...extra,
+  });
+  const axes = axisNames(ir);
+  const itemParts = treeParts(itemTree);
+  const inherited = inheritedAxes(ir, axes.filter(name => !itemProps.has(name) || ir.props?.[name]?.type === 'enum'), itemParts);
+  for (const name of inherited) itemProps.add(name);
+  const groupParts = treeParts(ir.structure.root);
+  const groupAffecting = inheritedAxes(ir, axes.filter(name => !groupProps.has(name) && ir.props?.[name]?.type === 'enum'), groupParts);
+  for (const name of [...inherited, ...groupAffecting]) groupProps.add(name);
+  const itemAxes = axes.filter(name => !itemProps.has(name));
+  const groupAxes = axes.filter(name => !groupProps.has(name));
+  const contentSlot = Object.entries(ir.props ?? {}).find(([name, prop]) => prop.type === 'node' && prop.required === true && itemNames.has(name))?.[0] ?? null;
+  const itemPropMap = pick(itemProps);
+  if (contentSlot) delete itemPropMap[contentSlot];
+  const itemSlots = slotsOf(itemNames);
+  if (contentSlot && ir.slots?.[contentSlot]) itemSlots[contentSlot] = ir.slots[contentSlot];
+  const group = {
+    ...ir,
+    itemsRole: 'group',
+    itemsBase: ir.name,
+    itemsInherited: inherited,
+    itemsSkip: ['label', 'selectionMode'],
+    structure: groupTree,
+    props: pick(groupProps),
+    slots: slotsOf(groupNames),
+    parts: ir.parts?.filter(entry => groupParts.has(entry.part)),
+    combinations: restrict(ir, groupParts, { states: 'bound', axes: groupAxes }),
+  };
+  const item = {
+    ...ir,
+    name: `${ir.name}-item`,
+    itemsRole: 'item',
+    itemsBase: ir.name,
+    itemsInherited: inherited,
+    itemsHandled: [...handled],
+    itemsContent: contentSlot,
+    structure: { root: itemTree },
+    props: itemPropMap,
+    slots: itemSlots,
+    combinations: restrict(ir, itemParts, { states: true, axes: itemAxes }),
+  };
+  return { group, item, handledProps: Object.fromEntries([...handled].map(name => [name, ir.props?.[name]])) };
+}

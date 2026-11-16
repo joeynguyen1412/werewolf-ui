@@ -48,6 +48,9 @@ import dev.werewolfui.WerewolfInputSize
 import dev.werewolfui.WerewolfKbd
 import dev.werewolfui.WerewolfKbdSize
 import dev.werewolfui.WerewolfLabel
+import dev.werewolfui.WerewolfList
+import dev.werewolfui.WerewolfListItem
+import dev.werewolfui.WerewolfListVariant
 import dev.werewolfui.WerewolfLink
 import dev.werewolfui.WerewolfLinkVariant
 import dev.werewolfui.WerewolfMetadata
@@ -89,6 +92,8 @@ import dev.werewolfui.WerewolfToggleVariant
 import dev.werewolfui.WerewolfToken
 import dev.werewolfui.WerewolfTokenColor
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.WerewolfListAction
+import dev.werewolfui.runtime.WerewolfListActionTone
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.WerewolfTheme
 
@@ -137,6 +142,7 @@ private fun GalleryPage(title: String) {
         CounterGallery()
         MetadataGallery()
         ButtonGroupGallery()
+        ListGallery()
         SheetGallery()
 
         ToastGallery()
@@ -727,6 +733,41 @@ private fun ButtonGroupGallery() {
         }
     }
 }
+
+// werewolf:gallery=list
+@Composable
+private fun ListGallery() {
+    val theme = LocalWerewolf.current
+    var picked by remember { mutableStateOf(setOf<String>()) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("List")
+        WerewolfList(label = "Account", variant = WerewolfListVariant.Grouped) {
+            WerewolfListItem(title = { WerewolfText("Profile") }, onClick = {}, chevron = true, supporting = { WerewolfText("Name, photo and email") })
+            WerewolfListItem(title = { WerewolfText("Billing") }, onClick = {}, chevron = true, supporting = { WerewolfText("Plan and invoices") })
+            WerewolfListItem(title = { WerewolfText("Language") }, trailing = { WerewolfText("English") })
+        }
+        WerewolfList(label = "Customers", variant = WerewolfListVariant.Cards) {
+            WerewolfListItem(
+                title = { WerewolfText("Acme Inc") },
+                onClick = {},
+                selected = true,
+                chevron = true,
+                supporting = { WerewolfText("Pro plan, $1,240 MRR") },
+                trailing = { WerewolfBadge(variant = WerewolfBadgeVariant.Success) { WerewolfText("Active") } },
+                trailingActions = listOf(WerewolfListAction(label = "Delete", onClick = {}, tone = WerewolfListActionTone.Danger) { WerewolfText("x") }),
+            )
+            WerewolfListItem(title = { WerewolfText("Globex") }, onClick = {}, supporting = { WerewolfText("Team plan, $890 MRR") })
+            WerewolfListItem(title = { WerewolfText("Disabled row") }, supporting = { WerewolfText("Off") }, enabled = false)
+        }
+        WerewolfList(label = "Pick customers", selectionMode = true) {
+            for (name in listOf("Acme Inc", "Globex")) {
+                WerewolfListItem(
+                    title = { WerewolfText(name) },
+                    selected = name in picked,
+                    onSelectedChange = { on -> picked = if (on) picked + name else picked - name },
+                )
+            }
+        }
 
 // werewolf:gallery=sheet
 @Composable

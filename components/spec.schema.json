@@ -273,6 +273,12 @@
             "android": { "$ref": "#/$defs/nativeStatus" }
           }
         },
+        "requires": {
+          "description": "Components whose generated file this one uses, such as the Checkbox a List shows in selection mode. `add --platform` installs them with it.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/propName" }
+        },
         "deferred": {
           "description": "Prop name -> the values left out, plus `props`: whole props left out.",
           "type": "object",
@@ -383,7 +389,7 @@
         "justify": { "enum": ["start", "center", "end", "between"] },
         "slot": { "$ref": "#/$defs/propName" },
         "shape": { "enum": ["rect", "circle"] },
-        "glyph": { "enum": ["check", "minus", "plus", "x"] },
+        "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end"] },
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },
         "percent": { "type": "boolean" },
