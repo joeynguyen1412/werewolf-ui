@@ -9,7 +9,7 @@ import { seedChoices } from '../seed.mjs';
 import { insertThemeImport } from '../css-imports.mjs';
 import { missingDependencies, dependencySnapshot, dependencyChanges } from '../dependencies.mjs';
 import { installDependencies } from '../package-manager.mjs';
-import { parseItemName, resolveRemoteItems, remoteDestination, remoteWritable } from '../registries.mjs';
+import { parseItemName, resolveRemoteItems, remoteDestination, remoteWritable, validateRegistries, NATIVE_FILE_TYPES } from '../registries.mjs';
 import { credentialsPath, readCredentials } from '../credentials.mjs';
 import { detectNativeProject } from '../native-project.mjs';
 import { projectError, readProjectJson } from '../project-config.mjs';
@@ -87,7 +87,7 @@ export async function planAdd({ project, core, names }, io = {}) {
   const reserved = [...RESERVED_PATHS, project.config.seed, project.config.css, project.config.output];
   const sources = [
     ...items.filter(item => item.name !== 'tokens').flatMap(item => item.files).map(file => ({ file, target: destination(file, project.config), remote: false })),
-    ...remote.items.flatMap(item => item.files.map(file => ({ file, target: remoteDestination(file, project.config.directories), remote: true, item }))),
+    ...remote.items.flatMap(item => item.files.filter(file => !Object.values(NATIVE_FILE_TYPES).includes(file.type)).map(file => ({ file, target: remoteDestination(file, project.config.directories), remote: true, item }))),
   ];
   for (const { file, target, remote: fromRegistry, item } of sources) {
     if (reserved.includes(target)) throw new WerewolfError('WW_PROJECT_CONFIG', `Component target ${target} overlaps project configuration. Select separate install directories.`, { exitCode: 2 });
@@ -114,7 +114,21 @@ export async function planAdd({ project, core, names }, io = {}) {
 const TOKEN_ROOT = 'dev.werewolfui';
 const packageRoot = name => name.replace(/\.(?:tokens|runtime)$/, '');
 
-export async function planNativeAdd({ cwd, core, names, platform }) {
+const KOTLIN_ROOT = /^([ \t]*(?:package|import)[ \t]+)dev\.werewolfui(?![\w])/gm;
+const NATIVE_EXTENSION = { ios: /\.swift$/, android: /\.kt$/ };
+const NATIVE_RESERVED = /^(?:tokens|runtime)(?:\/|$)/i;
+
+/** A remote native file lands under the native source folder; its target is relative to that folder. */
+function remoteNativeTarget(file, { directory, platform, label }) {
+  const refuse = reason => new WerewolfError('WW_REGISTRY_RESPONSE', `${label} may not write ${file.target ?? file.path}: ${reason}.`);
+  let relative;
+  try { relative = validateRelativePath(file.target ?? path.posix.basename(file.path)); } catch { throw refuse('the target must stay inside the native source folder'); }
+  if (PROTECTED.test(relative) || NATIVE_RESERVED.test(relative)) throw refuse('the target is reserved');
+  if (!NATIVE_EXTENSION[platform].test(relative)) throw refuse(`${platform} files must end in ${platform === 'ios' ? '.swift' : '.kt'}`);
+  return validateRelativePath(`${directory.replaceAll('\\', '/')}/${relative}`);
+}
+
+export async function planNativeAdd({ cwd, core, names, platform }, io = {}) {
   const detected = await detectNativeProject({ cwd, platform });
   const { root } = detected;
   const configBefore = await readPlanFile(root, 'werewolf.json');
@@ -131,22 +145,38 @@ export async function planNativeAdd({ cwd, core, names, platform }) {
   if (platform === 'android' && typeof packageName !== 'string') {
     throw projectError('WW_PROJECT_CONFIG', 'native.android.package is missing. Run npx werewolf-ui init --platform android.');
   }
-  const parsed = names.map(parseItemName);
-  if (parsed.some(name => name.namespace !== null || name.url)) {
-    throw new WerewolfError('WW_ARGUMENT', '--platform does not install a remote registry item yet. Use a bundled component name.', { exitCode: 2 });
-  }
+  const rootPackage = platform === 'android' ? packageRoot(packageName) : TOKEN_ROOT;
+  const parsed = names.map(parseItemName).map(name => bundledName(core, name) ? { namespace: null, item: name.item } : name);
+  const remoteNames = parsed.filter(name => name.namespace !== null);
+  // Remote items are fetched before any file is planned: a missing license or an unsupported dependency writes nothing.
+  const remote = remoteNames.length
+    ? await remoteItems({ registries: validateRegistries(stored.registries ?? {}, 'werewolf.json registries') }, core, remoteNames, io)
+    : { items: [], builtin: [] };
+  const bundled = [...new Set([...parsed.filter(name => name.namespace === null).map(name => name.item), ...remote.builtin.map(entry => entry.name)])];
   const files = new Map();
-  for (const name of parsed.map(item => item.item)) {
-    const source = core.native.source({ name, platform });
-    const target = validateRelativePath(`${String(directory).replaceAll('\\', '/')}/${path.posix.basename(source.path)}`);
-    const rootPackage = platform === 'android' ? packageRoot(packageName) : TOKEN_ROOT;
-    const content = rootPackage === TOKEN_ROOT ? source.content : source.content.replaceAll(TOKEN_ROOT, rootPackage);
+  const place = async (target, content) => {
     const after = Buffer.from(content);
     if (files.has(target)) {
       if (!files.get(target).after.equals(after)) throw new WerewolfError('WW_CONFLICT', `Catalog sources disagree on ${target}.`);
-      continue;
+      return;
     }
     files.set(target, { path: target, before: await readPlanFile(root, target), after, ownership: 'component', platform });
+  };
+  for (const name of bundled) {
+    const source = core.native.source({ name, platform });
+    const target = validateRelativePath(`${String(directory).replaceAll('\\', '/')}/${path.posix.basename(source.path)}`);
+    await place(target, rootPackage === TOKEN_ROOT ? source.content : source.content.replaceAll(TOKEN_ROOT, rootPackage));
+  }
+  for (const item of remote.items) {
+    const label = item.url ?? `${item.namespace}/${item.name}`;
+    const own = item.files.filter(file => file.type === NATIVE_FILE_TYPES[platform]);
+    if (!own.length) {
+      throw new WerewolfError('WW_NATIVE_UNSUPPORTED', `${label} has no ${platform} files. Status: none. Deferred: none.`, { exitCode: 2, details: { name: item.name, platform, status: 'none', deferred: {} } });
+    }
+    for (const file of own) {
+      const target = remoteNativeTarget(file, { directory: String(directory), platform, label });
+      await place(target, platform === 'android' && rootPackage !== TOKEN_ROOT ? file.content.replace(KOTLIN_ROOT, `$1${rootPackage}`) : file.content);
+    }
   }
   const components = [...files.values()];
   const conflicts = components.filter(file => file.before !== null && !file.before.equals(file.after))
@@ -155,16 +185,17 @@ export async function planNativeAdd({ cwd, core, names, platform }) {
     { path: 'werewolf.json', before: configBefore, after: configBefore, ownership: 'user-managed-block' },
     { path: seedPath, before: seedBefore, after: seedBefore, ownership: 'user-managed-block' },
   ];
-  return { project: { root }, componentNames: [...new Set(parsed.map(item => item.item))],
+  return { project: { root }, componentNames: bundled,
+    registryItems: remote.items.map(item => item.url ?? `${item.namespace}/${item.name}`),
     writes: { files: [...guards, ...components, managedLedger(ledger, components)], conflicts } };
 }
 
 /** Dependencies are external side effects; file rollback never undoes their installation. */
 export async function add({ project, core, names, overwrite = [], platform, cwd } = {}, io = {}) {
   if (platform === 'ios' || platform === 'android') {
-    const plan = await planNativeAdd({ cwd: cwd ?? project?.root, core, names, platform });
+    const plan = await planNativeAdd({ cwd: cwd ?? project?.root, core, names, platform }, io);
     const result = await applyWritePlan({ project: plan.project, plan: plan.writes, overwrite }, io);
-    return { ...result, componentNames: plan.componentNames, registryItems: [], installedDependencies: [], platform };
+    return { ...result, componentNames: plan.componentNames, registryItems: plan.registryItems, installedDependencies: [], platform };
   }
   const { writes, dependencySpecs, componentNames, registryItems } = await planAdd({ project, core, names }, io);
   const initialTargets = await preflightWritePlan({ project, plan: writes, overwrite }, io);

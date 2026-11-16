@@ -1,5 +1,5 @@
 import { WerewolfError } from '../../../core/src/errors.mjs';
-import { remoteFingerprint } from '../../../core/src/registry-index.mjs';
+import { entriesForPlatform, remoteFingerprint } from '../../../core/src/registry-index.mjs';
 import { validatedHandler } from '../result.mjs';
 import { loadRemote, withWarnings } from '../remote-entries.mjs';
 
@@ -55,11 +55,13 @@ export function listComponents(core, remote) {
     const { platform, ...rest } = args;
     const resolved = resolvedPlatform(platform);
     const names = nativeNames(core, resolved);
-    const { entries, warnings } = remote ? await loadRemote(remote, signal) : { entries: [], warnings: [] };
+    const loaded = remote ? await loadRemote(remote, signal) : { entries: [], warnings: [] };
+    const { warnings } = loaded;
+    const entries = entriesForPlatform(loaded.entries, resolved);
     const { items, dataVersion } = collectPages(cursor => core.listComponents({
       category: rest.category, status: rest.status, remote: entries, cursor, limit: 50,
     }));
-    const kept = names ? items.filter(item => !item.namespace && names.has(item.name)) : items;
+    const kept = names ? items.filter(item => item.namespace || names.has(item.name)) : items;
     return withWarnings(pageFiltered(kept, {
       cursor: rest.cursor,
       limit: rest.limit,
@@ -68,7 +70,7 @@ export function listComponents(core, remote) {
         operation: 'list',
         ...(rest.category !== undefined ? { category: rest.category } : {}),
         ...(rest.status !== undefined ? { status: rest.status } : {}),
-        ...(names || entries.length === 0 ? {} : { remote: remoteFingerprint(entries) }),
+        ...(entries.length === 0 ? {} : { remote: remoteFingerprint(entries) }),
         platform: resolved,
       },
     }), warnings);
