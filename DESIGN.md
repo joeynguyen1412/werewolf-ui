@@ -693,7 +693,7 @@ Merged in #311 (Joey, 2026-11-04). What each part of a screen does below md. Bre
 | Part | Below md |
 | --- | --- |
 | Table for comparing columns (prices, metrics, a permission matrix) | Keeps its columns and scrolls sideways inside its container; the first column is pinned with `sticky start-0` and `border-e border-border` (rule 28) |
-| List of records (customers, orders, tickets) | Each row becomes two lines: name and the main figure, then details and the status Badge; at least 44px tall; the other columns move to the record's page (rule 28) |
+| List of records (customers, orders, tickets) | A `List` with `variant="cards"`: each row becomes two lines, the name and the main figure (`title`, `trailing`), then details and the status Badge (`supporting`); at least 44px tall (`size-target-min`); the other columns move to the record's page (rule 28) |
 | Filters | The search field plus a Filters button that opens a bottom Sheet. Pagination keeps Previous, Next and the range shown |
 | Metrics frame | Four metrics: a 2 by 2 grid in the same frame (`grid-cols-2 md:grid-cols-4`, dividers `border-s` and `border-t`), cells `px-lg py-md`. Three or five: one column divided by `border-t`. Never split into Cards |
 | Charts | Full width, a fixed height, the legend under the chart. Axis labels thin out instead of shrinking under `font-size-xs` |

@@ -411,6 +411,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     carousel: ["index", "defaultIndex"],
     select: ["name", "required"],
     slider: ["name"],
+    list: ["leading", "title", "supporting", "trailing", "href", "onPress", "selected", "onSelectedChange", "disabled", "chevron", "leadingActions", "trailingActions"],
     counter: ["name", "required", "decrementLabel", "incrementLabel", "value", "onValueChange"],
     field: ["name", "id"],
     tokenizer: ["name"],

@@ -157,6 +157,7 @@ import { Field, FieldControl, FieldDescription, FieldError, FieldLabel } from "@
 import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/registry/werewolf/ui/hover-card"
 import { Input, InputGroup, InputGroupAddon, InputGroupButton } from "@/registry/werewolf/ui/input"
 import { Counter } from "@/registry/werewolf/ui/counter"
+import { List, ListItem } from "@/registry/werewolf/ui/list"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { OtpInput } from "@/registry/werewolf/ui/otp-input"
 import { Label } from "@/registry/werewolf/ui/label"
@@ -385,6 +386,8 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   InputGroupAddon: { component: InputGroupAddon, from: ui("input") },
   InputGroupButton: { component: InputGroupButton, from: ui("input") },
   Counter: { component: Counter, from: ui("counter") },
+  List: { component: List, from: ui("list") },
+  ListItem: { component: ListItem, from: ui("list") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
   OtpInput: { component: OtpInput, from: ui("otp-input") },
   Label: { component: Label, from: ui("label") },

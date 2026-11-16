@@ -288,6 +288,18 @@ export const usage: Record<string, Usage> = {
       "Pick a position where the range matters more than the number. Use Slider.",
     ],
   },
+  list: {
+    when: [
+      "Show records on a small screen, where a Table would not fit: each row becomes a card.",
+      "List settings rows, or the actions of a menu in a bottom Sheet.",
+      "Let the user pick several rows, with a checkbox on each.",
+    ],
+    whenNot: [
+      "Compare columns of figures. Use Table, and let it scroll sideways.",
+      "The main navigation of an app. Use Sidebar or BottomNav.",
+      "A list of conversations with unread counts. Use ConversationList.",
+    ],
+  },
   "number-input": {
     when: [
       "Enter or adjust an amount that is typed and shown with locale formatting, such as a price or a weight.",

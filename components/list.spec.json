@@ -1,0 +1,345 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "list",
+  "title": "List",
+  "description": "A vertical list of rows that each hold one record or setting: an optional leading mark, a title with a supporting line, trailing content and a chevron. grouped is one Card with a divider between rows; cards is one Card per row, the form a Table takes on a small screen. A row can be a link, a button or plain, and selectionMode turns every row into a checkbox.",
+  "status": "draft",
+  "element": "ul",
+  "a11y": {
+    "role": "list",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves to the next row that is a link or a button, or to the next checkbox in selection mode."
+      },
+      {
+        "keys": "Enter",
+        "action": "Follows the focused link, or presses the focused button."
+      },
+      {
+        "keys": "Space",
+        "action": "Presses the focused button, or toggles the focused checkbox in selection mode."
+      }
+    ],
+    "notes": [
+      "The root is a ul named by label (aria-label) and every row is wrapped in an li, so a screen reader announces the list and the number of items.",
+      "A row with href is a link and a row with onPress is a button. A row with neither is plain text in the li and takes no focus. Its whole content is the name, so title comes first in the reading order.",
+      "In selection mode a row holds a checkbox (role checkbox, aria-checked) named by the row's title. A press anywhere on the row toggles it; href and onPress are not used in this mode.",
+      "selected outside selection mode marks the current row with aria-current=\"true\" and the muted accent fill. The fill is never the only sign: the title also steps to the on-muted text color.",
+      "A disabled row has aria-disabled=\"true\", no href and no press, and takes the disabled colors.",
+      "The chevron and the leading mark are decorative. Name an icon-only leading mark through the title, not through the icon.",
+      "Native only: leadingActions and trailingActions are swipe actions. Each one has a label that a screen reader reads as a custom action on the row, so a swipe is never the only way to reach it."
+    ]
+  },
+  "anatomy": {
+    "root": "The ul, named by label. With grouped it draws the Card box (surface, border, radius-container); with cards it is a column with spacing-sm between the rows.",
+    "listItem": "One row inside its li: a link, a button or a plain div. At least size-target-min tall, it grows with a second line. With cards each row draws its own Card box; with grouped a Separator line above it divides it from the previous row.",
+    "separator": "With grouped, the Separator line above every row but the first, in the border color.",
+    "leading": "Optional slot at the start: an icon, an Avatar or a Checkbox. It keeps its own size and does not shrink.",
+    "title": "The main text of the row, on one line, medium weight, cut with an ellipsis.",
+    "supporting": "Optional second line under the title: a detail, a date or a plan, in secondary text.",
+    "trailing": "Optional slot at the end: a value, a Badge or a Switch. It does not shrink and is aligned to the title line.",
+    "chevron": "Optional Tabler chevron (16px) at the very end that says the row opens something. It points to the end of the reading direction."
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "children": [
+        {
+          "part": "listItem",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "part": "leading",
+              "kind": "slot",
+              "slot": "leading",
+              "when": "leading"
+            },
+            {
+              "kind": "box",
+              "axis": "vertical",
+              "align": "start",
+              "children": [
+                {
+                  "part": "title",
+                  "kind": "text",
+                  "slot": "title"
+                },
+                {
+                  "part": "supporting",
+                  "kind": "text",
+                  "slot": "supporting",
+                  "when": "supporting"
+                }
+              ]
+            },
+            {
+              "kind": "spacer"
+            },
+            {
+              "part": "trailing",
+              "kind": "slot",
+              "slot": "trailing",
+              "when": "trailing"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "props": {
+    "variant": {
+      "type": "enum",
+      "values": [
+        "grouped",
+        "cards"
+      ],
+      "default": "grouped",
+      "description": "On List. grouped is one Card with a divider between rows. cards is one Card per row with spacing-sm between them, for records that were table rows."
+    },
+    "label": {
+      "type": "string",
+      "description": "On List: names the list for screen readers, such as Customers.",
+      "required": true
+    },
+    "selectionMode": {
+      "type": "boolean",
+      "default": false,
+      "description": "On List. Every row shows a checkbox named by its title. A press on a row toggles it, and href and onPress are ignored."
+    },
+    "leading": {
+      "type": "node",
+      "description": "On ListItem: an icon, an Avatar or another mark at the start."
+    },
+    "title": {
+      "type": "node",
+      "description": "On ListItem: the main text, such as a customer name.",
+      "required": true
+    },
+    "supporting": {
+      "type": "node",
+      "description": "On ListItem: a second line under the title."
+    },
+    "trailing": {
+      "type": "node",
+      "description": "On ListItem: content at the end, such as a figure and a status Badge."
+    },
+    "href": {
+      "type": "string",
+      "description": "On ListItem. With it the row is a link."
+    },
+    "onPress": {
+      "type": "function",
+      "tsType": "(event: React.MouseEvent<HTMLButtonElement>) => void",
+      "description": "On ListItem. With it, and no href, the row is a button."
+    },
+    "selected": {
+      "type": "boolean",
+      "default": false,
+      "description": "On ListItem. In selection mode the checkbox is on. Otherwise the row is the current one: aria-current and the muted accent fill."
+    },
+    "onSelectedChange": {
+      "type": "function",
+      "tsType": "(selected: boolean) => void",
+      "description": "On ListItem. Called with the next value when the row is pressed in selection mode."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "On ListItem. The row takes no press, no link and no focus, and uses the disabled colors."
+    },
+    "chevron": {
+      "type": "boolean",
+      "default": false,
+      "description": "On ListItem. Shows the chevron at the end. Use it on rows that open another page or a sheet. Hidden in selection mode."
+    },
+    "leadingActions": {
+      "type": "object",
+      "tsType": "{ label: string; icon: ReactNode; tone?: \"default\" | \"danger\"; onPress: () => void }[]",
+      "description": "Native only, on ListItem: actions revealed by swiping toward the end. Not rendered on web.",
+      "platforms": [
+        "ios",
+        "android"
+      ]
+    },
+    "trailingActions": {
+      "type": "object",
+      "tsType": "{ label: string; icon: ReactNode; tone?: \"default\" | \"danger\"; onPress: () => void }[]",
+      "description": "Native only, on ListItem: actions revealed by swiping toward the start, such as Delete with tone danger. Not rendered on web.",
+      "platforms": [
+        "ios",
+        "android"
+      ]
+    }
+  },
+  "slots": {
+    "leading": {
+      "description": "Optional mark at the start of a row."
+    },
+    "title": {
+      "description": "The main text of a row.",
+      "required": true
+    },
+    "supporting": {
+      "description": "Optional second line."
+    },
+    "trailing": {
+      "description": "Optional content at the end of a row."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "selected",
+    "disabled",
+    "focus-visible"
+  ],
+  "stateAttributes": {
+    "selected": "data-selected",
+    "disabled": "data-disabled"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "font-family": "font-family-sans"
+      },
+      "listItem": {
+        "min-height": "size-target-min",
+        "padding-inline": "spacing-lg",
+        "padding-block": "spacing-sm",
+        "gap": "spacing-md",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "leading": {
+        "color": "color-icon-secondary"
+      },
+      "title": {
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
+      },
+      "supporting": {
+        "font-size": "font-size-xs",
+        "color": "color-text-secondary"
+      },
+      "trailing": {
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary",
+        "gap": "spacing-sm"
+      },
+      "chevron": {
+        "color": "color-icon-secondary",
+        "width": "size-icon-md",
+        "height": "size-icon-md"
+      }
+    },
+    "variants": {
+      "variant": {
+        "grouped": {
+          "root": {
+            "background-color": "color-background-surface",
+            "border-color": "color-border",
+            "border-width": "border-width",
+            "border-radius": "radius-container"
+          }
+        },
+        "cards": {
+          "root": {
+            "gap": "spacing-sm"
+          },
+          "listItem": {
+            "background-color": "color-background-surface",
+            "border-color": "color-border",
+            "border-width": "border-width",
+            "border-radius": "radius-container"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "listItem": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "listItem": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "selected": {
+        "listItem": {
+          "background-color": "color-accent-muted"
+        },
+        "title": {
+          "color": "color-text-on-muted"
+        }
+      },
+      "focus-visible": {
+        "listItem": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "title": {
+          "color": "color-text-disabled"
+        },
+        "supporting": {
+          "color": "color-text-disabled"
+        },
+        "trailing": {
+          "color": "color-text-disabled"
+        },
+        "leading": {
+          "color": "color-icon-disabled"
+        },
+        "chevron": {
+          "color": "color-icon-disabled"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use List for records on a small screen: a Table never ships on a phone, so its rows become cards.",
+      "Put the name in title and the main figure in trailing, then the details and the status Badge in supporting.",
+      "Use grouped for settings rows and for action menus in a bottom Sheet.",
+      "Add chevron only to rows that open something."
+    ],
+    "dont": [
+      "Do not use List to compare columns. Use Table and let it scroll sideways.",
+      "Do not nest a button or link in trailing inside a row that is itself a link or button.",
+      "Do not give a row a fixed height. It grows with a second line and never goes under the touch target."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Grouped",
+      "description": "One Card with a divider between rows, for settings.",
+      "code": "<List label=\"Account\" className=\"w-full max-w-sm\">\n  <ListItem href=\"#profile\" title=\"Profile\" supporting=\"Name, photo and email\" chevron />\n  <ListItem href=\"#billing\" title=\"Billing\" supporting=\"Plan and invoices\" chevron />\n  <ListItem title=\"Language\" trailing=\"English\" />\n</List>"
+    },
+    {
+      "title": "Cards",
+      "description": "One Card per row, the form a Table takes on a small screen.",
+      "code": "<List variant=\"cards\" label=\"Customers\" className=\"w-full max-w-sm\">\n  <ListItem href=\"#acme\" title=\"Acme Inc\" supporting=\"Pro plan\" trailing=\"$1,240\" />\n  <ListItem href=\"#globex\" title=\"Globex\" supporting=\"Team plan\" trailing=\"$890\" />\n</List>"
+    },
+    {
+      "title": "Records",
+      "description": "Customer and status Badge on the first line, plan and MRR on the second.",
+      "code": "<List variant=\"cards\" label=\"Customers\" className=\"w-full max-w-sm\">\n  <ListItem href=\"#acme\" title=\"Acme Inc\" supporting=\"Pro plan, $1,240 MRR\" trailing={<Badge variant=\"success\">Active</Badge>} chevron />\n  <ListItem href=\"#globex\" title=\"Globex\" supporting=\"Team plan, $890 MRR\" trailing={<Badge variant=\"warning\">Past due</Badge>} chevron />\n</List>"
+    },
+    {
+      "title": "Selection mode",
+      "description": "Every row is a checkbox named by its title. Hold selected in your state and update it from onSelectedChange.",
+      "code": "<List selectionMode label=\"Customers\" className=\"w-full max-w-sm\">\n  <ListItem title=\"Acme Inc\" selected />\n  <ListItem title=\"Globex\" />\n</List>"
+    }
+  ]
+}

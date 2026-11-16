@@ -1801,6 +1801,30 @@
       ]
     },
     {
+      "name": "list",
+      "type": "registry:ui",
+      "title": "List",
+      "description": "A named list of rows for records, settings and choices: a leading mark, a title with a supporting line, trailing content and a chevron. A row is a link, a button or plain, and selectionMode puts a checkbox on every row. Variants: grouped, cards. grouped is one Card with a divider between rows; cards is one Card per row.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/checkbox",
+        "@werewolf/separator"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/list.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "conversation-list",
       "type": "registry:ui",
       "title": "ConversationList",
