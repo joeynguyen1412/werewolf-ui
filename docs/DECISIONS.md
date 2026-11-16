@@ -2416,3 +2416,10 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Vocabulary: `structure` split into `root` and `item` (the `radio-group` form), one glyph (`chevron-end`), two entries in the native type table. No new behavior key, kind, role or token.
 - Open for Joey (recommendations in the addendum): the look of the tiles, long lists, "item x of y" on iOS, a selection helper, equal-height rows, wide trailing content at the largest text size, full swipe.
 - Not verified: nothing here was compiled or run on a device.
+
+## 2026-11-16: pre-sale funnel counted with PostHog (pending review)
+
+- The question is whether the pre-sale is on track, and at which step buyers leave. The funnel is a docs visit, then `/pro`, `/pricing`, `/login`, checkout, Polar, `order.paid`, the first sign-in that has a license, and the first Pro item loaded. Vercel Web Analytics stays. PostHog Cloud EU is the second counter, one project for both domains.
+- The browser loads PostHog with no cookie and no localStorage (`persistence: memory`, cookieless mode), and a Do Not Track browser is left out. There is no session replay. Requests go to `/ingest` on this site, which rewrites to PostHog's EU ingest. `/ingest` is not under `/pro`, so the Pro zone rewrite does not take it, and the language proxy does not prefix it.
+- The account id is an HMAC-SHA256 of the lowercased email. The email is not sent. Privacy (English and Vietnamese) names PostHog, the events, the hash and the lack of cookies.
+- The capture itself, the server events and the dashboard live in werewolf-pro. This repository only serves the proxy, the docs page views and the privacy page.

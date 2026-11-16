@@ -57,8 +57,12 @@ const nextConfig = {
   },
   // /docs/installation.md and /vi/docs/installation.md are the Markdown routes under app/md.
   // The registry description (for the CLI and the local MCP server) is a route handler under app/api.
+  // PostHog posts to /ingest/.../ with a trailing slash. A redirect would drop that body.
+  skipTrailingSlashRedirect: true,
   async rewrites() {
     return [
+      { source: '/ingest/static/:path*', destination: 'https://eu-assets.i.posthog.com/static/:path*' },
+      { source: '/ingest/:path*', destination: 'https://eu.i.posthog.com/:path*' },
       { source: '/.well-known/werewolf-registry.json', destination: '/api/registry-description' },
       { source: '/vi/:path+.md', destination: '/md/vi/:path+' },
       { source: '/:path+.md', destination: '/md/en/:path+' },
