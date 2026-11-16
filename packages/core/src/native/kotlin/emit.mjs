@@ -1,6 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, presentOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
@@ -24,6 +24,7 @@ const TYPES = {
   'column-gap': 'Dp',
   height: 'Dp',
   'line-height': 'TextUnit',
+  'margin-bottom': 'Dp',
   'min-height': 'Dp',
   'min-width': 'Dp',
   'offset-inline-start': 'Dp',
@@ -300,6 +301,7 @@ function buildModel(ir, warnings) {
     toggle,
     toggleAtom,
     progress: ir.behavior?.progress ?? null,
+    present: presentOf(ir),
     step: stepOf(ir),
     enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
@@ -451,6 +453,7 @@ function functionLines(model, use, warnings) {
   use('androidx.compose.runtime.Composable');
   use('androidx.compose.ui.Modifier');
   use('dev.werewolfui.runtime.LocalWerewolf');
+  if (model.present) return presentLines(model, use, warnings);
   if (!model.toggle) {
     const params = parameterLines(model, use);
     const lines = composable(model, params, functionBody(model, use, warnings));
@@ -473,6 +476,27 @@ function functionLines(model, use, warnings) {
 
 function toggleAlias(model) {
   return model.toggle && model.toggleAtom !== model.toggle.prop ? model.toggleAtom : null;
+}
+
+function presentLines(model, use, warnings) {
+  use('dev.werewolfui.runtime.WerewolfLayer');
+  use('dev.werewolfui.runtime.WerewolfPresent');
+  const { prop, event, fallback, layer, dismissOnScrim, swipe } = model.present;
+  const omit = new Set([prop, event, fallback, 'title'].filter(Boolean));
+  const params = [`${prop}: Boolean,`, `${event}: (Boolean) -> Unit,`, 'title: String,', ...parameterLines(model, use, omit)];
+  const call = [
+    'WerewolfPresent(',
+    `${indent(1)}open = ${prop},`,
+    `${indent(1)}layer = WerewolfLayer.${layer === 'dialog' ? 'Dialog' : 'Sheet'},`,
+    `${indent(1)}title = title,`,
+    `${indent(1)}onDismissRequest = { ${event}(false) },`,
+    `${indent(1)}dismissOnScrim = ${dismissOnScrim},`,
+    ...(swipe ? [`${indent(1)}swipeToDismiss = ${swipe},`] : []),
+    ') {',
+    ...functionBody(model, use, warnings).map((line) => `${indent(1)}${line}`),
+    '}',
+  ];
+  return composable(model, params, call);
 }
 
 function composable(model, params, body) {
@@ -982,6 +1006,10 @@ function addonRowLines(model, use, warnings, animated, provided, root, chain, sp
 function modifierLines(model, use, animated, needs, part = 'root', interactive = true, edges = null) {
   const lines = [];
   const add = (text) => lines.push(text.startsWith('.') ? text : `.${text}`);
+  if (has(model, part, 'margin-bottom')) {
+    use('androidx.compose.foundation.layout.padding');
+    add(paddingCall('margin-bottom', value(part, 'margin-bottom')));
+  }
   const a11y = model.ir.a11y ?? {};
   const role = a11y.native?.android?.role ?? ariaRoles[a11y.role]?.android?.role ?? null;
   if (interactive) {
@@ -2175,7 +2203,7 @@ function paddingCall(property, name) {
   if (property === 'padding-inline') return `padding(start = ${name}, end = ${name})`;
   if (property === 'padding-block') return `padding(top = ${name}, bottom = ${name})`;
   if (property === 'padding-top') return `padding(top = ${name})`;
-  if (property === 'padding-bottom') return `padding(bottom = ${name})`;
+  if (property === 'padding-bottom' || property === 'margin-bottom') return `padding(bottom = ${name})`;
   return `padding(${name})`;
 }
 

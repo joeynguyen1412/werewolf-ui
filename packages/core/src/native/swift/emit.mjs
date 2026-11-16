@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, presentOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { selectOf, splitSelect } from '../mapping/select.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
@@ -24,6 +24,7 @@ const PROPERTIES = {
   'column-gap': 'CGFloat',
   height: 'CGFloat',
   'line-height': 'CGFloat',
+  'margin-bottom': 'CGFloat',
   'min-height': 'CGFloat',
   'min-width': 'CGFloat',
   'offset-inline-start': 'CGFloat',
@@ -92,6 +93,7 @@ export function emitSwift(ir, { version } = {}) {
   writer.blank();
   emitEnums(writer, model);
   if (model.toggle) emitToggleView(writer, model);
+  else if (model.present) emitPresentView(writer, model);
   else emitView(writer, model);
   if (model.pressable) emitButtonStyle(writer, model);
   emitRendering(writer, model);
@@ -410,6 +412,7 @@ function buildModel(ir) {
     toggle,
     toggleAtom,
     progress: ir.behavior?.progress ?? null,
+    present: presentOf(ir),
     step: stepOf(ir),
     enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
@@ -775,6 +778,46 @@ function hasMultiline(node) {
   return (node.children ?? []).some(hasMultiline);
 }
 
+function presentSkips(model) {
+  if (!model.present) return [];
+  return [model.present.prop, model.present.fallback, model.present.event].filter(Boolean);
+}
+
+function emitPresentView(writer, model) {
+  const present = model.present;
+  const skip = new Set(presentSkips(model));
+  const members = storedMembers(model).filter(member => !skip.has(member.name));
+  const ownsTitle = members.some(member => member.name === 'title');
+  const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
+  const header = generics.length ? `public struct ${model.typeName}<${generics.join(', ')}>: View {` : `public struct ${model.typeName}: View {`;
+  writer.block(header, () => {
+    writer.line('private let isPresented: Binding<Bool>');
+    if (!ownsTitle) writer.line('private let title: String');
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    for (const slot of model.slots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
+    writer.blank();
+    emitInit(writer, model, members, {
+      first: [['isPresented', 'Binding<Bool>'], ['title', 'String']],
+      skip: [],
+      implied: {},
+      assign: ownsTitle ? ['isPresented'] : ['isPresented', 'title'],
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      const options = [`dismissOnScrim: ${present.dismissOnScrim}`];
+      if (present.swipe) options.push(`swipeToDismiss: ${present.swipe}`);
+      const layer = present.layer === 'dialog' ? '.dialog' : '.sheet';
+      writer.line('EmptyView()');
+      writer.indent(() => {
+        writer.block(`.werewolfPresent(isPresented, layer: ${layer}, title: title, ${options.join(', ')}) {`, () => {
+          writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
+        }, '}');
+      });
+    });
+  });
+  writer.blank();
+}
+
 function emitView(writer, model) {
   const members = storedMembers(model);
   const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
@@ -852,6 +895,7 @@ function emitInit(writer, model, members, form) {
     params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
   }, ') {');
   writer.indent(() => {
+    for (const name of form.assign ?? []) writer.line(`self.${name} = ${name}`);
     for (const member of members) {
       const source = form.implied[member.name] ?? member.name;
       writer.line(member.erase ? `self.${member.name} = ${source}.map { AnyView($0) }` : `self.${member.name} = ${source}`);
@@ -889,7 +933,7 @@ function emitButtonStyle(writer, model) {
 }
 
 function renderingMembers(model) {
-  const skip = new Set([...(model.step ? [model.step.prop, model.step.fallback, model.step.event] : []), model.toggle?.event, model.toggle?.fallback, ...(model.toggle && toggleAlias(model) ? [model.toggle.prop] : []), ...selectSkips(model)].filter(Boolean));
+  const skip = new Set([...(model.step ? [model.step.prop, model.step.fallback, model.step.event] : []), ...presentSkips(model), model.toggle?.event, model.toggle?.fallback, ...(model.toggle && toggleAlias(model) ? [model.toggle.prop] : []), ...selectSkips(model)].filter(Boolean));
   return storedMembers(model).filter(member => member.state && !skip.has(member.name));
 }
 
@@ -1085,6 +1129,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'outline-color')) out.push(`.werewolfFocusRing(${value(part, 'outline-color')} != nil, in: ${shape})`);
   if (has(model, part, 'ring-color')) out.push(`.werewolfFocusRing(${value(part, 'ring-color')}, in: ${shape})`);
   if (model.pulse?.part === part) out.push(`.werewolfPulse(duration: t.${camel(model.pulse.duration)})`);
+  if (has(model, part, 'margin-bottom')) apply('margin-bottom', '$0.padding(.bottom, $1)');
   return out;
 }
 
