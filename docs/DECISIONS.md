@@ -2424,3 +2424,12 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Vocabulary added in (a): the `chevron-end` glyph (`WerewolfIcons.chevronEnd`, `chevron.forward` on iOS, a drawn auto-mirrored vector on Android) and a two-entry native type table (`leadingActions`, `trailingActions`). No new behavior key, kind, role or token.
 - Not verified: nothing here was compiled or run on a device.
 
+
+## 2026-11-16: native List generated (pending review)
+
+- `WerewolfList` and `WerewolfListItem` are generated for SwiftUI and Compose from `components/list.spec.json` (status stable on both). `structure` is `root` (a `content` slot) and `item` (a `listRow` with a divider part drawn only in `grouped`, then the row). The shared emitters split a spec that has `structure.item` and no `select` behavior into a container and a row (`splitItems`); the container publishes its variant to rows through an environment value and the handwritten runtime (`WerewolfListRuntime.swift` and `.kt`) owns the list context, the open row, swipe, long press, large text and the row button style.
+- Names: the runtime files are `WerewolfListRuntime.*` because `WerewolfList.*` is the generated component. Both rows take the title as the trailing closure on SwiftUI and the first `title` parameter on Compose; optional slots are `AnyView?` on SwiftUI as in Badge. `href` is web only (`platforms: ["web"]`).
+- `native.requires` (new, spec schema): `add --platform` also installs the Checkbox that selection mode uses as its decorative mark, because native `add` copies one file per component.
+- Compose cannot set `maxLines` on the app's Text, so the row provides `LocalWerewolfLineLimit` (1, or unlimited at large text) and the docs example shows the app passing it.
+- The Kotlin emitter now writes a nullable `border-width` with `?: 0.dp` (it wrote `?: Color.Transparent`, which also changed the Tabs golden).
+- Not verified: no Xcode, Android SDK or device was available, so nothing was compiled or run. The manual checklist is in `docs/release.md`.
