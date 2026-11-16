@@ -9,8 +9,8 @@ const tokensRoot = new URL('../../../tokens/', import.meta.url);
 const readJson = async (url) => JSON.parse(await fs.readFile(url, 'utf8'));
 
 const PLATFORMS = {
-  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter'] },
-  android: { dir: 'android', ext: '.kt', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter'] },
+  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster'] },
+  android: { dir: 'android', ext: '.kt', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfBackdropBlur'] },
 };
 
 const sources = {};
@@ -227,12 +227,12 @@ test('Compose icons: outline glyphs built in code as ImageVector, replaceable, n
   assert.match(code, /val LocalWerewolfIcons/);
 });
 
-test('Compose runtime imports only compose ui, foundation, animation, runtime, the platform and Werewolf tokens', () => {
-  const allowed = /^(androidx\.compose\.(ui|foundation|animation|runtime)(\.|$)|android\.|kotlin\.|dev\.werewolfui\.)/;
+test('Compose runtime imports only compose ui, foundation, animation, runtime, the platform and Werewolf tokens, and activity-compose in the layer runtime alone', () => {
+  const allowed = /^(androidx\.compose\.(ui|foundation|animation|runtime)(\.|$)|android\.|kotlin\.|kotlinx\.coroutines\.|dev\.werewolfui\.)/;
   for (const [name, code] of Object.entries(sources.android)) {
     const imports = [...code.matchAll(/^import ([\w.]+)/gm)].map((m) => m[1]);
     assert.ok(imports.length > 0, name);
-    const rejected = imports.filter((i) => !allowed.test(i));
+    const rejected = imports.filter((i) => !allowed.test(i) && !(name === 'WerewolfLayers' && /^androidx\.activity\.compose\./.test(i)));
     assert.deepEqual(rejected, [], `${name} imports outside the allowed packages`);
     assert.ok(!imports.some((i) => /material/.test(i)), `${name} imports a component library`);
   }

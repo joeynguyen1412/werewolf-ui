@@ -53,7 +53,7 @@ public struct WerewolfRoot<Content: View>: View {
     }
 
     public var body: some View {
-        content
+        WerewolfLayerHost { content }
             .environment(\.werewolfTheme, isDark ? WerewolfTokens.dark : WerewolfTokens.light)
             .environment(\.werewolfFonts, fonts)
             .environment(\.werewolfIcons, icons)
