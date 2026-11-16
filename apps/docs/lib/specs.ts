@@ -26,6 +26,7 @@ import conversationListSpec from "@/specs/conversation-list.spec.json"
 import commandSpec from "@/specs/command.spec.json"
 import contextMenuSpec from "@/specs/context-menu.spec.json"
 import counterSpec from "@/specs/counter.spec.json"
+import listSpec from "@/specs/list.spec.json"
 import datePickerSpec from "@/specs/date-picker.spec.json"
 import timePickerSpec from "@/specs/time-picker.spec.json"
 import dataTrendSpec from "@/specs/data-trend.spec.json"
@@ -105,6 +106,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   command: commandSpec as ComponentSpec,
   "context-menu": contextMenuSpec as ComponentSpec,
   counter: counterSpec as ComponentSpec,
+  list: listSpec as ComponentSpec,
   "date-picker": datePickerSpec as ComponentSpec,
   "time-picker": timePickerSpec as ComponentSpec,
   "data-trend": dataTrendSpec as ComponentSpec,

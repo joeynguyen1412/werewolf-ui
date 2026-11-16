@@ -1,0 +1,106 @@
+{
+  "name": "list",
+  "card": "Danh sách hàng cho bản ghi, cài đặt và lựa chọn: một thẻ có đường kẻ, hoặc mỗi hàng một thẻ.",
+  "description": "Một danh sách dọc gồm các hàng, mỗi hàng giữ một bản ghi hoặc một cài đặt: dấu ở đầu tùy chọn, tiêu đề với một dòng phụ, nội dung ở cuối và một chevron. grouped là một Card với đường kẻ giữa các hàng; cards là mỗi hàng một Card, dạng một Table có trên màn hình nhỏ. Một hàng có thể là liên kết, nút hoặc chữ thường, và selectionMode biến mỗi hàng thành một checkbox.",
+  "props": {
+    "variant": "Trên List. grouped là một Card với đường kẻ giữa các hàng. cards là mỗi hàng một Card, cách nhau spacing-sm, cho các bản ghi từng là hàng của bảng.",
+    "label": "Trên List: đặt tên danh sách cho trình đọc màn hình, như Khách hàng.",
+    "selectionMode": "Trên List. Mỗi hàng hiện một checkbox được đặt tên bằng title của nó. Nhấn vào hàng sẽ bật tắt nó, còn href và onPress bị bỏ qua.",
+    "leading": "Trên ListItem: một icon, một Avatar hoặc dấu khác ở đầu.",
+    "title": "Trên ListItem: chữ chính, như tên khách hàng.",
+    "supporting": "Trên ListItem: dòng thứ hai dưới title.",
+    "trailing": "Trên ListItem: nội dung ở cuối, như một con số và một Badge trạng thái.",
+    "href": "Trên ListItem. Có nó thì hàng là liên kết.",
+    "onPress": "Trên ListItem. Có nó, và không có href, thì hàng là nút.",
+    "selected": "Trên ListItem. Ở chế độ chọn, checkbox được bật. Ngoài ra, hàng là hàng hiện tại: aria-current và nền accent dịu.",
+    "onSelectedChange": "Trên ListItem. Được gọi với giá trị tiếp theo khi hàng được nhấn ở chế độ chọn.",
+    "disabled": "Trên ListItem. Hàng không nhận nhấn, không liên kết, không focus, và dùng màu disabled.",
+    "chevron": "Trên ListItem. Hiện chevron ở cuối. Dùng cho hàng mở một trang hoặc một sheet. Bị ẩn ở chế độ chọn.",
+    "leadingActions": "Chỉ native, trên ListItem: các hành động hiện ra khi vuốt về phía cuối. Không hiển thị trên web.",
+    "trailingActions": "Chỉ native, trên ListItem: các hành động hiện ra khi vuốt về phía đầu, như Xóa với tone danger. Không hiển thị trên web."
+  },
+  "slots": {
+    "leading": "Dấu tùy chọn ở đầu hàng.",
+    "title": "Chữ chính của hàng.",
+    "supporting": "Dòng thứ hai tùy chọn.",
+    "trailing": "Nội dung tùy chọn ở cuối hàng."
+  },
+  "anatomy": {
+    "root": "Thẻ ul, đặt tên bằng label. Với grouped nó vẽ hộp Card (surface, viền, radius-container); với cards nó là một cột có spacing-sm giữa các hàng.",
+    "listItem": "Một hàng trong li của nó: liên kết, nút hoặc div thường. Cao ít nhất size-target-min, và cao thêm khi có dòng thứ hai. Với cards mỗi hàng tự vẽ hộp Card; với grouped có một đường Separator phía trên ngăn nó với hàng trước.",
+    "separator": "Với grouped, đường Separator phía trên mọi hàng trừ hàng đầu, màu viền.",
+    "leading": "Slot tùy chọn ở đầu: một icon, một Avatar hoặc một Checkbox. Nó giữ cỡ riêng và không co lại.",
+    "title": "Chữ chính của hàng, trên một dòng, đậm vừa, cắt bằng dấu ba chấm.",
+    "supporting": "Dòng thứ hai tùy chọn dưới title: chi tiết, ngày hoặc gói, bằng chữ phụ.",
+    "trailing": "Slot tùy chọn ở cuối: một giá trị, một Badge hoặc một Switch. Nó không co lại và căn theo dòng title.",
+    "chevron": "Chevron Tabler tùy chọn (16px) ở cuối cùng, báo hàng mở ra một thứ gì đó. Nó chỉ về cuối hướng đọc."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng List cho bản ghi trên màn hình nhỏ: Table không bao giờ đặt trên điện thoại, nên các hàng của nó thành thẻ.",
+      "Đặt tên vào title và con số chính vào trailing, rồi chi tiết và Badge trạng thái vào supporting.",
+      "Dùng grouped cho các hàng cài đặt và cho hành động của menu trong Sheet dưới.",
+      "Chỉ thêm chevron cho hàng mở ra một thứ gì đó."
+    ],
+    "dont": [
+      "Không dùng List để so sánh các cột. Dùng Table và để nó cuộn ngang.",
+      "Không đặt nút hoặc liên kết trong trailing của một hàng mà bản thân nó đã là liên kết hoặc nút.",
+      "Không cho hàng một chiều cao cố định. Nó cao thêm với dòng thứ hai và không bao giờ thấp hơn vùng chạm."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển tới hàng tiếp theo là liên kết hoặc nút, hoặc tới checkbox tiếp theo ở chế độ chọn."
+      },
+      {
+        "keys": "Enter",
+        "action": "Đi theo liên kết đang có focus, hoặc nhấn nút đang có focus."
+      },
+      {
+        "keys": "Space",
+        "action": "Nhấn nút đang có focus, hoặc bật tắt checkbox đang có focus ở chế độ chọn."
+      }
+    ],
+    "notes": [
+      "Gốc là một ul được đặt tên bằng label và mỗi hàng nằm trong một li, nên trình đọc màn hình đọc danh sách và số mục.",
+      "Hàng có href là liên kết và hàng có onPress là nút. Hàng không có cái nào là chữ thường trong li và không nhận focus. Toàn bộ nội dung là tên của nó, nên title đứng đầu trong thứ tự đọc.",
+      "Ở chế độ chọn, hàng chứa một checkbox (role checkbox, aria-checked) được đặt tên bằng title của hàng. Nhấn bất kỳ đâu trên hàng sẽ bật tắt nó; href và onPress không dùng ở chế độ này.",
+      "selected ngoài chế độ chọn đánh dấu hàng hiện tại bằng aria-current=\"true\" và nền accent dịu. Nền không bao giờ là dấu hiệu duy nhất: title cũng chuyển sang màu chữ on-muted.",
+      "Hàng disabled có aria-disabled=\"true\", không href và không nhấn được, và dùng màu disabled.",
+      "Chevron và dấu ở đầu chỉ để trang trí. Hãy đặt tên cho dấu chỉ có icon qua title, không qua icon.",
+      "Chỉ native: leadingActions và trailingActions là hành động vuốt. Mỗi hành động có một label mà trình đọc màn hình đọc như hành động tùy chỉnh của hàng, nên vuốt không bao giờ là cách duy nhất để tới chúng."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Grouped",
+      "description": "Một Card với đường kẻ giữa các hàng, cho cài đặt."
+    },
+    {
+      "title": "Cards",
+      "description": "Mỗi hàng một Card, dạng một Table có trên màn hình nhỏ."
+    },
+    {
+      "title": "Records",
+      "description": "Khách hàng và Badge trạng thái ở dòng đầu, gói và MRR ở dòng hai."
+    },
+    {
+      "title": "Selection mode",
+      "description": "Mỗi hàng là một checkbox được đặt tên bằng title của nó. Giữ selected trong state của bạn và cập nhật từ onSelectedChange."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện các bản ghi trên màn hình nhỏ, nơi một Table không vừa: mỗi hàng thành một thẻ.",
+      "Liệt kê các hàng cài đặt, hoặc các hành động của một menu trong Sheet dưới.",
+      "Cho người dùng chọn nhiều hàng, với một checkbox trên mỗi hàng."
+    ],
+    "whenNot": [
+      "So sánh các cột số liệu. Dùng Table và để nó cuộn ngang.",
+      "Điều hướng chính của một app. Dùng Sidebar hoặc BottomNav.",
+      "Danh sách cuộc trò chuyện có số chưa đọc. Dùng ConversationList."
+    ]
+  }
+}

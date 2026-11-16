@@ -1613,6 +1613,23 @@ const TEMPLATES: Record<string, Template> = {
       })]
     },
   },
+  list: {
+    content: [],
+    propDefaults: { label: "Customers" },
+    build: (spec, v) => {
+      const selecting = v.selectionMode === true
+      return [el("List", {
+        ...propAttrs(spec, v, []),
+        variant: v.variant === "cards" ? "cards" : undefined,
+        selectionMode: selecting || undefined,
+        label: String(v.label) || "Customers",
+        className: "w-full max-w-sm",
+      },
+      el("ListItem", { href: selecting ? undefined : "#acme", title: "Acme Inc", supporting: "Pro plan, $1,240 MRR", trailing: el("Badge", { variant: "success" }, "Active"), chevron: !selecting || undefined, selected: selecting || undefined }),
+      el("ListItem", { href: selecting ? undefined : "#globex", title: "Globex", supporting: "Team plan, $890 MRR", trailing: el("Badge", { variant: "warning" }, "Past due"), chevron: !selecting || undefined }),
+      el("ListItem", { title: "Initech", supporting: "Free plan, $0 MRR", trailing: el("Badge", { variant: "default" }, "Trial"), disabled: true }))]
+    },
+  },
   "conversation-list": {
     // The first row is the open conversation; unread sets the count on the second one.
     content: [toggle("avatars", true)],
@@ -1936,6 +1953,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   "time-picker": new Set(["value", "defaultValue", "name", "modal", "hourLabel", "minuteLabel"]),
   dialog: new Set(["modal"]),
   "dropdown-menu": new Set(["modal", "loop", "asChild"]),
+  list: new Set(["leading", "title", "supporting", "trailing", "href", "onPress", "selected", "onSelectedChange", "disabled", "chevron", "leadingActions", "trailingActions"]),
   counter: new Set(["name", "required", "decrementLabel", "incrementLabel", "value", "onValueChange"]),
   field: new Set(["id", "name"]),
   input: new Set(["readOnly"]),

@@ -123,7 +123,7 @@ export const STATE_PART_VARIANT: Record<string, Record<string, string>> = {
 
 // SortableList rows and ResizablePanels handles carry their own data-dragging; a ConversationList row its own
 // data-current and data-unread; an EmojiPicker category button its own data-current.
-const STATE_OWNER_PARTS = new Set(["content", "plot", "sortableItem", "handle", "conversation", "category"])
+const STATE_OWNER_PARTS = new Set(["content", "plot", "sortableItem", "handle", "conversation", "category", "listItem"])
 
 const PART_VARIANT: Record<string, string> = {
   plot: "",
@@ -303,6 +303,12 @@ const PART_VARIANT: Record<string, string> = {
   typingText: "",
   // Carousel: the glass pill that holds the slide dots.
   pill: "",
+  // List: one row (it owns data-selected and data-disabled), and the marks and text in it.
+  listItem: "",
+  leading: "",
+  supporting: "",
+  trailing: "",
+  chevron: "[&_svg]:",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so
