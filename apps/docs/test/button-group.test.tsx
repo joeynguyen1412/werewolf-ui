@@ -105,7 +105,9 @@ describe("ButtonGroup markup", () => {
       const out = renderToStaticMarkup(<ButtonGroup aria-label="Actions" variant={variant as ButtonGroupProps["variant"]}><Button>One</Button><ButtonGroupSeparator /><Button>Two</Button></ButtonGroup>)
       const rootClasses = classesOf(out, "button-group")
       const bindings = bindingsFor(groupSpec, { variant })
-      const missing = bindings.filter((b) => !(b.part === "separator" ? separatorClasses : rootClasses).has(b.className))
+      const missing = bindings
+        .filter((b) => b.part !== "row" && b.part !== "column")
+        .filter((b) => !(b.part === "separator" ? separatorClasses : rootClasses).has(b.className))
       expect(missing, variant).toEqual([])
       const bound = new Set(bindings.map((b) => b.className))
       const tokenUtility = /^(?:bg-|text-|border-(?:border|s$)|font-|rounded-(?!.*-none$)|(?:p|px|py|gap)-(?:xs|sm|md|lg|xl)|h-element|shadow-(?!none$)|duration-|ease-)/
@@ -125,6 +127,13 @@ describe("ButtonGroup markup", () => {
     expect(glossy.has("shadow-med")).toBe(true)
     const ghost = classesOf(renderToStaticMarkup(<ButtonGroup aria-label="Tools" variant="ghost"><Button>Cut</Button></ButtonGroup>), "button-group")
     expect([...ghost].some((c) => /^shadow-(low|med)$/.test(c))).toBe(false)
+  })
+
+  test("the native-only row and column gap is the spaced group's gap-sm", () => {
+    const gaps = bindingsFor(groupSpec, { variant: "secondary" }).filter((b) => b.part === "row" || b.part === "column")
+    expect(gaps.map((b) => b.className)).toEqual(["gap-sm", "gap-sm"])
+    const spaced = classesOf(renderToStaticMarkup(<ButtonGroup aria-label="Pages" attached={false}><Button>Previous</Button><Button>Next</Button></ButtonGroup>), "button-group")
+    expect(spaced.has("gap-sm")).toBe(true)
   })
 
   test("spaced apart: each Button keeps its own shadow and the group draws none", () => {

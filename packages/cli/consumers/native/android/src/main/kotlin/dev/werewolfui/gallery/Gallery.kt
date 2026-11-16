@@ -32,6 +32,8 @@ import dev.werewolfui.WerewolfBadge
 import dev.werewolfui.WerewolfBadgeSize
 import dev.werewolfui.WerewolfBadgeVariant
 import dev.werewolfui.WerewolfButton
+import dev.werewolfui.WerewolfButtonGroup
+import dev.werewolfui.WerewolfButtonGroupOrientation
 import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfCard
@@ -130,6 +132,7 @@ private fun GalleryPage(title: String) {
         FieldGallery()
         CounterGallery()
         MetadataGallery()
+        ButtonGroupGallery()
     }
 }
 
@@ -698,5 +701,22 @@ private fun MetadataGallery() {
         WerewolfMetadata(label = { WerewolfText("Status") }) { WerewolfText("Active") }
         WerewolfMetadata(label = { WerewolfText("Owner") }, leadingIcon = { WerewolfText("@") }) { WerewolfText("Mira Chen") }
         WerewolfMetadata(label = { WerewolfText("Created") }, orientation = WerewolfMetadataOrientation.Vertical) { WerewolfText("Oct 6, 2026") }
+    }
+}
+
+// werewolf:gallery=button-group
+@Composable
+private fun ButtonGroupGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("ButtonGroup")
+        WerewolfButtonGroup {
+            WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Copy") }
+            WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Paste") }
+        }
+        WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) {
+            WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Rename") }
+            WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Destructive) { WerewolfText("Delete") }
+        }
     }
 }

@@ -15,7 +15,9 @@
   "anatomy": {
     "root": "Nhóm có tên. Nhóm không vẽ fill: các Button giữ fill, viền và motion của chúng. Khi nối liền, các Button bỏ shadow riêng và nhóm vẽ một shadow (theo bước của variant) quanh cả khối.",
     "item": "Một Button trong nhóm. Khi nối liền, chỉ các góc ngoài còn bo tròn và viền giữa hai Button gộp thành một đường.",
-    "separator": "Đường 1px tùy chọn giữa hai Button solid, vốn không có viền để thấy chỗ một Button kết thúc."
+    "separator": "Đường 1px tùy chọn giữa hai Button solid, vốn không có viền để thấy chỗ một Button kết thúc.",
+    "row": "Chỉ có trên native: hàng các Button khi orientation là horizontal, cách nhau spacing-sm. Trên web, root là hàng.",
+    "column": "Chỉ có trên native: cột các Button khi orientation là vertical, cách nhau spacing-sm. Trên web, root là cột."
   },
   "guidelines": {
     "do": [

@@ -28,7 +28,45 @@
   "anatomy": {
     "root": "The named group. It draws no fill: the Buttons keep their own fill, border and motion. Attached, the Buttons drop their own shadows and the group draws one shadow (the variant's step) around the whole block.",
     "item": "A Button inside the group. Attached, only the outer corners stay round and neighbouring borders collapse into one line.",
-    "separator": "An optional 1px line between two solid Buttons, which have no border to show where one ends."
+    "separator": "An optional 1px line between two solid Buttons, which have no border to show where one ends.",
+    "row": "Native only: the row of Buttons when orientation is horizontal, spaced with spacing-sm. On the web the root is the row.",
+    "column": "Native only: the column of Buttons when orientation is vertical, spaced with spacing-sm. On the web the root is the column."
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "row",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "when": "orientation=horizontal",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "children"
+            }
+          ]
+        },
+        {
+          "part": "column",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "when": "orientation=vertical",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "children"
+            }
+          ]
+        }
+      ]
+    }
   },
   "props": {
     "orientation": {
@@ -94,6 +132,12 @@
       "separator": {
         "border-color": "color-border-strong",
         "border-inline-start-width": "border-width"
+      },
+      "row": {
+        "gap": "spacing-sm"
+      },
+      "column": {
+        "gap": "spacing-sm"
       }
     },
     "variants": {
@@ -164,5 +208,54 @@
       "title": "Full width",
       "code": "<ButtonGroup aria-label=\"Share\" fullWidth>\n  <Button leadingIcon={<IconLink size={16} />}>Share link</Button>\n  <Button leadingIcon={<IconMail size={16} />}>Email</Button>\n  <Button leadingIcon={<IconDownload size={16} />}>Download</Button>\n</ButtonGroup>"
     }
-  ]
+  ],
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "attached",
+        "size",
+        "variant"
+      ],
+      "size": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "variant": [
+        "secondary",
+        "solid",
+        "soft",
+        "ghost",
+        "destructive",
+        "destructive-soft",
+        "glossy",
+        "destructive-glossy"
+      ],
+      "parts": [
+        "root",
+        "item",
+        "separator"
+      ],
+      "components": [
+        "ButtonGroupSeparator"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Actions",
+        "swift": "WerewolfButtonGroup { WerewolfButton(action: {}) { Text(\"Copy\") }; WerewolfButton(action: {}) { Text(\"Paste\") } }",
+        "kotlin": "WerewolfButtonGroup { WerewolfButton(onClick = {}) { Text(\"Copy\") }; WerewolfButton(onClick = {}) { Text(\"Paste\") } }"
+      },
+      {
+        "title": "Vertical",
+        "swift": "WerewolfButtonGroup(orientation: .vertical) { WerewolfButton(action: {}) { Text(\"Rename\") }; WerewolfButton(action: {}) { Text(\"Delete\") } }",
+        "kotlin": "WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) { WerewolfButton(onClick = {}) { Text(\"Rename\") }; WerewolfButton(onClick = {}) { Text(\"Delete\") } }"
+      }
+    ]
+  }
 }
