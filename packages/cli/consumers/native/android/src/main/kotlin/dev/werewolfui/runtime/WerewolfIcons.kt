@@ -11,9 +11,10 @@ import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.unit.dp
 
-private fun glyph(name: String, draw: PathBuilder.() -> Unit): ImageVector =
+private fun glyph(name: String, autoMirror: Boolean = false, draw: PathBuilder.() -> Unit): ImageVector =
     ImageVector.Builder(
         name = name,
+        autoMirror = autoMirror,
         defaultWidth = 24.dp,
         defaultHeight = 24.dp,
         viewportWidth = 24f,
@@ -74,6 +75,14 @@ object WerewolfIconDefaults {
         }
     }
 
+    val chevronEnd: ImageVector by lazy {
+        glyph("WerewolfChevronEnd", autoMirror = true) {
+            moveTo(9f, 6f)
+            lineTo(15f, 12f)
+            lineTo(9f, 18f)
+        }
+    }
+
     val check: ImageVector by lazy {
         glyph("WerewolfCheck") {
             moveTo(5f, 12.5f)
@@ -104,6 +113,7 @@ class WerewolfIcons(
     val eye: ImageVector = WerewolfIconDefaults.eye,
     val eyeOff: ImageVector = WerewolfIconDefaults.eyeOff,
     val chevronDown: ImageVector = WerewolfIconDefaults.chevronDown,
+    val chevronEnd: ImageVector = WerewolfIconDefaults.chevronEnd,
     val check: ImageVector = WerewolfIconDefaults.check,
     val minus: ImageVector = WerewolfIconDefaults.minus,
     val plus: ImageVector = WerewolfIconDefaults.plus,

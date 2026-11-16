@@ -48,45 +48,55 @@
       "axis": "vertical",
       "children": [
         {
-          "part": "listItem",
+          "kind": "slot",
+          "slot": "items"
+        }
+      ]
+    },
+    "item": {
+      "part": "listItem",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "leading",
+          "kind": "slot",
+          "slot": "leading",
+          "when": "leading"
+        },
+        {
           "kind": "box",
-          "axis": "horizontal",
-          "align": "center",
+          "axis": "vertical",
+          "align": "start",
           "children": [
             {
-              "part": "leading",
-              "kind": "slot",
-              "slot": "leading",
-              "when": "leading"
+              "part": "title",
+              "kind": "text",
+              "slot": "title"
             },
             {
-              "kind": "box",
-              "axis": "vertical",
-              "align": "start",
-              "children": [
-                {
-                  "part": "title",
-                  "kind": "text",
-                  "slot": "title"
-                },
-                {
-                  "part": "supporting",
-                  "kind": "text",
-                  "slot": "supporting",
-                  "when": "supporting"
-                }
-              ]
-            },
-            {
-              "kind": "spacer"
-            },
-            {
-              "part": "trailing",
-              "kind": "slot",
-              "slot": "trailing",
-              "when": "trailing"
+              "part": "supporting",
+              "kind": "text",
+              "slot": "supporting",
+              "when": "supporting"
             }
           ]
+        },
+        {
+          "kind": "spacer"
+        },
+        {
+          "part": "trailing",
+          "kind": "slot",
+          "slot": "trailing",
+          "when": "trailing"
+        },
+        {
+          "part": "chevron",
+          "kind": "icon",
+          "glyph": "chevron-end",
+          "when": "chevron"
         }
       ]
     }
@@ -177,6 +187,10 @@
     }
   },
   "slots": {
+    "items": {
+      "description": "The ListItem rows of the list. On native the app supplies them as the content closure.",
+      "required": true
+    },
     "leading": {
       "description": "Optional mark at the start of a row."
     },

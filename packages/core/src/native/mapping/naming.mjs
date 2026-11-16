@@ -37,3 +37,12 @@ export function tokenName(reference, { platform = 'swift', type } = {}) {
   if (type === 'duration' && platform === 'kotlin' && body.endsWith('Ms')) body = body.slice(0, -2);
   return body.replace(/[A-Z]/g, character => `-${character.toLowerCase()}`).replace(/([a-z])(\d+)/g, '$1-$2');
 }
+
+export const nativeObjectTypes = {
+  leadingActions: { swift: '[WerewolfListAction]', kotlin: 'List<WerewolfListAction>' },
+  trailingActions: { swift: '[WerewolfListAction]', kotlin: 'List<WerewolfListAction>' },
+};
+
+export function nativeObjectType(name, platform) {
+  return Object.hasOwn(nativeObjectTypes, name) ? nativeObjectTypes[name][platform] : undefined;
+}

@@ -2416,3 +2416,11 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Vocabulary: `structure` split into `root` and `item` (the `radio-group` form), one glyph (`chevron-end`), two entries in the native type table. No new behavior key, kind, role or token.
 - Open for Joey (recommendations in the addendum): the look of the tiles, long lists, "item x of y" on iOS, a selection helper, equal-height rows, wide trailing content at the largest text size, full swipe.
 - Not verified: nothing here was compiled or run on a device.
+
+## 2026-11-16: native List, Joey answered the seven questions (pending review)
+
+- Joey took every recommendation in [docs/specs/2026-11-16-native-list-design.md](specs/2026-11-16-native-list-design.md): (1) swipe actions are solid tiles, `colorAccent` for `default` and `colorDanger` for `danger`, with their `...On...` text and icon tokens; (2) long lists: plain stack, page long data, a lazy form only when a Pro screen needs it, as its own addendum; (3) "item x of y" on iOS is accepted for v1; (4) no selection helper, per-row `selected` and `onSelectedChange`; (5) no equal-height rows, heights follow content; (6) wide trailing content at the largest text size is deferred; (7) no full swipe to commit in v1.
+- Native generation of List is unblocked. Work follows the addendum's order: (a) the `structure` split into `root` and `item`, the `chevron-end` glyph and the type table for the two actions props; (b) the list runtime on both platforms; (c) generated `WerewolfList` and `WerewolfListItem`; (d) docs page and `docs/release.md`. Select consuming it is a later session.
+- Vocabulary added in (a): the `chevron-end` glyph (`WerewolfIcons.chevronEnd`, `chevron.forward` on iOS, a drawn auto-mirrored vector on Android) and a two-entry native type table (`leadingActions`, `trailingActions`). No new behavior key, kind, role or token.
+- Not verified: nothing here was compiled or run on a device.
+

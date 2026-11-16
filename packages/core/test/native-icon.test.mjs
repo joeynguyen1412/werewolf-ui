@@ -33,7 +33,7 @@ const probe = ({ glyph = 'check', bindings } = {}) => ({
 test('the spec schema accepts an icon node with a closed glyph and requires the glyph', () => {
   const node = schema.$defs.structureNode;
   assert.ok(node.properties.kind.enum.includes('icon'));
-  assert.deepEqual(node.properties.glyph, { enum: ['check', 'minus', 'plus'] });
+  assert.deepEqual(node.properties.glyph, { enum: ['check', 'minus', 'plus', 'chevron-end'] });
   const rule = node.allOf.find((entry) => entry.if?.properties?.kind?.const === 'icon');
   assert.deepEqual(rule?.then?.required, ['glyph']);
 });
