@@ -50,6 +50,7 @@ private struct GalleryPage: View {
             CounterGallery()
             MetadataGallery()
             ButtonGroupGallery()
+            ToastGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -716,6 +717,29 @@ private struct ButtonGroupGallery: View {
                 WerewolfButton(variant: WerewolfButtonVariant.secondary, action: {}) { Text("Rename") }
                 WerewolfButton(variant: WerewolfButtonVariant.destructive, action: {}) { Text("Delete") }
             }
+        }
+    }
+}
+
+// werewolf:gallery=toast
+private struct ToastGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    private let variants: [WerewolfToastVariant] = [
+        WerewolfToastVariant.`default`,
+        WerewolfToastVariant.success,
+        WerewolfToastVariant.danger,
+        WerewolfToastVariant.warning,
+        WerewolfToastVariant.info,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Toast")
+            ForEach(variants, id: \.self) { variant in
+                WerewolfToast(title: AnyView(Text("Changes saved")), variant: variant, onDismiss: {})
+            }
+            WerewolfToast(title: AnyView(Text("Project archived")), description: AnyView(Text("It moved to History.")), action: AnyView(Text("Undo")), onDismiss: {})
+            WerewolfToast(title: AnyView(Text("Link copied")), dismissible: false)
         }
     }
 }
