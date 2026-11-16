@@ -47,6 +47,8 @@ export function proxy(request: NextRequest) {
   if (pathname === "/vi" || pathname.startsWith("/vi/")) return NextResponse.next()
   // /pro belongs to the Pro library zone (next.config.mjs rewrites it there); it has no language prefix.
   if (pathname === "/pro" || pathname.startsWith("/pro/")) return NextResponse.next()
+  // /ingest is the PostHog proxy. It sits beside /pro, so the zone rewrite does not take it, and it must not gain a language prefix.
+  if (pathname === "/ingest" || pathname.startsWith("/ingest/")) return NextResponse.next()
 
   // The saved language only applies on the root. Any deeper path keeps the language in its URL, so an English link
   // someone shares never sends the reader to /vi.

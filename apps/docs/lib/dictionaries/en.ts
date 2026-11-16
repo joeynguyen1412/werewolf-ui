@@ -44,7 +44,7 @@ export const en = {
   legal: {
     termsTitle: "Terms",
     privacyTitle: "Privacy",
-    updated: "Updated 10 November 2026",
+    updated: "Updated 16 November 2026",
     pricing: "Pricing",
     terms: [
       {
@@ -127,7 +127,7 @@ export const en = {
       {
         id: "analytics",
         title: "Page views",
-        body: "Page views are counted with Vercel Web Analytics. This site does not add another analytics tracker.",
+        body: "Page views are counted with Vercel Web Analytics. The sales funnel is counted with PostHog in the EU. PostHog is loaded without cookies: it does not write a cookie or localStorage, and a browser that sends Do Not Track is left out. The events are page views, pro_cta_clicked, pricing_viewed, plan_selected, login_started, login_succeeded, checkout_started, thanks_viewed, pro_item_opened, pro_code_copied, order_paid, order_refunded, license_first_use and pro_item_installed_cli. After sign-in the account is an HMAC-SHA256 of the lowercased email. The email is not sent. Session replay is off.",
       },
       {
         id: "sign-in",

@@ -1,7 +1,10 @@
 import type { Metadata, Viewport } from "next"
 import { notFound } from "next/navigation"
 import { Geist, JetBrains_Mono, Zalando_Sans_Expanded } from "next/font/google"
+import { Suspense } from "react"
 import { Analytics } from "@vercel/analytics/next"
+
+import { DocsAnalytics } from "@/lib/analytics-client"
 
 import { ProEffects } from "@/components/home/zone-effects"
 import { ProEffectsPreload } from "@/components/home/zone-effects-preload"
@@ -90,6 +93,9 @@ export default async function RootLayout({
           </NavPendingProvider>
         </div>
         <Analytics />
+        <Suspense fallback={null}>
+          <DocsAnalytics />
+        </Suspense>
       </body>
     </html>
   )
