@@ -22,6 +22,87 @@
     "icon": "Optional leading icon in the label: 16px, secondary icon color, level with the first line of the label, hidden from screen readers.",
     "value": "The dd: 14px primary text in a row that wraps (gap-sm), so text and components line up. Horizontal: at least one sm control tall, content centered, so a line of text and a 28px button both sit level with the label."
   },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "start",
+      "children": [
+        {
+          "part": "label",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "part": "icon",
+              "kind": "slot",
+              "slot": "leadingIcon",
+              "when": "leadingIcon"
+            },
+            {
+              "kind": "text",
+              "slot": "label"
+            }
+          ],
+          "when": "orientation=horizontal"
+        },
+        {
+          "part": "value",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "value"
+            }
+          ],
+          "when": "orientation=horizontal"
+        },
+        {
+          "part": "item",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "when": "orientation=vertical",
+          "children": [
+            {
+              "part": "label",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "children": [
+                {
+                  "part": "icon",
+                  "kind": "slot",
+                  "slot": "leadingIcon",
+                  "when": "leadingIcon"
+                },
+                {
+                  "kind": "text",
+                  "slot": "label"
+                }
+              ]
+            },
+            {
+              "part": "value",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "children": [
+                {
+                  "kind": "slot",
+                  "slot": "value"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
   "props": {
     "orientation": {
       "type": "enum",
@@ -138,5 +219,31 @@
       "description": "A value can hold a control. The label does not name it, so the button carries its own words.",
       "code": "<Metadata className=\"w-full max-w-sm\">\n  <MetadataItem label=\"Workspace ID\">\n    <span className=\"font-mono\">ws_4f2a9c</span>\n    <Button variant=\"secondary\" size=\"sm\">Copy ID</Button>\n  </MetadataItem>\n  <MetadataItem label=\"Created\">Oct 6, 2026</MetadataItem>\n</Metadata>"
     }
-  ]
+  ],
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "components": [
+        "Metadata (the list)"
+      ],
+      "bindings": [
+        "row-gap"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfMetadata(label: AnyView(Text(\"Status\"))) { Text(\"Active\") }",
+        "kotlin": "WerewolfMetadata(label = { Text(\"Status\") }) { Text(\"Active\") }"
+      },
+      {
+        "title": "Vertical",
+        "swift": "WerewolfMetadata(label: AnyView(Text(\"Owner\")), orientation: .vertical) { Text(\"Mira Chen\") }",
+        "kotlin": "WerewolfMetadata(label = { Text(\"Owner\") }, orientation = WerewolfMetadataOrientation.Vertical) { Text(\"Mira Chen\") }"
+      }
+    ]
+  }
 }

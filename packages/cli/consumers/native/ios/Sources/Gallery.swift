@@ -48,6 +48,7 @@ private struct GalleryPage: View {
             ToggleGroupGallery()
             FieldGallery()
             CounterGallery()
+            MetadataGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -681,6 +682,20 @@ private struct CounterGallery: View {
             WerewolfCounter(defaultValue: 1, step: 0.5, invalid: true)
             WerewolfCounter(defaultValue: 3)
                 .disabled(true)
+        }
+    }
+}
+
+// werewolf:gallery=metadata
+private struct MetadataGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Metadata")
+            WerewolfMetadata(label: AnyView(Text("Status"))) { Text("Active") }
+            WerewolfMetadata(label: AnyView(Text("Owner")), leadingIcon: AnyView(Image(systemName: "person"))) { Text("Mira Chen") }
+            WerewolfMetadata(label: AnyView(Text("Created")), orientation: WerewolfMetadataOrientation.vertical) { Text("Oct 6, 2026") }
         }
     }
 }

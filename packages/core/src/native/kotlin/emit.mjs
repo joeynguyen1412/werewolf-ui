@@ -1944,7 +1944,7 @@ function parameterLines(model, use, omit = new Set()) {
     }
     if (definition.type === 'node') {
       use('androidx.compose.runtime.Composable');
-      if (definition.required) trailing = { name: prop, line: `${prop}: @Composable () -> Unit` };
+      if (definition.required) trailing = { name: prop, line: `${prop}: @Composable () -> Unit`, fromProp: true };
       else slots.push({ name: prop, line: `${prop}: (@Composable () -> Unit)? = null` });
       continue;
     }
@@ -1976,7 +1976,10 @@ function parameterLines(model, use, omit = new Set()) {
     if (props[slot] || !model.usedSlots.has(slot)) continue;
     use('androidx.compose.runtime.Composable');
     if (definition?.required === true) {
-      if (!trailing) trailing = { name: slot, line: `${slot}: @Composable () -> Unit` };
+      if (trailing?.fromProp) {
+        slots.push({ name: trailing.name, line: trailing.line });
+        trailing = { name: slot, line: `${slot}: @Composable () -> Unit` };
+      } else if (!trailing) trailing = { name: slot, line: `${slot}: @Composable () -> Unit` };
       else slots.push({ name: slot, line: `${slot}: @Composable () -> Unit` });
     } else {
       slots.push({ name: slot, line: `${slot}: (@Composable () -> Unit)? = null` });
