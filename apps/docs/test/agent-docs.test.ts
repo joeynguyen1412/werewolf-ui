@@ -8,6 +8,7 @@ import { build } from "@werewolf-ui/tokens/build"
 import { CopyPageButton } from "@/components/copy-page-button"
 import { dependencyCountFor, dependencySummary } from "@/lib/dependency-counts"
 import { getDictionary } from "@/lib/dictionaries"
+import { installCommand } from "@/lib/docs/release"
 import { LLMS_DOCS, LLMS_OPENING, docFor, llmsTxt, markdownFor, markdownPath, pathFromMarkdown } from "@/lib/docs/all"
 import { locales } from "@/lib/i18n"
 import { components, firstSentence } from "@/lib/nav"
@@ -169,7 +170,8 @@ describe("a .md for every page, in both languages", () => {
       for (const lang of locales) {
         const md = markdownFor(`/components/${c.name}`, lang)!
         expect(md, `${lang} ${c.name}`).toContain(`# ${c.title}`)
-        expect(md).toContain(`npx werewolf-ui add ${c.name}`)
+        // A component newer than the published CLI installs from its registry URL (release.ts).
+        expect(md).toContain(installCommand(c.name))
         expect(md).toContain("npx werewolf-ui init")
       }
     }
