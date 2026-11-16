@@ -35,7 +35,7 @@ These replace the first draft's recommendations where they differ. Sections belo
 | 7 | Toast position | Bottom center on phones, above BottomNav and the safe area. Corners are for wide screens. |
 | 8 | List | Its addendum is next, because many Pro screens depend on List. |
 | 9 | Dialog | OK with the proposal: Dialog joins the `dialog` layer right after AlertDialog, in the same wave. |
-| 10 | Glass limit | Other components will use glass, so rule 20's limit of two layers can be loosened. The new limit is not set yet ([questions](#open-questions-for-joey)). |
+| 10 | Glass limit | Other components will use glass, so rule 20's limit of two layers can be loosened. Limit set for now to **5 glass layers** on a screen (Joey, 2026-11-16, temporary). |
 | 11 | Android glass | Android is also going to glass: several Android makers are bringing this look into their system UI. Backdrop blur on Android is no longer deferred; it needs a spike ([decision 9](#9-bottomnav-glass-surface-and-motion-on-native)). |
 
 ## Decisions
@@ -164,7 +164,7 @@ Meaning: the height, measured from the bottom edge of the **safe area**, that an
 
 ### 9. BottomNav: glass surface and motion on native
 
-**Surface (Joey's answer 4).** The web capsule is `material-thin`: `color-background-material-thin`, backdrop blur, saturation, `color-border-material-edge` and `shadow-med`, on `radius-full`. BottomNav is a floating layer, so glass is allowed (rule 20: floating layers only, never on the page, cards or list rows; the two-layer limit is being loosened, see the questions). Natively:
+**Surface (Joey's answer 4).** The web capsule is `material-thin`: `color-background-material-thin`, backdrop blur, saturation, `color-border-material-edge` and `shadow-med`, on `radius-full`. BottomNav is a floating layer, so glass is allowed (rule 20: floating layers only, never on the page, cards or list rows; the limit is 5 glass layers for now, up from two; DESIGN.md rule 20 still says two until its own PR changes it). Natively:
 
 - **iOS:** the token fill over a system `Material` background (`.ultraThinMaterial` for `material-thin`), with the token edge and `shadow-med`. The token alpha was solved against pure black and pure white with no help from blur (DESIGN.md 5.8); a system material only moves the backdrop toward mid-tones between those extremes, so the contrast guarantee should hold. The manual gate confirms it on a device, in both modes.
 - **Reduce Transparency on** (`accessibilityReduceTransparency` on iOS; Android has no such system setting, so it relies on the API level check and an app-level `reduceTransparency` option on the theme): the capsule becomes the solid `color-background-surface`, the web fallback, with no blur and no highlight edge, exactly as the web's `@supports not` and `prefers-reduced-transparency` rule.
@@ -276,7 +276,7 @@ The strategy of the 2026-11-08 design holds: nothing here needs Xcode, Gradle, a
 
 Joey's answers are in [the table above](#joeys-answers-2026-11-16). What is left:
 
-1. **The new glass limit.** Rule 20 says at most two glass layers on a screen. Joey said other components will use glass, so it can be loosened, but gave no number. *Recommendation:* drop the count and keep the placement rule (floating layers only, never on the page, cards, list rows or inside long scrolling lists), because each glass element on Android draws the content behind it twice and the real limit is cost, not taste. This changes DESIGN.md 5.8, 7.2 and rule 20 and the skill's rule 20, so it is its own PR with a DECISIONS entry, not part of this addendum.
+1. **Glass limit.** Joey set it to 5 glass layers on a screen, temporarily (rule 20 says two today). Placement rules stay: floating layers only, never on the page, cards, list rows or inside long scrolling lists. The cost on Android (content drawn twice behind each glass element) is the reason to keep a number. Changing DESIGN.md 5.8, 7.2, rule 20 and the skill's rule 20 is its own PR with a DECISIONS entry, not part of this addendum. *Recommendation:* make the change when the second glass component ships, and decide then whether 5 stays.
 2. **iOS system sheet and the scrim.** Joey asked whether the web can imitate it. The system sheet dims with its own color, and its shadow and spring timing are the system's. On the web it is possible to approximate: `color-overlay-scrim` is already a token, so a darker or lighter dim is a token change, and CSS `linear()` can draw a spring-shaped easing. Matching exactly is not possible, because Apple does not publish the dim color or the spring parameters and they change between iOS releases. It would also move web Sheet and Dialog away from `ease-enter` and `ease-exit`, which every layer uses. *Recommendation:* do not change the web. Keep the difference listed in the props panel; revisit after Joey has seen the iOS sheet on a device. If he wants it anyway, it is a separate token and motion decision.
 3. **Android blur spike.** Who runs it and on which devices. *Recommendation:* the spike is the first commit of the Android runtime, before BottomNav, and the checks are listed in decision 9.
 
