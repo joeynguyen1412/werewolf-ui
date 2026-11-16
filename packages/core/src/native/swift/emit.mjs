@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, presentOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { selectOf, splitSelect } from '../mapping/select.mjs';
@@ -13,6 +13,7 @@ const PROPERTIES = {
   'border-inline-end-width': 'CGFloat',
   'border-inline-start-width': 'CGFloat',
   'border-radius': 'CGFloat',
+  'border-top-radius': 'CGFloat',
   'border-top-width': 'CGFloat',
   'border-bottom-width': 'CGFloat',
   'border-width': 'CGFloat',
@@ -565,6 +566,7 @@ function buildGroups(ir) {
     }
     for (const binding of combination.bindings) {
       if (binding.part === 'hitArea') continue;
+      if (runtimeOwned(ir, binding, 'swift')) continue;
       if (!propertyType(binding.property)) {
         throw unsupported(`${ir.name}: binding property ${binding.property} is not supported by the Swift emitter yet.`);
       }
@@ -784,11 +786,26 @@ function presentSkips(model) {
   return [model.present.prop, model.present.fallback, model.present.event].filter(Boolean);
 }
 
+const DETENT_SIZES = ['sm', 'md', 'lg', 'full'];
+
+function detentValues(model) {
+  if (model.present.layer !== 'sheet' || model.ir.props?.size?.type !== 'enum') return null;
+  const values = model.ir.props.size.values.map(String);
+  const unknown = values.filter(value => !DETENT_SIZES.includes(value));
+  if (unknown.length) throw unsupported(`${model.ir.name}: size ${unknown.join(', ')} has no WerewolfDetent.`);
+  return values;
+}
+
+function hasHandleLabel(model) {
+  return model.present?.layer === 'sheet' && model.ir.props?.handleLabel?.type === 'string';
+}
+
 function emitPresentView(writer, model) {
   const present = model.present;
   const skip = new Set(presentSkips(model));
   const members = storedMembers(model).filter(member => !skip.has(member.name));
   const ownsTitle = members.some(member => member.name === 'title');
+  const detents = detentValues(model);
   const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
   const header = generics.length ? `public struct ${model.typeName}<${generics.join(', ')}>: View {` : `public struct ${model.typeName}: View {`;
   writer.block(header, () => {
@@ -804,9 +821,20 @@ function emitPresentView(writer, model) {
       assign: ownsTitle ? ['isPresented'] : ['isPresented', 'title'],
     });
     writer.blank();
+    if (detents) {
+      writer.block('private var detent: WerewolfDetent {', () => {
+        writer.line('switch size {');
+        for (const value of detents) writer.line(`case .${swiftEnumCase(value)}: return .${swiftEnumCase(value)}`);
+        writer.line('}');
+      });
+      writer.blank();
+    }
     writer.block('public var body: some View {', () => {
-      const options = [`dismissOnScrim: ${present.dismissOnScrim}`];
+      const options = [];
+      if (detents) options.push('detent: detent');
+      options.push(`dismissOnScrim: ${present.dismissOnScrim}`);
       if (present.swipe) options.push(`swipeToDismiss: ${present.swipe}`);
+      if (hasHandleLabel(model)) options.push('dismissLabel: handleLabel');
       const layer = present.layer === 'dialog' ? '.dialog' : '.sheet';
       writer.line('EmptyView()');
       writer.indent(() => {
@@ -988,6 +1016,7 @@ function renderingFlags(model) {
   if (states.has('hover')) state.push('@State private var isHovered = false');
   if (states.has('focus-visible')) state.push('@FocusState private var isFocused: Bool');
   if (model.clear || model.reveal || model.icons) environment.push('@Environment(\\.werewolfIcons) private var werewolfIcons');
+  if (hasHandleLabel(model)) environment.push('@Environment(\\.dismiss) private var dismiss');
   return { environment, state, motion };
 }
 
@@ -1262,6 +1291,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
   }
   if (isRoot && clipsContent(model, node, part ?? 'root')) modifiers.push('.clipShape(rootShape)');
   if (isRoot) modifiers.push(...rootModifiers(model, part ?? 'root'));
+  if (isRoot && model.present) modifiers.unshift('.frame(maxWidth: .infinity, alignment: .leading)');
   if (node.underline) modifiers.push('.underline()');
   if (node.accessibilityHidden) modifiers.push('.accessibilityHidden(true)');
   switch (node.kind) {
@@ -1300,7 +1330,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
         emitCrossFade(writer, model, node.slot, modifiers);
         return;
       }
-      emitContent(writer, node.slot, modifiers);
+      emitContent(writer, prop?.type === 'string' && node.kind === 'text' ? `Text(${node.slot})` : node.slot, modifiers);
       return;
     }
     case 'spinner': {
@@ -1324,6 +1354,11 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
       writer.indent(() => {
         writer.line(fill);
         for (const modifier of modifiers) writer.line(modifier);
+        if (part === 'handle' && hasHandleLabel(model)) {
+          writer.line('.accessibilityLabel(handleLabel)');
+          writer.line('.accessibilityAddTraits(.isButton)');
+          writer.line('.accessibilityAction { dismiss() }');
+        }
       });
       return;
     }
@@ -1627,13 +1662,13 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   if (axis !== 'overlay' && part && has(model, part, gapProperty)) args.push(`spacing: ${value(part, gapProperty)} ?? 0`);
   const justify = node.justify;
   writer.block(`${stack}(${args.join(', ')}) {`, () => {
-    if (axis !== 'overlay' && (justify === 'end')) writer.line('Spacer(minLength: 0)');
+    if (axis !== 'overlay' && (justify === 'end' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
     (node.children ?? []).forEach((child, index) => {
       if (axis !== 'overlay' && justify === 'between' && index > 0) writer.line('Spacer(minLength: 0)');
       const firstText = (node.children ?? []).findIndex(candidate => candidate.kind === 'text');
       emitChild(writer, model, child, { leading: firstText > -1 && index < firstText, unwrapped });
     });
-    if (axis !== 'overlay' && justify === 'start') writer.line('Spacer(minLength: 0)');
+    if (axis !== 'overlay' && (justify === 'start' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
   });
   for (const modifier of modifiers) writer.line(modifier);
 }

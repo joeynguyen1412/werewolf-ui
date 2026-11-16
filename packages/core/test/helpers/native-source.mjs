@@ -1,4 +1,5 @@
 import { parse } from '../../src/native/expr.mjs';
+import { runtimeOwned } from '../../src/native/mapping/behaviors.mjs';
 import { tokenReference } from '../../src/native/mapping/naming.mjs';
 import { pressParts, withoutPressStates } from '../../src/native/mapping/press.mjs';
 
@@ -279,6 +280,7 @@ export function boundReferences(ir, platform) {
   for (const combination of ir.combinations) {
     const selection = Object.fromEntries(Object.entries(combination).filter(([key]) => key !== 'state' && key !== 'bindings'));
     for (const binding of combination.bindings) {
+      if (runtimeOwned(ir, binding, platform)) continue;
       for (const reference of expectedReferences(binding, selection, platform)) bound.add(reference);
     }
   }

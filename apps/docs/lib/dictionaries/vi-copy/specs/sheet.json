@@ -10,7 +10,10 @@
     "size": "Đặt trên SheetContent. Rộng nhất khi ở trái và phải (sm 320px, md 448px, lg 672px), cao nhất khi ở trên và dưới (một phần ba, một nửa, ba phần tư màn hình). full phủ màn hình dọc cạnh đó, không có góc.",
     "showCloseButton": "Đặt trên SheetContent. Button đóng ở góc. Chỉ giấu khi footer có Hủy hoặc Đóng.",
     "swipeToDismiss": "Chỉ side bottom (bị bỏ qua ở các side khác): kéo sheet xuống để đóng. Luôn bắt đầu trên handle hoặc header, còn trên body chỉ khi đã cuộn tới đỉnh. Kéo lên thì có lực cản và không bao giờ làm sheet cao thêm. Thả thì đóng khi cú kéo vượt 25 phần trăm chiều cao của sheet hoặc 80px, hoặc tốc độ thả ít nhất 0.5 px/ms hướng xuống; nếu không thì sheet bật lại với duration-medium và ease-standard. Scrim mờ dần theo độ lệch. Lúc đóng kết thúc bằng animate-exit-slide-bottom và gọi onOpenChange(false) đúng một lần, nên focus trở về trigger như Escape. Khi reduced motion, sheet vẫn theo ngón tay, nhưng cú bật lại và lúc thoát thì fade. Escape, button đóng và scrim vẫn hoạt động. Chỉ trong spec: code registry chưa làm phần này.",
-    "handleLabel": "Đặt trên SheetContent, chỉ side bottom. Tên accessible của handle kéo; kích hoạt thì đóng sheet. Mặc định EN `Close`, VI `Đóng`. Chỉ trong spec: code registry chưa làm phần này."
+    "handleLabel": "Đặt trên SheetContent, chỉ side bottom. Tên accessible của handle kéo; kích hoạt thì đóng sheet. Mặc định EN `Close`, VI `Đóng`. Chỉ trong spec: code registry chưa làm phần này.",
+    "title": "Tên của sheet, được vẽ làm tiêu đề và được công nghệ hỗ trợ đọc (SheetTitle native). Bắt buộc: sheet không có tên thì không biên dịch được.",
+    "description": "Chữ hỗ trợ tùy chọn dưới tiêu đề.",
+    "footer": "Các hành động ở cuối sheet."
   },
   "slots": {
     "trigger": "SheetTrigger với asChild bọc một Button.",
@@ -29,7 +32,9 @@
     "footer": "Các hành động ở cuối panel, dù nội dung có ngắn.",
     "close": "Icon button ở góc dùng để đóng sheet, giống của Dialog.",
     "icon": "Tabler X trong button đóng, 16px.",
-    "hitArea": "::before trong suốt trên button đóng, không nhỏ hơn size-target-min."
+    "hitArea": "::before trong suốt trên button đóng, không nhỏ hơn size-target-min.",
+    "handleRow": "Chỉ native. Hàng căn giữa handle kéo phía trên tiêu đề.",
+    "handle": "Chỉ native. Handle kéo của sheet cạnh dưới: một thanh bo tròn nhỏ, kích hoạt thì đóng sheet (handleLabel đặt tên cho nó)."
   },
   "guidelines": {
     "do": [

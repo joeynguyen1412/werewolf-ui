@@ -74,3 +74,13 @@ export function withStateBooleans(ir, states) {
   if (added.length === 0) return { ir, added };
   return { ir: { ...ir, props }, added };
 }
+
+const SYSTEM_SHEET_EDGE = new Set(['border-color', 'border-top-radius', 'border-top-width', 'box-shadow']);
+
+export function runtimeOwned(ir, binding, platform) {
+  const present = ir.behavior?.present;
+  if (!present) return false;
+  if (binding.property.startsWith('transition-')) return true;
+  if (platform !== 'swift' || present.layer !== 'sheet') return false;
+  return binding.part === (ir.structure.root.part ?? 'root') && SYSTEM_SHEET_EDGE.has(binding.property);
+}

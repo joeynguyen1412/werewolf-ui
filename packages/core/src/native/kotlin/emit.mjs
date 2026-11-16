@@ -1,6 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, presentOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
@@ -14,6 +14,7 @@ const TYPES = {
   'border-inline-end-width': 'Dp',
   'border-inline-start-width': 'Dp',
   'border-radius': 'Dp',
+  'border-top-radius': 'Dp',
   'border-top-width': 'Dp',
   'border-bottom-width': 'Dp',
   'border-width': 'Dp',
@@ -381,7 +382,8 @@ function buildGroups(ir, warnings) {
         warnings.add(`${binding.part} ${binding.property} is deferred`);
         continue;
       }
-      if (binding.role === 'corner' && binding.property !== 'border-radius') {
+      if (runtimeOwned(ir, binding, 'kotlin')) continue;
+      if (binding.role === 'corner' && binding.property !== 'border-radius' && binding.property !== 'border-top-radius') {
         warnings.add(`${binding.part} ${binding.property} is not emitted yet`);
         continue;
       }
@@ -485,19 +487,45 @@ function presentLines(model, use, warnings) {
   const { prop, event, fallback, layer, dismissOnScrim, swipe } = model.present;
   const omit = new Set([prop, event, fallback, 'title'].filter(Boolean));
   const params = [`${prop}: Boolean,`, `${event}: (Boolean) -> Unit,`, 'title: String,', ...parameterLines(model, use, omit)];
+  const detents = detentValues(model);
+  if (detents) use('dev.werewolfui.runtime.WerewolfDetent');
+  const sizeType = `${model.typeName}Size`;
   const call = [
+    ...(detents
+      ? [
+        'val detent = when (size) {',
+        ...detents.map((value) => `${indent(1)}${sizeType}.${kotlinEnumCase(value)} -> WerewolfDetent.${kotlinEnumCase(value)}`),
+        '}',
+      ]
+      : []),
     'WerewolfPresent(',
     `${indent(1)}open = ${prop},`,
     `${indent(1)}layer = WerewolfLayer.${layer === 'dialog' ? 'Dialog' : 'Sheet'},`,
     `${indent(1)}title = title,`,
     `${indent(1)}onDismissRequest = { ${event}(false) },`,
+    ...(detents ? [`${indent(1)}detent = detent,`] : []),
     `${indent(1)}dismissOnScrim = ${dismissOnScrim},`,
     ...(swipe ? [`${indent(1)}swipeToDismiss = ${swipe},`] : []),
+    ...(hasHandleLabel(model) ? [`${indent(1)}dismissLabel = handleLabel,`] : []),
     ') {',
     ...functionBody(model, use, warnings).map((line) => `${indent(1)}${line}`),
     '}',
   ];
   return composable(model, params, call);
+}
+
+const DETENT_SIZES = ['sm', 'md', 'lg', 'full'];
+
+function detentValues(model) {
+  if (model.present.layer !== 'sheet' || model.ir.props?.size?.type !== 'enum') return null;
+  const values = model.ir.props.size.values.map(String);
+  const unknown = values.filter((value) => !DETENT_SIZES.includes(value));
+  if (unknown.length) throw Object.assign(new Error(`${model.ir.name}: size ${unknown.join(', ')} has no WerewolfDetent.`), { unsupported: true });
+  return values;
+}
+
+function hasHandleLabel(model) {
+  return model.present?.layer === 'sheet' && model.ir.props?.handleLabel?.type === 'string';
 }
 
 function composable(model, params, body) {
@@ -879,7 +907,12 @@ function shapeLines(model, use) {
   for (const part of parts) {
     const codes = codesFor(model, part, 'border-radius');
     const name = `${camel(part)}Shape`;
-    if (circles.has(part) || (codes.length > 0 && codes.every((code) => code === 't.radiusFull'))) {
+    if (codes.length === 0 && has(model, part, 'border-top-radius')) {
+      use('androidx.compose.foundation.shape.RoundedCornerShape');
+      const radius = isNullable(model, part, 'border-top-radius') ? `(${value(part, 'border-top-radius')} ?: 0.dp)` : value(part, 'border-top-radius');
+      if (isNullable(model, part, 'border-top-radius')) use('androidx.compose.ui.unit.dp');
+      lines.push(`val ${name} = RoundedCornerShape(topStart = ${radius}, topEnd = ${radius})`);
+    } else if (circles.has(part) || (codes.length > 0 && codes.every((code) => code === 't.radiusFull'))) {
       use('androidx.compose.foundation.shape.CircleShape');
       lines.push(`val ${name} = CircleShape`);
     } else if (codes.length > 0) {
@@ -1148,6 +1181,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     use('androidx.compose.foundation.layout.fillMaxWidth');
     add('then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)');
   }
+  if (model.present && part === (model.ir.structure.root.part ?? 'root')) {
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    add('fillMaxWidth()');
+  }
   const shape = `${camel(part)}Shape`;
   if (part === 'addon') {
     use('androidx.compose.foundation.layout.fillMaxHeight');
@@ -1177,6 +1214,18 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     add('drawBehind {');
     lines.push(`${indent(1)}val edge = ${edge}.toPx()`);
     lines.push(`${indent(1)}drawRect(color = ${paint(model, part, 'border-color', animated)}, topLeft = Offset(0f, size.height - edge), size = Size(size.width, edge))`);
+    lines.push('}');
+  }
+  if (has(model, part, 'border-top-width') && has(model, part, 'border-color')) {
+    use('androidx.compose.ui.draw.drawBehind');
+    use('androidx.compose.ui.geometry.Offset');
+    use('androidx.compose.ui.geometry.Size');
+    use('androidx.compose.ui.graphics.Color');
+    use('androidx.compose.ui.unit.dp');
+    const edge = guarded(model, part, 'border-top-width', '0.dp', use);
+    add('drawBehind {');
+    lines.push(`${indent(1)}val edge = ${edge}.toPx()`);
+    lines.push(`${indent(1)}drawRect(color = ${paint(model, part, 'border-color', animated)}, topLeft = Offset(0f, 0f), size = Size(size.width, edge))`);
     lines.push('}');
   }
   if (has(model, part, 'border-width') && has(model, part, 'border-color')) {
@@ -1675,7 +1724,7 @@ function textLines(node, model, use, animated, provided) {
   const slot = node.slot;
   const prop = slot && model.ir.props?.[slot];
   const contentSlot = slot ? model.ir.slots?.[slot] : undefined;
-  if (prop?.type === 'node' || contentSlot) {
+  if (prop?.type === 'node' || (contentSlot && prop?.type !== 'string')) {
     if (prop?.type === 'node' && typeof prop.default === 'string') {
       return nodeDefaultLines(node, model, use, animated, slot, prop.default);
     }
@@ -1920,6 +1969,14 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
   const color = fillProperty ? paint(model, part, fillProperty) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
   chain.push(`.background(${color}, ${camel(part)}Shape)`);
+  if (part === 'handle' && hasHandleLabel(model)) {
+    use('androidx.compose.ui.semantics.Role');
+    use('androidx.compose.ui.semantics.contentDescription');
+    use('androidx.compose.ui.semantics.onClick');
+    use('androidx.compose.ui.semantics.role');
+    use('androidx.compose.ui.semantics.semantics');
+    chain.push(`.semantics { contentDescription = handleLabel; role = Role.Button; onClick(label = handleLabel) { ${model.present.event}(false); true } }`);
+  }
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
     chain.push(`.werewolfShadow(${value(part, 'box-shadow')})`);
@@ -1942,7 +1999,7 @@ function nestedBoxLines(node, model, use, warnings, animated, provided) {
   use(`androidx.compose.foundation.layout.${kind}`);
   const part = node.part;
   const chain = part ? modifierLines(model, use, animated, { pressed: false, hover: false, focus: false }, part, false) : [];
-  if (kind === 'Row' && (node.children ?? []).some((child) => child.kind === 'spacer')) {
+  if (kind === 'Row' && ((node.children ?? []).some((child) => child.kind === 'spacer') || (model.present && node.justify))) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     chain.push('.fillMaxWidth()');
   }

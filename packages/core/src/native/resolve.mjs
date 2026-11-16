@@ -9,7 +9,9 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
   const types = tokenTypes(tokens.alias);
   const skipped = [];
   const seenSkips = new Set();
-  const states = spec.states?.length ? spec.states : ['default'];
+  const deferredStates = new Set(spec.native?.deferred?.states ?? []);
+  const listed = (spec.states?.length ? spec.states : ['default']).filter(state => !deferredStates.has(state));
+  const states = listed.length ? listed : ['default'];
   const axes = combinationAxes(spec, deferredProps, deferredVariants);
   const combinations = [];
 
@@ -90,7 +92,7 @@ function tokenTypes(alias) {
 function nativeProps(spec, deferredProps, deferredVariants) {
   const props = {};
   for (const [name, prop] of Object.entries(spec.props ?? {})) {
-    if (deferredProps.has(name) || webOnly(prop)) continue;
+    if (deferredProps.has(name) || webOnly(prop) || onlyValue(spec, name) !== undefined) continue;
     const copy = structuredClone(prop);
     if (Array.isArray(copy.values)) {
       copy.values = copy.values.filter(value => !isDeferredValue(spec, name, value, deferredVariants));
@@ -149,7 +151,7 @@ function valuesFor(spec, name, deferredVariants) {
   return values.filter(value => !isDeferredValue(spec, name, value, deferredVariants));
 }
 
-const DEFERRED_META = new Set(['props', 'variant', 'bindings', 'components', 'parts', 'keyboard']);
+const DEFERRED_META = new Set(['props', 'variant', 'bindings', 'components', 'parts', 'keyboard', 'states']);
 
 function isDeferredValue(spec, name, value, deferredVariants) {
   if (name === 'variant' && deferredVariants.has(value)) return true;
@@ -170,7 +172,18 @@ function product(axes) {
   return rows;
 }
 
+function onlyValue(spec, prop) {
+  const definition = spec.props?.[prop];
+  const named = spec.native?.deferred?.[prop];
+  if (definition?.type !== 'enum' || !Array.isArray(named) || DEFERRED_META.has(prop)) return undefined;
+  if (definition.default === undefined || !named.includes(String(definition.default))) return undefined;
+  const left = (definition.values ?? []).map(String).filter(value => !named.includes(value));
+  return left.length === 1 ? left[0] : undefined;
+}
+
 function defaultValue(spec, prop) {
+  const fixed = onlyValue(spec, prop);
+  if (fixed !== undefined) return fixed;
   const value = spec.props?.[prop]?.default;
   return value === undefined ? undefined : String(value);
 }
