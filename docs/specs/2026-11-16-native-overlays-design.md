@@ -1,6 +1,6 @@
 # Native layered surfaces (wave C): addendum
 
-Date: 2026-11-16. Status: addendum proposed; Joey answered eight of the nine questions on 2026-11-16 (see [Joey's answers](#joeys-answers-2026-11-16)) and this version follows them; still pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `8acc11f`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md) ("Motion", "Dependency policy") and answers task 2.8, wave C, of [docs/plans/2026-11-08-native-codegen-plan.md](../plans/2026-11-08-native-codegen-plan.md): "starts with a spec addendum for Joey".
+Date: 2026-11-16. Status: addendum proposed; Joey answered the questions on 2026-11-16 (a second round the same day closed Dialog and glass) (see [Joey's answers](#joeys-answers-2026-11-16)) and this version follows them; still pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `8acc11f`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md) ("Motion", "Dependency policy") and answers task 2.8, wave C, of [docs/plans/2026-11-08-native-codegen-plan.md](../plans/2026-11-08-native-codegen-plan.md): "starts with a spec addendum for Joey".
 
 ## Why now
 
@@ -34,7 +34,9 @@ These replace the first draft's recommendations where they differ. Sections belo
 | 6 | Modals over the bottom bar | Yes, Sheet and dialog cover everything including the bottom bar. |
 | 7 | Toast position | Bottom center on phones, above BottomNav and the safe area. Corners are for wide screens. |
 | 8 | List | Its addendum is next, because many Pro screens depend on List. |
-| 9 | Dialog | Not answered: Joey needs to read the spec first. Still open ([questions](#open-questions-for-joey)). |
+| 9 | Dialog | OK with the proposal: Dialog joins the `dialog` layer right after AlertDialog, in the same wave. |
+| 10 | Glass limit | Other components will use glass, so rule 20's limit of two layers can be loosened. The new limit is not set yet ([questions](#open-questions-for-joey)). |
+| 11 | Android glass | Android is also going to glass: several Android makers are bringing this look into their system UI. Backdrop blur on Android is no longer deferred; it needs a spike ([decision 9](#9-bottomnav-glass-surface-and-motion-on-native)). |
 
 ## Decisions
 
@@ -162,11 +164,11 @@ Meaning: the height, measured from the bottom edge of the **safe area**, that an
 
 ### 9. BottomNav: glass surface and motion on native
 
-**Surface (Joey's answer 4).** The web capsule is `material-thin`: `color-background-material-thin`, backdrop blur, saturation, `color-border-material-edge` and `shadow-med`, on `radius-full`. BottomNav is a floating layer, so glass is allowed (rule 20: two glass layers at most on a screen, never on the page, cards or list rows). Natively:
+**Surface (Joey's answer 4).** The web capsule is `material-thin`: `color-background-material-thin`, backdrop blur, saturation, `color-border-material-edge` and `shadow-med`, on `radius-full`. BottomNav is a floating layer, so glass is allowed (rule 20: floating layers only, never on the page, cards or list rows; the two-layer limit is being loosened, see the questions). Natively:
 
 - **iOS:** the token fill over a system `Material` background (`.ultraThinMaterial` for `material-thin`), with the token edge and `shadow-med`. The token alpha was solved against pure black and pure white with no help from blur (DESIGN.md 5.8); a system material only moves the backdrop toward mid-tones between those extremes, so the contrast guarantee should hold. The manual gate confirms it on a device, in both modes.
-- **Reduce Transparency on** (`accessibilityReduceTransparency`): the capsule becomes the solid `color-background-surface`, the web fallback, with no blur and no highlight edge, exactly as the web's `@supports not` and `prefers-reduced-transparency` rule.
-- **Android:** `compose.ui` and `compose.foundation` have no backdrop blur. `Modifier.blur` blurs the element's own content, not what is behind it, and a backdrop effect needs a captured layer or a library. So Android draws the token fill with its edge and shadow, with no blur, and the solid fallback applies when the app asks for it. This is a stated platform difference, not an omission; Android 12+ backdrop blur is deferred.
+- **Reduce Transparency on** (`accessibilityReduceTransparency` on iOS; Android has no such system setting, so it relies on the API level check and an app-level `reduceTransparency` option on the theme): the capsule becomes the solid `color-background-surface`, the web fallback, with no blur and no highlight edge, exactly as the web's `@supports not` and `prefers-reduced-transparency` rule.
+- **Android (Joey's answer 11): glass too.** Joey's direction is glass on Android as well, since several Android makers already bring it into their system UI, so the first draft's "no blur, deferred" is withdrawn. `Modifier.blur` blurs an element's own content, not what is behind it, so the runtime builds the backdrop effect from `compose.ui` alone: the layer host records the screen content into a `GraphicsLayer` (Compose 1.7 or later), and a runtime modifier, `Modifier.werewolfBackdropBlur(level)`, draws that layer again behind the glass, clipped to the glass shape, with a blur `RenderEffect` of `blur-material-thin` and the `saturate-material-*` factor as a color filter, under the token fill and edge. `RenderEffect` needs Android 12 (API 31); on API 24 to 30 the capsule is the solid fallback (`color-background-surface`), the same fallback the web uses without backdrop blur. The cost is drawing the content twice behind each glass element, which is why glass stays on floating layers. This is the spec's plan, not a verified fact: a spike on a device (API 31 and 24, scrolling content under the bar, both modes, frame time) comes before any generated code, and the result goes back to Joey. If the spike fails, Android falls back to the token fill and this answer is raised again.
 - `filter-blur` stays `native: skip` in the spec; blur is part of the generated BottomNav's platform helper, not a binding.
 - The capsule's gap above the safe area (`margin-bottom: spacing-sm`) is today `native: skip` in `binding-properties.json`. This addendum **activates the existing `margin` role** for `margin-bottom` so the generated BottomNav owns its gap: the emitter writes an outer bottom padding on the root, outside the background. This is the only binding-vocabulary change (no new role); nothing else binds `margin-bottom`, so a test pins that.
 - BottomNav reports its occupied height to the host for `werewolfBottomInset`: the capsule height plus the gap, measured, not computed from tokens.
@@ -264,7 +266,7 @@ The strategy of the 2026-11-08 design holds: nothing here needs Xcode, Gradle, a
 | Android back needs `activity-compose` outside the four artifacts | Policy change | Allowed by Joey (answer 3), limited to the overlay layers and enforced by a runtime test; predictive back progress deferred |
 | Modal accessibility is rebuilt by hand | Wrong focus or leaks behind the layer | One implementation in the runtime, a manual TalkBack and VoiceOver gate before the release that ships it |
 | Hiding the content behind a layer from accessibility depends on the BOM version | Older BOMs show duplicate content to TalkBack | `clearAndSetSemantics` fallback; baseline recorded in the component's native notes |
-| No backdrop blur on Android BottomNav, system `Material` stacked on the token fill on iOS | Android flatter than iOS; iOS contrast could drift | The fill is solved to be legible alone; the manual gate checks iOS contrast in both modes; blur on Android 12+ deferred |
+| Android backdrop blur built from `GraphicsLayer` and `RenderEffect` is unproven, and draws the content twice | Frame drops or wrong clipping | A device spike first (API 31 and 24, both modes, scrolling content); solid fallback below API 31; system `Material` stacked on the token fill on iOS needs the contrast check on a device |
 | The iOS system sheet cannot take the scrim token, shadow or timing | Native differs from web | Listed in the props panel and native notes; surface fill and radius still come from tokens (iOS 16.4+) |
 | A Toast or dialog opened inside a system sheet | Draws behind the sheet | Nested host inside every system sheet; manual gate |
 | Behavior constants (25%, 80, 500, 0.95) live in the runtime | Drift from the web | Equivalence tests (testing item 4) |
@@ -272,16 +274,15 @@ The strategy of the 2026-11-08 design holds: nothing here needs Xcode, Gradle, a
 
 ## Open questions for Joey
 
-Eight of the nine first-draft questions are answered ([Joey's answers](#joeys-answers-2026-11-16)). What is left:
+Joey's answers are in [the table above](#joeys-answers-2026-11-16). What is left:
 
-1. **Dialog (non-alert).** Not answered yet: Joey needs to read the spec. It differs from AlertDialog by scrim tap, a corner close and no required description, and would use the same `dialog` layer. *Recommendation:* add it right after AlertDialog, in the same wave.
-2. **iOS system sheet and the scrim.** The system dims with its own color, not `color-overlay-scrim`, and the shadow and border are the system's. *Recommendation:* accept the difference and show it in the props panel; the surface fill and corner radius still come from tokens on iOS 16.4 and later.
-3. **Two glass layers.** BottomNav counts as one (rule 20). A screen that also shows a glass header, or a glass popover over it, is at the limit. *Recommendation:* no native component other than BottomNav uses glass in this wave.
-4. **Android backdrop blur** is deferred (no platform API without a library). *Recommendation:* ship the token fill and revisit when Android 12 is the baseline.
+1. **The new glass limit.** Rule 20 says at most two glass layers on a screen. Joey said other components will use glass, so it can be loosened, but gave no number. *Recommendation:* drop the count and keep the placement rule (floating layers only, never on the page, cards, list rows or inside long scrolling lists), because each glass element on Android draws the content behind it twice and the real limit is cost, not taste. This changes DESIGN.md 5.8, 7.2 and rule 20 and the skill's rule 20, so it is its own PR with a DECISIONS entry, not part of this addendum.
+2. **iOS system sheet and the scrim.** Joey asked whether the web can imitate it. The system sheet dims with its own color, and its shadow and spring timing are the system's. On the web it is possible to approximate: `color-overlay-scrim` is already a token, so a darker or lighter dim is a token change, and CSS `linear()` can draw a spring-shaped easing. Matching exactly is not possible, because Apple does not publish the dim color or the spring parameters and they change between iOS releases. It would also move web Sheet and Dialog away from `ease-enter` and `ease-exit`, which every layer uses. *Recommendation:* do not change the web. Keep the difference listed in the props panel; revisit after Joey has seen the iOS sheet on a device. If he wants it anyway, it is a separate token and motion decision.
+3. **Android blur spike.** Who runs it and on which devices. *Recommendation:* the spike is the first commit of the Android runtime, before BottomNav, and the checks are listed in decision 9.
 
 ## Suggested order of work
 
-None of this starts before Joey says the addendum is final. In order, each its own commit: (a) the `present` vocabulary and the `margin` role activation, with their tests; (b) the layer runtime (host, motion table, detents, inset) for both platforms, with equivalence tests; (c) Sheet; (d) AlertDialog; (e) Toast and the toaster; (f) BottomNav; (g) List (its own addendum, next, since many Pro screens depend on it); (h) Select. The wave-C line in the 2026-11-08 plan stays accurate: it needed this addendum first.
+None of this starts before Joey says the addendum is final. In order, each its own commit: (a) the `present` vocabulary and the `margin` role activation, with their tests; (b) the layer runtime (host, motion table, detents, inset) for both platforms, with equivalence tests, and the Android backdrop blur spike; (c) Sheet; (d) AlertDialog, then Dialog straight after it (Joey, 2026-11-16); (e) Toast and the toaster; (f) BottomNav; (g) List (its own addendum, next, since many Pro screens depend on it); (h) Select. The wave-C line in the 2026-11-08 plan stays accurate: it needed this addendum first.
 
 ## What this changes in the repository
 
