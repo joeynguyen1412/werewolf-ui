@@ -212,6 +212,7 @@ const PART_VARIANT: Record<string, string> = {
   increment: "",
   column: "",
   decrementIcon: "[&_svg]:",
+  closeIcon: "[&_svg]:",
   incrementIcon: "[&_svg]:",
   ellipsis: "",
   // Combobox: the text shown when nothing matches.

@@ -1,5 +1,7 @@
 import { parse } from '../../src/native/expr.mjs';
+import { runtimeOwned } from '../../src/native/mapping/behaviors.mjs';
 import { tokenReference } from '../../src/native/mapping/naming.mjs';
+import { pressParts, withoutPressStates } from '../../src/native/mapping/press.mjs';
 
 const MARKER = /^\/\/ werewolf:([a-z-]+)=([\w.+-]+)$/;
 
@@ -278,6 +280,7 @@ export function boundReferences(ir, platform) {
   for (const combination of ir.combinations) {
     const selection = Object.fromEntries(Object.entries(combination).filter(([key]) => key !== 'state' && key !== 'bindings'));
     for (const binding of combination.bindings) {
+      if (runtimeOwned(ir, binding, platform)) continue;
       for (const reference of expectedReferences(binding, selection, platform)) bound.add(reference);
     }
   }
@@ -310,7 +313,7 @@ function literalProblems(source) {
 }
 
 function componentIsInteractive(ir) {
-  return Boolean(ir.props?.onPress || ir.behavior?.toggle || ir.behavior?.clear || ir.behavior?.reveal || ir.props?.onValueChange || ir.props?.onSelect);
+  return Boolean(pressParts(ir).size > 0 || ir.props?.onPress || ir.behavior?.toggle || ir.behavior?.clear || ir.behavior?.reveal || ir.props?.onValueChange || ir.props?.onSelect);
 }
 
 function drawnParts(ir) {
@@ -328,7 +331,8 @@ function drawnParts(ir) {
   return parts;
 }
 
-export function checkOutputRules(source, ir, platform) {
+export function checkOutputRules(source, original, platform) {
+  const ir = withoutPressStates(original);
   const config = platformConfig(platform);
   const problems = [];
   const interactive = componentIsInteractive(ir);

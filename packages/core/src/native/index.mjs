@@ -30,6 +30,11 @@ export function createNativeGenerator(assets) {
       checkNativeSpec(spec, { bindingProperties, tokens });
       return resolveSpec(spec, { bindingProperties, tokens });
     },
+    requires({ name } = {}) {
+      const spec = specs.get(name);
+      if (!spec) throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
+      return [...(spec.native?.requires ?? [])];
+    },
     runtime({ platform } = {}) {
       if (platform !== 'ios' && platform !== 'android') {
         throw new WerewolfError('WW_PLATFORM', 'Choose --platform ios or android.', { exitCode: 2 });

@@ -89,19 +89,19 @@ fun Modifier.werewolfOverlay(color: Color, shape: Shape, active: Boolean = true)
 }
 
 @Composable
-fun Modifier.werewolfFocusRing(visible: Boolean, shape: Shape): Modifier {
+fun Modifier.werewolfFocusRing(visible: Boolean, shape: Shape, inside: Boolean = false): Modifier {
     val theme = LocalWerewolf.current
-    return werewolfFocusRing(color = if (visible) theme.colorFocusRing else null, shape = shape)
+    return werewolfFocusRing(color = if (visible) theme.colorFocusRing else null, shape = shape, inside = inside)
 }
 
 @Composable
-fun Modifier.werewolfFocusRing(color: Color?, shape: Shape): Modifier {
+fun Modifier.werewolfFocusRing(color: Color?, shape: Shape, inside: Boolean = false): Modifier {
     val theme = LocalWerewolf.current
     return this.drawWithContent {
         drawContent()
         val stroke = color ?: return@drawWithContent
         val width = theme.outlineWidthFocusRing.toPx()
-        val grow = theme.outlineOffsetFocusRing.toPx() + width / 2
+        val grow = if (inside) -width / 2 else theme.outlineOffsetFocusRing.toPx() + width / 2
         val outline = shape.createOutline(Size(size.width + 2 * grow, size.height + 2 * grow), layoutDirection, this)
         translate(left = -grow, top = -grow) {
             drawOutline(outline, stroke, style = Stroke(width = width))

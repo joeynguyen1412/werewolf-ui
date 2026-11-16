@@ -82,6 +82,19 @@ These four checks are not part of the automated gate. Walk the pilot gallery on 
 - The largest text size does not clip the controls.
 - Check both modes: light and dark show the same controls with readable text.
 
+#### List and ListItem
+
+`List` draws its own swipe actions, row press and focus ring, so none of this is covered by the compile gate. The repository fixtures hold a List section in both galleries. Walk it by hand on a device before the release that ships `List`:
+
+- Both variants in both modes: `grouped` shows one Card box with a divider between rows and no double line under the top border; `cards` shows one box per row with the gap.
+- The largest Dynamic Type size and Android font scale 2.0 with a two-line row, a wide trailing Badge and a long title: the row grows, the name is not cut, and the Badge squeezes the title (the known limit, deferred).
+- Right to left: rows, chevron, swipe direction (`leadingActions` are revealed by swiping toward the end of the layout) and tile order mirror.
+- Swipe on a physical device inside a `ScrollView` or `verticalScroll` and inside a Sheet body: vertical scroll still works, only one row is open, and the back swipe from the leading screen edge still works on iOS.
+- VoiceOver and TalkBack on a plain row, a pressable row, a current row (`selected`), a selection-mode row and a row with actions: custom actions are listed and work, a long press opens the tiles, the reading order is title, supporting line, trailing content, and the leading mark is not read.
+- Reduce motion on and off: the row follows the finger either way, and only the settle, the long-press open and the close skip their animation.
+- The keyboard focus ring inside the row edge in `grouped` and outside in `cards`.
+- A bottom Sheet whose body is a `grouped` List of the same actions as a row's swipe actions (the screen path that makes swipe never the only way).
+
 Commands have deadlines and bounded output. On exit or failure, the gate stops
 its server processes with bounded termination and removes only its own
 temporary root. Termination failures remain errors with retained diagnostics;

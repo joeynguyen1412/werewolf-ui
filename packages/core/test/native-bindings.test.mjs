@@ -1,3 +1,4 @@
+import { withoutPressStates } from '../src/native/mapping/press.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,6 +8,7 @@ import { createCore } from '../src/index.mjs';
 import { resolveSpec } from '../src/native/resolve.mjs';
 import { emitKotlin } from '../src/native/kotlin/emit.mjs';
 import { emitSwift } from '../src/native/swift/emit.mjs';
+import { runtimeOwned } from '../src/native/mapping/behaviors.mjs';
 import { tokenReference } from '../src/native/mapping/naming.mjs';
 import {
   boundReferences,
@@ -101,7 +103,7 @@ for (const platform of PLATFORMS) {
       label: `fixture ${name}`,
       name,
       spec,
-      ir: resolveSpec(spec, options),
+      ir: withoutPressStates(resolveSpec(spec, options)),
     };
     try {
       const output = platform.emit(candidate.ir);
@@ -119,7 +121,7 @@ for (const platform of PLATFORMS) {
       label: `component ${name}`,
       name,
       spec,
-      ir: core.native.resolve({ name }),
+      ir: withoutPressStates(core.native.resolve({ name })),
     };
     try {
       const output = platform.emit(candidate.ir);
@@ -150,7 +152,7 @@ for (const platform of PLATFORMS) {
         const selection = Object.fromEntries(Object.entries(combination).filter(([key]) => key !== 'state' && key !== 'bindings'));
         const bound = new Map();
         for (const binding of combination.bindings) {
-          if (RUNTIME_PARTS.has(binding.part)) continue;
+          if (RUNTIME_PARTS.has(binding.part) || runtimeOwned(ir, binding, platform.id)) continue;
           bound.set(`${binding.part}.${binding.property}`, binding);
         }
         for (const [key, node] of blocks) {

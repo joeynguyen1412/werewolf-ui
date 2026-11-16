@@ -47,7 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 
-enum class WerewolfToastVariant {
+enum class WerewolfToastKind {
     Neutral,
     Success,
     Danger,
@@ -59,7 +59,7 @@ class WerewolfToastItem(
     val id: String,
     val title: String,
     val description: String?,
-    val variant: WerewolfToastVariant,
+    val variant: WerewolfToastKind,
     val actionLabel: String?,
     val onAction: (() -> Unit)?,
     val dismissible: Boolean,
@@ -76,11 +76,14 @@ class WerewolfToaster(
     private val waiting = mutableListOf<WerewolfToastItem>()
     private var revisions = 0
 
+    // Set to draw each toast with the generated WerewolfToast surface instead of the built-in card.
+    var surface: (@Composable (WerewolfToastItem, () -> Unit) -> Unit)? = null
+
     fun show(
         title: String,
         id: String = "toast-${revisions + 1}",
         description: String? = null,
-        variant: WerewolfToastVariant = WerewolfToastVariant.Neutral,
+        variant: WerewolfToastKind = WerewolfToastKind.Neutral,
         actionLabel: String? = null,
         onAction: (() -> Unit)? = null,
         dismissible: Boolean = true,
@@ -199,7 +202,7 @@ private fun WerewolfToastCard(
     val shape = RoundedCornerShape(theme.radiusContainer)
     val titleStyle = LocalWerewolfFonts.current.textStyle(WerewolfFontRole.Sans, theme.fontSizeSm, 500f, theme.lineHeightSm)
     val bodyStyle = LocalWerewolfFonts.current.textStyle(WerewolfFontRole.Sans, theme.fontSizeSm, 400f, theme.lineHeightSm)
-    Row(
+    Box(
         Modifier
             .padding(horizontal = theme.spacingLg)
             .widthIn(max = theme.sizePanelMd)
@@ -212,8 +215,6 @@ private fun WerewolfToastCard(
                 alpha = progress
                 translationY = drag + (1f - progress) * hiddenOffset * height - depth * theme.spacingSm.toPx()
             }
-            .background(theme.colorBackgroundRaised, shape)
-            .border(theme.borderWidth, theme.colorBorder, shape)
             .pointerInput(Unit) {
                 detectVerticalDragGestures(
                     onDragStart = { onTouching(true) },
@@ -228,42 +229,54 @@ private fun WerewolfToastCard(
                     onVerticalDrag = { _, amount -> drag = (drag + amount).coerceAtLeast(0f) },
                 )
             }
-            .semantics { liveRegion = LiveRegionMode.Polite }
-            .padding(theme.spacingLg),
-        horizontalArrangement = Arrangement.spacedBy(theme.spacingSm),
+            .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(theme.spacingXs)) {
-            CompositionLocalProvider(LocalWerewolfContentColor provides theme.colorTextPrimary, LocalWerewolfTextStyle provides titleStyle) {
-                WerewolfText(item.title)
-            }
-            if (item.description != null) {
-                CompositionLocalProvider(LocalWerewolfContentColor provides theme.colorTextSecondary, LocalWerewolfTextStyle provides bodyStyle) {
-                    WerewolfText(item.description)
+        val surface = toaster.surface
+        if (surface != null) {
+            surface(item) { toaster.dismiss(item.id) }
+        } else {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .background(theme.colorBackgroundRaised, shape)
+                    .border(theme.borderWidth, theme.colorBorder, shape)
+                    .padding(theme.spacingLg),
+                horizontalArrangement = Arrangement.spacedBy(theme.spacingSm),
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(theme.spacingXs)) {
+                    CompositionLocalProvider(LocalWerewolfContentColor provides theme.colorTextPrimary, LocalWerewolfTextStyle provides titleStyle) {
+                        WerewolfText(item.title)
+                    }
+                    if (item.description != null) {
+                        CompositionLocalProvider(LocalWerewolfContentColor provides theme.colorTextSecondary, LocalWerewolfTextStyle provides bodyStyle) {
+                            WerewolfText(item.description)
+                        }
+                    }
+                    if (item.actionLabel != null && item.onAction != null) {
+                        CompositionLocalProvider(LocalWerewolfContentColor provides theme.colorTextPrimary, LocalWerewolfTextStyle provides titleStyle) {
+                            WerewolfText(
+                                item.actionLabel,
+                                Modifier
+                                    .werewolfHitArea()
+                                    .clickable {
+                                        item.onAction.invoke()
+                                        toaster.dismiss(item.id)
+                                    },
+                            )
+                        }
+                    }
                 }
-            }
-            if (item.actionLabel != null && item.onAction != null) {
-                CompositionLocalProvider(LocalWerewolfContentColor provides theme.colorTextPrimary, LocalWerewolfTextStyle provides titleStyle) {
-                    WerewolfText(
-                        item.actionLabel,
-                        Modifier
-                            .werewolfHitArea()
-                            .clickable {
-                                item.onAction.invoke()
-                                toaster.dismiss(item.id)
-                            },
+                if (item.dismissible) {
+                    Image(
+                        imageVector = icons.x,
+                        contentDescription = "Dismiss",
+                        modifier = Modifier
+                            .size(theme.sizeTargetMin)
+                            .clickable { toaster.dismiss(item.id) },
+                        colorFilter = ColorFilter.tint(theme.colorIconSecondary),
                     )
                 }
             }
-        }
-        if (item.dismissible) {
-            Image(
-                imageVector = icons.clear,
-                contentDescription = "Dismiss",
-                modifier = Modifier
-                    .size(theme.sizeTargetMin)
-                    .clickable { toaster.dismiss(item.id) },
-                colorFilter = ColorFilter.tint(theme.colorIconSecondary),
-            )
         }
     }
 }

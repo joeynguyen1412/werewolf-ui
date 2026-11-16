@@ -97,7 +97,7 @@ const toastDescriptionClassName = "text-sm text-text-secondary"
 // A 24px button around the 16px X, with the neutral overlays and a size-target-min hit area, like Label's info button.
 // Not transition-colors: it would fade the focus ring in from the text color.
 const toastCloseClassName = [
-  "relative inline-flex size-6 shrink-0 items-center justify-center rounded-element text-icon-secondary",
+  "relative inline-flex size-6 shrink-0 items-center justify-center rounded-element text-icon-secondary [&_svg]:size-icon-md [&_svg]:text-icon-secondary",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
