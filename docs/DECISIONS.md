@@ -2416,3 +2416,33 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Vocabulary: `structure` split into `root` and `item` (the `radio-group` form), one glyph (`chevron-end`), two entries in the native type table. No new behavior key, kind, role or token.
 - Open for Joey (recommendations in the addendum): the look of the tiles, long lists, "item x of y" on iOS, a selection helper, equal-height rows, wide trailing content at the largest text size, full swipe.
 - Not verified: nothing here was compiled or run on a device.
+
+## 2026-11-16: native AlertDialog and Dialog generated, pending review
+
+Step (d) of the overlay addendum ([docs/specs/2026-11-16-native-overlays-design.md](specs/2026-11-16-native-overlays-design.md)), with Dialog straight after AlertDialog as Joey's answer 9 said. Both use the merged `present` behavior with `layer: "dialog"` and the layer runtime from #418 (host, scrim, back, modal, motion, reduce motion). Neither emits a gesture, scrim or animation of its own.
+
+**AlertDialog** (`WerewolfAlertDialog`): `isPresented` and `title` (the accessible name and the visible title), required `description`, optional `media` (decorative, hidden from assistive technology), `size`, and two required slots, `action` and `cancel`, filled by the app with `WerewolfButton`s (the destructive variant for the action, secondary for Cancel). `dismissOnScrim: false`, no `swipe`. On a phone the footer stacks the action above Cancel. Focus starts on Cancel (`@AccessibilityFocusState` on iOS, a `FocusRequester` on Android); Android back and the VoiceOver escape gesture are the runtime's dismissal, which is Cancel. Deferred: `defaultOpen`, the `trigger` (listed as the not generated component `AlertDialogTrigger`) and `size: sm`.
+
+**Dialog** (`WerewolfDialog`): `isPresented`, `title`, optional `description`, optional `content` and `footer` slots; scrim tap, back and escape close it. Deferred list, decided from the spec the way the addendum does for the others:
+
+| Deferred | Why |
+| --- | --- |
+| `defaultOpen`, `modal`, `showCloseButton` (web only), `DialogTrigger`, `DialogClose` | No native meaning: the host owns the layer, a presented dialog is always modal, and there is no trigger element to wrap. `DialogClose` is a Button the app places in the footer |
+| `showCloseButton` and the corner close (parts `close`, `icon`, `hitArea`) | Same decision as the Sheet: the scrim, back and a footer Cancel close it, and the corner glyph (`x`) belongs to Toast's Dismiss |
+| `size` | The widths above 448px have no `size-panel-*` token, and a width that cannot fit a phone falls back to full width minus `spacing-lg` per side (DESIGN.md 9.9). Native Dialog is always the `sm` width, `size-panel-lg` (448), which the layer runtime caps and the screen narrows |
+| `dismissible` | `present.dismissOnScrim` is a constant, so a runtime flag cannot reach it. Open for Joey: let `dismissOnScrim` name a boolean prop, as `swipe` does; then `dismissible` can be generated |
+| `DialogBody` | The body is the `content` slot. It does not scroll: a long body needs the app's own scroll container, and the layer does not cap the dialog height yet |
+
+**Why AlertDialog `size: sm` is deferred.** `sm` is 384 (`size-panel-md`) and `md` is 448 (`size-panel-lg`), which is the width the layer runtime already uses. A narrower panel needs a `max-width` binding (a width that is a cap, not a fixed `width`) in both emitters and in the web class mapping. That is a vocabulary change, not made here. Native AlertDialog is therefore `md` only.
+
+**Vocabulary and generator changes (no new role, kind or behavior key):**
+- `initialFocus` on a structure node: the node takes focus when the component appears. Only AlertDialog's Cancel uses it. Swift `@AccessibilityFocusState` plus `.accessibilityFocused`; Compose `FocusRequester` with `focusGroup`, requested after the first frame.
+- `fillWidth` on a box: with a fill it takes the width its container offers, the same rule the emitters already apply to a filled block whose children are all conditional. The panel needs it so its fill covers the dialog layer's width.
+- A `text` node bound to a string prop now emits `Text(prop)` in SwiftUI (Compose already did). In Compose a string prop wins over a web slot of the same name, so `title` and `description` can be native strings and web slots.
+- `native.deferred.bindings` now also removes those binding properties from the generated output (before it only had to list skipped ones). A state whose own bindings are all deferred is not generated. The two specs list the web focus ring (`outline-*`) there, because the panel is not focusable; no other component's output changed.
+- `open` and `onOpenChange` lose `platforms: ["web"]` on both specs: they are the native `isPresented` / `open` pair. `defaultOpen` stays web only.
+
+**Known gaps:** the panel keeps its `content.transition-*` bindings and emits an animation on an empty state key (it does nothing; enter and exit motion is the runtime's); the AlertDialog `media` draws no danger circle, so the app passes the finished mark; the footer Buttons need `fullWidth: true` to span the panel.
+
+Not verified: no Xcode, Android SDK or device here, so the generated Swift and Kotlin were not compiled (`scripts/native-gate.mjs` skipped both platforms) and focus, back, VoiceOver and TalkBack behavior is covered by the manual gate in the addendum.
+

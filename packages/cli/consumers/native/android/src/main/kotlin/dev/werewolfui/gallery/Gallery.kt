@@ -43,6 +43,7 @@ import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCheckbox
 import dev.werewolfui.WerewolfCounter
 import dev.werewolfui.WerewolfCounterSize
+import dev.werewolfui.WerewolfDialog
 import dev.werewolfui.WerewolfEmptyState
 import dev.werewolfui.WerewolfField
 import dev.werewolfui.WerewolfInput
@@ -136,6 +137,7 @@ private fun GalleryPage(title: String) {
         MetadataGallery()
         ButtonGroupGallery()
         AlertDialogGallery()
+        DialogGallery()
     }
 }
 
@@ -740,6 +742,29 @@ private fun AlertDialogGallery() {
             size = WerewolfAlertDialogSize.Md,
             action = { WerewolfButton(onClick = { confirming = false }, variant = WerewolfButtonVariant.Destructive, fullWidth = true) { WerewolfText("Delete project") } },
             cancel = { WerewolfButton(onClick = { confirming = false }, variant = WerewolfButtonVariant.Secondary, fullWidth = true) { WerewolfText("Cancel") } },
+        )
+    }
+}
+
+// werewolf:gallery=dialog
+@Composable
+private fun DialogGallery() {
+    val theme = LocalWerewolf.current
+    var renaming by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Dialog")
+        WerewolfButton(onClick = { renaming = true }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Rename project") }
+        WerewolfDialog(
+            open = renaming,
+            onOpenChange = { renaming = it },
+            title = "Rename project",
+            description = "Pick a name your team will recognize.",
+            footer = {
+                WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) {
+                    WerewolfButton(onClick = { renaming = false }, variant = WerewolfButtonVariant.Solid, fullWidth = true) { WerewolfText("Save") }
+                    WerewolfButton(onClick = { renaming = false }, variant = WerewolfButtonVariant.Secondary, fullWidth = true) { WerewolfText("Cancel") }
+                }
+            },
         )
     }
 }

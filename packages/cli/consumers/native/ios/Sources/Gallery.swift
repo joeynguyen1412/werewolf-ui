@@ -51,6 +51,7 @@ private struct GalleryPage: View {
             MetadataGallery()
             ButtonGroupGallery()
             AlertDialogGallery()
+            DialogGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -740,6 +741,30 @@ private struct AlertDialogGallery: View {
             } cancel: {
                 WerewolfButton(fullWidth: true, variant: WerewolfButtonVariant.secondary, action: { confirming = false }) { Text("Cancel") }
             }
+        }
+    }
+}
+
+// werewolf:gallery=dialog
+private struct DialogGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var renaming = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Dialog")
+            WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { renaming = true }) { Text("Rename project") }
+            WerewolfDialog(
+                isPresented: $renaming,
+                title: "Rename project",
+                description: "Pick a name your team will recognize.",
+                footer: AnyView(
+                    WerewolfButtonGroup(orientation: WerewolfButtonGroupOrientation.vertical) {
+                        WerewolfButton(fullWidth: true, variant: WerewolfButtonVariant.solid, action: { renaming = false }) { Text("Save") }
+                        WerewolfButton(fullWidth: true, variant: WerewolfButtonVariant.secondary, action: { renaming = false }) { Text("Cancel") }
+                    }
+                )
+            )
         }
     }
 }

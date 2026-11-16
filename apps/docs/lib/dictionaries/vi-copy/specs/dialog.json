@@ -3,13 +3,15 @@
   "card": "Dialog modal với scrim và focus trap. Size: sm, md, lg, xl, full.",
   "description": "Cửa sổ modal nằm trên scrim, với năm bề rộng. Focus đi vào nó khi mở và trở về trigger khi đóng. Nó dùng shadow-high, bóng giữ cho các lớp nổi.",
   "props": {
-    "open": "Đặt trên Dialog. Dialog có đang mở hay không, khi bạn kiểm soát nó. Ghép với onOpenChange.",
+    "open": "Đặt trên Dialog. Dialog có đang mở hay không, khi bạn kiểm soát nó. Ghép với onOpenChange. Trên iOS đó là binding isPresented.",
     "defaultOpen": "Đặt trên Dialog. Mở dialog ở lần render đầu, khi bạn không kiểm soát nó.",
     "onOpenChange": "Đặt trên Dialog. Được gọi với true hoặc false khi dialog mở hoặc đóng (trigger, button đóng, Escape, scrim).",
     "modal": "Đặt trên Dialog. true giữ focus bên trong và ẩn phần còn lại của trang khỏi công nghệ hỗ trợ. Giữ nó là true; false chỉ cho panel mà người dùng làm việc ngay cạnh, lúc đó nên dùng Sheet.",
     "size": "Đặt trên DialogContent. Bề rộng tối đa của panel: sm 448px (xác nhận ngắn), md 512px (form vài field), lg 672px, xl 896px (bảng, bản xem trước), full là cả viewport trừ spacing-lg mỗi bên, chiều cao cũng vậy. Trên màn hình hẹp, mọi size phủ kín chiều ngang trừ spacing-lg.",
     "showCloseButton": "DialogContent: hiện button đóng ở góc. DialogFooter nhận cùng prop (mặc định false) để thêm một button Close phụ.",
-    "dismissible": "Đặt trên DialogContent. false chặn cú nhấn bên ngoài panel đóng dialog, cho form có dữ liệu chưa lưu. Escape, nút đóng ở góc và Cancel vẫn đóng được."
+    "dismissible": "Đặt trên DialogContent. false chặn cú nhấn bên ngoài panel đóng dialog, cho form có dữ liệu chưa lưu. Escape, nút đóng ở góc và Cancel vẫn đóng được.",
+    "title": "Tên truy cập của dialog và cũng là tiêu đề hiển thị.",
+    "description": "Văn bản hỗ trợ tùy chọn dưới tiêu đề."
   },
   "slots": {
     "trigger": "Phần tử mở dialog.",
