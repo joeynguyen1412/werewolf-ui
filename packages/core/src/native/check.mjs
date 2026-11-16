@@ -2,7 +2,7 @@ import { WerewolfError } from '../errors.mjs';
 import { parse } from './expr.mjs';
 import { states as stateTable } from './mapping/states.mjs';
 
-const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts', 'keyboard']);
+const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts', 'keyboard', 'effects']);
 const NON_NODE_PARTS = new Set(['hitArea']);
 
 function fail(spec, rule, message, place) {
@@ -107,7 +107,7 @@ function checkSelect({ spec }) {
   const select = spec.behavior?.select;
   if (!select) return;
   if (!spec.structure?.item) fail(spec, 'select', 'a select behavior needs structure.item, the tree of one option.', 'structure.item');
-  for (const key of ['prop', 'event']) {
+  for (const key of ['prop', 'event', ...(select.itemProp ? ['itemProp'] : [])]) {
     if (!spec.props?.[select[key]]) fail(spec, 'select', `behavior.select.${key} names ${select[key]}, which is not a prop.`, `behavior.select.${key}`);
   }
   if (select.default !== undefined && !spec.props?.[select.default]) {
@@ -119,6 +119,9 @@ function checkSelect({ spec }) {
     for (const child of node.children ?? []) visit(child);
   };
   visit(spec.structure.item);
+  if (select.indicator !== undefined && !structureParts(spec).has(select.indicator)) {
+    fail(spec, 'select', `behavior.select.indicator names ${select.indicator}, which is not a part of structure.`, 'behavior.select.indicator');
+  }
   if (!optionParts.has(select.item)) {
     fail(spec, 'select', `behavior.select.item names ${select.item}, which is not a part of structure.item.`, 'behavior.select.item');
   }
@@ -310,7 +313,12 @@ function checkDeferred({ spec, bindingProperties, deferred }) {
     if (!spec.props?.[name]) fail(spec, 'deferred-entry', `deferred prop ${name} is not a prop of this component.`, 'native.deferred.props');
   }
   for (const name of Array.isArray(deferred.bindings) ? deferred.bindings : []) {
-    if (!bindingProperties[name]) fail(spec, 'deferred-entry', `unknown binding property ${name} in native.deferred.bindings.`, 'native.deferred.bindings');
+    const [part, property] = name.includes('.') ? name.split('.') : [null, name];
+    if (!bindingProperties[property]) fail(spec, 'deferred-entry', `unknown binding property ${property} in native.deferred.bindings.`, 'native.deferred.bindings');
+    if (part !== null && !structureParts(spec).has(part)) fail(spec, 'deferred-entry', `deferred binding ${name} names ${part}, which is not a part of structure.`, 'native.deferred.bindings');
+  }
+  for (const entry of Array.isArray(deferred.effects) ? deferred.effects : []) {
+    if (!/^(ios|android):[a-z][a-z-]*$/.test(entry)) fail(spec, 'deferred-entry', `deferred effect ${entry} is not platform:name, such as android:glass.`, 'native.deferred.effects');
   }
   for (const [key, values] of Object.entries(deferred)) {
     if (DEFERRED_META.has(key) || (Array.isArray(values) && values.length === 0)) continue;

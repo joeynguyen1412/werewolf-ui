@@ -106,3 +106,102 @@ extension View {
         modifier(WerewolfPulseModifier(duration: duration))
     }
 }
+
+private struct WerewolfIndicatorBoundsKey: PreferenceKey {
+    static let defaultValue: [String: Anchor<CGRect>] = [:]
+    static func reduce(value: inout [String: Anchor<CGRect>], nextValue: () -> [String: Anchor<CGRect>]) {
+        value.merge(nextValue()) { _, next in next }
+    }
+}
+
+private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+    let shape: S
+    let fill: Color
+
+    func body(content: Content) -> some View {
+        if reduceTransparency {
+            content.background(shape.fill(theme.colorBackgroundSurface))
+        } else {
+            content
+                .background(shape.fill(fill))
+                .background(shape.fill(.ultraThinMaterial))
+                .overlay(shape.strokeBorder(theme.colorBorderMaterialEdge, lineWidth: theme.borderWidth))
+        }
+    }
+}
+
+private struct WerewolfMeasuredInsetModifier: ViewModifier {
+    let margin: CGFloat
+
+    func body(content: Content) -> some View {
+        content.background(
+            GeometryReader { proxy in
+                Color.clear.preference(key: WerewolfBottomInsetKey.self, value: proxy.size.height + margin)
+            }
+        )
+    }
+}
+
+private struct WerewolfBarWidthModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+
+    func body(content: Content) -> some View {
+        content
+            .frame(maxWidth: theme.sizePanelSm)
+            .padding(.horizontal, theme.spacingMd)
+            .frame(maxWidth: .infinity)
+    }
+}
+
+private struct WerewolfIconFrameModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+
+    func body(content: Content) -> some View {
+        content.frame(width: theme.sizeIconLg, height: theme.sizeIconLg)
+    }
+}
+
+extension View {
+    public func werewolfIndicatorBounds(_ destination: String) -> some View {
+        anchorPreference(key: WerewolfIndicatorBoundsKey.self, value: .bounds) { [destination: $0] }
+    }
+
+    public func werewolfSelectionIndicator<S: Shape>(selected: String?, fill: Color, in shape: S, animation: Animation?) -> some View {
+        backgroundPreferenceValue(WerewolfIndicatorBoundsKey.self) { bounds in
+            GeometryReader { proxy in
+                if let selected, let anchor = bounds[selected] {
+                    let frame = proxy[anchor]
+                    shape
+                        .fill(fill)
+                        .frame(width: frame.width, height: frame.height)
+                        .offset(x: frame.minX, y: frame.minY)
+                        .animation(animation, value: frame)
+                }
+            }
+        }
+    }
+
+    public func werewolfGlass<S: InsettableShape>(in shape: S, fill: Color) -> some View {
+        modifier(WerewolfGlassModifier(shape: shape, fill: fill))
+    }
+
+    public func werewolfMeasuredBottomInset(margin: CGFloat) -> some View {
+        modifier(WerewolfMeasuredInsetModifier(margin: margin))
+    }
+
+    public func werewolfRequireBarItems() -> some View {
+        onPreferenceChange(WerewolfIndicatorBoundsKey.self) { bounds in
+            precondition((3...5).contains(bounds.count), "A bottom bar holds 3 to 5 destinations.")
+        }
+    }
+
+    public func werewolfBarWidth() -> some View {
+        modifier(WerewolfBarWidthModifier())
+    }
+
+    public func werewolfIconFrame() -> some View {
+        modifier(WerewolfIconFrameModifier())
+    }
+}

@@ -42,16 +42,33 @@
     "countLabel": {
       "type": "function",
       "description": "Names an item that shows a count, replacing its accessible name: (label, count) => `{label}, {count} new` by default. Vietnamese: `{label}, {count} mục mới`. Optional.",
-      "tsType": "(label: string, count: number) => string"
+      "tsType": "(label: string, count: number) => string",
+      "params": [
+        {
+          "name": "label",
+          "type": "string"
+        },
+        {
+          "name": "count",
+          "type": "number"
+        }
+      ],
+      "returns": "string"
     },
     "value": {
       "type": "string",
-      "description": "On BottomNav: active destination href, usually supplied by the application router. Takes precedence over item active props. BottomNav does not change it on click."
+      "description": "On BottomNav: active destination href, usually supplied by the application router. Takes precedence over item active props. BottomNav does not change it on click.",
+      "platforms": [
+        "web"
+      ]
     },
     "href": {
       "type": "string",
       "description": "On BottomNavItem: destination URL and selection id. Required even with asChild.",
-      "required": true
+      "required": true,
+      "platforms": [
+        "web"
+      ]
     },
     "icon": {
       "type": "node",
@@ -66,7 +83,10 @@
     "active": {
       "type": "boolean",
       "description": "On BottomNavItem: marks this destination current when BottomNav has no value. Selection still uses normal link navigation.",
-      "default": false
+      "default": false,
+      "platforms": [
+        "web"
+      ]
     },
     "count": {
       "type": "number",
@@ -75,17 +95,54 @@
     "asChild": {
       "type": "boolean",
       "description": "On BottomNavItem: render the destination link behavior on its only child.",
-      "default": false
+      "default": false,
+      "platforms": [
+        "web"
+      ]
     },
     "onClick": {
       "type": "function",
       "description": "On BottomNavItem: native link click handler. Use application navigation or preventDefault() for an in-place demonstration.",
-      "tsType": "React.MouseEventHandler<HTMLAnchorElement>"
+      "tsType": "React.MouseEventHandler<HTMLAnchorElement>",
+      "platforms": [
+        "web"
+      ]
     },
     "showLabels": {
       "type": "boolean",
       "description": "On BottomNav: show destination labels below their icons. Set false to visually hide labels while keeping every link named for assistive technology.",
       "default": true
+    },
+    "selectedValue": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only. On BottomNav: the destination value of the selected item, or nil when none is. BottomNav never changes it by itself: it calls onSelect and the app updates the value (and navigates). Replaces the web's router-supplied value."
+    },
+    "onSelect": {
+      "type": "function",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "params": [
+        {
+          "name": "destination",
+          "type": "string"
+        }
+      ],
+      "description": "Native only. On BottomNav: called with the destination of the item the user activated, including the one already selected."
+    },
+    "destination": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "required": true,
+      "description": "Native only. On BottomNavItem: the value that identifies the destination, compared with selectedValue. Replaces href as the selection id."
     }
   },
   "slots": {
@@ -141,6 +198,12 @@
         "border-radius": "radius-full",
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-standard"
+      },
+      "badge": {
+        "background-color": "color-danger",
+        "color": "color-text-on-danger",
+        "border-radius": "radius-full",
+        "padding-inline": "spacing-xs"
       }
     },
     "states": {
@@ -212,5 +275,120 @@
       "description": "Hide visible labels while preserving destination names for assistive technology.",
       "code": "<BottomNav label=\"Main\" value={destination} showLabels={false}>\n  <BottomNavItem href=\"#home\" onClick={selectDestination} icon={<IconHome size={20} />} activeIcon={<IconHomeFilled size={20} />} label=\"Home\" active />\n  <BottomNavItem href=\"#search\" onClick={selectDestination} icon={<IconSearch size={20} />} activeIcon={<IconSearchFilled size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" onClick={selectDestination} icon={<IconMail size={20} />} activeIcon={<IconMailFilled size={20} />} label=\"Inbox\" count={3} />\n</BottomNav>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "center",
+      "children": [
+        {
+          "part": "list",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "glass": "thin",
+          "reportInset": true,
+          "children": [
+            {
+              "part": "indicator",
+              "kind": "shape",
+              "shape": "rect"
+            },
+            {
+              "kind": "slot",
+              "slot": "children"
+            }
+          ]
+        }
+      ]
+    },
+    "item": {
+      "part": "item",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "center",
+      "justify": "center",
+      "children": [
+        {
+          "part": "icon",
+          "kind": "box",
+          "axis": "overlay",
+          "align": "center",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "icon"
+            },
+            {
+              "part": "badge",
+              "kind": "text",
+              "slot": "count",
+              "when": "count"
+            }
+          ]
+        },
+        {
+          "part": "label",
+          "kind": "text",
+          "slot": "label",
+          "when": "showLabels"
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "select": {
+      "prop": "selectedValue",
+      "itemProp": "destination",
+      "event": "onSelect",
+      "item": "item",
+      "indicator": "indicator"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "value",
+        "href",
+        "active",
+        "asChild",
+        "onClick"
+      ],
+      "bindings": [
+        "z-index",
+        "item.background-color"
+      ],
+      "effects": [
+        "android:glass"
+      ]
+    },
+    "a11y": {
+      "ios": {
+        "traits": [],
+        "label": "label",
+        "hint": null
+      },
+      "android": {
+        "role": "Tab"
+      }
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfBottomNav(label: \"Main\", selectedValue: destination, onSelect: { destination = $0 }) {\n    WerewolfBottomNavItem(destination: \"home\", icon: AnyView(Image(systemName: \"house\")), activeIcon: AnyView(Image(systemName: \"house.fill\")), label: \"Home\")\n    WerewolfBottomNavItem(destination: \"search\", icon: AnyView(Image(systemName: \"magnifyingglass\")), activeIcon: AnyView(Image(systemName: \"magnifyingglass\")), label: \"Search\")\n    WerewolfBottomNavItem(destination: \"inbox\", icon: AnyView(Image(systemName: \"envelope\")), activeIcon: AnyView(Image(systemName: \"envelope.fill\")), label: \"Inbox\", count: 3)\n}",
+        "kotlin": "WerewolfBottomNav(label = \"Main\", selectedValue = destination, onSelect = { destination = it }) {\n    WerewolfBottomNavItem(destination = \"home\", icon = { Icon(homeIcon, contentDescription = null) }, activeIcon = { Icon(homeFilledIcon, contentDescription = null) }, label = \"Home\")\n    WerewolfBottomNavItem(destination = \"search\", icon = { Icon(searchIcon, contentDescription = null) }, activeIcon = { Icon(searchFilledIcon, contentDescription = null) }, label = \"Search\")\n    WerewolfBottomNavItem(destination = \"inbox\", icon = { Icon(mailIcon, contentDescription = null) }, activeIcon = { Icon(mailFilledIcon, contentDescription = null) }, label = \"Inbox\", count = 3)\n}"
+      },
+      {
+        "title": "Icons only",
+        "swift": "WerewolfBottomNav(label: \"Main\", selectedValue: destination, onSelect: { destination = $0 }, showLabels: false) {\n    WerewolfBottomNavItem(destination: \"home\", icon: AnyView(Image(systemName: \"house\")), activeIcon: AnyView(Image(systemName: \"house.fill\")), label: \"Home\")\n    WerewolfBottomNavItem(destination: \"search\", icon: AnyView(Image(systemName: \"magnifyingglass\")), activeIcon: AnyView(Image(systemName: \"magnifyingglass\")), label: \"Search\")\n    WerewolfBottomNavItem(destination: \"inbox\", icon: AnyView(Image(systemName: \"envelope\")), activeIcon: AnyView(Image(systemName: \"envelope.fill\")), label: \"Inbox\", count: 3)\n}",
+        "kotlin": "WerewolfBottomNav(label = \"Main\", selectedValue = destination, onSelect = { destination = it }, showLabels = false) {\n    WerewolfBottomNavItem(destination = \"home\", icon = { Icon(homeIcon, contentDescription = null) }, activeIcon = { Icon(homeFilledIcon, contentDescription = null) }, label = \"Home\")\n    WerewolfBottomNavItem(destination = \"search\", icon = { Icon(searchIcon, contentDescription = null) }, activeIcon = { Icon(searchFilledIcon, contentDescription = null) }, label = \"Search\")\n    WerewolfBottomNavItem(destination = \"inbox\", icon = { Icon(mailIcon, contentDescription = null) }, activeIcon = { Icon(mailFilledIcon, contentDescription = null) }, label = \"Inbox\", count = 3)\n}"
+      }
+    ]
+  }
 }

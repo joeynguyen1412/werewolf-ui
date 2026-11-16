@@ -64,6 +64,7 @@ const ANY_TOKEN = new Proxy({}, {
 
 export function emitKotlin(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
+  if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   const warnings = new Set();
@@ -87,6 +88,288 @@ export function emitKotlin(ir, { version } = {}) {
     }),
     warnings: [...warnings].sort(),
   };
+}
+
+function emitBar(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const { select, group, item } = splitSelect(source);
+  const groupModel = buildModel(group, warnings);
+  const itemModel = buildModel(item, warnings);
+  for (const model of [groupModel, itemModel]) {
+    for (const entry of model.groups) typeImport(TYPES[entry.property], use);
+  }
+  const lines = [
+    ...barContextLines(groupModel, use),
+    '',
+    ...barGroupLines(groupModel, select, use),
+    '',
+    ...barItemLines(itemModel, select, use),
+  ];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${groupModel.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function barContextLines(model, use) {
+  use('androidx.compose.runtime.mutableStateMapOf');
+  use('androidx.compose.runtime.staticCompositionLocalOf');
+  use('androidx.compose.ui.unit.IntRect');
+  const name = `${model.typeName}Selection`;
+  return [
+    `internal class ${name}(`,
+    `${indent(1)}val value: String?,`,
+    `${indent(1)}val onSelect: (String) -> Unit,`,
+    `${indent(1)}val showLabels: Boolean,`,
+    `${indent(1)}val countLabel: (String, Int) -> String,`,
+    `${indent(1)}val bounds: MutableMap<String, IntRect>,`,
+    `${indent(1)}val destinations: MutableSet<String>,`,
+    ')',
+    '',
+    `internal val ${selectLocal(model)} = staticCompositionLocalOf { ${name}(null, {}, true, { label, _ -> label }, mutableStateMapOf(), mutableSetOf()) }`,
+  ];
+}
+
+function barGroupLines(model, select, use) {
+  for (const name of [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.runtime.CompositionLocalProvider',
+    'androidx.compose.runtime.SideEffect',
+    'androidx.compose.runtime.getValue',
+    'androidx.compose.runtime.remember',
+    'androidx.compose.runtime.mutableStateMapOf',
+    'androidx.compose.ui.Modifier',
+    'androidx.compose.ui.Alignment',
+    'androidx.compose.ui.draw.drawBehind',
+    'androidx.compose.ui.geometry.Size',
+    'androidx.compose.ui.graphics.drawOutline',
+    'androidx.compose.ui.graphics.drawscope.translate',
+    'androidx.compose.ui.semantics.contentDescription',
+    'androidx.compose.ui.semantics.semantics',
+    'androidx.compose.ui.unit.IntRect',
+    'androidx.compose.animation.core.animateFloatAsState',
+    'androidx.compose.animation.core.snap',
+    'androidx.compose.animation.core.tween',
+    'androidx.compose.foundation.layout.Box',
+    'androidx.compose.foundation.layout.Arrangement',
+    'androidx.compose.foundation.layout.Row',
+    'androidx.compose.foundation.layout.RowScope',
+    'androidx.compose.foundation.layout.fillMaxWidth',
+    'androidx.compose.foundation.layout.padding',
+    'androidx.compose.foundation.selection.selectableGroup',
+    'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.rememberReduceMotion',
+    'dev.werewolfui.runtime.toCubicBezierEasing',
+    'dev.werewolfui.runtime.werewolfBarInsets',
+    'dev.werewolfui.runtime.werewolfBarWidth',
+    'dev.werewolfui.runtime.werewolfGlass',
+    'dev.werewolfui.runtime.werewolfReportBottomInset',
+    'dev.werewolfui.runtime.werewolfRequireBarItems',
+    'dev.werewolfui.runtime.werewolfShadow',
+  ]) use(name);
+  const body = ['val t = LocalWerewolf.current', 'val reduced = rememberReduceMotion()', 'val bounds = remember { mutableStateMapOf<String, IntRect>() }', 'val destinations = remember { mutableSetOf<String>() }'];
+  for (const entry of model.groups) body.push(...propertyLines(model, entry, use));
+  body.push(...shapeLines(model, use));
+  const spec = 'if (reduced) snap() else tween(durationMillis = indicatorTransitionDuration, easing = indicatorTransitionTimingFunction.toCubicBezierEasing())';
+  body.push(
+    `val indicatorBounds = ${select.prop}?.let { bounds[it] }`,
+    'val indicatorX by animateFloatAsState(',
+    `${indent(1)}targetValue = (indicatorBounds?.left ?: 0).toFloat(),`,
+    `${indent(1)}animationSpec = ${spec},`,
+    `${indent(1)}label = "indicatorX",`,
+    ')',
+    'val indicatorWidth by animateFloatAsState(',
+    `${indent(1)}targetValue = (indicatorBounds?.width ?: 0).toFloat(),`,
+    `${indent(1)}animationSpec = ${spec},`,
+    `${indent(1)}label = "indicatorWidth",`,
+    ')',
+    `CompositionLocalProvider(${selectLocal(model)} provides ${model.typeName}Selection(${select.prop}, ${select.event}, showLabels, countLabel, bounds, destinations)) {`,
+    `${indent(1)}Box(`,
+    `${indent(2)}modifier = modifier.fillMaxWidth().werewolfBarInsets(),`,
+    `${indent(2)}contentAlignment = Alignment.BottomCenter,`,
+    `${indent(1)}) {`,
+    `${indent(2)}Row(`,
+    `${indent(3)}modifier = Modifier`,
+    `${indent(4)}.padding(bottom = listMarginBottom)`,
+    `${indent(4)}.werewolfReportBottomInset(listMarginBottom)`,
+    `${indent(4)}.werewolfBarWidth()`,
+    `${indent(4)}.werewolfShadow(listBoxShadow)`,
+    `${indent(4)}.werewolfGlass(listShape, listBackgroundColor)`,
+    `${indent(4)}.selectableGroup()`,
+    `${indent(4)}.semantics { contentDescription = label }`,
+    `${indent(4)}.padding(listPadding)`,
+    `${indent(4)}.drawBehind {`,
+    `${indent(5)}if (indicatorBounds != null) {`,
+    `${indent(6)}val outline = indicatorShape.createOutline(Size(indicatorWidth, indicatorBounds.height.toFloat()), layoutDirection, this)`,
+    `${indent(6)}translate(left = indicatorX, top = indicatorBounds.top.toFloat()) {`,
+    `${indent(7)}drawOutline(outline, indicatorBackgroundColor)`,
+    `${indent(6)}}`,
+    `${indent(5)}}`,
+    `${indent(4)}},`,
+    `${indent(3)}horizontalArrangement = Arrangement.spacedBy(listGap, Alignment.CenterHorizontally),`,
+    `${indent(3)}verticalAlignment = Alignment.CenterVertically,`,
+    `${indent(2)}) {`,
+    `${indent(3)}children()`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    `${indent(1)}SideEffect { werewolfRequireBarItems(destinations.size) }`,
+    '}',
+  );
+  return [
+    '@Composable',
+    `fun ${model.typeName}(`,
+    `${indent(1)}${select.prop}: String?,`,
+    `${indent(1)}${select.event}: (String) -> Unit,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}label: String = "Main",`,
+    `${indent(1)}showLabels: Boolean = true,`,
+    `${indent(1)}countLabel: (String, Int) -> String = { itemLabel, count -> "$itemLabel, $count new" },`,
+    `${indent(1)}children: @Composable RowScope.() -> Unit,`,
+    ') {',
+    ...body.map((line) => `${indent(1)}${line}`),
+    '}',
+  ];
+}
+
+function barItemLines(model, select, use) {
+  for (const name of [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.runtime.CompositionLocalProvider',
+    'androidx.compose.runtime.DisposableEffect',
+    'androidx.compose.runtime.getValue',
+    'androidx.compose.runtime.remember',
+    'androidx.compose.ui.Modifier',
+    'androidx.compose.ui.Alignment',
+    'androidx.compose.ui.graphics.Color',
+    'androidx.compose.ui.layout.onGloballyPositioned',
+    'androidx.compose.ui.layout.positionInParent',
+    'androidx.compose.ui.semantics.Role',
+    'androidx.compose.ui.semantics.clearAndSetSemantics',
+    'androidx.compose.ui.semantics.contentDescription',
+    'androidx.compose.ui.semantics.semantics',
+    'androidx.compose.ui.text.TextStyle',
+    'androidx.compose.ui.unit.IntRect',
+    'androidx.compose.ui.unit.round',
+    'androidx.compose.foundation.background',
+    'androidx.compose.foundation.focusable',
+    'androidx.compose.foundation.hoverable',
+    'androidx.compose.foundation.interaction.MutableInteractionSource',
+    'androidx.compose.foundation.interaction.collectIsFocusedAsState',
+    'androidx.compose.foundation.interaction.collectIsHoveredAsState',
+    'androidx.compose.foundation.interaction.collectIsPressedAsState',
+    'androidx.compose.foundation.layout.Arrangement',
+    'androidx.compose.foundation.layout.Box',
+    'androidx.compose.foundation.layout.Column',
+    'androidx.compose.foundation.layout.RowScope',
+    'androidx.compose.foundation.layout.heightIn',
+    'androidx.compose.foundation.layout.offset',
+    'androidx.compose.foundation.layout.padding',
+    'androidx.compose.foundation.selection.selectable',
+    'androidx.compose.foundation.text.BasicText',
+    'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.LocalWerewolfContentColor',
+    'dev.werewolfui.runtime.LocalWerewolfFonts',
+    'dev.werewolfui.runtime.WerewolfFontRole',
+    'dev.werewolfui.runtime.werewolfFocusRing',
+    'dev.werewolfui.runtime.werewolfFontWeight',
+    'dev.werewolfui.runtime.werewolfHitArea',
+    'dev.werewolfui.runtime.werewolfIconFrame',
+    'dev.werewolfui.runtime.werewolfOverlay',
+    'dev.werewolfui.runtime.werewolfPressScale',
+  ]) use(name);
+  const key = select.itemProp;
+  const body = [
+    'val t = LocalWerewolf.current',
+    `val navigation = ${selectLocal({ typeName: publicType(model.ir.selectBase) })}.current`,
+    `val selected = navigation.value == ${key}`,
+    'val interactionSource = remember { MutableInteractionSource() }',
+    'val pressed by interactionSource.collectIsPressedAsState()',
+    'val hovered by interactionSource.collectIsHoveredAsState()',
+    'val focusVisible by interactionSource.collectIsFocusedAsState()',
+  ];
+  for (const entry of model.groups) body.push(...propertyLines(model, entry, use));
+  body.push(...shapeLines(model, use));
+  const family = fontFamilyExpression(model, 'label');
+  const labelStyle = (color) => `TextStyle(color = ${color}, fontFamily = ${family}, fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight))`;
+  body.push(
+    `val accessibleName = if (count > 0) navigation.countLabel(label, count) else label`,
+    `DisposableEffect(${key}) {`,
+    `${indent(1)}navigation.destinations.add(${key})`,
+    `${indent(1)}onDispose { navigation.destinations.remove(${key}) }`,
+    '}',
+    'Column(',
+    `${indent(1)}modifier = modifier`,
+    `${indent(2)}.weight(1f)`,
+    `${indent(2)}.onGloballyPositioned { coordinates -> navigation.bounds[${key}] = IntRect(coordinates.positionInParent().round(), coordinates.size) }`,
+    `${indent(2)}.werewolfHitArea()`,
+    `${indent(2)}.heightIn(min = itemMinHeight)`,
+    `${indent(2)}.selectable(`,
+    `${indent(3)}selected = selected,`,
+    `${indent(3)}interactionSource = interactionSource,`,
+    `${indent(3)}indication = null,`,
+    `${indent(3)}role = Role.Tab,`,
+    `${indent(3)}onClick = { navigation.onSelect(${key}) },`,
+    `${indent(2)})`,
+    `${indent(2)}.hoverable(interactionSource = interactionSource)`,
+    `${indent(2)}.focusable(interactionSource = interactionSource)`,
+    `${indent(2)}.semantics { contentDescription = accessibleName }`,
+    `${indent(2)}.werewolfPressScale(itemScale != null)`,
+    `${indent(2)}.werewolfOverlay(itemOverlay ?: Color.Transparent, itemShape, itemOverlay != null)`,
+    `${indent(2)}.werewolfFocusRing(itemOutlineColor != null, itemShape)`,
+    `${indent(2)}.padding(horizontal = itemPaddingInline, vertical = itemPaddingBlock),`,
+    `${indent(1)}verticalArrangement = Arrangement.spacedBy(itemGap, Alignment.CenterVertically),`,
+    `${indent(1)}horizontalAlignment = Alignment.CenterHorizontally,`,
+    ') {',
+    `${indent(1)}Box(contentAlignment = Alignment.TopEnd) {`,
+    `${indent(2)}CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {`,
+    `${indent(3)}Box(modifier = Modifier.werewolfIconFrame().clearAndSetSemantics {}) {`,
+    `${indent(4)}if (selected) activeIcon() else icon()`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+    `${indent(2)}if (count > 0) {`,
+    `${indent(3)}BasicText(`,
+    `${indent(4)}text = count.toString(),`,
+    `${indent(4)}modifier = Modifier`,
+    `${indent(5)}.offset(x = t.spacingXs, y = -t.spacingXs)`,
+    `${indent(5)}.background(badgeBackgroundColor, badgeShape)`,
+    `${indent(5)}.padding(horizontal = badgePaddingInline)`,
+    `${indent(5)}.clearAndSetSemantics {},`,
+    `${indent(4)}style = ${labelStyle('badgeColor')},`,
+    `${indent(3)})`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    `${indent(1)}if (navigation.showLabels) {`,
+    `${indent(2)}BasicText(`,
+    `${indent(3)}text = label,`,
+    `${indent(3)}modifier = Modifier.clearAndSetSemantics {},`,
+    `${indent(3)}maxLines = 1,`,
+    `${indent(3)}style = ${labelStyle('labelColor')},`,
+    `${indent(2)})`,
+    `${indent(1)}}`,
+    '}',
+  );
+  return [
+    '@Composable',
+    `fun RowScope.${model.typeName}(`,
+    `${indent(1)}${key}: String,`,
+    `${indent(1)}icon: @Composable () -> Unit,`,
+    `${indent(1)}activeIcon: @Composable () -> Unit,`,
+    `${indent(1)}label: String,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}count: Int = 0,`,
+    ') {',
+    ...body.map((line) => `${indent(1)}${line}`),
+    '}',
+  ];
 }
 
 function emitSelect(source, version) {

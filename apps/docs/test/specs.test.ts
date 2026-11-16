@@ -419,6 +419,8 @@ const TEXTLESS_SOLIDS: Record<string, Set<string>> = {
   switch: new Set(["root"]),
   // The status dot of a Badge is the only solid in it and holds nothing; the label keeps its soft pair.
   badge: new Set(["dot"]),
+  // The count badge sits on the icon among the bar's own icon and label colors; its text is color-text-on-danger (BottomNav test).
+  "bottom-nav": new Set(["badge"]),
 }
 
 test("no example only lists the values of an enum prop (the Variants section shows them)", () => {

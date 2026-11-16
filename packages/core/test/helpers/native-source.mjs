@@ -310,7 +310,7 @@ function literalProblems(source) {
 }
 
 function componentIsInteractive(ir) {
-  return Boolean(ir.props?.onPress || ir.behavior?.toggle || ir.behavior?.clear || ir.behavior?.reveal || ir.props?.onValueChange);
+  return Boolean(ir.props?.onPress || ir.behavior?.toggle || ir.behavior?.clear || ir.behavior?.reveal || ir.props?.onValueChange || ir.props?.onSelect);
 }
 
 function drawnParts(ir) {

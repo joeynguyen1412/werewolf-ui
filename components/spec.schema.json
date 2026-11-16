@@ -255,6 +255,8 @@
             "default": { "$ref": "#/$defs/propName" },
             "event": { "$ref": "#/$defs/propName" },
             "item": { "$ref": "#/$defs/propName" },
+            "itemProp": { "description": "The prop that identifies one option, when its name differs from `prop`. The option is selected when its itemProp equals the group's prop.", "$ref": "#/$defs/propName" },
+            "indicator": { "description": "The part, drawn in the group, that is one selection mark sliding between the options (equal-width options, measured). The option's own selected fill is not drawn.", "$ref": "#/$defs/propName" },
             "clearable": { "type": "boolean" }
           }
         }
@@ -387,6 +389,8 @@
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },
         "percent": { "type": "boolean" },
+        "glass": { "description": "The box is a glass surface: the token fill over the platform blur, the solid surface under Reduce Transparency. thin is material-thin.", "enum": ["thin"] },
+        "reportInset": { "description": "The box reports its height and the margin below it to the layer host as the bottom inset.", "type": "boolean" },
         "when": {
           "description": "A prop name (truthy) or prop=value.",
           "type": "string",
@@ -438,6 +442,10 @@
           "type": "array",
           "items": { "enum": ["web", "ios", "android"] }
         },
+        "returns": {
+          "description": "What a function prop returns. Absent means nothing. `string` is for a prop that names something, such as a label builder.",
+          "enum": ["string"]
+        },
         "params": {
           "description": "Arguments of a function prop. A type is boolean, string, number or the name of an enum prop.",
           "type": "array",
@@ -460,8 +468,8 @@
         },
         {
           "if": { "properties": { "type": { "const": "function" } } },
-          "then": { "properties": { "params": true } },
-          "else": { "properties": { "params": false } }
+          "then": { "properties": { "params": true, "returns": true } },
+          "else": { "properties": { "params": false, "returns": false } }
         }
       ]
     }

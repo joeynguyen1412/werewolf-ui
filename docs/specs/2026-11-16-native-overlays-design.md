@@ -177,6 +177,8 @@ Meaning: the height, measured from the bottom edge of the **safe area**, that an
 
 BottomNav is not a layer: it is a normal view the app places at the bottom of its shell.
 
+**Note, 2026-11-16 (Joey):** the Android blur spike has not run on a device, so Android ships the solid `color-background-surface` fill for now and moves to glass in a later PR once the spike passes. iOS ships glass as described, with the solid fill under Reduce Transparency. The spec lists this as `native.deferred.effects: ["android:glass"]`.
+
 ### 10. Select: options open in a bottom Sheet built on a List
 
 - The Select trigger is generated from its spec like Input (same fill, border, sizes, `invalid`, `disabled`, `placeholder`, `leadingIcon`, chevron from `WerewolfIcons.chevronDown`). Activating it presents a **bottom Sheet** whose body is a `WerewolfList`.
