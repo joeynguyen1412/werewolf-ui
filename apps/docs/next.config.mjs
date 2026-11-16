@@ -40,8 +40,8 @@ const securityHeaders = [
 ];
 
 // The root answers by language: proxy.ts rewrites agents and English readers to /en and redirects Vietnamese readers
-// to /vi. A Vary set on a rewrite in proxy.ts does not reach the client, because the page response replaces it with
-// Next's own Vary, so the root sets it here as well. Keep it equal to VARY_LANG in proxy.ts.
+// to /vi. A Vary set on a rewrite in proxy.ts does not reach the client, because the page response replaces it.
+// The root sets the same value here. Keep it equal to VARY_LANG in proxy.ts.
 export const ROOT_VARY = 'Cookie, Accept-Language, Accept, User-Agent';
 
 /** @type {import('next').NextConfig} */
