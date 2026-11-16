@@ -1,3 +1,4 @@
+import { withoutPressStates } from '../src/native/mapping/press.mjs';
 import test from 'node:test';
 import { nativeSpecs, pascal } from '../../../scripts/native-components.mjs';
 import assert from 'node:assert/strict';
@@ -119,7 +120,7 @@ for (const [name, spec, typeName] of FIXTURES) {
 
   test(`${name}: every bound token appears as a t.camelName reference`, () => {
     const { content } = emitted(spec);
-    const ir = irFor(spec);
+    const ir = withoutPressStates(irFor(spec));
     for (const combination of ir.combinations) {
       for (const binding of combination.bindings) {
         if (binding.part === 'hitArea' || !binding.token) continue;

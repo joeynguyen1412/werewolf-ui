@@ -16,6 +16,7 @@ import {
   toastDescriptionClassName,
   toastIconVariants,
   toastStackClassName,
+  toastTextClassName,
   toastTitleClassName,
   toastViewportClassName,
   toastStackTopClassName,
@@ -300,13 +301,18 @@ describe("Toast matches components/toast.spec.json", () => {
       root: new Set(toastClassName.split(" ")),
       viewport: new Set(toastViewportClassName.split(" ")),
       icon: new Set(toastIconVariants({ variant }).split(" ")),
+      content: new Set(toastTextClassName.split(" ")),
       title: new Set(toastTitleClassName.split(" ")),
       description: new Set(toastDescriptionClassName.split(" ")),
       close,
+      closeIcon: close,
       hitArea: close,
     }
+    // The icon is sized with one size-* class on the button's svg, not a width and a height.
+    const className = (b: ReturnType<typeof bindingsFor>[number]) =>
+      b.part === "closeIcon" && (b.property === "width" || b.property === "height") ? `[&_svg]:${b.token}` : b.className
     const missing = bindingsFor(toastSpec, { variant })
-      .filter((b) => !byPart[b.part]?.has(b.className))
+      .filter((b) => !byPart[b.part]?.has(className(b)))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])
   })

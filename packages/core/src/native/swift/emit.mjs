@@ -1,6 +1,7 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, presentOf, pulseOf, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { withoutPressStates } from '../mapping/press.mjs';
 import { publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { selectOf, splitSelect } from '../mapping/select.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
@@ -86,7 +87,7 @@ export function emitSwift(ir, { version } = {}) {
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
   if (selectOf(ir)) return emitSelect(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
-  const model = buildModel(ir);
+  const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
   writer.line('import SwiftUI');
@@ -1232,6 +1233,10 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     emitStepButton(writer, model, part);
     return;
   }
+  if (node.press) {
+    emitPressBox(writer, model, node);
+    return;
+  }
   const action = behaviorButton(model, node);
   if (action) {
     emitBehaviorButton(writer, model, part, action);
@@ -1325,6 +1330,15 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     default:
       throw unsupported(`${model.ir.name}: node kind ${node.kind} is not supported by the Swift emitter yet.`);
   }
+}
+
+function emitPressBox(writer, model, node) {
+  const icon = (node.children ?? []).find(child => child.kind === 'icon');
+  if (!icon || (node.children ?? []).length !== 1) throw unsupported(`${model.ir.name}: a pressed box holds exactly one icon.`);
+  writer.block(`Button(action: ${node.press}) {`, () => emitIconNode(writer, model, icon, icon.part));
+  writer.line('.buttonStyle(.plain)');
+  writer.line(`.accessibilityLabel(${node.label})`);
+  writer.line('.werewolfHitArea()');
 }
 
 function emitIconNode(writer, model, node, part) {
