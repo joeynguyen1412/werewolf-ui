@@ -2508,3 +2508,9 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 
 - "What your agent does differently" keeps turning while the pointer or focus is on it. It still waits off screen, stands still under reduced motion, and stops for good when a step is chosen.
 - The ten sample screens under "Screen 10 matches screen 1" are drawn as shares of a 3:2 frame. The title bar and the accent action are the same height and keep a gap, including on a narrow column.
+
+## 2026-11-17: homepage Pro showcase screens (Joey asked; pending review)
+
+- The three screen tabs in "Whole screens, ready to ship" are File browser (`files`), Cash flow (`cash-health`) and Task board (`board`), in that order. Product activity, Business review and Conversion and retention leave the showcase. The Effects tab stays last and is unchanged: the same six tiles, the same attributes, and the same line when the Pro zone is off.
+- Cash flow is the cash health screen. Its catalog title stays "Cash health". The homepage uses the name from the Pro hub hero.
+- Each picture is still a 2x dark screenshot from `/pro/render/screens/<slug>?theme=dark`, and the picture still links to `/pro/screens/<slug>` (`/pro/vi/screens/<slug>` in Vietnamese). Retake them with `npm run capture:pro-shots -w @werewolf-ui/docs`.
