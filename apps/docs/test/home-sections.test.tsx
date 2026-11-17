@@ -25,7 +25,12 @@ describe("bridge", () => {
     expect(html).toContain('data-slot="bridge-screens"')
     expect(html).not.toMatch(/#[0-9a-f]{6}\b|dark:/i)
     expect(html).not.toMatch(/rounded-(container|inner|element|item|page)\b/)
-    expect(html.slice(html.indexOf('data-slot="bridge-screens"'))).toContain("rounded-[10px]")
+    const screens = html.slice(html.indexOf('data-slot="bridge-screens"'))
+    expect(screens).toContain("rounded-[10px]")
+    expect(screens).toContain("aspect-3/2")
+    expect(screens).toContain('data-slot="bridge-title" class="h-full w-[46%] rounded-full bg-background-inverse"')
+    expect(screens).toContain('data-slot="bridge-action" class="h-full w-[24%] rounded-[3px] bg-accent"')
+    expect(screens).toContain("gap-[8%]")
   })
 })
 

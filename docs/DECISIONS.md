@@ -2503,3 +2503,8 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `Label` and `FieldLabel` use `color-text-secondary` at 14px medium, so the value in the control stays the louder text. Required and Optional notes stay tertiary. Disabled stays `color-text-disabled`.
 - Checkbox, switch and radio keep `color-text-primary` on the label, because that text is the value.
 - Native `WerewolfLabel` follows the spec. Checkbox and RadioGroup keep their own primary label color.
+
+## 2026-11-17: homepage loop stays running, bridge screens keep their ratio (Joey asked; pending review)
+
+- "What your agent does differently" keeps turning while the pointer or focus is on it. It still waits off screen, stands still under reduced motion, and stops for good when a step is chosen.
+- The ten sample screens under "Screen 10 matches screen 1" are drawn as shares of a 3:2 frame. The title bar and the accent action are the same height and keep a gap, including on a narrow column.
