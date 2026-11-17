@@ -2533,3 +2533,8 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - On docs pages the sidebar uses `color-background-page`, the same fill as the writing. The components library keeps the sunken rail on the canvas.
 - The display title lines up with the text column. It is not centered.
 - The sidebar footer on every page drops the light and dark switch. Customize theme still has it. The phone menu keeps its own switch.
+
+## 2026-11-17: the Pro zone syncs the menu corner and the footer floor (Joey asked; pending review)
+
+- `apps/docs/site-kit/chrome.ts` holds the menu shell radius and the footer floor. The site kit already syncs into the Pro zone, so Pro reads this file instead of keeping a second copy.
+- The floor is `aurora`. The menu corner is `radius-element` plus the capsule padding, capped at `radius-page`.

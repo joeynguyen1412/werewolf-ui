@@ -6,6 +6,7 @@ import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
 import { LICENSE_URL, NPM_URL } from "@/lib/site-links"
+import { footerFloor } from "@/site-kit/chrome"
 import { LanguageSwitch } from "./language-switch"
 import { LogoMark } from "./logo-mark"
 import { ZoneLink } from "./zone-link"
@@ -80,11 +81,11 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
       ],
     },
   ]
-  const aurora = effects ? { "data-aurora": "", "data-effect-palette": "aurora" } : {}
+  const floor = effects ? { [`data-${footerFloor}`]: "", "data-effect-palette": "aurora" } : {}
   return (
     <footer
       data-slot="site-footer"
-      {...aurora}
+      {...floor}
       className="relative isolate border-t border-border pl-safe-left pr-safe-right pb-safe-bottom"
     >
       <div

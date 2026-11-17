@@ -10,7 +10,7 @@ const byPath = new Map(kit.files.map((file) => [file.path, file.content]))
 
 describe("site kit", () => {
   test("carries the panel, the mobile sheet, the preferences and the theme engine with its token files", () => {
-    for (const path of ["theme-panel.tsx", "mobile-sheet.tsx", "site-prefs.ts", "theme.ts", "theme-defaults.ts", "tokens/resolve.mjs", "tokens/derive.mjs", "tokens/theme.mjs", "tokens/radius.mjs", "tokens/tailwind.mjs", "tokens/alias.json", "tokens/seed.json"]) {
+    for (const path of ["chrome.ts", "theme-panel.tsx", "mobile-sheet.tsx", "site-prefs.ts", "theme.ts", "theme-defaults.ts", "tokens/resolve.mjs", "tokens/derive.mjs", "tokens/theme.mjs", "tokens/radius.mjs", "tokens/tailwind.mjs", "tokens/alias.json", "tokens/seed.json"]) {
       expect(byPath.has(path), path).toBe(true)
     }
   })
