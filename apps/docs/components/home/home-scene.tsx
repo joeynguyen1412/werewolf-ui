@@ -479,10 +479,14 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
           </div>
 
           {/* Pinned, this layer sits on the hero. The section and the full-height grid let the pointer through
-              (a child keeps the default and would still cover the actions). Only the prompt takes clicks. */}
+              (a child keeps the default and would still cover the actions). The prompt stays invisible and
+              ignores the pointer until the scene has placed it: until then it covers the headline. */}
           <section aria-labelledby="setup" className="pin:pointer-events-none pin:absolute pin:inset-0">
             <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:pointer-events-none pin:h-full pin:py-xl">
-              <div ref={setupText} className="flex min-w-0 flex-col justify-center pin:pointer-events-auto pin:will-change-transform">
+              <div
+                ref={setupText}
+                className="flex min-w-0 flex-col justify-center pin:pointer-events-none pin:opacity-0 pin:will-change-transform pin:group-data-ready/scene:pointer-events-auto pin:group-data-ready/scene:opacity-100"
+              >
                 <Reveal stagger className="flex flex-col gap-lg">
                   <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-pretty">
                     {copy.setup.title}

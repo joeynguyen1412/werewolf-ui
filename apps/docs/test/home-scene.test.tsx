@@ -100,7 +100,10 @@ describe("home scene", () => {
     const html = scene()
     expect(html).toMatch(/<section aria-labelledby="setup" class="pin:pointer-events-none pin:absolute pin:inset-0">/)
     expect(html).toMatch(/pin:pointer-events-none pin:h-full pin:py-xl/)
-    expect(html).toMatch(/pin:pointer-events-auto pin:will-change-transform/)
+    // The prompt column covers the headline until the scene places it, so it stays invisible and click-through.
+    expect(html).toMatch(
+      /pin:pointer-events-none pin:opacity-0 pin:will-change-transform pin:group-data-ready\/scene:pointer-events-auto pin:group-data-ready\/scene:opacity-100/,
+    )
   })
 
   test("the blocks take no pointer hover: they start in the hero frame and only follow the scroll", () => {
