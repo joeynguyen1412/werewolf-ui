@@ -1027,6 +1027,12 @@ function storedMembers(model) {
   return members;
 }
 
+function hasInitialFocus(node) {
+  if (!node) return false;
+  if (node.initialFocus === true) return true;
+  return (node.children ?? []).some(hasInitialFocus);
+}
+
 function hasMultiline(node) {
   if (!node) return false;
   if (node.kind === 'field' && node.multiline === true) return true;
@@ -1268,6 +1274,7 @@ function renderingFlags(model) {
   if (model.reveal) state.push('@State private var passwordShown = false');
   if (states.has('hover')) state.push('@State private var isHovered = false');
   if (states.has('focus-visible')) state.push('@FocusState private var isFocused: Bool');
+  if (hasInitialFocus(model.ir.structure?.root)) state.push('@AccessibilityFocusState private var initialFocus: Bool');
   if (model.clear || model.reveal || model.icons) environment.push('@Environment(\\.werewolfIcons) private var werewolfIcons');
   if (hasHandleLabel(model)) environment.push('@Environment(\\.dismiss) private var dismiss');
   return { environment, state, motion };
@@ -1542,7 +1549,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     emitMeter(writer, model, node, part);
     return;
   }
-  const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape', filled: node.kind === 'box' && (node.children ?? []).every(child => child.when) }) : [];
+  const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape', filled: node.kind === 'box' && (node.fillWidth === true || (node.children ?? []).every(child => child.when)) }) : [];
   const edge = addonEdgeModifier(model, node, part);
   if (edge) modifiers.push(edge);
   if (part && !isRoot && has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
@@ -1554,6 +1561,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
   if (isRoot && model.present) modifiers.unshift('.frame(maxWidth: .infinity, alignment: .leading)');
   if (node.underline) modifiers.push('.underline()');
   if (node.accessibilityHidden) modifiers.push('.accessibilityHidden(true)');
+  if (node.initialFocus) modifiers.push('.accessibilityFocused($initialFocus)', '.onAppear { DispatchQueue.main.async { initialFocus = true } }');
   switch (node.kind) {
     case 'box':
       emitBox(writer, model, node, part, modifiers, unwrapped);
@@ -1579,6 +1587,10 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
           writer.indent(() => emitContent(writer, `Text(${JSON.stringify(fallback)})`, modifiers));
           writer.line('}');
         }
+        return;
+      }
+      if (node.kind === 'text' && prop?.type === 'string') {
+        emitContent(writer, `Text(${node.slot})`, modifiers);
         return;
       }
       const isNode = isNodeSlot(model.ir, node.slot);

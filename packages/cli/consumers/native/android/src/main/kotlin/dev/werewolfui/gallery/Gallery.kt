@@ -28,6 +28,8 @@ import dev.werewolfui.WerewolfAvatarColor
 import dev.werewolfui.WerewolfAvatarShape
 import dev.werewolfui.WerewolfAvatarSize
 import dev.werewolfui.WerewolfAvatarVariant
+import dev.werewolfui.WerewolfAlertDialog
+import dev.werewolfui.WerewolfAlertDialogSize
 import dev.werewolfui.WerewolfBadge
 import dev.werewolfui.WerewolfBadgeSize
 import dev.werewolfui.WerewolfBadgeVariant
@@ -43,6 +45,7 @@ import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCheckbox
 import dev.werewolfui.WerewolfCounter
 import dev.werewolfui.WerewolfCounterSize
+import dev.werewolfui.WerewolfDialog
 import dev.werewolfui.WerewolfEmptyState
 import dev.werewolfui.WerewolfField
 import dev.werewolfui.WerewolfInput
@@ -144,6 +147,8 @@ private fun GalleryPage(title: String) {
         CounterGallery()
         MetadataGallery()
         ButtonGroupGallery()
+        AlertDialogGallery()
+        DialogGallery()
         BottomNavGallery()
         ListGallery()
         SheetGallery()
@@ -736,6 +741,46 @@ private fun ButtonGroupGallery() {
     }
 }
 
+// werewolf:gallery=alert-dialog
+@Composable
+private fun AlertDialogGallery() {
+    val theme = LocalWerewolf.current
+    var confirming by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("AlertDialog")
+        WerewolfButton(onClick = { confirming = true }, variant = WerewolfButtonVariant.DestructiveSoft) { WerewolfText("Delete project") }
+        WerewolfAlertDialog(
+            open = confirming,
+            onOpenChange = { confirming = it },
+            title = "Delete project?",
+            description = "This removes the project and all its files. You can't undo it.",
+            size = WerewolfAlertDialogSize.Md,
+            action = { WerewolfButton(onClick = { confirming = false }, variant = WerewolfButtonVariant.Destructive, fullWidth = true) { WerewolfText("Delete project") } },
+            cancel = { WerewolfButton(onClick = { confirming = false }, variant = WerewolfButtonVariant.Secondary, fullWidth = true) { WerewolfText("Cancel") } },
+        )
+    }
+}
+
+// werewolf:gallery=dialog
+@Composable
+private fun DialogGallery() {
+    val theme = LocalWerewolf.current
+    var renaming by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Dialog")
+        WerewolfButton(onClick = { renaming = true }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Rename project") }
+        WerewolfDialog(
+            open = renaming,
+            onOpenChange = { renaming = it },
+            title = "Rename project",
+            description = "Pick a name your team will recognize.",
+            footer = {
+                WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) {
+                    WerewolfButton(onClick = { renaming = false }, variant = WerewolfButtonVariant.Solid, fullWidth = true) { WerewolfText("Save") }
+                    WerewolfButton(onClick = { renaming = false }, variant = WerewolfButtonVariant.Secondary, fullWidth = true) { WerewolfText("Cancel") }
+                }
+            },
+        )
 // werewolf:gallery=bottom-nav
 @Composable
 private fun BottomNavGallery() {

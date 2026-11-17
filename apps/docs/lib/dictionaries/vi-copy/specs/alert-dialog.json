@@ -3,10 +3,13 @@
   "card": "Xác nhận cho hành động phá hủy. Trông như Dialog, focus trên Cancel, không đóng khi nhấn scrim.",
   "description": "Modal yêu cầu người dùng xác nhận một hành động phá hủy. Trông giống Dialog nhưng hẹp hơn, không có nút đóng ở góc. Focus bắt đầu trên Cancel, và nhấn scrim không đóng.",
   "props": {
-    "open": "Đặt trên AlertDialog. Dialog có đang mở hay không, khi bạn điều khiển nó. Ghép với onOpenChange.",
+    "open": "Đặt trên AlertDialog. Dialog có đang mở hay không, khi bạn điều khiển nó. Ghép với onOpenChange. Trên iOS đó là binding isPresented.",
     "defaultOpen": "Đặt trên AlertDialog. Mở dialog ở lần render đầu, khi bạn không điều khiển nó.",
     "onOpenChange": "Đặt trên AlertDialog. Được gọi với true hoặc false khi dialog mở hoặc đóng (trigger, Cancel, Action, Escape). Bạn tự đóng nó sau một hành động async bằng cách điều khiển open.",
-    "size": "Đặt trên AlertDialogContent. md rộng 448px; sm rộng 384px cho câu hỏi một dòng."
+    "size": "Đặt trên AlertDialogContent. md rộng 448px; sm rộng 384px cho câu hỏi một dòng.",
+    "title": "Câu hỏi. Trên iOS và Android nó vừa là tên truy cập của dialog vừa là tiêu đề hiển thị.",
+    "description": "Điều sẽ xảy ra nếu người dùng xác nhận. Bắt buộc.",
+    "media": "Dấu hiệu trang trí tùy chọn phía trên tiêu đề, ẩn khỏi công nghệ hỗ trợ. Trên web là AlertDialogMedia và nó còn vẽ vòng tròn danger; native không vẽ vòng tròn, nên hãy truyền sẵn dấu hiệu hoàn chỉnh."
   },
   "slots": {
     "trigger": "Phần tử mở dialog.",
@@ -18,7 +21,7 @@
   "anatomy": {
     "root": "Root. Điều khiển trạng thái open.",
     "overlay": "Scrim phía sau content. color-overlay-scrim. Nhấn vào thì không có gì xảy ra.",
-    "content": "Panel nổi: panel của Dialog, rộng tối đa max-w-md.",
+    "content": "Panel nổi: panel của Dialog, rộng tối đa max-w-md. Trên iOS và Android đây là bề mặt mà layer runtime đặt ở giữa màn hình.",
     "header": "Title và description, căn trái. Không có icon trong v1.",
     "title": "Tên truy cập. Nêu câu hỏi (\"Xóa dự án?\").",
     "description": "Bắt buộc. Nói chuyện gì sẽ xảy ra và rằng không hoàn tác được.",

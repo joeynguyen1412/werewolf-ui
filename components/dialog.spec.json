@@ -41,10 +41,7 @@
   "props": {
     "open": {
       "type": "boolean",
-      "description": "Set on Dialog. Whether the dialog is open, when you control it. Pair it with onOpenChange.",
-      "platforms": [
-        "web"
-      ]
+      "description": "Set on Dialog. Whether the dialog is open, when you control it. Pair it with onOpenChange. On iOS it is the isPresented binding."
     },
     "defaultOpen": {
       "type": "boolean",
@@ -56,9 +53,24 @@
     },
     "onOpenChange": {
       "type": "function",
-      "description": "Set on Dialog. Called with true or false when the dialog opens or closes (trigger, close button, Escape, scrim).",
+      "description": "Set on Dialog. Called with true or false when the dialog opens or closes (trigger, close button, Escape, scrim)."
+    },
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "The dialog's accessible name and its visible title.",
       "platforms": [
-        "web"
+        "ios",
+        "android"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "default": "",
+      "description": "Optional supporting text under the title.",
+      "platforms": [
+        "ios",
+        "android"
       ]
     },
     "modal": {
@@ -226,5 +238,93 @@
       "description": "For a form with unsaved input.",
       "code": "<Dialog>\n  <DialogTrigger asChild>\n    <Button>Edit profile</Button>\n  </DialogTrigger>\n  <DialogContent dismissible={false}>\n    <DialogHeader>\n      <DialogTitle>Edit profile</DialogTitle>\n      <DialogDescription>A click outside does not close it, so typed input is safe.</DialogDescription>\n    </DialogHeader>\n    <DialogFooter>\n      <DialogClose asChild>\n        <Button variant=\"secondary\">Cancel</Button>\n      </DialogClose>\n      <Button>Save</Button>\n    </DialogFooter>\n  </DialogContent>\n</Dialog>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "content",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "fillWidth": true,
+      "children": [
+        {
+          "part": "header",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "part": "title",
+              "kind": "text",
+              "slot": "title"
+            },
+            {
+              "part": "description",
+              "kind": "text",
+              "slot": "description",
+              "when": "description"
+            }
+          ]
+        },
+        {
+          "kind": "slot",
+          "slot": "content"
+        },
+        {
+          "part": "footer",
+          "kind": "slot",
+          "slot": "footer"
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "present": {
+      "layer": "dialog",
+      "prop": "open",
+      "event": "onOpenChange",
+      "dismissOnScrim": true
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "defaultOpen",
+        "dismissible",
+        "modal",
+        "showCloseButton",
+        "size"
+      ],
+      "components": [
+        "DialogBody",
+        "DialogClose",
+        "DialogTrigger"
+      ],
+      "parts": [
+        "close",
+        "hitArea",
+        "icon",
+        "overlay"
+      ],
+      "bindings": [
+        "ring-offset-color"
+      ],
+      "states": [
+        "hover",
+        "pressed",
+        "focus-visible"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Rename project",
+        "swift": "WerewolfDialog(isPresented: $renaming, title: \"Rename project\", description: \"Pick a name your team will recognize.\", content: AnyView(TextField(\"Name\", text: $name)), footer: AnyView(WerewolfButtonGroup(orientation: .vertical) { WerewolfButton(action: { save() }) { Text(\"Save\") }; WerewolfButton(variant: .secondary, action: { renaming = false }) { Text(\"Cancel\") } }))",
+        "kotlin": "WerewolfDialog(open = renaming, onOpenChange = { renaming = it }, title = \"Rename project\", description = \"Pick a name your team will recognize.\", content = { BasicTextField(value = name, onValueChange = { name = it }) }, footer = { WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) { WerewolfButton(onClick = { save() }) { Text(\"Save\") }; WerewolfButton(variant = WerewolfButtonVariant.Secondary, onClick = { renaming = false }) { Text(\"Cancel\") } } })"
+      }
+    ]
+  }
 }

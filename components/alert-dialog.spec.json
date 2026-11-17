@@ -32,7 +32,7 @@
   "anatomy": {
     "root": "Root. Controls open state.",
     "overlay": "Scrim behind the content. color-overlay-scrim. Clicking it does nothing.",
-    "content": "The floating panel: Dialog's panel, at most max-w-md wide.",
+    "content": "The floating panel: Dialog's panel, at most max-w-md wide. On iOS and Android it is the surface the layer runtime centers.",
     "header": "Title and description, left-aligned. No icon in v1.",
     "title": "Accessible name. States the question (\"Delete project?\").",
     "description": "Required. Says what will happen and that it can't be undone.",
@@ -42,10 +42,7 @@
   "props": {
     "open": {
       "type": "boolean",
-      "description": "Set on AlertDialog. Whether the dialog is open, when you control it. Pair it with onOpenChange.",
-      "platforms": [
-        "web"
-      ]
+      "description": "Set on AlertDialog. Whether the dialog is open, when you control it. Pair it with onOpenChange. On iOS it is the isPresented binding."
     },
     "defaultOpen": {
       "type": "boolean",
@@ -57,9 +54,32 @@
     },
     "onOpenChange": {
       "type": "function",
-      "description": "Set on AlertDialog. Called with true or false when the dialog opens or closes (trigger, Cancel, Action, Escape). Close it yourself after an async action by controlling open.",
+      "description": "Set on AlertDialog. Called with true or false when the dialog opens or closes (trigger, Cancel, Action, Escape). Close it yourself after an async action by controlling open."
+    },
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "The question. On iOS and Android it is the dialog's accessible name and its visible title.",
       "platforms": [
-        "web"
+        "ios",
+        "android"
+      ]
+    },
+    "description": {
+      "type": "string",
+      "required": true,
+      "description": "What happens if the user confirms. Required.",
+      "platforms": [
+        "ios",
+        "android"
+      ]
+    },
+    "media": {
+      "type": "node",
+      "description": "Optional decorative mark above the title, hidden from assistive technology. AlertDialogMedia on the web, which also draws the danger circle; native draws no circle, so pass the finished mark.",
+      "platforms": [
+        "ios",
+        "android"
       ]
     },
     "size": {
@@ -167,5 +187,99 @@
       "title": "With media",
       "code": "<AlertDialog>\n  <AlertDialogTrigger asChild>\n    <Button variant=\"destructive-soft\">Delete project</Button>\n  </AlertDialogTrigger>\n  <AlertDialogContent size=\"sm\">\n    <AlertDialogHeader>\n      <AlertDialogMedia>\n        <IconAlertTriangle />\n      </AlertDialogMedia>\n      <AlertDialogTitle>Delete project?</AlertDialogTitle>\n      <AlertDialogDescription>You can't undo it.</AlertDialogDescription>\n    </AlertDialogHeader>\n    <AlertDialogFooter>\n      <AlertDialogCancel>Cancel</AlertDialogCancel>\n      <AlertDialogAction>Delete project</AlertDialogAction>\n    </AlertDialogFooter>\n  </AlertDialogContent>\n</AlertDialog>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "content",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "fillWidth": true,
+      "children": [
+        {
+          "part": "media",
+          "kind": "slot",
+          "slot": "media",
+          "when": "media",
+          "accessibilityHidden": true
+        },
+        {
+          "part": "header",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "part": "title",
+              "kind": "text",
+              "slot": "title"
+            },
+            {
+              "part": "description",
+              "kind": "text",
+              "slot": "description"
+            }
+          ]
+        },
+        {
+          "part": "footer",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "action"
+            },
+            {
+              "kind": "slot",
+              "slot": "cancel",
+              "initialFocus": true
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "present": {
+      "layer": "dialog",
+      "prop": "open",
+      "event": "onOpenChange",
+      "dismissOnScrim": false
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "defaultOpen"
+      ],
+      "size": [
+        "sm"
+      ],
+      "components": [
+        "AlertDialogTrigger"
+      ],
+      "parts": [
+        "overlay"
+      ],
+      "bindings": [
+        "ring-offset-color"
+      ],
+      "states": [
+        "focus-visible"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Delete project",
+        "swift": "WerewolfAlertDialog(isPresented: $confirming, title: \"Delete project?\", description: \"This removes the project and all its files. You can't undo it.\") { WerewolfButton(fullWidth: true, variant: .destructive, action: { delete() }) { Text(\"Delete project\") } } cancel: { WerewolfButton(fullWidth: true, variant: .secondary, action: { confirming = false }) { Text(\"Cancel\") } }",
+        "kotlin": "WerewolfAlertDialog(open = confirming, onOpenChange = { confirming = it }, title = \"Delete project?\", description = \"This removes the project and all its files. You can't undo it.\", action = { WerewolfButton(variant = WerewolfButtonVariant.Destructive, fullWidth = true, onClick = { delete() }) { Text(\"Delete project\") } }, cancel = { WerewolfButton(variant = WerewolfButtonVariant.Secondary, fullWidth = true, onClick = { confirming = false }) { Text(\"Cancel\") } })"
+      }
+    ]
+  }
 }

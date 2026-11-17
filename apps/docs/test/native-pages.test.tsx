@@ -309,6 +309,33 @@ describe("platform support section", () => {
     expect(rowOf("dismissible")).toContain("|Yes|Yes|Yes|")
   })
 
+  test("a native AlertDialog keeps open and the native title and description, and defers defaultOpen, sm and the trigger", () => {
+    const html = markup("alert-dialog")
+    expect(html).toContain("Not generated: AlertDialogTrigger.")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(rowOf("defaultOpen")).toContain("|Yes|No|No|")
+    for (const key of ["open", "onOpenChange"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    for (const key of ["title", "description", "media"]) expect(rowOf(key)).toMatch(/\|No\|Yes\|Yes\|/)
+  })
+
+  test("a native Dialog defers size, dismissible, modal and the corner close, and lists its sub-components as not generated", () => {
+    const html = markup("dialog")
+    expect(html).toContain("Not generated: DialogBody, DialogClose, DialogTrigger.")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const key of ["size", "dismissible"]) expect(rowOf(key)).toContain("|Yes|Deferred|Deferred|")
+    for (const key of ["open", "onOpenChange"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+  })
+
   test("the selected platform's column is highlighted", async () => {
     const root = document.createElement("div")
     document.body.appendChild(root)
