@@ -214,7 +214,7 @@ function hasSidebarBrand(children: React.ReactNode): boolean {
   })
 }
 
-function Sidebar({ variant = "default", inset = false, sheetTitle, className, children, ...props }: SidebarProps) {
+function Sidebar({ variant = "default", inset = false, sheetTitle, className, children, style, ...props }: SidebarProps) {
   const context = useSidebar()
   const { collapsed, collapsible, side, rail, mobileOpen, setMobileOpen, mobileTriggerRef } = context
   const desktop = useDesktop()
@@ -248,6 +248,7 @@ function Sidebar({ variant = "default", inset = false, sheetTitle, className, ch
           className
         )}
         {...props}
+        style={{ ...style, ["--sidebar-item-pad" as string]: "max(var(--spacing-sm),min(var(--size-element-md)/2,var(--radius-element)))" }}
         inert={hidden || undefined}
         aria-hidden={hidden || undefined}
       >
@@ -265,6 +266,7 @@ function Sidebar({ variant = "default", inset = false, sheetTitle, className, ch
           size="sm"
           showCloseButton={false}
           className="w-panel-popover gap-0 p-0"
+          style={{ ["--sidebar-item-pad" as string]: "max(var(--spacing-sm),min(var(--size-element-md)/2,var(--radius-element)))" }}
           aria-describedby={undefined}
           onCloseAutoFocus={(event) => {
             event.preventDefault()
@@ -392,7 +394,7 @@ function SidebarSection({ label, className, children, ...props }: SidebarSection
       {...props}
     >
       {showLabel && (
-        <div id={labelId} data-slot="sidebar-section-label" className={sidebarSectionLabelClassName}>
+        <div id={labelId} data-slot="sidebar-section-label" className={sidebarSectionLabelClassName} style={{ paddingInline: "var(--sidebar-item-pad)" }}>
           {label}
         </div>
       )}
@@ -465,13 +467,14 @@ function SidebarGroupFlyout({ label, leadingIcon, children, disabled, className,
           </button>
         </PopoverTrigger>
         <PopoverContent ref={contentRef} data-slot="sidebar-submenu" aria-label={label} side={context.side === "left" ? "right" : "left"} align="start" className="w-56 p-sm"
+          style={{ ["--sidebar-item-pad" as string]: "max(var(--spacing-sm),min(var(--size-element-md)/2,var(--radius-element)))" }}
           onPointerEnter={cancelClose} onPointerLeave={closeLater} onPointerDown={enableFocus} onKeyDown={enableFocus}
           onOpenAutoFocus={(event) => {
             event.preventDefault()
             if (focusOnOpen.current) focusFirstDestination(contentRef.current)
           }}
           onCloseAutoFocus={(event) => { if (!focusOnOpen.current) event.preventDefault() }}>
-          <p className="px-sm py-xs font-sans text-xs font-medium text-text-secondary">{label}</p>
+          <p className="px-sm py-xs font-sans text-xs font-medium text-text-secondary" style={{ paddingInline: "var(--sidebar-item-pad)" }}>{label}</p>
           <SidebarContext.Provider value={{ ...context, rail: false, closeFlyout: () => setOpen(false) }}>
             <ul className="flex flex-col gap-sm">
               {React.Children.map(children, (child) => child === null || child === undefined || typeof child === "boolean" ? null : <li>{child}</li>)}
@@ -501,7 +504,7 @@ function SidebarGroup({ label, leadingIcon, defaultOpen = false, open: openProp,
     onOpenChange?.(next)
   }
   const trigger = (
-    <AccordionPrimitive.Trigger data-slot="sidebar-group-trigger" aria-label={label} className={cn(sidebarItemClassName, sidebarGroupTriggerClassName, rail && "w-element-md justify-center px-0")}>
+    <AccordionPrimitive.Trigger data-slot="sidebar-group-trigger" aria-label={label} className={cn(sidebarItemClassName, sidebarGroupTriggerClassName, rail && "w-element-md justify-center px-0")} style={{ paddingInline: rail ? undefined : "var(--sidebar-item-pad)" }}>
       {leadingIcon}
       <span className={rail ? "sr-only" : "min-w-0 flex-1 truncate"}>{label}</span>
       {!rail && <IconChevronDown size={16} aria-hidden="true" className="motion-safe:transition-transform duration-medium ease-standard group-data-[state=open]:rotate-180" />}
@@ -514,13 +517,12 @@ function SidebarGroup({ label, leadingIcon, defaultOpen = false, open: openProp,
           {rail ? <Tooltip content={label} side={side === "left" ? "right" : "left"}>{trigger}</Tooltip> : trigger}
         </AccordionPrimitive.Header>
         <AccordionPrimitive.Content data-slot="sidebar-group-content" inert={rail || !open || undefined} aria-hidden={rail || !open || undefined} className="overflow-hidden [interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter starting:opacity-0 motion-safe:starting:h-0 data-[state=closed]:animate-exit-collapse">
-          {/* The nested list indents one step and pads a large step, so its labels line up with the trigger label
-              (md + lg + the item's own sm = sm + the 20px navigation icon + sm). A ::before rail sits half a md step
-              into that margin: md + md/2 = 18px, the trigger icon's center axis (px-sm plus half the icon). The end
-              padding keeps every item's focus ring inside the clipping content, so outlines keep their corners. */}
+          {/* Nested labels line up with the trigger label: ms-md + ps-lg equals the 20px icon plus gap-sm, and both
+              rows use the same inline padding. The rail sits on that icon's center (the padding plus half of
+              size-icon-lg, from the list's ms-md). The end padding keeps each focus ring inside the clipping content. */}
           <ul
-            className="relative ms-md flex flex-col gap-xs py-xs ps-lg pe-sm
-              before:absolute before:inset-y-0 before:left-[calc(var(--spacing-md)/2)] before:border-s before:border-border"
+            className="relative ms-md flex flex-col gap-xs py-xs ps-lg pe-sm before:absolute before:inset-y-0 before:border-s before:border-border before:left-(--sidebar-rail)"
+            style={{ ["--sidebar-rail" as string]: "calc(var(--sidebar-item-pad) + var(--size-icon-lg) / 2 - var(--spacing-md))" }}
           >
             {React.Children.map(children, (child) => child === null || child === undefined || typeof child === "boolean" ? null : <li>{child}</li>)}
           </ul>
@@ -561,6 +563,7 @@ function SidebarItem({
   leadingIconOn,
   disabled = false,
   className,
+  style,
   children,
   onClick,
   onClickCapture,
@@ -632,6 +635,7 @@ function SidebarItem({
         className
       )}
       {...props}
+      style={{ paddingInline: rail ? undefined : "var(--sidebar-item-pad)", ...style }}
       aria-disabled={disabled || undefined}
       tabIndex={disabled ? -1 : props.tabIndex}
       onClick={disabled ? blockActivation : activate}

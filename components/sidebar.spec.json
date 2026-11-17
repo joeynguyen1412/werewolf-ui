@@ -44,7 +44,7 @@
     "footer": "SidebarFooter: the block pinned at the end, with a Separator above it.",
     "section": "SidebarSection: a group of related items, named by its label, with the items in a list.",
     "label": "The section heading: 12px medium secondary text, hidden on the icon rail.",
-    "item": "SidebarItem: one destination, a link with href, a button without one, or any element with asChild. At least the md control height, 14px medium text, a Badge after the label with count. On the icon rail an item with an icon is a square of the md control height.",
+    "item": "SidebarItem: one destination, a link with href, a button without one, or any element with asChild. At least the md control height, 14px medium text, a Badge after the label with count. Inline padding is spacing-sm, and grows with the corner up to half the row height so a pill cap does not cover the label. On the icon rail an item with an icon is a square of the md control height.",
     "current": "The active item, the page the user is on: the muted accent fill with its strong text.",
     "currentIcon": "The active item's icon in the accent icon color, at the fill weight.",
     "icon": "The item's leading Tabler icon at 20px; leadingIconOn (the *Filled variant) replaces it on the active item.",

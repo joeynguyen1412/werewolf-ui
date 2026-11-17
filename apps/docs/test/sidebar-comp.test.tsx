@@ -14,6 +14,7 @@ import {
   Sidebar,
   SidebarContent,
   SidebarFooter,
+  SidebarGroup,
   SidebarHeader,
   SidebarItem,
   SidebarProvider,
@@ -552,6 +553,39 @@ describe("Sidebar in the browser", () => {
 })
 
 describe("Sidebar classes", () => {
+  test("item padding grows with the corner, and the rail item stays square", () => {
+    const pad = "max(var(--spacing-sm),min(var(--size-element-md)/2,var(--radius-element)))"
+    const open = renderToStaticMarkup(
+      <SidebarProvider>
+        <Sidebar>
+          <SidebarContent>
+            <SidebarSection label="Workspace">
+              <SidebarGroup label="Navigation" leadingIcon={<IconHome size={20} />} open>
+                <SidebarItem>Overview</SidebarItem>
+              </SidebarGroup>
+            </SidebarSection>
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>
+    )
+    expect(open).toContain(`--sidebar-item-pad:${pad}`)
+    expect(open).toContain("padding-inline:var(--sidebar-item-pad)")
+    expect(open).toContain("before:left-(--sidebar-rail)")
+    expect(open).toContain("calc(var(--sidebar-item-pad) + var(--size-icon-lg) / 2 - var(--spacing-md))")
+    const rail = renderToStaticMarkup(
+      <SidebarProvider defaultCollapsed>
+        <Sidebar>
+          <SidebarContent>
+            <SidebarItem leadingIcon={<IconHome size={20} />}>Overview</SidebarItem>
+          </SidebarContent>
+        </Sidebar>
+      </SidebarProvider>
+    )
+    const item = new DOMParser().parseFromString(rail, "text/html").querySelector('[data-slot="sidebar-item"]')!
+    expect(item.getAttribute("style") ?? "").not.toContain("padding-inline")
+    expect(item.className).toContain("px-0")
+  })
+
   test("the rail keeps the icon column narrow and the trigger stays an icon button", () => {
     expect(sidebarItemRailClassName.split(" ")).toContain("justify-center")
     expect(sidebarItemRailClassName.split(" ")).toContain("px-0")
