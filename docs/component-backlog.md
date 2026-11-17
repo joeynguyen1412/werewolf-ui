@@ -140,7 +140,7 @@ Avoid two ways to do one thing. When a prop duplicates composition that already 
 
 **Slots:** `root` (text). A `hint` sibling belongs to Field, not Label.
 
-**Notes:** `text-sm font-medium text-text-primary`. Not a substitute for Input's visible label rule.
+**Notes:** `text-sm font-medium text-text-secondary`, so the value stays louder. Checkbox, switch and radio keep `text-text-primary`, because that text is the value. Not a substitute for Input's visible label rule.
 
 ### 3. Field (form field shell)
 

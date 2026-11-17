@@ -56,7 +56,7 @@ fun WerewolfLabel(
             return@run t.colorTextDisabled
         }
         // werewolf:state=default
-        t.colorTextPrimary
+        t.colorTextSecondary
     }
     // werewolf:property=root.font-family
     val rootFontFamily = t.fontFamilySans

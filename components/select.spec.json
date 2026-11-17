@@ -307,22 +307,22 @@
   "examples": [
     {
       "title": "Default",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"member-role\" className=\"text-sm text-text-primary\">Role</label>\n  <Select>\n    <SelectTrigger id=\"member-role\">\n      <SelectValue placeholder=\"Choose a role\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"viewer\">Viewer</SelectItem>\n      <SelectItem value=\"editor\">Editor</SelectItem>\n      <SelectItem value=\"admin\">Admin</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"member-role\" className=\"text-sm text-text-secondary\">Role</label>\n  <Select>\n    <SelectTrigger id=\"member-role\">\n      <SelectValue placeholder=\"Choose a role\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"viewer\">Viewer</SelectItem>\n      <SelectItem value=\"editor\">Editor</SelectItem>\n      <SelectItem value=\"admin\">Admin</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
     },
     {
       "title": "Grouped options",
       "description": "Each group is labelled by its heading; the line between groups is decorative.",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"member-access\" className=\"text-sm text-text-primary\">Access</label>\n  <Select>\n    <SelectTrigger id=\"member-access\">\n      <SelectValue placeholder=\"Choose access\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectGroup>\n        <SelectLabel>Workspace</SelectLabel>\n        <SelectItem value=\"viewer\">Viewer</SelectItem>\n        <SelectItem value=\"editor\">Editor</SelectItem>\n      </SelectGroup>\n      <SelectSeparator />\n      <SelectGroup>\n        <SelectLabel>Billing</SelectLabel>\n        <SelectItem value=\"billing-viewer\">Billing viewer</SelectItem>\n        <SelectItem value=\"billing-admin\">Billing admin</SelectItem>\n      </SelectGroup>\n    </SelectContent>\n  </Select>\n</div>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"member-access\" className=\"text-sm text-text-secondary\">Access</label>\n  <Select>\n    <SelectTrigger id=\"member-access\">\n      <SelectValue placeholder=\"Choose access\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectGroup>\n        <SelectLabel>Workspace</SelectLabel>\n        <SelectItem value=\"viewer\">Viewer</SelectItem>\n        <SelectItem value=\"editor\">Editor</SelectItem>\n      </SelectGroup>\n      <SelectSeparator />\n      <SelectGroup>\n        <SelectLabel>Billing</SelectLabel>\n        <SelectItem value=\"billing-viewer\">Billing viewer</SelectItem>\n        <SelectItem value=\"billing-admin\">Billing admin</SelectItem>\n      </SelectGroup>\n    </SelectContent>\n  </Select>\n</div>"
     },
     {
       "title": "Disabled",
       "description": "Keeps its value visible but can't be opened.",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"locked-role\" className=\"text-sm text-text-primary\">Role</label>\n  <Select defaultValue=\"owner\" disabled>\n    <SelectTrigger id=\"locked-role\">\n      <SelectValue />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"owner\">Owner</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"locked-role\" className=\"text-sm text-text-secondary\">Role</label>\n  <Select defaultValue=\"owner\" disabled>\n    <SelectTrigger id=\"locked-role\">\n      <SelectValue />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"owner\">Owner</SelectItem>\n    </SelectContent>\n  </Select>\n</div>"
     },
     {
       "title": "Invalid",
       "description": "The danger border plus error text linked with aria-describedby.",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"invite-role\" className=\"text-sm text-text-primary\">Role</label>\n  <Select>\n    <SelectTrigger id=\"invite-role\" invalid aria-describedby=\"invite-role-error\">\n      <SelectValue placeholder=\"Choose a role\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"viewer\">Viewer</SelectItem>\n      <SelectItem value=\"editor\">Editor</SelectItem>\n    </SelectContent>\n  </Select>\n  <p id=\"invite-role-error\" className=\"text-sm text-text-danger\">Choose a role for the new member.</p>\n</div>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"invite-role\" className=\"text-sm text-text-secondary\">Role</label>\n  <Select>\n    <SelectTrigger id=\"invite-role\" invalid aria-describedby=\"invite-role-error\">\n      <SelectValue placeholder=\"Choose a role\" />\n    </SelectTrigger>\n    <SelectContent>\n      <SelectItem value=\"viewer\">Viewer</SelectItem>\n      <SelectItem value=\"editor\">Editor</SelectItem>\n    </SelectContent>\n  </Select>\n  <p id=\"invite-role-error\" className=\"text-sm text-text-danger\">Choose a role for the new member.</p>\n</div>"
     },
     {
       "title": "Leading icon",

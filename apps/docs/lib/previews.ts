@@ -774,7 +774,7 @@ const TEMPLATES: Record<string, Template> = {
         el(
           "div",
           { className: "flex w-96 max-w-full flex-col gap-xs" },
-          el("label", { htmlFor: "preview-input", className: "text-sm text-text-primary" }, String(v.label) || "Label"),
+          el("label", { htmlFor: "preview-input", className: "text-sm text-text-secondary" }, String(v.label) || "Label"),
           el("Input", {
             id: "preview-input",
             ...propAttrs(spec, v),
@@ -1056,7 +1056,7 @@ const TEMPLATES: Record<string, Template> = {
         el(
           "div",
           { className: "flex w-96 max-w-full flex-col gap-xs" },
-          el("label", { htmlFor: "preview-select", className: "text-sm text-text-primary" }, String(v.label) || "Label"),
+          el("label", { htmlFor: "preview-select", className: "text-sm text-text-secondary" }, String(v.label) || "Label"),
           el(
             "Select",
             { ...rootAttrs, defaultValue: shown.includes(String(defaultValue)) ? defaultValue : undefined },
@@ -1274,7 +1274,7 @@ const TEMPLATES: Record<string, Template> = {
         el(
           "div",
           { className: vertical ? "flex h-48 flex-col items-center gap-sm" : "flex w-64 max-w-full flex-col gap-sm" },
-          el("span", { id: "preview-slider-label", className: "text-sm font-medium text-text-primary" }, range ? "Price" : "Volume"),
+          el("span", { id: "preview-slider-label", className: "text-sm font-medium text-text-secondary" }, range ? "Price" : "Volume"),
           el("Slider", {
             "aria-labelledby": "preview-slider-label",
             thumbLabels: range ? ["Minimum price", "Maximum price"] : undefined,

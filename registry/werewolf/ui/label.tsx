@@ -6,13 +6,17 @@ import { IconInfoCircle } from "@tabler/icons-react"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
-// Token bindings mirror components/label.spec.json. The visible name of a form control: 14px medium primary text
-// (labels are font-medium). A label has no :disabled, so disabled is a prop that sets data-disabled.
+// Token bindings mirror components/label.spec.json. The visible name of a form control: 14px medium secondary text
+// (labels are font-medium), so the value in the control stays louder. A label has no :disabled, so disabled is a prop that sets data-disabled.
 const labelClassName = [
   "inline-flex items-baseline gap-xs",
-  "font-sans text-sm font-medium text-text-primary",
+  "font-sans text-sm font-medium text-text-secondary",
   "data-disabled:text-text-disabled",
 ].join(" ")
+
+// The text beside a checkbox, switch or radio is the value, so it stays primary.
+const choiceLabelColorClassName = "text-text-primary"
+const choiceLabelClassName = cn(labelClassName, choiceLabelColorClassName)
 
 // Required and Optional are quiet notes at the end of the label row, set apart by place and size, not by color.
 // ms-auto pushes the note to the far edge when the label spans its field (a vertical Field stretches it).
@@ -199,7 +203,7 @@ function LabelRow({ children, id, label, description, descriptionId, required, r
     <div data-slot="label-row" className={cn(labelRowClassName, text, className)}>
       <span className={labelRowControlClassName}>{children}</span>
       <div className={labelRowTextClassName}>
-        <Label htmlFor={id} required={required} requiredText={requiredText} disabled={disabled} className={text || undefined}>
+        <Label htmlFor={id} required={required} requiredText={requiredText} disabled={disabled} className={cn(choiceLabelColorClassName, text || undefined)}>
           {label}
         </Label>
         {description && (
@@ -215,6 +219,7 @@ function LabelRow({ children, id, label, description, descriptionId, required, r
 export {
   Label,
   LabelRow,
+  choiceLabelClassName,
   labelClassName,
   labelDescriptionClassName,
   labelGroupClassName,

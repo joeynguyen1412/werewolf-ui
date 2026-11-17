@@ -2497,3 +2497,9 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - The browser loads PostHog with no cookie and no localStorage (`persistence: memory`, cookieless mode), and a Do Not Track browser is left out. There is no session replay. Requests go to `/ingest` on this site, which rewrites to PostHog's EU ingest. `/ingest` is not under `/pro`, so the Pro zone rewrite does not take it, and the language proxy does not prefix it.
 - The account id is an HMAC-SHA256 of the lowercased email. The email is not sent. Privacy (English and Vietnamese) names PostHog, the events, the hash and the lack of cookies.
 - The capture itself, the server events and the dashboard live in werewolf-pro. This repository only serves the proxy, the docs page views and the privacy page.
+
+## 2026-11-17: field labels are secondary text (Joey asked; pending review)
+
+- `Label` and `FieldLabel` use `color-text-secondary` at 14px medium, so the value in the control stays the louder text. Required and Optional notes stay tertiary. Disabled stays `color-text-disabled`.
+- Checkbox, switch and radio keep `color-text-primary` on the label, because that text is the value.
+- Native `WerewolfLabel` follows the spec. Checkbox and RadioGroup keep their own primary label color.

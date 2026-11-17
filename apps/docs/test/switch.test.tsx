@@ -9,7 +9,7 @@ import spec from "../../../components/switch.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { labelClassName, labelDescriptionClassName, labelRowClassName, labelRowSizeClassName } from "@/registry/werewolf/ui/label"
+import { choiceLabelClassName, labelDescriptionClassName, labelRowClassName, labelRowSizeClassName } from "@/registry/werewolf/ui/label"
 import { Switch, switchThumbVariants, switchVariants } from "@/registry/werewolf/ui/switch"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -152,7 +152,7 @@ describe("Switch markup", () => {
     }
     if (size === "md") {
       expect(out).toMatch(new RegExp(`^<div data-slot="label-row" class="${labelRowClassName}">`))
-      expect(out).toContain(`class="${labelClassName}"`)
+      expect(out).toContain(`class="${choiceLabelClassName}"`)
       expect(out).toContain(`class="${labelDescriptionClassName}"`)
     }
   })

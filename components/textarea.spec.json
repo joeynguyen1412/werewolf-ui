@@ -336,7 +336,7 @@
     {
       "title": "With a character count",
       "description": "maxLength sets the limit; showCount shows it inside the field.",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"bio\" className=\"text-sm text-text-primary\">Bio</label>\n  <Textarea id=\"bio\" maxLength={160} showCount defaultValue=\"Product designer building Werewolf.\" />\n</div>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-xs\">\n  <label htmlFor=\"bio\" className=\"text-sm text-text-secondary\">Bio</label>\n  <Textarea id=\"bio\" maxLength={160} showCount defaultValue=\"Product designer building Werewolf.\" />\n</div>"
     }
   ]
 }

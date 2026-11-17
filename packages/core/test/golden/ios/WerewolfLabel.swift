@@ -91,7 +91,7 @@ private struct WerewolfLabelRendering<LabelContent: View>: View {
             return t.colorTextDisabled
         }
         // werewolf:state=default
-        return t.colorTextPrimary
+        return t.colorTextSecondary
     }
 
     private var rootFontFamily: String? {
