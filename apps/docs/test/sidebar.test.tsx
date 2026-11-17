@@ -100,6 +100,21 @@ describe("docs sidebar", () => {
     expect(markup).toContain(`href="/docs/installation"`)
     expect(isActive("/docs/tokens", "/docs/tokens/extra")).toBe(false)
   })
+
+  test("an article page shows the same sidebar and keeps the writing off the panel", () => {
+    const markup = renderToStaticMarkup(
+      <DocsShell nav={nav} label="Docs" menuLabel="Docs menu" article>
+        <p>page</p>
+      </DocsShell>,
+    )
+    expect(markup).toContain('data-slot="sidebar"')
+    expect(markup).toContain("md:block md:pl-safe-left")
+    expect(markup).toContain('data-slot="docs-article"')
+    expect(markup).not.toContain("data-canvas")
+    const rail = markup.match(/<aside[^>]*data-slot="sidebar"[^>]*>/)?.[0] ?? ""
+    expect(rail).toContain("bg-background-page")
+    expect(rail).not.toContain("bg-background-sunken")
+  })
 })
 
 test("every registry:ui item has exactly one group from the list", () => {
@@ -173,6 +188,19 @@ describe("Installation", () => {
     expect(text).toContain(`npx werewolf-ui add ${registryItemUrl("button")}`)
     expect(markup).toContain('href="/vi/docs/design-skill"')
     expect(markup).toContain('href="/tokens.css"')
+  })
+
+  test("the display title is centered and the outline sits to the right of the column", () => {
+    const markup = page("en")
+    expect(markup).toMatch(/<h1 class="font-display text-display-1">/)
+    expect(markup).not.toContain("text-center")
+    const main = markup.indexOf("<main")
+    const outline = markup.indexOf('aria-label="On this page"')
+    expect(main).toBeGreaterThan(-1)
+    expect(outline).toBeGreaterThan(main)
+    expect(markup).toContain("xl:grid-cols-[minmax(0,1fr)_14rem]")
+    expect(markup).toContain("max-w-[720px]")
+    expect(markup).not.toContain("lg:ms-auto")
   })
 
   test("the registry URL in components.json matches the one the install command uses", () => {

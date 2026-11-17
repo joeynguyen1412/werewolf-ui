@@ -415,7 +415,8 @@ export function MegaNav({
         className={cn(
           "absolute top-0 left-1/2 flex -translate-x-1/2 flex-col overflow-clip material-thick shadow-low",
           "max-w-[calc(100vw-2*(max(var(--spacing-safe-left),var(--spacing-safe-right))+var(--spacing-md)))]",
-          "box-content rounded-[calc(var(--radius-element)+var(--spacing-xs)+var(--border-width))]",
+          // Pill sets radius-element to 9999px. Cap at radius-page so the open Docs and Pro panels stay panels.
+          "box-content rounded-[min(calc(var(--radius-element)+var(--spacing-xs)+var(--border-width)),var(--radius-page))]",
           "transition-[width,height,box-shadow] duration-medium ease-enter motion-reduce:transition-none",
           "data-open:shadow-high",
         )}
@@ -431,7 +432,7 @@ export function MegaNav({
             aria-label={home.label}
             className="relative flex size-element-md items-center justify-center rounded-element outline-hidden focus-visible:focus-ring"
           >
-            <LogoMark className="size-6" />
+            <LogoMark followRadius className="size-6" />
           </Link>
           {trigger("docs", docs.label)}
           {trigger("components", components.label)}

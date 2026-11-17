@@ -6,7 +6,7 @@ import { SiteFooter } from "@/components/site-footer"
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useRouter: () => ({ push() {} }) }))
 
 describe("site footer", () => {
-  test("three link columns, and no preferences row (the library and the docs sidebar have it)", () => {
+  test("three link columns, the language switch, and no preferences row (mode and theme stay in the library and the docs sidebar)", () => {
     const out = renderToStaticMarkup(<SiteFooter lang="en" />)
     expect(out).toContain('data-slot="site-footer"')
     for (const [id, name] of [
@@ -30,7 +30,13 @@ describe("site footer", () => {
       "/pro/pricing",
     ])
       expect(out, href).toContain(`href="${href}"`)
+    expect(out).toContain('aria-label="Language"')
+    const mark = out.match(/<svg[^>]*data-slot="logo-mark"[^>]*>/)?.[0] ?? ""
+    expect(mark).not.toContain("rounded-element")
+    expect(out).toContain('rx="22"')
     expect(out).not.toContain('data-slot="prefs-row"')
+    expect(out).not.toContain('aria-label="Mode"')
+    expect(out).not.toContain('aria-label="Theme"')
   })
 
   test("a solid card with the tagline and the home link", () => {
@@ -56,14 +62,14 @@ describe("site footer", () => {
     expect(out).not.toContain('href="https://github.com/joeynguyen1412/werewolf-ui"')
   })
 
-  test("the mesh floor only with the Pro zone, and no text on it", () => {
+  test("the aurora floor only with the Pro zone, and no text on it", () => {
     const off = renderToStaticMarkup(<SiteFooter lang="en" />)
     expect(off).not.toContain("data-mesh")
     expect(off).not.toContain("data-aurora")
     expect(off).not.toContain("data-effect-palette")
     const on = renderToStaticMarkup(<SiteFooter lang="en" effects />)
-    expect(on).toMatch(/<footer[^>]*data-mesh=""[^>]*data-effect-palette="aurora"/)
-    expect(on).not.toContain("data-aurora")
+    expect(on).toMatch(/<footer[^>]*data-aurora=""[^>]*data-effect-palette="aurora"/)
+    expect(on).not.toContain("data-mesh")
     expect(on).not.toContain("data-grain")
     const cardAt = on.indexOf('data-slot="site-footer-card"')
     const afterMark = on.slice(on.lastIndexOf("</p>"))
@@ -77,5 +83,6 @@ describe("site footer", () => {
       expect(out, href).toContain(`href="${href}"`)
     expect(out).toContain("Điều khoản")
     expect(out).toContain("Quyền riêng tư")
+    expect(out).toContain('aria-label="Ngôn ngữ"')
   })
 })

@@ -75,7 +75,7 @@ export function DocsShell({
           )}
           <div data-slot="docs-bar-end" className="ms-auto flex shrink-0 items-center gap-sm empty:hidden" />
         </div>
-        <div className={article ? "hidden" : "hidden md:sticky md:top-[var(--site-header-height,8rem)] md:block md:pl-safe-left md:h-[calc(100dvh-var(--site-header-height,8rem))] md:shrink-0"}>
+        <div className="hidden md:sticky md:top-[var(--site-header-height,8rem)] md:block md:pl-safe-left md:h-[calc(100dvh-var(--site-header-height,8rem))] md:shrink-0">
           <DocsSidebar
             nav={nav}
             label={label}
@@ -83,10 +83,11 @@ export function DocsShell({
             footer={footer}
             overview={overview}
             sheetTitle={sheetTitle}
+            matchPage={article}
           />
         </div>
         {article ? (
-          <div data-slot="docs-article" data-docs-content="" className="min-w-0 flex-1 pl-safe-left pr-safe-right max-md:isolate">
+          <div data-slot="docs-article" data-docs-content="" className="min-w-0 flex-1 pl-safe-left pr-safe-right max-md:isolate md:pl-0">
             <NavPendingContent loadingLabel={loadingLabel}>{children}</NavPendingContent>
             <PanelCrop className="bg-background-page" />
           </div>
@@ -118,6 +119,7 @@ function DocsSidebar({
   footer,
   overview,
   sheetTitle,
+  matchPage = false,
 }: {
   nav: NavGroup[]
   label: string
@@ -125,6 +127,8 @@ function DocsSidebar({
   footer?: React.ReactNode
   overview?: { title: string; href: string; icon: React.ReactNode }
   sheetTitle?: string
+  /** Docs articles sit on the page color, so the rail matches it. Library pages keep the sunken canvas. */
+  matchPage?: boolean
 }) {
   // Component groups collapse, with their icon; the docs pages' groups are plain sections.
   const groups = nav.filter((group) => group.group)
@@ -156,7 +160,7 @@ function DocsSidebar({
     </SidebarItem>
   )
   return (
-    <Sidebar inset sheetTitle={sheetTitle} className="bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]">
+    <Sidebar inset sheetTitle={sheetTitle} className={matchPage ? "bg-background-page [--ring-offset-color:var(--color-background-page)]" : "bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]"}>
       <SidebarContent label={label}>
         {(overview || groups.length > 0) && (
           <SidebarSection>
