@@ -2515,6 +2515,11 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Cash flow is the cash health screen. Its catalog title stays "Cash health". The homepage uses the name from the Pro hub hero.
 - Each picture is still a 2x dark screenshot from `/pro/render/screens/<slug>?theme=dark`, and the picture still links to `/pro/screens/<slug>` (`/pro/vi/screens/<slug>` in Vietnamese). Retake them with `npm run capture:pro-shots -w @werewolf-ui/docs`.
 
+## 2026-11-17: sidebar item padding clears a pill cap (Joey asked; pending review)
+
+- A Sidebar item, group trigger, section label and flyout heading keep `spacing-sm` inline padding while the corner is no wider than that. When `radius-element` is larger, the padding grows up to half the row height (`size-element-md`), so a pill cap does not cover the label. Sharp and default stay at 8px. Round becomes 12px. Pill becomes 16px on mouse and 18px on touch.
+- The nested group's rail follows the trigger icon's center at every radius. The icon rail still uses `px-0`.
+
 ## 2026-11-17: docs menu corners, footer language and aurora floor (Joey asked; pending review)
 
 - The floating header capsule stays concentric with its controls, and its corner is capped at `radius-page`. On the pill preset `radius-element` is 9999px, and that value was rounding the open Docs and Pro panels into a stadium. The closed bar is still a capsule because it is shorter than twice `radius-page`.
