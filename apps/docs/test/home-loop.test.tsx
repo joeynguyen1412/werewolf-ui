@@ -86,7 +86,7 @@ describe("agent loop turns by itself", () => {
     await act(async () => root.unmount())
   })
 
-  test("the bar waits off screen and while the pointer is on the loop, and runs otherwise", async () => {
+  test("the bar waits off screen, and keeps running while the pointer or focus is on the loop", async () => {
     const root = await mount()
     const state = () => (bar() as HTMLElement).style.animationPlayState
     expect(state()).toBe("paused")
@@ -95,10 +95,7 @@ describe("agent loop turns by itself", () => {
     const section = container.querySelector("section")!
     await act(async () => {
       section.dispatchEvent(new MouseEvent("pointerover", { bubbles: true, relatedTarget: document.body }))
-    })
-    expect(state()).toBe("paused")
-    await act(async () => {
-      section.dispatchEvent(new MouseEvent("pointerout", { bubbles: true, relatedTarget: document.body }))
+      section.dispatchEvent(new FocusEvent("focusin", { bubbles: true }))
     })
     expect(state()).toBe("running")
     await act(async () => intersect(false))

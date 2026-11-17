@@ -12,30 +12,30 @@ const SCREENS = 10
 
 const clamp = (value: number, min = 0, max = 1) => Math.min(max, Math.max(min, value))
 
-/** One small screen: a rail, a title bar with one accent action, a row of cards and a table. Token colors only; the radii are fixed, because it is a picture of a screen and the reader's radius setting must not reach it. */
+/** One small screen: a rail, a title bar and an accent action of one height, a row of cards and a table. Lengths are shares of the 3:2 frame, so a narrow column keeps the gap between the two bars. Radii stay fixed, because it is a picture and the reader's radius setting must not reach it. */
 function MiniScreen({ lit, n }: { lit: boolean; n: number }) {
   return (
     <div className="flex min-w-0 flex-col items-center gap-sm">
       <div
         data-lit={lit ? "" : undefined}
         className={cn(
-          "flex aspect-3/2 w-full gap-xs rounded-[10px] border bg-background-surface p-xs",
+          "grid aspect-3/2 w-full grid-cols-[18%_1fr] gap-[4%] rounded-[10px] border bg-background-surface p-[4.5%]",
           "transition-[border-color,opacity] duration-medium ease-standard",
           "border-border opacity-subtle data-lit:border-border-control data-lit:opacity-100",
         )}
       >
-        <div className="w-4 shrink-0 rounded-[3px] bg-background-raised" />
-        <div className="flex min-w-0 flex-1 flex-col gap-xs">
-          <div className="flex items-center justify-between">
-            <div className="h-1 w-7 rounded-full bg-background-inverse" />
-            <div className="h-2 w-3.5 rounded-[3px] bg-accent" />
+        <div className="rounded-[3px] bg-background-raised" />
+        <div className="grid min-w-0 grid-rows-[18%_30%_1fr] gap-[5%]">
+          <div data-slot="bridge-bars" className="flex items-stretch justify-between gap-[8%]">
+            <div data-slot="bridge-title" className="h-full w-[46%] rounded-full bg-background-inverse" />
+            <div data-slot="bridge-action" className="h-full w-[24%] rounded-[3px] bg-accent" />
           </div>
-          <div className="flex gap-xs">
+          <div className="grid grid-cols-3 gap-[6%]">
             {[0, 1, 2].map((cell) => (
-              <div key={cell} className="h-3.5 flex-1 rounded-[3px] border border-border" />
+              <div key={cell} className="rounded-[3px] border border-border" />
             ))}
           </div>
-          <div className="flex-1 rounded-[3px] border border-border" />
+          <div className="rounded-[3px] border border-border" />
         </div>
       </div>
       <span className="font-mono text-xs text-text-tertiary tabular-nums">{String(n).padStart(2, "0")}</span>

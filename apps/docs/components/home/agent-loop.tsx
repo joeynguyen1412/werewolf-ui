@@ -263,8 +263,8 @@ export function Session({
  * "What your agent does differently" (Joey, 2026-11-12), in place of "What's in the box": four steps on the left, and
  * on the right a session panel that shows what the agent does at the current step, its lines arriving one by one.
  *
- * The steps turn by themselves, a bar filling under the current one. The loop waits while the pointer or focus is on
- * it or it is off screen, stops for good once the reader picks a step, and stands still under reduced motion.
+ * The steps turn by themselves, a bar filling under the current one. Hover and focus leave it running. The loop
+ * waits while it is off screen, stops for good once the reader picks a step, and stands still under reduced motion.
  */
 export function AgentLoop({
   copy,
@@ -281,12 +281,11 @@ export function AgentLoop({
   const reduced = useReducedMotion()
   const [step, setStep] = React.useState(0)
   const [auto, setAuto] = React.useState(true)
-  const [held, setHeld] = React.useState(false)
   const [visible, setVisible] = React.useState(false)
   const root = React.useRef<HTMLElement>(null)
   const panelId = React.useId()
   const total = copy.steps.length
-  const running = auto && !reduced && !held && visible
+  const running = auto && !reduced && visible
 
   const pick = (index: number) => {
     setAuto(false)
@@ -305,17 +304,7 @@ export function AgentLoop({
   const counter = copy.counter.replace("{n}", String(step + 1)).replace("{total}", String(total))
 
   return (
-    <section
-      ref={root}
-      aria-labelledby="loop"
-      data-slot="agent-loop"
-      onPointerEnter={() => setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false)
-      }}
-    >
+    <section ref={root} aria-labelledby="loop" data-slot="agent-loop">
       <div className="mx-auto grid w-full max-w-6xl items-start gap-2xl px-md py-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl">
         <div className="flex min-w-0 flex-col gap-xl">
           <div className="flex flex-col gap-md">
