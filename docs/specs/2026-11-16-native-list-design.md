@@ -1,6 +1,6 @@
 # Native List: addendum
 
-Date: 2026-11-16. Status: addendum proposed, pending Joey's review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `b20a67c`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md) and [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) (answer 8: "List: its addendum is next, because many Pro screens depend on List"). It is step (g) of that document's order of work.
+Date: 2026-11-16. Status: Joey answered the seven open questions on 2026-11-16 (see [Joey's answers](#joeys-answers-2026-11-16)); implementation follows the order of work and is pending review. The first draft changed docs only. Checked against `origin/main` at `b20a67c`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md) and [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) (answer 8: "List: its addendum is next, because many Pro screens depend on List"). It is step (g) of that document's order of work.
 
 ## Why now
 
@@ -209,7 +209,23 @@ The strategy of the 2026-11-08 design holds: nothing needs Xcode, Gradle, an emu
 | `draggable` and `Animatable` assume current foundation behavior | A BOM change could shift gesture timing | Constants in one table, tests on the table, manual gate |
 | A wide trailing slot at large text | Title squeezed | Wrapping at accessibility sizes; stacked trailing deferred |
 
-## Open questions for Joey
+## Joey's answers (2026-11-16)
+
+Joey took every recommendation. The sections below are written to match.
+
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | Look of swipe actions | The solid tiles: `colorAccent` for `default`, `colorDanger` for `danger`, text and icon in their `...On...` tokens. Native generation is unblocked. |
+| 2 | Long lists | Ship the plain stack, page long data, add a lazy form only when a Pro screen needs it, as its own addendum. |
+| 3 | "Item x of y" on iOS | Accepted for v1. An optional `itemCount` and `index` can come later. |
+| 4 | Selection helper | No. Per-row `selected` and `onSelectedChange`, the web's shape. |
+| 5 | Equal-height rows | No. Heights follow content. |
+| 6 | Wide trailing content at the largest text size | Deferred until one Pro screen with a Badge at font scale 2.0 decides it. |
+| 7 | Full swipe to commit | Not in v1. Touch and assistive technology share the "tap a tile" rule. |
+
+## Open questions for Joey (answered)
+
+Answered in the table above; the text is kept as the reasoning behind each answer.
 
 1. **The look of swipe actions.** Solid tiles, icon over label: `colorAccent` for `default` and `colorDanger` for `danger`, text and icon in their `...On...` tokens. A quieter option is a raised neutral tile with a danger-colored icon for Delete only. *Recommendation:* the solids, since they match the existing solid rules and need no token. Native generation waits for this answer (decision log 2026-11-16).
 2. **Long lists.** v1 is a plain stack, so a list of many hundreds of rows needs paging. *Recommendation:* ship the stack, page long data, and add a lazy form (`LazyVStack` inside the app's scroll view, `LazyColumn` as the app's own screen) only if a Pro screen needs it, as its own addendum because dividers and corners then need row position.

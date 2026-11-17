@@ -34,6 +34,8 @@ import dev.werewolfui.WerewolfBadge
 import dev.werewolfui.WerewolfBadgeSize
 import dev.werewolfui.WerewolfBadgeVariant
 import dev.werewolfui.WerewolfButton
+import dev.werewolfui.WerewolfBottomNav
+import dev.werewolfui.WerewolfBottomNavItem
 import dev.werewolfui.WerewolfButtonGroup
 import dev.werewolfui.WerewolfButtonGroupOrientation
 import dev.werewolfui.WerewolfButtonSize
@@ -51,6 +53,9 @@ import dev.werewolfui.WerewolfInputSize
 import dev.werewolfui.WerewolfKbd
 import dev.werewolfui.WerewolfKbdSize
 import dev.werewolfui.WerewolfLabel
+import dev.werewolfui.WerewolfList
+import dev.werewolfui.WerewolfListItem
+import dev.werewolfui.WerewolfListVariant
 import dev.werewolfui.WerewolfLink
 import dev.werewolfui.WerewolfLinkVariant
 import dev.werewolfui.WerewolfMetadata
@@ -63,6 +68,8 @@ import dev.werewolfui.WerewolfRadioGroupItem
 import dev.werewolfui.WerewolfRadioGroupOrientation
 import dev.werewolfui.WerewolfSeparator
 import dev.werewolfui.WerewolfSeparatorOrientation
+import dev.werewolfui.WerewolfSheet
+import dev.werewolfui.WerewolfSheetSize
 import dev.werewolfui.WerewolfSkeleton
 import dev.werewolfui.WerewolfSkeletonShape
 import dev.werewolfui.WerewolfSkeletonSize
@@ -77,6 +84,8 @@ import dev.werewolfui.WerewolfTabsTrigger
 import dev.werewolfui.WerewolfTabsVariant
 import dev.werewolfui.WerewolfTextarea
 import dev.werewolfui.WerewolfTextareaSize
+import dev.werewolfui.WerewolfToast
+import dev.werewolfui.WerewolfToastVariant
 import dev.werewolfui.WerewolfToggle
 import dev.werewolfui.WerewolfToggleGroup
 import dev.werewolfui.WerewolfToggleGroupItem
@@ -88,6 +97,8 @@ import dev.werewolfui.WerewolfToggleVariant
 import dev.werewolfui.WerewolfToken
 import dev.werewolfui.WerewolfTokenColor
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.WerewolfListAction
+import dev.werewolfui.runtime.WerewolfListActionTone
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.WerewolfTheme
 
@@ -138,6 +149,10 @@ private fun GalleryPage(title: String) {
         ButtonGroupGallery()
         AlertDialogGallery()
         DialogGallery()
+        BottomNavGallery()
+        ListGallery()
+        SheetGallery()
+        ToastGallery()
     }
 }
 
@@ -766,5 +781,108 @@ private fun DialogGallery() {
                 }
             },
         )
+// werewolf:gallery=bottom-nav
+@Composable
+private fun BottomNavGallery() {
+    val theme = LocalWerewolf.current
+    var destination by remember { mutableStateOf<String?>("home") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("BottomNav")
+        WerewolfBottomNav(selectedValue = destination, onSelect = { destination = it }, label = "Main") {
+            WerewolfBottomNavItem(destination = "home", icon = { WerewolfText("H") }, activeIcon = { WerewolfText("H") }, label = "Home")
+            WerewolfBottomNavItem(destination = "search", icon = { WerewolfText("S") }, activeIcon = { WerewolfText("S") }, label = "Search")
+            WerewolfBottomNavItem(destination = "inbox", icon = { WerewolfText("I") }, activeIcon = { WerewolfText("I") }, label = "Inbox", count = 3)
+        }
+
+// werewolf:gallery=list
+@Composable
+private fun ListGallery() {
+    val theme = LocalWerewolf.current
+    var picked by remember { mutableStateOf(setOf<String>()) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("List")
+        WerewolfList(label = "Account", variant = WerewolfListVariant.Grouped) {
+            WerewolfListItem(title = { WerewolfText("Profile") }, onClick = {}, chevron = true, supporting = { WerewolfText("Name, photo and email") })
+            WerewolfListItem(title = { WerewolfText("Billing") }, onClick = {}, chevron = true, supporting = { WerewolfText("Plan and invoices") })
+            WerewolfListItem(title = { WerewolfText("Language") }, trailing = { WerewolfText("English") })
+        }
+        WerewolfList(label = "Customers", variant = WerewolfListVariant.Cards) {
+            WerewolfListItem(
+                title = { WerewolfText("Acme Inc") },
+                onClick = {},
+                selected = true,
+                chevron = true,
+                supporting = { WerewolfText("Pro plan, $1,240 MRR") },
+                trailing = { WerewolfBadge(variant = WerewolfBadgeVariant.Success) { WerewolfText("Active") } },
+                trailingActions = listOf(WerewolfListAction(label = "Delete", onClick = {}, tone = WerewolfListActionTone.Danger) { WerewolfText("x") }),
+            )
+            WerewolfListItem(title = { WerewolfText("Globex") }, onClick = {}, supporting = { WerewolfText("Team plan, $890 MRR") })
+            WerewolfListItem(title = { WerewolfText("Disabled row") }, supporting = { WerewolfText("Off") }, enabled = false)
+        }
+        WerewolfList(label = "Pick customers", selectionMode = true) {
+            for (name in listOf("Acme Inc", "Globex")) {
+                WerewolfListItem(
+                    title = { WerewolfText(name) },
+                    selected = name in picked,
+                    onSelectedChange = { on -> picked = if (on) picked + name else picked - name },
+                )
+            }
+        }
+
+// werewolf:gallery=sheet
+@Composable
+private fun SheetGallery() {
+    val theme = LocalWerewolf.current
+    var opened by remember { mutableStateOf<WerewolfSheetSize?>(null) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Sheet")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+            WerewolfButton(onClick = { opened = WerewolfSheetSize.Sm }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Small") }
+            WerewolfButton(onClick = { opened = WerewolfSheetSize.Md }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Medium") }
+            WerewolfButton(onClick = { opened = WerewolfSheetSize.Lg }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Large") }
+            WerewolfButton(onClick = { opened = WerewolfSheetSize.Full }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Full") }
+        }
+        WerewolfSheet(
+            open = opened == WerewolfSheetSize.Sm,
+            onOpenChange = { if (!it) opened = null },
+            title = "Sort projects",
+            size = WerewolfSheetSize.Sm,
+            description = { WerewolfText("Choose how the list is ordered.") },
+            footer = { WerewolfButton(onClick = { opened = null }) { WerewolfText("Done") } },
+        ) { WerewolfText("Recently edited") }
+        WerewolfSheet(
+            open = opened == WerewolfSheetSize.Md,
+            onOpenChange = { if (!it) opened = null },
+            title = "Edit project",
+            size = WerewolfSheetSize.Md,
+            description = { WerewolfText("Changes are visible to everyone on your team.") },
+            footer = { WerewolfButton(onClick = { opened = null }) { WerewolfText("Save") } },
+        ) { WerewolfText("Werewolf") }
+        WerewolfSheet(
+            open = opened == WerewolfSheetSize.Lg,
+            onOpenChange = { if (!it) opened = null },
+            title = "Filters",
+            size = WerewolfSheetSize.Lg,
+        ) { WerewolfText("Status, owner and date") }
+        WerewolfSheet(
+            open = opened == WerewolfSheetSize.Full,
+            onOpenChange = { if (!it) opened = null },
+            title = "Details",
+            size = WerewolfSheetSize.Full,
+            swipeToDismiss = false,
+            footer = { WerewolfButton(onClick = { opened = null }) { WerewolfText("Close") } },
+        ) { WerewolfText("The whole screen") }
+
+// werewolf:gallery=toast
+@Composable
+private fun ToastGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Toast")
+        for (variant in listOf(WerewolfToastVariant.Default, WerewolfToastVariant.Success, WerewolfToastVariant.Danger, WerewolfToastVariant.Warning, WerewolfToastVariant.Info)) {
+            WerewolfToast(variant = variant, onDismiss = {}) { WerewolfText("Changes saved") }
+        }
+        WerewolfToast(description = { WerewolfText("It moved to History.") }, action = { WerewolfText("Undo") }, onDismiss = {}) { WerewolfText("Project archived") }
+        WerewolfToast(dismissible = false) { WerewolfText("Link copied") }
     }
 }

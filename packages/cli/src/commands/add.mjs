@@ -152,7 +152,8 @@ export async function planNativeAdd({ cwd, core, names, platform }, io = {}) {
   const remote = remoteNames.length
     ? await remoteItems({ registries: validateRegistries(stored.registries ?? {}, 'werewolf.json registries') }, core, remoteNames, io)
     : { items: [], builtin: [] };
-  const bundled = [...new Set([...parsed.filter(name => name.namespace === null).map(name => name.item), ...remote.builtin.map(entry => entry.name)])];
+  const named = [...new Set([...parsed.filter(name => name.namespace === null).map(name => name.item), ...remote.builtin.map(entry => entry.name)])];
+  const bundled = [...new Set(named.flatMap(name => [name, ...core.native.requires({ name })]))];
   const files = new Map();
   const place = async (target, content) => {
     const after = Buffer.from(content);

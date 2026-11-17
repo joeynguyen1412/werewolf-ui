@@ -52,6 +52,10 @@ private struct GalleryPage: View {
             ButtonGroupGallery()
             AlertDialogGallery()
             DialogGallery()
+            BottomNavGallery()
+            ListGallery()
+            SheetGallery()
+            ToastGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -765,6 +769,101 @@ private struct DialogGallery: View {
                     }
                 )
             )
+// werewolf:gallery=bottom-nav
+private struct BottomNavGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var destination: String? = "home"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("BottomNav")
+            WerewolfBottomNav(label: "Main", selectedValue: destination, onSelect: { destination = $0 }) {
+                WerewolfBottomNavItem(destination: "home", icon: AnyView(Image(systemName: "house")), activeIcon: AnyView(Image(systemName: "house.fill")), label: "Home")
+                WerewolfBottomNavItem(destination: "search", icon: AnyView(Image(systemName: "magnifyingglass")), activeIcon: AnyView(Image(systemName: "magnifyingglass")), label: "Search")
+                WerewolfBottomNavItem(destination: "inbox", icon: AnyView(Image(systemName: "envelope")), activeIcon: AnyView(Image(systemName: "envelope.fill")), label: "Inbox", count: 3)
+            }
+
+// werewolf:gallery=list
+private struct ListGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var picked = Set<String>()
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("List")
+            WerewolfList(label: "Account", variant: WerewolfListVariant.grouped) {
+                WerewolfListItem(action: {}, chevron: true, supporting: AnyView(Text("Name, photo and email"))) { Text("Profile") }
+                WerewolfListItem(action: {}, chevron: true, supporting: AnyView(Text("Plan and invoices"))) { Text("Billing") }
+                WerewolfListItem(trailing: AnyView(Text("English"))) { Text("Language") }
+            }
+            WerewolfList(label: "Customers", variant: WerewolfListVariant.cards) {
+                WerewolfListItem(
+                    action: {},
+                    chevron: true,
+                    selected: true,
+                    supporting: AnyView(Text("Pro plan, $1,240 MRR")),
+                    trailing: AnyView(WerewolfBadge(variant: WerewolfBadgeVariant.success) { Text("Active") }),
+                    trailingActions: [WerewolfListAction(label: "Delete", tone: WerewolfListActionTone.danger, action: {}, icon: { Image(systemName: "trash") })]
+                ) { Text("Acme Inc") }
+                WerewolfListItem(action: {}, supporting: AnyView(Text("Team plan, $890 MRR"))) { Text("Globex") }
+                WerewolfListItem(supporting: AnyView(Text("Off"))) { Text("Disabled row") }
+                    .disabled(true)
+            }
+            WerewolfList(label: "Pick customers", selectionMode: true) {
+                WerewolfListItem(onSelectedChange: { on in if on { picked.insert("acme") } else { picked.remove("acme") } }, selected: picked.contains("acme")) { Text("Acme Inc") }
+                WerewolfListItem(onSelectedChange: { on in if on { picked.insert("globex") } else { picked.remove("globex") } }, selected: picked.contains("globex")) { Text("Globex") }
+            }
+
+// werewolf:gallery=sheet
+private struct SheetGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var opened: WerewolfSheetSize?
+
+    private func binding(_ size: WerewolfSheetSize) -> Binding<Bool> {
+        Binding(get: { opened == size }, set: { if !$0 { opened = nil } })
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Sheet")
+            HStack(spacing: theme.spacingSm) {
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { opened = WerewolfSheetSize.sm }) { Text("Small") }
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { opened = WerewolfSheetSize.md }) { Text("Medium") }
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { opened = WerewolfSheetSize.lg }) { Text("Large") }
+                WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { opened = WerewolfSheetSize.full }) { Text("Full") }
+            }
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.sm), title: "Sort projects", size: WerewolfSheetSize.sm, description: AnyView(Text("Choose how the list is ordered.")), footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Done") })) {
+                Text("Recently edited")
+            }
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.md), title: "Edit project", size: WerewolfSheetSize.md, description: AnyView(Text("Changes are visible to everyone on your team.")), footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Save") })) {
+                WerewolfInput(value: "Werewolf", onValueChange: { _ in })
+            }
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.lg), title: "Filters", size: WerewolfSheetSize.lg) {
+                Text("Status, owner and date")
+            }
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.full), title: "Details", size: WerewolfSheetSize.full, swipeToDismiss: false, footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Close") })) {
+                Text("The whole screen")
+            }
+
+// werewolf:gallery=toast
+private struct ToastGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    private let variants: [WerewolfToastVariant] = [
+        WerewolfToastVariant.`default`,
+        WerewolfToastVariant.success,
+        WerewolfToastVariant.danger,
+        WerewolfToastVariant.warning,
+        WerewolfToastVariant.info,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Toast")
+            ForEach(variants, id: \.self) { variant in
+                WerewolfToast(title: AnyView(Text("Changes saved")), variant: variant, onDismiss: {})
+            }
+            WerewolfToast(title: AnyView(Text("Project archived")), description: AnyView(Text("It moved to History.")), action: AnyView(Text("Undo")), onDismiss: {})
+            WerewolfToast(title: AnyView(Text("Link copied")), dismissible: false)
         }
     }
 }

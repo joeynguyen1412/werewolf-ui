@@ -4,43 +4,42 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
   const deferredVariants = new Set(spec.native?.deferred?.variant ?? []);
   const deferredProps = new Set(spec.native?.deferred?.props ?? []);
   const deferredParts = new Set(spec.native?.deferred?.parts ?? []);
-  const deferredBindings = new Set(spec.native?.deferred?.bindings ?? []);
   const darkNumbers = numericTokens(tokens.defaults, 'dark');
   const lightNumbers = numericTokens(tokens.defaults, 'light');
   const types = tokenTypes(tokens.alias);
   const skipped = [];
   const seenSkips = new Set();
-  const states = spec.states?.length ? spec.states : ['default'];
+  const hidden = new Set((spec.native?.deferred?.bindings ?? []).filter(name => name.includes('.')));
+  const deferredStates = new Set(spec.native?.deferred?.states ?? []);
+  const listed = (spec.states?.length ? spec.states : ['default']).filter(state => !deferredStates.has(state));
+  const states = listed.length ? listed : ['default'];
   const axes = combinationAxes(spec, deferredProps, deferredVariants);
   const combinations = [];
 
   for (const selection of product(axes)) {
     for (const state of states) {
       const bindings = [];
-      collect(spec.tokens?.base, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
+      collect(spec.tokens?.base, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
       for (const prop of Object.keys(spec.tokens?.variants ?? {}).sort()) {
         const value = selection[prop] ?? defaultValue(spec, prop);
         if (spec.tokens.variants[prop][value]) {
-          collect(spec.tokens.variants[prop][value], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
+          collect(spec.tokens.variants[prop][value], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
         }
       }
       for (const compound of spec.tokens?.compoundVariants ?? []) {
         const matches = Object.entries(compound.when).every(([prop, value]) => (selection[prop] ?? defaultValue(spec, prop)) === value);
-        if (matches) collect(compound.bindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
+        if (matches) collect(compound.bindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
       }
-      const beforeState = bindings.length;
-      if (spec.tokens?.states?.[state]) collect(spec.tokens.states[state], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
+      if (spec.tokens?.states?.[state]) collect(spec.tokens.states[state], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
       for (const prop of Object.keys(spec.tokens?.variantStates ?? {}).sort()) {
         const value = selection[prop] ?? defaultValue(spec, prop);
         const forState = spec.tokens.variantStates[prop][value]?.[state];
-        if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
+        if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
       }
       const combination = {};
       for (const name of Object.keys(selection).sort()) combination[name] = selection[name];
       combination.state = state;
-      combination.bindings = bindings.filter(binding => !deferredParts.has(binding.part) && !deferredBindings.has(binding.property));
-      const stateOwn = bindings.slice(beforeState).filter(binding => !deferredParts.has(binding.part) && !deferredBindings.has(binding.property));
-      if (state !== 'default' && stateOwn.length === 0 && (deferredParts.size > 0 || deferredBindings.size > 0) && (spec.tokens?.states?.[state] || Object.values(spec.tokens?.variantStates ?? {}).some(byValue => Object.values(byValue).some(byState => byState[state])))) continue;
+      combination.bindings = bindings.filter(binding => !deferredParts.has(binding.part));
       combinations.push(combination);
     }
   }
@@ -94,7 +93,7 @@ function tokenTypes(alias) {
 function nativeProps(spec, deferredProps, deferredVariants) {
   const props = {};
   for (const [name, prop] of Object.entries(spec.props ?? {})) {
-    if (deferredProps.has(name) || webOnly(prop)) continue;
+    if (deferredProps.has(name) || webOnly(prop) || onlyValue(spec, name) !== undefined) continue;
     const copy = structuredClone(prop);
     if (Array.isArray(copy.values)) {
       copy.values = copy.values.filter(value => !isDeferredValue(spec, name, value, deferredVariants));
@@ -153,7 +152,7 @@ function valuesFor(spec, name, deferredVariants) {
   return values.filter(value => !isDeferredValue(spec, name, value, deferredVariants));
 }
 
-const DEFERRED_META = new Set(['props', 'variant', 'bindings', 'components', 'parts', 'keyboard']);
+const DEFERRED_META = new Set(['props', 'variant', 'bindings', 'components', 'parts', 'keyboard', 'states']);
 
 function isDeferredValue(spec, name, value, deferredVariants) {
   if (name === 'variant' && deferredVariants.has(value)) return true;
@@ -174,7 +173,18 @@ function product(axes) {
   return rows;
 }
 
+function onlyValue(spec, prop) {
+  const definition = spec.props?.[prop];
+  const named = spec.native?.deferred?.[prop];
+  if (definition?.type !== 'enum' || !Array.isArray(named) || DEFERRED_META.has(prop)) return undefined;
+  if (definition.default === undefined || !named.includes(String(definition.default))) return undefined;
+  const left = (definition.values ?? []).map(String).filter(value => !named.includes(value));
+  return left.length === 1 ? left[0] : undefined;
+}
+
 function defaultValue(spec, prop) {
+  const fixed = onlyValue(spec, prop);
+  if (fixed !== undefined) return fixed;
   const value = spec.props?.[prop]?.default;
   return value === undefined ? undefined : String(value);
 }
@@ -190,14 +200,17 @@ function partsFrom(structure) {
   return parts;
 }
 
-function collect(bindings, selection, into, skipped, seenSkips, bindingProperties, defaults, darkNumbers, lightNumbers, types) {
+const SAFE_AREA_TOKEN = /^spacing-safe-(top|bottom|left|right)$/;
+
+function collect(bindings, selection, into, skipped, seenSkips, bindingProperties, defaults, darkNumbers, lightNumbers, types, hidden) {
   for (const [part, properties] of Object.entries(bindings ?? {})) {
     for (const [property, raw] of Object.entries(properties ?? {})) {
       const definition = bindingProperties[property];
       if (!definition) throw new Error(`Unknown binding property ${property}.`);
       const expr = raw && typeof raw === 'object' ? raw.expr : undefined;
       const token = typeof raw === 'string' ? raw : undefined;
-      if (definition.native === 'skip' || definition.native === 'deferred') {
+      const safeArea = token !== undefined && SAFE_AREA_TOKEN.test(token);
+      if (definition.native === 'skip' || definition.native === 'deferred' || safeArea || hidden.has(`${part}.${property}`)) {
         const entry = { part, property, role: definition.role, ...(expr ? { expr } : { token }) };
         const key = JSON.stringify(entry);
         if (!seenSkips.has(key)) {

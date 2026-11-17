@@ -311,10 +311,12 @@
         "overlay"
       ],
       "bindings": [
-        "ring-offset-color",
-        "outline-color",
-        "outline-width",
-        "outline-offset"
+        "ring-offset-color"
+      ],
+      "states": [
+        "hover",
+        "pressed",
+        "focus-visible"
       ]
     },
     "examples": [

@@ -43,7 +43,6 @@ public struct WerewolfAlertDialog<ActionContent: View, CancelContent: View>: Vie
 private struct WerewolfAlertDialogRendering<ActionContent: View, CancelContent: View>: View {
     @Environment(\.werewolfTheme) private var t
     @AccessibilityFocusState private var initialFocus: Bool
-    private let motion = WerewolfMotion()
 
     let description: String
     let media: AnyView?
@@ -74,17 +73,13 @@ private struct WerewolfAlertDialogRendering<ActionContent: View, CancelContent: 
                     .onAppear { DispatchQueue.main.async { initialFocus = true } }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .applying(contentColor) { $0.foregroundStyle($1) }
         .applying(contentPadding) { $0.padding($1) }
         .frame(maxWidth: .infinity)
         .background(contentShape.fill(contentBackgroundColor ?? .clear))
         .overlay(contentShape.strokeBorder(contentBorderColor ?? .clear, lineWidth: contentBorderWidth ?? 0))
         .applying(contentBoxShadow) { $0.applyingShadows($1) }
-        .animation(contentTransitionTimingFunction.flatMap { easing in contentTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
-    }
-
-    private var stateKey: [Bool] {
-        []
     }
 
     private var contentBackgroundColor: Color? {
@@ -130,16 +125,6 @@ private struct WerewolfAlertDialogRendering<ActionContent: View, CancelContent: 
     private var contentPadding: CGFloat? {
         // werewolf:property=content.padding
         return t.spacingXl
-    }
-
-    private var contentTransitionDuration: TimeInterval? {
-        // werewolf:property=content.transition-duration
-        return t.durationSlow
-    }
-
-    private var contentTransitionTimingFunction: WerewolfEasing? {
-        // werewolf:property=content.transition-timing-function
-        return t.easeEnter
     }
 
     private var headerGap: CGFloat? {

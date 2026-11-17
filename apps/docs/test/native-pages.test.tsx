@@ -295,6 +295,20 @@ describe("platform support section", () => {
     for (const key of ["orientation", "fullWidth"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
   })
 
+  test("a native Toast lists position, duration, open and F8 as deferred and keeps the surface props", () => {
+    const html = markup("toast")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const name of ["position", "duration", "open", "onOpenChange"]) expect(rowOf(name)).toContain("|Yes|No|No|Only on web.")
+    expect(rowOf("keyboard:F8")).toContain("F8|Yes|Deferred|Deferred|")
+    expect(rowOf("variant")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("dismissible")).toContain("|Yes|Yes|Yes|")
+  })
+
   test("a native AlertDialog keeps open and the native title and description, and defers defaultOpen, sm and the trigger", () => {
     const html = markup("alert-dialog")
     expect(html).toContain("Not generated: AlertDialogTrigger.")

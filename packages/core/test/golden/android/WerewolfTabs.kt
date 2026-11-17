@@ -161,7 +161,7 @@ fun WerewolfTabs(
                         val edge = (listBorderBottomWidth ?: 0.dp).toPx()
                         drawRect(color = listBorderColor, topLeft = Offset(0f, size.height - edge), size = Size(size.width, edge))
                     }
-                    .border(listBorderWidth ?: Color.Transparent, listBorderColor, listShape)
+                    .border(listBorderWidth ?: 0.dp, listBorderColor, listShape)
                     .padding(listPadding)
                     .padding(bottom = listPaddingBottom),
                 horizontalArrangement = Arrangement.spacedBy(listGap, Alignment.CenterHorizontally),

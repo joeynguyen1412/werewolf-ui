@@ -26,7 +26,6 @@ import dev.werewolfui.runtime.WerewolfLayer
 import dev.werewolfui.runtime.WerewolfPresent
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfShadow
-import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
 
@@ -66,10 +65,6 @@ fun WerewolfDialog(
         val contentGap = t.spacingLg
         // werewolf:property=content.padding
         val contentPadding = t.spacingXl
-        // werewolf:property=content.transition-duration
-        val contentTransitionDuration = t.durationSlowMs
-        // werewolf:property=content.transition-timing-function
-        val contentTransitionTimingFunction = t.easeEnter
         // werewolf:property=header.gap
         val headerGap = t.spacingSm
         // werewolf:property=title.color
@@ -88,6 +83,7 @@ fun WerewolfDialog(
         CompositionLocalProvider(LocalWerewolfContentColor provides contentColor) {
             Column(
                 modifier = modifier
+                    .fillMaxWidth()
                     .fillMaxWidth()
                     .background(contentBackgroundColor, contentShape)
                     .border(contentBorderWidth, contentBorderColor, contentShape)

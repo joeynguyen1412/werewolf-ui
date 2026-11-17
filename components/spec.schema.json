@@ -255,6 +255,8 @@
             "default": { "$ref": "#/$defs/propName" },
             "event": { "$ref": "#/$defs/propName" },
             "item": { "$ref": "#/$defs/propName" },
+            "itemProp": { "description": "The prop that identifies one option, when its name differs from `prop`. The option is selected when its itemProp equals the group's prop.", "$ref": "#/$defs/propName" },
+            "indicator": { "description": "The part, drawn in the group, that is one selection mark sliding between the options (equal-width options, measured). The option's own selected fill is not drawn.", "$ref": "#/$defs/propName" },
             "clearable": { "type": "boolean" }
           }
         }
@@ -272,6 +274,12 @@
             "ios": { "$ref": "#/$defs/nativeStatus" },
             "android": { "$ref": "#/$defs/nativeStatus" }
           }
+        },
+        "requires": {
+          "description": "Components whose generated file this one uses, such as the Checkbox a List shows in selection mode. `add --platform` installs them with it.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/propName" }
         },
         "deferred": {
           "description": "Prop name -> the values left out, plus `props`: whole props left out.",
@@ -383,10 +391,12 @@
         "justify": { "enum": ["start", "center", "end", "between"] },
         "slot": { "$ref": "#/$defs/propName" },
         "shape": { "enum": ["rect", "circle"] },
-        "glyph": { "enum": ["check", "minus", "plus"] },
+        "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end"] },
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },
         "percent": { "type": "boolean" },
+        "glass": { "description": "The box is a glass surface: the token fill over the platform blur, the solid surface under Reduce Transparency. thin is material-thin.", "enum": ["thin"] },
+        "reportInset": { "description": "The box reports its height and the margin below it to the layer host as the bottom inset.", "type": "boolean" },
         "when": {
           "description": "A prop name (truthy) or prop=value.",
           "type": "string",
@@ -397,10 +407,13 @@
         "initialFocus": { "description": "The node takes accessibility and keyboard focus when the component appears, for example Cancel in an AlertDialog.", "type": "boolean" },
         "underline": { "type": "boolean" },
         "multiline": { "type": "boolean" },
+        "press": { "description": "On a box: the function prop that the box calls when it is pressed. The box is drawn as a plain button that wraps its children; label names the string prop that is the button's accessibility label.", "$ref": "#/$defs/propName" },
+        "label": { "description": "With press: the string prop that names the pressed box for assistive technology.", "$ref": "#/$defs/propName" },
         "children": { "type": "array", "items": { "$ref": "#/$defs/structureNode" } }
       },
       "allOf": [
         { "if": { "properties": { "kind": { "const": "slot" } }, "required": ["kind"] }, "then": { "properties": { "slot": true }, "required": ["slot"] } },
+        { "if": { "properties": { "press": true }, "required": ["press"] }, "then": { "properties": { "kind": { "const": "box" }, "label": true }, "required": ["label"] } },
         { "if": { "properties": { "kind": { "const": "shape" } }, "required": ["kind"] }, "then": { "properties": { "shape": true }, "required": ["shape"] } },
         { "if": { "properties": { "kind": { "const": "icon" } }, "required": ["kind"] }, "then": { "properties": { "glyph": true }, "required": ["glyph"] } },
         { "if": { "properties": { "kind": { "const": "meter" } }, "required": ["kind"] }, "then": { "properties": { "form": true, "indicator": true }, "required": ["form", "indicator"] } }
@@ -440,6 +453,10 @@
           "type": "array",
           "items": { "enum": ["web", "ios", "android"] }
         },
+        "returns": {
+          "description": "What a function prop returns. Absent means nothing. `string` is for a prop that names something, such as a label builder.",
+          "enum": ["string"]
+        },
         "params": {
           "description": "Arguments of a function prop. A type is boolean, string, number or the name of an enum prop.",
           "type": "array",
@@ -462,8 +479,8 @@
         },
         {
           "if": { "properties": { "type": { "const": "function" } } },
-          "then": { "properties": { "params": true } },
-          "else": { "properties": { "params": false } }
+          "then": { "properties": { "params": true, "returns": true } },
+          "else": { "properties": { "params": false, "returns": false } }
         }
       ]
     }

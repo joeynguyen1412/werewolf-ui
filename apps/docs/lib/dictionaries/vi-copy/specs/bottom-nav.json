@@ -13,7 +13,10 @@
     "count": "Trên BottomNavItem: count lớn hơn không thêm một badge và đặt tên count qua countLabel. Count bằng không và count âm bị ẩn.",
     "asChild": "Trên BottomNavItem: render hành vi link đích lên child duy nhất của nó.",
     "onClick": "Trên BottomNavItem: handler click của link native. Dùng điều hướng của ứng dụng hoặc preventDefault() cho bản demo tại chỗ.",
-    "showLabels": "Trên BottomNav: hiện nhãn đích dưới icon. Đặt false để ẩn nhãn khỏi mắt nhưng vẫn giữ tên cho mọi link với công nghệ hỗ trợ."
+    "showLabels": "Trên BottomNav: hiện nhãn đích dưới icon. Đặt false để ẩn nhãn khỏi mắt nhưng vẫn giữ tên cho mọi link với công nghệ hỗ trợ.",
+    "selectedValue": "Chỉ có trên native. Trên BottomNav: giá trị đích của item đang được chọn, hoặc nil khi chưa chọn item nào. BottomNav không tự đổi nó: nó gọi onSelect và ứng dụng cập nhật giá trị (và điều hướng). Thay cho value do router cung cấp trên web.",
+    "onSelect": "Chỉ có trên native. Trên BottomNav: được gọi với đích của item người dùng vừa kích hoạt, kể cả item đang được chọn.",
+    "destination": "Chỉ có trên native. Trên BottomNavItem: giá trị định danh đích, được so với selectedValue. Thay cho href làm id để chọn."
   },
   "slots": {
     "children": "3 đến 5 BottomNavItem với href, icon, activeIcon và label, cộng count và active tùy chọn."
