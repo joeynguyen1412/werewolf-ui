@@ -37,7 +37,7 @@ export const promptFor = (id: AgentId | "<id>") =>
     "Don't add --overwrite. If there's a conflict, stop and show me. Then tell me which files were created, updated or unchanged.",
   ].join(" ")
 
-export const PRO_SCREENS = ["activity", "business", "conversion", "effects"] as const
+export const PRO_SCREENS = ["files", "cash-health", "board", "effects"] as const
 /** The Pro screens drawn live from /pro; the last item is the effects board, drawn on this page. */
 export const PRO_EFFECTS = ["aurora", "shimmer", "glow", "spotlight", "magnetic", "grain"] as const
 export type ProEffect = (typeof PRO_EFFECTS)[number]
@@ -459,15 +459,15 @@ const copy: Translated<HomeCopy> = {
       screensLabel: "Pro screens",
       open: "Open {name} in Pro",
       screens: {
-        activity: "Product activity",
-        business: "Business review",
-        conversion: "Conversion and retention",
+        files: "File browser",
+        "cash-health": "Cash flow",
+        board: "Task board",
         effects: "Effects",
       },
       details: {
-        activity: "Active users, events and the people behind them.",
-        business: "Revenue, goals and the orders that made them.",
-        conversion: "Funnels, cohorts and who stays.",
+        files: "Folders and files in a grid or a list.",
+        "cash-health": "Money in, money out and the bills to approve.",
+        board: "List, board and timeline over one set of tasks.",
         effects: "Aurora, shimmer, glow, spotlight and motion, ready to switch on.",
       },
       badge: "Available",
@@ -770,15 +770,15 @@ const copy: Translated<HomeCopy> = {
       screensLabel: "Màn hình Pro",
       open: "Mở {name} trong Pro",
       screens: {
-        activity: "Hoạt động sản phẩm",
-        business: "Báo cáo kinh doanh",
-        conversion: "Chuyển đổi và giữ chân",
+        files: "Trình duyệt tệp",
+        "cash-health": "Dòng tiền",
+        board: "Bảng công việc",
         effects: "Hiệu ứng",
       },
       details: {
-        activity: "Người dùng hoạt động, sự kiện và ai đứng sau chúng.",
-        business: "Doanh thu, mục tiêu và các đơn hàng tạo nên chúng.",
-        conversion: "Phễu chuyển đổi, cohort và ai ở lại.",
+        files: "Thư mục và tệp, dạng lưới hoặc danh sách.",
+        "cash-health": "Tiền vào, tiền ra và các hóa đơn cần duyệt.",
+        board: "Danh sách, bảng và tiến độ trên cùng một bộ công việc.",
         effects: "Aurora, shimmer, glow, spotlight và chuyển động, bật là có.",
       },
       badge: "Đã mở bán",

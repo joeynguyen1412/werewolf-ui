@@ -24,7 +24,7 @@ describe("Pro showcase", () => {
     ]
     expect(tabs).toHaveLength(4)
     expect(tabs.map((t) => t[1])).toEqual(["true", "false", "false", "false"])
-    for (const [i, title] of ["Product activity", "Business review", "Conversion and retention", "Effects"].entries())
+    for (const [i, title] of ["File browser", "Cash flow", "Task board", "Effects"].entries())
       expect(tabs[i][2]).toContain(title)
     expect(html).toContain('role="tabpanel"')
     expect(html).toContain('aria-orientation="horizontal"')
@@ -33,15 +33,15 @@ describe("Pro showcase", () => {
   test("without the zone: every screen is a screenshot of the Pro screen, only the first one shown", () => {
     const html = renderToStaticMarkup(pro("en", false))
     expect(html).not.toContain("<iframe")
-    const screens = [...html.matchAll(/<div data-screen="([a-z]+)"( aria-hidden="true" inert="")?/g)]
-    expect(screens.map((m) => m[1])).toEqual(["activity", "business", "conversion", "effects"])
+    const screens = [...html.matchAll(/<div data-screen="([a-z-]+)"( aria-hidden="true" inert="")?/g)]
+    expect(screens.map((m) => m[1])).toEqual(["files", "cash-health", "board", "effects"])
     expect(screens.map((m) => Boolean(m[2]))).toEqual([false, true, true, true])
     expect(
       [...html.matchAll(/<img[^>]*src="([^"]+)"/g)].map(
-        (m) => decodeURIComponent(m[1]).match(/media\/([a-z]+)\.webp/)![1],
+        (m) => decodeURIComponent(m[1]).match(/media\/([a-z-]+)\.webp/)![1],
       ),
-    ).toEqual(["activity", "business", "conversion"])
-    expect(renderToStaticMarkup(pro("vi", false))).toMatch(/media(\/|%2F)activity\.webp/)
+    ).toEqual(["files", "cash-health", "board"])
+    expect(renderToStaticMarkup(pro("vi", false))).toMatch(/media(\/|%2F)files\.webp/)
   })
 
   test("the last item is the effects board: six effects by their Pro attributes, never a frame", () => {
@@ -81,13 +81,14 @@ describe("Pro showcase", () => {
   })
 
   test("each screen is its screenshot under a link to that screen on the Pro site, named from the screen", () => {
-    for (const [lang, prefix, names] of [
-      ["en", "/pro", ["Product activity", "Business review", "Conversion and retention"]],
-      ["vi", "/pro/vi", ["Hoạt động sản phẩm", homeCopy("vi").pro.screens.business, homeCopy("vi").pro.screens.conversion]],
+    for (const [lang, prefix] of [
+      ["en", "/pro"],
+      ["vi", "/pro/vi"],
     ] as const) {
+      const names = (["files", "cash-health", "board"] as const).map((screen) => homeCopy(lang).pro.screens[screen])
       for (const enabled of [true, false]) {
         const html = renderToStaticMarkup(pro(lang, enabled))
-        ;(["activity", "business", "conversion"] as const).forEach((screen, i) => {
+        ;(["files", "cash-health", "board"] as const).forEach((screen, i) => {
           const block = html.match(new RegExp(`<div data-screen="${screen}"[\\s\\S]*?(?=<div data-screen=|$)`))![0]
           expect(decodeURIComponent(block.match(/<img[^>]*src="([^"]+)"/)![1]), screen).toContain(`media/${screen}.webp`)
           const link = block.match(/<a [^>]*>/)![0]
@@ -102,9 +103,9 @@ describe("Pro showcase", () => {
 
   test("a screen that is not shown is inert, so its link is not in the tab order", () => {
     const html = renderToStaticMarkup(pro("en", false))
-    const hidden = [...html.matchAll(/<div data-screen="(business|conversion)" aria-hidden="true" inert="" /g)]
+    const hidden = [...html.matchAll(/<div data-screen="(cash-health|board)" aria-hidden="true" inert="" /g)]
     expect(hidden).toHaveLength(2)
-    expect(html).toMatch(/<div data-screen="activity" class=/)
+    expect(html).toMatch(/<div data-screen="files" class=/)
   })
 
   test("the effects board does not link anywhere and is the same with the zone on or off", () => {
@@ -126,7 +127,7 @@ describe("Pro showcase", () => {
       const tabs = () => [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
       await act(async () => tabs()[2].click())
       expect(tabs()[2].getAttribute("aria-selected")).toBe("true")
-      expect(container.querySelector('[data-screen="conversion"]')!.hasAttribute("inert")).toBe(false)
+      expect(container.querySelector('[data-screen="board"]')!.hasAttribute("inert")).toBe(false)
       await act(async () => tabs()[2].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })))
       expect(tabs()[3].getAttribute("aria-selected")).toBe("true")
       expect(document.activeElement).toBe(tabs()[3])

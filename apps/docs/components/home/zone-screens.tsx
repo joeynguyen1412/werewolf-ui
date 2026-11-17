@@ -12,9 +12,9 @@ import { proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
 
 import { DASHBOARD_CANVAS } from "./dashboard/data"
-import activityShot from "./showcase-shots/activity.webp"
-import businessShot from "./showcase-shots/business.webp"
-import conversionShot from "./showcase-shots/conversion.webp"
+import filesShot from "./showcase-shots/files.webp"
+import cashShot from "./showcase-shots/cash-health.webp"
+import boardShot from "./showcase-shots/board.webp"
 
 /** How long each screen stays before the showcase moves on, in ms. */
 export const SHOWCASE_STEP = 6000
@@ -36,9 +36,9 @@ function useMounted() {
  * each picture links to its screen on the Pro site.
  */
 const PRO_SCREENSHOTS: Record<Exclude<ProScreen, "effects">, StaticImageData> = {
-  activity: activityShot,
-  business: businessShot,
-  conversion: conversionShot,
+  files: filesShot,
+  "cash-health": cashShot,
+  board: boardShot,
 }
 
 /**
