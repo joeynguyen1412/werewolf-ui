@@ -218,7 +218,7 @@
   "examples": [
     {
       "title": "Volume",
-      "code": "<div className=\"flex w-full max-w-xs flex-col gap-sm\">\n  <span id=\"volume-label\" className=\"text-sm font-medium text-text-primary\">Volume</span>\n  <Slider aria-labelledby=\"volume-label\" defaultValue={[60]} />\n</div>"
+      "code": "<div className=\"flex w-full max-w-xs flex-col gap-sm\">\n  <span id=\"volume-label\" className=\"text-sm font-medium text-text-secondary\">Volume</span>\n  <Slider aria-labelledby=\"volume-label\" defaultValue={[60]} />\n</div>"
     },
     {
       "title": "Price range",

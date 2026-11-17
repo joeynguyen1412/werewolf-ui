@@ -32,7 +32,7 @@
     ]
   },
   "anatomy": {
-    "root": "The label element: 14px medium primary text. A Required or Optional note sits at the end of the row. With a tooltip, the root is a row that holds the label and the info button.",
+    "root": "The label element: 14px medium secondary text, so the value in the control stays louder. A Required or Optional note sits at the end of the row. With a tooltip, the root is a row that holds the label and the info button.",
     "icon": "Optional decorative Tabler icon before the text, 16px, in the secondary icon color, level with the first line. Hidden from screen readers.",
     "marker": "The Required note: 12px regular tertiary text at the end of the row (ms-auto), hidden from screen readers.",
     "optional": "The Optional note: the same quiet text as Required, read with the label.",
@@ -99,7 +99,7 @@
         "font-family": "font-family-sans",
         "font-size": "font-size-sm",
         "font-weight": "font-weight-medium",
-        "color": "color-text-primary",
+        "color": "color-text-secondary",
         "gap": "spacing-xs"
       },
       "icon": {

@@ -404,45 +404,45 @@
   "examples": [
     {
       "title": "Default",
-      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"email\" className=\"text-sm text-text-primary\">Email</label>\n  <Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />\n</div>"
+      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"email\" className=\"text-sm text-text-secondary\">Email</label>\n  <Input id=\"email\" type=\"email\" placeholder=\"you@example.com\" />\n</div>"
     },
     {
       "title": "With an icon",
       "description": "The icon is decorative; the visible label names the field.",
-      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"search-files\" className=\"text-sm text-text-primary\">Search files</label>\n  <Input id=\"search-files\" type=\"search\" placeholder=\"Name or extension\" leadingIcon={<IconSearch size={16} />} />\n</div>"
+      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"search-files\" className=\"text-sm text-text-secondary\">Search files</label>\n  <Input id=\"search-files\" type=\"search\" placeholder=\"Name or extension\" leadingIcon={<IconSearch size={16} />} />\n</div>"
     },
     {
       "title": "With fixed text",
       "description": "The fixed text is part of the value's meaning, so the input is described by it.",
-      "code": "<div className=\"flex w-full max-w-sm flex-col gap-md\">\n  <div className=\"flex w-96 max-w-full flex-col gap-xs\">\n    <label htmlFor=\"workspace-url\" className=\"text-sm text-text-primary\">Workspace URL</label>\n    <Input id=\"workspace-url\" leadingText=\"werewolf.dev/\" defaultValue=\"acme\" />\n  </div>\n  <div className=\"flex w-96 max-w-full flex-col gap-xs\">\n    <label htmlFor=\"weight\" className=\"text-sm text-text-primary\">Weight</label>\n    <Input id=\"weight\" type=\"number\" inputMode=\"decimal\" trailingText=\"kg\" defaultValue=\"12\" />\n  </div>\n</div>"
+      "code": "<div className=\"flex w-full max-w-sm flex-col gap-md\">\n  <div className=\"flex w-96 max-w-full flex-col gap-xs\">\n    <label htmlFor=\"workspace-url\" className=\"text-sm text-text-secondary\">Workspace URL</label>\n    <Input id=\"workspace-url\" leadingText=\"werewolf.dev/\" defaultValue=\"acme\" />\n  </div>\n  <div className=\"flex w-96 max-w-full flex-col gap-xs\">\n    <label htmlFor=\"weight\" className=\"text-sm text-text-secondary\">Weight</label>\n    <Input id=\"weight\" type=\"number\" inputMode=\"decimal\" trailingText=\"kg\" defaultValue=\"12\" />\n  </div>\n</div>"
     },
     {
       "title": "Disabled",
-      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"workspace\" className=\"text-sm text-text-primary\">Workspace</label>\n  <Input id=\"workspace\" disabled defaultValue=\"Personal\" />\n</div>"
+      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"workspace\" className=\"text-sm text-text-secondary\">Workspace</label>\n  <Input id=\"workspace\" disabled defaultValue=\"Personal\" />\n</div>"
     },
     {
       "title": "Readonly",
-      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"api-key\" className=\"text-sm text-text-primary\">API key</label>\n  <Input id=\"api-key\" readOnly defaultValue=\"wolf_sk_4f9a...\" trailingIcon={<IconLock size={16} />} />\n</div>"
+      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"api-key\" className=\"text-sm text-text-secondary\">API key</label>\n  <Input id=\"api-key\" readOnly defaultValue=\"wolf_sk_4f9a...\" trailingIcon={<IconLock size={16} />} />\n</div>"
     },
     {
       "title": "Invalid",
-      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"signup-email\" className=\"text-sm text-text-primary\">Email</label>\n  <Input id=\"signup-email\" type=\"email\" invalid aria-describedby=\"signup-email-error\" defaultValue=\"not-an-email\" />\n  <p id=\"signup-email-error\" className=\"text-sm text-text-danger\">Enter an email like you@example.com.</p>\n</div>"
+      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"signup-email\" className=\"text-sm text-text-secondary\">Email</label>\n  <Input id=\"signup-email\" type=\"email\" invalid aria-describedby=\"signup-email-error\" defaultValue=\"not-an-email\" />\n  <p id=\"signup-email-error\" className=\"text-sm text-text-danger\">Enter an email like you@example.com.</p>\n</div>"
     },
     {
       "title": "Clearable search",
-      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"clear-search\" className=\"text-sm text-text-primary\">Search</label>\n  <Input id=\"clear-search\" type=\"search\" leadingIcon={<IconSearch size={16} />} clearable clearLabel=\"Clear search\" defaultValue=\"werewolf\" />\n</div>"
+      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"clear-search\" className=\"text-sm text-text-secondary\">Search</label>\n  <Input id=\"clear-search\" type=\"search\" leadingIcon={<IconSearch size={16} />} clearable clearLabel=\"Clear search\" defaultValue=\"werewolf\" />\n</div>"
     },
     {
       "title": "Show password",
-      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"show-password\" className=\"text-sm text-text-primary\">Password</label>\n  <Input id=\"show-password\" type=\"password\" showPasswordToggle defaultValue=\"hunter22\" />\n</div>"
+      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"show-password\" className=\"text-sm text-text-secondary\">Password</label>\n  <Input id=\"show-password\" type=\"password\" showPasswordToggle defaultValue=\"hunter22\" />\n</div>"
     },
     {
       "title": "Loading",
-      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"handle\" className=\"text-sm text-text-primary\">Username</label>\n  <Input id=\"handle\" loading loadingLabel=\"Checking username\" defaultValue=\"joey\" />\n</div>"
+      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"handle\" className=\"text-sm text-text-secondary\">Username</label>\n  <Input id=\"handle\" loading loadingLabel=\"Checking username\" defaultValue=\"joey\" />\n</div>"
     },
     {
       "title": "Input group",
-      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"invite-link\" className=\"text-sm text-text-primary\">Invite link</label>\n  <InputGroup>\n    <Input id=\"invite-link\" readOnly defaultValue=\"https://werewolf.dev/i/7f3k\" />\n    <InputGroupButton iconOnly aria-label=\"Copy link\">\n      <IconCopy size={16} aria-hidden=\"true\" />\n    </InputGroupButton>\n  </InputGroup>\n</div>"
+      "code": "<div className=\"flex w-96 max-w-full flex-col gap-xs\">\n  <label htmlFor=\"invite-link\" className=\"text-sm text-text-secondary\">Invite link</label>\n  <InputGroup>\n    <Input id=\"invite-link\" readOnly defaultValue=\"https://werewolf.dev/i/7f3k\" />\n    <InputGroupButton iconOnly aria-label=\"Copy link\">\n      <IconCopy size={16} aria-hidden=\"true\" />\n    </InputGroupButton>\n  </InputGroup>\n</div>"
     }
   ]
 }
