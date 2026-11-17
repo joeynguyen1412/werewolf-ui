@@ -6,6 +6,8 @@ import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
 import { LICENSE_URL, NPM_URL } from "@/lib/site-links"
+import { footerFloor } from "@/site-kit/chrome"
+import { LanguageSwitch } from "./language-switch"
 import { LogoMark } from "./logo-mark"
 import { ZoneLink } from "./zone-link"
 
@@ -24,7 +26,7 @@ const metaLinkClassName =
 
 const COPYRIGHT_YEAR = 2026
 
-// With the Pro zone the footer sits on the mesh from /pro/effects.css. The card is solid and the floor below
+// With the Pro zone the footer sits on the aurora from /pro/effects.css. The card is solid and the floor below
 // it carries no text, so nothing is read over color.
 export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: boolean }) {
   const dict = getDictionary(lang)
@@ -79,11 +81,11 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
       ],
     },
   ]
-  const mesh = effects ? { "data-mesh": "", "data-effect-palette": "aurora" } : {}
+  const floor = effects ? { [`data-${footerFloor}`]: "", "data-effect-palette": "aurora" } : {}
   return (
     <footer
       data-slot="site-footer"
-      {...mesh}
+      {...floor}
       className="relative isolate border-t border-border pl-safe-left pr-safe-right pb-safe-bottom"
     >
       <div
@@ -97,8 +99,8 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
           className="@container relative flex flex-col gap-3xl overflow-hidden rounded-page border border-border bg-background-surface p-xl shadow-low md:p-2xl"
         >
           <div className="grid gap-2xl lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-            {/* The logo leads, the tagline under it (Joey, 2026-10-31). Theme and language live in the header menus, the
-                docs sidebar and the library pages, not here (Joey, 2026-10-29). */}
+            {/* The logo leads, the tagline under it (Joey, 2026-10-31). Mode and theme stay in the docs sidebar and the
+                library pages. The language switch is here (Joey, 2026-11-17). */}
             <div className="flex flex-col items-start gap-lg">
               <Link
                 href={localePath(lang, "/")}
@@ -109,6 +111,7 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
                 {dict.site.name}
               </Link>
               <p className="max-w-xs text-balance text-sm text-text-secondary">{f.tagline}</p>
+              <LanguageSwitch lang={lang} dict={dict.header} />
               <p className="flex flex-wrap items-center gap-x-lg text-sm text-text-tertiary">
                 <span>
                   © {COPYRIGHT_YEAR} {dict.site.name}

@@ -12,11 +12,12 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/docs/tokens", useRouter
 const en = getDictionary("en")
 
 describe("preferences row", () => {
-  test("mode, theme panel, then language", () => {
+  test("theme panel, then language, and no mode switch", () => {
     const out = renderToStaticMarkup(<PrefsRow lang="en" dict={en} />)
-    const order = ['aria-label="Mode"', 'aria-label="Theme"', 'aria-label="Language"'].map((s) => out.indexOf(s))
+    const order = ['aria-label="Theme"', 'aria-label="Language"'].map((s) => out.indexOf(s))
     expect(order.every((i) => i > -1)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
+    expect(out).not.toContain('aria-label="Mode"')
   })
 
   test("the theme trigger has an icon-only and a text variant", () => {

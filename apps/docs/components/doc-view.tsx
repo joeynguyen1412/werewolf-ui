@@ -233,21 +233,18 @@ export function DocView({ doc, lang, tokenNames }: { doc: Doc; lang: Lang; token
     children: s.sections?.map((c) => ({ id: c.id, title: c.title })),
   }))
   return (
-    <div className="mx-auto flex max-w-6xl flex-col px-md pb-5xl md:px-xl">
-      <header className="flex flex-col gap-lg pt-3xl pb-3xl md:pt-5xl md:pb-4xl">
-        <h1 className="font-display text-display-1">{doc.title}</h1>
-        <p className="max-w-[640px] text-body text-text-secondary">
-          <Inline text={doc.intro} {...ctx} />
-        </p>
-        <div>
-          <CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />
-        </div>
-      </header>
-      <div className="flex gap-3xl">
-        <aside className="sticky top-[calc(var(--site-header-height,8rem)+var(--spacing-xl))] hidden max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-3xl))] w-56 shrink-0 self-start overflow-y-auto lg:block">
-          <ArticleOutline sections={outline} label={dict.nav.onThisPage} />
-        </aside>
-        <main className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-4xl lg:ms-auto">
+    <div className="mx-auto w-full xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:items-start">
+      <div className="mx-auto flex w-full min-w-0 max-w-[720px] flex-col px-md pb-5xl md:px-xl">
+        <header className="flex flex-col gap-lg pt-3xl pb-3xl md:pt-5xl md:pb-4xl">
+          <h1 className="font-display text-display-1">{doc.title}</h1>
+          <p className="max-w-[640px] text-body text-text-secondary">
+            <Inline text={doc.intro} {...ctx} />
+          </p>
+          <div>
+            <CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />
+          </div>
+        </header>
+        <main className="flex min-w-0 flex-col gap-4xl">
           {doc.sections.map((section) => (
             <SectionView key={section.id} section={section} level={2} ctx={ctx} />
           ))}
@@ -258,6 +255,9 @@ export function DocView({ doc, lang, tokenNames }: { doc: Doc; lang: Lang; token
           )}
         </main>
       </div>
+      <aside className="sticky top-[calc(var(--site-header-height,8rem)+var(--spacing-xl))] hidden max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-3xl))] w-56 self-start overflow-y-auto pe-md pt-3xl md:pt-5xl xl:block">
+        <ArticleOutline sections={outline} label={dict.nav.onThisPage} />
+      </aside>
     </div>
   )
 }

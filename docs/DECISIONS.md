@@ -2514,3 +2514,27 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - The three screen tabs in "Whole screens, ready to ship" are File browser (`files`), Cash flow (`cash-health`) and Task board (`board`), in that order. Product activity, Business review and Conversion and retention leave the showcase. The Effects tab stays last and is unchanged: the same six tiles, the same attributes, and the same line when the Pro zone is off.
 - Cash flow is the cash health screen. Its catalog title stays "Cash health". The homepage uses the name from the Pro hub hero.
 - Each picture is still a 2x dark screenshot from `/pro/render/screens/<slug>?theme=dark`, and the picture still links to `/pro/screens/<slug>` (`/pro/vi/screens/<slug>` in Vietnamese). Retake them with `npm run capture:pro-shots -w @werewolf-ui/docs`.
+
+## 2026-11-17: docs menu corners, footer language and aurora floor (Joey asked; pending review)
+
+- The floating header capsule stays concentric with its controls, and its corner is capped at `radius-page`. On the pill preset `radius-element` is 9999px, and that value was rounding the open Docs and Pro panels into a stadium. The closed bar is still a capsule because it is shorter than twice `radius-page`.
+- The language switch sits in the site footer, under the tagline. Mode and theme stay in the docs sidebar and the library pages. The phone menu still has the language switch.
+- With the Pro zone, the floor behind the footer card is `data-aurora` on the aurora palette again. The card stays solid, and the floor still has no text. This replaces the mesh floor from 2026-11-04.
+- The header logo tile follows `radius-element`. The footer mark and the phone sheet keep the fixed corner from the icon.
+
+## 2026-11-17: docs pages show the sidebar again, with the outline on the right (Joey asked; pending review)
+
+- Docs pages use the same desktop sidebar as before the article layout. Below md it still opens as a sheet.
+- The writing stays on the page. It is not put back in the canvas panel.
+- The text column is centered, and the display title is centered in that column. On this page sits to the right of the column from xl.
+
+## 2026-11-17: docs rail matches the page, title stays left, sidebar drops the mode switch (Joey asked; pending review)
+
+- On docs pages the sidebar uses `color-background-page`, the same fill as the writing. The components library keeps the sunken rail on the canvas.
+- The display title lines up with the text column. It is not centered.
+- The sidebar footer on every page drops the light and dark switch. Customize theme still has it. The phone menu keeps its own switch.
+
+## 2026-11-17: the Pro zone syncs the menu corner and the footer floor (Joey asked; pending review)
+
+- `apps/docs/site-kit/chrome.ts` holds the menu shell radius and the footer floor. The site kit already syncs into the Pro zone, so Pro reads this file instead of keeping a second copy.
+- The floor is `aurora`. The menu corner is `radius-element` plus the capsule padding, capped at `radius-page`.

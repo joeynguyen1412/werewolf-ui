@@ -7,7 +7,7 @@ import { PRO_EFFECTS_CSS, PRO_EFFECTS_JS, PRO_MOTION_JS } from "@/lib/site-zone"
 type EffectsModule = { trackSpotlight?: (element: HTMLElement) => (() => void) | void }
 type MotionModule = { enhanceHome?: (root: ParentNode) => (() => void) | void }
 
-// The layout loads the stylesheet on every page (the site footer uses the mesh); the homepage adds the spotlight
+// The layout loads the stylesheet on every page (the site footer uses the aurora); the homepage adds the spotlight
 // and, with `motion`, the Pro motion module, which moves the elements marked data-pro-motion. Motion is a Pro
 // privilege: without the zone those elements stay still and keep their free CSS reveal.
 export function ProEffects({

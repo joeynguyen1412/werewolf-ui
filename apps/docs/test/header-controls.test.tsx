@@ -100,6 +100,23 @@ describe("SiteHeader markup", () => {
     for (const href of ["/docs/introduction", "/docs/installation", "/components", "/components#group-forms"])
       expect(out).toContain(`href="${href}"`)
     expect(out).not.toContain('href="/features"')
+    const marks = [...out.matchAll(/<svg[^>]*data-slot="logo-mark"[^>]*>/g)].map((m) => m[0])
+    expect(marks).toHaveLength(2)
+    for (const mark of marks) {
+      expect(mark).toContain("overflow-hidden")
+      expect(mark).toContain("rounded-element")
+    }
+    expect(out.match(/rx="0"/g)).toHaveLength(2)
+    expect(out).not.toContain('rx="22"')
+  })
+
+  test("the menu shell caps its corner at radius-page, so the pill preset does not turn the Docs or Pro panel into a stadium", () => {
+    const out = header()
+    const shell = out.match(/<div data-slot="mega-nav-shell"[^>]*>/)?.[0] ?? ""
+    expect(shell).toContain(
+      "rounded-[min(calc(var(--radius-element)+var(--spacing-xs)+var(--border-width)),var(--radius-page))]",
+    )
+    expect(shell).not.toContain("rounded-full")
   })
 
   test("search and Get started follow, with no GitHub link; mode, theme and language are not in the header row", () => {

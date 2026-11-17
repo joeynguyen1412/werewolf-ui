@@ -52,8 +52,8 @@ export function ComponentPageSkeleton() {
 /** A written docs page: title and intro, then sections of a heading and paragraphs. */
 export function DocPageSkeleton() {
   return (
-    <div data-skeleton="doc" className="mx-auto flex max-w-6xl gap-2xl px-md py-2xl md:px-xl">
-      <div className="flex min-w-0 max-w-[720px] flex-1 flex-col gap-2xl">
+    <div data-skeleton="doc" className="mx-auto w-full xl:grid xl:grid-cols-[minmax(0,1fr)_calc(14rem+var(--spacing-lg))] xl:items-start">
+      <div className="mx-auto flex w-full min-w-0 max-w-[720px] flex-col gap-2xl px-md py-2xl md:px-xl">
         <div className="flex flex-col gap-md">
           <Skeleton className="w-56 text-heading-1" />
           <Skeleton lines={2} className="text-body" />
