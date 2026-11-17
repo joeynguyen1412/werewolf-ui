@@ -304,6 +304,8 @@ const PART_VARIANT: Record<string, string> = {
   typingText: "",
   // Carousel: the glass pill that holds the slide dots.
   pill: "",
+  // BottomNav: the count Badge on the icon.
+  badge: "",
   // List: one row (it owns data-selected and data-disabled), and the marks and text in it.
   listItem: "",
   leading: "",

@@ -13,9 +13,17 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -29,7 +37,11 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -134,4 +146,46 @@ fun Modifier.werewolfPulse(durationMs: Int): Modifier {
         label = "werewolfPulseAlpha",
     )
     return this.graphicsLayer { this.alpha = alpha }
+}
+
+// Android draws the solid surface until backdrop blur passes its device spike; the token fill is kept in the signature for that switch.
+@Suppress("UNUSED_PARAMETER")
+@Composable
+fun Modifier.werewolfGlass(shape: Shape, fill: Color): Modifier {
+    val theme = LocalWerewolf.current
+    return this.background(theme.colorBackgroundSurface, shape)
+}
+
+fun werewolfRequireBarItems(count: Int) {
+    require(count in 3..5) { "A bottom bar holds 3 to 5 destinations." }
+}
+
+@Composable
+fun Modifier.werewolfBarInsets(): Modifier {
+    val theme = LocalWerewolf.current
+    return this
+        .windowInsetsPadding(WindowInsets.navigationBars)
+        .padding(horizontal = theme.spacingMd)
+}
+
+@Composable
+fun Modifier.werewolfBarWidth(): Modifier {
+    val theme = LocalWerewolf.current
+    return this.widthIn(max = theme.sizePanelSm).fillMaxWidth()
+}
+
+@Composable
+fun Modifier.werewolfIconFrame(): Modifier {
+    val theme = LocalWerewolf.current
+    return this.size(theme.sizeIconLg)
+}
+
+@Composable
+fun Modifier.werewolfReportBottomInset(margin: Dp): Modifier {
+    val report = LocalWerewolfBottomInsetReporter.current
+    val density = LocalDensity.current
+    DisposableEffect(Unit) {
+        onDispose { report(0.dp) }
+    }
+    return this.onSizeChanged { size -> report(with(density) { size.height.toDp() } + margin) }
 }

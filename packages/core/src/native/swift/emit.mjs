@@ -86,6 +86,7 @@ function unsupported(message) {
 export function emitSwift(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitSwift needs a version string.');
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
+  if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
   if (itemsOf(ir)) return emitItems(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
@@ -104,6 +105,255 @@ export function emitSwift(ir, { version } = {}) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
   return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function emitBar(source, version) {
+  const { select, group, item } = splitSelect(source);
+  const groupModel = buildModel(group);
+  const itemModel = buildModel(item);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitBarContext(writer, groupModel);
+  emitBarGroup(writer, groupModel, select);
+  emitBarRendering(writer, groupModel, select);
+  emitBarItem(writer, itemModel, select);
+  emitBarItemRendering(writer, itemModel, select);
+  emitBarItemStyle(writer, itemModel, select);
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('applyingShadows')) emitHelpers(writer, text);
+  return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
+}
+
+function emitBarContext(writer, model) {
+  const name = `${model.typeName}Selection`;
+  writer.block(`fileprivate struct ${name} {`, () => {
+    writer.line('let value: String?');
+    writer.line('let select: (String) -> Void');
+    writer.line('let showLabels: Bool');
+    writer.line('let countLabel: (String, Int) -> String');
+  });
+  writer.blank();
+  writer.block(`private struct ${model.typeName}Key: EnvironmentKey {`, () => {
+    writer.line(`static let defaultValue = ${name}(value: nil, select: { _ in }, showLabels: true, countLabel: { label, _ in label })`);
+  });
+  writer.blank();
+  writer.block('private extension EnvironmentValues {', () => {
+    writer.block(`var ${selectEnvironment(model)}: ${name} {`, () => {
+      writer.line(`get { self[${model.typeName}Key.self] }`);
+      writer.line(`set { self[${model.typeName}Key.self] = newValue }`);
+    });
+  });
+  writer.blank();
+}
+
+function emitBarGroup(writer, model, select) {
+  const slot = model.slots[0] ?? 'children';
+  const generic = `${pascal(slot)}Content`;
+  const count = '(String, Int) -> String';
+  writer.block(`public struct ${model.typeName}<${generic}: View>: View {`, () => {
+    writer.line('private let label: String');
+    writer.line(`private let ${select.prop}: String?`);
+    writer.line(`private let ${select.event}: (String) -> Void`);
+    writer.line('private let showLabels: Bool');
+    writer.line(`private let countLabel: ${count}`);
+    writer.line(`private let ${slot}: ${generic}`);
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('label: String = "Main",');
+      writer.line(`${select.prop}: String?,`);
+      writer.line(`${select.event}: @escaping (String) -> Void,`);
+      writer.line('showLabels: Bool = true,');
+      writer.line(`countLabel: @escaping ${count} = { label, count in "\\(label), \\(count) new" },`);
+      writer.line(`@ViewBuilder ${slot}: () -> ${generic}`);
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.label = label');
+      writer.line(`self.${select.prop} = ${select.prop}`);
+      writer.line(`self.${select.event} = ${select.event}`);
+      writer.line('self.showLabels = showLabels');
+      writer.line('self.countLabel = countLabel');
+      writer.line(`self.${slot} = ${slot}()`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`${model.typeName}Rendering(label: label, ${select.prop}: ${select.prop}, ${slot}: ${slot})`);
+      writer.indent(() => {
+        writer.line(`.environment(\\.${selectEnvironment(model)}, ${model.typeName}Selection(value: ${select.prop}, select: ${select.event}, showLabels: showLabels, countLabel: countLabel))`);
+      });
+    });
+  });
+  writer.blank();
+}
+
+function emitBarRendering(writer, model, select) {
+  const slot = model.slots[0] ?? 'children';
+  const generic = `${pascal(slot)}Content`;
+  writer.block(`private struct ${model.typeName}Rendering<${generic}: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('private let motion = WerewolfMotion()');
+    writer.blank();
+    writer.line('let label: String');
+    writer.line(`let ${select.prop}: String?`);
+    writer.line(`let ${slot}: ${generic}`);
+    writer.blank();
+    writer.block('var body: some View {', () => {
+      writer.block(`HStack(alignment: .center, spacing: listGap ?? 0) {`, () => writer.line(slot));
+      writer.line('.applying(listPadding) { $0.padding($1) }');
+      writer.line(`.werewolfSelectionIndicator(selected: ${select.prop}, fill: indicatorBackgroundColor ?? .clear, in: indicatorShape, animation: indicatorAnimation)`);
+      writer.line('.werewolfRequireBarItems()');
+      writer.line('.werewolfGlass(in: listShape, fill: listBackgroundColor ?? .clear)');
+      writer.line('.applying(listBoxShadow) { $0.applyingShadows($1) }');
+      writer.line('.werewolfBarWidth()');
+      writer.line('.accessibilityElement(children: .contain)');
+      writer.line('.accessibilityLabel(label)');
+      writer.line('.werewolfMeasuredBottomInset(margin: listMarginBottom ?? 0)');
+      writer.line('.applying(listMarginBottom) { $0.padding(.bottom, $1) }');
+    });
+    writer.blank();
+    writer.block('private var indicatorAnimation: Animation? {', () => {
+      writer.line('indicatorTransitionTimingFunction.flatMap { easing in indicatorTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }');
+    });
+    emitGroups(writer, model);
+    emitShapes(writer, model);
+  });
+  writer.blank();
+}
+
+function emitBarItem(writer, model, select) {
+  const environment = selectEnvironment(model);
+  const key = select.itemProp;
+  writer.block(`public struct ${model.typeName}: View {`, () => {
+    writer.line(`@Environment(\\.${environment}) private var navigation`);
+    writer.line('@State private var isHovered = false');
+    writer.line('@FocusState private var isFocused: Bool');
+    writer.line(`private let ${key}: String`);
+    writer.line('private let icon: AnyView');
+    writer.line('private let activeIcon: AnyView');
+    writer.line('private let label: String');
+    writer.line('private let count: Int');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`${key}: String,`);
+      writer.line('icon: AnyView,');
+      writer.line('activeIcon: AnyView,');
+      writer.line('label: String,');
+      writer.line('count: Int = 0');
+    }, ') {');
+    writer.indent(() => {
+      writer.line(`self.${key} = ${key}`);
+      writer.line('self.icon = icon');
+      writer.line('self.activeIcon = activeIcon');
+      writer.line('self.label = label');
+      writer.line('self.count = count');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.line(`private var selected: Bool { navigation.value == ${key} }`);
+    writer.blank();
+    writer.block('private var accessibleName: String {', () => {
+      writer.line('count > 0 ? navigation.countLabel(label, count) : label');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block(`Button(action: { navigation.select(${key}) }) {`, () => writer.line('EmptyView()'));
+      writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${key}: ${key}, selected: selected, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, showLabels: navigation.showLabels))`);
+      writer.line('.onHover { isHovered = $0 }');
+      writer.line('.focused($isFocused)');
+      writer.line('.werewolfHitArea()');
+      writer.line('.accessibilityLabel(accessibleName)');
+      writer.line('.accessibilityAddTraits(selected ? .isSelected : [])');
+    });
+  });
+  writer.blank();
+}
+
+function emitBarItemRendering(writer, model, select) {
+  const key = select.itemProp;
+  writer.block(`private struct ${model.typeName}Rendering: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.layoutDirection) private var layoutDirection');
+    writer.line('private let motion = WerewolfMotion()');
+    writer.blank();
+    writer.line(`let ${key}: String`);
+    writer.line('let selected: Bool');
+    writer.line('let isPressed: Bool');
+    writer.line('let isHovered: Bool');
+    writer.line('let isFocused: Bool');
+    writer.line('let icon: AnyView');
+    writer.line('let activeIcon: AnyView');
+    writer.line('let label: String');
+    writer.line('let count: Int');
+    writer.line('let showLabels: Bool');
+    writer.blank();
+    writer.block('var body: some View {', () => {
+      writer.block('VStack(alignment: .center, spacing: itemGap ?? 0) {', () => {
+        writer.block('ZStack(alignment: .topTrailing) {', () => {
+          writer.line('(selected ? activeIcon : icon)');
+          writer.indent(() => {
+            writer.line('.applying(iconColor) { $0.foregroundStyle($1) }');
+            writer.line('.werewolfIconFrame()');
+            writer.line('.accessibilityHidden(true)');
+          });
+          writer.block('if count > 0 {', () => {
+            writer.line('Text(String(count))');
+            writer.indent(() => {
+              writer.line('.applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }');
+              writer.line('.applying(badgeColor) { $0.foregroundStyle($1) }');
+              writer.line('.applying(badgePaddingInline) { $0.padding(.horizontal, $1) }');
+              writer.line('.background(badgeShape.fill(badgeBackgroundColor ?? .clear))');
+              writer.line('.offset(x: layoutDirection == .rightToLeft ? -t.spacingXs : t.spacingXs, y: -t.spacingXs)');
+              writer.line('.accessibilityHidden(true)');
+            });
+          });
+        });
+        writer.block('if showLabels {', () => {
+          writer.line('Text(label)');
+          writer.indent(() => {
+            writer.line('.lineLimit(1)');
+            writer.line('.applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }');
+            writer.line('.applying(labelColor) { $0.foregroundStyle($1) }');
+            writer.line('.accessibilityHidden(true)');
+          });
+        });
+      });
+      writer.line('.applying(itemPaddingInline) { $0.padding(.horizontal, $1) }');
+      writer.line('.applying(itemPaddingBlock) { $0.padding(.vertical, $1) }');
+      writer.line('.frame(maxWidth: .infinity)');
+      writer.line('.applying(itemMinHeight) { $0.frame(minHeight: $1) }');
+      writer.line('.werewolfOverlay(itemOverlay ?? .clear, in: itemShape, active: itemOverlay != nil)');
+      writer.line('.werewolfPressScale(itemScale != nil)');
+      writer.line('.werewolfFocusRing(itemOutlineColor != nil, in: itemShape)');
+      writer.line('.animation(itemTransitionTimingFunction.flatMap { easing in itemTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)');
+      writer.line(`.werewolfIndicatorBounds(${key})`);
+    });
+    writer.blank();
+    writer.block('private var stateKey: [Bool] {', () => writer.line('[isPressed, isHovered, isFocused, selected]'));
+    emitGroups(writer, model);
+    emitShapes(writer, model);
+  });
+  writer.blank();
+}
+
+function emitBarItemStyle(writer, model, select) {
+  const key = select.itemProp;
+  writer.block(`private struct ${model.typeName}ButtonStyle: ButtonStyle {`, () => {
+    writer.line(`let ${key}: String`);
+    writer.line('let selected: Bool');
+    writer.line('let isHovered: Bool');
+    writer.line('let isFocused: Bool');
+    writer.line('let icon: AnyView');
+    writer.line('let activeIcon: AnyView');
+    writer.line('let label: String');
+    writer.line('let count: Int');
+    writer.line('let showLabels: Bool');
+    writer.blank();
+    writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
+      writer.line(`${model.typeName}Rendering(${key}: ${key}, selected: selected, isPressed: configuration.isPressed, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, showLabels: showLabels)`);
+    });
+  });
 }
 
 function emitSelect(source, version) {

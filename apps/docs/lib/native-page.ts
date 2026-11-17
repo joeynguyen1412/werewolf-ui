@@ -6,7 +6,7 @@ import type { ComponentSpec, PropSpec } from "@/lib/spec"
 export type DocsPlatform = "web" | "ios" | "android"
 export type NativePlatform = "ios" | "android"
 
-const DEFERRED_KEYS = new Set(["props", "components", "parts", "keyboard"])
+const DEFERRED_KEYS = new Set(["props", "components", "parts", "keyboard", "effects"])
 
 export function nativePlatforms(spec: ComponentSpec): NativePlatform[] {
   const status = spec.native?.status
@@ -218,6 +218,7 @@ export function platformDifferences(spec: ComponentSpec, platform: NativePlatfor
     ...Object.entries(spec.native?.deferred ?? {}).flatMap(([name, values]) => (DEFERRED_KEYS.has(name) ? [] : values.map((v) => `${name}: ${v}`))),
     ...(spec.native?.deferred?.keyboard ?? []).map((keys) => `keyboard: ${keys}`),
     ...(spec.native?.deferred?.components ?? []),
+    ...(spec.native?.deferred?.effects ?? []).filter((entry) => entry.startsWith(`${platform}:`)).map((entry) => entry.slice(platform.length + 1)),
   ]
   return { nativeOnly, webOnly, deferred }
 }

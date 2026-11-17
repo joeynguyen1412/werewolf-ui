@@ -50,9 +50,9 @@ private struct GalleryPage: View {
             CounterGallery()
             MetadataGallery()
             ButtonGroupGallery()
+            BottomNavGallery()
             ListGallery()
             SheetGallery()
-
             ToastGallery()
         }
         .padding(theme.spacingLg)
@@ -723,6 +723,20 @@ private struct ButtonGroupGallery: View {
         }
     }
 }
+
+// werewolf:gallery=bottom-nav
+private struct BottomNavGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var destination: String? = "home"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("BottomNav")
+            WerewolfBottomNav(label: "Main", selectedValue: destination, onSelect: { destination = $0 }) {
+                WerewolfBottomNavItem(destination: "home", icon: AnyView(Image(systemName: "house")), activeIcon: AnyView(Image(systemName: "house.fill")), label: "Home")
+                WerewolfBottomNavItem(destination: "search", icon: AnyView(Image(systemName: "magnifyingglass")), activeIcon: AnyView(Image(systemName: "magnifyingglass")), label: "Search")
+                WerewolfBottomNavItem(destination: "inbox", icon: AnyView(Image(systemName: "envelope")), activeIcon: AnyView(Image(systemName: "envelope.fill")), label: "Inbox", count: 3)
+            }
 
 // werewolf:gallery=list
 private struct ListGallery: View {

@@ -32,6 +32,8 @@ import dev.werewolfui.WerewolfBadge
 import dev.werewolfui.WerewolfBadgeSize
 import dev.werewolfui.WerewolfBadgeVariant
 import dev.werewolfui.WerewolfButton
+import dev.werewolfui.WerewolfBottomNav
+import dev.werewolfui.WerewolfBottomNavItem
 import dev.werewolfui.WerewolfButtonGroup
 import dev.werewolfui.WerewolfButtonGroupOrientation
 import dev.werewolfui.WerewolfButtonSize
@@ -142,9 +144,9 @@ private fun GalleryPage(title: String) {
         CounterGallery()
         MetadataGallery()
         ButtonGroupGallery()
+        BottomNavGallery()
         ListGallery()
         SheetGallery()
-
         ToastGallery()
     }
 }
@@ -733,6 +735,19 @@ private fun ButtonGroupGallery() {
         }
     }
 }
+
+// werewolf:gallery=bottom-nav
+@Composable
+private fun BottomNavGallery() {
+    val theme = LocalWerewolf.current
+    var destination by remember { mutableStateOf<String?>("home") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("BottomNav")
+        WerewolfBottomNav(selectedValue = destination, onSelect = { destination = it }, label = "Main") {
+            WerewolfBottomNavItem(destination = "home", icon = { WerewolfText("H") }, activeIcon = { WerewolfText("H") }, label = "Home")
+            WerewolfBottomNavItem(destination = "search", icon = { WerewolfText("S") }, activeIcon = { WerewolfText("S") }, label = "Search")
+            WerewolfBottomNavItem(destination = "inbox", icon = { WerewolfText("I") }, activeIcon = { WerewolfText("I") }, label = "Inbox", count = 3)
+        }
 
 // werewolf:gallery=list
 @Composable

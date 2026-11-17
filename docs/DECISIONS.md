@@ -2417,6 +2417,15 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Open for Joey (recommendations in the addendum): the look of the tiles, long lists, "item x of y" on iOS, a selection helper, equal-height rows, wide trailing content at the largest text size, full swipe.
 - Not verified: nothing here was compiled or run on a device.
 
+## 2026-11-16: native BottomNav generated (pending review)
+
+- `WerewolfBottomNav` and `WerewolfBottomNavItem` for SwiftUI and Compose: the capsule, destinations with `activeIcon`, a danger `count` badge (`color-danger`, `color-text-on-danger`, `radius-full`), `showLabels`, `label`, `countLabel`, one sliding selection indicator over `duration-medium` (a jump under reduce motion) and the `werewolfBottomInset` report (capsule height plus the `spacing-sm` gap, measured). Navigation is `selectedValue` plus `onSelect`, controlled only. The destination id is the native-only item prop `destination`. Accessibility: a named container, one button per destination, selected trait (`.isSelected`; `Role.Tab` with `selected = true`).
+- Joey, 2026-11-16: the Android backdrop blur spike has not run on a device, so **Android ships the solid token fill (`color-background-surface`, the web fallback) for now** and switches to glass in a later PR once the spike passes. iOS ships glass (system blur under the token fill, token edge, `shadow-med`) with the solid fill under Reduce Transparency. Android glass is listed in `native.deferred.effects` as `android:glass`. This change does not use or remove the spike flag.
+- Vocabulary (small, data only): `behavior.select` gains `itemProp` (the option's id prop when it differs from the group's) and `indicator` (the part drawn as one sliding mark); structure nodes gain `glass` and `reportInset`; a function prop may declare `returns: "string"`; `native.deferred.bindings` may name `part.property` (used for the item's selected fill, replaced by the indicator, as on the web); `native.deferred.effects` lists `platform:name`. Safe-area tokens (`spacing-safe-*`) are skipped natively because the host adds the safe area.
+- Items hold at least 3 and at most 5 destinations: `precondition` on iOS, `require` on Android.
+- Deferred: `href`, `asChild`, `onClick`, router `value`, `active`.
+- Not verified: nothing was compiled or run on a device (no iOS or Android toolchain here); the manual gate in the addendum still applies.
+
 ## 2026-11-16: native List, Joey answered the seven questions (pending review)
 
 - Joey took every recommendation in [docs/specs/2026-11-16-native-list-design.md](specs/2026-11-16-native-list-design.md): (1) swipe actions are solid tiles, `colorAccent` for `default` and `colorDanger` for `danger`, with their `...On...` text and icon tokens; (2) long lists: plain stack, page long data, a lazy form only when a Pro screen needs it, as its own addendum; (3) "item x of y" on iOS is accepted for v1; (4) no selection helper, per-row `selected` and `onSelectedChange`; (5) no equal-height rows, heights follow content; (6) wide trailing content at the largest text size is deferred; (7) no full swipe to commit in v1.

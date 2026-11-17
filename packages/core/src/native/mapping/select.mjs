@@ -1,7 +1,7 @@
 export function selectOf(ir) {
   const select = ir.behavior?.select;
   if (!select) return null;
-  return { prop: select.prop, fallback: select.default ?? null, event: select.event, item: select.item, clearable: select.clearable === true };
+  return { prop: select.prop, itemProp: select.itemProp ?? select.prop, fallback: select.default ?? null, event: select.event, item: select.item, indicator: select.indicator ?? null, clearable: select.clearable === true };
 }
 
 function treeParts(root, found = new Set(), isRoot = true) {
@@ -84,7 +84,7 @@ export function splitSelect(ir) {
   const itemNames = treeNames(itemTree);
   const groupNames = treeNames(ir.structure.root);
   const itemOnly = ['iconOnly', 'accessibilityLabel'].filter(name => ir.props?.[name] && !groupNamesHas(ir, name));
-  const itemProps = new Set([select.prop, 'disabled', ...itemNames, ...itemOnly]);
+  const itemProps = new Set([select.itemProp, 'disabled', ...itemNames, ...itemOnly]);
   const groupProps = new Set([select.prop, select.event, ...(select.fallback ? [select.fallback] : []), 'disabled', ...groupNames]);
   const pick = (names) => Object.fromEntries(Object.entries(ir.props ?? {}).filter(([name]) => names.has(name)));
   const slotsOf = (names) => Object.fromEntries(Object.entries(ir.slots ?? {}).filter(([name]) => names.has(name)));

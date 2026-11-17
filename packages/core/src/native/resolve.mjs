@@ -9,6 +9,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
   const types = tokenTypes(tokens.alias);
   const skipped = [];
   const seenSkips = new Set();
+  const hidden = new Set((spec.native?.deferred?.bindings ?? []).filter(name => name.includes('.')));
   const deferredStates = new Set(spec.native?.deferred?.states ?? []);
   const listed = (spec.states?.length ? spec.states : ['default']).filter(state => !deferredStates.has(state));
   const states = listed.length ? listed : ['default'];
@@ -18,22 +19,22 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
   for (const selection of product(axes)) {
     for (const state of states) {
       const bindings = [];
-      collect(spec.tokens?.base, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
+      collect(spec.tokens?.base, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
       for (const prop of Object.keys(spec.tokens?.variants ?? {}).sort()) {
         const value = selection[prop] ?? defaultValue(spec, prop);
         if (spec.tokens.variants[prop][value]) {
-          collect(spec.tokens.variants[prop][value], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
+          collect(spec.tokens.variants[prop][value], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
         }
       }
       for (const compound of spec.tokens?.compoundVariants ?? []) {
         const matches = Object.entries(compound.when).every(([prop, value]) => (selection[prop] ?? defaultValue(spec, prop)) === value);
-        if (matches) collect(compound.bindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
+        if (matches) collect(compound.bindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
       }
-      if (spec.tokens?.states?.[state]) collect(spec.tokens.states[state], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
+      if (spec.tokens?.states?.[state]) collect(spec.tokens.states[state], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
       for (const prop of Object.keys(spec.tokens?.variantStates ?? {}).sort()) {
         const value = selection[prop] ?? defaultValue(spec, prop);
         const forState = spec.tokens.variantStates[prop][value]?.[state];
-        if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types);
+        if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
       }
       const combination = {};
       for (const name of Object.keys(selection).sort()) combination[name] = selection[name];
@@ -199,14 +200,17 @@ function partsFrom(structure) {
   return parts;
 }
 
-function collect(bindings, selection, into, skipped, seenSkips, bindingProperties, defaults, darkNumbers, lightNumbers, types) {
+const SAFE_AREA_TOKEN = /^spacing-safe-(top|bottom|left|right)$/;
+
+function collect(bindings, selection, into, skipped, seenSkips, bindingProperties, defaults, darkNumbers, lightNumbers, types, hidden) {
   for (const [part, properties] of Object.entries(bindings ?? {})) {
     for (const [property, raw] of Object.entries(properties ?? {})) {
       const definition = bindingProperties[property];
       if (!definition) throw new Error(`Unknown binding property ${property}.`);
       const expr = raw && typeof raw === 'object' ? raw.expr : undefined;
       const token = typeof raw === 'string' ? raw : undefined;
-      if (definition.native === 'skip' || definition.native === 'deferred') {
+      const safeArea = token !== undefined && SAFE_AREA_TOKEN.test(token);
+      if (definition.native === 'skip' || definition.native === 'deferred' || safeArea || hidden.has(`${part}.${property}`)) {
         const entry = { part, property, role: definition.role, ...(expr ? { expr } : { token }) };
         const key = JSON.stringify(entry);
         if (!seenSkips.has(key)) {
