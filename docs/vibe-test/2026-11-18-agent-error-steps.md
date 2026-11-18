@@ -57,3 +57,7 @@ These are in the sources but cannot be given one step without the run files:
 - Judge "no" answers per case (for example `button-loading` at 78 in `skill-routed` against 100 in `skill-full`). The reports give a percentage per case, not the failed question, so a step cannot be named.
 - Lint and render: the agent in the harness had no lint or `check_page` tool, lint hits were 0 for every variant, and render findings were not run. Not running lint is a harness gap here, not an agent error.
 - `skill-router` scoring 55: that variant cannot open files by design, so it is not counted as the agent skipping a file.
+
+## Later the same day
+
+After this report was written, [#434](https://github.com/joeynguyen1412/werewolf-ui/pull/434) landed on `main` (`7b9d4c8`). That change made the same 12 intents find the right component group in 12 of 12, up from 3 of 12 in the table above. The counts and per-intent rows in this report stay the measurements from before that merge. They are not rewritten.
