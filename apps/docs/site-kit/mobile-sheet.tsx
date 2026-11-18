@@ -27,7 +27,7 @@ export function MobileSheetContent({
   bodyClassName,
   children,
   ...props
-}: Omit<SheetContentProps, "side" | "size" | "showCloseButton" | "title"> & {
+}: Omit<SheetContentProps, "side" | "size" | "showCloseButton" | "swipeToDismiss" | "handleLabel" | "title"> & {
   title: React.ReactNode
   /** Shown before the title, such as the logo. */
   titleStart?: React.ReactNode
@@ -86,6 +86,8 @@ export function MobileSheetContent({
       side="bottom"
       size="lg"
       showCloseButton={false}
+      // This sheet draws its own handle and drag in the header, next to its close button.
+      swipeToDismiss={false}
       className={cn(
         "max-h-[calc(100dvh-var(--spacing-3xl))] gap-0 overflow-hidden p-0 ease-standard",
         className
