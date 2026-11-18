@@ -2611,7 +2611,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `packages/mcp/test/search-intents.test.mjs` locks the 12 intents: each finds its group on the first page with a component first, and Table is first for "data table" and "invoice list". Result on this branch: 12 of 12.
 - `DEPENDENCY_CEILING` is unchanged; no dependency was added.
 
-## 2026-11-18: agent error steps report (Joey asked; pending review)
+## 2026-11-18: agent error steps report (Joey asked; merged in #435)
 
 - Prompt 1 of `docs/plans/2026-11-18-agent-prompts.md` (added in #433). This PR adds the report only, at `docs/vibe-test/2026-11-18-agent-error-steps.md`. No skill, MCP or component change.
 - The report assigns each recorded agent UI miss to one step. On `main` at the time of writing (before #434), search missed the right component group on 9 of 12 fixed intents, tied with skill-file misses from the 2026-11-07 `skill-routed` runs, which predate the route rows added in #317.
