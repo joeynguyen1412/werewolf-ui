@@ -1,4 +1,4 @@
-# Prompt cho team Grok bot
+# Prompt cho nhóm bot
 
 Bốn prompt cho việc agent của Werewolf. Làm prompt 1 trước. Prompt 2 chờ bảng lỗi của prompt 1. Prompt 3 làm ở repo Pro, song song với prompt 1 được. Prompt 4 chỉ chạy khi đã có finding lặp lại.
 
