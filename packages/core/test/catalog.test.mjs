@@ -88,6 +88,17 @@ test('docs URLs use the packaged site origin and only known component pages', as
   }
 });
 
+test('search matches any query word, ranks by matched words and puts components before rules on a tie', async () => {
+  const core = await createCore({ dataUrl });
+  const names = query => core.search({ query, limit: 50 }).items.map(item => item.name);
+  assert.equal(names('delete confirm')[0], 'alert-dialog', 'no single item needs every word');
+  assert.equal(names('the data table of invoices')[0], 'table', 'stop words are ignored and a word may start a longer one');
+  assert.ok(names('skeletons').includes('skeleton'), 'a plural also finds its singular');
+  const ranked = core.search({ query: 'command palette', limit: 50 }).items;
+  assert.ok(ranked.findIndex(item => item.kind === 'rule') > ranked.findIndex(item => item.kind === 'component'));
+  assert.doesNotThrow(() => core.search({ query: 'of the' }), 'a query of only stop words still runs on those words');
+});
+
 test('list, search and get report the same dependency counts as the install closure', async () => {
   const core = await createCore({ dataUrl });
   const listed = [];
@@ -137,13 +148,13 @@ test('remote index entries follow the bundled components in list and search, and
   assert.deepEqual(core.listComponents({ status: 'draft', limit: 50, remote }).items.filter(item => item.namespace), []);
 
   const byIntent = core.search({ query: 'invite people', remote });
-  assert.deepEqual(byIntent.items.map(item => item.name), ['@acme/team-members']);
+  assert.equal(byIntent.items[0].name, '@acme/team-members', 'the entry matching every word comes first');
   assert.deepEqual(byIntent.items[0], { kind: 'screen', name: '@acme/team-members', namespace: '@acme', title: 'Team members',
     description: remote[0].summary, item: 'settings', access: 'key', source: remote[0].source, score: 1 });
   assert.equal(core.search({ query: 'glow', remote }).items.find(item => item.name === '@acme/glow').score, 3);
   assert.deepEqual(core.search({ query: 'soft pool', kind: 'effect', remote }).items.map(item => item.name), ['@acme/glow']);
   assert.deepEqual(core.search({ query: 'dashboard', kind: 'motion', remote }).items.map(item => item.name), ['@acme/count-up']);
-  assert.deepEqual(core.search({ query: 'invite people', kind: 'component', remote }).items, []);
+  assert.ok(core.search({ query: 'invite people', kind: 'component', remote }).items.every(item => item.kind === 'component' && !item.namespace));
   assert.throws(() => core.search({ query: 'x', kind: 'page' }), { code: 'WW_ARGUMENT' });
 
   // A cursor goes stale when the remote set changes between pages.

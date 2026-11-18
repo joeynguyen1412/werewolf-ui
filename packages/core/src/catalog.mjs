@@ -1,6 +1,7 @@
 import { WerewolfError } from './errors.mjs';
 import { dependencyCounts } from './dependency-count.mjs';
 import { REMOTE_KINDS, remoteFingerprint, remoteListRecord, remoteSearchRecords } from './registry-index.mjs';
+import { compareRanked, relevance, searchTerms } from './search-score.mjs';
 
 function page(records, { cursor, limit = 10, ...filters }, dataVersion) {
   if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
@@ -51,7 +52,6 @@ function skillDocuments(files) {
   return Object.entries(files).map(([name, description]) => ({ kind: 'rule', name, title: name, description }));
 }
 
-const compare = (left, right) => left < right ? -1 : left > right ? 1 : 0;
 const SEARCH_KINDS = ['all', 'component', 'token', 'rule', ...REMOTE_KINDS];
 // Remote entries (cleaned by registry-index.mjs) join a page only when there are some, so results without them
 // and their cursors stay exactly as before.
@@ -63,11 +63,16 @@ export function createCatalog(manifest) {
   const components = manifest.items.filter(item => item.type === 'registry:ui')
     .map(item => ({ ...item, dependencyCount: counts.get(item.name) }));
   const componentByName = new Map(components.map(item => [item.name, item]));
+  const lower = parts => parts.filter(Boolean).join('\n').toLowerCase();
   const documents = [
-    ...components.map(({ name, title, description, categories }) => ({ kind: 'component', name, title, description, categories })),
-    ...tokenDocuments(manifest.tokens.alias),
-    ...skillDocuments(manifest.skill.files),
-  ].map(document => ({ document, text: JSON.stringify(document).toLowerCase() }));
+    ...components.map(({ name, title, description, categories, usage }) => ({
+      document: { kind: 'component', name, title, description, categories },
+      fields: { name: lower([name, title]), useWhen: lower([...(usage?.when ?? []), ...(categories ?? [])]), text: lower([description]) },
+    })),
+    ...[...tokenDocuments(manifest.tokens.alias), ...skillDocuments(manifest.skill.files)].map(document => ({
+      document, fields: { useWhen: lower([document.name]), text: lower([document.description]) },
+    })),
+  ];
 
   return {
     dataVersion: manifest.dataVersion,
@@ -136,16 +141,20 @@ export function createCatalog(manifest) {
         throw new WerewolfError('WW_ARGUMENT', 'Search needs a non-empty query of at most 500 characters and a valid kind.', { exitCode: 2 });
       }
       const normalized = query.trim().toLowerCase();
-      const terms = normalized.split(/\s+/);
-      const matches = documents.filter(({ document, text }) =>
-        (kind === 'all' || document.kind === kind) && terms.every(term => text.includes(term)))
-        .map(({ document }) => ({
-          ...document,
-          ...(document.kind === 'component' && { dependencyCount: componentByName.get(document.name).dependencyCount }),
-          score: document.name === normalized ? 3 : document.name.includes(normalized) ? 2 : 1,
+      const terms = searchTerms(normalized);
+      const matches = documents.filter(({ document }) => kind === 'all' || document.kind === kind)
+        .map(({ document, fields }) => ({
+          record: {
+            ...document,
+            ...(document.kind === 'component' && { dependencyCount: componentByName.get(document.name).dependencyCount }),
+            score: document.name === normalized ? 3 : document.name.includes(normalized) ? 2 : 1,
+          },
+          relevance: relevance(terms, fields),
         }))
+        .filter(match => match.relevance > 0)
         .concat(remoteSearchRecords(remote, { normalized, terms, kind }))
-        .sort((a, b) => b.score - a.score || compare(a.kind, b.kind) || compare(a.name, b.name));
+        .sort((a, b) => compareRanked({ ...a.record, relevance: a.relevance }, { ...b.record, relevance: b.relevance }))
+        .map(match => match.record);
       return page(matches, { operation: 'search', query: normalized, kind, ...remoteFilter(remote), cursor, limit }, manifest.dataVersion);
     },
   };

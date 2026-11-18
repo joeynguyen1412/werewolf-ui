@@ -96,7 +96,7 @@
   ],
   "usage": {
     "when": [
-      "Hiện các tin nhắn của một cuộc trò chuyện theo thứ tự, đi theo tin mới khi người đọc đang ở cuối.",
+      "Hiện các tin nhắn của một cuộc trò chuyện hoặc một chuỗi chat theo thứ tự, đi theo tin mới khi người đọc đang ở cuối.",
       "Cho thấy người kia hoặc trợ lý đang viết câu trả lời."
     ],
     "whenNot": [

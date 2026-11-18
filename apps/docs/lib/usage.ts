@@ -11,7 +11,7 @@ export const usage: Record<string, Usage> = {
     whenNot: ["A single current value and its change. Use DataTrend.", "Completion toward a known total. Use Progress.", "Editing individual measurements. Use Table with form controls."],
   },
   "data-trend": {
-    when: ["Show a current metric and its change against another period.", "Show increases, decreases and unchanged values with automatic direction colors."],
+    when: ["Show a current metric and its change against another period.", "Key numbers at the top of a page, such as a dashboard or a billing page, each inside a card.", "Show increases, decreases and unchanged values with automatic direction colors."],
     whenNot: ["Read-only facts without a change comparison. Use Metadata.", "A short categorical status. Use Badge.", "Progress toward a known total. Use Progress."],
   },
   alert: {
@@ -258,7 +258,7 @@ export const usage: Record<string, Usage> = {
   field: {
     when: [
       "Any form control with a label, and a description or an error message to go with it.",
-      "Set required, disabled or invalid once, for the label and the control together.",
+      "Set required, disabled or invalid once, for the label and the control together.", "Settings or a long form, with one Field around each control.",
     ],
     whenNot: [
       "Two or more controls under one name, such as a date split into day, month and year. Give each its own Field.",
@@ -360,7 +360,7 @@ export const usage: Record<string, Usage> = {
   },
   "message-list": {
     when: [
-      "Show the messages of a conversation in order, with new ones followed while the reader is at the end.",
+      "Show the messages of a conversation or a chat thread in order, with new ones followed while the reader is at the end.",
       "Show that the other person or an assistant is writing a reply.",
     ],
     whenNot: [
@@ -647,7 +647,7 @@ export const usage: Record<string, Usage> = {
   },
   sheet: {
     when: [
-      "Work next to the page: the details of a row, filters, a short form.",
+      "Work in a side panel next to the page: the details of a row, filters, a short form, a file upload.",
       "Navigation on a narrow screen, from the start edge, or a few choices on a phone, from the bottom.",
     ],
     whenNot: [
@@ -669,7 +669,7 @@ export const usage: Record<string, Usage> = {
   },
   skeleton: {
     when: [
-      "Hold the place of content whose layout you know while it loads: a list of comments, a card, a profile.",
+      "Hold the place of content whose layout you know during its first load: a card, a list of comments, a profile.",
       "Keep the page from jumping when the content comes in.",
     ],
     whenNot: [
@@ -710,7 +710,7 @@ export const usage: Record<string, Usage> = {
   },
   table: {
     when: [
-      "Rows of data the user compares along columns: members, invoices, deployments.",
+      "A list of records the user compares along columns: members, invoices, deployments.",
       "Numbers that line up down a column, such as amounts or counts.",
       "Rows the user picks and then acts on together, such as removing several members, with TableSelection.",
     ],

@@ -1,4 +1,5 @@
 import { WerewolfError } from './errors.mjs';
+import { relevance } from './search-score.mjs';
 
 // A remote registry index (components/registry-index.schema.json) lists screens, effects and motion pieces another
 // registry offers. Its text comes from a site the user may never have visited, so every field is untrusted data:
@@ -136,15 +137,21 @@ export function remoteListRecord({ name, namespace, kind, title, summary, item, 
 }
 
 /**
- * Remote entries for one search: every query word must appear in the name, title, summary or a useWhen line.
- * Scores follow the catalog: 3 for the exact entry name, 2 when the name contains the query, 1 otherwise.
+ * Remote entries for one search, as { record, relevance }: any query word in the name, title, summary or a useWhen line
+ * counts, weighted like the catalog. Scores follow the catalog: 3 for the exact entry name, 2 when the name contains
+ * the query, 1 otherwise.
  */
 export function remoteSearchRecords(entries, { normalized, terms, kind }) {
-  return entries.filter(entry => (kind === 'all' || kind === entry.kind)
-    && terms.every(term => [entry.name, entry.title, entry.summary, ...entry.useWhen].join('\n').toLowerCase().includes(term)))
-    .map(({ name, namespace, kind: entryKind, title, summary, item, access, platforms, source }) => {
+  return entries.filter(entry => kind === 'all' || kind === entry.kind)
+    .map(entry => ({ entry, relevance: relevance(terms, {
+      name: [entry.name, entry.title].join('\n').toLowerCase(),
+      useWhen: entry.useWhen.join('\n').toLowerCase(),
+      text: entry.summary.toLowerCase(),
+    }) }))
+    .filter(match => match.relevance > 0)
+    .map(({ entry: { name, namespace, kind: entryKind, title, summary, item, access, platforms, source }, relevance: value }) => {
       const short = name.slice(namespace.length + 1);
-      return { kind: entryKind, name, namespace, title, description: summary, item, access, ...(platforms && { platforms }), source,
-        score: short === normalized || name === normalized ? 3 : name.includes(normalized) ? 2 : 1 };
+      return { relevance: value, record: { kind: entryKind, name, namespace, title, description: summary, item, access,
+        ...(platforms && { platforms }), source, score: short === normalized || name === normalized ? 3 : name.includes(normalized) ? 2 : 1 } };
     });
 }
