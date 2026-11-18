@@ -26,6 +26,9 @@ const sheetContentCva = cva(
     // Slides in from its edge on open, only when the user allows motion; otherwise it fades in. On close it slides back
     // out to the same edge (duration-medium, ease-exit), or fades out.
     "transition-[translate,opacity] duration-slow ease-enter starting:opacity-0",
+    // Swipe to dismiss (side bottom): the panel follows the finger with no transition, then settles back with
+    // duration-medium and ease-standard. Under reduced motion it jumps back without moving.
+    "data-[swipe=dragging]:transition-none data-[swipe=settling]:duration-medium data-[swipe=settling]:ease-standard motion-reduce:data-[swipe=settling]:transition-none",
   ],
   {
     variants: {
@@ -72,6 +75,38 @@ const sheetContentClassName = sheetContentVariants()
 // The footer sits at the end of the panel, however short the content is.
 const sheetFooterClassName = cn(dialogFooterClassName, "mt-auto")
 
+// The scrim follows the swipe: no transition while the finger moves, so its opacity tracks the offset.
+const sheetOverlayClassName = cn(dialogOverlayClassName, "data-[swipe=dragging]:transition-none")
+
+// The drag handle of a bottom sheet, like the grabber of the iOS system sheet: a centered row, and in it a small
+// rounded bar that is also a button that closes the sheet. The row is where a drag can always start.
+const sheetHandleRowClassName = "flex touch-none select-none justify-center self-stretch"
+
+const sheetHandleClassName = [
+  "relative w-element-xl h-(--spacing-xs) shrink-0 cursor-grab rounded-full bg-(--color-border-strong)",
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  "outline-hidden focus-visible:focus-ring",
+].join(" ")
+
+// The release rule from components/sheet.spec.json (swipeToDismiss), shared with the native runtimes: the sheet
+// closes when the drag passes a quarter of its height or 80px, or the release speed is at least 0.5 px/ms downward.
+const sheetSwipeDismiss = {
+  fraction: 0.25,
+  distance: 80,
+  velocity: 0.5,
+} as const
+
+// A drag in the body must not take over a control that drags or edits on its own: a field, a slider, or anything
+// marked with the data-sheet-swipe-ignore attribute.
+function ownsDrag(target: Element, content: Element) {
+  for (let node: Element | null = target; node && node !== content; node = node.parentElement) {
+    if (node instanceof HTMLElement && (node.isContentEditable || node.dataset.sheetSwipeIgnore !== undefined)) return true
+    if (node instanceof HTMLInputElement || node instanceof HTMLTextAreaElement || node instanceof HTMLSelectElement) return true
+    if (node.getAttribute("role") === "slider") return true
+  }
+  return false
+}
+
 function Sheet({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="sheet" {...props} />
 }
@@ -89,26 +124,169 @@ function SheetClose({ ...props }: React.ComponentProps<typeof DialogPrimitive.Cl
 }
 
 function SheetOverlay({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Overlay>) {
-  return <DialogPrimitive.Overlay data-slot="sheet-overlay" className={cn(dialogOverlayClassName, className)} {...props} />
+  return <DialogPrimitive.Overlay data-slot="sheet-overlay" className={cn(sheetOverlayClassName, className)} {...props} />
 }
 
 type SheetContentProps = React.ComponentProps<typeof DialogPrimitive.Content> &
   VariantProps<typeof sheetContentCva> & {
     /** The corner close button. Hide it only when the footer has a Cancel or Close. */
     showCloseButton?: boolean
+    /** side bottom only: drag the sheet down to close it, with a drag handle at the top, like the iOS system sheet. */
+    swipeToDismiss?: boolean
+    /** side bottom only: the accessible name of the drag handle, which closes the sheet when activated. */
+    handleLabel?: string
   }
 
-function SheetContent({ className, children, side = "right", size = "md", showCloseButton = true, ...props }: SheetContentProps) {
+type Swipe = { pointerId: number; startY: number; lastY: number; lastTime: number; velocity: number; height: number; offset: number }
+
+/** Swipe to dismiss on a bottom sheet: the panel follows the finger down, then closes or settles back. */
+function useSheetSwipe(enabled: boolean) {
+  const contentRef = React.useRef<HTMLDivElement | null>(null)
+  const overlayRef = React.useRef<HTMLDivElement | null>(null)
+  const handleRef = React.useRef<HTMLButtonElement | null>(null)
+  const swipe = React.useRef<Swipe | null>(null)
+
+  const setSwipe = (state: "dragging" | "settling" | null) => {
+    for (const el of [contentRef.current, overlayRef.current]) {
+      if (!el) continue
+      if (state) el.dataset.swipe = state
+      else delete el.dataset.swipe
+    }
+  }
+
+  const move = (offset: number, height: number) => {
+    const content = contentRef.current
+    if (content) content.style.translate = offset > 0 ? `0 ${offset}px` : ""
+    if (overlayRef.current) overlayRef.current.style.opacity = offset > 0 ? String(Math.max(0, 1 - offset / height)) : ""
+  }
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    const content = contentRef.current
+    if (!enabled || !content || event.button !== 0 || !event.isPrimary) return
+    if (content.dataset.swipe === "settling") setSwipe(null)
+    const target = event.target as Element
+    // The handle row and the header always start a drag; the body only when it is scrolled to the top.
+    const onChrome = Boolean(target.closest('[data-slot="sheet-handle-row"], [data-slot="sheet-header"]'))
+    if (!onChrome && (content.scrollTop > 0 || ownsDrag(target, content))) return
+    swipe.current = {
+      pointerId: event.pointerId,
+      startY: event.clientY,
+      lastY: event.clientY,
+      lastTime: event.timeStamp,
+      velocity: 0,
+      height: content.getBoundingClientRect().height,
+      offset: 0,
+    }
+  }
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const s = swipe.current
+    const content = contentRef.current
+    if (!s || !content || event.pointerId !== s.pointerId) return
+    const dy = event.clientY - s.startY
+    // A first move up in the body is a scroll, not a swipe.
+    if (s.offset === 0 && dy < 0 && content.dataset.swipe === undefined) {
+      swipe.current = null
+      return
+    }
+    if (content.dataset.swipe === undefined) {
+      content.setPointerCapture?.(event.pointerId)
+      setSwipe("dragging")
+    }
+    const elapsed = event.timeStamp - s.lastTime
+    if (elapsed > 0) s.velocity = (event.clientY - s.lastY) / elapsed
+    s.lastY = event.clientY
+    s.lastTime = event.timeStamp
+    // Dragging up never grows the sheet: the offset stops at its resting place.
+    s.offset = Math.max(0, dy)
+    move(s.offset, s.height)
+  }
+
+  const onPointerEnd = (event: React.PointerEvent<HTMLDivElement>) => {
+    const s = swipe.current
+    if (!s || event.pointerId !== s.pointerId) return
+    swipe.current = null
+    const content = contentRef.current
+    if (!content || content.dataset.swipe === undefined) return
+    content.releasePointerCapture?.(event.pointerId)
+    const close =
+      event.type === "pointerup" &&
+      (s.offset >= s.height * sheetSwipeDismiss.fraction || s.offset >= sheetSwipeDismiss.distance || s.velocity >= sheetSwipeDismiss.velocity)
+    if (close) {
+      // The exit animation starts from where the finger left the panel. The handle closes the sheet through the
+      // primitive, so onOpenChange(false) runs once and focus goes back to the trigger.
+      setSwipe(null)
+      if (overlayRef.current) overlayRef.current.style.opacity = ""
+      handleRef.current?.click()
+      return
+    }
+    setSwipe("settling")
+    move(0, s.height)
+    const done = () => {
+      if (contentRef.current?.dataset.swipe === "settling") setSwipe(null)
+    }
+    // Without a transition (reduced motion) transitionend never fires; the next drag clears the state instead.
+    content.addEventListener("transitionend", done, { once: true })
+  }
+
+  return { contentRef, overlayRef, handleRef, onPointerDown, onPointerMove, onPointerEnd }
+}
+
+function composeHandlers<E>(theirs: ((event: E) => void) | undefined, ours: (event: E) => void) {
+  return (event: E) => {
+    theirs?.(event)
+    if (!(event as { defaultPrevented?: boolean }).defaultPrevented) ours(event)
+  }
+}
+
+function SheetContent({
+  className,
+  children,
+  side = "right",
+  size = "md",
+  showCloseButton = true,
+  swipeToDismiss = true,
+  handleLabel = "Close",
+  ref,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPointerCancel,
+  ...props
+}: SheetContentProps) {
+  // Only a bottom sheet has a handle and a swipe, like the iOS system sheet; other sides ignore both props.
+  const swipeable = side === "bottom" && swipeToDismiss
+  const swipe = useSheetSwipe(swipeable)
+  const setRefs = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      swipe.contentRef.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) (ref as React.RefObject<HTMLDivElement | null>).current = node
+    },
+    [ref, swipe.contentRef]
+  )
   return (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay ref={swipe.overlayRef} />
       <DialogPrimitive.Content
         data-slot="sheet-content"
         data-side={side}
         data-size={size}
+        ref={setRefs}
         className={cn(sheetContentVariants({ side, size }), className)}
+        onPointerDown={composeHandlers(onPointerDown, swipe.onPointerDown)}
+        onPointerMove={composeHandlers(onPointerMove, swipe.onPointerMove)}
+        onPointerUp={composeHandlers(onPointerUp, swipe.onPointerEnd)}
+        onPointerCancel={composeHandlers(onPointerCancel, swipe.onPointerEnd)}
         {...props}
       >
+        {swipeable && (
+          <div data-slot="sheet-handle-row" className={sheetHandleRowClassName}>
+            {/* Out of the tab order so opening the sheet does not focus it; Escape and the close button are the
+                keyboard path. Screen readers and pointers still reach it by its name. */}
+            <DialogPrimitive.Close ref={swipe.handleRef} data-slot="sheet-handle" tabIndex={-1} aria-label={handleLabel} className={sheetHandleClassName} />
+          </div>
+        )}
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="sheet-close-button" className={dialogCloseClassName}>
@@ -153,5 +331,9 @@ export {
   sheetContentClassName,
   sheetContentVariants,
   sheetFooterClassName,
+  sheetHandleClassName,
+  sheetHandleRowClassName,
+  sheetOverlayClassName,
+  sheetSwipeDismiss,
   type SheetContentProps,
 }

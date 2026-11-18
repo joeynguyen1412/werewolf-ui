@@ -337,6 +337,8 @@ export function utilityFor(property: string, token: string): string {
     case "background-color": {
       const material = token.match(/^color-background-(material-(?:thin|thick|refract))$/)
       if (material) return material[1]
+      // Border colors live in the border-color theme namespace, so a fill in one reads the variable (the Sheet handle).
+      if (/^color-border(-|$)/.test(token)) return `bg-(--${token})`
       return `bg-${strip(token, "color-")}`
     }
     // ScrollArea: the native scrollbar thumb color on a transparent track.

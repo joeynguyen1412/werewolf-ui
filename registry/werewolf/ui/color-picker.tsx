@@ -368,6 +368,8 @@ function ColorPickerArea({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="color-picker-area"
+      // Dragging here moves the thumb; a bottom Sheet around it must not take the drag as a swipe.
+      data-sheet-swipe-ignore=""
       className={cn(colorPickerAreaClassName, className)}
       style={{ background: areaBackground(hsv.h) }}
       {...drag}
@@ -418,6 +420,8 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="color-picker-hue"
+      // Dragging here moves the thumb; a bottom Sheet around it must not take the drag as a swipe.
+      data-sheet-swipe-ignore=""
       className={cn(colorPickerHueClassName, className)}
       style={{ background: hueBackground }}
       {...drag}

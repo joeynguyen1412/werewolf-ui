@@ -28,6 +28,9 @@ import {
   SheetTrigger,
   sheetContentVariants,
   sheetFooterClassName,
+  sheetHandleClassName,
+  sheetOverlayClassName,
+  sheetSwipeDismiss,
 } from "@/registry/werewolf/ui/sheet"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -83,6 +86,31 @@ describe("Sheet markup", () => {
   test("the footer sits at the end of the panel", () => {
     expect(sheetFooterClassName.split(" ")).toContain("mt-auto")
   })
+
+  test("the drag handle is a small rounded bar with a hit area of at least size-target-min", () => {
+    expect(sheetHandleClassName.split(" ")).toEqual(
+      expect.arrayContaining(["w-element-xl", "h-(--spacing-xs)", "rounded-full", "bg-(--color-border-strong)", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"])
+    )
+  })
+
+  test("the swipe follows the finger, then settles back with duration-medium and ease-standard; under reduced motion it jumps", () => {
+    const classes = classesOf("bottom", "md")
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "data-[swipe=dragging]:transition-none",
+        "data-[swipe=settling]:duration-medium",
+        "data-[swipe=settling]:ease-standard",
+        "motion-reduce:data-[swipe=settling]:transition-none",
+      ])
+    )
+    expect(sheetOverlayClassName.split(" ")).toContain("data-[swipe=dragging]:transition-none")
+  })
+
+  test("the release rule equals the numbers in the spec's swipeToDismiss text", () => {
+    const text = sheetSpec.props.swipeToDismiss.description as string
+    expect(text).toContain(`${sheetSwipeDismiss.fraction * 100} percent of the sheet height or ${sheetSwipeDismiss.distance}px`)
+    expect(text).toContain(`at least ${sheetSwipeDismiss.velocity} px/ms downward`)
+  })
 })
 
 describe("Sheet in the browser", () => {
@@ -102,11 +130,11 @@ describe("Sheet in the browser", () => {
 
   const content = () => document.querySelector('[data-slot="sheet-content"]') as HTMLElement | null
 
-  function Example({ side }: { side?: Side }) {
+  function Example({ side, swipeToDismiss, onOpenChange }: { side?: Side; swipeToDismiss?: boolean; onOpenChange?: (open: boolean) => void }) {
     return (
-      <Sheet>
+      <Sheet onOpenChange={onOpenChange}>
         <SheetTrigger id="trigger">Edit project</SheetTrigger>
-        <SheetContent side={side}>
+        <SheetContent side={side} swipeToDismiss={swipeToDismiss} handleLabel="Đóng">
           <SheetHeader>
             <SheetTitle>Edit project</SheetTitle>
             <SheetDescription>Changes are visible to everyone on your team.</SheetDescription>
@@ -143,6 +171,107 @@ describe("Sheet in the browser", () => {
     expect(content()).toBeNull()
     expect(document.activeElement).toBe(trigger)
   })
+
+  const handle = () => document.querySelector('[data-slot="sheet-handle"]') as HTMLButtonElement | null
+
+  async function openBottom(props: { swipeToDismiss?: boolean; onOpenChange?: (open: boolean) => void } = {}) {
+    await act(async () => root.render(<Example side="bottom" {...props} />))
+    const trigger = document.getElementById("trigger") as HTMLButtonElement
+    await act(async () => trigger.focus())
+    await act(async () => trigger.click())
+    const panel = content()!
+    panel.getBoundingClientRect = () => ({ height: 400, width: 360, top: 0, left: 0, right: 360, bottom: 400, x: 0, y: 0, toJSON: () => ({}) })
+    return { trigger, panel }
+  }
+
+  // jsdom has no PointerEvent, so the pointer fields are set on a MouseEvent.
+  const pointer = (el: Element, type: string, clientY: number, timeStamp: number) =>
+    act(async () => {
+      const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientY, button: 0 })
+      Object.defineProperties(event, { pointerId: { value: 1 }, isPrimary: { value: true }, timeStamp: { value: timeStamp } })
+      el.dispatchEvent(event)
+    })
+
+  test("a bottom sheet has a drag handle named by handleLabel, out of the tab order, and opening does not focus it", async () => {
+    await openBottom()
+    const bar = handle()!
+    expect(bar.tagName).toBe("BUTTON")
+    expect(bar.getAttribute("aria-label")).toBe("Đóng")
+    expect(bar.tabIndex).toBe(-1)
+    expect(document.activeElement).not.toBe(bar)
+    expect(content()!.firstElementChild?.getAttribute("data-slot")).toBe("sheet-handle-row")
+  })
+
+  test("no handle on the other sides or with swipeToDismiss={false}", async () => {
+    await act(async () => root.render(<Example side="right" />))
+    await act(async () => (document.getElementById("trigger") as HTMLButtonElement).click())
+    expect(handle()).toBeNull()
+    await act(async () => root.render(<></>))
+    await openBottom({ swipeToDismiss: false })
+    expect(handle()).toBeNull()
+  })
+
+  test("activating the handle closes the sheet and returns focus to the trigger", async () => {
+    const { trigger } = await openBottom()
+    await act(async () => handle()!.click())
+    await tick()
+    expect(content()).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test("a swipe down past 80px closes it once, and focus returns to the trigger", async () => {
+    const changes: boolean[] = []
+    const { trigger, panel } = await openBottom({ onOpenChange: (open) => changes.push(open) })
+    changes.length = 0
+    const header = panel.querySelector('[data-slot="sheet-header"]')!
+    await pointer(header, "pointerdown", 100, 0)
+    await pointer(header, "pointermove", 140, 400)
+    expect(panel.getAttribute("data-swipe")).toBe("dragging")
+    expect(panel.style.translate).toBe("0 40px")
+    expect(document.querySelector<HTMLElement>('[data-slot="sheet-overlay"]')!.style.opacity).toBe("0.9")
+    await pointer(header, "pointermove", 190, 800)
+    await pointer(header, "pointerup", 190, 800)
+    await tick()
+    expect(changes).toEqual([false])
+    expect(content()).toBeNull()
+    expect(document.activeElement).toBe(trigger)
+  })
+
+  test("a fast flick closes it even when it is short", async () => {
+    const { panel } = await openBottom()
+    const row = panel.querySelector('[data-slot="sheet-handle-row"]')!
+    await pointer(row, "pointerdown", 100, 0)
+    await pointer(row, "pointermove", 110, 100)
+    await pointer(row, "pointermove", 130, 120)
+    await pointer(row, "pointerup", 130, 120)
+    await tick()
+    expect(content()).toBeNull()
+  })
+
+  test("a short, slow drag settles back and leaves it open; dragging up never grows it", async () => {
+    const { panel } = await openBottom()
+    const header = panel.querySelector('[data-slot="sheet-header"]')!
+    await pointer(header, "pointerdown", 100, 0)
+    await pointer(header, "pointermove", 130, 1000)
+    await pointer(header, "pointermove", 60, 2000)
+    expect(panel.style.translate).toBe("")
+    await pointer(header, "pointermove", 130, 3000)
+    await pointer(header, "pointerup", 130, 4000)
+    expect(content()).not.toBeNull()
+    expect(panel.getAttribute("data-swipe")).toBe("settling")
+    expect(panel.style.translate).toBe("")
+  })
+
+  test("the body starts a swipe only when it is scrolled to the top", async () => {
+    const { panel } = await openBottom()
+    const footer = panel.querySelector('[data-slot="sheet-footer"]')!
+    panel.scrollTop = 20
+    await pointer(footer, "pointerdown", 100, 0)
+    await pointer(footer, "pointermove", 200, 100)
+    expect(panel.hasAttribute("data-swipe")).toBe(false)
+    await pointer(footer, "pointerup", 200, 100)
+    expect(content()).not.toBeNull()
+  })
 })
 
 describe("Sheet matches components/sheet.spec.json", () => {
@@ -157,9 +286,9 @@ describe("Sheet matches components/sheet.spec.json", () => {
       close: new Set(dialogCloseClassName.split(" ")),
       icon: new Set(dialogCloseClassName.split(" ")),
       hitArea: new Set(dialogCloseClassName.split(" ")),
+      handle: new Set(sheetHandleClassName.split(" ")),
     }
     const missing = bindingsFor(sheetSpec, { side, size })
-      .filter((b) => b.part !== "handle" && b.part !== "handleRow")
       .filter((b) => !byPart[b.part]?.has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])
