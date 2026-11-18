@@ -2611,7 +2611,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `packages/mcp/test/search-intents.test.mjs` locks the 12 intents: each finds its group on the first page with a component first, and Table is first for "data table" and "invoice list". Result on this branch: 12 of 12.
 - `DEPENDENCY_CEILING` is unchanged; no dependency was added.
 
-## 2026-11-18: screen intent cases for the design skill eval (Joey asked; pending review)
+## 2026-11-18: screen intent cases for the design skill eval (Joey asked; merged in #436)
 
 - Prompt 2 of `docs/plans/2026-11-18-agent-prompts.md` (added in #433). Adds six cases to `skills/werewolf-design/evals/cases.json`. The original 12 cases are unchanged. No skill, harness or registry change.
 - New cases, from the screen-shaped requests in the prompt 1 report: `empty-chart`, `delete-confirm`, `chat-thread`, `onboarding-checklist`, `file-upload-side-panel`, `card-first-load`. The set is now 18 cases (the loader allows 10 to 20).
