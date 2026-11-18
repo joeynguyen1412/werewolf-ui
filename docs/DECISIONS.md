@@ -2110,7 +2110,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Proposed: a boolean `underline` on a structure node of kind `text`. SwiftUI applies `.underline()` and Compose adds `textDecoration = TextDecoration.Underline` to the text style it provides. The attribute sits next to `accessibilityHidden`, which is also a fixed flag on a node. It adds no behavior key and no binding role.
 - The native Link draft will leave `href`, `target`, `rel`, `external` and `asChild` deferred and take a native-only `onPress`, so the app decides how to open a destination. The external icon waits for an icon kind.
 
-## 2026-11-13: native Link generated (pending review)
+## 2026-11-13: native Link generated (merged in #383)
 
 - `underline` on text nodes is approved. The label is underlined in both variants and keeps the hover color change and the focus ring.
 - Native Link is a pressable row: label, then an optional trailing `icon` slot in the link icon color. `onPress` is native only (`action` in SwiftUI, `onClick` in Compose); the app decides how to open a destination. `href`, `target`, `rel`, `external` and `asChild` are deferred.
@@ -2122,7 +2122,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Proposed: a boolean `multiline` on a `field` node, with the visible line count taken from the spec's existing number prop `rows` (default 3). SwiftUI draws `TextField(axis: .vertical)` with `lineLimit(Int(rows), reservesSpace: true)` and the placeholder at the top leading corner. Compose draws `BasicTextField` with `singleLine = false` and `minLines` and `maxLines` set to `rows`. A multiline field has no secure or keyboard variants, so those parts are not emitted. The text scrolls after `rows` lines, like the web textarea.
 - The native Textarea draft will add native-only `value`, `onValueChange` and `placeholder` props like Input, defer `resize`, `maxLength`, `showCount` and `countLabel`, and keep the web chrome (raised fill, strong border, container radius, focus ring) on the root.
 
-## 2026-11-13: native Textarea generated (pending review)
+## 2026-11-13: native Textarea generated (merged in #385)
 
 - `multiline` on field nodes is approved. Native Textarea is a vertical group around the multiline field, with Input's native-only `value`, `onValueChange` and `placeholder`. `resize`, `maxLength`, `showCount` and `countLabel` are deferred, so the count part is not drawn.
 - Generic emitter changes: Compose declares a number prop as a `Float` parameter with its spec default; the SwiftUI rendering struct receives `rows` when a multiline field is present; the output lints allow a declared number default.
@@ -2133,7 +2133,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - When the PR is merged, the agent deletes that worktree and its local branch in the same step. Closed PRs with no further work are cleaned the same way.
 - Branch names stay `<type>/<topic>` (`feat`, `fix`, `docs`, `chore`, then kebab-case words for the change). Tool prefixes and random names (`claude/relaxed-dirac-h4h3ng`, session ids, hashes) are renamed with `git branch -m` before the first commit. Restates 2026-11-02. Rule in AGENTS.md, Workflow steps 2, 3 and 7.
 
-## 2026-11-14: mega menu header and article docs pages (Joey asked; pending review)
+## 2026-11-14: mega menu header and article docs pages (Joey asked; merged in #388)
 
 - From md the site header is one floating glass capsule (`material-thick`): logo, Docs, Components, Pro, then search, account and Get started. Docs and Components open a mega menu: the capsule itself grows into the panel (width and height, `duration-medium`, `ease-enter`), the panel content fades and settles in, and switching sections resizes the same glass. Hover opens it with a short delay, click and keyboard toggle it, Escape closes and returns focus. Below md the row and the menu sheet stay as before.
 - The capsule sits outside `site-header-content`: that element carries the view transition name and is a backdrop root, so glass inside it could not blur the page.
@@ -2147,7 +2147,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Partly on needs no new vocabulary: `checked` and `indeterminate` are already state names, so the generator gives native `checked: Bool` and `indeterminate: Bool = false` next to the Switch toggle forms. The native Checkbox draft will keep web `checked` (a three-value enum) and web `defaultChecked` text as they are, report `mixed` through the platform's tri-state semantics, and treat a press on a partly on box as turning it on, as on web. `name`, `value` and `requiredText` are deferred.
 - Not generated until you answer: Checkbox. This commit adds only the kind, the glyph, the runtime `minus` and tests (`native-icon.test.mjs`).
 
-## 2026-11-14: native Checkbox generated (pending review)
+## 2026-11-14: native Checkbox generated (merged in #390)
 
 - The `icon` structure kind with the closed glyphs `check` and `minus` is approved (Joey, 2026-11-14). Checkbox draws its mark with it, in the on-accent icon color at `size-icon-md`, and the glyph is replaceable through `WerewolfIcons`.
 - Native Checkbox is a button with the toggle trait. Its accessibility value is "checked", "unchecked" or "mixed" (SwiftUI) and `Role.Checkbox` with `triStateToggleable` (Compose). Controlled (`checked` and `onCheckedChange`, or `isOn` in SwiftUI) and uncontrolled (`defaultChecked`) forms follow Switch.
@@ -2156,7 +2156,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - `name`, `value` and `requiredText` are deferred. Native status is `stable` for both platforms, as for Link and Textarea after the beta.2 status change (the `native.list` test requires it).
 - Not verified here: the SwiftUI and Compose output was not compiled (no iOS SDK or Android SDK on the machine that generated it). The native gate and the Swift usage test cover it where the toolchains exist.
 
-## 2026-11-14: References docs page names what the repo builds on (requested by the repository owner; pending review)
+## 2026-11-14: References docs page names what the repo builds on (requested by the repository owner; merged in #391)
 
 - New docs page `/docs/references` (Reference group, last), data in `apps/docs/lib/docs/references.ts`, English and Vietnamese, with `.md` and `llms.txt` entries like every other page.
 - It lists, with a repository link and a license for each: the four projects the design follows most closely (the registry model, the class helper, the headless primitives and the icon set), the standards and ideas behind tokens and contrast, the libraries and tools the repo imports, both typefaces, the architecture parts, and the hosted services.
@@ -2164,19 +2164,19 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Rows are factual only: a project is listed when the repo imports it, copies data from it or follows its schema or specification. Licenses and repository URLs come from each package's published metadata (checked 2026-11-14). The page lists no prices and no dates.
 - Open: Joey to confirm the four named sources and that the exemption is acceptable.
 
-## 2026-11-14: References page adds the behaviors source (requested by the repository owner; pending review)
+## 2026-11-14: References page adds the behaviors source (requested by the repository owner; merged in #391)
 
 - The References page now has five rows in its first table, not four: the owner named a project whose idea is reusable behaviors (roving focus, typeahead, selection, resizing) and an agent-readable page. It is listed with its repository, its site and what Werewolf writes itself. Werewolf has no dependency on it; the shared keyboard behaviors from #389 are our own code.
 - The page also gains an architecture row for the shared behaviors module and its keyboard test helpers.
 - The earlier line in this log that says the page names four sources is out of date; the table in the page is the current list.
 - Open: the license of that project was not read (its repository could not be opened from the session's network), so its license cell says "See repository". Joey to fill it in before this ships.
-- Note: the registry model row (`components.json` and `registry.json` schemas) was added by the agent because both files point at that schema; Joey to keep or drop it.
+- Note: the registry model row (`components.json` and `registry.json` schemas) was added by the agent because both files point at that schema; Joey kept it on 2026-11-18.
 
-## 2026-11-14: behaviors source license read (pending review)
+## 2026-11-14: behaviors source license read (merged in #391)
 
 - The license of the behaviors source named on the References page is Apache-2.0, read from the `LICENSE` file and the `package.json` of each of its packages in a shallow clone at commit `220c1a0`. The page now says so, which closes the open item in the entry above. Werewolf copies none of its code, so no notice is carried here.
 
-## 2026-11-14: References page intro and footer (requested by the repository owner; pending review)
+## 2026-11-14: References page intro and footer (requested by the repository owner; merged in #393)
 
 - The intro now says the page lists everything the repository references, learns from or takes inspiration from, that each project has its own license and authors, that every repository is linked, and that Werewolf does not copy their design. It replaces the earlier intro that said only what is imported, copied as data or followed.
 - The closing note that told readers to fix a row in `references.ts` is removed from the page.
@@ -2193,7 +2193,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Not generated: arrow-key movement (`a11y.keyboard` rows are not generated, the platform moves focus), `variant` `card` (the tile ring needs a decision of its own), and the form props `name` and `required` (listed in `native.deferred`).
 - The RadioGroup draft and its goldens wait for your answer.
 
-## 2026-11-14: native RadioGroup generated (pending review)
+## 2026-11-14: native RadioGroup generated (merged in #394)
 
 - `select` and `structure.item` are approved (Joey, 2026-11-14), with the deferrals proposed in the entry above. One spec generates two public types in one file: `WerewolfRadioGroup` and `WerewolfRadioGroupItem` (SwiftUI and Compose). The generator splits the IR into a group and an option, emits each through the existing machinery and merges the output.
 - Group: controlled (`value` and `onValueChange`) and uncontrolled (`defaultValue`) forms, `orientation`, the options as trailing content, and `disabled` through the environment (SwiftUI) or `enabled` (Compose). SwiftUI hands the picked value and the pick action to the options through an environment value and keeps them together with `.accessibilityElement(children: .contain)`. Compose uses a composition local and `Modifier.selectableGroup()`.
@@ -2202,7 +2202,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Small generic changes: a shape node with a `color` binding and no `background-color` fills with that color (the dot of the picked option takes the on-accent icon color, as on web); the SwiftUI and Compose emitters take `column-gap` as the gap of a horizontal box; a nullable gap is guarded with `?: 0.dp` on Compose.
 - Status is `stable` for both platforms, as for Checkbox. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it). The Swift usage test and `native-gate` cover it where the toolchains exist.
 
-## 2026-11-14: rail menus for Components and Pro (Joey asked; pending review)
+## 2026-11-14: rail menus for Components and Pro (Joey asked; merged in #392)
 
 - Components and Pro open a panel in two columns. The first column holds the big folders (the eight component groups; the Pro kinds Screens, Blocks and Effects) in `text-lg`, with no counts. Hovering or focusing a folder shows its items in the second column, in up to three columns of ten lines (the folder's group names count as lines); past 30 lines the folder's "All" link takes over. Every pane stays in the markup, `hidden` while it is not shown. Up and Down move between folders, Right enters the list. Docs keeps its four-column grid.
 - The panel keeps one height for every folder (`min-h-72`) so the capsule does not jump while the pointer moves down the first column.
@@ -2222,7 +2222,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Not generated: `showValue` text placement is as on web only for the bar (end of the label row); a ring shows it in the middle and a half ring along the bottom. Sizes `sm` and `md` set the 80 and 112 pt diameter through expressions over token sizes.
 - The Progress draft and its goldens wait for your answer.
 
-## 2026-11-14: native Progress generated (pending review)
+## 2026-11-14: native Progress generated (merged in #395)
 
 - `progress`, the `meter` kind and `percent` on text nodes are approved (Joey, 2026-11-14). One spec generates `WerewolfProgress` for SwiftUI and Compose: a bar, a ring (`circle`) and a half ring (`semicircle`), `size` `sm` and `md`, `label`, `max` and `showValue`.
 - `value` is optional (`Double?` in SwiftUI, `Float?` in Compose): no value is an unknown amount. The fraction is clamped to 0 to 1; a `max` of 0 or less reads as unknown. The accessibility value is the percentage (SwiftUI `accessibilityValue` on a combined element, Compose `Modifier.progressSemantics`, and the plain indeterminate form with no value). The visible percentage is tabular and hidden from assistive tech.
@@ -2232,13 +2232,13 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - `apps/docs/test/progress.test.tsx` maps the `track` part to the bar track classes for the ring variants too, because the ring track color is now bound in the spec (`background-color: color-background-gray`; the web ring draws the same token as an inline variable).
 - Status is `stable` for both platforms, as for Checkbox and RadioGroup. Not verified: the generated SwiftUI and Compose code, and the runtime meter, were not compiled (no iOS or Android toolchain on the machine that generated it).
 
-## 2026-11-14: native label alignment and Progress ring centered (Joey asked; pending review)
+## 2026-11-14: native label alignment and Progress ring centered (Joey asked; merged in #399)
 
 - Switch and Checkbox: the box that holds the label and description now has `align: start`, so a description sits under the start of the label instead of being centered under it (SwiftUI `VStack(alignment: .leading)`, Compose `horizontalAlignment = Alignment.Start`). RadioGroup already had it.
 - Progress: the wrapper aligns at the center, so a ring or half ring sits centered under its label as on web; the bar and the label row still span the width. On Compose a nested row with a spacer child now fills the width, so the percentage reaches the end of the label row (before, the spacer collapsed and the percentage sat next to the label). The Label root row is not changed.
 - Native status stays `stable` for every native component (the `native.list` test requires it); no status was changed.
 - Still open from the Progress entry: a bar with `showValue` and no `label` does not draw the percentage on native.
-## 2026-11-14: native Avatar generated (pending review)
+## 2026-11-14: native Avatar generated (merged in #398)
 
 - No new kind, behavior key or binding role. One spec generates `WerewolfAvatar` for SwiftUI and Compose: `variant` (soft or solid) with `color` (nine hues, the soft pair or the solid with its `color-text-on-<hue>`), `size` (xs to xl, as expressions over spacing tokens: 20, 24, 32, 40 and 48), and `shape` (circle or square). The corner radius moved from the base binding to a `shape` variant (`radius-full` or `radius-element`), so each shape binds its own class on web.
 - The fallback is the trailing content (`fallback`, the initials as a view). Native-only `icon` (soft variant, sized by the avatar) and `image` (a view the app supplies, drawn over the fallback) are node props. The overlay root clips to the shape.
@@ -2251,13 +2251,13 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - `WW_TRANSITION` reports `transition-colors`, `transition-all`, and a transition property list of `all`, `colors` or `outline-color`. Those include `outline-color`, so the focus ring fades in. `transition-control` and a list that names only the properties that should move stay valid. No automatic fix: a link that only changes its text color lists `color`, and `transition-control` also paints the overlay.
 - `WW_Z_INDEX` reports a numeric or arbitrary z-index (`z-50`, `z-[60]`, `z-(--layer)`, `z-index: 40`, `calc(var(--z-index-sticky) + 1)`). Stacking stays on `z-sticky`, `z-overlay`, `z-popover`, `z-toast` and `z-tooltip` (`z-base` too, the zero step). `after:-z-1` stays allowed: the Tabs indicator sits under its label, and that class ships in the component. A bare `-z-1` or `-z-10` does not. A value that is only `var(--z-index-*)` stays valid, including the `z-(--z-index-toast)` shorthand. A misspelled z-index token is `WW_TOKEN_UNKNOWN`.
 
-## 2026-11-14: native Toggle generated (pending review)
+## 2026-11-14: native Toggle generated (merged in #400)
 
 - No new kind, behavior key or binding role. `WerewolfToggle` for SwiftUI and Compose reuses the `toggle` behavior with the web names: `pressed` and `onPressedChange` (controlled), `defaultPressed` (uncontrolled), and `isOn` in SwiftUI. `variant` (default or outline), `size` (sm to xl), `disabled` through the environment or `enabled`, and `iconOnly`. Native-only node props `label` (text or an icon) and `icon`, and a native-only string `accessibilityLabel` for an icon-only toggle (not enforced by the type, unlike Button's).
 - Generic emitter changes: the toggle template takes the name of the uncontrolled default from the behavior (`defaultPressed`) instead of a fixed `defaultChecked`. The look of the on state is read from the `checked` state, or from `selected` when the behavior's prop is named differently (Toggle's states are `selected`): the on look is derived from the pressed value and is not a public parameter. On Compose a prop named `pressed` moves the interaction state local to `pressedNow`, and a toggle component keeps `iconOnly` and `accessibilityLabel` as optional parameters.
 - Status is `stable` for both platforms. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it).
 
-## 2026-11-14: native Tabs generated (pending review)
+## 2026-11-14: native Tabs generated (merged in #401)
 
 - Scope approved by Joey (2026-11-14): the tab bar only, through `select`. One spec generates `WerewolfTabs` (the list, with `value` and `onValueChange` or `defaultValue`, `variant` and `size`) and `WerewolfTabsTrigger` (one tab: `value`, `icon`, `label`, `disabled`) for SwiftUI and Compose. A `content` region sits under the list (the panel is a view the app picks by value, so there is no `TabsContent`), listed in `native.deferred.components`.
 - The selected mark is static: a 2pt accent bar at the bottom (underline) or a raised segment behind the tab (segmented), drawn by the existing `mark` bindings. Deferred: the sliding indicator (`native.deferred.parts` lists `indicator`; it also lists `content`, whose focus ring and fade are web panel behavior), `pending`, `pendingLabel`, `orientation` (vertical), `activationMode` (manual), `fullWidth` and `iconOnly`.
@@ -2287,7 +2287,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Why not `multiple` now: it needs a second selection prop (a set of strings) and an event whose parameter is a list, which means a new parameter type and a second select mode. That is a larger vocabulary change, better decided after the single form is in use.
 - The ToggleGroup draft and its goldens wait for your answer.
 
-## 2026-11-15: native ToggleGroup generated, single selection only (Joey approved the direction; pending review)
+## 2026-11-15: native ToggleGroup generated, single selection only (Joey approved the direction; merged in #403)
 
 - `clearable` on `select` and the single-only scope are approved (Joey, 2026-11-15). One spec generates `WerewolfToggleGroup` (`value` and `onValueChange` or `defaultValue`, `orientation`, `variant`, `size`) and `WerewolfToggleGroupItem` (`value`, `label`, `icon`, `iconOnly`, `accessibilityLabel`, `disabled` or `enabled`) for SwiftUI and Compose. The items inherit `variant` and `size` from the group, as Tabs triggers do, and the on look is the toggle's selected state. Pressing the picked item clears the value: the callback gets an empty string, as on web, and an uncontrolled group forgets it.
 - Deferred, and listed as Deferred on iOS and Android in the Platform support table of the component page: `type` `multiple`, `dir`, `loop`, and the keyboard rows (ArrowLeft and ArrowRight, ArrowUp and ArrowDown, Home and End). `native.deferred.keyboard` lists the keys rows that are not generated, each one must match a `keys` entry of `a11y.keyboard`, and the support table and the "Different on" list show them as `keyboard`. The native `type` prop is deferred as a whole: the native group always acts as `single`.
@@ -2295,13 +2295,13 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Fixed in the same change: a node-prop component whose structure puts `icon` before `label` (Toggle, ToggleGroup) could not take a label alone in SwiftUI, because the generic forms came from the structure order. The forms now put `label` first, so `label: Text("Bold")` compiles. The Toggle golden and its `icon` plus `label` example changed with it (label comes before icon in the call). Nothing else changed.
 - Status is `stable` for both platforms. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it).
 
-## 2026-11-15: native Field generated (pending review)
+## 2026-11-15: native Field generated (merged in #404)
 
 - No new kind, behavior key or binding role. `WerewolfField` for SwiftUI and Compose is a vertical group: the label slot, the control slot, then an optional `description` (extra-small secondary text) and an optional `error` (extra-small danger text), with `spacing-xs` between them. The label and the control are closures (`label` then `control` in SwiftUI, `label =` and a trailing control in Compose), so a field holds any native label and control: `WerewolfLabel` and `WerewolfInput` from this catalog, or the platform's own.
 - Deferred, listed in the Platform support table: `orientation` `horizontal` (the label beside the control in the first third needs a proportional layout, which has no vocabulary yet), and the props that wire the web control to the field: `id`, `name`, `required`, `disabled` and `invalid`. Natively the app sets them where they act: `required` on the `WerewolfLabel`, `invalid` on the control, and `.disabled(true)` on the field (SwiftUI) or `enabled = false` on the control (Compose).
 - Status is `stable` for both platforms. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it).
 
-## 2026-11-15: Tactile controls (Joey asked; pending review)
+## 2026-11-15: Tactile controls (Joey asked; merged in #407)
 
 - Joey decided three things for the tactile look, from a reference of a slider with a dark recessed rail, a raised bevelled knob with three grip lines and tick marks with labels under the rail. The active indicator (range, selected tick, selected label) uses `color-accent`: no red, no new indicator token. No uppercase and no letter-spaced mono labels: text stays Geist at the existing sizes. The tactile look replaces the default look of the group B components (Slider, Progress bar, Switch, segmented Tabs, Button `secondary`, Toggle `outline`, the ResizablePanels handle); there is no `variant="tactile"` prop. Form field wells, Checkbox, RadioGroup, Counter, NumberInput, SortableList, ScrollArea and Carousel are out of scope for now.
 - New public tokens: `shadow-inset` (a recessed rail, one inset layer: light `inset 0px 1px 2px 0px #00000033`, dark `inset 0px 1px 3px 0px #000000b3`; not an elevation level, never receives the dark edge, no `drop-shadow-*` twin), `color-overlay-highlight-on-raised` and `color-overlay-shade-on-raised` (dark `#ffffff0a` and `#0000001c`, light `#ffffff` and `#00000012`, lightened three times after review because the first values read too glossy; the layer alphas sit at the 0.05 delta-L floor, so the third pass narrowed the gradient to the outer quarter at each end (flat from 25% to 75%) and drew the inner edge lines at 35% alpha; color tokens per mode go from 134 to 136). New utility `bevel-raised` (face gradient plus two inner edges, rides on `--werewolf-gloss` so hover and pressed overlays paint over it). `shadow-inset` is in the `shadow` class group and `bevel-raised` in the `gloss` group of `cn`. The grip (three 1px lines) is a token-free inline `span` in each component that uses it.
@@ -2310,15 +2310,15 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - DatePicker and TimePicker take `size` (`sm`, `md`, `lg`, `xl`) like Input and Select. OtpInput disabled cells use the dashed edge on a transparent fill like every other field. Toggle `outline` is a raised key like Button `secondary` (`bg-background-raised shadow-low`).
 - Decided (Joey, 2026-11-15): Textarea, Composer and RichTextEditor keep `cursor-not-allowed` instead of `pointer-events-none` when disabled. A disabled multi-line field can hold more text than it shows and must still scroll (the 2026-10 decision above, enforced by a test). They share Input's dashed edge, transparent fill and disabled text color; Composer's disabled box now takes `text-text-disabled`.
 - Decided (Joey, 2026-11-15): `field-surface.ts` stays inside the `utils` registry item. The ceiling of 8 npm packages and 9 registry items per component (2026-10-19) only moves down, and a separate item would break it for Color Picker and Command. The cost is one small lib file on every `add`; revisit only if `utils` grows.
-- Switch (Joey, 2026-11-15, pending review): the smallest size `sm` is removed, so the sizes are `md`, `lg` and `xl`, and the default is `lg` (36 by 20 on mouse, 44 by 24 on touch; the track width still reads `size-element-*`). The off track is `color-background-gray` inside a `color-border-strong` edge that steps up to `color-border-control` on hover, the same edge and hover as Checkbox, instead of the `color-gray` solid that read too heavy in light; a checked or disabled track draws no edge. Native Switch follows (no `Sm`, default `Lg`).
+- Switch (Joey, 2026-11-15, merged in #407): the smallest size `sm` is removed, so the sizes are `md`, `lg` and `xl`, and the default is `lg` (36 by 20 on mouse, 44 by 24 on touch; the track width still reads `size-element-*`). The off track is `color-background-gray` inside a `color-border-strong` edge that steps up to `color-border-control` on hover, the same edge and hover as Checkbox, instead of the `color-gray` solid that read too heavy in light; a checked or disabled track draws no edge. Native Switch follows (no `Sm`, default `Lg`).
 
-## 2026-11-15 Pro showcase: screenshots only (Joey decided; pending review)
+## 2026-11-15 Pro showcase: screenshots only (Joey decided; merged in #406)
 
 - The homepage Pro showcase no longer mounts live frames from the Pro zone. Each of the three screen tabs shows its 2x dark screenshot (`apps/docs/components/home/showcase-shots/`) and the picture links to that screen on the Pro site (`/pro/screens/<screen>`, `/pro/vi/screens/<screen>` in Vietnamese), named "Open {screen} in Pro". The live screens stay on the Pro site.
 - Why: each frame was a whole app of about 30 requests, three at once. It painted over the screenshot at once, but its page and reveals stay at opacity 0 until hydration, so people saw a sidebar and a blank panel for 3 seconds on a fast network and over 10 on a slow one. The frames opened in the page's mode while the panel is always dark. Wheel scrolling over a frame scrolled the frame's own content and never reached the page's smooth scrolling.
 - Unchanged: tabs, autoplay, the progress bar, pause on hover, focus and off screen, reduced motion, and the effects board (no frame; it plays with the Pro zone).
 - `npm run capture:pro-shots -w @werewolf-ui/docs` retakes the three screenshots from `PRO_ORIGIN` (default the production site) at the canvas size, at 2x, once the page and its reveals are fully shown.
-## 2026-11-15 Homepage hero: prompt to screen on a canvas (Joey asked; pending review)
+## 2026-11-15 Homepage hero: prompt to screen on a canvas (Joey asked; merged in #405)
 
 - From `lg` the hero has two columns. Left: the H1 (phrase still in the `Selection` box), subhead, the two actions and the "works with" list, left aligned. Right: an agent chat (a prompt that types in word by word, then a short reply) above a small app frame that the six dashboard blocks fill one after another. Below `lg` the text stacks centered, then the chat; phones keep the swipe row of cards, from `md` the frame shows.
 - The scene handoff changed: the blocks' start poses are their places in the hero frame (`hero-frame-slot`, same cells as the setup bento), not a fan. They ride the hero up as the page scrolls and then fly into the bento as before; the fan geometry, the hover lift and `HeroStillFan` are removed. Reduced motion (`still:`) shows the same frame with static copies and no motion.
@@ -2333,18 +2333,18 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Third review (parent session, 2026-11-15): the composer becomes the message without scaling anything. The composer's own box shrinks to the message's box with `clip-path: inset(... round ...)` (the radii are the two boxes' computed corner radii), its fill layer cross-fades to accent, and its text fades while the message's text fades in at its final place; it uses `--ease-standard` over 300ms (the decelerating enter curve finished the morph in the first third). The composer is on screen with its placeholder from the first paint (no opacity of its own); if the script has not started 4 seconds after load, CSS reveals the end state by itself (`hero-seq-show`, `-reveal`, `-hide`). The pinned scene's blocks are held hidden by paused animations that are cancelled with the rest, so their own style never changes at the end and their CSS transition cannot restart (no blink). Both avatars are 32px (`size-8`); the agent's mark no longer grows on touch. The live bubble measures with fractional sizes so it swaps with the final reply exactly (0px box and first-character delta). The typing bubble uses the indicator's `data-variant="plain"`.
 - Late script (parent review, 2026-11-15): if the script starts around or after the 4 second CSS fallback, it goes straight to the end state instead of playing, because removing the fallback animation would hide the finished hero and replay it. "Late" is read from the fallback animation's own elapsed time (so a hero inserted by a later navigation counts from its own start), checked when the script is called (with the 500ms start added) and again right before `running`. The time is one constant (`FALLBACK_MS` in `hero-sequence.ts`) that a test keeps equal to the CSS.
 
-## 2026-11-15: menu folders match the item text size (Joey asked; pending review)
+## 2026-11-15: menu folders match the item text size (Joey asked; merged in #408)
 
 - The first column of the Components and Pro menus was `text-lg` (18px) on a `min-h-element-lg` row (2026-11-14). Joey asked for a smaller size that fits the items beside it. The folders are now `text-sm` (14px) and `min-h-element-md`, the same size as those items and as the folder title in the pane. The 20px icons stay. The Pro preview menu uses the same classes.
 
 
-## 2026-11-15: menu panels keep the safe area (Joey asked; pending review)
+## 2026-11-15: menu panels keep the safe area (Joey asked; merged in #408)
 
 - The Docs, Components and Pro panels are a fixed width (40rem and 52rem) centered on the bar. Below about 880px, and on a short landscape screen, that box crosses the viewport. Joey asked for a safe area on the submenu.
 - A panel's width is at most the viewport minus `spacing-md` and the larger of the left and right safe-area insets, taken on both sides, so a centered panel stays clear of a notch. The panel's own `spacing-xs` padding sits inside that limit. Below the header, the panel stops `spacing-md` above the bottom safe area and the rest scrolls.
 - Wide screens keep 40rem and 52rem. The Pro preview menu uses the same limits.
 
-## 2026-11-15: native vocabulary for Counter: `step` behavior and `plus` glyph (vocabulary only; pending review)
+## 2026-11-15: native vocabulary for Counter: `step` behavior and `plus` glyph (vocabulary only; merged in #409)
 
 - This commit adds vocabulary and no component. Counter is the next native component and needs two things the closed lists do not have. Nothing is generated from them yet; Counter itself follows in a second commit, after Joey decides.
 - New behavior key `step`: a number changed in fixed steps by two buttons. `prop` holds the number, `default` seeds the uncontrolled form, `event` reports a change, `min`, `max` and `step` are number props (a missing `max` means no upper limit), `decrement` and `increment` name the two button parts, and `display` names the text part that writes the number. The checks require number props, an event prop and parts that exist. Why a behavior and not a composition of `toggle` or `select`: neither changes a number, clamps it to a range or disables a button at an end of the range. The other keys were considered and none fits.
@@ -2352,7 +2352,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Planned for the Counter commit, listed in the Platform support table when it lands: typing into the value and its keyboard (`parse on blur`, Enter, Home and End, ArrowUp and ArrowDown), `name`, `readOnly`, `decrementLabel` and `incrementLabel` only if the native side keeps them. The native Counter shows the number as text between the two buttons; an app that needs a typed number uses `WerewolfInput` beside the buttons.
 - Not verified: no iOS or Android toolchain on the machine that generated this.
 
-## 2026-11-15: native Counter generated (pending review)
+## 2026-11-15: native Counter generated (merged in #409)
 
 - Uses the `step` behavior and the `plus` glyph that Joey approved in the vocabulary commit. `WerewolfCounter` for SwiftUI and Compose is a row: a minus button, the number as text, a plus button, in the Input field box (raised fill, strong border, `radius-element`, `shadow-low`).
 - Two forms, like the other value components. Controlled: `value` and `onValueChange` (`Double` in SwiftUI, `Float` in Compose). Uncontrolled: `defaultValue` (seeded inside `min` and `max`) and an optional `onValueChange`. Both take `min` (default 0), `max` (no limit when absent), `step` (default 1), `size`, `invalid`, `readOnly`, `decrementLabel` and `incrementLabel`; `disabled` is `.disabled(true)` in SwiftUI and `enabled = false` in Compose.
@@ -2363,14 +2363,14 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Differences from the web: the number has no fixed width (`w-12` has no token), so the box grows with the digits; the minus and plus tap areas are the element size, square, and the hit-area helper extends them to the minimum target.
 - Status is `stable` for both platforms. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it), and no device, VoiceOver or TalkBack check was made.
 
-## 2026-11-15: native Metadata generated (pending review)
+## 2026-11-15: native Metadata generated (merged in #410)
 
 - No new kind, behavior key or binding role. `WerewolfMetadata` for SwiftUI and Compose is one label and value pair, the web `MetadataItem`: a label (with an optional leading icon) and a value slot, in a row (`horizontal`, the default) or a column (`vertical`). The pair takes `label`, `leadingIcon`, `orientation` and the value as its trailing content (`AnyView` for the label and icon in SwiftUI, content lambdas in Compose, the same way Card takes its title). An app stacks pairs in its own `VStack` or `Column`.
 - Why one pair and not the list: the web list is a two column grid in which every label column is as wide as the longest label (a subgrid). Native has no layout that shares a column width between separate views, and without it the list adds nothing over a stack. The list is listed as not generated (`Metadata (the list)`), and `orientation` is set on each pair instead of on the list. In a horizontal stack of pairs, the labels are not aligned with each other. That needs a shared-width layout vocabulary, which is a decision for later.
 - Generation: the horizontal and vertical trees are two conditional children of one root, so each pair draws one of them; the spec gets a `structure` and a `native` block, and `row-gap` (the list's row spacing) is deferred as a skipped binding. The Compose emitter now puts a required `slot` last as the trailing content when a required node prop (here `label`) would have taken that place, so `value` stays the trailing lambda; no existing component changed.
 - Not done natively: the value does not wrap onto a new line when it holds several components (a wrapping row needs a flow layout), and VoiceOver and TalkBack read the label and the value as two elements, not as one pair.
 - Status is `stable` for both platforms. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it).
-## 2026-11-16: bevel paused, Slider grip lighter (Joey asked; pending review)
+## 2026-11-16: bevel paused, Slider grip lighter (Joey asked; merged in #411)
 
 - Paused for now: the bevel (`bevel-raised`) is off every component. Button `secondary`, Toggle `outline`, ToggleGroup `outline`, segmented Tabs, the Slider knob, the Switch thumb and the ResizablePanels handle are back to their style before the tactile PR (a plain raised fill with `shadow-low`; Toggle outline is the surface again, the ResizablePanels handle is the Tabler grip icon again).
 - Kept: `shadow-inset`, the Slider and Switch sizes, the field surface, the DatePicker and TimePicker `size`. Nothing in the tokens moved.
@@ -2378,7 +2378,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Native: the Toggle and ToggleGroup goldens are back to the ones before the tactile PR, since the raised outline came with the bevel.
 - Slider grip: the line inside the knob is `color-text-tertiary` at rest (it was `color-icon-secondary`, which read almost black on the light knob). It still turns accent on hover, focus and drag. There is no tertiary icon token, so the text token is used for this decorative line.
 
-## 2026-11-16: native ButtonGroup generated (pending review)
+## 2026-11-16: native ButtonGroup generated (merged in #412)
 
 - No new kind, behavior key or binding role. `WerewolfButtonGroup` for SwiftUI and Compose is a row (`horizontal`, the default) or a column (`vertical`) that holds the app's own `WerewolfButton`s as its content, spaced with `spacing-sm`, and `fullWidth` stretches the group to the width of its container. It draws no fill and no shadow.
 - Deferred, listed in the Platform support table: `attached` (the web default: Buttons that share edges, with only the outer corners round and one shadow around the block), and the group `size` and `variant` (on the web they are defaults for the Buttons inside). Natively every group is the spaced form, and each Button takes its own `size` and `variant`. The web default is attached, so a native group does not look like the web default: it looks like `attached={false}`. The group `box-shadow` binding is therefore not generated (the group shadow belongs to the attached form, and the spaced Buttons keep their own), which is why the `root` part is listed under deferred parts.
@@ -2387,7 +2387,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Spec: added a `structure` (two conditional children, a row and a column, so each draws its own axis) and two native-only parts, `row` and `column`, that carry the spacing; the web classes are unchanged, and the docs test checks that the spaced web group uses the same `gap-sm`.
 - Status is `stable` for both platforms. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it).
 
-## 2026-11-16: List and ListItem (Joey decided; pending review)
+## 2026-11-16: List and ListItem (Joey decided; merged in #415)
 
 - New free component pair, MIT, no new dependency. `List` takes `variant` (`grouped` or `cards`), a required `label` and `selectionMode`; `ListItem` takes the slots `leading`, `title`, `supporting`, `trailing` and the props `href`, `onPress`, `selected`, `onSelectedChange`, `disabled`, `chevron`. `onSelectedChange` is an addition to the brief: without it a selection mode row has no way to report a press.
 - Why: a Table never ships on a phone (rule 28), so its rows become cards; settings rows, the actions of a menu in a bottom Sheet and the options of a native Select need the same row. `grouped` is one Card box with a Separator between rows; `cards` is one Card box per row with `gap-sm` (the form a Table takes below md). DESIGN.md 9.9 "List of records" now names it.
@@ -2396,7 +2396,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Native-only `leadingActions` and `trailingActions` (swipe actions, `{ label, icon, tone, onPress }`) are declared with `platforms: ["ios", "android"]`. The web component accepts and ignores them, so shared code type-checks.
 - Spec is `draft`, with a `structure` for the row and the native-only props marked `platforms`. It has no `native` block on purpose: the native completeness check runs on any spec that has one, and it fails until the chevron, the tokens of every part and the behavior are modeled. Not done: no SwiftUI or Compose code, no `behavior`, no `native` block, and the chevron is not in `structure` (the `glyph` list has no chevron yet). All of that waits for Joey to approve the look.
 - Open: the grouped Separator is a Separator inside each `li` after the first, and the first and last rows round to `radius-container` minus the border, as CardMedia does.
-## 2026-11-16: native overlays, wave C addendum (Joey answered 8 of 9 questions; pending review)
+## 2026-11-16: native overlays, wave C addendum (Joey answered 8 of 9 questions; merged in #413)
 
 - Joey approved a project that builds whole app screens natively in SwiftUI and Compose from the generated components. The first native wave is BottomNav, a new List, Sheet, AlertDialog, Toast and Select. Plan task 2.8 says wave C starts with a spec addendum for Joey: [docs/specs/2026-11-16-native-overlays-design.md](specs/2026-11-16-native-overlays-design.md). Docs only: no code, no component, no token.
 - Joey's answers (2026-11-16): iOS Sheet uses the system `.sheet` with detents, not a rebuilt one (Android draws a runtime layer, since Compose has no bottom sheet without a component library); `androidx.activity:activity-compose` is allowed for the overlay layers only (sheet, dialog, menu) so the back button closes the open layer; BottomNav gets backdrop blur as a floating glass layer (rule 20, two glass layers at most) and a solid fill under Reduce Transparency; native keeps the web prop defaults, so Sheet `md` is generated and there is no separate native default; Sheet and dialog cover the bottom bar; Toast is bottom center on phones above BottomNav and the safe area; the List addendum comes next; reduce motion is the same as the web (movement dropped, fade kept, closing layers only fade).
@@ -2407,7 +2407,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Still open: whether to change the web Sheet toward the iOS system sheet, and the Android blur spike result.
 - Not verified: nothing here was compiled or run on a device; the manual gate in the spec covers VoiceOver, TalkBack, back, keyboard, nested layers and Reduce Transparency.
 
-## 2026-11-16: native List, pending review
+## 2026-11-16: native List, merged in #416
 
 - Joey's answer 8 in the overlay addendum made List the next native component, because many Pro screens depend on it. The addendum is [docs/specs/2026-11-16-native-list-design.md](specs/2026-11-16-native-list-design.md). Docs only: no code, no component, no token. List stays without a `native` block until Joey approves the look.
 - Proposed: `WerewolfList` is a plain `VStack` / `Column` that does not scroll; the app owns the scroll container (a system `List`, a lazy stack and `LazyColumn` are rejected: they own scrolling, break inside a scroll parent and fight the Card box and the `cards` gap). `grouped` draws the Card box and every row draws its own top divider under the root's border, so no row index is needed; `cards` is one box per row with `gap-sm`. Row min height is `size-target-min` only: the two-line height (52) comes from content, and a second `expr` would need a binding conditioned on a slot, which is new vocabulary. Text truncates to one line and wraps at accessibility text sizes.
@@ -2417,7 +2417,7 @@ The docs and the registry draw IconMCP outline icons, generated into the `icons`
 - Open for Joey (recommendations in the addendum): the look of the tiles, long lists, "item x of y" on iOS, a selection helper, equal-height rows, wide trailing content at the largest text size, full swipe.
 - Not verified: nothing here was compiled or run on a device.
 
-## 2026-11-16: native AlertDialog and Dialog generated, pending review
+## 2026-11-16: native AlertDialog and Dialog generated, merged in #423
 
 Step (d) of the overlay addendum ([docs/specs/2026-11-16-native-overlays-design.md](specs/2026-11-16-native-overlays-design.md)), with Dialog straight after AlertDialog as Joey's answer 9 said. Both use the merged `present` behavior with `layer: "dialog"` and the layer runtime from #418, rebased on Sheet, Toast, List and BottomNav (host, scrim, back, modal, motion, reduce motion). Neither emits a gesture, scrim or animation of its own.
 
@@ -2446,7 +2446,7 @@ Step (d) of the overlay addendum ([docs/specs/2026-11-16-native-overlays-design.
 
 Not verified: no Xcode, Android SDK or device here, so the generated Swift and Kotlin were not compiled (`scripts/native-gate.mjs` skipped both platforms) and focus, back, VoiceOver and TalkBack behavior is covered by the manual gate in the addendum.
 
-## 2026-11-16: native BottomNav generated (pending review)
+## 2026-11-16: native BottomNav generated (merged in #422)
 
 - `WerewolfBottomNav` and `WerewolfBottomNavItem` for SwiftUI and Compose: the capsule, destinations with `activeIcon`, a danger `count` badge (`color-danger`, `color-text-on-danger`, `radius-full`), `showLabels`, `label`, `countLabel`, one sliding selection indicator over `duration-medium` (a jump under reduce motion) and the `werewolfBottomInset` report (capsule height plus the `spacing-sm` gap, measured). Navigation is `selectedValue` plus `onSelect`, controlled only. The destination id is the native-only item prop `destination`. Accessibility: a named container, one button per destination, selected trait (`.isSelected`; `Role.Tab` with `selected = true`).
 - Joey, 2026-11-16: the Android backdrop blur spike has not run on a device, so **Android ships the solid token fill (`color-background-surface`, the web fallback) for now** and switches to glass in a later PR once the spike passes. iOS ships glass (system blur under the token fill, token edge, `shadow-med`) with the solid fill under Reduce Transparency. Android glass is listed in `native.deferred.effects` as `android:glass`. This change does not use or remove the spike flag.
@@ -2455,7 +2455,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Deferred: `href`, `asChild`, `onClick`, router `value`, `active`.
 - Not verified: nothing was compiled or run on a device (no iOS or Android toolchain here); the manual gate in the addendum still applies.
 
-## 2026-11-16: native List, Joey answered the seven questions (pending review)
+## 2026-11-16: native List, Joey answered the seven questions (merged in #421)
 
 - Joey took every recommendation in [docs/specs/2026-11-16-native-list-design.md](specs/2026-11-16-native-list-design.md): (1) swipe actions are solid tiles, `colorAccent` for `default` and `colorDanger` for `danger`, with their `...On...` text and icon tokens; (2) long lists: plain stack, page long data, a lazy form only when a Pro screen needs it, as its own addendum; (3) "item x of y" on iOS is accepted for v1; (4) no selection helper, per-row `selected` and `onSelectedChange`; (5) no equal-height rows, heights follow content; (6) wide trailing content at the largest text size is deferred; (7) no full swipe to commit in v1.
 - Native generation of List is unblocked. Work follows the addendum's order: (a) the `structure` split into `root` and `item`, the `chevron-end` glyph and the type table for the two actions props; (b) the list runtime on both platforms; (c) generated `WerewolfList` and `WerewolfListItem`; (d) docs page and `docs/release.md`. Select consuming it is a later session.
@@ -2463,7 +2463,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Not verified: nothing here was compiled or run on a device.
 
 
-## 2026-11-16: native List generated (pending review)
+## 2026-11-16: native List generated (merged in #421)
 
 - `WerewolfList` and `WerewolfListItem` are generated for SwiftUI and Compose from `components/list.spec.json` (status stable on both). `structure` is `root` (a `content` slot) and `item` (a `listRow` with a divider part drawn only in `grouped`, then the row). The shared emitters split a spec that has `structure.item` and no `select` behavior into a container and a row (`splitItems`); the container publishes its variant to rows through an environment value and the handwritten runtime (`WerewolfListRuntime.swift` and `.kt`) owns the list context, the open row, swipe, long press, large text and the row button style.
 - Names: the runtime files are `WerewolfListRuntime.*` because `WerewolfList.*` is the generated component. Both rows take the title as the trailing closure on SwiftUI and the first `title` parameter on Compose; optional slots are `AnyView?` on SwiftUI as in Badge. `href` is web only (`platforms: ["web"]`).
@@ -2472,7 +2472,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - The Kotlin emitter now writes a nullable `border-width` with `?: 0.dp` (it wrote `?: Color.Transparent`, which also changed the Tabs golden).
 - Not verified: no Xcode, Android SDK or device was available, so nothing was compiled or run. The manual checklist is in `docs/release.md`.
 
-## 2026-11-16: native Sheet generated (pending review)
+## 2026-11-16: native Sheet generated (merged in #420)
 
 - `WerewolfSheet` for SwiftUI and Compose is step (c) of the overlay addendum. It uses `behavior.present` with layer `sheet`: iOS presents through the system `.sheet` with detents (`werewolfPresent`), Android through the runtime layer with back handling (`WerewolfPresent`). The emitted code builds no gesture, scrim, animation or system sheet itself.
 - API: `isPresented` (Swift `Binding<Bool>`) or `open` and `onOpenChange` (Compose), a required `title` (the modal name, native only), optional `description` and `footer`, `size` `sm`, `md`, `lg`, `full` (default `md`) mapped one to one to `WerewolfDetent`, `swipeToDismiss`, `handleLabel`, scrim tap. The handle is one named button that closes the sheet (`dismiss` environment action on iOS, `onOpenChange(false)` on Android).
@@ -2482,7 +2482,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Spec: native-only parts `handleRow` and `handle` (tokens `color-border-strong`, `radius-full`, `size-element-xl`, `spacing-xs` as an expression because no 4px size token exists); web classes unchanged.
 - Status `stable` on both platforms. Not verified: the generated SwiftUI and Compose code was not compiled (no iOS or Android toolchain on the machine that generated it); the manual gate in the addendum covers VoiceOver, TalkBack, drag and back.
 
-## 2026-11-16: native Toast generated (step e of the overlay addendum; pending review)
+## 2026-11-16: native Toast generated (step e of the overlay addendum; merged in #419)
 
 - `WerewolfToast` for SwiftUI and Compose is the visible surface only: a raised box with the border, `radius-container` and `shadow-med`, an optional status `icon` slot (colored by `variant`), the title, an optional description, one `action` slot and the Dismiss button. It has no behavior key, as the addendum says. The toaster owns the queue, the timers, the announcement and the placement (bottom center, `spacing-lg` above the safe area plus `werewolfBottomInset`, width up to `size-panel-md`).
 - Ships: `variant`, `title`, `description`, `action` (one node, never a list), `dismissible`. Native-only props: `icon`, `dismissLabel` (default `Dismiss`) and `onDismiss`. Deferred and listed in the Platform support table: `position` (only bottom center exists), `open` and `onOpenChange` (a toast is shown through `toaster.show`), `F8` and the hover spread (a spread while swiped or while VoiceOver or TalkBack focus is inside stays in the runtime), and the Toaster's `viewport` part.
@@ -2491,55 +2491,61 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Web: the Dismiss button gets `[&_svg]:size-icon-md [&_svg]:text-icon-secondary` (the same 16px and color it already had), so the spec can bind the icon's size and color through a new `closeIcon` part. The spec also gets a `content` token binding for the text column gap (`spacing-xs`, already `gap-xs` on the web).
 - Runtime: the toaster's enum `WerewolfToastVariant` is renamed `WerewolfToastKind` so the generated `WerewolfToastVariant` does not clash with it, and the built-in Dismiss uses the new `x` glyph. A new optional `toaster.surface` hook draws every toast with the generated surface; without it the built-in card from #418 stays, so the runtime still compiles before `add toast` runs. Usage: `toaster.surface = { item, dismiss in AnyView(WerewolfToast(title: AnyView(Text(item.title)), onDismiss: dismiss)) }` on iOS, and `toaster.surface = { item, dismiss -> WerewolfToast(onDismiss = dismiss) { Text(item.title) } }` on Android. Open for Joey: a generated one-line `WerewolfToast.surface` helper would remove that wiring, at the cost of emitter code for a static member.
 - Not verified: no iOS or Android toolchain on the machine that generated this; `scripts/native-gate.mjs` skipped both. The manual gate in the overlay addendum covers it: a Toast above BottomNav and above an open Sheet, VoiceOver and TalkBack announcing without moving focus, reduce motion on and off.
-## 2026-11-16: pre-sale funnel counted with PostHog (pending review)
+## 2026-11-16: pre-sale funnel counted with PostHog (merged in #417)
 
 - The question is whether the pre-sale is on track, and at which step buyers leave. The funnel is a docs visit, then `/pro`, `/pricing`, `/login`, checkout, Polar, `order.paid`, the first sign-in that has a license, and the first Pro item loaded. Vercel Web Analytics stays. PostHog Cloud EU is the second counter, one project for both domains.
 - The browser loads PostHog with no cookie and no localStorage (`persistence: memory`, cookieless mode), and a Do Not Track browser is left out. There is no session replay. Requests go to `/ingest` on this site, which rewrites to PostHog's EU ingest. `/ingest` is not under `/pro`, so the Pro zone rewrite does not take it, and the language proxy does not prefix it.
 - The account id is an HMAC-SHA256 of the lowercased email. The email is not sent. Privacy (English and Vietnamese) names PostHog, the events, the hash and the lack of cookies.
 - The capture itself, the server events and the dashboard live in werewolf-pro. This repository only serves the proxy, the docs page views and the privacy page.
 
-## 2026-11-17: field labels are secondary text (Joey asked; pending review)
+## 2026-11-17: field labels are secondary text (Joey asked; merged in #424)
 
 - `Label` and `FieldLabel` use `color-text-secondary` at 14px medium, so the value in the control stays the louder text. Required and Optional notes stay tertiary. Disabled stays `color-text-disabled`.
 - Checkbox, switch and radio keep `color-text-primary` on the label, because that text is the value.
 - Native `WerewolfLabel` follows the spec. Checkbox and RadioGroup keep their own primary label color.
 
-## 2026-11-17: homepage loop stays running, bridge screens keep their ratio (Joey asked; pending review)
+## 2026-11-17: homepage loop stays running, bridge screens keep their ratio (Joey asked; merged in #425)
 
 - "What your agent does differently" keeps turning while the pointer or focus is on it. It still waits off screen, stands still under reduced motion, and stops for good when a step is chosen.
 - The ten sample screens under "Screen 10 matches screen 1" are drawn as shares of a 3:2 frame. The title bar and the accent action are the same height and keep a gap, including on a narrow column.
 
-## 2026-11-17: homepage Pro showcase screens (Joey asked; pending review)
+## 2026-11-17: homepage Pro showcase screens (Joey asked; merged in #426)
 
 - The three screen tabs in "Whole screens, ready to ship" are File browser (`files`), Cash flow (`cash-health`) and Task board (`board`), in that order. Product activity, Business review and Conversion and retention leave the showcase. The Effects tab stays last and is unchanged: the same six tiles, the same attributes, and the same line when the Pro zone is off.
 - Cash flow is the cash health screen. Its catalog title stays "Cash health". The homepage uses the name from the Pro hub hero.
 - Each picture is still a 2x dark screenshot from `/pro/render/screens/<slug>?theme=dark`, and the picture still links to `/pro/screens/<slug>` (`/pro/vi/screens/<slug>` in Vietnamese). Retake them with `npm run capture:pro-shots -w @werewolf-ui/docs`.
 
-## 2026-11-17: sidebar item padding clears a pill cap (Joey asked; pending review)
+## 2026-11-17: sidebar item padding clears a pill cap (Joey asked; merged in #428)
 
 - A Sidebar item, group trigger, section label and flyout heading keep `spacing-sm` inline padding while the corner is no wider than that. When `radius-element` is larger, the padding grows up to half the row height (`size-element-md`), so a pill cap does not cover the label. Sharp and default stay at 8px. Round becomes 12px. Pill becomes 16px on mouse and 18px on touch.
 - The nested group's rail follows the trigger icon's center at every radius. The icon rail still uses `px-0`.
 
-## 2026-11-17: docs menu corners, footer language and aurora floor (Joey asked; pending review)
+## 2026-11-17: docs menu corners, footer language and aurora floor (Joey asked; merged in #427)
 
 - The floating header capsule stays concentric with its controls, and its corner is capped at `radius-page`. On the pill preset `radius-element` is 9999px, and that value was rounding the open Docs and Pro panels into a stadium. The closed bar is still a capsule because it is shorter than twice `radius-page`.
 - The language switch sits in the site footer, under the tagline. Mode and theme stay in the docs sidebar and the library pages. The phone menu still has the language switch.
 - With the Pro zone, the floor behind the footer card is `data-aurora` on the aurora palette again. The card stays solid, and the floor still has no text. This replaces the mesh floor from 2026-11-04.
 - The header logo tile follows `radius-element`. The footer mark and the phone sheet keep the fixed corner from the icon.
 
-## 2026-11-17: docs pages show the sidebar again, with the outline on the right (Joey asked; pending review)
+## 2026-11-17: docs pages show the sidebar again, with the outline on the right (Joey asked; merged in #427)
 
 - Docs pages use the same desktop sidebar as before the article layout. Below md it still opens as a sheet.
 - The writing stays on the page. It is not put back in the canvas panel.
 - The text column is centered, and the display title is centered in that column. On this page sits to the right of the column from xl.
 
-## 2026-11-17: docs rail matches the page, title stays left, sidebar drops the mode switch (Joey asked; pending review)
+## 2026-11-17: docs rail matches the page, title stays left, sidebar drops the mode switch (Joey asked; merged in #427)
 
 - On docs pages the sidebar uses `color-background-page`, the same fill as the writing. The components library keeps the sunken rail on the canvas.
 - The display title lines up with the text column. It is not centered.
 - The sidebar footer on every page drops the light and dark switch. Customize theme still has it. The phone menu keeps its own switch.
 
-## 2026-11-17: the Pro zone syncs the menu corner and the footer floor (Joey asked; pending review)
+## 2026-11-17: the Pro zone syncs the menu corner and the footer floor (Joey asked; merged in #427)
 
 - `apps/docs/site-kit/chrome.ts` holds the menu shell radius and the footer floor. The site kit already syncs into the Pro zone, so Pro reads this file instead of keeping a second copy.
 - The floor is `aurora`. The menu corner is `radius-element` plus the capsule padding, capped at `radius-page`.
+
+## 2026-11-18: DECISIONS status cleanup (Joey asked; merged)
+
+- Stale pending-review markers for work already on `main` were updated, checked with `git blame` and `gh pr list --state merged` on 2026-11-18: 45 headings and one body line, covering PRs #383, #385, #388, #390, #391, #392, #393, #394, #395, #398, #399, #400, #401, #403, #404, #405, #406, #407, #408, #409, #410, #411, #412, #413, #415, #416, #417, #419, #420, #421, #422, #423, #424, #425, #426, #427 and #428.
+- Progress with `showValue` and no `label` on native keeps hiding the percentage (Joey, 2026-11-18: depends on use case, keep as is).
+- The References page keeps the registry model row (Joey, 2026-11-18).
