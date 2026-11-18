@@ -80,7 +80,8 @@ const RADIUS_ICONS: Record<RadiusLevel, typeof IconBorderCornerSquare> = {
 const rowLabel = "text-sm font-medium text-text-primary"
 
 // Below md the sheet slides from the bottom, like the color picker's own sheet there; from md up it slides from the
-// right. The server renders the desktop choice; a narrow screen swaps after hydration, while the sheet is closed.
+// left, the edge its trigger sits on (the sidebar footer), so it opens from the button and focus returns beside the
+// closed edge. The server renders the desktop choice; a narrow screen swaps after hydration, while the sheet is closed.
 const MD_WIDTH = 768
 function useIsDesktop() {
   return React.useSyncExternalStore(
@@ -405,7 +406,7 @@ export function ThemePanel({
         </SheetTrigger>
       )}
       {isDesktop ? (
-        <SheetContent data-slot="theme-panel" aria-label={t.trigger} aria-describedby={undefined} side="right" size="md" className="gap-md">
+        <SheetContent data-slot="theme-panel" aria-label={t.trigger} aria-describedby={undefined} side="left" size="md" className="gap-md">
           <SheetTitle>{t.trigger}</SheetTitle>
           {body}
         </SheetContent>
