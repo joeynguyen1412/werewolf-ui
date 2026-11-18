@@ -2601,7 +2601,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `docs/plans/2026-11-18-agent-prompts.md` holds four prompts for the agent workflow. This PR adds that file only. No code, skill, or schema changes.
 - Run order: prompt 1 first (a report only). Prompt 2 waits on that report, then may add up to 8 cases. Prompt 3 is in werewolf-pro and may run in parallel with prompt 1. Prompt 4 runs only once repeated `check` findings exist.
 
-## 2026-11-18: MCP search matches any word and ranks components first (Joey asked; pending review)
+## 2026-11-18: MCP search matches any word and ranks components first (Joey asked; merged in #434)
 
 - Why: the agent error steps report (prompt 1 of `docs/plans/2026-11-18-agent-prompts.md`) ran 12 fixed intents through the MCP `search` tool on `main`. Only 3 of 12 found a component from the right "Start from" row of SKILL.md, `SKILL.md` was often the only result, and "data table" ranked Table 4th. Search needed every query word in one item's text, and ties sorted by kind, then name.
 - Matching: any query word counts. Stop words (a, an, and, at, by, for, from, in, into, of, on, or, the, to, with) are dropped unless the query has nothing else. A word matches where a word in the text starts with it ("load" finds "loading"), and a plural also tries its singular.
