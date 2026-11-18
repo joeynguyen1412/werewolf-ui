@@ -2544,7 +2544,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `apps/docs/site-kit/chrome.ts` holds the menu shell radius and the footer floor. The site kit already syncs into the Pro zone, so Pro reads this file instead of keeping a second copy.
 - The floor is `aurora`. The menu corner is `radius-element` plus the capsule padding, capped at `radius-page`.
 
-## 2026-11-18: web Sheet follows the iOS system sheet (Joey asked; pending review)
+## 2026-11-18: web Sheet follows the iOS system sheet (Joey asked; merged)
 
 - Joey answered the open question from the overlay addendum (2026-11-16): the web Sheet should follow the iOS system sheet. This change brings the bottom Sheet in line with what the spec already defined for the native Sheet, using existing tokens only.
 - A bottom Sheet now has the drag handle, like the grabber of the iOS system sheet: a centered row above the title with a bar of `size-element-xl` by `spacing-xs`, `radius-full`, `color-border-strong`, and a hit area of at least `size-target-min`. The handle is a button named by `handleLabel` (default `Close`) that closes the sheet. It is out of the tab order, so opening the sheet never focuses it; Escape and the corner close button stay the keyboard path.
