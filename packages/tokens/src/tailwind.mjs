@@ -52,7 +52,7 @@ const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'ins
 export function colorNamespaces(names) {
   const color = names.filter((n) => n.startsWith('color-') && !isMaterial(n)).map((n) => n.slice('color-'.length));
   const solids = color.filter((n) => n === 'accent' || SOLIDS.includes(n));
-  const fill = color.filter((n) => n.startsWith('background-') || n === 'accent-muted' || n === 'overlay-scrim' || solids.includes(n));
+  const fill = color.filter((n) => n.startsWith('background-') || n === 'accent-muted' || n === 'overlay-scrim' || n === 'overlay-scrim-sheet' || solids.includes(n));
   const text = color.filter((n) => n.startsWith('text-'));
   const icon = color.filter((n) => n.startsWith('icon-'));
   const border = color.filter((n) => n === 'border' || n.startsWith('border-'));
@@ -246,6 +246,18 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   };
   const exitKeyframe = ([name, body]) => `@keyframes werewolf-exit-${name} {\n  to {\n    ${body}\n  }\n}`;
   const hasMotion = ['duration-fast', 'duration-medium', 'ease-standard', 'ease-exit'].every((n) => names.includes(n));
+  // Spring exits of a bottom Sheet (Joey, 2026-11-18): like the iOS system sheet, the panel moves down on the spring
+  // without fading, and its scrim fades on the same spring. Under reduced motion both only fade, on ease-exit.
+  const springExits = [
+    ['spring-bottom', 'translate: 0 100%;'],
+    ['spring-fade', 'opacity: 0;'],
+  ];
+  const hasSpring = ['duration-spring', 'ease-spring'].every((n) => names.includes(n));
+  const springExit = ([name]) => {
+    const lines = [`@utility animate-exit-${name} {`, `  animation: werewolf-exit-${name} var(--duration-spring) var(--ease-spring) forwards;`];
+    if (hasMotion) lines.push('  @media (prefers-reduced-motion: reduce) {\n    animation: werewolf-exit-fade var(--duration-medium) var(--ease-exit) forwards;\n  }');
+    return [...lines, '}'].join('\n');
+  };
   const glossy = names.map(glossSolid).filter(Boolean);
   // A glass key, as in the reference: the GLOSS_EDGE lift over the fill, and inside the edge a light rim that is
   // brightest along the top and the bottom. The solved highlight and shade layers are not drawn on web: the reference
@@ -382,6 +394,12 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
       '/* Exits: data-[state=closed]:animate-exit-<motion>. Fade under reduced motion. */',
       ...exitKeyframes.map(exitKeyframe),
       ...exitKeyframes.map(exit),
+      '',
+    ] : []),
+    ...(hasSpring ? [
+      '/* Spring exits of a bottom Sheet: data-[state=closed]:animate-exit-spring-bottom on the panel, -spring-fade on its scrim. */',
+      ...springExits.map(exitKeyframe),
+      ...springExits.map(springExit),
       '',
     ] : []),
     '/* Shadows: drop layers per mode plus the dark edge. Set --werewolf-shadow-edge on an element to replace its edge. */',

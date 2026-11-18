@@ -386,6 +386,10 @@ export function generateTheme(seedIn) {
     t['overlay-hover']   = light ? make(0, 0, 0, 0.04) : make(1, 0, 0, 0.06);
     t['overlay-pressed'] = light ? make(0, 0, 0, 0.08) : make(1, 0, 0, 0.10);
     t['overlay-scrim']   = light ? make(0, 0, 0, 0.40) : make(0, 0, 0, 0.60);
+    // The dim behind a bottom Sheet, like the iOS system sheet (Joey, 2026-11-18). The platform vendor does not document it; a view
+    // hierarchy dump of UIDimmingView behind an iOS sheet shows black at 0.2 alpha. The dump does not name its
+    // appearance, so dark uses the same value until it is checked on a device.
+    t['overlay-scrim-sheet'] = make(0, 0, 0, 0.20);
 
     // hue palette: color-<hue>, color-background-<hue>, color-border-<hue>, color-text-<hue>
     for (const [hue, b] of Object.entries(HUES)) {

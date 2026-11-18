@@ -13,7 +13,7 @@ const read = async relative => JSON.parse(await fs.readFile(new URL(relative, im
 const alias = await read('../../../tokens/alias.json');
 const chart = (await read('../../../tokens/chart-palette.json')).order;
 const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
-// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button, 2026-11-08 inline sizes, 2026-11-15 shadow-inset and the raised bevel.
+// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button, 2026-11-08 inline sizes, 2026-11-15 shadow-inset and the raised bevel, 2026-11-18 the bottom Sheet scrim and spring (web only).
 const hashes = await read('./fixtures/build-sha256.json');
 const allPlatforms = ['web', 'ios', 'android'];
 async function output(t) {
@@ -154,17 +154,19 @@ for (const fixture of ['../../../tokens/seed.json', '../../../tokens/fixtures/se
   });
 }
 
-test('web-only tokens (safe area insets, z-index) stay out of Swift and Kotlin; panel widths ship to native', async t => {
+test('web-only tokens (safe area insets, z-index, the bottom Sheet scrim and spring) stay out of Swift and Kotlin; panel widths ship to native', async t => {
   const out = await output(t);
   const result = await writeTokens({ seed, alias, chart, out, platforms: allPlatforms });
   for (const file of result.files.filter(f => /\.(swift|kt)$/.test(f))) {
     const text = await fs.readFile(path.join(out, file), 'utf8');
-    assert.doesNotMatch(text, /zIndex|spacingSafe|safe-area|env\(/, file);
+    assert.doesNotMatch(text, /zIndex|spacingSafe|safe-area|env\(|ScrimSheet|[sS]pring|linear\(/, file);
     assert.match(text, /sizePanelSidebar/, file);
   }
   for (const file of ['web/werewolf.css', 'json/dark.json']) {
     const text = await fs.readFile(path.join(out, file), 'utf8');
     assert.match(text, /z-index-overlay/, file);
     assert.match(text, /spacing-safe-bottom/, file);
+    assert.match(text, /color-overlay-scrim-sheet/, file);
+    assert.match(text, /ease-spring/, file);
   }
 });

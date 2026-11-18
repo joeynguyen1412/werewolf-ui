@@ -24,11 +24,11 @@ const sheetContentCva = cva(
     "border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
     // Slides in from its edge on open, only when the user allows motion; otherwise it fades in. On close it slides back
-    // out to the same edge (duration-medium, ease-exit), or fades out.
+    // out to the same edge (duration-medium, ease-exit), or fades out. A bottom sheet moves on the spring instead: below.
     "transition-[translate,opacity] duration-slow ease-enter starting:opacity-0",
-    // Swipe to dismiss (side bottom): the panel follows the finger with no transition, then settles back with
-    // duration-medium and ease-standard. Under reduced motion it jumps back without moving.
-    "data-[swipe=dragging]:transition-none data-[swipe=settling]:duration-medium data-[swipe=settling]:ease-standard motion-reduce:data-[swipe=settling]:transition-none",
+    // Swipe to dismiss (side bottom): the panel follows the finger with no transition, then settles back on the spring
+    // (duration-spring, ease-spring). Under reduced motion it jumps back without moving.
+    "data-[swipe=dragging]:transition-none data-[swipe=settling]:duration-spring data-[swipe=settling]:ease-spring motion-reduce:data-[swipe=settling]:transition-none",
   ],
   {
     variants: {
@@ -36,7 +36,15 @@ const sheetContentCva = cva(
       side: {
         top: "inset-x-0 top-0 border-b pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-top",
         right: "inset-y-0 right-0 w-full border-s pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:translate-x-full data-[state=closed]:animate-exit-slide-right",
-        bottom: "inset-x-0 bottom-0 border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] motion-safe:starting:translate-y-full data-[state=closed]:animate-exit-slide-bottom",
+        // Like the iOS system sheet, a bottom sheet presents and dismisses on a critically damped spring (duration-spring,
+        // ease-spring) and never fades while it moves. Under reduced motion it fades in and out like the other sides.
+        // While the on-screen keyboard is open (data-keyboard, useKeyboardInset) it sits on top of the keyboard, no
+        // taller than the visible viewport, and drops the home indicator inset that the keyboard covers.
+        bottom: [
+          "inset-x-0 bottom-[var(--sheet-keyboard-inset,0)] border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
+          "motion-safe:starting:translate-y-full motion-safe:transition-[translate] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
+          "data-[keyboard=open]:max-h-[var(--sheet-visible-height)] data-[keyboard=open]:pb-xl motion-safe:scroll-smooth",
+        ],
         left: "inset-y-0 left-0 w-full border-e pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
       },
       // Width for left and right, height for top and bottom. full covers the screen along that side.
@@ -55,6 +63,7 @@ const sheetContentCva = cva(
       { side: ["top", "bottom"], size: "md", className: "max-h-1/2" },
       { side: ["top", "bottom"], size: "lg", className: "max-h-3/4" },
       { side: ["top", "bottom"], size: "full", className: "h-dvh" },
+      { side: "bottom", size: "full", className: "data-[keyboard=open]:h-[var(--sheet-visible-height)]" },
       // Page corners on the two corners that face the content. A full sheet covers the screen, so it has none.
       { side: "top", size: ["sm", "md", "lg"], className: "rounded-b-page" },
       { side: "right", size: ["sm", "md", "lg"], className: "rounded-s-page" },
@@ -75,17 +84,22 @@ const sheetContentClassName = sheetContentVariants()
 // The footer sits at the end of the panel, however short the content is.
 const sheetFooterClassName = cn(dialogFooterClassName, "mt-auto")
 
-// The scrim follows the swipe: no transition while the finger moves, so its opacity tracks the offset.
-const sheetOverlayClassName = cn(dialogOverlayClassName, "data-[swipe=dragging]:transition-none")
+// The scrim follows the swipe: no transition while the finger moves, so its opacity tracks the offset. Behind a bottom
+// sheet it is the lighter dim of the iOS system sheet (color-overlay-scrim-sheet) and fades on the sheet's spring.
+const sheetOverlayClassName = cn(
+  dialogOverlayClassName,
+  "data-[swipe=dragging]:transition-none",
+  "data-[side=bottom]:bg-overlay-scrim-sheet data-[side=bottom]:motion-safe:duration-spring data-[side=bottom]:motion-safe:ease-spring data-[side=bottom]:data-[state=closed]:animate-exit-spring-fade"
+)
 
 // The drag handle of a bottom sheet, like the grabber of the iOS system sheet: a centered row, and in it a small
-// rounded bar that is also a button that closes the sheet. The row is where a drag can always start.
+// rounded bar. It is only a drag affordance, never a button: like the iOS grabber, a tap does not close the sheet. The
+// row is where a drag can always start, and the bar's hit area keeps it easy to grab.
 const sheetHandleRowClassName = "flex touch-none select-none justify-center self-stretch"
 
 const sheetHandleClassName = [
   "relative w-element-xl h-(--spacing-xs) shrink-0 cursor-grab rounded-full bg-(--color-border-strong)",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  "outline-hidden focus-visible:focus-ring",
 ].join(" ")
 
 // The release rule from components/sheet.spec.json (swipeToDismiss), shared with the native runtimes: the sheet
@@ -133,8 +147,6 @@ type SheetContentProps = React.ComponentProps<typeof DialogPrimitive.Content> &
     showCloseButton?: boolean
     /** side bottom only: drag the sheet down to close it, with a drag handle at the top, like the iOS system sheet. */
     swipeToDismiss?: boolean
-    /** side bottom only: the accessible name of the drag handle, which closes the sheet when activated. */
-    handleLabel?: string
   }
 
 type Swipe = { pointerId: number; startY: number; lastY: number; lastTime: number; velocity: number; height: number; offset: number }
@@ -143,7 +155,7 @@ type Swipe = { pointerId: number; startY: number; lastY: number; lastTime: numbe
 function useSheetSwipe(enabled: boolean) {
   const contentRef = React.useRef<HTMLDivElement | null>(null)
   const overlayRef = React.useRef<HTMLDivElement | null>(null)
-  const handleRef = React.useRef<HTMLButtonElement | null>(null)
+  const closeRef = React.useRef<HTMLButtonElement | null>(null)
   const swipe = React.useRef<Swipe | null>(null)
 
   const setSwipe = (state: "dragging" | "settling" | null) => {
@@ -213,11 +225,10 @@ function useSheetSwipe(enabled: boolean) {
       event.type === "pointerup" &&
       (s.offset >= s.height * sheetSwipeDismiss.fraction || s.offset >= sheetSwipeDismiss.distance || s.velocity >= sheetSwipeDismiss.velocity)
     if (close) {
-      // The exit animation starts from where the finger left the panel. The handle closes the sheet through the
-      // primitive, so onOpenChange(false) runs once and focus goes back to the trigger.
+      // The exit animations start from where the finger left the panel and the scrim. A hidden close of the primitive
+      // ends the swipe, so onOpenChange(false) runs once and focus goes back to the trigger, like Escape.
       setSwipe(null)
-      if (overlayRef.current) overlayRef.current.style.opacity = ""
-      handleRef.current?.click()
+      closeRef.current?.click()
       return
     }
     setSwipe("settling")
@@ -229,7 +240,67 @@ function useSheetSwipe(enabled: boolean) {
     content.addEventListener("transitionend", done, { once: true })
   }
 
-  return { contentRef, overlayRef, handleRef, onPointerDown, onPointerMove, onPointerEnd }
+  return { contentRef, overlayRef, closeRef, onPointerDown, onPointerMove, onPointerEnd }
+}
+
+/**
+ * Keeps a bottom sheet above the on-screen keyboard. Neither iOS Safari nor Android Chrome (by default) shrinks the
+ * layout viewport for the keyboard, so a fixed sheet at bottom 0 ends up under it. The visual viewport does shrink:
+ * the keyboard inset is the part of the layout viewport below it. The sheet gets that inset as its bottom and the
+ * visible height as its cap, and a focused field inside it is scrolled into view. Pinch zoom also shrinks the visual
+ * viewport, so a zoomed page is left alone.
+ */
+function useKeyboardInset(enabled: boolean, content: HTMLDivElement | null) {
+  React.useEffect(() => {
+    const viewport = typeof window === "undefined" ? undefined : window.visualViewport
+    if (!enabled || !viewport || !content) return
+
+    const revealFocus = () => {
+      const field = document.activeElement
+      if (!(field instanceof HTMLElement) || field === content || !content.contains(field)) return
+      const box = content.getBoundingClientRect()
+      const target = field.getBoundingClientRect()
+      const below = target.bottom - box.bottom
+      const above = box.top - target.top
+      const delta = below > 0 ? below : above > 0 ? -above : 0
+      // Smooth or instant comes from the panel's motion-safe:scroll-smooth, so reduced motion jumps.
+      if (delta) content.scrollBy({ top: delta })
+    }
+
+    const update = () => {
+      const zoomed = Math.abs(viewport.scale - 1) > 0.01
+      const inset = zoomed ? 0 : Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
+      if (inset > 0) {
+        content.style.setProperty("--sheet-keyboard-inset", `${inset}px`)
+        content.style.setProperty("--sheet-visible-height", `${Math.round(viewport.height)}px`)
+        content.dataset.keyboard = "open"
+        revealFocus()
+      } else {
+        content.style.removeProperty("--sheet-keyboard-inset")
+        content.style.removeProperty("--sheet-visible-height")
+        delete content.dataset.keyboard
+      }
+    }
+
+    // The keyboard usually opens after the focus moves, so the next viewport resize reveals the field; when it is
+    // already open, reveal it at once.
+    const onFocusIn = () => {
+      if (content.dataset.keyboard === "open") revealFocus()
+    }
+
+    update()
+    viewport.addEventListener("resize", update)
+    viewport.addEventListener("scroll", update)
+    content.addEventListener("focusin", onFocusIn)
+    return () => {
+      viewport.removeEventListener("resize", update)
+      viewport.removeEventListener("scroll", update)
+      content.removeEventListener("focusin", onFocusIn)
+      content.style.removeProperty("--sheet-keyboard-inset")
+      content.style.removeProperty("--sheet-visible-height")
+      delete content.dataset.keyboard
+    }
+  }, [enabled, content])
 }
 
 function composeHandlers<E>(theirs: ((event: E) => void) | undefined, ours: (event: E) => void) {
@@ -246,7 +317,6 @@ function SheetContent({
   size = "md",
   showCloseButton = true,
   swipeToDismiss = true,
-  handleLabel = "Close",
   ref,
   onPointerDown,
   onPointerMove,
@@ -254,12 +324,16 @@ function SheetContent({
   onPointerCancel,
   ...props
 }: SheetContentProps) {
-  // Only a bottom sheet has a handle and a swipe, like the iOS system sheet; other sides ignore both props.
+  // Only a bottom sheet has a handle and a swipe, like the iOS system sheet; other sides ignore swipeToDismiss.
   const swipeable = side === "bottom" && swipeToDismiss
   const swipe = useSheetSwipe(swipeable)
+  // The panel mounts only while open, so the keyboard inset follows the node, not the component.
+  const [panel, setPanel] = React.useState<HTMLDivElement | null>(null)
+  useKeyboardInset(side === "bottom", panel)
   const setRefs = React.useCallback(
     (node: HTMLDivElement | null) => {
       swipe.contentRef.current = node
+      setPanel(node)
       if (typeof ref === "function") ref(node)
       else if (ref) (ref as React.RefObject<HTMLDivElement | null>).current = node
     },
@@ -267,7 +341,7 @@ function SheetContent({
   )
   return (
     <SheetPortal>
-      <SheetOverlay ref={swipe.overlayRef} />
+      <SheetOverlay ref={swipe.overlayRef} data-side={side} />
       <DialogPrimitive.Content
         data-slot="sheet-content"
         data-side={side}
@@ -282,9 +356,12 @@ function SheetContent({
       >
         {swipeable && (
           <div data-slot="sheet-handle-row" className={sheetHandleRowClassName}>
-            {/* Out of the tab order so opening the sheet does not focus it; Escape and the close button are the
-                keyboard path. Screen readers and pointers still reach it by its name. */}
-            <DialogPrimitive.Close ref={swipe.handleRef} data-slot="sheet-handle" tabIndex={-1} aria-label={handleLabel} className={sheetHandleClassName} />
+            {/* Decorative, like the iOS grabber: a drag starts here, a tap does nothing. Escape, the corner close button
+                and the scrim are the other ways to close. */}
+            <div data-slot="sheet-handle" aria-hidden="true" className={sheetHandleClassName} />
+            {/* Not rendered and not in the accessibility tree: a swipe past the release rule clicks it, so the close
+                goes through the primitive. */}
+            <DialogPrimitive.Close ref={swipe.closeRef} hidden tabIndex={-1} data-slot="sheet-swipe-close" />
           </div>
         )}
         {children}

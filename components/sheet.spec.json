@@ -22,14 +22,16 @@
       "Always provide a SheetTitle (visible or sr-only), so the sheet has a name.",
       "The corner close is a button with a visually hidden Close label and a Tabler X. With showCloseButton={false}, the footer must have a Cancel or Close.",
       "It slides in only when the user allows motion; under prefers-reduced-motion it fades in. On close it slides back out to the same edge, faster (duration-medium, ease-exit), or fades out.",
+      "A bottom sheet moves like the iOS system sheet: it presents, dismisses and settles back after a swipe on a critically damped spring (duration-spring, ease-spring, web only) and does not fade while it moves; its scrim is the lighter color-overlay-scrim-sheet and fades on the same spring. Under prefers-reduced-motion it fades in and out like the other sides.",
       "Do not open a sheet from a sheet.",
+      "A bottom sheet stays above the on-screen keyboard on the web: it reads the visual viewport, sits on top of the keyboard, is never taller than the visible area, and scrolls a focused field into view (at once under reduced motion). Pinch zoom is not treated as a keyboard.",
       "Bottom sheets pad their bottom by env(safe-area-inset-bottom), which needs viewport-fit=cover in the viewport meta and falls back to 0px. Swipe to dismiss is an extra path; keyboard and screen reader users close with Escape or the close button.",
-      "A bottom sheet follows the iOS system sheet: a drag handle at the top and a swipe down to close (swipeToDismiss, on by default). The handle is a button named by handleLabel that closes the sheet, kept out of the tab order. With swipeToDismiss={false} there is no handle and no swipe."
+      "A bottom sheet follows the iOS system sheet: a drag handle at the top and a swipe down to close (swipeToDismiss, on by default). Like the iOS grabber, the handle is only a drag affordance: a tap does not close the sheet. On the web it is decorative (aria-hidden), and Escape, the corner close button and the scrim are the other ways to close. On native, where there is no corner close button, the handle is one accessibility element named by handleLabel whose action closes the sheet. With swipeToDismiss={false} there is no handle and no swipe."
     ]
   },
   "anatomy": {
     "root": "Sheet. Holds the open state.",
-    "overlay": "The scrim behind the sheet, the same as Dialog's.",
+    "overlay": "The scrim behind the sheet, the same as Dialog's. Behind a bottom sheet it is color-overlay-scrim-sheet, the lighter dim of the iOS system sheet (web).",
     "content": "The panel: raised fill, shadow-high, p-xl, gap-lg. It covers the full length of its side; the border and the page corners are only on the side that faces the content.",
     "header": "Top block for the title and description, gap-sm.",
     "title": "The name of the sheet: 16px medium.",
@@ -39,7 +41,7 @@
     "icon": "Tabler X in the close button, 16px.",
     "hitArea": "Transparent ::before on the close button, never smaller than size-target-min.",
     "handleRow": "The row that centers the drag handle above the title, side bottom with swipeToDismiss only. A drag can always start here.",
-    "handle": "The drag handle of a bottom sheet, like the grabber of the iOS system sheet: a small rounded bar that also closes the sheet when activated (handleLabel names it). Its hit area is never smaller than size-target-min."
+    "handle": "The drag handle of a bottom sheet, like the grabber of the iOS system sheet: a small rounded bar that only signals the drag; a tap does not close the sheet. Its hit area is never smaller than size-target-min. Native: one accessibility element named by handleLabel whose action closes the sheet."
   },
   "props": {
     "open": {
@@ -63,7 +65,7 @@
     },
     "onOpenChange": {
       "type": "function",
-      "description": "Set on Sheet. Called with true or false when it opens or closes (trigger, close button, Escape, scrim). Native: called with false when the handle, a swipe, the scrim or the system back action closes it.",
+      "description": "Set on Sheet. Called with true or false when it opens or closes (trigger, close button, Escape, scrim). Native: called with false when the handle's accessibility action, a swipe, the scrim or the system back action closes it.",
       "platforms": [
         "web",
         "ios",
@@ -128,12 +130,16 @@
     "swipeToDismiss": {
       "type": "boolean",
       "default": true,
-      "description": "side bottom only (ignored on other sides): drag the sheet down to close it. Start on the handle or header always, on the body only when it is scrolled to the top. Dragging up gives resistance and never grows the sheet. Release closes when the drag passes 25 percent of the sheet height or 80px, or the release speed is at least 0.5 px/ms downward; otherwise it snaps back with duration-medium and ease-standard. The scrim fades with the offset. Closing finishes with animate-exit-slide-bottom and calls onOpenChange(false) once, so focus returns to the trigger like Escape. Under reduced motion the sheet still follows the finger, but it jumps back without moving and the exit fades. Escape, the close button and the scrim keep working. Drags that start on a field, a slider or anything marked data-sheet-swipe-ignore stay with that control. On by default, like the iOS system sheet; it also shows the drag handle."
+      "description": "side bottom only (ignored on other sides): drag the sheet down to close it. Start on the handle or header always, on the body only when it is scrolled to the top. Dragging up gives resistance and never grows the sheet. Release closes when the drag passes 25 percent of the sheet height or 80px, or the release speed is at least 0.5 px/ms downward; otherwise it settles back: on the web on the spring (duration-spring, ease-spring), on native with duration-medium and ease-standard. The scrim fades with the offset. Closing finishes on the web with animate-exit-spring-bottom, from where the finger left the panel, and calls onOpenChange(false) once, so focus returns to the trigger like Escape. Under reduced motion the sheet still follows the finger, but it jumps back without moving and the exit fades. Escape, the close button and the scrim keep working. Drags that start on a field, a slider or anything marked data-sheet-swipe-ignore stay with that control. On by default, like the iOS system sheet; it also shows the drag handle."
     },
     "handleLabel": {
       "type": "string",
       "default": "Close",
-      "description": "Set on SheetContent, side bottom only. Accessible name of the drag handle, which closes the sheet when activated. Default EN `Close`, VI `Đóng`. On the web the handle is out of the tab order, so opening the sheet never focuses it; screen readers and pointers still reach it."
+      "description": "Native only. The accessible name of the drag handle, whose accessibility action closes the sheet, because the native Sheet has no corner close button. Default EN `Close`, VI `Đóng`. A tap on the handle never closes the sheet, like the iOS grabber. The web handle is decorative, so the web SheetContent has no handleLabel: Escape, the corner close button and the scrim close it.",
+      "platforms": [
+        "ios",
+        "android"
+      ]
     }
   },
   "slots": {

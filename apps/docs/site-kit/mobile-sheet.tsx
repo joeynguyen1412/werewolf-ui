@@ -27,7 +27,7 @@ export function MobileSheetContent({
   bodyClassName,
   children,
   ...props
-}: Omit<SheetContentProps, "side" | "size" | "showCloseButton" | "swipeToDismiss" | "handleLabel" | "title"> & {
+}: Omit<SheetContentProps, "side" | "size" | "showCloseButton" | "swipeToDismiss" | "title"> & {
   title: React.ReactNode
   /** Shown before the title, such as the logo. */
   titleStart?: React.ReactNode

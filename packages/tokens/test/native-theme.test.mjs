@@ -13,7 +13,8 @@ const alias = await read('../../../tokens/alias.json');
 const chart = (await read('../../../tokens/chart-palette.json')).order;
 const hashes = await read('./fixtures/build-sha256.json');
 const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase());
-const WEB_ONLY = /^(z-index-|spacing-safe-)/;
+// The bottom Sheet's iOS-like scrim and spring are web only too (2026-11-18).
+const WEB_ONLY = /^(z-index-|spacing-safe-|color-overlay-scrim-sheet$|duration-spring$|ease-spring$)/;
 
 const seeds = [['default', '../../../tokens/seed.json'], ['violet', '../../../tokens/fixtures/seed.violet.json']];
 

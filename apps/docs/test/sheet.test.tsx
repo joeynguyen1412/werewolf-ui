@@ -93,17 +93,53 @@ describe("Sheet markup", () => {
     )
   })
 
-  test("the swipe follows the finger, then settles back with duration-medium and ease-standard; under reduced motion it jumps", () => {
+  test("the swipe follows the finger, then settles back on the spring; under reduced motion it jumps", () => {
     const classes = classesOf("bottom", "md")
     expect(classes).toEqual(
       expect.arrayContaining([
         "data-[swipe=dragging]:transition-none",
-        "data-[swipe=settling]:duration-medium",
-        "data-[swipe=settling]:ease-standard",
+        "data-[swipe=settling]:duration-spring",
+        "data-[swipe=settling]:ease-spring",
         "motion-reduce:data-[swipe=settling]:transition-none",
       ])
     )
     expect(sheetOverlayClassName.split(" ")).toContain("data-[swipe=dragging]:transition-none")
+  })
+
+  test("a bottom sheet presents and dismisses on the spring without fading, like the iOS system sheet; reduced motion fades", () => {
+    const bottom = classesOf("bottom", "md")
+    expect(bottom).toEqual(
+      expect.arrayContaining([
+        "motion-safe:starting:translate-y-full",
+        "motion-safe:transition-[translate]",
+        "motion-safe:duration-spring",
+        "motion-safe:ease-spring",
+        "data-[state=closed]:animate-exit-spring-bottom",
+        // Under reduced motion the base fade still applies.
+        "transition-[translate,opacity]",
+        "starting:opacity-0",
+      ])
+    )
+    expect(bottom).not.toContain("data-[state=closed]:animate-exit-slide-bottom")
+    // The other sides keep ease-enter on open and the ease-exit slide on close.
+    for (const side of ["top", "right", "left"] as const) {
+      const classes = classesOf(side, "md")
+      // Only a bottom sheet swipes, so the settle classes are the only spring ones the other sides carry.
+      expect(classes.filter((c) => c.includes("spring") && !c.startsWith("data-[swipe=settling]:")), side).toEqual([])
+      expect(classes, side).toContain(`data-[state=closed]:animate-exit-slide-${side}`)
+    }
+  })
+
+  test("behind a bottom sheet the scrim is color-overlay-scrim-sheet and fades on the spring", () => {
+    expect(sheetOverlayClassName.split(" ")).toEqual(
+      expect.arrayContaining([
+        "bg-overlay-scrim",
+        "data-[side=bottom]:bg-overlay-scrim-sheet",
+        "data-[side=bottom]:motion-safe:duration-spring",
+        "data-[side=bottom]:motion-safe:ease-spring",
+        "data-[side=bottom]:data-[state=closed]:animate-exit-spring-fade",
+      ])
+    )
   })
 
   test("the release rule equals the numbers in the spec's swipeToDismiss text", () => {
@@ -134,7 +170,7 @@ describe("Sheet in the browser", () => {
     return (
       <Sheet onOpenChange={onOpenChange}>
         <SheetTrigger id="trigger">Edit project</SheetTrigger>
-        <SheetContent side={side} swipeToDismiss={swipeToDismiss} handleLabel="Đóng">
+        <SheetContent side={side} swipeToDismiss={swipeToDismiss}>
           <SheetHeader>
             <SheetTitle>Edit project</SheetTitle>
             <SheetDescription>Changes are visible to everyone on your team.</SheetDescription>
@@ -153,6 +189,7 @@ describe("Sheet in the browser", () => {
     const panel = content()!
     expect(panel.getAttribute("role")).toBe("dialog")
     expect(panel.getAttribute("data-side")).toBe("right")
+    expect(document.querySelector('[data-slot="sheet-overlay"]')!.getAttribute("data-side")).toBe("right")
     const title = document.getElementById(panel.getAttribute("aria-labelledby")!)
     expect(title?.textContent).toBe("Edit project")
     expect(panel.querySelector('[data-slot="sheet-close-button"]')!.textContent).toBe("Close")
@@ -172,7 +209,7 @@ describe("Sheet in the browser", () => {
     expect(document.activeElement).toBe(trigger)
   })
 
-  const handle = () => document.querySelector('[data-slot="sheet-handle"]') as HTMLButtonElement | null
+  const handle = () => document.querySelector('[data-slot="sheet-handle"]') as HTMLElement | null
 
   async function openBottom(props: { swipeToDismiss?: boolean; onOpenChange?: (open: boolean) => void } = {}) {
     await act(async () => root.render(<Example side="bottom" {...props} />))
@@ -192,14 +229,19 @@ describe("Sheet in the browser", () => {
       el.dispatchEvent(event)
     })
 
-  test("a bottom sheet has a drag handle named by handleLabel, out of the tab order, and opening does not focus it", async () => {
+  test("a bottom sheet has a decorative drag handle, like the iOS grabber: not a button, hidden from assistive tech", async () => {
     await openBottom()
     const bar = handle()!
-    expect(bar.tagName).toBe("BUTTON")
-    expect(bar.getAttribute("aria-label")).toBe("Đóng")
-    expect(bar.tabIndex).toBe(-1)
+    expect(bar.tagName).toBe("DIV")
+    expect(bar.getAttribute("aria-hidden")).toBe("true")
+    expect(bar.hasAttribute("role")).toBe(false)
+    expect(bar.hasAttribute("tabindex")).toBe(false)
     expect(document.activeElement).not.toBe(bar)
     expect(content()!.firstElementChild?.getAttribute("data-slot")).toBe("sheet-handle-row")
+    // The internal close a swipe uses is not rendered, so the corner Close is the only named close button.
+    const swipeClose = content()!.querySelector<HTMLButtonElement>('[data-slot="sheet-swipe-close"]')!
+    expect(swipeClose.hidden).toBe(true)
+    expect([...content()!.querySelectorAll("button")].filter((b) => !b.hidden).map((b) => b.textContent)).toEqual(["Save", "Close"])
   })
 
   test("no handle on the other sides or with swipeToDismiss={false}", async () => {
@@ -211,12 +253,17 @@ describe("Sheet in the browser", () => {
     expect(handle()).toBeNull()
   })
 
-  test("activating the handle closes the sheet and returns focus to the trigger", async () => {
-    const { trigger } = await openBottom()
-    await act(async () => handle()!.click())
+  test("a tap on the handle does not close the sheet; it is only a drag affordance", async () => {
+    const changes: boolean[] = []
+    const { panel } = await openBottom({ onOpenChange: (open) => changes.push(open) })
+    changes.length = 0
+    const bar = handle()!
+    await pointer(bar, "pointerdown", 100, 0)
+    await pointer(bar, "pointerup", 100, 50)
+    await act(async () => bar.click())
     await tick()
-    expect(content()).toBeNull()
-    expect(document.activeElement).toBe(trigger)
+    expect(changes).toEqual([])
+    expect(content()).toBe(panel)
   })
 
   test("a swipe down past 80px closes it once, and focus returns to the trigger", async () => {
@@ -322,5 +369,132 @@ describe("every SheetContent has a SheetTitle", () => {
         }))
       )
     expect(examples.filter((e: { code: string }) => missing(`export const Example = () => (<>\n${e.code}\n</>)`) > 0).map((e: { where: string }) => e.where)).toEqual([])
+  })
+})
+
+// jsdom has no visualViewport, so a fake one stands in for the on-screen keyboard: innerHeight is the layout viewport,
+// the fake's height and offsetTop are the part above the keyboard.
+describe("a bottom Sheet stays above the on-screen keyboard", () => {
+  let container: HTMLDivElement
+  let root: Root
+  let viewport: EventTarget & { height: number; offsetTop: number; scale: number }
+  const original = { visualViewport: Object.getOwnPropertyDescriptor(window, "visualViewport"), innerHeight: window.innerHeight }
+
+  beforeEach(() => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+    viewport = Object.assign(new EventTarget(), { height: 800, offsetTop: 0, scale: 1 })
+    Object.defineProperty(window, "visualViewport", { configurable: true, value: viewport })
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 })
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+    if (original.visualViewport) Object.defineProperty(window, "visualViewport", original.visualViewport)
+    else delete (window as { visualViewport?: unknown }).visualViewport
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: original.innerHeight })
+  })
+
+  const content = () => document.querySelector('[data-slot="sheet-content"]') as HTMLElement
+
+  async function open(side: "bottom" | "right" = "bottom", size: "md" | "full" = "md") {
+    await act(async () =>
+      root.render(
+        <Sheet>
+          <SheetTrigger id="trigger">Rename</SheetTrigger>
+          <SheetContent side={side} size={size}>
+            <SheetHeader>
+              <SheetTitle>Rename project</SheetTitle>
+            </SheetHeader>
+            <input id="name" aria-label="Name" />
+          </SheetContent>
+        </Sheet>
+      )
+    )
+    await act(async () => (document.getElementById("trigger") as HTMLButtonElement).click())
+    return content()
+  }
+
+  const keyboard = (height: number, offsetTop = 0, type = "resize") =>
+    act(async () => {
+      viewport.height = 800 - height - offsetTop
+      viewport.offsetTop = offsetTop
+      viewport.dispatchEvent(new Event(type))
+    })
+
+  test("without a keyboard nothing changes: no inset, no cap, desktop untouched", async () => {
+    const panel = await open()
+    expect(panel.hasAttribute("data-keyboard")).toBe(false)
+    expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("")
+  })
+
+  test("Android Chrome: the visual viewport shrinks, so the sheet sits on the keyboard and is capped to what is visible", async () => {
+    const panel = await open()
+    await keyboard(300)
+    expect(panel.getAttribute("data-keyboard")).toBe("open")
+    expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("300px")
+    expect(panel.style.getPropertyValue("--sheet-visible-height")).toBe("500px")
+    await keyboard(0)
+    expect(panel.hasAttribute("data-keyboard")).toBe(false)
+    expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("")
+  })
+
+  test("iOS Safari: the visual viewport also scrolls down (offsetTop), which the inset leaves out", async () => {
+    const panel = await open()
+    await keyboard(320, 40, "scroll")
+    expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("320px")
+    expect(panel.style.getPropertyValue("--sheet-visible-height")).toBe("440px")
+  })
+
+  test("pinch zoom shrinks the visual viewport too, and is not a keyboard", async () => {
+    const panel = await open()
+    viewport.scale = 2
+    await keyboard(400)
+    expect(panel.hasAttribute("data-keyboard")).toBe(false)
+  })
+
+  test("the classes read the inset and the cap; a full sheet takes the visible height", () => {
+    const classes = classesOf("bottom", "md")
+    expect(classes).toEqual(expect.arrayContaining(["bottom-[var(--sheet-keyboard-inset,0)]", "data-[keyboard=open]:max-h-[var(--sheet-visible-height)]", "data-[keyboard=open]:pb-xl"]))
+    expect(classes).not.toContain("bottom-0")
+    expect(classesOf("bottom", "full")).toContain("data-[keyboard=open]:h-[var(--sheet-visible-height)]")
+    expect(classesOf("right", "md").some((c) => c.includes("keyboard"))).toBe(false)
+  })
+
+  test("the focused field is scrolled into view inside the sheet; smooth only when motion is allowed", async () => {
+    expect(classesOf("bottom", "md")).toContain("motion-safe:scroll-smooth")
+    expect(classesOf("bottom", "md")).not.toContain("scroll-smooth")
+    const panel = await open()
+    const calls: ScrollToOptions[] = []
+    panel.scrollBy = ((options: ScrollToOptions) => calls.push(options)) as typeof panel.scrollBy
+    panel.getBoundingClientRect = () => ({ top: 300, bottom: 500, height: 200, width: 360, left: 0, right: 360, x: 0, y: 300, toJSON: () => ({}) })
+    const field = document.getElementById("name") as HTMLInputElement
+    field.getBoundingClientRect = () => ({ top: 540, bottom: 580, height: 40, width: 300, left: 0, right: 300, x: 0, y: 540, toJSON: () => ({}) })
+    await act(async () => field.focus())
+    expect(calls).toEqual([])
+    await keyboard(300)
+    expect(calls).toEqual([{ top: 80 }])
+    // Focus moving to another field while the keyboard is open reveals it at once.
+    field.getBoundingClientRect = () => ({ top: 260, bottom: 300, height: 40, width: 300, left: 0, right: 300, x: 0, y: 260, toJSON: () => ({}) })
+    await act(async () => {
+      field.blur()
+      field.focus()
+    })
+    expect(calls).toEqual([{ top: 80 }, { top: -40 }])
+  })
+
+  test("a side sheet ignores the keyboard, and closing clears the inset", async () => {
+    const side = await open("right")
+    await keyboard(300)
+    expect(side.hasAttribute("data-keyboard")).toBe(false)
+    await act(async () => root.render(<></>))
+    await keyboard(0)
+    const panel = await open()
+    await keyboard(300)
+    expect(panel.getAttribute("data-keyboard")).toBe("open")
+    await act(async () => panel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })))
+    expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("")
   })
 })

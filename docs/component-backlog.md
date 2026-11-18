@@ -318,11 +318,11 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `size` | `sm` \| `md` \| `lg` \| `full` | `md` | Done | Width for left and right (320 / 448 / 672px), height for top and bottom (a third, half, three quarters); `full` covers the screen with no corners |
 | `dismissible` | boolean | `true` | P3 | |
 | `swipeToDismiss` | boolean | `true` | Done | Bottom only: a drag handle and a swipe down to close, like the iOS system sheet (2026-11-18). Replaces the planned `showHandle` |
-| `handleLabel` | string | `Close` | Done | Bottom only: the accessible name of the handle, which closes the sheet |
+| `handleLabel` | string | `Close` | Done | Native only: the accessible name of the handle, whose accessibility action closes the sheet. The web handle is decorative and a tap never closes the sheet, like the iOS grabber (2026-11-18) |
 
 **Exports:** the same compound shape as Dialog: `Sheet`, `Trigger`, `Portal`, `Overlay`, `Content`, `Header`, `Body` (P2), `Footer`, `Title`, `Description`, `Close` (Done, except `Body`).
 
-**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` on open, a fade only under reduced motion; on close it slides back out to its edge with `animate-exit-slide-<side>` (`duration-medium`, `ease-exit`), a fade under reduced motion (DECISIONS 2026-10-14). Escape and a scrim click dismiss (unlike AlertDialog).
+**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` on open, a fade only under reduced motion; on close it slides back out to its edge with `animate-exit-slide-<side>` (`duration-medium`, `ease-exit`), a fade under reduced motion (DECISIONS 2026-10-14). A bottom Sheet follows the iOS system sheet instead: scrim `overlay-scrim-sheet`, present, settle-back and dismiss on `ease-spring` with `duration-spring`, exits `animate-exit-spring-bottom` and `animate-exit-spring-fade`. While the on-screen keyboard is open it sits on top of it, capped to the visible viewport (DECISIONS 2026-11-18). Escape and a scrim click dismiss (unlike AlertDialog).
 
 ### 14. Toast
 
