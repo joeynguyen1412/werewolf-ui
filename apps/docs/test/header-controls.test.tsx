@@ -503,8 +503,8 @@ describe("header controls in the browser", () => {
     const radius = [...panel.querySelectorAll('[data-slot="theme-radius"] button')]
     expect(radius.map((b) => b.getAttribute("aria-label"))).toEqual(["Sharp", "Default", "Round", "Pill"])
     expect(radius[1].getAttribute("data-state")).toBe("on")
-    // From md up the sheet slides from the right and scrolls itself, so Reset stays in reach on short screens.
-    expect(panel.getAttribute("data-side")).toBe("right")
+    // From md up the sheet slides from the left, its trigger's edge, and scrolls itself, so Reset stays in reach on short screens.
+    expect(panel.getAttribute("data-side")).toBe("left")
     expect(panel.classList).toContain("overflow-y-auto")
   })
 

@@ -2621,3 +2621,10 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Prompt 1 of `docs/plans/2026-11-18-agent-prompts.md` (added in #433). This PR adds the report only, at `docs/vibe-test/2026-11-18-agent-error-steps.md`. No skill, MCP or component change.
 - The report assigns each recorded agent UI miss to one step. On `main` at the time of writing (before #434), search missed the right component group on 9 of 12 fixed intents, tied with skill-file misses from the 2026-11-07 `skill-routed` runs, which predate the route rows added in #317.
 - After the report was written, #434 merged, and the same 12 intents then found the right group in 12 of 12. The report keeps the original measurements and notes that later result.
+
+## 2026-11-18: the theme sheet opens from the left (Joey decided; pending review)
+
+- The docs Theme panel slides from the left on md and up, instead of the right. Its trigger sits in the sidebar footer at the bottom left, so the sheet opens from the button's own edge: the reader sees where it comes from, and on close focus returns to a trigger beside the closed edge. Same idea as DESIGN.md 11's anchored layers growing from their trigger's side.
+- The left sheet covers the sidebar, which is not needed while adjusting the theme, and leaves the page content visible for the live preview. Below md the panel stays a bottom sheet, unchanged.
+- One edge for every entry point (sidebar footer, the homepage Customize trigger, the mobile menu handover), so the shared site kit keeps one desktop behavior for the docs and the Pro zone.
+- `apps/docs/site-kit/theme-panel.tsx` passes `side="left"` to SheetContent; the header-controls test asserts the left edge. No registry change: Sheet already supports the left side.
