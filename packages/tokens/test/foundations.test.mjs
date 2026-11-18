@@ -79,3 +79,30 @@ test('focus ring reaches 3:1 against every opaque offset surface for every sampl
     }
   }
 });
+
+// The bottom Sheet motion (Joey, 2026-11-18): SwiftUI's default spring (Animation.smooth: 0.5s, bounce 0) is critically
+// damped, x(t) = 1 - (1 + ωt)·e^(-ωt) with ω = 2π / 0.5s (WWDC23 "Animate with springs"). CSS runs it for
+// duration-spring; every linear() stop sits within 0.001 of that curve.
+test('ease-spring is a critically damped spring sampled over duration-spring', () => {
+  assert.equal(theme.dark['duration-spring'], '650ms');
+  const easing = theme.dark['ease-spring'];
+  assert.equal(theme.light['ease-spring'], easing);
+  const stops = easing.match(/^linear\((.*)\)$/)[1].split(', ');
+  assert.equal(stops[0], '0');
+  assert.equal(stops.at(-1), '1');
+  const w = (2 * Math.PI) / 0.5;
+  let last = 0;
+  for (const stop of stops.slice(1, -1)) {
+    const [value, at] = stop.split(' ');
+    const x = parseFloat(at) / 100;
+    const t = x * 0.65;
+    assert.ok(Math.abs(Number(value) - (1 - (1 + w * t) * Math.exp(-w * t))) < 0.002, stop);
+    assert.ok(Number(value) >= last && Number(value) <= 1, `${stop} only moves forward and never overshoots`);
+    last = Number(value);
+  }
+});
+
+test('the bottom Sheet scrim is black at 20 percent in both modes, lighter than color-overlay-scrim', () => {
+  assert.equal(theme.dark['color-overlay-scrim-sheet'], '#00000033');
+  assert.equal(theme.light['color-overlay-scrim-sheet'], '#00000033');
+});

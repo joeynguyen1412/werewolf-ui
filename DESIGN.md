@@ -109,6 +109,7 @@ Example values: violet fixture, dark / light.
 | `color-overlay-hover` | Layer over any fill on hover | `#ffffff0f` | `#0000000a` |
 | `color-overlay-pressed` | Layer over any fill when pressed | `#ffffff1a` | `#00000014` |
 | `color-overlay-scrim` | Dimming behind dialogs and sheets | `#00000099` | `#00000066` |
+| `color-overlay-scrim-sheet` | Dimming behind a bottom Sheet, the lighter dim of the iOS system sheet. Web only | `#00000033` | `#00000033` |
 
 Do:
 - Stack backgrounds in order: page, then surface, then raised for floating layers. Form fields are raised with `shadow-low`; use sunken for wells and code.
@@ -280,6 +281,7 @@ Hover and pressed have no colors of their own. Layer the overlay on top of the e
 | `color-overlay-hover` | black 4% (`#0000000a`) | white 6% (`#ffffff0f`) |
 | `color-overlay-pressed` | black 8% (`#00000014`) | white 10% (`#ffffff1a`) |
 | `color-overlay-scrim` | black 40% (`#00000066`) | black 60% (`#00000099`) |
+| `color-overlay-scrim-sheet` | black 20% (`#00000033`) | black 20% (`#00000033`) |
 
 **Overlays on solids.** The generic hover and pressed layers are tuned for neutral fills. On a near-white or near-black solid they vanish: with the default `#111111` seed, hover on `color-accent` changed it by about 1.01:1 in both modes. So each solid that carries content gets its own pair, generated per seed and mode:
 
@@ -748,9 +750,13 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 | `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | State changes in place: hover, press, color |
 | `ease-enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Things arriving: decelerates into place |
 | `ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things leaving: accelerates away |
+| `duration-spring` | 650ms | The run time of `ease-spring`. Only with `ease-spring` |
+| `ease-spring` | `linear(0, 0.001 0.5%, 0.005 1.3%, 0.018 2.5%, 0.03 3.3%, 0.043 4%, 0.058 4.8%, 0.081 5.8%, 0.119 7.2%, 0.161 8.8%, 0.361 15.5%, 0.453 18.8%, 0.499 20.5%, 0.542 22.3%, 0.583 24%, 0.621 25.8%, 0.657 27.5%, 0.689 29.3%, 0.719 31%, 0.747 32.8%, 0.772 34.5%, 0.798 36.5%, 0.819 38.3%, 0.84 40.3%, 0.861 42.5%, 0.88 44.8%, 0.898 47.3%, 0.913 49.8%, 0.927 52.5%, 0.94 55.3%, 0.951 58.3%, 0.96 61.5%, 0.975 68.3%, 0.985 76%, 0.993 86.3%, 0.997 99.8%, 1)` | A bottom Sheet and its scrim: present, dismiss and the settle-back after a swipe. Web only |
 | `scale-pressed` | 0.96 | Press feedback on buttons and other pressable controls |
 
-Native token files carry the shadow layers and the easing curves. Press feedback is `scale-pressed` with `duration-fast` and `ease-standard`, together with the pressed overlay.
+**Spring (2026-11-18).** A bottom Sheet moves like the iOS system sheet, on a critically damped spring. The platform vendor does not publish the sheet's own spring, so `ease-spring` is SwiftUI's documented default spring, `Animation.smooth` (perceptual duration 0.5s, bounce 0), with the WWDC23 "Animate with springs" model: x(t) = 1 - (1 + ωt)·e^(-ωt), ω = 2π / 0.5s. A spring never quite ends, so CSS runs it for `duration-spring` (650ms, 0.26% of the distance left) and the curve is sampled into `linear()` within 0.001. The release velocity of a swipe is not carried into the curve. `packages/tokens/src/derive.mjs` computes the stops from those numbers. `ease-spring`, `duration-spring` and `color-overlay-scrim-sheet` are web only: native sheets take their dim and motion from the platform.
+
+Native token files carry the shadow layers and the easing curves (not `ease-spring`). Press feedback is `scale-pressed` with `duration-fast` and `ease-standard`, together with the pressed overlay.
 
 Respect `prefers-reduced-motion`: remove movement (no `scale-pressed`, no slides), keep only opacity or color changes. On web, put movement behind `motion-safe:`. Loops (`animate-pulse`) go behind `motion-safe:` too, so they do not run at all.
 
@@ -766,6 +772,10 @@ Every component that changes visible state has motion. A new component is not do
 | `animate-exit-scale` | Fades and shrinks to 0.95 | `duration-fast` | Dialogs (from their center), popovers and menus |
 | `animate-exit-slide-top`, `-right`, `-bottom`, `-left` | Slides out to that edge and fades | `duration-medium` | Sheets (to the edge they came from), toasts (to the right, the way a swipe dismisses them) |
 | `animate-exit-collapse` | Folds its height from auto to 0 and fades | `duration-medium` | Accordion panels. Where height can't animate from auto it fades, then folds in one step |
+| `animate-exit-spring-bottom` | Moves down off the bottom edge on `ease-spring`, without fading | `duration-spring` | A bottom Sheet only, like the iOS system sheet |
+| `animate-exit-spring-fade` | Fades out on `ease-spring` | `duration-spring` | The scrim behind a bottom Sheet |
+
+The two spring exits are the exception to `ease-exit`: they follow the iOS system sheet. Under reduced motion they fade on `duration-medium` and `ease-exit`.
 
 - **Origin.** Popovers, menus and listboxes grow and shrink from the edge that faces their trigger: `data-[side=bottom]:origin-top data-[side=top]:origin-bottom data-[side=left]:origin-right data-[side=right]:origin-left`. Dialogs are not anchored and stay centered.
 - **A moving selection** slides one indicator between siblings instead of switching marks: the Tabs indicator moves over `duration-medium ease-standard`, behind `motion-safe:`. Until it has measured, the selected item draws the same mark itself, so the selection never blinks.

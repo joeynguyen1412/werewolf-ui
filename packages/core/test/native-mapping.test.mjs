@@ -242,7 +242,8 @@ function tokenCatalog(tree) {
         const parts = next.filter(part => part !== 'DEFAULT');
         tokens.set(parts.join('-'), {
           type: value.$type,
-          webOnly: parts[0] === 'z-index' || (parts[0] === 'spacing' && parts[1] === 'safe'),
+          // The bottom Sheet's iOS-like scrim and spring are web only too (2026-11-18).
+          webOnly: parts[0] === 'z-index' || (parts[0] === 'spacing' && parts[1] === 'safe') || ['color-overlay-scrim-sheet', 'duration-spring', 'ease-spring'].includes(parts.join('-')),
         });
       } else if (value && typeof value === 'object') visit(value, next);
     }

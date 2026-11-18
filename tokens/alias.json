@@ -463,6 +463,11 @@
         "$value": "{_derived.overlay.scrim}",
         "$description": "Behind dialogs and sheets."
       },
+      "scrim-sheet": {
+        "$type": "color",
+        "$value": "{_derived.overlay.scrim-sheet}",
+        "$description": "Behind a bottom Sheet: the lighter dim of the iOS system sheet. Other sheets and dialogs use color-overlay-scrim."
+      },
       "hover-on-accent": {
         "$type": "color",
         "$value": "{_derived.overlay.hover-on-accent}",
@@ -877,6 +882,11 @@
       "$type": "duration",
       "$value": "{_derived.duration.loop}",
       "$description": "One cycle of a repeating animation, such as the Skeleton pulse. Not for transitions. Stop the loop under prefers-reduced-motion."
+    },
+    "spring": {
+      "$type": "duration",
+      "$value": "{_derived.duration.spring}",
+      "$description": "Run time of ease-spring: a bottom Sheet presenting, dismissing and settling back after a swipe. Always pair it with ease-spring."
     }
   },
   "ease": {
@@ -894,6 +904,11 @@
       "$type": "cubicBezier",
       "$value": "{_derived.ease.exit}",
       "$description": "Things leaving."
+    },
+    "spring": {
+      "$type": "easing",
+      "$value": "{_derived.ease.spring}",
+      "$description": "An iOS-like critically damped spring as CSS linear(), for a bottom Sheet and its scrim. Web only. Always pair it with duration-spring; under prefers-reduced-motion fade instead."
     }
   },
   "scale": {

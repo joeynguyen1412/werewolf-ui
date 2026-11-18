@@ -72,6 +72,7 @@ export function deriveColors(seed, mode) {
       hover: h('overlay-hover'),
       pressed: h('overlay-pressed'),
       scrim: h('overlay-scrim'),
+      'scrim-sheet': h('overlay-scrim-sheet'),
       // Per solid that carries content: hover-on-accent, pressed-on-accent, hover-on-danger, ...
       ...Object.fromEntries(Object.keys(CONTENT_SOLIDS).flatMap((s) =>
         ['hover', 'pressed'].map((state) => [`${state}-on-${s}`, h(`overlay-${state}-on-${s}`)]))),
@@ -86,6 +87,52 @@ export function deriveColors(seed, mode) {
 }
 
 import { radiusScale } from './radius.mjs';
+
+// The motion of a bottom Sheet (Joey, 2026-11-18): present, dismiss and the settle-back after a swipe, like the iOS
+// system sheet. The platform vendor does not publish the sheet's own spring. This is SwiftUI's documented default spring,
+// Animation.smooth: perceptual duration 0.5s, bounce 0, which is critically damped. WWDC23 "Animate with springs"
+// gives the model: mass 1, stiffness (2π / duration)², so x(t) = 1 - (1 + ωt)·e^(-ωt) with ω = 2π / duration.
+// A spring has no end, so CSS runs it for `run` seconds (duration-spring), where 0.26% of the distance is left, and
+// then snaps to 1. CSS cannot carry the release velocity of a swipe into the curve the way UIKit does.
+export const SPRING = { duration: 0.5, bounce: 0, run: 0.65 };
+
+/** A critically damped spring as CSS linear(): sampled over the run time, then reduced to the points that matter. */
+export function springEasing({ duration, run }, tolerance = 0.001) {
+  const w = (2 * Math.PI) / duration;
+  const n = 400;
+  const points = Array.from({ length: n + 1 }, (_, i) => {
+    const t = (i / n) * run;
+    return [i / n, i === n ? 1 : 1 - (1 + w * t) * Math.exp(-w * t)];
+  });
+  // Ramer-Douglas-Peucker on the progress curve: keep a point only where a straight line would miss by more than
+  // the tolerance.
+  const keep = new Set([0, n]);
+  const split = (a, b) => {
+    let max = 0;
+    let at = -1;
+    const [x1, y1] = points[a];
+    const [x2, y2] = points[b];
+    for (let i = a + 1; i < b; i++) {
+      const [x, y] = points[i];
+      const d = Math.abs(y - (y1 + ((y2 - y1) * (x - x1)) / (x2 - x1)));
+      if (d > max) [max, at] = [d, i];
+    }
+    if (max > tolerance) {
+      keep.add(at);
+      split(a, at);
+      split(at, b);
+    }
+  };
+  split(0, n);
+  const round = (v, digits) => Number(v.toFixed(digits));
+  const stops = [...keep].sort((a, b) => a - b).map((i) => {
+    if (i === 0) return '0';
+    if (i === n) return '1';
+    const [x, y] = points[i];
+    return `${round(y, 3)} ${round(x * 100, 1)}%`;
+  });
+  return `linear(${stops.join(', ')})`;
+}
 export { RADIUS_PRESETS, RADIUS_PRESET_NAMES, INNER_MAX, ITEM_INSET, radiusScale } from './radius.mjs';
 
 // Touch overrides, emitted by build.mjs as one `@media (pointer: coarse)` block.
@@ -131,11 +178,13 @@ export function deriveScales(seed) {
     // above it: popover over overlay, tooltip over everything.
     'z-index': { base: 0, sticky: 10, overlay: 20, popover: 30, toast: 40, tooltip: 50 },
     // loop stays apart from the transition steps because a repeating pulse (Skeleton) needs a far slower cycle.
-    duration: { fast: '160ms', medium: '250ms', slow: '400ms', loop: '2000ms' },
+    // spring is the run time of ease-spring, longer than the spring's 0.5s perceptual duration: SPRING below.
+    duration: { fast: '160ms', medium: '250ms', slow: '400ms', loop: '2000ms', spring: `${Math.round(SPRING.run * 1000)}ms` },
     ease: {
       standard: [0.2, 0, 0, 1], // state changes in place: hover, press, color
       enter: [0.05, 0.7, 0.1, 1], // decelerate: things arriving (menus, dialogs)
       exit: [0.3, 0, 0.8, 0.15], // accelerate: things leaving
+      spring: springEasing(SPRING), // the iOS-like spring of a bottom Sheet: CSS linear(), web only
     },
     scale: { pressed: 0.96 },
     // Opacity by role, three steps and no free scale. Never used to make text lighter: secondary text uses the text
@@ -199,7 +248,8 @@ export function derivedTokens(seed, mode) {
     if (path[0] === 'shadow') return 'shadow';
     if (String(path.at(-1)).startsWith('weight') || path.at(-1) === 'weight') return 'fontWeight';
     if (String(path.at(-1)).startsWith('family')) return 'fontFamily';
-    if (path[0] === 'ease') return 'cubicBezier';
+    // ease-spring is a CSS linear() string, which no DTCG type describes, so it gets its own type and stays web only.
+    if (path[0] === 'ease') return Array.isArray(v) ? 'cubicBezier' : 'easing';
     if (path[0] === 'duration') return 'duration';
     if (path[0] === 'scale' || path[0] === 'opacity' || path[0] === 'z-index' || path[0] === 'saturate') return 'number';
     if (typeof v === 'string' && v.startsWith('#')) return 'color';

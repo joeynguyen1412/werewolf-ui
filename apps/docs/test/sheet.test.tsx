@@ -93,17 +93,53 @@ describe("Sheet markup", () => {
     )
   })
 
-  test("the swipe follows the finger, then settles back with duration-medium and ease-standard; under reduced motion it jumps", () => {
+  test("the swipe follows the finger, then settles back on the spring; under reduced motion it jumps", () => {
     const classes = classesOf("bottom", "md")
     expect(classes).toEqual(
       expect.arrayContaining([
         "data-[swipe=dragging]:transition-none",
-        "data-[swipe=settling]:duration-medium",
-        "data-[swipe=settling]:ease-standard",
+        "data-[swipe=settling]:duration-spring",
+        "data-[swipe=settling]:ease-spring",
         "motion-reduce:data-[swipe=settling]:transition-none",
       ])
     )
     expect(sheetOverlayClassName.split(" ")).toContain("data-[swipe=dragging]:transition-none")
+  })
+
+  test("a bottom sheet presents and dismisses on the spring without fading, like the iOS system sheet; reduced motion fades", () => {
+    const bottom = classesOf("bottom", "md")
+    expect(bottom).toEqual(
+      expect.arrayContaining([
+        "motion-safe:starting:translate-y-full",
+        "motion-safe:transition-[translate]",
+        "motion-safe:duration-spring",
+        "motion-safe:ease-spring",
+        "data-[state=closed]:animate-exit-spring-bottom",
+        // Under reduced motion the base fade still applies.
+        "transition-[translate,opacity]",
+        "starting:opacity-0",
+      ])
+    )
+    expect(bottom).not.toContain("data-[state=closed]:animate-exit-slide-bottom")
+    // The other sides keep ease-enter on open and the ease-exit slide on close.
+    for (const side of ["top", "right", "left"] as const) {
+      const classes = classesOf(side, "md")
+      // Only a bottom sheet swipes, so the settle classes are the only spring ones the other sides carry.
+      expect(classes.filter((c) => c.includes("spring") && !c.startsWith("data-[swipe=settling]:")), side).toEqual([])
+      expect(classes, side).toContain(`data-[state=closed]:animate-exit-slide-${side}`)
+    }
+  })
+
+  test("behind a bottom sheet the scrim is color-overlay-scrim-sheet and fades on the spring", () => {
+    expect(sheetOverlayClassName.split(" ")).toEqual(
+      expect.arrayContaining([
+        "bg-overlay-scrim",
+        "data-[side=bottom]:bg-overlay-scrim-sheet",
+        "data-[side=bottom]:motion-safe:duration-spring",
+        "data-[side=bottom]:motion-safe:ease-spring",
+        "data-[side=bottom]:data-[state=closed]:animate-exit-spring-fade",
+      ])
+    )
   })
 
   test("the release rule equals the numbers in the spec's swipeToDismiss text", () => {
@@ -153,6 +189,7 @@ describe("Sheet in the browser", () => {
     const panel = content()!
     expect(panel.getAttribute("role")).toBe("dialog")
     expect(panel.getAttribute("data-side")).toBe("right")
+    expect(document.querySelector('[data-slot="sheet-overlay"]')!.getAttribute("data-side")).toBe("right")
     const title = document.getElementById(panel.getAttribute("aria-labelledby")!)
     expect(title?.textContent).toBe("Edit project")
     expect(panel.querySelector('[data-slot="sheet-close-button"]')!.textContent).toBe("Close")

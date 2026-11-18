@@ -14,6 +14,7 @@ const fills = [
   ...["page", "surface", "raised", "sunken", "inverse", "disabled", ...hues, ...charts, ...statuses].map((n) => `background-${n}`),
   "accent-muted",
   "overlay-scrim",
+  "overlay-scrim-sheet",
   ...solids,
 ]
 const texts = [
@@ -39,7 +40,7 @@ const panels = ["sidebar", "popover", "sm", "md", "lg"].map((n) => `panel-${n}`)
 // Stacking order, six steps: z-sticky, z-overlay, z-popover, z-toast, z-tooltip.
 const layers = ["base", "sticky", "overlay", "popover", "toast", "tooltip"]
 // Exits for layers that unmount on close: data-[state=closed]:animate-exit-scale. Fade only under reduced motion.
-const exits = ["fade", "scale", "slide-top", "slide-right", "slide-bottom", "slide-left", "collapse"].map((m) => `exit-${m}`)
+const exits = ["fade", "scale", "slide-top", "slide-right", "slide-bottom", "slide-left", "collapse", "spring-bottom", "spring-fade"].map((m) => `exit-${m}`)
 
 export const werewolfClasses = {
   theme: {
@@ -50,7 +51,7 @@ export const werewolfClasses = {
     radius: ["none", "inner", "item", "element", "container", "page", "full"],
     shadow: ["low", "med", "high", "inset"],
     "drop-shadow": ["low", "med", "high"],
-    ease: ["standard", "enter", "exit"],
+    ease: ["standard", "enter", "exit", "spring"],
     spacing: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "safe-top", "safe-right", "safe-bottom", "safe-left"], // p-md, gap-sm, m-lg, space-y-xs, top-md, pb-safe-bottom
     blur: ["sm", "md", "lg", "material-thin", "material-thick", "material-refract", "material-clear"], // blur-md, backdrop-blur-lg
     animate: exits, // animate-exit-fade, next to animate-pulse
@@ -72,7 +73,7 @@ export const werewolfClasses = {
     z: [{ z: layers }],
     size: [{ size: [...heights, ...inlines, ...iconSizes] }], // size-element-md, size-inline-sm
     "min-h": [{ "min-h": [...heights, ...inlines] }],
-    duration: [{ duration: ["fast", "medium", "slow"] }],
+    duration: [{ duration: ["fast", "medium", "slow", "spring"] }],
     // transition-control: colors, shadow, press scale and the hover/pressed overlay of an interactive element.
     transition: [{ transition: ["control"] }],
     scale: [{ scale: ["pressed"] }],

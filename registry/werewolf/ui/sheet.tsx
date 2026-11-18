@@ -24,11 +24,11 @@ const sheetContentCva = cva(
     "border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
     // Slides in from its edge on open, only when the user allows motion; otherwise it fades in. On close it slides back
-    // out to the same edge (duration-medium, ease-exit), or fades out.
+    // out to the same edge (duration-medium, ease-exit), or fades out. A bottom sheet moves on the spring instead: below.
     "transition-[translate,opacity] duration-slow ease-enter starting:opacity-0",
-    // Swipe to dismiss (side bottom): the panel follows the finger with no transition, then settles back with
-    // duration-medium and ease-standard. Under reduced motion it jumps back without moving.
-    "data-[swipe=dragging]:transition-none data-[swipe=settling]:duration-medium data-[swipe=settling]:ease-standard motion-reduce:data-[swipe=settling]:transition-none",
+    // Swipe to dismiss (side bottom): the panel follows the finger with no transition, then settles back on the spring
+    // (duration-spring, ease-spring). Under reduced motion it jumps back without moving.
+    "data-[swipe=dragging]:transition-none data-[swipe=settling]:duration-spring data-[swipe=settling]:ease-spring motion-reduce:data-[swipe=settling]:transition-none",
   ],
   {
     variants: {
@@ -36,7 +36,9 @@ const sheetContentCva = cva(
       side: {
         top: "inset-x-0 top-0 border-b pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-top",
         right: "inset-y-0 right-0 w-full border-s pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:translate-x-full data-[state=closed]:animate-exit-slide-right",
-        bottom: "inset-x-0 bottom-0 border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] motion-safe:starting:translate-y-full data-[state=closed]:animate-exit-slide-bottom",
+        // Like the iOS system sheet, a bottom sheet presents and dismisses on a critically damped spring (duration-spring,
+        // ease-spring) and never fades while it moves. Under reduced motion it fades in and out like the other sides.
+        bottom: "inset-x-0 bottom-0 border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] motion-safe:starting:translate-y-full motion-safe:transition-[translate] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
         left: "inset-y-0 left-0 w-full border-e pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
       },
       // Width for left and right, height for top and bottom. full covers the screen along that side.
@@ -75,8 +77,13 @@ const sheetContentClassName = sheetContentVariants()
 // The footer sits at the end of the panel, however short the content is.
 const sheetFooterClassName = cn(dialogFooterClassName, "mt-auto")
 
-// The scrim follows the swipe: no transition while the finger moves, so its opacity tracks the offset.
-const sheetOverlayClassName = cn(dialogOverlayClassName, "data-[swipe=dragging]:transition-none")
+// The scrim follows the swipe: no transition while the finger moves, so its opacity tracks the offset. Behind a bottom
+// sheet it is the lighter dim of the iOS system sheet (color-overlay-scrim-sheet) and fades on the sheet's spring.
+const sheetOverlayClassName = cn(
+  dialogOverlayClassName,
+  "data-[swipe=dragging]:transition-none",
+  "data-[side=bottom]:bg-overlay-scrim-sheet data-[side=bottom]:motion-safe:duration-spring data-[side=bottom]:motion-safe:ease-spring data-[side=bottom]:data-[state=closed]:animate-exit-spring-fade"
+)
 
 // The drag handle of a bottom sheet, like the grabber of the iOS system sheet: a centered row, and in it a small
 // rounded bar. It is only a drag affordance, never a button: like the iOS grabber, a tap does not close the sheet. The
@@ -211,10 +218,9 @@ function useSheetSwipe(enabled: boolean) {
       event.type === "pointerup" &&
       (s.offset >= s.height * sheetSwipeDismiss.fraction || s.offset >= sheetSwipeDismiss.distance || s.velocity >= sheetSwipeDismiss.velocity)
     if (close) {
-      // The exit animation starts from where the finger left the panel. A hidden close of the primitive ends the
-      // swipe, so onOpenChange(false) runs once and focus goes back to the trigger, like Escape.
+      // The exit animations start from where the finger left the panel and the scrim. A hidden close of the primitive
+      // ends the swipe, so onOpenChange(false) runs once and focus goes back to the trigger, like Escape.
       setSwipe(null)
-      if (overlayRef.current) overlayRef.current.style.opacity = ""
       closeRef.current?.click()
       return
     }
@@ -264,7 +270,7 @@ function SheetContent({
   )
   return (
     <SheetPortal>
-      <SheetOverlay ref={swipe.overlayRef} />
+      <SheetOverlay ref={swipe.overlayRef} data-side={side} />
       <DialogPrimitive.Content
         data-slot="sheet-content"
         data-side={side}

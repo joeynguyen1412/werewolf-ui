@@ -298,9 +298,24 @@ test('exits leave with ease-exit, one step faster than they came, and only fade 
   const collapse = css.slice(css.indexOf('@utility animate-exit-collapse {'));
   assert.match(collapse, /interpolate-size: allow-keywords;/);
   assert.match(collapse, /@supports not \(interpolate-size: allow-keywords\) \{\n {4}animation-name: werewolf-exit-fade;/);
-  // Every exit ends fully transparent; nothing shrinks to nothing (no scale below 0.95).
-  for (const [, body] of css.matchAll(/@keyframes werewolf-exit-[a-z-]+ \{\n {2}to \{\n([^}]*)\}/g)) assert.match(body, /opacity: 0;/);
+  // Every exit ends fully transparent, except the spring exit of a bottom Sheet, which ends fully off its edge like the
+  // iOS system sheet; nothing shrinks to nothing (no scale below 0.95).
+  for (const [, name, body] of css.matchAll(/@keyframes werewolf-exit-([a-z-]+) \{\n {2}to \{\n([^}]*)\}/g)) {
+    assert.match(body, name === 'spring-bottom' ? /translate: 0 100%;/ : /opacity: 0;/, name);
+  }
   assert.ok(!/scale: 0(?:\.[0-8]\d*)?;/.test(css), 'an exit must not scale below 0.95');
+});
+
+test('the spring exits of a bottom Sheet run on duration-spring and ease-spring, and only fade under reduced motion', () => {
+  for (const name of ['spring-bottom', 'spring-fade']) {
+    const start = css.indexOf(`@utility animate-exit-${name} {`);
+    assert.ok(start > -1, `missing @utility animate-exit-${name}`);
+    const body = css.slice(start, css.indexOf('\n}', start));
+    assert.ok(body.includes(`animation: werewolf-exit-${name} var(--duration-spring) var(--ease-spring) forwards;`), name);
+    assert.match(body, /@media \(prefers-reduced-motion: reduce\) \{\n {4}animation: werewolf-exit-fade var\(--duration-medium\) var\(--ease-exit\) forwards;/, name);
+  }
+  assert.match(css, /@keyframes werewolf-exit-spring-bottom \{\n {2}to \{\n {4}translate: 0 100%;\n {2}\}/);
+  assert.match(css, /@keyframes werewolf-exit-spring-fade \{\n {2}to \{\n {4}opacity: 0;\n {2}\}/);
 });
 
 test('soft chart roles are background and SVG fill utilities, never text or stroke colors', () => {

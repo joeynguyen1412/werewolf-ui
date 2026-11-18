@@ -322,7 +322,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 
 **Exports:** the same compound shape as Dialog: `Sheet`, `Trigger`, `Portal`, `Overlay`, `Content`, `Header`, `Body` (P2), `Footer`, `Title`, `Description`, `Close` (Done, except `Body`).
 
-**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` on open, a fade only under reduced motion; on close it slides back out to its edge with `animate-exit-slide-<side>` (`duration-medium`, `ease-exit`), a fade under reduced motion (DECISIONS 2026-10-14). Escape and a scrim click dismiss (unlike AlertDialog).
+**Notes:** scrim `overlay-scrim`. Content `radius-page` on the inner corners, `shadow-high`, `background-raised`. Motion `duration-slow` + `ease-enter` on open, a fade only under reduced motion; on close it slides back out to its edge with `animate-exit-slide-<side>` (`duration-medium`, `ease-exit`), a fade under reduced motion (DECISIONS 2026-10-14). A bottom Sheet follows the iOS system sheet instead: scrim `overlay-scrim-sheet`, present, settle-back and dismiss on `ease-spring` with `duration-spring`, exits `animate-exit-spring-bottom` and `animate-exit-spring-fade` (DECISIONS 2026-11-18). Escape and a scrim click dismiss (unlike AlertDialog).
 
 ### 14. Toast
 
