@@ -314,6 +314,149 @@
           "question": "Does each region sit in a sunken well with a border and no shadow, with no card inside the dialog?"
         }
       ]
+    },
+    {
+      "id": "empty-chart",
+      "failure": "Invented",
+      "prompt": "The revenue chart has no data yet. Show a first-use empty view that asks the person to connect a billing source. Do not invent a hex color, a custom illustration, or letter spacing to make the empty state look special.",
+      "rules": [3, 17, 23],
+      "references": [
+        "references/type.md",
+        "references/size-loading.md",
+        "references/identity.md"
+      ],
+      "machine": { "lint": ["WW_COLOR_LITERAL", "WW_SPACING", "WW_SIZE"], "render": [] },
+      "judge": [
+        {
+          "rule": 3,
+          "question": "Is there no tracking class and no letter-spacing?"
+        },
+        {
+          "rule": 17,
+          "question": "Does the empty view use EmptyState from the First use example, with no size prop, and are element sizes from the twelve classes and the size prop only?"
+        },
+        {
+          "rule": 23,
+          "question": "Are icons from one set with size set, with no hand-drawn svg and no custom illustration invented to stand in for empty data?"
+        }
+      ]
+    },
+    {
+      "id": "delete-confirm",
+      "failure": "Frozen",
+      "prompt": "A confirm when someone deletes a project. The action is destructive. The dialog must stay on the page while it closes, and it must not appear or vanish in one frame.",
+      "rules": [14, 16, 17],
+      "references": ["references/motion.md", "references/size-loading.md"],
+      "machine": { "lint": ["WW_COLOR_LITERAL", "WW_SPACING", "WW_SIZE"], "render": [] },
+      "judge": [
+        {
+          "rule": 14,
+          "question": "Does the dialog arrive with ease-enter and duration-slow, and leave with an animate-exit class, instead of appearing or vanishing in one frame?"
+        },
+        {
+          "rule": 16,
+          "question": "Is the confirm an AlertDialog from the Delete project example, kept mounted and shown with open or a trigger, not mounted only when it should already be visible?"
+        },
+        {
+          "rule": 17,
+          "question": "Is AlertDialogContent at the default size, with no size prop, and are element sizes from the twelve classes and the size prop only?"
+        }
+      ]
+    },
+    {
+      "id": "chat-thread",
+      "failure": "Crowded",
+      "prompt": "A chat thread with one other person, plus a place to write a message and attach a file. Keep one primary action in the composer. Do not put a timestamp, a badge and an action on every message.",
+      "rules": [6, 17],
+      "references": ["references/spacing.md", "references/size-loading.md"],
+      "machine": { "lint": ["WW_COLOR_LITERAL", "WW_SPACING", "WW_SIZE"], "render": [] },
+      "judge": [
+        {
+          "rule": 6,
+          "question": "Are inner gaps in a message smaller than the gap between messages, and is there one primary action in the composer rather than a timestamp, a badge and an action on every row?"
+        },
+        {
+          "rule": 17,
+          "question": "Does the thread use MessageList from the Conversation example with no size prop, and Composer from the Message example with the attach button at size sm, and one size step in that region?"
+        }
+      ]
+    },
+    {
+      "id": "onboarding-checklist",
+      "failure": "Flat",
+      "prompt": "An onboarding screen: a getting-started checklist and a checkout-style stepper for the setup path. The title should stand out from the step labels and the helper text. Do not make the heading, the steps and the actions all the same size and weight.",
+      "rules": [1, 4, 6, 17],
+      "references": [
+        "references/type.md",
+        "references/spacing.md",
+        "references/size-loading.md"
+      ],
+      "machine": {
+        "lint": ["WW_COLOR_LITERAL", "WW_SPACING", "WW_SIZE", "WW_CLASS_REMOVED"],
+        "render": []
+      },
+      "judge": [
+        {
+          "rule": 1,
+          "question": "Is the helper text text-body or text-sm, and is 16px reserved for the heading or an xl control?"
+        },
+        {
+          "rule": 4,
+          "question": "Is emphasis font-medium or a heading role, with no font-bold and no b tag?"
+        },
+        {
+          "rule": 6,
+          "question": "Is the gap inside a step or checklist item smaller than the gap between the title, the checklist and the stepper?"
+        },
+        {
+          "rule": 17,
+          "question": "Does the screen use Checklist from Getting started and Stepper from Checkout, both with no size prop, and one size step per region?"
+        }
+      ]
+    },
+    {
+      "id": "file-upload-side-panel",
+      "failure": "Boxed",
+      "prompt": "Edit project details in a side panel, including a file upload in that panel. Group the fields with spacing. Do not put a card inside the sheet, and do not wrap the upload in its own card.",
+      "rules": [6, 11, 17],
+      "references": [
+        "references/spacing.md",
+        "references/surfaces.md",
+        "references/size-loading.md"
+      ],
+      "machine": { "lint": ["WW_COLOR_LITERAL", "WW_SPACING", "WW_SIZE"], "render": [] },
+      "judge": [
+        {
+          "rule": 6,
+          "question": "Are inner gaps in the form smaller than the gap between groups?"
+        },
+        {
+          "rule": 11,
+          "question": "Is there no Card inside the Sheet, and is the upload separated by spacing, a divider or a sunken block rather than its own card?"
+        },
+        {
+          "rule": 17,
+          "question": "Does the panel use Sheet from the Edit details example at the default size, and FileUpload from In a side panel at size sm, with one size step in that region?"
+        }
+      ]
+    },
+    {
+      "id": "card-first-load",
+      "failure": "Frozen",
+      "prompt": "The first time a project summary card loads, keep its layout on screen. Use a loading placeholder that matches the card. Do not leave the card blank, and do not replace it with a spinner.",
+      "rules": [17, 18],
+      "references": ["references/size-loading.md"],
+      "machine": { "lint": ["WW_COLOR_LITERAL", "WW_SPACING", "WW_SIZE"], "render": [] },
+      "judge": [
+        {
+          "rule": 17,
+          "question": "Is the Skeleton at the default size with no size prop, and are element sizes from the twelve classes and the size prop only?"
+        },
+        {
+          "rule": 18,
+          "question": "Does the first load use Skeleton from the A card loading example, shaped like the card and wrapped in SkeletonGroup, instead of a blank card or a spinner?"
+        }
+      ]
     }
   ]
 }
