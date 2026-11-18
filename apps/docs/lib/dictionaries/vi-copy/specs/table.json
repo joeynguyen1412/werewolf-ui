@@ -111,7 +111,7 @@
   ],
   "usage": {
     "when": [
-      "Các hàng dữ liệu người dùng so sánh theo cột: thành viên, hóa đơn, triển khai.",
+      "Một danh sách bản ghi người dùng so sánh theo cột: thành viên, hóa đơn, triển khai.",
       "Các số thẳng hàng xuống một cột, chẳng hạn số tiền hoặc số đếm.",
       "Các hàng người dùng chọn rồi tác động cùng lúc, chẳng hạn xóa vài thành viên, với TableSelection."
     ],

@@ -85,6 +85,7 @@
   "usage": {
     "when": [
       "Hiện một chỉ số hiện tại và phần thay đổi của nó so với một khoảng khác.",
+      "Các số chính ở đầu trang, như dashboard hoặc trang thanh toán, mỗi số trong một card.",
       "Hiện mức tăng, mức giảm và giá trị không đổi với màu hướng tự động."
     ],
     "whenNot": [

@@ -82,7 +82,7 @@
   ],
   "usage": {
     "when": [
-      "Việc làm cạnh trang: chi tiết của một hàng, bộ lọc, một form ngắn.",
+      "Việc làm trong một panel bên cạnh trang: chi tiết của một hàng, bộ lọc, một form ngắn, một lần tải file lên.",
       "Điều hướng trên màn hình hẹp, từ cạnh đầu, hoặc vài lựa chọn trên điện thoại, từ cạnh dưới."
     ],
     "whenNot": [

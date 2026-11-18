@@ -55,7 +55,7 @@
   ],
   "usage": {
     "when": [
-      "Giữ chỗ cho nội dung mà bạn biết bố cục trong lúc tải: một danh sách bình luận, một card, một hồ sơ.",
+      "Giữ chỗ cho nội dung mà bạn biết bố cục trong lần tải đầu: một card, một danh sách bình luận, một hồ sơ.",
       "Giữ trang không nhảy khi nội dung vào."
     ],
     "whenNot": [

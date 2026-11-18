@@ -82,7 +82,8 @@
   "usage": {
     "when": [
       "Mọi control của form có label, kèm description hoặc thông báo lỗi đi cùng.",
-      "Đặt required, disabled hoặc invalid một lần, cho label và control cùng nhau."
+      "Đặt required, disabled hoặc invalid một lần, cho label và control cùng nhau.",
+      "Trang cài đặt hoặc một form dài, với một Field bao quanh mỗi control."
     ],
     "whenNot": [
       "Hai control trở lên dưới một tên, chẳng hạn một ngày tách thành ngày, tháng và năm. Cho mỗi cái một Field riêng.",

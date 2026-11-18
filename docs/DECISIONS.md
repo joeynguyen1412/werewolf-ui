@@ -2600,3 +2600,13 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 
 - `docs/plans/2026-11-18-agent-prompts.md` holds four prompts for the agent workflow. This PR adds that file only. No code, skill, or schema changes.
 - Run order: prompt 1 first (a report only). Prompt 2 waits on that report, then may add up to 8 cases. Prompt 3 is in werewolf-pro and may run in parallel with prompt 1. Prompt 4 runs only once repeated `check` findings exist.
+
+## 2026-11-18: MCP search matches any word and ranks components first (Joey asked; merged in #434)
+
+- Why: the agent error steps report (prompt 1 of `docs/plans/2026-11-18-agent-prompts.md`) ran 12 fixed intents through the MCP `search` tool on `main`. Only 3 of 12 found a component from the right "Start from" row of SKILL.md, `SKILL.md` was often the only result, and "data table" ranked Table 4th. Search needed every query word in one item's text, and ties sorted by kind, then name.
+- Matching: any query word counts. Stop words (a, an, and, at, by, for, from, in, into, of, on, or, the, to, with) are dropped unless the query has nothing else. A word matches where a word in the text starts with it ("load" finds "loading"), and a plural also tries its singular.
+- Ranking: an exact name first (the `score` field is unchanged: 3 exact name, 2 name contains the query, 1 otherwise). Then relevance: each query word adds the weight of the best field it is in: 3 for a component's name or title (a remote entry's name or title), 2 for its English usage "when" lines and categories (a remote entry's `useWhen`, a token or skill file name), 1 for other text. On a tie: components, then screens, effects and motion pieces, then tokens, then skill files, then by name. Remote entries use the same rules. Relevance is not in the output, so the search output schema is unchanged.
+- Usage lines (`apps/docs/lib/usage.ts`, with the Vietnamese copy), worded from the SKILL.md "Start from" table: Table "A list of records", DataTrend gets a line for key numbers on a dashboard or billing page, Field gets a line for settings or a long form, MessageList says chat thread, Skeleton says first load, Sheet says side panel and file upload.
+- The `search` tool description now says how matching and ranking work.
+- `packages/mcp/test/search-intents.test.mjs` locks the 12 intents: each finds its group on the first page with a component first, and Table is first for "data table" and "invoice list". Result on this branch: 12 of 12.
+- `DEPENDENCY_CEILING` is unchanged; no dependency was added.
