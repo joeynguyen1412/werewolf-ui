@@ -2595,3 +2595,8 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
   - [GHSA-vc7v-qv4w-wrv8](https://github.com/advisories/GHSA-vc7v-qv4w-wrv8) (CVE-2026-119351): cache leak across root param values in nested `use cache` functions. Affects 16.2.0 to 16.4.4.
 - `DEPENDENCY_CEILING` is unchanged; it counts registry item dependencies, and Next.js is not one.
 - `npm audit` no longer lists `next`. The other findings (vite, vitest, style-dictionary, fast-uri, qs and their transitive packages) are out of scope here.
+
+## 2026-11-18: agent workflow prompts (Joey asked; merged)
+
+- `docs/plans/2026-11-18-agent-prompts.md` holds four prompts for the agent workflow. This PR adds that file only. No code, skill, or schema changes.
+- Run order: prompt 1 first (a report only). Prompt 2 waits on that report, then may add up to 8 cases. Prompt 3 is in werewolf-pro and may run in parallel with prompt 1. Prompt 4 runs only once repeated `check` findings exist.
