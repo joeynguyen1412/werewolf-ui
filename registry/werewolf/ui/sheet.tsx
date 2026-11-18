@@ -38,7 +38,13 @@ const sheetContentCva = cva(
         right: "inset-y-0 right-0 w-full border-s pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:translate-x-full data-[state=closed]:animate-exit-slide-right",
         // Like the iOS system sheet, a bottom sheet presents and dismisses on a critically damped spring (duration-spring,
         // ease-spring) and never fades while it moves. Under reduced motion it fades in and out like the other sides.
-        bottom: "inset-x-0 bottom-0 border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] motion-safe:starting:translate-y-full motion-safe:transition-[translate] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
+        // While the on-screen keyboard is open (data-keyboard, useKeyboardInset) it sits on top of the keyboard, no
+        // taller than the visible viewport, and drops the home indicator inset that the keyboard covers.
+        bottom: [
+          "inset-x-0 bottom-[var(--sheet-keyboard-inset,0)] border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
+          "motion-safe:starting:translate-y-full motion-safe:transition-[translate] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
+          "data-[keyboard=open]:max-h-[var(--sheet-visible-height)] data-[keyboard=open]:pb-xl motion-safe:scroll-smooth",
+        ],
         left: "inset-y-0 left-0 w-full border-e pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
       },
       // Width for left and right, height for top and bottom. full covers the screen along that side.
@@ -57,6 +63,7 @@ const sheetContentCva = cva(
       { side: ["top", "bottom"], size: "md", className: "max-h-1/2" },
       { side: ["top", "bottom"], size: "lg", className: "max-h-3/4" },
       { side: ["top", "bottom"], size: "full", className: "h-dvh" },
+      { side: "bottom", size: "full", className: "data-[keyboard=open]:h-[var(--sheet-visible-height)]" },
       // Page corners on the two corners that face the content. A full sheet covers the screen, so it has none.
       { side: "top", size: ["sm", "md", "lg"], className: "rounded-b-page" },
       { side: "right", size: ["sm", "md", "lg"], className: "rounded-s-page" },
@@ -236,6 +243,66 @@ function useSheetSwipe(enabled: boolean) {
   return { contentRef, overlayRef, closeRef, onPointerDown, onPointerMove, onPointerEnd }
 }
 
+/**
+ * Keeps a bottom sheet above the on-screen keyboard. Neither iOS Safari nor Android Chrome (by default) shrinks the
+ * layout viewport for the keyboard, so a fixed sheet at bottom 0 ends up under it. The visual viewport does shrink:
+ * the keyboard inset is the part of the layout viewport below it. The sheet gets that inset as its bottom and the
+ * visible height as its cap, and a focused field inside it is scrolled into view. Pinch zoom also shrinks the visual
+ * viewport, so a zoomed page is left alone.
+ */
+function useKeyboardInset(enabled: boolean, content: HTMLDivElement | null) {
+  React.useEffect(() => {
+    const viewport = typeof window === "undefined" ? undefined : window.visualViewport
+    if (!enabled || !viewport || !content) return
+
+    const revealFocus = () => {
+      const field = document.activeElement
+      if (!(field instanceof HTMLElement) || field === content || !content.contains(field)) return
+      const box = content.getBoundingClientRect()
+      const target = field.getBoundingClientRect()
+      const below = target.bottom - box.bottom
+      const above = box.top - target.top
+      const delta = below > 0 ? below : above > 0 ? -above : 0
+      // Smooth or instant comes from the panel's motion-safe:scroll-smooth, so reduced motion jumps.
+      if (delta) content.scrollBy({ top: delta })
+    }
+
+    const update = () => {
+      const zoomed = Math.abs(viewport.scale - 1) > 0.01
+      const inset = zoomed ? 0 : Math.max(0, Math.round(window.innerHeight - viewport.height - viewport.offsetTop))
+      if (inset > 0) {
+        content.style.setProperty("--sheet-keyboard-inset", `${inset}px`)
+        content.style.setProperty("--sheet-visible-height", `${Math.round(viewport.height)}px`)
+        content.dataset.keyboard = "open"
+        revealFocus()
+      } else {
+        content.style.removeProperty("--sheet-keyboard-inset")
+        content.style.removeProperty("--sheet-visible-height")
+        delete content.dataset.keyboard
+      }
+    }
+
+    // The keyboard usually opens after the focus moves, so the next viewport resize reveals the field; when it is
+    // already open, reveal it at once.
+    const onFocusIn = () => {
+      if (content.dataset.keyboard === "open") revealFocus()
+    }
+
+    update()
+    viewport.addEventListener("resize", update)
+    viewport.addEventListener("scroll", update)
+    content.addEventListener("focusin", onFocusIn)
+    return () => {
+      viewport.removeEventListener("resize", update)
+      viewport.removeEventListener("scroll", update)
+      content.removeEventListener("focusin", onFocusIn)
+      content.style.removeProperty("--sheet-keyboard-inset")
+      content.style.removeProperty("--sheet-visible-height")
+      delete content.dataset.keyboard
+    }
+  }, [enabled, content])
+}
+
 function composeHandlers<E>(theirs: ((event: E) => void) | undefined, ours: (event: E) => void) {
   return (event: E) => {
     theirs?.(event)
@@ -260,9 +327,13 @@ function SheetContent({
   // Only a bottom sheet has a handle and a swipe, like the iOS system sheet; other sides ignore swipeToDismiss.
   const swipeable = side === "bottom" && swipeToDismiss
   const swipe = useSheetSwipe(swipeable)
+  // The panel mounts only while open, so the keyboard inset follows the node, not the component.
+  const [panel, setPanel] = React.useState<HTMLDivElement | null>(null)
+  useKeyboardInset(side === "bottom", panel)
   const setRefs = React.useCallback(
     (node: HTMLDivElement | null) => {
       swipe.contentRef.current = node
+      setPanel(node)
       if (typeof ref === "function") ref(node)
       else if (ref) (ref as React.RefObject<HTMLDivElement | null>).current = node
     },

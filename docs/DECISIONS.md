@@ -2577,6 +2577,15 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Not matched: CSS cannot carry the release velocity of a swipe into the spring, and the system sheet's shadow and the scaled-down page behind a large sheet are not copied.
 - `tokens/alias.json`, `DESIGN.md`, the Tailwind build, the `cn` class lists, the token hash fixture (web and JSON only; native bytes unchanged), the spec, VI copy and tests are updated. `DEPENDENCY_CEILING` is unchanged.
 
+## 2026-11-18: a bottom Sheet stays above the on-screen keyboard (Joey reported; pending)
+
+- Joey reported on Android Chrome (werewolf-ui.dev/vi/components/sheet): focusing a field in a bottom Sheet left the sheet in place, and the keyboard covered its content.
+- Cause: iOS Safari never shrinks the layout viewport for the keyboard, and Android Chrome does not by default either, so a fixed sheet at `bottom: 0` sits under the keyboard. Only the visual viewport shrinks.
+- Fix in `SheetContent` (side bottom, web): while it is open it listens to `window.visualViewport` `resize` and `scroll`. The keyboard inset is `innerHeight - visualViewport.height - visualViewport.offsetTop`. When it is above 0 the panel gets `--sheet-keyboard-inset` (its `bottom`), `--sheet-visible-height` (its `max-height`, or its height when `size="full"`) and `data-keyboard="open"`, drops the home indicator inset from its bottom padding, and scrolls the focused field into view inside the panel (smooth through `motion-safe:scroll-smooth`, so at once under reduced motion). The offset itself is not animated. A pinch-zoomed page (`visualViewport.scale` not 1) is left alone, and desktop never sees an inset. Closing clears everything.
+- Not chosen: `interactive-widget=resizes-content` in the docs viewport meta. It only works in Chromium (iOS Safari ignores it), it would relayout every docs page whenever a keyboard opens, and it would not help apps that install the Sheet without that meta. The component fix works in both browsers and stays correct if an app does set it (the inset is then 0).
+- Side sheets (top, left, right) are unchanged.
+- Tests simulate the visual viewport: no keyboard, Android-style resize, iOS-style resize plus scroll, pinch zoom, the focused field, reduced motion, side sheets and closing. Not verified on a device yet: needs a check on iOS Safari and Android Chrome after deploy.
+
 ## 2026-11-18: Next.js security upgrade (Joey asked; merged)
 
 - Joey asked to upgrade Next.js after the docs build reported that the installed version has a known security vulnerability. With 16.4.3 the docs build now stops with `SecurityFatalError`, so this also unblocks `npm run build -w @werewolf-ui/docs`.

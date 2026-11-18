@@ -371,3 +371,130 @@ describe("every SheetContent has a SheetTitle", () => {
     expect(examples.filter((e: { code: string }) => missing(`export const Example = () => (<>\n${e.code}\n</>)`) > 0).map((e: { where: string }) => e.where)).toEqual([])
   })
 })
+
+// jsdom has no visualViewport, so a fake one stands in for the on-screen keyboard: innerHeight is the layout viewport,
+// the fake's height and offsetTop are the part above the keyboard.
+describe("a bottom Sheet stays above the on-screen keyboard", () => {
+  let container: HTMLDivElement
+  let root: Root
+  let viewport: EventTarget & { height: number; offsetTop: number; scale: number }
+  const original = { visualViewport: Object.getOwnPropertyDescriptor(window, "visualViewport"), innerHeight: window.innerHeight }
+
+  beforeEach(() => {
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+    viewport = Object.assign(new EventTarget(), { height: 800, offsetTop: 0, scale: 1 })
+    Object.defineProperty(window, "visualViewport", { configurable: true, value: viewport })
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 })
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+    if (original.visualViewport) Object.defineProperty(window, "visualViewport", original.visualViewport)
+    else delete (window as { visualViewport?: unknown }).visualViewport
+    Object.defineProperty(window, "innerHeight", { configurable: true, value: original.innerHeight })
+  })
+
+  const content = () => document.querySelector('[data-slot="sheet-content"]') as HTMLElement
+
+  async function open(side: "bottom" | "right" = "bottom", size: "md" | "full" = "md") {
+    await act(async () =>
+      root.render(
+        <Sheet>
+          <SheetTrigger id="trigger">Rename</SheetTrigger>
+          <SheetContent side={side} size={size}>
+            <SheetHeader>
+              <SheetTitle>Rename project</SheetTitle>
+            </SheetHeader>
+            <input id="name" aria-label="Name" />
+          </SheetContent>
+        </Sheet>
+      )
+    )
+    await act(async () => (document.getElementById("trigger") as HTMLButtonElement).click())
+    return content()
+  }
+
+  const keyboard = (height: number, offsetTop = 0, type = "resize") =>
+    act(async () => {
+      viewport.height = 800 - height - offsetTop
+      viewport.offsetTop = offsetTop
+      viewport.dispatchEvent(new Event(type))
+    })
+
+  test("without a keyboard nothing changes: no inset, no cap, desktop untouched", async () => {
+    const panel = await open()
+    expect(panel.hasAttribute("data-keyboard")).toBe(false)
+    expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("")
+  })
+
+  test("Android Chrome: the visual viewport shrinks, so the sheet sits on the keyboard and is capped to what is visible", async () => {
+    const panel = await open()
+    await keyboard(300)
+    expect(panel.getAttribute("data-keyboard")).toBe("open")
+    expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("300px")
+    expect(panel.style.getPropertyValue("--sheet-visible-height")).toBe("500px")
+    await keyboard(0)
+    expect(panel.hasAttribute("data-keyboard")).toBe(false)
+    expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("")
+  })
+
+  test("iOS Safari: the visual viewport also scrolls down (offsetTop), which the inset leaves out", async () => {
+    const panel = await open()
+    await keyboard(320, 40, "scroll")
+    expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("320px")
+    expect(panel.style.getPropertyValue("--sheet-visible-height")).toBe("440px")
+  })
+
+  test("pinch zoom shrinks the visual viewport too, and is not a keyboard", async () => {
+    const panel = await open()
+    viewport.scale = 2
+    await keyboard(400)
+    expect(panel.hasAttribute("data-keyboard")).toBe(false)
+  })
+
+  test("the classes read the inset and the cap; a full sheet takes the visible height", () => {
+    const classes = classesOf("bottom", "md")
+    expect(classes).toEqual(expect.arrayContaining(["bottom-[var(--sheet-keyboard-inset,0)]", "data-[keyboard=open]:max-h-[var(--sheet-visible-height)]", "data-[keyboard=open]:pb-xl"]))
+    expect(classes).not.toContain("bottom-0")
+    expect(classesOf("bottom", "full")).toContain("data-[keyboard=open]:h-[var(--sheet-visible-height)]")
+    expect(classesOf("right", "md").some((c) => c.includes("keyboard"))).toBe(false)
+  })
+
+  test("the focused field is scrolled into view inside the sheet; smooth only when motion is allowed", async () => {
+    expect(classesOf("bottom", "md")).toContain("motion-safe:scroll-smooth")
+    expect(classesOf("bottom", "md")).not.toContain("scroll-smooth")
+    const panel = await open()
+    const calls: ScrollToOptions[] = []
+    panel.scrollBy = ((options: ScrollToOptions) => calls.push(options)) as typeof panel.scrollBy
+    panel.getBoundingClientRect = () => ({ top: 300, bottom: 500, height: 200, width: 360, left: 0, right: 360, x: 0, y: 300, toJSON: () => ({}) })
+    const field = document.getElementById("name") as HTMLInputElement
+    field.getBoundingClientRect = () => ({ top: 540, bottom: 580, height: 40, width: 300, left: 0, right: 300, x: 0, y: 540, toJSON: () => ({}) })
+    await act(async () => field.focus())
+    expect(calls).toEqual([])
+    await keyboard(300)
+    expect(calls).toEqual([{ top: 80 }])
+    // Focus moving to another field while the keyboard is open reveals it at once.
+    field.getBoundingClientRect = () => ({ top: 260, bottom: 300, height: 40, width: 300, left: 0, right: 300, x: 0, y: 260, toJSON: () => ({}) })
+    await act(async () => {
+      field.blur()
+      field.focus()
+    })
+    expect(calls).toEqual([{ top: 80 }, { top: -40 }])
+  })
+
+  test("a side sheet ignores the keyboard, and closing clears the inset", async () => {
+    const side = await open("right")
+    await keyboard(300)
+    expect(side.hasAttribute("data-keyboard")).toBe(false)
+    await act(async () => root.render(<></>))
+    await keyboard(0)
+    const panel = await open()
+    await keyboard(300)
+    expect(panel.getAttribute("data-keyboard")).toBe("open")
+    await act(async () => panel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })))
+    expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("")
+  })
+})
