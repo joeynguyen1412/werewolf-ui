@@ -2628,3 +2628,11 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - The left sheet covers the sidebar, which is not needed while adjusting the theme, and leaves the page content visible for the live preview. Below md the panel stays a bottom sheet, unchanged.
 - One edge for every entry point (sidebar footer, the homepage Customize trigger, the mobile menu handover), so the shared site kit keeps one desktop behavior for the docs and the Pro zone.
 - `apps/docs/site-kit/theme-panel.tsx` passes `side="left"` to SheetContent; the header-controls test asserts the left edge. No registry change: Sheet already supports the left side.
+
+## 2026-11-18: the pill radius-element is 24px, not 9999px (Joey asked; pending review)
+
+- Why: under `pill`, `radius-element` was 9999px, so every card, frame, code well or multi-line row that used it by mistake turned into a stadium. At the default preset (8px) the mistake does not show, so it kept shipping and was fixed one box at a time (here in the Textarea, homepage blocks, the tabs track and the header capsule; in Pro across several PRs).
+- Change: the pill preset's element step is 24px, half the tallest element (`size-element-xl`, 48px on touch). A corner larger than half a box's side is clamped by CSS, SwiftUI and Compose, so every element up to 48px tall is still fully round and the preset looks the same on buttons, inputs, badges, tabs and the header capsule. A box taller than an element keeps a finite 24px corner.
+- The rule in DESIGN.md 8 stands: `radius-element` is for single-line controls only. 24px is a ceiling for mistakes, not permission; a container still takes `radius-container`.
+- `packages/tokens/test/tokens.test.mjs` asserts the pill element step stays at half the tallest element, so a taller `size-element-xl` cannot leave elements short of round, and the step cannot go back to 9999px.
+- Stored docs and Pro theme choices rebuild their CSS from the current tokens on load, so readers who picked Pill get the new value without picking again. An app that generated pill tokens with `npx werewolf-ui theme` keeps 9999px until it rebuilds its tokens.
