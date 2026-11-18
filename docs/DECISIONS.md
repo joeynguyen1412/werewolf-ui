@@ -2552,3 +2552,13 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - API: `swipeToDismiss` (default `true`) and `handleLabel` on `SheetContent`, bottom only; other sides ignore them. Not breaking, but every bottom Sheet now shows the handle by default; `swipeToDismiss={false}` keeps the old look. The docs mobile sheet keeps its own handle and turns the new one off.
 - Unchanged: the scrim stays `color-overlay-scrim` and the motion stays `ease-enter` and `ease-exit`. Matching the system dim color and spring timing needs a separate token and motion decision (overlay addendum, open question 2). The corner close button stays on by default on the web.
 - Spec, VI copy, registry description and the component backlog are updated; `apps/docs/test/sheet.test.tsx` covers the handle, the swipe rules and the release numbers against the spec text.
+
+## 2026-11-18: Next.js security upgrade (Joey asked; merged)
+
+- Joey asked to upgrade Next.js after the docs build reported that the installed version has a known security vulnerability. With 16.4.3 the docs build now stops with `SecurityFatalError`, so this also unblocks `npm run build -w @werewolf-ui/docs`.
+- `next` moves from 16.4.3 to 16.4.6, the latest 16.x release, in `apps/docs/package.json` (`^16.4.6`) and in the packed consumer fixture `packages/cli/consumers/fixtures/next/package.json` (`16.4.6`). The lockfile moves `next`, `@next/env` and the `@next/swc-*` binaries to 16.4.6. Same major version, no other dependency changes. The repo has no `eslint-config-next` or other `@next/*` direct dependency.
+- Advisories fixed (both moderate, first patched in 16.4.5):
+  - [GHSA-mfr8-8qww-v76h](https://github.com/advisories/GHSA-mfr8-8qww-v76h) (CVE-2026-119790): information disclosure across root params when a `use cache` function is called through `unstable_cache()`. Affects 16.3.0 to 16.4.4.
+  - [GHSA-vc7v-qv4w-wrv8](https://github.com/advisories/GHSA-vc7v-qv4w-wrv8) (CVE-2026-119351): cache leak across root param values in nested `use cache` functions. Affects 16.2.0 to 16.4.4.
+- `DEPENDENCY_CEILING` is unchanged; it counts registry item dependencies, and Next.js is not one.
+- `npm audit` no longer lists `next`. The other findings (vite, vitest, style-dictionary, fast-uri, qs and their transitive packages) are out of scope here.
