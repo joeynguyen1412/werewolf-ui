@@ -2,7 +2,7 @@
 
 Bốn prompt cho việc agent của Werewolf. Làm prompt 1 trước. Prompt 2 chờ bảng lỗi của prompt 1. Prompt 3 làm ở repo Pro, song song với prompt 1 được. Prompt 4 chỉ chạy khi đã có finding lặp lại.
 
-Mỗi prompt dán nguyên một khối. Bot nào cũng phải tuân các luật này: làm trong worktree mới từ `origin/main`, nhánh `<type>/<topic>`, commit local, không push. Chữ trong repo viết tiếng Anh, không dấu gạch ngang dài. Không đưa mã Pro vào repo này. Không thêm agent điều phối, không thêm bước model tự lập kế hoạch.
+Mỗi prompt dán nguyên một khối. Bot nào cũng phải tuân các luật này: làm trong worktree mới từ `origin/main`, nhánh `<type>/<topic>`, commit local, không push. Chữ trong repo viết tiếng Anh, không dấu gạch ngang dài. File prompt này là ngoại lệ: các khối prompt để Joey dán cho bot, nên file viết bằng tiếng Việt; mọi file bot viết vẫn bằng tiếng Anh. Không đưa mã Pro vào repo này. Không thêm agent điều phối, không thêm bước model tự lập kế hoạch.
 
 ## 1. Phân loại lỗi agent
 
@@ -13,7 +13,8 @@ Mục tiêu: với mỗi lần agent làm UI sai, chỉ ra khâu nào gãy. Khâ
 
 Nguồn, theo thứ tự:
 - docs/vibe-test/2026-11-06-skill-baseline.md và docs/vibe-test/2026-11-07-skill-routed.md
-- skills/werewolf-design/evals/cases.json và kết quả judge nếu còn trong packages/vibe-test/runs/
+- skills/werewolf-design/evals/cases.json
+- kết quả judge trong packages/vibe-test/runs/ chỉ khi máy của chính bot đã có sẵn; thư mục này bị gitignore và không có trong repo, đừng đi tìm
 - 12 intent cố định, chạy search cục bộ nếu MCP hoặc harness có sẵn: billing page, settings form, empty chart, sign in, delete confirm, data table, chat thread, onboarding checklist, file upload in a side panel, first load of a card, command palette, invoice list
 
 Với mỗi intent ghi: kết quả đầu tiên search trả về, file skill mà SKILL.md bảo phải đọc, component và size mà bảng "Start from the closest example" đã chỉ. Không chấm UI. Không gọi model viết màn hình.
@@ -32,7 +33,7 @@ Bạn làm trên werewolf-ui. Chỉ thêm case vào skills/werewolf-design/evals
 
 Thêm case mức màn hình cho các intent mà báo cáo docs/vibe-test/2026-11-18-agent-error-steps.md cho thấy agent hay đi sai. Nếu báo cáo chưa có, dừng và nói thiếu báo cáo. Không thêm quá 8 case trong lượt này.
 
-Mỗi case dùng đúng field sẵn có: id, prompt, rules, failure (một trong Crowded, Boxed, Flat, Invented, Frozen), references, machine.lint, machine.render, judge. Prompt viết như người dùng gõ, tiếng Anh. Judge là câu yes/no. Yes nghĩa là bài làm đi đúng luật.
+Mỗi case dùng đúng field sẵn có: id, prompt, rules, failure (một trong Crowded, Boxed, Flat, Invented, Frozen), narrow, references, machine.lint, machine.render, judge. Prompt viết như người dùng gõ, tiếng Anh. Judge là câu yes/no. Yes nghĩa là bài làm đi đúng luật. narrow chỉ lấy component hoặc review khi case là một thay đổi; case mức màn hình thì bỏ field narrow, vì đó là case rộng.
 
 Mỗi case phải khóa được bốn điều trong bài làm: tên component lấy từ bảng "Start from the closest example" của SKILL.md, một size, không có mã màu hex, không có class spacing dạng số (p-4, gap-1.5). machine.lint ghi mã lint tương ứng nếu WOLF_LINT đã bắt được việc đó.
 
