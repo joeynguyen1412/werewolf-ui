@@ -2557,6 +2557,14 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - API: `swipeToDismiss` (default `true`) and `handleLabel` on `SheetContent`, bottom only; other sides ignore them. Not breaking, but every bottom Sheet now shows the handle by default; `swipeToDismiss={false}` keeps the old look. The docs mobile sheet keeps its own handle and turns the new one off.
 - Unchanged: the scrim stays `color-overlay-scrim` and the motion stays `ease-enter` and `ease-exit`. Matching the system dim color and spring timing needs a separate token and motion decision (overlay addendum, open question 2). The corner close button stays on by default on the web.
 - Spec, VI copy, registry description and the component backlog are updated; `apps/docs/test/sheet.test.tsx` covers the handle, the swipe rules and the release numbers against the spec text.
+- Later the same day the handle became drag-only and the scrim and motion moved to new tokens: see the entries below.
+
+## 2026-11-18: the Sheet drag handle is drag-only, like the iOS grabber (Designer review; pending)
+
+- Designer pointed out that the iOS grabber never closes the sheet on a tap; it only signals the drag (a tap cycles detents when there are several). The web handle shipped in #430 was a close button, so it is now drag-only.
+- Web: the handle is a decorative `div` with `aria-hidden`, no role, not focusable. A tap does nothing. Swipe to dismiss, the corner close button, a scrim press and Escape still close the sheet. A swipe past the release rule closes it through a hidden `DialogPrimitive.Close` (not rendered, not in the accessibility tree), so `onOpenChange(false)` still runs once and focus returns to the trigger.
+- API: `handleLabel` is removed from the web `SheetContent` before any release; it had no job left on the web. It stays on native (`platforms: ios, android` in `sheet.spec.json`): the native Sheet has no corner close button, so its handle stays one accessibility element named by `handleLabel` whose accessibility action closes the sheet. A tap there never closes it either. Native code is unchanged.
+- Spec, VI copy, registry description, component backlog and `apps/docs/test/sheet.test.tsx` are updated (a tap on the handle leaves the sheet open; the handle is hidden from assistive tech).
 
 ## 2026-11-18: Next.js security upgrade (Joey asked; merged)
 

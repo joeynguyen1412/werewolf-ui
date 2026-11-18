@@ -1,6 +1,6 @@
 {
   "name": "sheet",
-  "card": "Một dialog trượt vào từ một cạnh. Gồm Sheet, SheetTrigger, SheetContent (side: top, right, bottom, left; size: sm, md, lg, full; showCloseButton; swipeToDismiss, handleLabel ở cạnh dưới), SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose. Mọi SheetContent cần một SheetTitle.",
+  "card": "Một dialog trượt vào từ một cạnh. Gồm Sheet, SheetTrigger, SheetContent (side: top, right, bottom, left; size: sm, md, lg, full; showCloseButton; swipeToDismiss ở cạnh dưới), SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose. Mọi SheetContent cần một SheetTitle.",
   "description": "Một dialog trượt vào từ một cạnh màn hình và chạy dọc cạnh đó: chi tiết của một hàng, bộ lọc, cài đặt, một form cạnh trang mà nó sửa. Dialog này dùng chung scrim, nền raised và button đóng của Dialog; chỉ cạnh hướng vào nội dung mới có viền và góc trang.",
   "props": {
     "open": "Đặt trên Sheet. Sheet đang mở hay không, khi bạn kiểm soát nó. Đi cùng onOpenChange.",
@@ -10,7 +10,7 @@
     "size": "Đặt trên SheetContent. Rộng nhất khi ở trái và phải (sm 320px, md 448px, lg 672px), cao nhất khi ở trên và dưới (một phần ba, một nửa, ba phần tư màn hình). full phủ màn hình dọc cạnh đó, không có góc.",
     "showCloseButton": "Đặt trên SheetContent. Button đóng ở góc. Chỉ giấu khi footer có Hủy hoặc Đóng.",
     "swipeToDismiss": "Chỉ side bottom (bị bỏ qua ở các side khác): kéo sheet xuống để đóng. Luôn bắt đầu trên handle hoặc header, còn trên body chỉ khi đã cuộn tới đỉnh. Kéo lên thì có lực cản và không bao giờ làm sheet cao thêm. Thả thì đóng khi cú kéo vượt 25 phần trăm chiều cao của sheet hoặc 80px, hoặc tốc độ thả ít nhất 0.5 px/ms hướng xuống; nếu không thì sheet bật lại với duration-medium và ease-standard. Scrim mờ dần theo độ lệch. Lúc đóng kết thúc bằng animate-exit-slide-bottom và gọi onOpenChange(false) đúng một lần, nên focus trở về trigger như Escape. Khi reduced motion, sheet vẫn theo ngón tay, nhưng nhảy về chỗ cũ mà không chuyển động, còn lúc thoát thì fade. Escape, button đóng và scrim vẫn hoạt động. Cú kéo bắt đầu trên một field, một slider hoặc thứ gì có data-sheet-swipe-ignore thì thuộc về control đó. Bật sẵn, giống sheet hệ thống của iOS; khi bật thì có handle kéo.",
-    "handleLabel": "Đặt trên SheetContent, chỉ side bottom. Tên accessible của handle kéo; kích hoạt thì đóng sheet. Mặc định EN `Close`, VI `Đóng`. Trên web handle nằm ngoài thứ tự tab, nên mở sheet không bao giờ focus vào nó; trình đọc màn hình và con trỏ vẫn tới được.",
+    "handleLabel": "Chỉ native. Tên trợ năng của handle kéo, thao tác trợ năng của nó đóng sheet, vì Sheet native không có button đóng ở góc. Mặc định EN `Close`, VI `Đóng`. Chạm vào handle không bao giờ đóng sheet, giống grabber của iOS. Handle trên web chỉ để trang trí, nên SheetContent trên web không có handleLabel: Escape, button đóng ở góc và scrim đóng nó.",
     "title": "Tên của sheet, được vẽ làm tiêu đề và được công nghệ hỗ trợ đọc (SheetTitle native). Bắt buộc: sheet không có tên thì không biên dịch được.",
     "description": "Chữ hỗ trợ tùy chọn dưới tiêu đề.",
     "footer": "Các hành động ở cuối sheet."
@@ -34,7 +34,7 @@
     "icon": "Tabler X trong button đóng, 16px.",
     "hitArea": "::before trong suốt trên button đóng, không nhỏ hơn size-target-min.",
     "handleRow": "Hàng căn giữa handle kéo phía trên tiêu đề, chỉ khi side bottom có swipeToDismiss. Cú kéo luôn bắt đầu được ở đây.",
-    "handle": "Handle kéo của sheet cạnh dưới, giống grabber của sheet hệ thống iOS: một thanh bo tròn nhỏ, kích hoạt thì đóng sheet (handleLabel đặt tên cho nó). Vùng chạm không nhỏ hơn size-target-min."
+    "handle": "Handle kéo của sheet cạnh dưới, giống grabber của sheet hệ thống iOS: một thanh bo tròn nhỏ chỉ báo hiệu là kéo được; chạm vào không đóng sheet. Vùng chạm không nhỏ hơn size-target-min. Native: một phần tử trợ năng được handleLabel đặt tên, thao tác của nó đóng sheet."
   },
   "guidelines": {
     "do": [
@@ -66,7 +66,7 @@
       "Sheet chỉ trượt vào khi người dùng cho phép chuyển động; dưới prefers-reduced-motion thì fade vào. Khi đóng, sheet trượt ra lại đúng cạnh đó, nhanh hơn (duration-medium, ease-exit), hoặc fade ra.",
       "Đừng mở một sheet từ một sheet.",
       "Sheet bottom đệm cạnh dưới bằng env(safe-area-inset-bottom), cần viewport-fit=cover trong meta viewport và lùi về 0px. Vuốt để đóng là một lối thêm; người dùng bàn phím và trình đọc màn hình đóng bằng Escape hoặc button đóng.",
-      "Sheet cạnh dưới theo sheet hệ thống của iOS: handle kéo ở trên cùng và vuốt xuống để đóng (swipeToDismiss, bật sẵn). Handle là một button được handleLabel đặt tên, đóng sheet khi kích hoạt, nằm ngoài thứ tự tab. Với swipeToDismiss={false} thì không có handle và không vuốt được."
+      "Sheet cạnh dưới theo sheet hệ thống của iOS: handle kéo ở trên cùng và vuốt xuống để đóng (swipeToDismiss, bật sẵn). Giống grabber của iOS, handle chỉ báo hiệu là kéo được: chạm vào không đóng sheet. Trên web handle chỉ để trang trí (aria-hidden), còn Escape, button đóng ở góc và scrim là các cách đóng khác. Trên native, nơi không có button đóng ở góc, handle là một phần tử trợ năng được handleLabel đặt tên, thao tác của nó đóng sheet. Với swipeToDismiss={false} thì không có handle và không vuốt được."
     ]
   },
   "examples": [

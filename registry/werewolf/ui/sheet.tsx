@@ -79,13 +79,13 @@ const sheetFooterClassName = cn(dialogFooterClassName, "mt-auto")
 const sheetOverlayClassName = cn(dialogOverlayClassName, "data-[swipe=dragging]:transition-none")
 
 // The drag handle of a bottom sheet, like the grabber of the iOS system sheet: a centered row, and in it a small
-// rounded bar that is also a button that closes the sheet. The row is where a drag can always start.
+// rounded bar. It is only a drag affordance, never a button: like the iOS grabber, a tap does not close the sheet. The
+// row is where a drag can always start, and the bar's hit area keeps it easy to grab.
 const sheetHandleRowClassName = "flex touch-none select-none justify-center self-stretch"
 
 const sheetHandleClassName = [
   "relative w-element-xl h-(--spacing-xs) shrink-0 cursor-grab rounded-full bg-(--color-border-strong)",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  "outline-hidden focus-visible:focus-ring",
 ].join(" ")
 
 // The release rule from components/sheet.spec.json (swipeToDismiss), shared with the native runtimes: the sheet
@@ -133,8 +133,6 @@ type SheetContentProps = React.ComponentProps<typeof DialogPrimitive.Content> &
     showCloseButton?: boolean
     /** side bottom only: drag the sheet down to close it, with a drag handle at the top, like the iOS system sheet. */
     swipeToDismiss?: boolean
-    /** side bottom only: the accessible name of the drag handle, which closes the sheet when activated. */
-    handleLabel?: string
   }
 
 type Swipe = { pointerId: number; startY: number; lastY: number; lastTime: number; velocity: number; height: number; offset: number }
@@ -143,7 +141,7 @@ type Swipe = { pointerId: number; startY: number; lastY: number; lastTime: numbe
 function useSheetSwipe(enabled: boolean) {
   const contentRef = React.useRef<HTMLDivElement | null>(null)
   const overlayRef = React.useRef<HTMLDivElement | null>(null)
-  const handleRef = React.useRef<HTMLButtonElement | null>(null)
+  const closeRef = React.useRef<HTMLButtonElement | null>(null)
   const swipe = React.useRef<Swipe | null>(null)
 
   const setSwipe = (state: "dragging" | "settling" | null) => {
@@ -213,11 +211,11 @@ function useSheetSwipe(enabled: boolean) {
       event.type === "pointerup" &&
       (s.offset >= s.height * sheetSwipeDismiss.fraction || s.offset >= sheetSwipeDismiss.distance || s.velocity >= sheetSwipeDismiss.velocity)
     if (close) {
-      // The exit animation starts from where the finger left the panel. The handle closes the sheet through the
-      // primitive, so onOpenChange(false) runs once and focus goes back to the trigger.
+      // The exit animation starts from where the finger left the panel. A hidden close of the primitive ends the
+      // swipe, so onOpenChange(false) runs once and focus goes back to the trigger, like Escape.
       setSwipe(null)
       if (overlayRef.current) overlayRef.current.style.opacity = ""
-      handleRef.current?.click()
+      closeRef.current?.click()
       return
     }
     setSwipe("settling")
@@ -229,7 +227,7 @@ function useSheetSwipe(enabled: boolean) {
     content.addEventListener("transitionend", done, { once: true })
   }
 
-  return { contentRef, overlayRef, handleRef, onPointerDown, onPointerMove, onPointerEnd }
+  return { contentRef, overlayRef, closeRef, onPointerDown, onPointerMove, onPointerEnd }
 }
 
 function composeHandlers<E>(theirs: ((event: E) => void) | undefined, ours: (event: E) => void) {
@@ -246,7 +244,6 @@ function SheetContent({
   size = "md",
   showCloseButton = true,
   swipeToDismiss = true,
-  handleLabel = "Close",
   ref,
   onPointerDown,
   onPointerMove,
@@ -254,7 +251,7 @@ function SheetContent({
   onPointerCancel,
   ...props
 }: SheetContentProps) {
-  // Only a bottom sheet has a handle and a swipe, like the iOS system sheet; other sides ignore both props.
+  // Only a bottom sheet has a handle and a swipe, like the iOS system sheet; other sides ignore swipeToDismiss.
   const swipeable = side === "bottom" && swipeToDismiss
   const swipe = useSheetSwipe(swipeable)
   const setRefs = React.useCallback(
@@ -282,9 +279,12 @@ function SheetContent({
       >
         {swipeable && (
           <div data-slot="sheet-handle-row" className={sheetHandleRowClassName}>
-            {/* Out of the tab order so opening the sheet does not focus it; Escape and the close button are the
-                keyboard path. Screen readers and pointers still reach it by its name. */}
-            <DialogPrimitive.Close ref={swipe.handleRef} data-slot="sheet-handle" tabIndex={-1} aria-label={handleLabel} className={sheetHandleClassName} />
+            {/* Decorative, like the iOS grabber: a drag starts here, a tap does nothing. Escape, the corner close button
+                and the scrim are the other ways to close. */}
+            <div data-slot="sheet-handle" aria-hidden="true" className={sheetHandleClassName} />
+            {/* Not rendered and not in the accessibility tree: a swipe past the release rule clicks it, so the close
+                goes through the primitive. */}
+            <DialogPrimitive.Close ref={swipe.closeRef} hidden tabIndex={-1} data-slot="sheet-swipe-close" />
           </div>
         )}
         {children}

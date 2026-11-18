@@ -916,7 +916,7 @@
       "name": "sheet",
       "type": "registry:ui",
       "title": "Sheet",
-      "description": "A dialog that slides in from an edge: Sheet, SheetTrigger, SheetContent (side: top, right, bottom, left; size: sm, md, lg, full; showCloseButton; swipeToDismiss, handleLabel on bottom), SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose. Every SheetContent needs a SheetTitle.",
+      "description": "A dialog that slides in from an edge: Sheet, SheetTrigger, SheetContent (side: top, right, bottom, left; size: sm, md, lg, full; showCloseButton; swipeToDismiss on bottom), SheetHeader, SheetTitle, SheetDescription, SheetFooter, SheetClose. Every SheetContent needs a SheetTitle.",
       "categories": [
         "Overlays"
       ],

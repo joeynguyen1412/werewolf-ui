@@ -318,7 +318,7 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `size` | `sm` \| `md` \| `lg` \| `full` | `md` | Done | Width for left and right (320 / 448 / 672px), height for top and bottom (a third, half, three quarters); `full` covers the screen with no corners |
 | `dismissible` | boolean | `true` | P3 | |
 | `swipeToDismiss` | boolean | `true` | Done | Bottom only: a drag handle and a swipe down to close, like the iOS system sheet (2026-11-18). Replaces the planned `showHandle` |
-| `handleLabel` | string | `Close` | Done | Bottom only: the accessible name of the handle, which closes the sheet |
+| `handleLabel` | string | `Close` | Done | Native only: the accessible name of the handle, whose accessibility action closes the sheet. The web handle is decorative and a tap never closes the sheet, like the iOS grabber (2026-11-18) |
 
 **Exports:** the same compound shape as Dialog: `Sheet`, `Trigger`, `Portal`, `Overlay`, `Content`, `Header`, `Body` (P2), `Footer`, `Title`, `Description`, `Close` (Done, except `Body`).
 

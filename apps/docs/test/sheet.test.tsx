@@ -134,7 +134,7 @@ describe("Sheet in the browser", () => {
     return (
       <Sheet onOpenChange={onOpenChange}>
         <SheetTrigger id="trigger">Edit project</SheetTrigger>
-        <SheetContent side={side} swipeToDismiss={swipeToDismiss} handleLabel="Đóng">
+        <SheetContent side={side} swipeToDismiss={swipeToDismiss}>
           <SheetHeader>
             <SheetTitle>Edit project</SheetTitle>
             <SheetDescription>Changes are visible to everyone on your team.</SheetDescription>
@@ -172,7 +172,7 @@ describe("Sheet in the browser", () => {
     expect(document.activeElement).toBe(trigger)
   })
 
-  const handle = () => document.querySelector('[data-slot="sheet-handle"]') as HTMLButtonElement | null
+  const handle = () => document.querySelector('[data-slot="sheet-handle"]') as HTMLElement | null
 
   async function openBottom(props: { swipeToDismiss?: boolean; onOpenChange?: (open: boolean) => void } = {}) {
     await act(async () => root.render(<Example side="bottom" {...props} />))
@@ -192,14 +192,19 @@ describe("Sheet in the browser", () => {
       el.dispatchEvent(event)
     })
 
-  test("a bottom sheet has a drag handle named by handleLabel, out of the tab order, and opening does not focus it", async () => {
+  test("a bottom sheet has a decorative drag handle, like the iOS grabber: not a button, hidden from assistive tech", async () => {
     await openBottom()
     const bar = handle()!
-    expect(bar.tagName).toBe("BUTTON")
-    expect(bar.getAttribute("aria-label")).toBe("Đóng")
-    expect(bar.tabIndex).toBe(-1)
+    expect(bar.tagName).toBe("DIV")
+    expect(bar.getAttribute("aria-hidden")).toBe("true")
+    expect(bar.hasAttribute("role")).toBe(false)
+    expect(bar.hasAttribute("tabindex")).toBe(false)
     expect(document.activeElement).not.toBe(bar)
     expect(content()!.firstElementChild?.getAttribute("data-slot")).toBe("sheet-handle-row")
+    // The internal close a swipe uses is not rendered, so the corner Close is the only named close button.
+    const swipeClose = content()!.querySelector<HTMLButtonElement>('[data-slot="sheet-swipe-close"]')!
+    expect(swipeClose.hidden).toBe(true)
+    expect([...content()!.querySelectorAll("button")].filter((b) => !b.hidden).map((b) => b.textContent)).toEqual(["Save", "Close"])
   })
 
   test("no handle on the other sides or with swipeToDismiss={false}", async () => {
@@ -211,12 +216,17 @@ describe("Sheet in the browser", () => {
     expect(handle()).toBeNull()
   })
 
-  test("activating the handle closes the sheet and returns focus to the trigger", async () => {
-    const { trigger } = await openBottom()
-    await act(async () => handle()!.click())
+  test("a tap on the handle does not close the sheet; it is only a drag affordance", async () => {
+    const changes: boolean[] = []
+    const { panel } = await openBottom({ onOpenChange: (open) => changes.push(open) })
+    changes.length = 0
+    const bar = handle()!
+    await pointer(bar, "pointerdown", 100, 0)
+    await pointer(bar, "pointerup", 100, 50)
+    await act(async () => bar.click())
     await tick()
-    expect(content()).toBeNull()
-    expect(document.activeElement).toBe(trigger)
+    expect(changes).toEqual([])
+    expect(content()).toBe(panel)
   })
 
   test("a swipe down past 80px closes it once, and focus returns to the trigger", async () => {
