@@ -3,8 +3,8 @@ import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
-import { whenName, whenParts } from '../mapping/when.mjs';
-import { itemsOf, pickerOf, selectOf, splitItems, splitPicker, splitSelect } from '../mapping/select.mjs';
+import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
+import { itemsOf, pickerOf, selectOf, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
@@ -91,7 +91,8 @@ export function emitSwift(ir, { version } = {}) {
   if (pickerOf(ir)) return emitPicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
-  if (itemsOf(ir)) return emitItems(ir, version);
+  const items = itemsOf(ir);
+  if (items) return items.kind === 'static' ? emitStaticItems(ir, version) : emitItems(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   if (stackOf(ir)) return emitStack(ir, version);
   const model = buildModel(withoutPressStates(ir));
@@ -1198,7 +1199,7 @@ function emitTree(writer, model, tree) {
 function enumTypeName(model, name) {
   if (name === 'keyboard') return 'WerewolfKeyboard';
   const inherited = (model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(name))
-    || (model.ir.itemsRole === 'item' && (model.ir.itemsInherited ?? []).includes(name));
+    || ((model.ir.itemsRole === 'item' || model.ir.staticRole === 'item') && (model.ir.itemsInherited ?? []).includes(name));
   const owner = model.enumType ?? (inherited ? publicType(model.ir.selectBase ?? model.ir.itemsBase) : model.typeName);
   return `${owner}${pascal(name)}`;
 }
@@ -1206,6 +1207,7 @@ function enumTypeName(model, name) {
 function emitEnums(writer, model) {
   for (const [name, prop] of model.props) {
     if (prop.type !== 'enum') continue;
+    if (model.ir.staticRole === 'item' && (model.ir.itemsInherited ?? []).includes(name)) continue;
     writer.block(`public enum ${enumTypeName(model, name)} {`, () => {
       for (const value of prop.values ?? []) {
         const name = swiftEnumCase(value);
@@ -1545,6 +1547,12 @@ function groupCodes(model, part, property) {
   return group ? [...group.entries.values()] : [];
 }
 
+function hasVerticalDivider(node) {
+  if (!node) return false;
+  if (node.kind === 'divider') return true;
+  return (node.children ?? []).some(hasVerticalDivider);
+}
+
 function dividerParts(ir) {
   const names = new Set();
   const visit = (node, isRoot) => {
@@ -1672,6 +1680,11 @@ function rootModifiers(model, part) {
   if (model.field) out.push('.frame(maxWidth: .infinity, alignment: .leading)');
   if (model.ir.itemsRole === 'item') out.push('.frame(maxWidth: .infinity, alignment: .leading)');
   if (model.ir.itemsRole === 'group') out.push('.frame(maxWidth: .infinity)');
+  if (model.ir.staticRole === 'item') {
+    out.push('.frame(maxWidth: .infinity, alignment: .leading)');
+    if (hasVerticalDivider(model.ir.structure.root)) out.push('.fixedSize(horizontal: false, vertical: true)');
+  }
+  if (model.ir.staticRole === 'group') out.push('.frame(maxWidth: .infinity, alignment: .leading)');
   if ((model.pressable && model.ir.itemsRole !== 'item') || model.toggle || model.field) out.push('.werewolfHitArea()');
   if (model.toggle && model.states.has('pressed')) {
     out.push('.onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)');
@@ -1967,6 +1980,7 @@ function emitDivider(writer, model, part) {
   writer.indent(() => {
     writer.line(`.fill(${value(part, 'border-color')} ?? .clear)`);
     writer.line(`.frame(${frame.join(', ')})`);
+    if (frame.length === 1 && frame[0].startsWith('width:')) writer.line('.frame(maxHeight: .infinity)');
   });
 }
 
@@ -2168,7 +2182,7 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   if (axis === 'overlay') args.push(`alignment: ${node.align === 'end' ? '.bottom' : offsetInside(node, model) ? '.leading' : '.center'}`);
   const gapProperty = axis === 'horizontal' && part && has(model, part, 'column-gap') ? 'column-gap' : 'gap';
   if (axis !== 'overlay' && part && has(model, part, gapProperty)) args.push(`spacing: ${value(part, gapProperty)} ?? 0`);
-  else if (axis !== 'overlay' && model.ir.itemsRole) args.push('spacing: 0');
+  else if (axis !== 'overlay' && (model.ir.itemsRole || model.ir.staticRole)) args.push('spacing: 0');
   const justify = node.justify;
   writer.block(`${stack}(${args.join(', ')}) {`, () => {
     if (axis !== 'overlay' && (justify === 'end' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
@@ -2462,6 +2476,109 @@ function emitItems(source, version) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
   return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
+}
+
+function statusWords(model) {
+  return model.ir.a11y?.native?.value ?? null;
+}
+
+function emitStaticItems(source, version) {
+  const { group, item } = splitStaticItems(source);
+  const groupModel = buildModel(group);
+  const itemModel = buildModel(item);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, groupModel);
+  emitEnums(writer, itemModel);
+  emitItemsContext(writer, groupModel);
+  emitStaticGroupView(writer, groupModel);
+  emitRendering(writer, groupModel);
+  emitStaticItemView(writer, itemModel);
+  emitRendering(writer, itemModel);
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
+}
+
+function emitStaticGroupView(writer, model) {
+  const members = storedMembers(model).filter(member => member.name !== 'label');
+  const slot = model.slots[0];
+  writer.block(`public struct ${model.typeName}<${pascal(slot)}Content: View>: View {`, () => {
+    writer.line('private let label: String');
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    writer.line(`private let ${slot}: ${pascal(slot)}Content`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = ['label: String = ""'];
+      for (const member of members) params.push(`${member.name}: ${member.type} = ${member.default}`);
+      params.push(`@ViewBuilder ${slot}: () -> ${pascal(slot)}Content`);
+      params.forEach((param, position) => writer.line(`${param}${position < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.label = label');
+      for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
+      writer.line(`self.${slot} = ${slot}()`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
+      writer.indent(() => {
+        const inheritedArgs = (model.ir.itemsInherited ?? []).map(prop => `${prop}: ${prop}`).join(', ');
+        writer.line(`.environment(\\.${itemsEnvironment(model)}, ${model.typeName}Inherited(${inheritedArgs}))`);
+        writer.line('.accessibilityElement(children: .contain)');
+        writer.line('.applying(label.isEmpty ? nil : label) { $0.accessibilityLabel($1) }');
+      });
+    });
+  });
+  writer.blank();
+}
+
+function emitStaticItemView(writer, model) {
+  const inherited = model.ir.itemsInherited ?? [];
+  const members = storedMembers(model).filter(member => member.state && !inherited.includes(member.name));
+  const slot = model.slots[0];
+  const generic = `${pascal(slot)}Content`;
+  const words = statusWords(model);
+  writer.block(`public struct ${model.typeName}<${generic}: View>: View {`, () => {
+    writer.line(`@Environment(\\.${itemsEnvironment(model)}) private var inherited`);
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    writer.line(`private let ${slot}: ${generic}`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = members.map(member => `${member.name}: ${member.type} = ${member.default}`);
+      params.push(`@ViewBuilder ${slot}: () -> ${generic}`);
+      params.forEach((param, position) => writer.line(`${param}${position < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
+      writer.line(`self.${slot} = ${slot}()`);
+    });
+    writer.line('}');
+    writer.blank();
+    if (words) {
+      writer.block('private var statusWord: String {', () => {
+        if (words.override) writer.line(`if !${words.override}.isEmpty { return ${words.override} }`);
+        writer.line(`switch ${words.prop} {`);
+        for (const [value, word] of orderedWords(model, words)) writer.line(`case .${swiftEnumCase(value)}: return "${word}"`);
+        writer.line('default: return ""');
+        writer.line('}');
+      });
+      writer.blank();
+    }
+    writer.block('public var body: some View {', () => {
+      const args = renderingMembers(model).map(member => inherited.includes(member.name) ? `${member.name}: inherited.${member.name}` : `${member.name}: ${member.name}`);
+      args.push('isPressed: false', `${slot}: ${slot}`);
+      writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
+      writer.indent(() => {
+        writer.line('.accessibilityElement(children: .combine)');
+        if (words) writer.line('.accessibilityValue(statusWord)');
+      });
+    });
+  });
+  writer.blank();
 }
 
 function itemsEnvironment(model) {
