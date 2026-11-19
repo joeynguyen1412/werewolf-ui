@@ -2727,6 +2727,14 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Minimal vocabulary: `calendar` and `clock` glyphs, `calendar` and `wheel` leaf kinds, and `WerewolfDateRange` / `WerewolfDatePickerValue` type mappings; zero third-party dependencies.
 - Awaiting Joey's answers on five open questions: `Combobox` search placement, `Combobox` local vs app filtering, unified `Calendar` grid vs iOS graphical `DatePicker`, `TimePicker` iOS system wheel vs snapping columns, and ISO string vs native date value types.
 
+## 2026-11-19: native chat suite (MessageBubble, AttachmentPreview, ConversationList, MessageList, Composer, MessageActions, EmojiPicker addendum; pending review)
+
+- [docs/specs/2026-11-19-native-chat-design.md](specs/2026-11-19-native-chat-design.md) defines the dependency order (`MessageBubble` and `AttachmentPreview`, then `ConversationList`, `MessageList`, `Composer`, `MessageActions`, and optionally `EmojiPicker`) and v1 boundaries for the seven chat components. Nothing is built; this PR changes docs only.
+- Proposals: `MessageBubble` ships static core first with a new `check-double` glyph (`reactions`, `replyTo` and inline bubble selection deferred to v2); `AttachmentPreview` composes `Progress`, `Button` and an app-owned `thumbnail` slot; `ConversationList` composes `WerewolfList` + `WerewolfListItem` (`size-inline-sm` unread pill, List swipe actions); `MessageList` puts `stickToBottom` tracking into handwritten `WerewolfMessageScroll` and reuses `pulse` for typing dots; `Composer` uses native multiline growth (`maxRows`) without custom IME hacks; `MessageActions` maps to Wave C `ContextMenu` with a top quick-reaction row; `EmojiPicker` is deferred by default in favor of quick reactions + the OS emoji keyboard.
+- Minimal vocabulary: `check-double` glyph in `WerewolfIcons` and `WerewolfMessageScroll` runtime; zero new third-party dependencies.
+- Awaiting Joey's answers on five open questions: target Pro screens and wave priority, `MessageBubble` v1 scope, `EmojiPicker` deferral, `WerewolfMessageScroll` placement in runtime, and `MessageActions` via `ContextMenu`.
+
+
 
 
 
