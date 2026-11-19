@@ -770,6 +770,10 @@ private struct DialogGallery: View {
                     }
                 )
             )
+        }
+    }
+}
+
 // werewolf:gallery=bottom-nav
 private struct BottomNavGallery: View {
     @Environment(\.werewolfTheme) private var theme
