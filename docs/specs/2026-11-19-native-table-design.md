@@ -1,6 +1,6 @@
 # Native Table as a List and Sheet screen: addendum
 
-Date: 2026-11-19. Status: addendum proposed; awaiting Joey's answers; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `dc3f449`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md), [docs/specs/2026-11-16-native-list-design.md](2026-11-16-native-list-design.md), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) and [docs/specs/2026-11-19-native-chart-design.md](2026-11-19-native-chart-design.md) (answer 5: "Native data table: Yes, right after v1. A screen composed from Sheet and List, with its own short addendum, not a Chart prop").
+Date: 2026-11-19. Status: addendum proposed; Joey answered the four open questions on 2026-11-19 (see [Joey's answers](#joeys-answers-2026-11-19)) and this version follows them; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `dc3f449`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md), [docs/specs/2026-11-16-native-list-design.md](2026-11-16-native-list-design.md), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) and [docs/specs/2026-11-19-native-chart-design.md](2026-11-19-native-chart-design.md) (answer 5: "Native data table: Yes, right after v1. A screen composed from Sheet and List, with its own short addendum, not a Chart prop").
 
 ## Why now
 
@@ -28,25 +28,25 @@ Each names the option picked and why. Nothing is carried over from the web unles
 
 Do not generate an HTML-like `<table>` grid (`TableHeader`, `TableRow`, `TableHead`, `TableCell`, `TableFooter`) on phones. Multi-column grids squeeze text below readable sizes on a 390pt viewport and violate DESIGN.md 9.9.
 
-Instead, every record table on native is a **composed List and Sheet pattern** built from existing shipped components (`native.requires: ["list", "sheet", "empty-state", "button"]`):
+Instead, every record table on native uses a **generated `WerewolfTable` wrapper** over `WerewolfList`, `WerewolfSheet`, `WerewolfEmptyState` and `WerewolfButton` (`native.requires: ["list", "sheet", "empty-state", "button"]`, Joey answer 1) so every app gets one consistent layout instead of hand-assembling record rows differently:
 
 | Web Table concept | Native representation |
 | --- | --- |
-| `Table` of records | `WerewolfList(variant: .cards)` (or `.grouped` inside a `WerewolfSheet`) |
+| `Table` of records | `WerewolfTable` wrapping `WerewolfList(variant: .cards)` (or `.grouped` inside a `WerewolfSheet`) |
 | `TableRow` | `WerewolfListItem` (`min-height: size-target-min`, `chevron: true` when opening a record detail screen or `WerewolfSheet`) |
 | Main cell + numeric cell | `title` (record name) + `trailing` (numeric figure formatted with tabular numerals, `monospacedDigit()` / `tnum`) |
 | Secondary columns + status | `supporting` (formatted metadata string) + `trailing` or `supporting` `WerewolfBadge`; remaining columns open on a detail `WerewolfSheet` or screen |
 | `TableToolbar` + `TableHead onSort` | App toolbar row (`gap: spacing-sm`) with search `WerewolfInput` and a `WerewolfButton(variant: .secondary, size: .sm)` ("Sort") that opens a `WerewolfSheet(size: .sm)` containing a `grouped` `WerewolfList` of sort options (with `selected` + trailing `check`) |
-| `TableEmpty` | `WerewolfEmptyState` when filtered or empty |
-| `TableSelection` + `TableSelectAll` + `TableRowSelect` | `WerewolfList(selectionMode: true)` with per-row `selected` / `onSelectedChange`, plus an optional header `WerewolfCheckbox(indeterminate: ...)` for Select all |
-| `TableSelectionBar` | Sticky surface bar (`color-background-surface`, `color-border`, `radius-container`, `padding-inline: spacing-lg`, `padding-block: spacing-md`, `gap: spacing-md`) visible while `selection.count > 0`, showing `"N selected"` (or up to `max` names + `+N`), `Select all`, app action `Button`s (`sm`) and `Clear selection` |
+| `TableEmpty` | `empty` slot inside `WerewolfTable`, filled with `WerewolfEmptyState` when filtered or empty |
+| `TableSelection` + `TableSelectAll` + `TableRowSelect` | `WerewolfTable(selectionMode: true)` forwarding `selectionMode` to `WerewolfList` with per-row `selected` / `onSelectedChange`, plus an optional header `WerewolfCheckbox(indeterminate: ...)` for Select all |
+| `TableSelectionBar` | Sticky bottom surface bar (`color-background-surface`, `color-border`, `radius-container`, `padding-inline: spacing-lg`, `padding-block: spacing-md`, `gap: spacing-md`, offset above safe area / `werewolfBottomInset`, Joey answer 3) visible while `selection.count > 0`, showing `"N selected"` (or up to `max` names + `+N`), `Select all`, app action `Button`s (`sm`) and `Clear selection` |
 | `Table pending` | Keeps visible rows on screen, dims the `WerewolfList` container to `opacity-pending` over `duration-medium` (`ease-standard`, instant under `WerewolfMotion.reduced` / `rememberReduceMotion()`), marks busy semantics and announces `pendingLabel` politely |
 
-### 2. Chart "View data" Sheet (Chart addendum answer 5)
+### 2. Chart "View data" Sheet (Chart addendum answer 5, Joey answer 2)
 
 To give VoiceOver, TalkBack and visual users the full exact values behind a Chart without cramming a grid onto a phone:
 
-- Beside or under a `WerewolfChart` (outside the chart frame, as an app toolbar action or "View data" secondary button), the app opens a `WerewolfSheet(size: .lg)` titled with the chart's `label`.
+- Beside or under a `WerewolfChart` (outside the chart frame, as an app toolbar action or "View data" secondary button), the app opens `WerewolfChartDataSheet` (shipped in the Chart runtime right after Chart v1), a `WerewolfSheet(size: .lg)` titled with the chart's `label`.
 - The sheet body holds a `grouped` `WerewolfList`:
   - **Cartesian charts (`line`, `area`, `bar`):** One `WerewolfListItem` per row (x label in `title`, visible series values formatted with the chart's `formatValue` and `labels.missing` for unobserved cells in `supporting` or `trailing` with tabular digits).
   - **Part-to-whole charts (`composition`, `donut`):** One `WerewolfListItem` per part (`title`: label, `trailing`: formatted amount and share percentage).
@@ -68,53 +68,53 @@ To give VoiceOver, TalkBack and visual users the full exact values behind a Char
 ## Vocabulary: the smallest addition
 
 - **Zero new `kind`, zero new `behavior`, zero new `glyph` and zero new binding role.**
-- If Joey wants a generated wrapper type (`WerewolfTable` / `WerewolfDataSheet`), it composes `list`, `sheet`, `empty-state`, `button` and `checkbox` via `native.requires`. If Joey prefers documenting `table` as a composed screen pattern on `WerewolfList` + `WerewolfSheet` (no new generated Swift/Kotlin view), zero generator changes are needed beyond listing `table` as a composed pattern or `native.requires` screen helper.
+- `WerewolfTable` composes `list`, `sheet`, `empty-state` and `button` via `native.requires`, while `WerewolfChartDataSheet` is a small runtime helper in the Chart runtime built after Chart v1.
 
 ## Interfaces this addendum produces
 
-Proposed composed API if Joey selects a generated wrapper (Open question 1):
-
 | Piece | iOS | Android |
 | --- | --- | --- |
-| Record table (if generated) | `WerewolfTable(label: String, pending: Bool = false, pendingLabel: String = "Loading", isEmpty: Bool = false, selectionMode: Bool = false, empty: () -> Empty, content: () -> Content)` | `@Composable WerewolfTable(label: String, modifier: Modifier = Modifier, pending: Boolean = false, pendingLabel: String = "Loading", isEmpty: Boolean = false, selectionMode: Boolean = false, empty: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit)` |
-| Sort sheet (pattern or helper) | `WerewolfSheet(isPresented: $showSort, title: "Sort by", size: .sm) { WerewolfList(label: "Sort options", variant: .grouped) { ... } }` | `WerewolfSheet(open = showSort, onOpenChange = { showSort = it }, title = "Sort by", size = WerewolfSheetSize.Sm) { WerewolfList(label = "Sort options", variant = WerewolfListVariant.Grouped) { ... } }` |
-| Chart data sheet (Open question 2) | `WerewolfSheet(isPresented: $showData, title: chartLabel, size: .lg) { WerewolfList(label: chartLabel, variant: .grouped) { ... } }` | `WerewolfSheet(open = showData, onOpenChange = { showData = it }, title = chartLabel, size = WerewolfSheetSize.Lg) { WerewolfList(label = chartLabel, variant = WerewolfListVariant.Grouped) { ... } }` |
+| Record table | `WerewolfTable(label: String, pending: Bool = false, pendingLabel: String = "Loading", isEmpty: Bool = false, selectionMode: Bool = false, empty: () -> Empty, content: () -> Content)` | `@Composable WerewolfTable(label: String, modifier: Modifier = Modifier, pending: Boolean = false, pendingLabel: String = "Loading", isEmpty: Boolean = false, selectionMode: Boolean = false, empty: @Composable () -> Unit, content: @Composable ColumnScope.() -> Unit)` |
+| Sort sheet (pattern) | `WerewolfSheet(isPresented: $showSort, title: "Sort by", size: .sm) { WerewolfList(label: "Sort options", variant: .grouped) { ... } }` | `WerewolfSheet(open = showSort, onOpenChange = { showSort = it }, title = "Sort by", size = WerewolfSheetSize.Sm) { WerewolfList(label = "Sort options", variant = WerewolfListVariant.Grouped) { ... } }` |
+| Chart data sheet | `WerewolfChartDataSheet(isPresented: $showData, title: chartLabel, data: chartData, labels: chartLabels, formatValue: formatValue)` | `@Composable WerewolfChartDataSheet(open: Boolean, onOpenChange: (Boolean) -> Unit, title: String, data: WerewolfChartData, labels: WerewolfChartLabels = ..., formatValue: ((Double) -> String)? = null)` |
 
 ## What each platform keeps and drops
 
 | Web prop or behavior | Native |
 | --- | --- |
-| `pending`, `pendingLabel`, `label`, `selected`, `onValueChange` (selection), `max`, `numeric` (tabular trailing figures) | Kept via composed `WerewolfList` + `WerewolfListItem` |
+| `pending`, `pendingLabel`, `label`, `selected`, `onValueChange` (selection), `max`, `numeric` (tabular trailing figures) | Kept via `WerewolfTable` + `WerewolfListItem` |
 | `sortDirection`, `onSort` | Replaced by a Sort button opening a `WerewolfSheet(size: .sm)` of sort options |
-| `TableEmpty` | Replaced by `WerewolfEmptyState` |
-| `TableToolbar`, `TableActions`, `TableSelectionBar` | App-composed toolbar row and selection bar above/below the `WerewolfList` |
+| `TableEmpty` | Replaced by `empty` slot (`WerewolfEmptyState`) |
+| `TableToolbar`, `TableActions`, `TableSelectionBar` | App-composed toolbar row and sticky bottom selection bar during `selectionMode` |
 | `align`, `fit`, `colSpan`, `TableHeader`, `TableHead`, `TableRow`, `TableCell`, `TableFooter`, `TableCaption` | Web grid only (replaced by `WerewolfListItem` layout slots and record detail Sheet) |
 | Sticky-column comparison tables (`stickyHeader`, `striped`) | Deferred to a later tablet/grid addendum |
 
 ## Testing
 
-1. **Spec / pattern check:** If `WerewolfTable` is generated, validate `native.requires` (`list`, `sheet`, `empty-state`, `button`) and `native.deferred` completeness for web grid parts and props (`align`, `fit`, `colSpan`, `header`, `head`, `row`, `cell`, `footer`).
-2. **Goldens and structural lint (if generated):** Verify `pending` dims to `opacityPending` over `durationMedium` with `easeStandard`, respects `WerewolfMotion.reduced` / `rememberReduceMotion()`, sets busy accessibility state, and imports zero new dependencies.
-3. **Manual gate:** Verify a record list in both modes with `pending` toggling (scroll position preserved), Sort Sheet selection + focus return, `selectionMode` toggle + sticky selection bar above `werewolfBottomInset`, Dynamic Type 2.0 multi-line wrapping, and a Chart "View data" `WerewolfSheet(size: .lg)` opened from a screen beside a `WerewolfChart`.
+1. **Spec check:** Validate `table.spec.json` `native.requires` (`list`, `sheet`, `empty-state`, `button`) and `native.deferred` completeness for web grid parts and props (`align`, `fit`, `colSpan`, `header`, `head`, `row`, `cell`, `footer`).
+2. **Goldens and structural lint:** Verify `WerewolfTable` goldens on both platforms: `pending` dims to `opacityPending` over `durationMedium` with `easeStandard`, respects `WerewolfMotion.reduced` / `rememberReduceMotion()`, sets busy accessibility state, and imports zero Compose component libraries.
+3. **Manual gate:** Verify a record list in both modes with `pending` toggling (scroll position preserved), Sort Sheet selection + focus return, `selectionMode` toggle + sticky bottom selection bar above `werewolfBottomInset`, Dynamic Type 2.0 multi-line wrapping, and `WerewolfChartDataSheet(size: .lg)` opened from a screen beside a `WerewolfChart`.
 
 ## Risks
 
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
 | Teams still want multi-column comparison matrices (pricing, permissions) on wide iPad/Android tablets | Single record-card rows do not fit dense column comparisons | Explicitly scope this addendum to record lists and Chart data views; add a tablet comparison grid only when a Pro tablet screen needs it |
-| Sticky selection bar covers bottom `ListItem` or overlaps `BottomNav` | Last row unreachable or double bottom chrome | Offset sticky selection bar by `werewolfBottomInset` / `LocalWerewolfBottomInset` or replace bottom bar cleanly during active `selectionMode` |
+| Sticky bottom selection bar covers bottom `ListItem` or overlaps `BottomNav` | Last row unreachable or double bottom chrome | Offset sticky selection bar by `werewolfBottomInset` / `LocalWerewolfBottomInset` or replace bottom bar cleanly during active `selectionMode` |
 | Very long datasets inside `WerewolfList` (non-lazy stack) | Frame drops over hundreds of rows | Follow List addendum answer 2: page long lists with `Pagination` / "Load more"; defer lazy list until a Pro screen requires it |
 
-## Open questions for Joey
+## Joey's answers (2026-11-19)
 
-1. **Generated `WerewolfTable` vs composed screen pattern.** Should we generate a thin `WerewolfTable` wrapper in Swift/Kotlin (handling `pending` dim, busy semantics, empty state swap and `WerewolfList` wrapping via `native.requires`), or mark `table` as a composed screen pattern (`WerewolfList` + `WerewolfSheet` + `WerewolfEmptyState`, no separate generated `WerewolfTable` type)? *Recommendation:* generate a thin `WerewolfTable` container (`pending`, `pendingLabel`, `isEmpty`, `selectionMode`, `empty`, `content`) so AI agents find `WerewolfTable` directly when porting web prompts, while keeping rows as `WerewolfListItem`.
-2. **Chart "View data" Sheet helper.** Should the Chart data Sheet be a small runtime helper (`WerewolfChartDataSheet` taking `WerewolfChartData` so apps get a one-line button + Sheet) or a documented pattern composing `WerewolfSheet` + `WerewolfList`? *Recommendation:* ship a small `WerewolfChartDataSheet` helper in the Chart runtime (built in the Chart PR right after v1) so missing-value formatting (`labels.missing`) and visible-series filtering stay identical to the plot.
-3. **Selection bar placement on phones.** When `selectionMode` is active on a record table, should the action bar (`N selected`, Select all, actions, Clear) sit as a sticky bottom action bar above safe area / `werewolfBottomInset` (DESIGN.md 9.9), or sit inline above the list under the screen header? *Recommendation:* sticky bottom action bar above the safe area (and hiding or temporarily replacing `BottomNav` while rows are selected, matching iOS/Android bulk edit conventions).
-4. **Comparison tables.** Confirm deferring horizontal-scrolling column comparison tables (sticky leading column) to a future tablet/grid addendum until a mobile or tablet Pro screen needs one? *Recommendation:* yes, defer until needed.
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | Generated `WerewolfTable` vs composed pattern | Generate the thin `WerewolfTable` wrapper so apps get consistent record tables instead of assembling different layouts per app. |
+| 2 | Chart "View data" Sheet helper | Ship `WerewolfChartDataSheet` right after Chart v1, matching Chart addendum answer 5. |
+| 3 | Selection bar placement on phones | Sticky bottom action bar above safe area / `werewolfBottomInset` while `selectionMode` is active. |
+| 4 | Comparison tables | Confirmed: defer horizontal-scrolling sticky-column comparison tables to a later tablet/grid addendum. |
 
 ## Suggested order of work
 
-None of this starts before Joey answers the four questions above. In order: (a) decide `WerewolfTable` wrapper vs pattern and record in `table.spec.json`; (b) if wrapper, add `table.spec.json` `native` block (`requires: ["list", "empty-state"]`), goldens and galleries; (c) pair `WerewolfChartDataSheet` right after Chart v1 (per Chart addendum answer 5); (d) update Table docs page (Platform support, composed mobile example) and `docs/release.md` manual gate.
+In order: (a) add `table.spec.json` `native` block (`requires: ["list", "sheet", "empty-state", "button"]`), `WerewolfTable` goldens and consumer galleries; (b) ship `WerewolfChartDataSheet` in the Chart runtime right after Chart v1 (per Chart addendum answer 5); (c) update Table docs page (Platform support, mobile examples) and `docs/release.md` manual gate.
 
 ## What this changes in the repository
 

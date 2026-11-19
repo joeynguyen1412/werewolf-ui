@@ -1,10 +1,10 @@
 # Native range and continuous controls (Slider, Rating, ColorPicker): addendum
 
-Date: 2026-11-19. Status: addendum proposed; awaiting Joey's answers; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `dc3f449`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) and [docs/specs/2026-11-19-native-chart-design.md](2026-11-19-native-chart-design.md).
+Date: 2026-11-19. Status: addendum proposed; Joey answered the five open questions on 2026-11-19 (see [Joey's answers](#joeys-answers-2026-11-19)) and this version follows them; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `dc3f449`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) and [docs/specs/2026-11-19-native-chart-design.md](2026-11-19-native-chart-design.md).
 
 ## Why now
 
-`Slider`, `Rating` and `ColorPicker` are the interactive value-picking controls left out of wave N1. All three combine token-bound visual chrome with touch drag gestures, repeated or continuous geometry, and adjustable accessibility semantics. Chart addendum answer 1 also established a strict system rule that custom haptics are restricted to Chart scrubbing unless another component requests and justifies them in its own addendum. Fixing the gesture boundary, v1 scope and runtime helpers now lets `Slider` land cleanly first, unblocking `ColorPicker` right behind it.
+`Slider`, `Rating` and `ColorPicker` are the interactive value-picking controls left out of wave N1. All three combine token-bound visual chrome with touch drag gestures, repeated or continuous geometry, and adjustable accessibility semantics. The native haptics rule (2026-11-19) also aligns discrete value snapping across `Chart`, `Slider` (`variant: .steps`) and `Rating` with throttling and an opt-out `haptics` prop. Fixing the gesture boundary, v1 scope and runtime helpers now lets `Slider` land cleanly first, unblocking `ColorPicker` right behind it.
 
 ## Scope
 
@@ -21,7 +21,7 @@ Out: any implementation; two-thumb range `Slider` and vertical `Slider`; `Rating
 - `slider.spec.json` defines 15 props (`value`, `defaultValue`, `onValueChange`, `onValueCommit`, `min=0`, `max=100`, `variant: default|steps`, `marks`, `step=1`, `orientation`, `disabled`, `name`, `thumbLabels`, `showValue`, `formatValue`).
 - `rating.spec.json` defines 13 props (`value`, `defaultValue=0`, `onValueChange`, `max=5`, `size: sm|md|lg`, `readOnly`, `disabled`, `name`, `required`, `itemLabel`, `valueText`, `allowHalf`, `locale`).
 - `color-picker.spec.json` defines 25 props (`value`, `defaultValue="#111111"`, `onValueChange`, `onValueCommit`, `open`, `defaultOpen=false`, `onOpenChange`, `variant: input|swatch|inline`, `triggerLabel`, `size`, `swatches`, `showHexField=true`, `align`, `areaLabel`, `hueLabel`, `saturationLabel`, `brightnessLabel`, `hexLabel`, `hexPlaceholder`, `hexError`, `title`, `children`, `disabled`, `invalid`, `name`), and already renders as a bottom `Sheet` below `md` on web.
-- Chart addendum answer 1 restricts haptics to chart scrubbing unless a component's own addendum proposes otherwise.
+- Native haptics rule (Joey, 2026-11-19): haptics are permitted only where the platform expects them (long press opening a menu, and drag-snapping onto discrete values), throttled and with an opt-out `haptics` prop (default `true`). Continuous dragging without discrete steps emits no haptic.
 
 ## Decisions
 
@@ -29,36 +29,35 @@ Each names the option picked and why. Nothing is carried over from the web unles
 
 ### 1. Slider (build first)
 
-- **v1 scope:** Single-thumb horizontal slider only (`value: Double` / `Float`, `defaultValue`, `onValueChange`, `onValueCommit`, `min`, `max`, `step`, `variant: default|steps`, `disabled`). Deferred to v2: two-thumb range mode (`thumbLabels`), `orientation: vertical`, `marks`, `showValue`, `formatValue`, `name` and the dragging inverse value tooltip bubble (unless Joey keeps the bubble in v1, Open question 1).
+- **v1 scope (Joey answer 1):** Single-thumb horizontal slider only (`value: Double` / `Float`, `defaultValue`, `onValueChange`, `onValueCommit`, `min`, `max`, `step`, `variant: default|steps`, `disabled`, native-only `haptics`), showing the inverse value tooltip bubble (`color-background-inverse`, `color-text-inverse`, `radius-element`, `shadow-med`, `spacing-sm`, `spacing-xs`, `duration-fast`, `ease-enter`) while dragging. Deferred to v2: two-thumb range mode (`thumbLabels`), `orientation: vertical`, `marks`, `showValue` beside the track, `formatValue` and `name`.
 - **Visual tokens:**
-  - `track`: 12pt tall `radius-full` bar in `color-background-gray` (flat fill matching `Progress` and `Switch`, with `inset-shadow` deferred per `binding-properties.json`, Open question 5).
+  - `track`: 12pt tall `radius-full` bar in `color-background-gray` (flat fill matching `Progress` and `Switch`, with `inset-shadow` remaining `native: deferred`, Joey answer 5).
   - `range`: 12pt tall `radius-full` fill in `color-accent` from leading edge to thumb center (`color-icon-disabled` when disabled).
   - `thumb`: 16pt wide by 24pt tall raised key (`radius-inner`, `color-background-raised`, `border-width` `color-border`, `shadow-low`, `scale-pressed` while dragging; `color-background-disabled` when disabled).
   - `grip`: 2pt by 12pt `radius-full` centered line inside the thumb (`color-text-tertiary` at rest, `color-accent` while dragging or focused, `color-icon-disabled` when disabled).
   - `indicator` (`variant: .steps`): 1pt by 6pt ticks placed `spacing-xs` below the track at each `step` (up to 21 ticks, falling back to 4 intervals when unspecified, matching web), colored `color-accent` at the active value and `color-icon-secondary` elsewhere.
-- **Gesture and hit target:** Each thumb extends its touch target to `size-target-min` (44pt/44dp). The runtime `WerewolfSliderGesture` claims horizontal drags using the horizontal-first dominance check (so sliders inside a `ScrollView` or `Sheet` do not block vertical scrolling) and supports tap-on-track to jump to a position, firing `onValueChange` continuously while dragging and `onValueCommit` once on release or tap end. Snaps to `step` when `variant == .steps` (or rounds to `step` on release/step change).
+- **Gesture, hit target and haptics (Joey answer 2):** Each thumb extends its touch target to `size-target-min` (44pt/44dp). The runtime `WerewolfSliderGesture` claims horizontal drags using the horizontal-first dominance check (so sliders inside a `ScrollView` or `Sheet` do not block vertical scrolling) and supports tap-on-track to jump to a position, firing `onValueChange` continuously while dragging and `onValueCommit` once on release or tap end. Snaps to `step` when `variant == .steps`. When `variant == .steps` and `haptics` is true (default `true`), snapping to a new step emits one throttled selection tick (`UISelectionFeedbackGenerator` on iOS, `LocalHapticFeedback` `TextHandleMove` on Android, 50ms throttle matching `WerewolfScrub`) so drag-snapping stays consistent with Chart scrubbing. Continuous `variant == .default` emits **no** haptic.
 - **Accessibility:** Exposes a single adjustable slider element: iOS `.accessibilityValue` + `.accessibilityAdjustableAction` (increment/decrement by `step`); Android `semantics { progressBarRangeInfo = ProgressBarRangeInfo(value, min..max); setProgress { ... } }` so VoiceOver swipe up/down and TalkBack volume-key/swipe gestures step cleanly.
 
 ### 2. Rating
 
-- **v1 scope:** Whole-star rating (`value`, `defaultValue`, `onValueChange`, `max` default 5, `size: sm|md|lg`, `readOnly`, `disabled`). Deferred to v2: `allowHalf` (requires a partial clipped star fill or custom shader/clip mask), `itemLabel`, `valueText`, `locale`, `name` and `required`.
+- **v1 scope (Joey answer 3):** Whole-star rating (`value`, `defaultValue`, `onValueChange`, `max` default 5, `size: sm|md|lg`, `readOnly`, `disabled`, native-only `haptics`). Deferred to v2: `allowHalf` (requires a partial clipped star fill or custom mask), `itemLabel`, `valueText`, `locale`, `name` and `required`.
 - **Tokens and glyphs:**
   - Star cells occupy `size-target-min` by `size-target-min` (44pt/44dp) spaced by `spacing-xs`, `radius-inner`, with star icon `16pt` (`sm` and `md`) or `20pt` (`lg`) from `size-icon-md` / `size-icon-lg`.
   - Unfilled stars use the outline `star` glyph (`color-icon-secondary`, or `color-icon-disabled` when disabled); filled stars (`index < value`) use `star-filled` (`color-warning`, or `color-icon-disabled` when disabled). Color is never the only state cue: outline vs filled shape always differs.
-- **Interaction and accessibility:**
+- **Interaction, haptics and accessibility (Joey answers 2, 3):**
   - When `readOnly == true`: collapses into one non-interactive `accessibilityElement` / merged semantics block with image/text reading (`"Rated X of Y stars"`, or `"No rating yet"` for 0), zero tap targets and zero focus stops.
-  - When interactive: each star is tappable (plus optional horizontal drag across stars, Open question 3). Exposes either one adjustable group element (VoiceOver `.accessibilityAdjustableAction` / TalkBack `setProgress` stepping 1..`max`, clean for 5-star selection) or individual radio buttons with `selected` state on the active star.
+  - When interactive: supports both tap per star and horizontal drag across stars. Whenever a drag or tap changes the active star value (and `haptics` is true, default `true`), emit the same throttled selection tick (`UISelectionFeedbackGenerator` / `TextHandleMove`, 50ms throttle) as discrete `Slider(variant: .steps)` and Chart scrubbing. Exposes adjustable stepping (VoiceOver `.accessibilityAdjustableAction` / TalkBack `setProgress` stepping 1..`max`) or individual star buttons with `selected` state on the active star.
 
 ### 3. ColorPicker (built after Slider)
 
-- **Sheet presentation on phones:** Mirrors the web spec's mobile rule ("Below md the panel opens as a Sheet from the bottom"): `variant: .input` and `variant: .swatch` render the spec-driven trigger button (`size: sm|md|lg|xl`, `disabled`, `invalid`, `triggerLabel`, `swatch` preview square in `radius-inner` + `border-width` `color-border-strong`), and tapping opens a `WerewolfSheet(size: .lg)` containing the picking surface (`title` prop or accessible label as the Sheet title). `variant: .inline` embeds the picking surface directly in place for host screens or sheets.
+- **Sheet presentation on phones (Joey answer 4):** Mirrors the web spec's mobile rule ("Below md the panel opens as a Sheet from the bottom"): `variant: .input` and `variant: .swatch` render the spec-driven trigger button (`size: sm|md|lg|xl`, `disabled`, `invalid`, `triggerLabel`, `swatch` preview square in `radius-inner` + `border-width` `color-border-strong`), and tapping opens a unified `WerewolfSheet(size: .lg)` containing the picking surface (`title` prop or accessible label as the Sheet title) on both iOS and Android (iOS system `ColorPicker` opens an OS sheet that ignores Werewolf tokens and has no hex input). `variant: .inline` embeds the picking surface directly in place for host screens or sheets.
 - **Picking surface (`WerewolfColorArea` and `WerewolfHueSlider` in runtime):**
   - `area`: 8:5 aspect ratio canvas (`radius-inner`) drawing the HSV saturation (x) and brightness (y) gradient for the retained hue, plus a 16pt `areaThumb` circle (`color-background-raised`, `color-border-strong`, `shadow-low`) with `size-target-min` hit area. Dragging inside `area` claims 2D pointer motion cleanly (`detectDragGestures` / `DragGesture(minimumDistance: 0)`) without accidentally swiping the enclosing `WerewolfSheet` closed (the native twin of `data-sheet-swipe-ignore`).
   - `hue`: 12pt `radius-full` rainbow hue rail using the `Slider` horizontal drag runtime and `hueThumb`. Retaining hue internally when saturation or brightness hits 0 prevents jumping back to red when sliding back up, matching the web rule.
   - `hexField`: composes `WerewolfInput` (`font-family-mono`, swatch leading preview, `maxLength: 7`, optional via `showHexField`). Accepts 3-digit or 6-digit hex with or without `#`, commits lowercase `#rrggbb` on Done/blur, and shows `hexError` / `invalid` state while malformed.
   - `swatches`: wrapping grid of `size-element-lg` (44pt/44dp) preset swatch buttons (`radius-inner`, `color-border-strong` border, selected ring/check cue) when `swatches` is non-empty.
 - **Pure color math in runtime:** `WerewolfColorMath` (HSV <-> RGB <-> `#rrggbb` normalization and validation) lives in handwritten runtime with committed test vectors shared across platforms. Generated views never embed hardcoded hex values; dynamic color fills come strictly from the runtime `value` state, matching the web spec.
-- **iOS system `ColorPicker` vs unified Werewolf Sheet (Open question 4):** System `ColorPicker` on iOS opens an OS modal swatch/grid that ignores Werewolf tokens (`hexField`, `swatches`, `inline` variant, `onValueCommit` distinction, and sheet title/children). Using our runtime canvas inside `WerewolfSheet` on both platforms matches Chart's unified-canvas decision and keeps `inline`, `swatches` and `hexField` identical across web, iOS and Android.
 
 ### 4. Reduce motion, right to left, dark and light, largest text
 
@@ -79,19 +78,21 @@ Each names the option picked and why. Nothing is carried over from the web unles
 
 | Piece | iOS | Android |
 | --- | --- | --- |
-| Slider | `WerewolfSlider(label: String, value: Double? = nil, defaultValue: Double = 0, onValueChange: ((Double) -> Void)? = nil, onValueCommit: ((Double) -> Void)? = nil, min: Double = 0, max: Double = 100, step: Double = 1, variant: WerewolfSliderVariant = .default)` | `@Composable WerewolfSlider(label: String, modifier: Modifier = Modifier, value: Float? = null, defaultValue: Float = 0f, onValueChange: ((Float) -> Unit)? = null, onValueCommit: ((Float) -> Unit)? = null, min: Float = 0f, max: Float = 100f, step: Float = 1f, variant: WerewolfSliderVariant = WerewolfSliderVariant.Default, enabled: Boolean = true)` |
-| Rating | `WerewolfRating(label: String, value: Int? = nil, defaultValue: Int = 0, onValueChange: ((Int) -> Void)? = nil, max: Int = 5, size: WerewolfRatingSize = .md, readOnly: Bool = false)` | `@Composable WerewolfRating(label: String, modifier: Modifier = Modifier, value: Int? = null, defaultValue: Int = 0, onValueChange: ((Int) -> Unit)? = null, max: Int = 5, size: WerewolfRatingSize = WerewolfRatingSize.Md, readOnly: Boolean = false, enabled: Boolean = true)` |
+| Slider | `WerewolfSlider(label: String, value: Double? = nil, defaultValue: Double = 0, onValueChange: ((Double) -> Void)? = nil, onValueCommit: ((Double) -> Void)? = nil, min: Double = 0, max: Double = 100, step: Double = 1, variant: WerewolfSliderVariant = .default, haptics: Bool = true)` | `@Composable WerewolfSlider(label: String, modifier: Modifier = Modifier, value: Float? = null, defaultValue: Float = 0f, onValueChange: ((Float) -> Unit)? = null, onValueCommit: ((Float) -> Unit)? = null, min: Float = 0f, max: Float = 100f, step: Float = 1f, variant: WerewolfSliderVariant = WerewolfSliderVariant.Default, haptics: Boolean = true, enabled: Boolean = true)` |
+| Rating | `WerewolfRating(label: String, value: Int? = nil, defaultValue: Int = 0, onValueChange: ((Int) -> Void)? = nil, max: Int = 5, size: WerewolfRatingSize = .md, readOnly: Bool = false, haptics: Bool = true)` | `@Composable WerewolfRating(label: String, modifier: Modifier = Modifier, value: Int? = null, defaultValue: Int = 0, onValueChange: ((Int) -> Unit)? = null, max: Int = 5, size: WerewolfRatingSize = WerewolfRatingSize.Md, readOnly: Boolean = false, haptics: Boolean = true, enabled: Boolean = true)` |
 | ColorPicker | `WerewolfColorPicker(label: String, value: String? = nil, defaultValue: String = "#111111", onValueChange: ((String) -> Void)? = nil, onValueCommit: ((String) -> Void)? = nil, isPresented: Binding<Bool>? = nil, variant: WerewolfColorPickerVariant = .input, size: WerewolfColorPickerSize = .md, triggerLabel: String? = nil, swatches: [String] = [], showHexField: Bool = true, invalid: Bool = false, title: String? = nil)` | `@Composable WerewolfColorPicker(label: String, modifier: Modifier = Modifier, value: String? = null, defaultValue: String = "#111111", onValueChange: ((String) -> Unit)? = null, onValueCommit: ((String) -> Unit)? = null, open: Boolean? = null, onOpenChange: ((Boolean) -> Unit)? = null, variant: WerewolfColorPickerVariant = WerewolfColorPickerVariant.Input, size: WerewolfColorPickerSize = WerewolfColorPickerSize.Md, triggerLabel: String? = null, swatches: List<String> = emptyList(), showHexField: Boolean = true, invalid: Boolean = false, enabled: Boolean = true, title: String? = nil)` |
 
 ## What each platform keeps and drops
 
 | Web prop or behavior | Native |
 | --- | --- |
-| Slider `value` (single number), `defaultValue`, `onValueChange`, `onValueCommit`, `min`, `max`, `step`, `variant` (`default`, `steps`), `disabled` | Kept (single thumb in v1) |
-| Slider range mode (two thumbs), `orientation: vertical`, `marks`, `showValue`, `formatValue`, `thumbLabels`, `name` | Deferred (single-thumb v1 first; value bubble per Open question 1) |
-| Rating `value` (integer), `defaultValue`, `onValueChange`, `max`, `size`, `readOnly`, `disabled` | Kept |
+| Slider `value` (single number), `defaultValue`, `onValueChange`, `onValueCommit`, `min`, `max`, `step`, `variant` (`default`, `steps`), `disabled`, dragging value bubble | Kept (single thumb in v1) |
+| Slider `haptics` | Native only (default `true`; active only on `variant: .steps`, throttled at 50ms) |
+| Slider range mode (two thumbs), `orientation: vertical`, `marks`, `showValue` beside track, `formatValue`, `thumbLabels`, `name` | Deferred (v2) |
+| Rating `value` (integer), `defaultValue`, `onValueChange`, `max`, `size`, `readOnly`, `disabled` | Kept (tap + horizontal drag) |
+| Rating `haptics` | Native only (default `true`; throttled at 50ms) |
 | Rating `allowHalf`, `itemLabel`, `valueText`, `locale`, `name`, `required` | Deferred |
-| ColorPicker `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `open`, `defaultOpen`, `onOpenChange`, `variant` (`input`, `swatch`, `inline`), `triggerLabel`, `size`, `swatches`, `showHexField`, `hexLabel`, `hexPlaceholder`, `hexError`, `title`, `disabled`, `invalid`, `areaLabel`, `hueLabel`, `saturationLabel`, `brightnessLabel` | Kept (opens in `WerewolfSheet(size: .lg)` on phones) |
+| ColorPicker `value`, `defaultValue`, `onValueChange`, `onValueCommit`, `open`, `defaultOpen`, `onOpenChange`, `variant` (`input`, `swatch`, `inline`), `triggerLabel`, `size`, `swatches`, `showHexField`, `hexLabel`, `hexPlaceholder`, `hexError`, `title`, `disabled`, `invalid`, `areaLabel`, `hueLabel`, `saturationLabel`, `brightnessLabel` | Kept (opens in unified `WerewolfSheet(size: .lg)` on phones) |
 | ColorPicker `align` (popover alignment), `name` (hidden input) | Web / popover only (deferred) |
 
 ## Testing
@@ -99,8 +100,8 @@ Each names the option picked and why. Nothing is carried over from the web unles
 1. **Spec and vocabulary.** Validate `star` and `star-filled` glyphs on both icon runtimes, `range` and `rate` behavior schemas, `swatches` type mapping and invalid-spec checks (`WW_NATIVE_SPEC`).
 2. **Goldens and structural lint.** Goldens for `WerewolfSlider`, `WerewolfRating` and `WerewolfColorPicker` on both platforms; verify `werewolfHitArea()` on thumbs, stars, swatch buttons and trigger; verify zero hardcoded color tokens in generated code and zero Compose component-library imports.
 3. **Color math vectors.** Port HSV <-> RGB <-> `#rrggbb` conversion vectors (edge hues 0/360, black `#000000`, white `#ffffff`, grays keeping hue, 3-digit `#7cf` expansion, uppercase normalization, invalid hex rejection) and verify Swift + Kotlin parity tests run in the **Native** workflow.
-4. **Runtime and accessibility checks.** Verify `Slider` registers `accessibilityAdjustableAction` / `setProgress` and uses horizontal-first drag slop; verify `Rating(readOnly = true)` has zero clickable/focusable children; verify `ColorPicker` drag does not propagate upward to dismiss `WerewolfSheet`.
-5. **Manual gate.** On devices (iOS 16+, Android API 24+): Slider inside a `ScrollView` and `Sheet`, VoiceOver/TalkBack adjustable stepping on Slider and Rating, `ColorPicker` 2D area drag inside a `WerewolfSheet` without triggering Sheet swipe-to-dismiss, `hexField` keyboard avoidance inside Sheet, and both light and dark themes.
+4. **Runtime and accessibility checks.** Verify `Slider` registers `accessibilityAdjustableAction` / `setProgress` and uses horizontal-first drag slop; verify selection haptics fire only on `Slider(variant: .steps)` and `Rating` star changes (never on continuous `Slider(variant: .default)`), honor `haptics = false` and throttle at 50ms; verify `Rating(readOnly = true)` has zero clickable/focusable children; verify `ColorPicker` drag does not propagate upward to dismiss `WerewolfSheet`.
+5. **Manual gate.** On devices (iOS 16+, Android API 24+): Slider inside a `ScrollView` and `Sheet`, `.steps` haptic feel vs continuous `.default` silence, dragging value bubble clearance, VoiceOver/TalkBack adjustable stepping on Slider and Rating, Rating tap + drag, `ColorPicker` 2D area drag inside `WerewolfSheet` without triggering Sheet swipe-to-dismiss, `hexField` keyboard avoidance inside Sheet, and both light and dark themes.
 
 ## Risks
 
@@ -108,19 +109,21 @@ Each names the option picked and why. Nothing is carried over from the web unles
 | --- | --- | --- |
 | 2D drag in `ColorPicker` area triggers `WerewolfSheet` vertical swipe-to-dismiss | Sheet closes while user drags toward dark/light edge | Isolate area pointer input (`detectDragGestures` / high-priority `DragGesture`), matching web `data-sheet-swipe-ignore` |
 | `Slider` horizontal drag inside `ScrollView` feels sticky on iOS 16 | Vertical page scroll catches or stalls | Reuse `WerewolfSwipe` / `WerewolfScrub` horizontal-first dominance check; tune in device gate |
-| Missing `inset-shadow` makes `Slider` track visually flat | Track looks like `Progress` bar instead of recessed web track | Highlight explicitly in Open question 5 and list under "Different on iOS and Android" if kept flat |
+| Missing `inset-shadow` makes `Slider` track visually flat | Track looks like `Progress` bar instead of recessed web track | Accepted (Joey answer 5); consistent with `Progress` and `Switch`, listed under "Different on iOS and Android" |
 
-## Open questions for Joey
+## Joey's answers (2026-11-19)
 
-1. **Slider v1 scope and value bubble.** Confirm single-thumb horizontal only in v1 (deferring two-thumb range and vertical to v2), and decide whether the inverse value tooltip bubble while dragging ships in v1 or waits for v2? *Recommendation:* single-thumb horizontal in v1 with the inverse value bubble shown while dragging (`showValue` text beside track deferred to v2).
-2. **Haptics on Slider and Rating.** Chart addendum answer 1 restricted haptics to chart scrubbing. Should `Slider` and `Rating` keep zero haptics, or emit a selection tick on discrete `Slider(variant: .steps)` / `Rating` star changes? *Recommendation:* keep zero haptics in v1 to preserve Chart answer 1 unless Joey explicitly wants discrete step ticks.
-3. **Rating gesture and half stars.** On interactive `Rating`, should touch support tap-only per star or tap plus horizontal drag across stars? Also confirm deferring `allowHalf` to v2? *Recommendation:* tap + horizontal drag across stars (standard mobile star pattern) and defer `allowHalf` to v2.
-4. **ColorPicker on iOS.** Should `ColorPicker` use our unified `WerewolfSheet` + `WerewolfColorArea` canvas + `hexField` + `swatches` on both iOS and Android (matching Chart), or wrap iOS system `ColorPicker` (ignores `swatches`, `hexField`, `inline` and Werewolf tokens)? *Recommendation:* unified Werewolf Sheet + canvas on both platforms so `inline`, `swatches`, `hexField` and `onValueCommit` stay consistent.
-5. **Slider recessed rail (`inset-shadow`).** `inset-shadow` is currently `native: deferred` in `binding-properties.json`, and `Progress` and `Switch` draw flat `color-background-gray` tracks. Keep the `Slider` track flat `color-background-gray` on native (deferred), or draw an inner shadow inside the `Slider` runtime? *Recommendation:* keep it flat `color-background-gray` like `Progress` and `Switch`, and revisit all three together if native inner shadows are added later.
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | Slider v1 scope and value bubble | Single-thumb horizontal only in v1 (two-thumb range and vertical deferred to v2), with the inverse value bubble shown while dragging. |
+| 2 | Haptics on Slider and Rating | Yes on discrete step snapping (`Slider` with `variant: .steps` and `Rating`), matching Chart scrubbing for drag-snap consistency across the system, throttled and with an opt-out `haptics` prop. Continuous `Slider` (`variant: .default`) emits no haptic. |
+| 3 | Rating gesture and half stars | Support both tap and horizontal drag across stars; defer `allowHalf` to v2. |
+| 4 | ColorPicker on iOS | Unified `WerewolfSheet` + `WerewolfColorArea` canvas + `hexField` + `swatches` on both platforms (iOS system `ColorPicker` opens an OS sheet that ignores tokens and lacks hex entry). |
+| 5 | Slider recessed rail (`inset-shadow`) | Keep the track flat `color-background-gray`, matching `Progress` and `Switch`. |
 
 ## Suggested order of work
 
-None of this starts before Joey answers the five questions above. In order, each its own commit: (a) vocabulary commit (`star` and `star-filled` glyphs on both `WerewolfIcons` runtimes + `range` / `rate` behavior definitions + tests); (b) `WerewolfSliderRuntime` + `WerewolfSlider`; (c) `WerewolfRating`; (d) `WerewolfColorMath` vectors + `WerewolfColorPickerRuntime` + `WerewolfColorPicker`; (e) docs platform mode updates and `docs/release.md` manual gate items.
+In order, each its own commit: (a) vocabulary commit (`star` and `star-filled` glyphs on both `WerewolfIcons` runtimes + `range` / `rate` behavior definitions + tests); (b) `WerewolfSliderRuntime` + `WerewolfSlider`; (c) `WerewolfRating`; (d) `WerewolfColorMath` vectors + `WerewolfColorPickerRuntime` + `WerewolfColorPicker`; (e) docs platform mode updates and `docs/release.md` manual gate items.
 
 ## What this changes in the repository
 

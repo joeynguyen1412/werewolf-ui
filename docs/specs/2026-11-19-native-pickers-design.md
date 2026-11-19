@@ -1,6 +1,6 @@
 # Native pickers (Combobox, Calendar, DatePicker, TimePicker): addendum
 
-Date: 2026-11-19. Status: addendum proposed; awaiting Joey's answers; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `dc3f449`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) and [docs/specs/2026-11-16-native-list-design.md](2026-11-16-native-list-design.md).
+Date: 2026-11-19. Status: addendum proposed; Joey answered the five open questions on 2026-11-19 (see [Joey's answers](#joeys-answers-2026-11-19)) and this version follows them; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `dc3f449`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) and [docs/specs/2026-11-16-native-list-design.md](2026-11-16-native-list-design.md).
 
 ## Why now
 
@@ -29,15 +29,15 @@ Each names the option picked and why. Nothing is carried over from the web unles
 
 ### 1. Combobox: Select trigger + Sheet with search Input
 
-- **Presentation:** Reuses `Select`'s trigger (`size: sm|md|lg|xl`, `placeholder`, `invalid`, `disabled`, `chevron-down`, required `sheetTitle`) and opens a bottom `WerewolfSheet` (default `sheetSize: .lg` so the keyboard and filtered list both fit comfortably above `WindowInsets.ime` / iOS keyboard avoidance).
+- **Presentation (Joey answer 1):** Reuses `Select`'s trigger (`size: sm|md|lg|xl`, `placeholder`, `invalid`, `disabled`, `chevron-down`, required `sheetTitle`) and opens a bottom `WerewolfSheet` (default `sheetSize: .lg` so the keyboard and filtered list both fit comfortably above `WindowInsets.ime` / iOS keyboard avoidance).
 - **Inside the Sheet:** A sticky clearable search `WerewolfInput` at the top (`placeholder` reused as search hint, auto-focused when Sheet opens if desired, keyboard action Search), above a `grouped` `WerewolfList` of `WerewolfSelectOption` rows (selected row uses `color-accent-muted` + trailing `check` glyph). When no options match, `WerewolfEmptyState` renders `emptyText`.
-- **Filtering ownership (Open question 2):** Pass `query` and `onQueryChange` alongside `options` so the app owns filtering (supports local search, fuzzy match and async API results uniformly), or let the component filter `options` locally by substring unless `onQueryChange` is supplied.
+- **Filtering ownership (Joey answer 2):** The runtime performs case-insensitive substring filtering of `options` out of the box when `onQueryChange` is omitted. Apps that need custom ranking or API filtering pass `query` and `onQueryChange` with pre-filtered `options`.
 - **Dependencies:** Composes `sheet`, `list`, `input`, `empty-state` via `native.requires`, adding zero new layers.
 
 ### 2. Calendar: spec-styled grid + pure runtime date math
 
 - **Pure date runtime (`WerewolfCalendarMath`):** All Gregorian calendar math (days in month, leap years, weekday offsets for `weekStartsOn` 0 or 1, `minDate` / `maxDate` clamping, range ordering `{ from, to }`, preventing ranges from spanning disabled dates if a predicate is supplied) lives in pure functions tested against committed JSON vectors across platforms. On Android, using integer `(year, month, day)` + `java.util.Calendar` for localized month/weekday labels avoids requiring `java.time` or desugaring on `minSdk 24`.
-- **Unified grid vs iOS system `DatePicker` (Open question 3):** SwiftUI's graphical `DatePicker` supports single dates only (no `mode: .range`), ignores `color-accent-muted` range bands, and cannot share `WerewolfCalendarMath` bounds/disabling rules with Android. A custom 7-column grid driven by `WerewolfTokens` (`color-background-page`/`raised`, `color-accent` selected ends, `color-accent-muted` + `color-text-on-muted` range middle, `size-target-min` 44pt/44dp day cells, `chevron-end` navigation buttons) works identically for both `single` and `range` on iOS 16+ and Android API 24+.
+- **Unified grid on both platforms (Joey answer 3):** SwiftUI's graphical `DatePicker` supports single dates only (no `mode: .range`), ignores `color-accent-muted` range bands, and cannot share `WerewolfCalendarMath` bounds/disabling rules with Android. Both platforms use our token-driven 7-column `WerewolfCalendarGrid` (`color-background-page`/`raised`, `color-accent` selected ends, `color-accent-muted` + `color-text-on-muted` range middle, `size-target-min` 44pt/44dp day cells, `chevron-end` navigation buttons) for both `single` and `range` on iOS 16+ and Android API 24+.
 - **Scope and deferrals:** Single visible month (`numberOfMonths: 1`, `numberOfMonths > 1` deferred), platform current locale by default (`locale` prop deferred), month/year header with previous/next buttons and optional month/year Sheet selector (`captionLayout` simplified to `label` and `dropdown`), `rangeStartLabel` and `rangeEndLabel` kept for VoiceOver/TalkBack.
 - **Accessibility:** Weekday column headers are non-focusable visual labels (or announced via each day's full localized date, e.g. `"Thursday, November 19, 2026, selected, start of range"`). Moving between months posts a polite announcement of the new month and year.
 
@@ -47,13 +47,15 @@ Each names the option picked and why. Nothing is carried over from the web unles
 - **Sheet behavior:** Tapping opens `WerewolfSheet(size: .lg)` containing `WerewolfCalendar`.
   - `mode == .single`: picking a day calls `onValueChange` and closes the Sheet, returning focus to the trigger.
   - `mode == .range`: maintains a draft range inside the Sheet (`From ... - To ...`) with a bottom `Done` primary `WerewolfButton` (enabled once complete, or `Clear` secondary button); dismissing via scrim or swipe drops an incomplete start-only draft so `onValueChange` only ever receives a complete range (or clear), matching web semantics.
-- **Value type across the boundary (Open question 5):** Use ISO `"YYYY-MM-DD"` strings (and `WerewolfDateRange(from: String, to: String)`) matching the JSON spec (`minDate: string`, `maxDate: string`, `value: string`) so date serialization never faces timezone midnight drift (`UTC` vs local).
+- **Value type across the boundary (Joey answer 5):** Use ISO `"YYYY-MM-DD"` strings (and `WerewolfDateRange(from: String, to: String)`) matching the JSON spec (`minDate: string`, `maxDate: string`, `value: string`) so date serialization never faces timezone midnight drift (`UTC` vs local).
 
-### 4. TimePicker: field trigger + dual snapping columns in a Sheet
+### 4. TimePicker: field trigger + platform wheel on iOS and snapping columns on Android
 
 - **Trigger:** Raised field trigger matching `DatePicker` and `Select` (`size`, `placeholder`, `disabled`, `invalid`, leading `clock` glyph from `WerewolfIcons`).
-- **Picker Sheet (Open question 4):** Opens `WerewolfSheet(size: .sm)` titled by `sheetTitle` / `placeholder`, containing two side-by-side snapping scroll columns (`hourLabel`, `minuteLabel` stepping by `minuteStep: 1|5|15|30`) over a `color-accent-muted` centered band with `size-target-min` row height, and a `Done` primary `WerewolfButton`.
-- **12h vs 24h:** The visual columns respect the device setting (`DateFormat.is24HourFormat` on Android; system locale template on iOS, adding an AM/PM wheel when 12h), while the emitted `value` / `onValueChange` stays `"HH:mm"` (24-hour string) per `time-picker.spec.json`.
+- **Picker Sheet (Joey answer 4):** Opens `WerewolfSheet(size: .sm)` titled by `sheetTitle` / `placeholder`, with a `Done` primary `WerewolfButton`.
+  - **iOS:** Wraps SwiftUI's native wheel `DatePicker` inside `WerewolfSheet`, which inherits platform locale formatting, 12h/24h cycles and `minuteInterval` stepping natively (listed under "Different on iOS").
+  - **Android:** Draws two side-by-side snapping scroll columns (`hourLabel`, `minuteLabel` stepping by `minuteStep: 1|5|15|30`) over a `color-accent-muted` centered band with `size-target-min` row height, honoring `DateFormat.is24HourFormat` (adding an AM/PM wheel when 12h).
+- **Emitted value (Joey answer 5):** On both platforms, `value` and `onValueChange` use 24-hour ISO `"HH:mm"` strings per `time-picker.spec.json`.
 
 ### 5. Reduce motion, right to left, dark and light, largest text
 
@@ -105,19 +107,21 @@ Each names the option picked and why. Nothing is carried over from the web unles
 | --- | --- | --- |
 | `Combobox` inside `WerewolfSheet` shrinks too much when the soft keyboard opens | Few or zero list rows visible behind keyboard | Default `sheetSize: .lg` (75% height) and verify IME inset resize in manual gate |
 | Android `minSdk 24` lacks `java.time` without core library desugaring | Build failure in consumer projects without desugaring | Implement `WerewolfCalendarMath` using pure integer arithmetic + `java.util.Calendar` / `SimpleDateFormat` |
-| Two-column `TimePicker` snapping scroll physics feel unpolished on iOS | Differs from native iOS scroll wheel | Ask Joey in Open question 4 whether iOS uses system wheel `DatePicker` or unified snapping columns |
+| Android snapping columns in `TimePicker` differ visually from iOS system wheel | Native appearance differs between platforms | Accepted (Joey answer 4): iOS gains native wheel inertia and locale/12h handling; document difference under "Different on iOS" |
 
-## Open questions for Joey
+## Joey's answers (2026-11-19)
 
-1. **Combobox search placement.** Should the search `WerewolfInput` sit at the top of the bottom `WerewolfSheet` (`sheetSize: .lg`, matching Select), or should typing happen inline inside the trigger itself? *Recommendation:* search `WerewolfInput` inside the bottom Sheet (`sheetSize: .lg`), avoiding cramped keyboard resizing around inline popovers on phones.
-2. **Combobox filtering ownership.** Should `Combobox` require `query` + `onQueryChange` (app filters `options`, works cleanly for async search too) or support automatic case-insensitive substring filtering of `options` out of the box with an optional `onQueryChange` override? *Recommendation:* support built-in substring filtering by default when `onQueryChange` is omitted, and let `onQueryChange` switch it to app/async filtering.
-3. **Calendar and DatePicker on iOS.** Should we build our token-styled 7-column `WerewolfCalendarGrid` on both iOS and Android (supporting `mode: .range`, range bands and identical tokens across both platforms), or wrap iOS system graphical `DatePicker` for `single` mode only? *Recommendation:* custom token-styled `WerewolfCalendarGrid` on both platforms so `single` and `range` behave identically and match Werewolf tokens.
-4. **TimePicker columns vs iOS system wheel.** Should iOS use SwiftUI's native wheel `DatePicker` inside `WerewolfSheet` (and snapping columns on Android), or unified snapping hour/minute columns on both platforms? *Recommendation:* system wheel `DatePicker` on iOS inside `WerewolfSheet` (respects `minuteInterval` via `UIDatePicker` / standard wheel feel) and snapping columns on Android, OR unified snapping columns if exact token styling wins over wheel inertia.
-5. **Date and time value types.** Should generated `Calendar`, `DatePicker` and `TimePicker` use ISO strings (`"2026-11-19"`, `"14:30"`) matching the JSON specs and avoiding timezone drift, or native `Date` / `Calendar` types? *Recommendation:* ISO strings (`"YYYY-MM-DD"`, `"HH:mm"`) matching the specs cleanly across both platforms.
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | Combobox search placement | Search `WerewolfInput` inside `WerewolfSheet(size: .lg)`. |
+| 2 | Combobox filtering ownership | Built-in case-insensitive substring filtering in runtime by default; pass `query` + `onQueryChange` when custom or API filtering is needed. |
+| 3 | Calendar and DatePicker on iOS | Unified `WerewolfCalendarGrid` on both iOS and Android, since iOS graphical `DatePicker` cannot pick date ranges. |
+| 4 | TimePicker columns vs iOS system wheel | System wheel `DatePicker` inside `WerewolfSheet` on iOS (handles locale and 12h/24h automatically) and dual snapping columns on Android. |
+| 5 | Date and time value types | ISO strings (`"YYYY-MM-DD"`, `"HH:mm"`) at the generated boundary. |
 
 ## Suggested order of work
 
-None of this starts before Joey answers the five questions above. In order, each its own commit: (a) vocabulary commit (`calendar` and `clock` glyphs on both `WerewolfIcons`, `calendar` / `wheel` kinds, type-table entries, tests); (b) `Combobox` (builds directly on `Select` + `Input` + `EmptyState`); (c) `WerewolfCalendarMath` vectors + `WerewolfCalendar`; (d) `WerewolfDatePicker`; (e) `WerewolfTimePicker`; (f) docs platform mode updates and `docs/release.md` manual gate items.
+In order, each its own commit: (a) vocabulary commit (`calendar` and `clock` glyphs on both `WerewolfIcons`, `calendar` / `wheel` kinds, type-table entries, tests); (b) `Combobox` (builds directly on `Select` + `Input` + `EmptyState`); (c) `WerewolfCalendarMath` vectors + `WerewolfCalendar`; (d) `WerewolfDatePicker`; (e) `WerewolfTimePicker`; (f) docs platform mode updates and `docs/release.md` manual gate items.
 
 ## What this changes in the repository
 

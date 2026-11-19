@@ -1,6 +1,6 @@
 # Native anchored overlays and menus (Tooltip, Popover, DropdownMenu, ContextMenu): addendum
 
-Date: 2026-11-19. Status: addendum proposed; awaiting Joey's answers; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `dc3f449`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md) ("Dependency policy", "Motion", "Risks"), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) and [docs/specs/2026-11-16-native-list-design.md](2026-11-16-native-list-design.md), and finishes wave C of [docs/plans/2026-11-08-native-codegen-plan.md](../plans/2026-11-08-native-codegen-plan.md) for the anchored floating surfaces.
+Date: 2026-11-19. Status: addendum proposed; Joey answered the five open questions on 2026-11-19 (see [Joey's answers](#joeys-answers-2026-11-19)) and this version follows them; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `dc3f449`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md) ("Dependency policy", "Motion", "Risks"), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) and [docs/specs/2026-11-16-native-list-design.md](2026-11-16-native-list-design.md), and finishes wave C of [docs/plans/2026-11-08-native-codegen-plan.md](../plans/2026-11-08-native-codegen-plan.md) for the anchored floating surfaces.
 
 ## Why now
 
@@ -20,7 +20,7 @@ Out: any implementation; `HoverCard` (web only, separate decision); `Command` an
 - `packages/core/src/native/mapping/naming.mjs` maps structured native prop types through `nativeObjectTypes` (used by `List` actions).
 - `tooltip.spec.json`, `popover.spec.json`, `dropdown-menu.spec.json` and `context-menu.spec.json` have no `structure`, `behavior` or `native` block yet.
 - Platform baseline (2026-11-08): iOS 16 / Xcode 15 (Swift 5.9), Android minSdk 24 with a current Compose BOM (`compose.ui`, `compose.foundation`, `compose.animation`, `compose.runtime`, no Compose component library).
-- Haptics rule (Chart addendum, Joey answer 1, 2026-11-19): chart scrubbing is the only place a haptic is allowed unless another component asks for one in its own addendum.
+- Haptics rule (Joey, 2026-11-19): haptics are permitted only where the platform already expects them (long press opening a menu, and drag-snapping onto discrete values), throttled and with an opt-out `haptics` prop.
 
 ## Decisions
 
@@ -30,12 +30,12 @@ Each names the option picked and why. Nothing is carried over from the web unles
 
 Anchored surfaces sit above normal screen content and inside the active `WerewolfLayerHost` (including the nested host inside an iOS system `.sheet`).
 
-| Surface | Layer role | iOS proposal | Android proposal |
+| Surface | Layer role | iOS | Android |
 | --- | --- | --- | --- |
-| Tooltip | Non-modal hint (`WerewolfLayer.Tooltip` / `tip`) | Accessibility hint on trigger + transient runtime anchored bubble on long press or pointer hover | Same runtime anchored bubble in `WerewolfLayerHost` |
-| Popover | Anchored dialog (`WerewolfLayer.Popover`) | System `.popover` (sheet on compact iPhone, floating on iPad) or forced popover on iOS 16.4+ (Open question 2) | Runtime anchored layer in `WerewolfLayerHost` using `IntOffset` anchor bounds + `BackHandler` |
-| DropdownMenu | Menu of actions (`WerewolfLayer.Menu`) | System `Menu` (native placement and OS fidelity) or runtime menu layer (Open question 3) | Runtime menu layer in `WerewolfLayerHost` styled with `WerewolfList` row tokens + `BackHandler` |
-| ContextMenu | Long-press menu (`WerewolfLayer.Menu`) | System `.contextMenu` (or runtime layer if Open question 3 picks runtime) | Long-press gesture on trigger opening the same runtime menu layer |
+| Tooltip | Non-modal hint (`WerewolfLayer.Tooltip` / `tip`) | Accessibility hint on touch; runtime anchored bubble on pointer hover (iPadOS / mouse) | Accessibility hint on touch; runtime anchored bubble in `WerewolfLayerHost` on pointer hover |
+| Popover | Anchored dialog (`WerewolfLayer.Popover`) | System `.popover` (sheet on compact iPhone, floating on iPad) | Runtime anchored layer in `WerewolfLayerHost` using `IntOffset` anchor bounds + `BackHandler` |
+| DropdownMenu | Menu of actions (`WerewolfLayer.Menu`) | System `Menu` (native placement, gestures, accessibility and OS fidelity) | Runtime menu layer in `WerewolfLayerHost` styled with `WerewolfList` row tokens + `BackHandler` |
+| ContextMenu | Long-press menu (`WerewolfLayer.Menu`) | System `.contextMenu` | Long-press gesture on trigger opening the same runtime menu layer with one `LongPress` haptic |
 
 Layer stack order in `WerewolfLayerOrder`: content < `popover` / `menu` < `sheet` < `dialog` < `toast` < `tooltip` (matching web `z-sticky` < `z-overlay` < `z-popover` < `z-toast` < `z-tooltip`). Inside an open `Sheet` or `Dialog`, the nested host keeps any menu or popover triggered inside that modal above the modal itself.
 
@@ -48,13 +48,13 @@ Touch has no pointer hover, and the web spec explicitly forbids putting required
 - **Text-only `content`:** On native, `content` is a `String` (not an arbitrary node slot), because a Tooltip renders one concise line or wrapping text fragment in `color-background-inverse`, `color-text-inverse`, `font-size-sm`, `padding-inline: spacing-sm`, `padding-block: spacing-xs`, `radius-element`, `shadow-med`, capped at `size-panel-sm` (320pt/dp).
 - **Triggers:**
   - Pointer / hardware trackpad (iPadOS and Android with mouse): pointer hover opens after `delayDuration` (default 200ms) and closes on pointer exit.
-  - Touch (Open question 1): long press on a non-menu trigger opens the visual bubble briefly (auto-dismisses after release or tap elsewhere) without blocking normal tap activation, OR touch relies solely on assistive technology (`accessibilityHint` / `stateDescription`).
+  - Touch phones (Joey answer 1): no visual bubble is triggered on long press so long press remains reserved for `ContextMenu` without fighting tap activation; touch screens rely on the accessibility hint below.
 - **Accessibility:** Tooltip text is attached directly to the trigger as its accessibility hint (`.accessibilityHint(content)` on iOS; merged description or `stateDescription` hint on Android), never as a separate focusable overlay element. A control must still have its own accessible name (`aria-label` / `label`), matching web guidelines.
 
 ### 3. Popover: anchored panel vs phone sheet adaptation
 
 - **Surface tokens:** Raised background (`color-background-raised`), `border-width` border (`color-border`), `radius-container`, `shadow-med`, `padding-inline: spacing-lg`, `padding-block: spacing-md`, width `size-panel-popover` (288pt/dp) clamped to screen width minus `spacing-sm` on each side.
-- **iOS choice (Open question 2):** SwiftUI `.popover(isPresented:attachmentAnchor:arrowEdge:)` natively presents a floating anchored card on iPad and automatically adapts to a compact sheet on iPhone. Requiring `.presentationCompactAdaptation(.popover)` forces a floating bubble on iPhone (iOS 16.4+, falling back to system sheet on 16.0 to 16.3), whereas keeping system adaptation treats compact phones like a `Sheet` while keeping iPad anchored.
+- **iOS system `.popover` (Joey answer 2):** SwiftUI `.popover(isPresented:attachmentAnchor:arrowEdge:)` natively presents a floating anchored card on iPad and automatically adapts to a compact sheet on iPhone, matching `Sheet` answer 1 and `DESIGN.md` 9.9. Any OS-owned chrome differences are listed under "Different on iOS".
 - **Android runtime layer:** Uses `WerewolfLayerHost` with a transparent scrim (or `color-overlay-scrim` when `modal: true`) that closes on outside tap and `BackHandler`. When `modal` is true, background semantics are hidden and focus moves inside the panel; when `modal` is false, focus remains unconstrained and outside taps dismiss unless consumed.
 - **Motion:** Enters over `durationMedium` with `easeEnter` (fade plus 0.95 scale from anchor edge) and exits over `durationFast` with `easeExit` (fade only under `WerewolfMotion.reduced` / `rememberReduceMotion()`).
 
@@ -70,12 +70,13 @@ To avoid duplicating menu logic and to avoid an opaque composable slot that cann
   - `disabled: Bool` (`Boolean`)
   - `action: () -> Void`
   - `WerewolfMenuSection(title: String? = nil, items: [WerewolfMenuItem])` (or item list with separator/group boundaries) so sections map to `DropdownMenuLabel` (`font-size-xs`, `font-weight-medium`, `color-text-secondary`) and `DropdownMenuSeparator` (`border-width` `color-border`).
-- **Look of rows:** Uses `dropdown-menu.spec.json` item bindings (`size-element-md` height on mouse, 36pt/dp on touch, `radius-item`, `padding-inline: spacing-sm`, `gap: spacing-sm`, `font-size-sm`, `color-text-primary`, `color-text-danger` when `destructive`, `color-text-disabled` / `color-icon-disabled` when `disabled`, `color-overlay-hover` on highlight/press) inside a `color-background-raised`, `radius-container`, `border-width` `color-border`, `shadow-med` container at least 192pt/dp wide (or `size-panel-popover` max).
-- **ContextMenu trigger:** Wraps the child content slot. On Android, a non-moving long press (`detectTapGestures(onLongPress = ...)` using platform `LocalViewConfiguration.current.longPressTimeoutMillis`) opens `WerewolfLayer.Menu` anchored to the press point or trigger bounds. `longPressDelay` (500ms web default) is deferred to the OS timeout.
+- **iOS system `Menu` and `.contextMenu` (Joey answer 3):** iOS uses SwiftUI's native `Menu` and `.contextMenu` so gestures, keyboard focus, accessibility and hardware feel come from the OS without reimplementing them. Differences from the web tokens are documented under "Different on iOS".
+- **Android runtime menu layer:** Uses `dropdown-menu.spec.json` item bindings (`size-element-md` height on mouse, 36pt/dp on touch, `radius-item`, `padding-inline: spacing-sm`, `gap: spacing-sm`, `font-size-sm`, `color-text-primary`, `color-text-danger` when `destructive`, `color-text-disabled` / `color-icon-disabled` when `disabled`, `color-overlay-hover` on highlight/press) inside a `color-background-raised`, `radius-container`, `border-width` `color-border`, `shadow-med` container at least 192dp wide (or `size-panel-popover` max).
+- **ContextMenu trigger and haptic (Joey answer 4):** Wraps the child content slot. On Android, a non-moving long press (`detectTapGestures(onLongPress = ...)` using platform `LocalViewConfiguration.current.longPressTimeoutMillis`) opens `WerewolfLayer.Menu` anchored to the press point or trigger bounds and emits one throttled `HapticFeedbackType.LongPress` tick (when `haptics` is true; default `true`), because long-press menu opening is a platform-expected haptic trigger. `longPressDelay` (500ms web default) is deferred to the OS timeout.
 - **Accessibility:**
   - DropdownMenu trigger announces popup/menu semantics and expands/focuses the first enabled menu item on open; dismissing returns focus to the trigger.
   - ContextMenu attaches every non-disabled item in `items` as a named accessibility custom action directly on the trigger (`.accessibilityAction(named:)` / `semantics { customActions = ... }`), matching the List swipe-actions rule so VoiceOver and TalkBack users never have to discover a long press.
-- **v1 scope (Open question 5):** Standard action items, `destructive` items, `disabled` items, optional `leadingIcon`, section headings and separators ship in v1. Submenus (`Sub`, `SubTrigger`, `SubContent`), `CheckboxItem`, `RadioGroup`/`RadioItem`, `shortcut` badges and `inset` alignment are deferred to v2 unless Joey asks for checkbox/radio items now.
+- **v1 scope (Joey answer 5):** Standard action items, `destructive` items, `disabled` items, optional `leadingIcon`, section headings and separators ship in v1. Submenus (`Sub`, `SubTrigger`, `SubContent`), `CheckboxItem`, `RadioGroup`/`RadioItem`, `shortcut` badges and `inset` alignment are deferred to v2.
 
 ### 5. Reduce motion, right to left, dark and light, largest text
 
@@ -101,7 +102,7 @@ The rule from the earlier addenda holds: **the runtime owns anchoring, collision
 | Tooltip | `WerewolfTooltip(_ content: String, side: WerewolfOverlaySide = .top, align: WerewolfOverlayAlign = .center, disabled: Bool = false, content: () -> Content)` | `@Composable WerewolfTooltip(content: String, modifier: Modifier = Modifier, side: WerewolfOverlaySide = WerewolfOverlaySide.Top, align: WerewolfOverlayAlign = WerewolfOverlayAlign.Center, disabled: Boolean = false, trigger: @Composable () -> Unit)` |
 | Popover | `WerewolfPopover(isPresented: Binding<Bool>, modal: Bool = false, side: WerewolfOverlaySide = .bottom, align: WerewolfOverlayAlign = .center, trigger: () -> Trigger, content: () -> Content)` | `@Composable WerewolfPopover(open: Boolean, onOpenChange: (Boolean) -> Unit, modifier: Modifier = Modifier, modal: Boolean = false, side: WerewolfOverlaySide = WerewolfOverlaySide.Bottom, align: WerewolfOverlayAlign = WerewolfOverlayAlign.Center, trigger: @Composable () -> Unit, content: @Composable () -> Unit)` |
 | DropdownMenu | `WerewolfDropdownMenu(sections: [WerewolfMenuSection], isPresented: Binding<Bool>? = nil, side: WerewolfOverlaySide = .bottom, align: WerewolfOverlayAlign = .start, trigger: () -> Trigger)` | `@Composable WerewolfDropdownMenu(sections: List<WerewolfMenuSection>, modifier: Modifier = Modifier, open: Boolean? = null, onOpenChange: ((Boolean) -> Unit)? = null, side: WerewolfOverlaySide = WerewolfOverlaySide.Bottom, align: WerewolfOverlayAlign = WerewolfOverlayAlign.Start, trigger: @Composable () -> Unit)` |
-| ContextMenu | `WerewolfContextMenu(sections: [WerewolfMenuSection], disabled: Bool = false, content: () -> Content)` | `@Composable WerewolfContextMenu(sections: List<WerewolfMenuSection>, modifier: Modifier = Modifier, disabled: Boolean = false, content: @Composable () -> Unit)` |
+| ContextMenu | `WerewolfContextMenu(sections: [WerewolfMenuSection], disabled: Bool = false, content: () -> Content)` | `@Composable WerewolfContextMenu(sections: List<WerewolfMenuSection>, modifier: Modifier = Modifier, disabled: Boolean = false, haptics: Boolean = true, content: @Composable () -> Unit)` |
 | Menu data | `WerewolfMenuItem(id:label:destructive:disabled:leadingIcon:action:)`, `WerewolfMenuSection(title:items:)` | `WerewolfMenuItem(id, label, destructive, disabled, leadingIcon, onSelect)`, `WerewolfMenuSection(title, items)` |
 
 ## What each platform keeps and drops
@@ -109,10 +110,11 @@ The rule from the earlier addenda holds: **the runtime owns anchoring, collision
 | Web prop or behavior | Native |
 | --- | --- |
 | Tooltip `content`, `side`, `align`, `disabled`, `open`, `defaultOpen`, `onOpenChange` | Kept (`content` narrowed to `String`; `sideOffset` uses token `spacing-xs` by default) |
-| Tooltip `delayDuration` | Kept for pointer hover; touch uses long-press or hint only |
+| Tooltip `delayDuration` | Kept for pointer hover; touch phones use `accessibilityHint` / `stateDescription` only |
 | `TooltipGroup` | Deferred (no hover travel across touch toolbar icons) |
-| Popover `open`, `defaultOpen`, `onOpenChange`, `modal`, `side`, `align`, `sideOffset` | Kept (`PopoverAnchor` and `asChild` deferred/implicit in trigger slot) |
-| DropdownMenu / ContextMenu `open`, `defaultOpen`, `onOpenChange`, `modal`, `side`, `align`, `sideOffset`, `destructive`, `disabled`, `leadingIcon` | Kept via `WerewolfMenuSection` / `WerewolfMenuItem` |
+| Popover `open`, `defaultOpen`, `onOpenChange`, `modal`, `side`, `align`, `sideOffset` | Kept (`PopoverAnchor` and `asChild` deferred/implicit in trigger slot; system `.popover` on iOS) |
+| DropdownMenu / ContextMenu `open`, `defaultOpen`, `onOpenChange`, `modal`, `side`, `align`, `sideOffset`, `destructive`, `disabled`, `leadingIcon` | Kept via `WerewolfMenuSection` / `WerewolfMenuItem` (`Menu` / `.contextMenu` on iOS, runtime menu layer on Android) |
+| ContextMenu `haptics` | Native only (Android `HapticFeedbackType.LongPress`, default `true`, throttled) |
 | Menu submenus (`Sub`, `SubTrigger`, `SubContent`), `CheckboxItem`, `RadioGroup`/`RadioItem`, `shortcut`, `inset`, `loop`, `asChild`, `longPressDelay`, `avoidCollisions`, `collisionPadding` | Deferred (collision avoidance is automatic on platform layers) |
 
 ## Testing
@@ -120,29 +122,31 @@ The rule from the earlier addenda holds: **the runtime owns anchoring, collision
 1. **Spec and vocabulary.** Validate `present.layer` enum expansion (`popover`, `menu`), `behavior.tip` emission rules, `WerewolfMenuSection` type-table mapping and invalid-spec failures (`WW_NATIVE_SPEC`).
 2. **Goldens and structural lint.** Goldens for `WerewolfTooltip`, `WerewolfPopover`, `WerewolfDropdownMenu` and `WerewolfContextMenu` on both platforms; verify zero hardcoded colors, zero stray numeric literals, valid `werewolfHitArea()` on interactive triggers/items and zero Compose component-library imports.
 3. **Token binding checks.** Verify `colorBackgroundInverse`, `colorTextInverse`, `colorBackgroundRaised`, `colorBorder`, `radiusContainer`, `radiusElement`, `radiusItem`, `shadowMed`, `spacingSm`, `spacingXs`, `colorTextDanger`, `colorOverlayHover`, `sizePanelPopover`, `sizePanelSm` appear in their generated branches.
-4. **Runtime tests.** Verify `WerewolfLayerOrder` strictly orders `Menu`/`Popover` < `Sheet` < `Dialog` < `Toast` < `Tooltip`; verify Android `BackHandler` dismisses top `Popover` or `Menu` before closing underlying screens; verify ContextMenu registers custom accessibility actions for every non-disabled item; verify reduce-motion flags drop scale/offset transitions.
-5. **Manual gate.** On physical devices and simulators (iOS 16+ and Android API 24+): Popover near screen edges (flip and clamp), Popover/Menu opened from inside a Sheet, ContextMenu long-press vs scroll view cancellation, VoiceOver/TalkBack focus return on dismiss, Dynamic Type 2.0 wrapping and RTL layout alignment.
+4. **Runtime tests.** Verify `WerewolfLayerOrder` strictly orders `Menu`/`Popover` < `Sheet` < `Dialog` < `Toast` < `Tooltip`; verify Android `BackHandler` dismisses top `Popover` or `Menu` before closing underlying screens; verify ContextMenu registers custom accessibility actions for every non-disabled item and fires `HapticFeedbackType.LongPress` on Android only when `haptics == true`; verify reduce-motion flags drop scale/offset transitions.
+5. **Manual gate.** On physical devices and simulators (iOS 16+ and Android API 24+): Popover near screen edges (flip and clamp), Popover/Menu opened from inside a Sheet, ContextMenu long-press vs scroll view cancellation, Android ContextMenu `haptics` on and off, VoiceOver/TalkBack focus return on dismiss, Dynamic Type 2.0 wrapping and RTL layout alignment.
 
 ## Risks
 
 | Risk | Effect | Mitigation |
 | --- | --- | --- |
-| System `Menu` / `.contextMenu` on iOS ignores exact Werewolf item tokens (`radius-item`, `color-background-raised`, `color-overlay-hover`) | iOS menu appearance diverges from web and Android | Offer explicit choice in Open question 3; document any OS-owned visual difference in the component native notes |
-| iOS `.popover` automatically turns into a Sheet on iPhone widths | Compact phones get a bottom sheet instead of an anchored popover | Offer explicit choice in Open question 2 (`.presentationCompactAdaptation(.popover)` vs system sheet) |
+| System `Menu` / `.contextMenu` on iOS ignores exact Werewolf item tokens (`radius-item`, `color-background-raised`, `color-overlay-hover`) | iOS menu appearance differs visually from web and Android | Accepted (Joey answer 3) for native gestures, accessibility and OS feel; documented under "Different on iOS" |
+| iOS `.popover` automatically turns into a Sheet on iPhone widths | Compact phones get a bottom sheet instead of an anchored popover | Accepted (Joey answer 2), consistent with `Sheet` and `DESIGN.md` 9.9 |
 | Long press on ContextMenu conflicts with parent `ScrollView` / `List` swipe | Accidental menu open during scroll or swipe | Require zero-drag tolerance matching `WerewolfSwipe` slop and platform `longPressTimeout` |
-| Tooltip bubble on touch conflicts with a button's normal tap or long-press `ContextMenu` | Trigger becomes confusing or unusable | Clarify in Open question 1; disallow attaching both Tooltip bubble and ContextMenu to the same trigger |
+| Tooltip bubble on hover vs touch accessibility hint | Touch users cannot preview a Tooltip visually | Accepted (Joey answer 1): touch uses `accessibilityHint` / `stateDescription`, keeping long press free for `ContextMenu` |
 
-## Open questions for Joey
+## Joey's answers (2026-11-19)
 
-1. **Tooltip on touch phones.** Should `WerewolfTooltip` attach its text as an accessibility hint (`accessibilityHint` / `stateDescription`) on touch phones and show the visual bubble only on pointer hover (iPadOS / desktop / Android mouse), or should it also show a transient visual bubble on long press? *Recommendation:* accessibility hint on touch + visual bubble on pointer hover (keeps long press free for `ContextMenu` and avoids fighting button taps; optionally revisit if an explicit long-press preview is wanted).
-2. **iOS Popover on iPhone.** On iOS, should `WerewolfPopover` use the system `.popover` (which floats on iPad and adapts to a `.sheet` on iPhone) or force a floating anchored popover on iPhone as well (`.presentationCompactAdaptation(.popover)` on iOS 16.4+, or the runtime anchored layer)? *Recommendation:* use the runtime anchored layer on Android and system `.popover` on iOS (letting iPhone use the sheet adaptation, consistent with DESIGN.md 9.9 and Sheet answer 1), or confirm if forced compact popover is preferred.
-3. **iOS DropdownMenu and ContextMenu rendering.** Should iOS use SwiftUI's system `Menu` and `.contextMenu` (OS placement, keyboard support and native feel, at the cost of ignoring exact Werewolf menu surface tokens) or the `WerewolfLayerHost` runtime menu layer (exact Werewolf tokens, identical to Android)? *Recommendation:* system `Menu` and `.contextMenu` on iOS (consistent with using system `.sheet` for Sheet) while listing the visual difference under "Different on iOS".
-4. **ContextMenu haptic on Android.** Chart addendum answer 1 restricted custom haptics to chart scrubbing. Should Android long-press ContextMenu keep zero custom haptics or emit one long-press haptic (`LongPress`) to match iOS `.contextMenu`'s system feedback? *Recommendation:* permit one system-standard long-press haptic (`HapticFeedbackType.LongPress` on Android) solely on ContextMenu activation so long press feels identical on both platforms.
-5. **Menu v1 scope.** Confirm shipping action items, `destructive`, `disabled`, `leadingIcon`, section headings and separators in v1 while deferring submenus, `CheckboxItem`, `RadioGroup`/`RadioItem` and `shortcut` badges to v2? *Recommendation:* yes, keep v1 to action menus + sections/separators and add toggleable/radio items in v2.
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | Tooltip on touch phones | Accessibility hint only (`accessibilityHint` / `stateDescription`) on touch phones; visual bubble opens on pointer hover when a mouse/trackpad is attached. Long press stays reserved for `ContextMenu`. |
+| 2 | iOS Popover on iPhone | System `.popover` on iOS (floating on iPad, sheet adaptation on compact iPhone) and runtime anchored layer on Android. |
+| 3 | iOS DropdownMenu and ContextMenu | System `Menu` and `.contextMenu` on iOS, giving native gestures, accessibility and real-device feel without rebuilding them; visual token differences go under "Different on iOS". Android uses the runtime menu layer. |
+| 4 | Android ContextMenu haptic | Yes, one `LongPress` tick on Android (throttled, with an opt-out `haptics` prop), because long-press menu activation already carries expected platform haptics (not to imitate iOS). |
+| 5 | Menu v1 scope | Confirmed: action items, `destructive`, `disabled`, `leadingIcon`, section headings and separators in v1; submenus, `CheckboxItem`, `RadioGroup`/`RadioItem` and `shortcut` badges deferred to v2. |
 
 ## Suggested order of work
 
-None of this starts before Joey answers the five questions above. In order, each its own commit: (a) schema and vocabulary commit (`present.layer` extension, `tip` emission activation, `WerewolfMenuItem` / `WerewolfMenuSection` type-table entries, vocabulary tests); (b) `WerewolfLayers` runtime extension on both platforms (anchoring, collision flip, `BackHandler`, menu renderer, Tooltip behavior); (c) `Tooltip`; (d) `Popover`; (e) `DropdownMenu` and `ContextMenu`; (f) docs platform mode updates and `docs/release.md` manual gate items.
+In order, each its own commit: (a) schema and vocabulary commit (`present.layer` extension, `tip` emission activation, `WerewolfMenuItem` / `WerewolfMenuSection` type-table entries, vocabulary tests); (b) `WerewolfLayers` runtime extension on both platforms (anchoring, collision flip, `BackHandler`, Android menu renderer and `LongPress` haptic, hover Tooltip behavior); (c) `Tooltip`; (d) `Popover`; (e) `DropdownMenu` and `ContextMenu`; (f) docs platform mode updates and `docs/release.md` manual gate items.
 
 ## What this changes in the repository
 

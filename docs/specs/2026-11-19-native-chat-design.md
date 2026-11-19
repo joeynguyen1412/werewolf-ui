@@ -1,6 +1,6 @@
 # Native chat suite (MessageBubble, AttachmentPreview, ConversationList, MessageList, Composer, MessageActions, EmojiPicker): addendum
 
-Date: 2026-11-19. Status: addendum proposed; awaiting Joey's answers; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `dc3f449`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md), [docs/specs/2026-11-16-native-list-design.md](2026-11-16-native-list-design.md) and [docs/specs/2026-11-19-native-anchored-overlays-design.md](2026-11-19-native-anchored-overlays-design.md).
+Date: 2026-11-19. Status: addendum proposed; Joey answered the five open questions on 2026-11-19 (see [Joey's answers](#joeys-answers-2026-11-19), with the first Pro screen for chat to be picked when scheduling the wave) and this version follows them; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `dc3f449`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md), [docs/specs/2026-11-16-native-list-design.md](2026-11-16-native-list-design.md) and [docs/specs/2026-11-19-native-anchored-overlays-design.md](2026-11-19-native-anchored-overlays-design.md).
 
 ## Why now
 
@@ -26,18 +26,18 @@ Each names the option picked and why. Nothing is carried over from the web unles
 
 ### 1. Build order across the seven components
 
-Build in strict dependency order once Joey confirms target screens (Open question 1):
+The chat wave runs after `Chart`, `Table` and Wave C `ContextMenu` ship, once Joey picks the first Pro mobile screen that needs it (Joey answer 1):
 
 1. **`MessageBubble` (`message-bubble`)** and **`AttachmentPreview` (`attachment-preview`)**: leaf display surfaces with zero overlay dependencies.
 2. **`ConversationList` (`conversation-list`)**: composes `WerewolfList` + `WerewolfListItem` + `Avatar` / `GroupAvatar`.
 3. **`MessageList` (`message-list`)**: scrolling log around `MessageBubble`s plus typing indicator (`AvatarStack`).
 4. **`Composer` (`composer`)**: multiline input field + `AttachmentPreview` row + `Button` send/stop action.
 5. **`MessageActions` (`message-actions`)**: depends on Wave C `ContextMenu`.
-6. **`EmojiPicker` (`emoji-picker`)**: deferred or built last depending on Open question 3.
+6. **`EmojiPicker` (`emoji-picker`)**: deferred to v2 (Joey answer 3).
 
 ### 2. MessageBubble: static core first + `check-double` glyph
 
-- **v1 scope (Open question 2):** `value`, `side` (`start`, `end`), `variant` (`default`, `accent`, `plain`), `author`, `avatar`, `time`, `status` (`sending`, `sent`, `delivered`, `read`, `failed`), `onRetry`, `edited`, `pinned`, `forwarded`, `grouped`, `labels` and `children` content. Defer `reactions`, `replyTo`, inline `selection` checkbox and `toolbar` to v2 (or include `reactions` and `replyTo` in v1 if Joey selects that option).
+- **v1 scope (Joey answer 2):** `value`, `side` (`start`, `end`), `variant` (`default`, `accent`, `plain`), `author`, `avatar`, `time`, `status` (`sending`, `sent`, `delivered`, `read`, `failed`), `onRetry`, `edited`, `pinned`, `forwarded`, `grouped`, `labels` and `children` content. `reactions`, `replyTo`, inline `selection` checkbox and `toolbar` are deferred to v2.
 - **Tokens and layout:** Bubble width caps at 80% of the row (`plain` uses full available width). `default` draws `color-background-surface`, `border-width` `color-border`, `radius-container`; `accent` draws `color-accent` with `color-text-on-accent`; `plain` has no fill or border. `grouped` hides visible `author` and `avatar` while keeping the avatar gutter width so bubbles align vertically.
 - **Status ticks:** `sending` draws `Spinner` (`sm`) or `clock` glyph; `sent` uses existing `WerewolfIcons.check`; `delivered` and `read` use a new `check-double` glyph (`color-icon-secondary` for delivered, `color-accent` for read, always paired with localized `labels` words for screen readers); `failed` renders `labels.failed` in `color-text-danger` with a `Retry` text button (`onRetry`).
 - **Accessibility:** Combines `author`, message text, `time` and localized status words into one VoiceOver / TalkBack reading order (`author` first even when `grouped` hides the visual label), hiding decorative status icons from assistive technology.
@@ -55,7 +55,7 @@ Build in strict dependency order once Joey confirms target screens (Open questio
 
 ### 5. MessageList: handwritten scroll helper + typing loop
 
-- **Scroll tracking in runtime (`WerewolfMessageScroll`):** `stickToBottom` auto-scrolling while at the bottom edge (including streaming AI tokens in `plain` replies), preserving scroll position when scrolled up, and surfacing the floating `jump` secondary icon button (`Jump to latest`) when offset past a threshold belong in a handwritten runtime container (`WerewolfMessageScroll`), not in spec grammar (Open question 4).
+- **Scroll tracking in runtime (`WerewolfMessageScroll`, Joey answer 4):** `stickToBottom` auto-scrolling while at the bottom edge (including streaming AI tokens in `plain` replies), preserving scroll position when scrolled up, and surfacing the floating `jump` secondary icon button (`Jump to latest`) when offset past a threshold live in a handwritten runtime container (`WerewolfMessageScroll`), not in spec grammar.
 - **Typing indicator:** Reuses the existing `pulse` behavior for three 6pt `color-icon-secondary` dots pulsing sequentially over `duration-loop` (holding completely still under `WerewolfMotion.reduced` / `rememberReduceMotion()`), paired with optional `Avatar` / `AvatarStack` (`typingUsers`) and a single polite announcement region outside the log.
 - **Selection mode:** Shares `selectionMode` / `selected` / `onSelectedChange` state down to `MessageBubble`s via environment / composition local (like `WerewolfList`); `Shift+click` range selection stays web/keyboard only.
 
@@ -66,8 +66,8 @@ Build in strict dependency order once Joey confirms target screens (Open questio
 
 ### 7. MessageActions and EmojiPicker: touch long-press menu vs hover toolbar
 
-- **`MessageActions` on phones (Open question 5):** Phones have no hover toolbar. On native, message actions open through Wave C `ContextMenu` (long press on the bubble + custom accessibility actions on every message) with a horizontal strip of `quickReactions` buttons (`size-target-min` targets) at the top of the menu above `Reply`, `Forward`, `Pin`/`Unpin`, `Select` and custom items. Hover reveal stays web only.
-- **`EmojiPicker` recommendation (Open question 3):** Recommend deferring the full 536-emoji custom grid on phones: quick-reaction chips handle one-tap reactions, and tapping `"More..."` (or opening text reply) uses the OS system emoji keyboard (`TextInput` emoji mode / Android `InputMethodManager`), avoiding 536-entry bundle data and custom grid maintenance. If Joey wants the custom picker on native anyway, a small codegen script will export `registry/werewolf/lib/emoji-data.ts` to Swift and Kotlin static arrays (verified by an equivalence test) rendered inside a `WerewolfSheet(size: .lg)` using `LazyVGrid` / `LazyVerticalGrid` (standard foundation, zero new dependency).
+- **`MessageActions` on phones (Joey answer 5):** Phones have no hover toolbar. On native, message actions open through Wave C `ContextMenu` (long press on the bubble + custom accessibility actions on every message) with a horizontal strip of `quickReactions` buttons (`size-target-min` targets) at the top of the menu above `Reply`, `Forward`, `Pin`/`Unpin`, `Select` and custom items. Hover reveal stays web only.
+- **`EmojiPicker` deferred to v2 (Joey answer 3):** Full 536-emoji custom grids stay deferred on phones in v1; quick-reaction chips handle one-tap reactions, and tapping `"More..."` (or typing in `Composer`) uses the OS system emoji keyboard, avoiding 536-entry bundle data and custom grid maintenance. If a later v2 screen adds custom workspace reactions, a codegen script will export `registry/werewolf/lib/emoji-data.ts` into `LazyVGrid` / `LazyVerticalGrid` tables.
 
 ### 8. Reduce motion, right to left, dark and light, largest text
 
@@ -80,7 +80,7 @@ Build in strict dependency order once Joey confirms target screens (Open questio
 
 1. **One new glyph (`check-double`):** Added to `components/spec.schema.json` and `WerewolfIcons.swift` / `WerewolfIcons.kt` (two offset stroked check paths on Android, dual checkmark composition or symbol on iOS) in a vocabulary commit first.
 2. **Reuse existing kinds and behaviors:** `pulse` (typing dots), `field` (`Composer`), `list` (`ConversationList`), `progress` (`AttachmentPreview`) and `present` (`MessageActions` via `ContextMenu`) already exist.
-3. **Runtime files:** `WerewolfMessageScroll.swift/.kt` (stick-to-bottom scroll tracking, jump threshold, streaming autoscroll), plus optional generated `WerewolfEmojiData.swift/.kt` only if Joey approves `EmojiPicker`. Zero third-party dependencies.
+3. **Runtime files:** `WerewolfMessageScroll.swift/.kt` (stick-to-bottom scroll tracking, jump threshold, streaming autoscroll). Zero third-party dependencies.
 
 ## Interfaces this addendum produces
 
@@ -97,19 +97,19 @@ Build in strict dependency order once Joey confirms target screens (Open questio
 
 | Web prop or behavior | Native |
 | --- | --- |
-| `MessageBubble` core (`side`, `variant`, `author`, `avatar`, `time`, `status`, `onRetry`, `edited`, `pinned`, `forwarded`, `grouped`, `labels`) | Kept (`reactions`, `replyTo`, `selection` deferred to v2 per Open question 2) |
+| `MessageBubble` core (`side`, `variant`, `author`, `avatar`, `time`, `status`, `onRetry`, `edited`, `pinned`, `forwarded`, `grouped`, `labels`) | Kept (`reactions`, `replyTo`, `selection` deferred to v2) |
 | `AttachmentPreview` (`name`, `type`, `fileSize`, `progress`, `error`, `onRemove`, `formatSize`, `labels`) | Kept (`src` becomes app-owned `thumbnail` slot; `href` becomes row tap action) |
 | `ConversationList` (`label`, `title`, `preview`, `time`, `avatar`, `unread`, `typing`, `active`, `labels`) | Kept via `WerewolfList` (`href`/`asChild` replaced by `action`/`onClick`, List swipe actions added) |
-| `MessageList` (`label`, `typing`, `typingUsers`, `typingLabel`, `typingAvatar`, `typingVariant`, `stickToBottom`, `labels`) | Kept (`selectionMode` / `selected` per v2 if paired with bubble selection) |
+| `MessageList` (`label`, `typing`, `typingUsers`, `typingLabel`, `typingAvatar`, `typingVariant`, `stickToBottom`, `labels`) | Kept (`selectionMode` / `selected` deferred to v2 with bubble selection) |
 | `Composer` (`label`, `placeholder`, `value`, `onValueChange`, `onSubmit`, `canSubmit`, `pending`, `onStop`, `disabled`, `maxRows`, `actions`, `attachments`, `replyTo`, `onCancelReply`, `onTypingChange`, `typingTimeout`, `labels`) | Kept (`submitOnEnter` defaults to soft keyboard action `Send`; `name` web form input deferred) |
 | `MessageActions` (`onReact`, `quickReactions`, `onReply`, `onForward`, `pinned`, `onPinnedChange`, `onSelect`, `labels`) | Adapted into Wave C `ContextMenu` + quick-reaction header row; hover toolbar deferred |
-| `EmojiPicker` (full 536-emoji search grid) | Deferred by default (Open question 3); uses quick reactions + OS emoji keyboard |
+| `EmojiPicker` (full 536-emoji search grid) | Deferred to v2; uses quick reactions + OS emoji keyboard |
 
 ## Testing
 
 1. **Spec and vocabulary.** Validate `check-double` glyph across both `WerewolfIcons` runtimes; validate `ConversationList` `native.requires: ["list", "avatar", "group-avatar"]` and `AttachmentPreview` `native.requires: ["progress", "button"]`.
 2. **Goldens and structural lint.** Goldens for each generated component on both platforms; verify `size-inline-sm` (20pt) unread badge, `check-double` read vs delivered tint tokens, `werewolfHitArea()` on action buttons, and zero Compose component-library imports.
-3. **Runtime tests.** Verify `WerewolfMessageScroll` pins at bottom when `stickToBottom` is true, pauses autoscroll when user scrolls up, and stops typing dot animation when `WerewolfMotion.reduced` / `rememberReduceMotion()` is active. If `EmojiPicker` is enabled, verify a parity test comparing generated Swift/Kotlin tables against `registry/werewolf/lib/emoji-data.ts`.
+3. **Runtime tests.** Verify `WerewolfMessageScroll` pins at bottom when `stickToBottom` is true, pauses autoscroll when user scrolls up, and stops typing dot animation when `WerewolfMotion.reduced` / `rememberReduceMotion()` is active.
 4. **Manual gate.** On devices (iOS 16+, Android API 24+): streaming assistant `plain` reply with `stickToBottom` + manual scroll-up interruption; `Composer` growing up to `maxRows` above soft keyboard inside safe area; `MessageBubble` status ticks in both modes; `MessageActions` long-press menu + VoiceOver/TalkBack custom actions; `ConversationList` swipe actions + unread badge at Dynamic Type 2.0.
 
 ## Risks
@@ -118,19 +118,21 @@ Build in strict dependency order once Joey confirms target screens (Open questio
 | --- | --- | --- |
 | Streaming AI responses cause scroll jitter on Android `LazyColumn` or iOS `ScrollView` | Viewport jumps or drops frame rate while typing | Throttle autoscroll updates inside `WerewolfMessageScroll` and pause immediately on user drag |
 | `Composer` inside a screen with `BottomNav` + IME collides with bottom insets | Input hidden behind soft keyboard or double bottom padding | Rely solely on `WindowInsets.ime` / `.safeAreaInset(edge: .bottom)` and test IME transitions in manual gate |
-| Bundling 536 emoji strings + keywords bloats native app compile unit | Unnecessary binary weight when OS keyboard already has emoji | Keep full `EmojiPicker` deferred unless a Pro chat screen explicitly requires in-app custom reaction search |
+| `EmojiPicker` deferred in v1 | Full in-app search across 536 emoji waits for v2 | `quickReactions` in `MessageActions` + OS emoji keyboard cover common phone reactions cleanly |
 
-## Open questions for Joey
+## Joey's answers (2026-11-19)
 
-1. **Target screens and priority.** Which Pro mobile screens need the chat suite first, and should the chat wave wait until after `Chart`, `Table` and Wave C overlays ship? *Recommendation:* start after `Chart` + `Table` + Wave C `ContextMenu`, following the dependency order in Decision 1.
-2. **`MessageBubble` v1 scope.** Confirm shipping static core + `check-double` glyph first (deferring `reactions`, `replyTo` and inline bubble `selection` to v2), or include `reactions` (`size-inline-md`) and `replyTo` in v1? *Recommendation:* keep v1 focused on static core (`side`, `variant`, `author`, `avatar`, `time`, `status`, `edited`, `pinned`, `forwarded`, `grouped`) and add `reactions`, `replyTo` and selection in v2.
-3. **`EmojiPicker` on native.** Confirm deferring the full 536-emoji custom picker on phones (using `quickReactions` in `MessageActions` + OS emoji keyboard), or generate native data tables from `emoji-data.ts` + a `LazyVGrid` / `LazyVerticalGrid` `Sheet`? *Recommendation:* defer full picker to v2 unless a screen needs custom workspace/team reactions.
-4. **`MessageList` scroll runtime.** Confirm putting `stickToBottom` tracking and `Jump to latest` state into a handwritten `WerewolfMessageScroll` runtime helper rather than adding scroll-tracking behavior keys to `spec.schema.json`? *Recommendation:* yes, keep scroll-tracking logic in handwritten runtime.
-5. **`MessageActions` interaction.** Confirm replacing the web hover toolbar with Wave C `ContextMenu` (long-press menu with a top row of quick reactions + VoiceOver/TalkBack custom actions)? *Recommendation:* yes, long-press `ContextMenu` + custom actions is the native mobile pattern.
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | Target screens and priority | Chat wave waits until after `Chart`, `Table` and Wave C `ContextMenu`. Joey will choose which Pro mobile screen needs chat first when scheduling the wave. |
+| 2 | `MessageBubble` v1 scope | Confirmed: static core + `check-double` glyph in v1; `reactions`, `replyTo` and inline bubble `selection` deferred to v2. |
+| 3 | `EmojiPicker` on native | Confirmed: defer the full 536-emoji picker to v2 and use `quickReactions` + the OS emoji keyboard. |
+| 4 | `MessageList` scroll runtime | Confirmed: put `stickToBottom` tracking and `Jump to latest` state in handwritten `WerewolfMessageScroll`. |
+| 5 | `MessageActions` interaction | Confirmed: replace the hover toolbar with Wave C `ContextMenu` (long-press menu with a top quick-reactions row + VoiceOver/TalkBack custom actions). |
 
 ## Suggested order of work
 
-None of this starts before Joey answers the five questions above and Wave C `ContextMenu` is decided. In order: (a) `check-double` glyph commit + tests; (b) `WerewolfMessageBubble` + `WerewolfAttachmentPreview`; (c) `WerewolfConversationList`; (d) `WerewolfMessageScroll` runtime + `WerewolfMessageList`; (e) `WerewolfComposer`; (f) `WerewolfMessageActions` (after `ContextMenu`); (g) docs platform mode updates and `docs/release.md` manual gate items.
+Starts after `Chart`, `Table`, Wave C `ContextMenu` and Joey's choice of first Pro chat screen. In order: (a) `check-double` glyph commit + tests; (b) `WerewolfMessageBubble` + `WerewolfAttachmentPreview`; (c) `WerewolfConversationList`; (d) `WerewolfMessageScroll` runtime + `WerewolfMessageList`; (e) `WerewolfComposer`; (f) `WerewolfMessageActions`; (g) docs platform mode updates and `docs/release.md` manual gate items.
 
 ## What this changes in the repository
 
