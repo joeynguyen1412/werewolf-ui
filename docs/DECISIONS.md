@@ -2665,7 +2665,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - From now on a PR that changes native generation or the native fixtures runs **Native** on its own branch with `workflow_dispatch` and pastes the run link with both compile lines (AGENTS.md, Workflow 8). The workflow stays off pull requests and pushes to save Actions minutes.
 - `packages/cli/test/native-signatures.test.mjs` runs in `npm test` and catches the error classes that need no compiler: Kotlin overloads that share a signature, gallery names that are not imported, Swift calls whose labels are out of `init` order.
 
-## 2026-11-19: docs after the 0.1.0-beta.3 publish (Joey asked; pending review)
+## 2026-11-19: docs after the 0.1.0-beta.3 publish (Joey asked; merged in #446)
 
 - Joey published beta.3 and asked for a PR that records it (Werewolf Product room, 2026-11-19).
 - Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-11-19: Release 0.1.0-beta.3 (PR 442) merged on 2026-11-19 at 04:35:35 UTC and published on 2026-11-19 at 07:23:14 UTC from `04581bd`, the merge of PR 445, through Publish runs #20 (dry run) and #21 and stage `70d664cb-a543-4618-98ae-7301cc8bb665`. So beta.3 includes the native compile fixes in PR 443, PR 444 and PR 445; runs #17 to #19 on the earlier commits were cancelled after their native and consumer jobs failed. The npm integrity equals the run's gate and its independent pack. `latest` and `beta` point to `0.1.0-beta.3`, `alpha` stays on `0.1.0-alpha.4`; the workflow stages only `beta`, so `latest` was moved by hand. The publish record is in [release.md](release.md#release-010-beta3).
