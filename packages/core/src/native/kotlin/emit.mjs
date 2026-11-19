@@ -3,6 +3,7 @@ import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
+import { whenName, whenParts } from '../mapping/when.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
@@ -951,7 +952,7 @@ function emittedParts(ir) {
   const parts = new Set();
   const visit = (node, isRoot) => {
     if (!node) return;
-    const name = node.when?.split('=')[0];
+    const name = whenName(node.when);
     if (name && !ir.props?.[name]) return;
     const part = node.part ?? (isRoot ? 'root' : null);
     if (part) parts.add(part);
@@ -986,7 +987,7 @@ function trackedStates(model) {
 }
 
 function whenIsDeferred(model, when) {
-  const name = when?.split('=')[0];
+  const name = whenName(when);
   return Boolean(name) && !model.ir.props?.[name];
 }
 
@@ -2942,12 +2943,16 @@ function arrangementArgs(model, root, use) {
 }
 
 function whenTest(when, model) {
-  const match = /^([a-z][a-zA-Z0-9]*)(?:=([A-Za-z0-9_-]+))?$/.exec(when);
-  const prop = match[1];
-  const expected = match[2];
+  const { name: prop, expected, negated } = whenParts(when);
   const definition = model.ir.props?.[prop] ?? {};
   const mapped = kotlinProp(prop);
   const parameter = model.ir.itemsRole === 'item' && prop === 'leading' ? 'markedLeading' : (mapped?.parameter ?? (typeof mapped === 'string' ? mapped : prop));
+  if (negated) {
+    if (definition.type === 'node') return `${parameter} == null`;
+    if (definition.type === 'string') return `${parameter}.isEmpty()`;
+    if (definition.type === 'boolean') return `!${parameter}`;
+    throw new Error(`${model.ir.name}: when ${when} is not supported on a ${definition.type} prop.`);
+  }
   if (expected === undefined) {
     if (definition.type === 'node') return `${parameter} != null`;
     if (definition.type === 'string') return `${parameter}.isNotEmpty()`;

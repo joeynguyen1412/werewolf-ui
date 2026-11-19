@@ -3,6 +3,7 @@ import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
+import { whenName, whenParts } from '../mapping/when.mjs';
 import { itemsOf, pickerOf, selectOf, splitItems, splitPicker, splitSelect } from '../mapping/select.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
@@ -916,7 +917,7 @@ function emittedParts(ir) {
   const parts = new Set();
   const visit = (node, isRoot) => {
     if (!node) return;
-    const name = node.when?.split('=')[0];
+    const name = whenName(node.when);
     if (name && !ir.props?.[name]) return;
     const part = node.part ?? (isRoot ? 'root' : null);
     if (part) parts.add(part);
@@ -951,7 +952,7 @@ function trackedStates(model) {
 }
 
 function whenIsDeferred(model, when) {
-  const name = when?.split('=')[0];
+  const name = whenName(when);
   return Boolean(name) && !model.ir.props?.[name];
 }
 
@@ -1704,9 +1705,15 @@ function rootModifiers(model, part) {
 }
 
 function whenOpen(model, when) {
-  const [name, expected] = when.split('=');
+  const { name, expected, negated } = whenParts(when);
   const prop = model.ir.props?.[name];
   if (!prop) throw new Error(`${model.ir.name}: when refers to unknown prop ${name}.`);
+  if (negated) {
+    if (prop.type === 'boolean') return `if !${name} {`;
+    if (prop.type === 'node') return `if ${name} == nil {`;
+    if (prop.type === 'string') return `if ${name}.isEmpty {`;
+    throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
+  }
   if (expected !== undefined) {
     if (prop.type === 'enum') return `if ${name} == .${swiftEnumCase(expected)} {`;
     if (prop.type === 'boolean') return `if ${name} == ${expected} {`;
@@ -1727,7 +1734,7 @@ function emitChild(writer, model, node, { leading = false, unwrapped = new Set()
   if (whenIsDeferred(model, node.when)) return;
   let open = node.when ? whenOpen(model, node.when) : null;
   const next = new Set(unwrapped);
-  const whenProp = node.when?.split('=')[0];
+  const whenProp = whenName(node.when);
   if (whenProp && model.ir.props?.[whenProp]?.type === 'node') next.add(whenProp);
   if (open && node.kind === 'divider' && open.startsWith('if let ')) open = `if ${whenProp} != nil {`;
   if (model.busy && leading && node.kind === 'slot') open = open ? joinCondition(open, `!${model.busy}`) : `if !${model.busy} {`;

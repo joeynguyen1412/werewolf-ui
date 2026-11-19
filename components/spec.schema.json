@@ -412,9 +412,9 @@
         "glass": { "description": "The box is a glass surface: the token fill over the platform blur, the solid surface under Reduce Transparency. thin is material-thin.", "enum": ["thin"] },
         "reportInset": { "description": "The box reports its height and the margin below it to the layer host as the bottom inset.", "type": "boolean" },
         "when": {
-          "description": "A prop name (truthy) or prop=value.",
+          "description": "A prop name (truthy), !prop (absent or false) or prop=value.",
           "type": "string",
-          "pattern": "^[a-z][a-zA-Z0-9]*(=[A-Za-z0-9_-]+)?$"
+          "pattern": "^(!?[a-z][a-zA-Z0-9]*|[a-z][a-zA-Z0-9]*=[A-Za-z0-9_-]+)$"
         },
         "accessibilityHidden": { "type": "boolean" },
         "fillWidth": { "description": "A box with a fill takes the whole width its container offers, like a pill whose children are all conditional.", "type": "boolean" },

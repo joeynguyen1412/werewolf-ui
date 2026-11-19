@@ -1,3 +1,5 @@
+import { whenName } from './when.mjs';
+
 export function selectOf(ir) {
   const select = ir.behavior?.select;
   if (!select) return null;
@@ -15,7 +17,7 @@ function treeParts(root, found = new Set(), isRoot = true) {
 function treeNames(node, found = new Set()) {
   if (!node) return found;
   if (node.slot) found.add(node.slot);
-  const when = node.when?.split('=')[0];
+  const when = whenName(node.when);
   if (when) found.add(when);
   for (const child of node.children ?? []) treeNames(child, found);
   return found;
