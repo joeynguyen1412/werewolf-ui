@@ -170,6 +170,7 @@ export function splitStaticItems(ir) {
     staticRole: 'group',
     itemsBase: ir.name,
     itemsInherited: inherited,
+    itemsSkip: ['label'],
     structure: groupTree,
     props: pick(groupProps),
     slots: slotsOf(groupNames),

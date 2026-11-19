@@ -958,6 +958,9 @@ private struct AvatarStackGallery: View {
                 avatar(index, WerewolfAvatarSize.md)
             }
             Text(opened ? "The list of people is open" : "Press the stack to open the list")
+        }
+    }
+}
 
 // werewolf:gallery=timeline
 private struct TimelineGallery: View {

@@ -65,6 +65,8 @@ test('the container is a plain stack that never scrolls, so its height is its co
   }
   assert.match(swift, /\.accessibilityElement\(children: \.contain\)/);
   assert.match(swift, /\.applying\(label\.isEmpty \? nil : label\) \{ \$0\.accessibilityLabel\(\$1\) \}/);
+  const rendering = swift.slice(swift.indexOf('private struct WerewolfTimelineRendering'), swift.indexOf('public struct WerewolfTimelineItem'));
+  assert.doesNotMatch(rendering, /\blet label: String\b/);
   assert.match(kotlin, /collectionInfo = CollectionInfo\(rowCount = -1, columnCount = 1\)/);
   assert.match(kotlin, /if \(label\.isNotEmpty\(\)\) contentDescription = label/);
 });

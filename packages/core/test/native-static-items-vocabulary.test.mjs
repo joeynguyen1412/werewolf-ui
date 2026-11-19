@@ -53,6 +53,7 @@ test('the split gives the container the props that describe the list and the ite
   assert.deepEqual(Object.keys(group.props).sort(), ['note', 'size']);
   assert.deepEqual(Object.keys(item.props).sort(), ['flag', 'flagLabel', 'size']);
   assert.deepEqual(group.itemsInherited, ['size']);
+  assert.deepEqual(group.itemsSkip, ['label']);
   assert.equal(group.staticRole, 'group');
   assert.equal(item.staticRole, 'item');
   assert.equal(item.slots.title.required, true);

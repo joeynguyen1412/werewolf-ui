@@ -975,6 +975,8 @@ private fun AvatarStackGallery() {
             WerewolfAvatar(alt = "", color = people[index].second) { WerewolfText(people[index].first) }
         }
         WerewolfText(if (opened) "The list of people is open" else "Press the stack to open the list")
+    }
+}
 
 // werewolf:gallery=timeline
 @Composable
