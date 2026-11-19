@@ -204,6 +204,9 @@ const PART_VARIANT: Record<string, string> = {
   // indicator alone, so these classes sit on the button.
   stepIndicator: "*:data-[slot=stepper-indicator]:",
   // NumberInput: the text field inside the group, and the drag handle at the start of the value.
+  // Timeline: the rail with the marker and the line, and the soft circle behind an icon marker (dot is a Badge part too).
+  rail: "",
+  markerIcon: "",
   // Stepper: the line between two step indicators.
   input: "",
   scrubber: "",

@@ -2700,6 +2700,37 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Joey's answers (2026-11-19): haptics yes, for chart scrubbing only, on by default, throttled, with a `haptics` prop; any other component asks in its own addendum. Release keeps the readout pinned; a second tap or an outside tap closes it (one constant to change). The time axis mirrors in right to left, and ships only after a real reader of a right-to-left language confirms it; until then it is documented as unverified. Funnel next, then uptime; cohort and activity stay web and tablet. The native data table comes right after v1 as a Sheet and List screen with its own short addendum, not a Chart prop. The engineer writes the spike as the first runtime commit, before any form but line; simulator and emulator cover iOS 16 and 17 and Android API 24, and Joey runs VoiceOver, TalkBack and the eight-series draw time on a phone. Results go to Joey before work continues.
 - Tests: committed geometry vectors generated from the web functions, a drift test on the web side, native parity run by the **Native** workflow, constant equivalence tests, and a manual device gate.
 
+## 2026-11-19: native web-only decisions for nine components (Joey confirmed)
+
+- Joey confirmed that nine components remain web-only for now, with no `native` block added to their `components/<name>.spec.json` files and no native generator or runtime code added:
+  - **Command (`command`)**: desktop keyboard command palette (`combobox` role, keyboard shortcuts, `loop`). On phones, the equivalent is a searchable `List` inside a bottom `Sheet` (covered by the Combobox addendum).
+  - **FileUpload (`file-upload`)**: dropzone around a hidden HTML file input with drag-and-drop. On mobile, apps invoke platform pickers (`PhotosPicker`, `fileImporter`, `ActivityResultContracts`) from a regular `Button`, while file tiles with progress belong to `AttachmentPreview`.
+  - **HoverCard (`hover-card`)**: preview card opened on pointer hover with open and close delays. Touch screens have no hover; the touch equivalent is a `Popover` or a `Sheet` opened by a press.
+  - **ScrollArea (`scroll-area`)**: custom styled scrollbar over a scroll region (`scrollbar-color` is already `native: skip` in `components/binding-properties.json`). Native apps use platform scroll views (`ScrollView`, `Modifier.verticalScroll` / `horizontalScroll`).
+  - **ResizablePanels (`resizable-panels`)**: draggable split panes for desktop layouts. Web only for now; iPad split views, if needed later, would use `NavigationSplitView` in their own addendum.
+  - **Sidebar (`sidebar`)**: collapsible desktop app sidebar. Native phone navigation uses `BottomNav` (shipped); an iPad `NavigationSplitView` sidebar would be its own addendum if needed later.
+  - **Navbar (`navbar`)**: top site navigation bar with links and a submenu. Native apps use the platform navigation bar owned by the app's navigation stack (DESIGN.md 9.10).
+  - **RichTextEditor (`rich-text-editor`)**: rich text editor built on a web editor engine (`@tiptap/*`). Native would require its own editor engine and a third-party dependency, conflicting with the native dependency policy.
+  - **Logo (`logo`)**: 80 brand marks and 68 country flags stored as inline data files (the only registry files permitted to hold hex colors). Brand artwork is not a UI primitive; native apps bundle only the brand assets they use.
+- Scope: only `docs/DECISIONS.md` changes here. Any of these components can be reopened later in its own addendum if Joey wants native support.
+
+## 2026-11-19: native Timeline for SwiftUI and Compose, wave N2 (pending review)
+
+- Timeline is generated for iOS and Android with `WerewolfTimeline` (the container) and `WerewolfTimelineItem` (one event), vertical only. It follows the List decisions where they apply: the container is a plain stack that never scrolls (the screen scrolls), heights are minimums so the largest text grows, and the rail mirrors in right to left because it uses leading and start edges only.
+- Where it differs from List: an event is not a control, so there is no press, swipe, selection or hit area, and the title wraps instead of being cut at one line. Each event reads as one accessibility element in the order title, time, description, content, and the status word (done, needs attention, failed, in progress) is its accessibility value (Swift) or state description (Compose), so a status is never only a color. `statusLabel` replaces the word to translate it.
+- The web Timeline finds its last item itself; a native container cannot see its children, so `TimelineItem` takes `last: true` and draws no connector. The last event keeps the bottom spacing of its size.
+- Vocabulary added, each in its own commit with its own test: `when: "!prop"` in a structure (true when the prop is absent or false), used to draw the dot only when there is no icon and no avatar; `native.a11y.value` (`prop`, `override`, `words`), a word read after the element chosen by an enum prop; and the static form of `structure.item`. A spec with `structure.item` and no `selectionMode` is a static list: the container passes only `size` down, and an item prop is one whose description starts with `On <Name>Item`.
+- Deferred on native: `orientation` (horizontal), `current`, `dateTime`, `statusLabels` and `scrollLabel`. The marker box sizes and dot sizes are spacing token expressions (24, 32, 40 and 8, 10, 12), the same values as the web classes.
+- Pro screens on a phone that show record activity and file history use it. The Native workflow must pass on the branch before merge (AGENTS.md, Workflow 8); the run link is in the PR body.
+
+## 2026-11-19: native DataTrend generated (wave N2; pending review)
+
+- `WerewolfDataTrend` for SwiftUI and Compose: a label with an optional leading icon, the current value, the change with its direction arrow, and optional comparison text. `size` (`sm`, `md`, `lg`) sets the value type, `trend` (`up`, `down`, `flat`) sets the tone. The tone comes from the trend alone (success, danger, secondary text); there is no tone prop, as on the web. Pro dashboards put four of them in a 2 by 2 frame.
+- Vocabulary added, each in its own commit with its own test: the `arrow-up` and `arrow-down` icon glyphs (replaceable like the others: `arrow.up` and `arrow.down` on iOS, stroked vectors on Android); `tabular` on a text node (`monospacedDigit()` on iOS, the `tnum` font feature on Android), used by the value; `speak` on a box (a list of string props that assistive technology reads as one label in place of the box's children), used by the change. No new kind, behavior key or binding role.
+- Direction in words: the change box reads `<direction words> <change>` as one element, for example "Increased by 12.5%". The arrow is hidden from assistive technology, so direction never rests on the arrow or the color. The words are the native-only props `upLabel`, `downLabel` and `flatLabel` (defaults as on the web); the web keeps `trendLabels`, which is listed in `native.deferred.props`.
+- Layout differences from the web: the change and the comparison text sit in a column (comparison under the change), because native has no wrapping row and a half-width phone frame cannot hold both on one line. Direction is three conditional boxes, so the tree has one `content` part per trend. `comparison` gets the default `""` so the Compose signature has it optional. No fixed heights: the text scales with the user's text size.
+- Status is `stable` for both platforms. The compile gate runs on this branch through the Native workflow (AGENTS.md, Workflow 8); no device, VoiceOver or TalkBack check was made.
+
 ## 2026-11-19: native anchored overlays and menus (Tooltip, Popover, DropdownMenu, ContextMenu addendum; pending review)
 
 - [docs/specs/2026-11-19-native-anchored-overlays-design.md](specs/2026-11-19-native-anchored-overlays-design.md) proposes the native overlay model for `Tooltip`, `Popover`, `DropdownMenu` and `ContextMenu` (completing wave C), fixing the boundary between OS primitives, `WerewolfLayerHost` anchoring and generated specs before any implementation. Nothing is built; this PR changes docs only.
@@ -2748,9 +2779,3 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
   2. Drag gestures that snap onto discrete values (`Chart` scrubbing, `Slider` with `variant: .steps`, and `Rating` star selection).
 - Continuous controls without discrete steps (such as `Slider` `variant: .default`) emit no haptic.
 - Every custom haptic site is throttled (50ms in `WerewolfScrub` / slider / rating) and exposes an opt-out `haptics` prop (`Bool = true` / `Boolean = true`, default `true`). Future addenda whose components match one of these two patterns follow this rule without needing a new haptic exception.
-
-
-
-
-
-

@@ -33,7 +33,7 @@ const probe = ({ glyph = 'check', bindings } = {}) => ({
 test('the spec schema accepts an icon node with a closed glyph and requires the glyph', () => {
   const node = schema.$defs.structureNode;
   assert.ok(node.properties.kind.enum.includes('icon'));
-  assert.deepEqual(node.properties.glyph, { enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down'] });
+  assert.deepEqual(node.properties.glyph, { enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'arrow-up', 'arrow-down'] });
   const rule = node.allOf.find((entry) => entry.if?.properties?.kind?.const === 'icon');
   assert.deepEqual(rule?.then?.required, ['glyph']);
 });
@@ -69,4 +69,19 @@ test('the icon runtime has a minus glyph on both platforms', () => {
   assert.ok(swift.includes('Image(systemName: "minus")'));
   assert.match(kotlin, /val minus: ImageVector/);
   assert.match(kotlin, /val LocalWerewolfIcons/);
+});
+
+test('the arrow glyphs draw as SwiftUI symbols and as stroked vectors on Compose', () => {
+  const swift = readFileSync(new URL('../src/native/runtime/ios/WerewolfIcons.swift', import.meta.url), 'utf8');
+  const kotlin = readFileSync(new URL('../src/native/runtime/android/WerewolfIcons.kt', import.meta.url), 'utf8');
+  for (const [name, symbol] of [['arrowUp', 'arrow.up'], ['arrowDown', 'arrow.down']]) {
+    assert.match(swift, new RegExp(`public var ${name}: Image`));
+    assert.ok(swift.includes(`Image(systemName: "${symbol}")`), symbol);
+    assert.match(kotlin, new RegExp(`val ${name}: ImageVector by lazy`));
+    assert.match(kotlin, new RegExp(`val ${name}: ImageVector = WerewolfIconDefaults\\.${name}`));
+  }
+  const swiftOut = emitSwift(resolveSpec(probe({ glyph: 'arrow-up' }), options), { version: VERSION }).content;
+  assert.match(swiftOut, /werewolfIcons\.arrowUp/);
+  const kotlinOut = emitKotlin(resolveSpec(probe({ glyph: 'arrow-down' }), options), { version: VERSION });
+  assert.match(kotlinOut.content, /imageVector = LocalWerewolfIcons\.current\.arrowDown/);
 });

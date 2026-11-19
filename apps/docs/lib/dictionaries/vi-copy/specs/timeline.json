@@ -14,7 +14,11 @@
     "dateTime": "Trên TimelineItem. Ngày giờ máy đọc được cho time, như 2026-10-24T10:42.",
     "description": "Trên TimelineItem. Một hai dòng chi tiết dưới tiêu đề.",
     "current": "Trên TimelineItem. Đánh dấu sự kiện hiện tại bằng aria-current=\"step\".",
-    "scrollLabel": "Tên vùng cuộn của timeline ngang, vùng này nhận focus bàn phím để cuộn. Mặc định \"Timeline\"."
+    "scrollLabel": "Tên vùng cuộn của timeline ngang, vùng này nhận focus bàn phím để cuộn. Mặc định \"Timeline\".",
+    "label": "Trên Timeline. Chỉ native: đặt tên danh sách cho trình đọc màn hình, như Lịch sử đơn hàng. Không bắt buộc.",
+    "last": "Trên TimelineItem. Chỉ native: đánh dấu sự kiện cuối, không vẽ đường nối bên dưới. Timeline trên web tự tìm mục cuối.",
+    "statusLabel": "Trên TimelineItem. Chỉ native: chữ mà trình đọc màn hình đọc sau tiêu đề thay cho chữ mặc định của trạng thái, như xong, cần chú ý, thất bại hoặc đang chạy.",
+    "content": "Trên TimelineItem. Chỉ native: nội dung dưới phần mô tả, như một Card hoặc các nút. Trên web đó là children của mục."
   },
   "anatomy": {
     "root": "ol: các sự kiện xếp dọc, hoặc thành hàng cuộn ngang khi hẹp.",
@@ -26,7 +30,10 @@
     "title": "Việc đã xảy ra, chữ primary đậm vừa.",
     "time": "Thời điểm, chữ secondary với số tabular. Dọc: cùng hàng với tiêu đề, không rớt dòng. Ngang: luôn nằm dưới tiêu đề.",
     "description": "Một hai dòng chi tiết bằng chữ secondary.",
-    "content": "Mọi thứ dưới mô tả, như Card, CodeBlock hoặc Button."
+    "content": "Mọi thứ dưới mô tả, như Card, CodeBlock hoặc Button.",
+    "header": "Tiêu đề và thời gian trên một hàng, cao ít nhất bằng điểm đánh dấu để tiêu đề thẳng hàng với nó.",
+    "dot": "Điểm đánh dấu mặc định: một hình tròn đặc theo màu trạng thái.",
+    "markerIcon": "Vòng tròn nhạt phía sau điểm đánh dấu dạng icon, theo nền và chữ nhạt của trạng thái."
   },
   "guidelines": {
     "do": [
@@ -90,5 +97,9 @@
       "Danh sách không có thứ tự thời gian. Dùng danh sách hoặc Table.",
       "Một trạng thái đơn lẻ. Dùng Badge hoặc Alert."
     ]
+  },
+  "slots": {
+    "events": "Các sự kiện TimelineItem của danh sách, cũ nhất trước. Trên native, ứng dụng đưa chúng vào qua closure nội dung.",
+    "title": "Việc đã xảy ra."
   }
 }

@@ -271,6 +271,19 @@ describe("platform support section", () => {
     expect(rowOf("step")).toContain("|Yes|Yes|Yes|")
   })
 
+  test("a native DataTrend page lists trendLabels as deferred and the direction words as native props", () => {
+    const html = markup("data-trend")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const row = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(row("trend")).toContain("|Yes|Yes|Yes|")
+    expect(row("upLabel")).not.toContain("|Yes|Yes|Yes|")
+    expect(table).toContain('data-support-row="trendLabels"')
+  })
+
   test("a native Metadata page says the list is not generated and keeps its props", () => {
     const html = markup("metadata")
     expect(html).toContain("Not generated: Metadata (the list).")
@@ -280,6 +293,19 @@ describe("platform support section", () => {
       expect(start, key).toBeGreaterThan(-1)
       expect(table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")).toContain("|Yes|Yes|Yes|")
     }
+  })
+
+  test("a native Timeline marks its web only props as not on native and its native only props as not on web", () => {
+    const html = markup("timeline")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const key of ["orientation", "statusLabels", "dateTime", "current", "scrollLabel"]) expect(rowOf(key)).toContain("|Yes|No|No|")
+    for (const key of ["size", "status", "icon", "avatar", "time", "description"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    for (const key of ["last", "statusLabel", "label", "content"]) expect(rowOf(key)).toContain("|No|Yes|Yes|")
   })
 
   test("a native ButtonGroup lists attached, size and variant as deferred and the separator as not generated", () => {
