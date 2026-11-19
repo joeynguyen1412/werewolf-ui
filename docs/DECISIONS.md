@@ -2734,6 +2734,14 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Minimal vocabulary: `check-double` glyph in `WerewolfIcons` and `WerewolfMessageScroll` runtime; zero new third-party dependencies.
 - Awaiting Joey's answers on five open questions: target Pro screens and wave priority, `MessageBubble` v1 scope, `EmojiPicker` deferral, `WerewolfMessageScroll` placement in runtime, and `MessageActions` via `ContextMenu`.
 
+## 2026-11-19: native remaining controls (Image, Breadcrumb, Pagination, SortableList, Tokenizer addendum; pending review)
+
+- [docs/specs/2026-11-19-native-remaining-controls-design.md](specs/2026-11-19-native-remaining-controls-design.md) covers the remaining five Group B controls before any spec or runtime change. Nothing is built; this PR changes docs only.
+- Proposals: `Image` is a `ratio` + `radius-container` + `color-background-gray` frame around an app-owned image slot (`src`, `placeholderSrc` and `filter-blur` deferred); `Breadcrumb` is recommended web only for now; `Pagination` proposes the compact phone stepper (`Previous`, `"Page X of Y"`, `Next`) matching DESIGN.md 9.9 and List addendum answer 2; `SortableList` stays deferred until a List edit-mode / drag-reorder addendum; `Tokenizer` composes `field` + `WerewolfToken` inside a shared `WerewolfFlowLayout` (`SwiftUI.Layout` and stable `androidx.compose.ui.layout.Layout`, avoiding `@ExperimentalLayoutApi` `FlowRow`).
+- Minimal vocabulary: shared `WerewolfFlowLayout`, `tokenize` behavior key and `[String]` / `List<String>` type mapping for `Tokenizer`; zero new glyphs, kinds or third-party dependencies.
+- Awaiting Joey's answers on five open questions: `Image` as frame-only, `Breadcrumb` web-only closure, `Pagination` compact vs numbered vs web-only, `SortableList` deferral, and `Tokenizer` `WerewolfFlowLayout` baseline.
+
+
 
 
 
