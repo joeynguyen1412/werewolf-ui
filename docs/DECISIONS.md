@@ -2636,3 +2636,12 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - The rule in DESIGN.md 8 stands: `radius-element` is for single-line controls only. 24px is a ceiling for mistakes, not permission; a container still takes `radius-container`.
 - `packages/tokens/test/tokens.test.mjs` asserts the pill element step stays at half the tallest element, so a taller `size-element-xl` cannot leave elements short of round, and the step cannot go back to 9999px.
 - Stored docs and Pro theme choices rebuild their CSS from the current tokens on load, so readers who picked Pill get the new value without picking again. An app that generated pill tokens with `npx werewolf-ui theme` keeps 9999px until it rebuilds its tokens.
+
+## 2026-11-16: the `mobile` shell and recipe `platforms` (Joey decided; pending review)
+
+- Native app screens (SwiftUI and Compose, built from the generated native components) get a new shell in the closed shell list of `components/screen-recipe.schema.json`: `mobile`. It is a native phone app with tab roots in a BottomNav, a navigation stack per tab and a top bar per screen, and has no web layout. The web `topbar` shell stays as it is.
+- Recipes declare the platforms they ship on: an optional `platforms` array of `web`, `ios` and `android` (unique, at least one, `["web"]` when absent), and an optional `native` object with an `ios` and an `android` entry, each a `file` and `symbol` like `entry` (a `.swift` or `.kt` file).
+- Rules, as `if`/`then` in the schema: every native platform in `platforms` needs its `native` entry; a `native` entry for a platform not in `platforms` is invalid; `shell: "mobile"` requires `platforms` without `web`. A recipe with no `platforms` validates exactly as before.
+- The registry index shell list (`components/registry-index.schema.json`, `packages/core/src/registry-index.mjs`) gains `mobile` so a test keeps both enums equal. The index summary does not carry `platforms` yet.
+- DESIGN.md 9.10 names the shell. Its layout table is not written: it comes with the first screen that uses the shell, from Joey's own design brief.
+
