@@ -147,10 +147,10 @@ for (const [name, accent] of Object.entries(SEEDS)) {
   });
 }
 
-import { radiusScale, ITEM_INSET, INNER_MAX, RADIUS_PRESET_NAMES, deriveScales, deriveTouchOverrides } from '../src/derive.mjs';
+import { radiusScale, ITEM_INSET, INNER_MAX, RADIUS_PRESET_NAMES, TOUCH, deriveScales, deriveTouchOverrides } from '../src/derive.mjs';
 test('radius-base presets and px values', () => {
   assert.deepEqual(radiusScale('default'), radiusScale('8px'));
-  assert.equal(radiusScale('pill').element, '9999px');
+  assert.equal(radiusScale('pill').element, '24px');
   assert.equal(radiusScale('6px').container, '10px');
   // radius-item: concentric with radius-container across the 5px inset (spacing-xs + 1px border)
   assert.deepEqual(['sharp', 'default', 'round', 'pill', '6px', '0px'].map((v) => radiusScale(v).item), ['1px', '7px', '11px', '15px', '5px', '0px']);
@@ -165,7 +165,7 @@ test('four radius levels from square to round, default at level 2', () => {
     sharp: { inner: '2px', item: '1px', element: '4px', container: '6px', page: '8px' },
     default: { inner: '4px', item: '7px', element: '8px', container: '12px', page: '16px' },
     round: { inner: '6px', item: '11px', element: '12px', container: '16px', page: '20px' },
-    pill: { inner: '6px', item: '15px', element: '9999px', container: '20px', page: '28px' },
+    pill: { inner: '6px', item: '15px', element: '24px', container: '20px', page: '28px' },
   });
   const steps = (step) => RADIUS_PRESET_NAMES.map((name) => parseFloat(table[name][step]));
   for (const step of ['inner', 'item', 'element', 'container', 'page']) {
@@ -178,6 +178,13 @@ test('four radius levels from square to round, default at level 2', () => {
   }
   // round is the px formula at 12px, so a seed of "12px" looks the same.
   assert.deepEqual(radiusScale('round'), radiusScale('12px'));
+});
+
+test('the pill element radius is half the tallest element: every element is fully round, taller boxes stay finite', () => {
+  const tallest = Math.max(parseFloat(deriveScales({ 'radius-base': 'pill' }).size['element-xl']), TOUCH['element-xl']);
+  const element = parseFloat(radiusScale('pill').element);
+  assert.ok(element * 2 >= tallest, `pill radius-element ${element}px must round a ${tallest}px element fully`);
+  assert.ok(element <= tallest / 2 + 4, `pill radius-element ${element}px must stay near half of ${tallest}px, not 9999px`);
 });
 
 test('radius-inner never passes 6px, so a 16px checkbox never reads as a circle', () => {

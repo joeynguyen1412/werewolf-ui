@@ -20,11 +20,10 @@ const EXPORT_COMMANDS = `npx werewolf-ui tokens build --out exported-tokens
 npx werewolf-ui tokens build --platform ios --out exported-tokens
 npx werewolf-ui tokens build --platform android --out exported-tokens`
 
-const px = (value: string) => (value === "9999px" ? "full" : value)
 const radiusRows = () =>
   RADIUS_PRESET_NAMES.map((name) => {
     const r = radiusScale(name)
-    return [`\`${name}\``, px(r.inner), px(r.element), px(r.container), px(r.page)]
+    return [`\`${name}\``, r.inner, r.element, r.container, r.page]
   })
 
 const en = {

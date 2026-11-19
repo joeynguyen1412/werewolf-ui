@@ -83,7 +83,7 @@ describe("the live override", () => {
   test("a radius level overrides the radius tokens at the root plus the whole touch block, and no color", () => {
     const css = overrideCss(themeFor(seedWith({ "radius-base": "pill" })))
     expect(css).toContain("html:root{")
-    expect(css).toContain("--radius-element:9999px")
+    expect(css).toContain("--radius-element:24px")
     expect(css).toContain("--radius-container:20px")
     expect(css).toContain("--radius-inner:6px")
     expect(css).toMatch(/@media \(pointer: coarse\)\{html:root\{--size-element-md:36px;--size-element-lg:44px;--size-element-xl:48px;/)
