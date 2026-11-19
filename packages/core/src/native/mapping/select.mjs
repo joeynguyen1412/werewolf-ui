@@ -1,3 +1,5 @@
+import { whenName } from './when.mjs';
+
 export function selectOf(ir) {
   const select = ir.behavior?.select;
   if (!select) return null;
@@ -15,7 +17,7 @@ function treeParts(root, found = new Set(), isRoot = true) {
 function treeNames(node, found = new Set()) {
   if (!node) return found;
   if (node.slot) found.add(node.slot);
-  const when = node.when?.split('=')[0];
+  const when = whenName(node.when);
   if (when) found.add(when);
   for (const child of node.children ?? []) treeNames(child, found);
   return found;
@@ -122,9 +124,70 @@ export function splitSelect(ir) {
   return { select, group, item };
 }
 
+// A list has selection and swipe actions; any other spec with structure.item is a static list of items that only
+// share a size with their container, such as Timeline.
 export function itemsOf(ir) {
   if (!ir.structure?.item || ir.behavior?.select) return null;
-  return { item: ir.structure.item.part ?? 'item' };
+  return { item: ir.structure.item.part ?? 'item', kind: ir.props?.selectionMode ? 'list' : 'static' };
+}
+
+const ITEM_OWNED = /^On [A-Z][A-Za-z]*Item\b/;
+
+function pascalName(name) {
+  return name.split('-').map(word => word[0].toUpperCase() + word.slice(1)).join('');
+}
+
+// Which props belong to the container and which to the item follows the docs convention that every spec already
+// writes: a description that starts with "On TimelineItem" is an item prop, "On Timeline" a container prop.
+export function splitStaticItems(ir) {
+  const itemTree = ir.structure.item;
+  const groupTree = { root: ir.structure.root };
+  const itemNames = treeNames(itemTree);
+  const groupNames = treeNames(ir.structure.root);
+  const groupOwned = new RegExp(`^On ${pascalName(ir.name)}(?![A-Za-z])`);
+  const owned = (pattern) => Object.entries(ir.props ?? {}).filter(([, prop]) => pattern.test(prop.description ?? '')).map(([name]) => name);
+  const itemProps = new Set([...itemNames, ...owned(ITEM_OWNED)]);
+  const groupProps = new Set([...groupNames, ...owned(groupOwned)]);
+  const slotsOf = (names) => Object.fromEntries(Object.entries(ir.slots ?? {}).filter(([name]) => names.has(name)));
+  const pick = (names) => Object.fromEntries(Object.entries(ir.props ?? {}).filter(([name]) => names.has(name)));
+  const axes = axisNames(ir);
+  const itemParts = treeParts(itemTree);
+  const inherited = inheritedAxes(ir, axes.filter(name => !itemProps.has(name) && ir.props?.[name]?.type === 'enum'), itemParts);
+  for (const name of inherited) {
+    itemProps.add(name);
+    groupProps.add(name);
+  }
+  const itemAxes = axes.filter(name => !itemProps.has(name));
+  const groupAxes = axes.filter(name => !groupProps.has(name));
+  const contentSlot = Object.entries(ir.slots ?? {}).find(([name, slot]) => slot.required === true && ir.props?.[name]?.type === 'node' && itemNames.has(name))?.[0] ?? null;
+  const itemPropMap = pick(itemProps);
+  if (contentSlot) delete itemPropMap[contentSlot];
+  const itemSlots = slotsOf(itemNames);
+  if (contentSlot) itemSlots[contentSlot] = ir.slots[contentSlot];
+  const groupParts = treeParts(ir.structure.root);
+  const group = {
+    ...ir,
+    staticRole: 'group',
+    itemsBase: ir.name,
+    itemsInherited: inherited,
+    structure: groupTree,
+    props: pick(groupProps),
+    slots: slotsOf(groupNames),
+    parts: ir.parts?.filter(entry => groupParts.has(entry.part)),
+    combinations: restrict(ir, groupParts, { states: 'bound', axes: groupAxes }),
+  };
+  const item = {
+    ...ir,
+    name: `${ir.name}-item`,
+    staticRole: 'item',
+    itemsBase: ir.name,
+    itemsInherited: inherited,
+    structure: { root: itemTree },
+    props: itemPropMap,
+    slots: itemSlots,
+    combinations: restrict(ir, itemParts, { states: true, axes: itemAxes }),
+  };
+  return { group, item };
 }
 
 const ITEM_HANDLED = ['onPress', 'selected', 'disabled'];

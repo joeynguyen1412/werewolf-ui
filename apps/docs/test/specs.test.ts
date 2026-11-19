@@ -421,6 +421,8 @@ const TEXTLESS_SOLIDS: Record<string, Set<string>> = {
   badge: new Set(["dot"]),
   // The count badge sits on the icon among the bar's own icon and label colors; its text is color-text-on-danger (BottomNav test).
   "bottom-nav": new Set(["badge"]),
+  // The dot marker of a Timeline event is a solid status color that holds nothing; the title keeps its primary text color.
+  timeline: new Set(["dot"]),
 }
 
 test("no example only lists the values of an enum prop (the Variants section shows them)", () => {

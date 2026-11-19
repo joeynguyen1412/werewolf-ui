@@ -58,6 +58,7 @@ private struct GalleryPage: View {
             SelectGallery()
             SheetGallery()
             ToastGallery()
+            TimelineGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -942,6 +943,29 @@ private struct AvatarStackGallery: View {
                 avatar(index, WerewolfAvatarSize.md)
             }
             Text(opened ? "The list of people is open" : "Press the stack to open the list")
+
+// werewolf:gallery=timeline
+private struct TimelineGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Timeline")
+            WerewolfTimeline(label: "Order history", size: WerewolfTimelineSize.md) {
+                WerewolfTimelineItem(description: AnyView(Text("Left at the front desk.")), status: WerewolfTimelineItemStatus.success, time: AnyView(Text("Oct 24"))) { Text("Delivered") }
+                WerewolfTimelineItem(description: AnyView(Text("Weather on the route.")), status: WerewolfTimelineItemStatus.warning, time: AnyView(Text("Oct 23"))) { Text("Delivery delayed") }
+                WerewolfTimelineItem(status: WerewolfTimelineItemStatus.danger, time: AnyView(Text("Oct 22"))) { Text("Payment retried") }
+                WerewolfTimelineItem(time: AnyView(Text("Oct 21"))) { Text("Shipped") }
+                WerewolfTimelineItem(last: true, status: WerewolfTimelineItemStatus.info, statusLabel: "queued", time: AnyView(Text("Oct 20"))) { Text("Order placed") }
+            }
+            WerewolfTimeline(label: "Agent run", size: WerewolfTimelineSize.lg) {
+                WerewolfTimelineItem(icon: AnyView(Image(systemName: "magnifyingglass")), status: WerewolfTimelineItemStatus.success, time: AnyView(Text("10:42"))) { Text("Searched the docs") }
+                WerewolfTimelineItem(content: AnyView(Text("Retry")), icon: AnyView(Image(systemName: "xmark")), last: true, status: WerewolfTimelineItemStatus.danger, time: AnyView(Text("10:43"))) { Text("Deploy") }
+            }
+            WerewolfTimeline(label: "Activity", size: WerewolfTimelineSize.sm) {
+                WerewolfTimelineItem(avatar: AnyView(WerewolfAvatar(alt: "", color: .blue, size: .sm) { Text("LT") }), time: AnyView(Text("2 hours ago"))) { Text("Linh commented") }
+                WerewolfTimelineItem(avatar: AnyView(WerewolfAvatar(alt: "", color: .green, size: .sm) { Text("AP") }), last: true, time: AnyView(Text("Yesterday"))) { Text("An opened the pull request") }
+            }
         }
     }
 }

@@ -99,6 +99,10 @@ import dev.werewolfui.WerewolfToggleGroupSize
 import dev.werewolfui.WerewolfToggleGroupVariant
 import dev.werewolfui.WerewolfToggleSize
 import dev.werewolfui.WerewolfToggleVariant
+import dev.werewolfui.WerewolfTimeline
+import dev.werewolfui.WerewolfTimelineItem
+import dev.werewolfui.WerewolfTimelineItemStatus
+import dev.werewolfui.WerewolfTimelineSize
 import dev.werewolfui.WerewolfToken
 import dev.werewolfui.WerewolfTokenColor
 import dev.werewolfui.runtime.LocalWerewolf
@@ -159,6 +163,7 @@ private fun GalleryPage(title: String) {
         SelectGallery()
         SheetGallery()
         ToastGallery()
+        TimelineGallery()
     }
 }
 
@@ -954,5 +959,27 @@ private fun AvatarStackGallery() {
             WerewolfAvatar(alt = "", color = people[index].second) { WerewolfText(people[index].first) }
         }
         WerewolfText(if (opened) "The list of people is open" else "Press the stack to open the list")
+
+// werewolf:gallery=timeline
+@Composable
+private fun TimelineGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Timeline")
+        WerewolfTimeline(label = "Order history", size = WerewolfTimelineSize.Md) {
+            WerewolfTimelineItem(description = { WerewolfText("Left at the front desk.") }, status = WerewolfTimelineItemStatus.Success, time = { WerewolfText("Oct 24") }) { WerewolfText("Delivered") }
+            WerewolfTimelineItem(description = { WerewolfText("Weather on the route.") }, status = WerewolfTimelineItemStatus.Warning, time = { WerewolfText("Oct 23") }) { WerewolfText("Delivery delayed") }
+            WerewolfTimelineItem(status = WerewolfTimelineItemStatus.Danger, time = { WerewolfText("Oct 22") }) { WerewolfText("Payment retried") }
+            WerewolfTimelineItem(time = { WerewolfText("Oct 21") }) { WerewolfText("Shipped") }
+            WerewolfTimelineItem(last = true, status = WerewolfTimelineItemStatus.Info, statusLabel = "queued", time = { WerewolfText("Oct 20") }) { WerewolfText("Order placed") }
+        }
+        WerewolfTimeline(label = "Agent run", size = WerewolfTimelineSize.Lg) {
+            WerewolfTimelineItem(icon = { WerewolfText("*") }, status = WerewolfTimelineItemStatus.Success, time = { WerewolfText("10:42") }) { WerewolfText("Searched the docs") }
+            WerewolfTimelineItem(content = { WerewolfText("Retry") }, icon = { WerewolfText("x") }, last = true, status = WerewolfTimelineItemStatus.Danger, time = { WerewolfText("10:43") }) { WerewolfText("Deploy") }
+        }
+        WerewolfTimeline(label = "Activity", size = WerewolfTimelineSize.Sm) {
+            WerewolfTimelineItem(avatar = { WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Blue, size = WerewolfAvatarSize.Sm) { WerewolfText("LT") } }, time = { WerewolfText("2 hours ago") }) { WerewolfText("Linh commented") }
+            WerewolfTimelineItem(avatar = { WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Green, size = WerewolfAvatarSize.Sm) { WerewolfText("AP") } }, last = true, time = { WerewolfText("Yesterday") }) { WerewolfText("An opened the pull request") }
+        }
     }
 }

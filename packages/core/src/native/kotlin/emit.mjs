@@ -3,10 +3,11 @@ import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
+import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
-import { itemsOf, pickerOf, selectOf, splitItems, splitPicker, splitSelect } from '../mapping/select.mjs';
+import { itemsOf, pickerOf, selectOf, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
 
 const TYPES = {
@@ -70,7 +71,8 @@ export function emitKotlin(ir, { version } = {}) {
   if (pickerOf(ir)) return emitPicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
-  if (itemsOf(ir)) return emitItems(ir, version);
+  const items = itemsOf(ir);
+  if (items) return items.kind === 'static' ? emitStaticItems(ir, version) : emitItems(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   if (stackOf(ir)) return emitStack(ir, version);
   const warnings = new Set();
@@ -555,6 +557,54 @@ function emitItems(source, version) {
   };
 }
 
+function emitStaticItems(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const { group, item } = splitStaticItems(source);
+  const groupModel = buildModel(group, warnings);
+  const itemModel = buildModel(item, warnings);
+  for (const model of [groupModel, itemModel]) {
+    for (const entry of model.groups) typeImport(TYPES[entry.property], use);
+  }
+  const lines = [
+    ...enumLines(groupModel),
+    '',
+    ...enumLines(itemModel),
+    '',
+    ...itemsContextLines(groupModel, use),
+    '',
+    ...staticGroupLines(groupModel, use, warnings),
+    '',
+    ...composable(itemModel, parameterLines(itemModel, use, new Set(itemModel.ir.itemsInherited ?? [])), functionBody(itemModel, use, warnings)),
+  ];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${groupModel.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines.filter((line, index) => !(line === '' && (index === 0 || lines[index - 1] === ''))),
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function staticGroupLines(model, use, warnings) {
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.foundation.layout.ColumnScope');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  const slot = Object.keys(model.ir.slots ?? {})[0];
+  const inherited = (model.ir.itemsInherited ?? []).map((prop) => {
+    const type = enumTypeName(model, prop);
+    return `${prop}: ${type} = ${type}.${kotlinEnumCase(String(model.ir.props[prop].default ?? model.ir.props[prop].values[0]))},`;
+  });
+  const params = ['label: String = "",', 'modifier: Modifier = Modifier,', ...inherited, `${slot}: @Composable ColumnScope.() -> Unit,`];
+  return composable(model, params, functionBody(model, use, warnings));
+}
+
 function itemsContextLines(model, use) {
   use('androidx.compose.runtime.staticCompositionLocalOf');
   const name = `${model.typeName}Inherited`;
@@ -951,7 +1001,7 @@ function emittedParts(ir) {
   const parts = new Set();
   const visit = (node, isRoot) => {
     if (!node) return;
-    const name = node.when?.split('=')[0];
+    const name = whenName(node.when);
     if (name && !ir.props?.[name]) return;
     const part = node.part ?? (isRoot ? 'root' : null);
     if (part) parts.add(part);
@@ -986,7 +1036,7 @@ function trackedStates(model) {
 }
 
 function whenIsDeferred(model, when) {
-  const name = when?.split('=')[0];
+  const name = whenName(when);
   return Boolean(name) && !model.ir.props?.[name];
 }
 
@@ -1210,6 +1260,7 @@ function iconOnlyWrapper(model, params) {
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
   if (model.ir.itemsRole === 'item') lines.push(...itemsEarlyLines(model, use));
+  if (model.ir.staticRole === 'item') lines.push(...staticItemEarlyLines(model));
   if (model.step) lines.push(...stepPreludeLines(model, model.step));
   if (model.progress) {
     const { value: valueName, max: maxName } = model.progress;
@@ -1359,6 +1410,9 @@ function functionBody(model, use, warnings) {
   if (model.ir.itemsRole === 'group') {
     provides.push(`${itemsLocal(model)} provides ${model.typeName}Inherited(variant)`);
   }
+  if (model.ir.staticRole === 'group') {
+    provides.push(`${itemsLocal(model)} provides ${model.typeName}Inherited(${(model.ir.itemsInherited ?? []).join(', ')})`);
+  }
   if (model.ir.itemsRole === 'item') {
     use('dev.werewolfui.runtime.LocalWerewolfLineLimit');
     provides.push('LocalWerewolfLineLimit provides if (largeText) Int.MAX_VALUE else 1');
@@ -1390,6 +1444,19 @@ function functionBody(model, use, warnings) {
 
 function itemsLocal(model) {
   return `Local${publicType(model.ir.itemsBase ?? model.ir.name)}Inherited`;
+}
+
+function staticItemEarlyLines(model) {
+  const lines = [];
+  for (const prop of model.ir.itemsInherited ?? []) lines.push(`val ${prop} = ${itemsLocal(model)}.current.${prop}`);
+  const words = model.ir.a11y?.native?.value;
+  if (words) {
+    const type = enumTypeName(model, words.prop);
+    lines.push(`val statusWord = ${words.override ? `if (${words.override}.isNotEmpty()) ${words.override} else ` : ''}when (${words.prop}) {`);
+    for (const [value, word] of orderedWords(model, words)) lines.push(`${indent(1)}${type}.${kotlinEnumCase(value)} -> "${word}"`);
+    lines.push(`${indent(1)}else -> ""`, '}');
+  }
+  return lines;
 }
 
 function itemsEarlyLines(model, use) {
@@ -1776,6 +1843,40 @@ function addonRowLines(model, use, warnings, animated, provided, root, chain, sp
   return lines;
 }
 
+function hasVerticalDivider(node) {
+  if (!node) return false;
+  if (node.kind === 'divider') return true;
+  return (node.children ?? []).some(hasVerticalDivider);
+}
+
+function staticRootModifiers(model, use, add, lines) {
+  use('androidx.compose.foundation.layout.fillMaxWidth');
+  use('androidx.compose.ui.semantics.semantics');
+  add('fillMaxWidth()');
+  if (model.ir.staticRole === 'group') {
+    use('androidx.compose.ui.semantics.CollectionInfo');
+    use('androidx.compose.ui.semantics.collectionInfo');
+    use('androidx.compose.ui.semantics.contentDescription');
+    add('semantics {');
+    lines.push(`${indent(1)}collectionInfo = CollectionInfo(rowCount = -1, columnCount = 1)`);
+    lines.push(`${indent(1)}if (label.isNotEmpty()) contentDescription = label`);
+    lines.push('}');
+    return;
+  }
+  if (hasVerticalDivider(model.ir.structure.root)) {
+    use('androidx.compose.foundation.layout.IntrinsicSize');
+    use('androidx.compose.foundation.layout.height');
+    add('height(IntrinsicSize.Min)');
+  }
+  const words = model.ir.a11y?.native?.value;
+  add('semantics(mergeDescendants = true) {');
+  if (words) {
+    use('androidx.compose.ui.semantics.stateDescription');
+    lines.push(`${indent(1)}if (statusWord.isNotEmpty()) stateDescription = statusWord`);
+  }
+  lines.push('}');
+}
+
 function modifierLines(model, use, animated, needs, part = 'root', interactive = true, edges = null) {
   const lines = [];
   const add = (text) => lines.push(text.startsWith('.') ? text : `.${text}`);
@@ -1841,6 +1942,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       lines.push(`${indent(1)}contentDescription = label`);
       lines.push('}');
     }
+    if (model.ir.staticRole && part === (nodePart(model, model.ir.structure?.root) ?? 'root')) staticRootModifiers(model, use, add, lines);
     if (interactive && model.field) {
       use('androidx.compose.foundation.layout.fillMaxWidth');
       add('fillMaxWidth()');
@@ -2702,7 +2804,8 @@ function dividerLines(node, model, use, warnings) {
     } else {
       use('androidx.compose.foundation.layout.fillMaxHeight');
       use('androidx.compose.foundation.layout.width');
-      chain.push(nullable ? `.then(if (${name} != null) Modifier.fillMaxHeight().width(${name}) else Modifier)` : `.fillMaxHeight().width(${name})`);
+      const stretch = model.ir.staticRole ? 'weight(1f)' : 'fillMaxHeight()';
+      chain.push(nullable ? `.then(if (${name} != null) Modifier.${stretch}.width(${name}) else Modifier)` : `.${stretch}.width(${name})`);
     }
   }
   const fill = paint(model, part, 'border-color');
@@ -2771,6 +2874,10 @@ function nestedBoxLines(node, model, use, warnings, animated, provided) {
   if (kind === 'Row' && ((node.children ?? []).some((child) => child.kind === 'spacer') || (model.present && node.justify))) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     chain.push('.fillMaxWidth()');
+  }
+  if (node.accessibilityHidden === true) {
+    use('androidx.compose.ui.semantics.clearAndSetSemantics');
+    chain.push('.clearAndSetSemantics {}');
   }
   const lines = [`${kind}(`];
   if (chain.length > 0) {
@@ -2903,6 +3010,7 @@ function enumLines(model) {
   const enums = Object.entries(model.ir.props ?? {}).filter(([, definition]) => definition.type === 'enum');
   enums.sort(([left], [right]) => left.localeCompare(right));
   for (const [prop, definition] of enums) {
+    if (model.ir.staticRole === 'item' && (model.ir.itemsInherited ?? []).includes(prop)) continue;
     if (lines.length > 0) lines.push('');
     lines.push(`enum class ${enumTypeName(model, prop)} {`);
     for (const enumValue of definition.values) lines.push(`${indent(1)}${kotlinEnumCase(enumValue)},`);
@@ -2942,12 +3050,16 @@ function arrangementArgs(model, root, use) {
 }
 
 function whenTest(when, model) {
-  const match = /^([a-z][a-zA-Z0-9]*)(?:=([A-Za-z0-9_-]+))?$/.exec(when);
-  const prop = match[1];
-  const expected = match[2];
+  const { name: prop, expected, negated } = whenParts(when);
   const definition = model.ir.props?.[prop] ?? {};
   const mapped = kotlinProp(prop);
   const parameter = model.ir.itemsRole === 'item' && prop === 'leading' ? 'markedLeading' : (mapped?.parameter ?? (typeof mapped === 'string' ? mapped : prop));
+  if (negated) {
+    if (definition.type === 'node') return `${parameter} == null`;
+    if (definition.type === 'string') return `${parameter}.isEmpty()`;
+    if (definition.type === 'boolean') return `!${parameter}`;
+    throw new Error(`${model.ir.name}: when ${when} is not supported on a ${definition.type} prop.`);
+  }
   if (expected === undefined) {
     if (definition.type === 'node') return `${parameter} != null`;
     if (definition.type === 'string') return `${parameter}.isNotEmpty()`;
@@ -2955,6 +3067,7 @@ function whenTest(when, model) {
     if (model.triState && prop === model.toggle.prop) return `${parameter} && !indeterminate`;
     return parameter;
   }
+  if (definition.type === 'boolean') return `${parameter} == ${expected}`;
   if (definition.type === 'enum') return `${parameter} == ${enumTypeName(model, prop)}.${kotlinEnumCase(expected)}`;
   return `${parameter} == ${JSON.stringify(expected)}`;
 }
@@ -3178,7 +3291,7 @@ function walkKinds(node, part, warnings) {
 function enumTypeName(model, prop) {
   if (prop === 'keyboard') return 'WerewolfKeyboard';
   const inherited = (model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(prop))
-    || (model.ir.itemsRole === 'item' && (model.ir.itemsInherited ?? []).includes(prop));
+    || ((model.ir.itemsRole === 'item' || model.ir.staticRole === 'item') && (model.ir.itemsInherited ?? []).includes(prop));
   const owner = model.enumType ?? (inherited ? publicType(model.ir.selectBase ?? model.ir.itemsBase) : model.typeName);
   return `${owner}${pascal(prop)}`;
 }

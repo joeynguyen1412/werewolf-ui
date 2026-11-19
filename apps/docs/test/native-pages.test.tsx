@@ -282,6 +282,19 @@ describe("platform support section", () => {
     }
   })
 
+  test("a native Timeline marks its web only props as not on native and its native only props as not on web", () => {
+    const html = markup("timeline")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const key of ["orientation", "statusLabels", "dateTime", "current", "scrollLabel"]) expect(rowOf(key)).toContain("|Yes|No|No|")
+    for (const key of ["size", "status", "icon", "avatar", "time", "description"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    for (const key of ["last", "statusLabel", "label", "content"]) expect(rowOf(key)).toContain("|No|Yes|Yes|")
+  })
+
   test("a native ButtonGroup lists attached, size and variant as deferred and the separator as not generated", () => {
     const html = markup("button-group")
     expect(html).toContain("Not generated: ButtonGroupSeparator.")

@@ -30,7 +30,10 @@
     "title": "What happened, in medium weight primary text.",
     "time": "When it happened, in secondary text with tabular numbers. Vertical: on the title's row, never wrapping under it. Horizontal: always under the title.",
     "description": "A line or two of detail in secondary text.",
-    "content": "Anything under the description, such as a Card, a CodeBlock or Buttons."
+    "content": "Anything under the description, such as a Card, a CodeBlock or Buttons.",
+    "header": "The title and the time in one row, at least as tall as the marker so the title lines up with it.",
+    "dot": "The default marker: a solid circle in the status color.",
+    "markerIcon": "The soft circle behind an icon marker, in the soft status fill and text."
   },
   "props": {
     "orientation": {
@@ -40,7 +43,10 @@
         "horizontal"
       ],
       "default": "vertical",
-      "description": "vertical stacks events down the page; horizontal lays them out in equal columns that scroll sideways when narrow."
+      "description": "vertical stacks events down the page; horizontal lays them out in equal columns that scroll sideways when narrow.",
+      "platforms": [
+        "web"
+      ]
     },
     "size": {
       "type": "enum",
@@ -55,7 +61,10 @@
     "statusLabels": {
       "type": "object",
       "tsType": "{ success?: string; warning?: string; danger?: string; info?: string }",
-      "description": "Words read after a title for each status. Defaults: done, needs attention, failed, in progress. Vietnamese: xong, cần chú ý, thất bại, đang chạy."
+      "description": "Words read after a title for each status. Defaults: done, needs attention, failed, in progress. Vietnamese: xong, cần chú ý, thất bại, đang chạy.",
+      "platforms": [
+        "web"
+      ]
     },
     "status": {
       "type": "enum",
@@ -87,7 +96,10 @@
     },
     "dateTime": {
       "type": "string",
-      "description": "On TimelineItem. A machine-readable date for time, such as 2026-10-24T10:42."
+      "description": "On TimelineItem. A machine-readable date for time, such as 2026-10-24T10:42.",
+      "platforms": [
+        "web"
+      ]
     },
     "description": {
       "type": "node",
@@ -96,12 +108,53 @@
     "current": {
       "type": "boolean",
       "description": "On TimelineItem. Marks the current event with aria-current=\"step\".",
-      "default": false
+      "default": false,
+      "platforms": [
+        "web"
+      ]
     },
     "scrollLabel": {
       "type": "string",
       "description": "Names the scroll region of a horizontal timeline, which the keyboard can focus to scroll. Default \"Timeline\".",
-      "default": "Timeline"
+      "default": "Timeline",
+      "platforms": [
+        "web"
+      ]
+    },
+    "label": {
+      "type": "string",
+      "default": "",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "On Timeline. Native only: names the list for screen readers, such as Order history. Optional."
+    },
+    "last": {
+      "type": "boolean",
+      "default": false,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "On TimelineItem. Native only: marks the last event, which draws no line below it. The web Timeline finds the last item itself."
+    },
+    "statusLabel": {
+      "type": "string",
+      "default": "",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "On TimelineItem. Native only: the word a screen reader reads after the title instead of the default for the status, such as xong, cần chú ý, thất bại or đang chạy."
+    },
+    "content": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "On TimelineItem. Native only: anything under the description, such as a Card or Buttons. On web it is the item's children."
     }
   },
   "states": [
@@ -110,7 +163,7 @@
   "tokens": {
     "base": {
       "connector": {
-        "border-width": "border-width",
+        "border-inline-start-width": "border-width",
         "border-color": "color-border-strong"
       },
       "title": {
@@ -122,6 +175,22 @@
       },
       "description": {
         "color": "color-text-secondary"
+      },
+      "root": {
+        "font-family": "font-family-sans"
+      },
+      "rail": {
+        "gap": "spacing-xs",
+        "padding-bottom": "spacing-xs"
+      },
+      "dot": {
+        "border-radius": "radius-full"
+      },
+      "markerIcon": {
+        "border-radius": "radius-full"
+      },
+      "header": {
+        "gap": "spacing-sm"
       }
     },
     "variants": {
@@ -141,6 +210,35 @@
           },
           "body": {
             "padding-bottom": "spacing-lg"
+          },
+          "marker": {
+            "width": {
+              "expr": "spacing-xl"
+            },
+            "height": {
+              "expr": "spacing-xl"
+            }
+          },
+          "markerIcon": {
+            "width": {
+              "expr": "spacing-xl"
+            },
+            "height": {
+              "expr": "spacing-xl"
+            }
+          },
+          "header": {
+            "min-height": {
+              "expr": "spacing-xl"
+            }
+          },
+          "dot": {
+            "width": {
+              "expr": "spacing-sm"
+            },
+            "height": {
+              "expr": "spacing-sm"
+            }
           }
         },
         "md": {
@@ -158,6 +256,35 @@
           },
           "body": {
             "padding-bottom": "spacing-xl"
+          },
+          "marker": {
+            "width": {
+              "expr": "spacing-2xl"
+            },
+            "height": {
+              "expr": "spacing-2xl"
+            }
+          },
+          "markerIcon": {
+            "width": {
+              "expr": "spacing-2xl"
+            },
+            "height": {
+              "expr": "spacing-2xl"
+            }
+          },
+          "header": {
+            "min-height": {
+              "expr": "spacing-2xl"
+            }
+          },
+          "dot": {
+            "width": {
+              "expr": "spacing-sm + spacing-2xs"
+            },
+            "height": {
+              "expr": "spacing-sm + spacing-2xs"
+            }
           }
         },
         "lg": {
@@ -175,6 +302,82 @@
           },
           "body": {
             "padding-bottom": "spacing-2xl"
+          },
+          "marker": {
+            "width": {
+              "expr": "spacing-2xl + spacing-sm"
+            },
+            "height": {
+              "expr": "spacing-2xl + spacing-sm"
+            }
+          },
+          "markerIcon": {
+            "width": {
+              "expr": "spacing-2xl + spacing-sm"
+            },
+            "height": {
+              "expr": "spacing-2xl + spacing-sm"
+            }
+          },
+          "header": {
+            "min-height": {
+              "expr": "spacing-2xl + spacing-sm"
+            }
+          },
+          "dot": {
+            "width": {
+              "expr": "spacing-md"
+            },
+            "height": {
+              "expr": "spacing-md"
+            }
+          }
+        }
+      },
+      "status": {
+        "default": {
+          "dot": {
+            "background-color": "color-gray"
+          },
+          "markerIcon": {
+            "background-color": "color-background-gray",
+            "color": "color-text-gray"
+          }
+        },
+        "success": {
+          "dot": {
+            "background-color": "color-success"
+          },
+          "markerIcon": {
+            "background-color": "color-background-success",
+            "color": "color-text-success"
+          }
+        },
+        "warning": {
+          "dot": {
+            "background-color": "color-warning"
+          },
+          "markerIcon": {
+            "background-color": "color-background-warning",
+            "color": "color-text-warning"
+          }
+        },
+        "danger": {
+          "dot": {
+            "background-color": "color-danger"
+          },
+          "markerIcon": {
+            "background-color": "color-background-danger",
+            "color": "color-text-danger"
+          }
+        },
+        "info": {
+          "dot": {
+            "background-color": "color-info"
+          },
+          "markerIcon": {
+            "background-color": "color-background-info",
+            "color": "color-text-info"
           }
         }
       }
@@ -224,5 +427,180 @@
       "description": "orientation=\"horizontal\" lays events out in equal columns that scroll sideways when narrow.",
       "code": "<Timeline orientation=\"horizontal\">\n  <TimelineItem status=\"success\" title=\"Placed\" time=\"Oct 20\" />\n  <TimelineItem status=\"success\" title=\"Shipped\" time=\"Oct 21\" />\n  <TimelineItem status=\"info\" title=\"Out for delivery\" time=\"Oct 24\" current />\n  <TimelineItem title=\"Delivered\" />\n</Timeline>"
     }
-  ]
+  ],
+  "slots": {
+    "events": {
+      "description": "The TimelineItem events of the list, oldest first. On native the app supplies them as the content closure.",
+      "required": true
+    },
+    "title": {
+      "description": "What happened.",
+      "required": true
+    }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "kind": "slot",
+          "slot": "events"
+        }
+      ]
+    },
+    "item": {
+      "part": "item",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "start",
+      "children": [
+        {
+          "part": "rail",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "center",
+          "accessibilityHidden": true,
+          "children": [
+            {
+              "part": "marker",
+              "kind": "box",
+              "axis": "overlay",
+              "children": [
+                {
+                  "kind": "slot",
+                  "slot": "avatar",
+                  "when": "avatar"
+                },
+                {
+                  "kind": "box",
+                  "axis": "overlay",
+                  "when": "!avatar",
+                  "children": [
+                    {
+                      "part": "markerIcon",
+                      "kind": "box",
+                      "axis": "overlay",
+                      "when": "icon",
+                      "children": [
+                        {
+                          "kind": "slot",
+                          "slot": "icon"
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "box",
+                      "axis": "overlay",
+                      "when": "!icon",
+                      "children": [
+                        {
+                          "part": "dot",
+                          "kind": "shape",
+                          "shape": "circle"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "part": "connector",
+              "kind": "divider",
+              "when": "last=false"
+            }
+          ]
+        },
+        {
+          "part": "body",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "part": "header",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "children": [
+                {
+                  "part": "title",
+                  "kind": "text",
+                  "slot": "title"
+                },
+                {
+                  "part": "time",
+                  "kind": "text",
+                  "slot": "time",
+                  "when": "time"
+                }
+              ]
+            },
+            {
+              "part": "description",
+              "kind": "text",
+              "slot": "description",
+              "when": "description"
+            },
+            {
+              "part": "content",
+              "kind": "slot",
+              "slot": "content",
+              "when": "content"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "orientation",
+        "statusLabels",
+        "dateTime",
+        "current",
+        "scrollLabel"
+      ]
+    },
+    "a11y": {
+      "value": {
+        "prop": "status",
+        "override": "statusLabel",
+        "words": {
+          "success": "done",
+          "warning": "needs attention",
+          "danger": "failed",
+          "info": "in progress"
+        }
+      }
+    },
+    "examples": [
+      {
+        "title": "Order history",
+        "description": "Dots colored by status. The last event says last: true so its line stops there. The screen reader reads each event as one item: title, time, description, then the status word.",
+        "swift": "WerewolfTimeline(label: \"Order history\") {\n    WerewolfTimelineItem(description: AnyView(Text(\"Left at the front desk.\")), status: .success, time: AnyView(Text(\"Oct 24\"))) { Text(\"Delivered\") }\n    WerewolfTimelineItem(description: AnyView(Text(\"Weather on the route.\")), status: .warning, time: AnyView(Text(\"Oct 23\"))) { Text(\"Delivery delayed\") }\n    WerewolfTimelineItem(last: true, time: AnyView(Text(\"Oct 20\"))) { Text(\"Order placed\") }\n}",
+        "kotlin": "WerewolfTimeline(label = \"Order history\") {\n    WerewolfTimelineItem(description = { Text(\"Left at the front desk.\") }, status = WerewolfTimelineItemStatus.Success, time = { Text(\"Oct 24\") }) { Text(\"Delivered\") }\n    WerewolfTimelineItem(description = { Text(\"Weather on the route.\") }, status = WerewolfTimelineItemStatus.Warning, time = { Text(\"Oct 23\") }) { Text(\"Delivery delayed\") }\n    WerewolfTimelineItem(last = true, time = { Text(\"Oct 20\") }) { Text(\"Order placed\") }\n}"
+      },
+      {
+        "title": "Agent run with icons",
+        "description": "An icon in a soft status circle, with anything under the description in content.",
+        "swift": "WerewolfTimeline(label: \"Agent run\", size: .lg) {\n    ForEach(steps) { step in\n        WerewolfTimelineItem(\n            content: step.failed ? AnyView(WerewolfButton(variant: .outline, size: .sm, onPress: { retry(step) }) { Text(\"Retry\") }) : nil,\n            icon: AnyView(Image(systemName: step.symbol)),\n            last: step.id == steps.last?.id,\n            status: step.failed ? .danger : .success,\n            time: AnyView(Text(step.duration))\n        ) { Text(step.name) }\n    }\n}",
+        "kotlin": "WerewolfTimeline(label = \"Agent run\", size = WerewolfTimelineSize.Lg) {\n    steps.forEachIndexed { index, step ->\n        WerewolfTimelineItem(\n            content = if (step.failed) ({ WerewolfButton(onPress = { retry(step) }, variant = WerewolfButtonVariant.Outline, size = WerewolfButtonSize.Sm) { Text(\"Retry\") } }) else null,\n            icon = { Icon(step.icon, contentDescription = null) },\n            last = index == steps.lastIndex,\n            status = if (step.failed) WerewolfTimelineItemStatus.Danger else WerewolfTimelineItemStatus.Success,\n            time = { Text(step.duration) },\n        ) { Text(step.name) }\n    }\n}"
+      },
+      {
+        "title": "Translate the status word",
+        "description": "The default words are English. statusLabel replaces the word for one event.",
+        "swift": "WerewolfTimelineItem(status: .danger, statusLabel: \"thất bại\") { Text(\"Triển khai\") }",
+        "kotlin": "WerewolfTimelineItem(status = WerewolfTimelineItemStatus.Danger, statusLabel = \"thất bại\") { Text(\"Triển khai\") }"
+      }
+    ]
+  }
 }
