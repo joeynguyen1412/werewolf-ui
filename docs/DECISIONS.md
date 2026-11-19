@@ -2707,3 +2707,10 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Minimal vocabulary: extend `present.layer` with `popover` and `menu`, emit the already-declared `behavior.tip`, and map `WerewolfMenuSection` in `nativeObjectTypes`; no new binding role, token or `kind`.
 - Awaiting Joey's answers on five open questions: touch Tooltip trigger, iPhone Popover compact adaptation, iOS `Menu` vs runtime layer, Android long-press ContextMenu haptic, and menu v1 scope.
 
+## 2026-11-19: native Table as a List and Sheet screen (addendum; pending review)
+
+- [docs/specs/2026-11-19-native-table-design.md](specs/2026-11-19-native-table-design.md) answers Chart addendum answer 5 and DESIGN.md 9.9 for `table`: on phones, a data table never generates a multi-column grid and instead composes `WerewolfList`, `WerewolfListItem`, `WerewolfSheet`, `WerewolfEmptyState` and `WerewolfButton` (`native.requires`, zero new vocabulary). Nothing is built; this PR changes docs only.
+- Record tables map to `WerewolfList(variant: .cards)` (with tabular digits for `numeric` trailing figures, a `WerewolfSheet(size: .sm)` for sort options, `WerewolfList(selectionMode: true)` for row selection, `WerewolfEmptyState` for empty results, and `opacity-pending` dim over `duration-medium` with busy semantics when `pending` is true). Chart's web `table` prop maps to a "View data" `WerewolfSheet(size: .lg)` holding a `grouped` `WerewolfList`. Multi-column comparison tables with a sticky first column remain deferred to a tablet/grid addendum.
+- Awaiting Joey's answers on four open questions: generated `WerewolfTable` wrapper vs composed pattern, `WerewolfChartDataSheet` helper vs pattern, sticky bottom vs inline selection bar placement on phones, and confirming comparison-grid deferral.
+
+
