@@ -151,6 +151,7 @@ private fun GalleryPage(title: String) {
         DialogGallery()
         BottomNavGallery()
         ListGallery()
+        SelectGallery()
         SheetGallery()
         ToastGallery()
     }
@@ -828,6 +829,28 @@ private fun ListGallery() {
                 )
             }
         }
+
+// werewolf:gallery=select
+@Composable
+private fun SelectGallery() {
+    val theme = LocalWerewolf.current
+    var role by remember { mutableStateOf("editor") }
+    val roles = listOf(
+        WerewolfSelectOption("viewer", "Viewer"),
+        WerewolfSelectOption("editor", "Editor"),
+        WerewolfSelectOption("admin", "Admin"),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Select")
+        WerewolfSelect(options = roles, sheetTitle = "Role", value = role, onValueChange = { role = it }, placeholder = "Choose a role")
+        WerewolfSelect(options = roles, sheetTitle = "Role", placeholder = "Choose a role", invalid = true)
+        WerewolfSelect(options = roles, sheetTitle = "Role", value = role, onValueChange = { role = it }, size = WerewolfSelectSize.Sm)
+        WerewolfSelect(options = roles, sheetTitle = "Role", value = role, onValueChange = { role = it }, size = WerewolfSelectSize.Md)
+        WerewolfSelect(options = roles, sheetTitle = "Role", value = role, onValueChange = { role = it }, size = WerewolfSelectSize.Lg)
+        WerewolfSelect(options = roles, sheetTitle = "Role", value = role, onValueChange = { role = it }, size = WerewolfSelectSize.Xl)
+        WerewolfSelect(options = roles, sheetTitle = "Role", value = "viewer", enabled = false)
+    }
+}
 
 // werewolf:gallery=sheet
 @Composable

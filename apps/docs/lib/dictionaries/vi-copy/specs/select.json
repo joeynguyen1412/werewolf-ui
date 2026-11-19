@@ -19,7 +19,10 @@
     "invalid": "Đặt trên SelectTrigger. Đánh dấu giá trị sai: đặt aria-invalid, vẽ viền danger. Liên kết chữ lỗi bằng aria-describedby.",
     "position": "Đặt trên SelectContent. item-aligned mở danh sách đè lên trigger với option hiện tại nằm trên nó. popper mở bên dưới hoặc bên trên trigger như một menu; khi đó side, align và sideOffset có tác dụng.",
     "side": "Đặt trên SelectContent, chỉ với position=\"popper\". Phía ưu tiên; danh sách lật khi không đủ chỗ.",
-    "align": "Đặt trên SelectContent, chỉ với position=\"popper\". Cách danh sách thẳng hàng với trigger dọc theo phía đó."
+    "align": "Đặt trên SelectContent, chỉ với position=\"popper\". Cách danh sách thẳng hàng với trigger dọc theo phía đó.",
+    "options": "Chỉ native. Các lựa chọn theo thứ tự, mỗi lựa chọn có value và label. Chúng mở trong một Sheet cạnh dưới, là các hàng của một List nhóm, và lựa chọn đang chọn được đánh dấu. Trên web, các lựa chọn là SelectItem.",
+    "sheetTitle": "Chỉ native. Tên của Sheet chứa các lựa chọn. Được vẽ làm tiêu đề và được công nghệ hỗ trợ đọc. Bắt buộc.",
+    "sheetSize": "Chỉ native. Sheet được cao tối đa bao nhiêu: sm cho lựa chọn ngắn, lg cho danh sách dài, khi đó danh sách cuộn bên trong Sheet."
   },
   "slots": {
     "trigger": "SelectTrigger với một SelectValue bên trong.",

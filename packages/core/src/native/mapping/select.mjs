@@ -183,3 +183,55 @@ export function splitItems(ir) {
   };
   return { group, item, handledProps: Object.fromEntries([...handled].map(name => [name, ir.props?.[name]])) };
 }
+
+// A picker is a trigger that opens a bottom Sheet holding a List of options (overlay addendum, decision 10).
+// The spec says so with its props: a native-only options list and the title that names the Sheet.
+export function pickerOf(ir) {
+  if (ir.behavior?.select || !ir.props?.options || !ir.props?.sheetTitle || !ir.structure?.item) return null;
+  return {
+    options: 'options',
+    title: 'sheetTitle',
+    size: ir.props.sheetSize ? 'sheetSize' : null,
+    sizes: ir.props.sheetSize?.values ?? [],
+    sizeDefault: ir.props.sheetSize?.default ?? null,
+  };
+}
+
+const PICKER_TRIGGER_PROPS = ['size', 'invalid', 'leadingIcon'];
+
+export function splitPicker(ir) {
+  const picker = pickerOf(ir);
+  const triggerParts = treeParts(ir.structure.root);
+  const markParts = treeParts(ir.structure.item);
+  const keep = (names) => Object.fromEntries(Object.entries(ir.props).filter(([name]) => names.includes(name)));
+  const axes = axisNames(ir);
+  const outsideTrigger = axes.filter(name => !PICKER_TRIGGER_PROPS.includes(name));
+  const { slots, ...rest } = ir;
+  void slots;
+  const trigger = {
+    ...rest,
+    name: `${ir.name}-trigger`,
+    pickerRole: 'trigger',
+    pickerBase: ir.name,
+    structure: { root: ir.structure.root },
+    props: {
+      ...keep(PICKER_TRIGGER_PROPS),
+      placeholder: { type: 'boolean', default: false },
+      valueText: { type: 'string', required: true },
+      onPress: { type: 'function', description: 'Opens the options.' },
+    },
+    parts: ir.parts?.filter(entry => triggerParts.has(entry.part)),
+    combinations: restrict(ir, triggerParts, { states: true, axes: outsideTrigger }),
+  };
+  const mark = {
+    ...rest,
+    name: `${ir.name}-indicator`,
+    pickerRole: 'indicator',
+    pickerBase: ir.name,
+    structure: { root: ir.structure.item },
+    props: {},
+    parts: ir.parts?.filter(entry => markParts.has(entry.part)),
+    combinations: restrict(ir, markParts, { states: false, axes }),
+  };
+  return { picker, trigger, mark };
+}

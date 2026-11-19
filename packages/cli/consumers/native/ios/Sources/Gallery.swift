@@ -54,6 +54,7 @@ private struct GalleryPage: View {
             DialogGallery()
             BottomNavGallery()
             ListGallery()
+            SelectGallery()
             SheetGallery()
             ToastGallery()
         }
@@ -813,6 +814,30 @@ private struct ListGallery: View {
                 WerewolfListItem(onSelectedChange: { on in if on { picked.insert("acme") } else { picked.remove("acme") } }, selected: picked.contains("acme")) { Text("Acme Inc") }
                 WerewolfListItem(onSelectedChange: { on in if on { picked.insert("globex") } else { picked.remove("globex") } }, selected: picked.contains("globex")) { Text("Globex") }
             }
+
+// werewolf:gallery=select
+private struct SelectGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var role = "editor"
+    private let roles = [
+        WerewolfSelectOption(value: "viewer", label: "Viewer"),
+        WerewolfSelectOption(value: "editor", label: "Editor"),
+        WerewolfSelectOption(value: "admin", label: "Admin"),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Select")
+            WerewolfSelect(options: roles, sheetTitle: "Role", value: role, onValueChange: { role = $0 }, placeholder: "Choose a role")
+            WerewolfSelect(options: roles, sheetTitle: "Role", placeholder: "Choose a role", invalid: true)
+            WerewolfSelect(options: roles, sheetTitle: "Role", value: role, onValueChange: { role = $0 }, size: WerewolfSelectSize.sm)
+            WerewolfSelect(options: roles, sheetTitle: "Role", value: role, onValueChange: { role = $0 }, size: WerewolfSelectSize.md)
+            WerewolfSelect(options: roles, sheetTitle: "Role", value: role, onValueChange: { role = $0 }, size: WerewolfSelectSize.lg)
+            WerewolfSelect(options: roles, sheetTitle: "Role", value: role, onValueChange: { role = $0 }, size: WerewolfSelectSize.xl)
+            WerewolfSelect(options: roles, sheetTitle: "Role", value: "viewer").disabled(true)
+        }
+    }
+}
 
 // werewolf:gallery=sheet
 private struct SheetGallery: View {
