@@ -2658,3 +2658,10 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Native in this release: 33 generated SwiftUI and Compose components (20 more than beta.2), `add --platform` for remote registry items with the Android package rewrite, and the layer and `present` runtime. Deferred: Android glass on BottomNav, side Sheets and the lists in each spec's `native.deferred` block.
 - No CLI command, option or exit code changes. The `pill` preset `radius-element` is 24px (2026-11-19) and field labels are secondary text; both change how an existing app looks after `init` or `theme`.
 - `RELEASES` has no date for beta.3 until the publish record adds it, as for beta.2.
+
+## 2026-11-19: native PRs run the Native workflow on their branch (Joey)
+
+- Generated Swift and Kotlin from #403 to #441 reached `main` without a compile, because **Native** does not run on pull requests and the machines that changed the generator had no toolchain. The Publish dry run for `0.1.0-beta.3` found it (#443, #444, #445).
+- From now on a PR that changes native generation or the native fixtures runs **Native** on its own branch with `workflow_dispatch` and pastes the run link with both compile lines (AGENTS.md, Workflow 8). The workflow stays off pull requests and pushes to save Actions minutes.
+- `packages/cli/test/native-signatures.test.mjs` runs in `npm test` and catches the error classes that need no compiler: Kotlin overloads that share a signature, gallery names that are not imported, Swift calls whose labels are out of `init` order.
+
