@@ -2713,4 +2713,12 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Record tables map to `WerewolfList(variant: .cards)` (with tabular digits for `numeric` trailing figures, a `WerewolfSheet(size: .sm)` for sort options, `WerewolfList(selectionMode: true)` for row selection, `WerewolfEmptyState` for empty results, and `opacity-pending` dim over `duration-medium` with busy semantics when `pending` is true). Chart's web `table` prop maps to a "View data" `WerewolfSheet(size: .lg)` holding a `grouped` `WerewolfList`. Multi-column comparison tables with a sticky first column remain deferred to a tablet/grid addendum.
 - Awaiting Joey's answers on four open questions: generated `WerewolfTable` wrapper vs composed pattern, `WerewolfChartDataSheet` helper vs pattern, sticky bottom vs inline selection bar placement on phones, and confirming comparison-grid deferral.
 
+## 2026-11-19: native range and continuous controls (Slider, Rating, ColorPicker addendum; pending review)
+
+- [docs/specs/2026-11-19-native-range-controls-design.md](specs/2026-11-19-native-range-controls-design.md) defines the v1 native architecture for `Slider`, `Rating` and `ColorPicker` before any generator or runtime code is written. Nothing is built; this PR changes docs only.
+- Proposals: `Slider` ships first as single-thumb horizontal (`min`, `max`, `step`, `variant: default|steps`, `disabled`) with the horizontal-first drag dominance check and adjustable accessibility actions (`accessibilityAdjustableAction` / `setProgress`), deferring two-thumb ranges, vertical orientation and `marks`; `Rating` ships whole stars (interactive and collapsed `readOnly` text/image reading) with `star` and `star-filled` glyphs; `ColorPicker` builds on `Slider` and `WerewolfSheet(size: .lg)` with a unified 2D canvas + hue rail + `WerewolfInput` hex field + presets and pure `WerewolfColorMath` vectors.
+- Minimal vocabulary: `star` and `star-filled` glyphs on both icon runtimes, `range` and `rate` behaviors, and `swatches` type mapping; zero hardcoded colors and zero third-party dependencies.
+- Awaiting Joey's answers on five open questions: `Slider` value bubble in v1, haptics policy on `Slider`/`Rating`, `Rating` drag vs tap + `allowHalf` deferral, unified `ColorPicker` canvas vs iOS system `ColorPicker`, and flat vs runtime-drawn `inset-shadow` on the `Slider` track.
+
+
 
