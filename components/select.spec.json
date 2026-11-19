@@ -133,20 +133,44 @@
       "type": "enum",
       "values": ["item-aligned", "popper"],
       "default": "item-aligned",
+      "platforms": ["web"],
       "description": "Set on SelectContent. item-aligned opens the list over the trigger with the current option on it. popper opens it below or above the trigger like a menu; then side, align and sideOffset apply."
     },
     "side": {
       "type": "enum",
       "values": ["top", "right", "bottom", "left"],
       "default": "bottom",
+      "platforms": ["web"],
       "description": "Set on SelectContent, with position=\"popper\" only. The preferred side; the list flips when there is no room."
     },
     "align": {
       "type": "enum",
       "values": ["start", "center", "end"],
       "default": "start",
+      "platforms": ["web"],
       "description": "Set on SelectContent, with position=\"popper\" only. How the list lines up with the trigger along that side."
+    },
+    "options": {
+      "type": "object",
+      "tsType": "SelectOption[]",
+      "required": true,
+      "platforms": ["ios", "android"],
+      "description": "The options of the list, in order: each has a value and a label. They open in a bottom Sheet, as rows of a grouped List, with the picked one marked. Native only; the web builds them from SelectItem."
+    },
+    "sheetTitle": {
+      "type": "string",
+      "required": true,
+      "platforms": ["ios", "android"],
+      "description": "The name of the Sheet that holds the options. Shown as its title and read by assistive technology. Native only."
+    },
+    "sheetSize": {
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "sm",
+      "platforms": ["ios", "android"],
+      "description": "How tall the Sheet may grow: sm for a short choice, lg for a long list, which then scrolls inside it. Native only."
     }
+
   },
   "slots": {
     "trigger": {
@@ -175,7 +199,9 @@
         "box-shadow": "shadow-low"
       },
       "icon": {
-        "color": "color-icon-secondary"
+        "color": "color-icon-secondary",
+        "width": { "expr": "size-icon-md" },
+        "height": { "expr": "size-icon-md" }
       },
       "content": {
         "background-color": "color-background-raised",
@@ -199,7 +225,9 @@
         "color": "color-text-primary"
       },
       "indicator": {
-        "color": "color-icon-primary"
+        "color": "color-icon-primary",
+        "width": { "expr": "size-icon-md" },
+        "height": { "expr": "size-icon-md" }
       },
       "groupLabel": {
         "height": "size-element-sm",
@@ -286,6 +314,49 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "trigger",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        { "kind": "slot", "slot": "leadingIcon", "when": "leadingIcon" },
+        { "part": "value", "kind": "text", "slot": "valueText" },
+        { "kind": "spacer" },
+        { "part": "icon", "kind": "icon", "glyph": "chevron-down" }
+      ]
+    },
+    "item": {
+      "kind": "box",
+      "axis": "overlay",
+      "children": [{ "part": "indicator", "kind": "icon", "glyph": "check" }]
+    }
+  },
+  "native": {
+    "status": { "ios": "stable", "android": "stable" },
+    "requires": ["sheet", "list"],
+    "deferred": {
+      "props": ["position", "side", "align", "name", "required", "dir", "defaultValue"],
+      "keyboard": ["ArrowDown, ArrowUp", "Home, End", "A to Z"],
+      "parts": ["content", "item", "optionGroup", "groupLabel", "separator", "scrollButton"],
+      "states": ["highlighted"],
+      "bindings": ["ring-offset-color"]
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfSelect(options: roles, sheetTitle: \"Role\", value: role, onValueChange: { role = $0 }, placeholder: \"Choose a role\")",
+        "kotlin": "WerewolfSelect(options = roles, sheetTitle = \"Role\", value = role, onValueChange = { role = it }, placeholder = \"Choose a role\")"
+      },
+      {
+        "title": "Long list",
+        "description": "A list taller than a third of the screen scrolls inside the Sheet. Ask for lg when it is long.",
+        "swift": "WerewolfSelect(options: countries, sheetTitle: \"Country\", value: country, onValueChange: { country = $0 }, sheetSize: .lg)",
+        "kotlin": "WerewolfSelect(options = countries, sheetTitle = \"Country\", value = country, onValueChange = { country = it }, sheetSize = WerewolfSelectSheetSize.Lg)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

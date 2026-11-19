@@ -5,7 +5,7 @@ import { withoutPressStates } from '../mapping/press.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
-import { itemsOf, selectOf, splitItems, splitSelect } from '../mapping/select.mjs';
+import { itemsOf, pickerOf, selectOf, splitItems, splitPicker, splitSelect } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
 
 const TYPES = {
@@ -66,6 +66,7 @@ const ANY_TOKEN = new Proxy({}, {
 
 export function emitKotlin(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
+  if (pickerOf(ir)) return emitPicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
   if (itemsOf(ir)) return emitItems(ir, version);
@@ -91,6 +92,119 @@ export function emitKotlin(ir, { version } = {}) {
     }),
     warnings: [...warnings].sort(),
   };
+}
+
+function emitPicker(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const { trigger, mark } = splitPicker(source);
+  const triggerModel = buildModel(trigger, warnings);
+  const markModel = buildModel(mark, warnings);
+  for (const model of [triggerModel, markModel]) {
+    for (const entry of model.groups) typeImport(TYPES[entry.property], use);
+  }
+  const lines = [
+    ...enumLines(triggerModel),
+    '',
+    ...pickerLines(triggerModel, source, use),
+    '',
+    ...functionLines(triggerModel, use, warnings),
+    '',
+    ...functionLines(markModel, use, warnings),
+  ];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${publicType(source.name)}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function pickerLines(triggerModel, source, use) {
+  for (const name of [
+    'androidx.compose.runtime.Composable', 'androidx.compose.runtime.getValue', 'androidx.compose.runtime.mutableStateOf', 'androidx.compose.runtime.remember',
+    'androidx.compose.runtime.setValue', 'androidx.compose.ui.Modifier', 'dev.werewolfui.runtime.WerewolfText',
+  ]) use(name);
+  const type = publicType(source.name);
+  const sizes = source.props.sheetSize.values.map(String);
+  const sizeType = `${type}SheetSize`;
+  const sizeDefault = kotlinEnumCase(String(source.props.sheetSize.default ?? sizes[0]));
+  const sizeDefaultMain = kotlinEnumCase(String(source.props.size.default ?? source.props.size.values[0]));
+  return [
+    `data class ${type}Option(`,
+    `${indent(1)}val value: String,`,
+    `${indent(1)}val label: String,`,
+    ')',
+    '',
+    `enum class ${sizeType} {`,
+    ...sizes.map((value) => `${indent(1)}${kotlinEnumCase(value)},`),
+    '}',
+    '',
+    '@Composable',
+    `fun ${type}(`,
+    `${indent(1)}options: List<${type}Option>,`,
+    `${indent(1)}sheetTitle: String,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}value: String = "",`,
+    `${indent(1)}onValueChange: (String) -> Unit = {},`,
+    `${indent(1)}enabled: Boolean = true,`,
+    `${indent(1)}placeholder: String = "",`,
+    `${indent(1)}leadingIcon: (@Composable () -> Unit)? = null,`,
+    `${indent(1)}invalid: Boolean = false,`,
+    `${indent(1)}size: ${type}Size = ${type}Size.${sizeDefaultMain},`,
+    `${indent(1)}sheetSize: ${sizeType} = ${sizeType}.${sizeDefault},`,
+    `${indent(1)}open: Boolean? = null,`,
+    `${indent(1)}defaultOpen: Boolean = false,`,
+    `${indent(1)}onOpenChange: ((Boolean) -> Unit)? = null,`,
+    ') {',
+    `${indent(1)}var storedOpen by remember { mutableStateOf(defaultOpen) }`,
+    `${indent(1)}val isOpen = (open ?: storedOpen) && enabled`,
+    `${indent(1)}fun setOpen(next: Boolean) {`,
+    `${indent(2)}if (!enabled && next) return`,
+    `${indent(2)}storedOpen = next`,
+    `${indent(2)}onOpenChange?.invoke(next)`,
+    `${indent(1)}}`,
+    `${indent(1)}val picked = options.firstOrNull { it.value == value }`,
+    `${indent(1)}${triggerModel.typeName}(`,
+    `${indent(2)}valueText = picked?.label ?: placeholder,`,
+    `${indent(2)}onClick = { setOpen(true) },`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(2)}enabled = enabled,`,
+    `${indent(2)}invalid = invalid,`,
+    `${indent(2)}placeholder = picked == null,`,
+    `${indent(2)}size = size,`,
+    `${indent(2)}leadingIcon = leadingIcon,`,
+    `${indent(1)})`,
+    `${indent(1)}WerewolfSheet(`,
+    `${indent(2)}open = isOpen,`,
+    `${indent(2)}onOpenChange = { setOpen(it) },`,
+    `${indent(2)}title = sheetTitle,`,
+    `${indent(2)}size = when (sheetSize) {`,
+    ...sizes.map((value) => `${indent(3)}${sizeType}.${kotlinEnumCase(value)} -> WerewolfSheetSize.${kotlinEnumCase(value)}`),
+    `${indent(2)}},`,
+    `${indent(1)}) {`,
+    `${indent(2)}WerewolfList(label = sheetTitle, variant = WerewolfListVariant.Grouped) {`,
+    `${indent(3)}options.forEach { option ->`,
+    `${indent(4)}WerewolfListItem(`,
+    `${indent(5)}title = { WerewolfText(option.label) },`,
+    `${indent(5)}onClick = {`,
+    `${indent(6)}onValueChange(option.value)`,
+    `${indent(6)}setOpen(false)`,
+    `${indent(5)}},`,
+    `${indent(5)}selected = option.value == value,`,
+    `${indent(5)}trailing = if (option.value == value) ({ ${type}Indicator() }) else null,`,
+    `${indent(4)})`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    '}',
+  ];
 }
 
 function emitBar(source, version) {
@@ -678,7 +792,7 @@ function buildModel(ir, warnings) {
     progress: ir.behavior?.progress ?? null,
     present: presentOf(ir),
     step: stepOf(ir),
-    enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : null,
+    enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : ir.pickerBase ? publicType(ir.pickerBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     extraBooleans: prepared.added,
     iconOnlyInit: !toggle && ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
@@ -902,7 +1016,7 @@ function hasHandleLabel(model) {
 }
 
 function composable(model, params, body) {
-  const lines = ['@Composable', `${model.ir.stepRole === 'button' ? 'private fun' : 'fun'} ${model.typeName}(`];
+  const lines = ['@Composable', `${model.ir.stepRole === 'button' || model.ir.pickerRole ? 'private fun' : 'fun'} ${model.typeName}(`];
   for (const param of params) lines.push(`${indent(1)}${param}`);
   lines.push(') {');
   for (const line of body) lines.push(`${indent(1)}${line}`);
@@ -979,7 +1093,7 @@ function functionBody(model, use, warnings) {
     hover: model.tracked.has('hover'),
     focus: model.tracked.has('focus-visible'),
   };
-  const rootPart = model.ir.stepRole === 'button' ? nodePart(model, model.ir.structure?.root) : model.ir.itemsRole === 'item' ? 'listItem' : 'root';
+  const rootPart = model.ir.stepRole === 'button' || model.ir.pickerRole ? nodePart(model, model.ir.structure?.root) : model.ir.itemsRole === 'item' ? 'listItem' : 'root';
   const hasMotion = has(model, rootPart, 'transition-duration') && has(model, rootPart, 'transition-timing-function');
   const hasScale = model.groups.some((group) => group.property === 'scale' && model.emitted.has(group.part));
   if (hasMotion || hasScale || model.busy) {
@@ -2255,6 +2369,8 @@ function textLines(node, model, use, animated, provided) {
   }
   lines.push(`${indent(1)}style = TextStyle(`);
   if (node.percent || stepDisplay) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
+  // The picker's value text takes its type from the trigger it sits in, as the text of a field takes it from the field.
+  const fontPart = model.ir.pickerRole === 'trigger' && !has(model, part, 'font-size') ? 'trigger' : part;
   const ownColor = has(model, part, 'color');
   if (ownColor && !(provided && provided.part === part)) {
     const color = animated.get(`${part}\u0000color`) ?? value(part, 'color');
@@ -2263,13 +2379,13 @@ function textLines(node, model, use, animated, provided) {
     use('dev.werewolfui.runtime.LocalWerewolfContentColor');
     lines.push(`${indent(2)}color = LocalWerewolfContentColor.current,`);
   }
-  if (has(model, part, 'font-family') || has(model, part, 'font-size') || has(model, part, 'font-weight')) {
+  if (has(model, fontPart, 'font-family') || has(model, fontPart, 'font-size') || has(model, fontPart, 'font-weight')) {
     use('dev.werewolfui.runtime.LocalWerewolfFonts');
     use('dev.werewolfui.runtime.WerewolfFontRole');
   }
-  if (has(model, part, 'font-family')) {
-    const family = value(part, 'font-family');
-    const token = codesFor(model, part, 'font-family').find((code) => code.startsWith('t.')) ?? 't.fontFamilySans';
+  if (has(model, fontPart, 'font-family')) {
+    const family = value(fontPart, 'font-family');
+    const token = codesFor(model, fontPart, 'font-family').find((code) => code.startsWith('t.')) ?? 't.fontFamilySans';
     const role = token === 't.fontFamilyMono' ? 'Mono' : 'Sans';
     const other = role === 'Sans' ? 'Mono' : 'Sans';
     lines.push(`${indent(2)}fontFamily = LocalWerewolfFonts.current.resolve(`);
@@ -2279,10 +2395,10 @@ function textLines(node, model, use, animated, provided) {
     lines.push(`${indent(3)}},`);
     lines.push(`${indent(2)}),`);
   }
-  if (has(model, part, 'font-size')) lines.push(`${indent(2)}fontSize = ${value(part, 'font-size')},`);
-  if (has(model, part, 'font-weight')) {
+  if (has(model, fontPart, 'font-size')) lines.push(`${indent(2)}fontSize = ${value(fontPart, 'font-size')},`);
+  if (has(model, fontPart, 'font-weight')) {
     use('dev.werewolfui.runtime.werewolfFontWeight');
-    lines.push(`${indent(2)}fontWeight = werewolfFontWeight(${value(part, 'font-weight')}),`);
+    lines.push(`${indent(2)}fontWeight = werewolfFontWeight(${value(fontPart, 'font-weight')}),`);
   }
   if (has(model, part, 'line-height')) lines.push(`${indent(2)}lineHeight = ${value(part, 'line-height')},`);
   if (node.underline) {

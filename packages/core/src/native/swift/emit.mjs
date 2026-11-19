@@ -3,7 +3,7 @@ import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
-import { itemsOf, selectOf, splitItems, splitSelect } from '../mapping/select.mjs';
+import { itemsOf, pickerOf, selectOf, splitItems, splitPicker, splitSelect } from '../mapping/select.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
@@ -86,6 +86,7 @@ function unsupported(message) {
 export function emitSwift(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitSwift needs a version string.');
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
+  if (pickerOf(ir)) return emitPicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
   if (itemsOf(ir)) return emitItems(ir, version);
@@ -374,6 +375,116 @@ function emitSelect(source, version) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
   return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
+}
+
+function emitPicker(source, version) {
+  const { trigger, mark } = splitPicker(source);
+  const triggerModel = buildModel(trigger);
+  const markModel = buildModel(mark);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, triggerModel);
+  emitPickerView(writer, triggerModel, source);
+  emitView(writer, triggerModel);
+  emitButtonStyle(writer, triggerModel);
+  emitRendering(writer, triggerModel);
+  emitRendering(writer, markModel);
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.keyboardFocus(')) emitHelpers(writer, text);
+  return { path: `${publicType(source.name)}.swift`, content: writer.toString() };
+}
+
+function emitPickerView(writer, triggerModel, source) {
+  const type = publicType(source.name);
+  const sizes = source.props.sheetSize.values.map(String);
+  const sizeType = `${type}SheetSize`;
+  const sizeDefault = swiftEnumCase(String(source.props.sheetSize.default ?? sizes[0]));
+  writer.block(`public struct ${type}Option: Hashable, Identifiable {`, () => {
+    writer.line('public let value: String');
+    writer.line('public let label: String');
+    writer.blank();
+    writer.block('public init(value: String, label: String) {', () => {
+      writer.line('self.value = value');
+      writer.line('self.label = label');
+    });
+    writer.blank();
+    writer.line('public var id: String { value }');
+  });
+  writer.blank();
+  writer.block(`public enum ${sizeType} {`, () => {
+    for (const value of sizes) writer.line(`case ${swiftEnumCase(value)}`);
+  });
+  writer.blank();
+  writer.block(`public struct ${type}: View {`, () => {
+    writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    writer.line('@State private var storedOpen: Bool');
+    writer.blank();
+    for (const line of [
+      'invalid: Bool', 'leadingIcon: AnyView?', 'onOpenChange: ((Bool) -> Void)?', 'onValueChange: (String) -> Void', 'open: Bool?',
+      `options: [${type}Option]`, 'placeholder: String', `sheetSize: ${sizeType}`, 'sheetTitle: String', `size: ${type}Size`, 'value: String',
+    ]) writer.line(`private let ${line}`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = [
+        `options: [${type}Option]`, 'sheetTitle: String', 'value: String = ""', 'onValueChange: @escaping (String) -> Void = { _ in }',
+        'placeholder: String = ""', 'leadingIcon: AnyView? = nil', 'invalid: Bool = false', `size: ${type}Size = .${swiftEnumCase(String(source.props.size.default ?? source.props.size.values[0]))}`,
+        `sheetSize: ${sizeType} = .${sizeDefault}`, 'open: Bool? = nil', 'defaultOpen: Bool = false', 'onOpenChange: ((Bool) -> Void)? = nil',
+      ];
+      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const name of ['invalid', 'leadingIcon', 'onOpenChange', 'onValueChange', 'open', 'options', 'placeholder', 'sheetSize', 'sheetTitle', 'size', 'value']) writer.line(`self.${name} = ${name}`);
+      writer.line('self._storedOpen = State(initialValue: defaultOpen)');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block(`private var picked: ${type}Option? {`, () => writer.line('options.first { $0.value == value }'));
+    writer.blank();
+    writer.block('private var isOpen: Bool {', () => writer.line('(open ?? storedOpen) && isEnabled'));
+    writer.blank();
+    writer.block('private func setOpen(_ next: Bool) {', () => {
+      writer.line('guard isEnabled || !next else { return }');
+      writer.line('storedOpen = next');
+      writer.line('onOpenChange?(next)');
+    });
+    writer.blank();
+    writer.block('private var openBinding: Binding<Bool> {', () => writer.line('Binding(get: { isOpen }, set: { setOpen($0) })'));
+    writer.blank();
+    writer.block('private var sheetSizeValue: WerewolfSheetSize {', () => {
+      writer.line('switch sheetSize {');
+      for (const value of sizes) writer.line(`case .${swiftEnumCase(value)}: return .${swiftEnumCase(value)}`);
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`${triggerModel.typeName}(valueText: picked?.label ?? placeholder, invalid: invalid, leadingIcon: leadingIcon, placeholder: picked == nil, size: size, action: { setOpen(true) })`);
+      writer.indent(() => {
+        writer.block('.background {', () => {
+          writer.block('WerewolfSheet(isPresented: openBinding, title: sheetTitle, size: sheetSizeValue) {', () => {
+            writer.block('WerewolfList(label: sheetTitle, variant: .grouped) {', () => {
+              writer.block('ForEach(options) { option in', () => {
+                writer.block('WerewolfListItem(', () => {
+                  writer.line('action: {');
+                  writer.indent(() => {
+                    writer.line('onValueChange(option.value)');
+                    writer.line('setOpen(false)');
+                  });
+                  writer.line('},');
+                  writer.line('selected: option.value == value,');
+                  writer.line(`trailing: option.value == value ? AnyView(${type}IndicatorRendering(isPressed: false)) : nil`);
+                }, ') {');
+                writer.indent(() => writer.line('Text(option.label)'));
+                writer.line('}');
+              });
+            });
+          });
+        });
+      });
+    });
+  });
+  writer.blank();
 }
 
 function emitStep(source, version) {
@@ -667,7 +778,7 @@ function buildModel(ir) {
     progress: ir.behavior?.progress ?? null,
     present: presentOf(ir),
     step: stepOf(ir),
-    enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : null,
+    enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : ir.pickerBase ? publicType(ir.pickerBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     icons: hasKind(ir.structure.root, 'icon'),
     extraBooleans: prepared.added,
@@ -1108,7 +1219,7 @@ function emitPresentView(writer, model) {
 function emitView(writer, model) {
   const members = storedMembers(model);
   const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
-  const access = model.ir.stepRole === 'button' ? 'private' : 'public';
+  const access = model.ir.stepRole === 'button' || model.ir.pickerRole ? 'private' : 'public';
   const header = generics.length ? `${access} struct ${model.typeName}<${generics.join(', ')}>: View {` : `${access} struct ${model.typeName}: View {`;
   writer.block(header, () => {
     for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
