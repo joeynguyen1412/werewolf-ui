@@ -782,6 +782,9 @@ private fun DialogGallery() {
                 }
             },
         )
+    }
+}
+
 // werewolf:gallery=bottom-nav
 @Composable
 private fun BottomNavGallery() {
