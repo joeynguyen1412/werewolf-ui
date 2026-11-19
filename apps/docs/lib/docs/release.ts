@@ -4,26 +4,28 @@ import { components } from "@/lib/nav"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 
 /** The version `latest` and `beta` point to on npm. */
-export const CLI_VERSION = "0.1.0-beta.2"
+export const CLI_VERSION = "0.1.0-beta.3"
 
 /** Every registry item packed into CLI_VERSION (`data/manifest.json`), components and support items alike. */
 export const CLI_CATALOG: readonly string[] = [
-  "accordion", "alert", "alert-dialog", "attachment-preview", "avatar", "avatar-stack", "badge", "bottom-nav",
+  "accordion", "alert", "alert-dialog", "attachment-preview", "avatar", "avatar-stack", "badge", "behaviors", "bottom-nav",
   "breadcrumb", "button", "button-group", "calendar", "card", "carousel", "chart", "checkbox", "checklist", "code-block",
   "color-picker", "combobox", "command", "composer", "context-menu", "conversation-list", "counter", "data-trend",
   "date-picker",
   "dialog", "dropdown-menu", "emoji-picker", "empty-state", "field", "file-upload", "group-avatar",
-  "hover-card", "image", "input", "kbd", "label", "link", "logo", "material", "message-actions", "message-bubble",
+  "hover-card", "image", "input", "kbd", "label", "link", "list", "logo", "material", "message-actions", "message-bubble",
   "message-list", "metadata", "navbar", "number-input", "otp-input", "pagination", "popover", "progress",
   "radio-group", "rating", "resizable-panels", "rich-text-editor", "scroll-area", "select", "separator", "sheet",
   "sidebar", "skeleton", "slider", "sortable-list", "spinner", "stepper", "switch", "table", "tabs", "textarea",
   "time-picker", "timeline", "toast", "toggle", "toggle-group", "token", "tokenizer", "tokens", "tooltip", "utils",
 ]
 
-export type Release = { version: string; date: string }
+/** `date` is left out until the version is on npm; the publish record adds it. */
+export type Release = { version: string; date?: string }
 
-/** Published versions, newest first. Dates are the npm publish dates (UTC). */
+/** Versions, newest first. Dates are the npm publish dates (UTC); only the newest may be undated. */
 export const RELEASES: readonly Release[] = [
+  { version: "0.1.0-beta.3" },
   { version: "0.1.0-beta.2", date: "2026-11-13" },
   { version: "0.1.0-beta.1", date: "2026-11-04" },
   { version: "0.1.0-beta.0", date: "2026-11-03" },

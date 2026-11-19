@@ -289,6 +289,82 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.1.0-beta.3
+
+`werewolf-ui@0.1.0-beta.3` is prepared on branch `chore/release-0-1-0-beta-3`
+and is not published. Publication is Joey's: run **Publish** on `main` after
+the merge and approve the stage with two-factor authentication. The publish
+date is not known at merge, so the beta.3 entry in `RELEASES` has no date; the
+publish record adds it, as for beta.2. Dist tag `beta`.
+
+The version is bumped from `0.1.0-beta.2` to `0.1.0-beta.3` in the same places
+as beta.2: the package, the lockfile, the `version` fallback in `run.mjs`, the
+packed README tarball name, the release, catalog and native emit tests, and the
+version header of the native consumer fixtures (regenerated with
+`scripts/native-gate.mjs`). The stale-data check in `package-data` now asks for
+`0.1.0-beta.4`. The private workspace packages keep `0.0.0`. The docs move in
+the same PR: `CLI_VERSION`, `CLI_CATALOG`, `RELEASES`, the changelog note and
+Site updates rows in English and Vietnamese, `README.md`, `docs/cli.md`,
+`docs/mcp.md` and the CLI README.
+
+Changelog against `0.1.0-beta.2` (`git log 9c880af..` on `main`, PR 383 to
+PR 441):
+
+- Native wave N1: 33 generated SwiftUI and Compose components, 20 more than
+  beta.2 (all native status stable): AlertDialog, Avatar, BottomNav,
+  ButtonGroup, Checkbox, Counter, Dialog, Field, Link, List with ListItem,
+  Metadata, Progress, RadioGroup, Select, Sheet, Tabs, Textarea, Toast, Toggle
+  and ToggleGroup (PR 383 to PR 441). Install with `npx werewolf-ui init
+  --platform ios|android` and `npx werewolf-ui add <component> --platform
+  ios|android`; a native component's own dependencies install with it.
+- `add --platform` installs remote registry items that ship files for the
+  platform, with the Android package rewritten (PR 414). An item without files
+  for it returns `WW_NATIVE_UNSUPPORTED`. The MCP tools take the platform
+  filter for remote items.
+- Native runtime: the layer and `present` behavior behind Sheet, Dialog,
+  AlertDialog and Toast (PR 418), list, meter and toaster helpers.
+- Deferred on native: Android glass on BottomNav (solid fill for now, PR 422),
+  side Sheets (bottom edge only), and the lists in each spec's `native.deferred`
+  block (for example Dialog `size`, Toast `position`, Select popover options,
+  Tabs `pending`, Checkbox `indeterminate`).
+- MCP: `search` matches any word and ranks components first (PR 434).
+- Lint: `WW_TRANSITION` and `WW_Z_INDEX` (PR 397).
+- Tokens: `color-overlay-scrim-sheet`, `color-overlay-highlight-on-raised`,
+  `color-overlay-shade-on-raised`, `shadow-inset`, `duration-spring` and
+  `ease-spring`. Under the `pill` preset `radius-element` is 24px, not 9999px
+  (PR 439): the one visible change for a project on that preset.
+- Catalog: List (PR 415) and the shared `behaviors` item (PR 389), so 82 items
+  and 78 components. Web changes: bottom Sheet follows the iOS system sheet
+  (PR 430, PR 432), tactile Slider, Switch and Tabs (PR 407), quieter Label
+  (PR 424), raised bevel paused (PR 411).
+- Screen recipe schema: `mobile` shell and `platforms` (PR 440).
+- Breaking: no command, option or exit code changes. The `pill` radius and
+  Label color changes alter the look of existing apps after `init` or `theme`.
+- Site only, not in the tarball: header, search and homepage work, the
+  References page (PR 391, PR 393) and the Next.js security upgrade (PR 431).
+
+Local results on 2026-11-19 are in the pull request body. The native compile
+gate needs Xcode and an Android SDK, so it ran only where the Publish workflow
+runs it (macOS and Ubuntu).
+
+1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
+   `0.1.0-beta.3` and `dry_run` checked. Wait for green, the `native` job
+   included.
+2. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.3.tgz --tag beta`.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
+   `0.1.0-beta.3`. Run the clean public install check: a fresh app, then
+   `npx werewolf-ui@0.1.0-beta.3 --version`, init, add and the MCP tools.
+   Moving `latest` is Joey's call afterwards:
+   `npm dist-tag add werewolf-ui@0.1.0-beta.3 latest`.
+5. Record the publish here (time, commit, runs, integrity, tags), add the npm
+   publish date (UTC) to the beta.3 entry in `RELEASES`, and mark the DECISIONS
+   entry published.
+
 ## Release 0.1.0-beta.2
 
 `werewolf-ui@0.1.0-beta.2` is published on 2026-11-13 at 09:18:18 UTC from
