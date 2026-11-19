@@ -320,6 +320,17 @@
               "properties": {
                 "role": { "type": "string", "minLength": 1 }
               }
+            },
+            "value": {
+              "description": "A word that a screen reader reads after the element, chosen by an enum prop so a status is never only a color. `words` maps enum values to words; the string prop `override` replaces the word when it is not empty.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["prop", "words"],
+              "properties": {
+                "prop": { "$ref": "#/$defs/propName" },
+                "override": { "$ref": "#/$defs/propName" },
+                "words": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } }
+              }
             }
           }
         },
@@ -405,21 +416,23 @@
         "justify": { "enum": ["start", "center", "end", "between"] },
         "slot": { "$ref": "#/$defs/propName" },
         "shape": { "enum": ["rect", "circle"] },
-        "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end", "chevron-down"] },
+        "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end", "chevron-down", "arrow-up", "arrow-down"] },
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },
         "percent": { "type": "boolean" },
         "glass": { "description": "The box is a glass surface: the token fill over the platform blur, the solid surface under Reduce Transparency. thin is material-thin.", "enum": ["thin"] },
         "reportInset": { "description": "The box reports its height and the margin below it to the layer host as the bottom inset.", "type": "boolean" },
         "when": {
-          "description": "A prop name (truthy) or prop=value.",
+          "description": "A prop name (truthy), !prop (absent or false) or prop=value.",
           "type": "string",
-          "pattern": "^[a-z][a-zA-Z0-9]*(=[A-Za-z0-9_-]+)?$"
+          "pattern": "^(!?[a-z][a-zA-Z0-9]*|[a-z][a-zA-Z0-9]*=[A-Za-z0-9_-]+)$"
         },
         "accessibilityHidden": { "type": "boolean" },
         "fillWidth": { "description": "A box with a fill takes the whole width its container offers, like a pill whose children are all conditional.", "type": "boolean" },
         "initialFocus": { "description": "The node takes accessibility and keyboard focus when the component appears, for example Cancel in an AlertDialog.", "type": "boolean" },
         "underline": { "type": "boolean" },
+        "tabular": { "description": "On a text: digits take equal widths, so a number does not shift as it changes.", "type": "boolean" },
+        "speak": { "description": "On a box: the string props that assistive technology reads as one label, in order, in place of the box's children.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/propName" } },
         "multiline": { "type": "boolean" },
         "press": { "description": "On a box: the function prop that the box calls when it is pressed. The box is drawn as a plain button that wraps its children; label names the string prop that is the button's accessibility label.", "$ref": "#/$defs/propName" },
         "label": { "description": "With press: the string prop that names the pressed box for assistive technology.", "$ref": "#/$defs/propName" },
@@ -428,6 +441,8 @@
       "allOf": [
         { "if": { "properties": { "kind": { "const": "slot" } }, "required": ["kind"] }, "then": { "properties": { "slot": true }, "required": ["slot"] } },
         { "if": { "properties": { "press": true }, "required": ["press"] }, "then": { "properties": { "kind": { "const": "box" }, "label": true }, "required": ["label"] } },
+        { "if": { "properties": { "tabular": true }, "required": ["tabular"] }, "then": { "properties": { "kind": { "const": "text" } } } },
+        { "if": { "properties": { "speak": true }, "required": ["speak"] }, "then": { "properties": { "kind": { "const": "box" } } } },
         { "if": { "properties": { "kind": { "const": "shape" } }, "required": ["kind"] }, "then": { "properties": { "shape": true }, "required": ["shape"] } },
         { "if": { "properties": { "kind": { "const": "icon" } }, "required": ["kind"] }, "then": { "properties": { "glyph": true }, "required": ["glyph"] } },
         { "if": { "properties": { "kind": { "const": "meter" } }, "required": ["kind"] }, "then": { "properties": { "form": true, "indicator": true }, "required": ["form", "indicator"] } }

@@ -10,7 +10,10 @@
     "change": "Độ lớn đã định dạng, chẳng hạn 12.5%, 2.4 pts hoặc 240. Icon hướng và chữ truy cập diễn tả hướng của nó.",
     "comparison": "Khoảng so sánh tùy chọn, chẳng hạn so với tháng trước.",
     "size": "Cỡ của giá trị hiện tại: heading 3, heading 2 hoặc heading 1. Khối tĩnh này không dùng chiều cao control.",
-    "trendLabels": "Chữ hướng cho trình đọc: up, down và flat. Mặc định: Increased by, Decreased by và No change. Ghi đè từng mục cho locale của bạn."
+    "trendLabels": "Chữ hướng cho trình đọc: up, down và flat. Mặc định: Increased by, Decreased by và No change. Ghi đè từng mục cho locale của bạn.",
+    "upLabel": "Chỉ dành cho bản gốc: chữ đọc trước mức thay đổi khi xu hướng tăng. Dịch ở đây; web dùng trendLabels.",
+    "downLabel": "Chỉ dành cho bản gốc: chữ đọc trước mức thay đổi khi xu hướng giảm. Dịch ở đây; web dùng trendLabels.",
+    "flatLabel": "Chỉ dành cho bản gốc: chữ đọc trước mức thay đổi khi xu hướng không đổi. Dịch ở đây; web dùng trendLabels."
   },
   "slots": {},
   "anatomy": {

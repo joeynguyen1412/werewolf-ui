@@ -95,6 +95,16 @@ These four checks are not part of the automated gate. Walk the pilot gallery on 
 - The keyboard focus ring inside the row edge in `grouped` and outside in `cards`.
 - A bottom Sheet whose body is a `grouped` List of the same actions as a row's swipe actions (the screen path that makes swipe never the only way).
 
+#### Timeline and TimelineItem
+
+The compile gate cannot see how the connector stretches, so walk the Timeline section of both galleries by hand before the release that ships `Timeline`:
+
+- All three sizes in both modes: the line runs from under one marker to the next with a small gap, stops at the event that says `last: true`, and a dot, an icon and an avatar sit centered in the same marker box.
+- The largest Dynamic Type size and Android font scale 2.0 with a long title and a long description: the event grows, the line still reaches the next marker, and the title row never shrinks below the marker.
+- Right to left: the rail moves to the right edge and the text keeps reading order.
+- VoiceOver and TalkBack: each event is one stop, read as title, time, description, then the status word (done, needs attention, failed, in progress), and the rail is not read. `statusLabel` replaces the word.
+- A Timeline inside a `ScrollView` or `verticalScroll`: it does not scroll by itself.
+
 Commands have deadlines and bounded output. On exit or failure, the gate stops
 its server processes with bounded termination and removes only its own
 temporary root. Termination failures remain errors with retained diagnostics;
