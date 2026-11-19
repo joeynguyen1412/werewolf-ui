@@ -406,6 +406,8 @@
         "fillWidth": { "description": "A box with a fill takes the whole width its container offers, like a pill whose children are all conditional.", "type": "boolean" },
         "initialFocus": { "description": "The node takes accessibility and keyboard focus when the component appears, for example Cancel in an AlertDialog.", "type": "boolean" },
         "underline": { "type": "boolean" },
+        "tabular": { "description": "On a text: digits take equal widths, so a number does not shift as it changes.", "type": "boolean" },
+        "speak": { "description": "On a box: the string props that assistive technology reads as one label, in order, in place of the box's children.", "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/propName" } },
         "multiline": { "type": "boolean" },
         "press": { "description": "On a box: the function prop that the box calls when it is pressed. The box is drawn as a plain button that wraps its children; label names the string prop that is the button's accessibility label.", "$ref": "#/$defs/propName" },
         "label": { "description": "With press: the string prop that names the pressed box for assistive technology.", "$ref": "#/$defs/propName" },
@@ -414,6 +416,8 @@
       "allOf": [
         { "if": { "properties": { "kind": { "const": "slot" } }, "required": ["kind"] }, "then": { "properties": { "slot": true }, "required": ["slot"] } },
         { "if": { "properties": { "press": true }, "required": ["press"] }, "then": { "properties": { "kind": { "const": "box" }, "label": true }, "required": ["label"] } },
+        { "if": { "properties": { "tabular": true }, "required": ["tabular"] }, "then": { "properties": { "kind": { "const": "text" } } } },
+        { "if": { "properties": { "speak": true }, "required": ["speak"] }, "then": { "properties": { "kind": { "const": "box" } } } },
         { "if": { "properties": { "kind": { "const": "shape" } }, "required": ["kind"] }, "then": { "properties": { "shape": true }, "required": ["shape"] } },
         { "if": { "properties": { "kind": { "const": "icon" } }, "required": ["kind"] }, "then": { "properties": { "glyph": true }, "required": ["glyph"] } },
         { "if": { "properties": { "kind": { "const": "meter" } }, "required": ["kind"] }, "then": { "properties": { "form": true, "indicator": true }, "required": ["form", "indicator"] } }

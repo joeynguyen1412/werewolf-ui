@@ -1671,6 +1671,8 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
   if (isRoot) modifiers.push(...rootModifiers(model, part ?? 'root'));
   if (isRoot && model.present) modifiers.unshift('.frame(maxWidth: .infinity, alignment: .leading)');
   if (node.underline) modifiers.push('.underline()');
+  if (node.tabular) modifiers.push('.monospacedDigit()');
+  if (node.speak) modifiers.push('.accessibilityElement(children: .ignore)', `.accessibilityLabel([${node.speak.join(', ')}].joined(separator: " "))`);
   if (node.accessibilityHidden) modifiers.push('.accessibilityHidden(true)');
   if (node.initialFocus) modifiers.push('.accessibilityFocused($initialFocus)', '.onAppear { DispatchQueue.main.async { initialFocus = true } }');
   switch (node.kind) {
