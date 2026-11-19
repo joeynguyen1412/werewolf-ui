@@ -2700,6 +2700,20 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Joey's answers (2026-11-19): haptics yes, for chart scrubbing only, on by default, throttled, with a `haptics` prop; any other component asks in its own addendum. Release keeps the readout pinned; a second tap or an outside tap closes it (one constant to change). The time axis mirrors in right to left, and ships only after a real reader of a right-to-left language confirms it; until then it is documented as unverified. Funnel next, then uptime; cohort and activity stay web and tablet. The native data table comes right after v1 as a Sheet and List screen with its own short addendum, not a Chart prop. The engineer writes the spike as the first runtime commit, before any form but line; simulator and emulator cover iOS 16 and 17 and Android API 24, and Joey runs VoiceOver, TalkBack and the eight-series draw time on a phone. Results go to Joey before work continues.
 - Tests: committed geometry vectors generated from the web functions, a drift test on the web side, native parity run by the **Native** workflow, constant equivalence tests, and a manual device gate.
 
+## 2026-11-19: native web-only decisions for nine components (Joey confirmed)
+
+- Joey confirmed that nine components remain web-only for now, with no `native` block added to their `components/<name>.spec.json` files and no native generator or runtime code added:
+  - **Command (`command`)**: desktop keyboard command palette (`combobox` role, keyboard shortcuts, `loop`). On phones, the equivalent is a searchable `List` inside a bottom `Sheet` (covered by the Combobox addendum).
+  - **FileUpload (`file-upload`)**: dropzone around a hidden HTML file input with drag-and-drop. On mobile, apps invoke platform pickers (`PhotosPicker`, `fileImporter`, `ActivityResultContracts`) from a regular `Button`, while file tiles with progress belong to `AttachmentPreview`.
+  - **HoverCard (`hover-card`)**: preview card opened on pointer hover with open and close delays. Touch screens have no hover; the touch equivalent is a `Popover` or a `Sheet` opened by a press.
+  - **ScrollArea (`scroll-area`)**: custom styled scrollbar over a scroll region (`scrollbar-color` is already `native: skip` in `components/binding-properties.json`). Native apps use platform scroll views (`ScrollView`, `Modifier.verticalScroll` / `horizontalScroll`).
+  - **ResizablePanels (`resizable-panels`)**: draggable split panes for desktop layouts. Web only for now; iPad split views, if needed later, would use `NavigationSplitView` in their own addendum.
+  - **Sidebar (`sidebar`)**: collapsible desktop app sidebar. Native phone navigation uses `BottomNav` (shipped); an iPad `NavigationSplitView` sidebar would be its own addendum if needed later.
+  - **Navbar (`navbar`)**: top site navigation bar with links and a submenu. Native apps use the platform navigation bar owned by the app's navigation stack (DESIGN.md 9.10).
+  - **RichTextEditor (`rich-text-editor`)**: rich text editor built on a web editor engine (`@tiptap/*`). Native would require its own editor engine and a third-party dependency, conflicting with the native dependency policy.
+  - **Logo (`logo`)**: 80 brand marks and 68 country flags stored as inline data files (the only registry files permitted to hold hex colors). Brand artwork is not a UI primitive; native apps bundle only the brand assets they use.
+- Scope: only `docs/DECISIONS.md` changes here. Any of these components can be reopened later in its own addendum if Joey wants native support.
+
 ## 2026-11-19: native Timeline for SwiftUI and Compose, wave N2 (pending review)
 
 - Timeline is generated for iOS and Android with `WerewolfTimeline` (the container) and `WerewolfTimelineItem` (one event), vertical only. It follows the List decisions where they apply: the container is a plain stack that never scrolls (the screen scrolls), heights are minimums so the largest text grows, and the rail mirrors in right to left because it uses leading and start edges only.
