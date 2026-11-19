@@ -56,7 +56,6 @@ public struct WerewolfTimeline<EventsContent: View>: View {
 private struct WerewolfTimelineRendering<EventsContent: View>: View {
     @Environment(\.werewolfTheme) private var t
 
-    let label: String
     let size: WerewolfTimelineSize
     let isPressed: Bool
     let events: EventsContent
