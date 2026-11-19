@@ -787,6 +787,9 @@ private struct BottomNavGallery: View {
                 WerewolfBottomNavItem(destination: "search", icon: AnyView(Image(systemName: "magnifyingglass")), activeIcon: AnyView(Image(systemName: "magnifyingglass")), label: "Search")
                 WerewolfBottomNavItem(destination: "inbox", icon: AnyView(Image(systemName: "envelope")), activeIcon: AnyView(Image(systemName: "envelope.fill")), label: "Inbox", count: 3)
             }
+        }
+    }
+}
 
 // werewolf:gallery=list
 private struct ListGallery: View {
@@ -818,6 +821,9 @@ private struct ListGallery: View {
                 WerewolfListItem(onSelectedChange: { on in if on { picked.insert("acme") } else { picked.remove("acme") } }, selected: picked.contains("acme")) { Text("Acme Inc") }
                 WerewolfListItem(onSelectedChange: { on in if on { picked.insert("globex") } else { picked.remove("globex") } }, selected: picked.contains("globex")) { Text("Globex") }
             }
+        }
+    }
+}
 
 // werewolf:gallery=select
 private struct SelectGallery: View {
@@ -873,6 +879,9 @@ private struct SheetGallery: View {
             WerewolfSheet(isPresented: binding(WerewolfSheetSize.full), title: "Details", size: WerewolfSheetSize.full, swipeToDismiss: false, footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Close") })) {
                 Text("The whole screen")
             }
+        }
+    }
+}
 
 // werewolf:gallery=toast
 private struct ToastGallery: View {

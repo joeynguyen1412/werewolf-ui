@@ -797,6 +797,8 @@ private fun BottomNavGallery() {
             WerewolfBottomNavItem(destination = "search", icon = { WerewolfText("S") }, activeIcon = { WerewolfText("S") }, label = "Search")
             WerewolfBottomNavItem(destination = "inbox", icon = { WerewolfText("I") }, activeIcon = { WerewolfText("I") }, label = "Inbox", count = 3)
         }
+    }
+}
 
 // werewolf:gallery=list
 @Composable
@@ -832,6 +834,8 @@ private fun ListGallery() {
                 )
             }
         }
+    }
+}
 
 // werewolf:gallery=select
 @Composable
@@ -898,6 +902,8 @@ private fun SheetGallery() {
             swipeToDismiss = false,
             footer = { WerewolfButton(onClick = { opened = null }) { WerewolfText("Close") } },
         ) { WerewolfText("The whole screen") }
+    }
+}
 
 // werewolf:gallery=toast
 @Composable
