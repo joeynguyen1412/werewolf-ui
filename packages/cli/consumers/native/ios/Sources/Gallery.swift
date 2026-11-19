@@ -867,16 +867,16 @@ private struct SheetGallery: View {
                 WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { opened = WerewolfSheetSize.lg }) { Text("Large") }
                 WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { opened = WerewolfSheetSize.full }) { Text("Full") }
             }
-            WerewolfSheet(isPresented: binding(WerewolfSheetSize.sm), title: "Sort projects", size: WerewolfSheetSize.sm, description: AnyView(Text("Choose how the list is ordered.")), footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Done") })) {
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.sm), title: "Sort projects", description: AnyView(Text("Choose how the list is ordered.")), footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Done") }), size: WerewolfSheetSize.sm) {
                 Text("Recently edited")
             }
-            WerewolfSheet(isPresented: binding(WerewolfSheetSize.md), title: "Edit project", size: WerewolfSheetSize.md, description: AnyView(Text("Changes are visible to everyone on your team.")), footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Save") })) {
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.md), title: "Edit project", description: AnyView(Text("Changes are visible to everyone on your team.")), footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Save") }), size: WerewolfSheetSize.md) {
                 WerewolfInput(value: "Werewolf", onValueChange: { _ in })
             }
             WerewolfSheet(isPresented: binding(WerewolfSheetSize.lg), title: "Filters", size: WerewolfSheetSize.lg) {
                 Text("Status, owner and date")
             }
-            WerewolfSheet(isPresented: binding(WerewolfSheetSize.full), title: "Details", size: WerewolfSheetSize.full, swipeToDismiss: false, footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Close") })) {
+            WerewolfSheet(isPresented: binding(WerewolfSheetSize.full), title: "Details", footer: AnyView(WerewolfButton(action: { opened = nil }) { Text("Close") }), size: WerewolfSheetSize.full, swipeToDismiss: false) {
                 Text("The whole screen")
             }
         }
@@ -898,10 +898,10 @@ private struct ToastGallery: View {
         VStack(alignment: .leading, spacing: theme.spacingSm) {
             GalleryHeading("Toast")
             ForEach(variants, id: \.self) { variant in
-                WerewolfToast(title: AnyView(Text("Changes saved")), variant: variant, onDismiss: {})
+                WerewolfToast(onDismiss: {}, title: AnyView(Text("Changes saved")), variant: variant)
             }
-            WerewolfToast(title: AnyView(Text("Project archived")), description: AnyView(Text("It moved to History.")), action: AnyView(Text("Undo")), onDismiss: {})
-            WerewolfToast(title: AnyView(Text("Link copied")), dismissible: false)
+            WerewolfToast(action: AnyView(Text("Undo")), description: AnyView(Text("It moved to History.")), onDismiss: {}, title: AnyView(Text("Project archived")))
+            WerewolfToast(dismissible: false, title: AnyView(Text("Link copied")))
         }
     }
 }

@@ -71,7 +71,7 @@ test('compose: the same rules on the callback, with a remembered value when unco
   const code = kotlin.content;
   assert.match(code, /fun WerewolfCounter\(\n\s+value: Float,\n\s+onValueChange: \(Float\) -> Unit,/);
   assert.match(code, /max: Float\? = null,/);
-  assert.match(code, /defaultValue: Float = 0f,\n\s+onValueChange: \(Float\) -> Unit = \{\},/);
+  assert.match(code, /defaultValue: Float = 0f,\n\s+modifier: Modifier = Modifier,\n\s+onValueChange: \(Float\) -> Unit = \{\},/);
   assert.match(code, /var value by remember \{ mutableStateOf\(defaultValue\.coerceIn\(min, max \?: Float\.POSITIVE_INFINITY\)\) \}/);
   assert.match(code, /val next = moved\.coerceIn\(min, max \?: Float\.POSITIVE_INFINITY\)/);
   assert.match(code, /private fun WerewolfCounterDecrement\(/);

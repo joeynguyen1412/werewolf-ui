@@ -66,6 +66,9 @@ import dev.werewolfui.WerewolfProgressVariant
 import dev.werewolfui.WerewolfRadioGroup
 import dev.werewolfui.WerewolfRadioGroupItem
 import dev.werewolfui.WerewolfRadioGroupOrientation
+import dev.werewolfui.WerewolfSelect
+import dev.werewolfui.WerewolfSelectOption
+import dev.werewolfui.WerewolfSelectSize
 import dev.werewolfui.WerewolfSeparator
 import dev.werewolfui.WerewolfSeparatorOrientation
 import dev.werewolfui.WerewolfSheet
@@ -692,7 +695,7 @@ private fun FieldGallery() {
             WerewolfInput(value = email, onValueChange = { email = it }, placeholder = "you@example.com")
         }
         WerewolfField(label = { WerewolfLabel { WerewolfText("Email") } }, error = { WerewolfText("Enter a valid email.") }) {
-            WerewolfInput(value = email, onValueChange = { email = it }, invalid = true)
+            WerewolfInput(value = email, onValueChange = { email = it }, placeholder = "you@example.com", invalid = true)
         }
     }
 }

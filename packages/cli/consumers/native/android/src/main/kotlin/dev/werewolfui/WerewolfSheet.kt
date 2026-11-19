@@ -137,7 +137,7 @@ fun WerewolfSheet(
                     .background(contentBackgroundColor, contentShape)
                     .drawBehind {
                         val edge = contentBorderTopWidth.toPx()
-                        drawRect(color = contentBorderColor, topLeft = Offset(0f, 0f), size = Size(size.width, edge))
+                        drawRect(color = contentBorderColor, topLeft = Offset(0f, 0f), size = Size(this.size.width, edge))
                     }
                     .padding(contentPadding)
                     .werewolfShadow(contentBoxShadow),
