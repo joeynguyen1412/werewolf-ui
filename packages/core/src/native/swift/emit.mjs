@@ -4,6 +4,7 @@ import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, 
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { itemsOf, pickerOf, selectOf, splitItems, splitPicker, splitSelect } from '../mapping/select.mjs';
+import { stackOf } from '../mapping/stack.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
@@ -91,6 +92,7 @@ export function emitSwift(ir, { version } = {}) {
   if (selectOf(ir)) return emitSelect(ir, version);
   if (itemsOf(ir)) return emitItems(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
+  if (stackOf(ir)) return emitStack(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -508,6 +510,120 @@ function emitStep(source, version) {
   return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
 }
 
+function emitStack(source, version) {
+  const model = buildModel(source);
+  const { stack } = model;
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, model);
+  const slot = pascal(stack.slot);
+  const press = stack.press;
+  const members = model.props
+    .filter(([name, prop]) => prop.type === 'enum' || (prop.type === 'string' && name !== stack.label))
+    .map(([name, prop]) => (prop.type === 'enum'
+      ? { name, type: enumTypeName(model, name), default: `.${swiftEnumCase(String(prop.default ?? prop.values[0]))}` }
+      : { name, type: 'String', default: JSON.stringify(String(prop.default ?? '')) }));
+  const front = [
+    { name: stack.count, type: 'Int', required: true },
+    { name: stack.label, type: 'String', default: '""' },
+    { name: stack.max, type: 'Int', default: String(source.props[stack.max]?.default ?? 0) },
+  ];
+  const all = [...front, ...members].sort((left, right) => (right.required === true) - (left.required === true));
+  writer.block(`public struct ${model.typeName}<${slot}Content: View>: View {`, () => {
+    for (const member of all) writer.line(`private let ${member.name}: ${member.type}`);
+    if (press) writer.line(`private let ${swiftProp(press)}: (() -> Void)?`);
+    writer.line(`private let ${stack.slot}: (Int) -> ${slot}Content`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = all.map(member => (member.required ? `${member.name}: ${member.type}` : `${member.name}: ${member.type} = ${member.default}`));
+      if (press) params.push(`${swiftProp(press)}: (() -> Void)? = nil`);
+      params.push(`@ViewBuilder ${stack.slot}: @escaping (Int) -> ${slot}Content`);
+      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const member of all) writer.line(`self.${member.name} = ${member.name}`);
+      if (press) writer.line(`self.${swiftProp(press)} = ${swiftProp(press)}`);
+      writer.line(`self.${stack.slot} = ${stack.slot}`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      const args = [...all.filter(member => member.name !== stack.label).map(member => `${member.name}: ${member.name}`), `${stack.slot}: ${stack.slot}`].join(', ');
+      const rendering = `${model.typeName}Rendering(${args})`;
+      if (press) {
+        writer.block(`if let ${swiftProp(press)} {`, () => {
+          writer.block(`Button(action: ${swiftProp(press)}) {`, () => writer.line(rendering));
+          writer.line(`.buttonStyle(${model.typeName}ButtonStyle())`);
+          writer.line('.werewolfHitArea()');
+          writer.line(`.applying(${stack.label}.isEmpty ? nil : ${stack.label}) { $0.accessibilityLabel($1) }`);
+        }, '} else {');
+        writer.indent(() => emitStackStatic(writer, stack, rendering));
+        writer.line('}');
+      } else {
+        emitStackStatic(writer, stack, rendering);
+      }
+    });
+  });
+  writer.blank();
+  if (press) {
+    writer.block(`private struct ${model.typeName}ButtonStyle: ButtonStyle {`, () => {
+      writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
+        writer.line('configuration.label.werewolfPressScale(configuration.isPressed)');
+      });
+    });
+    writer.blank();
+  }
+  writer.block(`private struct ${model.typeName}Rendering<${slot}Content: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.blank();
+    for (const member of all.filter(candidate => candidate.name !== stack.label)) writer.line(`let ${member.name}: ${member.type}`);
+    writer.line(`let ${stack.slot}: (Int) -> ${slot}Content`);
+    writer.blank();
+    writer.block('var body: some View {', () => {
+      const root = model.ir.structure.root.part ?? 'root';
+      writer.block(`HStack(alignment: .center, spacing: ${has(model, root, 'gap') ? `${value(root, 'gap')} ?? 0` : '0'}) {`, () => {
+        writer.block('ForEach(0..<shownCount, id: \\.self) { index in', () => {
+          writer.line(`${stack.slot}(index)`);
+          writer.indent(() => {
+            for (const modifier of partModifiers(model, stack.item)) writer.line(modifier);
+            writer.line('.zIndex(Double(shownCount - index))');
+          });
+        });
+        writer.block('if overflow > 0 {', () => {
+          writer.line('Text("+\\(overflow)")');
+          writer.indent(() => {
+            writer.line('.monospacedDigit()');
+            for (const modifier of partModifiers(model, stack.more)) writer.line(modifier);
+            for (const modifier of partModifiers(model, stack.item)) writer.line(modifier);
+          });
+        });
+      });
+    });
+    writer.blank();
+    writer.block('private var shownCount: Int {', () => writer.line(`Swift.min(Swift.max(1, ${stack.max}), ${stack.count})`));
+    writer.blank();
+    writer.block('private var overflow: Int {', () => writer.line(`Swift.max(0, ${stack.count} - shownCount)`));
+    emitGroups(writer, model);
+    emitShapes(writer, model);
+  });
+  writer.blank();
+  const text = writer.toString();
+  if (text.includes('.applying(')) emitHelpers(writer, text);
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function emitStackStatic(writer, stack, rendering) {
+  writer.line(rendering);
+  writer.indent(() => {
+    writer.line('.accessibilityElement(children: .ignore)');
+    writer.line(`.accessibilityLabel(${stack.label})`);
+    writer.line(`.accessibilityHidden(${stack.label}.isEmpty)`);
+    writer.line('.accessibilityAddTraits(.isImage)');
+  });
+}
+
 const STEP_FIRST = ['min', 'max', 'step'];
 
 function stepMembers(model) {
@@ -778,6 +894,7 @@ function buildModel(ir) {
     progress: ir.behavior?.progress ?? null,
     present: presentOf(ir),
     step: stepOf(ir),
+    stack: stackOf(ir),
     enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : ir.pickerBase ? publicType(ir.pickerBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     icons: hasKind(ir.structure.root, 'icon'),

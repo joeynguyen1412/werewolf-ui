@@ -18,18 +18,22 @@
   "anatomy": {
     "root": "The row, laid out last to first so the first avatar is painted on top without a z-index.",
     "item": "One Avatar, overlapping the next by a quarter of its width, with a 2px ring in the color behind it.",
-    "more": "The gray +N circle for the people past max, the size of the avatars."
+    "more": "The gray +N circle for the people past max, the size of the avatars.",
+    "ring": "Native only: the cut-out around each avatar and around the +N circle, a circle in the page color padded by spacing-2xs. It is part of the item's layout, so the overlap accounts for it. On the web the ring is a shadow around the item."
   },
   "props": {
     "children": {
       "type": "node",
       "required": true,
-      "description": "Avatars of one size, with alt=\"\"."
+      "description": "Avatars of one size, with alt=\"\".",
+      "platforms": [
+        "web"
+      ]
     },
     "max": {
       "type": "number",
       "default": 3,
-      "description": "How many avatars show before the rest fold into +N."
+      "description": "How many avatars show before the rest fold into +N. The +N circle is not counted: with max 3 and 5 people there are 3 avatars and +2, and with 3 people there is no +N."
     },
     "size": {
       "type": "enum",
@@ -38,11 +42,30 @@
         "md",
         "lg"
       ],
-      "description": "The size of the avatars: the overlap and the +N circle follow it. Default: the first avatar's size, else md."
+      "default": "md",
+      "description": "The size of the avatars: the overlap and the +N circle follow it. Default: the first avatar's size, else md. Natively it is md unless you pass it, so pass the size of the avatars you draw."
     },
     "label": {
       "type": "string",
       "description": "Names the stack for screen readers, such as Linh, An and 2 others. Without it the stack is hidden from them."
+    },
+    "count": {
+      "type": "number",
+      "required": true,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: how many people the stack stands for. The stack draws the first max avatars by calling the avatar slot with each index, and a +N circle for count minus max when count is greater."
+    },
+    "onPress": {
+      "type": "function",
+      "tsType": "() => void",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: called when the stack is pressed, to open the full list of people. Without it the stack is not interactive. With it the stack is one button with the hit area."
     }
   },
   "states": [
@@ -52,13 +75,70 @@
     "base": {
       "item": {
         "border-radius": "radius-full"
+      },
+      "ring": {
+        "background-color": "color-background-page",
+        "border-radius": "radius-full",
+        "padding": "spacing-2xs"
+      },
+      "more": {
+        "background-color": "color-background-gray",
+        "border-radius": "radius-full",
+        "color": "color-text-gray",
+        "font-family": "font-family-sans",
+        "font-weight": "font-weight-medium"
       }
     },
     "variants": {
       "size": {
-        "sm": {},
-        "md": {},
-        "lg": {}
+        "sm": {
+          "root": {
+            "gap": {
+              "expr": "-spacing-xs - 2 * spacing-2xs"
+            }
+          },
+          "more": {
+            "font-size": "font-size-xs",
+            "height": {
+              "expr": "spacing-xl"
+            },
+            "width": {
+              "expr": "spacing-xl"
+            }
+          }
+        },
+        "md": {
+          "root": {
+            "gap": {
+              "expr": "-spacing-sm - 2 * spacing-2xs"
+            }
+          },
+          "more": {
+            "font-size": "font-size-sm",
+            "height": {
+              "expr": "spacing-2xl"
+            },
+            "width": {
+              "expr": "spacing-2xl"
+            }
+          }
+        },
+        "lg": {
+          "root": {
+            "gap": {
+              "expr": "-spacing-sm - 2 * spacing-2xs"
+            }
+          },
+          "more": {
+            "font-size": "font-size-md",
+            "height": {
+              "expr": "spacing-2xl + spacing-sm"
+            },
+            "width": {
+              "expr": "spacing-2xl + spacing-sm"
+            }
+          }
+        }
       }
     }
   },
@@ -89,5 +169,87 @@
       "description": "Small avatars under a message say who has read it.",
       "code": "<div className=\"flex items-center gap-xs text-xs text-text-secondary\"><AvatarStack size=\"sm\"><Avatar alt=\"\" size=\"sm\" color=\"blue\">LT</Avatar><Avatar alt=\"\" size=\"sm\" color=\"green\">AP</Avatar></AvatarStack>Seen by Linh and An</div>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "ring",
+          "kind": "box",
+          "axis": "overlay",
+          "align": "center",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "avatar"
+            }
+          ]
+        },
+        {
+          "part": "more",
+          "kind": "box",
+          "axis": "overlay",
+          "align": "center",
+          "children": [
+            {
+              "kind": "text"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "slots": {
+    "avatar": {
+      "description": "Native only: the avatar for one index, called for 0 up to the number shown. Draw a WerewolfAvatar of the stack's size with an empty alt.",
+      "required": true
+    }
+  },
+  "behavior": {
+    "stack": {
+      "count": "count",
+      "max": "max",
+      "item": "ring",
+      "more": "more",
+      "label": "label",
+      "press": "onPress"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "children"
+      ],
+      "parts": [
+        "item"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Three people",
+        "swift": "WerewolfAvatarStack(count: 3, label: \"Linh, An and Minh\") { index in\n    WerewolfAvatar(alt: \"\", color: [.blue, .green, .purple][index]) { Text([\"LT\", \"AP\", \"M\"][index]) }\n}",
+        "kotlin": "WerewolfAvatarStack(count = 3, label = \"Linh, An and Minh\") { index ->\n    WerewolfAvatar(alt = \"\", color = listOf(WerewolfAvatarColor.Blue, WerewolfAvatarColor.Green, WerewolfAvatarColor.Purple)[index]) { Text(listOf(\"LT\", \"AP\", \"M\")[index]) }\n}"
+      },
+      {
+        "title": "More than max",
+        "description": "People past max fold into a +N circle.",
+        "swift": "WerewolfAvatarStack(count: 5, max: 3, label: \"Linh, An, Minh and 2 others\") { index in\n    WerewolfAvatar(alt: \"\") { Text(initials[index]) }\n}",
+        "kotlin": "WerewolfAvatarStack(count = 5, max = 3, label = \"Linh, An, Minh and 2 others\") { index ->\n    WerewolfAvatar(alt = \"\") { Text(initials[index]) }\n}"
+      },
+      {
+        "title": "Opens the list",
+        "description": "With onPress the stack is one button; the app shows the full list in a Sheet.",
+        "swift": "WerewolfAvatarStack(count: 5, label: \"5 people on this file\", onPress: { showPeople = true }) { index in\n    WerewolfAvatar(alt: \"\") { Text(initials[index]) }\n}",
+        "kotlin": "WerewolfAvatarStack(count = 5, label = \"5 people on this file\", onPress = { showPeople = true }) { index ->\n    WerewolfAvatar(alt = \"\") { Text(initials[index]) }\n}"
+      }
+    ]
+  }
 }

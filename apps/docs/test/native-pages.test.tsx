@@ -295,6 +295,18 @@ describe("platform support section", () => {
     for (const key of ["orientation", "fullWidth"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
   })
 
+  test("a native AvatarStack marks children as web only, keeps max and size, and adds count and onPress", () => {
+    const html = markup("avatar-stack")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(rowOf("children")).toContain("|Yes|No|No|")
+    for (const key of ["max", "size", "label"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+  })
+
   test("a native Toast lists position, duration, open and F8 as deferred and keeps the surface props", () => {
     const html = markup("toast")
     const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))

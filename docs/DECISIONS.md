@@ -2674,6 +2674,19 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Only the release entry flips here. The entries for #438, #439, #440 and #441 still say pending review although those PRs are merged; they wait for Joey's call on a status cleanup.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
+## 2026-11-19: native AvatarStack generated (pending review)
+
+- New behavior key `stack` (own vocabulary test, `native-stack-vocabulary.test.mjs`): a count, a max, the part repeated once per drawn item (it holds the one slot the caller fills with the item's index), the part drawn for the overflow, the string prop that names the whole stack, and an optional press prop. Both emitters write it by hand from those names, and the bindings still come through the existing groups. No new binding property, kind or token.
+- `WerewolfAvatarStack(count:, label:, max:, size:, action:) { index in ... }` (Swift) and `WerewolfAvatarStack(count =, label =, max =, size =, onClick =) { index -> ... }` (Compose). A SwiftUI view builder and a Compose content lambda cannot be counted or cut without private API, so the native stack takes the number of people and asks for each avatar by index. The web `children` prop is listed as deferred.
+- Counting follows the web: `max` is the number of avatars drawn and the +N circle is not counted. With 5 people and `max` 3 there are 3 avatars and +2; with 3 people there is no +N. At least one avatar is drawn while `count` is above zero.
+- The first avatar is on top (`zIndex` from the end), the +N circle is under all of them. Overlap is a negative row gap from tokens (`spacing-xs` on sm, `spacing-sm` on md and lg) and mirrors in right to left because the row does.
+- The ring differs from the web: the web draws a shadow in `--ring-offset-color` outside the layout; native draws a circle in `color-background-page` padded by `spacing-2xs` around each item, so the gap also subtracts twice that padding. The ring is always the page color: a stack on a Card shows a page-colored ring (deferred: a ring color prop). Native-only anatomy parts `ring` and the web `item` listed under deferred parts.
+- The stack is one accessibility element named by `label`, hidden from assistive technology when `label` is empty and there is no action. With an action it is one button with the hit area and press scale through the reduce-motion helper; the app opens the list of people (for example in a Sheet). The native default `size` is `md` (the web infers it from the first avatar); the app passes the size it draws its avatars in. The spec gains `"default": "md"` on `size`.
+- The web has no hover or tooltip on the stack, so nothing about them is deferred.
+- The generated-source lints (the helper in `native-source.mjs` and the two lints in the Swift and Kotlin emit tests) now accept an `Int` default such as `max: Int = 3`, the way they accept `Double` and `Float`. It is a prop default, not a design value.
+- Status is `stable` on both platforms. Compile check: see the Native run linked in the PR.
+
+
 ## 2026-11-19: native Chart (wave N2 addendum; pending review)
 
 - Wave N2 needs Chart in SwiftUI and Compose: full-width charts of a fixed height, the legend under the chart, inspection by scrubbing with the value read out above the plot. [docs/specs/2026-11-19-native-chart-design.md](specs/2026-11-19-native-chart-design.md) fixes the line between spec and runtime first, as waves C and List did. This entry records the proposal. Nothing is built, and this PR changes docs only.

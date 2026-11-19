@@ -305,7 +305,7 @@ function literalProblems(source) {
       const before = line.slice(0, match.index).trimEnd();
       const after = line.slice(match.index + match[0].length).trimStart();
       if (/[*/+-]$/.test(before) || /^[*/+-]/.test(after)) continue;
-      if (/:\s*(Double|Float)\s*=$/.test(before)) continue;
+      if (/:\s*(Double|Float|Int)\s*=$/.test(before)) continue;
       problems.push(`unlisted number ${match[0]}`);
     }
   }

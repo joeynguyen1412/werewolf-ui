@@ -245,6 +245,20 @@
             "swipe": { "$ref": "#/$defs/propName" }
           }
         },
+        "stack": {
+          "description": "A few items drawn in a row that overlap, the first on top, then a circle that counts the rest. count is the number of people and max the number of items drawn (the overflow circle is not counted), both number props. item names the part of structure that is repeated once per drawn item, around the one slot it holds that the caller fills with the item's index. more names the part drawn for count minus max when count is greater, with a text node that writes +N. label is the string prop that names the whole stack for assistive technology. press names the optional function prop that makes the stack one button when it is given.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "max", "item", "more", "label"],
+          "properties": {
+            "count": { "$ref": "#/$defs/propName" },
+            "max": { "$ref": "#/$defs/propName" },
+            "item": { "$ref": "#/$defs/propName" },
+            "more": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" },
+            "press": { "$ref": "#/$defs/propName" }
+          }
+        },
         "select": {
           "description": "One value picked from the options of the group: prop holds it, default seeds the uncontrolled form, event reports a change, item names the part of structure.item that is the option itself.",
           "type": "object",

@@ -73,7 +73,7 @@ function numericLiteralsOutsideTokens(code) {
       const before = body.slice(0, match.index).trimEnd();
       const after = body.slice(match.index + value.length).trimStart();
       const arithmetic = /[*/+-]$/.test(before) || /^[*/+-]/.test(after);
-      if (/:\s*Double\s*=$/.test(before)) continue;
+      if (/:\s*(Double|Int)\s*=$/.test(before)) continue;
       if (!arithmetic) found.push(`${value} in: ${line.trim()}`);
     }
   }
