@@ -49,6 +49,7 @@ private struct GalleryPage: View {
             FieldGallery()
             CounterGallery()
             MetadataGallery()
+            DataTrendGallery()
             ButtonGroupGallery()
             AvatarStackGallery()
             AlertDialogGallery()
@@ -706,6 +707,20 @@ private struct MetadataGallery: View {
             WerewolfMetadata(label: AnyView(Text("Status"))) { Text("Active") }
             WerewolfMetadata(label: AnyView(Text("Owner")), leadingIcon: AnyView(Image(systemName: "person"))) { Text("Mira Chen") }
             WerewolfMetadata(label: AnyView(Text("Created")), orientation: WerewolfMetadataOrientation.vertical) { Text("Oct 6, 2026") }
+        }
+    }
+}
+
+// werewolf:gallery=data-trend
+private struct DataTrendGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("DataTrend")
+            WerewolfDataTrend(change: "12.5%", label: "Revenue", value: "$24,800", comparison: "vs. previous month", leadingIcon: AnyView(Image(systemName: "chart.line.uptrend.xyaxis")), size: WerewolfDataTrendSize.lg, trend: WerewolfDataTrendTrend.up)
+            WerewolfDataTrend(change: "4.2%", label: "Active users", value: "1,240", size: WerewolfDataTrendSize.md, trend: WerewolfDataTrendTrend.down)
+            WerewolfDataTrend(change: "0%", label: "Subscribers", value: "480", size: WerewolfDataTrendSize.sm, trend: WerewolfDataTrendTrend.flat)
         }
     }
 }

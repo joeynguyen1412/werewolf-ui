@@ -59,6 +59,7 @@
     },
     "comparison": {
       "type": "string",
+      "default": "",
       "description": "Optional comparison period, such as vs. previous month."
     },
     "size": {
@@ -74,7 +75,37 @@
     "trendLabels": {
       "type": "object",
       "tsType": "Partial<DataTrendLabels>",
-      "description": "Accessible direction text: up, down and flat. Defaults: Increased by, Decreased by and No change. Override entries for your locale."
+      "description": "Accessible direction text: up, down and flat. Defaults: Increased by, Decreased by and No change. Override entries for your locale.",
+      "platforms": [
+        "web"
+      ]
+    },
+    "upLabel": {
+      "type": "string",
+      "default": "Increased by",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: the words read before the change when the trend is up. Translate it here; the web uses trendLabels."
+    },
+    "downLabel": {
+      "type": "string",
+      "default": "Decreased by",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: the words read before the change when the trend is down. Translate it here; the web uses trendLabels."
+    },
+    "flatLabel": {
+      "type": "string",
+      "default": "No change",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: the words read before the change when the trend is flat. Translate it here; the web uses trendLabels."
     }
   },
   "states": [
@@ -104,6 +135,14 @@
       "description": {
         "font-size": "font-size-sm",
         "color": "color-text-secondary"
+      },
+      "glyph": {
+        "width": {
+          "expr": "size-icon-sm"
+        },
+        "height": {
+          "expr": "size-icon-sm"
+        }
       }
     },
     "variants": {
@@ -215,5 +254,138 @@
       "description": "Sample data. Localize direction text independently of number formatting.",
       "code": "<DataTrend label=\"Revenue\" value=\"$24,800\" trend=\"down\" change=\"8.2%\" trendLabels={{ up: \"Rose by\", down: \"Fell by\", flat: \"Unchanged\" }} comparison=\"vs. previous month\" />"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "part": "label",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "part": "icon",
+              "kind": "slot",
+              "slot": "leadingIcon",
+              "when": "leadingIcon",
+              "accessibilityHidden": true
+            },
+            {
+              "kind": "text",
+              "slot": "label"
+            }
+          ]
+        },
+        {
+          "part": "value",
+          "kind": "text",
+          "slot": "value",
+          "tabular": true
+        },
+        {
+          "part": "content",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "when": "trend=up",
+          "speak": [
+            "upLabel",
+            "change"
+          ],
+          "children": [
+            {
+              "part": "glyph",
+              "kind": "icon",
+              "glyph": "arrow-up"
+            },
+            {
+              "part": "change",
+              "kind": "text",
+              "slot": "change"
+            }
+          ]
+        },
+        {
+          "part": "content",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "when": "trend=down",
+          "speak": [
+            "downLabel",
+            "change"
+          ],
+          "children": [
+            {
+              "part": "glyph",
+              "kind": "icon",
+              "glyph": "arrow-down"
+            },
+            {
+              "part": "change",
+              "kind": "text",
+              "slot": "change"
+            }
+          ]
+        },
+        {
+          "part": "content",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "when": "trend=flat",
+          "speak": [
+            "flatLabel",
+            "change"
+          ],
+          "children": [
+            {
+              "part": "glyph",
+              "kind": "icon",
+              "glyph": "minus"
+            },
+            {
+              "part": "change",
+              "kind": "text",
+              "slot": "change"
+            }
+          ]
+        },
+        {
+          "part": "description",
+          "kind": "text",
+          "slot": "comparison",
+          "when": "comparison"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "trendLabels"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Revenue",
+        "swift": "WerewolfDataTrend(label: \"Revenue\", value: \"$24,800\", trend: .up, change: \"12.5%\", comparison: \"vs. previous month\")",
+        "kotlin": "WerewolfDataTrend(label = \"Revenue\", value = \"$24,800\", trend = WerewolfDataTrendTrend.Up, change = \"12.5%\", comparison = \"vs. previous month\")"
+      },
+      {
+        "title": "Fewer active users",
+        "swift": "WerewolfDataTrend(label: \"Active users\", value: \"1,240\", trend: .down, change: \"4.2%\", size: .sm)",
+        "kotlin": "WerewolfDataTrend(label = \"Active users\", value = \"1,240\", trend = WerewolfDataTrendTrend.Down, change = \"4.2%\", size = WerewolfDataTrendSize.Sm)"
+      }
+    ]
+  }
 }

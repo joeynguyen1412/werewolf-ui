@@ -2614,7 +2614,7 @@ function textLines(node, model, use, animated, provided) {
     lines.push(`${indent(1)}modifier = Modifier.semantics { hideFromAccessibility() },`);
   }
   lines.push(`${indent(1)}style = TextStyle(`);
-  if (node.percent || stepDisplay || stackMore) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
+  if (node.percent || stepDisplay || stackMore || node.tabular) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
   // The picker's value text takes its type from the trigger it sits in, as the text of a field takes it from the field.
   const fontPart = model.ir.pickerRole === 'trigger' && !has(model, part, 'font-size') ? 'trigger' : part;
   const ownColor = has(model, part, 'color');
@@ -2878,6 +2878,11 @@ function nestedBoxLines(node, model, use, warnings, animated, provided) {
   if (node.accessibilityHidden === true) {
     use('androidx.compose.ui.semantics.clearAndSetSemantics');
     chain.push('.clearAndSetSemantics {}');
+  }
+  if (node.speak) {
+    use('androidx.compose.ui.semantics.clearAndSetSemantics');
+    use('androidx.compose.ui.semantics.contentDescription');
+    chain.push(`.clearAndSetSemantics { contentDescription = listOf(${node.speak.join(', ')}).joinToString(" ") }`);
   }
   const lines = [`${kind}(`];
   if (chain.length > 0) {

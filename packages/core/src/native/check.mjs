@@ -23,6 +23,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkStep(context);
   checkStack(context);
   checkPresent(context);
+  checkSpeak(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
   checkEnumValues(context, groups);
   checkParts(context, groups);
@@ -125,6 +126,25 @@ function checkPresent({ spec }) {
   }
   if (spec.props?.title && spec.props.title.type !== 'string') {
     fail(spec, 'present', 'a presented surface names itself with title, so the title prop must be a string.', 'props.title');
+  }
+}
+
+function* nodesOf(spec) {
+  const walk = function* (node) {
+    yield node;
+    for (const child of node.children ?? []) yield* walk(child);
+  };
+  yield* walk(spec.structure.root);
+  if (spec.structure.item) yield* walk(spec.structure.item);
+}
+
+function checkSpeak({ spec }) {
+  for (const node of nodesOf(spec)) {
+    for (const name of node.speak ?? []) {
+      if (spec.props?.[name]?.type !== 'string') {
+        fail(spec, 'speak', `a speak list names ${name}, which is not a string prop.`, 'structure');
+      }
+    }
   }
 }
 

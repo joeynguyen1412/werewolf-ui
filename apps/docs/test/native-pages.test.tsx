@@ -271,6 +271,19 @@ describe("platform support section", () => {
     expect(rowOf("step")).toContain("|Yes|Yes|Yes|")
   })
 
+  test("a native DataTrend page lists trendLabels as deferred and the direction words as native props", () => {
+    const html = markup("data-trend")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const row = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(row("trend")).toContain("|Yes|Yes|Yes|")
+    expect(row("upLabel")).not.toContain("|Yes|Yes|Yes|")
+    expect(table).toContain('data-support-row="trendLabels"')
+  })
+
   test("a native Metadata page says the list is not generated and keeps its props", () => {
     const html = markup("metadata")
     expect(html).toContain("Not generated: Metadata (the list).")

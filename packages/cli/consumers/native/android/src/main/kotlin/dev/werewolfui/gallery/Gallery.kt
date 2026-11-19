@@ -60,6 +60,9 @@ import dev.werewolfui.WerewolfListItem
 import dev.werewolfui.WerewolfListVariant
 import dev.werewolfui.WerewolfLink
 import dev.werewolfui.WerewolfLinkVariant
+import dev.werewolfui.WerewolfDataTrend
+import dev.werewolfui.WerewolfDataTrendSize
+import dev.werewolfui.WerewolfDataTrendTrend
 import dev.werewolfui.WerewolfMetadata
 import dev.werewolfui.WerewolfMetadataOrientation
 import dev.werewolfui.WerewolfProgress
@@ -155,6 +158,7 @@ private fun GalleryPage(title: String) {
         FieldGallery()
         CounterGallery()
         MetadataGallery()
+        DataTrendGallery()
         ButtonGroupGallery()
         AlertDialogGallery()
         DialogGallery()
@@ -732,6 +736,18 @@ private fun MetadataGallery() {
         WerewolfMetadata(label = { WerewolfText("Status") }) { WerewolfText("Active") }
         WerewolfMetadata(label = { WerewolfText("Owner") }, leadingIcon = { WerewolfText("@") }) { WerewolfText("Mira Chen") }
         WerewolfMetadata(label = { WerewolfText("Created") }, orientation = WerewolfMetadataOrientation.Vertical) { WerewolfText("Oct 6, 2026") }
+    }
+}
+
+// werewolf:gallery=data-trend
+@Composable
+private fun DataTrendGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("DataTrend")
+        WerewolfDataTrend(change = "12.5%", comparison = "vs. previous month", label = "Revenue", value = "$24,800", size = WerewolfDataTrendSize.Lg, trend = WerewolfDataTrendTrend.Up, leadingIcon = { WerewolfText("~") })
+        WerewolfDataTrend(change = "4.2%", comparison = "", label = "Active users", value = "1,240", size = WerewolfDataTrendSize.Md, trend = WerewolfDataTrendTrend.Down)
+        WerewolfDataTrend(change = "0%", comparison = "", label = "Subscribers", value = "480", size = WerewolfDataTrendSize.Sm, trend = WerewolfDataTrendTrend.Flat)
     }
 }
 
