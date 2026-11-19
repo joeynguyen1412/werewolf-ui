@@ -2720,5 +2720,13 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Minimal vocabulary: `star` and `star-filled` glyphs on both icon runtimes, `range` and `rate` behaviors, and `swatches` type mapping; zero hardcoded colors and zero third-party dependencies.
 - Awaiting Joey's answers on five open questions: `Slider` value bubble in v1, haptics policy on `Slider`/`Rating`, `Rating` drag vs tap + `allowHalf` deferral, unified `ColorPicker` canvas vs iOS system `ColorPicker`, and flat vs runtime-drawn `inset-shadow` on the `Slider` track.
 
+## 2026-11-19: native pickers (Combobox, Calendar, DatePicker, TimePicker addendum; pending review)
+
+- [docs/specs/2026-11-19-native-pickers-design.md](specs/2026-11-19-native-pickers-design.md) defines the v1 native architecture for `Combobox`, `Calendar`, `DatePicker` and `TimePicker`, extending the `Select` Sheet trigger pattern. Nothing is built; this PR changes docs only.
+- Proposals: `Combobox` composes `Select`'s trigger + a bottom `WerewolfSheet(size: .lg)` with a clearable search `WerewolfInput`, `grouped` `WerewolfList` and `WerewolfEmptyState`; `Calendar` pairs a spec-bound 7-column grid (`WerewolfCalendarGrid`, supporting both `single` and `range` with `size-target-min` cells) with pure integer `WerewolfCalendarMath` vectors (using `java.util.Calendar` on Android so `minSdk 24` needs no `java.time` desugaring); `DatePicker` opens `Calendar` in a Sheet and commits complete ranges only; `TimePicker` opens dual snapping columns (or iOS wheel) emitting 24h `"HH:mm"` strings.
+- Minimal vocabulary: `calendar` and `clock` glyphs, `calendar` and `wheel` leaf kinds, and `WerewolfDateRange` / `WerewolfDatePickerValue` type mappings; zero third-party dependencies.
+- Awaiting Joey's answers on five open questions: `Combobox` search placement, `Combobox` local vs app filtering, unified `Calendar` grid vs iOS graphical `DatePicker`, `TimePicker` iOS system wheel vs snapping columns, and ISO string vs native date value types.
+
+
 
 
