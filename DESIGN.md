@@ -708,6 +708,10 @@ Merged in #311 (Joey, 2026-11-04). What each part of a screen does below md. Bre
 | Form that needs its own link | A page with a sticky action bar: `border-t border-border`, padding plus the bottom safe area |
 | Navigation | Sidebar: a Sheet of `size-panel-popover` (9.4). Topbar: a BottomNav (9.8) |
 
+### 9.10 Mobile app (native)
+
+Joey decided 2026-11-16 (pending review). The `mobile` shell of a screen recipe: a native phone app built from the generated SwiftUI and Compose components, with tab roots in a BottomNav, a navigation stack per tab and a top bar per screen. It has no web layout, so a recipe with `shell: "mobile"` declares `platforms` of `ios`, `android` or both (never `web`) and a `native` entry for each. The web `topbar` shell (9.8) is unchanged. The layout table of this shell comes with the first screen that uses it: its look is Joey's own design brief, and until then agents do not invent regions, sizes or tokens for it.
+
 ## 10. Typography
 
 Foundation values approved by Joey, 2026-10-15. Fonts: Geist (UI) and JetBrains Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
