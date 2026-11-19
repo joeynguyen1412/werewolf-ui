@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/list.spec.json (werewolf-ui 0.1.0-beta.2).
+// Generated file, must not be edited by hand. Source: components/list.spec.json (werewolf-ui 0.1.0-beta.3).
 import SwiftUI
 
 public enum WerewolfListVariant {

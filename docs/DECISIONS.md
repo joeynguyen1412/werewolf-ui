@@ -2652,3 +2652,9 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - The registry index shell list (`components/registry-index.schema.json`, `packages/core/src/registry-index.mjs`) gains `mobile` so a test keeps both enums equal. The index summary does not carry `platforms` yet.
 - DESIGN.md 9.10 names the shell. Its layout table is not written: it comes with the first screen that uses the shell, from Joey's own design brief.
 
+## 2026-11-19: Release 0.1.0-beta.3 with native wave N1 (Joey asked; pending review)
+
+- Joey asked to prepare release `0.1.0-beta.3` (dist tag `beta`), the first with native wave N1. The PR bumps `werewolf-ui` from `0.1.0-beta.2` in the same places as beta.2; the private workspace packages stay `0.0.0`. Joey merges, runs Publish and approves the stage. Steps and changelog: [release.md](release.md#release-010-beta3).
+- Native in this release: 33 generated SwiftUI and Compose components (20 more than beta.2), `add --platform` for remote registry items with the Android package rewrite, and the layer and `present` runtime. Deferred: Android glass on BottomNav, side Sheets and the lists in each spec's `native.deferred` block.
+- No CLI command, option or exit code changes. The `pill` preset `radius-element` is 24px (2026-11-19) and field labels are secondary text; both change how an existing app looks after `init` or `theme`.
+- `RELEASES` has no date for beta.3 until the publish record adds it, as for beta.2.

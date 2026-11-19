@@ -12,7 +12,7 @@ const staticBox = readJson('./fixtures/native/static-box.json');
 const pressableBox = readJson('./fixtures/native/pressable-box.json');
 const bindingProperties = readJson('../../../components/binding-properties.json');
 const TEST_VERSION = '0.0.0-test';
-const catalogVersion = '0.1.0-beta.2';
+const catalogVersion = '0.1.0-beta.3';
 
 const tokenNames = [
   'radius-element', 'size-inline-md', 'spacing-md', 'font-family-sans', 'font-size-sm', 'font-weight-medium',
@@ -130,7 +130,7 @@ test('android generate writes no files and ios is not implemented yet', () => {
   });
   assert.throws(() => native.generate({ name: 'missing', platform: 'android' }), { code: 'WW_COMPONENT', exitCode: 2 });
   assert.throws(() => native.generate({ name: 'static-box', platform: 'web' }), { code: 'WW_ARGUMENT', exitCode: 2 });
-  assert.match(first.files[0].content, /^\/\/ Generated file, must not be edited by hand\. Source: components\/static-box\.spec\.json \(werewolf-ui 0\.1\.0-beta\.2\)\./);
+  assert.match(first.files[0].content, /^\/\/ Generated file, must not be edited by hand\. Source: components\/static-box\.spec\.json \(werewolf-ui 0\.1\.0-beta\.3\)\./);
   assert.throws(() => emitKotlin(resolveSpec(staticBox, { bindingProperties, tokens: tokenBag }), { spec: staticBox, tokens: tokenBag }), /version/);
 });
 

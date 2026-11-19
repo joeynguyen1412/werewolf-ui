@@ -1,6 +1,6 @@
 # Local MCP tools
 
-The CLI includes a stdio server with seven read-only tools. `check_page` shipped in `0.1.0-beta.0`. `get_skill_file` reads one file of the design skill. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-beta.2` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
+The CLI includes a stdio server with seven read-only tools. `check_page` shipped in `0.1.0-beta.0`. `get_skill_file` reads one file of the design skill. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-beta.3` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
 
 ## Connect the published package
 
@@ -9,7 +9,7 @@ Node 20 or newer and npx must be available to the client process. Configure this
 ```json
 {
   "command": "npx",
-  "args": ["--yes", "werewolf-ui@0.1.0-beta.2", "mcp", "--cwd", "/absolute/path/to/app"]
+  "args": ["--yes", "werewolf-ui@0.1.0-beta.3", "mcp", "--cwd", "/absolute/path/to/app"]
 }
 ```
 

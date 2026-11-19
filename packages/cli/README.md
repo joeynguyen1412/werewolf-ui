@@ -71,10 +71,14 @@ npx werewolf-ui add button --platform android
 
 init --platform writes werewolf.json, the seed, the native token files and the
 runtime. add --platform writes the generated component into the configured
-folder and runs no package manager. Generated today: Alert, Badge, Button,
-Card, EmptyState, Input, Kbd, Label, Separator, Skeleton, Spinner, Switch and
-Token. A component without native status for that platform returns
-WW_NATIVE_UNSUPPORTED with its status and deferred props. --platform does not install a remote registry item.
+folder and runs no package manager. Generated today: Alert, AlertDialog,
+Avatar, Badge, BottomNav, Button, ButtonGroup, Card, Checkbox, Counter, Dialog,
+EmptyState, Field, Input, Kbd, Label, Link, List (with ListItem), Metadata,
+Progress, RadioGroup, Select, Separator, Sheet, Skeleton, Spinner, Switch,
+Tabs, Textarea, Toast, Toggle, ToggleGroup and Token. A component without
+native status for that platform returns WW_NATIVE_UNSUPPORTED with its status
+and deferred props. add @<namespace>/<item> --platform installs a remote item
+that ships files for that platform.
 iOS 16 (Xcode 15) and Android minSdk 24 are the baseline.
 
 ## Consumer lint (C3, shipped in PR #129)
@@ -464,7 +468,7 @@ npm ci
 npm run build:cli
 npm pack --workspace werewolf-ui --pack-destination /absolute/path/to/output
 cd /absolute/path/to/consumer
-npm install /absolute/path/to/output/werewolf-ui-0.1.0-beta.2.tgz --engine-strict
+npm install /absolute/path/to/output/werewolf-ui-0.1.0-beta.3.tgz --engine-strict
 ```
 
 The supported layouts are Next.js app-router (app or src/app), Vite React

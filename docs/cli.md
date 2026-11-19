@@ -1,6 +1,6 @@
 # Werewolf CLI reference
 
-Beta. The CLI is published on npm as `werewolf-ui@0.1.0-beta.2` (dist tags `latest` and `beta`; `0.1.0-alpha.0` was the first release). The docs site's [CLI page](https://www.werewolf-ui.dev/docs/cli) renders the diagnostic code table below. Every command below runs from the consumer app as `npx werewolf-ui ...`. To try unreleased changes, install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md).
+Beta. The CLI is published on npm as `werewolf-ui@0.1.0-beta.3` (dist tags `latest` and `beta`; `0.1.0-alpha.0` was the first release). The docs site's [CLI page](https://www.werewolf-ui.dev/docs/cli) renders the diagnostic code table below. Every command below runs from the consumer app as `npx werewolf-ui ...`. To try unreleased changes, install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md).
 
 | Command | Purpose | Reads a consumer project | Writes files |
 | --- | --- | --- | --- |
@@ -382,6 +382,6 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 
 - Alpha release. `0.1.0-alpha.0` has no provenance attestation because the repository is private; see the [publication record](release.md#publication-record).
 - Component APIs are draft and follow each spec's status.
-- Native components are generated for Alert, Badge, Button, Card, EmptyState, Input, Kbd, Label, Separator, Skeleton, Spinner, Switch and Token. Other components return `WW_NATIVE_UNSUPPORTED` with `--platform ios` or `android`, and a remote item installs for a platform only if it ships files for it.
+- Native components are generated for Alert, AlertDialog, Avatar, Badge, BottomNav, Button, ButtonGroup, Card, Checkbox, Counter, Dialog, EmptyState, Field, Input, Kbd, Label, Link, List (with ListItem), Metadata, Progress, RadioGroup, Select, Separator, Sheet, Skeleton, Spinner, Switch, Tabs, Textarea, Toast, Toggle, ToggleGroup and Token. Other components return `WW_NATIVE_UNSUPPORTED` with `--platform ios` or `android`, and a remote item installs for a platform only if it ships files for it.
 - MCP lint uses the packaged default seed; CLI lint reads the consumer seed for color suggestions, so suggestions can differ.
 - Registry installation through the docs site keeps working alongside the CLI.
