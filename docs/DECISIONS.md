@@ -2652,7 +2652,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - The registry index shell list (`components/registry-index.schema.json`, `packages/core/src/registry-index.mjs`) gains `mobile` so a test keeps both enums equal. The index summary does not carry `platforms` yet.
 - DESIGN.md 9.10 names the shell. Its layout table is not written: it comes with the first screen that uses the shell, from Joey's own design brief.
 
-## 2026-11-19: Release 0.1.0-beta.3 with native wave N1 (Joey asked; pending review)
+## 2026-11-19: Release 0.1.0-beta.3 with native wave N1 (Joey asked; merged in #442, published 2026-11-19)
 
 - Joey asked to prepare release `0.1.0-beta.3` (dist tag `beta`), the first with native wave N1. The PR bumps `werewolf-ui` from `0.1.0-beta.2` in the same places as beta.2; the private workspace packages stay `0.0.0`. Joey merges, runs Publish and approves the stage. Steps and changelog: [release.md](release.md#release-010-beta3).
 - Native in this release: 33 generated SwiftUI and Compose components (20 more than beta.2), `add --platform` for remote registry items with the Android package rewrite, and the layer and `present` runtime. Deferred: Android glass on BottomNav, side Sheets and the lists in each spec's `native.deferred` block.
@@ -2665,3 +2665,11 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - From now on a PR that changes native generation or the native fixtures runs **Native** on its own branch with `workflow_dispatch` and pastes the run link with both compile lines (AGENTS.md, Workflow 8). The workflow stays off pull requests and pushes to save Actions minutes.
 - `packages/cli/test/native-signatures.test.mjs` runs in `npm test` and catches the error classes that need no compiler: Kotlin overloads that share a signature, gallery names that are not imported, Swift calls whose labels are out of `init` order.
 
+## 2026-11-19: docs after the 0.1.0-beta.3 publish (Joey asked; merged in #446)
+
+- Joey published beta.3 and asked for a PR that records it (Werewolf Product room, 2026-11-19).
+- Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-11-19: Release 0.1.0-beta.3 (PR 442) merged on 2026-11-19 at 04:35:35 UTC and published on 2026-11-19 at 07:23:14 UTC from `04581bd`, the merge of PR 445, through Publish runs #20 (dry run) and #21 and stage `70d664cb-a543-4618-98ae-7301cc8bb665`. So beta.3 includes the native compile fixes in PR 443, PR 444 and PR 445; runs #17 to #19 on the earlier commits were cancelled after their native and consumer jobs failed. The npm integrity equals the run's gate and its independent pack. `latest` and `beta` point to `0.1.0-beta.3`, `alpha` stays on `0.1.0-alpha.4`; the workflow stages only `beta`, so `latest` was moved by hand. The publish record is in [release.md](release.md#release-010-beta3).
+- `RELEASES` dates beta.3 2026-11-19, the npm publish date in UTC. With no undated entry left, `date` is required again on every entry and the changelog heading always shows it, as after the beta.2 publish. The beta.3 changelog note, in English and Vietnamese, adds that PR 443 to PR 445 are in this version.
+- The packed catalog of beta.3 (`data/manifest.json` in the npm tarball) has 82 items, the same names as `CLI_CATALOG`, and `data/native` carries the 33 generated components for iOS and Android. The README, `docs/cli.md` and `docs/mcp.md` already name beta.3 and its dist tags, so they do not change.
+- Only the release entry flips here. The entries for #438, #439, #440 and #441 still say pending review although those PRs are merged; they wait for Joey's call on a status cleanup.
+- This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.

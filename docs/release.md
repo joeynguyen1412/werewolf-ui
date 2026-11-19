@@ -291,11 +291,24 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.1.0-beta.3
 
-`werewolf-ui@0.1.0-beta.3` is prepared on branch `chore/release-0-1-0-beta-3`
-and is not published. Publication is Joey's: run **Publish** on `main` after
-the merge and approve the stage with two-factor authentication. The publish
-date is not known at merge, so the beta.3 entry in `RELEASES` has no date; the
-publish record adds it, as for beta.2. Dist tag `beta`.
+`werewolf-ui@0.1.0-beta.3` is published on 2026-11-19 at 07:23:14 UTC from
+`main` at `04581bd` (PR 445), through Publish runs #20 (44472695872, dry run)
+and #21 (44475089974) and an approved stage with `--tag beta` (stage id
+`70d664cb-a543-4618-98ae-7301cc8bb665`). Integrity
+`sha512-ZUG6svoju6GsGNI2EtRWiZSK8eGf+rgJT28F4W5yxNo0VbFNMKJEMgtryMiQl+uiNgGaqYc0gkiZiH3a7qCKSw==`
+(shasum `d60a6be153449a4b00629715bd8ad246052d7d65`), the same in the run's
+gate, its independent pack and on npm. Dist tags `latest` and `beta` point to
+it; the workflow stages only `beta`, so `latest` was moved by hand, and
+`alpha` stays on `0.1.0-alpha.4`. The packed catalog has 82 items, equal to
+`CLI_CATALOG`, and `data/native` carries the 33 generated components for iOS
+and Android.
+
+The release was prepared in PR 442 (`35ae5f4`). Runs #17 to #19 on `35ae5f4`,
+`57cb2b6` and `777e8ba` ended cancelled after their native compile jobs and
+consumer jobs failed; PR 443, PR 444 and PR 445 fixed the generated Swift,
+Kotlin and fixture galleries. The published commit `04581bd` is the merge of
+PR 445, so beta.3 includes PR 442 to PR 445. The `RELEASES` entry went out undated at merge; the publish record
+adds 2026-11-19 (UTC) and `date` is required on every entry again.
 
 The version is bumped from `0.1.0-beta.2` to `0.1.0-beta.3` in the same places
 as beta.2: the package, the lockfile, the `version` fallback in `run.mjs`, the
@@ -307,8 +320,8 @@ the same PR: `CLI_VERSION`, `CLI_CATALOG`, `RELEASES`, the changelog note and
 Site updates rows in English and Vietnamese, `README.md`, `docs/cli.md`,
 `docs/mcp.md` and the CLI README.
 
-Changelog against `0.1.0-beta.2` (`git log 9c880af..` on `main`, PR 383 to
-PR 441):
+Changelog against `0.1.0-beta.2` (`git log 9c880af..04581bd` on `main`, PR
+383 to PR 445):
 
 - Native wave N1: 33 generated SwiftUI and Compose components, 20 more than
   beta.2 (all native status stable): AlertDialog, Avatar, BottomNav,
@@ -338,6 +351,11 @@ PR 441):
   (PR 430, PR 432), tactile Slider, Switch and Tabs (PR 407), quieter Label
   (PR 424), raised bevel paused (PR 411).
 - Screen recipe schema: `mobile` shell and `platforms` (PR 440).
+- Native compile fixes found by the Publish dry run, merged before the publish
+  commit: the Dialog, BottomNav, List and Sheet galleries in the consumer
+  fixtures, the `drawLayer` import in the Android backdrop blur, the Kotlin
+  output of Counter, RadioGroup, Sheet, Tabs and ToggleGroup, and a signature
+  check that needs no toolchain (PR 443 to PR 445).
 - Breaking: no command, option or exit code changes. The `pill` radius and
   Label color changes alter the look of existing apps after `init` or `theme`.
 - Site only, not in the tarball: header, search and homepage work, the
@@ -349,9 +367,11 @@ runs it (macOS and Ubuntu).
 
 1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
    `0.1.0-beta.3` and `dry_run` checked. Wait for green, the `native` job
-   included.
+   included. Done: run #20 (44472695872), after the fixes in PR 443 to PR 445.
 2. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.3.tgz --tag beta`.
+   Done: run #21 (44475089974), stage id
+   `70d664cb-a543-4618-98ae-7301cc8bb665`.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
@@ -360,10 +380,11 @@ runs it (macOS and Ubuntu).
    `0.1.0-beta.3`. Run the clean public install check: a fresh app, then
    `npx werewolf-ui@0.1.0-beta.3 --version`, init, add and the MCP tools.
    Moving `latest` is Joey's call afterwards:
-   `npm dist-tag add werewolf-ui@0.1.0-beta.3 latest`.
+   `npm dist-tag add werewolf-ui@0.1.0-beta.3 latest`. Done on 2026-11-19:
+   `latest` and `beta` both point to `0.1.0-beta.3`.
 5. Record the publish here (time, commit, runs, integrity, tags), add the npm
    publish date (UTC) to the beta.3 entry in `RELEASES`, and mark the DECISIONS
-   entry published.
+   entry published. Done on 2026-11-19.
 
 ## Release 0.1.0-beta.2
 
