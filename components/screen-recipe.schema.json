@@ -60,6 +60,157 @@
           "shell": false
         }
       }
+    },
+    {
+      "if": {
+        "required": [
+          "platforms"
+        ],
+        "properties": {
+          "platforms": {
+            "contains": {
+              "const": "ios"
+            },
+            "type": "array"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "native"
+        ],
+        "properties": {
+          "native": {
+            "required": [
+              "ios"
+            ],
+            "type": "object",
+            "properties": {
+              "ios": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "native"
+        ],
+        "properties": {
+          "native": {
+            "required": [
+              "ios"
+            ],
+            "type": "object",
+            "properties": {
+              "ios": true
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "platforms"
+        ],
+        "properties": {
+          "platforms": {
+            "contains": {
+              "const": "ios"
+            },
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "platforms"
+        ],
+        "properties": {
+          "platforms": {
+            "contains": {
+              "const": "android"
+            },
+            "type": "array"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "native"
+        ],
+        "properties": {
+          "native": {
+            "required": [
+              "android"
+            ],
+            "type": "object",
+            "properties": {
+              "android": true
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "native"
+        ],
+        "properties": {
+          "native": {
+            "required": [
+              "android"
+            ],
+            "type": "object",
+            "properties": {
+              "android": true
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "platforms"
+        ],
+        "properties": {
+          "platforms": {
+            "contains": {
+              "const": "android"
+            },
+            "type": "array"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "shell"
+        ],
+        "properties": {
+          "shell": {
+            "const": "mobile"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "platforms"
+        ],
+        "properties": {
+          "platforms": {
+            "not": {
+              "contains": {
+                "const": "web"
+              },
+              "type": "array"
+            }
+          }
+        }
+      }
     }
   ],
   "properties": {
@@ -97,7 +248,7 @@
       "$ref": "#/$defs/symbol"
     },
     "shell": {
-      "description": "The page shell of a screen. sidebar: an app with several sections (DESIGN.md 9.4). topbar: an app with few sections or mobile first. focus: one task with no navigation, such as sign-in (9.5). steps: a linear flow of several screens. marketing: a public page made of stacked sections (9.6).",
+      "description": "The page shell of a screen. sidebar: an app with several sections (DESIGN.md 9.4). topbar: an app with few sections or mobile first. focus: one task with no navigation, such as sign-in (9.5). steps: a linear flow of several screens. marketing: a public page made of stacked sections (9.6). mobile: a native phone app with tab roots in a BottomNav, a navigation stack per tab and a top bar per screen; no web layout (9.10). It needs `platforms` without web.",
       "$ref": "#/$defs/shell"
     },
     "shells": {
@@ -115,6 +266,35 @@
         "split",
         "state"
       ]
+    },
+    "platforms": {
+      "description": "Platforms the screen ships on. Absent means [\"web\"]. A native platform needs its entry in `native`; the mobile shell never lists web.",
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "default": [
+        "web"
+      ],
+      "items": {
+        "enum": [
+          "web",
+          "ios",
+          "android"
+        ]
+      }
+    },
+    "native": {
+      "description": "The component a user renders on each native platform: a file and an exported symbol, like entry but a .swift or .kt file. A platform here must be listed in `platforms`, and every native platform listed there needs its entry.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ios": {
+          "$ref": "#/$defs/nativeSymbol"
+        },
+        "android": {
+          "$ref": "#/$defs/nativeSymbol"
+        }
+      }
     },
     "useWhen": {
       "description": "User intents the screen answers, written the way a user asks. MCP search matches on these.",
@@ -286,7 +466,8 @@
         "topbar",
         "focus",
         "steps",
-        "marketing"
+        "marketing",
+        "mobile"
       ]
     },
     "symbol": {
@@ -299,6 +480,25 @@
         "file": {
           "type": "string",
           "pattern": "^[^/].*\\.(ts|tsx)$"
+        },
+        "symbol": {
+          "type": "string",
+          "pattern": "^[A-Za-z_$][\\w$]*$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "nativeSymbol": {
+      "type": "object",
+      "required": [
+        "file",
+        "symbol"
+      ],
+      "properties": {
+        "file": {
+          "description": "A Swift file for ios or a Kotlin file for android, relative to the repository root.",
+          "type": "string",
+          "pattern": "^[^/].*\\.(swift|kt)$"
         },
         "symbol": {
           "type": "string",

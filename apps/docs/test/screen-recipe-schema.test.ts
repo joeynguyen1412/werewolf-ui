@@ -51,7 +51,7 @@ describe("screen recipe schema", () => {
   })
 
   test("shells and layouts are closed lists: split and state are layouts, not shells", () => {
-    expect(schema.$defs.shell.enum).toEqual(["sidebar", "topbar", "focus", "steps", "marketing"])
+    expect(schema.$defs.shell.enum).toEqual(["sidebar", "topbar", "focus", "steps", "marketing", "mobile"])
     expect(schema.properties.layout.enum).toEqual(["split", "state"])
     for (const shell of ["split", "state", "dashboard"]) expect(errorsOf({ ...screen, shell })).not.toEqual([])
     expect(errorsOf({ ...screen, layout: "grid" })).not.toEqual([])
@@ -73,5 +73,53 @@ describe("screen recipe schema", () => {
     expect(design).toMatch(/^### 9\.4 App layout$/m)
     expect(design).toMatch(/^### 9\.5 Focus layout$/m)
     expect(design).toMatch(/^### 9\.6 Marketing layout$/m)
+  })
+})
+
+describe("screen recipe platforms and the mobile shell", () => {
+  const native = { ios: { file: "native/ios/Home.swift", symbol: "HomeScreen" }, android: { file: "native/android/Home.kt", symbol: "HomeScreen" } }
+  const mobile = { ...screen, shell: "mobile", platforms: ["ios", "android"], native }
+
+  test("accepts a mobile screen that ships on both native platforms with both entries", () => {
+    expect(errorsOf(mobile)).toEqual([])
+  })
+
+  test("a platform listed in platforms needs its native entry", () => {
+    expect(errorsOf({ ...mobile, native: { ios: native.ios } })).not.toEqual([])
+    expect(errorsOf({ ...mobile, native: undefined })).not.toEqual([])
+  })
+
+  test("a native entry for a platform that is not listed is invalid", () => {
+    expect(errorsOf({ ...mobile, platforms: ["ios"] })).not.toEqual([])
+    expect(errorsOf({ ...mobile, platforms: ["ios"], native: { ios: native.ios } })).toEqual([])
+    expect(errorsOf({ ...screen, native })).not.toEqual([])
+  })
+
+  test("the mobile shell never ships on web", () => {
+    expect(errorsOf({ ...mobile, platforms: ["web", "ios"], native: { ios: native.ios } })).not.toEqual([])
+    expect(errorsOf({ ...screen, shell: "mobile" })).not.toEqual([])
+    expect(errorsOf({ ...screen, shell: "mobile", platforms: ["web"] })).not.toEqual([])
+  })
+
+  test("platforms is a unique, non-empty list of web, ios and android", () => {
+    expect(errorsOf({ ...screen, platforms: [] })).not.toEqual([])
+    expect(errorsOf({ ...screen, platforms: ["web", "web"] })).not.toEqual([])
+    expect(errorsOf({ ...screen, platforms: ["windows"] })).not.toEqual([])
+    expect(errorsOf({ ...screen, platforms: ["web"] })).toEqual([])
+  })
+
+  test("a recipe with no platforms validates as before, and a web screen can add native entries", () => {
+    expect(errorsOf(screen)).toEqual([])
+    expect(errorsOf({ ...screen, platforms: ["web", "ios"], native: { ios: native.ios } })).toEqual([])
+  })
+
+  test("a native entry has the same shape as entry", () => {
+    expect(errorsOf({ ...mobile, native: { ...native, ios: { file: "Home.swift", symbol: "HomeScreen", extra: 1 } } })).not.toEqual([])
+    expect(errorsOf({ ...mobile, native: { ...native, web: native.ios } })).not.toEqual([])
+  })
+
+  test("DESIGN.md names the mobile shell", () => {
+    const design = fs.readFileSync(path.join(repoRoot, "DESIGN.md"), "utf8")
+    expect(design).toMatch(/^### 9\.10 Mobile app \(native\)$/m)
   })
 })
