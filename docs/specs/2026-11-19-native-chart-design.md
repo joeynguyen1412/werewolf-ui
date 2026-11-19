@@ -1,6 +1,6 @@
 # Native Chart: addendum
 
-Date: 2026-11-19. Status: addendum proposed; the open questions are for Joey ([Open questions](#open-questions-for-joey)); pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `11ced26`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md) ("Dependency policy", "Motion", "Risks"), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) and [docs/specs/2026-11-16-native-list-design.md](2026-11-16-native-list-design.md), and answers wave N2: Chart natively needs a spec addendum for Joey first, as waves C and List did. The web design it follows is [docs/specs/2026-10-16-chart-design.md](2026-10-16-chart-design.md) and `components/chart.spec.json`.
+Date: 2026-11-19. Status: addendum proposed; Joey answered the six open questions on 2026-11-19 (see [Joey's answers](#joeys-answers-2026-11-19)) and this version follows them; pending review. Nothing here is built; this PR changes docs only. Checked against `origin/main` at `11ced26`. Extends [docs/specs/2026-11-08-native-codegen-design.md](2026-11-08-native-codegen-design.md) ("Dependency policy", "Motion", "Risks"), [docs/specs/2026-11-16-native-overlays-design.md](2026-11-16-native-overlays-design.md) and [docs/specs/2026-11-16-native-list-design.md](2026-11-16-native-list-design.md), and answers wave N2: Chart natively needs a spec addendum for Joey first, as waves C and List did. The web design it follows is [docs/specs/2026-10-16-chart-design.md](2026-10-16-chart-design.md) and `components/chart.spec.json`.
 
 ## Why now
 
@@ -113,9 +113,11 @@ Top to bottom: readout row, plot, legend, gap `spacing-md`. The plot is full wid
 
 **The guide rule.** While inspecting a Cartesian chart, a 1pt vertical rule in `color-border-strong` runs from the top of the plot to the baseline at the inspected row. A finger hides the marker under it, and the rule keeps the row visible above the fingertip. It is a touch-only affordance, uses an existing token, and is listed in "Different on iOS and Android".
 
-**Release.** After a drag ends, the readout stays on the last row (pinned), the same state a tap makes, so the value can be read with the finger lifted and the chart behaves as on the web. A second tap on the pinned row, or a tap outside the chart, dismisses it. This is a taste call listed in the open questions.
+**Release.** After a drag ends, the readout stays on the last row (pinned), the same state a tap makes, so the value can be read with the finger lifted and the chart behaves as on the web. A second tap on the pinned row, or a tap outside the chart, dismisses it. Joey confirmed it (answer 2). Switching to clear-on-lift is a one-constant change in `WerewolfScrub`.
 
-**Haptics.** One selection tick each time the snapped row or part changes during a scrub, throttled by `WerewolfScrub`, with a native-only `haptics` prop (default true) to turn it off. iOS uses `UISelectionFeedbackGenerator` (system; it follows the system Haptics setting) and Android uses `LocalHapticFeedback` with the baseline-safe `TextHandleMove` type, no dependency. A tap that pins gives no tick. A haptic is new to the system, so it is an open question.
+**Haptics.** One selection tick each time the snapped row or part changes during a scrub, throttled by `WerewolfScrub`, with a native-only `haptics` prop (default true) to turn it off. iOS uses `UISelectionFeedbackGenerator` (system; it follows the system Haptics setting) and Android uses `LocalHapticFeedback` with the baseline-safe `TextHandleMove` type, no dependency. A tap that pins gives no tick.
+
+**Haptic rule (Joey, answer 1).** Chart scrubbing is the only place a haptic is allowed for now. Any other component that wants one must say so in its own addendum. This is the system's first haptic, so the rule is set here.
 
 ### 6. Legend, series visibility and more than four series
 
@@ -141,7 +143,7 @@ The plot is decorative geometry; the meaning is exposed as text. The figure has 
 
 - **Reading order.** Summary, then the readout stepping, then the legend. While stepping, the new row is announced once per step, never per pixel moved: VoiceOver speaks the adjustable value and Android uses a polite live region on the readout.
 - **Color is never the only carrier.** Patterns and dashes at five or more series, a key glyph shaped by form (a stroke for lines, a swatch for filled marks), values in the readout and the legend rows, labels on the part-to-whole forms, and the hollow-and-tertiary hidden state. When the system setting Differentiate Without Color is on (iOS `accessibilityDifferentiateWithoutColor`), patterns and dashes apply to every multi-series chart, not only at five. Android has no such system setting, so the theme takes an app-level `differentiateWithoutColor` option, the same pattern the overlay addendum used for Reduce Transparency.
-- **No Android audio graph.** TalkBack has no equivalent, so the Android equivalent is row stepping, which reaches every value. A visual and assistive "View data" Sheet holding a List of the rows is the web table's native twin; it composes existing generated components and is deferred (open question 5).
+- **No Android audio graph.** TalkBack has no equivalent, so the Android equivalent is row stepping, which reaches every value. A "View data" Sheet holding a List of the rows is the web table's native twin; it composes existing generated components and comes right after v1 as its own short addendum (answer 5).
 - **Hit areas.** The plot is one large target. Legend items extend to `size-target-min`.
 
 ### 8. Motion and reduce motion
@@ -161,7 +163,7 @@ Under reduce motion nothing else changes, and a drag still follows the finger on
 
 ### 9. Right to left, dark and light, largest text
 
-- **Right to left.** The x axis mirrors with the layout direction: the first row sits at the leading edge, the value gutter is on the leading side, the legend and readout flow with the direction, and the horizontal scrub reads the sign from the layout direction as List swipe does. The web has no layout-direction handling in Chart (no `dir` or `rtl` in `chart.tsx` or `lib/chart/`), so this is native-ahead; it follows the 2026-11-08 rule "leading and trailing, never left and right". Digits follow the locale. Whether a time axis should mirror is an open question.
+- **Right to left.** The x axis mirrors with the layout direction: the first row sits at the leading edge, the value gutter is on the leading side, the legend and readout flow with the direction, and the horizontal scrub reads the sign from the layout direction as List swipe does. The web has no layout-direction handling in Chart (no `dir` or `rtl` in `chart.tsx` or `lib/chart/`), so this is native-ahead; it follows the 2026-11-08 rule "leading and trailing, never left and right". Digits follow the locale. Joey confirmed it (answer 3), with the condition in the answers table.
 - **Dark and light.** The plot reads `WerewolfTokens` from the environment on every draw, so the mode switches with the theme and no image or path cache holds a color. The marker ring is white in both modes (the token), series 1 reaches 3:1 on the page and surface in both, and patterns stay legible on both surfaces. No `dark:` branch exists.
 - **Largest text.** Axis, readout and legend text scale with Dynamic Type and font scale (tokens in points and `sp`). The plot height stays fixed in points; the value gutter and the x band grow with the text scale; tick thinning drops labels instead of shrinking them, and text never goes under `font-size-xs`. With the List addendum's `werewolfLargeText` flag (accessibility sizes), the legend becomes one item per row at full width and 44pt minimum, x labels reduce to the first and last, and the readout wraps with no line limit. The sparkline carries no text and does not change.
 
@@ -251,24 +253,26 @@ The strategy of the 2026-11-08 design holds: nothing here needs Xcode, Gradle, a
 | Android has no audio graph | Weaker non-visual overview than iOS | Row stepping reaches every value; a data Sheet follows; manual TalkBack gate |
 | Chart descriptor and adjustable semantics are unproven on a device | Wrong speech or focus | Manual gate before the release that ships it; the spike covers one form first |
 | Patterns as clipped stripes cost draw time on dense stacked areas | Frame drops while scrubbing | Patterns apply only at five or more series or Differentiate Without Color; the plot is one canvas; measure in the spike |
-| Haptic tick on a dense series buzzes | Annoying or battery cost | Throttle in `WerewolfScrub`, `haptics` opt-out, open question 1 |
+| Haptic tick on a dense series buzzes | Annoying or battery cost | Throttle in `WerewolfScrub`, `haptics` opt-out, answer 1 |
 | The spec grows toward a plot language | Second compiler | One kind, two `draws` values, one behavior key; the spec never names a mark, scale or gesture |
-| Right to left mirrors an axis the web does not | Native and web differ in RTL | Listed in the props panel; open question 3 |
+| Right to left mirrors an axis the web does not | Native and web differ in RTL | Listed in the props panel; answer 3 |
 
-## Open questions for Joey
+## Joey's answers (2026-11-19)
 
-1. **Haptics.** A selection tick when the snapped row changes during a scrub, throttled, with a `haptics` prop. It is the first haptic in the system, and a design system should say whether it ships haptics at all. *Recommendation:* yes for chart scrubbing only, on by default, throttled, with the opt-out; no other component gets a haptic until its own addendum asks.
-2. **What release does.** After a scrub ends the readout stays pinned (the web's tap-pins rule), and a second tap or an outside tap dismisses it. The alternative is the common native pattern where lifting the finger clears the readout. *Recommendation:* pinned, for web parity and so the value can be read with the finger lifted; it is a one-constant change in `WerewolfScrub` if Joey prefers clearing.
-3. **Time axes in right to left.** Mirror the whole plot with the layout direction (the first row at the leading edge), or keep time left to right and mirror only the legend and readout. The web does neither today. *Recommendation:* mirror, which follows the 2026-11-08 rule for every other component; confirm with a reader of a right-to-left language before the release that ships it.
-4. **Which deferred form comes next.** *Recommendation:* funnel first (horizontal bars plus per-stage conversion rows, almost free once horizontal bar exists), then uptime for operations dashboards. Ask which Pro screens need them, since cohort and activity likely stay web or tablet only.
-5. **A native twin of the data table.** A "View data" control that opens a bottom Sheet whose body is a `grouped` List of the rows, composed from generated Sheet and List. It gives sighted users exact values and Android assistive users an at-a-glance view. *Recommendation:* build it right after v1 as an app-level composition with its own short addendum, not as a Chart prop.
-6. **Who runs the spike, and on which devices.** Scrub against vertical scroll on iOS 16 and 17 and on API 24 and a current device, the chart descriptor and adjustable stepping with VoiceOver, the TalkBack stepping, and draw time with eight patterned series. *Recommendation:* the spike is the first runtime commit, before any form beyond line, and the results go back to Joey.
+| # | Question | Answer |
+| --- | --- | --- |
+| 1 | Haptics | Yes, only for chart scrubbing. On by default, throttled, with the `haptics` prop to turn it off. Any other component that wants a haptic says so in its own addendum. It is the system's first haptic, so the rule is set now. |
+| 2 | Release | The readout stays pinned. A second tap or a tap outside closes it. This matches the web and the value stays readable with the finger lifted. Clear-on-lift is a one-constant change. |
+| 3 | Time axis in right to left | Mirror with the layout direction, the general rule of 2026-11-08. It ships only after a real reader of a right-to-left language confirms it. Until someone does, it mirrors and the docs and release notes say plainly that it is unverified. |
+| 4 | Next form | Funnel first, since it is almost free once horizontal bar exists, then uptime. Cohort and activity stay for web and tablet. |
+| 5 | Native data table | Yes, right after v1. A screen composed from Sheet and List, with its own short addendum, not a Chart prop. |
+| 6 | Spike | The engineer writes it, as the first runtime commit and before any form except line. Simulator and emulator cover iOS 16 and 17 and Android API 24. VoiceOver, TalkBack and the draw time of 8 patterned series need a physical device, which Joey runs on their phone. Results go back to Joey before work continues. |
 
-Decided here and reversible by Joey at no cost to the spec: the guide rule (touch-only), the idle readout (empty for Cartesian, the total for part-to-whole), the native locale default, and the 8pt scrub slop.
+Decided in the addendum and reversible at no cost to the spec: the guide rule (touch-only), the idle readout (empty for Cartesian, the total for part-to-whole), the native locale default and the 8pt scrub slop.
 
 ## Suggested order of work
 
-None of this starts before Joey says the addendum is final. Each its own commit: (a) DataTrend native, the single-value answer, with its two glyphs and tests; (b) the Chart vocabulary (`plot` kind, `hide`, `structure` split, type table, deferred-types check) with its tests; (c) the geometry vectors script and the web drift test; (d) the runtime model, geometry and palette on both platforms against the vectors, and the **spike** (scrub in a ScrollView, descriptor and TalkBack semantics, one form); (e) sparkline and line with inspection and the readout; (f) area; (g) bar, vertical then horizontal; (h) composition and donut; (i) the legend and series visibility; (j) the docs page in platform mode, `docs/release.md` gate and the examples. The wave plan line for N2 stays accurate: it needed this addendum first.
+None of this starts before Joey says the addendum is final. Each its own commit: (a) DataTrend native, the single-value answer, with its two glyphs and tests; (b) the Chart vocabulary (`plot` kind, `hide`, `structure` split, type table, deferred-types check) with its tests; (c) the geometry vectors script and the web drift test; (d) the runtime model, geometry and palette on both platforms against the vectors, and the **spike**, written by the engineer as the first runtime commit (scrub in a ScrollView, descriptor and TalkBack semantics, line only; simulator and emulator first, then Joey's phone for VoiceOver, TalkBack and the eight-series draw time; results go to Joey before the next step); (e) sparkline and line with inspection and the readout; (f) area; (g) bar, vertical then horizontal; (h) composition and donut; (i) the legend and series visibility; (j) the docs page in platform mode, `docs/release.md` gate and the examples; then funnel, uptime, and the data Sheet with its own addendum. The wave plan line for N2 stays accurate: it needed this addendum first.
 
 ## What this changes in the repository
 
