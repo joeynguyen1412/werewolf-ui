@@ -1,5 +1,6 @@
 import { WerewolfError } from '../errors.mjs';
 import { parse } from './expr.mjs';
+import { stackOf } from './mapping/stack.mjs';
 import { states as stateTable } from './mapping/states.mjs';
 
 const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts', 'keyboard', 'states', 'effects']);
@@ -20,6 +21,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkSelect(context);
   checkProgress(context);
   checkStep(context);
+  checkStack(context);
   checkPresent(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
   checkEnumValues(context, groups);
@@ -76,6 +78,29 @@ function checkStep({ spec }) {
   for (const key of ['decrement', 'increment', 'display']) {
     if (!parts.has(step[key])) fail(spec, 'step', `behavior.step.${key} names ${step[key]}, which is not a part of structure.`, `behavior.step.${key}`);
   }
+}
+
+function checkStack({ spec }) {
+  const stack = spec.behavior?.stack;
+  if (!stack) return;
+  for (const key of ['count', 'max']) {
+    if (spec.props?.[stack[key]]?.type !== 'number') {
+      fail(spec, 'stack', `behavior.stack.${key} names ${stack[key]}, which is not a number prop.`, `behavior.stack.${key}`);
+    }
+  }
+  if (spec.props?.[stack.label]?.type !== 'string') {
+    fail(spec, 'stack', `behavior.stack.label names ${stack.label}, which is not a string prop.`, 'behavior.stack.label');
+  }
+  if (stack.press !== undefined && spec.props?.[stack.press]?.type !== 'function') {
+    fail(spec, 'stack', `behavior.stack.press names ${stack.press}, which is not a function prop.`, 'behavior.stack.press');
+  }
+  const parts = structureParts(spec);
+  for (const key of ['item', 'more']) {
+    if (!parts.has(stack[key])) fail(spec, 'stack', `behavior.stack.${key} names ${stack[key]}, which is not a part of structure.`, `behavior.stack.${key}`);
+  }
+  const shape = stackOf(spec);
+  if (!shape.slot) fail(spec, 'stack', `the ${stack.item} part holds no slot node, so there is nothing to repeat.`, 'behavior.stack.item');
+  if (!shape.hasText) fail(spec, 'stack', `the ${stack.more} part holds no text node to write +N.`, 'behavior.stack.more');
 }
 
 const PRESENT_LAYERS = ['sheet', 'dialog'];

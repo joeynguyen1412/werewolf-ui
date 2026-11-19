@@ -211,6 +211,9 @@ const PART_VARIANT: Record<string, string> = {
   decrement: "",
   increment: "",
   column: "",
+  // AvatarStack, native only: the cut-out around each avatar and the +N circle.
+  ring: "",
+  more: "",
   decrementIcon: "[&_svg]:",
   closeIcon: "[&_svg]:",
   incrementIcon: "[&_svg]:",

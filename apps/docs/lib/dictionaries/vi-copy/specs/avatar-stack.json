@@ -4,14 +4,17 @@
   "description": "Vài người dưới dạng Avatar chồng lên nhau trong một hàng, người đầu tiên nằm trên, rồi một vòng tròn +N cho số còn lại. Dùng cho ai đang soạn tin, ai đã xem tin, ai đang trong cuộc gọi; cho một vòng tròn đại diện cả nhóm, dùng GroupAvatar.",
   "props": {
     "children": "Các Avatar cùng cỡ, với alt=\"\".",
-    "max": "Số avatar hiện trước khi phần còn lại gộp thành +N.",
+    "max": "Số avatar hiện trước khi phần còn lại gộp thành +N. Vòng +N không được đếm: với max 3 và 5 người có 3 avatar và +2, còn với 3 người thì không có +N.",
     "size": "Cỡ của các avatar: độ chồng và vòng +N theo cỡ này. Mặc định: cỡ của avatar đầu tiên, nếu không thì md.",
-    "label": "Tên của cụm cho trình đọc màn hình, như Linh, An và 2 người khác. Không có nó, cụm bị ẩn với trình đọc màn hình."
+    "label": "Tên của cụm cho trình đọc màn hình, như Linh, An và 2 người khác. Không có nó, cụm bị ẩn với trình đọc màn hình.",
+    "count": "Chỉ có trên native: số người mà cụm đại diện. Cụm vẽ max avatar đầu bằng cách gọi slot avatar với từng chỉ số, và một vòng +N cho count trừ max khi count lớn hơn.",
+    "onPress": "Chỉ có trên native: được gọi khi nhấn cụm, để mở danh sách đầy đủ. Không có nó, cụm không tương tác. Có nó, cụm là một nút với vùng chạm."
   },
   "anatomy": {
     "root": "Hàng, được xếp từ cuối lên đầu để avatar đầu tiên được vẽ trên cùng mà không cần z-index.",
     "item": "Một Avatar, chồng lên avatar kế tiếp một phần tư chiều rộng, với vòng 2px bằng màu phía sau.",
-    "more": "Vòng tròn +N màu xám cho những người vượt quá max, cùng cỡ với các avatar."
+    "more": "Vòng tròn +N màu xám cho những người vượt quá max, cùng cỡ với các avatar.",
+    "ring": "Chỉ có trên native: vòng cắt quanh mỗi avatar và quanh vòng +N, một hình tròn màu nền trang đệm spacing-2xs. Nó nằm trong bố cục của mục, nên độ chồng đã tính nó. Trên web, vòng là một bóng quanh mục."
   },
   "guidelines": {
     "do": [
@@ -57,5 +60,8 @@
       "Danh sách người để đọc và chọn. Dùng danh sách với Avatar và tên.",
       "Một người. Dùng Avatar."
     ]
+  },
+  "slots": {
+    "avatar": "Chỉ có trên native: avatar cho một chỉ số, được gọi từ 0 đến số lượng đang hiện. Vẽ một WerewolfAvatar cùng cỡ với cụm, alt rỗng."
   }
 }
