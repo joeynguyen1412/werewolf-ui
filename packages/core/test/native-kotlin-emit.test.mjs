@@ -73,7 +73,7 @@ function lintKotlin(source, fileName) {
     if (expression) continue;
     for (const match of line.matchAll(/(?<![\w.])(\d+(?:\.\d+)?)f?\b/g)) {
       const value = Number(match[1]);
-      if (/:\s*(Double|Float)\s*=\s*$/.test(line.slice(0, match.index))) continue;
+      if (/:\s*(Double|Float|Int)\s*=\s*$/.test(line.slice(0, match.index))) continue;
       if (value !== 0 && value !== 1) problems.push(`numeric literal ${match[0]}`);
     }
   }

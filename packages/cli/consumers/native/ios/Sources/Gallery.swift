@@ -51,6 +51,7 @@ private struct GalleryPage: View {
             MetadataGallery()
             DataTrendGallery()
             ButtonGroupGallery()
+            AvatarStackGallery()
             AlertDialogGallery()
             DialogGallery()
             BottomNavGallery()
@@ -58,6 +59,7 @@ private struct GalleryPage: View {
             SelectGallery()
             SheetGallery()
             ToastGallery()
+            TimelineGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -917,6 +919,68 @@ private struct ToastGallery: View {
             }
             WerewolfToast(action: AnyView(Text("Undo")), description: AnyView(Text("It moved to History.")), onDismiss: {}, title: AnyView(Text("Project archived")))
             WerewolfToast(dismissible: false, title: AnyView(Text("Link copied")))
+        }
+    }
+}
+
+// werewolf:gallery=avatar-stack
+private struct AvatarStackGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var opened = false
+    private let people: [(initials: String, color: WerewolfAvatarColor)] = [
+        (initials: "LT", color: WerewolfAvatarColor.blue),
+        (initials: "AP", color: WerewolfAvatarColor.green),
+        (initials: "MK", color: WerewolfAvatarColor.purple),
+        (initials: "BN", color: WerewolfAvatarColor.orange),
+        (initials: "HV", color: WerewolfAvatarColor.teal),
+    ]
+
+    private func avatar(_ index: Int, _ size: WerewolfAvatarSize) -> some View {
+        WerewolfAvatar(alt: "", color: people[index].color, size: size) { Text(people[index].initials) }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("AvatarStack")
+            WerewolfAvatarStack(count: 3, label: "Linh, An and Minh") { index in
+                avatar(index, WerewolfAvatarSize.md)
+            }
+            WerewolfAvatarStack(count: 5, label: "Linh, An, Minh and 2 others", max: 3, size: WerewolfAvatarStackSize.md) { index in
+                avatar(index, WerewolfAvatarSize.md)
+            }
+            WerewolfAvatarStack(count: 5, label: "Linh, An and 3 others", max: 2, size: WerewolfAvatarStackSize.sm) { index in
+                avatar(index, WerewolfAvatarSize.sm)
+            }
+            WerewolfAvatarStack(count: 5, label: "Linh, An, Minh, Bao and 1 other", max: 4, size: WerewolfAvatarStackSize.lg) { index in
+                avatar(index, WerewolfAvatarSize.lg)
+            }
+            WerewolfAvatarStack(count: 5, label: "5 people on this file", action: { opened.toggle() }) { index in
+                avatar(index, WerewolfAvatarSize.md)
+            }
+            Text(opened ? "The list of people is open" : "Press the stack to open the list")
+
+// werewolf:gallery=timeline
+private struct TimelineGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Timeline")
+            WerewolfTimeline(label: "Order history", size: WerewolfTimelineSize.md) {
+                WerewolfTimelineItem(description: AnyView(Text("Left at the front desk.")), status: WerewolfTimelineItemStatus.success, time: AnyView(Text("Oct 24"))) { Text("Delivered") }
+                WerewolfTimelineItem(description: AnyView(Text("Weather on the route.")), status: WerewolfTimelineItemStatus.warning, time: AnyView(Text("Oct 23"))) { Text("Delivery delayed") }
+                WerewolfTimelineItem(status: WerewolfTimelineItemStatus.danger, time: AnyView(Text("Oct 22"))) { Text("Payment retried") }
+                WerewolfTimelineItem(time: AnyView(Text("Oct 21"))) { Text("Shipped") }
+                WerewolfTimelineItem(last: true, status: WerewolfTimelineItemStatus.info, statusLabel: "queued", time: AnyView(Text("Oct 20"))) { Text("Order placed") }
+            }
+            WerewolfTimeline(label: "Agent run", size: WerewolfTimelineSize.lg) {
+                WerewolfTimelineItem(icon: AnyView(Image(systemName: "magnifyingglass")), status: WerewolfTimelineItemStatus.success, time: AnyView(Text("10:42"))) { Text("Searched the docs") }
+                WerewolfTimelineItem(content: AnyView(Text("Retry")), icon: AnyView(Image(systemName: "xmark")), last: true, status: WerewolfTimelineItemStatus.danger, time: AnyView(Text("10:43"))) { Text("Deploy") }
+            }
+            WerewolfTimeline(label: "Activity", size: WerewolfTimelineSize.sm) {
+                WerewolfTimelineItem(avatar: AnyView(WerewolfAvatar(alt: "", color: .blue, size: .sm) { Text("LT") }), time: AnyView(Text("2 hours ago"))) { Text("Linh commented") }
+                WerewolfTimelineItem(avatar: AnyView(WerewolfAvatar(alt: "", color: .green, size: .sm) { Text("AP") }), last: true, time: AnyView(Text("Yesterday"))) { Text("An opened the pull request") }
+            }
         }
     }
 }

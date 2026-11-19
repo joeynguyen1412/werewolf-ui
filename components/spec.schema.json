@@ -245,6 +245,20 @@
             "swipe": { "$ref": "#/$defs/propName" }
           }
         },
+        "stack": {
+          "description": "A few items drawn in a row that overlap, the first on top, then a circle that counts the rest. count is the number of people and max the number of items drawn (the overflow circle is not counted), both number props. item names the part of structure that is repeated once per drawn item, around the one slot it holds that the caller fills with the item's index. more names the part drawn for count minus max when count is greater, with a text node that writes +N. label is the string prop that names the whole stack for assistive technology. press names the optional function prop that makes the stack one button when it is given.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "max", "item", "more", "label"],
+          "properties": {
+            "count": { "$ref": "#/$defs/propName" },
+            "max": { "$ref": "#/$defs/propName" },
+            "item": { "$ref": "#/$defs/propName" },
+            "more": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" },
+            "press": { "$ref": "#/$defs/propName" }
+          }
+        },
         "select": {
           "description": "One value picked from the options of the group: prop holds it, default seeds the uncontrolled form, event reports a change, item names the part of structure.item that is the option itself.",
           "type": "object",
@@ -305,6 +319,17 @@
               "additionalProperties": false,
               "properties": {
                 "role": { "type": "string", "minLength": 1 }
+              }
+            },
+            "value": {
+              "description": "A word that a screen reader reads after the element, chosen by an enum prop so a status is never only a color. `words` maps enum values to words; the string prop `override` replaces the word when it is not empty.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["prop", "words"],
+              "properties": {
+                "prop": { "$ref": "#/$defs/propName" },
+                "override": { "$ref": "#/$defs/propName" },
+                "words": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } }
               }
             }
           }
@@ -398,9 +423,9 @@
         "glass": { "description": "The box is a glass surface: the token fill over the platform blur, the solid surface under Reduce Transparency. thin is material-thin.", "enum": ["thin"] },
         "reportInset": { "description": "The box reports its height and the margin below it to the layer host as the bottom inset.", "type": "boolean" },
         "when": {
-          "description": "A prop name (truthy) or prop=value.",
+          "description": "A prop name (truthy), !prop (absent or false) or prop=value.",
           "type": "string",
-          "pattern": "^[a-z][a-zA-Z0-9]*(=[A-Za-z0-9_-]+)?$"
+          "pattern": "^(!?[a-z][a-zA-Z0-9]*|[a-z][a-zA-Z0-9]*=[A-Za-z0-9_-]+)$"
         },
         "accessibilityHidden": { "type": "boolean" },
         "fillWidth": { "description": "A box with a fill takes the whole width its container offers, like a pill whose children are all conditional.", "type": "boolean" },

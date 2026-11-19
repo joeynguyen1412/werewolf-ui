@@ -65,10 +65,16 @@ describe("AvatarStack", () => {
   test("every token binding in the spec appears as a class on its part", () => {
     const out = dom(<AvatarStack>{people(2)}</AvatarStack>)
     for (const size of ["sm", "md", "lg"]) {
-      for (const binding of bindingsFor(stackSpec, { size })) {
+      const webBindings = bindingsFor(stackSpec, { size }).filter((b) => b.part !== "ring" && b.part !== "more" && b.part !== "root")
+      for (const binding of webBindings) {
         expect(out.querySelector('[data-slot="avatar-stack-item"]')?.classList.contains(binding.className), binding.className).toBe(true)
       }
     }
+  })
+
+  test("the native-only parts carry the ring from a token", () => {
+    const native = bindingsFor(stackSpec, { size: "md" }).filter((b) => b.part === "ring" || b.part === "more" || b.part === "root")
+    expect(native.some((b) => b.part === "ring" && b.className.includes("background-page"))).toBe(true)
   })
 
   for (const example of spec.examples) {
