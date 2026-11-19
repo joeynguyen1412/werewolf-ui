@@ -248,8 +248,8 @@ fun WerewolfCounter(
 @Composable
 fun WerewolfCounter(
     defaultValue: Float = 0f,
-    onValueChange: (Float) -> Unit = {},
     modifier: Modifier = Modifier,
+    onValueChange: (Float) -> Unit = {},
     decrementLabel: String = "Decrease",
     enabled: Boolean = true,
     incrementLabel: String = "Increase",

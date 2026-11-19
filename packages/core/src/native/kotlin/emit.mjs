@@ -654,7 +654,12 @@ function stepGroupLines(model, step, use, warnings) {
   const rest = parameterLines(model, use, omit);
   const controlled = [`${step.prop}: Float,`, `${step.event}: (Float) -> Unit,`, ...rest];
   const seed = `${fallback}.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`;
-  const uncontrolled = [`${fallback}: Float = ${Number(model.ir.props[fallback]?.default ?? 0)}f,`, `${step.event}: (Float) -> Unit = {},`, ...rest];
+  // Kotlin overloads by parameter types, not names: with the event second in both forms the two functions have
+  // the same signature and do not compile, so the uncontrolled form takes it after the modifier.
+  const modifierAt = rest.findIndex((line) => line.startsWith('modifier:'));
+  const event = `${step.event}: (Float) -> Unit = {},`;
+  const tail = modifierAt === -1 ? [event, ...rest] : [...rest.slice(0, modifierAt + 1), event, ...rest.slice(modifierAt + 1)];
+  const uncontrolled = [`${fallback}: Float = ${Number(model.ir.props[fallback]?.default ?? 0)}f,`, ...tail];
   const names = rest.map((line) => line.replace(/,$/, '').split(':')[0].trim());
   const body = [
     `var ${step.prop} by remember { mutableStateOf(${seed}) }`,
@@ -1168,16 +1173,7 @@ function functionBody(model, use, warnings) {
       lines.push(`${indent(1)}label = ${JSON.stringify(raw)},`);
       lines.push(')');
     }
-    if (hasScale) {
-      use('androidx.compose.animation.core.animateFloatAsState');
-      const source = model.groups.find((group) => group.property === 'scale');
-      const scaleName = value(source.part, 'scale');
-      lines.push('val scale by animateFloatAsState(');
-      lines.push(`${indent(1)}targetValue = if (reduced || ${scaleName} == null) 1f else ${scaleName},`);
-      lines.push(`${indent(1)}animationSpec = if (reduced) snap() else tween(durationMillis = ${duration}, easing = ${easing}.toCubicBezierEasing()),`);
-      lines.push(`${indent(1)}label = "scale",`);
-      lines.push(')');
-    }
+    if (hasScale) lines.push(...scaleAnimationLines(model, use, duration, easing));
     for (const group of model.groups) {
       if (group.property !== 'offset-inline-start') continue;
       use('androidx.compose.animation.core.animateDpAsState');
@@ -1193,6 +1189,17 @@ function functionBody(model, use, warnings) {
       lines.push(`${indent(1)}label = ${JSON.stringify(raw)},`);
       lines.push(')');
     }
+  }
+  // The scaled part can be a child (a radio item, a tab trigger) whose root carries no transition, and the
+  // modifier chain reads `scale` whenever the part is bound, so the value is declared here from the part's own timing.
+  if (hasScale && !hasMotion) {
+    const part = model.groups.find((group) => group.property === 'scale' && model.emitted.has(group.part)).part;
+    const timed = has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function');
+    if (timed) {
+      use('androidx.compose.animation.core.tween');
+      use('dev.werewolfui.runtime.toCubicBezierEasing');
+    }
+    lines.push(...scaleAnimationLines(model, use, timed ? value(part, 'transition-duration') : null, timed ? value(part, 'transition-timing-function') : null));
   }
   const provided = providedColor(model);
   const textStyle = rootTextStyleLines(model, use);
@@ -1638,7 +1645,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   const add = (text) => lines.push(text.startsWith('.') ? text : `.${text}`);
   if (has(model, part, 'margin-bottom')) {
     use('androidx.compose.foundation.layout.padding');
-    add(paddingCall('margin-bottom', value(part, 'margin-bottom')));
+    add(paddingCall('margin-bottom', dpOrZero(model, part, 'margin-bottom', use)));
   }
   const a11y = model.ir.a11y ?? {};
   const role = a11y.native?.android?.role ?? ariaRoles[a11y.role]?.android?.role ?? null;
@@ -1829,7 +1836,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     const edge = guarded(model, part, 'border-bottom-width', '0.dp', use);
     add('drawBehind {');
     lines.push(`${indent(1)}val edge = ${edge}.toPx()`);
-    lines.push(`${indent(1)}drawRect(color = ${paint(model, part, 'border-color', animated)}, topLeft = Offset(0f, size.height - edge), size = Size(size.width, edge))`);
+    lines.push(`${indent(1)}drawRect(color = ${paint(model, part, 'border-color', animated)}, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))`);
     lines.push('}');
   }
   if (has(model, part, 'border-top-width') && has(model, part, 'border-color')) {
@@ -1841,7 +1848,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     const edge = guarded(model, part, 'border-top-width', '0.dp', use);
     add('drawBehind {');
     lines.push(`${indent(1)}val edge = ${edge}.toPx()`);
-    lines.push(`${indent(1)}drawRect(color = ${paint(model, part, 'border-color', animated)}, topLeft = Offset(0f, 0f), size = Size(size.width, edge))`);
+    lines.push(`${indent(1)}drawRect(color = ${paint(model, part, 'border-color', animated)}, topLeft = Offset(0f, 0f), size = Size(this.size.width, edge))`);
     lines.push('}');
   }
   if (has(model, part, 'border-width') && has(model, part, 'border-color')) {
@@ -1868,11 +1875,11 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     use('androidx.compose.foundation.layout.padding');
     if (property === 'padding-inline' && model.ir.props?.iconOnly?.type === 'boolean') {
       use('androidx.compose.ui.unit.dp');
-      const padding = value(part, property);
+      const padding = dpOrZero(model, part, property, use);
       add(`padding(start = if (iconOnly) 0.dp else ${padding}, end = if (iconOnly) 0.dp else ${padding})`);
       continue;
     }
-    add(paddingCall(property, value(part, property)));
+    add(paddingCall(property, dpOrZero(model, part, property, use)));
   }
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
@@ -2503,14 +2510,8 @@ function slotLines(node, model, use) {
       use('androidx.compose.ui.focus.focusRequester');
       chain.push('.focusRequester(initialFocus)', '.focusGroup()');
     }
-    if (width) {
-      use('androidx.compose.foundation.layout.width');
-      chain.push(`.width(${value(part, 'width')})`);
-    }
-    if (height) {
-      use('androidx.compose.foundation.layout.height');
-      chain.push(`.height(${value(part, 'height')})`);
-    }
+    if (width) chain.push(sizeLink(model, part, 'width', use));
+    if (height) chain.push(sizeLink(model, part, 'height', use));
     if (hidden) {
       use('androidx.compose.ui.semantics.clearAndSetSemantics');
       chain.push('.clearAndSetSemantics {}');
@@ -2594,14 +2595,8 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
   use('androidx.compose.ui.Modifier');
   use('androidx.compose.foundation.background');
   const chain = [];
-  if (has(model, part, 'width')) {
-    use('androidx.compose.foundation.layout.width');
-    chain.push(`.width(${value(part, 'width')})`);
-  }
-  if (has(model, part, 'height')) {
-    use('androidx.compose.foundation.layout.height');
-    chain.push(`.height(${value(part, 'height')})`);
-  }
+  if (has(model, part, 'width')) chain.push(sizeLink(model, part, 'width', use));
+  if (has(model, part, 'height')) chain.push(sizeLink(model, part, 'height', use));
   const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
   const color = fillProperty ? paint(model, part, fillProperty) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
@@ -2695,6 +2690,12 @@ function parameterLines(model, use, omit = new Set()) {
       const line = `${mapped}: ${signature}${primary ? '' : ' = {}'}`;
       if (primary) required.push({ name: mapped, function: true, line });
       else optional.push({ name: mapped, line });
+      continue;
+    }
+    // The group's selection can be a string or a list (multiple), so the spec types it `node`; one item always
+    // carries one string, which is what the group compares it with (the Swift emitter does the same).
+    if (model.ir.selectRole === 'item' && prop === selectOf(model.ir)?.itemProp && definition.type !== 'string') {
+      required.push({ name: prop, function: false, line: `${prop}: String` });
       continue;
     }
     if (definition.type === 'node') {
@@ -2874,6 +2875,22 @@ function value(part, property) {
   return `${camel(part)}${pascal(property)}`;
 }
 
+function scaleAnimationLines(model, use, duration, easing) {
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.animation.core.snap');
+  use('androidx.compose.animation.core.animateFloatAsState');
+  const source = model.groups.find((group) => group.property === 'scale' && model.emitted.has(group.part));
+  const scaleName = value(source.part, 'scale');
+  const spec = duration ? `if (reduced) snap() else tween(durationMillis = ${duration}, easing = ${easing}.toCubicBezierEasing())` : 'snap()';
+  return [
+    'val scale by animateFloatAsState(',
+    `${indent(1)}targetValue = if (reduced || ${scaleName} == null) 1f else ${scaleName},`,
+    `${indent(1)}animationSpec = ${spec},`,
+    `${indent(1)}label = "scale",`,
+    ')',
+  ];
+}
+
 function caseLabel(model, axis, axisValue) {
   const prop = model.ir.props?.[axis];
   if (prop?.type === 'boolean') return axisValue === 'true' || axisValue === true ? 'true' : 'false';
@@ -2923,6 +2940,21 @@ function sizeCall(property, name, use) {
   if (!call) return null;
   use(call[0]);
   return call[1];
+}
+
+// A token that is null in some variant or state means "not set": no padding, and no size constraint.
+// Compose takes a non-null Dp in both places, so the null case is spelled out instead of passed through.
+function dpOrZero(model, part, property, use) {
+  if (!isNullable(model, part, property)) return value(part, property);
+  use('androidx.compose.ui.unit.dp');
+  return `${value(part, property)} ?: 0.dp`;
+}
+
+function sizeLink(model, part, property, use) {
+  const call = sizeCall(property, value(part, property), use);
+  if (!isNullable(model, part, property)) return `.${call}`;
+  use('androidx.compose.ui.Modifier');
+  return `.then(if (${value(part, property)} != null) Modifier.${call} else Modifier)`;
 }
 
 function paddingCall(property, name) {

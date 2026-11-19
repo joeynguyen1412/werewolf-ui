@@ -145,13 +145,13 @@ fun WerewolfToggleGroup(
 
 @Composable
 fun WerewolfToggleGroupItem(
+    value: String,
     modifier: Modifier = Modifier,
     accessibilityLabel: String = "",
     enabled: Boolean = true,
     iconOnly: Boolean = false,
     icon: (@Composable () -> Unit)? = null,
     label: (@Composable () -> Unit)? = null,
-    value: (@Composable () -> Unit)? = null,
 ) {
     val t = LocalWerewolf.current
     val group = LocalWerewolfToggleGroup.current

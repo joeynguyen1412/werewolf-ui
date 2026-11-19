@@ -1,6 +1,9 @@
 // Generated file, must not be edited by hand. Source: components/radio-group.spec.json (werewolf-ui 0.0.0-test).
 package dev.werewolfui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -41,6 +44,7 @@ import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
+import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
@@ -304,6 +308,11 @@ fun WerewolfRadioGroupItem(
     val descriptionFontSize = t.fontSizeSm
     val itemShape = CircleShape
     val indicatorShape = CircleShape
+    val scale by animateFloatAsState(
+        targetValue = if (reduced || itemScale == null) 1f else itemScale,
+        animationSpec = if (reduced) snap() else tween(durationMillis = itemTransitionDuration, easing = itemTransitionTimingFunction.toCubicBezierEasing()),
+        label = "scale",
+    )
     Row(
         modifier = modifier
             .werewolfHitArea()

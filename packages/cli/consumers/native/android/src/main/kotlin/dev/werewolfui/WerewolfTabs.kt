@@ -1,6 +1,9 @@
 // Generated file, must not be edited by hand. Source: components/tabs.spec.json (werewolf-ui 0.1.0-beta.3).
 package dev.werewolfui
 
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -40,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.rememberReduceMotion
+import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfOverlay
@@ -159,11 +163,11 @@ fun WerewolfTabs(
                     .background(listBackgroundColor ?: Color.Transparent, listShape)
                     .drawBehind {
                         val edge = (listBorderBottomWidth ?: 0.dp).toPx()
-                        drawRect(color = listBorderColor, topLeft = Offset(0f, size.height - edge), size = Size(size.width, edge))
+                        drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
                     }
                     .border(listBorderWidth ?: 0.dp, listBorderColor, listShape)
-                    .padding(listPadding)
-                    .padding(bottom = listPaddingBottom),
+                    .padding(listPadding ?: 0.dp)
+                    .padding(bottom = listPaddingBottom ?: 0.dp),
                 horizontalArrangement = Arrangement.spacedBy(listGap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -524,6 +528,11 @@ fun WerewolfTabsTrigger(
     }
     val markShape = RoundedCornerShape(markBorderRadius ?: 0.dp)
     val triggerShape = RoundedCornerShape(triggerBorderRadius ?: 0.dp)
+    val scale by animateFloatAsState(
+        targetValue = if (reduced || triggerScale == null) 1f else triggerScale,
+        animationSpec = if (reduced) snap() else tween(durationMillis = triggerTransitionDuration, easing = triggerTransitionTimingFunction.toCubicBezierEasing()),
+        label = "scale",
+    )
     CompositionLocalProvider(LocalWerewolfContentColor provides triggerColor) {
         Box(
             modifier = modifier
@@ -543,7 +552,7 @@ fun WerewolfTabsTrigger(
             if (selected) {
                 Box(
                     modifier = Modifier
-                        .height(markHeight)
+                        .then(if (markHeight != null) Modifier.height(markHeight) else Modifier)
                         .background(markBackgroundColor ?: Color.Transparent, markShape)
                         .werewolfShadow(markBoxShadow),
                 )
