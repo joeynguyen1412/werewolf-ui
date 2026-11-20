@@ -1482,7 +1482,7 @@ Joey asked for the group avatar to show its members as round avatars that overla
 - `werewolf.json` accepts `framework: "react"`. Earlier CLI versions reject that value, so a project initialized this way needs this version or newer.
 - Open: a tokens-only mode for projects without React or Tailwind (plain packages, native apps) is not part of this change.
 
-## 2026-10-26: Pro screen catalog, recipes and gate (proposed; pending Joey)
+## 2026-10-26: Pro screen catalog, recipes and gate (proposed; Joey decided 2026-10-27, see the next entry)
 
 - Proposal in [docs/proposals/pro-screen-gate.md](proposals/pro-screen-gate.md). Nothing is built. Every Pro screen starts from one of seven shells (`sidebar`, `topbar`, `split`, `focus`, `steps`, `marketing`, `state`); an agent maps a request to the nearest screen, then the nearest shell, and never builds a new page frame. A new shell is a decision for Joey.
 - Each screen ships a recipe (shell, intents it answers and avoids, regions with their size step, the full list of points to replace, states, data shape, dependencies, starter prompt). The schema would live in this repository next to `components/spec.schema.json`.
@@ -2791,7 +2791,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 
 ## 2026-11-20: DECISIONS status cleanup for #438 to #454 (Joey asked; merged)
 
-- Joey asked for the cleanup in the Werewolf Product room on 2026-11-20. Stale pending-review markers for work already on `main` were updated, checked with `git blame` and `gh pr list --state merged` on 2026-11-20: 15 headings, covering PRs #438, #439, #440, #441, #447 (with the answers in #448), #449, #450, #451, #453 (six addendum headings) and #454.
+- Joey asked for the cleanup in the Werewolf Product room on 2026-11-20. Stale pending-review markers for work already on `main` were updated, checked with `git blame` and `gh pr list --state merged` on 2026-11-20: 16 headings, covering PRs #438, #439, #440, #441, #447 (with the answers in #448), #449, #450, #451, #453 (six addendum headings) and #454, plus the 2026-10-26 Pro screen catalog heading.
 - Labels only: no spec, token, component API or code change. The line in the #446 entry that says #438 to #441 still wait for a cleanup is history and stays as written.
-- Still open and not changed here: the two Pro proposals marked pending Joey (Pro repository split, 2026-10-18; Pro screen catalog, recipes and gate, 2026-10-26), and the device VoiceOver and TalkBack checks named in the native entries.
+- The 2026-10-26 Pro screen catalog heading now points to the 2026-10-27 entry, where Joey decided it. Still open and not changed here: the Pro repository split proposal (2026-10-18, pending Joey), and the device VoiceOver and TalkBack checks named in the native entries.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
