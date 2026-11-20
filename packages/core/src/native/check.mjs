@@ -2,6 +2,7 @@ import { WerewolfError } from '../errors.mjs';
 import { parse } from './expr.mjs';
 import { stackOf } from './mapping/stack.mjs';
 import { states as stateTable } from './mapping/states.mjs';
+import { whenParts } from './mapping/when.mjs';
 
 const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts', 'keyboard', 'states', 'effects']);
 const NON_NODE_PARTS = new Set(['hitArea']);
@@ -24,6 +25,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkStack(context);
   checkPresent(context);
   checkSpeak(context);
+  checkA11yAction(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
   checkEnumValues(context, groups);
   checkParts(context, groups);
@@ -145,6 +147,28 @@ function checkSpeak({ spec }) {
         fail(spec, 'speak', `a speak list names ${name}, which is not a string prop.`, 'structure');
       }
     }
+  }
+}
+
+function checkA11yAction({ spec }) {
+  const action = spec.native?.a11y?.action;
+  if (!action) return;
+  if (spec.props?.[action.event]?.type !== 'function') {
+    fail(spec, 'a11y-action', `native.a11y.action.event names ${action.event}, which is not a function prop.`, 'native.a11y.action.event');
+  }
+  const { name, expected } = whenParts(action.when);
+  const whenProp = spec.props?.[name];
+  if (!whenProp) {
+    fail(spec, 'a11y-action', `native.a11y.action.when names ${name}, which is not a prop.`, 'native.a11y.action.when');
+  }
+  if (expected !== undefined && whenProp.type === 'enum' && !(whenProp.values ?? []).includes(expected)) {
+    fail(spec, 'a11y-action', `native.a11y.action.when uses ${expected}, which is not in props.${name}.values.`, 'native.a11y.action.when');
+  }
+  if (expected !== undefined && whenProp.type === 'boolean' && expected !== 'true' && expected !== 'false') {
+    fail(spec, 'a11y-action', `native.a11y.action.when uses ${expected}, which is not true or false.`, 'native.a11y.action.when');
+  }
+  if (action.label !== undefined && spec.props?.[action.label]?.type !== 'string') {
+    fail(spec, 'a11y-action', `native.a11y.action.label names ${action.label}, which is not a string prop.`, 'native.a11y.action.label');
   }
 }
 

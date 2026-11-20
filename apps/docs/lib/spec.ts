@@ -54,6 +54,8 @@ export type SpecNative = {
   a11y?: {
     ios?: { traits?: string[]; label?: string | null; hint?: string | null }
     android?: { role?: string }
+    value?: { prop: string; override?: string; words: Record<string, string> }
+    action?: { event: string; when: string; label?: string }
   }
   examples?: { title: string; description?: string; swift?: string; kotlin?: string }[]
 }

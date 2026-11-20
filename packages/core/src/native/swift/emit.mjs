@@ -1720,25 +1720,33 @@ function rootModifiers(model, part) {
   return out;
 }
 
-function whenOpen(model, when) {
+function whenCondition(model, when) {
   const { name, expected, negated } = whenParts(when);
   const prop = model.ir.props?.[name];
   if (!prop) throw new Error(`${model.ir.name}: when refers to unknown prop ${name}.`);
   if (negated) {
-    if (prop.type === 'boolean') return `if !${name} {`;
-    if (prop.type === 'node') return `if ${name} == nil {`;
-    if (prop.type === 'string') return `if ${name}.isEmpty {`;
+    if (prop.type === 'boolean') return `!${name}`;
+    if (prop.type === 'node') return `${name} == nil`;
+    if (prop.type === 'string') return `${name}.isEmpty`;
     throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
   }
   if (expected !== undefined) {
-    if (prop.type === 'enum') return `if ${name} == .${swiftEnumCase(expected)} {`;
-    if (prop.type === 'boolean') return `if ${name} == ${expected} {`;
+    if (prop.type === 'enum') return `${name} == .${swiftEnumCase(expected)}`;
+    if (prop.type === 'boolean') return `${name} == ${expected}`;
     throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
   }
-  if (prop.type === 'boolean') return `if ${name} {`;
-  if (prop.type === 'node') return `if let ${name} {`;
-  if (prop.type === 'string') return `if !${name}.isEmpty {`;
+  if (prop.type === 'boolean') return `${name}`;
+  if (prop.type === 'node') return `${name} != nil`;
+  if (prop.type === 'string') return `!${name}.isEmpty`;
   throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
+}
+
+function whenOpen(model, when) {
+  const { name, expected, negated } = whenParts(when);
+  const prop = model.ir.props?.[name];
+  if (!prop) throw new Error(`${model.ir.name}: when refers to unknown prop ${name}.`);
+  if (!negated && expected === undefined && prop.type === 'node') return `if let ${name} {`;
+  return `if ${whenCondition(model, when)} {`;
 }
 
 function joinCondition(open, extra) {
@@ -2515,6 +2523,7 @@ function emitStaticItems(source, version) {
   emitStaticGroupView(writer, groupModel);
   emitRendering(writer, groupModel);
   emitStaticItemView(writer, itemModel);
+  if (itemModel.ir.a11y?.native?.action) emitStaticButtonStyle(writer, itemModel);
   emitRendering(writer, itemModel);
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
@@ -2555,24 +2564,38 @@ function emitStaticGroupView(writer, model) {
   writer.blank();
 }
 
+function emitStaticButtonStyle(writer, model) {
+  writer.block(`private struct ${model.typeName}ButtonStyle: ButtonStyle {`, () => {
+    writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
+      writer.line('configuration.label.werewolfPressScale(configuration.isPressed)');
+    });
+  });
+  writer.blank();
+}
+
 function emitStaticItemView(writer, model) {
   const inherited = model.ir.itemsInherited ?? [];
-  const members = storedMembers(model).filter(member => member.state && !inherited.includes(member.name));
+  const action = model.ir.a11y?.native?.action ?? null;
+  const eventName = action ? swiftProp(action.event) : null;
+  const members = storedMembers(model).filter(member => member.state && !inherited.includes(member.name) && member.name !== action?.event);
   const slot = model.slots[0];
   const generic = `${pascal(slot)}Content`;
   const words = statusWords(model);
   writer.block(`public struct ${model.typeName}<${generic}: View>: View {`, () => {
     writer.line(`@Environment(\\.${itemsEnvironment(model)}) private var inherited`);
     for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    if (action) writer.line(`private let ${eventName}: (() -> Void)?`);
     writer.line(`private let ${slot}: ${generic}`);
     writer.blank();
     writer.block('public init(', () => {
       const params = members.map(member => `${member.name}: ${member.type} = ${member.default}`);
+      if (action) params.push(`${eventName}: (() -> Void)? = nil`);
       params.push(`@ViewBuilder ${slot}: () -> ${generic}`);
       params.forEach((param, position) => writer.line(`${param}${position < params.length - 1 ? ',' : ''}`));
     }, ') {');
     writer.indent(() => {
       for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
+      if (action) writer.line(`self.${eventName} = ${eventName}`);
       writer.line(`self.${slot} = ${slot}()`);
     });
     writer.line('}');
@@ -2587,14 +2610,47 @@ function emitStaticItemView(writer, model) {
       });
       writer.blank();
     }
+    if (action?.label) {
+      writer.block('private var accessibleStatus: String {', () => {
+        if (words) {
+          writer.line(`if ${action.label}.isEmpty { return statusWord }`);
+          writer.line(`if statusWord.isEmpty { return ${action.label} }`);
+          writer.line(`return "\\(statusWord), \\(${action.label})"`);
+        } else {
+          writer.line(action.label);
+        }
+      });
+      writer.blank();
+    }
     writer.block('public var body: some View {', () => {
       const args = renderingMembers(model).map(member => inherited.includes(member.name) ? `${member.name}: inherited.${member.name}` : `${member.name}: ${member.name}`);
       args.push('isPressed: false', `${slot}: ${slot}`);
-      writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
-      writer.indent(() => {
-        writer.line('.accessibilityElement(children: .combine)');
-        if (words) writer.line('.accessibilityValue(statusWord)');
-      });
+      const rendering = `${model.typeName}Rendering(${args.join(', ')})`;
+      if (action) {
+        const condition = whenCondition(model, action.when);
+        writer.block(`if let ${eventName}, ${condition} {`, () => {
+          writer.block(`Button(action: ${eventName}) {`, () => writer.line(rendering));
+          writer.line(`.buttonStyle(${model.typeName}ButtonStyle())`);
+          writer.line('.werewolfHitArea()');
+          writer.line('.accessibilityElement(children: .combine)');
+          if (action.label) writer.line('.accessibilityValue(accessibleStatus)');
+          else if (words) writer.line('.accessibilityValue(statusWord)');
+        }, '} else {');
+        writer.indent(() => {
+          writer.line(rendering);
+          writer.indent(() => {
+            writer.line('.accessibilityElement(children: .combine)');
+            if (words) writer.line('.accessibilityValue(statusWord)');
+          });
+        });
+        writer.line('}');
+      } else {
+        writer.line(rendering);
+        writer.indent(() => {
+          writer.line('.accessibilityElement(children: .combine)');
+          if (words) writer.line('.accessibilityValue(statusWord)');
+        });
+      }
     });
   });
   writer.blank();

@@ -1261,7 +1261,7 @@ function iconOnlyWrapper(model, params) {
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
   if (model.ir.itemsRole === 'item') lines.push(...itemsEarlyLines(model, use));
-  if (model.ir.staticRole === 'item') lines.push(...staticItemEarlyLines(model));
+  if (model.ir.staticRole === 'item') lines.push(...staticItemEarlyLines(model, use));
   if (model.step) lines.push(...stepPreludeLines(model, model.step));
   if (model.progress) {
     const { value: valueName, max: maxName } = model.progress;
@@ -1447,7 +1447,7 @@ function itemsLocal(model) {
   return `Local${publicType(model.ir.itemsBase ?? model.ir.name)}Inherited`;
 }
 
-function staticItemEarlyLines(model) {
+function staticItemEarlyLines(model, use) {
   const lines = [];
   for (const prop of model.ir.itemsInherited ?? []) lines.push(`val ${prop} = ${itemsLocal(model)}.current.${prop}`);
   const words = model.ir.a11y?.native?.value;
@@ -1456,6 +1456,27 @@ function staticItemEarlyLines(model) {
     lines.push(`val statusWord = ${words.override ? `if (${words.override}.isNotEmpty()) ${words.override} else ` : ''}when (${words.prop}) {`);
     for (const [value, word] of orderedWords(model, words)) lines.push(`${indent(1)}${type}.${kotlinEnumCase(value)} -> "${word}"`);
     lines.push(`${indent(1)}else -> ""`, '}');
+  }
+  const action = model.ir.a11y?.native?.action;
+  if (action) {
+    const mapped = kotlinProp(action.event);
+    const condition = whenTest(action.when, model);
+    use('androidx.compose.foundation.interaction.MutableInteractionSource');
+    use('androidx.compose.foundation.interaction.collectIsPressedAsState');
+    use('androidx.compose.runtime.getValue');
+    use('androidx.compose.runtime.remember');
+    lines.push(`val clickable = ${mapped} != null && ${condition}`);
+    lines.push('val interactionSource = remember { MutableInteractionSource() }');
+    lines.push('val pressed by interactionSource.collectIsPressedAsState()');
+    if (action.label) {
+      if (words) {
+        lines.push(`val accessibleStatus = if (clickable && ${action.label}.isNotEmpty()) {`);
+        lines.push(`${indent(1)}if (statusWord.isNotEmpty()) "$statusWord, $${action.label}" else ${action.label}`);
+        lines.push('} else statusWord');
+      } else {
+        lines.push(`val accessibleStatus = if (clickable) ${action.label} else ""`);
+      }
+    }
   }
   return lines;
 }
@@ -1877,11 +1898,31 @@ function staticRootModifiers(model, use, add, lines) {
     use('androidx.compose.foundation.layout.height');
     add('height(IntrinsicSize.Min)');
   }
+  const action = model.ir.a11y?.native?.action;
+  if (action) {
+    const mapped = kotlinProp(action.event);
+    use('androidx.compose.foundation.clickable');
+    use('androidx.compose.ui.Modifier');
+    use('androidx.compose.ui.semantics.Role');
+    use('dev.werewolfui.runtime.werewolfHitArea');
+    use('dev.werewolfui.runtime.werewolfPressScale');
+    add('then(');
+    lines.push(`${indent(1)}if (clickable) {`);
+    lines.push(`${indent(2)}Modifier`);
+    lines.push(`${indent(3)}.werewolfHitArea()`);
+    lines.push(`${indent(3)}.clickable(interactionSource = interactionSource, indication = null, role = Role.Button, onClick = { ${mapped}?.invoke() })`);
+    lines.push(`${indent(3)}.werewolfPressScale(pressed)`);
+    lines.push(`${indent(1)}} else {`);
+    lines.push(`${indent(2)}Modifier`);
+    lines.push(`${indent(1)}}`);
+    lines.push(')');
+  }
   const words = model.ir.a11y?.native?.value;
   add('semantics(mergeDescendants = true) {');
-  if (words) {
+  const descVar = action?.label ? 'accessibleStatus' : words ? 'statusWord' : null;
+  if (descVar) {
     use('androidx.compose.ui.semantics.stateDescription');
-    lines.push(`${indent(1)}if (statusWord.isNotEmpty()) stateDescription = statusWord`);
+    lines.push(`${indent(1)}if (${descVar}.isNotEmpty()) stateDescription = ${descVar}`);
   }
   lines.push('}');
 }
@@ -2969,6 +3010,11 @@ function parameterLines(model, use, omit = new Set()) {
     if (definition.type === 'function') {
       const params = (definition.params ?? []).map((param) => kotlinParamType(param.type));
       const signature = params.length === 0 ? '() -> Unit' : `(${params.join(', ')}) -> Unit`;
+      const conditionalAction = model.ir.staticRole === 'item' && model.ir.a11y?.native?.action?.event === prop;
+      if (conditionalAction) {
+        optional.push({ name: mapped, line: `${mapped}: (${signature})? = null` });
+        continue;
+      }
       const primary = prop === 'onPress' || prop === 'onValueChange' || mapped === 'onClick';
       const line = `${mapped}: ${signature}${primary ? '' : ' = {}'}`;
       if (primary) required.push({ name: mapped, function: true, line });

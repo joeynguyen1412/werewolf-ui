@@ -148,6 +148,10 @@ export function splitStaticItems(ir) {
   const owned = (pattern) => Object.entries(ir.props ?? {}).filter(([, prop]) => pattern.test(prop.description ?? '')).map(([name]) => name);
   const itemOwned = new Set(owned(ITEM_OWNED));
   const itemProps = new Set([...itemNames, ...itemOwned]);
+  const action = ir.a11y?.native?.action;
+  if (action) {
+    for (const name of [action.event, whenName(action.when), action.label].filter(Boolean)) itemProps.add(name);
+  }
   const groupProps = new Set([...groupNames, ...owned(groupOwned)]);
   const slotsOf = (names) => Object.fromEntries(Object.entries(ir.slots ?? {}).filter(([name]) => names.has(name)));
   const pick = (names) => Object.fromEntries(Object.entries(ir.props ?? {}).filter(([name]) => names.has(name)));
@@ -184,12 +188,14 @@ export function splitStaticItems(ir) {
     parts: ir.parts?.filter(entry => groupParts.has(entry.part)),
     combinations: restrict(ir, groupParts, { states: 'bound', axes: groupAxes }),
   };
+  const actionSkips = action ? [action.event, action.label].filter(Boolean) : [];
   const item = {
     ...ir,
     name: `${ir.name}-item`,
     staticRole: 'item',
     itemsBase: ir.name,
     itemsInherited: inherited,
+    ...(actionSkips.length > 0 ? { itemsSkip: actionSkips } : {}),
     structure: { root: itemTree },
     props: itemPropMap,
     slots: itemSlots,

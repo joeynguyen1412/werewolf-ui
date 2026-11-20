@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import Ajv2020 from 'ajv/dist/2020.js';
+import { checkNativeSpec } from '../src/native/check.mjs';
 import { resolveSpec } from '../src/native/resolve.mjs';
 import { itemsOf, splitStaticItems } from '../src/native/mapping/select.mjs';
 import { emitSwift } from '../src/native/swift/emit.mjs';
@@ -229,4 +230,77 @@ test('filled rounded dividers and orientation-switching static groups emit clean
   assert.match(kotlin.content, /\.background\(beforeBarBackgroundColor, beforeBarShape\)/);
   assert.match(kotlin.content, /CircleShape/);
   assert.match(kotlin.content, /TextAlign\.Center/);
+});
+
+test('the schema and checkNativeSpec validate native.a11y.action', () => {
+  const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
+  const base = JSON.parse(readFileSync(new URL('../../../components/badge.spec.json', import.meta.url), 'utf8'));
+  const withAction = (action) => ({
+    ...base,
+    props: {
+      ...base.props,
+      onPress: { type: 'function', description: 'Goes back.' },
+      backLabel: { type: 'string', default: 'Go back', description: 'Spoken hint.' },
+    },
+    native: { ...base.native, a11y: { action } },
+  });
+  assert.equal(validate(withAction({ event: 'onPress', when: 'variant=danger', label: 'backLabel' })), true, JSON.stringify(validate.errors));
+  assert.equal(validate(withAction({ event: 'onPress', when: 'variant=danger' })), true);
+  assert.equal(validate(withAction({ event: 'onPress' })), false);
+  assert.equal(validate(withAction({ event: 'onPress', when: 'variant=danger', extra: 1 })), false);
+
+  const spec = tally();
+  spec.props.onPress = { type: 'function', description: 'On TallyItem. Goes back.' };
+  spec.props.backLabel = { type: 'string', default: 'Go back', description: 'On TallyItem. Spoken hint.' };
+  spec.native.a11y.action = { event: 'onPress', when: 'flag=bad', label: 'backLabel' };
+  assert.doesNotThrow(() => checkNativeSpec(spec, options));
+
+  const badEvent = tally();
+  badEvent.native.a11y.action = { event: 'flagLabel', when: 'flag=bad' };
+  assert.throws(() => checkNativeSpec(badEvent, options), /is not a function prop/);
+
+  const badWhen = tally();
+  badWhen.props.onPress = { type: 'function', description: 'On TallyItem. Goes back.' };
+  badWhen.native.a11y.action = { event: 'onPress', when: 'missing=yes' };
+  assert.throws(() => checkNativeSpec(badWhen, options), /is not a prop/);
+
+  const badEnum = tally();
+  badEnum.props.onPress = { type: 'function', description: 'On TallyItem. Goes back.' };
+  badEnum.native.a11y.action = { event: 'onPress', when: 'flag=unknown' };
+  assert.throws(() => checkNativeSpec(badEnum, options), /is not in props\.flag\.values/);
+
+  const badLabel = tally();
+  badLabel.props.onPress = { type: 'function', description: 'On TallyItem. Goes back.' };
+  badLabel.native.a11y.action = { event: 'onPress', when: 'flag=bad', label: 'flag' };
+  assert.throws(() => checkNativeSpec(badLabel, options), /is not a string prop/);
+});
+
+test('native.a11y.action wraps static items as buttons only when condition holds and appends action label', () => {
+  const spec = tally();
+  spec.props.onPress = { type: 'function', description: 'On TallyItem. Activates item.' };
+  spec.props.goBackLabel = { type: 'string', default: 'Go back', description: 'On TallyItem. Action hint.' };
+  spec.native.a11y.action = { event: 'onPress', when: 'flag=bad', label: 'goBackLabel' };
+
+  const ir = resolveSpec(spec, options);
+  const { item } = splitStaticItems(ir);
+  assert.deepEqual(item.itemsSkip, ['onPress', 'goBackLabel']);
+
+  const swift = emitSwift(ir, { version: VERSION }).content;
+  assert.match(swift, /action: \(\(\) -> Void\)\? = nil/);
+  assert.match(swift, /private var accessibleStatus: String \{/);
+  assert.match(swift, /return "\\\(statusWord\), \\\(goBackLabel\)"/);
+  assert.match(swift, /if let action, flag == \.bad \{\n\s+Button\(action: action\) \{/);
+  assert.match(swift, /\.buttonStyle\(WerewolfTallyItemButtonStyle\(\)\)/);
+  assert.match(swift, /\.werewolfHitArea\(\)/);
+  assert.match(swift, /\.accessibilityValue\(accessibleStatus\)/);
+  assert.match(swift, /private struct WerewolfTallyItemButtonStyle: ButtonStyle \{\n\s+func makeBody\(configuration: Configuration\) -> some View \{\n\s+configuration\.label\.werewolfPressScale\(configuration\.isPressed\)/);
+
+  const kotlin = emitKotlin(ir, { version: VERSION });
+  assert.deepEqual(kotlin.warnings, []);
+  assert.match(kotlin.content, /onClick: \(\(\) -> Unit\)\? = null,/);
+  assert.match(kotlin.content, /val clickable = onClick != null && flag == WerewolfTallyItemFlag\.Bad/);
+  assert.match(kotlin.content, /val accessibleStatus = if \(clickable && goBackLabel\.isNotEmpty\(\)\)/);
+  assert.match(kotlin.content, /role = Role\.Button, onClick = \{ onClick\?\.invoke\(\) \}/);
+  assert.match(kotlin.content, /\.werewolfPressScale\(pressed\)/);
+  assert.match(kotlin.content, /if \(accessibleStatus\.isNotEmpty\(\)\) stateDescription = accessibleStatus/);
 });
