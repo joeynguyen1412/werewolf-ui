@@ -135,6 +135,23 @@ object WerewolfIconDefaults {
             lineTo(18f, 13f)
         }
     }
+
+    val alertTriangle: ImageVector by lazy {
+        glyph("WerewolfAlertTriangle") {
+            moveTo(10.29f, 3.86f)
+            lineTo(1.82f, 18f)
+            arcTo(2f, 2f, 0f, false, false, 3.53f, 21f)
+            lineTo(20.47f, 21f)
+            arcTo(2f, 2f, 0f, false, false, 22.18f, 18f)
+            lineTo(13.71f, 3.86f)
+            arcTo(2f, 2f, 0f, false, false, 10.29f, 3.86f)
+            close()
+            moveTo(12f, 9f)
+            lineTo(12f, 13f)
+            moveTo(12f, 17f)
+            lineTo(12.01f, 17f)
+        }
+    }
 }
 
 class WerewolfIcons(
@@ -149,6 +166,7 @@ class WerewolfIcons(
     val x: ImageVector = WerewolfIconDefaults.x,
     val arrowUp: ImageVector = WerewolfIconDefaults.arrowUp,
     val arrowDown: ImageVector = WerewolfIconDefaults.arrowDown,
+    val alertTriangle: ImageVector = WerewolfIconDefaults.alertTriangle,
 )
 
 val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons() }

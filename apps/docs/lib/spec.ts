@@ -202,9 +202,17 @@ const PART_VARIANT: Record<string, string> = {
   // Sidebar: the icon of the current page's item (classes land on the item).
   currentIcon: "[&_svg]:",
   step: "",
-  // Stepper: the indicator inside a completed step's button. The button's hover and pressed overlays land on the
+  // Stepper: native layout parts and the indicator inside a completed step's button. The button's hover and pressed overlays land on the
   // indicator alone, so these classes sit on the button.
   stepIndicator: "*:data-[slot=stepper-indicator]:",
+  horizontalStep: "",
+  verticalStep: "",
+  horizontalRail: "",
+  horizontalBody: "",
+  labelRow: "",
+  beforeConnector: "",
+  afterConnector: "",
+  indicatorText: "",
   // NumberInput: the text field inside the group, and the drag handle at the start of the value.
   // Timeline: the rail with the marker and the line, and the soft circle behind an icon marker (dot is a Badge part too).
   rail: "",

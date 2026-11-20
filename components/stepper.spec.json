@@ -29,11 +29,23 @@
   "anatomy": {
     "root": "The ol that lays out the steps in a row or a column.",
     "step": "One li: its content (a button on a completed step) and its connectors. In a row, the indicator sits above the label; in a column, beside it, with space below for the connector.",
+    "row": "Horizontal flex or equal-column container holding the steps.",
+    "column": "Vertical stack holding the steps.",
+    "horizontalStep": "One step cell in horizontal orientation, stacking the rail over the centered labels.",
+    "verticalStep": "One step row in vertical orientation, placing the rail beside the body.",
+    "horizontalRail": "The row holding the leading connector, the indicator, and the trailing connector.",
+    "rail": "The vertical column holding the indicator and the downward connector.",
+    "horizontalBody": "Centered column holding the title and description beneath a horizontal indicator.",
+    "body": "Column holding the title row and description beside a vertical indicator.",
+    "labelRow": "Minimum-height row that aligns the step title on the indicator's center line.",
     "indicator": "The filled circle, with no outline: the step number or the step's icon, a check when complete, a warning icon on error. 24, 32 or 40px by size.",
+    "indicatorText": "The tabular step number drawn inside an indicator when no icon is provided.",
     "stepIndicator": "The indicator inside a completed step's button. Hover and press darken the circle only, not a box around the label.",
     "icon": "Any icon in the indicator (the step's own, the check, the warning): 12, 16 or 20px by size, colored for the step's state.",
     "label": "The step title, medium weight on the current step. In a column, it sits on the indicator's center line.",
     "description": "Optional secondary line under the label.",
+    "beforeConnector": "The 2px leading horizontal line joining from the previous step's indicator.",
+    "afterConnector": "The 2px trailing horizontal line joining to the next step's indicator.",
     "connector": "The 2px line between two indicators, with a gap at each end; accent once the earlier step is complete."
   },
   "props": {
@@ -41,12 +53,14 @@
       "type": "object",
       "tsType": "{ id: string; label: string; description?: string; status?: \"error\"; icon?: React.ReactNode }[]",
       "description": "The steps in order. icon replaces the number on a current or upcoming step; the indicator sets its size and color, and completed and error steps keep their check and warning icons. status error overrides the computed visual state of that step.",
-      "required": true
+      "required": true,
+      "platforms": ["web"]
     },
     "current": {
       "type": "number",
       "description": "Zero-based index of the current step. Steps before it are complete.",
-      "required": true
+      "required": true,
+      "platforms": ["web"]
     },
     "orientation": {
       "type": "enum",
@@ -55,7 +69,7 @@
         "vertical"
       ],
       "default": "horizontal",
-      "description": "Row or column. In a column each label sits beside its indicator and the connector runs down to the next one. Use vertical below md when labels do not fit, or in a side column."
+      "description": "On Stepper. Row or column. In a column each label sits beside its indicator and the connector runs down to the next one. Use vertical below md when labels do not fit, or in a side column."
     },
     "size": {
       "type": "enum",
@@ -65,22 +79,369 @@
         "lg"
       ],
       "default": "md",
-      "description": "Indicator 24, 32 or 40px with 12, 16 or 20px icons; label font-size-sm, -md or -lg. sm for side columns and panels, lg for a roomy onboarding page. One size per region."
+      "description": "On Stepper. Indicator 24, 32 or 40px with 12, 16 or 20px icons; label font-size-sm, -md or -lg. sm for side columns and panels, lg for a roomy onboarding page. One size per region."
     },
     "onStepSelect": {
       "type": "function",
       "tsType": "(index: number) => void",
-      "description": "Called with the index when a completed step is activated, to go back to it. Required by the type when current is greater than zero, because an earlier step can be activated."
+      "description": "Called with the index when a completed step is activated, to go back to it. Required by the type when current is greater than zero, because an earlier step can be activated.",
+      "platforms": ["web"]
     },
     "statusLabels": {
       "type": "object",
       "description": "Words added to each step's accessible name, as {label}, {status}: { completed, current, upcoming, error }. Defaults: completed, current step, not reached, has an error. Vietnamese: đã xong, bước hiện tại, chưa đến, có lỗi. goBack names a completed step button: EN `{label}, completed, go back to this step`, VI `{label}, đã xong, quay lại bước này`.",
-      "tsType": "{ completed?: string; current?: string; upcoming?: string; error?: string; goBack?: string }"
+      "tsType": "{ completed?: string; current?: string; upcoming?: string; error?: string; goBack?: string }",
+      "platforms": ["web"]
+    },
+    "label": {
+      "type": "string",
+      "default": "",
+      "platforms": ["ios", "android"],
+      "description": "On Stepper. Native only: names the progress list for screen readers, such as Checkout progress. Optional."
+    },
+    "status": {
+      "type": "enum",
+      "values": ["upcoming", "current", "completed", "error"],
+      "default": "upcoming",
+      "platforms": ["ios", "android"],
+      "description": "On StepperItem. Native only: the step state. Completed steps show a check icon, error steps show an alert icon, and current or upcoming steps show the step icon or number."
+    },
+    "number": {
+      "type": "string",
+      "default": "",
+      "platforms": ["ios", "android"],
+      "description": "On StepperItem. Native only: the step number shown inside the indicator on a current or upcoming step when no icon is provided."
+    },
+    "previousStep": {
+      "type": "enum",
+      "values": ["none", "incomplete", "completed"],
+      "default": "none",
+      "platforms": ["ios", "android"],
+      "description": "On StepperItem. Native only: controls the leading connector in horizontal orientation. Use none on the first step, completed when the preceding step is complete, and incomplete otherwise."
+    },
+    "last": {
+      "type": "boolean",
+      "default": false,
+      "platforms": ["ios", "android"],
+      "description": "On StepperItem. Native only: marks the last step, which draws no trailing or downward connector. The web Stepper finds the last step itself."
+    },
+    "icon": {
+      "type": "node",
+      "platforms": ["ios", "android"],
+      "description": "On StepperItem. Native only: optional icon replacing the number on a current or upcoming step. Completed and error steps keep their check and warning icons."
+    },
+    "description": {
+      "type": "node",
+      "platforms": ["ios", "android"],
+      "description": "On StepperItem. Native only: optional secondary line under the label."
+    },
+    "statusLabel": {
+      "type": "string",
+      "default": "",
+      "platforms": ["ios", "android"],
+      "description": "On StepperItem. Native only: overrides the default status word read by screen readers."
+    },
+    "goBackLabel": {
+      "type": "string",
+      "default": "Go back to this step",
+      "platforms": ["ios", "android"],
+      "description": "On StepperItem. Native only: appended to the accessibility value of a completed step when onPress is provided. Pass an empty string to omit."
+    },
+    "onPress": {
+      "type": "function",
+      "platforms": ["ios", "android"],
+      "description": "On StepperItem. Native only: called when a completed step is pressed to go back to it. Ignored on non-completed steps."
+    },
+    "title": {
+      "type": "node",
+      "required": true,
+      "platforms": ["ios", "android"],
+      "description": "On StepperItem. Native only: the step title."
     }
   },
   "slots": {
     "stepIcon": {
       "description": "Optional icon per step, replacing the number on a current or upcoming step (never the check or warning icon). Any SVG node; the indicator sets its size and color."
+    },
+    "items": {
+      "required": true,
+      "description": "On Stepper. Native only: the StepperItem steps in order."
+    },
+    "title": {
+      "required": true,
+      "description": "On StepperItem. Native only: the step title."
+    }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "row",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "start",
+          "when": "orientation=horizontal",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "items"
+            }
+          ]
+        },
+        {
+          "part": "column",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "when": "orientation=vertical",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "items"
+            }
+          ]
+        }
+      ]
+    },
+    "item": {
+      "part": "item",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "horizontalStep",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "center",
+          "when": "orientation=horizontal",
+          "children": [
+            {
+              "part": "horizontalRail",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "accessibilityHidden": true,
+              "children": [
+                {
+                  "kind": "spacer",
+                  "when": "previousStep=none"
+                },
+                {
+                  "part": "beforeConnector",
+                  "kind": "divider",
+                  "when": "previousStep=incomplete"
+                },
+                {
+                  "part": "beforeConnector",
+                  "kind": "divider",
+                  "when": "previousStep=completed"
+                },
+                {
+                  "part": "indicator",
+                  "kind": "box",
+                  "axis": "overlay",
+                  "children": [
+                    {
+                      "part": "icon",
+                      "kind": "icon",
+                      "glyph": "check",
+                      "when": "status=completed"
+                    },
+                    {
+                      "part": "icon",
+                      "kind": "icon",
+                      "glyph": "alert-triangle",
+                      "when": "status=error"
+                    },
+                    {
+                      "kind": "box",
+                      "axis": "overlay",
+                      "when": "status=current",
+                      "children": [
+                        {
+                          "part": "icon",
+                          "kind": "slot",
+                          "slot": "icon",
+                          "when": "icon"
+                        },
+                        {
+                          "part": "indicatorText",
+                          "kind": "text",
+                          "slot": "number",
+                          "tabular": true,
+                          "when": "!icon"
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "box",
+                      "axis": "overlay",
+                      "when": "status=upcoming",
+                      "children": [
+                        {
+                          "part": "icon",
+                          "kind": "slot",
+                          "slot": "icon",
+                          "when": "icon"
+                        },
+                        {
+                          "part": "indicatorText",
+                          "kind": "text",
+                          "slot": "number",
+                          "tabular": true,
+                          "when": "!icon"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "part": "afterConnector",
+                  "kind": "divider",
+                  "when": "last=false"
+                },
+                {
+                  "kind": "spacer",
+                  "when": "last"
+                }
+              ]
+            },
+            {
+              "part": "horizontalBody",
+              "kind": "box",
+              "axis": "vertical",
+              "align": "center",
+              "children": [
+                {
+                  "part": "label",
+                  "kind": "text",
+                  "slot": "title"
+                },
+                {
+                  "part": "description",
+                  "kind": "text",
+                  "slot": "description",
+                  "when": "description"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "part": "verticalStep",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "start",
+          "when": "orientation=vertical",
+          "children": [
+            {
+              "part": "rail",
+              "kind": "box",
+              "axis": "vertical",
+              "align": "center",
+              "accessibilityHidden": true,
+              "children": [
+                {
+                  "part": "indicator",
+                  "kind": "box",
+                  "axis": "overlay",
+                  "children": [
+                    {
+                      "part": "icon",
+                      "kind": "icon",
+                      "glyph": "check",
+                      "when": "status=completed"
+                    },
+                    {
+                      "part": "icon",
+                      "kind": "icon",
+                      "glyph": "alert-triangle",
+                      "when": "status=error"
+                    },
+                    {
+                      "kind": "box",
+                      "axis": "overlay",
+                      "when": "status=current",
+                      "children": [
+                        {
+                          "part": "icon",
+                          "kind": "slot",
+                          "slot": "icon",
+                          "when": "icon"
+                        },
+                        {
+                          "part": "indicatorText",
+                          "kind": "text",
+                          "slot": "number",
+                          "tabular": true,
+                          "when": "!icon"
+                        }
+                      ]
+                    },
+                    {
+                      "kind": "box",
+                      "axis": "overlay",
+                      "when": "status=upcoming",
+                      "children": [
+                        {
+                          "part": "icon",
+                          "kind": "slot",
+                          "slot": "icon",
+                          "when": "icon"
+                        },
+                        {
+                          "part": "indicatorText",
+                          "kind": "text",
+                          "slot": "number",
+                          "tabular": true,
+                          "when": "!icon"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "part": "connector",
+                  "kind": "divider",
+                  "when": "last=false"
+                }
+              ]
+            },
+            {
+              "part": "body",
+              "kind": "box",
+              "axis": "vertical",
+              "align": "start",
+              "children": [
+                {
+                  "part": "labelRow",
+                  "kind": "box",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "children": [
+                    {
+                      "part": "label",
+                      "kind": "text",
+                      "slot": "title"
+                    }
+                  ]
+                },
+                {
+                  "part": "description",
+                  "kind": "text",
+                  "slot": "description",
+                  "when": "description"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   },
   "states": [
@@ -122,8 +483,34 @@
       "connector": {
         "border-radius": "radius-full",
         "background-color": "color-background-gray",
+        "width": { "expr": "spacing-2xs" },
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
+      },
+      "horizontalRail": {
+        "gap": "spacing-xs"
+      },
+      "horizontalBody": {
+        "padding-inline": "spacing-xs",
+        "gap": "spacing-2xs"
+      },
+      "rail": {
+        "gap": "spacing-xs",
+        "padding-bottom": "spacing-xs"
+      },
+      "beforeConnector": {
+        "border-radius": "radius-full",
+        "background-color": "color-background-gray",
+        "height": { "expr": "spacing-2xs" }
+      },
+      "afterConnector": {
+        "border-radius": "radius-full",
+        "background-color": "color-background-gray",
+        "height": { "expr": "spacing-2xs" }
+      },
+      "indicatorText": {
+        "color": "color-text-gray",
+        "font-weight": "font-weight-medium"
       }
     },
     "variants": {
@@ -138,7 +525,28 @@
       "size": {
         "sm": {
           "indicator": {
+            "width": { "expr": "spacing-xl" },
+            "height": { "expr": "spacing-xl" },
             "font-size": "font-size-xs"
+          },
+          "icon": {
+            "width": { "expr": "size-icon-sm" },
+            "height": { "expr": "size-icon-sm" }
+          },
+          "indicatorText": {
+            "font-size": "font-size-xs"
+          },
+          "labelRow": {
+            "min-height": { "expr": "spacing-xl" }
+          },
+          "horizontalStep": {
+            "gap": "spacing-xs"
+          },
+          "verticalStep": {
+            "gap": "spacing-sm"
+          },
+          "body": {
+            "padding-bottom": "spacing-xl"
           },
           "label": {
             "font-size": "font-size-sm"
@@ -149,7 +557,28 @@
         },
         "md": {
           "indicator": {
+            "width": { "expr": "spacing-2xl" },
+            "height": { "expr": "spacing-2xl" },
             "font-size": "font-size-sm"
+          },
+          "icon": {
+            "width": { "expr": "size-icon-md" },
+            "height": { "expr": "size-icon-md" }
+          },
+          "indicatorText": {
+            "font-size": "font-size-sm"
+          },
+          "labelRow": {
+            "min-height": { "expr": "spacing-2xl" }
+          },
+          "horizontalStep": {
+            "gap": "spacing-sm"
+          },
+          "verticalStep": {
+            "gap": "spacing-md"
+          },
+          "body": {
+            "padding-bottom": "spacing-2xl"
           },
           "label": {
             "font-size": "font-size-md"
@@ -160,13 +589,134 @@
         },
         "lg": {
           "indicator": {
+            "width": { "expr": "spacing-2xl + spacing-sm" },
+            "height": { "expr": "spacing-2xl + spacing-sm" },
             "font-size": "font-size-md"
+          },
+          "icon": {
+            "width": { "expr": "size-icon-lg" },
+            "height": { "expr": "size-icon-lg" }
+          },
+          "indicatorText": {
+            "font-size": "font-size-md"
+          },
+          "labelRow": {
+            "min-height": { "expr": "spacing-2xl + spacing-sm" }
+          },
+          "horizontalStep": {
+            "gap": "spacing-sm"
+          },
+          "verticalStep": {
+            "gap": "spacing-lg"
+          },
+          "body": {
+            "padding-bottom": "spacing-3xl"
           },
           "label": {
             "font-size": "font-size-lg"
           },
           "description": {
             "font-size": "font-size-md"
+          }
+        }
+      },
+      "status": {
+        "upcoming": {
+          "indicator": {
+            "background-color": "color-background-gray",
+            "color": "color-text-gray"
+          },
+          "indicatorText": {
+            "color": "color-text-gray"
+          },
+          "icon": {
+            "color": "color-text-gray"
+          },
+          "label": {
+            "color": "color-text-secondary"
+          },
+          "connector": {
+            "background-color": "color-background-gray"
+          },
+          "afterConnector": {
+            "background-color": "color-background-gray"
+          }
+        },
+        "current": {
+          "indicator": {
+            "background-color": "color-accent",
+            "color": "color-text-on-accent"
+          },
+          "indicatorText": {
+            "color": "color-text-on-accent"
+          },
+          "icon": {
+            "color": "color-icon-on-accent"
+          },
+          "label": {
+            "color": "color-text-primary",
+            "font-weight": "font-weight-medium"
+          },
+          "connector": {
+            "background-color": "color-background-gray"
+          },
+          "afterConnector": {
+            "background-color": "color-background-gray"
+          }
+        },
+        "completed": {
+          "indicator": {
+            "background-color": "color-accent",
+            "color": "color-text-on-accent"
+          },
+          "indicatorText": {
+            "color": "color-text-on-accent"
+          },
+          "icon": {
+            "color": "color-icon-on-accent"
+          },
+          "label": {
+            "color": "color-text-primary"
+          },
+          "connector": {
+            "background-color": "color-accent"
+          },
+          "afterConnector": {
+            "background-color": "color-accent"
+          }
+        },
+        "error": {
+          "indicator": {
+            "background-color": "color-background-danger",
+            "color": "color-text-danger"
+          },
+          "indicatorText": {
+            "color": "color-text-danger"
+          },
+          "icon": {
+            "color": "color-text-danger"
+          },
+          "label": {
+            "color": "color-text-danger"
+          },
+          "connector": {
+            "background-color": "color-background-gray"
+          },
+          "afterConnector": {
+            "background-color": "color-background-gray"
+          }
+        }
+      },
+      "previousStep": {
+        "none": {},
+        "incomplete": {
+          "beforeConnector": {
+            "background-color": "color-background-gray"
+          }
+        },
+        "completed": {
+          "beforeConnector": {
+            "background-color": "color-accent"
           }
         }
       }
@@ -292,5 +842,73 @@
       "title": "Small, in a side column",
       "code": "<Stepper orientation=\"vertical\" size=\"sm\" current={1} steps={setupSteps} onStepSelect={goToStep} />"
     }
-  ]
+  ],
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "steps",
+        "current",
+        "onStepSelect",
+        "statusLabels"
+      ],
+      "parts": [
+        "step",
+        "stepIndicator"
+      ],
+      "states": [
+        "current",
+        "completed",
+        "invalid",
+        "hover",
+        "pressed",
+        "focus-visible"
+      ],
+      "bindings": [
+        "indicator.transition-duration",
+        "indicator.transition-timing-function",
+        "indicator.font-size",
+        "indicator.font-weight",
+        "connector.transition-duration",
+        "connector.transition-timing-function"
+      ]
+    },
+    "a11y": {
+      "value": {
+        "prop": "status",
+        "override": "statusLabel",
+        "words": {
+          "completed": "Completed",
+          "current": "Current step",
+          "upcoming": "Not reached",
+          "error": "Has an error"
+        }
+      },
+      "action": {
+        "event": "onPress",
+        "when": "status=completed",
+        "label": "goBackLabel"
+      }
+    },
+    "examples": [
+      {
+        "title": "Checkout",
+        "swift": "WerewolfStepper(label: \"Checkout\", orientation: .horizontal, size: .md) {\n  WerewolfStepperItem(previousStep: .none, status: .completed, action: { goToStep(0) }) { Text(\"Cart\") }\n  WerewolfStepperItem(number: \"2\", previousStep: .completed, status: .current) { Text(\"Shipping\") }\n  WerewolfStepperItem(last: true, number: \"3\", previousStep: .incomplete, status: .upcoming) { Text(\"Pay\") }\n}",
+        "kotlin": "WerewolfStepper(label = \"Checkout\", orientation = WerewolfStepperOrientation.Horizontal, size = WerewolfStepperSize.Md) {\n  WerewolfStepperItem(status = WerewolfStepperItemStatus.Completed, previousStep = WerewolfStepperItemPreviousStep.None, onClick = { goToStep(0) }) { Text(\"Cart\") }\n  WerewolfStepperItem(status = WerewolfStepperItemStatus.Current, number = \"2\", previousStep = WerewolfStepperItemPreviousStep.Completed) { Text(\"Shipping\") }\n  WerewolfStepperItem(status = WerewolfStepperItemStatus.Upcoming, number = \"3\", previousStep = WerewolfStepperItemPreviousStep.Incomplete, last = true) { Text(\"Pay\") }\n}"
+      },
+      {
+        "title": "Vertical with descriptions and error",
+        "swift": "WerewolfStepper(label: \"Setup\", orientation: .vertical, size: .md) {\n  WerewolfStepperItem(status: .completed, action: { goToStep(0) }) { Text(\"Account\") }\n  WerewolfStepperItem(description: AnyView(Text(\"Check card details\")), status: .error) { Text(\"Billing\") }\n  WerewolfStepperItem(last: true, number: \"3\", status: .upcoming) { Text(\"Launch\") }\n}",
+        "kotlin": "WerewolfStepper(label = \"Setup\", orientation = WerewolfStepperOrientation.Vertical, size = WerewolfStepperSize.Md) {\n  WerewolfStepperItem(status = WerewolfStepperItemStatus.Completed, onClick = { goToStep(0) }) { Text(\"Account\") }\n  WerewolfStepperItem(status = WerewolfStepperItemStatus.Error, description = { Text(\"Check card details\") }) { Text(\"Billing\") }\n  WerewolfStepperItem(status = WerewolfStepperItemStatus.Upcoming, number = \"3\", last = true) { Text(\"Launch\") }\n}"
+      },
+      {
+        "title": "Small with icons",
+        "swift": "WerewolfStepper(label: \"Order\", orientation: .horizontal, size: .sm) {\n  WerewolfStepperItem(previousStep: .none, status: .completed) { Text(\"Placed\") }\n  WerewolfStepperItem(icon: AnyView(Image(systemName: \"shippingbox\")), last: true, previousStep: .completed, status: .current) { Text(\"Shipped\") }\n}",
+        "kotlin": "WerewolfStepper(label = \"Order\", orientation = WerewolfStepperOrientation.Horizontal, size = WerewolfStepperSize.Sm) {\n  WerewolfStepperItem(status = WerewolfStepperItemStatus.Completed, previousStep = WerewolfStepperItemPreviousStep.None) { Text(\"Placed\") }\n  WerewolfStepperItem(status = WerewolfStepperItemStatus.Current, previousStep = WerewolfStepperItemPreviousStep.Completed, last = true, icon = { Text(\"*\") }) { Text(\"Shipped\") }\n}"
+      }
+    ]
+  }
 }

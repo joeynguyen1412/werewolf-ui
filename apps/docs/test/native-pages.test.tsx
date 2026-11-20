@@ -374,6 +374,20 @@ describe("platform support section", () => {
     for (const key of ["open", "onOpenChange"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
   })
 
+  test("a native Stepper supports orientation and size, defers steps/current/onStepSelect/statusLabels, and adds StepperItem native props", () => {
+    const html = markup("stepper")
+    expect(html).toContain('data-slot="platform-switch"')
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const key of ["orientation", "size"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    for (const key of ["steps", "current", "onStepSelect", "statusLabels"]) expect(rowOf(key)).toContain("|Yes|No|No|")
+    for (const key of ["status", "previousStep", "onPress"]) expect(rowOf(key)).toMatch(/\|No\|Yes\|Yes\|/)
+  })
+
   test("the selected platform's column is highlighted", async () => {
     const root = document.createElement("div")
     document.body.appendChild(root)

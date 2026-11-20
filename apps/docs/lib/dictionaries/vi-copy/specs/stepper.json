@@ -8,19 +8,44 @@
     "orientation": "Hàng hoặc cột. Ở dạng cột, mỗi label nằm cạnh indicator và connector chạy xuống bước tiếp theo. Dùng vertical dưới md khi label không vừa, hoặc trong cột bên.",
     "size": "Indicator 24, 32 hoặc 40px với icon 12, 16 hoặc 20px; label font-size-sm, -md hoặc -lg. sm cho cột bên và panel, lg cho trang onboarding thoáng. Một size cho mỗi vùng.",
     "onStepSelect": "Được gọi với chỉ số khi một bước đã hoàn thành được kích hoạt, để quay lại bước đó. Type bắt buộc khi current lớn hơn 0, vì một bước trước đó có thể được kích hoạt.",
-    "statusLabels": "Từ thêm vào tên truy cập của mỗi bước, dạng {label}, {status}: { completed, current, upcoming, error }. Mặc định: completed, current step, not reached, has an error. Tiếng Việt: đã xong, bước hiện tại, chưa đến, có lỗi. goBack đặt tên button của bước đã hoàn thành: EN `{label}, completed, go back to this step`, VI `{label}, đã xong, quay lại bước này`."
+    "statusLabels": "Từ thêm vào tên truy cập của mỗi bước, dạng {label}, {status}: { completed, current, upcoming, error }. Mặc định: completed, current step, not reached, has an error. Tiếng Việt: đã xong, bước hiện tại, chưa đến, có lỗi. goBack đặt tên button của bước đã hoàn thành: EN `{label}, completed, go back to this step`, VI `{label}, đã xong, quay lại bước này`.",
+    "label": "Trên Stepper. Chỉ trên native: đặt tên danh sách tiến trình cho trình đọc màn hình, ví dụ Tiến trình thanh toán. Tùy chọn.",
+    "status": "Trên StepperItem. Chỉ trên native: trạng thái của bước. Bước đã hoàn thành hiện dấu check, bước lỗi hiện icon cảnh báo, còn bước hiện tại và bước sắp tới hiện icon hoặc số bước.",
+    "number": "Trên StepperItem. Chỉ trên native: số bước hiện bên trong indicator ở bước hiện tại hoặc bước sắp tới khi không truyền icon.",
+    "previousStep": "Trên StepperItem. Chỉ trên native: điều khiển đường nối dẫn trước khi đặt ngang. Dùng none ở bước đầu, completed khi bước trước đã hoàn thành và incomplete trong trường hợp còn lại.",
+    "last": "Trên StepperItem. Chỉ trên native: đánh dấu bước cuối cùng để không vẽ đường nối sau hoặc đường nối xuống dưới. Stepper trên web tự nhận biết bước cuối.",
+    "icon": "Trên StepperItem. Chỉ trên native: icon tùy chọn thay số trên bước hiện tại hoặc bước sắp tới. Bước đã hoàn thành và bước lỗi vẫn giữ dấu check và icon cảnh báo.",
+    "description": "Trên StepperItem. Chỉ trên native: dòng mô tả phụ tùy chọn dưới tiêu đề.",
+    "statusLabel": "Trên StepperItem. Chỉ trên native: ghi đè từ trạng thái mặc định mà trình đọc màn hình đọc.",
+    "goBackLabel": "Trên StepperItem. Chỉ trên native: nối thêm vào giá trị truy cập của bước đã hoàn thành khi có onPress. Truyền chuỗi rỗng để bỏ qua.",
+    "onPress": "Trên StepperItem. Chỉ trên native: được gọi khi nhấn bước đã hoàn thành để quay lại bước đó. Bỏ qua ở các bước chưa hoàn thành.",
+    "title": "Trên StepperItem. Chỉ trên native: tiêu đề bước."
   },
   "slots": {
-    "stepIcon": "Icon tùy chọn cho mỗi bước, thay số trên bước hiện tại hoặc bước sắp tới (không bao giờ là icon check hoặc icon cảnh báo). Bất kỳ node SVG nào; indicator đặt kích thước và màu."
+    "stepIcon": "Icon tùy chọn cho mỗi bước, thay số trên bước hiện tại hoặc bước sắp tới (không bao giờ là icon check hoặc icon cảnh báo). Bất kỳ node SVG nào; indicator đặt kích thước và màu.",
+    "items": "Trên Stepper. Chỉ trên native: các bước StepperItem theo thứ tự.",
+    "title": "Trên StepperItem. Chỉ trên native: tiêu đề bước."
   },
   "anatomy": {
     "root": "ol sắp các bước thành một hàng hoặc một cột.",
     "step": "Một li: nội dung (button trên bước đã hoàn thành) và các connector. Ở dạng hàng, indicator nằm trên label; ở dạng cột, nằm cạnh label, với khoảng trống bên dưới cho connector.",
+    "row": "Khung xếp ngang các bước theo các cột bằng nhau.",
+    "column": "Khung xếp dọc các bước theo thứ tự.",
+    "horizontalStep": "Một bước trong hướng ngang, xếp thanh indicator ở trên phần chữ căn giữa.",
+    "verticalStep": "Một bước trong hướng dọc, đặt thanh indicator bên cạnh phần nội dung.",
+    "horizontalRail": "Hàng chứa đường nối trước, indicator và đường nối sau.",
+    "rail": "Cột chứa indicator và đường nối chạy xuống bước tiếp theo.",
+    "horizontalBody": "Cột căn giữa chứa tiêu đề và mô tả bên dưới indicator ngang.",
+    "body": "Cột chứa hàng tiêu đề và mô tả bên cạnh indicator dọc.",
+    "labelRow": "Hàng có chiều cao tối thiểu để căn giữa tiêu đề bước theo tâm của indicator.",
     "indicator": "Vòng tròn đặc, không có outline: số bước hoặc icon của bước, dấu check khi hoàn thành, icon cảnh báo khi lỗi. 24, 32 hoặc 40px theo size.",
+    "indicatorText": "Số bước dạng tabular vẽ bên trong indicator khi không có icon.",
     "stepIndicator": "Indicator bên trong button của bước đã hoàn thành. Hover và nhấn chỉ làm đậm vòng tròn, không phải một khung quanh label.",
     "icon": "Bất kỳ icon nào trong indicator (icon của bước, dấu check, cảnh báo): 12, 16 hoặc 20px theo size, màu theo trạng thái của bước.",
     "label": "Tiêu đề bước, độ đậm medium ở bước hiện tại. Ở dạng cột, label nằm trên đường giữa của indicator.",
     "description": "Dòng phụ tùy chọn dưới label.",
+    "beforeConnector": "Đường ngang 2px dẫn từ indicator của bước trước.",
+    "afterConnector": "Đường ngang 2px nối sang indicator của bước kế tiếp.",
     "connector": "Đường 2px giữa hai indicator, có khoảng hở ở mỗi đầu; accent khi bước trước đã hoàn thành."
   },
   "guidelines": {

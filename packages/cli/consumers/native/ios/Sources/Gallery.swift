@@ -60,6 +60,7 @@ private struct GalleryPage: View {
             SheetGallery()
             ToastGallery()
             TimelineGallery()
+            StepperGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -984,6 +985,33 @@ private struct TimelineGallery: View {
                 WerewolfTimelineItem(avatar: AnyView(WerewolfAvatar(alt: "", color: .blue, size: .sm) { Text("LT") }), time: AnyView(Text("2 hours ago"))) { Text("Linh commented") }
                 WerewolfTimelineItem(avatar: AnyView(WerewolfAvatar(alt: "", color: .green, size: .sm) { Text("AP") }), last: true, time: AnyView(Text("Yesterday"))) { Text("An opened the pull request") }
             }
+        }
+    }
+}
+
+// werewolf:gallery=stepper
+private struct StepperGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var step = 1
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Stepper")
+            WerewolfStepper(label: "Checkout", orientation: WerewolfStepperOrientation.horizontal, size: WerewolfStepperSize.md) {
+                WerewolfStepperItem(previousStep: WerewolfStepperItemPreviousStep.none, status: WerewolfStepperItemStatus.completed, action: { step = 0 }) { Text("Cart") }
+                WerewolfStepperItem(number: "2", previousStep: WerewolfStepperItemPreviousStep.completed, status: WerewolfStepperItemStatus.current) { Text("Shipping") }
+                WerewolfStepperItem(last: true, number: "3", previousStep: WerewolfStepperItemPreviousStep.incomplete, status: WerewolfStepperItemStatus.upcoming) { Text("Pay") }
+            }
+            WerewolfStepper(label: "Setup", orientation: WerewolfStepperOrientation.vertical, size: WerewolfStepperSize.lg) {
+                WerewolfStepperItem(status: WerewolfStepperItemStatus.completed, action: { step = 0 }) { Text("Account") }
+                WerewolfStepperItem(description: AnyView(Text("Check card details.")), status: WerewolfStepperItemStatus.error) { Text("Billing") }
+                WerewolfStepperItem(last: true, number: "3", status: WerewolfStepperItemStatus.upcoming) { Text("Launch") }
+            }
+            WerewolfStepper(label: "Order", orientation: WerewolfStepperOrientation.horizontal, size: WerewolfStepperSize.sm) {
+                WerewolfStepperItem(previousStep: WerewolfStepperItemPreviousStep.none, status: WerewolfStepperItemStatus.completed) { Text("Placed") }
+                WerewolfStepperItem(icon: AnyView(Image(systemName: "shippingbox")), last: true, previousStep: WerewolfStepperItemPreviousStep.completed, status: WerewolfStepperItemStatus.current) { Text("Shipped") }
+            }
+            Text("Step \(step + 1)")
         }
     }
 }
