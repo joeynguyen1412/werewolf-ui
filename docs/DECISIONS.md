@@ -1482,7 +1482,7 @@ Joey asked for the group avatar to show its members as round avatars that overla
 - `werewolf.json` accepts `framework: "react"`. Earlier CLI versions reject that value, so a project initialized this way needs this version or newer.
 - Open: a tokens-only mode for projects without React or Tailwind (plain packages, native apps) is not part of this change.
 
-## 2026-10-26: Pro screen catalog, recipes and gate (proposed; pending Joey)
+## 2026-10-26: Pro screen catalog, recipes and gate (proposed; Joey decided 2026-10-27, see the next entry)
 
 - Proposal in [docs/proposals/pro-screen-gate.md](proposals/pro-screen-gate.md). Nothing is built. Every Pro screen starts from one of seven shells (`sidebar`, `topbar`, `split`, `focus`, `steps`, `marketing`, `state`); an agent maps a request to the nearest screen, then the nearest shell, and never builds a new page frame. A new shell is a decision for Joey.
 - Each screen ships a recipe (shell, intents it answers and avoids, regions with their size step, the full list of points to replace, states, data shape, dependencies, starter prompt). The schema would live in this repository next to `components/spec.schema.json`.
@@ -2622,14 +2622,14 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - The report assigns each recorded agent UI miss to one step. On `main` at the time of writing (before #434), search missed the right component group on 9 of 12 fixed intents, tied with skill-file misses from the 2026-11-07 `skill-routed` runs, which predate the route rows added in #317.
 - After the report was written, #434 merged, and the same 12 intents then found the right group in 12 of 12. The report keeps the original measurements and notes that later result.
 
-## 2026-11-18: the theme sheet opens from the left (Joey decided; pending review)
+## 2026-11-18: the theme sheet opens from the left (Joey decided; merged in #438)
 
 - The docs Theme panel slides from the left on md and up, instead of the right. Its trigger sits in the sidebar footer at the bottom left, so the sheet opens from the button's own edge: the reader sees where it comes from, and on close focus returns to a trigger beside the closed edge. Same idea as DESIGN.md 11's anchored layers growing from their trigger's side.
 - The left sheet covers the sidebar, which is not needed while adjusting the theme, and leaves the page content visible for the live preview. Below md the panel stays a bottom sheet, unchanged.
 - One edge for every entry point (sidebar footer, the homepage Customize trigger, the mobile menu handover), so the shared site kit keeps one desktop behavior for the docs and the Pro zone.
 - `apps/docs/site-kit/theme-panel.tsx` passes `side="left"` to SheetContent; the header-controls test asserts the left edge. No registry change: Sheet already supports the left side.
 
-## 2026-11-18: the pill radius-element is 24px, not 9999px (Joey asked; pending review)
+## 2026-11-18: the pill radius-element is 24px, not 9999px (Joey asked; merged in #439)
 
 - Why: under `pill`, `radius-element` was 9999px, so every card, frame, code well or multi-line row that used it by mistake turned into a stadium. At the default preset (8px) the mistake does not show, so it kept shipping and was fixed one box at a time (here in the Textarea, homepage blocks, the tabs track and the header capsule; in Pro across several PRs).
 - Change: the pill preset's element step is 24px, half the tallest element (`size-element-xl`, 48px on touch). A corner larger than half a box's side is clamped by CSS, SwiftUI and Compose, so every element up to 48px tall is still fully round and the preset looks the same on buttons, inputs, badges, tabs and the header capsule. A box taller than an element keeps a finite 24px corner.
@@ -2637,14 +2637,14 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `packages/tokens/test/tokens.test.mjs` asserts the pill element step stays at half the tallest element, so a taller `size-element-xl` cannot leave elements short of round, and the step cannot go back to 9999px.
 - Stored docs and Pro theme choices rebuild their CSS from the current tokens on load, so readers who picked Pill get the new value without picking again. An app that generated pill tokens with `npx werewolf-ui theme` keeps 9999px until it rebuilds its tokens.
 
-## 2026-11-19: generate Select for SwiftUI and Compose (overlay addendum step h, List addendum step e; pending review)
+## 2026-11-19: generate Select for SwiftUI and Compose (overlay addendum step h, List addendum step e; merged in #441)
 
 - `WerewolfSelect` is a trigger with Input's look (`size`, `invalid`, `disabled`, `placeholder`, `leadingIcon`, chevron) that opens a bottom `WerewolfSheet` holding a `grouped` `WerewolfList`. Each option is a `WerewolfListItem`: the picked one has `selected` (the List's current-row fill and trait) and a trailing check; a press calls `onValueChange` and closes the Sheet. `open`, `defaultOpen` and `onOpenChange` are generated; `value` is controlled.
 - Options are data, not a slot: native-only `options` (`WerewolfSelectOption(value:label:)`), `sheetTitle` (required, names the Sheet) and `sheetSize` (`sm` default, `md`, `lg`). The data form lets the trigger show the picked label.
 - Deferred, listed in `native.deferred`: `position`, `side`, `align`, `name`, `required`, `dir`, `defaultValue`, the arrow, Home, End and `A to Z` keyboard rows, and the group heading, separator and scroll button parts. No search field in v1, because the overlay addendum says a long list scrolls inside the Sheet; the List addendum defers section headers, so groups wait for them.
 - Vocabulary: `chevron-down` joins the glyph enum (the runtime already had `chevronDown`). No new behavior key, role or kind. A spec with a native `options` list, a `sheetTitle` and a `structure.item` is a picker; the emitter draws the trigger from `structure.root` and the check from `structure.item`, and composes Sheet and List by name (`native.requires`).
 - Not verified on a device: no Swift or Android toolchain was available when this was written, so `scripts/native-gate.mjs` skipped both. The manual gate in `docs/release.md` still applies (Select sheet over a List, both modes).
-## 2026-11-16: the `mobile` shell and recipe `platforms` (Joey decided; pending review)
+## 2026-11-16: the `mobile` shell and recipe `platforms` (Joey decided; merged in #440)
 
 - Native app screens (SwiftUI and Compose, built from the generated native components) get a new shell in the closed shell list of `components/screen-recipe.schema.json`: `mobile`. It is a native phone app with tab roots in a BottomNav, a navigation stack per tab and a top bar per screen, and has no web layout. The web `topbar` shell stays as it is.
 - Recipes declare the platforms they ship on: an optional `platforms` array of `web`, `ios` and `android` (unique, at least one, `["web"]` when absent), and an optional `native` object with an `ios` and an `android` entry, each a `file` and `symbol` like `entry` (a `.swift` or `.kt` file).
@@ -2674,7 +2674,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Only the release entry flips here. The entries for #438, #439, #440 and #441 still say pending review although those PRs are merged; they wait for Joey's call on a status cleanup.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
-## 2026-11-19: native AvatarStack generated (pending review)
+## 2026-11-19: native AvatarStack generated (merged in #449)
 
 - New behavior key `stack` (own vocabulary test, `native-stack-vocabulary.test.mjs`): a count, a max, the part repeated once per drawn item (it holds the one slot the caller fills with the item's index), the part drawn for the overflow, the string prop that names the whole stack, and an optional press prop. Both emitters write it by hand from those names, and the bindings still come through the existing groups. No new binding property, kind or token.
 - `WerewolfAvatarStack(count:, label:, max:, size:, action:) { index in ... }` (Swift) and `WerewolfAvatarStack(count =, label =, max =, size =, onClick =) { index -> ... }` (Compose). A SwiftUI view builder and a Compose content lambda cannot be counted or cut without private API, so the native stack takes the number of people and asks for each avatar by index. The web `children` prop is listed as deferred.
@@ -2687,7 +2687,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Status is `stable` on both platforms. Compile check: see the Native run linked in the PR.
 
 
-## 2026-11-19: native Chart (wave N2 addendum; pending review)
+## 2026-11-19: native Chart (wave N2 addendum; merged in #447, answers in #448)
 
 - Wave N2 needs Chart in SwiftUI and Compose: full-width charts of a fixed height, the legend under the chart, inspection by scrubbing with the value read out above the plot. [docs/specs/2026-11-19-native-chart-design.md](specs/2026-11-19-native-chart-design.md) fixes the line between spec and runtime first, as waves C and List did. This entry records the proposal. Nothing is built, and this PR changes docs only.
 - Spec versus runtime: the spec describes the frame, the readout and legend text styles, the neutral axis and grid tokens, the legend item and the public API; the handwritten runtime owns every number computed from data and every gesture (scales, ticks, paths, patterns, hit testing, scrub, haptics, the accessibility descriptor) and the ordered palette, pinned to `tokens/chart-palette.json` by a test. New vocabulary is one structure kind `plot` (two `draws` values: `plot`, `key`), one behavior key `hide` for series visibility, a `structure` split into `root` and `item`, and type-table entries. No new binding role or token. The spec never names a mark, a scale or a gesture.
@@ -2714,7 +2714,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
   - **Logo (`logo`)**: 80 brand marks and 68 country flags stored as inline data files (the only registry files permitted to hold hex colors). Brand artwork is not a UI primitive; native apps bundle only the brand assets they use.
 - Scope: only `docs/DECISIONS.md` changes here. Any of these components can be reopened later in its own addendum if Joey wants native support.
 
-## 2026-11-19: native Timeline for SwiftUI and Compose, wave N2 (pending review)
+## 2026-11-19: native Timeline for SwiftUI and Compose, wave N2 (merged in #450)
 
 - Timeline is generated for iOS and Android with `WerewolfTimeline` (the container) and `WerewolfTimelineItem` (one event), vertical only. It follows the List decisions where they apply: the container is a plain stack that never scrolls (the screen scrolls), heights are minimums so the largest text grows, and the rail mirrors in right to left because it uses leading and start edges only.
 - Where it differs from List: an event is not a control, so there is no press, swipe, selection or hit area, and the title wraps instead of being cut at one line. Each event reads as one accessibility element in the order title, time, description, content, and the status word (done, needs attention, failed, in progress) is its accessibility value (Swift) or state description (Compose), so a status is never only a color. `statusLabel` replaces the word to translate it.
@@ -2723,7 +2723,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Deferred on native: `orientation` (horizontal), `current`, `dateTime`, `statusLabels` and `scrollLabel`. The marker box sizes and dot sizes are spacing token expressions (24, 32, 40 and 8, 10, 12), the same values as the web classes.
 - Pro screens on a phone that show record activity and file history use it. The Native workflow must pass on the branch before merge (AGENTS.md, Workflow 8); the run link is in the PR body.
 
-## 2026-11-19: native DataTrend generated (wave N2; pending review)
+## 2026-11-19: native DataTrend generated (wave N2; merged in #451)
 
 - `WerewolfDataTrend` for SwiftUI and Compose: a label with an optional leading icon, the current value, the change with its direction arrow, and optional comparison text. `size` (`sm`, `md`, `lg`) sets the value type, `trend` (`up`, `down`, `flat`) sets the tone. The tone comes from the trend alone (success, danger, secondary text); there is no tone prop, as on the web. Pro dashboards put four of them in a 2 by 2 frame.
 - Vocabulary added, each in its own commit with its own test: the `arrow-up` and `arrow-down` icon glyphs (replaceable like the others: `arrow.up` and `arrow.down` on iOS, stroked vectors on Android); `tabular` on a text node (`monospacedDigit()` on iOS, the `tnum` font feature on Android), used by the value; `speak` on a box (a list of string props that assistive technology reads as one label in place of the box's children), used by the change. No new kind, behavior key or binding role.
@@ -2731,41 +2731,41 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Layout differences from the web: the change and the comparison text sit in a column (comparison under the change), because native has no wrapping row and a half-width phone frame cannot hold both on one line. Direction is three conditional boxes, so the tree has one `content` part per trend. `comparison` gets the default `""` so the Compose signature has it optional. No fixed heights: the text scales with the user's text size.
 - Status is `stable` for both platforms. The compile gate runs on this branch through the Native workflow (AGENTS.md, Workflow 8); no device, VoiceOver or TalkBack check was made.
 
-## 2026-11-19: native anchored overlays and menus (Tooltip, Popover, DropdownMenu, ContextMenu addendum; pending review)
+## 2026-11-19: native anchored overlays and menus (Tooltip, Popover, DropdownMenu, ContextMenu addendum; merged in #453)
 
 - [docs/specs/2026-11-19-native-anchored-overlays-design.md](specs/2026-11-19-native-anchored-overlays-design.md) proposes the native overlay model for `Tooltip`, `Popover`, `DropdownMenu` and `ContextMenu` (completing wave C), fixing the boundary between OS primitives, `WerewolfLayerHost` anchoring and generated specs before any implementation. Nothing is built; this PR changes docs only.
 - Proposals: text-only `Tooltip` attached as the trigger's accessibility hint with pointer-hover bubble; `Popover` on Android via `WerewolfLayerHost` anchored bounds + `BackHandler` and on iOS via system `.popover`; `DropdownMenu` and `ContextMenu` sharing `WerewolfMenuItem` / `WerewolfMenuSection` data (system `Menu` / `.contextMenu` on iOS, runtime menu layer with `WerewolfList` row tokens + custom accessibility actions on Android), deferring submenus, checkbox/radio items and `shortcut` badges to v2.
 - Minimal vocabulary: extend `present.layer` with `popover` and `menu`, emit the already-declared `behavior.tip`, and map `WerewolfMenuSection` in `nativeObjectTypes`; no new binding role, token or `kind`.
 - Joey's answers (2026-11-19): `Tooltip` uses `accessibilityHint` / `stateDescription` only on touch phones (visual bubble on pointer hover only, reserving long press for `ContextMenu`). `Popover` uses system `.popover` on iOS and the runtime anchored layer on Android. `DropdownMenu` and `ContextMenu` use system `Menu` and `.contextMenu` on iOS (native gestures, accessibility and device feel; token differences listed under "Different on iOS") and the runtime menu layer on Android. Android `ContextMenu` emits one throttled `LongPress` haptic tick (opt-out `haptics` prop, default `true`), matching platform long-press expectations. Menu v1 keeps action items, `destructive`, `disabled`, `leadingIcon`, sections and separators.
 
-## 2026-11-19: native Table as a List and Sheet screen (addendum; pending review)
+## 2026-11-19: native Table as a List and Sheet screen (addendum; merged in #453)
 
 - [docs/specs/2026-11-19-native-table-design.md](specs/2026-11-19-native-table-design.md) answers Chart addendum answer 5 and DESIGN.md 9.9 for `table`: on phones, a data table never generates a multi-column grid and instead composes `WerewolfList`, `WerewolfListItem`, `WerewolfSheet`, `WerewolfEmptyState` and `WerewolfButton` (`native.requires`, zero new vocabulary). Nothing is built; this PR changes docs only.
 - Record tables map to `WerewolfList(variant: .cards)` (with tabular digits for `numeric` trailing figures, a `WerewolfSheet(size: .sm)` for sort options, `WerewolfList(selectionMode: true)` for row selection, `WerewolfEmptyState` for empty results, and `opacity-pending` dim over `duration-medium` with busy semantics when `pending` is true). Chart's web `table` prop maps to a "View data" `WerewolfSheet(size: .lg)` holding a `grouped` `WerewolfList`. Multi-column comparison tables with a sticky first column remain deferred to a tablet/grid addendum.
 - Joey's answers (2026-11-19): generate the thin `WerewolfTable` wrapper so apps compose record tables consistently; ship `WerewolfChartDataSheet` right after Chart v1; place the selection bar as a sticky bottom bar above safe area / `werewolfBottomInset`; confirm deferring sticky-column comparison tables to a later tablet/grid addendum.
 
-## 2026-11-19: native range and continuous controls (Slider, Rating, ColorPicker addendum; pending review)
+## 2026-11-19: native range and continuous controls (Slider, Rating, ColorPicker addendum; merged in #453)
 
 - [docs/specs/2026-11-19-native-range-controls-design.md](specs/2026-11-19-native-range-controls-design.md) defines the v1 native architecture for `Slider`, `Rating` and `ColorPicker` before any generator or runtime code is written. Nothing is built; this PR changes docs only.
 - Proposals: `Slider` ships first as single-thumb horizontal (`min`, `max`, `step`, `variant: default|steps`, `disabled`) with the horizontal-first drag dominance check, dragging value bubble and adjustable accessibility actions (`accessibilityAdjustableAction` / `setProgress`), deferring two-thumb ranges, vertical orientation and `marks`; `Rating` ships whole stars (interactive tap/drag and collapsed `readOnly` text/image reading) with `star` and `star-filled` glyphs; `ColorPicker` builds on `Slider` and `WerewolfSheet(size: .lg)` with a unified 2D canvas + hue rail + `WerewolfInput` hex field + presets and pure `WerewolfColorMath` vectors.
 - Minimal vocabulary: `star` and `star-filled` glyphs on both icon runtimes, `range` and `rate` behaviors, and `swatches` type mapping; zero hardcoded colors and zero third-party dependencies.
 - Joey's answers (2026-11-19): `Slider` v1 is single-thumb horizontal with the inverse dragging value bubble. Discrete step snapping (`Slider` with `variant: .steps` and `Rating` star changes) emits a throttled selection haptic with an opt-out `haptics` prop, matching Chart scrubbing; continuous `Slider` (`variant: .default`) emits no haptic. `Rating` supports both tap and horizontal drag across stars, with `allowHalf` deferred to v2. `ColorPicker` uses the unified `WerewolfSheet` + runtime canvas on both iOS and Android (iOS system `ColorPicker` opens an OS sheet that ignores tokens and has no hex input). `Slider` track stays flat `color-background-gray` (`inset-shadow` deferred).
 
-## 2026-11-19: native pickers (Combobox, Calendar, DatePicker, TimePicker addendum; pending review)
+## 2026-11-19: native pickers (Combobox, Calendar, DatePicker, TimePicker addendum; merged in #453)
 
 - [docs/specs/2026-11-19-native-pickers-design.md](specs/2026-11-19-native-pickers-design.md) defines the v1 native architecture for `Combobox`, `Calendar`, `DatePicker` and `TimePicker`, extending the `Select` Sheet trigger pattern. Nothing is built; this PR changes docs only.
 - Proposals: `Combobox` composes `Select`'s trigger + a bottom `WerewolfSheet(size: .lg)` with a clearable search `WerewolfInput`, `grouped` `WerewolfList` and `WerewolfEmptyState`; `Calendar` pairs a spec-bound 7-column grid (`WerewolfCalendarGrid`, supporting both `single` and `range` with `size-target-min` cells) with pure integer `WerewolfCalendarMath` vectors (using `java.util.Calendar` on Android so `minSdk 24` needs no `java.time` desugaring); `DatePicker` opens `Calendar` in a Sheet and commits complete ranges only; `TimePicker` uses system wheel on iOS and dual snapping columns on Android, emitting 24h `"HH:mm"` strings.
 - Minimal vocabulary: `calendar` and `clock` glyphs, `calendar` and `wheel` leaf kinds, and `WerewolfDateRange` / `WerewolfDatePickerValue` type mappings; zero third-party dependencies.
 - Joey's answers (2026-11-19): `Combobox` places the search `WerewolfInput` inside `WerewolfSheet(size: .lg)` and filters `options` locally by case-insensitive substring by default (with `query` + `onQueryChange` for custom/API filtering). `Calendar` and `DatePicker` use `WerewolfCalendarGrid` on both iOS and Android (iOS graphical `DatePicker` cannot pick ranges). `TimePicker` uses the system wheel inside `WerewolfSheet` on iOS (handling locale and 12h/24h natively) and dual snapping columns on Android. Generated date/time APIs use ISO strings (`"YYYY-MM-DD"`, `"HH:mm"`).
 
-## 2026-11-19: native chat suite (MessageBubble, AttachmentPreview, ConversationList, MessageList, Composer, MessageActions, EmojiPicker addendum; pending review)
+## 2026-11-19: native chat suite (MessageBubble, AttachmentPreview, ConversationList, MessageList, Composer, MessageActions, EmojiPicker addendum; merged in #453)
 
 - [docs/specs/2026-11-19-native-chat-design.md](specs/2026-11-19-native-chat-design.md) defines the dependency order (`MessageBubble` and `AttachmentPreview`, then `ConversationList`, `MessageList`, `Composer`, `MessageActions`, and deferred `EmojiPicker`) and v1 boundaries for the seven chat components. Nothing is built; this PR changes docs only.
 - Proposals: `MessageBubble` ships static core first with a new `check-double` glyph (`reactions`, `replyTo` and inline bubble selection deferred to v2); `AttachmentPreview` composes `Progress`, `Button` and an app-owned `thumbnail` slot; `ConversationList` composes `WerewolfList` + `WerewolfListItem` (`size-inline-sm` unread pill, List swipe actions); `MessageList` puts `stickToBottom` tracking into handwritten `WerewolfMessageScroll` and reuses `pulse` for typing dots; `Composer` uses native multiline growth (`maxRows`) without custom IME hacks; `MessageActions` maps to Wave C `ContextMenu` with a top quick-reaction row; `EmojiPicker` stays deferred in favor of quick reactions + the OS emoji keyboard.
 - Minimal vocabulary: `check-double` glyph in `WerewolfIcons` and `WerewolfMessageScroll` runtime; zero new third-party dependencies.
 - Joey's answers (2026-11-19): the chat wave waits until after `Chart`, `Table` and Wave C `ContextMenu`, with Joey to choose which Pro mobile screen needs chat first when scheduling the wave. Confirmed: `MessageBubble` static core + `check-double` in v1 (`reactions`, `replyTo`, inline selection deferred to v2), `EmojiPicker` deferred to v2 (using `quickReactions` + OS emoji keyboard), `stickToBottom` and `Jump to latest` in handwritten `WerewolfMessageScroll`, and `MessageActions` via Wave C `ContextMenu`.
 
-## 2026-11-19: native remaining controls (Image, Breadcrumb, Pagination, SortableList, Tokenizer addendum; pending review)
+## 2026-11-19: native remaining controls (Image, Breadcrumb, Pagination, SortableList, Tokenizer addendum; merged in #453)
 
 - [docs/specs/2026-11-19-native-remaining-controls-design.md](specs/2026-11-19-native-remaining-controls-design.md) covers the remaining five Group B controls before any spec or runtime change. Nothing is built; this PR changes docs only.
 - Proposals: `Image` is a `ratio` + `radius-container` + `color-background-gray` frame around an app-owned image slot (`src`, `placeholderSrc` and `filter-blur` deferred); `Breadcrumb` is closed as web only for now; `Pagination` uses the compact phone stepper (`Previous`, `"Page X of Y"`, `Next`) matching DESIGN.md 9.9 and List addendum answer 2; `SortableList` stays deferred until a List edit-mode / drag-reorder addendum; `Tokenizer` composes `field` + `WerewolfToken` inside a shared `WerewolfFlowLayout` (`SwiftUI.Layout` and stable `androidx.compose.ui.layout.Layout`, avoiding `@ExperimentalLayoutApi` `FlowRow`).
@@ -2780,7 +2780,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Continuous controls without discrete steps (such as `Slider` `variant: .default`) emit no haptic.
 - Every custom haptic site is throttled (50ms in `WerewolfScrub` / slider / rating) and exposes an opt-out `haptics` prop (`Bool = true` / `Boolean = true`, default `true`). Future addenda whose components match one of these two patterns follow this rule without needing a new haptic exception.
 
-## 2026-11-20: native Stepper for SwiftUI and Compose, wave N2 (pending review)
+## 2026-11-20: native Stepper for SwiftUI and Compose, wave N2 (merged in #454)
 
 - Stepper is generated for iOS and Android with `WerewolfStepper` (the container) and `WerewolfStepperItem` (one step), supporting both `horizontal` and `vertical` orientations and `sm`, `md` and `lg` sizes inherited from container to item (`@Environment` on iOS, `CompositionLocal` on Android).
 - Indicator content follows web priority: completed steps draw the `check` glyph on `color-accent`, error steps draw `alert-triangle` (`exclamationmark.triangle` on iOS, stroked triangle + mark vector on Android) on `color-background-danger`, and `current` or `upcoming` steps render an optional `icon` slot or tabular `number` text (`monospacedDigit()` / `tnum`). Indicator boxes scale to 24, 32 and 40px (`spacing-xl`, `spacing-2xl`, `spacing-2xl + spacing-sm`), icons to 12, 16 and 20px (`size-icon-sm`, `size-icon-md`, `size-icon-lg`), and connectors use 2px capsule bars (`spacing-2xs`, `radius-full`).
@@ -2788,3 +2788,10 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Connectors and web differences: because native children cannot read sibling state, `WerewolfStepperItem` takes `previousStep` (`none`, `incomplete`, `completed`) for the horizontal leading half-connector and `last` (`true` / `false`) to omit the trailing/downward connector. Horizontal mode aligns step titles vertically under equal columns (`WerewolfEqualRow` on Compose, `.frame(maxWidth: .infinity)` on SwiftUI); vertical mode mirrors in right-to-left using leading/start edges and matches `labelRow` minimum height to the indicator center line. Web-only props (`steps`, `current`, `onStepSelect`, `statusLabels`), `step` / `stepIndicator` desktop hover parts and transition states remain listed under `native.deferred`.
 - Vocabulary added across dedicated commits before `components/stepper.spec.json`: `alert-triangle` in `spec.schema.json` and `WerewolfIcons`; orientation-inherited static item groups with filled rounded dividers and `WerewolfEqualRow`; and `native.a11y.action` for conditional item press actions.
 - Status is `stable` on both platforms; Native CI must pass on the PR branch before merge, with device VoiceOver and TalkBack checks still open.
+
+## 2026-11-20: DECISIONS status cleanup for #438 to #454 (Joey asked; merged)
+
+- Joey asked for the cleanup in the Werewolf Product room on 2026-11-20. Stale pending-review markers for work already on `main` were updated, checked with `git blame` and `gh pr list --state merged` on 2026-11-20: 16 headings, covering PRs #438, #439, #440, #441, #447 (with the answers in #448), #449, #450, #451, #453 (six addendum headings) and #454, plus the 2026-10-26 Pro screen catalog heading.
+- Labels only: no spec, token, component API or code change. The line in the #446 entry that says #438 to #441 still wait for a cleanup is history and stays as written.
+- The 2026-10-26 Pro screen catalog heading now points to the 2026-10-27 entry, where Joey decided it. Still open and not changed here: the Pro repository split proposal (2026-10-18, pending Joey), and the device VoiceOver and TalkBack checks named in the native entries.
+- This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
