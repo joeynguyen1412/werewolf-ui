@@ -2601,6 +2601,11 @@ function crossFadeLines(model, use, slot) {
   ];
 }
 
+function fontWeightExpr(model, part) {
+  const name = value(part, 'font-weight');
+  return isNullable(model, part, 'font-weight') ? `${name}?.let { werewolfFontWeight(it) }` : `werewolfFontWeight(${name})`;
+}
+
 function textStyleProvider(part, model, use, animated, invoke, underline = false, centered = false) {
   use('androidx.compose.runtime.CompositionLocalProvider');
   use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
@@ -2622,7 +2627,7 @@ function textStyleProvider(part, model, use, animated, invoke, underline = false
   if (has(model, part, 'font-size')) fields.push(`fontSize = ${value(part, 'font-size')}`);
   if (has(model, part, 'font-weight')) {
     use('dev.werewolfui.runtime.werewolfFontWeight');
-    fields.push(`fontWeight = werewolfFontWeight(${value(part, 'font-weight')})`);
+    fields.push(`fontWeight = ${fontWeightExpr(model, part)}`);
   }
   if (underline) {
     use('androidx.compose.ui.text.style.TextDecoration');
@@ -2700,7 +2705,7 @@ function textLines(node, model, use, animated, provided, centered = false) {
   if (has(model, fontPart, 'font-size')) lines.push(`${indent(2)}fontSize = ${value(fontPart, 'font-size')},`);
   if (has(model, fontPart, 'font-weight')) {
     use('dev.werewolfui.runtime.werewolfFontWeight');
-    lines.push(`${indent(2)}fontWeight = werewolfFontWeight(${value(fontPart, 'font-weight')}),`);
+    lines.push(`${indent(2)}fontWeight = ${fontWeightExpr(model, fontPart)},`);
   }
   if (has(model, part, 'line-height')) lines.push(`${indent(2)}lineHeight = ${value(part, 'line-height')},`);
   if (node.underline) {
@@ -2776,7 +2781,7 @@ function fallbackText(part, model, use, animated, fallback, hidden) {
   if (has(model, part, 'font-size')) lines.push(`${indent(2)}fontSize = ${value(part, 'font-size')},`);
   if (has(model, part, 'font-weight')) {
     use('dev.werewolfui.runtime.werewolfFontWeight');
-    lines.push(`${indent(2)}fontWeight = werewolfFontWeight(${value(part, 'font-weight')}),`);
+    lines.push(`${indent(2)}fontWeight = ${fontWeightExpr(model, part)},`);
   }
   if (has(model, part, 'line-height')) lines.push(`${indent(2)}lineHeight = ${value(part, 'line-height')},`);
   lines.push(`${indent(1)}),`);
