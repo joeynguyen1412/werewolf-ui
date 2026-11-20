@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -188,4 +189,36 @@ fun Modifier.werewolfReportBottomInset(margin: Dp): Modifier {
         onDispose { report(0.dp) }
     }
     return this.onSizeChanged { size -> report(with(density) { size.height.toDp() } + margin) }
+}
+
+@Composable
+fun WerewolfEqualRow(
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    Layout(content = content, modifier = modifier) { measurables, constraints ->
+        val count = measurables.size
+        if (count == 0) return@Layout layout(constraints.minWidth, constraints.minHeight) {}
+        val hasMax = constraints.hasBoundedWidth
+        val columnWidth = if (hasMax) constraints.maxWidth / count else 0
+        val remainder = if (hasMax) constraints.maxWidth - columnWidth * count else 0
+        val placeables = measurables.mapIndexed { index, measurable ->
+            val width = columnWidth + if (index < remainder) 1 else 0
+            val childConstraints = if (hasMax) {
+                constraints.copy(minWidth = width, maxWidth = width, minHeight = 0)
+            } else {
+                constraints.copy(minWidth = 0, minHeight = 0)
+            }
+            measurable.measure(childConstraints)
+        }
+        val totalWidth = if (hasMax) constraints.maxWidth else placeables.sumOf { it.width }
+        val height = placeables.maxOfOrNull { it.height } ?: 0
+        layout(totalWidth, height) {
+            var x = 0
+            for (placeable in placeables) {
+                placeable.placeRelative(x, 0)
+                x += placeable.width
+            }
+        }
+    }
 }
