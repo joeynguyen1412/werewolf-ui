@@ -3,7 +3,7 @@ import { runtimeOwned } from '../../src/native/mapping/behaviors.mjs';
 import { tokenReference } from '../../src/native/mapping/naming.mjs';
 import { pressParts, withoutPressStates } from '../../src/native/mapping/press.mjs';
 
-const MARKER = /^\/\/ werewolf:([a-z-]+)=([\w.+-]+)$/;
+const MARKER = /^\/\/ werewolf:([a-zA-Z-]+)=([\w.+-]+)$/;
 
 export const platforms = {
   swift: {

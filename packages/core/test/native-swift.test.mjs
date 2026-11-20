@@ -136,7 +136,7 @@ for (const [name, spec, typeName] of FIXTURES) {
     const lines = content.split('\n');
     for (const [index, line] of lines.entries()) {
       if (/^\s*case \.\w+:$/.test(line) || /^\s*case (true|false):$/.test(line)) {
-        assert.match(lines[index - 1], /^\s*\/\/ werewolf:[a-z-]+=[\w-]+$/, `case without a marker: ${line.trim()}`);
+        assert.match(lines[index - 1], /^\s*\/\/ werewolf:[a-zA-Z-]+=[\w-]+$/, `case without a marker: ${line.trim()}`);
       }
     }
     const variantDeferred = spec.native?.deferred?.props?.includes('variant');

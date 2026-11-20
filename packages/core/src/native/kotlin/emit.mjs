@@ -971,7 +971,7 @@ function buildModel(ir, warnings) {
     typeName,
     states,
     groups: buildGroups(ir, warnings),
-    pressable: Boolean(ir.props?.onPress),
+    pressable: Boolean(ir.props?.onPress) && !(ir.staticRole === 'item' && ir.a11y?.native?.action?.event === 'onPress'),
     busy,
     clear: clearOf(ir),
     reveal: revealOf(ir),

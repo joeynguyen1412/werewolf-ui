@@ -883,7 +883,7 @@ function buildModel(ir) {
     axes,
     slots,
     usedSlots: usedSlotNames(ir.structure.root),
-    pressable: Boolean(ir.props?.onPress),
+    pressable: Boolean(ir.props?.onPress) && !(ir.staticRole === 'item' && ir.a11y?.native?.action?.event === 'onPress'),
     busy: ir.behavior?.busy?.when,
     clear: clearOf(ir),
     reveal: revealOf(ir),
