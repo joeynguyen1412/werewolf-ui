@@ -331,6 +331,17 @@
                 "override": { "$ref": "#/$defs/propName" },
                 "words": { "type": "object", "minProperties": 1, "additionalProperties": { "type": "string", "minLength": 1 } }
               }
+            },
+            "action": {
+              "description": "An optional press callback on a static list item, active only when `when` holds. `label` names an optional string prop appended to the accessibility value while the action is active.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["event", "when"],
+              "properties": {
+                "event": { "$ref": "#/$defs/propName" },
+                "when": { "$ref": "#/$defs/when" },
+                "label": { "$ref": "#/$defs/propName" }
+              }
             }
           }
         },
@@ -391,6 +402,11 @@
       "type": "string",
       "pattern": "^[a-z][a-zA-Z0-9]*$"
     },
+    "when": {
+      "description": "A prop name (truthy), !prop (absent or false) or prop=value.",
+      "type": "string",
+      "pattern": "^(!?[a-z][a-zA-Z0-9]*|[a-z][a-zA-Z0-9]*=[A-Za-z0-9_-]+)$"
+    },
     "expr": {
       "description": "Arithmetic over token names: numbers, `+ - * /`, parentheses and `${prop}`, which is replaced by the current value of an enum prop. Never a raw unit value; geometry is a token or an expression over tokens.",
       "type": "object",
@@ -416,17 +432,13 @@
         "justify": { "enum": ["start", "center", "end", "between"] },
         "slot": { "$ref": "#/$defs/propName" },
         "shape": { "enum": ["rect", "circle"] },
-        "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end", "chevron-down", "arrow-up", "arrow-down"] },
+        "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end", "chevron-down", "arrow-up", "arrow-down", "alert-triangle"] },
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },
         "percent": { "type": "boolean" },
         "glass": { "description": "The box is a glass surface: the token fill over the platform blur, the solid surface under Reduce Transparency. thin is material-thin.", "enum": ["thin"] },
         "reportInset": { "description": "The box reports its height and the margin below it to the layer host as the bottom inset.", "type": "boolean" },
-        "when": {
-          "description": "A prop name (truthy), !prop (absent or false) or prop=value.",
-          "type": "string",
-          "pattern": "^(!?[a-z][a-zA-Z0-9]*|[a-z][a-zA-Z0-9]*=[A-Za-z0-9_-]+)$"
-        },
+        "when": { "$ref": "#/$defs/when" },
         "accessibilityHidden": { "type": "boolean" },
         "fillWidth": { "description": "A box with a fill takes the whole width its container offers, like a pill whose children are all conditional.", "type": "boolean" },
         "initialFocus": { "description": "The node takes accessibility and keyboard focus when the component appears, for example Cancel in an AlertDialog.", "type": "boolean" },

@@ -883,7 +883,7 @@ function buildModel(ir) {
     axes,
     slots,
     usedSlots: usedSlotNames(ir.structure.root),
-    pressable: Boolean(ir.props?.onPress),
+    pressable: Boolean(ir.props?.onPress) && !(ir.staticRole === 'item' && ir.a11y?.native?.action?.event === 'onPress'),
     busy: ir.behavior?.busy?.when,
     clear: clearOf(ir),
     reveal: revealOf(ir),
@@ -1547,10 +1547,13 @@ function groupCodes(model, part, property) {
   return group ? [...group.entries.values()] : [];
 }
 
-function hasVerticalDivider(node) {
+function hasVerticalDivider(node, model) {
   if (!node) return false;
-  if (node.kind === 'divider') return true;
-  return (node.children ?? []).some(hasVerticalDivider);
+  if (node.kind === 'divider') {
+    if (!model || !node.part) return true;
+    return has(model, node.part, 'border-inline-start-width') || has(model, node.part, 'width');
+  }
+  return (node.children ?? []).some(child => hasVerticalDivider(child, model));
 }
 
 function dividerParts(ir) {
@@ -1570,7 +1573,7 @@ function shapeParts(model) {
   const dividers = dividerParts(model.ir);
   for (const group of model.groups) {
     if (model.field && group.part === 'root') continue;
-    if (dividers.has(group.part)) continue;
+    if (dividers.has(group.part) && !has(model, group.part, 'border-radius')) continue;
     if (['background-color', 'border-color', 'border-width', 'overlay', 'outline-color', 'ring-color'].includes(group.property)) {
       parts.set(group.part, true);
     }
@@ -1680,9 +1683,9 @@ function rootModifiers(model, part) {
   if (model.field) out.push('.frame(maxWidth: .infinity, alignment: .leading)');
   if (model.ir.itemsRole === 'item') out.push('.frame(maxWidth: .infinity, alignment: .leading)');
   if (model.ir.itemsRole === 'group') out.push('.frame(maxWidth: .infinity)');
-  if (model.ir.staticRole === 'item') {
+  if (model.ir.staticRole === 'item' && !model.ir.props?.orientation) {
     out.push('.frame(maxWidth: .infinity, alignment: .leading)');
-    if (hasVerticalDivider(model.ir.structure.root)) out.push('.fixedSize(horizontal: false, vertical: true)');
+    if (hasVerticalDivider(model.ir.structure.root, model)) out.push('.fixedSize(horizontal: false, vertical: true)');
   }
   if (model.ir.staticRole === 'group') out.push('.frame(maxWidth: .infinity, alignment: .leading)');
   if ((model.pressable && model.ir.itemsRole !== 'item') || model.toggle || model.field) out.push('.werewolfHitArea()');
@@ -1717,25 +1720,33 @@ function rootModifiers(model, part) {
   return out;
 }
 
-function whenOpen(model, when) {
+function whenCondition(model, when) {
   const { name, expected, negated } = whenParts(when);
   const prop = model.ir.props?.[name];
   if (!prop) throw new Error(`${model.ir.name}: when refers to unknown prop ${name}.`);
   if (negated) {
-    if (prop.type === 'boolean') return `if !${name} {`;
-    if (prop.type === 'node') return `if ${name} == nil {`;
-    if (prop.type === 'string') return `if ${name}.isEmpty {`;
+    if (prop.type === 'boolean') return `!${name}`;
+    if (prop.type === 'node') return `${name} == nil`;
+    if (prop.type === 'string') return `${name}.isEmpty`;
     throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
   }
   if (expected !== undefined) {
-    if (prop.type === 'enum') return `if ${name} == .${swiftEnumCase(expected)} {`;
-    if (prop.type === 'boolean') return `if ${name} == ${expected} {`;
+    if (prop.type === 'enum') return `${name} == .${swiftEnumCase(expected)}`;
+    if (prop.type === 'boolean') return `${name} == ${expected}`;
     throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
   }
-  if (prop.type === 'boolean') return `if ${name} {`;
-  if (prop.type === 'node') return `if let ${name} {`;
-  if (prop.type === 'string') return `if !${name}.isEmpty {`;
+  if (prop.type === 'boolean') return `${name}`;
+  if (prop.type === 'node') return `${name} != nil`;
+  if (prop.type === 'string') return `!${name}.isEmpty`;
   throw unsupported(`${model.ir.name}: when ${when} is not supported on a ${prop.type} prop.`);
+}
+
+function whenOpen(model, when) {
+  const { name, expected, negated } = whenParts(when);
+  const prop = model.ir.props?.[name];
+  if (!prop) throw new Error(`${model.ir.name}: when refers to unknown prop ${name}.`);
+  if (!negated && expected === undefined && prop.type === 'node') return `if let ${name} {`;
+  return `if ${whenCondition(model, when)} {`;
 }
 
 function joinCondition(open, extra) {
@@ -1973,14 +1984,18 @@ function clipsContent(model, node, part) {
 }
 
 function emitDivider(writer, model, part) {
-  if (!part || !has(model, part, 'border-color')) throw unsupported(`${model.ir.name}: a divider needs a border-color binding on its part.`);
+  const color = part && has(model, part, 'border-color') ? 'border-color' : part && has(model, part, 'background-color') ? 'background-color' : null;
+  if (!part || !color) throw unsupported(`${model.ir.name}: a divider needs a border-color or background-color binding on its part.`);
+  const vertical = has(model, part, 'border-inline-start-width') ? 'border-inline-start-width' : has(model, part, 'width') ? 'width' : null;
+  const horizontal = has(model, part, 'border-top-width') ? 'border-top-width' : has(model, part, 'height') ? 'height' : null;
   const frame = [];
-  if (has(model, part, 'border-inline-start-width')) frame.push(`width: ${value(part, 'border-inline-start-width')}`);
-  if (has(model, part, 'border-top-width')) frame.push(`height: ${value(part, 'border-top-width')}`);
-  if (frame.length === 0) throw unsupported(`${model.ir.name}: a divider needs a border-top-width or border-inline-start-width binding on its part.`);
-  writer.line('Rectangle()');
+  if (vertical) frame.push(`width: ${value(part, vertical)}`);
+  if (horizontal) frame.push(`height: ${value(part, horizontal)}`);
+  if (frame.length === 0) throw unsupported(`${model.ir.name}: a divider needs a size binding on its part.`);
+  const shape = has(model, part, 'border-radius') ? `${camel(part)}Shape` : 'Rectangle()';
+  writer.line(shape);
   writer.indent(() => {
-    writer.line(`.fill(${value(part, 'border-color')} ?? .clear)`);
+    writer.line(`.fill(${value(part, color)} ?? .clear)`);
     writer.line(`.frame(${frame.join(', ')})`);
     if (frame.length === 1 && frame[0].startsWith('width:')) writer.line('.frame(maxHeight: .infinity)');
   });
@@ -2196,6 +2211,16 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
     if (axis !== 'overlay' && (justify === 'start' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
   });
   for (const modifier of modifiers) writer.line(modifier);
+  if (model.ir.staticRole && model.ir.props?.orientation) {
+    if (node.when === 'orientation=horizontal') writer.line('.frame(maxWidth: .infinity)');
+    if (model.ir.staticRole === 'item' && node.when === 'orientation=vertical') {
+      writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
+      if (hasVerticalDivider(node, model)) writer.line('.fixedSize(horizontal: false, vertical: true)');
+    }
+    if (model.ir.staticRole === 'item' && axis === 'vertical' && align === 'center') {
+      writer.line('.multilineTextAlignment(.center)');
+    }
+  }
 }
 
 function emitAddonRow(writer, model, node, part, modifiers, unwrapped, split) {
@@ -2498,6 +2523,7 @@ function emitStaticItems(source, version) {
   emitStaticGroupView(writer, groupModel);
   emitRendering(writer, groupModel);
   emitStaticItemView(writer, itemModel);
+  if (itemModel.ir.a11y?.native?.action) emitStaticButtonStyle(writer, itemModel);
   emitRendering(writer, itemModel);
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
@@ -2538,24 +2564,38 @@ function emitStaticGroupView(writer, model) {
   writer.blank();
 }
 
+function emitStaticButtonStyle(writer, model) {
+  writer.block(`private struct ${model.typeName}ButtonStyle: ButtonStyle {`, () => {
+    writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
+      writer.line('configuration.label.werewolfPressScale(configuration.isPressed)');
+    });
+  });
+  writer.blank();
+}
+
 function emitStaticItemView(writer, model) {
   const inherited = model.ir.itemsInherited ?? [];
-  const members = storedMembers(model).filter(member => member.state && !inherited.includes(member.name));
+  const action = model.ir.a11y?.native?.action ?? null;
+  const eventName = action ? swiftProp(action.event) : null;
+  const members = storedMembers(model).filter(member => member.state && !inherited.includes(member.name) && member.name !== action?.event);
   const slot = model.slots[0];
   const generic = `${pascal(slot)}Content`;
   const words = statusWords(model);
   writer.block(`public struct ${model.typeName}<${generic}: View>: View {`, () => {
     writer.line(`@Environment(\\.${itemsEnvironment(model)}) private var inherited`);
     for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    if (action) writer.line(`private let ${eventName}: (() -> Void)?`);
     writer.line(`private let ${slot}: ${generic}`);
     writer.blank();
     writer.block('public init(', () => {
       const params = members.map(member => `${member.name}: ${member.type} = ${member.default}`);
+      if (action) params.push(`${eventName}: (() -> Void)? = nil`);
       params.push(`@ViewBuilder ${slot}: () -> ${generic}`);
       params.forEach((param, position) => writer.line(`${param}${position < params.length - 1 ? ',' : ''}`));
     }, ') {');
     writer.indent(() => {
       for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
+      if (action) writer.line(`self.${eventName} = ${eventName}`);
       writer.line(`self.${slot} = ${slot}()`);
     });
     writer.line('}');
@@ -2570,14 +2610,47 @@ function emitStaticItemView(writer, model) {
       });
       writer.blank();
     }
+    if (action?.label) {
+      writer.block('private var accessibleStatus: String {', () => {
+        if (words) {
+          writer.line(`if ${action.label}.isEmpty { return statusWord }`);
+          writer.line(`if statusWord.isEmpty { return ${action.label} }`);
+          writer.line(`return "\\(statusWord), \\(${action.label})"`);
+        } else {
+          writer.line(action.label);
+        }
+      });
+      writer.blank();
+    }
     writer.block('public var body: some View {', () => {
       const args = renderingMembers(model).map(member => inherited.includes(member.name) ? `${member.name}: inherited.${member.name}` : `${member.name}: ${member.name}`);
       args.push('isPressed: false', `${slot}: ${slot}`);
-      writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
-      writer.indent(() => {
-        writer.line('.accessibilityElement(children: .combine)');
-        if (words) writer.line('.accessibilityValue(statusWord)');
-      });
+      const rendering = `${model.typeName}Rendering(${args.join(', ')})`;
+      if (action) {
+        const condition = whenCondition(model, action.when);
+        writer.block(`if let ${eventName}, ${condition} {`, () => {
+          writer.block(`Button(action: ${eventName}) {`, () => writer.line(rendering));
+          writer.line(`.buttonStyle(${model.typeName}ButtonStyle())`);
+          writer.line('.werewolfHitArea()');
+          writer.line('.accessibilityElement(children: .combine)');
+          if (action.label) writer.line('.accessibilityValue(accessibleStatus)');
+          else if (words) writer.line('.accessibilityValue(statusWord)');
+        }, '} else {');
+        writer.indent(() => {
+          writer.line(rendering);
+          writer.indent(() => {
+            writer.line('.accessibilityElement(children: .combine)');
+            if (words) writer.line('.accessibilityValue(statusWord)');
+          });
+        });
+        writer.line('}');
+      } else {
+        writer.line(rendering);
+        writer.indent(() => {
+          writer.line('.accessibilityElement(children: .combine)');
+          if (words) writer.line('.accessibilityValue(statusWord)');
+        });
+      }
     });
   });
   writer.blank();

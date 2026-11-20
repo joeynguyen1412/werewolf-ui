@@ -33,7 +33,7 @@ const probe = ({ glyph = 'check', bindings } = {}) => ({
 test('the spec schema accepts an icon node with a closed glyph and requires the glyph', () => {
   const node = schema.$defs.structureNode;
   assert.ok(node.properties.kind.enum.includes('icon'));
-  assert.deepEqual(node.properties.glyph, { enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'arrow-up', 'arrow-down'] });
+  assert.deepEqual(node.properties.glyph, { enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'arrow-up', 'arrow-down', 'alert-triangle'] });
   const rule = node.allOf.find((entry) => entry.if?.properties?.kind?.const === 'icon');
   assert.deepEqual(rule?.then?.required, ['glyph']);
 });
@@ -84,4 +84,17 @@ test('the arrow glyphs draw as SwiftUI symbols and as stroked vectors on Compose
   assert.match(swiftOut, /werewolfIcons\.arrowUp/);
   const kotlinOut = emitKotlin(resolveSpec(probe({ glyph: 'arrow-down' }), options), { version: VERSION });
   assert.match(kotlinOut.content, /imageVector = LocalWerewolfIcons\.current\.arrowDown/);
+});
+
+test('the alert-triangle glyph draws as a SwiftUI symbol and as a stroked vector on Compose', () => {
+  const swift = readFileSync(new URL('../src/native/runtime/ios/WerewolfIcons.swift', import.meta.url), 'utf8');
+  const kotlin = readFileSync(new URL('../src/native/runtime/android/WerewolfIcons.kt', import.meta.url), 'utf8');
+  assert.match(swift, /public var alertTriangle: Image/);
+  assert.ok(swift.includes('Image(systemName: "exclamationmark.triangle")'));
+  assert.match(kotlin, /val alertTriangle: ImageVector by lazy/);
+  assert.match(kotlin, /val alertTriangle: ImageVector = WerewolfIconDefaults\.alertTriangle/);
+  const swiftOut = emitSwift(resolveSpec(probe({ glyph: 'alert-triangle' }), options), { version: VERSION }).content;
+  assert.match(swiftOut, /werewolfIcons\.alertTriangle/);
+  const kotlinOut = emitKotlin(resolveSpec(probe({ glyph: 'alert-triangle' }), options), { version: VERSION });
+  assert.match(kotlinOut.content, /imageVector = LocalWerewolfIcons\.current\.alertTriangle/);
 });

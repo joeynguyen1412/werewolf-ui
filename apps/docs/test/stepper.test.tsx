@@ -275,11 +275,25 @@ describe("Stepper matches components/stepper.spec.json", () => {
       description: split(stepperDescriptionClassName, ...Object.values(stepperDescriptionSizeClassNames)),
       connector: split(stepperConnectorClassName),
     }
+    const nativeOnlyParts = new Set([
+      "row",
+      "column",
+      "horizontalStep",
+      "verticalStep",
+      "horizontalRail",
+      "rail",
+      "horizontalBody",
+      "body",
+      "labelRow",
+      "beforeConnector",
+      "afterConnector",
+      "indicatorText",
+    ])
     const bindings = ["horizontal", "vertical"].flatMap((orientation) =>
       ["sm", "md", "lg"].flatMap((size) => bindingsFor(stepperSpec, { orientation, size }))
     )
     const missing = bindings
-      .filter((binding) => !byPart[binding.part]?.has(binding.className))
+      .filter((binding) => !nativeOnlyParts.has(binding.part) && !byPart[binding.part]?.has(binding.className))
       .map((binding) => `${binding.scope} ${binding.part}.${binding.property} = ${binding.token} (expected class ${binding.className})`)
     expect(missing).toEqual([])
   })

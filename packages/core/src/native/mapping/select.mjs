@@ -146,13 +146,24 @@ export function splitStaticItems(ir) {
   const groupNames = treeNames(ir.structure.root);
   const groupOwned = new RegExp(`^On ${pascalName(ir.name)}(?![A-Za-z])`);
   const owned = (pattern) => Object.entries(ir.props ?? {}).filter(([, prop]) => pattern.test(prop.description ?? '')).map(([name]) => name);
-  const itemProps = new Set([...itemNames, ...owned(ITEM_OWNED)]);
+  const itemOwned = new Set(owned(ITEM_OWNED));
+  const itemProps = new Set([...itemNames, ...itemOwned]);
+  const action = ir.a11y?.native?.action;
+  if (action) {
+    for (const name of [action.event, whenName(action.when), action.label].filter(Boolean)) itemProps.add(name);
+  }
   const groupProps = new Set([...groupNames, ...owned(groupOwned)]);
   const slotsOf = (names) => Object.fromEntries(Object.entries(ir.slots ?? {}).filter(([name]) => names.has(name)));
   const pick = (names) => Object.fromEntries(Object.entries(ir.props ?? {}).filter(([name]) => names.has(name)));
   const axes = axisNames(ir);
   const itemParts = treeParts(itemTree);
-  const inherited = inheritedAxes(ir, axes.filter(name => !itemProps.has(name) && ir.props?.[name]?.type === 'enum'), itemParts);
+  const inherited = inheritedAxes(ir, axes.filter(name => !itemOwned.has(name) && ir.props?.[name]?.type === 'enum'), itemParts);
+  for (const [name, prop] of Object.entries(ir.props ?? {})) {
+    if (!itemOwned.has(name) && prop.type === 'enum' && groupNames.has(name) && itemNames.has(name) && !inherited.includes(name)) {
+      inherited.push(name);
+    }
+  }
+  inherited.sort();
   for (const name of inherited) {
     itemProps.add(name);
     groupProps.add(name);
@@ -177,12 +188,14 @@ export function splitStaticItems(ir) {
     parts: ir.parts?.filter(entry => groupParts.has(entry.part)),
     combinations: restrict(ir, groupParts, { states: 'bound', axes: groupAxes }),
   };
+  const actionSkips = action ? [action.event, action.label].filter(Boolean) : [];
   const item = {
     ...ir,
     name: `${ir.name}-item`,
     staticRole: 'item',
     itemsBase: ir.name,
     itemsInherited: inherited,
+    ...(actionSkips.length > 0 ? { itemsSkip: actionSkips } : {}),
     structure: { root: itemTree },
     props: itemPropMap,
     slots: itemSlots,

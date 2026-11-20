@@ -84,6 +84,12 @@ import dev.werewolfui.WerewolfSkeletonSize
 import dev.werewolfui.WerewolfSpinner
 import dev.werewolfui.WerewolfSpinnerSize
 import dev.werewolfui.WerewolfSpinnerTone
+import dev.werewolfui.WerewolfStepper
+import dev.werewolfui.WerewolfStepperItem
+import dev.werewolfui.WerewolfStepperItemPreviousStep
+import dev.werewolfui.WerewolfStepperItemStatus
+import dev.werewolfui.WerewolfStepperOrientation
+import dev.werewolfui.WerewolfStepperSize
 import dev.werewolfui.WerewolfSwitch
 import dev.werewolfui.WerewolfSwitchSize
 import dev.werewolfui.WerewolfTabs
@@ -168,6 +174,7 @@ private fun GalleryPage(title: String) {
         SheetGallery()
         ToastGallery()
         TimelineGallery()
+        StepperGallery()
     }
 }
 
@@ -999,5 +1006,30 @@ private fun TimelineGallery() {
             WerewolfTimelineItem(avatar = { WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Blue, size = WerewolfAvatarSize.Sm) { WerewolfText("LT") } }, time = { WerewolfText("2 hours ago") }) { WerewolfText("Linh commented") }
             WerewolfTimelineItem(avatar = { WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Green, size = WerewolfAvatarSize.Sm) { WerewolfText("AP") } }, last = true, time = { WerewolfText("Yesterday") }) { WerewolfText("An opened the pull request") }
         }
+    }
+}
+
+// werewolf:gallery=stepper
+@Composable
+private fun StepperGallery() {
+    val theme = LocalWerewolf.current
+    var step by remember { mutableStateOf(1) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Stepper")
+        WerewolfStepper(label = "Checkout", orientation = WerewolfStepperOrientation.Horizontal, size = WerewolfStepperSize.Md) {
+            WerewolfStepperItem(status = WerewolfStepperItemStatus.Completed, previousStep = WerewolfStepperItemPreviousStep.None, onClick = { step = 0 }) { WerewolfText("Cart") }
+            WerewolfStepperItem(status = WerewolfStepperItemStatus.Current, number = "2", previousStep = WerewolfStepperItemPreviousStep.Completed) { WerewolfText("Shipping") }
+            WerewolfStepperItem(status = WerewolfStepperItemStatus.Upcoming, number = "3", previousStep = WerewolfStepperItemPreviousStep.Incomplete, last = true) { WerewolfText("Pay") }
+        }
+        WerewolfStepper(label = "Setup", orientation = WerewolfStepperOrientation.Vertical, size = WerewolfStepperSize.Lg) {
+            WerewolfStepperItem(status = WerewolfStepperItemStatus.Completed, onClick = { step = 0 }) { WerewolfText("Account") }
+            WerewolfStepperItem(status = WerewolfStepperItemStatus.Error, description = { WerewolfText("Check card details.") }) { WerewolfText("Billing") }
+            WerewolfStepperItem(status = WerewolfStepperItemStatus.Upcoming, number = "3", last = true) { WerewolfText("Launch") }
+        }
+        WerewolfStepper(label = "Order", orientation = WerewolfStepperOrientation.Horizontal, size = WerewolfStepperSize.Sm) {
+            WerewolfStepperItem(status = WerewolfStepperItemStatus.Completed, previousStep = WerewolfStepperItemPreviousStep.None) { WerewolfText("Placed") }
+            WerewolfStepperItem(status = WerewolfStepperItemStatus.Current, previousStep = WerewolfStepperItemPreviousStep.Completed, last = true, icon = { WerewolfText("*") }) { WerewolfText("Shipped") }
+        }
+        WerewolfText("Step ${step + 1}")
     }
 }
