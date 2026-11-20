@@ -1,8 +1,8 @@
 const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visible']);
 
-export const behaviorKeys = ['busy', 'clear', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
+export const behaviorKeys = ['busy', 'clear', 'disclose', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
 
-const emittedBehaviors = new Set(['busy', 'clear', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'clear', 'disclose', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'toggle']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];
@@ -20,6 +20,20 @@ export function clearOf(ir) {
   const clear = ir.behavior?.clear;
   if (!clear) return null;
   return { when: clear.when, part: clear.part ?? null };
+}
+
+export function discloseOf(ir) {
+  const disclose = ir.behavior?.disclose;
+  if (!disclose) return null;
+  return {
+    prop: disclose.prop,
+    fallback: disclose.default ?? null,
+    event: disclose.event,
+    collapsible: disclose.collapsible ?? null,
+    trigger: disclose.trigger,
+    content: disclose.content,
+    indicator: disclose.indicator ?? null,
+  };
 }
 
 export function presentOf(ir) {

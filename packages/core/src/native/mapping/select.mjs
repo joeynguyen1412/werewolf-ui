@@ -1,3 +1,4 @@
+import { discloseOf } from './behaviors.mjs';
 import { whenName } from './when.mjs';
 
 export function selectOf(ir) {
@@ -122,6 +123,51 @@ export function splitSelect(ir) {
     combinations: restrict(ir, treeParts(itemTree), { states: true, axes: itemAxes }),
   };
   return { select, group, item };
+}
+
+export function splitDisclose(ir) {
+  const disclose = discloseOf(ir);
+  const itemTree = ir.structure.item;
+  const groupTree = { root: ir.structure.root };
+  const itemNames = treeNames(itemTree);
+  const groupNames = treeNames(ir.structure.root);
+  const itemProps = new Set([disclose.prop, 'disabled', ...itemNames]);
+  const groupProps = new Set([
+    disclose.prop,
+    disclose.event,
+    ...(disclose.fallback ? [disclose.fallback] : []),
+    ...(disclose.collapsible ? [disclose.collapsible] : []),
+    'disabled',
+    ...groupNames,
+  ]);
+  const pick = (names) => Object.fromEntries(Object.entries(ir.props ?? {}).filter(([name]) => names.has(name)));
+  const slotsOf = (names) => Object.fromEntries(Object.entries(ir.slots ?? {}).filter(([name]) => names.has(name)));
+  const axes = axisNames(ir);
+  const itemParts = treeParts(itemTree);
+  const groupParts = treeParts(ir.structure.root);
+  const itemAxes = axes.filter((name) => !itemProps.has(name));
+  const groupAxes = axes.filter((name) => !groupProps.has(name));
+  const group = {
+    ...ir,
+    discloseRole: 'group',
+    discloseBase: ir.name,
+    structure: groupTree,
+    props: pick(groupProps),
+    slots: slotsOf(groupNames),
+    parts: ir.parts?.filter((entry) => groupParts.has(entry.part)),
+    combinations: restrict(ir, groupParts, { states: 'bound', axes: groupAxes }),
+  };
+  const item = {
+    ...ir,
+    name: `${ir.name}-item`,
+    discloseRole: 'item',
+    discloseBase: ir.name,
+    structure: { root: itemTree },
+    props: pick(itemProps),
+    slots: slotsOf(itemNames),
+    combinations: restrict(ir, itemParts, { states: true, axes: itemAxes }),
+  };
+  return { disclose, group, item };
 }
 
 // A list has selection and swipe actions; any other spec with structure.item is a static list of items that only

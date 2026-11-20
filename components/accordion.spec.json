@@ -81,11 +81,24 @@
       "type": "boolean",
       "default": false,
       "description": "Set on AccordionItem, or on Accordion for every section. The title can't be pressed and dims."
+    },
+    "title": {
+      "type": "string",
+      "required": true,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "On AccordionItem. The section title shown in the trigger."
     }
   },
   "slots": {
     "item": {
       "description": "One AccordionItem per section, each with a unique value, an AccordionTrigger and an AccordionContent.",
+      "required": true
+    },
+    "content": {
+      "description": "On AccordionItem. The content shown when the section is open.",
       "required": true
     }
   },
@@ -143,6 +156,105 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "kind": "slot",
+          "slot": "item"
+        }
+      ]
+    },
+    "item": {
+      "part": "item",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "trigger",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "justify": "between",
+          "children": [
+            {
+              "kind": "text",
+              "slot": "title"
+            },
+            {
+              "part": "icon",
+              "kind": "icon",
+              "glyph": "chevron-down"
+            }
+          ]
+        },
+        {
+          "part": "content",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "children": [
+            {
+              "part": "body",
+              "kind": "box",
+              "axis": "vertical",
+              "align": "stretch",
+              "children": [
+                {
+                  "kind": "slot",
+                  "slot": "content"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "disclose": {
+      "prop": "value",
+      "default": "defaultValue",
+      "event": "onValueChange",
+      "collapsible": "collapsible",
+      "trigger": "trigger",
+      "content": "content",
+      "indicator": "icon"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "type",
+        "headingLevel"
+      ],
+      "type": [
+        "multiple"
+      ],
+      "keyboard": [
+        "Space, Enter",
+        "ArrowDown, ArrowUp",
+        "Home, End",
+        "Tab"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Questions",
+        "swift": "WerewolfAccordion(defaultValue: \"refunds\") {\n    WerewolfAccordionItem(value: \"refunds\", title: \"Can I get a refund?\") {\n        Text(\"Yes, within 14 days of your purchase.\")\n    }\n    WerewolfAccordionItem(value: \"seats\", title: \"Can I add more people later?\") {\n        Text(\"Add or remove seats at any time from Billing.\")\n    }\n}",
+        "kotlin": "WerewolfAccordion(defaultValue = \"refunds\") {\n    WerewolfAccordionItem(value = \"refunds\", title = \"Can I get a refund?\") {\n        BasicText(\"Yes, within 14 days of your purchase.\")\n    }\n    WerewolfAccordionItem(value = \"seats\", title = \"Can I add more people later?\") {\n        BasicText(\"Add or remove seats at any time from Billing.\")\n    }\n}"
+      }
+    ]
   },
   "guidelines": {
     "do": [

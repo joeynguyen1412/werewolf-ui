@@ -182,6 +182,23 @@ fun Modifier.werewolfIconFrame(): Modifier {
 }
 
 @Composable
+fun Modifier.werewolfIconMdFrame(): Modifier {
+    val theme = LocalWerewolf.current
+    return this.size(theme.sizeIconMd)
+}
+
+@Composable
+fun Modifier.werewolfHalfTurn(open: Boolean, durationMillis: Int, easing: WerewolfEasing): Modifier {
+    val reduced = rememberReduceMotion()
+    val angle by animateFloatAsState(
+        targetValue = if (open) 180f else 0f,
+        animationSpec = if (reduced) snap() else tween(durationMillis = durationMillis, easing = easing.toCubicBezierEasing()),
+        label = "werewolfHalfTurn",
+    )
+    return this.graphicsLayer { rotationZ = angle }
+}
+
+@Composable
 fun Modifier.werewolfReportBottomInset(margin: Dp): Modifier {
     val report = LocalWerewolfBottomInsetReporter.current
     val density = LocalDensity.current

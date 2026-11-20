@@ -308,6 +308,23 @@ describe("platform support section", () => {
     for (const key of ["last", "statusLabel", "label", "content"]) expect(rowOf(key)).toContain("|No|Yes|Yes|")
   })
 
+  test("a native Accordion lists type, headingLevel and keyboard rows as deferred and keeps collapsible, value and disabled", () => {
+    const html = markup("accordion")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(rowOf("type")).toContain("|Yes|Deferred|Deferred|")
+    expect(rowOf("headingLevel")).toContain("|Yes|Deferred|Deferred|")
+    for (const keys of ["Space, Enter", "ArrowDown, ArrowUp", "Home, End", "Tab"]) {
+      expect(rowOf(`keyboard:${keys}`)).toContain(`${keys}|Yes|Deferred|Deferred|`)
+    }
+    for (const key of ["collapsible", "value", "disabled"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("title")).toContain("|No|Yes|Yes|")
+  })
+
   test("a native ButtonGroup lists attached, size and variant as deferred and the separator as not generated", () => {
     const html = markup("button-group")
     expect(html).toContain("Not generated: ButtonGroupSeparator.")

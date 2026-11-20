@@ -20,6 +20,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
 
   checkStructure(context);
   checkSelect(context);
+  checkDisclose(context);
   checkProgress(context);
   checkStep(context);
   checkStack(context);
@@ -193,6 +194,36 @@ function checkSelect({ spec }) {
   }
   if (!optionParts.has(select.item)) {
     fail(spec, 'select', `behavior.select.item names ${select.item}, which is not a part of structure.item.`, 'behavior.select.item');
+  }
+}
+
+function checkDisclose({ spec }) {
+  const disclose = spec.behavior?.disclose;
+  if (!disclose) return;
+  if (!spec.structure?.item) fail(spec, 'disclose', 'a disclose behavior needs structure.item, the tree of one section.', 'structure.item');
+  if (!spec.props?.[disclose.prop]) fail(spec, 'disclose', `behavior.disclose.prop names ${disclose.prop}, which is not a prop.`, 'behavior.disclose.prop');
+  if (spec.props?.[disclose.event]?.type !== 'function') {
+    fail(spec, 'disclose', `behavior.disclose.event names ${disclose.event}, which is not a function prop.`, 'behavior.disclose.event');
+  }
+  if (disclose.default !== undefined && !spec.props?.[disclose.default]) {
+    fail(spec, 'disclose', `behavior.disclose.default names ${disclose.default}, which is not a prop.`, 'behavior.disclose.default');
+  }
+  if (disclose.collapsible !== undefined && spec.props?.[disclose.collapsible]?.type !== 'boolean') {
+    fail(spec, 'disclose', `behavior.disclose.collapsible names ${disclose.collapsible}, which is not a boolean prop.`, 'behavior.disclose.collapsible');
+  }
+  const itemParts = new Set();
+  const visit = (node) => {
+    if (node.part) itemParts.add(node.part);
+    for (const child of node.children ?? []) visit(child);
+  };
+  visit(spec.structure.item);
+  for (const key of ['trigger', 'content']) {
+    if (!itemParts.has(disclose[key])) {
+      fail(spec, 'disclose', `behavior.disclose.${key} names ${disclose[key]}, which is not a part of structure.item.`, `behavior.disclose.${key}`);
+    }
+  }
+  if (disclose.indicator !== undefined && !itemParts.has(disclose.indicator)) {
+    fail(spec, 'disclose', `behavior.disclose.indicator names ${disclose.indicator}, which is not a part of structure.item.`, 'behavior.disclose.indicator');
   }
 }
 

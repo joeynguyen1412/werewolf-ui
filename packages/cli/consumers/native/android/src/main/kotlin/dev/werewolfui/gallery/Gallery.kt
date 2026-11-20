@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.werewolfui.WerewolfAccordion
+import dev.werewolfui.WerewolfAccordionItem
 import dev.werewolfui.WerewolfAlert
 import dev.werewolfui.WerewolfAlertVariant
 import dev.werewolfui.WerewolfAvatar
@@ -175,6 +177,7 @@ private fun GalleryPage(title: String) {
         ToastGallery()
         TimelineGallery()
         StepperGallery()
+        AccordionGallery()
     }
 }
 
@@ -1031,5 +1034,34 @@ private fun StepperGallery() {
             WerewolfStepperItem(status = WerewolfStepperItemStatus.Current, previousStep = WerewolfStepperItemPreviousStep.Completed, last = true, icon = { WerewolfText("*") }) { WerewolfText("Shipped") }
         }
         WerewolfText("Step ${step + 1}")
+    }
+}
+
+// werewolf:gallery=accordion
+@Composable
+private fun AccordionGallery() {
+    val theme = LocalWerewolf.current
+    var openSection by remember { mutableStateOf("refunds") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Accordion")
+        WerewolfAccordion(value = openSection, onValueChange = { openSection = it }) {
+            WerewolfAccordionItem(value = "refunds", title = "Can I get a refund?") {
+                WerewolfText("Yes, within 14 days of your purchase.")
+            }
+            WerewolfAccordionItem(value = "seats", title = "Can I add more people later?") {
+                WerewolfText("Add or remove seats at any time from Billing.")
+            }
+            WerewolfAccordionItem(value = "sms", title = "Text messages", enabled = false) {
+                WerewolfText("Not available on your plan.")
+            }
+        }
+        WerewolfAccordion(defaultValue = "billing", collapsible = false) {
+            WerewolfAccordionItem(value = "billing", title = "Billing cycle") {
+                WerewolfText("Monthly or annual.")
+            }
+            WerewolfAccordionItem(value = "invoices", title = "Invoices") {
+                WerewolfText("Emailed on the first of each month.")
+            }
+        }
     }
 }
