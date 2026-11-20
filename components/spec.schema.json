@@ -273,6 +273,21 @@
             "indicator": { "description": "The part, drawn in the group, that is one selection mark sliding between the options (equal-width options, measured). The option's own selected fill is not drawn.", "$ref": "#/$defs/propName" },
             "clearable": { "type": "boolean" }
           }
+        },
+        "disclose": {
+          "description": "Sections whose trigger opens a content region below it: prop holds the open item value, default seeds the uncontrolled form, event reports a change, collapsible names the boolean prop that allows closing the open item, trigger names the pressable part of structure.item, content names the disclosed part of structure.item, and indicator optionally names the icon part that rotates half a turn when open.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "event", "trigger", "content"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "collapsible": { "$ref": "#/$defs/propName" },
+            "trigger": { "$ref": "#/$defs/propName" },
+            "content": { "$ref": "#/$defs/propName" },
+            "indicator": { "$ref": "#/$defs/propName" }
+          }
         }
       }
     },
