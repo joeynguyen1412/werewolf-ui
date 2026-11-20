@@ -9,10 +9,12 @@
     "value": "Đặt trên Accordion. Phần đang mở, khi bạn điều khiển nó. Ghép với onValueChange.",
     "onValueChange": "Đặt trên Accordion. Được gọi với value đang mở (hoặc các value) khi một phần mở hoặc đóng.",
     "headingLevel": "Đặt trên Accordion. Cấp heading của mọi tiêu đề: thấp hơn một cấp so với heading mà accordion nằm dưới.",
-    "disabled": "Đặt trên AccordionItem, hoặc trên Accordion cho mọi phần. Tiêu đề không nhấn được và mờ đi."
+    "disabled": "Đặt trên AccordionItem, hoặc trên Accordion cho mọi phần. Tiêu đề không nhấn được và mờ đi.",
+    "title": "Trên AccordionItem. Tiêu đề phần hiển thị trong nút mở."
   },
   "slots": {
-    "item": "Một AccordionItem cho mỗi phần, mỗi cái có value riêng, một AccordionTrigger và một AccordionContent."
+    "item": "Một AccordionItem cho mỗi phần, mỗi cái có value riêng, một AccordionTrigger và một AccordionContent.",
+    "content": "Trên AccordionItem. Nội dung hiển thị khi phần được mở."
   },
   "anatomy": {
     "root": "Accordion: một cột rộng bằng phần tử cha.",

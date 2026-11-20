@@ -61,6 +61,7 @@ private struct GalleryPage: View {
             ToastGallery()
             TimelineGallery()
             StepperGallery()
+            AccordionGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1012,6 +1013,37 @@ private struct StepperGallery: View {
                 WerewolfStepperItem(icon: AnyView(Image(systemName: "shippingbox")), last: true, previousStep: WerewolfStepperItemPreviousStep.completed, status: WerewolfStepperItemStatus.current) { Text("Shipped") }
             }
             Text("Step \(step + 1)")
+        }
+    }
+}
+
+// werewolf:gallery=accordion
+private struct AccordionGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var openSection = "refunds"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Accordion")
+            WerewolfAccordion(value: openSection, onValueChange: { openSection = $0 }) {
+                WerewolfAccordionItem(value: "refunds", title: "Can I get a refund?") {
+                    Text("Yes, within 14 days of your purchase.")
+                }
+                WerewolfAccordionItem(value: "seats", title: "Can I add more people later?") {
+                    Text("Add or remove seats at any time from Billing.")
+                }
+                WerewolfAccordionItem(value: "sms", title: "Text messages", disabled: true) {
+                    Text("Not available on your plan.")
+                }
+            }
+            WerewolfAccordion(defaultValue: "billing", collapsible: false) {
+                WerewolfAccordionItem(value: "billing", title: "Billing cycle") {
+                    Text("Monthly or annual.")
+                }
+                WerewolfAccordionItem(value: "invoices", title: "Invoices") {
+                    Text("Emailed on the first of each month.")
+                }
+            }
         }
     }
 }

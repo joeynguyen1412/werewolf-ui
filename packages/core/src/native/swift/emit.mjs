@@ -1,10 +1,10 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
-import { itemsOf, pickerOf, selectOf, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
+import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
@@ -91,6 +91,7 @@ export function emitSwift(ir, { version } = {}) {
   if (pickerOf(ir)) return emitPicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
+  if (discloseOf(ir)) return emitDisclose(ir, version);
   const items = itemsOf(ir);
   if (items) return items.kind === 'static' ? emitStaticItems(ir, version) : emitItems(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
@@ -379,6 +380,259 @@ function emitSelect(source, version) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
   return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
+}
+
+function discloseEnvironment(model) {
+  return `werewolf${pascal(model.ir.discloseBase ?? model.ir.name)}`;
+}
+
+function emitDisclose(source, version) {
+  const { disclose, group, item } = splitDisclose(source);
+  const groupModel = buildModel(group);
+  const itemModel = buildModel(item);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, groupModel);
+  emitDiscloseContext(writer, groupModel);
+  emitDiscloseGroupView(writer, groupModel, disclose);
+  emitDiscloseItemView(writer, itemModel, disclose);
+  emitDiscloseItemRendering(writer, itemModel, disclose);
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
+}
+
+function emitDiscloseContext(writer, model) {
+  const name = `${model.typeName}Selection`;
+  writer.block(`fileprivate struct ${name} {`, () => {
+    writer.line('let value: String?');
+    writer.line('let toggle: (String) -> Void');
+    writer.line('let enabled: Bool');
+  });
+  writer.blank();
+  writer.block(`private struct ${model.typeName}Key: EnvironmentKey {`, () => {
+    writer.line(`static let defaultValue = ${name}(value: nil, toggle: { _ in }, enabled: true)`);
+  });
+  writer.blank();
+  writer.block('private extension EnvironmentValues {', () => {
+    writer.block(`var ${discloseEnvironment(model)}: ${name} {`, () => {
+      writer.line(`get { self[${model.typeName}Key.self] }`);
+      writer.line(`set { self[${model.typeName}Key.self] = newValue }`);
+    });
+  });
+  writer.blank();
+}
+
+function emitDiscloseGroupView(writer, model, disclose) {
+  const environment = discloseEnvironment(model);
+  const slotName = model.slots[0] ?? 'item';
+  const slotType = `${pascal(slotName)}Content`;
+  const collapsible = disclose.collapsible;
+  const fallback = disclose.fallback ?? 'defaultValue';
+  writer.block(`public struct ${model.typeName}<${slotType}: View>: View {`, () => {
+    writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    writer.line(`@State private var stored${pascal(disclose.prop)}: String?`);
+    writer.line(`private let ${disclose.prop}: String?`);
+    writer.line(`private let ${disclose.event}: ((String) -> Void)?`);
+    if (collapsible) writer.line(`private let ${collapsible}: Bool`);
+    writer.line('private let disabled: Bool');
+    writer.line(`private let ${slotName}: ${slotType}`);
+    writer.blank();
+    const forms = [
+      { required: [`${disclose.prop}: String?`, `${disclose.event}: @escaping (String) -> Void`], seed: 'nil', controlled: true },
+      { required: [], leading: `${fallback}: String? = nil`, seed: fallback, controlled: false },
+    ];
+    forms.forEach((form, index) => {
+      if (index > 0) writer.blank();
+      const params = [...form.required];
+      if (form.leading) params.push(form.leading);
+      if (collapsible) params.push(`${collapsible}: Bool = true`);
+      params.push('disabled: Bool = false');
+      params.push(`@ViewBuilder ${slotName}: () -> ${slotType}`);
+      writer.block('public init(', () => {
+        params.forEach((param, position) => writer.line(`${param}${position < params.length - 1 ? ',' : ''}`));
+      }, ') {');
+      writer.indent(() => {
+        writer.line(`self.${disclose.prop} = ${form.controlled ? disclose.prop : 'nil'}`);
+        writer.line(`self.${disclose.event} = ${form.controlled ? disclose.event : 'nil'}`);
+        writer.line(`self._stored${pascal(disclose.prop)} = State(initialValue: ${form.seed})`);
+        if (collapsible) writer.line(`self.${collapsible} = ${collapsible}`);
+        writer.line('self.disabled = disabled');
+        writer.line(`self.${slotName} = ${slotName}()`);
+      });
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block(`private var resolved${pascal(disclose.prop)}: String? {`, () => {
+      writer.line(`if ${disclose.event} != nil { return ${disclose.prop} }`);
+      writer.line(`return stored${pascal(disclose.prop)}`);
+    });
+    writer.blank();
+    writer.block('private func toggle(_ picked: String) {', () => {
+      writer.block(`if picked == resolved${pascal(disclose.prop)} {`, () => {
+        if (collapsible) writer.line(`guard ${collapsible} else { return }`);
+        writer.line(`if let ${disclose.event} { ${disclose.event}("") }`);
+        writer.line(`else { stored${pascal(disclose.prop)} = nil }`);
+      }, '} else {');
+      writer.indent(() => {
+        writer.line(`if let ${disclose.event} { ${disclose.event}(picked) }`);
+        writer.line(`else { stored${pascal(disclose.prop)} = picked }`);
+      });
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+        writer.line(slotName);
+      });
+      writer.indent(() => {
+        writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
+        writer.line('.disabled(disabled)');
+        writer.line(`.environment(\\.${environment}, ${model.typeName}Selection(value: resolved${pascal(disclose.prop)}, toggle: toggle, enabled: !disabled && isEnabled))`);
+        writer.line('.accessibilityElement(children: .contain)');
+      });
+    });
+  });
+  writer.blank();
+}
+
+function emitDiscloseItemView(writer, model, disclose) {
+  const environment = discloseEnvironment(model);
+  writer.block(`public struct ${model.typeName}<ContentContent: View>: View {`, () => {
+    writer.line(`@Environment(\\.${environment}) private var selection`);
+    writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    writer.line(`private let ${disclose.prop}: String`);
+    writer.line('private let title: String');
+    writer.line('private let disabled: Bool');
+    writer.line('private let content: ContentContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`${disclose.prop}: String,`);
+      writer.line('title: String,');
+      writer.line('disabled: Bool = false,');
+      writer.line('@ViewBuilder content: () -> ContentContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line(`self.${disclose.prop} = ${disclose.prop}`);
+      writer.line('self.title = title');
+      writer.line('self.disabled = disabled');
+      writer.line('self.content = content()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.line(`private var open: Bool { selection.value == ${disclose.prop} }`);
+    writer.line('private var effectiveDisabled: Bool { disabled || !selection.enabled || !isEnabled }');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`${model.typeName}Rendering(open: open, title: title, content: content, onToggle: { selection.toggle(${disclose.prop}) })`);
+      writer.indent(() => writer.line('.disabled(effectiveDisabled)'));
+    });
+  });
+  writer.blank();
+}
+
+function emitDiscloseItemRendering(writer, model, disclose) {
+  const trigger = disclose.trigger;
+  const contentPart = disclose.content;
+  const iconPart = disclose.indicator;
+  const hasGroup = (part, property) => model.groups.some((group) => group.part === part && group.property === property);
+  writer.block(`private struct ${model.typeName}Rendering<ContentContent: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    writer.line('@FocusState private var isFocused: Bool');
+    writer.line('private let motion = WerewolfMotion()');
+    writer.blank();
+    writer.line('let open: Bool');
+    writer.line('let title: String');
+    writer.line('let content: ContentContent');
+    writer.line('let onToggle: () -> Void');
+    writer.blank();
+    writer.block('var body: some View {', () => {
+      writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+        writer.block('Button(action: {', () => {
+          writer.block('withAnimation(contentAnimation) {', () => {
+            writer.line('onToggle()');
+          });
+        }, '}) {');
+        writer.indent(() => {
+          writer.block(`HStack(alignment: .center, spacing: ${hasGroup(trigger, 'gap') ? `${trigger}Gap ?? 0` : '0'}) {`, () => {
+            writer.line('Text(title)');
+            writer.indent(() => {
+              if (hasGroup(trigger, 'font-size')) {
+                const weightExpr = hasGroup(trigger, 'font-weight')
+                  ? `${trigger}FontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular`
+                  : '.regular';
+                writer.line(`.applying(${trigger}FontSize) { $0.werewolfFont(.sans, size: $1, weight: ${weightExpr}) }`);
+              }
+              if (hasGroup(trigger, 'color')) writer.line(`.applying(${trigger}Color) { $0.foregroundStyle($1) }`);
+              writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
+            });
+            if (iconPart) {
+              writer.line('werewolfIcons.chevronDown');
+              writer.indent(() => {
+                writer.line('.resizable()');
+                writer.line('.scaledToFit()');
+                writer.line('.werewolfIconMdFrame()');
+                if (hasGroup(iconPart, 'color')) writer.line(`.applying(${iconPart}Color) { $0.foregroundStyle($1) }`);
+                writer.line('.werewolfHalfTurn(open, animation: iconAnimation)');
+                writer.line('.accessibilityHidden(true)');
+              });
+            }
+          });
+          if (hasGroup(trigger, 'padding-block')) writer.line(`.applying(${trigger}PaddingBlock) { $0.padding(.vertical, $1) }`);
+          if (hasGroup(trigger, 'min-height')) writer.line(`.applying(${trigger}MinHeight) { $0.frame(minHeight: $1) }`);
+          if (hasGroup(trigger, 'outline-color')) writer.line(`.werewolfFocusRing(${trigger}OutlineColor != nil, in: ${trigger}Shape)`);
+        });
+        writer.line('}');
+        writer.line('.buttonStyle(.plain)');
+        writer.line('.keyboardFocus($isFocused)');
+        writer.line('.werewolfHitArea()');
+        writer.line('.accessibilityValue(Text(open ? "expanded" : "collapsed"))');
+        writer.block('if open {', () => {
+          writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+            writer.line('content');
+            writer.indent(() => {
+              if (hasGroup(contentPart, 'font-size')) {
+                writer.line(`.applying(${contentPart}FontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }`);
+              }
+              if (hasGroup(contentPart, 'color')) writer.line(`.applying(${contentPart}Color) { $0.foregroundStyle($1) }`);
+              writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
+              if (hasGroup('body', 'padding-bottom')) writer.line('.applying(bodyPaddingBottom) { $0.padding(.bottom, $1) }');
+            });
+          });
+          writer.indent(() => {
+            writer.line('.clipped()');
+            writer.line('.transition(motion.reduced ? .opacity : .opacity.combined(with: .move(edge: .top)))');
+          });
+        });
+      });
+      if (hasGroup('item', 'border-bottom-width') && hasGroup('item', 'border-color')) {
+        writer.line('.overlay(alignment: .bottom) { Rectangle().fill(itemBorderColor ?? .clear).frame(height: itemBorderBottomWidth ?? 0) }');
+      }
+    });
+    writer.blank();
+    writer.block('private var iconAnimation: Animation? {', () => {
+      if (iconPart && hasGroup(iconPart, 'transition-timing-function') && hasGroup(iconPart, 'transition-duration')) {
+        writer.line(`${iconPart}TransitionTimingFunction.flatMap { easing in ${iconPart}TransitionDuration.flatMap { motion.animation(easing, duration: $0) } }`);
+      } else {
+        writer.line('nil');
+      }
+    });
+    writer.blank();
+    writer.block('private var contentAnimation: Animation? {', () => {
+      if (hasGroup(contentPart, 'transition-timing-function') && hasGroup(contentPart, 'transition-duration')) {
+        writer.line(`${contentPart}TransitionTimingFunction.flatMap { easing in ${contentPart}TransitionDuration.flatMap { motion.animation(easing, duration: $0) } }`);
+      } else {
+        writer.line('nil');
+      }
+    });
+    emitGroups(writer, model);
+    emitShapes(writer, model);
+  });
+  writer.blank();
 }
 
 function emitPicker(source, version) {

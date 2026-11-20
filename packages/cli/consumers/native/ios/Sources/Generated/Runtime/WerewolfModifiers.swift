@@ -169,6 +169,14 @@ private struct WerewolfIconFrameModifier: ViewModifier {
     }
 }
 
+private struct WerewolfIconMdFrameModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+
+    func body(content: Content) -> some View {
+        content.frame(width: theme.sizeIconMd, height: theme.sizeIconMd)
+    }
+}
+
 extension View {
     public func werewolfIndicatorBounds(_ destination: String) -> some View {
         anchorPreference(key: WerewolfIndicatorBoundsKey.self, value: .bounds) { [destination: $0] }
@@ -209,5 +217,14 @@ extension View {
 
     public func werewolfIconFrame() -> some View {
         modifier(WerewolfIconFrameModifier())
+    }
+
+    public func werewolfIconMdFrame() -> some View {
+        modifier(WerewolfIconMdFrameModifier())
+    }
+
+    public func werewolfHalfTurn(_ open: Bool, animation: Animation?) -> some View {
+        rotationEffect(.degrees(open ? 180 : 0))
+            .animation(animation, value: open)
     }
 }

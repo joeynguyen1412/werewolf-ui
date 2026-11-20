@@ -1,13 +1,13 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
-import { itemsOf, pickerOf, selectOf, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
+import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
 
 const TYPES = {
@@ -71,6 +71,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (pickerOf(ir)) return emitPicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
+  if (discloseOf(ir)) return emitDisclose(ir, version);
   const items = itemsOf(ir);
   if (items) return items.kind === 'static' ? emitStaticItems(ir, version) : emitItems(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
@@ -523,6 +524,262 @@ function emitSelect(source, version) {
     }),
     warnings: [...warnings].sort(),
   };
+}
+
+function discloseLocal(model) {
+  return `Local${model.typeName}`;
+}
+
+function emitDisclose(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const { disclose, group, item } = splitDisclose(source);
+  const groupModel = buildModel(group, warnings);
+  const itemModel = buildModel(item, warnings);
+  for (const model of [groupModel, itemModel]) {
+    for (const entry of model.groups) typeImport(TYPES[entry.property], use);
+  }
+  const lines = [
+    ...enumLines(groupModel),
+    ...discloseContextLines(groupModel, use),
+    '',
+    ...discloseGroupLines(groupModel, disclose, use),
+    '',
+    ...discloseItemLines(itemModel, disclose, use),
+  ].filter((line, index, all) => !(index === 0 && line === '') && !(line === '' && all[index - 1] === ''));
+  return {
+    path: `android/${groupModel.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function discloseContextLines(model, use) {
+  use('androidx.compose.runtime.staticCompositionLocalOf');
+  const name = `${model.typeName}Selection`;
+  return [
+    `internal class ${name}(`,
+    `${indent(1)}val value: String?,`,
+    `${indent(1)}val onToggle: (String) -> Unit,`,
+    `${indent(1)}val enabled: Boolean,`,
+    ')',
+    '',
+    `internal val ${discloseLocal(model)} = staticCompositionLocalOf { ${name}(null, {}, true) }`,
+  ];
+}
+
+function discloseGroupLines(model, disclose, use) {
+  use('androidx.compose.foundation.layout.Column');
+  use('androidx.compose.foundation.layout.fillMaxWidth');
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.runtime.CompositionLocalProvider');
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.runtime.mutableStateOf');
+  use('androidx.compose.runtime.remember');
+  use('androidx.compose.runtime.setValue');
+  use('androidx.compose.ui.Modifier');
+  const slotName = Object.keys(model.ir.slots ?? {})[0] ?? 'item';
+  const fallback = disclose.fallback ?? 'defaultValue';
+  const collapsible = disclose.collapsible;
+  const controlledParams = [
+    `${disclose.prop}: String?,`,
+    `${disclose.event}: (String) -> Unit,`,
+    'modifier: Modifier = Modifier,',
+    ...(collapsible ? [`${collapsible}: Boolean = true,`] : []),
+    'enabled: Boolean = true,',
+    `${slotName}: @Composable () -> Unit,`,
+  ];
+  const toggleExpr = collapsible
+    ? `{ picked -> if (picked == ${disclose.prop}) { if (${collapsible}) ${disclose.event}("") } else ${disclose.event}(picked) }`
+    : `{ picked -> if (picked != ${disclose.prop}) ${disclose.event}(picked) }`;
+  const controlledBody = [
+    `CompositionLocalProvider(${discloseLocal(model)} provides ${model.typeName}Selection(${disclose.prop}, ${toggleExpr}, enabled)) {`,
+    `${indent(1)}Column(modifier = modifier.fillMaxWidth()) {`,
+    `${indent(2)}${slotName}()`,
+    `${indent(1)}}`,
+    '}',
+  ];
+  const uncontrolledParams = [
+    `${fallback}: String? = null,`,
+    'modifier: Modifier = Modifier,',
+    ...(collapsible ? [`${collapsible}: Boolean = true,`] : []),
+    'enabled: Boolean = true,',
+    `${slotName}: @Composable () -> Unit,`,
+  ];
+  const uncontrolledBody = [
+    `var ${disclose.prop} by remember { mutableStateOf(${fallback}) }`,
+    `${model.typeName}(`,
+    `${indent(1)}${disclose.prop} = ${disclose.prop},`,
+    `${indent(1)}${disclose.event} = { ${disclose.prop} = it.ifEmpty { null } },`,
+    `${indent(1)}modifier = modifier,`,
+    ...(collapsible ? [`${indent(1)}${collapsible} = ${collapsible},`] : []),
+    `${indent(1)}enabled = enabled,`,
+    `${indent(1)}${slotName} = ${slotName},`,
+    ')',
+  ];
+  return [
+    ...composable(model, controlledParams, controlledBody),
+    '',
+    ...composable(model, uncontrolledParams, uncontrolledBody),
+  ];
+}
+
+function discloseItemLines(model, disclose, use) {
+  use('androidx.compose.animation.AnimatedVisibility');
+  use('androidx.compose.animation.core.snap');
+  use('androidx.compose.animation.core.tween');
+  use('androidx.compose.animation.expandVertically');
+  use('androidx.compose.animation.fadeIn');
+  use('androidx.compose.animation.fadeOut');
+  use('androidx.compose.animation.shrinkVertically');
+  use('androidx.compose.foundation.Image');
+  use('androidx.compose.foundation.clickable');
+  use('androidx.compose.foundation.focusable');
+  use('androidx.compose.foundation.interaction.MutableInteractionSource');
+  use('androidx.compose.foundation.interaction.collectIsFocusedAsState');
+  use('androidx.compose.foundation.layout.Arrangement');
+  use('androidx.compose.foundation.layout.Column');
+  use('androidx.compose.foundation.layout.Row');
+  use('androidx.compose.foundation.layout.fillMaxWidth');
+  use('androidx.compose.foundation.layout.heightIn');
+  use('androidx.compose.foundation.layout.padding');
+  use('androidx.compose.foundation.text.BasicText');
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.runtime.CompositionLocalProvider');
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.runtime.remember');
+  use('androidx.compose.ui.Alignment');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.draw.drawBehind');
+  use('androidx.compose.ui.geometry.Offset');
+  use('androidx.compose.ui.geometry.Size');
+  use('androidx.compose.ui.graphics.ColorFilter');
+  use('androidx.compose.ui.semantics.Role');
+  use('androidx.compose.ui.semantics.semantics');
+  use('androidx.compose.ui.semantics.stateDescription');
+  use('androidx.compose.ui.text.TextStyle');
+  use('androidx.compose.ui.unit.IntSize');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  use('dev.werewolfui.runtime.LocalWerewolfContentColor');
+  use('dev.werewolfui.runtime.LocalWerewolfFonts');
+  use('dev.werewolfui.runtime.LocalWerewolfIcons');
+  use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
+  use('dev.werewolfui.runtime.rememberReduceMotion');
+  use('dev.werewolfui.runtime.toCubicBezierEasing');
+  use('dev.werewolfui.runtime.werewolfFocusRing');
+  use('dev.werewolfui.runtime.werewolfFontWeight');
+  use('dev.werewolfui.runtime.werewolfHalfTurn');
+  use('dev.werewolfui.runtime.werewolfHitArea');
+  use('dev.werewolfui.runtime.werewolfIconMdFrame');
+  const groupType = publicType(model.ir.discloseBase ?? model.ir.name);
+  const trigger = disclose.trigger;
+  const contentPart = disclose.content;
+  const iconPart = disclose.indicator;
+  const hasGroup = (part, property) => model.groups.some((group) => group.part === part && group.property === property);
+  const params = [
+    `${disclose.prop}: String,`,
+    'title: String,',
+    'modifier: Modifier = Modifier,',
+    'enabled: Boolean = true,',
+    'content: @Composable () -> Unit,',
+  ];
+  const body = [
+    `val selection = Local${groupType}.current`,
+    `val open = selection.value == ${disclose.prop}`,
+    'val itemEnabled = enabled && selection.enabled',
+    'val t = LocalWerewolf.current',
+    'val fonts = LocalWerewolfFonts.current',
+    'val icons = LocalWerewolfIcons.current',
+    'val reduced = rememberReduceMotion()',
+    'val interactions = remember { MutableInteractionSource() }',
+    'val focusVisible by interactions.collectIsFocusedAsState()',
+  ];
+  for (const group of model.groups) {
+    const lines = propertyLines(model, group, use).map((line) => line.replace(/\benabled\b/g, 'itemEnabled'));
+    body.push(...lines);
+  }
+  body.push(...shapeLines(model, use));
+  const triggerStyleParts = [
+    'fontFamily = fonts.sans',
+    ...(hasGroup(trigger, 'font-size') ? [`fontSize = ${trigger}FontSize`] : []),
+    ...(hasGroup(trigger, 'font-weight') ? [`fontWeight = werewolfFontWeight(${trigger}FontWeight)`] : []),
+    ...(hasGroup(trigger, 'color') ? [`color = ${trigger}Color`] : []),
+  ];
+  const contentStyleParts = [
+    'fontFamily = fonts.sans',
+    ...(hasGroup(contentPart, 'font-size') ? [`fontSize = ${contentPart}FontSize`] : []),
+    ...(hasGroup(contentPart, 'color') ? [`color = ${contentPart}Color`] : []),
+  ];
+  const colModifiers = ['modifier', '.fillMaxWidth()'];
+  if (hasGroup('item', 'border-bottom-width') && hasGroup('item', 'border-color')) {
+    colModifiers.push('.drawBehind {', `${indent(1)}val stroke = itemBorderBottomWidth.toPx()`, `${indent(1)}drawRect(color = itemBorderColor, topLeft = Offset(0f, size.height - stroke), size = Size(size.width, stroke))`, '}');
+  }
+  const triggerModifiers = [
+    '.fillMaxWidth()',
+    ...(hasGroup(trigger, 'min-height') ? [`.heightIn(min = ${trigger}MinHeight)`] : []),
+    ...(hasGroup(trigger, 'padding-block') ? [`.padding(vertical = ${trigger}PaddingBlock)`] : []),
+    ...(hasGroup(trigger, 'outline-color') ? [`.werewolfFocusRing(${trigger}OutlineColor != null, ${trigger}Shape)`] : []),
+    '.focusable(enabled = itemEnabled, interactionSource = interactions)',
+    `.clickable(enabled = itemEnabled, role = Role.Button, interactionSource = interactions, indication = null) { selection.onToggle(${disclose.prop}) }`,
+    '.werewolfHitArea()',
+    '.semantics { stateDescription = if (open) "Expanded" else "Collapsed" }',
+  ];
+  const contentAlphaSpec = `if (reduced) snap() else tween<Float>(durationMillis = ${contentPart}TransitionDuration, easing = ${contentPart}TransitionTimingFunction.toCubicBezierEasing())`;
+  const contentSizeSpec = `if (reduced) snap() else tween<IntSize>(durationMillis = ${contentPart}TransitionDuration, easing = ${contentPart}TransitionTimingFunction.toCubicBezierEasing())`;
+  body.push(
+    `val triggerTextStyle = TextStyle(${triggerStyleParts.join(', ')})`,
+    `val contentTextStyle = TextStyle(${contentStyleParts.join(', ')})`,
+    `val contentAlphaSpec = ${contentAlphaSpec}`,
+    `val contentSizeSpec = ${contentSizeSpec}`,
+    'Column(',
+    `${indent(1)}modifier = ${colModifiers.join('\n' + indent(2)).replace(/\n        /g, '\n' + indent(2))},`,
+    ') {',
+    `${indent(1)}Row(`,
+    `${indent(2)}modifier = Modifier`,
+    ...triggerModifiers.map((m) => `${indent(3)}${m}`),
+    `${indent(2)},`,
+    `${indent(2)}verticalAlignment = Alignment.CenterVertically,`,
+    ...(hasGroup(trigger, 'gap') ? [`${indent(2)}horizontalArrangement = Arrangement.spacedBy(${trigger}Gap),`] : []),
+    `${indent(1)}) {`,
+    `${indent(2)}BasicText(text = title, style = triggerTextStyle, modifier = Modifier.weight(1f))`,
+    ...(iconPart ? [
+      `${indent(2)}Image(`,
+      `${indent(3)}imageVector = icons.chevronDown,`,
+      `${indent(3)}contentDescription = null,`,
+      ...(hasGroup(iconPart, 'color') ? [`${indent(3)}colorFilter = ColorFilter.tint(${iconPart}Color),`] : []),
+      `${indent(3)}modifier = Modifier`,
+      `${indent(4)}.werewolfIconMdFrame()`,
+      `${indent(4)}.werewolfHalfTurn(open, ${iconPart}TransitionDuration, ${iconPart}TransitionTimingFunction),`,
+      `${indent(2)})`,
+    ] : []),
+    `${indent(1)}}`,
+    `${indent(1)}AnimatedVisibility(`,
+    `${indent(2)}visible = open,`,
+    `${indent(2)}enter = if (reduced) fadeIn(animationSpec = contentAlphaSpec) else fadeIn(animationSpec = contentAlphaSpec) + expandVertically(animationSpec = contentSizeSpec),`,
+    `${indent(2)}exit = if (reduced) fadeOut(animationSpec = contentAlphaSpec) else fadeOut(animationSpec = contentAlphaSpec) + shrinkVertically(animationSpec = contentSizeSpec),`,
+    `${indent(1)}) {`,
+    `${indent(2)}Column(`,
+    `${indent(3)}modifier = Modifier`,
+    `${indent(4)}.fillMaxWidth()`,
+    ...(hasGroup('body', 'padding-bottom') ? [`${indent(4)}.padding(bottom = bodyPaddingBottom),`] : [`${indent(4)},`]),
+    `${indent(2)}) {`,
+    `${indent(3)}CompositionLocalProvider(`,
+    `${indent(4)}LocalWerewolfContentColor provides ${contentPart}Color,`,
+    `${indent(4)}LocalWerewolfTextStyle provides contentTextStyle,`,
+    `${indent(3)}) {`,
+    `${indent(4)}content()`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    '}',
+  );
+  return composable(model, params, body);
 }
 
 function emitItems(source, version) {
