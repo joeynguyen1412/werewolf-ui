@@ -46,3 +46,19 @@ export const nativeObjectTypes = {
 export function nativeObjectType(name, platform) {
   return Object.hasOwn(nativeObjectTypes, name) ? nativeObjectTypes[name][platform] : undefined;
 }
+
+// Prop types the schema cannot express, per component: an object prop is a value type the runtime owns, a function
+// prop has a signature. A prop of another component with the same name is never matched.
+export const nativeComponentTypes = {
+  chart: {
+    data: { swift: 'WerewolfChartData', kotlin: 'WerewolfChartData' },
+    series: { swift: '[WerewolfChartSeries]', kotlin: 'List<WerewolfChartSeries>' },
+    labels: { swift: 'WerewolfChartLabels', kotlin: 'WerewolfChartLabels' },
+    formatValue: { swift: '(Double, String) -> String', kotlin: '(Double, String) -> String' },
+    formatX: { swift: '(Double) -> String', kotlin: '(Double) -> String' },
+  },
+};
+
+export function nativePropType(component, name, platform) {
+  return nativeComponentTypes[component]?.[name]?.[platform];
+}
