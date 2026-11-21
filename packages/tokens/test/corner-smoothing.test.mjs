@@ -53,8 +53,9 @@ test('a child that takes its parent radius takes its corner shape, so an Avatar 
   assert.match(smoothingBlock(await tailwind('default')), /\[class\*='rounded-\[inherit\]'\] \{\s+corner-shape: inherit;/);
 });
 
-test('the pill preset keeps its capsule elements round on the web, the default preset does not need to', async () => {
-  const pill = smoothingBlock(await tailwind('pill'));
-  assert.match(pill, /:where\(\[class\*='rounded-element'\][^\n]*\[class\*='rounded-es-element'\][^\n]*\[class\*='var\(--radius-element\)'\]\) \{\s+corner-shape: round;/);
-  assert.doesNotMatch(smoothingBlock(await tailwind('default')), /corner-shape: round;/);
+test('the pill preset has no web smoothing: its capsules stay round and its corners keep their full radius', async () => {
+  assert.doesNotMatch(await tailwind('pill'), /corner-shape/);
+  assert.doesNotMatch(await tailwind('24px'), /corner-shape/);
+  assert.match(await tailwind('round'), /corner-shape: superellipse/);
+  assert.match(await tailwind('sharp'), /corner-shape: superellipse/);
 });

@@ -53,6 +53,14 @@ describe("web corner smoothing", () => {
     expect(shapeOf(rulesFor("pill"), root.firstElementChild!)).toBe("round")
   })
 
+  test("the pill preset is not smoothed anywhere, so its item and container corners keep their full radius", () => {
+    const rules = rulesFor("pill")
+    expect(rules).toEqual([])
+    for (const cls of ["rounded-item", "rounded-container", "rounded-page", "rounded-t-page", "rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)]"]) {
+      expect(shapeOf(rules, el(cls)), cls).toBe("round")
+    }
+  })
+
   test("segmented Tabs stay capsules under pill, including the track, the indicator and the trigger", () => {
     const track = el(tabsListVariants({ variant: "segmented" }), el(tabsIndicatorVariants({ variant: "segmented" })), el(tabsTriggerVariants({ variant: "segmented" })))
     document.body.append(track)
