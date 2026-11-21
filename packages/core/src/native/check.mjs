@@ -1,6 +1,7 @@
 import { WerewolfError } from '../errors.mjs';
 import { parse } from './expr.mjs';
 import { stackOf } from './mapping/stack.mjs';
+import { clusterOf } from './mapping/cluster.mjs';
 import { states as stateTable } from './mapping/states.mjs';
 import { whenParts } from './mapping/when.mjs';
 
@@ -24,6 +25,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkProgress(context);
   checkStep(context);
   checkStack(context);
+  checkCluster(context);
   checkPresent(context);
   checkSpeak(context);
   checkA11yAction(context);
@@ -105,6 +107,24 @@ function checkStack({ spec }) {
   const shape = stackOf(spec);
   if (!shape.slot) fail(spec, 'stack', `the ${stack.item} part holds no slot node, so there is nothing to repeat.`, 'behavior.stack.item');
   if (!shape.hasText) fail(spec, 'stack', `the ${stack.more} part holds no text node to write +N.`, 'behavior.stack.more');
+}
+
+function checkCluster({ spec }) {
+  const cluster = spec.behavior?.cluster;
+  if (!cluster) return;
+  if (spec.props?.[cluster.count]?.type !== 'number') {
+    fail(spec, 'cluster', `behavior.cluster.count names ${cluster.count}, which is not a number prop.`, 'behavior.cluster.count');
+  }
+  if (spec.props?.[cluster.label]?.type !== 'string') {
+    fail(spec, 'cluster', `behavior.cluster.label names ${cluster.label}, which is not a string prop.`, 'behavior.cluster.label');
+  }
+  const parts = structureParts(spec);
+  for (const key of ['item', 'more']) {
+    if (!parts.has(cluster[key])) fail(spec, 'cluster', `behavior.cluster.${key} names ${cluster[key]}, which is not a part of structure.`, `behavior.cluster.${key}`);
+  }
+  const shape = clusterOf(spec);
+  if (!shape.slot) fail(spec, 'cluster', `the ${cluster.item} part holds no slot node, so there is nothing to repeat.`, 'behavior.cluster.item');
+  if (!shape.hasText) fail(spec, 'cluster', `the ${cluster.more} part holds no text node to write +N.`, 'behavior.cluster.more');
 }
 
 const PRESENT_LAYERS = ['sheet', 'dialog'];

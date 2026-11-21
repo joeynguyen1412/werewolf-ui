@@ -95,10 +95,20 @@ describe("GroupAvatar", () => {
   })
 
   test("every token binding in the spec appears as a class on its part", () => {
-    const out = dom(<GroupAvatar alt="Group" members={members(2)} />)
-    const parts: Record<string, string> = { root: "group-avatar", tile: "group-avatar-tile" }
+    const out = dom(<GroupAvatar alt="Group" members={members(6)} />)
+    const root = out.querySelector('[data-slot="group-avatar"]')!
+    const tile = out.querySelector('[data-slot="group-avatar-tile"]')!
+    const more = out.querySelector('[data-more]')!
     for (const binding of bindingsFor(groupSpec, {})) {
-      expect(out.querySelector(`[data-slot="${parts[binding.part]}"]`)?.classList.contains(binding.className), binding.className).toBe(true)
+      if (binding.part === "ring") continue
+      if (binding.part === "root") {
+        expect(root.classList.contains(binding.className), binding.className).toBe(true)
+      } else if (binding.part === "tile") {
+        expect(tile.classList.contains(binding.className), binding.className).toBe(true)
+      } else if (binding.part === "more") {
+        const target = binding.property === "font-family" || binding.property === "font-weight" ? root : more
+        expect(target.classList.contains(binding.className), binding.className).toBe(true)
+      }
     }
   })
 

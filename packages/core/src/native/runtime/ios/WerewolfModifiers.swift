@@ -228,3 +228,85 @@ extension View {
             .animation(animation, value: open)
     }
 }
+
+public func werewolfClusterMoreText(_ rest: Int, showText: Bool, showPlus: Bool) -> String {
+    guard showText, rest > 0 else { return "" }
+    if showPlus { return rest > 9 ? "9+" : "+\(rest)" }
+    return rest > 9 ? "+" : "\(rest)"
+}
+
+public struct WerewolfCluster<TileContent: View, MoreContent: View>: View {
+    private let count: Int
+    private let rootSize: CGFloat
+    private let ringWidth: CGFloat
+    private let ringColor: Color
+    private let tile: (Int) -> TileContent
+    private let more: (Int) -> MoreContent
+
+    public init(
+        count: Int,
+        rootSize: CGFloat,
+        ringWidth: CGFloat,
+        ringColor: Color,
+        @ViewBuilder tile: @escaping (Int) -> TileContent,
+        @ViewBuilder more: @escaping (Int) -> MoreContent
+    ) {
+        self.count = count
+        self.rootSize = rootSize
+        self.ringWidth = ringWidth
+        self.ringColor = ringColor
+        self.tile = tile
+        self.more = more
+    }
+
+    private var many: Bool { count > 4 }
+    private var shownCount: Int { Swift.min(Swift.max(0, count), many ? 3 : 4) }
+    private var tileCount: Int { shownCount + (many ? 1 : 0) }
+    private var rest: Int { Swift.max(0, count - 3) }
+
+    public var body: some View {
+        ZStack(alignment: .topLeading) {
+            if tileCount == 1 {
+                tile(0)
+                    .frame(width: rootSize, height: rootSize)
+                    .clipShape(Circle())
+            } else if tileCount > 1 {
+                let tileSize = rootSize * (tileCount == 2 ? 0.64 : 0.56)
+                let far = rootSize - tileSize
+                ForEach(0..<shownCount, id: \.self) { index in
+                    let origin = placement(index: index, tileCount: tileCount, far: far)
+                    tile(index)
+                        .frame(width: tileSize, height: tileSize)
+                        .clipShape(Circle())
+                        .background(Circle().fill(ringColor).padding(-ringWidth))
+                        .padding(.leading, origin.x)
+                        .padding(.top, origin.y)
+                }
+                if many {
+                    let origin = placement(index: 3, tileCount: 4, far: far)
+                    more(rest)
+                        .frame(width: tileSize, height: tileSize)
+                        .clipShape(Circle())
+                        .background(Circle().fill(ringColor).padding(-ringWidth))
+                        .padding(.leading, origin.x)
+                        .padding(.top, origin.y)
+                }
+            }
+        }
+        .frame(width: rootSize, height: rootSize, alignment: .topLeading)
+    }
+
+    private func placement(index: Int, tileCount: Int, far: CGFloat) -> CGPoint {
+        switch (tileCount, index) {
+        case (2, 0): return CGPoint(x: 0, y: 0)
+        case (2, 1): return CGPoint(x: far, y: far)
+        case (3, 0): return CGPoint(x: rootSize * 0.22, y: 0)
+        case (3, 1): return CGPoint(x: 0, y: far)
+        case (3, 2): return CGPoint(x: far, y: far)
+        case (4, 0): return CGPoint(x: 0, y: 0)
+        case (4, 1): return CGPoint(x: far, y: 0)
+        case (4, 2): return CGPoint(x: 0, y: far)
+        default: return CGPoint(x: far, y: far)
+        }
+    }
+}

@@ -6,10 +6,11 @@ export { resolveProjectPath } from '../../core/src/path-policy.mjs';
 export async function resolveProjectPaths({ root, config }) {
   const paths = {};
   for (const key of ['css', 'seed', 'output']) {
+    if (config[key] === undefined) continue;
     paths[key] = await resolveProjectPath({ root, relativePath: config[key], mustExist: key === 'css' });
   }
   paths.directories = {};
-  for (const key of ['ui', 'lib', 'hooks']) {
+  for (const key of Object.keys(config.directories ?? {})) {
     paths.directories[key] = await resolveProjectPath({ root, relativePath: config.directories[key], mustExist: false });
   }
   const roles = Object.values(paths).filter(value => typeof value === 'string');

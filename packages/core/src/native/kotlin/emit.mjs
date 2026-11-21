@@ -3,6 +3,7 @@ import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, discloseOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
+import { clusterOf } from '../mapping/cluster.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
@@ -76,6 +77,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (items) return items.kind === 'static' ? emitStaticItems(ir, version) : emitItems(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   if (stackOf(ir)) return emitStack(ir, version);
+  if (clusterOf(ir)) return emitCluster(ir, version);
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
@@ -1119,6 +1121,93 @@ function stackLines(model, use, warnings) {
   return composable(model, params, body);
 }
 
+function emitCluster(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const model = buildModel(source, warnings);
+  for (const group of model.groups) typeImport(TYPES[group.property], use);
+  const lines = [...enumLines(model), '', ...clusterLines(model, use, warnings)];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${model.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function clusterLines(model, use, warnings) {
+  const { cluster } = model;
+  const root = nodePart(model, model.ir.structure.root);
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.Alignment');
+  use('androidx.compose.foundation.layout.Box');
+  use('androidx.compose.foundation.layout.fillMaxSize');
+  use('androidx.compose.ui.semantics.Role');
+  use('androidx.compose.ui.semantics.clearAndSetSemantics');
+  use('androidx.compose.ui.semantics.contentDescription');
+  use('androidx.compose.ui.semantics.hideFromAccessibility');
+  use('androidx.compose.ui.semantics.role');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  use('dev.werewolfui.runtime.WerewolfCluster');
+  use('dev.werewolfui.runtime.werewolfClusterMoreText');
+  const enums = Object.entries(model.ir.props ?? {}).filter(([, prop]) => prop.type === 'enum');
+  const labelRequired = model.ir.props?.[cluster.label]?.required === true;
+  const labelParam = labelRequired ? `${cluster.label}: String,` : `${cluster.label}: String = "",`;
+  const params = [
+    `${cluster.count}: Int,`,
+    labelParam,
+    'modifier: Modifier = Modifier,',
+    ...enums.map(([name, prop]) => `${name}: ${enumTypeName(model, name)} = ${enumTypeName(model, name)}.${kotlinEnumCase(String(prop.default ?? prop.values[0]))},`),
+    `${cluster.slot}: @Composable (Int) -> Unit,`,
+  ];
+  const body = ['val t = LocalWerewolf.current'];
+  for (const group of model.groups) body.push(...propertyLines(model, group, use));
+  body.push(...shapeLines(model, use));
+  body.push(`val clusterModifier = modifier.clearAndSetSemantics {`);
+  body.push(`${indent(1)}if (${cluster.label}.isEmpty()) hideFromAccessibility() else {`);
+  body.push(`${indent(2)}contentDescription = ${cluster.label}`);
+  body.push(`${indent(2)}role = Role.Image`);
+  body.push(`${indent(1)}}`);
+  body.push('}');
+  const none = { pressed: false, hover: false, focus: false };
+  const chain = (part) => modifierLines(model, use, new Map(), none, part, false);
+  const rootSize = has(model, root, 'width') ? (isNullable(model, root, 'width') ? `(${value(root, 'width')} ?: t.spacing2xl)` : value(root, 'width')) : 't.spacing2xl';
+  const hasSm = model.ir.props?.size?.values?.includes('sm');
+  const hasLg = model.ir.props?.size?.values?.includes('lg');
+  const sizeType = model.ir.props?.size ? enumTypeName(model, 'size') : null;
+  const showText = hasSm && sizeType ? `size != ${sizeType}.Sm` : 'true';
+  const showPlus = hasLg && sizeType ? `size == ${sizeType}.Lg` : 'true';
+  body.push('WerewolfCluster(');
+  body.push(`${indent(1)}count = ${cluster.count},`);
+  body.push(`${indent(1)}rootSize = ${rootSize},`);
+  body.push(`${indent(1)}ringWidth = t.spacing2xs,`);
+  body.push(`${indent(1)}ringColor = t.colorBackgroundPage,`);
+  body.push(`${indent(1)}modifier = clusterModifier,`);
+  body.push(`${indent(1)}tile = ${cluster.slot},`);
+  body.push(`${indent(1)}more = { rest ->`);
+  const moreLines = chain(cluster.more);
+  body.push(`${indent(2)}Box(`);
+  body.push(`${indent(3)}modifier = Modifier`);
+  body.push(`${indent(4)}.fillMaxSize()`);
+  moreLines.forEach((line, index) => body.push(`${indent(4)}${line}${index === moreLines.length - 1 ? ',' : ''}`));
+  body.push(`${indent(3)}contentAlignment = Alignment.Center,`);
+  body.push(`${indent(2)}) {`);
+  const text = textLines({ kind: 'text', part: cluster.more, showText, showPlus }, model, use, new Map(), null);
+  for (const line of text) body.push(`${indent(3)}${line}`);
+  body.push(`${indent(2)}}`);
+  body.push(`${indent(1)}},`);
+  body.push(')');
+  void warnings;
+  return composable(model, params, body);
+}
+
 function stepPreludeLines(model, step) {
   return [
     `val atMin = ${step.prop} <= ${step.min}`,
@@ -1241,6 +1330,7 @@ function buildModel(ir, warnings) {
     present: presentOf(ir),
     step: stepOf(ir),
     stack: stackOf(ir),
+    cluster: clusterOf(ir),
     enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : ir.pickerBase ? publicType(ir.pickerBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     extraBooleans: prepared.added,
@@ -2922,7 +3012,8 @@ function textLines(node, model, use, animated, provided, centered = false) {
   use('androidx.compose.ui.text.TextStyle');
   const stepDisplay = model.step && part === model.step.display;
   const stackMore = model.stack && part === model.stack.more;
-  const text = node.percent ? 'WerewolfMeterText.percent(progressFraction)' : stepDisplay ? 'formattedValue' : stackMore ? '"+$overflow"' : prop?.type === 'string' ? slot : part;
+  const clusterMore = model.cluster && part === model.cluster.more;
+  const text = node.percent ? 'WerewolfMeterText.percent(progressFraction)' : stepDisplay ? 'formattedValue' : stackMore ? '"+$overflow"' : clusterMore ? `werewolfClusterMoreText(rest, showText = ${node.showText ?? 'true'}, showPlus = ${node.showPlus ?? 'true'})` : prop?.type === 'string' ? slot : part;
   const lines = ['BasicText(', `${indent(1)}text = ${text},`];
   if (node.percent) {
     use('androidx.compose.ui.Modifier');
@@ -2932,7 +3023,7 @@ function textLines(node, model, use, animated, provided, centered = false) {
     lines.push(`${indent(1)}modifier = Modifier.semantics { hideFromAccessibility() },`);
   }
   lines.push(`${indent(1)}style = TextStyle(`);
-  if (node.percent || stepDisplay || stackMore || node.tabular) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
+  if (node.percent || stepDisplay || stackMore || clusterMore || node.tabular) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
   // The picker's value text takes its type from the trigger it sits in, as the text of a field takes it from the field.
   const fontPart = model.ir.pickerRole === 'trigger' && !has(model, part, 'font-size') ? 'trigger' : part;
   const ownColor = has(model, part, 'color');

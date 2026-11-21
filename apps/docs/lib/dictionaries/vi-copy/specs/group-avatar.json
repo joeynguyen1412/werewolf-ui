@@ -5,12 +5,14 @@
   "props": {
     "members": "Các thành viên được hiện, theo thứ tự; người sau nằm đè lên người trước. Hiện tối đa bốn; quá bốn thì hiện ba và vòng thứ tư đếm phần còn lại. color mặc định là blue, green, purple, orange.",
     "alt": "Tên của nhóm, như Nhóm thiết kế. Truyền chuỗi rỗng khi tên đã được viết cạnh nó.",
-    "size": "sm 24px, md 32px, lg 40px, như Avatar."
+    "size": "sm 24px, md 32px, lg 40px, như Avatar.",
+    "count": "Chỉ có trên native: số thành viên trong nhóm. Hiện tối đa bốn; quá bốn thì hiện ba và vòng thứ tư đếm phần còn lại."
   },
   "anatomy": {
     "root": "Khung vuông: 24, 32 hoặc 40px, chứa các vòng tròn chồng lên nhau.",
     "tile": "Một thành viên dạng vòng tròn: ảnh của họ, hoặc chữ cái đầu của tên viết tắt hay tên trên cặp màu dịu. Viền 2px theo màu nền phía sau tách nó khỏi vòng bên dưới. Trong khung 24px, vòng nhỏ chỉ hiện màu.",
-    "more": "Vòng xám với +N (9+ khi trên 9) khi nhóm có hơn bốn thành viên."
+    "more": "Vòng xám với +N (9+ khi trên 9) khi nhóm có hơn bốn thành viên.",
+    "ring": "Chỉ có trên native: vòng cắt quanh mỗi ô và quanh vòng +N, một hình tròn màu nền trang đệm spacing-2xs. Trên web, vòng là một bóng quanh ô."
   },
   "guidelines": {
     "do": [
@@ -52,5 +54,8 @@
       "Một người. Dùng Avatar.",
       "Một workspace hay thương hiệu có logo riêng. Dùng Avatar với src."
     ]
+  },
+  "slots": {
+    "tile": "Chỉ có trên native: avatar cho một chỉ số, được gọi từ 0 đến số lượng đang hiện. Vẽ một WerewolfAvatar với alt rỗng."
   }
 }

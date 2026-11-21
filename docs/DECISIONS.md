@@ -2796,6 +2796,14 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - The 2026-10-26 Pro screen catalog heading now points to the 2026-10-27 entry, where Joey decided it. Still open and not changed here: the Pro repository split proposal (2026-10-18, pending Joey), and the device VoiceOver and TalkBack checks named in the native entries.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
+## 2026-11-21: native GroupAvatar for SwiftUI and Compose, wave N2 (Joey approved cluster; pending review)
+
+- New behavior key `cluster` (`native-cluster-vocabulary.test.mjs`): `count`, `item`, `more`, `label` (no `max`, fixed 1/2/3/4+ corner-cluster rule). `WerewolfCluster` in `WerewolfModifiers.swift` and `WerewolfModifiers.kt` arranges 1 to 4 circular tiles inside the square root (`1` fills 100% with no ring; `2` sit corner to corner at 64%; `3` form a triangle at 56%; `4+` fill the four corners at 56% with `more` in the fourth corner) and mirrors in right-to-left (`padding(.leading, ...)` on SwiftUI, `Modifier.offset(x, y)` on Compose).
+- `WerewolfGroupAvatar(count:alt:size:) { index in ... }` (SwiftUI) and `WerewolfGroupAvatar(count =, alt =, size = ) { index -> ... }` (Compose), matching `WerewolfAvatarStack`'s count + index-slot pattern. The web `members` object-array prop is listed under `native.deferred.props` and `count` + `tile` slot are native-only.
+- Root dimensions (`spacing-xl`, `spacing-2xl`, `spacing-2xl + spacing-sm`), `more` tile bindings, `spacing-2xs` ring cutout and `color-background-page` ring color all come from tokens. `werewolfClusterMoreText` hides `+N` text in `sm` (24px), shows a single digit or `+` in `md` (32px), and `+N` / `9+` in `lg` (40px).
+- Accessibility: one `img` element named by required `alt` (hidden from assistive technology when `alt` is empty), matching the web.
+- Status is `stable` on both platforms. Not verified: physical device / simulator visual check, VoiceOver and TalkBack.
+
 ## 2026-11-21: MCP shows no Pro information without a Pro key (Joey decided; merged in #458)
 
 - Joey decided in the Werewolf Product room on 2026-11-21: MCP must not expose any Pro information to someone who has not bought Pro. No metadata, usage, preview, install command, and no names in search results. His reason: an agent that has Pro metadata can easily rebuild the Pro screens, so a public index is a big hole.

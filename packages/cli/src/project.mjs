@@ -13,12 +13,16 @@ import { resolveColorMode } from './color-mode.mjs';
 import { detectPackageManager } from './package-manager.mjs';
 import { validateRegistries } from './registries.mjs';
 
-async function projectRoot(cwd) {
+async function projectRoot(cwd, { optional = false } = {}) {
   if (typeof cwd !== 'string' || !cwd) throw projectError('WW_PROJECT_ROOT', 'Choose a project directory with --cwd.');
   try {
-    const root = await fs.realpath(path.resolve(cwd));
-    const manifest = await resolveProjectPath({ root, relativePath: 'package.json', mustExist: true });
-    if (!(await fs.stat(manifest)).isFile()) throw new Error('package.json is not a file.');
+    const resolved = path.resolve(cwd);
+    if (!(await fs.stat(resolved)).isDirectory()) throw new Error('Target is not a directory.');
+    const root = await fs.realpath(resolved);
+    if (!optional) {
+      const manifest = await resolveProjectPath({ root, relativePath: 'package.json', mustExist: true });
+      if (!(await fs.stat(manifest)).isFile()) throw new Error('package.json is not a file.');
+    }
     return root;
   } catch (cause) {
     if (cause.code === 'WW_PATH' && cause.cause?.code !== 'ENOENT') throw cause;
@@ -115,7 +119,7 @@ function requirementsError(failures) {
  * Independent requirement failures are reported together; a check whose input failed is skipped.
  * Read-only callers pass requirePackageManager: false; they keep an explicit or stored choice but never detect one.
  */
-export async function detectProject({ cwd = process.cwd(), overrides = {}, requirePackageManager = true, requireThemeImport = false } = {}, { nodeVersion = process.versions.node } = {}) {
+export async function detectProject({ cwd = process.cwd(), overrides = {}, requirePackageManager = true, requireThemeImport = false, allowStandalone = false } = {}, { nodeVersion = process.versions.node } = {}) {
   const failures = [];
   const attempt = async check => {
     try { return await check(); }
@@ -131,10 +135,10 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
     if (!semver.valid(nodeVersion) || !semver.satisfies(nodeVersion, '>=20.0.0')) throw projectError('WW_PROJECT_VERSION', 'Werewolf requires Node.js 20 or newer. Upgrade Node.js before running npx werewolf-ui init.');
   });
   const validOverrides = await attempt(() => validateConfig(overrides));
-  const root = await attempt(() => projectRoot(cwd));
+  const root = await attempt(() => projectRoot(cwd, { optional: allowStandalone }));
   if (!root) settle();
-  const manifest = await attempt(() => readProjectJson(root, 'package.json'));
-  if (!manifest) settle();
+  const manifest = await attempt(() => readProjectJson(root, 'package.json', { optional: allowStandalone }));
+  if (!manifest && !allowStandalone) settle();
   const settings = await attempt(async () => {
     const stored = await readProjectJson(root, 'werewolf.json', { optional: true });
     if (stored) validateConfig(stored, { stored: true });
@@ -146,12 +150,33 @@ export async function detectProject({ cwd = process.cwd(), overrides = {}, requi
   });
   const { stored, registry, registries } = settings ?? {};
   const merged = validOverrides && settings && { ...registry, ...stored, ...overrides, aliases: { ...registry.aliases, ...stored?.aliases, ...overrides.aliases }, directories: { ...stored?.directories, ...overrides.directories } };
+  const deps = { ...manifest?.devDependencies, ...manifest?.dependencies };
+  const hasWebDep = ['next', 'vite', 'react', 'tailwindcss'].some(name => Object.hasOwn(deps, name));
+  const wantsWeb = hasWebDep || merged?.css !== undefined || merged?.framework !== undefined;
+  const output = merged?.output ?? 'styles/werewolf.css';
+
+  if (allowStandalone && !wantsWeb) {
+    if (manifest?.workspaces) await attempt(() => { throw projectError('WW_PROJECT_AMBIGUOUS', 'A workspace root is not a selected app. Use --cwd to select the consumer app package.'); });
+    settle();
+    const colorMode = await resolveColorMode({ root, css: undefined, override: overrides.colorMode, stored });
+    const config = { schemaVersion: 1, seed: merged.seed ?? 'tokens/seed.json', output, colorMode: colorMode.value,
+      ...(merged.packageManager !== undefined && { packageManager: merged.packageManager }),
+      ...(merged.platforms !== undefined && { platforms: merged.platforms }),
+      ...(merged.native !== undefined && { native: merged.native }),
+      ...(stored?.registries !== undefined && { registries: stored.registries }) };
+    return { root, standalone: true, framework: null, packageManager: merged.packageManager ?? null, config, colorMode, stored: stored ?? null, registries, reactVersion: null, tailwindVersion: null,
+      paths: await resolveProjectPaths({ root, config }) };
+  }
+
+  if (!manifest) {
+    await attempt(() => { throw projectError('WW_PROJECT_ROOT', `No app package.json at ${cwd}. Select the app directory with --cwd; parent or workspace apps are not guessed.`); });
+    settle();
+  }
   const framework = await attempt(() => frameworkFor(manifest, merged || {}));
   const packageManager = !requirePackageManager ? merged?.packageManager ?? null
     : merged ? await attempt(() => detectPackageManager({ root, explicit: merged.packageManager, declared: manifest.packageManager })) : undefined;
   const reactVersion = await attempt(() => compatibleVersion(root, manifest, 'react', 19));
   const tailwindVersion = await attempt(() => compatibleVersion(root, manifest, 'tailwindcss', 4));
-  const output = merged?.output ?? 'styles/werewolf.css';
   const css = merged && (framework || merged.css !== undefined) ? await attempt(() => cssPath(root, framework, merged.css)) : undefined;
   if (css && requireThemeImport) await attempt(() => themeImport(root, css, output));
   const aliases = merged ? await attempt(() => aliasConfig(root, merged)) : undefined;
