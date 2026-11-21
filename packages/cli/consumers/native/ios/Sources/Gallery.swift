@@ -66,6 +66,7 @@ private struct GalleryPage: View {
             AccordionGallery()
             ChecklistGallery()
             OtpInputGallery()
+            CodeBlockGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1182,6 +1183,39 @@ private struct OtpInputGallery: View {
             WerewolfOtpInput(value: "123456", onValueChange: { _ in }, invalid: true)
             WerewolfOtpInput(value: "12", onValueChange: { _ in }, length: 4, size: WerewolfOtpInputSize.xl)
                 .disabled(true)
+        }
+    }
+}
+
+// werewolf:gallery=code-block
+private struct CodeBlockGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("CodeBlock")
+            WerewolfCodeBlock(
+                code: "let theme = WerewolfTokens.dark\nprint(theme.colorAccent)",
+                language: "swift",
+                filename: "Theme.swift",
+                size: WerewolfCodeBlockSize.md,
+                variant: WerewolfCodeBlockVariant.`default`
+            )
+            WerewolfCodeBlock(
+                code: "border-radius: var(--radius-container);\nborder-width: var(--border-width);",
+                language: "css",
+                filename: "tokens.css",
+                size: WerewolfCodeBlockSize.sm,
+                variant: WerewolfCodeBlockVariant.surface,
+                showLineNumbers: true,
+                startLine: 42
+            )
+            WerewolfCodeBlock(
+                code: "npx werewolf-ui add code-block",
+                size: WerewolfCodeBlockSize.lg,
+                variant: WerewolfCodeBlockVariant.plain,
+                showCopyButton: true
+            )
         }
     }
 }

@@ -28,6 +28,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkStack(context);
   checkCluster(context);
   checkCells(context);
+  checkCode(context);
   checkPresent(context);
   checkSpeak(context);
   checkA11yAction(context);
@@ -168,6 +169,27 @@ function checkCells({ spec }) {
   if (!shape.hasField) fail(spec, 'cells', 'structure holds no field node to receive text entry.', 'structure');
   if (!shape.hasText) fail(spec, 'cells', `the ${cells.cell} part holds no text node to display a character.`, 'behavior.cells.cell');
   if (!shape.hasCaret) fail(spec, 'cells', `the ${cells.cell} part holds no ${cells.caret} caret node.`, 'behavior.cells.caret');
+}
+
+function checkCode({ spec }) {
+  const code = spec.behavior?.code;
+  if (!code) return;
+  if (spec.props?.[code.prop]?.type !== 'string') {
+    fail(spec, 'code', `behavior.code.prop names ${code.prop}, which is not a string prop.`, 'behavior.code.prop');
+  }
+  if (code.lineNumbers !== undefined && spec.props?.[code.lineNumbers]?.type !== 'boolean') {
+    fail(spec, 'code', `behavior.code.lineNumbers names ${code.lineNumbers}, which is not a boolean prop.`, 'behavior.code.lineNumbers');
+  }
+  if (code.startLine !== undefined && spec.props?.[code.startLine]?.type !== 'number') {
+    fail(spec, 'code', `behavior.code.startLine names ${code.startLine}, which is not a number prop.`, 'behavior.code.startLine');
+  }
+  const parts = structureParts(spec);
+  if (!parts.has(code.line)) {
+    fail(spec, 'code', `behavior.code.line names ${code.line}, which is not a part of structure.`, 'behavior.code.line');
+  }
+  if (code.lineNumber !== undefined && !parts.has(code.lineNumber)) {
+    fail(spec, 'code', `behavior.code.lineNumber names ${code.lineNumber}, which is not a part of structure.`, 'behavior.code.lineNumber');
+  }
 }
 
 const PRESENT_LAYERS = ['sheet', 'dialog'];

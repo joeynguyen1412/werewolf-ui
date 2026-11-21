@@ -2868,3 +2868,20 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Commits on blur or submit (`clampOnBlur` clamps and rounds to `step`; when false, out-of-range or unparseable text sets `effectiveInvalid` for `color-border-danger`), and clearing emits `nil` / `null`.
 - Deferred in `native.deferred`: `scrub` (plus `scrubber` part and `dragging` state), `largeStep`, `locale`, `formatOptions` (apps own locale formatting/parsing outside the generator), `name`, `required`, and desktop keyboard shortcuts (`ArrowUp / ArrowDown`, `PageUp / PageDown`, `Home / End`, `Escape`); `leadingText` and `trailingText` slots are not wired on native.
 - Status is `stable` on both platforms. Not verified: physical device / simulator visual check, VoiceOver, and TalkBack.
+
+## 2026-11-21: native CodeBlock vocabulary (copy glyph, horizontal scroll, code behavior; pending review)
+
+- Added three closed-vocabulary items required by native `CodeBlock` before generating the component:
+  1. `copy` glyph in `components/spec.schema.json` and both icon runtimes (`Image(systemName: "doc.on.doc")` in `WerewolfIcons.swift`; stroked two-sheet `WerewolfCopy` vector in `WerewolfIcons.kt`). No existing glyph represents copying text.
+  2. `scroll: "horizontal"` on `box` nodes in `components/spec.schema.json`, so long code lines can scroll sideways inside a `ScrollView(.horizontal)` on SwiftUI and `Modifier.horizontalScroll(rememberScrollState())` on Compose without wrapping or truncating.
+  3. `behavior.code` (`prop`, `lineNumbers`, `startLine`, `line`, `lineNumber`) in `components/spec.schema.json`, `packages/core/src/native/mapping/behaviors.mjs` and `packages/core/src/native/check.mjs`. No existing behavior or node kind can split a string prop into lines and pair each line with a right-aligned, tabular `startLine + index` line number that scrolls together with the code.
+- Tested in `packages/core/test/native-code-vocabulary.test.mjs`.
+
+
+## 2026-11-21: native CodeBlock for SwiftUI and Compose, wave N2 (pending review)
+
+- Generated `WerewolfCodeBlock` for SwiftUI and Jetpack Compose from `components/code-block.spec.json` using the approved `copy` glyph, `scroll: "horizontal"` box attribute, and `behavior.code` vocabulary (`5c95db51`).
+- Supported in v1: `code`, `language`, `filename`, `variant` (`default`, `surface`, `plain`), `size` (`sm`, `md`, `lg`), `showLineNumbers`, `startLine`, `showCopyButton`, `onCopy` (`() -> Void` / `() -> Unit` closure where the app handles the platform pasteboard), and `copyLabel` (native-only accessibility label for the copy button, default `"Copy code"`).
+- Layout and accessibility: when `filename` or `language` is non-empty, renders the header row with truncated monospace filename, secondary sans language label, bottom border, and copy button; without a header, floats the copy button at the top-end corner with `spacing-3xl` trailing code clearance. Code lines strip a single trailing newline, scroll horizontally (`ScrollView(.horizontal)` / `Modifier.horizontalScroll`), never wrap (`fixedSize(horizontal: true, vertical: false)` / `softWrap = false`), and right-align tabular line numbers (`monospacedDigit()` / `tnum`) hidden from assistive technology (`accessibilityHidden(true)` / `clearAndSetSemantics {}`).
+- Deferred on native (`native.deferred`): `showLanguage`, `highlightLines` (and `highlighted` state), `wrap`, `defaultWrap`, `onWrapChange`, `showWrapButton`, `highlight` (built-in and pluggable syntax highlighting; native renders plain monospace text), `maxHeight`, and web `labels`.
+- Status is `stable` on both platforms. Compiled with `swiftc -typecheck` and `compileDebugKotlin` via `node scripts/native-gate.mjs`. Not verified: physical device / simulator visual check, VoiceOver, and TalkBack.

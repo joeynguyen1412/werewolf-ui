@@ -55,7 +55,7 @@ test('Dismiss is a pressed box with the x glyph, a label prop and the hit area',
   assert.equal(close.children[0].glyph, 'x');
   assert.equal(spec.props.dismissLabel.default, 'Dismiss');
   assert.equal(spec.props.dismissible.default, true);
-  assert.deepEqual(schema.$defs.structureNode.properties.glyph.enum, ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'alert-triangle', 'circle-dashed']);
+  assert.deepEqual(schema.$defs.structureNode.properties.glyph.enum, ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'alert-triangle', 'circle-dashed', 'copy']);
   const { swift, kotlin } = emitted();
   assert.match(swift, /if dismissible \{/);
   assert.match(swift, /Button\(action: onDismiss\) \{/);

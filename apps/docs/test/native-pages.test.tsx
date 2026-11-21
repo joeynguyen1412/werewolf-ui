@@ -456,6 +456,24 @@ describe("platform support section", () => {
     for (const key of ["status", "previousStep", "onPress"]) expect(rowOf(key)).toMatch(/\|No\|Yes\|Yes\|/)
   })
 
+  test("a native CodeBlock supports code, language, filename, variant, size, showLineNumbers, startLine, showCopyButton, onCopy and defers highlight/wrap/maxHeight/labels", () => {
+    const html = markup("code-block")
+    expect(html).toContain('data-slot="platform-switch"')
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const key of ["code", "language", "filename", "variant", "size", "showLineNumbers", "startLine", "showCopyButton", "onCopy"]) {
+      expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    }
+    for (const key of ["highlightLines", "wrap", "showWrapButton", "highlight", "maxHeight", "labels"]) {
+      expect(rowOf(key)).toContain("|Yes|Deferred|Deferred|")
+    }
+    expect(rowOf("copyLabel")).toMatch(/\|No\|Yes\|Yes\|/)
+  })
+
   test("the selected platform's column is highlighted", async () => {
     const root = document.createElement("div")
     document.body.appendChild(root)

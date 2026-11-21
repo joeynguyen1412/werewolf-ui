@@ -175,6 +175,29 @@ object WerewolfIconDefaults {
             }
         }
     }
+
+    val copy: ImageVector by lazy {
+        glyph("WerewolfCopy") {
+            moveTo(10f, 8f)
+            lineTo(18f, 8f)
+            arcTo(2f, 2f, 0f, false, true, 20f, 10f)
+            lineTo(20f, 18f)
+            arcTo(2f, 2f, 0f, false, true, 18f, 20f)
+            lineTo(10f, 20f)
+            arcTo(2f, 2f, 0f, false, true, 8f, 18f)
+            lineTo(8f, 10f)
+            arcTo(2f, 2f, 0f, false, true, 10f, 8f)
+            close()
+            moveTo(16f, 8f)
+            lineTo(16f, 6f)
+            arcTo(2f, 2f, 0f, false, false, 14f, 4f)
+            lineTo(6f, 4f)
+            arcTo(2f, 2f, 0f, false, false, 4f, 6f)
+            lineTo(4f, 14f)
+            arcTo(2f, 2f, 0f, false, false, 6f, 16f)
+            lineTo(8f, 16f)
+        }
+    }
 }
 
 class WerewolfIcons(
@@ -192,6 +215,7 @@ class WerewolfIcons(
     val arrowDown: ImageVector = WerewolfIconDefaults.arrowDown,
     val alertTriangle: ImageVector = WerewolfIconDefaults.alertTriangle,
     val circleDashed: ImageVector = WerewolfIconDefaults.circleDashed,
+    val copy: ImageVector = WerewolfIconDefaults.copy,
 )
 
 val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons() }

@@ -320,6 +320,19 @@
             "content": { "$ref": "#/$defs/propName" },
             "indicator": { "$ref": "#/$defs/propName" }
           }
+        },
+        "code": {
+          "description": "Lines of monospaced text with optional line numbers starting at `startLine`: `prop` holds the code string, `lineNumbers` names the boolean prop that shows line numbers, `startLine` names the number prop for the first line number, `line` names the line box part in structure, and `lineNumber` names the line number text part in structure.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "line"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "lineNumbers": { "$ref": "#/$defs/propName" },
+            "startLine": { "$ref": "#/$defs/propName" },
+            "line": { "$ref": "#/$defs/propName" },
+            "lineNumber": { "$ref": "#/$defs/propName" }
+          }
         }
       }
     },
@@ -479,7 +492,8 @@
         "justify": { "enum": ["start", "center", "end", "between"] },
         "slot": { "$ref": "#/$defs/propName" },
         "shape": { "enum": ["rect", "circle"] },
-        "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end", "chevron-down", "chevron-up", "arrow-up", "arrow-down", "alert-triangle", "circle-dashed"] },
+        "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end", "chevron-down", "chevron-up", "arrow-up", "arrow-down", "alert-triangle", "circle-dashed", "copy"] },
+        "scroll": { "enum": ["horizontal"] },
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },
         "percent": { "type": "boolean" },
@@ -504,7 +518,8 @@
         { "if": { "properties": { "speak": true }, "required": ["speak"] }, "then": { "properties": { "kind": { "const": "box" } } } },
         { "if": { "properties": { "kind": { "const": "shape" } }, "required": ["kind"] }, "then": { "properties": { "shape": true }, "required": ["shape"] } },
         { "if": { "properties": { "kind": { "const": "icon" } }, "required": ["kind"] }, "then": { "properties": { "glyph": true }, "required": ["glyph"] } },
-        { "if": { "properties": { "kind": { "const": "meter" } }, "required": ["kind"] }, "then": { "properties": { "form": true, "indicator": true }, "required": ["form", "indicator"] } }
+        { "if": { "properties": { "kind": { "const": "meter" } }, "required": ["kind"] }, "then": { "properties": { "form": true, "indicator": true }, "required": ["form", "indicator"] } },
+        { "if": { "properties": { "scroll": true }, "required": ["scroll"] }, "then": { "properties": { "kind": { "const": "box" } } } }
       ]
     },
     "nativeStatus": {

@@ -83,6 +83,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (stackOf(ir)) return emitStack(ir, version);
   if (clusterOf(ir)) return emitCluster(ir, version);
   if (cellsOf(ir)) return emitCells(ir, version);
+  if (ir.behavior?.code) return emitCode(ir, version);
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
@@ -1423,6 +1424,233 @@ function cellsLines(model, use, warnings) {
   body.push(`${indent(1)})`);
   body.push('}');
   void warnings;
+  return composable(model, params, body);
+}
+
+function findKotlinNode(node, predicate) {
+  if (!node) return null;
+  if (predicate(node)) return node;
+  for (const child of node.children ?? []) {
+    const found = findKotlinNode(child, predicate);
+    if (found) return found;
+  }
+  return null;
+}
+
+function emitCode(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const model = buildModel(source, warnings);
+  for (const group of model.groups) typeImport(TYPES[group.property], use);
+  const lines = [...enumLines(model), '', ...codeLines(model, use, warnings)];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${model.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function codeLines(model, use, warnings) {
+  const codeBehavior = model.ir.behavior.code;
+  const prop = codeBehavior.prop;
+  const lineNumFlag = codeBehavior.lineNumbers ?? 'showLineNumbers';
+  const startLineProp = codeBehavior.startLine ?? 'startLine';
+  const linePart = codeBehavior.line;
+  const lineNumPart = codeBehavior.lineNumber ?? 'lineNumber';
+  const copyButton = findKotlinNode(model.ir.structure.root, (node) => Boolean(node.press));
+  const copyIcon = copyButton ? (copyButton.children ?? []).find((child) => child.kind === 'icon') : null;
+  const copyPress = copyButton?.press ?? 'onCopy';
+  const copyLabel = copyButton?.label ?? 'copyLabel';
+  const copyLabelDefault = model.ir.props?.[copyLabel]?.default ?? 'Copy code';
+  const startLineDefault = model.ir.props?.[startLineProp]?.default ?? 1;
+
+  use('androidx.compose.foundation.background');
+  use('androidx.compose.foundation.horizontalScroll');
+  use('androidx.compose.foundation.layout.Arrangement');
+  use('androidx.compose.foundation.layout.Box');
+  use('androidx.compose.foundation.layout.Column');
+  use('androidx.compose.foundation.layout.Row');
+  use('androidx.compose.foundation.layout.Spacer');
+  use('androidx.compose.foundation.layout.fillMaxWidth');
+  use('androidx.compose.foundation.layout.height');
+  use('androidx.compose.foundation.layout.padding');
+  use('androidx.compose.foundation.rememberScrollState');
+  use('androidx.compose.foundation.text.BasicText');
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.ui.Alignment');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.draw.alpha');
+  use('androidx.compose.ui.semantics.clearAndSetSemantics');
+  use('androidx.compose.ui.text.TextStyle');
+  use('androidx.compose.ui.text.style.TextOverflow');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  use('dev.werewolfui.runtime.LocalWerewolfFonts');
+  use('dev.werewolfui.runtime.WerewolfFontRole');
+  use('dev.werewolfui.runtime.werewolfFontWeight');
+
+  const enums = Object.entries(model.ir.props ?? {})
+    .filter(([, p]) => p.type === 'enum')
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+  const params = [
+    `${prop}: String,`,
+    'modifier: Modifier = Modifier,',
+    'language: String = "",',
+    'filename: String = "",',
+    ...enums.map(([name, p]) => `${name}: ${enumTypeName(model, name)} = ${enumTypeName(model, name)}.${kotlinEnumCase(String(p.default ?? p.values[0]))},`),
+    `${lineNumFlag}: Boolean = false,`,
+    `${startLineProp}: Int = ${startLineDefault},`,
+    'showCopyButton: Boolean = true,',
+    `${copyLabel}: String = ${JSON.stringify(String(copyLabelDefault))},`,
+    `${copyPress}: () -> Unit = {},`,
+  ];
+
+  const body = ['val t = LocalWerewolf.current'];
+  for (const group of model.groups) body.push(...propertyLines(model, group, use));
+  body.push(...shapeLines(model, use));
+  body.push('val fonts = LocalWerewolfFonts.current');
+  body.push(`val trimmed = if (${prop}.endsWith("\\n")) ${prop}.dropLast(1) else ${prop}`);
+  body.push('val lines = trimmed.split("\\n")');
+  body.push('val hasHeader = filename.isNotEmpty() || language.isNotEmpty()');
+  body.push(`val lastNumber = ${startLineProp} + (lines.size - 1).coerceAtLeast(0)`);
+  body.push('val numberTemplate = "0".repeat(lastNumber.toString().length)');
+
+  const none = { pressed: false, hover: false, focus: false };
+  const rootChrome = modifierLines(model, use, new Map(), none, 'root', false);
+  const copyButtonLines = copyButton
+    ? pressLines(copyButton, model, use, warnings, new Map())
+    : [];
+
+  body.push('Column(');
+  body.push(`${indent(1)}modifier = modifier`);
+  body.push(`${indent(2)}.fillMaxWidth()`);
+  rootChrome.forEach((line, index) => body.push(`${indent(2)}${line}${index === rootChrome.length - 1 ? ',' : ''}`));
+  body.push(') {');
+  body.push(`${indent(1)}if (hasHeader) {`);
+  body.push(`${indent(2)}Row(`);
+  body.push(`${indent(3)}modifier = Modifier`);
+  body.push(`${indent(4)}.fillMaxWidth()`);
+  body.push(`${indent(4)}.padding(`);
+  body.push(`${indent(5)}start = ${value(linePart, 'padding-inline')},`);
+  body.push(`${indent(5)}end = if (showCopyButton) t.spacingXs else ${value(linePart, 'padding-inline')},`);
+  body.push(`${indent(5)}top = ${value('header', 'padding-block')},`);
+  body.push(`${indent(5)}bottom = ${value('header', 'padding-block')},`);
+  body.push(`${indent(4)}),`);
+  body.push(`${indent(3)}verticalAlignment = Alignment.CenterVertically,`);
+  body.push(`${indent(3)}horizontalArrangement = Arrangement.spacedBy(${value('header', 'gap')}),`);
+  body.push(`${indent(2)}) {`);
+  body.push(`${indent(3)}if (filename.isNotEmpty()) {`);
+  body.push(`${indent(4)}BasicText(`);
+  body.push(`${indent(5)}text = filename,`);
+  body.push(`${indent(5)}modifier = Modifier.weight(1f, fill = false),`);
+  body.push(`${indent(5)}maxLines = 1,`);
+  body.push(`${indent(5)}overflow = TextOverflow.Ellipsis,`);
+  body.push(`${indent(5)}style = TextStyle(`);
+  body.push(`${indent(6)}color = ${value('name', 'color')},`);
+  body.push(`${indent(6)}fontFamily = fonts.resolve(WerewolfFontRole.Mono),`);
+  body.push(`${indent(6)}fontSize = ${value('name', 'font-size')},`);
+  body.push(`${indent(6)}fontWeight = ${fontWeightExpr(model, 'name')},`);
+  body.push(`${indent(5)}),`);
+  body.push(`${indent(4)})`);
+  body.push(`${indent(3)}}`);
+  body.push(`${indent(3)}if (language.isNotEmpty()) {`);
+  body.push(`${indent(4)}BasicText(`);
+  body.push(`${indent(5)}text = language,`);
+  body.push(`${indent(5)}maxLines = 1,`);
+  body.push(`${indent(5)}style = TextStyle(`);
+  body.push(`${indent(6)}color = ${value('label', 'color')},`);
+  body.push(`${indent(6)}fontFamily = fonts.resolve(WerewolfFontRole.Sans),`);
+  body.push(`${indent(6)}fontSize = ${value('label', 'font-size')},`);
+  body.push(`${indent(5)}),`);
+  body.push(`${indent(4)})`);
+  body.push(`${indent(3)}}`);
+  body.push(`${indent(3)}Spacer(modifier = Modifier.weight(1f))`);
+  body.push(`${indent(3)}if (showCopyButton) {`);
+  for (const line of copyButtonLines) body.push(`${indent(4)}${line}`);
+  body.push(`${indent(3)}}`);
+  body.push(`${indent(2)}}`);
+  body.push(`${indent(2)}Box(`);
+  body.push(`${indent(3)}modifier = Modifier`);
+  body.push(`${indent(4)}.fillMaxWidth()`);
+  body.push(`${indent(4)}.height(${value('header', 'border-bottom-width')})`);
+  body.push(`${indent(4)}.background(${value('header', 'border-color')}),`);
+  body.push(`${indent(2)})`);
+  body.push(`${indent(1)}}`);
+  body.push(`${indent(1)}Box(modifier = Modifier.fillMaxWidth()) {`);
+  body.push(`${indent(2)}Box(`);
+  body.push(`${indent(3)}modifier = Modifier`);
+  body.push(`${indent(4)}.fillMaxWidth()`);
+  body.push(`${indent(4)}.horizontalScroll(rememberScrollState()),`);
+  body.push(`${indent(2)}) {`);
+  body.push(`${indent(3)}Column(`);
+  body.push(`${indent(4)}modifier = Modifier`);
+  body.push(`${indent(5)}.padding(vertical = ${value('content', 'padding-block')})`);
+  body.push(`${indent(5)}.padding(end = if (!hasHeader && showCopyButton) t.sizeIconMd + t.spacingSm + t.spacingSm else t.spacing2xs * 0),`);
+  body.push(`${indent(3)}) {`);
+  body.push(`${indent(4)}lines.forEachIndexed { index, lineText ->`);
+  body.push(`${indent(5)}Row(`);
+  body.push(`${indent(6)}modifier = Modifier.padding(horizontal = ${value(linePart, 'padding-inline')}),`);
+  body.push(`${indent(6)}horizontalArrangement = Arrangement.spacedBy(${value(linePart, 'gap')}),`);
+  body.push(`${indent(5)}) {`);
+  body.push(`${indent(6)}if (${lineNumFlag}) {`);
+  body.push(`${indent(7)}Box(`);
+  body.push(`${indent(8)}modifier = Modifier.clearAndSetSemantics {},`);
+  body.push(`${indent(8)}contentAlignment = Alignment.CenterEnd,`);
+  body.push(`${indent(7)}) {`);
+  body.push(`${indent(8)}BasicText(`);
+  body.push(`${indent(9)}text = numberTemplate,`);
+  body.push(`${indent(9)}modifier = Modifier.alpha(0f),`);
+  body.push(`${indent(9)}style = TextStyle(`);
+  body.push(`${indent(10)}fontFamily = fonts.resolve(WerewolfFontRole.Mono),`);
+  body.push(`${indent(10)}fontSize = ${value('root', 'font-size')},`);
+  body.push(`${indent(10)}lineHeight = ${value('root', 'line-height')},`);
+  body.push(`${indent(10)}fontFeatureSettings = "tnum",`);
+  body.push(`${indent(9)}),`);
+  body.push(`${indent(8)})`);
+  body.push(`${indent(8)}BasicText(`);
+  body.push(`${indent(9)}text = "\${${startLineProp} + index}",`);
+  body.push(`${indent(9)}style = TextStyle(`);
+  body.push(`${indent(10)}color = ${value(lineNumPart, 'color')},`);
+  body.push(`${indent(10)}fontFamily = fonts.resolve(WerewolfFontRole.Mono),`);
+  body.push(`${indent(10)}fontSize = ${value('root', 'font-size')},`);
+  body.push(`${indent(10)}lineHeight = ${value('root', 'line-height')},`);
+  body.push(`${indent(10)}fontFeatureSettings = "tnum",`);
+  body.push(`${indent(9)}),`);
+  body.push(`${indent(8)})`);
+  body.push(`${indent(7)}}`);
+  body.push(`${indent(6)}}`);
+  body.push(`${indent(6)}BasicText(`);
+  body.push(`${indent(7)}text = lineText.ifEmpty { " " },`);
+  body.push(`${indent(7)}softWrap = false,`);
+  body.push(`${indent(7)}style = TextStyle(`);
+  body.push(`${indent(8)}color = ${value('root', 'color')},`);
+  body.push(`${indent(8)}fontFamily = fonts.resolve(WerewolfFontRole.Mono),`);
+  body.push(`${indent(8)}fontSize = ${value('root', 'font-size')},`);
+  body.push(`${indent(8)}lineHeight = ${value('root', 'line-height')},`);
+  body.push(`${indent(7)}),`);
+  body.push(`${indent(6)})`);
+  body.push(`${indent(5)}}`);
+  body.push(`${indent(4)}}`);
+  body.push(`${indent(3)}}`);
+  body.push(`${indent(2)}}`);
+  body.push(`${indent(2)}if (!hasHeader && showCopyButton) {`);
+  body.push(`${indent(3)}Box(`);
+  body.push(`${indent(4)}modifier = Modifier`);
+  body.push(`${indent(5)}.align(Alignment.TopEnd)`);
+  body.push(`${indent(5)}.padding(t.spacingXs),`);
+  body.push(`${indent(3)}) {`);
+  for (const line of copyButtonLines) body.push(`${indent(4)}${line}`);
+  body.push(`${indent(3)}}`);
+  body.push(`${indent(2)}}`);
+  body.push(`${indent(1)}}`);
+  body.push('}');
+  void copyIcon;
   return composable(model, params, body);
 }
 

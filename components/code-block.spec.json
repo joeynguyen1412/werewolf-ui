@@ -33,7 +33,8 @@
     "actions": "The wrap toggle and the copy button, ghost icon Buttons in size sm. Without a header they float at the top end corner.",
     "content": "The pre that scrolls sideways while lines are long. It takes focus so the keyboard can scroll it.",
     "line": "One line of code. A highlighted line takes the info fill across the whole scroll width and an info bar at its start.",
-    "lineNumber": "The number of the line, in secondary text, right aligned. It turns to the info text on a highlighted line."
+    "lineNumber": "The number of the line, in secondary text, right aligned. It turns to the info text on a highlighted line.",
+    "copyIcon": "The copy icon inside the copy button."
   },
   "props": {
     "code": {
@@ -132,12 +133,105 @@
       "type": "object",
       "tsType": "{ copy?: string; copied?: string; copyFailed?: string; wrap?: string; highlighted?: string; region?: string }",
       "description": "Button names, messages and the words read for a highlighted line and the code region. Defaults: Copy code, Copied, Couldn't copy, Wrap lines, (highlighted), Code. Vietnamese: Sao chép mã, Đã sao chép, Không sao chép được, Xuống dòng, (đánh dấu), Mã."
+    },
+    "copyLabel": {
+      "type": "string",
+      "default": "Copy code",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Accessibility label for the copy button."
     }
   },
   "states": [
     "default",
     "highlighted"
   ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "header",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "part": "name",
+              "kind": "text",
+              "when": "filename"
+            },
+            {
+              "part": "label",
+              "kind": "text",
+              "when": "language"
+            },
+            {
+              "part": "actions",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "when": "showCopyButton",
+              "children": [
+                {
+                  "part": "copyButton",
+                  "kind": "box",
+                  "press": "onCopy",
+                  "label": "copyLabel",
+                  "children": [
+                    {
+                      "part": "copyIcon",
+                      "kind": "icon",
+                      "glyph": "copy"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "part": "content",
+          "kind": "box",
+          "scroll": "horizontal",
+          "children": [
+            {
+              "part": "line",
+              "kind": "box",
+              "axis": "horizontal",
+              "children": [
+                {
+                  "part": "lineNumber",
+                  "kind": "text",
+                  "when": "showLineNumbers",
+                  "tabular": true,
+                  "accessibilityHidden": true
+                },
+                {
+                  "part": "lineText",
+                  "kind": "text"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "code": {
+      "prop": "code",
+      "lineNumbers": "showLineNumbers",
+      "startLine": "startLine",
+      "line": "line",
+      "lineNumber": "lineNumber"
+    }
+  },
   "tokens": {
     "base": {
       "root": {
@@ -167,6 +261,11 @@
       },
       "lineNumber": {
         "color": "color-text-secondary"
+      },
+      "copyIcon": {
+        "width": "size-icon-md",
+        "height": "size-icon-md",
+        "color": "color-icon-secondary"
       }
     },
     "variants": {
@@ -302,5 +401,47 @@
       "description": "maxHeight caps the code; it scrolls both ways and takes focus for the keyboard.",
       "code": "<CodeBlock filename=\"package.json\" language=\"json\" code={codeSampleJson} showLineNumbers maxHeight=\"160px\" />"
     }
-  ]
+  ],
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "showLanguage",
+        "highlightLines",
+        "wrap",
+        "defaultWrap",
+        "onWrapChange",
+        "showWrapButton",
+        "highlight",
+        "maxHeight",
+        "labels"
+      ],
+      "states": [
+        "highlighted"
+      ]
+    },
+    "examples": [
+      {
+        "title": "File",
+        "description": "A file name and language in the header, with a copy button that delegates to the app.",
+        "swift": "WerewolfCodeBlock(\n    code: \"let theme = WerewolfTokens.dark\\nprint(theme.colorAccent)\",\n    language: \"swift\",\n    filename: \"Theme.swift\",\n    onCopy: { UIPasteboard.general.string = code }\n)",
+        "kotlin": "WerewolfCodeBlock(\n    code = \"val theme = werewolfTokens()\\nprintln(theme.colorAccent)\",\n    language = \"kotlin\",\n    filename = \"Theme.kt\",\n    onCopy = { clipboard.setText(AnnotatedString(code)) }\n)"
+      },
+      {
+        "title": "Line numbers and excerpt",
+        "description": "showLineNumbers and startLine render an excerpt with right-aligned tabular line numbers.",
+        "swift": "WerewolfCodeBlock(\n    code: \"border-radius: var(--radius-container);\\nborder-width: var(--border-width);\",\n    language: \"css\",\n    filename: \"tokens.css\",\n    showLineNumbers: true,\n    startLine: 42\n)",
+        "kotlin": "WerewolfCodeBlock(\n    code = \"border-radius: var(--radius-container);\\nborder-width: var(--border-width);\",\n    language = \"css\",\n    filename = \"tokens.css\",\n    showLineNumbers = true,\n    startLine = 42\n)"
+      },
+      {
+        "title": "Without a header",
+        "description": "With no filename or language, the copy button floats at the top trailing corner.",
+        "swift": "WerewolfCodeBlock(\n    code: \"npx werewolf-ui add code-block\",\n    variant: .surface\n)",
+        "kotlin": "WerewolfCodeBlock(\n    code = \"npx werewolf-ui add code-block\",\n    variant = WerewolfCodeBlockVariant.Surface\n)"
+      }
+    ]
+  }
 }
