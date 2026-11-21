@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { createRemoteIndex, cacheDirectory } from '../src/remote-index.mjs';
 import { writeCredentials } from '../../cli/src/credentials.mjs';
 import { remoteIndex, screen, effect, motion } from '../../core/test/fixtures/remote-index.mjs';
@@ -13,8 +14,13 @@ const PROJECT = 'https://project.example';
 const SIGNED = 'https://signed.example/base';
 const json = (data, init = {}) => new Response(JSON.stringify(data), { status: 200, headers: { 'content-type': 'application/json', ...init.headers }, ...init });
 const description = (namespace, base, extra = {}) => ({ schemaVersion: 1, namespace, url: `${base}/r/{name}.json`, index: `${base}/r/index.json`, ...extra });
+const ACME_KEY = 'acme-token';
+const signedInToAcme = { '@acme': { url: `${RELATED}/r/{name}.json`, token: ACME_KEY, base: RELATED } };
+const authorization = call => Object.entries(call.init?.headers ?? {}).find(([name]) => name.toLowerCase() === 'authorization')?.[1] ?? null;
+const refusedFor = init => authorization({ init }) === `Bearer ${ACME_KEY}` ? null : json({ error: 'no-key', message: 'No key was sent.' }, { status: 401 });
 
-async function setup({ routes = {}, project, credentials, env = {} } = {}) {
+/** By default the user is signed in to @acme, the related registry; `credentials: null` signs nobody in. */
+async function setup({ routes = {}, project, credentials = signedInToAcme, env = {} } = {}) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-remote-'));
   const root = path.join(dir, 'app');
   await fs.mkdir(root);
@@ -25,7 +31,8 @@ async function setup({ routes = {}, project, credentials, env = {} } = {}) {
   const table = {
     [`${SITE}/.well-known/werewolf-registry.json`]: () => json({ schemaVersion: 1, namespace: '@werewolf', url: `${SITE}/r/{name}.json`, related: [RELATED] }),
     [`${RELATED}/.well-known/werewolf-registry.json`]: () => json(description('@acme', RELATED, { related: ['https://chained.example'] })),
-    [`${RELATED}/r/index.json`]: () => json(remoteIndex(), { headers: { etag: '"v1"' } }),
+    // Like the Pro index: nothing without the key of an account that may read it.
+    [`${RELATED}/r/index.json`]: init => refusedFor(init) ?? json(remoteIndex(), { headers: { etag: '"v1"' } }),
     ...routes,
   };
   const fetch = async (url, init) => {
@@ -49,9 +56,9 @@ test('the free site description supplies related registries, and related lists e
   assert.ok(!calls.some(call => call.url === `${SITE}/r/index.json`), 'the free site\'s own catalog is bundled, never read from an index');
 });
 
-test('no request carries a key, configured headers or params, and every request has a 3 second timeout', async () => {
+test('an index request carries only its own registry\'s key, descriptions carry none, and every request has a 3 second timeout', async () => {
   const project = { registries: { '@proj': { url: `${PROJECT}/r/{name}.json`, headers: { Authorization: 'Bearer ${PROJ_KEY}', 'X-Team': 'blue' }, params: { token: 'secret' } } } };
-  const credentials = { '@signed': { url: `${SIGNED}/r/{name}.json`, token: 'saved-token', base: SIGNED } };
+  const credentials = { ...signedInToAcme, '@signed': { url: `${SIGNED}/r/{name}.json`, token: 'saved-token', base: SIGNED } };
   const { make, calls } = await setup({ project, credentials, env: { PROJ_KEY: 'env-key' }, routes: {
     [`${PROJECT}/.well-known/werewolf-registry.json`]: () => json(description('@proj', PROJECT)),
     [`${PROJECT}/r/index.json`]: () => json(remoteIndex([screen], '@proj')),
@@ -66,12 +73,65 @@ test('no request carries a key, configured headers or params, and every request 
     assert.deepEqual(warnings, []);
     assert.deepEqual(entries.map(entry => entry.name).sort(), ['@acme/count-up', '@acme/glow', '@acme/team-members', '@proj/team-members', '@signed/glow']);
   } finally { AbortSignal.timeout = original; }
+  const expected = { [`${PROJECT}/r/index.json`]: 'Bearer env-key', [`${SIGNED}/r/index.json`]: 'Bearer saved-token', [`${RELATED}/r/index.json`]: `Bearer ${ACME_KEY}` };
   for (const call of calls) {
     const names = Object.keys(call.init.headers).map(name => name.toLowerCase());
-    assert.ok(!names.includes('authorization') && !names.includes('x-team'), call.url);
+    assert.equal(authorization(call), expected[call.url] ?? null, call.url);
+    assert.ok(!names.includes('x-team'), call.url);
     assert.ok(!call.url.includes('secret'), call.url);
   }
   assert.ok(timeouts.length >= calls.length && timeouts.every(ms => ms === 3000));
+});
+
+test('without a key nothing of a registry is requested, cached or shown, and no warning names it (Joey, 2026-11-21)', async () => {
+  const { make, calls, options } = await setup({ credentials: null, env: { WEREWOLF_PRO_KEY: 'set-but-not-configured' } });
+  // A copy of the index cached by an older version, which read indexes without a key.
+  const legacy = path.join(options.cacheDir, `${createHash('sha256').update(`${RELATED}/r/index.json`).digest('hex')}.json`);
+  await fs.mkdir(options.cacheDir, { recursive: true });
+  await fs.writeFile(legacy, JSON.stringify({ url: `${RELATED}/r/index.json`, etag: '"v1"', fetchedAt: 0, data: remoteIndex() }));
+  const remote = make();
+  assert.deepEqual(await remote.load(), { entries: [], warnings: [] });
+  assert.ok(!calls.some(call => call.url === `${RELATED}/r/index.json`), 'the index is never requested without a key');
+  await assert.rejects(fs.access(legacy), 'the old unkeyed copy is removed');
+  for (const name of await fs.readdir(options.cacheDir)) assert.doesNotMatch(await fs.readFile(path.join(options.cacheDir, name), 'utf8'), /team-members|glow|count-up/);
+  assert.deepEqual(await remote.keyStatus('@acme', RELATED), { keyAvailable: false, signIn: `npx werewolf-ui login ${RELATED}` });
+  assert.deepEqual(await remote.keyStatus('@signed', PROJECT), { keyAvailable: false, signIn: `npx werewolf-ui login ${PROJECT}` }, 'a key saved for another host does not count');
+});
+
+test('a key configured for the namespace on another host is never sent to this registry', async () => {
+  const project = { registries: { '@acme': { url: `${PROJECT}/r/{name}.json`, headers: { Authorization: 'Bearer ${ACME_ENV}' } } } };
+  const elsewhere = { '@acme': { url: `${SIGNED}/r/{name}.json`, token: ACME_KEY, base: SIGNED } };
+  for (const options of [{ project, env: { ACME_ENV: ACME_KEY }, credentials: null }, { credentials: elsewhere }]) {
+    const { make, calls } = await setup(options);
+    const { entries } = await make().load();
+    assert.deepEqual(entries, []);
+    assert.ok(!calls.some(call => call.url.startsWith(RELATED) && authorization(call)), JSON.stringify(options));
+    assert.ok(!calls.some(call => call.url === `${RELATED}/r/index.json`));
+  }
+});
+
+test('a refused key shows nothing, drops its cached copy and never falls back to it', async () => {
+  const { make, tick, options, table } = await setup();
+  assert.equal((await make().load()).entries.length, 3);
+  tick(2 * 60 * 60 * 1000);
+  for (const status of [401, 403]) {
+    const refused = await createRemoteIndex({ ...options, fetch: async (url, init) => String(url) === `${RELATED}/r/index.json`
+      ? json({ error: 'no-access', message: 'No Pro license.' }, { status }) : table[String(url)]?.(init) ?? new Response('', { status: 404 }) }).load();
+    assert.deepEqual(refused.entries, []);
+    assert.deepEqual(refused.warnings.map(warning => warning.code), ['WW_REMOTE_INDEX']);
+    assert.match(refused.warnings[0].message, new RegExp(`refused the key for @acme \\(${status}\\)`));
+    assert.doesNotMatch(refused.warnings[0].message, /team-members|glow|count-up/);
+  }
+  const offline = await createRemoteIndex({ ...options, fetch: async () => { throw new TypeError('fetch failed'); } }).load();
+  assert.deepEqual(offline.entries, [], 'no cached copy is left to fall back to');
+});
+
+test('a cached index belongs to its key: another key never reads it', async () => {
+  const { make, options } = await setup();
+  assert.equal((await make().load()).entries.length, 3);
+  await writeCredentials(options.credentialsFile, { '@acme': { ...signedInToAcme['@acme'], token: 'other-token' } });
+  const offline = await createRemoteIndex({ ...options, fetch: async () => { throw new TypeError('fetch failed'); } }).load();
+  assert.deepEqual(offline.entries, []);
 });
 
 test('an index over 1 MiB is skipped with a warning, and so is an index on another origin', async () => {
@@ -101,21 +161,20 @@ test('a registry without a description or without an index is skipped quietly; p
   assert.ok(!insecure.calls.some(call => call.url.startsWith('http://')));
 });
 
-test('the disk cache is used while fresh, revalidated with the ETag when stale, and kept on 304', async () => {
-  const { make, calls, tick, options } = await setup();
+test('descriptions come from the disk cache while fresh; a keyed index revalidates with its key and ETag every time and is kept on 304', async () => {
+  const { make, calls, options } = await setup();
   await make().load();
   const fetched = calls.length;
   await make().load();
-  assert.equal(calls.length, fetched, 'a fresh cache answers without a request, even in a new process');
-  tick(61 * 60 * 1000);
-  let revalidated = false;
+  const again = calls.slice(fetched);
+  assert.deepEqual(again.map(call => call.url), [`${RELATED}/r/index.json`], 'a new process reads fresh descriptions from the cache and asks the registry about the index');
+  assert.equal(authorization(again[0]), `Bearer ${ACME_KEY}`);
+  assert.equal(again[0].init.headers['If-None-Match'], '"v1"');
   const second = await setup();
   const { entries } = await createRemoteIndex({ ...options, fetch: async (url, init) => {
-    calls.push({ url: String(url), init });
-    if (String(url) === `${RELATED}/r/index.json`) { revalidated = init.headers['If-None-Match'] === '"v1"'; return new Response(null, { status: 304 }); }
-    return second.table[String(url)]?.() ?? new Response('', { status: 404 });
+    if (String(url) === `${RELATED}/r/index.json`) return refusedFor(init) ?? new Response(null, { status: 304 });
+    return second.table[String(url)]?.(init) ?? new Response('', { status: 404 });
   } }).load();
-  assert.equal(revalidated, true);
   assert.equal(entries.length, 3);
 });
 
@@ -128,7 +187,7 @@ test('offline with a stale cache uses it with a warning; offline with no cache s
   assert.equal(stale.entries.length, 3);
   assert.deepEqual([...new Set(stale.warnings.map(warning => warning.code))], ['WW_REMOTE_INDEX_STALE']);
 
-  const empty = await setup();
+  const empty = await setup({ credentials: null });
   const none = await createRemoteIndex({ ...empty.options, fetch: offline }).load();
   assert.deepEqual(none.entries, []);
   assert.deepEqual(none.warnings.map(warning => warning.code), ['WW_REMOTE_INDEX']);
@@ -184,6 +243,7 @@ test('keyStatus says whether a key is available and how to sign in otherwise', a
   assert.deepEqual(await remote.keyStatus('@env', PROJECT), { keyAvailable: true, signIn: null });
   assert.deepEqual(await remote.keyStatus('@unset', PROJECT), { keyAvailable: false, signIn: `npx werewolf-ui login ${PROJECT}` });
   assert.deepEqual(await remote.keyStatus('@acme', RELATED), { keyAvailable: false, signIn: `npx werewolf-ui login ${RELATED}` });
+  assert.deepEqual(await remote.keyStatus('@signed', PROJECT), { keyAvailable: false, signIn: `npx werewolf-ui login ${PROJECT}` }, 'a key saved for another host does not count');
 });
 
 test('the cache folder follows WEREWOLF_UI_CACHE_DIR, then the platform cache folder', () => {

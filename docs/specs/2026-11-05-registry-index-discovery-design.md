@@ -2,6 +2,8 @@
 
 Date: 2026-11-05. Status: design approved by Joey (2026-11-05); implementation pending review. Builds on [docs/proposals/pro-repo-split.md](../proposals/pro-repo-split.md) item 3 ("MCP reads remote indexes") and [docs/proposals/pro-screen-gate.md](../proposals/pro-screen-gate.md) (recipes, order of work step 4). Checked against `origin/main` at `c8a166d`.
 
+Superseded in part (Joey, 2026-11-21, [docs/DECISIONS.md](../DECISIONS.md)): MCP reads a registry's index only with a key for that registry and sends the key, so nobody sees a remote entry before signing in. "Requests carry no key" and "everyone sees remote entries" below are history.
+
 ## Goal
 
 A user's coding agent finds ready-made screens and effects from other registries through the local MCP server, even before the user signs in. Today `npx werewolf-ui login <url>` and `npx werewolf-ui add <namespace>/<item>` work for remote keyed registries, but an agent can only install an item whose name it already knows. Discovery is missing.

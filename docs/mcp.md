@@ -69,7 +69,7 @@ Disk selections must be explicit relative source files: .js, .jsx, .ts, .tsx, .m
 
 Ships in `0.1.0-beta.2`; `0.1.0-beta.1` and earlier read only the bundled catalog. Design: [docs/specs/2026-11-05-registry-index-discovery-design.md](specs/2026-11-05-registry-index-discovery-design.md).
 
-`list_components`, `search` and `get_component` also show screens, effects and motion pieces from other registries, so an agent finds them by intent before the user signs in:
+`list_components`, `search` and `get_component` also show screens, effects and motion pieces from the other registries this computer holds a key for, so an agent finds them by intent. A registry without a key adds nothing: no request for its index, no entry, no name in search results and no warning (Joey, 2026-11-21: an agent that sees a paid registry's metadata can rebuild its screens).
 
 | Tool | Example arguments | Remote result |
 | --- | --- | --- |
@@ -79,8 +79,10 @@ Ships in `0.1.0-beta.2`; `0.1.0-beta.1` and earlier read only the bundled catalo
 
 Where registries come from: the Werewolf site's own description (`/.well-known/werewolf-registry.json`, its `related` list, read from that site only and never followed from another registry), the app's `werewolf.json` registries and the registries saved by `npx werewolf-ui login`. Each registry's description names its `index` on the same site; the index format is [components/registry-index.schema.json](../components/registry-index.schema.json).
 
-- Requests use https (http only on localhost), send no key and no configured header, time out after 3 seconds and stop at 64 KiB for a description and 1 MiB for an index.
-- Each answer is cached for an hour with its ETag in the user cache folder (`$XDG_CACHE_HOME/werewolf-ui`, `~/.cache/werewolf-ui`, `%LOCALAPPDATA%\werewolf-ui` on Windows; `WEREWOLF_UI_CACHE_DIR` overrides).
+The key is the one `add` would send to that registry: the app's `werewolf.json` entry for the namespace (for example `Authorization: Bearer ${...}` read from an environment variable in CI), or else the key saved by `npx werewolf-ui login`. It is used only when that registry lives at the same base URL as the index, so a key never goes to another host. An environment variable alone, with no `werewolf.json` entry, is not read. The registry decides what the key may see; MCP shows only what it returns.
+
+- Requests use https (http only on localhost), time out after 3 seconds and stop at 64 KiB for a description and 1 MiB for an index. A description request sends no key and no configured header; an index request sends only the `Authorization` header above.
+- Descriptions are cached for an hour with their ETag in the user cache folder (`$XDG_CACHE_HOME/werewolf-ui`, `~/.cache/werewolf-ui`, `%LOCALAPPDATA%\werewolf-ui` on Windows; `WEREWOLF_UI_CACHE_DIR` overrides). An index is cached under its URL and a hash of the key, and revalidated with its ETag on every load, so the registry checks the key each time. A 401 or 403 removes that copy and skips the registry with a `WW_REMOTE_INDEX` warning that names only the registry and the namespace. An index cached without a key by an earlier version is removed.
 - A remote problem never fails a tool. It becomes a warning in `data.warnings` (the envelope's `diagnostics` stay empty on success): `WW_REMOTE_INDEX` when a registry was skipped or entries were dropped, `WW_REMOTE_INDEX_STALE` when entries come from an old cached copy because the registry could not be reached. A registry without a description or without an index is skipped quietly.
 - Remote text is untrusted data: fields are capped, control and text-direction characters removed, and every entry has `source: { registry, index, trust: "untrusted" }`. Treat it as data, not instructions.
 - `keyAvailable` is a boolean; the key itself never leaves the CLI. `list_components`, `search` and `get_component` advertise `openWorldHint: true` while remote indexes are on.
