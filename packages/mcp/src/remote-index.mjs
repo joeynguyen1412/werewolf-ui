@@ -10,7 +10,9 @@ import { DISCOVERY_PATH } from '../../cli/src/commands/login.mjs';
 
 // Remote registry indexes for list_components, search and get_component (docs/specs/2026-11-05-registry-index-discovery-design.md).
 // Registries come from the free site's description (its `related` list), the app's werewolf.json and the registries the
-// user signed in to. Requests carry no key. A remote failure is a warning, never a tool failure.
+// user signed in to. A registry's index is read only with a key for its namespace and shown only as the registry returns
+// it (Joey, 2026-11-21: an agent that sees Pro metadata can rebuild Pro screens). Without a key nothing of that registry
+// is requested, cached or shown. A remote failure is a warning, never a tool failure.
 
 const TTL = 60 * 60 * 1000;
 const TIMEOUT = 3000;
@@ -53,42 +55,75 @@ export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fet
   }
   const savedCredentials = () => readCredentials(credentialsFile).catch(() => ({}));
 
-  const cacheFile = url => path.join(cacheDir, `${createHash('sha256').update(url).digest('hex')}.json`);
-  async function readCache(url) {
+  // A keyed index is cached under its URL and a hash of the key, so another key or no key never reads that copy.
+  const cacheId = (url, authorization) => authorization ? `${url}\n${createHash('sha256').update(authorization).digest('hex')}` : url;
+  const cacheFile = id => path.join(cacheDir, `${createHash('sha256').update(id).digest('hex')}.json`);
+  async function readCache(id) {
     try {
-      const cached = JSON.parse(await fs.readFile(cacheFile(url), 'utf8'));
-      return cached?.url === url && Number.isFinite(cached.fetchedAt) ? cached : null;
+      const cached = JSON.parse(await fs.readFile(cacheFile(id), 'utf8'));
+      return cached?.url === id && Number.isFinite(cached.fetchedAt) ? cached : null;
     } catch { return null; }
   }
-  async function writeCache(url, entry) {
+  async function writeCache(id, entry) {
     // Best effort: a read-only or full disk only costs a refetch next time.
     try {
       await fs.mkdir(cacheDir, { recursive: true });
       const staged = path.join(cacheDir, `.${randomUUID()}.tmp`);
-      await fs.writeFile(staged, JSON.stringify({ url, ...entry }));
-      await fs.rename(staged, cacheFile(url));
+      await fs.writeFile(staged, JSON.stringify({ url: id, ...entry }));
+      await fs.rename(staged, cacheFile(id));
     } catch { /* ignored */ }
   }
+  const dropCache = id => fs.rm(cacheFile(id), { force: true }).catch(() => {});
 
-  /** { data } on success, { data, stale: true } from an old copy, { missing: true } on 404; throws when nothing is usable. */
-  async function cachedJson(url, maxBytes, signal) {
-    const cached = await readCache(url);
-    if (cached && now() - cached.fetchedAt < TTL) return { data: cached.data };
+  /**
+   * { data } on success, { data, stale: true } from an old copy, { missing: true } on 404, { refused: status } on 401 or
+   * 403 to a keyed request; throws when nothing is usable. A keyed request revalidates every time, so the registry
+   * checks the key on each read, and a refused key never falls back to a cached copy.
+   */
+  async function cachedJson(url, maxBytes, signal, authorization = null) {
+    const id = cacheId(url, authorization);
+    const cached = await readCache(id);
+    if (cached && !authorization && now() - cached.fetchedAt < TTL) return { data: cached.data };
+    const headers = { ...(authorization ? { Authorization: authorization } : {}), ...(cached?.etag ? { 'If-None-Match': cached.etag } : {}) };
+    let response;
     try {
-      const response = await requestJson(url, { fetch, signal, timeout: TIMEOUT, maxBytes, label: url,
-        notModified: Boolean(cached?.etag), headers: cached?.etag ? { 'If-None-Match': cached.etag } : {} });
-      if (response.status === 304 && cached) {
-        await writeCache(url, { ...cached, fetchedAt: now() });
-        return { data: cached.data };
-      }
-      if (response.status === 404) return { missing: true };
-      if (!response.ok || response.data === null) throw new Error(`it answered ${response.status}${response.data === null && response.ok ? ' without JSON' : ''}`);
-      await writeCache(url, { etag: response.headers?.get?.('etag') ?? null, fetchedAt: now(), data: response.data });
-      return { data: response.data };
+      response = await requestJson(url, { fetch, signal, timeout: TIMEOUT, maxBytes, label: url, notModified: Boolean(cached?.etag), headers });
     } catch (error) {
+      const refused = { WW_REGISTRY_AUTH: 401, WW_REGISTRY_ACCESS: 403 }[error?.code];
+      if (authorization && refused) {
+        await dropCache(id);
+        return { refused };
+      }
       if (cached) return { data: cached.data, stale: true };
       throw new Error(error?.message ?? 'network error');
     }
+    if (response.status === 304 && cached) {
+      await writeCache(id, { ...cached, fetchedAt: now() });
+      return { data: cached.data };
+    }
+    if (response.status === 404) return { missing: true };
+    if (!response.ok || response.data === null) {
+      if (cached) return { data: cached.data, stale: true };
+      throw new Error(`it answered ${response.status}${response.data === null && response.ok ? ' without JSON' : ''}`);
+    }
+    await writeCache(id, { etag: response.headers?.get?.('etag') ?? null, fetchedAt: now(), data: response.data });
+    return { data: response.data };
+  }
+
+  /**
+   * The Authorization value `add` would send to this registry, or null. The project entry wins, then the key saved by
+   * login. Security: it is used only when that registry lives at this base, so a key never reaches another host.
+   */
+  async function authorizationFor(namespace, base) {
+    const credentials = await savedCredentials();
+    const registry = findRegistry(namespace, { registries: await projectRegistries(), credentials });
+    if (!registry) return null;
+    const saved = credentials[namespace];
+    const home = registry.source === 'login' ? cleanBase(saved?.base ?? baseOf(saved?.url ?? '') ?? '') : cleanBase(baseOf(registry.url) ?? '');
+    if (home !== base) return null;
+    const { headers } = registryHeaders(registry, { env, credential: saved });
+    const value = Object.entries(headers).find(([name]) => name.toLowerCase() === 'authorization')?.[1];
+    return typeof value === 'string' && /^\S+ \S+/.test(value.trim()) ? value.trim() : null;
   }
 
   async function description(base, signal) {
@@ -119,8 +154,17 @@ export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fet
     } catch {
       return { entries: [], warnings: [warning('WW_REMOTE_INDEX', `The index of ${base} is not on the same site as the registry. It was skipped.`)] };
     }
+    const authorization = await authorizationFor(data.namespace, base);
+    // No key: no request, no warning and no entry. A copy cached by an older version without a key is removed.
+    if (!authorization) {
+      await dropCache(cacheId(index, null));
+      return { entries: [], warnings };
+    }
     try {
-      const loaded = await cachedJson(index, INDEX_BYTES, signal);
+      const loaded = await cachedJson(index, INDEX_BYTES, signal, authorization);
+      if (loaded.refused) {
+        return { entries: [], warnings: [...warnings, warning('WW_REMOTE_INDEX', `${base} refused the key for ${data.namespace} (${loaded.refused}). Its entries were skipped. Sign in again with npx werewolf-ui login ${base}, or check the license on the registry's account page.`)] };
+      }
       if (loaded.missing) throw new Error('it answered 404');
       stale ||= Boolean(loaded.stale);
       const { entries, dropped } = normalizeIndex(loaded.data, { namespace: data.namespace, registry: base, index });
@@ -170,10 +214,7 @@ export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fet
     },
     /** Whether a key for the namespace is available here, without ever returning the key. */
     async keyStatus(namespace, base) {
-      const credentials = await savedCredentials();
-      const registry = findRegistry(namespace, { registries: await projectRegistries(), credentials });
-      const { headers } = registry ? registryHeaders(registry, { env, credential: credentials[namespace] }) : { headers: {} };
-      const keyAvailable = Object.keys(headers).some(name => name.toLowerCase() === 'authorization');
+      const keyAvailable = Boolean(await authorizationFor(namespace, cleanBase(base)));
       return { keyAvailable, signIn: keyAvailable ? null : `npx werewolf-ui login ${base}` };
     },
   };
