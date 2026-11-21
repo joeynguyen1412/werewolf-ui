@@ -74,12 +74,23 @@ function checkProgress({ spec }) {
 function checkStep({ spec }) {
   const step = spec.behavior?.step;
   if (!step) return;
-  const numbers = ['prop', 'default', 'min', 'max', 'step'];
-  for (const key of numbers) {
+  const valueKeys = ['prop', 'default'];
+  for (const key of valueKeys) {
+    if (step[key] === undefined) continue;
+    const prop = spec.props?.[step[key]];
+    const ok = prop?.type === 'number' || (step.nullable === true && prop?.type === 'object');
+    if (!ok) {
+      fail(spec, 'step', `behavior.step.${key} names ${step[key]}, which is not a number prop.`, `behavior.step.${key}`);
+    }
+  }
+  for (const key of ['min', 'max', 'step']) {
     if (step[key] === undefined) continue;
     if (spec.props?.[step[key]]?.type !== 'number') {
       fail(spec, 'step', `behavior.step.${key} names ${step[key]}, which is not a number prop.`, `behavior.step.${key}`);
     }
+  }
+  if (step.clampOnBlur !== undefined && spec.props?.[step.clampOnBlur]?.type !== 'boolean') {
+    fail(spec, 'step', `behavior.step.clampOnBlur names ${step.clampOnBlur}, which is not a boolean prop.`, 'behavior.step.clampOnBlur');
   }
   if (!spec.props?.[step.event]) fail(spec, 'step', `behavior.step.event names ${step.event}, which is not a prop.`, 'behavior.step.event');
   const parts = structureParts(spec);

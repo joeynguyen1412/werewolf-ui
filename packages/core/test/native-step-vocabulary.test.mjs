@@ -67,9 +67,9 @@ const rule = (spec) => {
 test('the spec schema has a step behavior and a plus glyph', () => {
   const step = schema.properties.behavior.properties.step;
   assert.deepEqual(step.required, ['prop', 'event', 'decrement', 'increment', 'display']);
-  assert.deepEqual(Object.keys(step.properties).sort(), ['decrement', 'default', 'display', 'event', 'increment', 'max', 'min', 'prop', 'step']);
+  assert.deepEqual(Object.keys(step.properties).sort(), ['clampOnBlur', 'decrement', 'default', 'display', 'event', 'increment', 'max', 'min', 'nullable', 'prop', 'step']);
   assert.equal(step.additionalProperties, false);
-  assert.deepEqual(schema.$defs.structureNode.properties.glyph, { enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'arrow-up', 'arrow-down', 'alert-triangle', 'circle-dashed'] });
+  assert.deepEqual(schema.$defs.structureNode.properties.glyph, { enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'alert-triangle', 'circle-dashed'] });
 });
 
 test('behavior keys stay the closed vocabulary in the spec schema, and step is emitted', () => {
@@ -101,4 +101,26 @@ test('the icon runtime has a plus glyph on both platforms', () => {
   assert.match(swift, /public var plus: Image/);
   assert.ok(swift.includes('Image(systemName: "plus")'));
   assert.match(kotlin, /val plus: ImageVector/);
+  assert.match(swift, /public var chevronUp: Image/);
+  assert.ok(swift.includes('Image(systemName: "chevron.up")'));
+  assert.match(kotlin, /val chevronUp: ImageVector/);
+});
+
+test('step accepts nullable object value/default with field display and boolean clampOnBlur', () => {
+  const fieldStep = probe((spec) => {
+    spec.props.value = { type: 'object', tsType: 'number | null', description: 'Nullable number.' };
+    spec.props.defaultValue = { type: 'object', tsType: 'number | null', default: null, description: 'Nullable default.' };
+    spec.props.clampOnBlur = { type: 'boolean', default: true, description: 'Clamp on blur.' };
+    delete spec.props.min.default;
+    spec.structure.root.children[1] = { part: 'display', kind: 'field' };
+    spec.behavior.step.nullable = true;
+    spec.behavior.step.clampOnBlur = 'clampOnBlur';
+    return spec;
+  });
+  assert.equal(rule(fieldStep), null);
+  assert.equal(rule(probe((spec) => {
+    spec.props.clampOnBlur = { type: 'string', description: 'Not boolean.' };
+    spec.behavior.step.clampOnBlur = 'clampOnBlur';
+    return spec;
+  })), 'step');
 });
