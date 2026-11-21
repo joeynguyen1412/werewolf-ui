@@ -94,7 +94,10 @@ export function emitSwift(ir, { version } = {}) {
   if (selectOf(ir)) return emitSelect(ir, version);
   if (discloseOf(ir)) return emitDisclose(ir, version);
   const items = itemsOf(ir);
-  if (items) return items.kind === 'static' ? emitStaticItems(ir, version) : emitItems(ir, version);
+  if (items) {
+    if (items.kind === 'checklist') return emitChecklist(ir, version);
+    return items.kind === 'static' ? emitStaticItems(ir, version) : emitItems(ir, version);
+  }
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   if (stackOf(ir)) return emitStack(ir, version);
   if (clusterOf(ir)) return emitCluster(ir, version);
@@ -3166,4 +3169,340 @@ function emitItemsItemView(writer, model) {
   });
   void type;
   writer.blank();
+}
+
+function checklistToken(ir, part, property, state = 'default') {
+  const row = ir.combinations.find((entry) => entry.state === state);
+  const binding = row?.bindings.findLast((entry) => entry.part === part && entry.property === property);
+  if (!binding) throw new Error(`${ir.name}: missing ${state} binding ${part}.${property}`);
+  return tokenReference(binding.token, 'swift');
+}
+
+function emitChecklist(ir, version) {
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  const rootFontFamily = checklistToken(ir, 'root', 'font-family');
+  const rootGap = checklistToken(ir, 'root', 'gap');
+  const headerGap = checklistToken(ir, 'header', 'gap');
+  const titleFontSize = checklistToken(ir, 'title', 'font-size');
+  const titleFontWeight = checklistToken(ir, 'title', 'font-weight');
+  const titleColor = checklistToken(ir, 'title', 'color');
+  const descriptionFontSize = checklistToken(ir, 'description', 'font-size');
+  const descriptionColor = checklistToken(ir, 'description', 'color');
+  const itemGap = checklistToken(ir, 'item', 'gap');
+  const itemPaddingBlock = checklistToken(ir, 'item', 'padding-block');
+  const itemBorderWidth = checklistToken(ir, 'item', 'border-top-width');
+  const itemBorderColor = checklistToken(ir, 'item', 'border-color');
+  const iconColor = checklistToken(ir, 'icon', 'color');
+  const iconCompletedColor = checklistToken(ir, 'icon', 'color', 'completed');
+  const labelFontSize = checklistToken(ir, 'label', 'font-size');
+  const labelFontWeight = checklistToken(ir, 'label', 'font-weight');
+  const labelColor = checklistToken(ir, 'label', 'color');
+  const labelCompletedColor = checklistToken(ir, 'label', 'color', 'completed');
+  const labelDuration = checklistToken(ir, 'label', 'transition-duration');
+  const labelEasing = checklistToken(ir, 'label', 'transition-timing-function');
+  const itemDescFontSize = checklistToken(ir, 'itemDescription', 'font-size');
+  const itemDescColor = checklistToken(ir, 'itemDescription', 'color');
+
+  writer.block('private struct WerewolfChecklistInherited {', () => {
+    writer.line('let readOnly: Bool');
+  });
+  writer.blank();
+  writer.block('private struct WerewolfChecklistInheritedKey: EnvironmentKey {', () => {
+    writer.line('static let defaultValue = WerewolfChecklistInherited(readOnly: false)');
+  });
+  writer.blank();
+  writer.block('extension EnvironmentValues {', () => {
+    writer.block('fileprivate var werewolfChecklistInherited: WerewolfChecklistInherited {', () => {
+      writer.line('get { self[WerewolfChecklistInheritedKey.self] }');
+      writer.line('set { self[WerewolfChecklistInheritedKey.self] = newValue }');
+    });
+  });
+  writer.blank();
+
+  writer.block('public struct WerewolfChecklist<TitleContent: View, ItemsContent: View>: View {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('private let title: TitleContent');
+    writer.line('private let description: String');
+    writer.line('private let showProgress: Bool');
+    writer.line('private let progressLabel: String');
+    writer.line('private let completedCount: Int');
+    writer.line('private let totalCount: Int');
+    writer.line('private let readOnly: Bool');
+    writer.line('private let items: ItemsContent');
+    writer.blank();
+    writer.block('private var rootFontFamily: String {', () => {
+      writer.line('// werewolf:property=root.font-family');
+      writer.line(`return ${rootFontFamily}`);
+    });
+    writer.blank();
+    writer.block('private var rootGap: CGFloat {', () => {
+      writer.line('// werewolf:property=root.gap');
+      writer.line(`return ${rootGap}`);
+    });
+    writer.blank();
+    writer.block('private var headerGap: CGFloat {', () => {
+      writer.line('// werewolf:property=header.gap');
+      writer.line(`return ${headerGap}`);
+    });
+    writer.blank();
+    writer.block('private var titleFontSize: CGFloat {', () => {
+      writer.line('// werewolf:property=title.font-size');
+      writer.line(`return ${titleFontSize}`);
+    });
+    writer.blank();
+    writer.block('private var titleFontWeight: Double {', () => {
+      writer.line('// werewolf:property=title.font-weight');
+      writer.line(`return ${titleFontWeight}`);
+    });
+    writer.blank();
+    writer.block('private var titleColor: Color {', () => {
+      writer.line('// werewolf:property=title.color');
+      writer.line(`return ${titleColor}`);
+    });
+    writer.blank();
+    writer.block('private var descriptionFontSize: CGFloat {', () => {
+      writer.line('// werewolf:property=description.font-size');
+      writer.line(`return ${descriptionFontSize}`);
+    });
+    writer.blank();
+    writer.block('private var descriptionColor: Color {', () => {
+      writer.line('// werewolf:property=description.color');
+      writer.line(`return ${descriptionColor}`);
+    });
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('@ViewBuilder title: () -> TitleContent,');
+      writer.line('description: String = "",');
+      writer.line('showProgress: Bool = true,');
+      writer.line('progressLabel: String = "",');
+      writer.line('completedCount: Int = 0,');
+      writer.line('totalCount: Int = 0,');
+      writer.line('readOnly: Bool = false,');
+      writer.line('@ViewBuilder items: () -> ItemsContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.title = title()');
+      writer.line('self.description = description');
+      writer.line('self.showProgress = showProgress');
+      writer.line('self.progressLabel = progressLabel');
+      writer.line('self.completedCount = completedCount');
+      writer.line('self.totalCount = totalCount');
+      writer.line('self.readOnly = readOnly');
+      writer.line('self.items = items()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('VStack(alignment: .leading, spacing: rootGap) {', () => {
+        writer.block('VStack(alignment: .leading, spacing: headerGap) {', () => {
+          writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+            writer.line('title');
+            writer.indent(() => {
+              writer.line('.werewolfFont(.sans, size: titleFontSize, weight: WerewolfFonts.weight(forToken: titleFontWeight))');
+              writer.line('.foregroundStyle(titleColor)');
+              writer.line('.accessibilityAddTraits(.isHeader)');
+            });
+            writer.block('if !description.isEmpty {', () => {
+              writer.line('Text(description)');
+              writer.indent(() => {
+                writer.line('.werewolfFont(.sans, size: descriptionFontSize, weight: .regular)');
+                writer.line('.foregroundStyle(descriptionColor)');
+              });
+            });
+          });
+          writer.block('if showProgress && totalCount > 0 {', () => {
+            writer.line('WerewolfProgress(value: Double(completedCount), label: progressLabel.isEmpty ? nil : AnyView(Text(progressLabel)), max: Double(totalCount), size: .sm)');
+          });
+        });
+        writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+          writer.line('items');
+        });
+      });
+      writer.line('.environment(\\.werewolfChecklistInherited, WerewolfChecklistInherited(readOnly: readOnly))');
+      writer.line('.accessibilityElement(children: .contain)');
+    });
+  });
+  writer.blank();
+
+  writer.block('public struct WerewolfChecklistItem<LabelContent: View>: View {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line('@Environment(\\.werewolfChecklistInherited) private var inherited');
+    writer.line('private let motion = WerewolfMotion()');
+    writer.line('private let first: Bool');
+    writer.line('private let checked: Bool');
+    writer.line('private let onCheckedChange: ((Bool) -> Void)?');
+    writer.line('private let disabled: Bool');
+    writer.line('private let itemDescription: String');
+    writer.line('private let statusLabel: String');
+    writer.line('private let action: AnyView?');
+    writer.line('private let label: LabelContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('first: Bool = false,');
+      writer.line('checked: Bool = false,');
+      writer.line('onCheckedChange: ((Bool) -> Void)? = nil,');
+      writer.line('disabled: Bool = false,');
+      writer.line('itemDescription: String = "",');
+      writer.line('statusLabel: String = "",');
+      writer.line('action: AnyView? = nil,');
+      writer.line('@ViewBuilder label: () -> LabelContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.first = first');
+      writer.line('self.checked = checked');
+      writer.line('self.onCheckedChange = onCheckedChange');
+      writer.line('self.disabled = disabled');
+      writer.line('self.itemDescription = itemDescription');
+      writer.line('self.statusLabel = statusLabel');
+      writer.line('self.action = action');
+      writer.line('self.label = label()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('private var statusWord: String {', () => {
+      writer.line('if !statusLabel.isEmpty { return statusLabel }');
+      writer.line('return checked ? "Done" : "Not done"');
+    });
+    writer.blank();
+    writer.block('private var itemGap: CGFloat {', () => {
+      writer.line('// werewolf:property=item.gap');
+      writer.line(`return ${itemGap}`);
+    });
+    writer.blank();
+    writer.block('private var itemPaddingBlock: CGFloat {', () => {
+      writer.line('// werewolf:property=item.padding-block');
+      writer.line(`return ${itemPaddingBlock}`);
+    });
+    writer.blank();
+    writer.block('private var itemBorderTopWidth: CGFloat {', () => {
+      writer.line('// werewolf:property=item.border-top-width');
+      writer.line(`return ${itemBorderWidth}`);
+    });
+    writer.blank();
+    writer.block('private var itemBorderColor: Color {', () => {
+      writer.line('// werewolf:property=item.border-color');
+      writer.line(`return ${itemBorderColor}`);
+    });
+    writer.blank();
+    writer.block('private var iconColor: Color {', () => {
+      writer.line('// werewolf:property=icon.color');
+      writer.line('// werewolf:state=completed');
+      writer.block('if checked {', () => {
+        writer.line(`return ${iconCompletedColor}`);
+      });
+      writer.line('// werewolf:state=default');
+      writer.line(`return ${iconColor}`);
+    });
+    writer.blank();
+    writer.block('private var labelFontSize: CGFloat {', () => {
+      writer.line('// werewolf:property=label.font-size');
+      writer.line(`return ${labelFontSize}`);
+    });
+    writer.blank();
+    writer.block('private var labelFontWeight: Double {', () => {
+      writer.line('// werewolf:property=label.font-weight');
+      writer.line(`return ${labelFontWeight}`);
+    });
+    writer.blank();
+    writer.block('private var labelColor: Color {', () => {
+      writer.line('// werewolf:property=label.color');
+      writer.line('// werewolf:state=completed');
+      writer.block('if checked {', () => {
+        writer.line(`return ${labelCompletedColor}`);
+      });
+      writer.line('// werewolf:state=default');
+      writer.line(`return ${labelColor}`);
+    });
+    writer.blank();
+    writer.block('private var labelTransitionDuration: TimeInterval {', () => {
+      writer.line('// werewolf:property=label.transition-duration');
+      writer.line(`return ${labelDuration}`);
+    });
+    writer.blank();
+    writer.block('private var labelTransitionTimingFunction: WerewolfEasing {', () => {
+      writer.line('// werewolf:property=label.transition-timing-function');
+      writer.line(`return ${labelEasing}`);
+    });
+    writer.blank();
+    writer.block('private var itemDescriptionFontSize: CGFloat {', () => {
+      writer.line('// werewolf:property=itemDescription.font-size');
+      writer.line(`return ${itemDescFontSize}`);
+    });
+    writer.blank();
+    writer.block('private var itemDescriptionColor: Color {', () => {
+      writer.line('// werewolf:property=itemDescription.color');
+      writer.line(`return ${itemDescColor}`);
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+        writer.block('if !first {', () => {
+          writer.line('Rectangle().fill(itemBorderColor).frame(height: itemBorderTopWidth)');
+        });
+        writer.block('HStack(alignment: .center, spacing: itemGap) {', () => {
+          writer.block('if inherited.readOnly {', () => {
+            writer.line('mainContent');
+            writer.indent(() => {
+              writer.line('.accessibilityElement(children: .combine)');
+              writer.line('.accessibilityValue(Text(statusWord))');
+            });
+          }, '} else {');
+          writer.indent(() => {
+            writer.line('mainContent');
+          });
+          writer.line('}');
+          writer.line('Spacer(minLength: 0)');
+          writer.block('if let action, !checked {', () => {
+            writer.line('action');
+          });
+        });
+        writer.line('.padding(.vertical, itemPaddingBlock)');
+      });
+    });
+    writer.blank();
+    writer.block('private var mainContent: some View {', () => {
+      writer.block('HStack(alignment: .top, spacing: itemGap) {', () => {
+        writer.block('if inherited.readOnly {', () => {
+          writer.block('Group {', () => {
+            writer.block('if checked {', () => {
+              writer.line('werewolfIcons.check.foregroundStyle(iconColor)');
+            }, '} else {');
+            writer.indent(() => {
+              writer.line('werewolfIcons.circleDashed.foregroundStyle(iconColor)');
+            });
+            writer.line('}');
+          });
+          writer.line('.accessibilityHidden(true)');
+        }, '} else {');
+        writer.indent(() => {
+          writer.line('WerewolfCheckbox(checked: checked, onCheckedChange: { onCheckedChange?($0) })');
+          writer.indent(() => {
+            writer.line('.disabled(disabled)');
+          });
+        });
+        writer.line('}');
+        writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+          writer.line('label');
+          writer.indent(() => {
+            writer.line('.werewolfFont(.sans, size: labelFontSize, weight: WerewolfFonts.weight(forToken: labelFontWeight))');
+            writer.line('.foregroundStyle(labelColor)');
+            writer.line('.animation(motion.animation(labelTransitionTimingFunction, duration: labelTransitionDuration), value: checked)');
+          });
+          writer.block('if !itemDescription.isEmpty {', () => {
+            writer.line('Text(itemDescription)');
+            writer.indent(() => {
+              writer.line('.werewolfFont(.sans, size: itemDescriptionFontSize, weight: .regular)');
+              writer.line('.foregroundStyle(itemDescriptionColor)');
+            });
+          });
+        });
+      });
+    });
+  });
+  writer.blank();
+  return { path: 'WerewolfChecklist.swift', content: writer.toString() };
 }

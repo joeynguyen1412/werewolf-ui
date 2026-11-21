@@ -52,37 +52,42 @@
       "type": "object",
       "tsType": "{ id: string; label: string; description?: string; action?: React.ReactNode; disabled?: boolean }[]",
       "description": "The tasks in order. action shows after the text while the task is open.",
-      "required": true
+      "required": true,
+      "platforms": ["web"]
     },
     "value": {
       "type": "object",
       "tsType": "string[]",
-      "description": "Ids of the finished tasks, for a controlled checklist."
+      "description": "Ids of the finished tasks, for a controlled checklist.",
+      "platforms": ["web"]
     },
     "defaultValue": {
       "type": "object",
       "tsType": "string[]",
-      "description": "Ids of the tasks finished at first render, for an uncontrolled checklist."
+      "description": "Ids of the tasks finished at first render, for an uncontrolled checklist.",
+      "platforms": ["web"]
     },
     "onValueChange": {
       "type": "function",
       "tsType": "(value: string[]) => void",
-      "description": "Called with the finished ids, in item order, when a checkbox changes."
+      "description": "Called with the finished ids, in item order, when a checkbox changes.",
+      "platforms": ["web"]
     },
     "readOnly": {
       "type": "boolean",
       "default": false,
-      "description": "The app decides when a task is done (a profile photo exists, a teammate joined). Tasks show a status icon instead of a checkbox."
+      "description": "On Checklist. The app decides when a task is done (a profile photo exists, a teammate joined). Tasks show a status icon instead of a checkbox."
     },
     "showProgress": {
       "type": "boolean",
       "default": true,
-      "description": "Shows the progress text and bar in the header."
+      "description": "On Checklist. Shows the progress text and bar in the header."
     },
     "progressText": {
       "type": "function",
       "tsType": "(done: number, total: number) => string",
-      "description": "The text above the bar, which also names it. Default EN `{done} of {total} done`, VI `Đã xong {done}/{total}`."
+      "description": "The text above the bar, which also names it. Default EN `{done} of {total} done`, VI `Đã xong {done}/{total}`.",
+      "platforms": ["web"]
     },
     "headingLevel": {
       "type": "enum",
@@ -92,12 +97,101 @@
         "4"
       ],
       "default": "3",
-      "description": "The heading level of the title: one below the heading the checklist sits under."
+      "description": "The heading level of the title: one below the heading the checklist sits under.",
+      "platforms": ["web"]
     },
     "labels": {
       "type": "object",
       "tsType": "{ done?: string; notDone?: string }",
-      "description": "Words read after each read-only task. Defaults: done, not done. Vietnamese: đã xong, chưa xong."
+      "description": "Words read after each read-only task. Defaults: done, not done. Vietnamese: đã xong, chưa xong.",
+      "platforms": ["web"]
+    },
+    "progressLabel": {
+      "type": "string",
+      "default": "",
+      "platforms": ["ios", "android"],
+      "description": "On Checklist. Native only: formatted progress text shown above the progress bar, such as 2 of 5 done."
+    },
+    "completedCount": {
+      "type": "number",
+      "default": 0,
+      "platforms": ["ios", "android"],
+      "description": "On Checklist. Native only: number of completed tasks for the progress bar."
+    },
+    "totalCount": {
+      "type": "number",
+      "default": 0,
+      "platforms": ["ios", "android"],
+      "description": "On Checklist. Native only: total number of tasks for the progress bar."
+    },
+    "label": {
+      "type": "node",
+      "required": true,
+      "platforms": ["ios", "android"],
+      "description": "On ChecklistItem. Native only: the task name."
+    },
+    "itemDescription": {
+      "type": "string",
+      "default": "",
+      "platforms": ["ios", "android"],
+      "description": "On ChecklistItem. Native only: optional second line under the task name."
+    },
+    "checked": {
+      "type": "boolean",
+      "default": false,
+      "platforms": ["ios", "android"],
+      "description": "On ChecklistItem. Native only: whether the task is completed."
+    },
+    "onCheckedChange": {
+      "type": "function",
+      "params": [
+        {
+          "name": "checked",
+          "type": "boolean"
+        }
+      ],
+      "platforms": ["ios", "android"],
+      "description": "On ChecklistItem. Native only: called when the user toggles the task checkbox."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "platforms": ["ios", "android"],
+      "description": "On ChecklistItem. Native only: disables the task checkbox."
+    },
+    "first": {
+      "type": "boolean",
+      "default": false,
+      "platforms": ["ios", "android"],
+      "description": "On ChecklistItem. Native only: marks the first task, which omits the top divider."
+    },
+    "statusLabel": {
+      "type": "string",
+      "default": "",
+      "platforms": ["ios", "android"],
+      "description": "On ChecklistItem. Native only: overrides the default status word (Done or Not done) read by screen readers in read-only mode."
+    },
+    "action": {
+      "type": "node",
+      "platforms": ["ios", "android"],
+      "description": "On ChecklistItem. Native only: optional control shown after the text while the task is open."
+    }
+  },
+  "slots": {
+    "title": {
+      "required": true,
+      "description": "On Checklist. The heading that names the checklist."
+    },
+    "items": {
+      "required": true,
+      "description": "On Checklist. Native only: the ChecklistItem tasks in order."
+    },
+    "label": {
+      "required": true,
+      "description": "On ChecklistItem. Native only: the task name."
+    },
+    "action": {
+      "description": "On ChecklistItem. Native only: optional control shown after the text while the task is open."
     }
   },
   "states": [
@@ -157,6 +251,143 @@
       }
     }
   },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "header",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "children": [
+            {
+              "kind": "box",
+              "axis": "vertical",
+              "align": "start",
+              "children": [
+                {
+                  "part": "title",
+                  "kind": "text",
+                  "slot": "title"
+                },
+                {
+                  "part": "description",
+                  "kind": "text",
+                  "slot": "description",
+                  "when": "description"
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "axis": "vertical",
+              "align": "stretch",
+              "when": "showProgress",
+              "children": [
+                {
+                  "kind": "text",
+                  "slot": "progressLabel",
+                  "when": "progressLabel"
+                },
+                {
+                  "kind": "meter",
+                  "form": "bar",
+                  "indicator": "indicator"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "part": "list",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "items"
+            }
+          ]
+        }
+      ]
+    },
+    "item": {
+      "part": "item",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "kind": "divider",
+          "when": "first=false"
+        },
+        {
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "part": "control",
+              "kind": "box",
+              "axis": "overlay",
+              "children": [
+                {
+                  "part": "icon",
+                  "kind": "icon",
+                  "glyph": "circle-dashed",
+                  "when": "readOnly"
+                },
+                {
+                  "part": "icon",
+                  "kind": "icon",
+                  "glyph": "check",
+                  "when": "checked"
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "axis": "vertical",
+              "align": "start",
+              "children": [
+                {
+                  "part": "label",
+                  "kind": "text",
+                  "slot": "label"
+                },
+                {
+                  "part": "itemDescription",
+                  "kind": "text",
+                  "slot": "itemDescription",
+                  "when": "itemDescription"
+                }
+              ]
+            },
+            {
+              "kind": "spacer"
+            },
+            {
+              "part": "action",
+              "kind": "slot",
+              "slot": "action",
+              "when": "action"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "progress": {
+      "value": "completedCount",
+      "max": "totalCount"
+    }
+  },
   "guidelines": {
     "do": [
       "Keep it to 3 to 7 tasks, each a short verb phrase.",
@@ -183,5 +414,43 @@
       "title": "Without progress",
       "code": "<Checklist showProgress={false} title=\"Before launch\" items={launchTasks} defaultValue={launchDone} />"
     }
-  ]
+  ],
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "items",
+        "value",
+        "defaultValue",
+        "onValueChange",
+        "progressText",
+        "headingLevel",
+        "labels"
+      ],
+      "keyboard": [
+        "Tab",
+        "Space"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Getting started",
+        "swift": "WerewolfChecklist(title: { Text(\"Set up your workspace\") }, description: \"Finish these to get the most out of your dashboard.\", progressLabel: \"1 of 3 done\", completedCount: 1, totalCount: 3) {\n  WerewolfChecklistItem(first: true, checked: true, onCheckedChange: { _ in }, itemDescription: \"Helps your team recognize you.\") { Text(\"Add a profile photo\") }\n  WerewolfChecklistItem(checked: false, onCheckedChange: { _ in }) { Text(\"Invite your team\") }\n  WerewolfChecklistItem(checked: false, onCheckedChange: { _ in }) { Text(\"Connect a data source\") }\n}",
+        "kotlin": "WerewolfChecklist(title = { BasicText(\"Set up your workspace\") }, description = \"Finish these to get the most out of your dashboard.\", progressLabel = \"1 of 3 done\", completedCount = 1, totalCount = 3) {\n  WerewolfChecklistItem(first = true, checked = true, onCheckedChange = { }, itemDescription = \"Helps your team recognize you.\", label = { BasicText(\"Add a profile photo\") })\n  WerewolfChecklistItem(checked = false, onCheckedChange = { }, label = { BasicText(\"Invite your team\") })\n  WerewolfChecklistItem(checked = false, onCheckedChange = { }, label = { BasicText(\"Connect a data source\") })\n}"
+      },
+      {
+        "title": "Read only, with actions",
+        "swift": "WerewolfChecklist(title: { Text(\"Set up your workspace\") }, progressLabel: \"1 of 2 done\", completedCount: 1, totalCount: 2, readOnly: true) {\n  WerewolfChecklistItem(first: true, checked: true) { Text(\"Add a profile photo\") }\n  WerewolfChecklistItem(checked: false, action: AnyView(WerewolfButton(size: .sm, variant: .secondary, action: {}) { Text(\"Invite\") })) { Text(\"Invite your team\") }\n}",
+        "kotlin": "WerewolfChecklist(title = { BasicText(\"Set up your workspace\") }, progressLabel = \"1 of 2 done\", completedCount = 1, totalCount = 2, readOnly = true) {\n  WerewolfChecklistItem(first = true, checked = true, label = { BasicText(\"Add a profile photo\") })\n  WerewolfChecklistItem(checked = false, action = { WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary, onClick = {}) { BasicText(\"Invite\") } }, label = { BasicText(\"Invite your team\") })\n}"
+      },
+      {
+        "title": "Without progress",
+        "swift": "WerewolfChecklist(title: { Text(\"Before launch\") }, showProgress: false) {\n  WerewolfChecklistItem(first: true, checked: true, onCheckedChange: { _ in }) { Text(\"Verify billing\") }\n  WerewolfChecklistItem(checked: false, onCheckedChange: { _ in }) { Text(\"Publish status page\") }\n}",
+        "kotlin": "WerewolfChecklist(title = { BasicText(\"Before launch\") }, showProgress = false) {\n  WerewolfChecklistItem(first = true, checked = true, onCheckedChange = { }, label = { BasicText(\"Verify billing\") })\n  WerewolfChecklistItem(checked = false, onCheckedChange = { }, label = { BasicText(\"Publish status page\") })\n}"
+      }
+    ]
+  }
 }

@@ -363,6 +363,25 @@ describe("platform support section", () => {
     expect(rowOf("count")).toContain("|No|Yes|Yes|")
   })
 
+  test("a native Checklist marks items, value, progressText, headingLevel and labels as deferred, keeps title, description, readOnly and showProgress, and adds item props", () => {
+    const html = markup("checklist")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const key of ["items", "value", "defaultValue", "onValueChange", "progressText", "headingLevel", "labels"]) {
+      expect(rowOf(key)).toContain("|Yes|No|No|")
+    }
+    for (const key of ["title", "description", "readOnly", "showProgress"]) {
+      expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    }
+    for (const key of ["progressLabel", "completedCount", "totalCount", "checked", "onCheckedChange", "first"]) {
+      expect(rowOf(key)).toContain("|No|Yes|Yes|")
+    }
+  })
+
   test("a native Toast lists position, duration, open and F8 as deferred and keeps the surface props", () => {
     const html = markup("toast")
     const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))

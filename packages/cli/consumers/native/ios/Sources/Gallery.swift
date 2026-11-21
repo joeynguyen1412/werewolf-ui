@@ -63,6 +63,7 @@ private struct GalleryPage: View {
             TimelineGallery()
             StepperGallery()
             AccordionGallery()
+            ChecklistGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1080,6 +1081,59 @@ private struct AccordionGallery: View {
                 }
                 WerewolfAccordionItem(value: "invoices", title: "Invoices") {
                     Text("Emailed on the first of each month.")
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=checklist
+private struct ChecklistGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var photoDone = true
+    @State private var teamDone = false
+
+    var body: some View {
+        let done = (photoDone ? 1 : 0) + (teamDone ? 1 : 0)
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Checklist")
+            WerewolfChecklist(
+                title: { Text("Set up your workspace") },
+                description: "Finish these to get the most out of your dashboard.",
+                progressLabel: "\(done) of 2 done",
+                completedCount: done,
+                totalCount: 2
+            ) {
+                WerewolfChecklistItem(
+                    first: true,
+                    checked: photoDone,
+                    onCheckedChange: { photoDone = $0 },
+                    itemDescription: "Helps your team recognize you."
+                ) {
+                    Text("Add a profile photo")
+                }
+                WerewolfChecklistItem(
+                    checked: teamDone,
+                    onCheckedChange: { teamDone = $0 }
+                ) {
+                    Text("Invite your team")
+                }
+            }
+            WerewolfChecklist(
+                title: { Text("Read only") },
+                progressLabel: "1 of 2 done",
+                completedCount: 1,
+                totalCount: 2,
+                readOnly: true
+            ) {
+                WerewolfChecklistItem(first: true, checked: true) {
+                    Text("Connect billing")
+                }
+                WerewolfChecklistItem(
+                    checked: false,
+                    action: AnyView(WerewolfButton(size: .sm, variant: .secondary, action: {}) { Text("Upload") })
+                ) {
+                    Text("Upload logo")
                 }
             }
         }

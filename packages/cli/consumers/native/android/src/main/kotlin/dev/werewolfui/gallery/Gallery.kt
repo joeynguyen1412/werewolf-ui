@@ -47,6 +47,8 @@ import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfCard
 import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCheckbox
+import dev.werewolfui.WerewolfChecklist
+import dev.werewolfui.WerewolfChecklistItem
 import dev.werewolfui.WerewolfCounter
 import dev.werewolfui.WerewolfCounterSize
 import dev.werewolfui.WerewolfDialog
@@ -181,6 +183,7 @@ private fun GalleryPage(title: String) {
         StepperGallery()
         AccordionGallery()
         GroupAvatarGallery()
+        ChecklistGallery()
     }
 }
 
@@ -1099,6 +1102,61 @@ private fun AccordionGallery() {
             }
             WerewolfAccordionItem(value = "invoices", title = "Invoices") {
                 WerewolfText("Emailed on the first of each month.")
+            }
+        }
+    }
+}
+
+// werewolf:gallery=checklist
+@Composable
+private fun ChecklistGallery() {
+    val theme = LocalWerewolf.current
+    var photoDone by remember { mutableStateOf(true) }
+    var teamDone by remember { mutableStateOf(false) }
+    val done = (if (photoDone) 1 else 0) + (if (teamDone) 1 else 0)
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Checklist")
+        WerewolfChecklist(
+            title = { BasicText("Set up your workspace") },
+            description = "Finish these to get the most out of your dashboard.",
+            progressLabel = "$done of 2 done",
+            completedCount = done,
+            totalCount = 2,
+        ) {
+            WerewolfChecklistItem(
+                first = true,
+                checked = photoDone,
+                onCheckedChange = { photoDone = it },
+                itemDescription = "Helps your team recognize you.",
+            ) {
+                BasicText("Add a profile photo")
+            }
+            WerewolfChecklistItem(
+                checked = teamDone,
+                onCheckedChange = { teamDone = it },
+            ) {
+                BasicText("Invite your team")
+            }
+        }
+        WerewolfChecklist(
+            title = { BasicText("Read only") },
+            progressLabel = "1 of 2 done",
+            completedCount = 1,
+            totalCount = 2,
+            readOnly = true,
+        ) {
+            WerewolfChecklistItem(first = true, checked = true) {
+                BasicText("Connect billing")
+            }
+            WerewolfChecklistItem(
+                checked = false,
+                action = {
+                    WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary, onClick = {}) {
+                        BasicText("Upload")
+                    }
+                },
+            ) {
+                BasicText("Upload logo")
             }
         }
     }
