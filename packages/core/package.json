@@ -10,7 +10,8 @@
   },
   "scripts": {
     "build:data": "node scripts/build-data.mjs",
-    "test": "node --test"
+    "test": "node --test",
+    "chart:vectors": "node scripts/chart-vectors.mjs"
   },
   "dependencies": {
     "@werewolf-ui/tokens": "^0.0.0",

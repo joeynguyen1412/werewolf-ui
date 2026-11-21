@@ -1,7 +1,16 @@
 import { createElement, Fragment } from "react"
 import type { PointerEvent } from "react"
 import {
+  AXIS_RIGHT,
+  axesVisible,
+  barBand as barBandWidth,
+  barBreadth,
+  categoryGutter,
+  labelCapacity,
+  plotFrame,
+  shownLabels,
   smoothPath,
+  valueGutter,
   chartTicks,
   niceDomain,
   tickIntervals,
@@ -92,18 +101,17 @@ function categoryPositions(chart: ChartCartesianProps, start: number, end: numbe
 function layoutCartesian(props: CartesianPlotProps): CartesianLayout {
   const { chart, width, height, hidden } = props
   const compact = chart.type === "sparkline" || (chart.type === "bar" && chart.compact === true)
-  const axes = !compact && chart.axes !== false && width >= 160 && height >= 100
+  const axes = axesVisible(width, height, compact, chart.axes !== false)
   const horizontal = chart.type === "bar" && chart.orientation === "horizontal"
-  const top = axes ? 14 : 5
-  const bottom = Math.max(top + 1, height - (axes ? 30 : 5))
+  const { top, bottom } = plotFrame(width, height, axes, 0)
   const series = chart.series.flatMap((item, index) => (hidden.has(item.id) ? [] : [{ ...item, index }]))
   const stacks = rowStacks(chart, series)
   const values = stacks.flatMap((row) => row.flatMap((segment) => (segment ? [segment.end] : [])))
   const percentage = chart.type === "bar" && chart.layout === "percentage"
-  const categoryGutter = Math.min(88, width * 0.3)
+  const categoryBand = categoryGutter(width)
   // Horizontal value labels sit side by side and need more room than stacked vertical ones.
   const intervals = horizontal
-    ? tickIntervals(width - (axes ? 20 : 5) - (axes ? categoryGutter : 5), 80)
+    ? tickIntervals(width - (axes ? AXIS_RIGHT : 5) - (axes ? categoryBand : 5), 80)
     : tickIntervals(bottom - top, 48)
   const derived = valueDomain(values, chart.type === "bar" || chart.type === "area")
   const domain = chart.domain ?? (percentage ? [0, 100] as ChartDomain : axes ? niceDomain(derived, intervals) : derived)
@@ -112,9 +120,7 @@ function layoutCartesian(props: CartesianPlotProps): CartesianLayout {
   const tickLabels = ticks.map((tick) =>
     percentage ? formatChartPercentage(props, tick) : tickFormat(tick, series[0]?.id ?? "")
   )
-  const valueGutter = Math.max(32, ...tickLabels.map((label) => label.length * 7 + 12))
-  const left = axes ? (horizontal ? categoryGutter : Math.min(valueGutter, width * 0.3)) : 5
-  const right = Math.max(left + 1, width - (axes ? 20 : 5))
+  const { left, right } = plotFrame(width, height, axes, horizontal ? categoryBand : valueGutter(tickLabels, width))
   return {
     left,
     right,
@@ -147,13 +153,10 @@ function categoryLabel(props: CartesianPlotProps, row: number): string {
 function CartesianAxes({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
   const { left, right, top, bottom, domain, horizontal, axes, grid, ticks, tickLabels } = layout
   // A category label needs one text line when rows stack, and a short word when columns sit side by side.
-  const maximumLabels = Math.max(
-    2,
-    Math.floor((horizontal ? bottom - top : right - left) / (horizontal ? 20 : 80))
-  )
+  const maximumLabels = labelCapacity(horizontal ? bottom - top : right - left, horizontal)
   const count = props.chart.data.length
-  const step = Math.max(1, Math.ceil((count - 1) / Math.max(1, maximumLabels - 1)))
-  const shown = (index: number) => index === count - 1 || (index % step === 0 && index <= count - 1 - step)
+  const kept = new Set(shownLabels(count, maximumLabels))
+  const shown = (index: number) => kept.has(index)
   const bar = props.chart.type === "bar"
   const baseline = valuePosition(Math.min(Math.max(0, domain[0]), domain[1]), layout)
   return createElement(
@@ -324,18 +327,11 @@ function LineSeries({
     )
   )
 }
-// Bars stay slim: a group fills part of its category and never exceeds a readable maximum per bar.
-const BAR_SHARE = 0.62
-const BAR_MAX = 28
-const STACK_MAX = 44
-const BAR_GAP = 2
 // Bars run this far past zero and the half-plane clip cuts them flat, so only the value end shows the theme radius.
 const BASE_EXTENSION = 8
 function barBand(props: CartesianPlotProps, layout: CartesianLayout): number {
   const grouped = props.chart.type === "bar" && (props.chart.layout ?? "grouped") === "grouped"
-  const count = Math.max(1, layout.series.length)
-  const limit = grouped ? count * BAR_MAX + (count - 1) * BAR_GAP : STACK_MAX
-  return Math.min(barStep(props, layout) * BAR_SHARE, limit)
+  return barBandWidth(barStep(props, layout), layout.series.length, grouped)
 }
 function zeroPosition(layout: CartesianLayout): number {
   return valuePosition(Math.min(Math.max(0, layout.domain[0]), layout.domain[1]), layout)
@@ -383,8 +379,7 @@ function BarSeries({
   const series = layout.series[index]
   const grouped = props.chart.type === "bar" && (props.chart.layout ?? "grouped") === "grouped"
   const band = barBand(props, layout)
-  const breadth = band / (grouped ? layout.series.length : 1)
-  const gutter = grouped && layout.series.length > 1 ? Math.min(BAR_GAP, breadth * 0.25) : 0
+  const { breadth, gutter } = barBreadth(band, layout.series.length, grouped)
   const zero = zeroPosition(layout)
   return createElement(
     "g",

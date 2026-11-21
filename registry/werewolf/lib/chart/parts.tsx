@@ -1,4 +1,4 @@
-import { donutSector, normalizedShares } from "./geometry"
+import { ACTIVE_GROWTH, compositionSegments, donutAngles, donutLayout, donutSector, normalizedShares } from "./geometry"
 import {
   MARK_STYLE,
   TOTAL_STYLE,
@@ -62,26 +62,13 @@ function PartLabels({ props, parts }: { props: PartsPlotProps; parts: Part[] }) 
   )
 }
 
-// The inspected part grows by this much on each side, inside the margin the plot keeps for it.
-const ACTIVE_GROWTH = 4
 const BAR_TOP = ACTIVE_GROWTH
 const BAR_HEIGHT = 12
-// Parts are separated by a gap instead of an outline.
-const PART_GAP = 2
 
 function CompositionPlot(props: PartsPlotProps) {
   const parts = itemParts(props.chart)
-  const inset = 2
-  const width = Math.max(1, props.width - inset * 2)
-  const visible = parts.filter(part => part.share > 0).length
-  const room = Math.max(1, width - PART_GAP * Math.max(0, visible - 1))
-  let x = inset
-  const segments = parts.flatMap((part, row) => {
-    if (part.share <= 0) return []
-    const segment = { part, row, x, width: (part.share / 100) * room }
-    x += segment.width + PART_GAP
-    return [segment]
-  })
+  const placed = compositionSegments(parts.map(part => part.share), props.width)
+  const segments = placed.map(({ row, x, width }) => ({ part: parts[row], row, x, width }))
   // Each part is its own rounded piece; the inspected part stands taller than its neighbors.
   const segment = ({ part, row, x, width }: (typeof segments)[number], active: boolean) => (
     <rect
@@ -122,25 +109,17 @@ function donutTotal(props: PartsPlotProps, total: number, inner: number): string
 
 function DonutPlot(props: PartsPlotProps) {
   const parts = itemParts(props.chart)
-  const diameter = Math.max(32, Math.min(220, props.height, props.width * 0.52))
-  const radius = diameter / 2 - ACTIVE_GROWTH
-  const inner = radius * 0.68
-  // Sectors are separated by a fixed gap along the outer edge instead of an outline.
-  const pad = parts.filter(part => part.share > 0).length > 1 ? PART_GAP / radius : 0
-  let angle = 0
+  const { diameter, radius, inner } = donutLayout(props.width, props.height)
   const total = parts.reduce((sum, part) => sum + part.value, 0)
-  const sectors = parts.flatMap((part, row) => {
-    const start = angle
-    angle += (part.share / 100) * Math.PI * 2
-    return part.share > 0 ? [{ part, row, start, end: angle, active: isActive(props, row, 0) }] : []
-  })
-  const sector = ({ part, row, start, end, active }: (typeof sectors)[number]) => (
+  const sectors = donutAngles(parts.map(part => part.share), radius).map(({ row, start, end, drawStart, drawEnd }) =>
+    ({ part: parts[row], row, start, end, drawStart, drawEnd, active: isActive(props, row, 0) }))
+  const sector = ({ part, row, drawStart, drawEnd, active }: (typeof sectors)[number]) => (
     <path
       key={part.id}
       {...inspectMark(props, row, 0)}
       data-active={active || undefined}
       d={donutSector({ cx: diameter / 2, cy: diameter / 2, inner, outer: active ? radius + ACTIVE_GROWTH : radius,
-        start: end - start > pad * 2 ? start + pad / 2 : start, end: end - start > pad * 2 ? end - pad / 2 : end })}
+        start: drawStart, end: drawEnd })}
       fill={partFill(props, part)}
       stroke={isKeyboardActive(props, row, 0) ? FOCUS : "none"}
       strokeWidth={isKeyboardActive(props, row, 0) ? 2 : undefined}

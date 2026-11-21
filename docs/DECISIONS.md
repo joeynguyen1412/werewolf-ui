@@ -2895,3 +2895,9 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
   4. A type table in `mapping/naming.mjs` (`nativePropType`) for `data`, `series`, `labels`, `formatValue` and `formatX`, keyed by component so no other component's prop is matched.
   5. A deferred-forms completeness check (rule `plot-forms`, `mapping/plot.mjs`): the six forms the runtime draws (`line`, `area`, `bar`, `sparkline`, `composition`, `donut`) plus `native.deferred.type` must equal the `type` enum, and a drawn form cannot be deferred.
 - No token, binding role or glyph is added. Every existing golden is unchanged. Tested in `packages/core/test/native-plot-vocabulary.test.mjs`.
+
+## 2026-11-21: native Chart geometry vectors and web drift test (pending review)
+
+- Added `packages/core/scripts/chart-vectors.mjs` (`npm run chart:vectors -w @werewolf-ui/core`), which writes `packages/core/test/fixtures/chart-geometry.json` from `registry/werewolf/lib/chart/geometry.ts`: scales, domains, shares, stacks, line segments, monotone path control points, ticks, nice domains, tick intervals, donut sector paths, bar sizes, value gutter, plot frame, label thinning, donut layout and angles, composition segments, and the constants the native ports repeat. Tolerance is 1e-9.
+- Two tests fail when the web geometry drifts from the fixture: `apps/docs/test/chart-vectors.test.ts` and `packages/core/test/chart-vectors.test.mjs`. A change to `geometry.ts` therefore forces the fixture, and the native ports that read it, to be revisited.
+- To make bar sizes, tick thinning, sector angles and the plot frame testable, the arithmetic that lived inside `cartesian.ts` and `parts.tsx` moved into pure exported functions in `geometry.ts` (`barBand`, `barBreadth`, `valueGutter`, `plotFrame`, `labelCapacity`, `shownLabels`, `donutLayout`, `donutAngles`, `compositionSegments`) and their constants. The web Chart renders the same output (the existing 178 chart tests pass unchanged).
