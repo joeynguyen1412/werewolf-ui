@@ -56,7 +56,7 @@ const en = {
   },
   radius: {
     title: "Radius presets",
-    text: "Each preset sets four steps. A px value `N` gives `N` for elements, `N + 4` for containers and `N + 8` for pages, with the inner step capped at 6px.",
+    text: "Each preset sets four steps. A px value `N` gives `N` for elements, `N + 4` for containers and `N + 8` for pages, with the inner step capped at 6px. `round` and `pill` have the same radii: `round` eases its corners (`corner-smoothing` 0.6, the iOS continuous corner) and `pill` keeps them circular (`corner-smoothing` 0), and so does `sharp`.",
     head: ["Preset", "`radius-inner`", "`radius-element`", "`radius-container`", "`radius-page`"],
   },
   modes: {
@@ -107,7 +107,7 @@ const vi: typeof en = {
   },
   radius: {
     title: "Các mức bo góc",
-    text: "Mỗi mức đặt bốn bậc. Với giá trị px `N`, element bo `N`, container bo `N + 4` và page bo `N + 8`; bậc inner tối đa 6px.",
+    text: "Mỗi mức đặt bốn bậc. Với giá trị px `N`, element bo `N`, container bo `N + 4` và page bo `N + 8`; bậc inner tối đa 6px. `round` và `pill` có cùng bán kính: `round` làm mượt góc (`corner-smoothing` 0.6, góc liên tục của iOS), còn `pill` giữ góc tròn (`corner-smoothing` 0); `sharp` cũng giữ góc tròn.",
     head: ["Mức", "`radius-inner`", "`radius-element`", "`radius-container`", "`radius-page`"],
   },
   modes: {

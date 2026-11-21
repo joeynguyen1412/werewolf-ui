@@ -142,11 +142,11 @@ public enum WerewolfDark {
     public static let outlineWidthFocusRing: CGFloat = 2
     public static let outlineOffsetFocusRing: CGFloat = 2
     public static let radiusNone: CGFloat = 0
-    public static let radiusInner: CGFloat = 4
-    public static let radiusItem: CGFloat = 7
-    public static let radiusElement: CGFloat = 8
-    public static let radiusContainer: CGFloat = 12
-    public static let radiusPage: CGFloat = 16
+    public static let radiusInner: CGFloat = 6
+    public static let radiusItem: CGFloat = 11
+    public static let radiusElement: CGFloat = 12
+    public static let radiusContainer: CGFloat = 16
+    public static let radiusPage: CGFloat = 20
     public static let radiusFull: CGFloat = 9999
     public static let cornerSmoothing: Double = 0.6
     public static let sizeElementSm: CGFloat = 28

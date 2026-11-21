@@ -49,16 +49,23 @@ describe("web corner smoothing", () => {
     document.body.append(root)
     expect(shapeOf(rulesFor("default"), root)).toBe(SMOOTH)
     expect(shapeOf(rulesFor("default"), root.firstElementChild!)).toBe(SMOOTH)
+    expect(shapeOf(rulesFor("sharp"), root)).toBe("round")
     expect(shapeOf(rulesFor("pill"), root)).toBe("round")
     expect(shapeOf(rulesFor("pill"), root.firstElementChild!)).toBe("round")
   })
 
-  test("the pill preset is not smoothed anywhere, so its item and container corners keep their full radius", () => {
-    const rules = rulesFor("pill")
-    expect(rules).toEqual([])
-    for (const cls of ["rounded-item", "rounded-container", "rounded-page", "rounded-t-page", "rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)]"]) {
-      expect(shapeOf(rules, el(cls)), cls).toBe("round")
+  test("sharp and pill are not smoothed anywhere, so their corners keep their full radius", () => {
+    for (const preset of ["sharp", "pill"]) {
+      const rules = rulesFor(preset)
+      expect(rules, preset).toEqual([])
+      for (const cls of ["rounded-item", "rounded-container", "rounded-page", "rounded-t-page", "rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)]"]) {
+        expect(shapeOf(rules, el(cls)), `${preset} ${cls}`).toBe("round")
+      }
     }
+  })
+
+  test("round is smoothed like default: the same radii as pill with eased corners", () => {
+    for (const preset of ["default", "round"]) expect(shapeOf(rulesFor(preset), el("rounded-container")), preset).toBe(SMOOTH)
   })
 
   test("segmented Tabs stay capsules under pill, including the track, the indicator and the trigger", () => {

@@ -16,12 +16,19 @@ test('alias.json has corner-smoothing as a number token that references the deri
   assert.ok(token.$description && !/\u2014/.test(token.$description));
 });
 
-test('corner-smoothing is 0.6 in both modes for every radius preset', () => {
-  for (const radius of ['sharp', 'default', 'round', 'pill', '6px']) {
+test('corner-smoothing is 0.6 in both modes for every radius-base except sharp and pill, which are 0', () => {
+  for (const radius of ['sharp', 'default', 'round', 'pill', '6px', '24px']) {
     const { dark, light } = resolveTheme(seed(radius), alias);
-    assert.equal(dark['corner-smoothing'], 0.6, radius);
-    assert.equal(light['corner-smoothing'], 0.6, radius);
+    const expected = radius === 'pill' || radius === 'sharp' ? 0 : 0.6;
+    assert.equal(dark['corner-smoothing'], expected, radius);
+    assert.equal(light['corner-smoothing'], expected, radius);
   }
+});
+
+test('round and pill have the same radii and differ only in corner smoothing', () => {
+  const round = resolveTheme(seed('round'), alias).dark, pill = resolveTheme(seed('pill'), alias).dark;
+  for (const name of Object.keys(round).filter((n) => n.startsWith('radius-'))) assert.equal(round[name], pill[name], name);
+  assert.notEqual(round['corner-smoothing'], pill['corner-smoothing']);
 });
 
 test('the token is a CSS variable, a Swift Double and a Kotlin Float, and never a Tailwind radius utility', async () => {
@@ -53,9 +60,7 @@ test('a child that takes its parent radius takes its corner shape, so an Avatar 
   assert.match(smoothingBlock(await tailwind('default')), /\[class\*='rounded-\[inherit\]'\] \{\s+corner-shape: inherit;/);
 });
 
-test('the pill preset has no web smoothing: its capsules stay round and its corners keep their full radius', async () => {
-  assert.doesNotMatch(await tailwind('pill'), /corner-shape/);
-  assert.doesNotMatch(await tailwind('24px'), /corner-shape/);
-  assert.match(await tailwind('round'), /corner-shape: superellipse/);
-  assert.match(await tailwind('sharp'), /corner-shape: superellipse/);
+test('sharp and pill have no web smoothing: their corners keep their full circular radius', async () => {
+  for (const radius of ['sharp', 'pill']) assert.doesNotMatch(await tailwind(radius), /corner-shape/, radius);
+  for (const radius of ['default', 'round', '6px', '24px']) assert.match(await tailwind(radius), /corner-shape: superellipse/, radius);
 });

@@ -25,12 +25,13 @@ Checked by: judgment
 
 When one rounded shape sits inside another and the gap between their edges is 8px or less, the outer radius equals the inner radius plus the gap. Otherwise the corners pinch at the inside and look wobbly.
 
-With the `default` radius, Werewolf's radius steps are 4px apart (`radius-inner`, `radius-element`, `radius-container`, `radius-page`), so the steps are concentric exactly when the gap is 4px (`p-xs`):
+With the `default` radius, Werewolf's element, container and page steps are 4px apart (`radius-element`, `radius-container`, `radius-page`), so those steps are concentric exactly when the gap is 4px (`p-xs`):
 
-- `radius-inner` inside `radius-element` with a 4px gap (a token in an input). Segmented Tabs are the exception: the track keeps a 2px gap so the segment fits a 28px `sm` track, and the segment's corner is `radius-element` less that gap and the border, so it stays concentric at every preset.
+- `radius-container` inside `radius-page` with a 4px gap (a well in a dialog).
 - `radius-element` inside `radius-container` with a 4px gap (a menu item in a menu).
+- Segmented Tabs: the track keeps a 2px gap so the segment fits a 28px `sm` track, and the segment's corner is `radius-element` less that gap and the border, so it stays concentric at every preset.
 
-`radius-inner` never goes above 6px. So with the `round` or `pill` radius, or a px radius above 10px, `radius-inner` inside `radius-element` is not concentric. That is a known exception, and it's accepted. Where the corners must line up exactly, compute the inner radius: `max(outer - gap, 0)`.
+`radius-inner` never goes above 6px. So with the `default`, `round` or `pill` radius, or a px radius above 10px, `radius-inner` inside `radius-element` is not concentric. That is a known exception, and it's accepted. Where the corners must line up exactly, compute the inner radius: `max(outer - gap, 0)`.
 
 A menu, select or combobox list has `p-xs` plus a 1px border, so its rows sit 5px in from the outer edge. Use `rounded-item` (`radius-item`, the container radius minus 5px) on those rows, not `rounded-inner`.
 

@@ -553,7 +553,8 @@ describe("header controls in the browser", () => {
     await press(panel.querySelector('[aria-label="Round"]')!)
     await settle()
     expect(stored().radius).toBe("round")
-    expect(style()).toContain("--radius-element:12px")
+    expect(style()).toContain("--radius-element:24px")
+    expect(style()).toContain("--radius-page:28px")
     expect(stored().css).toBe(style())
     expect(panel.querySelector('[aria-label="Round"]')!.getAttribute("data-state")).toBe("on")
     // A click on the selected level keeps it selected (the pickRadius guard and the refused-seed revert both ensure it).

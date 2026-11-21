@@ -131,8 +131,9 @@ for (const fixture of ['../../../tokens/seed.json', '../../../tokens/fixtures/se
       }
       assert.match(swift, /public enum Werewolf(Dark|Light)/);
       assert.match(kotlin, /package dev\.werewolfui\.tokens/);
-      assert.match(swift, /radiusElement: CGFloat = 8\n/);
-      assert.match(kotlin, /radiusElement = 8\.dp\n/);
+      const element = fixture.endsWith('seed.json') ? 12 : 8;
+      assert.match(swift, new RegExp(`radiusElement: CGFloat = ${element}\\n`));
+      assert.match(kotlin, new RegExp(`radiusElement = ${element}\\.dp\\n`));
       assert.match(swift, /fontSizeMd: CGFloat = 16\n/);
       assert.match(kotlin, /fontSizeMd = 16\.sp\n/);
       for (const [name, leading] of [['lineHeightXs', 16], ['lineHeightSm', 20], ['lineHeightMd', 24], ['lineHeightLg', 28], ['lineHeightXl', 28], ['bodyLeading', 20], ['heading1Leading', 40], ['heading2Leading', 32], ['heading3Leading', 28]]) {

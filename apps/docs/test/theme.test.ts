@@ -85,7 +85,11 @@ describe("the live override", () => {
     expect(css).toContain("html:root{")
     expect(css).toContain("--radius-element:24px")
     expect(css).toContain("--radius-container:20px")
-    expect(css).toContain("--radius-inner:6px")
+    expect(css).toContain("--radius-page:28px")
+    // The pill preset has no corner smoothing, so a live switch to it zeroes the variable the smoothing rule reads.
+    expect(css).toContain("--corner-smoothing:0")
+    // radius-inner is 6px in the default preset too, so there is nothing to override.
+    expect(css).not.toContain("--radius-inner")
     expect(css).toMatch(/@media \(pointer: coarse\)\{html:root\{--size-element-md:36px;--size-element-lg:44px;--size-element-xl:48px;/)
     expect(css).not.toContain("--color-")
     expect(css).not.toContain('[data-theme="dark"]')
