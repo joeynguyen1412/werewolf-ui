@@ -497,6 +497,15 @@ describe("props table", () => {
       "Chưa tạo trên iOS và Android: glossy, destructive-glossy.",
     )
   })
+
+  test("otp-input has native platform bar, support section, and deferred props", () => {
+    const html = markup("otp-input")
+    expect(html).toContain('data-slot="platform-bar"')
+    expect(html).toContain('id="support"')
+    expect(row(html, "defaultValue")).toContain("Not generated for iOS and Android.")
+    expect(row(html, "required")).toContain("Not generated for iOS and Android.")
+    expect(row(html, "name")).toContain("Not generated for iOS and Android.")
+  })
 })
 
 describe("native screenshots", () => {

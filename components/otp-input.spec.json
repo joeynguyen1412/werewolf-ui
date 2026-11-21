@@ -73,10 +73,22 @@
     },
     "onValueChange": {
       "type": "function",
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
       "description": "Called with the filtered code on every change."
     },
     "onComplete": {
       "type": "function",
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
       "description": "Called once each time the code reaches full length while the user types, so verification can start."
     },
     "size": {
@@ -236,5 +248,109 @@
       "title": "Four digits, touch-first",
       "code": "<OtpInput length={4} size=\"xl\" />"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "overlay",
+      "align": "center",
+      "children": [
+        {
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "part": "group",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "children": [
+                {
+                  "part": "slot",
+                  "kind": "box",
+                  "axis": "overlay",
+                  "align": "center",
+                  "children": [
+                    {
+                      "kind": "text"
+                    },
+                    {
+                      "part": "caret",
+                      "kind": "shape",
+                      "shape": "rect"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "part": "separator",
+              "kind": "divider"
+            }
+          ]
+        },
+        {
+          "part": "input",
+          "kind": "field"
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "cells": {
+      "prop": "value",
+      "event": "onValueChange",
+      "complete": "onComplete",
+      "length": "length",
+      "variant": "variant",
+      "pattern": "pattern",
+      "group": "group",
+      "cell": "slot",
+      "caret": "caret",
+      "separator": "separator"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "defaultValue",
+        "required",
+        "name"
+      ],
+      "keyboard": [
+        "Left / Right",
+        "Paste"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Verification code",
+        "description": "A six-digit code, verified once complete.",
+        "swift": "WerewolfOtpInput(value: code, onValueChange: { code = $0 }, onComplete: { verifyCode($0) })",
+        "kotlin": "WerewolfOtpInput(value = code, onValueChange = { code = it }, onComplete = { verifyCode(it) })"
+      },
+      {
+        "title": "Eight characters in two groups",
+        "description": "Two joined groups of four with a dash between them, for a longer code such as a backup code.",
+        "swift": "WerewolfOtpInput(value: code, onValueChange: { code = $0 }, length: 8, pattern: .alphanumeric, variant: .split)",
+        "kotlin": "WerewolfOtpInput(value = code, onValueChange = { code = it }, length = 8, variant = WerewolfOtpInputVariant.Split, pattern = WerewolfOtpInputPattern.Alphanumeric)"
+      },
+      {
+        "title": "Rejected code",
+        "swift": "WerewolfOtpInput(value: code, onValueChange: { code = $0 }, invalid: true)",
+        "kotlin": "WerewolfOtpInput(value = code, onValueChange = { code = it }, invalid = true)"
+      },
+      {
+        "title": "Four digits, touch-first",
+        "swift": "WerewolfOtpInput(value: code, onValueChange: { code = $0 }, length: 4, size: .xl)",
+        "kotlin": "WerewolfOtpInput(value = code, onValueChange = { code = it }, length = 4, size = WerewolfOtpInputSize.Xl)"
+      }
+    ]
+  }
 }

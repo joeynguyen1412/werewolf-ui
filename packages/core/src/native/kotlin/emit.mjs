@@ -4,6 +4,7 @@ import { behaviorWarnings, clearOf, discloseOf, presentOf, pulseOf, runtimeOwned
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
+import { cellsOf } from '../mapping/cells.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
@@ -81,6 +82,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   if (stackOf(ir)) return emitStack(ir, version);
   if (clusterOf(ir)) return emitCluster(ir, version);
+  if (cellsOf(ir)) return emitCells(ir, version);
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
@@ -1211,6 +1213,215 @@ function clusterLines(model, use, warnings) {
   return composable(model, params, body);
 }
 
+function emitCells(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const model = buildModel(withoutPressStates(source), warnings);
+  for (const group of model.groups) typeImport(TYPES[group.property], use);
+  const lines = [...enumLines(model), '', ...cellsLines(model, use, warnings)];
+  return {
+    path: `android/${model.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function cellsLines(model, use, warnings) {
+  const { cells } = model;
+  const root = nodePart(model, model.ir.structure.root);
+  const group = cells.group;
+  const cell = cells.cell;
+  const caret = cells.caret;
+  const separator = cells.separator;
+  const field = cells.field;
+  const hasGroup = (part, property) => model.groups.some((entry) => entry.part === part && entry.property === property);
+  const propVar = (part, property) => `${camel(part)}${pascal(property)}`;
+  use('androidx.compose.foundation.background');
+  use('androidx.compose.foundation.border');
+  use('androidx.compose.foundation.interaction.MutableInteractionSource');
+  use('androidx.compose.foundation.interaction.collectIsFocusedAsState');
+  use('androidx.compose.foundation.layout.Arrangement');
+  use('androidx.compose.foundation.layout.Box');
+  use('androidx.compose.foundation.layout.Row');
+  use('androidx.compose.foundation.layout.height');
+  use('androidx.compose.foundation.layout.size');
+  use('androidx.compose.foundation.layout.width');
+  use('androidx.compose.foundation.shape.RoundedCornerShape');
+  use('androidx.compose.foundation.text.BasicText');
+  use('androidx.compose.foundation.text.BasicTextField');
+  use('androidx.compose.foundation.text.KeyboardOptions');
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.runtime.remember');
+  use('androidx.compose.ui.Alignment');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.autofill.ContentType');
+  use('androidx.compose.ui.graphics.Color');
+  use('androidx.compose.ui.graphics.SolidColor');
+  use('androidx.compose.ui.semantics.clearAndSetSemantics');
+  use('androidx.compose.ui.semantics.contentType');
+  use('androidx.compose.ui.semantics.semantics');
+  use('androidx.compose.ui.text.TextStyle');
+  use('androidx.compose.ui.text.input.KeyboardType');
+  use('androidx.compose.ui.unit.dp');
+  use('androidx.compose.ui.zIndex');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  use('dev.werewolfui.runtime.LocalWerewolfFonts');
+  use('dev.werewolfui.runtime.WerewolfFontRole');
+  use('dev.werewolfui.runtime.werewolfFocusRing');
+  use('dev.werewolfui.runtime.werewolfHitArea');
+  if (hasGroup(group, 'box-shadow')) use('dev.werewolfui.runtime.werewolfShadow');
+  const lengthDefault = Number(model.ir.props?.[cells.length]?.default ?? 6);
+  const params = [
+    `${cells.prop}: String,`,
+    `${cells.event}: (String) -> Unit,`,
+    ...(cells.complete ? [`${cells.complete}: ((String) -> Unit)? = null,`] : []),
+    'modifier: Modifier = Modifier,',
+    `${cells.length}: Int = ${lengthDefault},`,
+  ];
+  for (const [name, prop] of Object.entries(model.ir.props ?? {}).sort(([a], [b]) => a.localeCompare(b))) {
+    if (name === cells.prop || name === cells.event || name === cells.complete || name === cells.length) continue;
+    if (prop.type === 'enum') {
+      const type = enumTypeName(model, name);
+      params.push(`${name}: ${type} = ${type}.${kotlinEnumCase(String(prop.default ?? prop.values[0]))},`);
+    } else if (prop.type === 'boolean') {
+      const kotlinName = name === 'disabled' ? 'enabled' : name;
+      const defaultVal = name === 'disabled' ? !prop.default : Boolean(prop.default);
+      params.push(`${kotlinName}: Boolean = ${defaultVal},`);
+    }
+  }
+  const body = [
+    'val t = LocalWerewolf.current',
+    'val interactionSource = remember { MutableInteractionSource() }',
+    'val focusVisible by interactionSource.collectIsFocusedAsState()',
+  ];
+  for (const entry of model.groups) body.push(...propertyLines(model, entry, use));
+  body.push(...shapeLines(model, use));
+  const patternType = cells.pattern ? enumTypeName(model, cells.pattern) : null;
+  const variantType = cells.variant ? enumTypeName(model, cells.variant) : null;
+  const filterExpr = patternType
+    ? `if (${cells.pattern} == ${patternType}.Numeric) raw.filter { it.isDigit() } else raw.filter { it.isLetterOrDigit() }`
+    : `raw.filter { it.isDigit() }`;
+  body.push(`fun filterCode(raw: String): String = (${filterExpr}).take(${cells.length}.coerceAtLeast(0))`);
+  body.push(`val current = filterCode(${cells.prop})`);
+  body.push(`val count = ${cells.length}.coerceAtLeast(0)`);
+  body.push('val activeIndex = if (focusVisible && count > 0) current.length.coerceAtMost(count - 1) else -1');
+  body.push('val caretIndex = if (focusVisible && current.length < count) current.length else -1');
+  body.push('val splitAt = (count + 1) shr 1');
+  if (variantType) {
+    body.push(`val ranges = if (${cells.variant} == ${variantType}.Split && count > 1) listOf(0 until splitAt, splitAt until count) else listOf(0 until count)`);
+  } else {
+    body.push('val ranges = listOf(0 until count)');
+  }
+  const rootGap = hasGroup(root, 'gap') ? propVar(root, 'gap') : '0.dp';
+  const cellBorderWidth = hasGroup(cell, 'border-width') ? propVar(cell, 'border-width') : '0.dp';
+  const cellRadius = hasGroup(cell, 'border-radius') ? propVar(cell, 'border-radius') : '0.dp';
+  const cellBorder = hasGroup(cell, 'border-color') ? propVar(cell, 'border-color') : 't.colorBorderStrong';
+  const cellBg = hasGroup(cell, 'background-color') ? propVar(cell, 'background-color') : 't.colorBackgroundRaised';
+  const invalidCond = model.ir.props?.invalid ? ' || invalid' : '';
+  const cellFontFamily = hasGroup(cell, 'font-family') ? fontFamilyExpression(model, cell) : 'LocalWerewolfFonts.current.resolve(WerewolfFontRole.Sans)';
+  const fieldFontFamily = field && hasGroup(field, 'font-family') ? fontFamilyExpression(model, field) : cellFontFamily;
+  body.push('Box(modifier = modifier.werewolfHitArea(), contentAlignment = Alignment.Center) {');
+  body.push(`${indent(1)}Row(`);
+  body.push(`${indent(2)}horizontalArrangement = Arrangement.spacedBy(${rootGap}),`);
+  body.push(`${indent(2)}verticalAlignment = Alignment.CenterVertically,`);
+  body.push(`${indent(2)}modifier = Modifier.clearAndSetSemantics {},`);
+  body.push(`${indent(1)}) {`);
+  body.push(`${indent(2)}ranges.forEachIndexed { groupIndex, range ->`);
+  if (separator) {
+    const sepColor = hasGroup(separator, 'border-color') ? propVar(separator, 'border-color') : 't.colorBorderStrong';
+    const sepHeight = hasGroup(separator, 'border-top-width') ? propVar(separator, 'border-top-width') : 't.borderWidth';
+    body.push(`${indent(3)}if (groupIndex > 0) {`);
+    body.push(`${indent(4)}Box(modifier = Modifier.width(${rootGap}).height(${sepHeight}).background(${sepColor}))`);
+    body.push(`${indent(3)}}`);
+  }
+  const groupShadowMod = hasGroup(group, 'box-shadow')
+    ? `if (enabled) Modifier.werewolfShadow(${propVar(group, 'box-shadow')}) else Modifier`
+    : 'Modifier';
+  body.push(`${indent(3)}Row(`);
+  body.push(`${indent(4)}horizontalArrangement = Arrangement.spacedBy(-${cellBorderWidth}),`);
+  body.push(`${indent(4)}verticalAlignment = Alignment.CenterVertically,`);
+  body.push(`${indent(4)}modifier = ${groupShadowMod},`);
+  body.push(`${indent(3)}) {`);
+  body.push(`${indent(4)}for (index in range) {`);
+  body.push(`${indent(5)}val isFirst = index == range.first`);
+  body.push(`${indent(5)}val isLast = index == range.last`);
+  body.push(`${indent(5)}val isActive = focusVisible && index == activeIndex`);
+  body.push(`${indent(5)}val cellShape = RoundedCornerShape(topStart = if (isFirst) ${cellRadius} else 0.dp, bottomStart = if (isFirst) ${cellRadius} else 0.dp, topEnd = if (isLast) ${cellRadius} else 0.dp, bottomEnd = if (isLast) ${cellRadius} else 0.dp)`);
+  body.push(`${indent(5)}val borderPaint = if (isActive || !enabled${invalidCond}) ${cellBorder} else t.colorBorderStrong`);
+  body.push(`${indent(5)}Box(`);
+  body.push(`${indent(6)}modifier = Modifier`);
+  body.push(`${indent(7)}.zIndex(if (isActive) 1f else 0f)`);
+  if (hasGroup(cell, 'width') && hasGroup(cell, 'height')) {
+    body.push(`${indent(7)}.size(width = ${propVar(cell, 'width')}, height = ${propVar(cell, 'height')})`);
+  }
+  if (hasGroup(cell, 'ring-color')) {
+    body.push(`${indent(7)}.werewolfFocusRing(if (isActive) ${propVar(cell, 'ring-color')} else null, cellShape)`);
+  }
+  body.push(`${indent(7)}.background(if (enabled) ${cellBg} else Color.Transparent, cellShape)`);
+  body.push(`${indent(7)}.border(${cellBorderWidth}, borderPaint, cellShape),`);
+  body.push(`${indent(6)}contentAlignment = Alignment.Center,`);
+  body.push(`${indent(5)}) {`);
+  body.push(`${indent(6)}if (index < current.length) {`);
+  body.push(`${indent(7)}BasicText(`);
+  body.push(`${indent(8)}text = current[index].toString(),`);
+  body.push(`${indent(8)}style = TextStyle(`);
+  if (hasGroup(cell, 'color')) body.push(`${indent(9)}color = ${propVar(cell, 'color')},`);
+  if (hasGroup(cell, 'font-size')) body.push(`${indent(9)}fontSize = ${propVar(cell, 'font-size')},`);
+  body.push(`${indent(9)}fontFamily = ${cellFontFamily},`);
+  body.push(`${indent(9)}fontFeatureSettings = "tnum",`);
+  body.push(`${indent(8)}),`);
+  body.push(`${indent(7)})`);
+  body.push(`${indent(6)}} else if (index == caretIndex) {`);
+  const caretColor = hasGroup(caret, 'background-color') ? propVar(caret, 'background-color') : 't.colorAccent';
+  const caretRadius = hasGroup(caret, 'border-radius') ? propVar(caret, 'border-radius') : 't.radiusInner';
+  const caretHeight = hasGroup(cell, 'height') ? `${propVar(cell, 'height')} / (1 + 1)` : 't.sizeElementLg / (1 + 1)';
+  body.push(`${indent(7)}Box(modifier = Modifier.width(${cellBorderWidth} + ${cellBorderWidth}).height(${caretHeight}).background(${caretColor}, RoundedCornerShape(${caretRadius})))`);
+  body.push(`${indent(6)}}`);
+  body.push(`${indent(5)}}`);
+  body.push(`${indent(4)}}`);
+  body.push(`${indent(3)}}`);
+  body.push(`${indent(2)}}`);
+  body.push(`${indent(1)}}`);
+  const keyboardExpr = patternType
+    ? `if (${cells.pattern} == ${patternType}.Numeric) KeyboardType.Number else KeyboardType.Ascii`
+    : 'KeyboardType.Number';
+  body.push(`${indent(1)}BasicTextField(`);
+  body.push(`${indent(2)}value = current,`);
+  body.push(`${indent(2)}onValueChange = { raw ->`);
+  body.push(`${indent(3)}val next = filterCode(raw)`);
+  body.push(`${indent(3)}if (next != current) {`);
+  body.push(`${indent(4)}${cells.event}(next)`);
+  if (cells.complete) {
+    body.push(`${indent(4)}if (next.length == count && current.length < count) ${cells.complete}?.invoke(next)`);
+  }
+  body.push(`${indent(3)}}`);
+  body.push(`${indent(2)}},`);
+  body.push(`${indent(2)}modifier = Modifier`);
+  body.push(`${indent(3)}.matchParentSize()`);
+  body.push(`${indent(3)}.semantics { contentType = ContentType.SmsOtpCode },`);
+  body.push(`${indent(2)}enabled = enabled,`);
+  body.push(`${indent(2)}singleLine = true,`);
+  body.push(`${indent(2)}cursorBrush = SolidColor(Color.Transparent),`);
+  body.push(`${indent(2)}textStyle = TextStyle(`);
+  body.push(`${indent(3)}color = Color.Transparent,`);
+  if (field && hasGroup(field, 'font-size')) body.push(`${indent(3)}fontSize = ${propVar(field, 'font-size')},`);
+  body.push(`${indent(3)}fontFamily = ${fieldFontFamily},`);
+  body.push(`${indent(2)}),`);
+  body.push(`${indent(2)}keyboardOptions = KeyboardOptions(keyboardType = ${keyboardExpr}),`);
+  body.push(`${indent(2)}interactionSource = interactionSource,`);
+  body.push(`${indent(1)})`);
+  body.push('}');
+  void warnings;
+  return composable(model, params, body);
+}
+
 function stepPreludeLines(model, step) {
   return [
     `val atMin = ${step.prop} <= ${step.min}`,
@@ -1334,6 +1545,7 @@ function buildModel(ir, warnings) {
     step: stepOf(ir),
     stack: stackOf(ir),
     cluster: clusterOf(ir),
+    cells: cellsOf(ir),
     enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : ir.pickerBase ? publicType(ir.pickerBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     extraBooleans: prepared.added,
