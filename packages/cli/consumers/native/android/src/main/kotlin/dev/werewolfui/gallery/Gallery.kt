@@ -23,6 +23,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.WerewolfAccordion
 import dev.werewolfui.WerewolfAccordionItem
+import dev.werewolfui.WerewolfOtpInput
+import dev.werewolfui.WerewolfOtpInputPattern
+import dev.werewolfui.WerewolfOtpInputSize
+import dev.werewolfui.WerewolfOtpInputVariant
 import dev.werewolfui.WerewolfAlert
 import dev.werewolfui.WerewolfAlertVariant
 import dev.werewolfui.WerewolfAvatar
@@ -182,6 +186,7 @@ private fun GalleryPage(title: String) {
         TimelineGallery()
         StepperGallery()
         AccordionGallery()
+        OtpInputGallery()
         GroupAvatarGallery()
         ChecklistGallery()
     }
@@ -1159,5 +1164,33 @@ private fun ChecklistGallery() {
                 BasicText("Upload logo")
             }
         }
+    }
+}
+
+// werewolf:gallery=otp-input
+@Composable
+private fun OtpInputGallery() {
+    val theme = LocalWerewolf.current
+    var code by remember { mutableStateOf("12") }
+    var splitCode by remember { mutableStateOf("A1B2") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("OtpInput")
+        WerewolfOtpInput(
+            value = code,
+            onValueChange = { code = it },
+            onComplete = { },
+            variant = WerewolfOtpInputVariant.Joined,
+            size = WerewolfOtpInputSize.Lg,
+        )
+        WerewolfOtpInput(
+            value = splitCode,
+            onValueChange = { splitCode = it },
+            length = 8,
+            variant = WerewolfOtpInputVariant.Split,
+            pattern = WerewolfOtpInputPattern.Alphanumeric,
+            size = WerewolfOtpInputSize.Md,
+        )
+        WerewolfOtpInput(value = "123456", onValueChange = { }, invalid = true)
+        WerewolfOtpInput(value = "12", onValueChange = { }, length = 4, size = WerewolfOtpInputSize.Xl, enabled = false)
     }
 }

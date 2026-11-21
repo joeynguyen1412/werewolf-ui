@@ -64,6 +64,7 @@ private struct GalleryPage: View {
             StepperGallery()
             AccordionGallery()
             ChecklistGallery()
+            OtpInputGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1136,6 +1137,24 @@ private struct ChecklistGallery: View {
                     Text("Upload logo")
                 }
             }
+        }
+    }
+}
+
+// werewolf:gallery=otp-input
+private struct OtpInputGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var code = "12"
+    @State private var splitCode = "A1B2"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("OtpInput")
+            WerewolfOtpInput(value: code, onValueChange: { code = $0 }, onComplete: { _ in }, size: WerewolfOtpInputSize.lg, variant: WerewolfOtpInputVariant.joined)
+            WerewolfOtpInput(value: splitCode, onValueChange: { splitCode = $0 }, length: 8, pattern: WerewolfOtpInputPattern.alphanumeric, size: WerewolfOtpInputSize.md, variant: WerewolfOtpInputVariant.split)
+            WerewolfOtpInput(value: "123456", onValueChange: { _ in }, invalid: true)
+            WerewolfOtpInput(value: "12", onValueChange: { _ in }, length: 4, size: WerewolfOtpInputSize.xl)
+                .disabled(true)
         }
     }
 }

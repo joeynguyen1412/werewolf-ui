@@ -7,6 +7,7 @@ import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
+import { cellsOf } from '../mapping/cells.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
@@ -101,6 +102,7 @@ export function emitSwift(ir, { version } = {}) {
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   if (stackOf(ir)) return emitStack(ir, version);
   if (clusterOf(ir)) return emitCluster(ir, version);
+  if (cellsOf(ir)) return emitCells(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -871,7 +873,7 @@ function emitStack(source, version) {
   });
   writer.blank();
   const text = writer.toString();
-  if (text.includes('.applying(')) emitHelpers(writer, text);
+  if (text.includes('.applying(') || text.includes('.applyingShadows(')) emitHelpers(writer, text);
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
@@ -958,7 +960,206 @@ function emitCluster(source, version) {
   });
   writer.blank();
   const text = writer.toString();
-  if (text.includes('.applying(')) emitHelpers(writer, text);
+  if (text.includes('.applying(') || text.includes('.applyingShadows(')) emitHelpers(writer, text);
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function emitCells(source, version) {
+  const model = buildModel(withoutPressStates(source));
+  const { cells } = model;
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, model);
+  const lengthDefault = Number(source.props?.[cells.length]?.default ?? 6);
+  const members = [
+    { name: cells.prop, type: 'String', required: true },
+    { name: cells.event, type: '(String) -> Void', escaping: true, required: true },
+    ...(cells.complete ? [{ name: cells.complete, type: '((String) -> Void)?', default: 'nil' }] : []),
+    { name: cells.length, type: 'Int', default: String(lengthDefault) },
+  ];
+  for (const [name, prop] of model.props) {
+    if (name === cells.prop || name === cells.event || name === cells.complete || name === cells.length) continue;
+    if (prop.type === 'enum') {
+      members.push({ name, type: enumTypeName(model, name), default: `.${swiftEnumCase(String(prop.default ?? prop.values[0]))}` });
+    } else if (prop.type === 'boolean') {
+      members.push({ name, type: 'Bool', default: prop.default ? 'true' : 'false' });
+    }
+  }
+  writer.block(`public struct ${model.typeName}: View {`, () => {
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = members.map((member) => {
+        if (member.required) return `${member.name}: ${member.escaping ? `@escaping ${member.type}` : member.type}`;
+        return `${member.name}: ${member.type} = ${member.default}`;
+      });
+      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      const args = members.map((member) => `${member.name}: ${member.name}`).join(', ');
+      writer.line(`${model.typeName}Rendering(${args})`);
+    });
+  });
+  writer.blank();
+  const root = model.ir.structure.root.part ?? 'root';
+  const group = cells.group;
+  const cell = cells.cell;
+  const caret = cells.caret;
+  const separator = cells.separator;
+  const field = cells.field;
+  const hasGroup = (part, property) => model.groups.some((entry) => entry.part === part && entry.property === property);
+  const propVar = (part, property) => `${camel(part)}${pascal(property)}`;
+  const patternType = cells.pattern ? enumTypeName(model, cells.pattern) : null;
+  const variantType = cells.variant ? enumTypeName(model, cells.variant) : null;
+  writer.block(`private struct ${model.typeName}Rendering: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    writer.line('@FocusState private var isFocused: Bool');
+    writer.blank();
+    for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
+    writer.blank();
+    writer.block('private func filterCode(_ raw: String) -> String {', () => {
+      if (patternType) {
+        writer.block(`let filtered = ${cells.pattern} == .numeric`, () => {
+          writer.line('? raw.filter { $0.isASCII && $0.isNumber }');
+        }, '');
+        writer.line(': raw.filter { $0.isASCII && ($0.isLetter || $0.isNumber) }');
+      } else {
+        writer.line('let filtered = raw.filter { $0.isASCII && $0.isNumber }');
+      }
+      writer.line(`return String(filtered.prefix(max(0, ${cells.length})))`);
+    });
+    writer.blank();
+    writer.block('var body: some View {', () => {
+      writer.line(`let current = filterCode(${cells.prop})`);
+      writer.line('let characters = Array(current)');
+      writer.line(`let count = max(0, ${cells.length})`);
+      writer.line(`let activeIndex = isFocused && count > 0 ? min(characters.count, count - 1) : -1`);
+      writer.line(`let caretIndex = isFocused && characters.count < count ? characters.count : -1`);
+      writer.line('let splitAt = (count + 1) / 2');
+      if (variantType) {
+        writer.line(`let ranges: [Range<Int>] = ${cells.variant} == .split && count > 1 ? [0..<splitAt, splitAt..<count] : [0..<count]`);
+      } else {
+        writer.line('let ranges: [Range<Int>] = [0..<count]');
+      }
+      const rootGap = hasGroup(root, 'gap') ? `${propVar(root, 'gap')} ?? 0` : '0';
+      const cellBorderWidth = hasGroup(cell, 'border-width') ? `${propVar(cell, 'border-width')} ?? 0` : '0';
+      const cellRadius = hasGroup(cell, 'border-radius') ? `${propVar(cell, 'border-radius')} ?? 0` : '0';
+      writer.block('ZStack {', () => {
+        writer.block(`HStack(spacing: ${rootGap}) {`, () => {
+          writer.block('ForEach(Array(ranges.enumerated()), id: \\.offset) { groupIndex, range in', () => {
+            if (separator) {
+              const sepColor = hasGroup(separator, 'border-color') ? `${propVar(separator, 'border-color')} ?? .clear` : 't.colorBorderStrong';
+              const sepHeight = hasGroup(separator, 'border-top-width') ? `${propVar(separator, 'border-top-width')} ?? 0` : 't.borderWidth';
+              writer.block('if groupIndex > 0 {', () => {
+                writer.line(`Rectangle().fill(${sepColor}).frame(width: ${rootGap}, height: ${sepHeight})`);
+              });
+            }
+            writer.block(`HStack(spacing: -(${cellBorderWidth})) {`, () => {
+              writer.block('ForEach(range, id: \\.self) { index in', () => {
+                writer.line('let isFirst = index == range.lowerBound');
+                writer.line('let isLast = index == range.upperBound - 1');
+                writer.line('let isActive = isFocused && index == activeIndex');
+                writer.line(`let cellShape = UnevenRoundedRectangle(topLeadingRadius: isFirst ? (${cellRadius}) : 0, bottomLeadingRadius: isFirst ? (${cellRadius}) : 0, bottomTrailingRadius: isLast ? (${cellRadius}) : 0, topTrailingRadius: isLast ? (${cellRadius}) : 0)`);
+                const cellBorder = hasGroup(cell, 'border-color') ? `${propVar(cell, 'border-color')} ?? .clear` : 't.colorBorderStrong';
+                const invalidCond = model.props.some(([name]) => name === 'invalid') ? ' || invalid' : '';
+                writer.line(`let borderPaint = isActive || !isEnabled${invalidCond} ? (${cellBorder}) : t.colorBorderStrong`);
+                writer.block('ZStack {', () => {
+                  writer.block('if index < characters.count {', () => {
+                    writer.line('Text(String(characters[index]))');
+                    writer.indent(() => {
+                      writer.line('.monospacedDigit()');
+                      if (hasGroup(cell, 'font-size')) writer.line(`.applying(${propVar(cell, 'font-size')}) { $0.werewolfFont(.sans, size: $1, weight: .regular) }`);
+                      if (hasGroup(cell, 'color')) writer.line(`.applying(${propVar(cell, 'color')}) { $0.foregroundStyle($1) }`);
+                    });
+                  }, '} else if index == caretIndex {');
+                  writer.indent(() => {
+                    const caretColor = hasGroup(caret, 'background-color') ? `${propVar(caret, 'background-color')} ?? .clear` : 't.colorAccent';
+                    const caretRadius = hasGroup(caret, 'border-radius') ? `${propVar(caret, 'border-radius')} ?? 0` : 't.radiusInner';
+                    const caretHeight = hasGroup(cell, 'height') ? `(${propVar(cell, 'height')} ?? 0) / 2` : 't.sizeElementLg / 2';
+                    writer.line(`RoundedRectangle(cornerRadius: ${caretRadius}).fill(${caretColor}).frame(width: (${cellBorderWidth}) * 2, height: ${caretHeight})`);
+                  });
+                  writer.line('}');
+                });
+                writer.indent(() => {
+                  if (hasGroup(cell, 'width') && hasGroup(cell, 'height')) {
+                    writer.line(`.frame(width: ${propVar(cell, 'width')}, height: ${propVar(cell, 'height')})`);
+                  }
+                  const cellBg = hasGroup(cell, 'background-color') ? `${propVar(cell, 'background-color')} ?? .clear` : 't.colorBackgroundRaised';
+                  writer.line(`.background(isEnabled ? (${cellBg}) : .clear, in: cellShape)`);
+                  writer.line(`.overlay { cellShape.strokeBorder(borderPaint, style: StrokeStyle(lineWidth: ${cellBorderWidth}, dash: isEnabled ? [] : [(${cellBorderWidth}) * 4, (${cellBorderWidth}) * 4])) }`);
+                  if (hasGroup(cell, 'ring-color')) {
+                    writer.line(`.werewolfFocusRing(isActive ? ${propVar(cell, 'ring-color')} : nil, in: cellShape)`);
+                  }
+                  writer.line('.zIndex(isActive ? 1 : 0)');
+                });
+              });
+            });
+            writer.indent(() => {
+              if (hasGroup(group, 'border-radius')) {
+                writer.line(`.background(Color.clear, in: RoundedRectangle(cornerRadius: ${propVar(group, 'border-radius')} ?? 0))`);
+              }
+              if (hasGroup(group, 'box-shadow')) {
+                writer.line(`.applying(isEnabled ? ${propVar(group, 'box-shadow')} : nil) { $0.applyingShadows($1) }`);
+              }
+            });
+          });
+        });
+        writer.indent(() => {
+          writer.line('.accessibilityHidden(true)');
+        });
+        writer.line('TextField("", text: Binding(');
+        writer.indent(() => {
+          writer.line('get: { current },');
+          writer.block('set: { raw in', () => {
+            writer.line('let next = filterCode(raw)');
+            writer.block('if next != current {', () => {
+              writer.line(`${cells.event}(next)`);
+              if (cells.complete) {
+                writer.block(`if next.count == count && current.count < count {`, () => {
+                  writer.line(`${cells.complete}?(next)`);
+                });
+              }
+            });
+          });
+        });
+        writer.line('))');
+        writer.indent(() => {
+          writer.line('.focused($isFocused)');
+          writer.line('.textContentType(.oneTimeCode)');
+          if (patternType) {
+            writer.line(`.keyboardType(${cells.pattern} == .numeric ? .numberPad : .asciiCapable)`);
+          } else {
+            writer.line('.keyboardType(.numberPad)');
+          }
+          writer.line('.textInputAutocapitalization(.never)');
+          writer.line('.autocorrectionDisabled(true)');
+          writer.line('.disabled(!isEnabled)');
+          writer.line('.foregroundStyle(.clear)');
+          writer.line('.tint(.clear)');
+          if (field && hasGroup(field, 'font-size')) {
+            writer.line(`.applying(${propVar(field, 'font-size')}) { $0.werewolfFont(.sans, size: $1, weight: .regular) }`);
+          }
+          writer.line('.frame(maxWidth: .infinity, maxHeight: .infinity)');
+        });
+      });
+      writer.indent(() => {
+        writer.line('.werewolfHitArea()');
+      });
+    });
+    emitGroups(writer, model);
+    emitShapes(writer, model);
+  });
+  writer.blank();
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.applyingShadows(')) emitHelpers(writer, text);
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
@@ -1234,6 +1435,7 @@ function buildModel(ir) {
     step: stepOf(ir),
     stack: stackOf(ir),
     cluster: clusterOf(ir),
+    cells: cellsOf(ir),
     enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : ir.pickerBase ? publicType(ir.pickerBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     icons: hasKind(ir.structure.root, 'icon'),
