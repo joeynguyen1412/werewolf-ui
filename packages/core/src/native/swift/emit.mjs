@@ -6,6 +6,7 @@ import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference 
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
 import { stackOf } from '../mapping/stack.mjs';
+import { clusterOf } from '../mapping/cluster.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
@@ -96,6 +97,7 @@ export function emitSwift(ir, { version } = {}) {
   if (items) return items.kind === 'static' ? emitStaticItems(ir, version) : emitItems(ir, version);
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
   if (stackOf(ir)) return emitStack(ir, version);
+  if (clusterOf(ir)) return emitCluster(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -880,6 +882,82 @@ function emitStackStatic(writer, stack, rendering) {
   });
 }
 
+function emitCluster(source, version) {
+  const model = buildModel(source);
+  const { cluster } = model;
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, model);
+  const slot = pascal(cluster.slot);
+  const members = model.props
+    .filter(([name, prop]) => prop.type === 'enum' || (prop.type === 'string' && name !== cluster.label))
+    .map(([name, prop]) => (prop.type === 'enum'
+      ? { name, type: enumTypeName(model, name), default: `.${swiftEnumCase(String(prop.default ?? prop.values[0]))}` }
+      : { name, type: 'String', default: JSON.stringify(String(prop.default ?? '')) }));
+  const labelRequired = source.props?.[cluster.label]?.required === true;
+  const front = [
+    { name: cluster.count, type: 'Int', required: true },
+    { name: cluster.label, type: 'String', required: labelRequired, default: '""' },
+  ];
+  const all = [...front, ...members].sort((left, right) => (right.required === true) - (left.required === true));
+  writer.block(`public struct ${model.typeName}<${slot}Content: View>: View {`, () => {
+    for (const member of all) writer.line(`private let ${member.name}: ${member.type}`);
+    writer.line(`private let ${cluster.slot}: (Int) -> ${slot}Content`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = all.map(member => (member.required ? `${member.name}: ${member.type}` : `${member.name}: ${member.type} = ${member.default}`));
+      params.push(`@ViewBuilder ${cluster.slot}: @escaping (Int) -> ${slot}Content`);
+      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const member of all) writer.line(`self.${member.name} = ${member.name}`);
+      writer.line(`self.${cluster.slot} = ${cluster.slot}`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      const args = [...all.filter(member => member.name !== cluster.label).map(member => `${member.name}: ${member.name}`), `${cluster.slot}: ${cluster.slot}`].join(', ');
+      const rendering = `${model.typeName}Rendering(${args})`;
+      emitStackStatic(writer, cluster, rendering);
+    });
+  });
+  writer.blank();
+  writer.block(`private struct ${model.typeName}Rendering<${slot}Content: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.blank();
+    for (const member of all.filter(candidate => candidate.name !== cluster.label)) writer.line(`let ${member.name}: ${member.type}`);
+    writer.line(`let ${cluster.slot}: (Int) -> ${slot}Content`);
+    writer.blank();
+    writer.block('var body: some View {', () => {
+      const root = model.ir.structure.root.part ?? 'root';
+      const widthGroup = model.groups.find(group => group.part === root && group.property === 'width');
+      const rootSize = widthGroup ? (widthGroup.nullable ? `${value(root, 'width')} ?? t.spacing2xl` : value(root, 'width')) : 't.spacing2xl';
+      const hasSm = source.props?.size?.values?.includes('sm');
+      const hasLg = source.props?.size?.values?.includes('lg');
+      const showText = hasSm ? 'size != .sm' : 'true';
+      const showPlus = hasLg ? 'size == .lg' : 'true';
+      writer.block(`WerewolfCluster(count: ${cluster.count}, rootSize: ${rootSize}, ringWidth: t.spacing2xs, ringColor: t.colorBackgroundPage) { index in`, () => {
+        writer.line(`${cluster.slot}(index)`);
+      }, '} more: { rest in');
+      writer.indent(() => {
+        writer.line(`Text(werewolfClusterMoreText(rest, showText: ${showText}, showPlus: ${showPlus}))`);
+        writer.indent(() => {
+          writer.line('.monospacedDigit()');
+          writer.line('.frame(maxWidth: .infinity, maxHeight: .infinity)');
+          for (const modifier of partModifiers(model, cluster.more)) writer.line(modifier);
+        });
+      });
+      writer.line('}');
+    });
+    emitGroups(writer, model);
+    emitShapes(writer, model);
+  });
+  writer.blank();
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
 const STEP_FIRST = ['min', 'max', 'step'];
 
 function stepMembers(model) {
@@ -1151,6 +1229,7 @@ function buildModel(ir) {
     present: presentOf(ir),
     step: stepOf(ir),
     stack: stackOf(ir),
+    cluster: clusterOf(ir),
     enumType: ir.stepRole === 'button' ? publicType(ir.stepBase) : ir.pickerBase ? publicType(ir.pickerBase) : null,
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     icons: hasKind(ir.structure.root, 'icon'),
