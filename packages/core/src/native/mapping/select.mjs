@@ -174,7 +174,9 @@ export function splitDisclose(ir) {
 // share a size with their container, such as Timeline.
 export function itemsOf(ir) {
   if (!ir.structure?.item || ir.behavior?.select) return null;
-  return { item: ir.structure.item.part ?? 'item', kind: ir.props?.selectionMode ? 'list' : 'static' };
+  if (ir.props?.selectionMode) return { item: ir.structure.item.part ?? 'item', kind: 'list' };
+  if (ir.props?.readOnly && ir.behavior?.progress) return { item: ir.structure.item.part ?? 'item', kind: 'checklist' };
+  return { item: ir.structure.item.part ?? 'item', kind: 'static' };
 }
 
 const ITEM_OWNED = /^On [A-Z][A-Za-z]*Item\b/;

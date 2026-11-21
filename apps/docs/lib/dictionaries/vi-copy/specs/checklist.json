@@ -13,7 +13,24 @@
     "showProgress": "Hiện văn bản tiến độ và thanh tiến độ trong header.",
     "progressText": "Văn bản trên thanh, cũng là tên của thanh. Mặc định EN `{done} of {total} done`, VI `Đã xong {done}/{total}`.",
     "headingLevel": "Cấp heading của tiêu đề: thấp hơn một cấp so với heading chứa checklist.",
-    "labels": "Từ được đọc sau mỗi việc ở chế độ chỉ đọc. Mặc định: done, not done. Tiếng Việt: đã xong, chưa xong."
+    "labels": "Từ được đọc sau mỗi việc ở chế độ chỉ đọc. Mặc định: done, not done. Tiếng Việt: đã xong, chưa xong.",
+    "progressLabel": "Trên Checklist. Chỉ có trên native: văn bản tiến độ đã định dạng hiển thị phía trên thanh tiến độ, chẳng hạn 2 of 5 done.",
+    "completedCount": "Trên Checklist. Chỉ có trên native: số việc đã xong cho thanh tiến độ.",
+    "totalCount": "Trên Checklist. Chỉ có trên native: tổng số việc cho thanh tiến độ.",
+    "label": "Trên ChecklistItem. Chỉ có trên native: tên việc.",
+    "itemDescription": "Trên ChecklistItem. Chỉ có trên native: dòng phụ tùy chọn dưới tên việc.",
+    "checked": "Trên ChecklistItem. Chỉ có trên native: việc đã xong hay chưa.",
+    "onCheckedChange": "Trên ChecklistItem. Chỉ có trên native: được gọi khi người dùng bật tắt checkbox của việc.",
+    "disabled": "Trên ChecklistItem. Chỉ có trên native: vô hiệu hóa checkbox của việc.",
+    "first": "Trên ChecklistItem. Chỉ có trên native: đánh dấu việc đầu tiên để ẩn đường kẻ phía trên.",
+    "statusLabel": "Trên ChecklistItem. Chỉ có trên native: ghi đè từ trạng thái mặc định (Done hoặc Not done) được trình đọc màn hình đọc ở chế độ chỉ đọc.",
+    "action": "Trên ChecklistItem. Chỉ có trên native: control tùy chọn hiện sau văn bản khi việc chưa xong."
+  },
+  "slots": {
+    "title": "Trên Checklist. Heading đặt tên cho checklist.",
+    "items": "Trên Checklist. Chỉ có trên native: các việc ChecklistItem theo thứ tự.",
+    "label": "Trên ChecklistItem. Chỉ có trên native: tên việc.",
+    "action": "Trên ChecklistItem. Chỉ có trên native: control tùy chọn hiện sau văn bản khi việc chưa xong."
   },
   "anatomy": {
     "root": "Section: header ở trên danh sách.",
