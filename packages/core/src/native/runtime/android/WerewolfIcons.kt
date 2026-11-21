@@ -152,6 +152,21 @@ object WerewolfIconDefaults {
             lineTo(12.01f, 17f)
         }
     }
+
+    val circleDashed: ImageVector by lazy {
+        glyph("WerewolfCircleDashed") {
+            val r = 9f
+            moveTo(12f + r, 12f)
+            for (index in 0 until 8) {
+                val start = index * 45f
+                arcTo(r, r, 0f, false, true, 12f + r * kotlin.math.cos(Math.toRadians((start + 22.5).toDouble())).toFloat(), 12f + r * kotlin.math.sin(Math.toRadians((start + 22.5).toDouble())).toFloat())
+                val nextStart = Math.toRadians((start + 45.0))
+                if (index < 7) {
+                    moveTo(12f + r * kotlin.math.cos(nextStart).toFloat(), 12f + r * kotlin.math.sin(nextStart).toFloat())
+                }
+            }
+        }
+    }
 }
 
 class WerewolfIcons(
@@ -167,6 +182,7 @@ class WerewolfIcons(
     val arrowUp: ImageVector = WerewolfIconDefaults.arrowUp,
     val arrowDown: ImageVector = WerewolfIconDefaults.arrowDown,
     val alertTriangle: ImageVector = WerewolfIconDefaults.alertTriangle,
+    val circleDashed: ImageVector = WerewolfIconDefaults.circleDashed,
 )
 
 val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons() }
