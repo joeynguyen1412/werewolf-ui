@@ -48,6 +48,7 @@ private struct GalleryPage: View {
             ToggleGroupGallery()
             FieldGallery()
             CounterGallery()
+            NumberInputGallery()
             MetadataGallery()
             DataTrendGallery()
             ButtonGroupGallery()
@@ -697,6 +698,32 @@ private struct CounterGallery: View {
             WerewolfCounter(defaultValue: 4, readOnly: true)
             WerewolfCounter(defaultValue: 1, step: 0.5, invalid: true)
             WerewolfCounter(defaultValue: 3)
+                .disabled(true)
+        }
+    }
+}
+
+// werewolf:gallery=number-input
+private struct NumberInputGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var quantity: Double? = 2
+    private let sizes: [WerewolfNumberInputSize] = [
+        WerewolfNumberInputSize.sm,
+        WerewolfNumberInputSize.md,
+        WerewolfNumberInputSize.lg,
+        WerewolfNumberInputSize.xl,
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("NumberInput")
+            ForEach(sizes, id: \.self) { size in
+                WerewolfNumberInput(value: quantity, onValueChange: { quantity = $0 }, min: 1, max: 10, placeholder: "Amount", size: size)
+            }
+            WerewolfNumberInput(defaultValue: 1.5, min: 0, max: 10, step: 0.1)
+            WerewolfNumberInput(defaultValue: 4, readOnly: true)
+            WerewolfNumberInput(defaultValue: 3, invalid: true, showStepButtons: false)
+            WerewolfNumberInput(defaultValue: 3)
                 .disabled(true)
         }
     }

@@ -2859,3 +2859,12 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Added `"chevron-up"` to the closed `glyph` enum in `components/spec.schema.json`, `WerewolfIcons.swift` (`Image(systemName: "chevron.up")`), and `WerewolfIcons.kt` (`WerewolfChevronUp` stroked vector), matching `chevron-down` for stacked increment/decrement buttons.
 - Extended `behavior.step` in `components/spec.schema.json` and `checkStep` in `packages/core/src/native/check.mjs` with optional `nullable: true` (allowing `prop` and `default` to be `object` with `number | null` -> `Double?` / `Float?`) and optional `clampOnBlur` (a boolean prop), so `step` can drive a real text `field` display with optional `min` alongside `Counter`'s non-null `text` display.
 - Not verified: no iOS or Android toolchain run in this vocabulary-only commit.
+
+## 2026-11-21: native NumberInput generated for SwiftUI and Compose (pending review)
+
+- Generated `WerewolfNumberInput` for SwiftUI (`Double?`) and Compose (`Float?`) using the `step` behavior (`nullable: true`, `clampOnBlur`) and `chevron-up` / `chevron-down` glyphs.
+- Both controlled (`value`, `onValueChange`) and uncontrolled (`defaultValue`, optional `onValueChange`) forms are generated, with optional `min` and `max`, `step`, `size` (`sm`, `md`, `lg`, `xl`), `clampOnBlur`, `showStepButtons`, `disabled`, `readOnly`, `invalid`, `placeholder`, `decrementLabel`, and `incrementLabel`.
+- Uses a real decimal text field (`TextField` with `.decimalPad` on SwiftUI, `BasicTextField` with `KeyboardType.Decimal` and `ImeAction.Done` on Compose) beside a `size-element-md` (32px) stacked button column (`increment`, `stepRule`, `decrement`) separated by `stepDivider` (`color-border-strong`), hidden when `showStepButtons` is false or `readOnly` is true.
+- Commits on blur or submit (`clampOnBlur` clamps and rounds to `step`; when false, out-of-range or unparseable text sets `effectiveInvalid` for `color-border-danger`), and clearing emits `nil` / `null`.
+- Deferred in `native.deferred`: `scrub` (plus `scrubber` part and `dragging` state), `largeStep`, `locale`, `formatOptions` (apps own locale formatting/parsing outside the generator), `name`, `required`, and desktop keyboard shortcuts (`ArrowUp / ArrowDown`, `PageUp / PageDown`, `Home / End`, `Escape`); `leadingText` and `trailingText` slots are not wired on native.
+- Status is `stable` on both platforms. Not verified: physical device / simulator visual check, VoiceOver, and TalkBack.

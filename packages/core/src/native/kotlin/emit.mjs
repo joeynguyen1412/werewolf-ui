@@ -967,17 +967,21 @@ function stepGroupLines(model, step, use, warnings) {
   use('androidx.compose.runtime.remember');
   use('androidx.compose.runtime.setValue');
   const fallback = step.fallback ?? 'defaultValue';
+  const valueType = step.nullable ? 'Float?' : 'Float';
+  const minOptional = model.ir.props[step.min]?.default === undefined;
   const omit = new Set([step.prop, step.event, step.fallback].filter(Boolean));
   const rest = parameterLines(model, use, omit);
-  const controlled = [`${step.prop}: Float,`, `${step.event}: (Float) -> Unit,`, ...rest];
-  const seed = `${fallback}.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`;
+  const controlled = [`${step.prop}: ${valueType},`, `${step.event}: (${valueType}) -> Unit,`, ...rest];
   // Kotlin overloads by parameter types, not names: with the event second in both forms the two functions have
   // the same signature and do not compile, so the uncontrolled form takes it after the modifier.
   const modifierAt = rest.findIndex((line) => line.startsWith('modifier:'));
-  const event = `${step.event}: (Float) -> Unit = {},`;
+  const event = `${step.event}: (${valueType}) -> Unit = {},`;
   const tail = modifierAt === -1 ? [event, ...rest] : [...rest.slice(0, modifierAt + 1), event, ...rest.slice(modifierAt + 1)];
-  const uncontrolled = [`${fallback}: Float = ${Number(model.ir.props[fallback]?.default ?? 0)}f,`, ...tail];
+  const uncontrolled = [`${fallback}: ${valueType} = ${step.nullable ? 'null' : `${Number(model.ir.props[fallback]?.default ?? 0)}f`},`, ...tail];
   const names = rest.map((line) => line.replace(/,$/, '').split(':')[0].trim());
+  const seed = step.nullable
+    ? `${fallback}?.let { raw -> val low = ${minOptional ? `if (${step.min} != null) maxOf(${step.min}, raw) else raw` : `maxOf(${step.min}, raw)`}; if (${step.max} != null) minOf(${step.max}, low) else low }`
+    : `${fallback}.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`;
   const body = [
     `var ${step.prop} by remember { mutableStateOf(${seed}) }`,
     `${model.typeName}(`,
@@ -1422,30 +1426,122 @@ function cellsLines(model, use, warnings) {
   return composable(model, params, body);
 }
 
-function stepPreludeLines(model, step) {
-  return [
-    `val atMin = ${step.prop} <= ${step.min}`,
-    `val atMax = ${step.max} != null && ${step.prop} >= ${step.max}`,
-    `val formattedValue = if (${step.prop} % 1f == 0f) ${step.prop}.toLong().toString() else ${step.prop}.toString()`,
+function stepPreludeLines(model, step, use) {
+  if (!model.field && !step.nullable && model.ir.props[step.min]?.default !== undefined) {
+    return [
+      `val atMin = ${step.prop} <= ${step.min}`,
+      `val atMax = ${step.max} != null && ${step.prop} >= ${step.max}`,
+      `val formattedValue = if (${step.prop} % 1f == 0f) ${step.prop}.toLong().toString() else ${step.prop}.toString()`,
+      'val onStep: (Float) -> Unit = { direction ->',
+      `${indent(1)}val moved = ${step.min} + Math.round((${step.prop} + direction * ${step.step} - ${step.min}) / ${step.step}) * ${step.step}`,
+      `${indent(1)}val next = moved.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`,
+      `${indent(1)}if (next != ${step.prop}) ${step.event}(next)`,
+      '}',
+    ];
+  }
+  use('androidx.compose.runtime.LaunchedEffect');
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.runtime.mutableStateOf');
+  use('androidx.compose.runtime.remember');
+  use('androidx.compose.runtime.setValue');
+  const minOptional = model.ir.props[step.min]?.default === undefined;
+  const originExpr = minOptional ? `${step.min} ?: 0f` : step.min;
+  const atMinExpr = step.nullable
+    ? (minOptional ? `${step.min} != null && ${step.prop} != null && ${step.prop} <= ${step.min}` : `${step.prop} != null && ${step.prop} <= ${step.min}`)
+    : (minOptional ? `${step.min} != null && ${step.prop} <= ${step.min}` : `${step.prop} <= ${step.min}`);
+  const atMaxExpr = step.nullable
+    ? `${step.max} != null && ${step.prop} != null && ${step.prop} >= ${step.max}`
+    : `${step.max} != null && ${step.prop} >= ${step.max}`;
+  const clampLines = [
+    minOptional ? `val cappedLow = if (${step.min} != null) maxOf(${step.min}, moved) else moved` : `val cappedLow = maxOf(${step.min}, moved)`,
+    `val next = if (${step.max} != null) minOf(${step.max}, cappedLow) else cappedLow`,
+  ];
+  const lines = [
+    `val formatNumber: (Float?) -> String = { number -> if (number == null) "" else if (number % 1f == 0f) number.toLong().toString() else number.toString() }`,
+    `var draftText by remember { mutableStateOf(formatNumber(${step.prop})) }`,
+    'var parseInvalid by remember { mutableStateOf(false) }',
+    'var rangeInvalid by remember { mutableStateOf(false) }',
+    'var wasFocused by remember { mutableStateOf(false) }',
+    `LaunchedEffect(${step.prop}) {`,
+    `${indent(1)}if (!wasFocused) {`,
+    `${indent(2)}draftText = formatNumber(${step.prop})`,
+    `${indent(2)}parseInvalid = false`,
+    `${indent(2)}rangeInvalid = false`,
+    `${indent(1)}}`,
+    '}',
+    'val effectiveInvalid = invalid || parseInvalid || rangeInvalid',
+    `val atMin = ${atMinExpr}`,
+    `val atMax = ${atMaxExpr}`,
     'val onStep: (Float) -> Unit = { direction ->',
-    `${indent(1)}val moved = ${step.min} + Math.round((${step.prop} + direction * ${step.step} - ${step.min}) / ${step.step}) * ${step.step}`,
-    `${indent(1)}val next = moved.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`,
+    `${indent(1)}val origin = ${originExpr}`,
+    `${indent(1)}val base = ${step.prop} ?: origin`,
+    `${indent(1)}val moved = origin + Math.round((base + direction * ${step.step} - origin) / ${step.step}) * ${step.step}`,
+    ...clampLines.map((line) => `${indent(1)}${line}`),
+    `${indent(1)}parseInvalid = false`,
+    `${indent(1)}rangeInvalid = false`,
+    `${indent(1)}draftText = formatNumber(next)`,
     `${indent(1)}if (next != ${step.prop}) ${step.event}(next)`,
     '}',
   ];
+  if (model.field) {
+    const minCheck = minOptional ? `(${step.min} != null && parsed < ${step.min})` : `(parsed < ${step.min})`;
+    const maxCheck = `(${step.max} != null && parsed > ${step.max})`;
+    lines.push(
+      'val commitDraft: () -> Unit = {',
+      `${indent(1)}val trimmed = draftText.trim()`,
+      `${indent(1)}if (trimmed.isEmpty()) {`,
+      `${indent(2)}parseInvalid = false`,
+      `${indent(2)}rangeInvalid = false`,
+      `${indent(2)}if (${step.prop} != null) ${step.event}(null)`,
+      `${indent(1)}} else {`,
+      `${indent(2)}val parsed = trimmed.toFloatOrNull()`,
+      `${indent(2)}if (parsed == null || !parsed.isFinite()) {`,
+      `${indent(3)}parseInvalid = true`,
+      `${indent(3)}rangeInvalid = false`,
+      `${indent(2)}} else {`,
+      `${indent(3)}val outOfRange = ${minCheck} || ${maxCheck}`,
+      ...(step.clampOnBlur
+        ? [
+            `${indent(3)}if (!${step.clampOnBlur} && outOfRange) {`,
+            `${indent(4)}parseInvalid = false`,
+            `${indent(4)}rangeInvalid = true`,
+            `${indent(3)}} else {`,
+          ]
+        : [`${indent(3)}run {`]),
+      `${indent(4)}parseInvalid = false`,
+      `${indent(4)}rangeInvalid = false`,
+      `${indent(4)}val origin = ${originExpr}`,
+      `${indent(4)}${minOptional ? `val clampedLow = if (${step.min} != null) maxOf(${step.min}, parsed) else parsed` : `val clampedLow = maxOf(${step.min}, parsed)`}`,
+      `${indent(4)}val clamped = if (${step.max} != null) minOf(${step.max}, clampedLow) else clampedLow`,
+      `${indent(4)}val rounded = origin + Math.round((clamped - origin) / ${step.step}) * ${step.step}`,
+      `${indent(4)}${minOptional ? `val finalLow = if (${step.min} != null) maxOf(${step.min}, rounded) else rounded` : `val finalLow = maxOf(${step.min}, rounded)`}`,
+      `${indent(4)}val finalValue = if (${step.max} != null) minOf(${step.max}, finalLow) else finalLow`,
+      `${indent(4)}draftText = formatNumber(finalValue)`,
+      `${indent(4)}if (finalValue != ${step.prop}) ${step.event}(finalValue)`,
+      `${indent(3)}}`,
+      `${indent(2)}}`,
+      `${indent(1)}}`,
+      '}',
+    );
+  }
+  return lines;
 }
 
 function stepButtonLines(model, node, use) {
   use('androidx.compose.ui.Modifier');
   use('androidx.compose.ui.semantics.contentDescription');
   use('androidx.compose.ui.semantics.semantics');
+  if (model.field) use('androidx.compose.foundation.layout.fillMaxWidth');
   const decrement = node.part === model.step.decrement;
+  const modifierExpr = model.field
+    ? `Modifier.weight(1f).fillMaxWidth().semantics { contentDescription = ${decrement ? 'decrementLabel' : 'incrementLabel'} }`
+    : `Modifier.semantics { contentDescription = ${decrement ? 'decrementLabel' : 'incrementLabel'} }`;
   return [
     `${model.typeName.replace(/Rendering$/, '')}${decrement ? 'Decrement' : 'Increment'}(`,
     `${indent(1)}onClick = { onStep(${decrement ? '-1f' : '1f'}) },`,
     `${indent(1)}enabled = enabled && !${decrement ? 'atMin' : 'atMax'},`,
     `${indent(1)}size = size,`,
-    `${indent(1)}modifier = Modifier.semantics { contentDescription = ${decrement ? 'decrementLabel' : 'incrementLabel'} },`,
+    `${indent(1)}modifier = ${modifierExpr},`,
     ')',
   ];
 }
@@ -1824,7 +1920,7 @@ function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
   if (model.ir.itemsRole === 'item') lines.push(...itemsEarlyLines(model, use));
   if (model.ir.staticRole === 'item') lines.push(...staticItemEarlyLines(model, use));
-  if (model.step) lines.push(...stepPreludeLines(model, model.step));
+  if (model.step) lines.push(...stepPreludeLines(model, model.step, use));
   if (model.progress) {
     const { value: valueName, max: maxName } = model.progress;
     lines.push(`val progressFraction: Float? = ${valueName}?.let { if (${maxName} > 0f) (it / ${maxName}).coerceIn(0f, 1f) else 0f }`);
@@ -2284,7 +2380,7 @@ function shapeLines(model, use) {
   const circles = circleParts(model);
   const dividers = dividerParts(model);
   for (const group of model.groups) {
-    if (model.field && group.part === 'root') continue;
+    if (model.field && !model.step && group.part === 'root') continue;
     if (dividers.has(group.part) && !has(model, group.part, 'border-radius')) continue;
     if (['background-color', 'border-color', 'border-width', 'overlay', 'outline-color', 'ring-color'].includes(group.property) && !parts.includes(group.part)) {
       parts.push(group.part);
@@ -2814,6 +2910,12 @@ function fieldLines(node, model, use, animated) {
   use('androidx.compose.ui.text.input.VisualTransformation');
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
   use('dev.werewolfui.runtime.WerewolfFontRole');
+  const stepField = Boolean(model.step);
+  if (stepField) {
+    use('androidx.compose.foundation.text.KeyboardActions');
+    use('androidx.compose.ui.focus.onFocusChanged');
+    use('androidx.compose.ui.text.input.ImeAction');
+  }
   const color = paint(model, node.part ?? 'root', 'color', animated);
   const placeholderColor = has(model, 'placeholder', 'color') ? paint(model, 'placeholder', 'color', animated) : 'Color.Unspecified';
   if (`${color} ${placeholderColor}`.includes('Color.')) use('androidx.compose.ui.graphics.Color');
@@ -2822,8 +2924,8 @@ function fieldLines(node, model, use, animated) {
   const obscured = model.reveal ? 'secure && !passwordShown' : 'secure';
   const keyboardType = enumTypeName(model, 'keyboard');
   const keyboards = { default: 'KeyboardType.Text', email: 'KeyboardType.Email', number: 'KeyboardType.Decimal', phone: 'KeyboardType.Phone', url: 'KeyboardType.Uri' };
-  const lines = multiline ? [] : [`val obscured = ${obscured}`];
-  if (!multiline) {
+  const lines = multiline || stepField ? [] : [`val obscured = ${obscured}`];
+  if (!multiline && !stepField) {
     lines.push('val keyboardType = when (keyboard) {');
     for (const name of model.ir.props.keyboard?.values ?? []) {
       lines.push(`${indent(1)}${keyboardType}.${kotlinEnumCase(name)} -> ${keyboards[name]}`);
@@ -2836,11 +2938,21 @@ function fieldLines(node, model, use, animated) {
   lines.push(`${indent(1)}fontFamily = ${family},`);
   lines.push(')');
   lines.push('BasicTextField(');
-  lines.push(`${indent(1)}value = value,`);
-  lines.push(`${indent(1)}onValueChange = { next -> if (!readOnly) onValueChange(next) },`);
+  if (stepField) {
+    lines.push(`${indent(1)}value = if (readOnly) formatNumber(${model.step.prop}) else draftText,`);
+    lines.push(`${indent(1)}onValueChange = { next -> if (!readOnly) { draftText = next; if (next.isBlank()) { parseInvalid = false; rangeInvalid = false; if (${model.step.prop} != null) ${model.step.event}(null) } } },`);
+  } else {
+    lines.push(`${indent(1)}value = value,`);
+    lines.push(`${indent(1)}onValueChange = { next -> if (!readOnly) onValueChange(next) },`);
+  }
   lines.push(`${indent(1)}modifier = Modifier`);
   lines.push(`${indent(2)}.weight(1f)`);
-  lines.push(`${indent(2)}.focusRequester(fieldFocus),`);
+  if (stepField) {
+    lines.push(`${indent(2)}.focusRequester(fieldFocus)`);
+    lines.push(`${indent(2)}.onFocusChanged { state -> if (wasFocused && !state.isFocused && !readOnly) commitDraft(); wasFocused = state.isFocused },`);
+  } else {
+    lines.push(`${indent(2)}.focusRequester(fieldFocus),`);
+  }
   lines.push(`${indent(1)}enabled = enabled,`);
   lines.push(`${indent(1)}readOnly = readOnly,`);
   lines.push(`${indent(1)}textStyle = fieldStyle,`);
@@ -2848,6 +2960,11 @@ function fieldLines(node, model, use, animated) {
     lines.push(`${indent(1)}singleLine = false,`);
     lines.push(`${indent(1)}minLines = rows.toInt(),`);
     lines.push(`${indent(1)}maxLines = rows.toInt(),`);
+    lines.push(`${indent(1)}visualTransformation = VisualTransformation.None,`);
+  } else if (stepField) {
+    lines.push(`${indent(1)}keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),`);
+    lines.push(`${indent(1)}keyboardActions = KeyboardActions(onDone = { if (!readOnly) commitDraft() }),`);
+    lines.push(`${indent(1)}singleLine = true,`);
     lines.push(`${indent(1)}visualTransformation = VisualTransformation.None,`);
   } else {
     lines.push(`${indent(1)}keyboardOptions = KeyboardOptions(keyboardType = keyboardType),`);
@@ -2857,7 +2974,7 @@ function fieldLines(node, model, use, animated) {
   lines.push(`${indent(1)}interactionSource = interactionSource,`);
   lines.push(`${indent(1)}decorationBox = { inner ->`);
   lines.push(`${indent(2)}Box {`);
-  lines.push(`${indent(3)}if (value.isEmpty() && placeholder.isNotEmpty()) {`);
+  lines.push(`${indent(3)}if (${stepField ? `(if (readOnly) formatNumber(${model.step.prop}) else draftText)` : 'value'}.isEmpty() && placeholder.isNotEmpty()) {`);
   lines.push(`${indent(4)}BasicText(`);
   lines.push(`${indent(5)}text = placeholder,`);
   lines.push(`${indent(5)}style = TextStyle(`);
@@ -2986,7 +3103,7 @@ function childLines(node, model, use, warnings, animated, provided, leading, cen
   const part = node.part ?? node.slot ?? 'child';
   if (model.step && (part === model.step.decrement || part === model.step.increment)) {
     const call = stepButtonLines(model, node, use);
-    return ['if (!readOnly) {', ...call.map((line) => `${indent(1)}${line}`), '}'];
+    return model.field ? call : ['if (!readOnly) {', ...call.map((line) => `${indent(1)}${line}`), '}'];
   }
   if (node.press) {
     const pressed = pressLines(node, model, use, warnings, animated);
@@ -3027,6 +3144,9 @@ function childLines(node, model, use, warnings, animated, provided, leading, cen
   if (model.busy && node.kind === 'text' && model.ir.props?.iconOnly?.type === 'boolean') {
     const hidden = `!(iconOnly && ${model.busy})`;
     condition = condition ? `(${condition}) && ${hidden}` : hidden;
+  }
+  if (model.step && model.field && (part === 'stepButtons' || part === 'stepDivider')) {
+    condition = condition ? `${condition} && !readOnly` : '!readOnly';
   }
   if (!condition) return inner;
   return [`if (${condition}) {`, ...inner.map((line) => `${indent(1)}${line}`), '}'];
@@ -3429,8 +3549,8 @@ function dividerLines(node, model, use, warnings) {
     const nullable = treeHasNull(groupTree(model, group));
     if (direction === 'horizontal') {
       use('androidx.compose.foundation.layout.height');
-      const across = model.ir.itemsRole ? 'fillMaxWidth()' : 'weight(1f)';
-      if (model.ir.itemsRole) use('androidx.compose.foundation.layout.fillMaxWidth');
+      const across = model.ir.itemsRole || (model.step && model.field) ? 'fillMaxWidth()' : 'weight(1f)';
+      if (model.ir.itemsRole || (model.step && model.field)) use('androidx.compose.foundation.layout.fillMaxWidth');
       chain.push(nullable ? `.then(if (${name} != null) Modifier.${across}.height(${name}) else Modifier)` : `.${across}.height(${name})`);
     } else {
       use('androidx.compose.foundation.layout.fillMaxHeight');
@@ -3504,6 +3624,10 @@ function nestedBoxLines(node, model, use, warnings, animated, provided, centered
   use(equalRow ? 'dev.werewolfui.runtime.WerewolfEqualRow' : `androidx.compose.foundation.layout.${kind}`);
   const part = node.part;
   const chain = part ? modifierLines(model, use, animated, { pressed: false, hover: false, focus: false }, part, false) : [];
+  if (model.step && model.field && part === 'stepButtons') {
+    use('androidx.compose.foundation.layout.fillMaxHeight');
+    if (!chain.includes('.fillMaxHeight()')) chain.push('.fillMaxHeight()');
+  }
   if (equalRow || (kind === 'Row' && ((node.children ?? []).some((child) => child.kind === 'spacer') || (model.present && node.justify)))) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     if (!chain.includes('.fillMaxWidth()')) chain.push('.fillMaxWidth()');
@@ -3616,7 +3740,7 @@ function parameterLines(model, use, omit = new Set()) {
       continue;
     }
     if (definition.type === 'number') {
-      if (model.progress?.value === prop || model.step?.max === prop) optional.push({ name: prop, line: `${prop}: Float? = null` });
+      if (model.progress?.value === prop || model.step?.max === prop || (model.step?.min === prop && definition.default === undefined)) optional.push({ name: prop, line: `${prop}: Float? = null` });
       else optional.push({ name: prop, line: `${prop}: Float = ${Number(definition.default ?? 0)}f` });
       continue;
     }
@@ -3811,6 +3935,7 @@ function axisNames(model) {
 }
 
 function atomCondition(atom, ir) {
+  if (atom === 'invalid' && ir.behavior?.step && ir.stepRole === 'group' && hasKind(ir.structure?.root, 'field')) return 'effectiveInvalid';
   if (atom === 'pressed' && ir.props?.pressed?.type === 'boolean') return 'pressedNow';
   if (atom === 'disabled' && ir.selectRole === 'item') return '!isEnabled';
   if (STATE_CONDITIONS[atom]) return STATE_CONDITIONS[atom];

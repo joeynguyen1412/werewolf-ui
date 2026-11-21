@@ -230,6 +230,9 @@ const PART_VARIANT: Record<string, string> = {
   decrementIcon: "[&_svg]:",
   closeIcon: "[&_svg]:",
   incrementIcon: "[&_svg]:",
+  stepButtons: "",
+  stepDivider: "",
+  stepRule: "",
   ellipsis: "",
   // Combobox: the text shown when nothing matches.
   empty: "",

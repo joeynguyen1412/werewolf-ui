@@ -22,7 +22,8 @@
     "decrementLabel": "Accessible name của button giảm. Tiếng Việt: Giảm.",
     "incrementLabel": "Accessible name của button tăng. Tiếng Việt: Tăng.",
     "locale": "Locale BCP 47 cho định dạng và cho các dấu phân cách dùng khi parse. Mặc định theo ngôn ngữ của tài liệu.",
-    "formatOptions": "Cách hiện giá trị khi field không đang được sửa, và trong aria-valuetext: currency, percent, unit, fraction digits. Khi đang focus, field hiện số thuần đã theo locale."
+    "formatOptions": "Cách hiện giá trị khi field không đang được sửa, và trong aria-valuetext: currency, percent, unit, fraction digits. Khi đang focus, field hiện số thuần đã theo locale.",
+    "placeholder": "Văn bản gợi ý khi field trống. Trên web đây là thuộc tính placeholder."
   },
   "slots": {
     "leadingText": "Văn bản cố định trước số, chẳng hạn một đơn vị tiền. Một đoạn nền lõm sát mép, tách khỏi giá trị bằng một đường border-border, và field được mô tả bởi nó (giống leadingText của Input).",
@@ -34,6 +35,11 @@
     "scrubber": "Icon ruler ở đầu giá trị, sau leading text nếu có (16px, 20px ở xl). Nó đánh dấu là field có thể kéo; có thể bắt đầu kéo từ giá trị, leading hoặc trailing text, hoặc icon này, không chỉ từ icon, rồi kéo theo con trỏ giống nhau từ mọi chỗ đó. Không nằm trong tab order. Ẩn trừ khi scrub được đặt, và ẩn khi readOnly được đặt. Khi hiện, cả field dùng chung con trỏ kéo ngang. Icon không có hover hay pressed overlay riêng.",
     "decrement": "Button icon ghost phía dưới của chồng ở cuối giá trị (Tabler chevron down, 12px), ngay trước trailing text nếu có. Bản thân button không vẽ border, nên một mũi tên disabled vẫn giữ các đường kẻ của cột.",
     "increment": "Button icon ghost phía trên của chồng ở cuối giá trị (Tabler chevron up, 12px), ngay trước trailing text nếu có. Bản thân button không vẽ border, nên một mũi tên disabled vẫn giữ các đường kẻ của cột.",
+    "decrementIcon": "Dấu chevron xuống bên trong button giảm, theo màu icon, 12px.",
+    "incrementIcon": "Dấu chevron lên bên trong button tăng, theo màu icon, 12px.",
+    "stepButtons": "Cột dọc rộng 32px ở cuối field chứa hai button tăng và giảm xếp chồng.",
+    "stepDivider": "Đường dọc border-border-strong tách input khỏi cột các button bước.",
+    "stepRule": "Đường ngang border-border-strong tách hai button tăng và giảm.",
     "placeholder": "Văn bản placeholder của input, bằng chữ secondary như Input."
   },
   "guidelines": {

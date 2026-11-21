@@ -55,6 +55,8 @@ import dev.werewolfui.WerewolfChecklist
 import dev.werewolfui.WerewolfChecklistItem
 import dev.werewolfui.WerewolfCounter
 import dev.werewolfui.WerewolfCounterSize
+import dev.werewolfui.WerewolfNumberInput
+import dev.werewolfui.WerewolfNumberInputSize
 import dev.werewolfui.WerewolfDialog
 import dev.werewolfui.WerewolfEmptyState
 import dev.werewolfui.WerewolfField
@@ -173,6 +175,7 @@ private fun GalleryPage(title: String) {
         ToggleGroupGallery()
         FieldGallery()
         CounterGallery()
+        NumberInputGallery()
         MetadataGallery()
         DataTrendGallery()
         ButtonGroupGallery()
@@ -745,6 +748,23 @@ private fun CounterGallery() {
         WerewolfCounter(defaultValue = 4f, readOnly = true)
         WerewolfCounter(defaultValue = 1f, step = 0.5f, invalid = true)
         WerewolfCounter(defaultValue = 3f, enabled = false)
+    }
+}
+
+// werewolf:gallery=number-input
+@Composable
+private fun NumberInputGallery() {
+    val theme = LocalWerewolf.current
+    var quantity by remember { mutableStateOf<Float?>(2f) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("NumberInput")
+        for (size in listOf(WerewolfNumberInputSize.Sm, WerewolfNumberInputSize.Md, WerewolfNumberInputSize.Lg, WerewolfNumberInputSize.Xl)) {
+            WerewolfNumberInput(value = quantity, onValueChange = { quantity = it }, min = 1f, max = 10f, placeholder = "Amount", size = size)
+        }
+        WerewolfNumberInput(defaultValue = 1.5f, min = 0f, max = 10f, step = 0.1f)
+        WerewolfNumberInput(defaultValue = 4f, readOnly = true)
+        WerewolfNumberInput(defaultValue = 3f, invalid = true, showStepButtons = false)
+        WerewolfNumberInput(defaultValue = 3f, enabled = false)
     }
 }
 

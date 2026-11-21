@@ -11,6 +11,8 @@ export function stepOf(ir) {
     decrement: step.decrement,
     increment: step.increment,
     display: step.display,
+    nullable: step.nullable === true,
+    clampOnBlur: step.clampOnBlur ?? null,
   };
 }
 
