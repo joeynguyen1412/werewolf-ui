@@ -167,6 +167,24 @@
             "keepsFocus": { "type": "boolean" }
           }
         },
+        "cells": {
+          "description": "A one-time code field of N repeated character cells backed by one hidden text field: prop holds the code string, event reports a filtered change, complete optionally fires once when the code reaches length, length is the number prop for the cell count, variant optionally names the enum prop (joined or split) that splits the cells into two groups around separator, pattern optionally names the enum prop (numeric or alphanumeric) that filters characters and picks the keyboard, group names the joined-cells container part, cell names the repeated cell part, caret names the caret shape part, and separator optionally names the divider part between split groups.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "event", "length", "group", "cell", "caret"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "complete": { "$ref": "#/$defs/propName" },
+            "length": { "$ref": "#/$defs/propName" },
+            "variant": { "$ref": "#/$defs/propName" },
+            "pattern": { "$ref": "#/$defs/propName" },
+            "group": { "$ref": "#/$defs/propName" },
+            "cell": { "$ref": "#/$defs/propName" },
+            "caret": { "$ref": "#/$defs/propName" },
+            "separator": { "$ref": "#/$defs/propName" }
+          }
+        },
         "clear": {
           "type": "object",
           "additionalProperties": false,

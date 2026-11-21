@@ -2,6 +2,7 @@ import { WerewolfError } from '../errors.mjs';
 import { parse } from './expr.mjs';
 import { stackOf } from './mapping/stack.mjs';
 import { clusterOf } from './mapping/cluster.mjs';
+import { cellsOf } from './mapping/cells.mjs';
 import { states as stateTable } from './mapping/states.mjs';
 import { whenParts } from './mapping/when.mjs';
 
@@ -26,6 +27,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkStep(context);
   checkStack(context);
   checkCluster(context);
+  checkCells(context);
   checkPresent(context);
   checkSpeak(context);
   checkA11yAction(context);
@@ -125,6 +127,36 @@ function checkCluster({ spec }) {
   const shape = clusterOf(spec);
   if (!shape.slot) fail(spec, 'cluster', `the ${cluster.item} part holds no slot node, so there is nothing to repeat.`, 'behavior.cluster.item');
   if (!shape.hasText) fail(spec, 'cluster', `the ${cluster.more} part holds no text node to write +N.`, 'behavior.cluster.more');
+}
+
+function checkCells({ spec }) {
+  const cells = spec.behavior?.cells;
+  if (!cells) return;
+  if (spec.props?.[cells.prop]?.type !== 'string') {
+    fail(spec, 'cells', `behavior.cells.prop names ${cells.prop}, which is not a string prop.`, 'behavior.cells.prop');
+  }
+  if (spec.props?.[cells.event]?.type !== 'function') {
+    fail(spec, 'cells', `behavior.cells.event names ${cells.event}, which is not a function prop.`, 'behavior.cells.event');
+  }
+  if (cells.complete !== undefined && spec.props?.[cells.complete]?.type !== 'function') {
+    fail(spec, 'cells', `behavior.cells.complete names ${cells.complete}, which is not a function prop.`, 'behavior.cells.complete');
+  }
+  if (spec.props?.[cells.length]?.type !== 'number') {
+    fail(spec, 'cells', `behavior.cells.length names ${cells.length}, which is not a number prop.`, 'behavior.cells.length');
+  }
+  for (const key of ['variant', 'pattern']) {
+    if (cells[key] !== undefined && spec.props?.[cells[key]]?.type !== 'enum') {
+      fail(spec, 'cells', `behavior.cells.${key} names ${cells[key]}, which is not an enum prop.`, `behavior.cells.${key}`);
+    }
+  }
+  const parts = structureParts(spec);
+  for (const key of ['group', 'cell', 'caret', ...(cells.separator !== undefined ? ['separator'] : [])]) {
+    if (!parts.has(cells[key])) fail(spec, 'cells', `behavior.cells.${key} names ${cells[key]}, which is not a part of structure.`, `behavior.cells.${key}`);
+  }
+  const shape = cellsOf(spec);
+  if (!shape.hasField) fail(spec, 'cells', 'structure holds no field node to receive text entry.', 'structure');
+  if (!shape.hasText) fail(spec, 'cells', `the ${cells.cell} part holds no text node to display a character.`, 'behavior.cells.cell');
+  if (!shape.hasCaret) fail(spec, 'cells', `the ${cells.cell} part holds no ${cells.caret} caret node.`, 'behavior.cells.caret');
 }
 
 const PRESENT_LAYERS = ['sheet', 'dialog'];
