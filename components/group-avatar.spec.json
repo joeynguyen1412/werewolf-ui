@@ -17,7 +17,8 @@
   "anatomy": {
     "root": "The square: 24, 32 or 40px, holding the overlapping circles.",
     "tile": "One member as a circle: their photo, or the first letter of their initials or name on a soft hue pair. A 2px ring in the color behind the group cuts it out of the one under it. In the 24px square a small circle shows its color alone.",
-    "more": "The gray circle with +N (9+ above 9) when the group has more than four members."
+    "more": "The gray circle with +N (9+ above 9) when the group has more than four members.",
+    "ring": "Native only: the cut-out around each tile and around the +N circle, a circle in the page color padded by spacing-2xs. On the web the ring is a shadow around the tile."
   },
   "props": {
     "members": {
@@ -40,6 +41,15 @@
       ],
       "default": "md",
       "description": "sm 24px, md 32px, lg 40px, as Avatar."
+    },
+    "count": {
+      "type": "number",
+      "required": true,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: how many members are in the group. Up to four show; past four, three show and the fourth circle counts the rest."
     }
   },
   "states": [
@@ -54,6 +64,52 @@
       "tile": {
         "border-radius": "radius-full",
         "font-size": "font-size-xs"
+      },
+      "ring": {
+        "background-color": "color-background-page",
+        "padding": "spacing-2xs"
+      },
+      "more": {
+        "background-color": "color-background-gray",
+        "border-radius": "radius-full",
+        "color": "color-text-gray",
+        "font-family": "font-family-sans",
+        "font-weight": "font-weight-medium",
+        "font-size": "font-size-xs"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "root": {
+            "height": {
+              "expr": "spacing-xl"
+            },
+            "width": {
+              "expr": "spacing-xl"
+            }
+          }
+        },
+        "md": {
+          "root": {
+            "height": {
+              "expr": "spacing-2xl"
+            },
+            "width": {
+              "expr": "spacing-2xl"
+            }
+          }
+        },
+        "lg": {
+          "root": {
+            "height": {
+              "expr": "spacing-2xl + spacing-sm"
+            },
+            "width": {
+              "expr": "spacing-2xl + spacing-sm"
+            }
+          }
+        }
       }
     }
   },
@@ -80,5 +136,85 @@
       "description": "With the group's name written next to it, alt is empty.",
       "code": "<div className=\"flex items-center gap-sm\"><GroupAvatar alt=\"\" size=\"lg\" members={designTeam} /><span className=\"text-sm font-medium text-text-primary\">Design team</span></div>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "overlay",
+      "align": "center",
+      "children": [
+        {
+          "part": "tile",
+          "kind": "box",
+          "axis": "overlay",
+          "align": "center",
+          "children": [
+            {
+              "part": "ring",
+              "kind": "box",
+              "axis": "overlay",
+              "align": "center",
+              "children": [
+                {
+                  "kind": "slot",
+                  "slot": "tile"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "part": "more",
+          "kind": "box",
+          "axis": "overlay",
+          "align": "center",
+          "children": [
+            {
+              "kind": "text"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "slots": {
+    "tile": {
+      "description": "Native only: the avatar for one index, called for 0 up to the number shown. Draw a WerewolfAvatar with an empty alt.",
+      "required": true
+    }
+  },
+  "behavior": {
+    "cluster": {
+      "count": "count",
+      "item": "tile",
+      "more": "more",
+      "label": "alt"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "members"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Group sizes",
+        "description": "Two, three, four and more members.",
+        "swift": "HStack(spacing: 16) {\n    WerewolfGroupAvatar(count: 2, alt: \"Linh and An\") { index in\n        WerewolfAvatar(alt: \"\", color: [.blue, .green][index]) { Text([\"L\", \"A\"][index]) }\n    }\n    WerewolfGroupAvatar(count: 3, alt: \"Launch crew\") { index in\n        WerewolfAvatar(alt: \"\", color: [.blue, .green, .purple][index]) { Text([\"L\", \"A\", \"M\"][index]) }\n    }\n    WerewolfGroupAvatar(count: 4, alt: \"Design team\") { index in\n        WerewolfAvatar(alt: \"\", color: [.blue, .green, .purple, .orange][index]) { Text([\"L\", \"A\", \"M\", \"B\"][index]) }\n    }\n    WerewolfGroupAvatar(count: 6, alt: \"Company\") { index in\n        WerewolfAvatar(alt: \"\", color: [.blue, .green, .purple][index]) { Text([\"L\", \"A\", \"M\"][index]) }\n    }\n}",
+        "kotlin": "Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {\n    WerewolfGroupAvatar(count = 2, alt = \"Linh and An\") { index ->\n        WerewolfAvatar(alt = \"\", color = listOf(WerewolfAvatarColor.Blue, WerewolfAvatarColor.Green)[index]) { Text(listOf(\"L\", \"A\")[index]) }\n    }\n    WerewolfGroupAvatar(count = 3, alt = \"Launch crew\") { index ->\n        WerewolfAvatar(alt = \"\", color = listOf(WerewolfAvatarColor.Blue, WerewolfAvatarColor.Green, WerewolfAvatarColor.Purple)[index]) { Text(listOf(\"L\", \"A\", \"M\")[index]) }\n    }\n    WerewolfGroupAvatar(count = 4, alt = \"Design team\") { index ->\n        WerewolfAvatar(alt = \"\", color = listOf(WerewolfAvatarColor.Blue, WerewolfAvatarColor.Green, WerewolfAvatarColor.Purple, WerewolfAvatarColor.Orange)[index]) { Text(listOf(\"L\", \"A\", \"M\", \"B\")[index]) }\n    }\n    WerewolfGroupAvatar(count = 6, alt = \"Company\") { index ->\n        WerewolfAvatar(alt = \"\", color = listOf(WerewolfAvatarColor.Blue, WerewolfAvatarColor.Green, WerewolfAvatarColor.Purple)[index]) { Text(listOf(\"L\", \"A\", \"M\")[index]) }\n    }\n}"
+      },
+      {
+        "title": "Beside a name",
+        "description": "With the group's name written next to it, alt is empty.",
+        "swift": "HStack(spacing: 8) {\n    WerewolfGroupAvatar(count: 4, alt: \"\", size: .lg) { index in\n        WerewolfAvatar(alt: \"\", color: [.blue, .green, .purple, .orange][index]) { Text([\"L\", \"A\", \"M\", \"B\"][index]) }\n    }\n    Text(\"Design team\")\n}",
+        "kotlin": "Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {\n    WerewolfGroupAvatar(count = 4, alt = \"\", size = WerewolfGroupAvatarSize.Lg) { index ->\n        WerewolfAvatar(alt = \"\", color = listOf(WerewolfAvatarColor.Blue, WerewolfAvatarColor.Green, WerewolfAvatarColor.Purple, WerewolfAvatarColor.Orange)[index]) { Text(listOf(\"L\", \"A\", \"M\", \"B\")[index]) }\n    }\n    Text(\"Design team\")\n}"
+      }
+    ]
+  }
 }

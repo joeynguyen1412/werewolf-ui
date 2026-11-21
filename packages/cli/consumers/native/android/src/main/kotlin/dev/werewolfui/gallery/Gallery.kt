@@ -52,6 +52,8 @@ import dev.werewolfui.WerewolfCounterSize
 import dev.werewolfui.WerewolfDialog
 import dev.werewolfui.WerewolfEmptyState
 import dev.werewolfui.WerewolfField
+import dev.werewolfui.WerewolfGroupAvatar
+import dev.werewolfui.WerewolfGroupAvatarSize
 import dev.werewolfui.WerewolfInput
 import dev.werewolfui.WerewolfInputSize
 import dev.werewolfui.WerewolfKbd
@@ -178,6 +180,7 @@ private fun GalleryPage(title: String) {
         TimelineGallery()
         StepperGallery()
         AccordionGallery()
+        GroupAvatarGallery()
     }
 }
 
@@ -985,6 +988,41 @@ private fun AvatarStackGallery() {
             WerewolfAvatar(alt = "", color = people[index].second) { WerewolfText(people[index].first) }
         }
         WerewolfText(if (opened) "The list of people is open" else "Press the stack to open the list")
+    }
+}
+
+// werewolf:gallery=group-avatar
+@Composable
+private fun GroupAvatarGallery() {
+    val theme = LocalWerewolf.current
+    val people = listOf(
+        "L" to WerewolfAvatarColor.Blue,
+        "A" to WerewolfAvatarColor.Green,
+        "M" to WerewolfAvatarColor.Purple,
+        "B" to WerewolfAvatarColor.Orange,
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("GroupAvatar")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+            WerewolfGroupAvatar(count = 1, alt = "Linh", size = WerewolfGroupAvatarSize.Md) { index ->
+                WerewolfAvatar(alt = "", color = people[index].second) { WerewolfText(people[index].first) }
+            }
+            WerewolfGroupAvatar(count = 2, alt = "Linh and An", size = WerewolfGroupAvatarSize.Md) { index ->
+                WerewolfAvatar(alt = "", color = people[index].second) { WerewolfText(people[index].first) }
+            }
+            WerewolfGroupAvatar(count = 3, alt = "Launch crew", size = WerewolfGroupAvatarSize.Md) { index ->
+                WerewolfAvatar(alt = "", color = people[index].second) { WerewolfText(people[index].first) }
+            }
+            WerewolfGroupAvatar(count = 4, alt = "Design team", size = WerewolfGroupAvatarSize.Md) { index ->
+                WerewolfAvatar(alt = "", color = people[index].second) { WerewolfText(people[index].first) }
+            }
+            WerewolfGroupAvatar(count = 6, alt = "Company", size = WerewolfGroupAvatarSize.Lg) { index ->
+                WerewolfAvatar(alt = "", color = people[index].second) { WerewolfText(people[index].first) }
+            }
+            WerewolfGroupAvatar(count = 6, alt = "Small group", size = WerewolfGroupAvatarSize.Sm) { index ->
+                WerewolfAvatar(alt = "", color = people[index].second, size = WerewolfAvatarSize.Sm) { }
+            }
+        }
     }
 }
 

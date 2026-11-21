@@ -176,6 +176,18 @@
             "part": { "$ref": "#/$defs/propName" }
           }
         },
+        "cluster": {
+          "description": "Up to four circular tiles arranged inside one square (1 fills it, 2 sit corner to corner, 3 form a triangle, 4 fill the corners; past four, three show and the fourth counts the rest). count is the number of members (number prop), item names the tile part in structure holding the one slot called with each index, more names the overflow circle part with a text node, and label names the string prop for assistive technology.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["count", "item", "more", "label"],
+          "properties": {
+            "count": { "$ref": "#/$defs/propName" },
+            "item": { "$ref": "#/$defs/propName" },
+            "more": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" }
+          }
+        },
         "reveal": {
           "type": "object",
           "additionalProperties": false,
