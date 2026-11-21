@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -27,6 +26,7 @@ import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.tokens.WerewolfEasing
 
@@ -165,8 +165,8 @@ fun WerewolfAlert(
     val closeTransitionDuration = t.durationFastMs
     // werewolf:property=close.transition-timing-function
     val closeTransitionTimingFunction = t.easeStandard
-    val rootShape = RoundedCornerShape(rootBorderRadius)
-    val closeShape = RoundedCornerShape(closeBorderRadius)
+    val rootShape = werewolfCornerShape(rootBorderRadius)
+    val closeShape = werewolfCornerShape(closeBorderRadius)
     CompositionLocalProvider(LocalWerewolfContentColor provides rootColor) {
         Row(
             modifier = modifier

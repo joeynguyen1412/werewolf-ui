@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -19,6 +18,7 @@ import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 
 enum class WerewolfCardVariant {
@@ -77,7 +77,7 @@ fun WerewolfCard(
     val footerPaddingBottom = t.spacingXl
     // werewolf:property=footer.padding-inline
     val footerPaddingInline = t.spacingXl
-    val rootShape = RoundedCornerShape(rootBorderRadius)
+    val rootShape = werewolfCornerShape(rootBorderRadius)
     CompositionLocalProvider(LocalWerewolfContentColor provides rootColor) {
         Column(
             modifier = modifier

@@ -148,6 +148,7 @@ public enum WerewolfLight {
     public static let radiusContainer: CGFloat = 12
     public static let radiusPage: CGFloat = 16
     public static let radiusFull: CGFloat = 9999
+    public static let cornerSmoothing: Double = 0.6
     public static let sizeElementSm: CGFloat = 28
     public static let sizeElementMd: CGFloat = 36
     public static let sizeElementLg: CGFloat = 44

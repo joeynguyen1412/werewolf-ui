@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -23,6 +22,7 @@ import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.werewolfCornerShape
 
 enum class WerewolfBadgeSize {
     Sm,
@@ -258,7 +258,7 @@ fun WerewolfBadge(
     val iconHeight = t.sizeIconSm
     // werewolf:property=icon.width
     val iconWidth = t.sizeIconSm
-    val rootShape = RoundedCornerShape(rootBorderRadius)
+    val rootShape = werewolfCornerShape(rootBorderRadius)
     val dotShape = CircleShape
     val rootTextStyle = LocalWerewolfFonts.current.textStyle(
         when (rootFontFamily) {

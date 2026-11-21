@@ -264,7 +264,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
     }
 
     private var clipShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: list.cards ? theme.radiusContainer : 0)
+        RoundedRectangle(cornerRadius: list.cards ? theme.radiusContainer : 0, theme: theme)
     }
 
     var body: some View {

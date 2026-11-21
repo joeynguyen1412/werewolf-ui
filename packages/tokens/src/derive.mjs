@@ -133,6 +133,7 @@ export function springEasing({ duration, run }, tolerance = 0.001) {
   });
   return `linear(${stops.join(', ')})`;
 }
+export const CORNER_SMOOTHING = 0.6;
 export { RADIUS_PRESETS, RADIUS_PRESET_NAMES, INNER_MAX, ITEM_INSET, radiusScale } from './radius.mjs';
 
 // Touch overrides, emitted by build.mjs as one `@media (pointer: coarse)` block.
@@ -160,6 +161,9 @@ export function deriveScales(seed) {
     'border-width': '1px',
     outline: { 'width-focus-ring': '2px', 'offset-focus-ring': '2px' },
     radius: { none: '0px', ...radiusScale(seed['radius-base']), full: '9999px' },
+    // Corner smoothing (2026-11-21; pending review): one value for every seed. 0.6 is the iOS continuous corner,
+    // so SwiftUI and Compose draw the same corner. It is not a seed choice: radius-base sets the size, this sets the curve.
+    corner: { smoothing: CORNER_SMOOTHING },
     // Control heights on mouse: one ladder for every seed (DESIGN.md 9). md is the default control. Touch: TOUCH above.
     size: { 'element-sm': '28px', 'element-md': '32px', 'element-lg': '36px', 'element-xl': '44px', 'target-min': '24px',
       // Inline sizes (Joey, 2026-11-08): fixed heights for badges, keys, tokens and counts. They do not change on touch.

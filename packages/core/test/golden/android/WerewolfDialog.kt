@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -24,6 +23,7 @@ import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfLayer
 import dev.werewolfui.runtime.WerewolfPresent
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -79,7 +79,7 @@ fun WerewolfDialog(
         val descriptionFontSize = t.fontSizeSm
         // werewolf:property=footer.gap
         val footerGap = t.spacingSm
-        val contentShape = RoundedCornerShape(contentBorderRadius)
+        val contentShape = werewolfCornerShape(contentBorderRadius)
         CompositionLocalProvider(LocalWerewolfContentColor provides contentColor) {
             Column(
                 modifier = modifier

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -36,6 +35,7 @@ import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfShadow
@@ -127,7 +127,7 @@ fun WerewolfToast(
     val closeIconHeight = t.sizeIconMd
     // werewolf:property=closeIcon.width
     val closeIconWidth = t.sizeIconMd
-    val rootShape = RoundedCornerShape(rootBorderRadius)
+    val rootShape = werewolfCornerShape(rootBorderRadius)
     val animatedRootBackgroundColor by animateColorAsState(
         targetValue = rootBackgroundColor,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),

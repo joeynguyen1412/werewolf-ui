@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -61,6 +60,7 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfSpinnerArc
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfShadow
@@ -332,7 +332,7 @@ fun WerewolfInput(
     val groupButtonHeight = t.sizeInlineMd
     // werewolf:property=groupButton.min-width
     val groupButtonMinWidth = t.sizeInlineMd
-    val groupShape = RoundedCornerShape(groupBorderRadius)
+    val groupShape = werewolfCornerShape(groupBorderRadius)
     val addonShape = RectangleShape
     val animatedGroupBackgroundColor by animateColorAsState(
         targetValue = groupBackgroundColor,

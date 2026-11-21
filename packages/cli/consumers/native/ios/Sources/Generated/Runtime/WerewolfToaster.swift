@@ -240,8 +240,8 @@ private struct WerewolfToastCard: View {
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(RoundedRectangle(cornerRadius: theme.radiusContainer).fill(theme.colorBackgroundRaised))
-        .overlay(RoundedRectangle(cornerRadius: theme.radiusContainer).strokeBorder(theme.colorBorder, lineWidth: theme.borderWidth))
+        .background(RoundedRectangle(cornerRadius: theme.radiusContainer, theme: theme).fill(theme.colorBackgroundRaised))
+        .overlay(RoundedRectangle(cornerRadius: theme.radiusContainer, theme: theme).strokeBorder(theme.colorBorder, lineWidth: theme.borderWidth))
     }
 
     var body: some View {

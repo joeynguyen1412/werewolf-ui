@@ -364,6 +364,22 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   font-size: 0.9em;
 }`;
 
+  // [class*=] and not .rounded-full: a variant (sm:rounded-full) or a side (rounded-t-full) keeps its round corner too.
+  // The pill preset sets radius-element to half the tallest element, so every control is a capsule. Native smoothing
+  // shrinks to nothing at half the side; a CSS corner does not, and would square the capsule, so those stay round.
+  const pillElements = parseFloat(dark['radius-element']) * 2 >= parseFloat(dark['size-element-xl']);
+  const roundCorners = ['full', 't-full', 'b-full', 'l-full', 'r-full', ...(pillElements ? ['element'] : [])].map((c) => `[class*='rounded-${c}']`);
+  const cornerSmoothing = `@supports (corner-shape: superellipse(1)) {
+  @layer base {
+    *, ::before, ::after {
+      corner-shape: superellipse(calc(1 + var(--corner-smoothing)));
+    }
+    ${roundCorners.join(', ')} {
+      corner-shape: round;
+    }
+  }
+}`;
+
   const materials = Object.keys(MATERIAL_LEVELS).filter((l) => names.includes(`color-background-material-${l}`));
 
   return [
@@ -383,6 +399,12 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
     '/* Touch: bigger controls and input text for fingers, in every theme. */',
     `@media (pointer: coarse) {\n${block(':root', decls(touch)).replace(/^/gm, '  ')}\n}`,
     '',
+    ...(names.includes('corner-smoothing') ? [
+      '/* Corner smoothing: a CSS corner is as long as its radius, so superellipse(1 + smoothing) eases the corner into the edge without',
+      '   changing any radius (0 is a circular arc, 1 is squircle). Circles and pills keep round corners. SwiftUI and Compose draw the exact curve. */',
+      cornerSmoothing,
+      '',
+    ] : []),
     '/* Hover and pressed: layer the overlay on the element\'s own fill. On accent and status solids use the -on-<solid> one. */',
     ...(layers.length ? [overlayProperty] : []),
     ...layers.map(overlay),

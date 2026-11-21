@@ -472,6 +472,14 @@ Textarea and Tokenizer use `radius-container` for their multiline or wrapping bo
 
 Values in px. `radius-inner` never passes 6px: at 8px the 16px checkbox becomes a circle and reads as a radio button. `round` and the new `pill` values (2026-10-14) wait for the same sign-off as the other presets (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. With `default` the steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). From `round` up, and for px values above 10px, the inner step stops at 6px, so `radius-inner` inside `radius-element` is not concentric there: a known exception, accepted. Where exact concentric corners matter, and for other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10. Wells inside a dialog (rule 27) sit 4px or 8px in from its edge and take `max(radius-page - gap, 0)`.
 
+### 8.1 Corner smoothing
+
+`corner-smoothing` is how far a rounded corner eases into the straight edge: 0 is a circular arc, 1 is the longest ease, and the value is 0.6 in every theme, the continuous corner of iOS. It does not change a radius, it changes the curve of every `radius-*` corner except `radius-full` (circles and capsules stay round). Pending review (2026-11-21).
+
+- **SwiftUI** draws it with the system continuous style and **Compose** with `WerewolfCornerShape`, the same curve on both. A radius of half the shorter side stays a capsule.
+- **Web** approximates it with `corner-shape: superellipse(1 + smoothing)` where the browser supports it, and falls back to a circular `border-radius`. `rounded-full` is never smoothed, and neither is `rounded-element` under the `pill` preset. Plain CSS reads `var(--corner-smoothing)`.
+- Native outputs carry `cornerSmoothing` as a number. Never hardcode `corner-shape`, a superellipse exponent or `style: .continuous` in a component: they come from this token.
+
 ## 9. Size
 
 **Draft.** Height of interactive elements (buttons, toggles, inputs, selects, tabs). One ladder of four steps, the same for every seed. Dense or roomy UI is chosen per region with the `size` prop (`sm`, `md`, `lg`, `xl`), not by a global setting.
@@ -798,7 +806,7 @@ Loading: content never goes blank while the next content loads. A tab, a page of
 
 Rules (property-first naming):
 
-- **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `size-`, `spacing-`, `font-size-`, `shadow-`, `blur-`, `saturate-`, `opacity-`, `duration-`, `ease-`, `scale-`, `border-width`, `outline-width-`, `outline-offset-`, `z-index-`.
+- **Property prefix always.** Every name starts with what it sets: `color-`, `radius-`, `corner-`, `size-`, `spacing-`, `font-size-`, `shadow-`, `blur-`, `saturate-`, `opacity-`, `duration-`, `ease-`, `scale-`, `border-width`, `outline-width-`, `outline-offset-`, `z-index-`.
 - **Then the role, then the variant.** `color-background-raised`, `color-text-secondary`, `size-element-md`.
 - **Hue after the property.** `color-text-green`, `color-background-green`, never `color-green-text`.
 - **Plain status words.** `danger`, `success`, `warning`, `info`. They come from red, green, yellow, blue (5.3).

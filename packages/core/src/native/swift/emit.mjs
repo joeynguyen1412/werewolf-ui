@@ -1925,7 +1925,7 @@ function emitShapes(writer, model) {
     const radius = value(part, 'border-radius');
     const body = codes.length === 0
       ? 'RoundedRectangle(cornerRadius: 0)'
-      : codes.every(code => code === 't.radiusFull') ? 'Capsule()' : `RoundedRectangle(cornerRadius: ${radius} ?? 0)`;
+      : codes.every(code => code === 't.radiusFull') ? 'Capsule()' : `RoundedRectangle(cornerRadius: ${radius} ?? 0, theme: t)`;
     writer.block(`private var ${camel(part)}Shape: some InsettableShape {`, () => writer.line(body));
   }
 }

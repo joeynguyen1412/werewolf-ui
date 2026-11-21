@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -199,7 +198,7 @@ private fun WerewolfToastCard(
         label = "werewolfToast",
     )
     val hiddenOffset = WerewolfLayerMotion.hiddenOffsetFraction(WerewolfLayerSurface.Toast, reduced)
-    val shape = RoundedCornerShape(theme.radiusContainer)
+    val shape = WerewolfCornerShape(theme.radiusContainer, theme.cornerSmoothing)
     val titleStyle = LocalWerewolfFonts.current.textStyle(WerewolfFontRole.Sans, theme.fontSizeSm, 500f, theme.lineHeightSm)
     val bodyStyle = LocalWerewolfFonts.current.textStyle(WerewolfFontRole.Sans, theme.fontSizeSm, 400f, theme.lineHeightSm)
     Box(

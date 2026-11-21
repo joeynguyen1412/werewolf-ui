@@ -7,6 +7,13 @@ public enum WerewolfColorMode {
     case dark
 }
 
+extension RoundedRectangle {
+    /// A rounded rectangle with the theme's corner curve: the iOS continuous corner while corner smoothing is above 0.
+    public init(cornerRadius: CGFloat, theme: WerewolfTokens) {
+        self.init(cornerRadius: cornerRadius, style: theme.cornerSmoothing > 0 ? .continuous : .circular)
+    }
+}
+
 private struct WerewolfThemeKey: EnvironmentKey {
     static let defaultValue = WerewolfTokens.light
 }

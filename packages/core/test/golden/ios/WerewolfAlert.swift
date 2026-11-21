@@ -264,11 +264,11 @@ private struct WerewolfAlertRendering: View {
     }
 
     private var rootShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
     }
 
     private var closeShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: closeBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: closeBorderRadius ?? 0, theme: t)
     }
 }
 

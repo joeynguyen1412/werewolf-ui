@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -50,6 +49,7 @@ import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHalfTurn
@@ -197,7 +197,7 @@ fun WerewolfAccordionItem(
     // werewolf:property=body.padding-bottom
     val bodyPaddingBottom = t.spacingMd
     val itemShape = RectangleShape
-    val triggerShape = RoundedCornerShape(triggerBorderRadius)
+    val triggerShape = werewolfCornerShape(triggerBorderRadius)
     val triggerTextStyle = TextStyle(fontFamily = fonts.sans, fontSize = triggerFontSize, fontWeight = werewolfFontWeight(triggerFontWeight), color = triggerColor)
     val contentTextStyle = TextStyle(fontFamily = fonts.sans, fontSize = contentFontSize, color = contentColor)
     val contentAlphaSpec = if (reduced) snap() else tween<Float>(durationMillis = contentTransitionDuration, easing = contentTransitionTimingFunction.toCubicBezierEasing())

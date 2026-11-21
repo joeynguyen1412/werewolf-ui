@@ -354,7 +354,7 @@ private struct WerewolfSelectTriggerRendering: View {
     }
 
     private var triggerShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: triggerBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: triggerBorderRadius ?? 0, theme: t)
     }
 }
 

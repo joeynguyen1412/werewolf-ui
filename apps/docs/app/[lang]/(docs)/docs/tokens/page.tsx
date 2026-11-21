@@ -36,7 +36,7 @@ const foundationCopy = {
     shadowNote: "Floating layers only. Light shadows pair a tight contact layer with a soft spread layer. Dark shadows keep their existing drop layer and inset top edge. Cards on the page use a border.",
     blurNote: "Glass blur: thin 8px, thick 16px, refract 20px, clear 6px. Saturation: 1.6, 1.8, 2 and 2. Each material utility includes its fill, blur, a 1px border and solid fallbacks.",
     sizeNote: "Control heights, one ladder of four steps, used as h-element-md, and the smallest hit area. md is the default control; for a dense region set size=\"sm\" on its controls. On touch screens size-element-md grows to 36px, size-element-lg to 44px, size-element-xl to 48px and size-target-min to 44px, so the values below change on a touch screen. size-element-sm stays 28px.",
-    radiusNote: "Set by seed.radius-base. Nest smaller inside larger: inner in element, element in container. Rows inside a padded menu use item, so their corners line up with the menu's.",
+    radiusNote: "Set by seed.radius-base. Nest smaller inside larger: inner in element, element in container. Rows inside a padded menu use item, so their corners line up with the menu's. corner-smoothing is the curve of those corners: 0 is a circular arc, 0.6 is the iOS continuous corner.",
     motionNote: "duration-fast for state changes in place, duration-medium for menus and popovers, duration-slow for dialogs and sheets. ease-enter for things arriving, ease-exit for things leaving.",
     opacityNote: "Three roles and no free scale: opacity-pending on content kept on screen while the next content loads, opacity-disabled on non-text content in a disabled control (a swatch, an image), opacity-subtle on decorative imagery. Never use opacity to make text lighter; secondary text uses color-text-secondary, which keeps its contrast.",
     hoverNote: "Accent and status solids get their own hover and pressed layers (overlay-hover-on-accent, ...). Neutral fills keep overlay-hover and overlay-pressed.",
@@ -53,7 +53,7 @@ const foundationCopy = {
     shadowNote: "Chỉ dùng cho lớp nổi. Bóng sáng kết hợp một lớp tiếp xúc gọn và một lớp lan mềm. Bóng tối giữ lớp đổ và viền sáng bên trong hiện có. Card trên trang dùng viền.",
     blurNote: "Độ mờ chất liệu: thin 8px, thick 16px, refract 20px, clear 6px. Độ bão hòa: 1.6, 1.8, 2 và 2. Mỗi tiện ích chất liệu gồm màu nền, độ mờ, viền 1px và nền đặc dự phòng.",
     sizeNote: "Chiều cao control, một thang bốn bậc, dùng như h-element-md, và vùng chạm nhỏ nhất. md là control mặc định. Vùng dày đặc thì đặt size=\"sm\" trên các control của vùng đó. Trên màn hình cảm ứng size-element-md tăng lên 36px, size-element-lg lên 44px, size-element-xl lên 48px và size-target-min lên 44px, nên các giá trị bên dưới đổi trên màn cảm ứng. size-element-sm giữ 28px.",
-    radiusNote: "Đặt bởi seed.radius-base. Bo nhỏ nằm trong bo lớn: inner trong element, element trong container. Hàng trong menu có padding dùng item, để góc hàng thẳng với góc menu.",
+    radiusNote: "Đặt bởi seed.radius-base. Bo nhỏ nằm trong bo lớn: inner trong element, element trong container. Hàng trong menu có padding dùng item, để góc hàng thẳng với góc menu. corner-smoothing là độ mượt của các góc đó: 0 là cung tròn, 0.6 là góc liên tục của iOS.",
     motionNote: "duration-fast cho thay đổi trạng thái tại chỗ, duration-medium cho menu và popover, duration-slow cho dialog và sheet. ease-enter cho thứ đang xuất hiện, ease-exit cho thứ đang rời đi.",
     opacityNote: "Ba vai trò, không có thang tự do: opacity-pending trên nội dung vẫn giữ trên màn hình khi nội dung tiếp theo đang tải, opacity-disabled trên phần không phải chữ trong control bị tắt (một ô màu, một ảnh), opacity-subtle trên hình trang trí. Không dùng opacity để làm chữ nhạt hơn. Chữ phụ dùng color-text-secondary, vốn giữ nguyên độ tương phản.",
     hoverNote: "Màu đặc accent và status có lớp hover và pressed riêng (overlay-hover-on-accent, ...). Nền trung tính dùng overlay-hover và overlay-pressed.",
@@ -153,11 +153,17 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
 
       <Section title={section.Radius} note={c.radiusNote}>
         <div className="flex flex-wrap gap-xl">
-          {groups.Radius.map((token) => (
+          {groups.Radius.map((token) => token.startsWith("radius-") ? (
             <div key={token} className="flex flex-col items-center gap-sm">
               <span className="size-16 border border-border-strong bg-background-surface" style={{ borderRadius: cssVar(token) }} />
               <Token className="font-mono">{token}</Token>
               <code className="font-mono text-xs text-text-secondary">rounded-{step(token, "radius-")}</code>
+              <span className="font-mono text-xs text-text-tertiary"><LiveTokenValue token={token} fallback={values.dark[token]} /></span>
+            </div>
+          ) : (
+            <div key={token} className="flex flex-col items-center gap-sm">
+              <span className="size-16 rounded-container border border-border-strong bg-background-surface" />
+              <Token className="font-mono">{token}</Token>
               <span className="font-mono text-xs text-text-tertiary"><LiveTokenValue token={token} fallback={values.dark[token]} /></span>
             </div>
           ))}

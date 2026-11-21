@@ -2086,20 +2086,20 @@ function shapeLines(model, use) {
     const codes = codesFor(model, part, 'border-radius');
     const name = `${camel(part)}Shape`;
     if (codes.length === 0 && has(model, part, 'border-top-radius')) {
-      use('androidx.compose.foundation.shape.RoundedCornerShape');
+      use('dev.werewolfui.runtime.werewolfCornerShape');
+      use('androidx.compose.ui.unit.dp');
       const radius = isNullable(model, part, 'border-top-radius') ? `(${value(part, 'border-top-radius')} ?: 0.dp)` : value(part, 'border-top-radius');
-      if (isNullable(model, part, 'border-top-radius')) use('androidx.compose.ui.unit.dp');
-      lines.push(`val ${name} = RoundedCornerShape(topStart = ${radius}, topEnd = ${radius})`);
+      lines.push(`val ${name} = werewolfCornerShape(topStart = ${radius}, topEnd = ${radius}, bottomEnd = 0.dp, bottomStart = 0.dp)`);
     } else if (circles.has(part) || (codes.length > 0 && codes.every((code) => code === 't.radiusFull'))) {
       use('androidx.compose.foundation.shape.CircleShape');
       lines.push(`val ${name} = CircleShape`);
     } else if (codes.length > 0) {
-      use('androidx.compose.foundation.shape.RoundedCornerShape');
+      use('dev.werewolfui.runtime.werewolfCornerShape');
       const radius = value(part, 'border-radius');
       if (isNullable(model, part, 'border-radius')) {
         use('androidx.compose.ui.unit.dp');
-        lines.push(`val ${name} = RoundedCornerShape(${radius} ?: 0.dp)`);
-      } else lines.push(`val ${name} = RoundedCornerShape(${radius})`);
+        lines.push(`val ${name} = werewolfCornerShape(${radius} ?: 0.dp)`);
+      } else lines.push(`val ${name} = werewolfCornerShape(${radius})`);
     } else {
       use('androidx.compose.ui.graphics.RectangleShape');
       lines.push(`val ${name} = RectangleShape`);
@@ -3667,7 +3667,7 @@ function typeImport(type, use) {
 
 function noteExpr(expr, use) {
   if (typeof expr !== 'string') return;
-  if (expr.includes('RoundedCornerShape')) use('androidx.compose.foundation.shape.RoundedCornerShape');
+  if (expr.includes('werewolfCornerShape')) use('dev.werewolfui.runtime.werewolfCornerShape');
   if (expr.includes('CircleShape')) use('androidx.compose.foundation.shape.CircleShape');
   if (expr.includes('Color.')) use('androidx.compose.ui.graphics.Color');
 }

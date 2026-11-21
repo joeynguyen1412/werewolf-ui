@@ -227,7 +227,7 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
     }
 
     private var listShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: listBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: listBorderRadius ?? 0, theme: t)
     }
 }
 
@@ -715,11 +715,11 @@ private struct WerewolfTabsTriggerRendering: View {
     }
 
     private var markShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: markBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: markBorderRadius ?? 0, theme: t)
     }
 
     private var triggerShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: triggerBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: triggerBorderRadius ?? 0, theme: t)
     }
 }
 

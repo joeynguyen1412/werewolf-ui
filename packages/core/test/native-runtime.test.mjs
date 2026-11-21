@@ -260,3 +260,30 @@ test('the runtime source folder holds exactly the expected files', async () => {
     assert.deepEqual(names, spec.files.map((n) => `${n}${spec.ext}`).sort());
   }
 });
+
+test('SwiftUI picks the continuous corner style while corner smoothing is above 0', () => {
+  const code = sources.ios.WerewolfTheme;
+  assert.match(code, /extension RoundedRectangle \{\s+\/\/\/[^\n]*\n\s+public init\(cornerRadius: CGFloat, theme: WerewolfTokens\) \{\s+self\.init\(cornerRadius: cornerRadius, style: theme\.cornerSmoothing > 0 \? \.continuous : \.circular\)/);
+  for (const name of ['WerewolfToaster', 'WerewolfListRuntime']) {
+    assert.match(sources.ios[name], /RoundedRectangle\(cornerRadius: [^\n]*theme: theme\)/, name);
+    assert.doesNotMatch(sources.ios[name], /RoundedRectangle\(cornerRadius: [^,\n]*\)/, name);
+  }
+});
+
+test('Compose draws smoothed corners with a path of two cubics around a circular arc', () => {
+  const code = sources.android.WerewolfModifiers;
+  assert.match(code, /class WerewolfCornerShape\(/);
+  assert.match(code, /\) : Shape \{/);
+  assert.match(code, /constructor\(radius: Dp, smoothing: Float\)/);
+  assert.match(code, /Outline\.Generic\(path\)/);
+  assert.match(code, /layoutDirection == LayoutDirection\.Rtl/);
+  // The corner gives up its smoothing before it gives up its radius: half the side is a circle.
+  assert.match(code, /coerceAtMost\(budget \/ r - 1f\)/);
+  assert.match(code, /val extent = \(1f \+ s\) \* r/);
+  assert.match(code, /@Composable\s+fun werewolfCornerShape\(radius: Dp\): Shape = werewolfCornerShape\(radius, radius, radius, radius\)/);
+  assert.match(code, /val smoothing = LocalWerewolf\.current\.cornerSmoothing/);
+  for (const name of ['WerewolfToaster', 'WerewolfListRuntime']) {
+    assert.match(sources.android[name], /WerewolfCornerShape\([^\n]*theme\.cornerSmoothing\)/, name);
+    assert.doesNotMatch(sources.android[name], /RoundedCornerShape/, name);
+  }
+});

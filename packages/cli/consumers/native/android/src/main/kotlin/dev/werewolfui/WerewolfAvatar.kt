@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
@@ -24,6 +23,7 @@ import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.tokens.WerewolfEasing
 
 enum class WerewolfAvatarColor {
@@ -347,7 +347,7 @@ fun WerewolfAvatar(
     val imageTransitionDuration = t.durationMediumMs
     // werewolf:property=image.transition-timing-function
     val imageTransitionTimingFunction = t.easeStandard
-    val rootShape = RoundedCornerShape(rootBorderRadius)
+    val rootShape = werewolfCornerShape(rootBorderRadius)
     val rootTextStyle = LocalWerewolfFonts.current.textStyle(
         when (rootFontFamily) {
             t.fontFamilySans -> WerewolfFontRole.Sans

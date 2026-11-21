@@ -304,7 +304,7 @@ Audit of `registry/werewolf/ui/*.tsx` (numeric `h-*`, `min-h-*` and padded heigh
 | `fill` | `.background(shape.fill(color))` | `Modifier.background(color, shape)` |
 | `foreground` | `.foregroundStyle(color)`, `Font` for the text | `LocalWerewolfContentColor` via `CompositionLocalProvider`, read by `BasicText` and icon slots, `TextStyle` |
 | `stroke`, `strokeWidth` | `.overlay(shape.strokeBorder(color, lineWidth: w))` | `Modifier.border(w, color, shape)` |
-| `corner` | `RoundedRectangle(cornerRadius:)`, `Capsule()` when `radius-full` | `RoundedCornerShape(r)`, `CircleShape` when `radius-full` |
+| `corner` | `RoundedRectangle(cornerRadius:, theme:)`, continuous while `corner-smoothing` is above 0, `Capsule()` when `radius-full` | `werewolfCornerShape(r)`, `CircleShape` when `radius-full` |
 | `size`, `minSize` | `.frame(height:)`, `.frame(minHeight:)`; `width`, `min-width` use the width arguments | `Modifier.height()`, `heightIn(min =)`; `width()`, `widthIn(min =)` |
 | `inset`, `gap` | `.padding(.horizontal, v)`, `HStack(spacing:)` | `Modifier.padding(horizontal =)`, `Arrangement.spacedBy` |
 | `type` | `.font(.custom(family, size:)).fontWeight()` | `TextStyle(fontFamily, fontSize, fontWeight)` |

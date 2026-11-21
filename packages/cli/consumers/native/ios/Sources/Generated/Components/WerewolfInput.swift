@@ -504,7 +504,7 @@ private struct WerewolfInputRendering: View {
     }
 
     private var groupShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: groupBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: groupBorderRadius ?? 0, theme: t)
     }
 
     private var addonShape: some InsettableShape {
