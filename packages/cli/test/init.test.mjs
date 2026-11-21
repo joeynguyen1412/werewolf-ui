@@ -665,3 +665,53 @@ test('an edited ledger-owned file of an unselected agent conflicts instead of be
   assert.equal(response.result.diagnostics[0].code, 'WW_CONFLICT');
   assert.equal(await app.read('.clinerules/werewolf.md'), 'My edits\n');
 });
+
+test('init works in an empty directory, supports theme, and upgrades when a web app is scaffolded', async t => {
+  const root = await fs.mkdtemp(path.join(path.dirname((await consumer(t)).root), 'werewolf-empty-'));
+  t.after(() => fs.rm(root, { recursive: true, force: true }));
+  const app = { root, read: file => fs.readFile(path.join(root, file), 'utf8'), write: (file, data) => fs.writeFile(path.join(root, file), typeof data === 'string' ? data : JSON.stringify(data, null, 2) + '\n') };
+
+  const first = await invoke(app, ['--agent', 'gemini']);
+  assert.equal(first.exitCode, 0, JSON.stringify(first.result));
+  assert.ok(first.result.data.changedFiles.includes('werewolf.json'));
+  assert.ok(first.result.data.changedFiles.includes('tokens/seed.json'));
+  assert.ok(first.result.data.changedFiles.includes('styles/werewolf.css'));
+  assert.ok(first.result.data.changedFiles.includes('GEMINI.md'));
+  assert.match(await app.read('AGENTS.md'), /npx werewolf-ui/);
+  assert.match(await app.read('.agents/skills/werewolf-design/SKILL.md'), /Werewolf/);
+  assert.deepEqual(JSON.parse(await app.read('werewolf.json')), { schemaVersion: 1, seed: 'tokens/seed.json', output: 'styles/werewolf.css', colorMode: 'light' });
+
+  const second = await invoke(app, ['--agent', 'gemini']);
+  assert.equal(second.exitCode, 0);
+  assert.deepEqual(second.result.data.changedFiles, []);
+
+  const themed = await runCli(['theme', '--accent', '#7c5cff', '--yes', '--json'], { cwd: root, core, isTTY: false, env: {} });
+  assert.equal(themed.exitCode, 0, JSON.stringify(themed.result));
+  assert.equal(JSON.parse(await app.read('tokens/seed.json')).seed.accent.$value, '#7c5cff');
+
+  const template = await consumer(t, { framework: 'vite' });
+  await app.write('package.json', await template.read('package.json'));
+  await app.write('package-lock.json', await template.read('package-lock.json'));
+  await app.write('tsconfig.json', await template.read('tsconfig.json'));
+  await fs.mkdir(path.join(root, 'src'), { recursive: true });
+  await app.write('src/index.css', '@import "tailwindcss";\n');
+
+  const upgraded = await invoke(app, ['--agent', 'gemini']);
+  assert.equal(upgraded.exitCode, 0, JSON.stringify(upgraded.result));
+  const detected = await detectProject({ cwd: root });
+  assert.equal(detected.framework, 'vite');
+  assert.equal(detected.config.css, 'src/index.css');
+  assert.match(await app.read('src/index.css'), /werewolf\.css/);
+  assert.equal(JSON.parse(await app.read('tokens/seed.json')).seed.accent.$value, '#7c5cff');
+});
+
+test('init works in a non-React package.json directory without failing requirements', async t => {
+  const app = await consumer(t);
+  await fs.rm(path.join(app.root, 'tsconfig.json'));
+  await fs.rm(path.join(app.root, 'src'), { recursive: true, force: true });
+  await app.write('package.json', { name: 'spec-only-repo', private: true });
+  const response = await invoke(app, ['--agent', 'gemini']);
+  assert.equal(response.exitCode, 0, JSON.stringify(response.result));
+  assert.ok(response.result.data.changedFiles.includes('GEMINI.md'));
+  assert.ok(response.result.data.changedFiles.includes('styles/werewolf.css'));
+});

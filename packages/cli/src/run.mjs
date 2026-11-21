@@ -226,8 +226,9 @@ async function dispatch(options, io) {
       names: options.names, overwrite: options.overwrite }, io);
   }
   // Lint installs nothing, so it does not need a lockfile or package-manager choice.
+  const allowStandalone = (options.command === 'init' && options.platform !== 'web') || ['theme', 'tokens build', 'lint'].includes(options.command);
   const project = await detectProject({ cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), overrides: options.overrides,
-    requirePackageManager: options.command !== 'lint', requireThemeImport: options.command === 'init' });
+    requirePackageManager: options.command !== 'lint', requireThemeImport: options.command === 'init', allowStandalone });
   const core = await loadCore();
   if (options.command === 'tokens build') return tokensBuild({ project, core, platform: options.platform, out: options.out, overwrite: options.overwrite }, io);
   if (options.command === 'lint') return lint({ project, core, paths: options.paths, fix: options.fix }, io);
