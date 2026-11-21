@@ -103,6 +103,7 @@ export function emitSwift(ir, { version } = {}) {
   if (stackOf(ir)) return emitStack(ir, version);
   if (clusterOf(ir)) return emitCluster(ir, version);
   if (cellsOf(ir)) return emitCells(ir, version);
+  if (ir.behavior?.code) return emitCode(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -1161,6 +1162,168 @@ function emitCells(source, version) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.applyingShadows(')) emitHelpers(writer, text);
   return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function findNode(node, predicate) {
+  if (!node) return null;
+  if (predicate(node)) return node;
+  for (const child of node.children ?? []) {
+    const found = findNode(child, predicate);
+    if (found) return found;
+  }
+  return null;
+}
+
+function emitCode(source, version) {
+  const model = buildModel(source);
+  const codeBehavior = source.behavior.code;
+  const copyButton = findNode(source.structure.root, (node) => Boolean(node.press));
+  const copyIcon = copyButton ? (copyButton.children ?? []).find((child) => child.kind === 'icon') : null;
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, model);
+  const members = [
+    { name: codeBehavior.prop, type: 'String', required: true },
+    { name: 'language', type: 'String', default: '""' },
+    { name: 'filename', type: 'String', default: '""' },
+    ...model.props
+      .filter(([, prop]) => prop.type === 'enum')
+      .map(([name, prop]) => ({
+        name,
+        type: enumTypeName(model, name),
+        default: `.${swiftEnumCase(String(prop.default ?? prop.values[0]))}`,
+      })),
+    ...(codeBehavior.lineNumbers ? [{ name: codeBehavior.lineNumbers, type: 'Bool', default: 'false' }] : []),
+    ...(codeBehavior.startLine ? [{ name: codeBehavior.startLine, type: 'Int', default: String(source.props?.[codeBehavior.startLine]?.default ?? 1) }] : []),
+    { name: 'showCopyButton', type: 'Bool', default: 'true' },
+    { name: copyButton?.label ?? 'copyLabel', type: 'String', default: JSON.stringify(String(source.props?.[copyButton?.label ?? 'copyLabel']?.default ?? 'Copy code')) },
+    { name: copyButton?.press ?? 'onCopy', type: '() -> Void', default: '{}', escaping: true },
+  ];
+  writer.block(`public struct ${model.typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    if (copyIcon) writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.blank();
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = members.map((member) => {
+        if (member.required) return `${member.name}: ${member.type}`;
+        const escaping = member.escaping ? '@escaping ' : '';
+        return `${member.name}: ${escaping}${member.type} = ${member.default}`;
+      });
+      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      const prop = codeBehavior.prop;
+      const lineNumFlag = codeBehavior.lineNumbers ?? 'showLineNumbers';
+      const startLineProp = codeBehavior.startLine ?? 'startLine';
+      const linePart = codeBehavior.line;
+      const lineNumPart = codeBehavior.lineNumber ?? 'lineNumber';
+      const copyPress = copyButton?.press ?? 'onCopy';
+      const copyLabel = copyButton?.label ?? 'copyLabel';
+      writer.line(`let trimmed = ${prop}.hasSuffix("\\n") ? String(${prop}.dropLast(1)) : ${prop}`);
+      writer.line('let lines = trimmed.components(separatedBy: "\\n")');
+      writer.line('let hasHeader = !filename.isEmpty || !language.isEmpty');
+      writer.line(`let lastNumber = ${startLineProp} + max(0, lines.count - 1)`);
+      writer.line('let numberTemplate = String(repeating: "0", count: String(lastNumber).count)');
+      writer.block('return VStack(alignment: .leading, spacing: 0) {', () => {
+        writer.block('if hasHeader {', () => {
+          writer.block(`HStack(alignment: .center, spacing: ${value('header', 'gap')} ?? t.spacingSm) {`, () => {
+            writer.block('if !filename.isEmpty {', () => {
+              writer.line('Text(filename)');
+              writer.indent(() => {
+                for (const modifier of partModifiers(model, 'name', { textOnly: true })) writer.line(modifier);
+                writer.line('.lineLimit(1)');
+                writer.line('.truncationMode(.tail)');
+              });
+            });
+            writer.block('if !language.isEmpty {', () => {
+              writer.line('Text(language)');
+              writer.indent(() => {
+                for (const modifier of partModifiers(model, 'label', { textOnly: true })) writer.line(modifier);
+                writer.line('.lineLimit(1)');
+              });
+            });
+            writer.line('Spacer(minLength: 0)');
+            writer.block('if showCopyButton && hasHeader {', () => {
+              emitCodeCopyButton(writer, model, copyIcon, copyPress, copyLabel);
+            });
+          });
+          writer.line(`.padding(.vertical, ${value('header', 'padding-block')} ?? 0)`);
+          writer.line(`.padding(.leading, ${value(linePart, 'padding-inline')} ?? 0)`);
+          writer.line(`.padding(.trailing, showCopyButton ? t.spacingXs : (${value(linePart, 'padding-inline')} ?? 0))`);
+          writer.block('.overlay(alignment: .bottom) {', () => {
+            writer.line('Rectangle()');
+            writer.indent(() => {
+              writer.line(`.fill(${value('header', 'border-color')} ?? .clear)`);
+              writer.line(`.frame(height: ${value('header', 'border-bottom-width')} ?? 0)`);
+            });
+          });
+        });
+        writer.block('ZStack(alignment: .topTrailing) {', () => {
+          writer.block('ScrollView(.horizontal) {', () => {
+            writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+              writer.block('ForEach(Array(lines.enumerated()), id: \\.offset) { index, lineText in', () => {
+                writer.block(`HStack(alignment: .firstTextBaseline, spacing: ${value(linePart, 'gap')} ?? 0) {`, () => {
+                  writer.block(`if ${lineNumFlag} {`, () => {
+                    writer.block('ZStack(alignment: .trailing) {', () => {
+                      writer.line('Text(numberTemplate)');
+                      writer.indent(() => {
+                        writer.line('.hidden()');
+                        writer.line('.accessibilityHidden(true)');
+                      });
+                      writer.line(`Text("\\(${startLineProp} + index)")`);
+                    });
+                    writer.indent(() => {
+                      writer.line('.monospacedDigit()');
+                      for (const modifier of partModifiers(model, lineNumPart, { textOnly: true })) writer.line(modifier);
+                      writer.line('.accessibilityHidden(true)');
+                    });
+                  });
+                  writer.line('Text(lineText.isEmpty ? " " : lineText)');
+                  writer.indent(() => {
+                    writer.line('.fixedSize(horizontal: true, vertical: false)');
+                  });
+                });
+                writer.line(`.padding(.horizontal, ${value(linePart, 'padding-inline')} ?? 0)`);
+              });
+            });
+            writer.line(`.padding(.vertical, ${value('content', 'padding-block')} ?? 0)`);
+            writer.line('.padding(.trailing, !hasHeader && showCopyButton ? (t.sizeIconMd + t.spacingSm + t.spacingSm) : 0)');
+            for (const modifier of partModifiers(model, 'root', { textOnly: true })) writer.line(modifier);
+          });
+          writer.block('if showCopyButton && !hasHeader {', () => {
+            emitCodeCopyButton(writer, model, copyIcon, copyPress, copyLabel);
+            writer.line('.padding(t.spacingXs)');
+          });
+        });
+      });
+      writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
+      for (const modifier of partModifiers(model, 'root', { filled: true })) writer.line(modifier);
+    });
+    emitGroups(writer, model);
+    emitShapes(writer, model);
+  });
+  writer.blank();
+  const text = writer.toString();
+  if (text.includes('.applying(')) emitHelpers(writer, text);
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function emitCodeCopyButton(writer, model, copyIcon, press, label) {
+  writer.block(`Button(action: ${press}) {`, () => {
+    if (copyIcon) emitIconNode(writer, model, copyIcon, copyIcon.part);
+  });
+  writer.line('.buttonStyle(.plain)');
+  writer.line(`.accessibilityLabel(${label})`);
+  writer.line('.werewolfHitArea()');
 }
 
 const STEP_FIRST = ['min', 'max', 'step'];

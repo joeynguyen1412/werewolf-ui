@@ -141,7 +141,6 @@ function checkCluster({ spec }) {
   if (!shape.hasText) fail(spec, 'cluster', `the ${cluster.more} part holds no text node to write +N.`, 'behavior.cluster.more');
 }
 
-<<<<<<< HEAD
 function checkCells({ spec }) {
   const cells = spec.behavior?.cells;
   if (!cells) return;

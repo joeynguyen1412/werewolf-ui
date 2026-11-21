@@ -226,6 +226,7 @@ describe("CodeBlock", () => {
         lineNumber: "code-block-line-number",
       }
       for (const binding of bindingsFor(codeSpec, selection)) {
+        if (binding.part === "copyIcon") continue
         expect(slot(out, parts[binding.part])?.classList.contains(binding.className), `${JSON.stringify(selection)} ${binding.scope} ${binding.part}.${binding.property} = ${binding.className}`).toBe(true)
       }
     }

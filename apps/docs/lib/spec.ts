@@ -163,6 +163,7 @@ const PART_VARIANT: Record<string, string> = {
   groupIcon: "[&_svg]:",
   // Input: a clear, password toggle or InputGroupButton inside the group (classes land on the button).
   groupButton: "",
+  copyIcon: "",
   // Input: the leadingText or trailingText segment. Textarea: the character count under the text.
   addon: "",
   count: "",

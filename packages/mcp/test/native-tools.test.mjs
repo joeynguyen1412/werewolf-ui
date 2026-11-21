@@ -127,12 +127,12 @@ test('get_component returns native status and deferred, and generated source whe
   const input = ok(await handlers.get_component({ name: 'input' }), 'get_component');
   assert.deepEqual(input.native.deferred.components, ['InputGroup', 'InputGroupButton', 'InputGroupAddon']);
 
-  const codeBlock = ok(await handlers.get_component({ name: 'code-block' }), 'get_component');
-  assert.deepEqual(codeBlock.native, { status: {}, deferred: {}, dataVersion: core.dataVersion });
-  const unsupported = await handlers.get_component({ name: 'code-block', platform: 'ios' });
+  const webOnly = ok(await handlers.get_component({ name: 'command' }), 'get_component');
+  assert.deepEqual(webOnly.native, { status: {}, deferred: {}, dataVersion: core.dataVersion });
+  const unsupported = await handlers.get_component({ name: 'command', platform: 'ios' });
   assert.equal(unsupported.structuredContent.ok, false);
   assert.equal(unsupported.structuredContent.diagnostics[0].code, 'WW_NATIVE_UNSUPPORTED');
-  assert.match(unsupported.structuredContent.diagnostics[0].message, /code-block is not generated for ios\. Status: none\. Deferred: none\./);
+  assert.match(unsupported.structuredContent.diagnostics[0].message, /command is not generated for ios\. Status: none\. Deferred: none\./);
 });
 
 test('ios and android pages leave out remote registry entries', async () => {

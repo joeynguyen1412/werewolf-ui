@@ -53,6 +53,9 @@ import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCheckbox
 import dev.werewolfui.WerewolfChecklist
 import dev.werewolfui.WerewolfChecklistItem
+import dev.werewolfui.WerewolfCodeBlock
+import dev.werewolfui.WerewolfCodeBlockSize
+import dev.werewolfui.WerewolfCodeBlockVariant
 import dev.werewolfui.WerewolfCounter
 import dev.werewolfui.WerewolfCounterSize
 import dev.werewolfui.WerewolfNumberInput
@@ -179,6 +182,7 @@ private fun GalleryPage(title: String) {
         MetadataGallery()
         DataTrendGallery()
         ButtonGroupGallery()
+        CodeBlockGallery()
         AlertDialogGallery()
         DialogGallery()
         BottomNavGallery()
@@ -1212,5 +1216,36 @@ private fun OtpInputGallery() {
         )
         WerewolfOtpInput(value = "123456", onValueChange = { }, invalid = true)
         WerewolfOtpInput(value = "12", onValueChange = { }, length = 4, size = WerewolfOtpInputSize.Xl, enabled = false)
+    }
+}
+
+// werewolf:gallery=code-block
+@Composable
+private fun CodeBlockGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("CodeBlock")
+        WerewolfCodeBlock(
+            code = "val theme = werewolfTokens()\nprintln(theme.colorAccent)",
+            language = "kotlin",
+            filename = "Theme.kt",
+            variant = WerewolfCodeBlockVariant.Default,
+            size = WerewolfCodeBlockSize.Md,
+        )
+        WerewolfCodeBlock(
+            code = "border-radius: var(--radius-container);\nborder-width: var(--border-width);",
+            language = "css",
+            filename = "tokens.css",
+            variant = WerewolfCodeBlockVariant.Surface,
+            size = WerewolfCodeBlockSize.Sm,
+            showLineNumbers = true,
+            startLine = 42,
+        )
+        WerewolfCodeBlock(
+            code = "npx werewolf-ui add code-block",
+            variant = WerewolfCodeBlockVariant.Plain,
+            size = WerewolfCodeBlockSize.Lg,
+            showCopyButton = true,
+        )
     }
 }
