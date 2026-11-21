@@ -6,6 +6,7 @@ public struct WerewolfIcons {
     public var eye: Image
     public var eyeOff: Image
     public var chevronDown: Image
+    public var chevronUp: Image
     public var chevronEnd: Image
     public var check: Image
     public var minus: Image
@@ -21,6 +22,7 @@ public struct WerewolfIcons {
         eye: Image = Image(systemName: "eye"),
         eyeOff: Image = Image(systemName: "eye.slash"),
         chevronDown: Image = Image(systemName: "chevron.down"),
+        chevronUp: Image = Image(systemName: "chevron.up"),
         chevronEnd: Image = Image(systemName: "chevron.forward"),
         check: Image = Image(systemName: "checkmark"),
         minus: Image = Image(systemName: "minus"),
@@ -35,6 +37,7 @@ public struct WerewolfIcons {
         self.eye = eye
         self.eyeOff = eyeOff
         self.chevronDown = chevronDown
+        self.chevronUp = chevronUp
         self.chevronEnd = chevronEnd
         self.check = check
         self.minus = minus

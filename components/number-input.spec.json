@@ -51,7 +51,71 @@
     "scrubber": "The ruler icon at the start of the value, after any leading text (16px, 20px at xl). It marks that the field can be dragged; a drag may start from the value, the leading or trailing text, or this icon, not only from the icon, and then follows the pointer the same way from each of those targets. Not a tab stop. Hidden unless scrub is set, and hidden when readOnly is set. When it shows, the whole field shares the horizontal drag cursor. The icon has no hover or pressed overlay of its own.",
     "decrement": "The lower ghost icon button of the stack at the end of the value (Tabler chevron down, 12px), just before any trailing text. The button itself draws no border, so a disabled arrow keeps the column's lines.",
     "increment": "The upper ghost icon button of the stack at the end of the value (Tabler chevron up, 12px), just before any trailing text. The button itself draws no border, so a disabled arrow keeps the column's lines.",
+    "decrementIcon": "The chevron down mark inside the decrement button, in the icon color, 12px.",
+    "incrementIcon": "The chevron up mark inside the increment button, in the icon color, 12px.",
+    "stepButtons": "The vertical 32px column at the end of the field holding the stacked increment and decrement buttons.",
+    "stepDivider": "The vertical border-border-strong line separating the input from the step buttons column.",
+    "stepRule": "The horizontal border-border-strong line separating the increment and decrement buttons.",
     "placeholder": "The placeholder text of the input, in secondary text like Input."
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "input",
+          "kind": "field",
+          "children": [
+            { "part": "placeholder", "kind": "text", "slot": "placeholder", "when": "placeholder" }
+          ]
+        },
+        { "part": "stepDivider", "kind": "divider", "when": "showStepButtons" },
+        {
+          "part": "stepButtons",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "when": "showStepButtons",
+          "children": [
+            {
+              "part": "increment",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "justify": "center",
+              "children": [{ "part": "incrementIcon", "kind": "icon", "glyph": "chevron-up" }]
+            },
+            { "part": "stepRule", "kind": "divider" },
+            {
+              "part": "decrement",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "justify": "center",
+              "children": [{ "part": "decrementIcon", "kind": "icon", "glyph": "chevron-down" }]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "step": {
+      "prop": "value",
+      "default": "defaultValue",
+      "event": "onValueChange",
+      "min": "min",
+      "max": "max",
+      "step": "step",
+      "decrement": "decrement",
+      "increment": "increment",
+      "display": "input",
+      "nullable": true,
+      "clampOnBlur": "clampOnBlur"
+    }
   },
   "props": {
     "value": {
@@ -155,6 +219,12 @@
       "type": "object",
       "tsType": "Intl.NumberFormatOptions",
       "description": "How the value is shown when the field is not being edited and in aria-valuetext: currency, percent, unit, fraction digits. While focused the field shows the plain localized number."
+    },
+    "placeholder": {
+      "type": "string",
+      "default": "",
+      "platforms": ["ios", "android"],
+      "description": "Hint text shown while the field is empty. On web it is the placeholder attribute."
     }
   },
   "slots": {
@@ -203,6 +273,27 @@
         "border-radius": "radius-none",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
+      },
+      "decrementIcon": {
+        "color": "color-icon-primary",
+        "width": "size-icon-sm",
+        "height": "size-icon-sm"
+      },
+      "incrementIcon": {
+        "color": "color-icon-primary",
+        "width": "size-icon-sm",
+        "height": "size-icon-sm"
+      },
+      "stepButtons": {
+        "width": "size-element-md"
+      },
+      "stepDivider": {
+        "border-color": "color-border-strong",
+        "border-inline-start-width": "border-width"
+      },
+      "stepRule": {
+        "border-color": "color-border-strong",
+        "border-top-width": "border-width"
       },
       "scrubber": {
         "color": "color-icon-secondary",
@@ -287,6 +378,12 @@
         },
         "increment": {
           "color": "color-icon-disabled"
+        },
+        "decrementIcon": {
+          "color": "color-icon-disabled"
+        },
+        "incrementIcon": {
+          "color": "color-icon-disabled"
         }
       },
       "invalid": {
@@ -368,5 +465,36 @@
   "stateAttributes": {
     "read-only": "data-read-only",
     "dragging": "data-dragging"
+  },
+  "native": {
+    "status": { "ios": "stable", "android": "stable" },
+    "deferred": {
+      "props": ["formatOptions", "largeStep", "locale", "name", "required", "scrub"],
+      "parts": ["scrubber"],
+      "states": ["dragging"],
+      "keyboard": ["ArrowUp / ArrowDown", "PageUp / PageDown", "Home / End", "Escape"]
+    },
+    "examples": [
+      {
+        "title": "Quantity",
+        "swift": "WerewolfNumberInput(value: quantity, onValueChange: { quantity = $0 }, min: 1, max: 10)",
+        "kotlin": "WerewolfNumberInput(value = quantity, onValueChange = { quantity = it }, min = 1f, max = 10f)"
+      },
+      {
+        "title": "Guests",
+        "swift": "WerewolfNumberInput(defaultValue: 2, min: 1, max: 16, size: .lg)",
+        "kotlin": "WerewolfNumberInput(defaultValue = 2f, min = 1f, max = 16f, size = WerewolfNumberInputSize.Lg)"
+      },
+      {
+        "title": "Fine step",
+        "swift": "WerewolfNumberInput(defaultValue: 1.5, min: 0, max: 10, step: 0.1)",
+        "kotlin": "WerewolfNumberInput(defaultValue = 1.5f, min = 0f, max = 10f, step = 0.1f)"
+      },
+      {
+        "title": "Named buttons",
+        "swift": "WerewolfNumberInput(defaultValue: 1, decrementLabel: \"Remove one\", incrementLabel: \"Add one\")",
+        "kotlin": "WerewolfNumberInput(defaultValue = 1f, decrementLabel = \"Remove one\", incrementLabel = \"Add one\")"
+      }
+    ]
   }
 }

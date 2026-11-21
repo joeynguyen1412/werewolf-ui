@@ -828,6 +828,13 @@ describe("NumberInput matches components/number-input.spec.json", () => {
       if (name === "input" || name === "placeholder") return classesOn(container.querySelector('[data-slot="number-input-input"]'))
       if (name === "decrement") return classesOn(container.querySelector('button[aria-label="Decrease"]'))
       if (name === "increment") return classesOn(container.querySelector('button[aria-label="Increase"]'))
+      if (name === "decrementIcon" || name === "incrementIcon") {
+        const button = container.querySelector(`button[aria-label="${name === "decrementIcon" ? "Decrease" : "Increase"}"]`)
+        return new Set([...classesOn(button), ...classesOn(button?.querySelector("svg") ?? null)])
+      }
+      if (name === "stepButtons" || name === "stepDivider" || name === "stepRule") {
+        return classesOn(container.querySelector('[data-slot="number-input-buttons"]'))
+      }
       if (name === "scrubber") return classesOn(container.querySelector('[data-slot="number-input-scrubber"]'))
       return new Set<string>()
     }
@@ -837,6 +844,11 @@ describe("NumberInput matches components/number-input.spec.json", () => {
         ? "data-disabled:bg-background-disabled"
         : "data-disabled:text-text-disabled"
       if (binding.part === "root" && binding.state === "invalid") return "has-aria-invalid:border-border-danger"
+      if ((binding.part === "decrementIcon" || binding.part === "incrementIcon") && (binding.property === "width" || binding.property === "height")) {
+        return "size-icon-sm"
+      }
+      if (binding.part === "stepButtons" && binding.property === "width") return "w-8"
+      if (binding.part === "stepRule") return `before:${binding.className}`
       return binding.className
     }
     const missing = bindingsFor(numberSpec, { size: "md" })

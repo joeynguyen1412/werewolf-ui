@@ -1179,16 +1179,20 @@ function stepMembers(model) {
 function emitStepView(writer, model, step) {
   const members = stepMembers(model);
   const { prop, event, fallback } = step;
+  const stepField = Boolean(model.field);
+  const valueType = step.nullable ? 'Double?' : 'Double';
+  const defaultLiteral = step.nullable ? 'nil' : String(model.ir.props[fallback ?? 'defaultValue']?.default ?? 0);
+  const minOptional = model.ir.props[step.min]?.default === undefined;
   writer.block(`public struct ${model.typeName}: View {`, () => {
-    writer.line(`@State private var stored${pascal(prop)}: Double`);
+    writer.line(`@State private var stored${pascal(prop)}: ${valueType}`);
     writer.line('private let isControlled: Bool');
-    writer.line(`private let ${prop}: Double`);
-    writer.line(`private let ${event}: ((Double) -> Void)?`);
+    writer.line(`private let ${prop}: ${valueType}`);
+    writer.line(`private let ${event}: ((${valueType}) -> Void)?`);
     for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
     writer.blank();
     const forms = [
-      { required: [`${prop}: Double`, `${event}: @escaping (Double) -> Void`], controlled: true },
-      { required: [`${fallback ?? 'defaultValue'}: Double = ${model.ir.props[fallback ?? 'defaultValue']?.default ?? 0}`, `${event}: ((Double) -> Void)? = nil`], controlled: false },
+      { required: [`${prop}: ${valueType}`, `${event}: @escaping (${valueType}) -> Void`], controlled: true },
+      { required: [`${fallback ?? 'defaultValue'}: ${valueType} = ${defaultLiteral}`, `${event}: ((${valueType}) -> Void)? = nil`], controlled: false },
     ];
     forms.forEach((form, index) => {
       if (index > 0) writer.blank();
@@ -1199,34 +1203,71 @@ function emitStepView(writer, model, step) {
       }, ') {');
       writer.indent(() => {
         writer.line(`self.isControlled = ${form.controlled}`);
-        writer.line(`self.${prop} = ${form.controlled ? prop : '0'}`);
+        writer.line(`self.${prop} = ${form.controlled ? prop : (step.nullable ? 'nil' : '0')}`);
         writer.line(`self.${event} = ${event}`);
-        const seed = form.controlled ? prop : `Swift.max(${step.min}, ${step.max}.map { Swift.min(${fallback ?? 'defaultValue'}, $0) } ?? ${fallback ?? 'defaultValue'})`;
-        writer.line(`self._stored${pascal(prop)} = State(initialValue: ${seed})`);
+        if (step.nullable) {
+          if (form.controlled) {
+            writer.line(`self._stored${pascal(prop)} = State(initialValue: ${prop})`);
+          } else {
+            const fb = fallback ?? 'defaultValue';
+            writer.line(`let seededValue: Double? = ${fb}.map { raw in`);
+            writer.indent(() => {
+              writer.line(minOptional ? `let low = ${step.min}.map { Swift.max($0, raw) } ?? raw` : `let low = Swift.max(${step.min}, raw)`);
+              writer.line(`return ${step.max}.map { Swift.min($0, low) } ?? low`);
+            });
+            writer.line('}');
+            writer.line(`self._stored${pascal(prop)} = State(initialValue: seededValue)`);
+          }
+        } else {
+          const seed = form.controlled ? prop : `Swift.max(${step.min}, ${step.max}.map { Swift.min(${fallback ?? 'defaultValue'}, $0) } ?? ${fallback ?? 'defaultValue'})`;
+          writer.line(`self._stored${pascal(prop)} = State(initialValue: ${seed})`);
+        }
         for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
       });
       writer.line('}');
     });
     writer.blank();
-    writer.block(`private var resolved${pascal(prop)}: Double {`, () => {
+    writer.block(`private var resolved${pascal(prop)}: ${valueType} {`, () => {
       writer.line(`isControlled ? ${prop} : stored${pascal(prop)}`);
     });
     writer.blank();
     writer.block('private func commit(_ direction: Double) {', () => {
-      writer.line(`let moved = ${step.min} + ((resolved${pascal(prop)} + direction * ${step.step} - ${step.min}) / ${step.step}).rounded() * ${step.step}`);
-      writer.line(`let capped = ${step.max}.map { Swift.min(moved, $0) } ?? moved`);
-      writer.line(`let next = Swift.max(capped, ${step.min})`);
+      if (step.nullable || minOptional) {
+        writer.line(minOptional ? `let origin = ${step.min} ?? 0` : `let origin = ${step.min}`);
+        writer.line(`let base = resolved${pascal(prop)} ?? origin`);
+        writer.line(`let moved = origin + ((base + direction * ${step.step} - origin) / ${step.step}).rounded() * ${step.step}`);
+        writer.line(`let capped = ${step.max}.map { Swift.min(moved, $0) } ?? moved`);
+        writer.line(minOptional ? `let next = ${step.min}.map { Swift.max(capped, $0) } ?? capped` : `let next = Swift.max(capped, ${step.min})`);
+      } else {
+        writer.line(`let moved = ${step.min} + ((resolved${pascal(prop)} + direction * ${step.step} - ${step.min}) / ${step.step}).rounded() * ${step.step}`);
+        writer.line(`let capped = ${step.max}.map { Swift.min(moved, $0) } ?? moved`);
+        writer.line(`let next = Swift.max(capped, ${step.min})`);
+      }
       writer.line(`guard next != resolved${pascal(prop)} else { return }`);
       writer.line(`if !isControlled { stored${pascal(prop)} = next }`);
       writer.line(`${event}?(next)`);
     });
+    if (stepField) {
+      writer.blank();
+      writer.block(`private func commitValue(_ next: ${valueType}) {`, () => {
+        writer.line(`guard next != resolved${pascal(prop)} else { return }`);
+        writer.line(`if !isControlled { stored${pascal(prop)} = next }`);
+        writer.line(`${event}?(next)`);
+      });
+    }
     writer.blank();
     writer.block('public var body: some View {', () => {
       const args = renderingMembers(model).map(member => `${member.name}: ${member.name}`);
       args.push(`current: resolved${pascal(prop)}`);
-      args.push(`atMin: resolved${pascal(prop)} <= ${step.min}`);
-      args.push(`atMax: ${step.max}.map { resolved${pascal(prop)} >= $0 } ?? false`);
+      if (step.nullable || minOptional) {
+        args.push(`atMin: resolved${pascal(prop)}.flatMap { current in ${minOptional ? `${step.min}.map { current <= $0 }` : `current <= ${step.min}`} } ?? false`);
+        args.push(`atMax: resolved${pascal(prop)}.flatMap { current in ${step.max}.map { current >= $0 } } ?? false`);
+      } else {
+        args.push(`atMin: resolved${pascal(prop)} <= ${step.min}`);
+        args.push(`atMax: ${step.max}.map { resolved${pascal(prop)} >= $0 } ?? false`);
+      }
       args.push('onStep: { commit($0) }');
+      if (stepField) args.push('onCommitValue: { commitValue($0) }');
       writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
     });
   });
@@ -1238,13 +1279,16 @@ function emitStepButton(writer, model, part) {
   const label = part === model.step.decrement ? 'decrementLabel' : 'incrementLabel';
   const sign = part === model.step.decrement ? '-1' : '1';
   const limit = part === model.step.decrement ? 'atMin' : 'atMax';
-  writer.block('if !readOnly {', () => {
+  const draw = () => {
     writer.line(`${model.typeName}${direction}(size: size, ${swiftProp('onPress')}: { onStep(${sign}) })`);
     writer.indent(() => {
+      if (model.field) writer.line('.frame(maxWidth: .infinity, maxHeight: .infinity)');
       writer.line(`.disabled(${limit})`);
       writer.line(`.accessibilityLabel(${label})`);
     });
-  });
+  };
+  if (model.field) draw();
+  else writer.block('if !readOnly {', draw);
 }
 
 function emitSelectContext(writer, model) {
@@ -1540,6 +1584,9 @@ function usedStates(ir) {
 }
 
 function atomCondition(atom, ir) {
+  if (atom === 'invalid' && ir.behavior?.step && ir.stepRole === 'group' && hasKind(ir.structure?.root, 'field')) {
+    return 'effectiveInvalid';
+  }
   if (STATE_CONDITIONS[atom]) return STATE_CONDITIONS[atom];
   const name = camel(atom);
   if (ir.props?.[name]?.type !== 'boolean') {
@@ -1777,9 +1824,11 @@ function storedMembers(model) {
     } else if (prop.type === 'string') {
       members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: true, required: prop.required === true });
     } else if (prop.type === 'number') {
+      const stepField = Boolean(model.step && model.field);
       if (model.progress?.value === name) members.push({ name, type: 'Double?', default: 'nil', state: true });
-      else if (model.step?.max === name) members.push({ name, type: 'Double?', default: 'nil', state: false });
-      else if (model.step) members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: false });
+      else if (model.step?.max === name) members.push({ name, type: 'Double?', default: 'nil', state: stepField });
+      else if (model.step?.min === name && prop.default === undefined) members.push({ name, type: 'Double?', default: 'nil', state: stepField });
+      else if (model.step) members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: stepField });
       else members.push({ name, type: 'Double', default: String(prop.default ?? 0), state: (name === 'rows' && model.multilineField) || model.progress?.max === name });
     } else if (prop.type === 'node') {
       members.push({ name, type: 'AnyView?', initType: model.field ? '(any View)?' : 'AnyView?', default: 'nil', state: true, erase: model.field });
@@ -2008,10 +2057,11 @@ function emitRendering(writer, model) {
     for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
     if (model.toggle) writer.line('let onToggle: () -> Void');
     else if (model.step) {
-      writer.line('let current: Double');
+      writer.line(`let current: ${model.step.nullable ? 'Double?' : 'Double'}`);
       writer.line('let atMin: Bool');
       writer.line('let atMax: Bool');
       writer.line('let onStep: (Double) -> Void');
+      if (model.field) writer.line(`let onCommitValue: (${model.step.nullable ? 'Double?' : 'Double'}) -> Void`);
     } else writer.line('let isPressed: Bool');
     for (const slot of model.slots) writer.line(`let ${slot}: ${pascal(slot)}Content`);
     writer.blank();
@@ -2042,6 +2092,11 @@ function renderingFlags(model) {
   }
   if (model.toggle && states.has('pressed')) state.push('@State private var isPressed = false');
   if (model.reveal) state.push('@State private var passwordShown = false');
+  if (model.step && model.field) {
+    state.push('@State private var draftText = ""');
+    state.push('@State private var parseInvalid = false');
+    state.push('@State private var rangeInvalid = false');
+  }
   if (states.has('hover')) state.push('@State private var isHovered = false');
   if (states.has('focus-visible')) state.push('@FocusState private var isFocused: Bool');
   if (hasInitialFocus(model.ir.structure?.root)) state.push('@AccessibilityFocusState private var initialFocus: Bool');
@@ -2057,6 +2112,7 @@ function stateKeyMembers(model) {
   if (model.states.has('focus-visible')) keys.push('isFocused');
   if (model.states.has('disabled')) keys.push('isEnabled');
   if (model.toggle) keys.push(model.toggleAtom);
+  if (model.step && model.field && model.states.has('invalid')) keys.push('effectiveInvalid');
   if (model.ir.itemsRole === 'item' && model.states.has('selected')) keys.push('selected');
   for (const name of model.extraBooleans ?? []) {
     if (!keys.includes(name)) keys.push(name);
@@ -2111,7 +2167,7 @@ function shapeParts(model) {
   const parts = new Map();
   const dividers = dividerParts(model.ir);
   for (const group of model.groups) {
-    if (model.field && group.part === 'root') continue;
+    if (model.field && !model.step && group.part === 'root') continue;
     if (dividers.has(group.part) && !has(model, group.part, 'border-radius')) continue;
     if (['background-color', 'border-color', 'border-width', 'overlay', 'outline-color', 'ring-color'].includes(group.property)) {
       parts.set(group.part, true);
@@ -2305,6 +2361,9 @@ function emitChild(writer, model, node, { leading = false, unwrapped = new Set()
     const hidden = `!(iconOnly && ${model.busy})`;
     open = open ? joinCondition(open, hidden) : `if ${hidden} {`;
   }
+  if (model.step && model.field && (node.part === 'stepButtons' || node.part === 'stepDivider')) {
+    open = open ? joinCondition(open, '!readOnly') : 'if !readOnly {';
+  }
   if (open) {
     writer.block(open, () => emitNode(writer, model, node, false, next));
   } else {
@@ -2465,7 +2524,12 @@ function emitIconNode(writer, model, node, part) {
 function emitStepAccessors(writer, model) {
   writer.blank();
   writer.block('private var formattedValue: String {', () => {
-    writer.line('current.rounded() == current && abs(current) < 1e15 ? String(Int(current)) : String(current)');
+    if (model.step.nullable) {
+      writer.line('guard let current else { return "" }');
+      writer.line('return current.rounded() == current && abs(current) < 1e15 ? String(Int(current)) : String(current)');
+    } else {
+      writer.line('current.rounded() == current && abs(current) < 1e15 ? String(Int(current)) : String(current)');
+    }
   });
   writer.blank();
   writer.block('private func stepFromAccessibility(_ direction: AccessibilityAdjustmentDirection) {', () => {
@@ -2650,6 +2714,7 @@ function emitField(writer, model, part, node) {
 
 function emitTextField(writer, model) {
   const part = model.textField;
+  const stepField = Boolean(model.step && model.field);
   const textMods = part ? partModifiers(model, part, { textOnly: true }) : [];
   const condition = model.reveal ? 'secure && !passwordShown' : 'secure';
   const fontMods = textMods.filter(line => line.includes('werewolfFont'));
@@ -2657,7 +2722,7 @@ function emitTextField(writer, model) {
   writer.line('@ViewBuilder');
   writer.block('private var textField: some View {', () => {
   writer.block(`ZStack(alignment: ${model.multiline ? '.topLeading' : '.leading'}) {`, () => {
-    writer.block('if value.isEmpty && !placeholder.isEmpty {', () => {
+    writer.block(`if ${stepField ? 'draftText' : 'value'}.isEmpty && !placeholder.isEmpty {`, () => {
       writer.line('Text(placeholder)');
       writer.line('.allowsHitTesting(false)');
       for (const modifier of fontMods) writer.line(modifier);
@@ -2667,6 +2732,10 @@ function emitTextField(writer, model) {
       writer.line('TextField("", text: fieldText, axis: .vertical)');
       writer.line('.textFieldStyle(.plain)');
       writer.line('.lineLimit(Int(rows), reservesSpace: true)');
+    } else if (stepField) {
+      writer.line('TextField("", text: fieldText)');
+      writer.line('.textFieldStyle(.plain)');
+      writer.line('.onSubmit { if !readOnly { commitDraft() } }');
     } else {
       writer.line('Group {');
       writer.indent(() => {
@@ -2679,8 +2748,14 @@ function emitTextField(writer, model) {
     for (const modifier of textMods) writer.line(modifier);
   });
   if (model.states.has('focus-visible')) writer.line('.focused($isFocused)');
-  if (model.ir.props?.keyboard?.type === 'enum') writer.line('.keyboardType(fieldKeyboard)');
+  if (stepField) writer.line('.keyboardType(.decimalPad)');
+  else if (model.ir.props?.keyboard?.type === 'enum') writer.line('.keyboardType(fieldKeyboard)');
   writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
+  if (stepField) {
+    writer.line('.onAppear { draftText = formatNumber(current) }');
+    writer.line('.onChange(of: current) { next in if !isFocused { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }');
+    writer.line('.onChange(of: isFocused) { focused in if !focused && !readOnly { commitDraft() } }');
+  }
   });
 }
 
@@ -2698,6 +2773,75 @@ function emitGlyph(writer, model) {
 }
 
 function emitFieldAccessors(writer, model) {
+  if (model.step && model.field) {
+    const { min, max, step, clampOnBlur } = model.step;
+    const minOptional = model.ir.props[min]?.default === undefined;
+    writer.blank();
+    writer.block('private var effectiveInvalid: Bool {', () => {
+      writer.line('invalid || parseInvalid || rangeInvalid');
+    });
+    writer.blank();
+    writer.block('private var fieldText: Binding<String> {', () => {
+      writer.line('if readOnly {');
+      writer.indent(() => writer.line('return .constant(formatNumber(current))'));
+      writer.line('}');
+      writer.block('return Binding(', () => {
+        writer.line('get: { draftText },');
+        writer.block('set: { next in', () => {
+          writer.line('draftText = next');
+          writer.block('if next.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {', () => {
+            writer.line('parseInvalid = false');
+            writer.line('rangeInvalid = false');
+            writer.line('onCommitValue(nil)');
+          });
+        }, '}');
+      }, ')');
+    });
+    writer.blank();
+    writer.block('private func formatNumber(_ number: Double?) -> String {', () => {
+      writer.line('guard let number else { return "" }');
+      writer.line('if number.truncatingRemainder(dividingBy: 1) == 0 && number >= Double(Int.min) && number <= Double(Int.max) {');
+      writer.indent(() => writer.line('return String(Int(number))'));
+      writer.line('}');
+      writer.line('return String(number)');
+    });
+    writer.blank();
+    writer.block('private func commitDraft() {', () => {
+      writer.line('let trimmed = draftText.trimmingCharacters(in: .whitespacesAndNewlines)');
+      writer.block('if trimmed.isEmpty {', () => {
+        writer.line('parseInvalid = false');
+        writer.line('rangeInvalid = false');
+        writer.line('onCommitValue(nil)');
+        writer.line('return');
+      });
+      writer.block('guard let parsed = Double(trimmed), parsed.isFinite else {', () => {
+        writer.line('parseInvalid = true');
+        writer.line('rangeInvalid = false');
+        writer.line('return');
+      });
+      const minCheck = minOptional ? `(${min}.map { parsed < $0 } ?? false)` : `(parsed < ${min})`;
+      const maxCheck = `(${max}.map { parsed > $0 } ?? false)`;
+      writer.line(`let outOfRange = ${minCheck} || ${maxCheck}`);
+      if (clampOnBlur) {
+        writer.block(`if !${clampOnBlur} && outOfRange {`, () => {
+          writer.line('parseInvalid = false');
+          writer.line('rangeInvalid = true');
+          writer.line('return');
+        });
+      }
+      writer.line('parseInvalid = false');
+      writer.line('rangeInvalid = false');
+      writer.line(minOptional ? `let origin = ${min} ?? 0` : `let origin = ${min}`);
+      writer.line(minOptional ? `let clampedLow = ${min}.map { Swift.max($0, parsed) } ?? parsed` : `let clampedLow = Swift.max(${min}, parsed)`);
+      writer.line(`let clamped = ${max}.map { Swift.min($0, clampedLow) } ?? clampedLow`);
+      writer.line(`let rounded = origin + ((clamped - origin) / ${step}).rounded() * ${step}`);
+      writer.line(minOptional ? `let finalLow = ${min}.map { Swift.max($0, rounded) } ?? rounded` : `let finalLow = Swift.max(${min}, rounded)`);
+      writer.line(`let finalValue = ${max}.map { Swift.min($0, finalLow) } ?? finalLow`);
+      writer.line('draftText = formatNumber(finalValue)');
+      writer.line('onCommitValue(finalValue)');
+    });
+    return;
+  }
   writer.blank();
   writer.block('private var fieldText: Binding<String> {', () => {
     writer.line('if readOnly {');
