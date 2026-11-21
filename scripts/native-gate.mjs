@@ -1,5 +1,6 @@
 import { spawn } from 'node:child_process';
 import { access, copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createCore } from '../packages/core/src/index.mjs';
@@ -38,15 +39,24 @@ export async function runNativeGate({ log = console.log } = {}) {
   if (required.has('ios') && !ios.available) missing.push('iOS');
   if (required.has('android') && !android.available) missing.push('Android');
   if (missing.length > 0) throw new Error(`${missing.join(' and ')} toolchain not found, and this run requires it. ${REQUIRE_HINT}`);
+  const parity = iosRoot === defaultIosRoot && androidRoot === defaultAndroidRoot;
   if (!ios.available) log(IOS_SKIP);
   else {
     await typecheckIos(ios.sdk);
     log('ios: swiftc -typecheck passed.');
+    if (parity && process.platform === 'darwin') {
+      await runChartVectorsIos();
+      log('ios: chart vectors passed.');
+    }
   }
   if (!android.available) log(ANDROID_SKIP);
   else {
     await compileAndroid(android);
     log('android: compileDebugKotlin passed.');
+    if (parity) {
+      await testAndroid(android);
+      log('android: testDebugUnitTest passed.');
+    }
   }
   return { exitCode: 0 };
 }
@@ -197,6 +207,22 @@ async function typecheckIos(sdk) {
   if (result.code !== 0) throw new Error(`swiftc -typecheck failed.\n${result.stdout}\n${result.stderr}`);
 }
 
+// The two pure chart files and the vectors test need no simulator: they build for the host and run from the repository root.
+async function runChartVectorsIos() {
+  const runtime = path.join(iosRoot, 'Sources/Generated/Runtime');
+  const output = path.join(os.tmpdir(), `werewolf-chart-vectors-${process.pid}`);
+  const build = await run('xcrun', [
+    'swiftc', '-O', '-o', output,
+    path.join(runtime, 'WerewolfChartModel.swift'),
+    path.join(runtime, 'WerewolfChartGeometry.swift'),
+    path.join(iosRoot, 'Tests/ChartVectors/main.swift'),
+  ]);
+  if (build.code !== 0) throw new Error(`chart vectors build failed.\n${build.stdout}\n${build.stderr}`);
+  const result = await run(output, [], { cwd: repoRoot });
+  await rm(output, { force: true });
+  if (result.code !== 0) throw new Error(`chart vectors failed.\n${result.stdout}\n${result.stderr}`);
+}
+
 async function swiftSources(directory) {
   const found = [];
   const entries = (await readdir(directory, { withFileTypes: true })).sort((left, right) => left.name.localeCompare(right.name));
@@ -216,6 +242,14 @@ async function compileAndroid({ javaHome, sdk, gradlew }) {
     env: { ...process.env, JAVA_HOME: javaHome, ANDROID_HOME: sdk, ANDROID_SDK_ROOT: sdk },
   });
   if (result.code !== 0) throw new Error(`compileDebugKotlin failed.\n${result.stdout}\n${result.stderr}`);
+}
+
+async function testAndroid({ javaHome, sdk, gradlew }) {
+  const result = await run(gradlew, ['testDebugUnitTest', '--no-daemon'], {
+    cwd: androidRoot,
+    env: { ...process.env, JAVA_HOME: javaHome, ANDROID_HOME: sdk, ANDROID_SDK_ROOT: sdk },
+  });
+  if (result.code !== 0) throw new Error(`testDebugUnitTest failed.\n${result.stdout}\n${result.stderr}`);
 }
 
 function exists(file) {

@@ -1,0 +1,1798 @@
+{
+ "description": "Validation parity. Hand-authored. Each case names the state the chart is in: invalid (model-validation.ts returns a message), allHidden, empty, zeroTotal or valid. The web test (apps/docs/test/chart-validation.test.ts) and both native model tests read this file. A number given as the string NaN, Infinity or -Infinity is that non-finite value.",
+ "cases": [
+  {
+   "name": "line with two series",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1,
+       "b": 2
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 3,
+       "b": 4
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "b",
+      "label": "B"
+     }
+    ]
+   }
+  },
+  {
+   "name": "line keeps null values",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": null
+      }
+     },
+     {
+      "id": "r3",
+      "label": "Row 3",
+      "values": {
+       "a": 3
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "line with a one-point series",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 5
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "line with a constant series",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 5
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 5
+      }
+     },
+     {
+      "id": "r3",
+      "label": "Row 3",
+      "values": {
+       "a": 5
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "line with ascending linear x",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "A",
+      "x": 1,
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "B",
+      "x": 4,
+      "values": {
+       "a": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "xScale": "linear"
+   }
+  },
+  {
+   "name": "area stacked with nonnegative values",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "area",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1,
+       "b": 2
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 3,
+       "b": 0
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "b",
+      "label": "B"
+     }
+    ],
+    "stack": "normal"
+   }
+  },
+  {
+   "name": "area overlaid with signed values",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "area",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": -2
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 3
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "bar grouped with signed values",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "bar",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": -2
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 3
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "bar percentage with nonnegative values",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "bar",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1,
+       "b": 3
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "b",
+      "label": "B"
+     }
+    ],
+    "layout": "percentage"
+   }
+  },
+  {
+   "name": "bar with a domain that includes zero",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "bar",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 2
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 9
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "domain": [
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "name": "line with a domain that holds every value",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 2
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 9
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "domain": [
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "name": "sparkline with one series",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "sparkline",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 2
+      }
+     },
+     {
+      "id": "r3",
+      "label": "Row 3",
+      "values": {
+       "a": 3
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "eight series",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1,
+       "b": 1,
+       "c": 1,
+       "d": 1,
+       "e": 1,
+       "f": 1,
+       "g": 1,
+       "h": 1
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "b",
+      "label": "B"
+     },
+     {
+      "id": "c",
+      "label": "C"
+     },
+     {
+      "id": "d",
+      "label": "D"
+     },
+     {
+      "id": "e",
+      "label": "E"
+     },
+     {
+      "id": "f",
+      "label": "F"
+     },
+     {
+      "id": "g",
+      "label": "G"
+     },
+     {
+      "id": "h",
+      "label": "H"
+     }
+    ]
+   }
+  },
+  {
+   "name": "donut with parts",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "donut",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": 3
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "value": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "composition with an other part",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "composition",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": 3
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "value": 1,
+      "role": "other"
+     }
+    ]
+   }
+  },
+  {
+   "name": "no rows",
+   "expected": "empty",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "every value missing",
+   "expected": "empty",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": null
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": null
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "no parts",
+   "expected": "empty",
+   "hidden": [],
+   "chart": {
+    "type": "donut",
+    "label": "Chart",
+    "data": []
+   }
+  },
+  {
+   "name": "composition with no parts",
+   "expected": "empty",
+   "hidden": [],
+   "chart": {
+    "type": "composition",
+    "label": "Chart",
+    "data": []
+   }
+  },
+  {
+   "name": "every series hidden",
+   "expected": "allHidden",
+   "hidden": [
+    "a"
+   ],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "two series both hidden",
+   "expected": "allHidden",
+   "hidden": [
+    "a",
+    "b"
+   ],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1,
+       "b": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "b",
+      "label": "B"
+     }
+    ]
+   }
+  },
+  {
+   "name": "one of two series hidden",
+   "expected": "valid",
+   "hidden": [
+    "a"
+   ],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1,
+       "b": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "b",
+      "label": "B"
+     }
+    ]
+   }
+  },
+  {
+   "name": "no series",
+   "expected": "allHidden",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 2
+      }
+     }
+    ],
+    "series": []
+   }
+  },
+  {
+   "name": "donut whose parts are all zero",
+   "expected": "zeroTotal",
+   "hidden": [],
+   "chart": {
+    "type": "donut",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": 0
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "value": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "composition whose parts are all zero",
+   "expected": "zeroTotal",
+   "hidden": [],
+   "chart": {
+    "type": "composition",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": 0
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty chart label",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "blank chart label",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "   ",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "zero height",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "height": 0
+   }
+  },
+  {
+   "name": "negative height",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "height": -5
+   }
+  },
+  {
+   "name": "infinite height",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "height": "Infinity"
+   }
+  },
+  {
+   "name": "duplicate row ids",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "x",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "x",
+      "label": "Row 2",
+      "values": {
+       "a": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "empty row id",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "y",
+      "label": "Row 2",
+      "values": {
+       "a": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "blank row label",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "",
+      "values": {
+       "a": 1
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "duplicate series ids",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "nine series",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1,
+       "b": 1,
+       "c": 1,
+       "d": 1,
+       "e": 1,
+       "f": 1,
+       "g": 1,
+       "h": 1,
+       "i": 1
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "b",
+      "label": "B"
+     },
+     {
+      "id": "c",
+      "label": "C"
+     },
+     {
+      "id": "d",
+      "label": "D"
+     },
+     {
+      "id": "e",
+      "label": "E"
+     },
+     {
+      "id": "f",
+      "label": "F"
+     },
+     {
+      "id": "g",
+      "label": "G"
+     },
+     {
+      "id": "h",
+      "label": "H"
+     },
+     {
+      "id": "i",
+      "label": "I"
+     }
+    ]
+   }
+  },
+  {
+   "name": "sparkline with two series",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "sparkline",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1,
+       "b": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "b",
+      "label": "B"
+     }
+    ]
+   }
+  },
+  {
+   "name": "sparkline with no series",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "sparkline",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     }
+    ],
+    "series": []
+   }
+  },
+  {
+   "name": "non-finite value",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": "NaN"
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "infinite value",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": "Infinity"
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ]
+   }
+  },
+  {
+   "name": "linear x not ascending",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "A",
+      "x": 4,
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "B",
+      "x": 2,
+      "values": {
+       "a": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "xScale": "linear"
+   }
+  },
+  {
+   "name": "linear x equal",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "A",
+      "x": 2,
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "B",
+      "x": 2,
+      "values": {
+       "a": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "xScale": "linear"
+   }
+  },
+  {
+   "name": "time x missing",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "xScale": "time"
+   }
+  },
+  {
+   "name": "area stacked with a negative value",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "area",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": -2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "stack": "normal"
+   }
+  },
+  {
+   "name": "bar percentage with a negative value",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "bar",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": -2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "layout": "percentage"
+   }
+  },
+  {
+   "name": "bar percentage whose total overflows",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "bar",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 1.7e+308,
+       "b": 1.7e+308
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "b",
+      "label": "B"
+     }
+    ],
+    "layout": "percentage"
+   }
+  },
+  {
+   "name": "domain below a value",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 2
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 9
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "domain": [
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "name": "domain above a value",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": -3
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 9
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "domain": [
+     0,
+     10
+    ]
+   }
+  },
+  {
+   "name": "domain descending",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 2
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 9
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "domain": [
+     10,
+     0
+    ]
+   }
+  },
+  {
+   "name": "domain with equal ends",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "line",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 2
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "domain": [
+     2,
+     2
+    ]
+   }
+  },
+  {
+   "name": "bar domain that excludes zero",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "bar",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 2
+      }
+     },
+     {
+      "id": "r2",
+      "label": "Row 2",
+      "values": {
+       "a": 9
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     }
+    ],
+    "domain": [
+     1,
+     10
+    ]
+   }
+  },
+  {
+   "name": "stacked bar total outside the domain",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "bar",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "r1",
+      "label": "Row 1",
+      "values": {
+       "a": 3,
+       "b": 4
+      }
+     }
+    ],
+    "series": [
+     {
+      "id": "a",
+      "label": "A"
+     },
+     {
+      "id": "b",
+      "label": "B"
+     }
+    ],
+    "layout": "stacked",
+    "domain": [
+     0,
+     5
+    ]
+   }
+  },
+  {
+   "name": "negative part",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "donut",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": -1
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "value": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "infinite part",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "donut",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": "Infinity"
+     }
+    ]
+   }
+  },
+  {
+   "name": "duplicate part ids",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "donut",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": 1
+     },
+     {
+      "id": "a",
+      "label": "A",
+      "value": 2
+     }
+    ]
+   }
+  },
+  {
+   "name": "nine colored parts",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "donut",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": 1
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "value": 1
+     },
+     {
+      "id": "c",
+      "label": "C",
+      "value": 1
+     },
+     {
+      "id": "d",
+      "label": "D",
+      "value": 1
+     },
+     {
+      "id": "e",
+      "label": "E",
+      "value": 1
+     },
+     {
+      "id": "f",
+      "label": "F",
+      "value": 1
+     },
+     {
+      "id": "g",
+      "label": "G",
+      "value": 1
+     },
+     {
+      "id": "h",
+      "label": "H",
+      "value": 1
+     },
+     {
+      "id": "i",
+      "label": "I",
+      "value": 1
+     }
+    ]
+   }
+  },
+  {
+   "name": "eight colored parts and an other part",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "donut",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": 1
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "value": 1
+     },
+     {
+      "id": "c",
+      "label": "C",
+      "value": 1
+     },
+     {
+      "id": "d",
+      "label": "D",
+      "value": 1
+     },
+     {
+      "id": "e",
+      "label": "E",
+      "value": 1
+     },
+     {
+      "id": "f",
+      "label": "F",
+      "value": 1
+     },
+     {
+      "id": "g",
+      "label": "G",
+      "value": 1
+     },
+     {
+      "id": "h",
+      "label": "H",
+      "value": 1
+     },
+     {
+      "id": "z",
+      "label": "Z",
+      "value": 1,
+      "role": "other"
+     }
+    ]
+   }
+  },
+  {
+   "name": "nine parts where one is other",
+   "expected": "valid",
+   "hidden": [],
+   "chart": {
+    "type": "composition",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": 1
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "value": 1
+     },
+     {
+      "id": "c",
+      "label": "C",
+      "value": 1
+     },
+     {
+      "id": "d",
+      "label": "D",
+      "value": 1
+     },
+     {
+      "id": "e",
+      "label": "E",
+      "value": 1
+     },
+     {
+      "id": "f",
+      "label": "F",
+      "value": 1
+     },
+     {
+      "id": "g",
+      "label": "G",
+      "value": 1
+     },
+     {
+      "id": "h",
+      "label": "H",
+      "value": 1
+     },
+     {
+      "id": "z",
+      "label": "Z",
+      "value": 1,
+      "role": "other"
+     }
+    ]
+   }
+  },
+  {
+   "name": "part total overflows",
+   "expected": "invalid",
+   "hidden": [],
+   "chart": {
+    "type": "donut",
+    "label": "Chart",
+    "data": [
+     {
+      "id": "a",
+      "label": "A",
+      "value": 1.7e+308
+     },
+     {
+      "id": "b",
+      "label": "B",
+      "value": 1.7e+308
+     }
+    ]
+   }
+  }
+ ]
+}
