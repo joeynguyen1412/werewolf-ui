@@ -28,8 +28,8 @@ function configMatches(stored, config) {
 
 export async function planInit({ project, core, agents = { selected: ['cursor'], source: 'default', detected: { env: [], marker: [], signals: [] } } }) {
   const { root } = project;
-  const config = { ...project.config, ...Object.fromEntries(['css', 'seed', 'output'].map(key => [key, project.config[key].replaceAll('\\', '/')])) };
-  if ([config.css, config.seed, config.output].some(file => RESERVED_PATHS.includes(file))) throw new WerewolfError('WW_PROJECT_CONFIG', 'CSS, seed and output must not replace Werewolf config, ownership records or agent instruction files. Select separate paths.', { exitCode: 2 });
+  const config = { ...project.config, ...Object.fromEntries(['css', 'seed', 'output'].filter(key => project.config[key] !== undefined).map(key => [key, project.config[key].replaceAll('\\', '/')])) };
+  if ([config.css, config.seed, config.output].filter(Boolean).some(file => RESERVED_PATHS.includes(file))) throw new WerewolfError('WW_PROJECT_CONFIG', 'CSS, seed and output must not replace Werewolf config, ownership records or agent instruction files. Select separate paths.', { exitCode: 2 });
   const { seed: defaultSeed, skill } = core.getInitAssets();
   const isDirectory = file => fs.stat(path.join(root, file)).then(stat => stat.isDirectory(), () => false);
   const context = { skill, devin: await isDirectory('.devin') };
@@ -58,12 +58,14 @@ export async function planInit({ project, core, agents = { selected: ['cursor'],
   for (const [file, text] of Object.entries(skill.files)) generated.push(await fileEntry(root, `${SKILL_ROOT}/${file}`, text, 'generated'));
   for (const file of agentFiles) generated.push(await fileEntry(root, file.path, file.after, 'generated'));
   conflicts.push(...generated.flatMap(file => managedConflict(file, ledger.hashes)));
-  const cssBefore = await readPlanFile(root, config.css);
-  if (cssBefore === null) throw new WerewolfError('WW_CSS_IMPORT', 'Configured CSS is missing. Restore it before initializing.', { exitCode: 2 });
+  const files = [configFile, { path: config.seed, before: seedBefore, after: seedAfter, ownership: 'user-managed-block' }, ...generated];
+  if (config.css !== undefined) {
+    const cssBefore = await readPlanFile(root, config.css);
+    if (cssBefore === null) throw new WerewolfError('WW_CSS_IMPORT', 'Configured CSS is missing. Restore it before initializing.', { exitCode: 2 });
+    files.push({ path: config.css, before: cssBefore, after: insertThemeImport({ before: cssBefore, css: config.css, output: config.output }), ownership: 'user-managed-block' });
+  }
   const agentsBefore = await readPlanFile(root, 'AGENTS.md');
-  const files = [configFile, { path: config.seed, before: seedBefore, after: seedAfter, ownership: 'user-managed-block' }, ...generated,
-    { path: config.css, before: cssBefore, after: insertThemeImport({ before: cssBefore, css: config.css, output: config.output }), ownership: 'user-managed-block' },
-    { path: 'AGENTS.md', before: agentsBefore, after: updateManagedBlock(agentsBefore), ownership: 'user-managed-block' }];
+  files.push({ path: 'AGENTS.md', before: agentsBefore, after: updateManagedBlock(agentsBefore), ownership: 'user-managed-block' });
   const blocks = [];
   for (const id of AGENT_IDS) {
     for (const block of AGENT_TARGETS[id].blocks) {
@@ -78,6 +80,7 @@ export async function planInit({ project, core, agents = { selected: ['cursor'],
   }
   files.push(managedLedger(ledger, generated));
   const hints = targets.map(target => target.hint).filter(Boolean);
+  if (project.standalone) hints.unshift('Initialized tokens and agent rules without a React/Tailwind app. Run npx werewolf-ui init again after scaffolding your app to wire CSS imports and component aliases.');
   if (project.colorMode) hints.unshift(colorModeHint(project.colorMode));
   if (agents.source !== 'flag') hints.unshift(`Init wrote AGENTS.md and rules for ${agents.selected.join(', ')}. Choose agents explicitly with --agent <id> (comma list, all or other).`);
   return { files, conflicts, agents, hints };
