@@ -13,7 +13,7 @@ const read = async relative => JSON.parse(await fs.readFile(new URL(relative, im
 const alias = await read('../../../tokens/alias.json');
 const chart = (await read('../../../tokens/chart-palette.json')).order;
 const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
-// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button, 2026-11-08 inline sizes, 2026-11-15 shadow-inset and the raised bevel, 2026-11-18 the bottom Sheet scrim and spring (web only), 2026-11-21 the corner-smoothing token and its web rule.
+// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button, 2026-11-08 inline sizes, 2026-11-15 shadow-inset and the raised bevel, 2026-11-18 the bottom Sheet scrim and spring (web only), 2026-11-21 the corner-smoothing token and its web rule, reworked after review to smooth only radius-scale corners.
 const hashes = await read('./fixtures/build-sha256.json');
 const allPlatforms = ['web', 'ios', 'android'];
 async function output(t) {
@@ -131,8 +131,9 @@ for (const fixture of ['../../../tokens/seed.json', '../../../tokens/fixtures/se
       }
       assert.match(swift, /public enum Werewolf(Dark|Light)/);
       assert.match(kotlin, /package dev\.werewolfui\.tokens/);
-      assert.match(swift, /radiusElement: CGFloat = 8\n/);
-      assert.match(kotlin, /radiusElement = 8\.dp\n/);
+      const element = fixture.endsWith('seed.json') ? 12 : 8;
+      assert.match(swift, new RegExp(`radiusElement: CGFloat = ${element}\\n`));
+      assert.match(kotlin, new RegExp(`radiusElement = ${element}\\.dp\\n`));
       assert.match(swift, /fontSizeMd: CGFloat = 16\n/);
       assert.match(kotlin, /fontSizeMd = 16\.sp\n/);
       for (const [name, leading] of [['lineHeightXs', 16], ['lineHeightSm', 20], ['lineHeightMd', 24], ['lineHeightLg', 28], ['lineHeightXl', 28], ['bodyLeading', 20], ['heading1Leading', 40], ['heading2Leading', 32], ['heading3Leading', 28]]) {

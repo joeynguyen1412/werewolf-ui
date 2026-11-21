@@ -180,6 +180,33 @@ export function shadowLayers(tokens) {
 const block = (selector, lines) => `${selector} {\n${lines.map((l) => `  ${l}`).join('\n')}\n}`;
 const decls = (tokens) => Object.entries(tokens).map(([n, v]) => `--${n}: ${v};`);
 
+// Corner smoothing on the web is opt-in per element. An element is smoothed only when a class gives it a corner from the
+// radius scale (rounded-element, rounded-t-page, rounded-[calc(var(--radius-container)-1px)]), so circles (rounded-full),
+// px corners and anything with no radius keep a round corner. corner-shape is not inherited, so a child that takes its
+// parent's radius (rounded-[inherit]) takes its corner shape too: an Avatar photo stays inside its circle.
+const CORNER_SIDES = ['', 't-', 'b-', 'l-', 'r-', 's-', 'e-', 'tl-', 'tr-', 'bl-', 'br-', 'ss-', 'se-', 'es-', 'ee-'];
+const cornerClasses = (steps) => CORNER_SIDES.flatMap((side) => steps.map((step) => `[class*='rounded-${side}${step}']`));
+// No rules when the token is 0 (the sharp and pill presets): corners keep their full circular radius. A CSS squircle at
+// the same radius reads about 30% smaller than a circle, so pill's corners would look like a smaller preset's.
+export function cornerSmoothingRules(names, tokens) {
+  if (!(Number(tokens['corner-smoothing']) > 0)) return [];
+  const steps = names.filter((n) => /^radius-/.test(n)).map((n) => n.slice('radius-'.length)).filter((n) => n !== 'none' && n !== 'full');
+  return [
+    { selectors: [...cornerClasses(steps), `[class*='rounded-'][class*='var(--radius-']`], value: 'superellipse(calc(1 + var(--corner-smoothing)))', pseudo: true },
+    { selectors: [`[class*='rounded-[inherit]']`], value: 'inherit', pseudo: false },
+  ];
+}
+
+function cornerSmoothingCss(names, tokens) {
+  if (!(Number(tokens['corner-smoothing']) > 0)) return '';
+  const rules = cornerSmoothingRules(names, tokens).map(({ selectors, value, pseudo }) => {
+    const list = selectors.join(', ');
+    if (!pseudo) return `    ${list} {\n      corner-shape: ${value};\n    }`;
+    return `    :where(${list}) {\n      corner-shape: ${value};\n      &::before, &::after {\n        corner-shape: ${value};\n      }\n    }`;
+  });
+  return `@supports (corner-shape: superellipse(1)) {\n  @layer base {\n${rules.join('\n')}\n  }\n}`;
+}
+
 /**
  * @param {{ dark: Record<string, string>, light: Record<string, string> }} modes flat token maps (json/<mode>.json `tokens`)
  * @returns {string} tailwind.css
@@ -364,21 +391,7 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   font-size: 0.9em;
 }`;
 
-  // [class*=] and not .rounded-full: a variant (sm:rounded-full) or a side (rounded-t-full) keeps its round corner too.
-  // The pill preset sets radius-element to half the tallest element, so every control is a capsule. Native smoothing
-  // shrinks to nothing at half the side; a CSS corner does not, and would square the capsule, so those stay round.
-  const pillElements = parseFloat(dark['radius-element']) * 2 >= parseFloat(dark['size-element-xl']);
-  const roundCorners = ['full', 't-full', 'b-full', 'l-full', 'r-full', ...(pillElements ? ['element'] : [])].map((c) => `[class*='rounded-${c}']`);
-  const cornerSmoothing = `@supports (corner-shape: superellipse(1)) {
-  @layer base {
-    *, ::before, ::after {
-      corner-shape: superellipse(calc(1 + var(--corner-smoothing)));
-    }
-    ${roundCorners.join(', ')} {
-      corner-shape: round;
-    }
-  }
-}`;
+  const cornerSmoothing = cornerSmoothingCss(names, dark);
 
   const materials = Object.keys(MATERIAL_LEVELS).filter((l) => names.includes(`color-background-material-${l}`));
 
@@ -399,9 +412,10 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
     '/* Touch: bigger controls and input text for fingers, in every theme. */',
     `@media (pointer: coarse) {\n${block(':root', decls(touch)).replace(/^/gm, '  ')}\n}`,
     '',
-    ...(names.includes('corner-smoothing') ? [
+    ...(Number(dark['corner-smoothing']) > 0 ? [
       '/* Corner smoothing: a CSS corner is as long as its radius, so superellipse(1 + smoothing) eases the corner into the edge without',
-      '   changing any radius (0 is a circular arc, 1 is squircle). Circles and pills keep round corners. SwiftUI and Compose draw the exact curve. */',
+      '   changing any radius (0 is a circular arc, 1 is squircle). Only corners from the radius scale are smoothed; circles keep round',
+      '   corners, and the sharp and pill presets are not smoothed. SwiftUI and Compose draw the exact curve. */',
       cornerSmoothing,
       '',
     ] : []),

@@ -1,15 +1,26 @@
-// radius-base: a preset name or a px value. Four levels from square to round; `default` is level 2 and the default
-// seed. Preset steps (inner / element / container / page, px): sharp 2/4/6/8, default 4/8/12/16, round 6/12/16/20,
-// pill 6/24/20/28. No imports: the docs header reads the names without loading the color math.
+// radius-base: a preset name or a px value. Four presets from square to round; `default` is the default seed. Preset steps
+// (inner / element / container / page, px): sharp 2/4/6/8, default 6/12/16/20, round and pill 6/24/20/28. round and pill
+// have the same radii: round eases its corners (corner-smoothing 0.6), pill keeps them circular (corner-smoothing 0), so
+// pill is the capsule. sharp is circular too. No imports: the docs header reads the names without loading the color math.
+// A pill element is half the tallest element (size-element-xl, 48px on touch), so every button, input and badge is fully
+// round, while a box taller than an element that uses radius-element by mistake keeps a finite 24px corner instead of
+// turning into a stadium. full is always 9999.
 export const RADIUS_PRESETS = {
   sharp: { inner: 2, element: 4, container: 6, page: 8 },
-  default: { inner: 4, element: 8, container: 12, page: 16 },
-  round: { inner: 6, element: 12, container: 16, page: 20 },
-  // Pill element: half the tallest element (size-element-xl, 48px on touch), so every button, input and badge is
-  // fully round, while a box taller than an element that uses radius-element by mistake keeps a finite 24px corner
-  // instead of turning into a stadium. full is always 9999.
+  default: { inner: 6, element: 12, container: 16, page: 20 },
+  round: { inner: 6, element: 24, container: 20, page: 28 },
   pill: { inner: 6, element: 24, container: 20, page: 28 },
 };
+
+/**
+ * corner-smoothing: the iOS continuous corner (0.6) for `default`, `round` and px values. `sharp` and `pill` keep circular
+ * corners: sharp's corners are too small to read as eased, and pill is the capsule.
+ */
+export const CORNER_SMOOTHING = 0.6;
+const UNSMOOTHED = ['sharp', 'pill'];
+export function cornerSmoothing(value = 'default') {
+  return UNSMOOTHED.includes(value) ? 0 : CORNER_SMOOTHING;
+}
 
 /** Preset names from square to round: the one list the build, CLI, MCP and docs accept. */
 export const RADIUS_PRESET_NAMES = Object.freeze(Object.keys(RADIUS_PRESETS));

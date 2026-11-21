@@ -683,7 +683,7 @@
     "smoothing": {
       "$type": "number",
       "$value": "{_derived.corner.smoothing}",
-      "$description": "How far a rounded corner eases into the straight edge, from 0 (a circular arc) to 1. 0.6 is the iOS continuous corner. SwiftUI and Compose draw it exactly; the web approximates it with corner-shape. Same in every theme and seed."
+      "$description": "How far a rounded corner eases into the straight edge, from 0 (a circular arc) to 1. 0.6 is the iOS continuous corner, and 0 under the sharp and pill radius presets. SwiftUI and Compose draw it exactly; the web approximates it with corner-shape. Set by radius-base, the same in every theme."
     }
   },
   "size": {

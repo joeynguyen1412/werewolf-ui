@@ -28,7 +28,7 @@ Minimal and modern.
 - **Single restrained accent.** For primary actions, selection, links and focus. Not for decoration or large fills.
 - **1px borders** (`border-width`) define structure. Prefer a border over a shadow.
 - **No or minimal shadows.** Shadows are only for floating layers (menus, popovers, dialogs). Cards on the page use a border.
-- **Small radius by default** (`radius-element` 8px). Pill is an opt-in preset, not the default look.
+- **Moderate radius by default** (`radius-element` 12px, eased corners). Pill is an opt-in preset, not the default look.
 - **Type:** Geist for UI text and Kbd shortcut hints, JetBrains Mono for code, technical labels and numbers in tables. The docs homepage titles alone use Zalando Sans Expanded as a display face (2026-10-22, docs site only, not a token; see 10). Both are SIL OFL 1.1. Kbd uses compact 12px UI text, 16px (`sm`) or 20px (`md`) height and minimum width, horizontal `spacing-xs` padding and no block padding. These static hints use the numeric size scale, like Badge, rather than control heights.
 - **Icons:** Tabler Icons (MIT) in the docs and registry. The system does not depend on any one icon set: consumers can use any icon set or icon font.
 - **4px grid** for sizes and spacing.
@@ -454,30 +454,30 @@ On web, `opacity-pending`, `opacity-disabled` and `opacity-subtle` are utilities
 
 Set by `seed.radius-base`. `radius-none` is always 0 and `radius-full` is always 9999px.
 
-Four levels from square to round: `sharp`, `default` (the default seed), `round`, `pill`.
+Four presets from square to round: `sharp`, `default` (the default seed), `round`, `pill`. `round` and `pill` have the same radii. `round` eases its corners (`corner-smoothing` 0.6, 8.1), `pill` keeps them circular (`corner-smoothing` 0), so `pill` is the capsule. `sharp` is circular too. On 2026-11-21 (pending review) the old `default` (4/8/12/16) was removed, the old `round` (6/12/16/20) became `default`, and the old `pill` radii became `round` and `pill`.
 
 | Token | Use for | sharp | default | round | pill | px value `N` |
 | --- | --- | --- | --- | --- | --- | --- |
 | `radius-none` | Tables, full-bleed blocks | 0 | 0 | 0 | 0 | 0 |
-| `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 4 | 6 | 6 | min(max(N - 4, 0), 6) |
-| `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 1 | 7 | 11 | 15 | max(container - 5, 0) |
-| `radius-element` | Buttons, inputs, badges | 4 | 8 | 12 | 24 | N |
-| `radius-container` | Cards, menus, popovers, Textarea and Tokenizer boxes | 6 | 12 | 16 | 20 | N + 4 |
-| `radius-page` | Dialogs, sheets, large panels | 8 | 16 | 20 | 28 | N + 8 |
+| `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 6 | 6 | 6 | min(max(N - 4, 0), 6) |
+| `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 1 | 11 | 15 | 15 | max(container - 5, 0) |
+| `radius-element` | Buttons, inputs, badges | 4 | 12 | 24 | 24 | N |
+| `radius-container` | Cards, menus, popovers, Textarea and Tokenizer boxes | 6 | 16 | 20 | 20 | N + 4 |
+| `radius-page` | Dialogs, sheets, large panels | 8 | 20 | 28 | 28 | N + 8 |
 | `radius-full` | Avatars, status dots, toggles | 9999 | 9999 | 9999 | 9999 | 9999 |
 
-Textarea and Tokenizer use `radius-container` for their multiline or wrapping boxes: 6/12/16/20px across sharp/default/round/pill. They keep the container corner when pill rounds every element fully. Single-line Input and the Token pills keep their existing radius roles.
+Textarea and Tokenizer use `radius-container` for their multiline or wrapping boxes: 6/16/20/20px across sharp/default/round/pill. They keep the container corner when round and pill make every element fully round. Single-line Input and the Token pills keep their existing radius roles.
 
-`radius-element` is for single-line controls only. Under `pill` it is 24px, half the tallest element (`size-element-xl`, 48px on touch), so every element is fully round. It was 9999px until 2026-11-18, which turned any box taller than one line that used it into a stadium; 24px keeps such a box finite, but it still reads rounder than the cards around it, so the rule stands. Boxes that hold several lines or scroll take `radius-container` (MessageList and EmojiPicker viewports, Image, the card RadioGroup tile, the rectangular Skeleton, code blocks in RichTextEditor); rows of a list take `radius-item` (ConversationList). Small square icon tiles may stay on `radius-element` and become circles under `pill`.
+`radius-element` is for single-line controls only. Under `round` and `pill` it is 24px, half the tallest element (`size-element-xl`, 48px on touch), so every element is fully round. It was 9999px until 2026-11-18, which turned any box taller than one line that used it into a stadium; 24px keeps such a box finite, but it still reads rounder than the cards around it, so the rule stands. Boxes that hold several lines or scroll take `radius-container` (MessageList and EmojiPicker viewports, Image, the card RadioGroup tile, the rectangular Skeleton, code blocks in RichTextEditor); rows of a list take `radius-item` (ConversationList). Small square icon tiles may stay on `radius-element` and become circles under `round` and `pill`.
 
-Values in px. `radius-inner` never passes 6px: at 8px the 16px checkbox becomes a circle and reads as a radio button. `round` and the new `pill` values (2026-10-14) wait for the same sign-off as the other presets (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. With `default` the steps are 4px apart, so `radius-inner` inside `radius-element` and `radius-element` inside `radius-container` are concentric only with a 4px gap (`spacing-xs`). From `round` up, and for px values above 10px, the inner step stops at 6px, so `radius-inner` inside `radius-element` is not concentric there: a known exception, accepted. Where exact concentric corners matter, and for other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10. Wells inside a dialog (rule 27) sit 4px or 8px in from its edge and take `max(radius-page - gap, 0)`.
+Values in px. `radius-inner` never passes 6px: at 8px the 16px checkbox becomes a circle and reads as a radio button. The preset set of 2026-11-21 waits for the same sign-off as the other presets (see 14). Nested corners must be concentric when the gap between the two edges is 8px or less: outer radius = inner radius + gap. With `default` the element, container and page steps are 4px apart, so `radius-element` inside `radius-container` and `radius-container` inside `radius-page` are concentric only with a 4px gap (`spacing-xs`). From `default` up, and for px values above 10px, the inner step stops at 6px, so `radius-inner` inside `radius-element` is not concentric there: a known exception, accepted. Where exact concentric corners matter, and for other gaps up to 8px, compute the inner radius (`max(outer - gap, 0)`); over 8px, use the next step down. Inside `radius-full`, use `radius-full`. See 15, rule 10. Wells inside a dialog (rule 27) sit 4px or 8px in from its edge and take `max(radius-page - gap, 0)`.
 
 ### 8.1 Corner smoothing
 
-`corner-smoothing` is how far a rounded corner eases into the straight edge: 0 is a circular arc, 1 is the longest ease, and the value is 0.6 in every theme, the continuous corner of iOS. It does not change a radius, it changes the curve of every `radius-*` corner except `radius-full` (circles and capsules stay round). Pending review (2026-11-21).
+`corner-smoothing` is how far a rounded corner eases into the straight edge: 0 is a circular arc, 1 is the longest ease, and the value is 0.6, the continuous corner of iOS, for `default`, `round` and px radii, and 0 for `sharp` and `pill`. It follows `radius-base`; it is not a seed choice of its own. It does not change a radius, it changes the curve of every `radius-*` corner except `radius-full` (circles and capsules stay round). Pending review (2026-11-21).
 
-- **SwiftUI** draws it with the system continuous style and **Compose** with `WerewolfCornerShape`, the same curve on both. A radius of half the shorter side stays a capsule.
-- **Web** approximates it with `corner-shape: superellipse(1 + smoothing)` where the browser supports it, and falls back to a circular `border-radius`. `rounded-full` is never smoothed, and neither is `rounded-element` under the `pill` preset. Plain CSS reads `var(--corner-smoothing)`.
+- **SwiftUI** draws it with the system continuous style and **Compose** with `WerewolfCornerShape`, the same curve on both. On Compose a radius of half the shorter side stays a capsule, so under `round` its 24px elements are capsules and the difference from `pill` shows on containers and pages; the iOS system curve at that radius is not checked.
+- **Web** approximates it with `corner-shape: superellipse(1 + smoothing)` where the browser supports it, and falls back to a circular `border-radius`. Only corners from the radius scale are smoothed (`rounded-element`, `rounded-t-page`, an arbitrary corner built from a `var(--radius-*)`); `rounded-full` and px corners never are, `rounded-[inherit]` takes its parent's corner shape, and `sharp` and `pill` (token 0) get no rule at all, keeping their full circular radius (at the same radius a CSS squircle reads about 30% smaller than a circle). Plain CSS reads `var(--corner-smoothing)`.
 - Native outputs carry `cornerSmoothing` as a number. Never hardcode `corner-shape`, a superellipse exponent or `style: .continuous` in a component: they come from this token.
 
 ## 9. Size
@@ -848,7 +848,7 @@ Open naming questions the vibe test is set up to answer (`packages/vibe-test/src
 | --- | --- | --- | --- |
 | 1 | Default `seed.accent` | Joey | Resolved: `#111111`, inverted in dark (#9, #11) |
 | 2 | Sign-off on non-color drafts: sizes, type scale, shadows, motion | Designer | Foundation type, spacing, focus, glass and light shadows approved 2026-10-15; implementation pending review |
-| 3 | Radius presets status | Designer | All four presets wait for the Designer's sign-off, including `round` and the 2026-10-14 `pill` values (`packages/tokens/src/radius.mjs`) |
+| 3 | Radius presets status | Designer | All four presets wait for the Designer's sign-off, including the 2026-11-21 set: `default` is the old `round`, `round` is the old `pill` with corner smoothing, `pill` keeps circular corners (`packages/tokens/src/radius.mjs`) |
 | 4 | Spacing token names on the 4px grid | Joey | Resolved 2026-10-05: `spacing-2xs` to `spacing-5xl` as in 9.2 (extended 2026-10-15) |
 | 5 | Icon mapping | Designer | Decided: `alias.json` is correct. `color-icon-primary` = text-primary, `color-icon-secondary` = text-secondary. Icons carry meaning at small sizes, so they stay at 4.5:1 or above, never at the 3:1 tertiary level. `theme.mjs` modeling is being aligned in PR #8 |
 | 6 | Scope of `color-text-on-muted` | Designer | `alias.json` describes it as strong text on "any *-muted background", but it is only checked on `color-accent-muted`. Treat it as accent-muted only |

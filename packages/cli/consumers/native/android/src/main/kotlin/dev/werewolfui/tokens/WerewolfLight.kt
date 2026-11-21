@@ -146,11 +146,11 @@ object WerewolfLight {
     val outlineWidthFocusRing = 2.dp
     val outlineOffsetFocusRing = 2.dp
     val radiusNone = 0.dp
-    val radiusInner = 4.dp
-    val radiusItem = 7.dp
-    val radiusElement = 8.dp
-    val radiusContainer = 12.dp
-    val radiusPage = 16.dp
+    val radiusInner = 6.dp
+    val radiusItem = 11.dp
+    val radiusElement = 12.dp
+    val radiusContainer = 16.dp
+    val radiusPage = 20.dp
     val radiusFull = 9999.dp
     const val cornerSmoothing = 0.6f
     val sizeElementSm = 28.dp

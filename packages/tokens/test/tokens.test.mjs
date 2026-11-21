@@ -147,13 +147,13 @@ for (const [name, accent] of Object.entries(SEEDS)) {
   });
 }
 
-import { radiusScale, ITEM_INSET, INNER_MAX, RADIUS_PRESET_NAMES, TOUCH, deriveScales, deriveTouchOverrides } from '../src/derive.mjs';
+import { radiusScale, cornerSmoothing, ITEM_INSET, INNER_MAX, RADIUS_PRESET_NAMES, TOUCH, deriveScales, deriveTouchOverrides } from '../src/derive.mjs';
 test('radius-base presets and px values', () => {
-  assert.deepEqual(radiusScale('default'), radiusScale('8px'));
+  assert.deepEqual(radiusScale('default'), radiusScale('12px'));
   assert.equal(radiusScale('pill').element, '24px');
   assert.equal(radiusScale('6px').container, '10px');
   // radius-item: concentric with radius-container across the 5px inset (spacing-xs + 1px border)
-  assert.deepEqual(['sharp', 'default', 'round', 'pill', '6px', '0px'].map((v) => radiusScale(v).item), ['1px', '7px', '11px', '15px', '5px', '0px']);
+  assert.deepEqual(['sharp', 'default', 'round', 'pill', '6px', '0px'].map((v) => radiusScale(v).item), ['1px', '11px', '15px', '15px', '5px', '0px']);
   assert.throws(() => radiusScale('rounded'), /sharp, default, round, pill/);
 });
 
@@ -163,8 +163,8 @@ test('four radius levels from square to round, default at level 2', () => {
   const table = Object.fromEntries(RADIUS_PRESET_NAMES.map((name) => [name, radiusScale(name)]));
   assert.deepEqual(table, {
     sharp: { inner: '2px', item: '1px', element: '4px', container: '6px', page: '8px' },
-    default: { inner: '4px', item: '7px', element: '8px', container: '12px', page: '16px' },
-    round: { inner: '6px', item: '11px', element: '12px', container: '16px', page: '20px' },
+    default: { inner: '6px', item: '11px', element: '12px', container: '16px', page: '20px' },
+    round: { inner: '6px', item: '15px', element: '24px', container: '20px', page: '28px' },
     pill: { inner: '6px', item: '15px', element: '24px', container: '20px', page: '28px' },
   });
   const steps = (step) => RADIUS_PRESET_NAMES.map((name) => parseFloat(table[name][step]));
@@ -172,12 +172,21 @@ test('four radius levels from square to round, default at level 2', () => {
     const values = steps(step);
     for (let i = 1; i < values.length; i++) assert.ok(values[i] >= values[i - 1], `${step} shrinks at ${RADIUS_PRESET_NAMES[i]}`);
   }
+  // round and pill share their radii and differ only in corner smoothing, so growth is strict up to round.
   for (const step of ['element', 'container', 'page']) {
-    const values = steps(step);
+    const values = steps(step).slice(0, 3);
     for (let i = 1; i < values.length; i++) assert.ok(values[i] > values[i - 1], `${step} does not grow at ${RADIUS_PRESET_NAMES[i]}`);
   }
-  // round is the px formula at 12px, so a seed of "12px" looks the same.
-  assert.deepEqual(radiusScale('round'), radiusScale('12px'));
+  assert.deepEqual(radiusScale('round'), radiusScale('pill'));
+  // default is the px formula at 12px, so a seed of "12px" looks the same.
+  assert.deepEqual(radiusScale('default'), radiusScale('12px'));
+});
+
+test('corner smoothing follows radius-base: 0.6 for default, round and px values, 0 for sharp and pill', () => {
+  assert.deepEqual(['sharp', 'default', 'round', 'pill', '6px', '24px'].map((v) => cornerSmoothing(v)), [0, 0.6, 0.6, 0, 0.6, 0.6]);
+  assert.equal(deriveScales({ 'radius-base': 'pill' }).corner.smoothing, 0);
+  assert.equal(deriveScales({ 'radius-base': 'sharp' }).corner.smoothing, 0);
+  assert.equal(deriveScales({ 'radius-base': 'round' }).corner.smoothing, 0.6);
 });
 
 test('the pill element radius is half the tallest element: every element is fully round, taller boxes stay finite', () => {

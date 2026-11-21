@@ -225,7 +225,8 @@ describe("CLI reference", () => {
 describe("Theming", () => {
   test("the seed table and radius presets come from the token sources", () => {
     const md = docToMarkdown(loadDoc("theming", "en"))
-    expect(md).toContain("| `default` | 4px | 8px | 12px | 16px |")
+    expect(md).toContain("| `default` | 6px | 12px | 16px | 20px |")
+    expect(md).toContain("| `round` | 6px | 24px | 20px | 28px |")
     expect(md).toContain("| `pill` | 6px | 24px | 20px | 28px |")
     expect(md).toContain('"$value": "#111111"')
   })
