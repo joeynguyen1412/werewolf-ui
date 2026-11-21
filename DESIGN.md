@@ -477,7 +477,7 @@ Values in px. `radius-inner` never passes 6px: at 8px the 16px checkbox becomes 
 `corner-smoothing` is how far a rounded corner eases into the straight edge: 0 is a circular arc, 1 is the longest ease, and the value is 0.6 in every theme, the continuous corner of iOS. It does not change a radius, it changes the curve of every `radius-*` corner except `radius-full` (circles and capsules stay round). Pending review (2026-11-21).
 
 - **SwiftUI** draws it with the system continuous style and **Compose** with `WerewolfCornerShape`, the same curve on both. A radius of half the shorter side stays a capsule.
-- **Web** approximates it with `corner-shape: superellipse(1 + smoothing)` where the browser supports it, and falls back to a circular `border-radius`. `rounded-full` is never smoothed, and neither is `rounded-element` under the `pill` preset. Plain CSS reads `var(--corner-smoothing)`.
+- **Web** approximates it with `corner-shape: superellipse(1 + smoothing)` where the browser supports it, and falls back to a circular `border-radius`. Only corners from the radius scale are smoothed (`rounded-element`, `rounded-t-page`, an arbitrary corner built from a `var(--radius-*)`); `rounded-full` and px corners never are, `rounded-[inherit]` takes its parent's corner shape, and `rounded-element` stays round under the `pill` preset. Plain CSS reads `var(--corner-smoothing)`.
 - Native outputs carry `cornerSmoothing` as a number. Never hardcode `corner-shape`, a superellipse exponent or `style: .continuous` in a component: they come from this token.
 
 ## 9. Size

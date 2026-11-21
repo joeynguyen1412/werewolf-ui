@@ -32,15 +32,29 @@ test('the token is a CSS variable, a Swift Double and a Kotlin Float, and never 
   assert.doesNotMatch(files['web/tailwind.css'], /--radius-smoothing|--radius-corner/);
 });
 
-test('tailwind.css smooths every corner under @supports, keeps circles round and leaves radii alone', async () => {
-  const css = (await renderTokens({ seed: seed('default'), alias, chart, platforms: ['web'] })).find((f) => f.path === 'web/tailwind.css').content;
-  assert.match(css, /@supports \(corner-shape: superellipse\(1\)\) \{\s+@layer base \{/);
-  assert.match(css, /corner-shape: superellipse\(calc\(1 \+ var\(--corner-smoothing\)\)\);/);
-  assert.match(css, /\[class\*='rounded-full'\][^{]*\{\s+corner-shape: round;/);
-  assert.doesNotMatch(css, /\[class\*='rounded-element'\]/);
+const tailwind = async (radius) => (await renderTokens({ seed: seed(radius), alias, chart, platforms: ['web'] })).find((f) => f.path === 'web/tailwind.css').content;
+const smoothingBlock = (css) => css.slice(css.indexOf('@supports (corner-shape'), css.indexOf('/* Hover and pressed'));
+
+test('tailwind.css smooths only corners from the radius scale, and never the whole page', async () => {
+  const block = smoothingBlock(await tailwind('default'));
+  assert.match(block, /@supports \(corner-shape: superellipse\(1\)\) \{\s+@layer base \{/);
+  assert.match(block, /corner-shape: superellipse\(calc\(1 \+ var\(--corner-smoothing\)\)\);/);
+  assert.match(block, /:where\(\[class\*='rounded-inner'\]/);
+  for (const step of ['inner', 'item', 'element', 'container', 'page']) {
+    for (const side of ['', 't-', 'b-', 's-', 'e-', 'tl-', 'ee-']) assert.ok(block.includes(`[class*='rounded-${side}${step}']`), `${side}${step}`);
+  }
+  assert.ok(block.includes("[class*='rounded-'][class*='var(--radius-']"));
+  assert.doesNotMatch(block, /rounded-(?:[a-z]{1,2}-)?(?:full|none)'/);
+  assert.doesNotMatch(block, /(?:^|\n)\s+\*|::before, ::after \{/);
+  assert.match(block, /&::before, &::after \{/);
 });
 
-test('the pill preset keeps its capsule elements round on the web', async () => {
-  const css = (await renderTokens({ seed: seed('pill'), alias, chart, platforms: ['web'] })).find((f) => f.path === 'web/tailwind.css').content;
-  assert.match(css, /\[class\*='rounded-element'\][^{]*\{\s+corner-shape: round;/);
+test('a child that takes its parent radius takes its corner shape, so an Avatar photo stays inside its circle', async () => {
+  assert.match(smoothingBlock(await tailwind('default')), /\[class\*='rounded-\[inherit\]'\] \{\s+corner-shape: inherit;/);
+});
+
+test('the pill preset keeps its capsule elements round on the web, the default preset does not need to', async () => {
+  const pill = smoothingBlock(await tailwind('pill'));
+  assert.match(pill, /:where\(\[class\*='rounded-element'\][^\n]*\[class\*='rounded-es-element'\][^\n]*\[class\*='var\(--radius-element\)'\]\) \{\s+corner-shape: round;/);
+  assert.doesNotMatch(smoothingBlock(await tailwind('default')), /corner-shape: round;/);
 });
