@@ -14,19 +14,25 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
@@ -235,6 +241,95 @@ fun WerewolfEqualRow(
             for (placeable in placeables) {
                 placeable.placeRelative(x, 0)
                 x += placeable.width
+            }
+        }
+    }
+}
+
+fun werewolfClusterMoreText(rest: Int, showText: Boolean, showPlus: Boolean): String {
+    if (!showText || rest <= 0) return ""
+    if (showPlus) return if (rest > 9) "9+" else "+$rest"
+    return if (rest > 9) "+" else "$rest"
+}
+
+@Composable
+fun WerewolfCluster(
+    count: Int,
+    rootSize: Dp,
+    ringWidth: Dp,
+    ringColor: Color,
+    modifier: Modifier = Modifier,
+    tile: @Composable (Int) -> Unit,
+    more: @Composable (Int) -> Unit,
+) {
+    val many = count > 4
+    val shownCount = minOf(maxOf(0, count), if (many) 3 else 4)
+    val tileCount = shownCount + if (many) 1 else 0
+    val rest = maxOf(0, count - 3)
+    Box(modifier = modifier.size(rootSize)) {
+        if (tileCount == 1) {
+            Box(
+                modifier = Modifier
+                    .size(rootSize)
+                    .clip(CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                tile(0)
+            }
+        } else if (tileCount > 1) {
+            val tileSize = rootSize * (if (tileCount == 2) 0.64f else 0.56f)
+            val far = rootSize - tileSize
+            val ringBoxSize = tileSize + ringWidth * 2
+            fun place(index: Int): Pair<Dp, Dp> = when (tileCount to index) {
+                2 to 0 -> 0.dp to 0.dp
+                2 to 1 -> far to far
+                3 to 0 -> (rootSize * 0.22f) to 0.dp
+                3 to 1 -> 0.dp to far
+                3 to 2 -> far to far
+                4 to 0 -> 0.dp to 0.dp
+                4 to 1 -> far to 0.dp
+                4 to 2 -> 0.dp to far
+                else -> far to far
+            }
+            for (index in 0 until shownCount) {
+                val (x, y) = place(index)
+                Box(
+                    modifier = Modifier
+                        .offset(x = x - ringWidth, y = y - ringWidth)
+                        .size(ringBoxSize)
+                        .background(ringColor, CircleShape)
+                        .padding(ringWidth),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        tile(index)
+                    }
+                }
+            }
+            if (many) {
+                val (x, y) = place(3)
+                Box(
+                    modifier = Modifier
+                        .offset(x = x - ringWidth, y = y - ringWidth)
+                        .size(ringBoxSize)
+                        .background(ringColor, CircleShape)
+                        .padding(ringWidth),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .clip(CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        more(rest)
+                    }
+                }
             }
         }
     }

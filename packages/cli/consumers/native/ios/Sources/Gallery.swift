@@ -52,6 +52,7 @@ private struct GalleryPage: View {
             DataTrendGallery()
             ButtonGroupGallery()
             AvatarStackGallery()
+            GroupAvatarGallery()
             AlertDialogGallery()
             DialogGallery()
             BottomNavGallery()
@@ -960,6 +961,43 @@ private struct AvatarStackGallery: View {
                 avatar(index, WerewolfAvatarSize.md)
             }
             Text(opened ? "The list of people is open" : "Press the stack to open the list")
+        }
+    }
+}
+
+// werewolf:gallery=group-avatar
+private struct GroupAvatarGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    private let people: [(initials: String, color: WerewolfAvatarColor)] = [
+        (initials: "L", color: WerewolfAvatarColor.blue),
+        (initials: "A", color: WerewolfAvatarColor.green),
+        (initials: "M", color: WerewolfAvatarColor.purple),
+        (initials: "B", color: WerewolfAvatarColor.orange),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("GroupAvatar")
+            HStack(spacing: theme.spacingMd) {
+                WerewolfGroupAvatar(count: 1, alt: "Linh", size: WerewolfGroupAvatarSize.md) { index in
+                    WerewolfAvatar(alt: "", color: people[index].color) { Text(people[index].initials) }
+                }
+                WerewolfGroupAvatar(count: 2, alt: "Linh and An", size: WerewolfGroupAvatarSize.md) { index in
+                    WerewolfAvatar(alt: "", color: people[index].color) { Text(people[index].initials) }
+                }
+                WerewolfGroupAvatar(count: 3, alt: "Launch crew", size: WerewolfGroupAvatarSize.md) { index in
+                    WerewolfAvatar(alt: "", color: people[index].color) { Text(people[index].initials) }
+                }
+                WerewolfGroupAvatar(count: 4, alt: "Design team", size: WerewolfGroupAvatarSize.md) { index in
+                    WerewolfAvatar(alt: "", color: people[index].color) { Text(people[index].initials) }
+                }
+                WerewolfGroupAvatar(count: 6, alt: "Company", size: WerewolfGroupAvatarSize.lg) { index in
+                    WerewolfAvatar(alt: "", color: people[index].color) { Text(people[index].initials) }
+                }
+                WerewolfGroupAvatar(count: 6, alt: "Small group", size: WerewolfGroupAvatarSize.sm) { index in
+                    WerewolfAvatar(alt: "", color: people[index].color, size: WerewolfAvatarSize.sm) { Text("") }
+                }
+            }
         }
     }
 }

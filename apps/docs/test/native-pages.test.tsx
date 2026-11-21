@@ -350,6 +350,19 @@ describe("platform support section", () => {
     for (const key of ["max", "size", "label"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
   })
 
+  test("a native GroupAvatar marks members as deferred, keeps alt and size, and adds count", () => {
+    const html = markup("group-avatar")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(rowOf("members")).toContain("|Yes|Deferred|Deferred|")
+    for (const key of ["alt", "size"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("count")).toContain("|No|Yes|Yes|")
+  })
+
   test("a native Toast lists position, duration, open and F8 as deferred and keeps the surface props", () => {
     const html = markup("toast")
     const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))

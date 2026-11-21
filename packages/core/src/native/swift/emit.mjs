@@ -932,8 +932,7 @@ function emitCluster(source, version) {
     writer.blank();
     writer.block('var body: some View {', () => {
       const root = model.ir.structure.root.part ?? 'root';
-      const widthGroup = model.groups.find(group => group.part === root && group.property === 'width');
-      const rootSize = widthGroup ? (widthGroup.nullable ? `${value(root, 'width')} ?? t.spacing2xl` : value(root, 'width')) : 't.spacing2xl';
+      const rootSize = has(model, root, 'width') ? `${value(root, 'width')} ?? t.spacing2xl` : 't.spacing2xl';
       const hasSm = source.props?.size?.values?.includes('sm');
       const hasLg = source.props?.size?.values?.includes('lg');
       const showText = hasSm ? 'size != .sm' : 'true';
@@ -955,6 +954,8 @@ function emitCluster(source, version) {
     emitShapes(writer, model);
   });
   writer.blank();
+  const text = writer.toString();
+  if (text.includes('.applying(')) emitHelpers(writer, text);
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
