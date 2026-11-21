@@ -164,6 +164,7 @@ public struct WerewolfTokens {
     public let radiusContainer: CGFloat
     public let radiusPage: CGFloat
     public let radiusFull: CGFloat
+    public let cornerSmoothing: Double
     public let sizeElementSm: CGFloat
     public let sizeElementMd: CGFloat
     public let sizeElementLg: CGFloat
@@ -397,6 +398,7 @@ public struct WerewolfTokens {
         radiusContainer = isDark ? WerewolfDark.radiusContainer : WerewolfLight.radiusContainer
         radiusPage = isDark ? WerewolfDark.radiusPage : WerewolfLight.radiusPage
         radiusFull = isDark ? WerewolfDark.radiusFull : WerewolfLight.radiusFull
+        cornerSmoothing = isDark ? WerewolfDark.cornerSmoothing : WerewolfLight.cornerSmoothing
         sizeElementSm = isDark ? WerewolfDark.sizeElementSm : WerewolfLight.sizeElementSm
         sizeElementMd = isDark ? WerewolfDark.sizeElementMd : WerewolfLight.sizeElementMd
         sizeElementLg = isDark ? WerewolfDark.sizeElementLg : WerewolfLight.sizeElementLg

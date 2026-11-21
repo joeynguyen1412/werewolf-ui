@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -44,6 +43,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfOverlay
@@ -149,7 +149,7 @@ fun WerewolfTabs(
         // werewolf:variant=segmented
         WerewolfTabsVariant.Segmented -> null
     }
-    val listShape = RoundedCornerShape(listBorderRadius ?: 0.dp)
+    val listShape = werewolfCornerShape(listBorderRadius ?: 0.dp)
     CompositionLocalProvider(LocalWerewolfTabs provides WerewolfTabsSelection(value, onValueChange, enabled, size, variant)) {
         Column(
             modifier = modifier
@@ -526,8 +526,8 @@ fun WerewolfTabsTrigger(
         // werewolf:size=xl
         WerewolfTabsSize.Xl -> t.sizeIconLg
     }
-    val markShape = RoundedCornerShape(markBorderRadius ?: 0.dp)
-    val triggerShape = RoundedCornerShape(triggerBorderRadius ?: 0.dp)
+    val markShape = werewolfCornerShape(markBorderRadius ?: 0.dp)
+    val triggerShape = werewolfCornerShape(triggerBorderRadius ?: 0.dp)
     val scale by animateFloatAsState(
         targetValue = if (reduced || triggerScale == null) 1f else triggerScale,
         animationSpec = if (reduced) snap() else tween(durationMillis = triggerTransitionDuration, easing = triggerTransitionTimingFunction.toCubicBezierEasing()),

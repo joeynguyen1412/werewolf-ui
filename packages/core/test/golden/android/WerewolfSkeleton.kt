@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -16,6 +15,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfPulse
 
 enum class WerewolfSkeletonShape {
@@ -137,8 +137,8 @@ fun WerewolfSkeleton(
         // werewolf:shape=control
         WerewolfSkeletonShape.Control -> null
     }
-    val rootShape = RoundedCornerShape(rootBorderRadius ?: 0.dp)
-    val barShape = RoundedCornerShape(barBorderRadius ?: 0.dp)
+    val rootShape = werewolfCornerShape(rootBorderRadius ?: 0.dp)
+    val barShape = werewolfCornerShape(barBorderRadius ?: 0.dp)
     Column(
         modifier = modifier
             .then(if (rootWidth != null) Modifier.width(rootWidth) else Modifier)

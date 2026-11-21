@@ -164,6 +164,7 @@ class WerewolfTokens private constructor(val isDark: Boolean) {
     val radiusContainer: Dp = if (isDark) WerewolfDark.radiusContainer else WerewolfLight.radiusContainer
     val radiusPage: Dp = if (isDark) WerewolfDark.radiusPage else WerewolfLight.radiusPage
     val radiusFull: Dp = if (isDark) WerewolfDark.radiusFull else WerewolfLight.radiusFull
+    val cornerSmoothing: Float = if (isDark) WerewolfDark.cornerSmoothing else WerewolfLight.cornerSmoothing
     val sizeElementSm: Dp = if (isDark) WerewolfDark.sizeElementSm else WerewolfLight.sizeElementSm
     val sizeElementMd: Dp = if (isDark) WerewolfDark.sizeElementMd else WerewolfLight.sizeElementMd
     val sizeElementLg: Dp = if (isDark) WerewolfDark.sizeElementLg else WerewolfLight.sizeElementLg

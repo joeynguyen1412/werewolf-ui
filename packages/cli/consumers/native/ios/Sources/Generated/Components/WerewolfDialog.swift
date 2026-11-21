@@ -148,7 +148,7 @@ private struct WerewolfDialogRendering: View {
     }
 
     private var contentShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: contentBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: contentBorderRadius ?? 0, theme: t)
     }
 }
 

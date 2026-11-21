@@ -152,6 +152,7 @@ object WerewolfLight {
     val radiusContainer = 12.dp
     val radiusPage = 16.dp
     val radiusFull = 9999.dp
+    const val cornerSmoothing = 0.6f
     val sizeElementSm = 28.dp
     val sizeElementMd = 36.dp
     val sizeElementLg = 44.dp

@@ -122,7 +122,7 @@ test('the sheet draws the raised fill, padding and gap on both, and the shadow a
   assert.match(kotlin.content, /colorBackgroundRaised/);
   assert.match(kotlin.content, /shadowHigh/);
   assert.match(kotlin.content, /radiusPage/);
-  assert.match(kotlin.content, /RoundedCornerShape\(topStart = /);
+  assert.match(kotlin.content, /werewolfCornerShape\(topStart = /);
   assert.match(kotlin.content, /colorBorder\b/);
 });
 

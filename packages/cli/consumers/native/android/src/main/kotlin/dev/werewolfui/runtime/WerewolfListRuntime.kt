@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -371,7 +370,7 @@ fun WerewolfSwipeRow(
     val list = LocalWerewolfList.current
     val registry = LocalWerewolfListRegistry.current
     val state = rememberWerewolfSwipeState()
-    val shape = RoundedCornerShape(if (list.cards) theme.radiusContainer else 0.dp)
+    val shape = WerewolfCornerShape(if (list.cards) theme.radiusContainer else 0.dp, theme.cornerSmoothing)
     val press: (() -> Unit) -> Unit = { perform -> registry.press(state, perform) }
     Box(modifier = modifier.clip(shape)) {
         if (leading.isNotEmpty() || trailing.isNotEmpty()) {

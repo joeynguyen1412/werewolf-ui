@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -63,6 +62,7 @@ import dev.werewolfui.runtime.WerewolfSwipeRow
 import dev.werewolfui.runtime.rememberLargeText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
@@ -127,7 +127,7 @@ fun WerewolfList(
         // werewolf:variant=cards
         WerewolfListVariant.Cards -> t.spacingSm
     }
-    val rootShape = RoundedCornerShape(rootBorderRadius ?: 0.dp)
+    val rootShape = werewolfCornerShape(rootBorderRadius ?: 0.dp)
     WerewolfListScope(cards = variant == WerewolfListVariant.Cards, selectionMode = selectionMode) {
         CompositionLocalProvider(LocalWerewolfListInherited provides WerewolfListInherited(variant)) {
             Column(
@@ -386,7 +386,7 @@ fun WerewolfListItem(
     val chevronHeight = t.sizeIconMd
     // werewolf:property=chevron.width
     val chevronWidth = t.sizeIconMd
-    val listItemShape = RoundedCornerShape(listItemBorderRadius ?: 0.dp)
+    val listItemShape = werewolfCornerShape(listItemBorderRadius ?: 0.dp)
     val animatedListItemBackgroundColor by animateColorAsState(
         targetValue = listItemBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = listItemTransitionDuration, easing = listItemTransitionTimingFunction.toCubicBezierEasing()),

@@ -131,7 +131,7 @@ private struct WerewolfListRendering<ContentContent: View>: View {
     }
 
     private var rootShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
     }
 }
 
@@ -578,7 +578,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
     }
 
     private var listItemShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: listItemBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: listItemBorderRadius ?? 0, theme: t)
     }
 }
 

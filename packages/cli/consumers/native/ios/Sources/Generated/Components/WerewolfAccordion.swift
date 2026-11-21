@@ -315,7 +315,7 @@ private struct WerewolfAccordionItemRendering<ContentContent: View>: View {
     }
 
     private var triggerShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: triggerBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: triggerBorderRadius ?? 0, theme: t)
     }
 }
 

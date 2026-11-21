@@ -607,7 +607,7 @@ private struct WerewolfToggleRendering: View {
     }
 
     private var rootShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
     }
 }
 

@@ -75,7 +75,7 @@ test('every binding role has both platform emitters or an explicit skip or defer
   assert.equal(roles.strokeWidth.kotlin.modifier, 'border');
   assert.equal(roles.corner.swift.api, 'RoundedRectangle');
   assert.equal(roles.corner.swift.full, 'Capsule');
-  assert.equal(roles.corner.kotlin.api, 'RoundedCornerShape');
+  assert.equal(roles.corner.kotlin.api, 'werewolfCornerShape');
   assert.equal(roles.corner.kotlin.full, 'CircleShape');
   assert.equal(roles.size.swift.modifier, 'frame');
   assert.equal(roles.minSize.kotlin.modifier, 'heightIn');

@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -38,6 +39,8 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -47,10 +50,17 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
+import kotlin.math.tan
 
 fun WerewolfEasing.toCubicBezierEasing(): CubicBezierEasing = CubicBezierEasing(x1, y1, x2, y2)
 
@@ -332,5 +342,101 @@ fun WerewolfCluster(
                 }
             }
         }
+    }
+}
+
+/**
+ * A rounded rectangle whose corners ease into the straight edges, the way the iOS continuous corner does.
+ * Each corner spends (1 + smoothing) * radius of the edge on its curve: a short cubic into a circular arc and a
+ * short cubic out. Smoothing 0 draws the plain circular arc. Compose has no continuous corner of its own.
+ */
+@Immutable
+class WerewolfCornerShape(
+    private val topStart: Dp,
+    private val topEnd: Dp,
+    private val bottomEnd: Dp,
+    private val bottomStart: Dp,
+    private val smoothing: Float,
+) : Shape {
+    constructor(radius: Dp, smoothing: Float) : this(radius, radius, radius, radius, smoothing)
+
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val rtl = layoutDirection == LayoutDirection.Rtl
+        val topLeft = with(density) { (if (rtl) topEnd else topStart).toPx() }
+        val topRight = with(density) { (if (rtl) topStart else topEnd).toPx() }
+        val bottomRight = with(density) { (if (rtl) bottomStart else bottomEnd).toPx() }
+        val bottomLeft = with(density) { (if (rtl) bottomEnd else bottomStart).toPx() }
+        val w = size.width
+        val h = size.height
+        val budget = minOf(w, h) / 2f
+        val path = Path()
+        // Each corner is drawn in its own frame: the vertex is the origin, x runs back along the edge the path
+        // arrives on, y runs forward along the edge it leaves on. The four maps turn that frame into the rectangle.
+        val tl = WerewolfCorner(topLeft, smoothing, budget)
+        val tr = WerewolfCorner(topRight, smoothing, budget)
+        val br = WerewolfCorner(bottomRight, smoothing, budget)
+        val bl = WerewolfCorner(bottomLeft, smoothing, budget)
+        path.moveTo(tl.extent, 0f)
+        path.lineTo(w - tr.extent, 0f)
+        tr.draw(path) { x, y -> Offset(w - x, y) }
+        path.lineTo(w, h - br.extent)
+        br.draw(path) { x, y -> Offset(w - y, h - x) }
+        path.lineTo(bl.extent, h)
+        bl.draw(path) { x, y -> Offset(x, h - y) }
+        path.lineTo(0f, tl.extent)
+        tl.draw(path) { x, y -> Offset(y, x) }
+        path.close()
+        return Outline.Generic(path)
+    }
+}
+
+/** The shape generated components use: the theme's corner smoothing, read where the shape is made. */
+@Composable
+fun werewolfCornerShape(radius: Dp): Shape = werewolfCornerShape(radius, radius, radius, radius)
+
+@Composable
+fun werewolfCornerShape(topStart: Dp, topEnd: Dp, bottomEnd: Dp, bottomStart: Dp): Shape {
+    val smoothing = LocalWerewolf.current.cornerSmoothing
+    return remember(topStart, topEnd, bottomEnd, bottomStart, smoothing) {
+        WerewolfCornerShape(topStart, topEnd, bottomEnd, bottomStart, smoothing)
+    }
+}
+
+private class WerewolfCorner(radius: Float, smoothing: Float, budget: Float) {
+    private val r = radius.coerceIn(0f, budget)
+    // A corner that has no room for its smoothing gives it up first, so a radius of half the side stays a circle.
+    private val s = if (r <= 0f) 0f else smoothing.coerceIn(0f, 1f).coerceAtMost(budget / r - 1f).coerceAtLeast(0f)
+    val extent = (1f + s) * r
+
+    fun draw(path: Path, map: (Float, Float) -> Offset) {
+        if (r <= 0f) {
+            val vertex = map(0f, 0f)
+            path.lineTo(vertex.x, vertex.y)
+            return
+        }
+        // theta: how far each cubic turns the edge; beta: what is left of the 90 degrees for the circular arc.
+        val theta = (PI / 4.0 * s).toFloat()
+        val beta = (PI / 2.0).toFloat() - 2f * theta
+        val arcSpan = sqrt(2f) * r * sin(beta / 2f)
+        val c = r * tan(theta / 2f) * cos(theta)
+        val d = c * tan(theta)
+        val b = (extent - arcSpan - c - d) / 3f
+        val a = 2f * b
+        val p3 = Offset(r * (1f - sin(theta)), r * (1f - cos(theta)))
+        val p4 = Offset(p3.y, p3.x)
+        val handle = (4.0 / 3.0 * tan(beta / 4.0) * r).toFloat()
+        fun cubic(c1: Offset, c2: Offset, end: Offset) {
+            val m1 = map(c1.x, c1.y)
+            val m2 = map(c2.x, c2.y)
+            val me = map(end.x, end.y)
+            path.cubicTo(m1.x, m1.y, m2.x, m2.y, me.x, me.y)
+        }
+        cubic(Offset(extent - a, 0f), Offset(extent - a - b, 0f), p3)
+        cubic(
+            Offset(p3.x - handle * cos(theta), p3.y + handle * sin(theta)),
+            Offset(p4.x + handle * sin(theta), p4.y - handle * cos(theta)),
+            p4,
+        )
+        cubic(Offset(0f, extent - a - b), Offset(0f, extent - a), Offset(0f, extent))
     }
 }

@@ -419,7 +419,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
     }
 
     private var rootShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0)
+        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
     }
 
     private var dotShape: some InsettableShape {
