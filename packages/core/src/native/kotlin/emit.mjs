@@ -2173,10 +2173,38 @@ function toggleAlias(model) {
 }
 
 function presentLines(model, use, warnings) {
+  const { prop, event, fallback, layer, dismissOnScrim, swipe } = model.present;
+  const isPopover = layer === 'popover';
+  const omit = new Set([prop, event, fallback, 'title'].filter(Boolean));
+  if (isPopover) {
+    use('dev.werewolfui.runtime.WerewolfOverlayAlign');
+    use('dev.werewolfui.runtime.WerewolfOverlaySide');
+    use('dev.werewolfui.runtime.WerewolfPopoverAnchor');
+    const rest = parameterLines(model, use, omit);
+    const contentIndex = rest.findIndex((line) => line.startsWith('content:'));
+    if (contentIndex >= 0) rest.splice(contentIndex, 0, 'trigger: @Composable () -> Unit,');
+    else rest.push('trigger: @Composable () -> Unit,');
+    const params = [`${prop}: Boolean,`, `${event}: (Boolean) -> Unit,`, ...rest];
+    const rawBody = functionBody(model, use, warnings);
+    const firstMod = rawBody.findIndex((line) => /^\s*modifier = modifier\b/.test(line));
+    const surfaceBody = rawBody.map((line, index) => (index === firstMod ? line.replace('modifier = modifier', 'modifier = Modifier') : line));
+    const call = [
+      'WerewolfPopoverAnchor(',
+      `${indent(1)}open = ${prop},`,
+      `${indent(1)}onOpenChange = ${event},`,
+      `${indent(1)}modifier = modifier,`,
+      `${indent(1)}modal = modal,`,
+      `${indent(1)}side = side,`,
+      `${indent(1)}align = align,`,
+      `${indent(1)}trigger = trigger,`,
+      ') {',
+      ...surfaceBody.map((line) => `${indent(1)}${line}`),
+      '}',
+    ];
+    return composable(model, params, call);
+  }
   use('dev.werewolfui.runtime.WerewolfLayer');
   use('dev.werewolfui.runtime.WerewolfPresent');
-  const { prop, event, fallback, layer, dismissOnScrim, swipe } = model.present;
-  const omit = new Set([prop, event, fallback, 'title'].filter(Boolean));
   const params = [`${prop}: Boolean,`, `${event}: (Boolean) -> Unit,`, 'title: String,', ...parameterLines(model, use, omit)];
   const detents = detentValues(model);
   if (detents) use('dev.werewolfui.runtime.WerewolfDetent');
@@ -4215,6 +4243,7 @@ function enumLines(model) {
   const enums = Object.entries(model.ir.props ?? {}).filter(([, definition]) => definition.type === 'enum');
   enums.sort(([left], [right]) => left.localeCompare(right));
   for (const [prop, definition] of enums) {
+    if (enumTypeName(model, prop).startsWith('WerewolfOverlay')) continue;
     if (model.ir.staticRole === 'item' && (model.ir.itemsInherited ?? []).includes(prop)) continue;
     if (lines.length > 0) lines.push('');
     lines.push(`enum class ${enumTypeName(model, prop)} {`);
@@ -4496,6 +4525,8 @@ function walkKinds(node, part, warnings) {
 
 function enumTypeName(model, prop) {
   if (prop === 'keyboard') return 'WerewolfKeyboard';
+  if (model.present?.layer === 'popover' && prop === 'side') return 'WerewolfOverlaySide';
+  if (model.present?.layer === 'popover' && prop === 'align') return 'WerewolfOverlayAlign';
   const inherited = (model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(prop))
     || ((model.ir.itemsRole === 'item' || model.ir.staticRole === 'item') && (model.ir.itemsInherited ?? []).includes(prop));
   const owner = model.enumType ?? (inherited ? publicType(model.ir.selectBase ?? model.ir.itemsBase) : model.typeName);

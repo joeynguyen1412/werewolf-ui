@@ -15,6 +15,7 @@ public enum WerewolfOverlayAlign {
 }
 
 public enum WerewolfLayer {
+    case popover
     case sheet
     case dialog
 }
@@ -26,6 +27,17 @@ public enum WerewolfLayerOrder {
     public static let dialog = 2
     public static let toast = 3
     public static let tooltip = 4
+}
+
+extension WerewolfOverlaySide {
+    func arrowEdge(layoutDirection: LayoutDirection) -> Edge {
+        switch self {
+        case .top: return .top
+        case .bottom: return .bottom
+        case .left: return layoutDirection == .rightToLeft ? .trailing : .leading
+        case .right: return layoutDirection == .rightToLeft ? .leading : .trailing
+        }
+    }
 }
 
 public enum WerewolfDetent: CaseIterable {
@@ -454,6 +466,8 @@ private struct WerewolfPresentModifier<Surface: View>: ViewModifier {
     @ViewBuilder
     func body(content: Content) -> some View {
         switch layer {
+        case .popover:
+            content.modifier(WerewolfSystemPopover(isPresented: isPresented, modal: false, side: .bottom, align: .center, surface: surface))
         case .sheet:
             content.modifier(WerewolfSystemSheet(isPresented: isPresented, title: title, detent: detent, swipeToDismiss: swipeToDismiss, onDismiss: onDismiss, surface: surface))
         case .dialog:
@@ -555,7 +569,45 @@ private struct WerewolfRuntimeDialog<Surface: View>: ViewModifier {
     }
 }
 
+private struct WerewolfSystemPopover<Surface: View>: ViewModifier {
+    @Environment(\.layoutDirection) private var layoutDirection
+    @Environment(\.werewolfTheme) private var theme
+    let isPresented: Binding<Bool>
+    let modal: Bool
+    let side: WerewolfOverlaySide
+    let align: WerewolfOverlayAlign
+    let surface: () -> Surface
+
+    func body(content: Content) -> some View {
+        let _ = (modal, align)
+        content.popover(
+            isPresented: isPresented,
+            attachmentAnchor: .rect(.bounds),
+            arrowEdge: side.arrowEdge(layoutDirection: layoutDirection)
+        ) {
+            surface()
+                .frame(idealWidth: theme.sizePanelPopover)
+        }
+    }
+}
+
 extension View {
+    public func werewolfPopover<Surface: View>(
+        _ isPresented: Binding<Bool>,
+        modal: Bool = false,
+        side: WerewolfOverlaySide = .bottom,
+        align: WerewolfOverlayAlign = .center,
+        @ViewBuilder content: @escaping () -> Surface
+    ) -> some View {
+        modifier(WerewolfSystemPopover(
+            isPresented: isPresented,
+            modal: modal,
+            side: side,
+            align: align,
+            surface: content
+        ))
+    }
+
     public func werewolfPresent<Surface: View>(
         _ isPresented: Binding<Bool>,
         layer: WerewolfLayer,

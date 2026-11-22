@@ -6,7 +6,7 @@
     "open": "Đặt trên Popover. Có đang mở hay không, khi bạn điều khiển. Ghép với onOpenChange.",
     "defaultOpen": "Đặt trên Popover. Mở ở lần render đầu, khi bạn không điều khiển.",
     "onOpenChange": "Đặt trên Popover. Được gọi với true hoặc false khi mở hoặc đóng (trigger, Escape, nhấn ra ngoài, PopoverClose).",
-    "modal": "Đặt trên Popover. true giữ focus bên trong và ẩn phần còn lại của trang khỏi công nghệ hỗ trợ cho đến khi đóng. Để false cho panel mà người dùng làm việc ngay cạnh.",
+    "modal": "Đặt trên Popover. true giữ focus bên trong và ẩn phần còn lại của trang khỏi công nghệ hỗ trợ cho đến khi đóng. Để false cho panel mà người dùng làm việc ngay cạnh. Giữ trên iOS như một tham số không tác dụng vì .popover hệ thống tự quản lý việc đóng.",
     "side": "Đặt trên PopoverContent. Cạnh của trigger mà panel mở về. Lật khi không đủ chỗ.",
     "align": "Đặt trên PopoverContent. Cách căn với trigger dọc theo cạnh đó. Dùng start hoặc end khi trigger nằm gần một mép.",
     "sideOffset": "Đặt trên PopoverContent. Khoảng cách giữa trigger và panel, tính bằng px. 4 là spacing-xs."

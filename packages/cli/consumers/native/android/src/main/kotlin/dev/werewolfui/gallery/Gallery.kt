@@ -81,6 +81,7 @@ import dev.werewolfui.WerewolfDataTrendSize
 import dev.werewolfui.WerewolfDataTrendTrend
 import dev.werewolfui.WerewolfMetadata
 import dev.werewolfui.WerewolfMetadataOrientation
+import dev.werewolfui.WerewolfPopover
 import dev.werewolfui.WerewolfProgress
 import dev.werewolfui.WerewolfProgressSize
 import dev.werewolfui.WerewolfProgressVariant
@@ -135,6 +136,7 @@ import dev.werewolfui.WerewolfTokenColor
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.WerewolfListAction
 import dev.werewolfui.runtime.WerewolfListActionTone
+import dev.werewolfui.runtime.WerewolfOverlayAlign
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.WerewolfTheme
 import dev.werewolfui.tokens.WerewolfRadius
@@ -191,6 +193,7 @@ private fun GalleryPage(title: String) {
         TooltipGallery()
         AlertDialogGallery()
         DialogGallery()
+        PopoverGallery()
         BottomNavGallery()
         ListGallery()
         SelectGallery()
@@ -1284,6 +1287,48 @@ private fun TooltipGallery() {
                     size = WerewolfButtonSize.Sm,
                 ) {
                     WerewolfText("Edited 2 hours ago")
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=popover
+@Composable
+private fun PopoverGallery() {
+    val theme = LocalWerewolf.current
+    var sharing by remember { mutableStateOf(false) }
+    var filtering by remember { mutableStateOf(false) }
+    var link by remember { mutableStateOf("https://example.com/p/42") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Popover")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+            WerewolfPopover(
+                open = sharing,
+                onOpenChange = { sharing = it },
+                trigger = {
+                    WerewolfButton(onClick = { sharing = true }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Share") }
+                },
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                    WerewolfText("Share this project")
+                    WerewolfInput(value = link, onValueChange = { link = it }, placeholder = "Link")
+                    WerewolfButton(onClick = { sharing = false }) { WerewolfText("Done") }
+                }
+            }
+            WerewolfPopover(
+                open = filtering,
+                onOpenChange = { filtering = it },
+                align = WerewolfOverlayAlign.End,
+                modal = true,
+                side = WerewolfOverlaySide.Top,
+                trigger = {
+                    WerewolfButton(onClick = { filtering = true }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Filters") }
+                },
+            ) {
+                Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                    WerewolfText("Filter projects")
+                    WerewolfButton(onClick = { filtering = false }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Apply") }
                 }
             }
         }

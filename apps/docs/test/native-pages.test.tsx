@@ -442,6 +442,19 @@ describe("platform support section", () => {
     for (const key of ["open", "onOpenChange"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
   })
 
+  test("a native Popover supports open, onOpenChange, modal, side and align, defers defaultOpen and sideOffset, and notes PopoverAnchor and PopoverClose as not generated", () => {
+    const html = markup("popover")
+    expect(html).toContain("Not generated: PopoverAnchor, PopoverClose.")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const key of ["open", "onOpenChange", "modal", "side", "align"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    for (const key of ["defaultOpen", "sideOffset"]) expect(rowOf(key)).toContain("|Yes|No|No|")
+  })
+
   test("a native Stepper supports orientation and size, defers steps/current/onStepSelect/statusLabels, and adds StepperItem native props", () => {
     const html = markup("stepper")
     expect(html).toContain('data-slot="platform-switch"')
