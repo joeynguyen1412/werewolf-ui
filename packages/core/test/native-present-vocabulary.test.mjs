@@ -29,9 +29,11 @@ const rule = (spec) => {
 
 test('the spec schema has a present behavior with a closed layer set', () => {
   const present = schema.properties.behavior.properties.present;
-  assert.deepEqual(present.required, ['layer', 'prop', 'event']);
+  assert.deepEqual(present.required, ['layer']);
   assert.deepEqual(Object.keys(present.properties).sort(), ['default', 'dismissOnScrim', 'event', 'layer', 'prop', 'swipe']);
-  assert.deepEqual(present.properties.layer, { enum: ['sheet', 'dialog'] });
+  assert.deepEqual(present.properties.layer, { enum: ['sheet', 'dialog', 'popover', 'menu'] });
+  assert.deepEqual(present.if, { properties: { layer: { enum: ['sheet', 'dialog', 'popover'] } }, required: ['layer'] });
+  assert.deepEqual(present.then, { properties: { prop: true, event: true }, required: ['prop', 'event'] });
   assert.equal(present.properties.dismissOnScrim.type, 'boolean');
   assert.equal(present.additionalProperties, false);
 });
@@ -42,9 +44,17 @@ test('behavior keys stay the closed vocabulary in the spec schema, and present i
   assert.deepEqual(behaviorWarnings({ present: {} }), []);
 });
 
-test('a sheet and a dialog layer both pass the completeness checks', () => {
+test('a sheet, dialog, popover, and menu layer pass the completeness checks', () => {
   assert.equal(rule(probe()), null);
   assert.equal(rule(probe((spec) => { spec.behavior.present.layer = 'dialog'; return spec; })), null);
+  assert.equal(rule(probe((spec) => { spec.behavior.present.layer = 'popover'; return spec; })), null);
+  assert.equal(rule(probe((spec) => { spec.behavior.present.layer = 'menu'; return spec; })), null);
+  assert.equal(rule(probe((spec) => {
+    spec.behavior.present.layer = 'menu';
+    delete spec.behavior.present.prop;
+    delete spec.behavior.present.event;
+    return spec;
+  })), null);
   assert.equal(rule(probe((spec) => {
     delete spec.behavior.present.default;
     delete spec.behavior.present.swipe;
@@ -53,9 +63,19 @@ test('a sheet and a dialog layer both pass the completeness checks', () => {
   })), null);
 });
 
-test('present rejects an unknown layer, toast included', () => {
-  assert.equal(rule(probe((spec) => { spec.behavior.present.layer = 'popover'; return spec; })), 'present');
+test('present rejects an unknown layer, toast included, and requires prop/event outside menu', () => {
   assert.equal(rule(probe((spec) => { spec.behavior.present.layer = 'toast'; return spec; })), 'present');
+  assert.equal(rule(probe((spec) => { spec.behavior.present.layer = 'tooltip'; return spec; })), 'present');
+  assert.equal(rule(probe((spec) => {
+    spec.behavior.present.layer = 'popover';
+    delete spec.behavior.present.prop;
+    return spec;
+  })), 'present');
+  assert.equal(rule(probe((spec) => {
+    spec.behavior.present.layer = 'popover';
+    delete spec.behavior.present.event;
+    return spec;
+  })), 'present');
 });
 
 test('present names a boolean prop, an event prop and boolean option props that exist', () => {
