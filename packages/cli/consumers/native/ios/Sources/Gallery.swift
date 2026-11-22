@@ -12,6 +12,9 @@ public struct WerewolfGallery: View {
                 WerewolfRoot(colorMode: WerewolfColorMode.dark) {
                     GalleryPage(title: "Dark")
                 }
+                WerewolfRoot(colorMode: WerewolfColorMode.light, radius: WerewolfRadius.sharp) {
+                    GalleryPage(title: "Light, sharp radius")
+                }
             }
         }
     }

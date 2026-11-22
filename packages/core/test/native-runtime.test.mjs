@@ -287,3 +287,22 @@ test('Compose draws smoothed corners with a path of two cubics around a circular
     assert.doesNotMatch(sources.android[name], /RoundedCornerShape/, name);
   }
 });
+
+test('SwiftUI WerewolfRoot takes a radius preset, built once in init, and nil keeps the generated tokens', () => {
+  const code = sources.ios.WerewolfTheme;
+  assert.match(code, /public init\(\n        colorMode: WerewolfColorMode = \.system,\n        radius: WerewolfRadius\? = nil,/);
+  assert.match(code, /self\.light = radius\.map \{ WerewolfTokens\(isDark: false, radius: \$0\) \} \?\? \.light/);
+  assert.match(code, /self\.dark = radius\.map \{ WerewolfTokens\(isDark: true, radius: \$0\) \} \?\? \.dark/);
+  assert.match(code, /\.environment\(\\\.werewolfTheme, isDark \? dark : light\)/);
+  assert.doesNotMatch(code, /\.copy\(|\.with\(/);
+});
+
+test('Compose WerewolfTheme takes a radius preset, remembered per mode and preset, and null keeps the generated tokens', () => {
+  const code = sources.android.WerewolfTheme;
+  assert.match(code, /fun WerewolfTheme\(\n    darkTheme: Boolean = isSystemInDarkTheme\(\),\n    radius: WerewolfRadius\? = null,/);
+  assert.match(code, /remember\(darkTheme, radius\) \{/);
+  assert.match(code, /if \(darkTheme\) WerewolfTokens\.dark else WerewolfTokens\.light/);
+  assert.match(code, /WerewolfTokens\(darkTheme, radius\)/);
+  assert.match(code, /import dev\.werewolfui\.tokens\.WerewolfRadius/);
+  assert.doesNotMatch(code, /\.copy\(|\.with\(/);
+});

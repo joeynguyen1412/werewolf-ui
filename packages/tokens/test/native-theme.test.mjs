@@ -56,11 +56,20 @@ for (const [name, seedPath] of seeds) {
     assert.deepEqual(kotlinNames.filter((n) => n !== 'chartPalette' && n !== 'isDark').sort(), [...expected, ...durations.map((n) => `${n}Ms`)].sort());
     assert.ok(swiftNames.includes('chartPalette') && kotlinNames.includes('chartPalette'));
 
+    // The radius steps and corner smoothing can come from a runtime radius preset first (native-radius-preset.test.mjs).
+    const preset = /^(radius-(inner|item|element|container|page)|corner-smoothing)$/;
     for (const n of wanted.filter((x) => !/^(shadow|ease)-/.test(x))) {
       const prop = camel(n);
       const kProp = /^duration-/.test(n) ? `${prop}Ms` : prop;
-      assert.ok(swift.includes(`${prop} = isDark ? WerewolfDark.${prop} : WerewolfLight.${prop}`), `swift ${prop}`);
-      assert.ok(kotlin.includes(`val ${kProp}: `) && kotlin.includes(` = if (isDark) WerewolfDark.${kProp} else WerewolfLight.${kProp}`), `kotlin ${kProp}`);
+      const swiftSeeded = `isDark ? WerewolfDark.${prop} : WerewolfLight.${prop}`;
+      const kotlinSeeded = `if (isDark) WerewolfDark.${kProp} else WerewolfLight.${kProp}`;
+      if (preset.test(n)) {
+        assert.match(swift, new RegExp(`\\n        ${prop} = radius\\?\\.\\w+ \\?\\? \\(${swiftSeeded.replace(/[?.]/g, '\\$&')}\\)\\n`), `swift ${prop}`);
+        assert.match(kotlin, new RegExp(`\\n    val ${kProp}: \\w+ = radius\\?\\.\\w+ \\?: ${kotlinSeeded.replace(/[?.()]/g, '\\$&')}\\n`), `kotlin ${kProp}`);
+      } else {
+        assert.ok(swift.includes(`${prop} = ${swiftSeeded}`), `swift ${prop}`);
+        assert.ok(kotlin.includes(`val ${kProp}: `) && kotlin.includes(` = ${kotlinSeeded}`), `kotlin ${kProp}`);
+      }
     }
   });
 
