@@ -28,7 +28,7 @@
     { "value": 50, "count": -1, "min": 0, "max": 100, "step": 10, "expected": 40 },
     { "value": 100, "count": 1, "min": 0, "max": 100, "step": 10, "expected": 100 },
     { "value": 0, "count": -1, "min": 0, "max": 100, "step": 10, "expected": 0 },
-    { "value": 33.3, "count": 1, "min": 0, "max": 100, "step": 10, "expected": 30 },
+    { "value": 33.3, "count": 1, "min": 0, "max": 100, "step": 10, "expected": 40 },
     { "value": 50, "count": 1, "min": 0, "max": 100, "step": 0, "expected": 51 }
   ],
   "tickValues": [
