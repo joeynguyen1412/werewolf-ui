@@ -69,6 +69,12 @@ const buttonVariants = cva(
         true: "aspect-square px-0",
         false: "",
       },
+      // A true circle for an icon-only button. rounded-full is not a radius step, so the corner-shape smoothing rule
+      // in tailwind.css never applies to it, and the focus ring and overlays follow the same circle.
+      shape: {
+        default: "",
+        circle: "rounded-full",
+      },
       fullWidth: {
         true: "w-full",
         false: "",
@@ -82,6 +88,7 @@ const buttonVariants = cva(
       variant: "solid",
       size: "md",
       iconOnly: false,
+      shape: "default",
       fullWidth: false,
     },
   }
@@ -111,7 +118,7 @@ function ButtonSpinner({ size, paused = false }: { size: number; paused?: boolea
 
 // An icon-only button has no visible text, so it must carry its name in aria-label.
 type ButtonProps = React.ComponentProps<"button"> &
-  Omit<VariantProps<typeof buttonVariants>, "iconOnly" | "fullWidth"> & {
+  Omit<VariantProps<typeof buttonVariants>, "iconOnly" | "shape" | "fullWidth"> & {
     asChild?: boolean
     /** Fills the width of its container. */
     fullWidth?: boolean
@@ -124,10 +131,13 @@ type ButtonProps = React.ComponentProps<"button"> &
     /** Label while loading, such as "Saving". It is also the accessible name. Without it the label and name stay. */
     loadingText?: string
   } & (
-    | { iconOnly?: false }
+    // shape="circle" exists only on the icon-only branch, so a labelled circle does not type-check.
+    | { iconOnly?: false; shape?: "default" }
     | {
         iconOnly: true
         "aria-label": string
+        /** circle: a true circle (radius-full, no corner smoothing) for an icon in a bar. Only with iconOnly. */
+        shape?: "default" | "circle"
       }
   )
 
@@ -136,6 +146,7 @@ function Button({
   variant = "solid",
   size = "md",
   iconOnly = false,
+  shape: shapeProp = "default",
   fullWidth = false,
   asChild = false,
   leadingIcon,
@@ -153,6 +164,11 @@ function Button({
     console.warn("The Button loading prop is not supported with asChild and is ignored.")
   }
   const loading = loadingProp && !asChild
+  // A labelled Button keeps its radius-element corner. Untyped callers get an error in development, not a capsule.
+  if (shapeProp === "circle" && !iconOnly && process.env.NODE_ENV !== "production") {
+    console.error('The Button shape "circle" needs iconOnly. A labelled Button keeps its corner and ignores the shape.')
+  }
+  const shape = iconOnly ? shapeProp : "default"
   const spinner = loading ? <ButtonSpinner size={SPINNER_SIZE[s]} /> : null
   // Without a leading icon (or on an icon-only button) the spinner sits over the label drawn in transparent text, so
   // the width holds. Transparent text (not invisible) keeps the label in the accessibility tree, so the name stays.
@@ -233,6 +249,7 @@ function Button({
     "data-variant": variant,
     "data-size": s,
     "data-icon-only": iconOnly || undefined,
+    "data-shape": shape === "circle" ? shape : undefined,
     "data-loading": loading || undefined,
     // Loading is aria-disabled, not disabled: focus stays and the button stays in the tab order, and it keeps its
     // colors with a progress cursor. No click handler is attached while loading, and the button is forced to type button,
@@ -242,7 +259,7 @@ function Button({
     "aria-disabled": loading || undefined,
     // A plain <button> defaults to type="button" so it never submits a form by accident.
     type: asChild ? type : loading ? "button" : (type ?? "button"),
-    className: cn(buttonVariants({ variant, size: s, iconOnly, fullWidth }), loading && "cursor-progress", className),
+    className: cn(buttonVariants({ variant, size: s, iconOnly, shape, fullWidth }), loading && "cursor-progress", className),
     ...props,
     onClick: loading ? undefined : onClick,
   }

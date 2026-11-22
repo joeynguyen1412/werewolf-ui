@@ -15,8 +15,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
@@ -303,5 +306,70 @@ fun WerewolfBadge(
             }
             label()
         }
+    }
+}
+
+@Composable
+fun WerewolfBadge(
+    accessibilityLabel: String,
+    modifier: Modifier = Modifier,
+    ring: Boolean = false,
+    variant: WerewolfBadgeVariant = WerewolfBadgeVariant.Default,
+) {
+    val t = LocalWerewolf.current
+    // werewolf:property=dot.background-color
+    val dotBackgroundColor: Color = when (variant) {
+        // werewolf:variant=default
+        WerewolfBadgeVariant.Default -> t.colorGray
+        // werewolf:variant=accent
+        WerewolfBadgeVariant.Accent -> t.colorAccent
+        // werewolf:variant=outline
+        WerewolfBadgeVariant.Outline -> t.colorGray
+        // werewolf:variant=destructive
+        WerewolfBadgeVariant.Destructive -> t.colorDanger
+        // werewolf:variant=success
+        WerewolfBadgeVariant.Success -> t.colorSuccess
+        // werewolf:variant=warning
+        WerewolfBadgeVariant.Warning -> t.colorWarning
+        // werewolf:variant=info
+        WerewolfBadgeVariant.Info -> t.colorInfo
+        // werewolf:variant=red
+        WerewolfBadgeVariant.Red -> t.colorRed
+        // werewolf:variant=orange
+        WerewolfBadgeVariant.Orange -> t.colorOrange
+        // werewolf:variant=yellow
+        WerewolfBadgeVariant.Yellow -> t.colorYellow
+        // werewolf:variant=green
+        WerewolfBadgeVariant.Green -> t.colorGreen
+        // werewolf:variant=teal
+        WerewolfBadgeVariant.Teal -> t.colorTeal
+        // werewolf:variant=blue
+        WerewolfBadgeVariant.Blue -> t.colorBlue
+        // werewolf:variant=purple
+        WerewolfBadgeVariant.Purple -> t.colorPurple
+        // werewolf:variant=pink
+        WerewolfBadgeVariant.Pink -> t.colorPink
+    }
+    // werewolf:property=dot.border-radius
+    val dotBorderRadius = t.radiusFull
+    // werewolf:property=dot.height
+    val dotHeight = t.spacing2xs * 3
+    // werewolf:property=dot.width
+    val dotWidth = t.spacing2xs * 3
+    // werewolf:property=ring.background-color
+    val ringBackgroundColor = t.colorBackgroundPage
+    // werewolf:property=ring.border-radius
+    val ringBorderRadius = t.radiusFull
+    // werewolf:property=ring.padding
+    val ringPadding = t.spacing2xs
+    val dotShape = CircleShape
+    val ringShape = CircleShape
+    Box(
+        modifier = modifier
+            .clearAndSetSemantics { contentDescription = accessibilityLabel }
+            .background(if (ring) ringBackgroundColor else Color.Transparent, ringShape)
+            .padding(if (ring) ringPadding else 0.dp),
+    ) {
+        Box(modifier = Modifier.width(dotWidth).height(dotHeight).background(dotBackgroundColor, dotShape))
     }
 }

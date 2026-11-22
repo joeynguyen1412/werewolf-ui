@@ -167,6 +167,18 @@
             "keepsFocus": { "type": "boolean" }
           }
         },
+        "mark": {
+          "description": "A part that is the whole component when the label slot is left out, such as Badge's dot: no root fill, padding or height, only the part, named by the label prop (a string). ring names a boolean prop that draws ringPart (base bindings only) around the part.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["part", "label"],
+          "properties": {
+            "part": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" },
+            "ring": { "$ref": "#/$defs/propName" },
+            "ringPart": { "$ref": "#/$defs/propName" }
+          }
+        },
         "cells": {
           "description": "A one-time code field of N repeated character cells backed by one hidden text field: prop holds the code string, event reports a filtered change, complete optionally fires once when the code reaches length, length is the number prop for the cell count, variant optionally names the enum prop (joined or split) that splits the cells into two groups around separator, pattern optionally names the enum prop (numeric or alphanumeric) that filters characters and picks the keyboard, group names the joined-cells container part, cell names the repeated cell part, caret names the caret shape part, and separator optionally names the divider part between split groups.",
           "type": "object",

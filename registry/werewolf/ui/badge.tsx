@@ -74,18 +74,55 @@ const badgeDotColors = {
 
 const badgeDotClassName = "size-1.5 shrink-0 rounded-full"
 
+// The ring is the color behind the dot, so it reads on a photo, an icon or any surface: the same --ring-offset-color
+// AvatarStack cuts its avatars with (the page by default; raised surfaces set their own).
+const badgeDotRingClassName = "shadow-[0_0_0_var(--spacing-2xs)_var(--ring-offset-color,var(--color-background-page))]"
+
 type BadgeProps = React.ComponentProps<"span"> &
   VariantProps<typeof badgeCva> & {
-    /** A leading status dot on the hue's solid. Decorative: hidden from screen readers. */
+    /** A status dot on the hue's solid. With a label it leads the label and is decorative. Without one it is the whole badge. */
     dot?: boolean
+    /** Dot-only badge: a ring in the color behind it (the page by default), so the dot reads on any surface. */
+    ring?: boolean
   }
 
-function Badge({ className, variant = "default", size = "md", dot = false, children, ...props }: BadgeProps) {
+function hasLabel(children: React.ReactNode) {
+  return React.Children.toArray(children).some((child) => typeof child !== "string" || child.trim() !== "")
+}
+
+function Badge({
+  className,
+  variant = "default",
+  size = "md",
+  dot = false,
+  ring = false,
+  "aria-label": ariaLabel,
+  children,
+  ...props
+}: BadgeProps) {
+  // A dot with no label is the dot alone: no pill, padding or height. With aria-label it is an image with that name
+  // (a notification dot that means something); without one it is decorative, for a parent that names it (BottomNavItem).
+  if (dot && !hasLabel(children)) {
+    const named = Boolean(ariaLabel)
+    return (
+      <span
+        data-slot="badge"
+        data-variant={variant}
+        data-dot-only=""
+        role={named ? "img" : undefined}
+        aria-label={ariaLabel}
+        aria-hidden={named ? undefined : true}
+        className={cn(badgeDotClassName, "inline-block", badgeDotColors[variant ?? "default"], ring && badgeDotRingClassName, className)}
+        {...props}
+      />
+    )
+  }
   return (
     <span
       data-slot="badge"
       data-variant={variant}
       data-size={size}
+      aria-label={ariaLabel}
       className={cn(badgeVariants({ variant, size }), className)}
       {...props}
     >
@@ -101,4 +138,4 @@ function Badge({ className, variant = "default", size = "md", dot = false, child
   )
 }
 
-export { Badge, badgeVariants, badgeDotClassName, type BadgeProps }
+export { Badge, badgeVariants, badgeDotClassName, badgeDotRingClassName, type BadgeProps }

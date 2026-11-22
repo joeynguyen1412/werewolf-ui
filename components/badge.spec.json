@@ -11,13 +11,15 @@
     "notes": [
       "Badge is not interactive. Don't make it a link or button; put the action on the row or card instead.",
       "Color is not the only cue: keep a short text label (Failed, not only a red dot).",
+      "A dot-only badge (dot with no label) is named by aria-label and then has role=\"img\"; on iOS and Android the dot-only form requires accessibilityLabel. Without aria-label on the web it is aria-hidden, for a parent that names it (BottomNavItem names its dot through dotLabel).",
       "Root is a plain span with no role, so a badge is never a live region by default. If a badge's text changes and must be announced (a build going from Running to Failed), add role=\"status\" at the call site."
     ]
   },
   "anatomy": {
     "root": "The badge surface: size-inline-md (24px) tall, size-inline-sm (20px) for size sm, soft fill, radius-element, compact type.",
     "icon": "Optional Tabler icon before the label, 12px.",
-    "dot": "Optional status dot, data-slot badge-dot, aria-hidden. A circle of spacing-2xs * 3 (6px) on the solid of the badge hue; the only solid in a badge. There is no size token for it, so the size is an expression."
+    "dot": "Optional status dot, data-slot badge-dot, aria-hidden. A circle of spacing-2xs * 3 (6px) on the solid of the badge hue; the only solid in a badge. There is no size token for it, so the size is an expression. With dot and no label the dot is the whole badge: no pill, padding or height.",
+    "ring": "Dot-only badge with ring: a spacing-2xs ring in color-background-page around the dot (on the web the --ring-offset-color AvatarStack uses, the page by default), so the dot reads on an icon, a photo or any surface."
   },
   "props": {
     "variant": {
@@ -51,12 +53,22 @@
     "dot": {
       "type": "boolean",
       "default": false,
-      "description": "A 6px status dot before the label, on the solid of the badge's hue (bg-danger for destructive, bg-<hue> for a hue). The only solid in a badge. Decorative: the label still carries the meaning."
+      "description": "A 6px status dot before the label, on the solid of the badge's hue (bg-danger for destructive, bg-<hue> for a hue). The only solid in a badge. Decorative: the label still carries the meaning. With no label the badge is the dot alone, with no pill: name it with aria-label (accessibilityLabel on native), for example a notification dot on an icon."
+    },
+    "ring": {
+      "type": "boolean",
+      "default": false,
+      "description": "Dot-only badge: adds a spacing-2xs ring in the page color around the dot, so it reads on an icon or any surface. Ignored when the badge has a label."
+    },
+    "accessibilityLabel": {
+      "type": "string",
+      "platforms": ["ios", "android"],
+      "description": "The name VoiceOver and TalkBack read for a dot-only badge, such as New messages. Required by the dot-only form, as aria-label is what names it on the web."
     }
   },
   "slots": {
     "label": {
-      "description": "Short label, sentence case or a single status word.",
+      "description": "Short label, sentence case or a single status word. Leave it out only with dot, for a dot-only badge.",
       "required": true
     },
     "icon": {
@@ -82,6 +94,11 @@
       "icon": {
         "height": "size-icon-sm",
         "width": "size-icon-sm"
+      },
+      "ring": {
+        "background-color": "color-background-page",
+        "border-radius": "radius-full",
+        "padding": "spacing-2xs"
       }
     },
     "variants": {
@@ -296,6 +313,9 @@
       ]
     }
   },
+  "behavior": {
+    "mark": { "part": "dot", "label": "accessibilityLabel", "ring": "ring", "ringPart": "ring" }
+  },
   "native": {
     "status": { "ios": "stable", "android": "stable" },
     "examples": [
@@ -308,6 +328,11 @@
         "title": "Small",
         "swift": "WerewolfBadge(size: .sm) { Text(\"New\") }",
         "kotlin": "WerewolfBadge(size = WerewolfBadgeSize.Sm) { Text(\"New\") }"
+      },
+      {
+        "title": "Dot only",
+        "swift": "WerewolfBadge(accessibilityLabel: \"New messages\", ring: true, variant: .destructive)",
+        "kotlin": "WerewolfBadge(accessibilityLabel = \"New messages\", ring = true, variant = WerewolfBadgeVariant.Destructive)"
       }
     ]
   },
@@ -317,7 +342,8 @@
       "Keep labels short: Beta, Failed, New.",
       "Show at most one status badge per row or card.",
       "Put the icon (12px) before the label.",
-      "Use outline for a quiet neutral label next to filled badges."
+      "Use outline for a quiet neutral label next to filled badges.",
+      "Use a dot-only badge for a notification dot on an icon, named with aria-label, and add ring when it sits on an icon or a photo."
     ],
     "dont": [
       "Don't make a badge clickable.",
@@ -347,6 +373,10 @@
     {
       "title": "Small",
       "code": "<Badge size=\"sm\">New</Badge>"
+    },
+    {
+      "title": "Dot only",
+      "code": "<div className=\"flex items-center gap-md\">\n  <Badge variant=\"destructive\" dot aria-label=\"New messages\" />\n  <span className=\"relative inline-flex\">\n    <IconMail size={20} aria-hidden=\"true\" />\n    <Badge variant=\"destructive\" dot ring aria-label=\"New mail\" className=\"absolute end-0 top-0\" />\n  </span>\n</div>"
     }
   ]
 }
