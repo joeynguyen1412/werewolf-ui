@@ -6,8 +6,8 @@ import * as SliderPrimitive from "@radix-ui/react-slider"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
-// Token bindings mirror components/slider.spec.json. A recessed rail: a 12px track in the soft gray fill with the accent
-// range over it, both with shadow-inset. The thumb is a raised knob (16px by 24px) with one 2px grip line,
+// Token bindings mirror components/slider.spec.json. A flat rail: a 12px track in the soft gray fill with the accent
+// range over it, neither with an inset shadow. The thumb is a raised knob (16px by 24px) with one 2px grip line,
 // centered on the track. Disabled turns the range and the grip to the disabled icon color through bg-current, since
 // a background class cannot take an icon token, and the knob lies flat.
 //
@@ -29,7 +29,7 @@ const sliderClassName = [
 ].join(" ")
 
 const sliderRailClassName = [
-  "pointer-events-none absolute rounded-full shadow-inset",
+  "pointer-events-none absolute rounded-full",
   "group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
   "group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:w-3 group-data-[orientation=vertical]/slider:-translate-x-1/2",
 ].join(" ")

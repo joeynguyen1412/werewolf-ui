@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "slider",
   "title": "Slider",
-  "description": "Picks a number, or a range of two, by dragging a raised knob along a recessed rail: a volume, a price range, a zoom level. The accent range runs from the start to the knob over the soft gray track. variant steps draws a tick under the track at each step and the thumb lands on those ticks. marks puts a tick and a label under the track at each value you name. The arrow keys move it one step. A tooltip over the knob shows the value while it is dragged or moved with the keyboard. showValue prints the value beside the track.",
+  "description": "Picks a number, or a range of two, by dragging a raised knob along a flat rail: a volume, a price range, a zoom level. The accent range runs from the start to the knob over the soft gray track. variant steps draws a tick under the track at each step and the thumb lands on those ticks. marks puts a tick and a label under the track at each value you name. The arrow keys move it one step. A tooltip over the knob shows the value while it is dragged or moved with the keyboard. showValue prints the value beside the track.",
   "status": "draft",
   "element": "span",
   "a11y": {
@@ -40,8 +40,8 @@
   },
   "anatomy": {
     "root": "Slider: a row as wide as its parent (a column when vertical), 24px tall, that holds the track, the range, the ticks and the knobs. It holds the two knob centers as --slider-start and --slider-end. With marks it leaves room below (to the right when vertical) for the labels.",
-    "track": "The recessed rail: a 12px, fully round bar in the soft gray fill with shadow-inset, the full length of the slider.",
-    "range": "The accent fill over the track, from the start to the knob, or between the two knobs of a range. Fully round, with shadow-inset. It ends at the knob's center.",
+    "track": "The flat rail: a 12px, fully round bar in the soft gray fill, the full length of the slider.",
+    "range": "The accent fill over the track, from the start to the knob, or between the two knobs of a range. Fully round and flat. It ends at the knob's center.",
     "thumb": "A knob: a raised key 16px along the track and 24px across, centered on the track. Border-border, background-raised and shadow-low. The focus ring goes around it, and it shrinks to scale-pressed while pressed.",
     "grip": "One 2px line, 12px long, in the middle of the knob, turned to match the orientation. Tertiary text color at rest; accent while the pointer is over the knob, while it has keyboard focus and while it is pressed. Decorative.",
     "indicator": "A tick under the track (to the right when vertical): 1px by 6px, spacing-xs below the slider's bottom edge so the knob never covers it, one at each step with variant steps and at each mark. The tick at a current value is accent.",
@@ -128,13 +128,11 @@
     "base": {
       "track": {
         "border-radius": "radius-full",
-        "background-color": "color-background-gray",
-        "inset-shadow": "shadow-inset"
+        "background-color": "color-background-gray"
       },
       "range": {
         "border-radius": "radius-full",
         "background-color": "color-accent",
-        "inset-shadow": "shadow-inset",
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-standard"
       },

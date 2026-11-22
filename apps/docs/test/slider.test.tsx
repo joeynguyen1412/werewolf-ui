@@ -337,9 +337,11 @@ describe("Slider classes", () => {
     expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["group-data-[orientation=horizontal]/slider:top-1/2", "group-data-[orientation=horizontal]/slider:-translate-y-1/2"]))
   })
 
-  test("the rail and the range are recessed, and the slider keeps no gap variable", () => {
-    expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["shadow-inset", "rounded-full"]))
-    expect(sliderRangeClassName.split(" ")).toEqual(expect.arrayContaining(["shadow-inset", "rounded-full"]))
+  test("the rail and the range are flat fills, and the slider keeps no gap variable", () => {
+    expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-background-gray"]))
+    expect(sliderRangeClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-accent"]))
+    expect(sliderTrackClassName.split(" ")).not.toContain("shadow-inset")
+    expect(sliderRangeClassName.split(" ")).not.toContain("shadow-inset")
     expect(sliderClassName).not.toContain("--slider-gap")
   })
 

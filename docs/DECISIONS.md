@@ -2968,3 +2968,9 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Accessibility: both platforms register every non-disabled item in `sections` as a named accessibility custom action directly on the trigger (`.accessibilityAction(named:)` / `CustomAccessibilityAction`), so VoiceOver and TalkBack users never rely on discovering a long press.
 - Deferred on native (`native.deferred`): `longPressDelay`, `modal`, `asChild`, `loop`, `avoidCollisions`, `collisionPadding`, `onSelect`, `inset`, `shortcut`, `checked`, `onCheckedChange`, `value`, `onValueChange`, submenus, checkbox/radio items, and desktop keyboard rows.
 - Status is `stable` on both platforms. Compiled with `swiftc -typecheck` and `compileDebugKotlin` via `node scripts/native-gate.mjs`. Not verified: physical device / simulator visual check, VoiceOver, and TalkBack.
+
+## 2026-11-22: flat Slider and Progress rails (Joey, pending review)
+
+- The Slider track and range, and the Progress bar track and indicator, no longer carry `shadow-inset`. They are flat fills: `bg-background-gray` for the track, `bg-accent` for the range or indicator. The spec bindings `inset-shadow` are gone from `components/slider.spec.json` and `components/progress.spec.json`, and Progress no longer lists `inset-shadow` under `native.deferred`.
+- `shadow-inset`, its Tailwind utility and its native token stay as they are: the Switch track and the segmented Tabs track still use them. `inset-shadow` stays a `native: deferred` binding property.
+- The native Slider (next commit) follows the flat rails. DESIGN.md 5.6 and rule 32, AGENTS.md (Rail), STATUS and the changelog are updated.
