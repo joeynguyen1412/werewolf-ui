@@ -43,7 +43,10 @@
     "defaultOpen": {
       "type": "boolean",
       "default": false,
-      "description": "Set on Popover. Opens it on first render, when you don't control it."
+      "description": "Set on Popover. Opens it on first render, when you don't control it.",
+      "platforms": [
+        "web"
+      ]
     },
     "onOpenChange": {
       "type": "function",
@@ -52,7 +55,7 @@
     "modal": {
       "type": "boolean",
       "default": false,
-      "description": "Set on Popover. true keeps focus inside and hides the rest of the page from assistive tech until it closes. Leave it false for a panel the user works next to."
+      "description": "Set on Popover. true keeps focus inside and hides the rest of the page from assistive tech until it closes. Leave it false for a panel the user works next to. Kept on iOS as a no-op because system .popover owns dismissal."
     },
     "side": {
       "type": "enum",
@@ -78,7 +81,10 @@
     "sideOffset": {
       "type": "number",
       "default": 4,
-      "description": "Set on PopoverContent. Space between the trigger and the panel, in px. 4 is spacing-xs."
+      "description": "Set on PopoverContent. Space between the trigger and the panel, in px. 4 is spacing-xs.",
+      "platforms": [
+        "web"
+      ]
     }
   },
   "slots": {
@@ -135,5 +141,58 @@
       "description": "align end keeps the panel on screen when the trigger sits at the right of a toolbar.",
       "code": "<Popover>\n  <PopoverTrigger asChild>\n    <Button variant=\"secondary\" iconOnly aria-label=\"Filters\">\n      <IconList size={16} />\n    </Button>\n  </PopoverTrigger>\n  <PopoverContent align=\"end\" aria-label=\"Filters\" className=\"flex flex-col gap-md\">\n    <Checkbox label=\"Only my projects\" />\n    <Checkbox label=\"Show archived\" />\n  </PopoverContent>\n</Popover>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "content",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "fillWidth": true,
+      "children": [
+        {
+          "kind": "slot",
+          "slot": "content"
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "present": {
+      "layer": "popover",
+      "prop": "open",
+      "event": "onOpenChange"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "defaultOpen",
+        "sideOffset"
+      ],
+      "components": [
+        "PopoverAnchor",
+        "PopoverClose"
+      ],
+      "bindings": [
+        "ring-offset-color"
+      ],
+      "keyboard": [
+        "Space, Enter",
+        "Tab",
+        "Escape"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Share link",
+        "swift": "WerewolfPopover(isPresented: $sharing, trigger: { WerewolfButton(variant: .secondary, action: { sharing = true }) { Text(\"Share\") } }) { VStack(alignment: .leading) { Text(\"Share this project\"); WerewolfInput(value: link, onValueChange: { link = $0 }); WerewolfButton(action: { sharing = false }) { Text(\"Done\") } } }",
+        "kotlin": "WerewolfPopover(open = sharing, onOpenChange = { sharing = it }, trigger = { WerewolfButton(variant = WerewolfButtonVariant.Secondary, onClick = { sharing = true }) { Text(\"Share\") } }) { Text(\"Share this project\"); WerewolfInput(value = link, onValueChange = { link = it }, placeholder = \"Link\"); WerewolfButton(onClick = { sharing = false }) { Text(\"Done\") } }"
+      }
+    ]
+  }
 }

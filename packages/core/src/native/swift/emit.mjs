@@ -2105,6 +2105,8 @@ function emitTree(writer, model, tree) {
 
 function enumTypeName(model, name) {
   if (name === 'keyboard') return 'WerewolfKeyboard';
+  if (model.present?.layer === 'popover' && name === 'side') return 'WerewolfOverlaySide';
+  if (model.present?.layer === 'popover' && name === 'align') return 'WerewolfOverlayAlign';
   const inherited = (model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(name))
     || ((model.ir.itemsRole === 'item' || model.ir.staticRole === 'item') && (model.ir.itemsInherited ?? []).includes(name));
   const owner = model.enumType ?? (inherited ? publicType(model.ir.selectBase ?? model.ir.itemsBase) : model.typeName);
@@ -2114,6 +2116,7 @@ function enumTypeName(model, name) {
 function emitEnums(writer, model) {
   for (const [name, prop] of model.props) {
     if (prop.type !== 'enum') continue;
+    if (enumTypeName(model, name).startsWith('WerewolfOverlay')) continue;
     if (model.ir.staticRole === 'item' && (model.ir.itemsInherited ?? []).includes(name)) continue;
     writer.block(`public enum ${enumTypeName(model, name)} {`, () => {
       for (const value of prop.values ?? []) {
@@ -2200,23 +2203,26 @@ function hasHandleLabel(model) {
 
 function emitPresentView(writer, model) {
   const present = model.present;
+  const isPopover = present.layer === 'popover';
   const skip = new Set(presentSkips(model));
   const members = storedMembers(model).filter(member => !skip.has(member.name));
-  const ownsTitle = members.some(member => member.name === 'title');
+  const ownsTitle = isPopover || members.some(member => member.name === 'title');
   const detents = detentValues(model);
-  const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
+  const viewSlots = isPopover ? ['trigger', ...model.slots] : model.slots;
+  const generics = viewSlots.map(slot => `${pascal(slot)}Content: View`);
   const header = generics.length ? `public struct ${model.typeName}<${generics.join(', ')}>: View {` : `public struct ${model.typeName}: View {`;
   writer.block(header, () => {
     writer.line('private let isPresented: Binding<Bool>');
     if (!ownsTitle) writer.line('private let title: String');
     for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
-    for (const slot of model.slots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
+    for (const slot of viewSlots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
     writer.blank();
     emitInit(writer, model, members, {
-      first: [['isPresented', 'Binding<Bool>'], ['title', 'String']],
+      first: isPopover ? [['isPresented', 'Binding<Bool>']] : [['isPresented', 'Binding<Bool>'], ['title', 'String']],
       skip: [],
       implied: {},
       assign: ownsTitle ? ['isPresented'] : ['isPresented', 'title'],
+      slots: viewSlots,
     });
     writer.blank();
     if (detents) {
@@ -2228,18 +2234,27 @@ function emitPresentView(writer, model) {
       writer.blank();
     }
     writer.block('public var body: some View {', () => {
-      const options = [];
-      if (detents) options.push('detent: detent');
-      options.push(`dismissOnScrim: ${present.dismissOnScrim}`);
-      if (present.swipe) options.push(`swipeToDismiss: ${present.swipe}`);
-      if (hasHandleLabel(model)) options.push('dismissLabel: handleLabel');
-      const layer = present.layer === 'dialog' ? '.dialog' : '.sheet';
-      writer.line('EmptyView()');
-      writer.indent(() => {
-        writer.block(`.werewolfPresent(isPresented, layer: ${layer}, title: title, ${options.join(', ')}) {`, () => {
-          writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
-        }, '}');
-      });
+      if (isPopover) {
+        writer.line('trigger');
+        writer.indent(() => {
+          writer.block('.werewolfPopover(isPresented, modal: modal, side: side, align: align) {', () => {
+            writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
+          }, '}');
+        });
+      } else {
+        const options = [];
+        if (detents) options.push('detent: detent');
+        options.push(`dismissOnScrim: ${present.dismissOnScrim}`);
+        if (present.swipe) options.push(`swipeToDismiss: ${present.swipe}`);
+        if (hasHandleLabel(model)) options.push('dismissLabel: handleLabel');
+        const layer = present.layer === 'dialog' ? '.dialog' : '.sheet';
+        writer.line('EmptyView()');
+        writer.indent(() => {
+          writer.block(`.werewolfPresent(isPresented, layer: ${layer}, title: title, ${options.join(', ')}) {`, () => {
+            writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
+          }, '}');
+        });
+      }
     });
   });
   writer.blank();
@@ -2396,7 +2411,7 @@ function emitInit(writer, model, members, form) {
       else params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.initType ?? member.type} = ${member.default}`);
     }
     if (model.pressable) params.push(`${swiftProp('onPress')}: @escaping () -> Void`);
-    for (const slot of model.slots) params.push(`@ViewBuilder ${slot}: () -> ${pascal(slot)}Content`);
+    for (const slot of form.slots ?? model.slots) params.push(`@ViewBuilder ${slot}: () -> ${pascal(slot)}Content`);
     params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
   }, ') {');
   writer.indent(() => {
@@ -2406,7 +2421,7 @@ function emitInit(writer, model, members, form) {
       writer.line(member.erase ? `self.${member.name} = ${source}.map { AnyView($0) }` : `self.${member.name} = ${source}`);
     }
     if (model.pressable) writer.line(`self.${swiftProp('onPress')} = ${swiftProp('onPress')}`);
-    for (const slot of model.slots) writer.line(`self.${slot} = ${slot}()`);
+    for (const slot of form.slots ?? model.slots) writer.line(`self.${slot} = ${slot}()`);
   });
   writer.line('}');
 }

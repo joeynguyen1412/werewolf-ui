@@ -36,7 +36,7 @@ test('SwiftUI layer runtime exposes the public API of the addendum', () => {
   assert.match(code, /func werewolfPresent<Surface: View>\(/);
   assert.match(code, /_ isPresented: Binding<Bool>,\s+layer: WerewolfLayer,\s+title: String,/);
   assert.match(code, /public enum WerewolfLayer\b/);
-  assert.match(code, /case sheet\n\s+case dialog/);
+  assert.match(code, /case popover\n\s+case sheet\n\s+case dialog/);
   assert.match(code, /public enum WerewolfDetent: CaseIterable/);
   assert.match(code, /case sm, md, lg, full/);
   assert.match(code, /public enum WerewolfLayerMotion/);
@@ -51,7 +51,7 @@ test('Compose layer runtime exposes the public API of the addendum', () => {
   const code = kotlin.layers;
   assert.match(code, /fun WerewolfLayerHost\(/);
   assert.match(code, /fun WerewolfPresent\(\s+open: Boolean,\s+layer: WerewolfLayer,\s+title: String,\s+onDismissRequest: \(\) -> Unit,/);
-  assert.match(code, /enum class WerewolfLayer \{\s+Sheet,\s+Dialog,?\s+\}/);
+  assert.match(code, /enum class WerewolfLayer \{\s+Popover,\s+Sheet,\s+Dialog,?\s+\}/);
   assert.match(code, /enum class WerewolfDetent\(val fraction: Float\)/);
   for (const name of ['Sm', 'Md', 'Lg', 'Full']) assert.match(code, new RegExp(`\\b${name}\\(`), name);
   assert.match(code, /object WerewolfLayerMotion/);
@@ -107,7 +107,7 @@ test('enter durations equal the transition classes of dialog, sheet and toast', 
   assert.match(sheetTsx, /transition-\[translate,opacity\] duration-slow ease-enter/);
   assert.match(toastTsx, /transition-\[opacity\] duration-medium ease-enter/);
   assert.match(swift.layers, /case \.scrim, \.sheet, \.dialog: return theme\.durationSlow\n\s+case \.toast: return theme\.durationMedium\n\s+case \.tooltip: return theme\.durationFast/);
-  assert.match(kotlin.layers, /WerewolfLayerSurface\.Scrim, WerewolfLayerSurface\.Sheet, WerewolfLayerSurface\.Dialog -> theme\.durationSlowMs\n\s+WerewolfLayerSurface\.Toast -> theme\.durationMediumMs\n\s+WerewolfLayerSurface\.Tooltip -> theme\.durationFastMs/);
+  assert.match(kotlin.layers, /WerewolfLayerSurface\.Scrim, WerewolfLayerSurface\.Sheet, WerewolfLayerSurface\.Dialog -> theme\.durationSlowMs\n\s+WerewolfLayerSurface\.Popover, WerewolfLayerSurface\.Toast -> theme\.durationMediumMs\n\s+WerewolfLayerSurface\.Tooltip -> theme\.durationFastMs/);
 });
 
 test('exit durations and the dialog scale equal what the web writes for animate-exit-*', () => {
@@ -116,7 +116,7 @@ test('exit durations and the dialog scale equal what the web writes for animate-
   assert.match(swift.layers, /static let dialogScale: CGFloat = 0\.95/);
   assert.match(kotlin.layers, /const val DialogScale = 0\.95f/);
   assert.match(swift.layers, /case \.scrim, \.dialog, \.tooltip: return theme\.durationFast\n\s+case \.sheet, \.toast: return theme\.durationMedium/);
-  assert.match(kotlin.layers, /WerewolfLayerSurface\.Scrim, WerewolfLayerSurface\.Dialog, WerewolfLayerSurface\.Tooltip -> theme\.durationFastMs\n\s+WerewolfLayerSurface\.Sheet, WerewolfLayerSurface\.Toast -> theme\.durationMediumMs/);
+  assert.match(kotlin.layers, /WerewolfLayerSurface\.Scrim, WerewolfLayerSurface\.Dialog, WerewolfLayerSurface\.Popover, WerewolfLayerSurface\.Tooltip -> theme\.durationFastMs\n\s+WerewolfLayerSurface\.Sheet, WerewolfLayerSurface\.Toast -> theme\.durationMediumMs/);
   assert.match(swift.layers, /shown \? theme\.easeEnter : theme\.easeExit/);
   assert.match(kotlin.layers, /if \(shown\) theme\.easeEnter else theme\.easeExit/);
 });

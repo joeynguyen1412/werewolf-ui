@@ -59,6 +59,7 @@ private struct GalleryPage: View {
             GroupAvatarGallery()
             AlertDialogGallery()
             DialogGallery()
+            PopoverGallery()
             BottomNavGallery()
             ListGallery()
             SelectGallery()
@@ -1244,6 +1245,48 @@ private struct TooltipGallery: View {
                 WerewolfTooltip("6 October 2026, 14:32", side: .bottom) {
                     WerewolfButton(size: .sm, variant: .ghost, action: {}) {
                         Text("Edited 2 hours ago")
+                    }
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=popover
+private struct PopoverGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var sharing = false
+    @State private var filtering = false
+    @State private var link = "https://example.com/p/42"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Popover")
+            HStack(spacing: theme.spacingSm) {
+                WerewolfPopover(
+                    isPresented: $sharing,
+                    trigger: {
+                        WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { sharing = true }) { Text("Share") }
+                    }
+                ) {
+                    VStack(alignment: .leading, spacing: theme.spacingSm) {
+                        Text("Share this project")
+                        WerewolfInput(value: link, onValueChange: { link = $0 })
+                        WerewolfButton(action: { sharing = false }) { Text("Done") }
+                    }
+                }
+                WerewolfPopover(
+                    isPresented: $filtering,
+                    align: WerewolfOverlayAlign.end,
+                    modal: true,
+                    side: WerewolfOverlaySide.top,
+                    trigger: {
+                        WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { filtering = true }) { Text("Filters") }
+                    }
+                ) {
+                    VStack(alignment: .leading, spacing: theme.spacingSm) {
+                        Text("Filter projects")
+                        WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { filtering = false }) { Text("Apply") }
                     }
                 }
             }

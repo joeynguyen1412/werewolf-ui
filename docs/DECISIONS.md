@@ -2941,3 +2941,12 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Touch phones attach `.accessibilityHint(content)` on SwiftUI and `stateDescription = content` on Compose without adding any long-press gesture, keeping long press reserved for `ContextMenu`; hardware pointer hover opens the anchored inverse bubble (`color-background-inverse`, `color-text-inverse`, `radius-element`, `shadow-med`, `font-size-sm`, `size-panel-sm` max width) after 200ms (`WerewolfTooltipTiming`).
 - Deferred on native (`native.deferred`): `sideOffset`, `delayDuration`, `defaultOpen`, `TooltipGroup`, and `Tab` / `Escape` keyboard rows.
 - Status is `stable` on both platforms. Compiled with `swiftc -typecheck` and `compileDebugKotlin` via `node scripts/native-gate.mjs`. Not verified: physical device / simulator visual check, VoiceOver, and TalkBack.
+
+## 2026-11-22: native Popover for SwiftUI and Compose, wave C (pending review)
+
+- Generated `WerewolfPopover` for SwiftUI and Jetpack Compose from `components/popover.spec.json` using `behavior.present` with `layer: "popover"`, `open`/`onOpenChange` required, `modal: Bool = false` / `Boolean = false`, `side: WerewolfOverlaySide`, `align: WerewolfOverlayAlign`, `trigger` slot, and `content` slot.
+- Runtime (`WerewolfLayers.swift` and `WerewolfLayers.kt`): added `WerewolfLayer.Popover`, `WerewolfLayerOrder` (`popover`/`menu` < `sheet` < `dialog` < `toast` < `tooltip`), `WerewolfOverlaySide`, and `WerewolfOverlayAlign`.
+- iOS uses system `.popover(isPresented:attachmentAnchor:arrowEdge:)` (floating on iPad with `idealWidth: theme.sizePanelPopover`, compact sheet on iPhone) and keeps `modal: Bool = false` in the SwiftUI signature as a documented no-op because the system popover owns dismissal.
+- Android uses `WerewolfPopoverAnchor` inside `WerewolfLayerHost` with `onGloballyPositioned` anchor measurement, `WerewolfAnchorPlacement` collision flipping, `spacing-xs` side offset, `spacing-sm` viewport edge clamping, `size-panel-popover` width clamping, `BackHandler` dismissal, `modal` scrim/semantics gating, and `durationMediumMs`/`durationFastMs` + `0.95f` scale motion from the anchor edge (fade only under `rememberReduceMotion()`).
+- Deferred on native (`native.deferred`): `defaultOpen`, `sideOffset` (fixed to `spacing-xs`), `PopoverAnchor`, `PopoverClose` (callers close via `isPresented` / `onOpenChange`), `ring-offset-color`, and web keyboard rows (`Space, Enter`, `Tab`, `Escape`).
+- Status is `stable` on both platforms.
