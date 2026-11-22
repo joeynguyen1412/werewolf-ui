@@ -17,6 +17,66 @@ public struct WerewolfEasing: Equatable {
     public let y2: Double
 }
 
+/// A radius preset chosen at run time, matching the web presets (the `radius-base` names): it replaces the five radius
+/// steps and the corner smoothing of the seed. Pass it to `WerewolfRoot(radius:)`.
+public enum WerewolfRadius: CaseIterable {
+    case sharp
+    case `default`
+    case round
+    case pill
+}
+
+extension WerewolfRadius {
+    var inner: CGFloat {
+        switch self {
+        case .sharp: return 2
+        case .default: return 6
+        case .round: return 6
+        case .pill: return 6
+        }
+    }
+    var item: CGFloat {
+        switch self {
+        case .sharp: return 1
+        case .default: return 11
+        case .round: return 15
+        case .pill: return 15
+        }
+    }
+    var element: CGFloat {
+        switch self {
+        case .sharp: return 4
+        case .default: return 12
+        case .round: return 24
+        case .pill: return 24
+        }
+    }
+    var container: CGFloat {
+        switch self {
+        case .sharp: return 6
+        case .default: return 16
+        case .round: return 20
+        case .pill: return 20
+        }
+    }
+    var page: CGFloat {
+        switch self {
+        case .sharp: return 8
+        case .default: return 20
+        case .round: return 28
+        case .pill: return 28
+        }
+    }
+    var cornerSmoothing: Double {
+        switch self {
+        case .sharp: return 0
+        case .default: return 0.6
+        case .round: return 0.6
+        case .pill: return 0
+        }
+    }
+}
+
 public struct WerewolfTokens {
     public let colorBackgroundPage: Color
     public let colorBackgroundSurface: Color
@@ -251,7 +311,8 @@ public struct WerewolfTokens {
     public static let dark = WerewolfTokens(isDark: true)
     public static let light = WerewolfTokens(isDark: false)
 
-    private init(isDark: Bool) {
+    // Internal, not public: the runtime (WerewolfRoot) builds a preset theme; apps pick one through it.
+    init(isDark: Bool, radius: WerewolfRadius? = nil) {
         colorBackgroundPage = isDark ? WerewolfDark.colorBackgroundPage : WerewolfLight.colorBackgroundPage
         colorBackgroundSurface = isDark ? WerewolfDark.colorBackgroundSurface : WerewolfLight.colorBackgroundSurface
         colorBackgroundRaised = isDark ? WerewolfDark.colorBackgroundRaised : WerewolfLight.colorBackgroundRaised
@@ -392,13 +453,13 @@ public struct WerewolfTokens {
         outlineWidthFocusRing = isDark ? WerewolfDark.outlineWidthFocusRing : WerewolfLight.outlineWidthFocusRing
         outlineOffsetFocusRing = isDark ? WerewolfDark.outlineOffsetFocusRing : WerewolfLight.outlineOffsetFocusRing
         radiusNone = isDark ? WerewolfDark.radiusNone : WerewolfLight.radiusNone
-        radiusInner = isDark ? WerewolfDark.radiusInner : WerewolfLight.radiusInner
-        radiusItem = isDark ? WerewolfDark.radiusItem : WerewolfLight.radiusItem
-        radiusElement = isDark ? WerewolfDark.radiusElement : WerewolfLight.radiusElement
-        radiusContainer = isDark ? WerewolfDark.radiusContainer : WerewolfLight.radiusContainer
-        radiusPage = isDark ? WerewolfDark.radiusPage : WerewolfLight.radiusPage
+        radiusInner = radius?.inner ?? (isDark ? WerewolfDark.radiusInner : WerewolfLight.radiusInner)
+        radiusItem = radius?.item ?? (isDark ? WerewolfDark.radiusItem : WerewolfLight.radiusItem)
+        radiusElement = radius?.element ?? (isDark ? WerewolfDark.radiusElement : WerewolfLight.radiusElement)
+        radiusContainer = radius?.container ?? (isDark ? WerewolfDark.radiusContainer : WerewolfLight.radiusContainer)
+        radiusPage = radius?.page ?? (isDark ? WerewolfDark.radiusPage : WerewolfLight.radiusPage)
         radiusFull = isDark ? WerewolfDark.radiusFull : WerewolfLight.radiusFull
-        cornerSmoothing = isDark ? WerewolfDark.cornerSmoothing : WerewolfLight.cornerSmoothing
+        cornerSmoothing = radius?.cornerSmoothing ?? (isDark ? WerewolfDark.cornerSmoothing : WerewolfLight.cornerSmoothing)
         sizeElementSm = isDark ? WerewolfDark.sizeElementSm : WerewolfLight.sizeElementSm
         sizeElementMd = isDark ? WerewolfDark.sizeElementMd : WerewolfLight.sizeElementMd
         sizeElementLg = isDark ? WerewolfDark.sizeElementLg : WerewolfLight.sizeElementLg

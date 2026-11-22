@@ -1,5 +1,6 @@
 import StyleDictionary from 'style-dictionary';
 import { parse } from 'culori';
+import { RADIUS_PRESET_NAMES, cornerSmoothing, radiusScale } from './radius.mjs';
 
 const pascal = (s) => s.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase());
 const camel = (s) => pascal(s).replace(/^\w/, (c) => c.toLowerCase());
@@ -54,6 +55,58 @@ const argbOf = (hex) => {
 const swiftLayer = (l) => `WerewolfShadowLayer(color: Color(.sRGB, red: ${l.r}, green: ${l.g}, blue: ${l.b}, opacity: ${l.a}), x: ${l.x}, y: ${l.y}, blur: ${l.blur}, spread: ${l.spread}, inset: ${l.inset})`;
 const kotlinLayer = (l) => `WerewolfShadowLayer(Color(0x${argbOf(l.argb)}), ${l.x}.dp, ${l.y}.dp, ${l.blur}.dp, ${l.spread}.dp, ${l.inset})`;
 
+// The steps a runtime radius preset replaces: WerewolfRoot(radius:) on iOS and WerewolfTheme(radius =) on Android pick one
+// of the web presets at run time, over the seed's radius-base. radius-none and radius-full do not depend on the preset.
+const RADIUS_STEPS = { radiusInner: 'inner', radiusItem: 'item', radiusElement: 'element', radiusContainer: 'container', radiusPage: 'page' };
+const PRESET_OVERRIDES = new Set([...Object.keys(RADIUS_STEPS), 'cornerSmoothing']);
+
+function radiusPresets() {
+  return RADIUS_PRESET_NAMES.map((name) => {
+    const scale = radiusScale(name);
+    const steps = Object.fromEntries(Object.values(RADIUS_STEPS).map((step) => [step, num(scale[step])]));
+    return { name, steps, smoothing: cornerSmoothing(name) };
+  });
+}
+
+function swiftRadius() {
+  const presets = radiusPresets();
+  const member = (name) => (name === 'default' ? '`default`' : name);
+  const property = (field, type, value) => [
+    `    var ${field}: ${type} {`,
+    '        switch self {',
+    ...presets.map((preset) => `        case .${preset.name}: return ${value(preset)}`),
+    '        }',
+    '    }',
+  ];
+  return [
+    '/// A radius preset chosen at run time, matching the web presets (the `radius-base` names): it replaces the five radius',
+    '/// steps and the corner smoothing of the seed. Pass it to `WerewolfRoot(radius:)`.',
+    'public enum WerewolfRadius: CaseIterable {',
+    ...presets.map((preset) => `    case ${member(preset.name)}`),
+    '}',
+    '',
+    'extension WerewolfRadius {',
+    ...Object.values(RADIUS_STEPS).flatMap((step) => property(step, 'CGFloat', (preset) => preset.steps[step])),
+    ...property('cornerSmoothing', 'Double', (preset) => preset.smoothing),
+    '}',
+  ];
+}
+
+function kotlinRadius() {
+  const presets = radiusPresets();
+  const fields = [...Object.values(RADIUS_STEPS).map((step) => `internal val ${step}: Dp`), 'internal val cornerSmoothing: Float'];
+  const args = (preset) => [...Object.values(RADIUS_STEPS).map((step) => `${preset.steps[step]}.dp`), `${preset.smoothing}f`].join(', ');
+  return [
+    '/** A radius preset chosen at run time, matching the web presets (the `radius-base` names): it replaces the five radius',
+    ' *  steps and the corner smoothing of the seed. Pass it to `WerewolfTheme(radius = ...)`. */',
+    'enum class WerewolfRadius(',
+    ...fields.map((field) => `    ${field},`),
+    ') {',
+    ...presets.map((preset, i) => `    ${pascal(preset.name)}(${args(preset)})${i === presets.length - 1 ? ';' : ','}`),
+    '}',
+  ];
+}
+
 function checkSameShape(dark, light) {
   const shape = (list) => list.map((t) => `${t.name}:${t.type}`).join('|');
   if (shape(dark) !== shape(light)) throw new Error('dark and light must expose the same native tokens.');
@@ -76,7 +129,9 @@ export function swiftTheme({ dark, light }) {
       inits.push(`        ${t.name} = WerewolfEasing(x1: ${x1}, y1: ${y1}, x2: ${x2}, y2: ${y2})`);
     } else {
       fields.push(`    public let ${t.name}: ${swiftType[t.type]}`);
-      inits.push(`        ${t.name} = isDark ? WerewolfDark.${t.name} : WerewolfLight.${t.name}`);
+      const seeded = `isDark ? WerewolfDark.${t.name} : WerewolfLight.${t.name}`;
+      const preset = t.name === 'cornerSmoothing' ? 'cornerSmoothing' : RADIUS_STEPS[t.name];
+      inits.push(`        ${t.name} = ${PRESET_OVERRIDES.has(t.name) ? `radius?.${preset} ?? (${seeded})` : seeded}`);
     }
   });
   fields.push('    public let chartPalette: [Color]');
@@ -101,13 +156,16 @@ export function swiftTheme({ dark, light }) {
     '    public let y2: Double',
     '}',
     '',
+    ...swiftRadius(),
+    '',
     'public struct WerewolfTokens {',
     ...fields,
     '',
     '    public static let dark = WerewolfTokens(isDark: true)',
     '    public static let light = WerewolfTokens(isDark: false)',
     '',
-    '    private init(isDark: Bool) {',
+    '    // Internal, not public: the runtime (WerewolfRoot) builds a preset theme; apps pick one through it.',
+    '    init(isDark: Bool, radius: WerewolfRadius? = nil) {',
     ...inits,
     '    }',
     '}',
@@ -127,13 +185,15 @@ export function kotlinTheme({ dark, light }) {
       fields.push(`    val ${t.name}: WerewolfEasing = WerewolfEasing(${x1}f, ${y1}f, ${x2}f, ${y2}f)`);
     } else if (t.type === 'dimension') {
       const type = t.fontSize ? 'TextUnit' : 'Dp';
-      fields.push(`    val ${t.name}: ${type} = if (isDark) WerewolfDark.${t.name} else WerewolfLight.${t.name}`);
+      const seeded = `if (isDark) WerewolfDark.${t.name} else WerewolfLight.${t.name}`;
+      fields.push(`    val ${t.name}: ${type} = ${RADIUS_STEPS[t.name] ? `radius?.${RADIUS_STEPS[t.name]} ?: ${seeded}` : seeded}`);
     } else if (t.type === 'duration') {
       fields.push(`    val ${t.name}Ms: Int = if (isDark) WerewolfDark.${t.name}Ms else WerewolfLight.${t.name}Ms`);
     } else if (t.type === 'fontFamily') {
       fields.push(`    val ${t.name}: String = if (isDark) WerewolfDark.${t.name} else WerewolfLight.${t.name}`);
     } else {
-      fields.push(`    val ${t.name}: ${kotlinType[t.type]} = if (isDark) WerewolfDark.${t.name} else WerewolfLight.${t.name}`);
+      const seeded = `if (isDark) WerewolfDark.${t.name} else WerewolfLight.${t.name}`;
+      fields.push(`    val ${t.name}: ${kotlinType[t.type]} = ${t.name === 'cornerSmoothing' ? `radius?.cornerSmoothing ?: ${seeded}` : seeded}`);
     }
   });
   fields.push('    val chartPalette: List<Color> = if (isDark) WerewolfDark.chartPalette else WerewolfLight.chartPalette');
@@ -157,7 +217,10 @@ export function kotlinTheme({ dark, light }) {
     '',
     'class WerewolfEasing(val x1: Float, val y1: Float, val x2: Float, val y2: Float)',
     '',
-    'class WerewolfTokens private constructor(val isDark: Boolean) {',
+    ...kotlinRadius(),
+    '',
+    '// Internal, not public: the runtime (WerewolfTheme) builds a preset theme; apps pick one through it.',
+    'class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfRadius? = null) {',
     ...fields,
     '',
     '    companion object {',

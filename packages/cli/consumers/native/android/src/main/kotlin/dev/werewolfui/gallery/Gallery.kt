@@ -134,12 +134,14 @@ import dev.werewolfui.runtime.WerewolfListAction
 import dev.werewolfui.runtime.WerewolfListActionTone
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.WerewolfTheme
+import dev.werewolfui.tokens.WerewolfRadius
 
 @Composable
 fun WerewolfGallery() {
     Column(Modifier.verticalScroll(rememberScrollState())) {
         WerewolfTheme(darkTheme = false) { GalleryPage(title = "Light") }
         WerewolfTheme(darkTheme = true) { GalleryPage(title = "Dark") }
+        WerewolfTheme(darkTheme = false, radius = WerewolfRadius.Sharp) { GalleryPage(title = "Light, sharp radius") }
     }
 }
 
