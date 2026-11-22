@@ -130,9 +130,9 @@ describe("Progress markup", () => {
     ).toEqual([])
   })
 
-  test("the bar track and its fill are recessed rails", () => {
-    expect(progressTrackClassName.split(" ")).toContain("shadow-inset")
-    expect(progressIndicatorClassName.split(" ")).toContain("shadow-inset")
+  test("the bar track and its fill are flat fills", () => {
+    expect(progressTrackClassName.split(" ")).not.toContain("shadow-inset")
+    expect(progressIndicatorClassName.split(" ")).not.toContain("shadow-inset")
     expect(progressArcClassName.split(" ")).not.toContain("shadow-inset")
   })
 

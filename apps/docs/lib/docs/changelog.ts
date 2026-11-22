@@ -20,6 +20,8 @@ const en = {
     text: `Changes to the site and registry, newest first. Every component below ships in ${CLI_VERSION}.`,
     head: ["Date", "Change"],
     rows: [
+      ["2026-11-22", "Slider is generated for SwiftUI and Jetpack Compose: one thumb, a value bubble while dragging, tap to jump, adjustable VoiceOver and TalkBack actions, and a throttled selection haptic on `variant` steps that `haptics` turns off. Range, vertical, marks and `showValue` come later."],
+      ["2026-11-22", "The Slider and Progress rails are flat fills with no inset shadow. The Switch track and the segmented Tabs track keep `shadow-inset`."],
       ["2026-11-19", "Select is generated for SwiftUI and Jetpack Compose: a trigger that opens a bottom Sheet of List rows. The `pill` radius preset makes `radius-element` 24px, so only elements up to 48px tall are fully round. The screen recipe schema has a `mobile` shell and `platforms`."],
       ["2026-11-18", "The bottom Sheet on the web follows the iOS system sheet: a drag-only grabber, a lighter scrim, a spring, swipe to dismiss and room for the keyboard. The theme sheet opens from the left beside its trigger. MCP search matches any word and ranks components first."],
       ["2026-11-17", "AlertDialog, Dialog, BottomNav and List with ListItem are generated for SwiftUI and Jetpack Compose. Field labels are secondary text. The docs sidebar is back and the header chrome is fixed. The homepage shows newer Pro screens."],
@@ -87,6 +89,8 @@ const vi: typeof en = {
     text: `Các thay đổi trên site và registry, mới nhất trước. Mọi component bên dưới đều có trong ${CLI_VERSION}.`,
     head: ["Ngày", "Thay đổi"],
     rows: [
+      ["2026-11-22", "Slider được sinh cho SwiftUI và Jetpack Compose: một núm, bong bóng giá trị khi kéo, chạm để nhảy tới, thao tác điều chỉnh cho VoiceOver và TalkBack, và một nhịp rung chọn có điều tiết ở `variant` steps mà `haptics` tắt được. Khoảng hai núm, dọc, marks và `showValue` sẽ có sau."],
+      ["2026-11-22", "Rãnh của Slider và Progress giờ là nền phẳng, không còn bóng lõm. Rãnh của Switch và của Tabs dạng segmented vẫn giữ `shadow-inset`."],
       ["2026-11-19", "Select được sinh cho SwiftUI và Jetpack Compose: một nút mở Sheet dưới chứa các hàng List. Preset bo góc `pill` đặt `radius-element` là 24px, nên chỉ phần tử cao đến 48px mới tròn hẳn. Schema screen recipe có shell `mobile` và `platforms`."],
       ["2026-11-18", "Sheet dưới trên web theo sheet hệ thống iOS: tay nắm chỉ để kéo, scrim nhạt hơn, chuyển động lò xo, vuốt để đóng và chừa chỗ cho bàn phím. Bảng theme mở từ bên trái, cạnh nút mở. Tìm kiếm của MCP khớp với bất kỳ từ nào và xếp component lên trước."],
       ["2026-11-17", "AlertDialog, Dialog, BottomNav và List cùng ListItem được sinh cho SwiftUI và Jetpack Compose. Nhãn field là chữ phụ. Sidebar của docs trở lại và phần chrome của header được sửa. Trang chủ hiện các màn Pro mới hơn."],

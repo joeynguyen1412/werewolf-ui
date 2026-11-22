@@ -262,6 +262,26 @@
             "onOpenChange": { "$ref": "#/$defs/propName" }
           }
         },
+        "range": {
+          "description": "One number picked by dragging a thumb along a track, in fixed steps or continuously. prop holds it (a number prop), default seeds the uncontrolled form, event reports every change and commit once when the gesture ends, min, max and step are number props, variant names the enum prop whose value `steps` (or the name in steps) snaps to step, label names the string prop that is the accessible name, haptics names the boolean prop that turns the throttled selection tick on while a drag snaps, and disabled names the boolean prop that turns the control off. The runtime owns the gesture, the snapping, the haptic and the adjustable accessibility actions; the spec draws the parts.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "default", "event", "min", "max", "step", "variant", "label"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "commit": { "$ref": "#/$defs/propName" },
+            "min": { "$ref": "#/$defs/propName" },
+            "max": { "$ref": "#/$defs/propName" },
+            "step": { "$ref": "#/$defs/propName" },
+            "variant": { "$ref": "#/$defs/propName" },
+            "steps": { "type": "string", "minLength": 1 },
+            "label": { "$ref": "#/$defs/propName" },
+            "haptics": { "$ref": "#/$defs/propName" },
+            "disabled": { "$ref": "#/$defs/propName" }
+          }
+        },
         "progress": {
           "description": "How much of a task is done: value is a number prop between 0 and max, and no value means the amount is unknown. A meter node draws it and a percent text node writes it.",
           "type": "object",

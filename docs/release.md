@@ -105,6 +105,15 @@ The compile gate cannot see how the connector stretches, so walk the Timeline se
 - VoiceOver and TalkBack: each event is one stop, read as title, time, description, then the status word (done, needs attention, failed, in progress), and the rail is not read. `statusLabel` replaces the word.
 - A Timeline inside a `ScrollView` or `verticalScroll`: it does not scroll by itself.
 
+The Slider draws its own track, thumb, gesture, haptic and value bubble, so the compile gate does not cover how it feels. Walk the Slider section of both galleries on a device before the release that ships `Slider` (iOS 16 or newer, Android API 24 or newer, both modes):
+
+- A Slider inside a `ScrollView` or `verticalScroll` and inside a Sheet body: a vertical drag still scrolls, a horizontal drag moves the thumb, and a tap on the track jumps there.
+- The stepped Slider gives one light tick per step while dragging and none when `haptics` is false; the continuous Slider never ticks. A tap does not tick.
+- The value bubble sits above the thumb while dragging, is not covered by the finger, and fades without motion under Reduce Motion (iOS) or Remove animations (Android).
+- VoiceOver (swipe up and down) and TalkBack (volume keys and swipe) step the value by `step`, read the label then the value, and `onValueCommit` fires after each step.
+- Right to left: the range grows from the right edge and a drag to the left raises the value.
+- The thumb is at least 44 points wide to touch on a phone, and the largest Dynamic Type size and Android font scale 2.0 leave the bubble readable.
+
 Commands have deadlines and bounded output. On exit or failure, the gate stops
 its server processes with bounded termination and removes only its own
 temporary root. Termination failures remain errors with retained diagnostics;

@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
@@ -106,6 +106,7 @@ export function emitSwift(ir, { version } = {}) {
   if (cellsOf(ir)) return emitCells(ir, version);
   if (ir.behavior?.code) return emitCode(ir, version);
   if (tipOf(ir)) return emitTip(ir, version);
+  if (rangeOf(ir)) return emitRange(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -120,6 +121,153 @@ export function emitSwift(ir, { version } = {}) {
   if (model.toggle) emitToggleStyle(writer, model);
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function emitRange(source, version) {
+  const range = rangeOf(source);
+  const model = buildModel(source);
+  const { prop, fallback, event, commit, min, max, step, variant, steps, label, haptics } = range;
+  const stepsCase = `.${swiftEnumCase(steps)}`;
+  const variantDefault = `.${swiftEnumCase(String(source.props[variant].default ?? source.props[variant].values[0]))}`;
+  const defaultValue = source.props[fallback]?.default ?? 0;
+  const minDefault = source.props[min]?.default ?? 0;
+  const maxDefault = source.props[max]?.default ?? 100;
+  const stepDefault = source.props[step]?.default ?? 1;
+  const hapticsDefault = source.props[haptics]?.default === false ? 'false' : 'true';
+  const arg = (part, property, fallbackValue) => (has(model, part, property) ? `${value(part, property)} ?? ${fallbackValue}` : fallbackValue);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  for (const name of [variant]) {
+    writer.block(`public enum ${enumTypeName(model, name)} {`, () => {
+      for (const entry of source.props[name].values) {
+        const caseName = swiftEnumCase(entry);
+        writer.line(`case ${SWIFT_KEYWORDS.has(caseName) ? `\`${caseName}\`` : caseName}`);
+      }
+    });
+    writer.blank();
+  }
+  writer.block(`public struct ${model.typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    writer.line('@FocusState private var isFocused: Bool');
+    writer.line('@State private var current: Double');
+    writer.blank();
+    writer.line(`private let ${label}: String`);
+    writer.line(`private let ${prop}: Double?`);
+    writer.line(`private let ${event}: ((Double) -> Void)?`);
+    if (commit) writer.line(`private let ${commit}: ((Double) -> Void)?`);
+    writer.line(`private let ${min}: Double`);
+    writer.line(`private let ${max}: Double`);
+    writer.line(`private let ${step}: Double`);
+    writer.line(`private let ${variant}: ${enumTypeName(model, variant)}`);
+    if (haptics) writer.line(`private let ${haptics}: Bool`);
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`${label}: String,`);
+      writer.line(`${prop}: Double? = nil,`);
+      writer.line(`${fallback}: Double = ${defaultValue},`);
+      writer.line(`${event}: ((Double) -> Void)? = nil,`);
+      if (commit) writer.line(`${commit}: ((Double) -> Void)? = nil,`);
+      writer.line(`${min}: Double = ${minDefault},`);
+      writer.line(`${max}: Double = ${maxDefault},`);
+      writer.line(`${step}: Double = ${stepDefault},`);
+      writer.line(`${variant}: ${enumTypeName(model, variant)} = ${variantDefault}${haptics ? ',' : ''}`);
+      if (haptics) writer.line(`${haptics}: Bool = ${hapticsDefault}`);
+    }, ') {');
+    writer.indent(() => {
+      writer.line(`self.${label} = ${label}`);
+      writer.line(`self.${prop} = ${prop}`);
+      writer.line(`self._current = State(initialValue: ${fallback})`);
+      writer.line(`self.${event} = ${event}`);
+      if (commit) writer.line(`self.${commit} = ${commit}`);
+      writer.line(`self.${min} = ${min}`);
+      writer.line(`self.${max} = ${max}`);
+      writer.line(`self.${step} = ${step}`);
+      writer.line(`self.${variant} = ${variant}`);
+      if (haptics) writer.line(`self.${haptics} = ${haptics}`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('WerewolfSliderControl(');
+      writer.indent(() => {
+        writer.line(`label: ${label},`);
+        writer.line('value: resolved,');
+        writer.line(`lower: ${min},`);
+        writer.line(`upper: ${max},`);
+        writer.line(`step: ${step},`);
+        writer.line(`snaps: ${variant} == ${stepsCase},`);
+        writer.line(`haptics: ${haptics ?? 'false'},`);
+        writer.line('focused: isFocused,');
+        writer.line('style: style,');
+        writer.line('onChange: change,');
+        writer.line('onCommit: commit');
+      });
+      writer.line(')');
+      writer.line('.keyboardFocus($isFocused)');
+      writer.line('.werewolfHitArea()');
+    });
+    writer.blank();
+    writer.block('private var resolved: Double {', () => {
+      writer.line(`WerewolfRange.clamp(${prop} ?? current, min: ${min}, max: ${max})`);
+    });
+    writer.blank();
+    writer.block('private func change(_ next: Double) {', () => {
+      writer.line(`if ${prop} == nil { current = next }`);
+      writer.line(`${event}?(next)`);
+    });
+    writer.blank();
+    writer.block('private func commit(_ next: Double) {', () => {
+      writer.line(commit ? `${commit}?(next)` : '_ = next');
+    });
+    writer.blank();
+    writer.block('private var style: WerewolfSliderStyle {', () => {
+      writer.line('WerewolfSliderStyle(');
+      writer.indent(() => {
+        const rest = 'rangeColor ?? rangeBackgroundColor ?? .clear';
+        writer.line(`trackColor: ${arg('track', 'background-color', '.clear')},`);
+        writer.line(`rangeColor: ${rest},`);
+        writer.line(`trackHeight: ${arg('track', 'height', '0')},`);
+        writer.line(`thumbColor: ${arg('thumb', 'background-color', '.clear')},`);
+        writer.line(`thumbBorderColor: ${arg('thumb', 'border-color', '.clear')},`);
+        writer.line(`thumbBorderWidth: ${arg('thumb', 'border-width', '0')},`);
+        writer.line(`thumbRadius: ${arg('thumb', 'border-radius', '0')},`);
+        writer.line(`thumbShadow: ${arg('thumb', 'box-shadow', '[]')},`);
+        writer.line(`thumbWidth: ${arg('thumb', 'width', '0')},`);
+        writer.line(`thumbHeight: ${arg('thumb', 'height', '0')},`);
+        writer.line(`focusColor: ${has(model, 'thumb', 'outline-color') ? value('thumb', 'outline-color') : 'nil'},`);
+        writer.line(`gripColor: ${arg('grip', 'color', '.clear')},`);
+        writer.line(`gripWidth: ${arg('grip', 'width', '0')},`);
+        writer.line(`gripHeight: ${arg('grip', 'height', '0')},`);
+        writer.line(`tickColor: ${arg('indicator', 'color', '.clear')},`);
+        writer.line(`tickActiveColor: ${rest},`);
+        writer.line(`tickWidth: ${arg('indicator', 'width', '0')},`);
+        writer.line(`tickHeight: ${arg('indicator', 'height', '0')},`);
+        writer.line(`tickGap: ${arg('indicator', 'gap', '0')},`);
+        writer.line('bubble: WerewolfSliderBubbleStyle(');
+        writer.indent(() => {
+          writer.line(`background: ${arg('value', 'background-color', '.clear')},`);
+          writer.line(`foreground: ${arg('value', 'color', '.clear')},`);
+          writer.line(`radius: ${arg('value', 'border-radius', '0')},`);
+          writer.line(`shadow: ${arg('value', 'box-shadow', '[]')},`);
+          writer.line(`role: ${fontRole(model, 'value')},`);
+          writer.line(`fontSize: ${arg('value', 'font-size', '0')},`);
+          writer.line(`horizontalPadding: ${arg('value', 'padding-inline', '0')},`);
+          writer.line(`verticalPadding: ${arg('value', 'padding-block', '0')},`);
+          writer.line(`gap: ${arg('value', 'gap', '0')}`);
+        });
+        writer.line(')');
+      });
+      writer.line(')');
+    });
+    emitGroups(writer, model);
+  });
+  writer.blank();
+  const text = writer.toString();
+  if (text.includes('.keyboardFocus(')) emitHelpers(writer, text);
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 

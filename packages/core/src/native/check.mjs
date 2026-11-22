@@ -25,6 +25,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkSelect(context);
   checkDisclose(context);
   checkProgress(context);
+  checkRange(context);
   checkStep(context);
   checkStack(context);
   checkCluster(context);
@@ -73,6 +74,35 @@ function checkProgress({ spec }) {
   for (const key of ['value', 'max']) {
     if (spec.props?.[progress[key]]?.type !== 'number') {
       fail(spec, 'progress', `behavior.progress.${key} names ${progress[key]}, which is not a number prop.`, `behavior.progress.${key}`);
+    }
+  }
+}
+
+function checkRange({ spec }) {
+  const range = spec.behavior?.range;
+  if (!range) return;
+  for (const key of ['prop', 'default', 'min', 'max', 'step']) {
+    if (spec.props?.[range[key]]?.type !== 'number') {
+      fail(spec, 'range', `behavior.range.${key} names ${range[key]}, which is not a number prop.`, `behavior.range.${key}`);
+    }
+  }
+  for (const key of ['event', ...(range.commit !== undefined ? ['commit'] : [])]) {
+    if (spec.props?.[range[key]]?.type !== 'function') {
+      fail(spec, 'range', `behavior.range.${key} names ${range[key]}, which is not a function prop.`, `behavior.range.${key}`);
+    }
+  }
+  const variant = spec.props?.[range.variant];
+  if (variant?.type !== 'enum') {
+    fail(spec, 'range', `behavior.range.variant names ${range.variant}, which is not an enum prop.`, 'behavior.range.variant');
+  } else if (!(variant.values ?? []).includes(range.steps ?? 'steps')) {
+    fail(spec, 'range', `behavior.range.steps is ${range.steps ?? 'steps'}, which is not in props.${range.variant}.values.`, 'behavior.range.steps');
+  }
+  if (spec.props?.[range.label]?.type !== 'string') {
+    fail(spec, 'range', `behavior.range.label names ${range.label}, which is not a string prop.`, 'behavior.range.label');
+  }
+  for (const key of ['haptics', 'disabled']) {
+    if (range[key] !== undefined && spec.props?.[range[key]]?.type !== 'boolean') {
+      fail(spec, 'range', `behavior.range.${key} names ${range[key]}, which is not a boolean prop.`, `behavior.range.${key}`);
     }
   }
 }

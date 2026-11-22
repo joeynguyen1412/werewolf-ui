@@ -1,8 +1,8 @@
 const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visible']);
 
-export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'hide', 'mark', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
+export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'hide', 'mark', 'present', 'progress', 'pulse', 'range', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
 
-const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'present', 'progress', 'pulse', 'range', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];
@@ -59,6 +59,25 @@ export function pulseOf(ir) {
   const pulse = ir.behavior?.pulse;
   if (!pulse) return null;
   return { part: pulse.part, duration: pulse.duration };
+}
+
+export function rangeOf(ir) {
+  const range = ir.behavior?.range;
+  if (!range) return null;
+  return {
+    prop: range.prop,
+    fallback: range.default,
+    event: range.event,
+    commit: range.commit ?? null,
+    min: range.min,
+    max: range.max,
+    step: range.step,
+    variant: range.variant,
+    steps: range.steps ?? 'steps',
+    label: range.label,
+    haptics: range.haptics ?? null,
+    disabled: range.disabled ?? null,
+  };
 }
 
 export function revealOf(ir) {
@@ -118,6 +137,6 @@ export function runtimeOwned(ir, binding, platform) {
     if (platform !== 'swift' || present.layer !== 'sheet') return false;
     return binding.part === (ir.structure.root.part ?? 'root') && SYSTEM_SHEET_EDGE.has(binding.property);
   }
-  if (ir.behavior?.tip && binding.property.startsWith('transition-')) return true;
+  if ((ir.behavior?.tip || ir.behavior?.range) && binding.property.startsWith('transition-')) return true;
   return false;
 }

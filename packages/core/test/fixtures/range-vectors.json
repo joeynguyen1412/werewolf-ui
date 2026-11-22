@@ -1,0 +1,49 @@
+{
+  "tolerance": 1e-5,
+  "snap": [
+    { "value": 33, "min": 0, "max": 100, "step": 10, "expected": 30 },
+    { "value": 35, "min": 0, "max": 100, "step": 10, "expected": 40 },
+    { "value": -5, "min": 0, "max": 100, "step": 10, "expected": 0 },
+    { "value": 140, "min": 0, "max": 100, "step": 10, "expected": 100 },
+    { "value": 0.34, "min": 0, "max": 1, "step": 0.1, "expected": 0.3 },
+    { "value": 7, "min": 5, "max": 25, "step": 5, "expected": 5 },
+    { "value": 8, "min": 5, "max": 25, "step": 5, "expected": 10 },
+    { "value": 42.5, "min": 0, "max": 100, "step": 0, "expected": 42.5 }
+  ],
+  "fraction": [
+    { "value": 50, "min": 0, "max": 100, "expected": 0.5 },
+    { "value": 150, "min": 0, "max": 100, "expected": 1 },
+    { "value": 15, "min": 10, "max": 20, "expected": 0.5 },
+    { "value": 3, "min": 5, "max": 5, "expected": 0 }
+  ],
+  "valueAt": [
+    { "fraction": 0.5, "min": 0, "max": 100, "step": 10, "snaps": false, "expected": 50 },
+    { "fraction": 0.337, "min": 0, "max": 100, "step": 10, "snaps": false, "expected": 33.7 },
+    { "fraction": 0.337, "min": 0, "max": 100, "step": 10, "snaps": true, "expected": 30 },
+    { "fraction": -0.2, "min": 0, "max": 100, "step": 10, "snaps": true, "expected": 0 },
+    { "fraction": 1.4, "min": 0, "max": 100, "step": 10, "snaps": false, "expected": 100 }
+  ],
+  "adjusted": [
+    { "value": 50, "count": 1, "min": 0, "max": 100, "step": 10, "expected": 60 },
+    { "value": 50, "count": -1, "min": 0, "max": 100, "step": 10, "expected": 40 },
+    { "value": 100, "count": 1, "min": 0, "max": 100, "step": 10, "expected": 100 },
+    { "value": 0, "count": -1, "min": 0, "max": 100, "step": 10, "expected": 0 },
+    { "value": 33.3, "count": 1, "min": 0, "max": 100, "step": 10, "expected": 40 },
+    { "value": 50, "count": 1, "min": 0, "max": 100, "step": 0, "expected": 51 }
+  ],
+  "tickValues": [
+    { "min": 0, "max": 100, "step": 25, "expected": [0, 25, 50, 75, 100] },
+    { "min": 0, "max": 1, "step": 0.25, "expected": [0, 0.25, 0.5, 0.75, 1] },
+    { "min": 0, "max": 100, "step": 5, "expected": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100] },
+    { "min": 0, "max": 100, "step": 1, "expected": [] },
+    { "min": 0, "max": 100, "step": 0, "expected": [] },
+    { "min": 0, "max": 100, "step": 100, "expected": [0, 100] },
+    { "min": 0, "max": 100, "step": 200, "expected": [] }
+  ],
+  "text": [
+    { "value": 60, "expected": "60" },
+    { "value": 33.333, "expected": "33.33" },
+    { "value": 0.5, "expected": "0.5" },
+    { "value": 12.004, "expected": "12" }
+  ]
+}

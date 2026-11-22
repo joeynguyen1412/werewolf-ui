@@ -290,6 +290,27 @@ describe("platform support section", () => {
     expect(rowOf("showStepButtons")).toContain("|Yes|Yes|Yes|")
   })
 
+  test("a native Slider lists its deferred props and keyboard rows, and haptics and label as native only", () => {
+    const html = markup("slider")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const prop of ["marks", "name", "thumbLabels", "showValue", "formatValue", "orientation"]) {
+      expect(rowOf(prop)).toContain("|Yes|Deferred|Deferred|")
+    }
+    for (const keys of ["PageUp, PageDown", "Home, End"]) {
+      expect(rowOf(`keyboard:${keys}`)).toContain(`${keys}|Yes|Deferred|Deferred|`)
+    }
+    for (const prop of ["value", "defaultValue", "onValueChange", "onValueCommit", "min", "max", "step", "variant"]) {
+      expect(rowOf(prop)).toContain("|Yes|Yes|Yes|")
+    }
+    expect(rowOf("haptics")).toContain("|No|Yes|Yes|")
+    expect(rowOf("label")).toContain("|No|Yes|Yes|")
+  })
+
   test("a native DataTrend page lists trendLabels as deferred and the direction words as native props", () => {
     const html = markup("data-trend")
     const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))

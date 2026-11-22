@@ -117,6 +117,8 @@ import dev.werewolfui.WerewolfTabs
 import dev.werewolfui.WerewolfTabsSize
 import dev.werewolfui.WerewolfTabsTrigger
 import dev.werewolfui.WerewolfTabsVariant
+import dev.werewolfui.WerewolfSlider
+import dev.werewolfui.WerewolfSliderVariant
 import dev.werewolfui.WerewolfTooltip
 import dev.werewolfui.runtime.WerewolfOverlaySide
 import dev.werewolfui.WerewolfTextarea
@@ -196,6 +198,7 @@ private fun GalleryPage(title: String) {
         CodeBlockGallery()
         TooltipGallery()
         DropdownMenuGallery()
+        SliderGallery()
         AlertDialogGallery()
         DialogGallery()
         PopoverGallery()
@@ -1400,5 +1403,21 @@ private fun ContextMenuGallery() {
                 WerewolfText("locked.pdf")
             }
         }
+    }
+}
+
+// werewolf:gallery=slider
+@Composable
+private fun SliderGallery() {
+    val theme = LocalWerewolf.current
+    var volume by remember { mutableStateOf(60f) }
+    var committed by remember { mutableStateOf(40f) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingLg)) {
+        GalleryHeading("Slider")
+        WerewolfSlider(label = "Volume", value = volume, onValueChange = { volume = it }, variant = WerewolfSliderVariant.Default)
+        WerewolfSlider(label = "Brightness", defaultValue = committed, onValueCommit = { committed = it })
+        WerewolfSlider(label = "Zoom", defaultValue = 50f, step = 25f, variant = WerewolfSliderVariant.Steps)
+        WerewolfSlider(label = "Zoom without a haptic", defaultValue = 50f, step = 25f, variant = WerewolfSliderVariant.Steps, haptics = false)
+        WerewolfSlider(label = "Disabled", defaultValue = 30f, enabled = false)
     }
 }

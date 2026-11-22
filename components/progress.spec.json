@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "progress",
   "title": "Progress",
-  "description": "A bar, circle or half circle that shows how much of a task is done when the amount is known: an upload, an import, storage used. Each shape is Slider's 12px track, and a bar is a recessed rail like it. The accent is the part that is done. The gray remainder is its own track, 4px away, and there is no stop dot. With no value it shows that work runs without saying how much is left. label names the task, and showValue adds the percentage.",
+  "description": "A bar, circle or half circle that shows how much of a task is done when the amount is known: an upload, an import, storage used. Each shape is Slider's 12px track, and a bar is a flat rail like it. The accent is the part that is done. The gray remainder is its own track, 4px away, and there is no stop dot. With no value it shows that work runs without saying how much is left. label names the task, and showValue adds the percentage.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -100,13 +100,11 @@
         "bar": {
           "track": {
             "border-radius": "radius-full",
-            "background-color": "color-background-gray",
-            "inset-shadow": "shadow-inset"
+            "background-color": "color-background-gray"
           },
           "indicator": {
             "border-radius": "radius-full",
             "background-color": "color-accent",
-            "inset-shadow": "shadow-inset",
             "transition-duration": "duration-medium",
             "transition-timing-function": "ease-standard"
           }
@@ -289,11 +287,6 @@
     "status": {
       "ios": "stable",
       "android": "stable"
-    },
-    "deferred": {
-      "bindings": [
-        "inset-shadow"
-      ]
     },
     "a11y": {
       "ios": {
