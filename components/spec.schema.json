@@ -225,13 +225,17 @@
           }
         },
         "tip": {
+          "description": "A short text hint anchored to a trigger: content holds the hint string, side and align name the placement enum props, disabled names the boolean prop that suppresses the tooltip, and optional open and onOpenChange control visibility.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["when", "part", "label"],
+          "required": ["content", "side", "align", "disabled"],
           "properties": {
-            "when": { "$ref": "#/$defs/propName" },
-            "part": { "$ref": "#/$defs/propName" },
-            "label": { "$ref": "#/$defs/propName" }
+            "content": { "$ref": "#/$defs/propName" },
+            "side": { "$ref": "#/$defs/propName" },
+            "align": { "$ref": "#/$defs/propName" },
+            "disabled": { "$ref": "#/$defs/propName" },
+            "open": { "$ref": "#/$defs/propName" },
+            "onOpenChange": { "$ref": "#/$defs/propName" }
           }
         },
         "progress": {
@@ -264,17 +268,27 @@
           }
         },
         "present": {
-          "description": "The root is a surface shown on a layer above the screen. layer is `sheet` (bottom edge) or `dialog` (centered); a toast is shown through the toaster and has no present behavior. prop is the boolean that says it is shown, default seeds the uncontrolled form on the web, event reports a change. dismissOnScrim says whether a tap outside closes it (default true), swipe names the boolean prop that turns the downward drag on. The runtime owns the scrim, placement, gestures, back, focus and motion; the spec draws only the surface.",
+          "description": "The root is a surface shown on a layer above the screen. layer is `sheet` (bottom edge), `dialog` (centered), `popover` (anchored panel), or `menu` (anchored or context action menu); a toast is shown through the toaster and has no present behavior. prop is the boolean that says it is shown, default seeds the uncontrolled form on the web, event reports a change (both required for sheet, dialog, and popover; optional for menu). dismissOnScrim says whether a tap outside closes it (default true), swipe names the boolean prop that turns the downward drag on. The runtime owns the scrim, placement, gestures, back, focus and motion; the spec draws only the surface.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["layer", "prop", "event"],
+          "required": ["layer"],
           "properties": {
-            "layer": { "enum": ["sheet", "dialog"] },
+            "layer": { "enum": ["sheet", "dialog", "popover", "menu"] },
             "prop": { "$ref": "#/$defs/propName" },
             "default": { "$ref": "#/$defs/propName" },
             "event": { "$ref": "#/$defs/propName" },
             "dismissOnScrim": { "type": "boolean" },
             "swipe": { "$ref": "#/$defs/propName" }
+          },
+          "if": {
+            "properties": {
+              "layer": { "enum": ["sheet", "dialog", "popover"] }
+            },
+            "required": ["layer"]
+          },
+          "then": {
+            "properties": { "prop": true, "event": true },
+            "required": ["prop", "event"]
           }
         },
         "stack": {
