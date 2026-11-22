@@ -23,10 +23,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -44,21 +47,47 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import dev.werewolfui.tokens.WerewolfTokens
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
+
+enum class WerewolfOverlaySide {
+    Top,
+    Right,
+    Bottom,
+    Left,
+}
+
+enum class WerewolfOverlayAlign {
+    Start,
+    Center,
+    End,
+}
 
 enum class WerewolfLayer {
     Sheet,
@@ -66,9 +95,12 @@ enum class WerewolfLayer {
 }
 
 object WerewolfLayerOrder {
-    const val Sheet = 0
-    const val Dialog = 1
-    const val Toast = 2
+    const val Popover = 0
+    const val Menu = 0
+    const val Sheet = 1
+    const val Dialog = 2
+    const val Toast = 3
+    const val Tooltip = 4
 }
 
 enum class WerewolfDetent(val fraction: Float) {
@@ -83,6 +115,7 @@ enum class WerewolfLayerSurface {
     Sheet,
     Dialog,
     Toast,
+    Tooltip,
 }
 
 object WerewolfLayerMotion {
@@ -91,10 +124,11 @@ object WerewolfLayerMotion {
     fun enterMillis(surface: WerewolfLayerSurface, theme: WerewolfTokens): Int = when (surface) {
         WerewolfLayerSurface.Scrim, WerewolfLayerSurface.Sheet, WerewolfLayerSurface.Dialog -> theme.durationSlowMs
         WerewolfLayerSurface.Toast -> theme.durationMediumMs
+        WerewolfLayerSurface.Tooltip -> theme.durationFastMs
     }
 
     fun exitMillis(surface: WerewolfLayerSurface, theme: WerewolfTokens): Int = when (surface) {
-        WerewolfLayerSurface.Scrim, WerewolfLayerSurface.Dialog -> theme.durationFastMs
+        WerewolfLayerSurface.Scrim, WerewolfLayerSurface.Dialog, WerewolfLayerSurface.Tooltip -> theme.durationFastMs
         WerewolfLayerSurface.Sheet, WerewolfLayerSurface.Toast -> theme.durationMediumMs
     }
 
@@ -140,8 +174,19 @@ internal class WerewolfLayerEntry(val id: Long, val spec: State<WerewolfLayerSpe
     var closing by mutableStateOf(false)
 }
 
+internal class WerewolfTooltipEntry(
+    val id: Long,
+    var anchor: Rect,
+    var side: WerewolfOverlaySide,
+    var align: WerewolfOverlayAlign,
+    var content: @Composable () -> Unit,
+) {
+    var closing by mutableStateOf(false)
+}
+
 internal class WerewolfLayerCenter {
     val entries = mutableStateListOf<WerewolfLayerEntry>()
+    var tooltip by mutableStateOf<WerewolfTooltipEntry?>(null)
     private var next = 0L
 
     val hasModal: Boolean get() = entries.any { !it.closing }
@@ -159,6 +204,27 @@ internal class WerewolfLayerCenter {
     fun remove(entry: WerewolfLayerEntry) {
         entries.remove(entry)
     }
+
+    fun showTooltip(
+        id: Long?,
+        anchor: Rect,
+        side: WerewolfOverlaySide,
+        align: WerewolfOverlayAlign,
+        content: @Composable () -> Unit,
+    ): Long {
+        val assigned = id ?: next++
+        tooltip = WerewolfTooltipEntry(assigned, anchor, side, align, content)
+        return assigned
+    }
+
+    fun hideTooltip(id: Long) {
+        val current = tooltip ?: return
+        if (current.id == id) current.closing = true
+    }
+
+    fun removeTooltip(id: Long) {
+        if (tooltip?.id == id) tooltip = null
+    }
 }
 
 internal val LocalWerewolfLayerCenter = staticCompositionLocalOf<WerewolfLayerCenter?> { null }
@@ -168,12 +234,17 @@ fun WerewolfLayerHost(content: @Composable () -> Unit) {
     val center = remember { WerewolfLayerCenter() }
     val toaster = remember { WerewolfToaster() }
     var reported by remember { mutableStateOf(0.dp) }
+    var hostSize by remember { mutableStateOf(IntSize.Zero) }
     CompositionLocalProvider(
         LocalWerewolfLayerCenter provides center,
         LocalWerewolfToaster provides toaster,
         LocalWerewolfBottomInsetReporter provides { reported = it },
     ) {
-        Box(Modifier.fillMaxSize()) {
+        Box(
+            Modifier
+                .fillMaxSize()
+                .onSizeChanged { hostSize = it },
+        ) {
             Box(
                 Modifier
                     .fillMaxSize()
@@ -182,9 +253,22 @@ fun WerewolfLayerHost(content: @Composable () -> Unit) {
                 WerewolfBackdropSource(content)
             }
             for (entry in center.entries) {
-                key(entry.id) { WerewolfLayerView(entry, center) }
+                key(entry.id) {
+                    Box(Modifier.fillMaxSize().zIndex(WerewolfLayerOrder.Dialog.toFloat())) {
+                        WerewolfLayerView(entry, center)
+                    }
+                }
             }
-            WerewolfToastHost(toaster, reported)
+            Box(Modifier.fillMaxSize().zIndex(WerewolfLayerOrder.Toast.toFloat())) {
+                WerewolfToastHost(toaster, reported)
+            }
+            center.tooltip?.let { tip ->
+                key(tip.id) {
+                    Box(Modifier.fillMaxSize().zIndex(WerewolfLayerOrder.Tooltip.toFloat())) {
+                        WerewolfTooltipOverlay(tip, center, hostSize)
+                    }
+                }
+            }
         }
     }
 }
@@ -382,4 +466,268 @@ private fun WerewolfSheetSurface(
             )
         }
     }
+}
+
+private object WerewolfTooltipTiming {
+    const val HoverDelayMs = 200L
+}
+
+internal object WerewolfAnchorPlacement {
+    fun origin(
+        anchor: Rect,
+        surface: IntSize,
+        container: IntSize,
+        safeLeft: Float,
+        safeTop: Float,
+        safeRight: Float,
+        safeBottom: Float,
+        side: WerewolfOverlaySide,
+        align: WerewolfOverlayAlign,
+        sideOffset: Float,
+        edgePadding: Float,
+        isRtl: Boolean,
+    ): IntOffset {
+        val minX = safeLeft + edgePadding
+        val maxX = maxOf(minX, container.width - safeRight - edgePadding - surface.width)
+        val minY = safeTop + edgePadding
+        val maxY = maxOf(minY, container.height - safeBottom - edgePadding - surface.height)
+
+        val resolvedSide = flippedSide(
+            side = side,
+            anchor = anchor,
+            surface = surface,
+            minX = minX,
+            maxX = maxX + surface.width,
+            minY = minY,
+            maxY = maxY + surface.height,
+            sideOffset = sideOffset,
+        )
+
+        var x: Float
+        var y: Float
+        when (resolvedSide) {
+            WerewolfOverlaySide.Top -> {
+                y = anchor.top - sideOffset - surface.height
+                x = alignedX(anchor, surface, align, isRtl)
+            }
+            WerewolfOverlaySide.Bottom -> {
+                y = anchor.bottom + sideOffset
+                x = alignedX(anchor, surface, align, isRtl)
+            }
+            WerewolfOverlaySide.Left -> {
+                x = anchor.left - sideOffset - surface.width
+                y = alignedY(anchor, surface, align)
+            }
+            WerewolfOverlaySide.Right -> {
+                x = anchor.right + sideOffset
+                y = alignedY(anchor, surface, align)
+            }
+        }
+        x = x.coerceIn(minX, maxX)
+        y = y.coerceIn(minY, maxY)
+        return IntOffset(x.roundToInt(), y.roundToInt())
+    }
+
+    private fun flippedSide(
+        side: WerewolfOverlaySide,
+        anchor: Rect,
+        surface: IntSize,
+        minX: Float,
+        maxX: Float,
+        minY: Float,
+        maxY: Float,
+        sideOffset: Float,
+    ): WerewolfOverlaySide = when (side) {
+        WerewolfOverlaySide.Top -> {
+            val topSpace = anchor.top - sideOffset - minY
+            val bottomSpace = maxY - (anchor.bottom + sideOffset)
+            if (topSpace < surface.height && bottomSpace > topSpace) WerewolfOverlaySide.Bottom else WerewolfOverlaySide.Top
+        }
+        WerewolfOverlaySide.Bottom -> {
+            val bottomSpace = maxY - (anchor.bottom + sideOffset)
+            val topSpace = anchor.top - sideOffset - minY
+            if (bottomSpace < surface.height && topSpace > bottomSpace) WerewolfOverlaySide.Top else WerewolfOverlaySide.Bottom
+        }
+        WerewolfOverlaySide.Left -> {
+            val leftSpace = anchor.left - sideOffset - minX
+            val rightSpace = maxX - (anchor.right + sideOffset)
+            if (leftSpace < surface.width && rightSpace > leftSpace) WerewolfOverlaySide.Right else WerewolfOverlaySide.Left
+        }
+        WerewolfOverlaySide.Right -> {
+            val rightSpace = maxX - (anchor.right + sideOffset)
+            val leftSpace = anchor.left - sideOffset - minX
+            if (rightSpace < surface.width && leftSpace > rightSpace) WerewolfOverlaySide.Left else WerewolfOverlaySide.Right
+        }
+    }
+
+    private fun alignedX(anchor: Rect, surface: IntSize, align: WerewolfOverlayAlign, isRtl: Boolean): Float = when (align) {
+        WerewolfOverlayAlign.Start -> if (isRtl) anchor.right - surface.width else anchor.left
+        WerewolfOverlayAlign.Center -> (anchor.left + anchor.right) / 2f - surface.width / 2f
+        WerewolfOverlayAlign.End -> if (isRtl) anchor.left else anchor.right - surface.width
+    }
+
+    private fun alignedY(anchor: Rect, surface: IntSize, align: WerewolfOverlayAlign): Float = when (align) {
+        WerewolfOverlayAlign.Start -> anchor.top
+        WerewolfOverlayAlign.Center -> (anchor.top + anchor.bottom) / 2f - surface.height / 2f
+        WerewolfOverlayAlign.End -> anchor.bottom - surface.height
+    }
+}
+
+@Composable
+private fun WerewolfTooltipOverlay(
+    tip: WerewolfTooltipEntry,
+    center: WerewolfLayerCenter,
+    hostSize: IntSize,
+) {
+    val theme = LocalWerewolf.current
+    val density = LocalDensity.current
+    val layoutDirection = LocalLayoutDirection.current
+    var appeared by remember { mutableStateOf(false) }
+    var surfaceSize by remember { mutableStateOf(IntSize.Zero) }
+    LaunchedEffect(Unit) { appeared = true }
+    val shown = appeared && !tip.closing
+
+    LaunchedEffect(tip.closing) {
+        if (tip.closing) {
+            delay(WerewolfLayerMotion.exitMillis(WerewolfLayerSurface.Tooltip, theme).toLong())
+            center.removeTooltip(tip.id)
+        }
+    }
+
+    val alpha by animateFloatAsState(
+        targetValue = if (shown) 1f else 0f,
+        animationSpec = WerewolfLayerMotion.spec(WerewolfLayerSurface.Tooltip, shown, theme),
+        label = "werewolfTooltip",
+    )
+
+    val safe = WindowInsets.safeDrawing
+    val safeLeft = safe.getLeft(density, layoutDirection).toFloat()
+    val safeTop = safe.getTop(density).toFloat()
+    val safeRight = safe.getRight(density, layoutDirection).toFloat()
+    val safeBottom = safe.getBottom(density).toFloat()
+    val sideOffset = with(density) { theme.spacingXs.toPx() }
+    val edgePadding = with(density) { theme.spacingSm.toPx() }
+    val origin = WerewolfAnchorPlacement.origin(
+        anchor = tip.anchor,
+        surface = surfaceSize,
+        container = hostSize,
+        safeLeft = safeLeft,
+        safeTop = safeTop,
+        safeRight = safeRight,
+        safeBottom = safeBottom,
+        side = tip.side,
+        align = tip.align,
+        sideOffset = sideOffset,
+        edgePadding = edgePadding,
+        isRtl = layoutDirection == LayoutDirection.Rtl,
+    )
+
+    Box(
+        Modifier
+            .offset { origin }
+            .widthIn(max = theme.sizePanelSm)
+            .onSizeChanged { surfaceSize = it }
+            .graphicsLayer { this.alpha = alpha }
+            .clearAndSetSemantics { },
+    ) {
+        tip.content()
+    }
+}
+
+@Composable
+fun WerewolfTip(
+    content: String,
+    modifier: Modifier = Modifier,
+    side: WerewolfOverlaySide = WerewolfOverlaySide.Top,
+    align: WerewolfOverlayAlign = WerewolfOverlayAlign.Center,
+    disabled: Boolean = false,
+    open: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    bubble: @Composable () -> Unit,
+    trigger: @Composable () -> Unit,
+) {
+    val center = LocalWerewolfLayerCenter.current
+    val scope = rememberCoroutineScope()
+    var anchor by remember { mutableStateOf(Rect.Zero) }
+    var hovered by remember { mutableStateOf(false) }
+    var entryId by remember { mutableStateOf<Long?>(null) }
+    var hoverJob by remember { mutableStateOf<Job?>(null) }
+    val currentOnOpenChange by rememberUpdatedState(onOpenChange)
+    val effectiveOpen = !disabled && (open ?: hovered)
+
+    fun setOpen(next: Boolean) {
+        if (open == null) hovered = next
+        currentOnOpenChange?.invoke(next)
+    }
+
+    LaunchedEffect(effectiveOpen, anchor, side, align, content) {
+        if (center == null) return@LaunchedEffect
+        if (effectiveOpen) {
+            entryId = center.showTooltip(entryId, anchor, side, align, bubble)
+        } else {
+            entryId?.let { center.hideTooltip(it) }
+        }
+    }
+
+    DisposableEffect(Unit) {
+        onDispose {
+            hoverJob?.cancel()
+            entryId?.let { center?.hideTooltip(it) }
+        }
+    }
+
+    Box(
+        modifier
+            .onGloballyPositioned { coords ->
+                val pos = coords.positionInRoot()
+                anchor = Rect(pos.x, pos.y, pos.x + coords.size.width, pos.y + coords.size.height)
+            }
+            .semantics {
+                if (!disabled && content.isNotEmpty()) stateDescription = content
+            }
+            .pointerInput(disabled, open != null) {
+                if (disabled) return@pointerInput
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        when (event.type) {
+                            PointerEventType.Enter -> {
+                                hoverJob?.cancel()
+                                hoverJob = scope.launch {
+                                    delay(WerewolfTooltipTiming.HoverDelayMs)
+                                    setOpen(true)
+                                }
+                            }
+                            PointerEventType.Exit -> {
+                                hoverJob?.cancel()
+                                hoverJob = null
+                                setOpen(false)
+                            }
+                        }
+                    }
+                }
+            },
+    ) {
+        trigger()
+    }
+}
+
+@Composable
+fun WerewolfTooltipLabel(
+    text: String,
+    color: androidx.compose.ui.graphics.Color,
+    fontFamily: String,
+    fontSize: TextUnit,
+) {
+    val theme = LocalWerewolf.current
+    val role = if (fontFamily == theme.fontFamilyMono) WerewolfFontRole.Mono else WerewolfFontRole.Sans
+    BasicText(
+        text = text,
+        style = LocalWerewolfFonts.current.textStyle(
+            role = role,
+            size = fontSize,
+            weight = theme.fontWeightRegular,
+            lineHeight = TextUnit.Unspecified,
+        ).copy(color = color),
+    )
 }

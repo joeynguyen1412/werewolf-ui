@@ -67,9 +67,9 @@ test('the bottom inset defaults to zero on both platforms', () => {
   assert.match(kotlin.layers, /compositionLocalOf \{ 0\.dp \}/);
 });
 
-test('the layer order is sheet, dialog, toast on both platforms', () => {
-  assert.match(swift.layers, /public static let sheet = 0\n\s+public static let dialog = 1\n\s+public static let toast = 2/);
-  assert.match(kotlin.layers, /const val Sheet = 0\n\s+const val Dialog = 1\n\s+const val Toast = 2/);
+test('the layer order is popover/menu, sheet, dialog, toast, tooltip on both platforms', () => {
+  assert.match(swift.layers, /public static let popover = 0\n\s+public static let menu = 0\n\s+public static let sheet = 1\n\s+public static let dialog = 2\n\s+public static let toast = 3\n\s+public static let tooltip = 4/);
+  assert.match(kotlin.layers, /const val Popover = 0\n\s+const val Menu = 0\n\s+const val Sheet = 1\n\s+const val Dialog = 2\n\s+const val Toast = 3\n\s+const val Tooltip = 4/);
 });
 
 test('detent fractions equal the caps of the bottom Sheet on the web', () => {
@@ -106,8 +106,8 @@ test('enter durations equal the transition classes of dialog, sheet and toast', 
   assert.match(dialogTsx, /motion-safe:starting:scale-95/);
   assert.match(sheetTsx, /transition-\[translate,opacity\] duration-slow ease-enter/);
   assert.match(toastTsx, /transition-\[opacity\] duration-medium ease-enter/);
-  assert.match(swift.layers, /case \.scrim, \.sheet, \.dialog: return theme\.durationSlow\n\s+case \.toast: return theme\.durationMedium/);
-  assert.match(kotlin.layers, /WerewolfLayerSurface\.Scrim, WerewolfLayerSurface\.Sheet, WerewolfLayerSurface\.Dialog -> theme\.durationSlowMs\n\s+WerewolfLayerSurface\.Toast -> theme\.durationMediumMs/);
+  assert.match(swift.layers, /case \.scrim, \.sheet, \.dialog: return theme\.durationSlow\n\s+case \.toast: return theme\.durationMedium\n\s+case \.tooltip: return theme\.durationFast/);
+  assert.match(kotlin.layers, /WerewolfLayerSurface\.Scrim, WerewolfLayerSurface\.Sheet, WerewolfLayerSurface\.Dialog -> theme\.durationSlowMs\n\s+WerewolfLayerSurface\.Toast -> theme\.durationMediumMs\n\s+WerewolfLayerSurface\.Tooltip -> theme\.durationFastMs/);
 });
 
 test('exit durations and the dialog scale equal what the web writes for animate-exit-*', () => {
@@ -115,8 +115,8 @@ test('exit durations and the dialog scale equal what the web writes for animate-
   assert.match(tailwind, /\['scale', 'opacity: 0;\\n    scale: 0\.95;'\]/);
   assert.match(swift.layers, /static let dialogScale: CGFloat = 0\.95/);
   assert.match(kotlin.layers, /const val DialogScale = 0\.95f/);
-  assert.match(swift.layers, /case \.scrim, \.dialog: return theme\.durationFast\n\s+case \.sheet, \.toast: return theme\.durationMedium/);
-  assert.match(kotlin.layers, /WerewolfLayerSurface\.Scrim, WerewolfLayerSurface\.Dialog -> theme\.durationFastMs\n\s+WerewolfLayerSurface\.Sheet, WerewolfLayerSurface\.Toast -> theme\.durationMediumMs/);
+  assert.match(swift.layers, /case \.scrim, \.dialog, \.tooltip: return theme\.durationFast\n\s+case \.sheet, \.toast: return theme\.durationMedium/);
+  assert.match(kotlin.layers, /WerewolfLayerSurface\.Scrim, WerewolfLayerSurface\.Dialog, WerewolfLayerSurface\.Tooltip -> theme\.durationFastMs\n\s+WerewolfLayerSurface\.Sheet, WerewolfLayerSurface\.Toast -> theme\.durationMediumMs/);
   assert.match(swift.layers, /shown \? theme\.easeEnter : theme\.easeExit/);
   assert.match(kotlin.layers, /if \(shown\) theme\.easeEnter else theme\.easeExit/);
 });
