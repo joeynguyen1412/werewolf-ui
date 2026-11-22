@@ -17,7 +17,7 @@ test('release pack excludes stale build files and includes the complete offline 
     { cwd: fileURLToPath(new URL('../../../', import.meta.url)), timeout: 30000 });
   const [packed] = JSON.parse(stdout);
   const nativeNames = [...nativeTypeNames(), 'WerewolfFonts', 'WerewolfIcons', 'WerewolfLayers', 'WerewolfListRuntime', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme', 'WerewolfToaster', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfSliderRuntime'].sort();
-  const androidNames = [...nativeNames, 'WerewolfBackdropBlur'].sort();
+  const androidNames = [...nativeNames, 'WerewolfBackdropBlur', 'WerewolfContextMenuRuntime'].sort();
   const nativeFiles = [
     ...androidNames.map(name => `data/native/android/${name}.kt`),
     ...nativeNames.map(name => `data/native/ios/${name}.swift`),
