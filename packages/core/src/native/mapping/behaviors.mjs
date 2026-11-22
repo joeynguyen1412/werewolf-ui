@@ -1,8 +1,8 @@
 const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visible']);
 
-export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
+export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
 
-const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'toggle']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];
@@ -34,6 +34,12 @@ export function discloseOf(ir) {
     content: disclose.content,
     indicator: disclose.indicator ?? null,
   };
+}
+
+export function markOf(ir) {
+  const mark = ir.behavior?.mark;
+  if (!mark) return null;
+  return { part: mark.part, label: mark.label, ring: mark.ring ?? null, ringPart: mark.ringPart ?? null };
 }
 
 export function presentOf(ir) {

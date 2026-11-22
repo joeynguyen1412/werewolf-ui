@@ -5,12 +5,14 @@
   "props": {
     "label": "Trên BottomNav: tên truy cập của landmark điều hướng. Trên BottomNavItem: chữ đích bắt buộc, hiện trừ khi showLabels là false.",
     "countLabel": "Đặt tên cho item đang hiện count, thay tên truy cập của nó: (label, count) => `{label}, {count} new` theo mặc định. Tiếng Việt: `{label}, {count} mục mới`. Tùy chọn.",
+    "dotLabel": "Đặt tên cho item đang hiện chấm, thay tên truy cập của nó: (label) => `{label}, new` theo mặc định. Tiếng Việt: `{label}, mới`. Tùy chọn.",
     "value": "Trên BottomNav: href của đích đang active, thường do router của ứng dụng cung cấp. Được ưu tiên hơn prop active của item. BottomNav không đổi nó khi nhấn.",
     "href": "Trên BottomNavItem: URL đích và id để chọn. Bắt buộc kể cả khi có asChild.",
     "icon": "Trên BottomNavItem: icon thường, 20px.",
     "activeIcon": "Trên BottomNavItem: icon filled cho trạng thái active. Cung cấp variant filled khớp với icon thường, ở 20px.",
     "active": "Trên BottomNavItem: đánh dấu đích này là hiện tại khi BottomNav không có value. Việc chọn vẫn dùng điều hướng link bình thường.",
     "count": "Trên BottomNavItem: count lớn hơn không thêm một badge và đặt tên count qua countLabel. Count bằng không và count âm bị ẩn.",
+    "dot": "Trên BottomNavItem: một chấm trên icon báo có gì đó mới, không kèm số, được đặt tên qua dotLabel. Count lớn hơn không được ưu tiên: item hiện count chứ không hiện chấm.",
     "asChild": "Trên BottomNavItem: render hành vi link đích lên child duy nhất của nó.",
     "onClick": "Trên BottomNavItem: handler click của link native. Dùng điều hướng của ứng dụng hoặc preventDefault() cho bản demo tại chỗ.",
     "showLabels": "Trên BottomNav: hiện nhãn đích dưới icon. Đặt false để ẩn nhãn khỏi mắt nhưng vẫn giữ tên cho mọi link với công nghệ hỗ trợ.",
@@ -19,7 +21,7 @@
     "destination": "Chỉ có trên native. Trên BottomNavItem: giá trị định danh đích, được so với selectedValue. Thay cho href làm id để chọn."
   },
   "slots": {
-    "children": "3 đến 5 BottomNavItem với href, icon, activeIcon và label, cộng count và active tùy chọn."
+    "children": "3 đến 5 BottomNavItem với href, icon, activeIcon và label, cộng count, dot và active tùy chọn."
   },
   "anatomy": {
     "root": "Lớp bọc định vị fixed, trong suốt, ẩn từ md trở lên, với padding safe-area theo chiều ngang và phía dưới. Khoảng trống quanh capsule không chặn sự kiện pointer.",
@@ -27,6 +29,7 @@
     "icon": "Icon outline 20px, được thay bằng activeIcon filled bắt buộc khi được chọn.",
     "label": "Chữ đích, ẩn khỏi mắt khi showLabels là false. Nhãn hiện mà dài thì bị cắt cụt.",
     "badge": "Badge đếm danger solid tùy chọn trên icon, với text-on-danger.",
+    "dot": "Chấm danger solid 6px tùy chọn trên icon (một Badge chỉ có chấm trên web), cho thứ mới mà không có số. Ẩn khi item đang hiện count.",
     "list": "Capsule nổi căn giữa trên material-thin, với chiều rộng panel tối đa, góc rounded-full, padding bên trong và đổ bóng.",
     "indicator": "Một pill bo tròn trượt giữa các đích cùng rộng trong duration-medium. Nó đổi kích thước theo thanh; khi giảm chuyển động, việc chọn đổi mà không di chuyển."
   },
@@ -60,7 +63,8 @@
       "Một landmark nav được đặt tên bởi label. Item là link, không phải tab: không có role tab và không roving bằng phím mũi tên.",
       "Item đang active có aria-current=\"page\" và dùng icon Filled (DESIGN 9.1).",
       "Nhãn hiện theo mặc định. Với showLabels=false, nhãn vẫn có cho công nghệ hỗ trợ qua chữ ẩn khỏi mắt.",
-      "Badge đếm thêm số của nó vào tên truy cập, qua countLabel."
+      "Badge đếm thêm số của nó vào tên truy cập, qua countLabel.",
+      "Một chấm (có gì đó mới, không có số) thêm hậu tố vào tên truy cập qua dotLabel. Khi item có cả hai, count được ưu tiên: badge hiện ra và countLabel đặt tên nó."
     ]
   },
   "examples": [
@@ -79,6 +83,10 @@
     {
       "title": "Chỉ icon",
       "description": "Ẩn nhãn nhìn thấy nhưng vẫn giữ tên đích cho công nghệ hỗ trợ."
+    },
+    {
+      "title": "Chấm hoạt động mới",
+      "description": "dot đánh dấu thứ mới mà không có số, và dotLabel đặt tên nó. Count trên cùng item được ưu tiên hơn chấm."
     }
   ],
   "usage": {

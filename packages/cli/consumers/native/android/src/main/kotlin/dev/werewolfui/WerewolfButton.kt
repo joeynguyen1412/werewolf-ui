@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -54,6 +55,11 @@ import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
+
+enum class WerewolfButtonShape {
+    Default,
+    Circle,
+}
 
 enum class WerewolfButtonSize {
     Sm,
@@ -95,6 +101,7 @@ fun WerewolfButton(
         fullWidth = fullWidth,
         loading = loading,
         loadingText = loadingText,
+        shape = WerewolfButtonShape.Default,
         size = size,
         variant = variant,
         leadingIcon = leadingIcon,
@@ -113,6 +120,7 @@ fun WerewolfButton(
     fullWidth: Boolean = false,
     loading: Boolean = false,
     loadingText: String = "",
+    shape: WerewolfButtonShape = WerewolfButtonShape.Default,
     size: WerewolfButtonSize = WerewolfButtonSize.Md,
     variant: WerewolfButtonVariant = WerewolfButtonVariant.Solid,
     leadingIcon: (@Composable () -> Unit)? = null,
@@ -562,7 +570,8 @@ fun WerewolfButton(
         // werewolf:size=xl
         WerewolfButtonSize.Xl -> t.sizeIconLg
     }
-    val rootShape = werewolfCornerShape(rootBorderRadius)
+    val rootCornerShape = werewolfCornerShape(rootBorderRadius)
+    val rootShape = if (iconOnly && shape == WerewolfButtonShape.Circle) CircleShape else rootCornerShape
     val animatedRootBackgroundColor by animateColorAsState(
         targetValue = rootBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),

@@ -80,7 +80,7 @@ test('swift: a count above zero shows the danger badge with its own text color, 
   assert.match(swift, /if count > 0 \{/);
   assert.match(swift, /return t\.colorDanger/);
   assert.match(swift, /return t\.colorTextOnDanger/);
-  assert.match(swift, /count > 0 \? navigation\.countLabel\(label, count\) : label/);
+  assert.match(swift, /count > 0 \? navigation\.countLabel\(label, count\) : dot \? navigation\.dotLabel\(label\) : label/);
   assert.match(swift, /\.accessibilityLabel\(accessibleName\)/);
   assert.match(swift, /countLabel: @escaping \(String, Int\) -> String = \{ label, count in "\\\(label\), \\\(count\) new" \}/);
 });
@@ -91,8 +91,25 @@ test('compose: a count above zero shows the danger badge with its own text color
   assert.match(code, /if \(count > 0\) \{/);
   assert.match(code, /val badgeBackgroundColor = t\.colorDanger/);
   assert.match(code, /val badgeColor = t\.colorTextOnDanger/);
-  assert.match(code, /if \(count > 0\) navigation\.countLabel\(label, count\) else label/);
+  assert.match(code, /if \(count > 0\) navigation\.countLabel\(label, count\) else if \(dot\) navigation\.dotLabel\(label\) else label/);
   assert.match(code, /contentDescription = accessibleName/);
+});
+
+test('swift: a count beats the dot, both in what is drawn and in the name that is read', () => {
+  const { swift } = emitted();
+  assert.match(swift, /if count > 0 \{[\s\S]*?\} else if dot \{\n\s+Circle\(\)/);
+  assert.match(swift, /dot: Bool = false/);
+  assert.match(swift, /dotLabel: @escaping \(String\) -> String = \{ label in "\\\(label\), new" \}/);
+  assert.match(swift, /return t\.colorDanger/);
+});
+
+test('compose: a count beats the dot, both in what is drawn and in the name that is read', () => {
+  const { kotlin } = emitted();
+  const code = kotlin.content;
+  assert.match(code, /if \(count > 0\) \{[\s\S]*?\} else if \(dot\) \{/);
+  assert.match(code, /dot: Boolean = false/);
+  assert.match(code, /dotLabel: \(String\) -> String = \{ itemLabel -> "\$itemLabel, new" \}/);
+  assert.match(code, /val dotBackgroundColor = t\.colorDanger/);
 });
 
 test('every destination has the hit area, and its height is a minimum so the largest text grows it', () => {

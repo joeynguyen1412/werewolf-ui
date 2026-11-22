@@ -252,7 +252,7 @@ describe("variants", () => {
 
   test("visual enums skip the native type prop", () => {
     const byName = Object.fromEntries(specs.map((s) => [s.name, visualEnums(s).map(([n]) => n)]))
-    expect(byName.button).toEqual(["variant", "size"])
+    expect(byName.button).toEqual(["variant", "size", "shape"])
     expect(byName.input).toEqual(["size"])
     expect(byName.badge).toEqual(["variant", "size"])
     expect(byName.token).toEqual(["color"])

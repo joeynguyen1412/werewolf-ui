@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 
 import spec from "../../../components/badge.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Badge, badgeDotClassName, badgeVariants } from "@/registry/werewolf/ui/badge"
+import { Badge, badgeDotClassName, badgeDotRingClassName, badgeVariants } from "@/registry/werewolf/ui/badge"
 
 const html = (node: React.ReactElement) => renderToStaticMarkup(node)
 const classesOf = (markup: string) => new Set(markup.match(/class="([^"]*)"/)?.[1].split(" "))
@@ -107,7 +107,9 @@ describe("Badge matches components/badge.spec.json", () => {
     test(`variant=${variant} applies every bound token`, () => {
       const root = new Set(badgeVariants({ variant }).split(/\s+/))
       const dot = new Set(html(<Badge variant={variant} dot>x</Badge>).match(/data-slot="badge-dot"[^>]*class="([^"]*)"/)?.[1].split(" "))
+      // The ring part is native layout; the web draws the same ring as a shadow (tested below).
       const missing = bindingsFor(badgeSpec, { variant })
+        .filter((b) => b.part !== "ring")
         .filter((b) => !(b.part === "dot" ? dot : root).has(b.className))
         .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
       expect(missing).toEqual([])
@@ -116,7 +118,7 @@ describe("Badge matches components/badge.spec.json", () => {
 
   test.each(["sm", "md"] as const)("size=%s applies every bound token", (size) => {
     const classes = new Set(badgeVariants({ size }).split(/\s+/))
-    const rows = bindingsFor(badgeSpec, { size }).filter((b) => b.part !== "dot")
+    const rows = bindingsFor(badgeSpec, { size }).filter((b) => b.part !== "dot" && b.part !== "ring")
     expect(rows.some((b) => b.property === "height")).toBe(true)
     expect(rows.filter((b) => !classes.has(b.className)).map((b) => b.className)).toEqual([])
   })
@@ -159,6 +161,29 @@ test("badge is not a live region by default: spec role is generic and the compon
 })
 
 describe("Badge P2 and P3 props", () => {
+  test("a dot with no label renders only the round dot, named by aria-label", () => {
+    const out = html(<Badge dot variant="destructive" aria-label="New mail" />)
+    expect(out).toMatch(/^<span[^>]*data-slot="badge"[^>]*>\s*<\/span>$/)
+    expect(out).toContain('role="img"')
+    expect(out).toContain('aria-label="New mail"')
+    expect(out).toContain("data-dot-only")
+    const classes = classesOf(out)
+    expect(classes.has("rounded-full")).toBe(true)
+    expect(classes.has("bg-danger")).toBe(true)
+    expect([...classes].some((c) => c.startsWith("px-") || c.startsWith("h-badge"))).toBe(false)
+  })
+
+  test("a dot with no label and no name is decorative, and ring adds the page-color ring", () => {
+    const out = html(<Badge dot ring />)
+    expect(out).toContain('aria-hidden="true"')
+    expect(out).not.toContain('role="img"')
+    expect(classesOf(out).has(badgeDotRingClassName)).toBe(true)
+    expect(classesOf(html(<Badge dot />)).has(badgeDotRingClassName)).toBe(false)
+    expect(badgeDotRingClassName).toContain("var(--spacing-2xs)")
+    expect(badgeDotRingClassName).toContain("var(--color-background-page)")
+    expect(badgeSpec.tokens.base.ring).toEqual({ "background-color": "color-background-page", "border-radius": "radius-full", padding: "spacing-2xs" })
+  })
+
   test("dot draws a decorative 6px dot on the hue solid before the label", () => {
     const markup = html(
       <Badge variant="destructive" dot>

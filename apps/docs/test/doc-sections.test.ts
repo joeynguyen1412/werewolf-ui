@@ -15,7 +15,7 @@ test("button has every section, variants nested by prop, examples nested by titl
   const spec = read("button")
   const sections = sectionsFor(spec)
   expect(sections.map((s) => s.id)).toEqual(["preview", "usage", "support", "variants", "examples", "guidelines", "props", "anatomy", "a11y", "install"])
-  expect(sections.find((s) => s.id === "variants")!.children!.map((c) => c.id)).toEqual(["variants-variant", "variants-size"])
+  expect(sections.find((s) => s.id === "variants")!.children!.map((c) => c.id)).toEqual(["variants-variant", "variants-size", "variants-shape"])
   expect(sections.find((s) => s.id === "examples")!.children!.map((c) => c.id)).toEqual(spec.examples.map((e) => exampleId(e.title)))
 })
 

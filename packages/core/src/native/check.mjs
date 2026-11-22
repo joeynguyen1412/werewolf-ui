@@ -29,6 +29,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkCluster(context);
   checkCells(context);
   checkCode(context);
+  checkMark(context);
   checkPresent(context);
   checkTip(context);
   checkSpeak(context);
@@ -190,6 +191,27 @@ function checkCode({ spec }) {
   }
   if (code.lineNumber !== undefined && !parts.has(code.lineNumber)) {
     fail(spec, 'code', `behavior.code.lineNumber names ${code.lineNumber}, which is not a part of structure.`, 'behavior.code.lineNumber');
+  }
+}
+
+function checkMark({ spec }) {
+  const mark = spec.behavior?.mark;
+  if (!mark) return;
+  if (!structureParts(spec).has(mark.part)) {
+    fail(spec, 'mark', `behavior.mark.part names ${mark.part}, which is not a part of structure.`, 'behavior.mark.part');
+  }
+  if (spec.props?.[mark.label]?.type !== 'string') {
+    fail(spec, 'mark', `behavior.mark.label names ${mark.label}, which is not a string prop.`, 'behavior.mark.label');
+  }
+  if ((mark.ring === undefined) !== (mark.ringPart === undefined)) {
+    fail(spec, 'mark', 'behavior.mark.ring and behavior.mark.ringPart go together.', 'behavior.mark');
+  }
+  if (mark.ring === undefined) return;
+  if (spec.props?.[mark.ring]?.type !== 'boolean') {
+    fail(spec, 'mark', `behavior.mark.ring names ${mark.ring}, which is not a boolean prop.`, 'behavior.mark.ring');
+  }
+  if (!spec.tokens?.base?.[mark.ringPart]) {
+    fail(spec, 'mark', `behavior.mark.ringPart names ${mark.ringPart}, which has no base bindings.`, 'behavior.mark.ringPart');
   }
 }
 
@@ -411,6 +433,7 @@ function checkEnumValues({ spec }, groups) {
 function checkParts({ spec, deferred }, groups) {
   const known = structureParts(spec);
   for (const name of Array.isArray(deferred.parts) ? deferred.parts : []) known.add(name);
+  if (spec.behavior?.mark?.ringPart) known.add(spec.behavior.mark.ringPart);
   for (const group of groups) {
     if (group.skipped) continue;
     for (const part of Object.keys(group.bindings ?? {})) {

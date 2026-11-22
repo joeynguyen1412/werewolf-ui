@@ -6,10 +6,11 @@ fileprivate struct WerewolfBottomNavSelection {
     let select: (String) -> Void
     let showLabels: Bool
     let countLabel: (String, Int) -> String
+    let dotLabel: (String) -> String
 }
 
 private struct WerewolfBottomNavKey: EnvironmentKey {
-    static let defaultValue = WerewolfBottomNavSelection(value: nil, select: { _ in }, showLabels: true, countLabel: { label, _ in label })
+    static let defaultValue = WerewolfBottomNavSelection(value: nil, select: { _ in }, showLabels: true, countLabel: { label, _ in label }, dotLabel: { label in label })
 }
 
 private extension EnvironmentValues {
@@ -25,6 +26,7 @@ public struct WerewolfBottomNav<ChildrenContent: View>: View {
     private let onSelect: (String) -> Void
     private let showLabels: Bool
     private let countLabel: (String, Int) -> String
+    private let dotLabel: (String) -> String
     private let children: ChildrenContent
 
     public init(
@@ -33,6 +35,7 @@ public struct WerewolfBottomNav<ChildrenContent: View>: View {
         onSelect: @escaping (String) -> Void,
         showLabels: Bool = true,
         countLabel: @escaping (String, Int) -> String = { label, count in "\(label), \(count) new" },
+        dotLabel: @escaping (String) -> String = { label in "\(label), new" },
         @ViewBuilder children: () -> ChildrenContent
     ) {
         self.label = label
@@ -40,12 +43,13 @@ public struct WerewolfBottomNav<ChildrenContent: View>: View {
         self.onSelect = onSelect
         self.showLabels = showLabels
         self.countLabel = countLabel
+        self.dotLabel = dotLabel
         self.children = children()
     }
 
     public var body: some View {
         WerewolfBottomNavRendering(label: label, selectedValue: selectedValue, children: children)
-            .environment(\.werewolfBottomNav, WerewolfBottomNavSelection(value: selectedValue, select: onSelect, showLabels: showLabels, countLabel: countLabel))
+            .environment(\.werewolfBottomNav, WerewolfBottomNavSelection(value: selectedValue, select: onSelect, showLabels: showLabels, countLabel: countLabel, dotLabel: dotLabel))
     }
 }
 
@@ -145,32 +149,35 @@ public struct WerewolfBottomNavItem: View {
     private let activeIcon: AnyView
     private let label: String
     private let count: Int
+    private let dot: Bool
 
     public init(
         destination: String,
         icon: AnyView,
         activeIcon: AnyView,
         label: String,
-        count: Int = 0
+        count: Int = 0,
+        dot: Bool = false
     ) {
         self.destination = destination
         self.icon = icon
         self.activeIcon = activeIcon
         self.label = label
         self.count = count
+        self.dot = dot
     }
 
     private var selected: Bool { navigation.value == destination }
 
     private var accessibleName: String {
-        count > 0 ? navigation.countLabel(label, count) : label
+        count > 0 ? navigation.countLabel(label, count) : dot ? navigation.dotLabel(label) : label
     }
 
     public var body: some View {
         Button(action: { navigation.select(destination) }) {
             EmptyView()
         }
-        .buttonStyle(WerewolfBottomNavItemButtonStyle(destination: destination, selected: selected, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, showLabels: navigation.showLabels))
+        .buttonStyle(WerewolfBottomNavItemButtonStyle(destination: destination, selected: selected, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, dot: dot, showLabels: navigation.showLabels))
         .onHover { isHovered = $0 }
         .focused($isFocused)
         .werewolfHitArea()
@@ -193,6 +200,7 @@ private struct WerewolfBottomNavItemRendering: View {
     let activeIcon: AnyView
     let label: String
     let count: Int
+    let dot: Bool
     let showLabels: Bool
 
     var body: some View {
@@ -209,6 +217,12 @@ private struct WerewolfBottomNavItemRendering: View {
                         .applying(badgePaddingInline) { $0.padding(.horizontal, $1) }
                         .background(badgeShape.fill(badgeBackgroundColor ?? .clear))
                         .offset(x: layoutDirection == .rightToLeft ? -t.spacingXs : t.spacingXs, y: -t.spacingXs)
+                        .accessibilityHidden(true)
+                } else if dot {
+                    Circle()
+                        .fill(dotBackgroundColor ?? .clear)
+                        .frame(width: dotWidth ?? 0, height: dotHeight ?? 0)
+                        .offset(x: layoutDirection == .rightToLeft ? -t.spacing2xs : t.spacing2xs, y: -t.spacing2xs)
                         .accessibilityHidden(true)
                 }
             }
@@ -354,6 +368,26 @@ private struct WerewolfBottomNavItemRendering: View {
         return t.spacingXs
     }
 
+    private var dotBackgroundColor: Color? {
+        // werewolf:property=dot.background-color
+        return t.colorDanger
+    }
+
+    private var dotBorderRadius: CGFloat? {
+        // werewolf:property=dot.border-radius
+        return t.radiusFull
+    }
+
+    private var dotHeight: CGFloat? {
+        // werewolf:property=dot.height
+        return t.spacing2xs * 3
+    }
+
+    private var dotWidth: CGFloat? {
+        // werewolf:property=dot.width
+        return t.spacing2xs * 3
+    }
+
     private var labelColor: Color? {
         // werewolf:property=label.color
         // werewolf:state=selected
@@ -386,6 +420,10 @@ private struct WerewolfBottomNavItemRendering: View {
     private var badgeShape: some InsettableShape {
         Capsule()
     }
+
+    private var dotShape: some InsettableShape {
+        Capsule()
+    }
 }
 
 private struct WerewolfBottomNavItemButtonStyle: ButtonStyle {
@@ -397,10 +435,11 @@ private struct WerewolfBottomNavItemButtonStyle: ButtonStyle {
     let activeIcon: AnyView
     let label: String
     let count: Int
+    let dot: Bool
     let showLabels: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfBottomNavItemRendering(destination: destination, selected: selected, isPressed: configuration.isPressed, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, showLabels: showLabels)
+        WerewolfBottomNavItemRendering(destination: destination, selected: selected, isPressed: configuration.isPressed, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, dot: dot, showLabels: showLabels)
     }
 }
 

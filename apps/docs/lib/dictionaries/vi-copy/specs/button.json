@@ -6,6 +6,7 @@
     "variant": "solid: hành động chính, trên accent. secondary: hành động trung tính. ghost: hành động trung tính, không nền hoặc viền cho đến khi hover, cho toolbar, button icon và hành động trong hàng. destructive: hành động phá hủy như Xóa, trên nền red solid với color-text-on-danger (4.53:1). destructive-soft: hành động phá hủy nhẹ hơn trên nền red soft. glossy: hành động chính, dạng nổi: nền accent dưới một lớp sáng chiếu từ trên, với cạnh trong và shadow med. destructive-glossy: cùng vẻ nổi đó trên nền red solid. soft: một hành động mạnh nhưng không phải hành động chính, trên color-accent-muted với color-text-on-muted. link: một hành động chỉ có chữ trong đoạn văn, color-text-accent và luôn gạch chân, không có chiều cao hay padding riêng.",
     "size": "Chiều cao từ size-element-*: sm 28px, md 32px (mặc định), lg 36px, xl 44px khi dùng chuột. Trên cảm ứng md tăng lên 36px, lg lên 44px và xl lên 48px; sm giữ nguyên vẻ và vùng chạm 44px. Dùng lg hoặc xl cho vùng chạm lớn hơn, chẳng hạn hành động chính của màn hình mobile. Chữ là 14px ở sm, 14px ở md và lg, 16px ở xl.",
     "iconOnly": "Button vuông chỉ hiện một icon: rộng bằng cao, không padding nhãn. Bắt buộc aria-label (type bắt buộc điều đó). Truyền icon theo size của button: 16 ở sm, md và lg, 20 ở xl.",
+    "shape": "default giữ góc radius-element. circle vẽ button chỉ icon thành một hình tròn thật, như điện thoại vẽ Back, More hay Send trong thanh: nền, viền, lớp phủ khi nhấn và focus ring đều dùng radius-full, không làm mượt góc, và đường kính bằng chiều cao element. Chỉ dùng với iconOnly: Button có nhãn giữ góc radius-element, type trên web và signature native từ chối circle khi không có iconOnly, và bản build development trên web ghi một lỗi.",
     "disabled": "Không tương tác. Dùng giao diện disabled trung tính cho mọi variant.",
     "asChild": "Render phần tử child (ví dụ một link) với style của button, thay vì một button.",
     "type": "Type native của button.",
@@ -68,6 +69,7 @@
       "Với asChild (ví dụ một link), dùng aria-disabled thay cho disabled. Các style disabled đi theo nó.",
       "Button chỉ có icon cần một aria-label. Với iconOnly, type bắt buộc nó, nên code không biên dịch nếu thiếu.",
       "Trên iOS và Android, button chỉ có icon bắt buộc có accessibilityLabel, bản native của aria-label, được chữ ký đã sinh ra bắt buộc.",
+      "shape=\"circle\" chỉ đổi đường viền ngoài. Tên vẫn đến từ aria-label (accessibilityLabel trên native), như mọi button chỉ icon.",
       "Pressed co button về scale-pressed. Dưới prefers-reduced-motion nó không di chuyển; overlay pressed vẫn hiện.",
       "Các variant glossy giữ phần mặt dưới nhãn gần như màu solid: mặt chỉ sáng dần từ 55% chiều cao trở xuống, khoảng 0.05 trắng dưới dòng thấp nhất của nhãn. Với accent sát ngưỡng 4.5:1 cho chữ trắng, hãy kiểm tra dòng thấp nhất của nhãn trên variant glossy.",
       "loading đặt aria-busy và aria-disabled. Spinner chỉ để trang trí. Không có loadingText, nút giữ label làm tên; có loadingText thì tên là chữ hiển thị. Nút không bị disabled khi đang tải, nên focus không nhảy đi, và không trông như disabled: giữ màu, có spinner và con trỏ progress."
@@ -87,6 +89,10 @@
     {
       "title": "Chỉ icon",
       "description": "Một button vuông nhẹ trong hàng hoặc toolbar. aria-label đặt tên hành động."
+    },
+    {
+      "title": "Icon tròn",
+      "description": "Một button chỉ icon vẽ thành hình tròn, như trong thanh trên cùng của điện thoại hay nút gửi. shape=\"circle\" chỉ hoạt động với iconOnly."
     },
     {
       "title": "Glossy",
