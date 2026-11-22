@@ -2902,7 +2902,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `BottomNavItem` gains `dot` and `BottomNav` gains `dotLabel` (default `(label) => "{label}, new"`, Vietnamese `{label}, mới`), written like `countLabel`. A count above zero wins over the dot in both drawing and the accessible name. The bar dot has no ring: it sits on the glass bar, not on a photo.
 - Tests: goldens for Button, Badge and BottomNav on web (class and markup assertions), SwiftUI and Compose; `native-circle-and-dot.test.mjs` (labelled circle has no native signature, dot-only init, `mark` checks); web tests for the labelled-circle error and count beating dot.
 
-## 2026-11-22: native radius preset at run time on WerewolfRoot and WerewolfTheme (issue #466; pending review)
+## 2026-11-22: native radius preset at run time on WerewolfRoot and WerewolfTheme (issue #466; merged)
 
 - `WerewolfRoot(radius:)` (SwiftUI) and `WerewolfTheme(radius =)` (Compose) take an optional `WerewolfRadius`: `sharp`, `default`, `round` or `pill`, the web `radius-base` presets. A preset replaces `radius-inner`, `radius-item`, `radius-element`, `radius-container`, `radius-page` and `corner-smoothing` over the seed; `radius-none` and `radius-full` stay. nil / null keeps the generated tokens, so existing apps are unchanged.
 - The values are generated from `packages/tokens/src/radius.mjs` (`radiusScale`, `cornerSmoothing`), not copied by hand, so they follow the 2026-11-21 reshuffle: sharp 2/4/6/8 (item 1, smoothing 0), default 6/12/16/20 (item 11, 0.6), round 6/24/20/28 (item 15, 0.6), pill 6/24/20/28 (item 15, 0). `pill` is not a 9999 capsule: it has the radii of `round` with circular corners, as on the web; `radius-full` stays the capsule.
