@@ -70,6 +70,7 @@ const ANY_TOKEN = new Proxy({}, {
 
 export function emitKotlin(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
+  if (ir.behavior?.present?.layer === 'menu') return emitMenu(ir, version);
   if (pickerOf(ir)) return emitPicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
@@ -2170,6 +2171,51 @@ function functionLines(model, use, warnings) {
 
 function toggleAlias(model) {
   return model.toggle && model.toggleAtom !== model.toggle.prop ? model.toggleAtom : null;
+}
+
+function emitMenu(ir, version) {
+  const typeName = publicType(ir.name);
+  const prop = ir.behavior?.present?.prop ?? 'open';
+  const event = ir.behavior?.present?.event ?? 'onOpenChange';
+  const body = [
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}sections: List<WerewolfMenuSection>,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}${prop}: Boolean? = null,`,
+    `${indent(1)}${event}: ((Boolean) -> Unit)? = null,`,
+    `${indent(1)}side: WerewolfOverlaySide = WerewolfOverlaySide.Bottom,`,
+    `${indent(1)}align: WerewolfOverlayAlign = WerewolfOverlayAlign.Start,`,
+    `${indent(1)}trigger: @Composable () -> Unit,`,
+    ') {',
+    `${indent(1)}WerewolfMenuTrigger(`,
+    `${indent(2)}sections = sections,`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(2)}open = ${prop},`,
+    `${indent(2)}onOpenChange = ${event},`,
+    `${indent(2)}side = side,`,
+    `${indent(2)}align = align,`,
+    `${indent(2)}trigger = trigger,`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [
+        'androidx.compose.runtime.Composable',
+        'androidx.compose.ui.Modifier',
+        'dev.werewolfui.runtime.WerewolfMenuSection',
+        'dev.werewolfui.runtime.WerewolfMenuTrigger',
+        'dev.werewolfui.runtime.WerewolfOverlayAlign',
+        'dev.werewolfui.runtime.WerewolfOverlaySide',
+      ],
+      body,
+    }),
+    warnings: [],
+  };
 }
 
 function presentLines(model, use, warnings) {

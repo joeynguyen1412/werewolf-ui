@@ -16,6 +16,7 @@ public enum WerewolfOverlayAlign {
 
 public enum WerewolfLayer {
     case popover
+    case menu
     case sheet
     case dialog
 }
@@ -468,6 +469,8 @@ private struct WerewolfPresentModifier<Surface: View>: ViewModifier {
         switch layer {
         case .popover:
             content.modifier(WerewolfSystemPopover(isPresented: isPresented, modal: false, side: .bottom, align: .center, surface: surface))
+        case .menu:
+            content
         case .sheet:
             content.modifier(WerewolfSystemSheet(isPresented: isPresented, title: title, detent: detent, swipeToDismiss: swipeToDismiss, onDismiss: onDismiss, surface: surface))
         case .dialog:
@@ -764,5 +767,111 @@ public struct WerewolfTooltipLabel: View {
         let role: WerewolfFontRole = fontFamily == theme.fontFamilyMono ? .mono : .sans
         Text(text)
             .font(fonts.font(role, size: fontSize, weight: WerewolfFonts.weight(forToken: theme.fontWeightRegular), theme: theme, dynamicTypeSize: dynamicTypeSize))
+    }
+}
+
+public struct WerewolfMenuItem: Identifiable {
+    public let id: String
+    public let label: String
+    public let destructive: Bool
+    public let disabled: Bool
+    public let leadingIcon: AnyView?
+    public let action: () -> Void
+
+    public init(
+        id: String,
+        label: String,
+        destructive: Bool = false,
+        disabled: Bool = false,
+        action: @escaping () -> Void
+    ) {
+        self.id = id
+        self.label = label
+        self.destructive = destructive
+        self.disabled = disabled
+        self.leadingIcon = nil
+        self.action = action
+    }
+
+    public init<Icon: View>(
+        id: String,
+        label: String,
+        destructive: Bool = false,
+        disabled: Bool = false,
+        @ViewBuilder leadingIcon: () -> Icon,
+        action: @escaping () -> Void
+    ) {
+        self.id = id
+        self.label = label
+        self.destructive = destructive
+        self.disabled = disabled
+        self.leadingIcon = AnyView(leadingIcon())
+        self.action = action
+    }
+}
+
+public struct WerewolfMenuSection: Identifiable {
+    public let id: String
+    public let title: String?
+    public let items: [WerewolfMenuItem]
+
+    public init(title: String? = nil, items: [WerewolfMenuItem]) {
+        self.id = title ?? items.map(\.id).joined(separator: "|")
+        self.title = title
+        self.items = items
+    }
+}
+
+public struct WerewolfMenuTrigger<TriggerContent: View>: View {
+    private let sections: [WerewolfMenuSection]
+    private let isPresented: Binding<Bool>?
+    private let side: WerewolfOverlaySide
+    private let align: WerewolfOverlayAlign
+    private let trigger: TriggerContent
+
+    public init(
+        sections: [WerewolfMenuSection],
+        isPresented: Binding<Bool>? = nil,
+        side: WerewolfOverlaySide = .bottom,
+        align: WerewolfOverlayAlign = .start,
+        @ViewBuilder trigger: () -> TriggerContent
+    ) {
+        self.sections = sections
+        self.isPresented = isPresented
+        self.side = side
+        self.align = align
+        self.trigger = trigger()
+    }
+
+    public var body: some View {
+        Menu {
+            ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
+                if let title = section.title, !title.isEmpty {
+                    Section(title) {
+                        menuItems(section.items)
+                    }
+                } else {
+                    Section {
+                        menuItems(section.items)
+                    }
+                }
+            }
+        } label: {
+            trigger
+        }
+    }
+
+    @ViewBuilder
+    private func menuItems(_ items: [WerewolfMenuItem]) -> some View {
+        ForEach(items) { item in
+            Button(role: item.destructive ? .destructive : nil, action: item.action) {
+                if let icon = item.leadingIcon {
+                    Label { Text(item.label) } icon: { icon }
+                } else {
+                    Text(item.label)
+                }
+            }
+            .disabled(item.disabled)
+        }
     }
 }

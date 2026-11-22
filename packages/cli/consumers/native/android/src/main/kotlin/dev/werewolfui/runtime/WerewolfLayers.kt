@@ -7,30 +7,41 @@ import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -48,10 +59,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -62,8 +75,11 @@ import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.dismiss
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -96,6 +112,7 @@ enum class WerewolfOverlayAlign {
 
 enum class WerewolfLayer {
     Popover,
+    Menu,
     Sheet,
     Dialog,
 }
@@ -110,6 +127,7 @@ object WerewolfLayerOrder {
 
     fun of(layer: WerewolfLayer): Int = when (layer) {
         WerewolfLayer.Popover -> Popover
+        WerewolfLayer.Menu -> Menu
         WerewolfLayer.Sheet -> Sheet
         WerewolfLayer.Dialog -> Dialog
     }
@@ -125,6 +143,7 @@ enum class WerewolfDetent(val fraction: Float) {
 enum class WerewolfLayerSurface {
     Scrim,
     Popover,
+    Menu,
     Sheet,
     Dialog,
     Toast,
@@ -136,18 +155,18 @@ object WerewolfLayerMotion {
 
     fun enterMillis(surface: WerewolfLayerSurface, theme: WerewolfTokens): Int = when (surface) {
         WerewolfLayerSurface.Scrim, WerewolfLayerSurface.Sheet, WerewolfLayerSurface.Dialog -> theme.durationSlowMs
-        WerewolfLayerSurface.Popover, WerewolfLayerSurface.Toast -> theme.durationMediumMs
+        WerewolfLayerSurface.Popover, WerewolfLayerSurface.Menu, WerewolfLayerSurface.Toast -> theme.durationMediumMs
         WerewolfLayerSurface.Tooltip -> theme.durationFastMs
     }
 
     fun exitMillis(surface: WerewolfLayerSurface, theme: WerewolfTokens): Int = when (surface) {
-        WerewolfLayerSurface.Scrim, WerewolfLayerSurface.Dialog, WerewolfLayerSurface.Popover, WerewolfLayerSurface.Tooltip -> theme.durationFastMs
+        WerewolfLayerSurface.Scrim, WerewolfLayerSurface.Dialog, WerewolfLayerSurface.Popover, WerewolfLayerSurface.Menu, WerewolfLayerSurface.Tooltip -> theme.durationFastMs
         WerewolfLayerSurface.Sheet, WerewolfLayerSurface.Toast -> theme.durationMediumMs
     }
 
     fun hiddenScale(surface: WerewolfLayerSurface, reduced: Boolean): Float {
         if (reduced) return 1f
-        return if (surface == WerewolfLayerSurface.Dialog || surface == WerewolfLayerSurface.Popover) DialogScale else 1f
+        return if (surface == WerewolfLayerSurface.Dialog || surface == WerewolfLayerSurface.Popover || surface == WerewolfLayerSurface.Menu) DialogScale else 1f
     }
 
     fun hiddenOffsetFraction(surface: WerewolfLayerSurface, reduced: Boolean): Float {
@@ -361,6 +380,7 @@ private fun WerewolfLayerView(entry: WerewolfLayerEntry, center: WerewolfLayerCe
     val shown = appeared && !entry.closing
     val surface = when (spec.layer) {
         WerewolfLayer.Popover -> WerewolfLayerSurface.Popover
+        WerewolfLayer.Menu -> WerewolfLayerSurface.Menu
         WerewolfLayer.Sheet -> WerewolfLayerSurface.Sheet
         WerewolfLayer.Dialog -> WerewolfLayerSurface.Dialog
     }
@@ -414,7 +434,7 @@ private fun WerewolfLayerView(entry: WerewolfLayerEntry, center: WerewolfLayerCe
                 ) { if (spec.dismissOnScrim) spec.onDismissRequest() },
         )
         when (spec.layer) {
-            WerewolfLayer.Popover -> WerewolfPopoverSurface(
+            WerewolfLayer.Popover, WerewolfLayer.Menu -> WerewolfPopoverSurface(
                 spec = spec,
                 hostOrigin = hostOrigin,
                 progress = progress,
@@ -940,4 +960,197 @@ fun WerewolfTooltipLabel(
             lineHeight = TextUnit.Unspecified,
         ).copy(color = color),
     )
+}
+
+class WerewolfMenuItem(
+    val id: String,
+    val label: String,
+    val destructive: Boolean = false,
+    val disabled: Boolean = false,
+    val leadingIcon: (@Composable () -> Unit)? = null,
+    val onSelect: () -> Unit,
+)
+
+class WerewolfMenuSection(
+    val title: String? = null,
+    val items: List<WerewolfMenuItem>,
+)
+
+object WerewolfMenuMetrics {
+    val MinWidth = 192.dp
+}
+
+@Composable
+fun WerewolfMenuTrigger(
+    sections: List<WerewolfMenuSection>,
+    modifier: Modifier = Modifier,
+    open: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    side: WerewolfOverlaySide = WerewolfOverlaySide.Bottom,
+    align: WerewolfOverlayAlign = WerewolfOverlayAlign.Start,
+    trigger: @Composable () -> Unit,
+) {
+    val touchSlop = LocalViewConfiguration.current.touchSlop
+    var internalOpen by remember { mutableStateOf(false) }
+    var anchorBounds by remember { mutableStateOf<Rect?>(null) }
+    val isOpen = open ?: internalOpen
+    val setOpen: (Boolean) -> Unit = { next ->
+        if (open == null) internalOpen = next
+        onOpenChange?.invoke(next)
+    }
+
+    Box(
+        modifier
+            .onGloballyPositioned { coords ->
+                anchorBounds = coords.boundsInWindow()
+            }
+            .pointerInput(isOpen, touchSlop) {
+                awaitEachGesture {
+                    val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                    val start = down.position
+                    var moved = false
+                    while (true) {
+                        val event = awaitPointerEvent(pass = PointerEventPass.Initial)
+                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                        if ((change.position - start).getDistance() > touchSlop) {
+                            moved = true
+                        }
+                        if (!change.pressed) {
+                            if (!moved) setOpen(!isOpen)
+                            break
+                        }
+                    }
+                }
+            },
+    ) {
+        trigger()
+    }
+
+    WerewolfPresent(
+        open = isOpen,
+        layer = WerewolfLayer.Menu,
+        title = "Menu",
+        onDismissRequest = { setOpen(false) },
+        dismissOnScrim = true,
+        modal = false,
+        side = side,
+        align = align,
+        anchorBounds = anchorBounds,
+    ) {
+        WerewolfMenuContent(
+            sections = sections,
+            onDismiss = { setOpen(false) },
+        )
+    }
+}
+
+@Composable
+fun WerewolfMenuContent(
+    sections: List<WerewolfMenuSection>,
+    onDismiss: () -> Unit,
+) {
+    val theme = LocalWerewolf.current
+    val shape = werewolfCornerShape(theme.radiusContainer)
+    val itemShape = werewolfCornerShape(theme.radiusItem)
+    val labelStyle = LocalWerewolfFonts.current.textStyle(
+        WerewolfFontRole.Sans,
+        theme.fontSizeXs,
+        theme.fontWeightMedium,
+        theme.lineHeightXs,
+    )
+    val itemStyle = LocalWerewolfFonts.current.textStyle(
+        WerewolfFontRole.Sans,
+        theme.fontSizeSm,
+        theme.fontWeightRegular,
+        theme.lineHeightSm,
+    )
+
+    Column(
+        Modifier
+            .widthIn(min = WerewolfMenuMetrics.MinWidth, max = theme.sizePanelPopover)
+            .werewolfShadow(theme.shadowMed)
+            .clip(shape)
+            .background(theme.colorBackgroundRaised, shape)
+            .border(BorderStroke(theme.borderWidth, theme.colorBorder), shape)
+            .verticalScroll(rememberScrollState())
+            .padding(theme.spacingXs),
+    ) {
+        sections.forEachIndexed { sectionIndex, section ->
+            if (sectionIndex > 0) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = theme.spacingXs)
+                        .height(theme.borderWidth)
+                        .background(theme.colorBorder),
+                )
+            }
+            val title = section.title
+            if (!title.isNullOrEmpty()) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = theme.sizeElementSm)
+                        .padding(horizontal = theme.spacingSm)
+                        .semantics { heading() },
+                    contentAlignment = Alignment.CenterStart,
+                ) {
+                    BasicText(
+                        text = title,
+                        style = labelStyle.copy(color = theme.colorTextSecondary),
+                    )
+                }
+            }
+            for (item in section.items) {
+                val interaction = remember(item.id) { MutableInteractionSource() }
+                val pressed by interaction.collectIsPressedAsState()
+                val textColor = when {
+                    item.disabled -> theme.colorTextDisabled
+                    item.destructive -> theme.colorTextDanger
+                    else -> theme.colorTextPrimary
+                }
+                val iconColor = when {
+                    item.disabled -> theme.colorIconDisabled
+                    item.destructive -> theme.colorTextDanger
+                    else -> theme.colorIconPrimary
+                }
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = theme.sizeElementMd)
+                        .werewolfHitArea()
+                        .clip(itemShape)
+                        .werewolfOverlay(theme.colorOverlayHover, itemShape, active = pressed && !item.disabled)
+                        .clickable(
+                            interactionSource = interaction,
+                            indication = null,
+                            enabled = !item.disabled,
+                            role = Role.Button,
+                        ) {
+                            item.onSelect()
+                            onDismiss()
+                        }
+                        .padding(horizontal = theme.spacingSm),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(theme.spacingSm),
+                ) {
+                    if (item.leadingIcon != null) {
+                        Box(
+                            Modifier.size(theme.sizeIconMd),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+                                item.leadingIcon.invoke()
+                            }
+                        }
+                    }
+                    BasicText(
+                        text = item.label,
+                        modifier = Modifier.weight(1f),
+                        style = itemStyle.copy(color = textColor),
+                    )
+                }
+            }
+        }
+    }
 }

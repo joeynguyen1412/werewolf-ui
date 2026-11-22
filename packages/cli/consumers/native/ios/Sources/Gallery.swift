@@ -72,6 +72,7 @@ private struct GalleryPage: View {
             OtpInputGallery()
             CodeBlockGallery()
             TooltipGallery()
+            DropdownMenuGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1288,6 +1289,30 @@ private struct PopoverGallery: View {
                         Text("Filter projects")
                         WerewolfButton(variant: WerewolfButtonVariant.secondary, action: { filtering = false }) { Text("Apply") }
                     }
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=dropdown-menu
+private struct DropdownMenuGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("DropdownMenu")
+            WerewolfDropdownMenu(sections: [
+                WerewolfMenuSection(title: "Project", items: [
+                    WerewolfMenuItem(id: "rename", label: "Rename", leadingIcon: { Image(systemName: "pencil") }) {},
+                    WerewolfMenuItem(id: "move", label: "Move", disabled: true) {}
+                ]),
+                WerewolfMenuSection(items: [
+                    WerewolfMenuItem(id: "delete", label: "Delete project", destructive: true, leadingIcon: { Image(systemName: "trash") }) {}
+                ])
+            ]) {
+                WerewolfButton(variant: .secondary, action: {}) {
+                    Text("Options")
                 }
             }
         }

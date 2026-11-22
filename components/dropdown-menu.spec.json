@@ -120,12 +120,18 @@
     "destructive": {
       "type": "boolean",
       "default": false,
-      "description": "Set on DropdownMenuItem. Danger text for an action that deletes or can't be undone. Confirm it with an AlertDialog."
+      "platforms": [
+        "web"
+      ],
+      "description": "Set on DropdownMenuItem. Danger text for an action that deletes or can't be undone. Confirm it with an AlertDialog. On native, set destructive on WerewolfMenuItem."
     },
     "disabled": {
       "type": "boolean",
       "default": false,
-      "description": "Set on an item. It can't be highlighted or run, and the arrow keys skip it."
+      "platforms": [
+        "web"
+      ],
+      "description": "Set on an item. It can't be highlighted or run, and the arrow keys skip it. On native, set disabled on WerewolfMenuItem."
     },
     "inset": {
       "type": "boolean",
@@ -134,7 +140,10 @@
     },
     "leadingIcon": {
       "type": "node",
-      "description": "Set on DropdownMenuItem or DropdownMenuSubTrigger. A decorative 16px icon before the label: <IconPencil size={16} />."
+      "platforms": [
+        "web"
+      ],
+      "description": "Set on DropdownMenuItem or DropdownMenuSubTrigger. A decorative 16px icon before the label: <IconPencil size={16} />. On native, pass leadingIcon on WerewolfMenuItem (iOS Menu displays Image or Label)."
     },
     "shortcut": {
       "type": "string",
@@ -144,6 +153,16 @@
       "type": "boolean",
       "default": false,
       "description": "Set on DropdownMenuItem. Renders the child (a link) as the item, for actions that go to another page. leadingIcon and shortcut don't apply; put the icon inside the link."
+    },
+    "sections": {
+      "type": "object",
+      "tsType": "WerewolfMenuSection[]",
+      "required": true,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Sections of menu items (WerewolfMenuSection with optional title and WerewolfMenuItem entries). Native only; the web builds them from DropdownMenuItem, DropdownMenuLabel and DropdownMenuSeparator."
     }
   },
   "slots": {
@@ -280,5 +299,123 @@
       "description": "DropdownMenuSub nests a menu behind an item. Move the pointer diagonally from an item to its submenu: the items it crosses on the way stay quiet.",
       "code": "<DropdownMenu>\n  <DropdownMenuTrigger asChild>\n    <Button variant=\"secondary\">File</Button>\n  </DropdownMenuTrigger>\n  <DropdownMenuContent>\n    <DropdownMenuItem leadingIcon={<IconFilePlus size={16} />}>New file</DropdownMenuItem>\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger leadingIcon={<IconClock size={16} />}>Open recent</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem>brand-guide.fig</DropdownMenuItem>\n        <DropdownMenuItem>pricing-v3.fig</DropdownMenuItem>\n        <DropdownMenuItem>onboarding.fig</DropdownMenuItem>\n        <DropdownMenuItem>dashboard.fig</DropdownMenuItem>\n        <DropdownMenuItem>icons-2026.fig</DropdownMenuItem>\n        <DropdownMenuItem>archive.fig</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger leadingIcon={<IconShare size={16} />}>Share</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem leadingIcon={<IconLink size={16} />}>Copy link</DropdownMenuItem>\n        <DropdownMenuItem leadingIcon={<IconMail size={16} />}>Email</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger leadingIcon={<IconDownload size={16} />}>Export</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem>PNG</DropdownMenuItem>\n        <DropdownMenuItem>SVG</DropdownMenuItem>\n        <DropdownMenuItem>PDF</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSub>\n      <DropdownMenuSubTrigger leadingIcon={<IconFolder size={16} />}>Move to</DropdownMenuSubTrigger>\n      <DropdownMenuSubContent>\n        <DropdownMenuItem>Drafts</DropdownMenuItem>\n        <DropdownMenuItem>Team space</DropdownMenuItem>\n        <DropdownMenuItem>Archive</DropdownMenuItem>\n      </DropdownMenuSubContent>\n    </DropdownMenuSub>\n    <DropdownMenuSeparator />\n    <DropdownMenuItem leadingIcon={<IconCopy size={16} />}>Duplicate</DropdownMenuItem>\n    <DropdownMenuItem destructive leadingIcon={<IconTrash size={16} />}>Delete</DropdownMenuItem>\n  </DropdownMenuContent>\n</DropdownMenu>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "content",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "groupLabel",
+          "kind": "text",
+          "slot": "groupLabel"
+        },
+        {
+          "part": "separator",
+          "kind": "divider"
+        },
+        {
+          "kind": "slot",
+          "slot": "trigger"
+        }
+      ]
+    },
+    "item": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "leadingIcon"
+        },
+        {
+          "part": "destructiveIcon",
+          "kind": "slot",
+          "slot": "destructiveIcon"
+        },
+        {
+          "part": "destructive",
+          "kind": "text",
+          "slot": "label"
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "present": {
+      "layer": "menu",
+      "prop": "open",
+      "event": "onOpenChange"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "asChild",
+        "defaultOpen",
+        "destructive",
+        "disabled",
+        "inset",
+        "leadingIcon",
+        "loop",
+        "modal",
+        "shortcut",
+        "sideOffset"
+      ],
+      "components": [
+        "DropdownMenuCheckboxItem",
+        "DropdownMenuRadioGroup",
+        "DropdownMenuRadioItem",
+        "DropdownMenuSub",
+        "DropdownMenuSubContent",
+        "DropdownMenuSubTrigger"
+      ],
+      "parts": [
+        "indicator",
+        "shortcut",
+        "subContent",
+        "subIcon",
+        "subTrigger"
+      ],
+      "states": [
+        "highlighted",
+        "open"
+      ],
+      "keyboard": [
+        "ArrowUp, ArrowDown",
+        "Home, End",
+        "ArrowRight",
+        "ArrowLeft",
+        "A letter"
+      ],
+      "bindings": [
+        "ring-offset-color"
+      ],
+      "effects": [
+        "ios:system-menu"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Actions",
+        "swift": "WerewolfDropdownMenu(sections: [\n    WerewolfMenuSection(items: [\n        WerewolfMenuItem(id: \"rename\", label: \"Rename\", leadingIcon: { Image(systemName: \"pencil\") }) { rename() },\n        WerewolfMenuItem(id: \"duplicate\", label: \"Duplicate\", leadingIcon: { Image(systemName: \"doc.on.doc\") }) { duplicate() }\n    ]),\n    WerewolfMenuSection(items: [\n        WerewolfMenuItem(id: \"delete\", label: \"Delete project\", destructive: true, leadingIcon: { Image(systemName: \"trash\") }) { deleteProject() }\n    ])\n], align: .end) {\n    WerewolfButton(iconOnly: true, accessibilityLabel: \"More actions\", variant: .secondary, action: {}) {\n        Image(systemName: \"ellipsis\")\n    }\n}",
+        "kotlin": "WerewolfDropdownMenu(\n    sections = listOf(\n        WerewolfMenuSection(\n            items = listOf(\n                WerewolfMenuItem(id = \"rename\", label = \"Rename\") { rename() },\n                WerewolfMenuItem(id = \"duplicate\", label = \"Duplicate\") { duplicate() },\n            ),\n        ),\n        WerewolfMenuSection(\n            items = listOf(\n                WerewolfMenuItem(id = \"delete\", label = \"Delete project\", destructive = true) { deleteProject() },\n            ),\n        ),\n    ),\n    align = WerewolfOverlayAlign.End,\n) {\n    WerewolfButton(iconOnly = true, contentDescription = \"More actions\", variant = WerewolfButtonVariant.Secondary, onClick = {}) {\n        WerewolfText(\"...\")\n    }\n}"
+      },
+      {
+        "title": "Section headings and disabled items",
+        "description": "Use WerewolfMenuSection(title:) for group headings and disabled on an item that cannot run.",
+        "swift": "WerewolfDropdownMenu(sections: [\n    WerewolfMenuSection(title: \"Account\", items: [\n        WerewolfMenuItem(id: \"profile\", label: \"Profile\") { openProfile() },\n        WerewolfMenuItem(id: \"team\", label: \"Team settings\", disabled: true) {}\n    ])\n]) {\n    WerewolfButton(variant: .secondary, action: {}) {\n        Text(\"Account\")\n    }\n}",
+        "kotlin": "WerewolfDropdownMenu(\n    sections = listOf(\n        WerewolfMenuSection(\n            title = \"Account\",\n            items = listOf(\n                WerewolfMenuItem(id = \"profile\", label = \"Profile\") { openProfile() },\n                WerewolfMenuItem(id = \"team\", label = \"Team settings\", disabled = true) {},\n            ),\n        ),\n    ),\n) {\n    WerewolfButton(variant = WerewolfButtonVariant.Secondary, onClick = {}) {\n        WerewolfText(\"Account\")\n    }\n}"
+      }
+    ]
+  }
 }

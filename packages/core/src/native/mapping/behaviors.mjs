@@ -113,6 +113,7 @@ const SYSTEM_SHEET_EDGE = new Set(['border-color', 'border-top-radius', 'border-
 export function runtimeOwned(ir, binding, platform) {
   const present = ir.behavior?.present;
   if (present) {
+    if (present.layer === 'menu') return true;
     if (binding.property.startsWith('transition-')) return true;
     if (platform !== 'swift' || present.layer !== 'sheet') return false;
     return binding.part === (ir.structure.root.part ?? 'root') && SYSTEM_SHEET_EDGE.has(binding.property);
