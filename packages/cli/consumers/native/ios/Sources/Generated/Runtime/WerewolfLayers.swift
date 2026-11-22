@@ -1,15 +1,31 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
 import SwiftUI
 
+public enum WerewolfOverlaySide {
+    case top
+    case right
+    case bottom
+    case left
+}
+
+public enum WerewolfOverlayAlign {
+    case start
+    case center
+    case end
+}
+
 public enum WerewolfLayer {
     case sheet
     case dialog
 }
 
 public enum WerewolfLayerOrder {
-    public static let sheet = 0
-    public static let dialog = 1
-    public static let toast = 2
+    public static let popover = 0
+    public static let menu = 0
+    public static let sheet = 1
+    public static let dialog = 2
+    public static let toast = 3
+    public static let tooltip = 4
 }
 
 public enum WerewolfDetent: CaseIterable {
@@ -31,7 +47,7 @@ public enum WerewolfDetent: CaseIterable {
 
 public enum WerewolfLayerMotion {
     public enum Surface {
-        case scrim, sheet, dialog, toast
+        case scrim, sheet, dialog, toast, tooltip
     }
 
     static let dialogScale: CGFloat = 0.95
@@ -40,12 +56,13 @@ public enum WerewolfLayerMotion {
         switch surface {
         case .scrim, .sheet, .dialog: return theme.durationSlow
         case .toast: return theme.durationMedium
+        case .tooltip: return theme.durationFast
         }
     }
 
     public static func exitDuration(_ surface: Surface, theme: WerewolfTokens) -> TimeInterval {
         switch surface {
-        case .scrim, .dialog: return theme.durationFast
+        case .scrim, .dialog, .tooltip: return theme.durationFast
         case .sheet, .toast: return theme.durationMedium
         }
     }
@@ -139,7 +156,17 @@ final class WerewolfLayerCenter: ObservableObject {
         var dismiss: () -> Void
     }
 
+    struct TooltipEntry: Identifiable {
+        let id: UUID
+        var anchor: CGRect
+        var side: WerewolfOverlaySide
+        var align: WerewolfOverlayAlign
+        var closing: Bool
+        var content: () -> AnyView
+    }
+
     @Published private(set) var entries: [Entry] = []
+    @Published private(set) var tooltip: TooltipEntry?
 
     var hasModal: Bool { entries.contains { !$0.closing } }
 
@@ -161,6 +188,26 @@ final class WerewolfLayerCenter: ObservableObject {
         entries[index].closing = true
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             self?.entries.removeAll { $0.id == id }
+        }
+    }
+
+    func showTooltip(
+        id: UUID,
+        anchor: CGRect,
+        side: WerewolfOverlaySide,
+        align: WerewolfOverlayAlign,
+        content: @escaping () -> AnyView
+    ) {
+        tooltip = TooltipEntry(id: id, anchor: anchor, side: side, align: align, closing: false, content: content)
+    }
+
+    func hideTooltip(id: UUID, after delay: TimeInterval) {
+        guard tooltip?.id == id else { return }
+        tooltip?.closing = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            if self?.tooltip?.id == id && self?.tooltip?.closing == true {
+                self?.tooltip = nil
+            }
         }
     }
 }
@@ -206,11 +253,155 @@ private struct WerewolfDialogLayer: View {
     }
 }
 
+private struct WerewolfSafeInsetsKey: PreferenceKey {
+    static let defaultValue: EdgeInsets = EdgeInsets()
+    static func reduce(value: inout EdgeInsets, nextValue: () -> EdgeInsets) { value = nextValue() }
+}
+
+private enum WerewolfTooltipTiming {
+    static let hoverDelay: TimeInterval = 0.2
+}
+
+enum WerewolfAnchorPlacement {
+    static func origin(
+        anchor: CGRect,
+        surface: CGSize,
+        container: CGSize,
+        safeInsets: EdgeInsets,
+        side: WerewolfOverlaySide,
+        align: WerewolfOverlayAlign,
+        sideOffset: CGFloat,
+        edgePadding: CGFloat,
+        isRtl: Bool
+    ) -> CGPoint {
+        let minX = safeInsets.leading + edgePadding
+        let maxX = max(minX, container.width - safeInsets.trailing - edgePadding - surface.width)
+        let minY = safeInsets.top + edgePadding
+        let maxY = max(minY, container.height - safeInsets.bottom - edgePadding - surface.height)
+
+        let resolvedSide = flippedSide(
+            side: side,
+            anchor: anchor,
+            surface: surface,
+            minX: minX,
+            maxX: maxX + surface.width,
+            minY: minY,
+            maxY: maxY + surface.height,
+            sideOffset: sideOffset
+        )
+
+        var x: CGFloat
+        var y: CGFloat
+        switch resolvedSide {
+        case .top:
+            y = anchor.minY - sideOffset - surface.height
+            x = alignedX(anchor: anchor, surface: surface, align: align, isRtl: isRtl)
+        case .bottom:
+            y = anchor.maxY + sideOffset
+            x = alignedX(anchor: anchor, surface: surface, align: align, isRtl: isRtl)
+        case .left:
+            x = anchor.minX - sideOffset - surface.width
+            y = alignedY(anchor: anchor, surface: surface, align: align)
+        case .right:
+            x = anchor.maxX + sideOffset
+            y = alignedY(anchor: anchor, surface: surface, align: align)
+        }
+        x = min(max(x, minX), maxX)
+        y = min(max(y, minY), maxY)
+        return CGPoint(x: x, y: y)
+    }
+
+    private static func flippedSide(
+        side: WerewolfOverlaySide,
+        anchor: CGRect,
+        surface: CGSize,
+        minX: CGFloat,
+        maxX: CGFloat,
+        minY: CGFloat,
+        maxY: CGFloat,
+        sideOffset: CGFloat
+    ) -> WerewolfOverlaySide {
+        switch side {
+        case .top:
+            let topSpace = anchor.minY - sideOffset - minY
+            let bottomSpace = maxY - (anchor.maxY + sideOffset)
+            return topSpace < surface.height && bottomSpace > topSpace ? .bottom : .top
+        case .bottom:
+            let bottomSpace = maxY - (anchor.maxY + sideOffset)
+            let topSpace = anchor.minY - sideOffset - minY
+            return bottomSpace < surface.height && topSpace > bottomSpace ? .top : .bottom
+        case .left:
+            let leftSpace = anchor.minX - sideOffset - minX
+            let rightSpace = maxX - (anchor.maxX + sideOffset)
+            return leftSpace < surface.width && rightSpace > leftSpace ? .right : .left
+        case .right:
+            let rightSpace = maxX - (anchor.maxX + sideOffset)
+            let leftSpace = anchor.minX - sideOffset - minX
+            return rightSpace < surface.width && leftSpace > rightSpace ? .left : .right
+        }
+    }
+
+    private static func alignedX(anchor: CGRect, surface: CGSize, align: WerewolfOverlayAlign, isRtl: Bool) -> CGFloat {
+        switch align {
+        case .start: return isRtl ? anchor.maxX - surface.width : anchor.minX
+        case .center: return anchor.midX - surface.width / 2
+        case .end: return isRtl ? anchor.minX : anchor.maxX - surface.width
+        }
+    }
+
+    private static func alignedY(anchor: CGRect, surface: CGSize, align: WerewolfOverlayAlign) -> CGFloat {
+        switch align {
+        case .start: return anchor.minY
+        case .center: return anchor.midY - surface.height / 2
+        case .end: return anchor.maxY - surface.height
+        }
+    }
+}
+
+private struct WerewolfTooltipOverlay: View {
+    @Environment(\.werewolfTheme) private var theme
+    @Environment(\.layoutDirection) private var layoutDirection
+    @State private var appeared = false
+    @State private var surfaceSize: CGSize = .zero
+    let entry: WerewolfLayerCenter.TooltipEntry
+    let hostSize: CGSize
+    let safeInsets: EdgeInsets
+
+    private var shown: Bool { appeared && !entry.closing }
+
+    var body: some View {
+        let origin = WerewolfAnchorPlacement.origin(
+            anchor: entry.anchor,
+            surface: surfaceSize,
+            container: hostSize,
+            safeInsets: safeInsets,
+            side: entry.side,
+            align: entry.align,
+            sideOffset: theme.spacingXs,
+            edgePadding: theme.spacingSm,
+            isRtl: layoutDirection == .rightToLeft
+        )
+        ZStack(alignment: .topLeading) {
+            Color.clear
+            entry.content()
+                .frame(maxWidth: theme.sizePanelSm)
+                .werewolfMeasure($surfaceSize)
+                .modifier(WerewolfLayerAppearance(surface: .tooltip, shown: shown))
+                .offset(x: origin.x, y: origin.y)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onAppear { appeared = true }
+    }
+}
+
 public struct WerewolfLayerHost<Content: View>: View {
     @Environment(\.werewolfBottomInset) private var explicitInset
     @StateObject private var center = WerewolfLayerCenter()
     @StateObject private var toaster = WerewolfToaster()
     @State private var reportedInset: CGFloat = 0
+    @State private var hostSize: CGSize = .zero
+    @State private var safeInsets: EdgeInsets = EdgeInsets()
     private let content: Content
 
     public init(@ViewBuilder content: () -> Content) {
@@ -228,7 +419,22 @@ public struct WerewolfLayerHost<Content: View>: View {
             }
             WerewolfToastStack(toaster: toaster, bottomInset: explicitInset > 0 ? explicitInset : reportedInset)
                 .zIndex(Double(WerewolfLayerOrder.toast))
+            if let tip = center.tooltip {
+                WerewolfTooltipOverlay(entry: tip, hostSize: hostSize, safeInsets: safeInsets)
+                    .zIndex(Double(WerewolfLayerOrder.tooltip))
+                    .id(tip.id)
+            }
         }
+        .coordinateSpace(name: "werewolfLayerHost")
+        .background(
+            GeometryReader { proxy in
+                Color.clear
+                    .preference(key: WerewolfSizeKey.self, value: proxy.size)
+                    .preference(key: WerewolfSafeInsetsKey.self, value: proxy.safeAreaInsets)
+            }
+        )
+        .onPreferenceChange(WerewolfSizeKey.self) { hostSize = $0 }
+        .onPreferenceChange(WerewolfSafeInsetsKey.self) { safeInsets = $0 }
         .environment(\.werewolfLayerCenter, center)
         .environment(\.werewolfToaster, toaster)
     }
@@ -372,5 +578,139 @@ extension View {
             onDismiss: onDismiss,
             surface: content
         ))
+    }
+
+    public func werewolfTip<Bubble: View>(
+        _ content: String,
+        side: WerewolfOverlaySide = .top,
+        align: WerewolfOverlayAlign = .center,
+        disabled: Bool = false,
+        isPresented: Binding<Bool>? = nil,
+        @ViewBuilder bubble: @escaping () -> Bubble
+    ) -> some View {
+        modifier(WerewolfTipModifier(
+            content: content,
+            side: side,
+            align: align,
+            disabled: disabled,
+            isPresented: isPresented,
+            bubble: bubble
+        ))
+    }
+}
+
+private struct WerewolfAnchorKey: PreferenceKey {
+    static let defaultValue: CGRect = .zero
+    static func reduce(value: inout CGRect, nextValue: () -> CGRect) { value = nextValue() }
+}
+
+private struct WerewolfTipModifier<Bubble: View>: ViewModifier {
+    @Environment(\.werewolfLayerCenter) private var center
+    @Environment(\.werewolfTheme) private var theme
+    @State private var anchor: CGRect = .zero
+    @State private var entryID: UUID?
+    @State private var hoverTask: DispatchWorkItem?
+    @State private var hovered = false
+    let content: String
+    let side: WerewolfOverlaySide
+    let align: WerewolfOverlayAlign
+    let disabled: Bool
+    let isPresented: Binding<Bool>?
+    let bubble: () -> Bubble
+
+    private var effectiveOpen: Bool {
+        if disabled { return false }
+        return isPresented?.wrappedValue ?? hovered
+    }
+
+    func body(content view: Content) -> some View {
+        view
+            .accessibilityHint(disabled ? "" : content)
+            .background(
+                GeometryReader { proxy in
+                    Color.clear.preference(key: WerewolfAnchorKey.self, value: proxy.frame(in: .named("werewolfLayerHost")))
+                }
+            )
+            .onPreferenceChange(WerewolfAnchorKey.self) { rect in
+                anchor = rect
+                if effectiveOpen { sync() }
+            }
+            .onHover { entering in
+                hoverTask?.cancel()
+                hoverTask = nil
+                if disabled {
+                    setOpen(false)
+                    return
+                }
+                if entering {
+                    let task = DispatchWorkItem { setOpen(true) }
+                    hoverTask = task
+                    DispatchQueue.main.asyncAfter(deadline: .now() + WerewolfTooltipTiming.hoverDelay, execute: task)
+                } else {
+                    setOpen(false)
+                }
+            }
+            .onChange(of: effectiveOpen) { _ in sync() }
+            .onChange(of: disabled) { value in
+                if value {
+                    hoverTask?.cancel()
+                    hoverTask = nil
+                    setOpen(false)
+                }
+            }
+            .onAppear { sync() }
+            .onDisappear {
+                hoverTask?.cancel()
+                hoverTask = nil
+                hide()
+            }
+    }
+
+    private func setOpen(_ open: Bool) {
+        if let isPresented {
+            isPresented.wrappedValue = open
+        } else {
+            hovered = open
+        }
+    }
+
+    private func sync() {
+        guard let center else { return }
+        if effectiveOpen {
+            let id = entryID ?? UUID()
+            entryID = id
+            center.showTooltip(id: id, anchor: anchor, side: side, align: align) {
+                AnyView(bubble())
+            }
+        } else {
+            hide()
+        }
+    }
+
+    private func hide() {
+        guard let center, let id = entryID else { return }
+        center.hideTooltip(id: id, after: WerewolfLayerMotion.exitDuration(.tooltip, theme: theme))
+        entryID = nil
+    }
+}
+
+public struct WerewolfTooltipLabel: View {
+    @Environment(\.werewolfTheme) private var theme
+    @Environment(\.werewolfFonts) private var fonts
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    private let text: String
+    private let fontFamily: String
+    private let fontSize: CGFloat
+
+    public init(_ text: String, fontFamily: String, fontSize: CGFloat) {
+        self.text = text
+        self.fontFamily = fontFamily
+        self.fontSize = fontSize
+    }
+
+    public var body: some View {
+        let role: WerewolfFontRole = fontFamily == theme.fontFamilyMono ? .mono : .sans
+        Text(text)
+            .font(fonts.font(role, size: fontSize, weight: WerewolfFonts.weight(forToken: theme.fontWeightRegular), theme: theme, dynamicTypeSize: dynamicTypeSize))
     }
 }

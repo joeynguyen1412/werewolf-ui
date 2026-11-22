@@ -133,5 +133,61 @@
       "description": "A full date behind a relative one, for the few users who want it.",
       "code": "<Tooltip content=\"6 October 2026, 14:32\" side=\"bottom\">\n  <Button variant=\"ghost\" size=\"sm\">\n    Edited 2 hours ago\n  </Button>\n</Tooltip>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "start",
+      "children": [
+        {
+          "kind": "slot",
+          "slot": "trigger"
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "tip": {
+      "content": "content",
+      "side": "side",
+      "align": "align",
+      "disabled": "disabled",
+      "open": "open",
+      "onOpenChange": "onOpenChange"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "defaultOpen",
+        "delayDuration",
+        "sideOffset"
+      ],
+      "components": [
+        "TooltipGroup"
+      ],
+      "keyboard": [
+        "Tab",
+        "Escape"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Default",
+        "swift": "WerewolfTooltip(\"Copy link\") {\n  WerewolfButton(iconOnly: true, accessibilityLabel: \"Copy link\", variant: .secondary, action: { copy() }) {\n    Image(systemName: \"link\")\n  }\n}",
+        "kotlin": "WerewolfTooltip(content = \"Copy link\") {\n  WerewolfButton(onClick = { copy() }, iconOnly = true, accessibilityLabel = \"Copy link\", variant = WerewolfButtonVariant.Secondary) {\n    WerewolfText(\"Copy\")\n  }\n}"
+      },
+      {
+        "title": "Extra detail",
+        "swift": "WerewolfTooltip(\"6 October 2026, 14:32\", side: .bottom) {\n  WerewolfButton(size: .sm, variant: .ghost, action: { showHistory() }) {\n    Text(\"Edited 2 hours ago\")\n  }\n}",
+        "kotlin": "WerewolfTooltip(content = \"6 October 2026, 14:32\", side = WerewolfOverlaySide.Bottom) {\n  WerewolfButton(onClick = { showHistory() }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost) {\n    WerewolfText(\"Edited 2 hours ago\")\n  }\n}"
+      }
+    ]
+  }
 }

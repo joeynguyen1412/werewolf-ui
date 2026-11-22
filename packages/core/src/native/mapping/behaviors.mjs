@@ -2,7 +2,7 @@ const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visibl
 
 export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'hide', 'mark', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
 
-const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];
@@ -67,6 +67,19 @@ export function revealOf(ir) {
   return { when: reveal.when, prop: reveal.prop ?? null };
 }
 
+export function tipOf(ir) {
+  const tip = ir.behavior?.tip;
+  if (!tip) return null;
+  return {
+    content: tip.content,
+    side: tip.side,
+    align: tip.align,
+    disabled: tip.disabled,
+    open: tip.open ?? null,
+    onOpenChange: tip.onOpenChange ?? null,
+  };
+}
+
 export function toggleOf(ir) {
   const toggle = ir.behavior?.toggle;
   if (!toggle) return null;
@@ -99,8 +112,11 @@ const SYSTEM_SHEET_EDGE = new Set(['border-color', 'border-top-radius', 'border-
 
 export function runtimeOwned(ir, binding, platform) {
   const present = ir.behavior?.present;
-  if (!present) return false;
-  if (binding.property.startsWith('transition-')) return true;
-  if (platform !== 'swift' || present.layer !== 'sheet') return false;
-  return binding.part === (ir.structure.root.part ?? 'root') && SYSTEM_SHEET_EDGE.has(binding.property);
+  if (present) {
+    if (binding.property.startsWith('transition-')) return true;
+    if (platform !== 'swift' || present.layer !== 'sheet') return false;
+    return binding.part === (ir.structure.root.part ?? 'root') && SYSTEM_SHEET_EDGE.has(binding.property);
+  }
+  if (ir.behavior?.tip && binding.property.startsWith('transition-')) return true;
+  return false;
 }

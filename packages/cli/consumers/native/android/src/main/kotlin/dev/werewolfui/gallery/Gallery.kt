@@ -112,6 +112,8 @@ import dev.werewolfui.WerewolfTabs
 import dev.werewolfui.WerewolfTabsSize
 import dev.werewolfui.WerewolfTabsTrigger
 import dev.werewolfui.WerewolfTabsVariant
+import dev.werewolfui.WerewolfTooltip
+import dev.werewolfui.runtime.WerewolfOverlaySide
 import dev.werewolfui.WerewolfTextarea
 import dev.werewolfui.WerewolfTextareaSize
 import dev.werewolfui.WerewolfToast
@@ -186,6 +188,7 @@ private fun GalleryPage(title: String) {
         DataTrendGallery()
         ButtonGroupGallery()
         CodeBlockGallery()
+        TooltipGallery()
         AlertDialogGallery()
         DialogGallery()
         BottomNavGallery()
@@ -1254,5 +1257,35 @@ private fun CodeBlockGallery() {
             size = WerewolfCodeBlockSize.Lg,
             showCopyButton = true,
         )
+    }
+}
+
+// werewolf:gallery=tooltip
+@Composable
+private fun TooltipGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Tooltip")
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+            WerewolfTooltip(content = "Copy link") {
+                WerewolfButton(
+                    onClick = { },
+                    variant = WerewolfButtonVariant.Secondary,
+                    iconOnly = true,
+                    accessibilityLabel = "Copy link",
+                ) {
+                    WerewolfText("Copy")
+                }
+            }
+            WerewolfTooltip(content = "6 October 2026, 14:32", side = WerewolfOverlaySide.Bottom) {
+                WerewolfButton(
+                    onClick = { },
+                    variant = WerewolfButtonVariant.Ghost,
+                    size = WerewolfButtonSize.Sm,
+                ) {
+                    WerewolfText("Edited 2 hours ago")
+                }
+            }
+        }
     }
 }

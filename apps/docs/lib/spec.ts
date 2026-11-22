@@ -41,7 +41,7 @@ export type SpecBehavior = {
   busy?: { when: string; blocksPress?: boolean; keepsFocus?: boolean }
   clear?: { when: string; part: string }
   reveal?: { when: string; prop: string }
-  tip?: { when: string; part: string; label: string }
+  tip?: { content: string; side: string; align: string; disabled: string; open?: string; onOpenChange?: string }
   progress?: { value: string; max: string }
   select?: { prop: string; default?: string; event: string; item: string; clearable?: boolean }
 }

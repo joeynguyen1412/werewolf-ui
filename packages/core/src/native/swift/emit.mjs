@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
@@ -104,6 +104,7 @@ export function emitSwift(ir, { version } = {}) {
   if (clusterOf(ir)) return emitCluster(ir, version);
   if (cellsOf(ir)) return emitCells(ir, version);
   if (ir.behavior?.code) return emitCode(ir, version);
+  if (tipOf(ir)) return emitTip(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -119,6 +120,127 @@ export function emitSwift(ir, { version } = {}) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
   return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function emitTip(ir, version) {
+  const tip = tipOf(ir);
+  const typeName = publicType(ir.name);
+  const sideDefault = `.${swiftEnumCase(String(ir.props?.[tip.side]?.default ?? 'top'))}`;
+  const alignDefault = `.${swiftEnumCase(String(ir.props?.[tip.align]?.default ?? 'center'))}`;
+  const disabledDefault = ir.props?.[tip.disabled]?.default === true ? 'true' : 'false';
+  const hasOpen = Boolean(tip.open);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public struct ${typeName}<TriggerContent: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var theme');
+    writer.line(`private let ${tip.content}: String`);
+    writer.line(`private let ${tip.side}: WerewolfOverlaySide`);
+    writer.line(`private let ${tip.align}: WerewolfOverlayAlign`);
+    writer.line(`private let ${tip.disabled}: Bool`);
+    if (hasOpen) writer.line('private let isPresented: Binding<Bool>?');
+    writer.line('private let trigger: TriggerContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`_ ${tip.content}: String,`);
+      writer.line(`${tip.side}: WerewolfOverlaySide = ${sideDefault},`);
+      writer.line(`${tip.align}: WerewolfOverlayAlign = ${alignDefault},`);
+      writer.line(`${tip.disabled}: Bool = ${disabledDefault},`);
+      if (hasOpen) writer.line('isPresented: Binding<Bool>? = nil,');
+      writer.line('@ViewBuilder trigger: () -> TriggerContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line(`self.${tip.content} = ${tip.content}`);
+      writer.line(`self.${tip.side} = ${tip.side}`);
+      writer.line(`self.${tip.align} = ${tip.align}`);
+      writer.line(`self.${tip.disabled} = ${tip.disabled}`);
+      if (hasOpen) writer.line('self.isPresented = isPresented');
+      writer.line('self.trigger = trigger()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('private var rootBackgroundColor: Color {', () => {
+      writer.line('let t = theme');
+      writer.line('// werewolf:property=root.background-color');
+      writer.line('return t.colorBackgroundInverse');
+    });
+    writer.blank();
+    writer.block('private var rootColor: Color {', () => {
+      writer.line('let t = theme');
+      writer.line('// werewolf:property=root.color');
+      writer.line('return t.colorTextInverse');
+    });
+    writer.blank();
+    writer.block('private var rootBorderWidth: CGFloat {', () => {
+      writer.line('let t = theme');
+      writer.line('// werewolf:property=root.border-width');
+      writer.line('return t.borderWidth');
+    });
+    writer.blank();
+    writer.block('private var rootBorderRadius: CGFloat {', () => {
+      writer.line('let t = theme');
+      writer.line('// werewolf:property=root.border-radius');
+      writer.line('return t.radiusElement');
+    });
+    writer.blank();
+    writer.block('private var rootBoxShadow: [WerewolfShadowLayer] {', () => {
+      writer.line('let t = theme');
+      writer.line('// werewolf:property=root.box-shadow');
+      writer.line('return t.shadowMed');
+    });
+    writer.blank();
+    writer.block('private var rootFontFamily: String {', () => {
+      writer.line('let t = theme');
+      writer.line('// werewolf:property=root.font-family');
+      writer.line('return t.fontFamilySans');
+    });
+    writer.blank();
+    writer.block('private var rootFontSize: CGFloat {', () => {
+      writer.line('let t = theme');
+      writer.line('// werewolf:property=root.font-size');
+      writer.line('return t.fontSizeSm');
+    });
+    writer.blank();
+    writer.block('private var rootPaddingInline: CGFloat {', () => {
+      writer.line('let t = theme');
+      writer.line('// werewolf:property=root.padding-inline');
+      writer.line('return t.spacingSm');
+    });
+    writer.blank();
+    writer.block('private var rootPaddingBlock: CGFloat {', () => {
+      writer.line('let t = theme');
+      writer.line('// werewolf:property=root.padding-block');
+      writer.line('return t.spacingXs');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('let t = theme');
+      writer.line('trigger');
+      writer.indent(() => {
+        const args = [
+          tip.content,
+          `${tip.side}: ${tip.side}`,
+          `${tip.align}: ${tip.align}`,
+          `${tip.disabled}: ${tip.disabled}`,
+        ];
+        if (hasOpen) args.push('isPresented: isPresented');
+        writer.block(`.werewolfTip(${args.join(', ')}) {`, () => {
+          writer.line(`WerewolfTooltipLabel(${tip.content}, fontFamily: rootFontFamily, fontSize: rootFontSize)`);
+          writer.indent(() => {
+            writer.line('.foregroundStyle(rootColor)');
+            writer.line('.padding(.horizontal, rootPaddingInline)');
+            writer.line('.padding(.vertical, rootPaddingBlock)');
+            writer.line('.background(RoundedRectangle(cornerRadius: rootBorderRadius, theme: t).fill(rootBackgroundColor))');
+            writer.line('.overlay { RoundedRectangle(cornerRadius: rootBorderRadius, theme: t).strokeBorder(Color.clear, lineWidth: rootBorderWidth) }');
+            writer.line('.applyingShadows(rootBoxShadow)');
+          });
+        }, '}');
+      });
+    });
+  });
+  emitHelpers(writer, writer.toString());
+  return { path: `${typeName}.swift`, content: writer.toString() };
 }
 
 function emitBar(source, version) {

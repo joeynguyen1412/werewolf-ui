@@ -70,6 +70,7 @@ private struct GalleryPage: View {
             ChecklistGallery()
             OtpInputGallery()
             CodeBlockGallery()
+            TooltipGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1223,6 +1224,29 @@ private struct CodeBlockGallery: View {
                 variant: WerewolfCodeBlockVariant.plain,
                 showCopyButton: true
             )
+        }
+    }
+}
+
+// werewolf:gallery=tooltip
+private struct TooltipGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Tooltip")
+            HStack(spacing: theme.spacingMd) {
+                WerewolfTooltip("Copy link") {
+                    WerewolfButton(iconOnly: true, accessibilityLabel: "Copy link", variant: .secondary, action: {}) {
+                        Image(systemName: "link")
+                    }
+                }
+                WerewolfTooltip("6 October 2026, 14:32", side: .bottom) {
+                    WerewolfButton(size: .sm, variant: .ghost, action: {}) {
+                        Text("Edited 2 hours ago")
+                    }
+                }
+            }
         }
     }
 }

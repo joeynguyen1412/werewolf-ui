@@ -1,6 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
@@ -84,6 +84,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (clusterOf(ir)) return emitCluster(ir, version);
   if (cellsOf(ir)) return emitCells(ir, version);
   if (ir.behavior?.code) return emitCode(ir, version);
+  if (tipOf(ir)) return emitTip(ir, version);
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
@@ -1455,6 +1456,107 @@ function findKotlinNode(node, predicate) {
     if (found) return found;
   }
   return null;
+}
+
+function emitTip(source, version) {
+  const tip = tipOf(source);
+  const typeName = publicType(source.name);
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const sideDefault = kotlinEnumCase(String(source.props?.[tip.side]?.default ?? 'top'));
+  const alignDefault = kotlinEnumCase(String(source.props?.[tip.align]?.default ?? 'center'));
+  const disabledDefault = source.props?.[tip.disabled]?.default === true ? 'true' : 'false';
+  const hasOpen = Boolean(tip.open);
+  const hasOnOpenChange = Boolean(tip.onOpenChange);
+
+  use('androidx.compose.foundation.background');
+  use('androidx.compose.foundation.border');
+  use('androidx.compose.foundation.layout.Box');
+  use('androidx.compose.foundation.layout.padding');
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.draw.clip');
+  use('androidx.compose.ui.graphics.Color');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  use('dev.werewolfui.runtime.WerewolfOverlayAlign');
+  use('dev.werewolfui.runtime.WerewolfOverlaySide');
+  use('dev.werewolfui.runtime.WerewolfTip');
+  use('dev.werewolfui.runtime.WerewolfTooltipLabel');
+  use('dev.werewolfui.runtime.werewolfCornerShape');
+  use('dev.werewolfui.runtime.werewolfShadow');
+
+  const lines = [
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}${tip.content}: String,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}${tip.side}: WerewolfOverlaySide = WerewolfOverlaySide.${sideDefault},`,
+    `${indent(1)}${tip.align}: WerewolfOverlayAlign = WerewolfOverlayAlign.${alignDefault},`,
+    `${indent(1)}${tip.disabled}: Boolean = ${disabledDefault},`,
+    ...(hasOpen ? [`${indent(1)}${tip.open}: Boolean? = null,`] : []),
+    ...(hasOnOpenChange ? [`${indent(1)}${tip.onOpenChange}: ((Boolean) -> Unit)? = null,`] : []),
+    `${indent(1)}trigger: @Composable () -> Unit,`,
+    ') {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    `${indent(1)}// werewolf:property=root.background-color`,
+    `${indent(1)}val rootBackgroundColor = t.colorBackgroundInverse`,
+    `${indent(1)}// werewolf:property=root.color`,
+    `${indent(1)}val rootColor = t.colorTextInverse`,
+    `${indent(1)}// werewolf:property=root.border-width`,
+    `${indent(1)}val rootBorderWidth = t.borderWidth`,
+    `${indent(1)}// werewolf:property=root.border-radius`,
+    `${indent(1)}val rootBorderRadius = t.radiusElement`,
+    `${indent(1)}// werewolf:property=root.box-shadow`,
+    `${indent(1)}val rootBoxShadow = t.shadowMed`,
+    `${indent(1)}// werewolf:property=root.font-family`,
+    `${indent(1)}val rootFontFamily = t.fontFamilySans`,
+    `${indent(1)}// werewolf:property=root.font-size`,
+    `${indent(1)}val rootFontSize = t.fontSizeSm`,
+    `${indent(1)}// werewolf:property=root.padding-inline`,
+    `${indent(1)}val rootPaddingInline = t.spacingSm`,
+    `${indent(1)}// werewolf:property=root.padding-block`,
+    `${indent(1)}val rootPaddingBlock = t.spacingXs`,
+    `${indent(1)}WerewolfTip(`,
+    `${indent(2)}content = ${tip.content},`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(2)}side = ${tip.side},`,
+    `${indent(2)}align = ${tip.align},`,
+    `${indent(2)}disabled = ${tip.disabled},`,
+    ...(hasOpen ? [`${indent(2)}open = ${tip.open},`] : []),
+    ...(hasOnOpenChange ? [`${indent(2)}onOpenChange = ${tip.onOpenChange},`] : []),
+    `${indent(2)}bubble = {`,
+    `${indent(3)}val shape = werewolfCornerShape(rootBorderRadius)`,
+    `${indent(3)}Box(`,
+    `${indent(4)}modifier = Modifier`,
+    `${indent(5)}.werewolfShadow(rootBoxShadow)`,
+    `${indent(5)}.clip(shape)`,
+    `${indent(5)}.background(rootBackgroundColor)`,
+    `${indent(5)}.border(rootBorderWidth, Color.Transparent, shape)`,
+    `${indent(5)}.padding(horizontal = rootPaddingInline, vertical = rootPaddingBlock),`,
+    `${indent(3)}) {`,
+    `${indent(4)}WerewolfTooltipLabel(`,
+    `${indent(5)}text = ${tip.content},`,
+    `${indent(5)}color = rootColor,`,
+    `${indent(5)}fontFamily = rootFontFamily,`,
+    `${indent(5)}fontSize = rootFontSize,`,
+    `${indent(4)})`,
+    `${indent(3)}}`,
+    `${indent(2)}},`,
+    `${indent(2)}trigger = trigger,`,
+    `${indent(1)})`,
+    '}',
+  ];
+
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [],
+  };
 }
 
 function emitCode(source, version) {
