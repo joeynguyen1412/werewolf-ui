@@ -2,8 +2,8 @@
 import SwiftUI
 import UIKit
 
-/// The scrub constants in one table. Chart scrubbing is the only place a haptic is allowed (Joey, 2026-11-19);
-/// any other component that wants one says so in its own addendum.
+/// The scrub constants in one table. A haptic is allowed only where a drag snaps onto discrete values: Chart scrubbing and the
+/// stepped Slider (Joey, 2026-11-19); any other component that wants one says so in its own addendum.
 public enum WerewolfScrub {
     /// Points a finger moves before a scrub begins.
     public static let slop: CGFloat = 8

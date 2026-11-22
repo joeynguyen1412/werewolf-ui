@@ -47,6 +47,8 @@ export async function runNativeGate({ log = console.log } = {}) {
     if (parity && process.platform === 'darwin') {
       await runChartVectorsIos();
       log('ios: chart vectors passed.');
+      await runRangeVectorsIos();
+      log('ios: range vectors passed.');
     }
   }
   if (!android.available) log(ANDROID_SKIP);
@@ -221,6 +223,21 @@ async function runChartVectorsIos() {
   const result = await run(output, [], { cwd: repoRoot });
   await rm(output, { force: true });
   if (result.code !== 0) throw new Error(`chart vectors failed.\n${result.stdout}\n${result.stderr}`);
+}
+
+// The range math has no UI dependency either, so its vectors build and run the same way.
+async function runRangeVectorsIos() {
+  const runtime = path.join(iosRoot, 'Sources/Generated/Runtime');
+  const output = path.join(os.tmpdir(), `werewolf-range-vectors-${process.pid}`);
+  const build = await run('xcrun', [
+    'swiftc', '-O', '-o', output,
+    path.join(runtime, 'WerewolfRangeMath.swift'),
+    path.join(iosRoot, 'Tests/RangeVectors/main.swift'),
+  ]);
+  if (build.code !== 0) throw new Error(`range vectors build failed.\n${build.stdout}\n${build.stderr}`);
+  const result = await run(output, [], { cwd: repoRoot });
+  await rm(output, { force: true });
+  if (result.code !== 0) throw new Error(`range vectors failed.\n${result.stdout}\n${result.stderr}`);
 }
 
 async function swiftSources(directory) {

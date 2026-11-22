@@ -5,6 +5,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -14,8 +15,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
 
 /**
- * The scrub constants in one table. Chart scrubbing is the only place a haptic is allowed (Joey, 2026-11-19);
- * any other component that wants one says so in its own addendum.
+ * The scrub constants in one table. A haptic is allowed only where a drag snaps onto discrete values: Chart scrubbing and the
+ * stepped Slider (Joey, 2026-11-19); any other component that wants one says so in its own addendum.
  */
 object WerewolfScrub {
     /** Documented slop in dp. Compose starts a horizontal drag at the platform touch slop, which is the same 8dp by default. */
@@ -28,6 +29,23 @@ object WerewolfScrub {
     const val CLEAR_ON_LIFT = false
 
     fun shouldTick(nowMs: Long, lastMs: Long): Boolean = nowMs - lastMs >= HAPTIC_THROTTLE_MS
+}
+
+/**
+ * One throttled selection tick for a drag that snaps onto a discrete value. Chart scrubbing and the stepped Slider call it;
+ * it is the only place the Android runtime touches the haptic API.
+ */
+@Composable
+fun rememberWerewolfSelectionTick(): () -> Unit {
+    val haptic = LocalHapticFeedback.current
+    val last = remember { longArrayOf(0L) }
+    return {
+        val now = System.nanoTime() / 1_000_000
+        if (WerewolfScrub.shouldTick(now, last[0])) {
+            last[0] = now
+            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
 }
 
 /**
