@@ -21,7 +21,8 @@
       "A nav landmark named by label. Items are links, not tabs: no role tab and no arrow-key roving.",
       "The active item has aria-current=\"page\" and uses the Filled icon (DESIGN 9.1).",
       "Labels are visible by default. With showLabels=false, the label stays available to assistive technology through visually hidden text.",
-      "A count Badge adds its number to the accessible name, through countLabel."
+      "A count Badge adds its number to the accessible name, through countLabel.",
+      "A dot (something is new, no number) adds a suffix to the accessible name through dotLabel. When an item has both, the count wins: the badge shows and countLabel names it."
     ]
   },
   "anatomy": {
@@ -30,6 +31,7 @@
     "icon": "The 20px outline icon, replaced with the required filled activeIcon when selected.",
     "label": "The destination text, visually hidden when showLabels is false. Long visible labels truncate.",
     "badge": "Optional solid danger count Badge on the icon, with text-on-danger.",
+    "dot": "Optional 6px solid danger dot on the icon (a dot-only Badge on the web), for something new without a number. Hidden while the item shows a count.",
     "list": "Centered floating capsule on material-thin, with a maximum panel width, rounded-full corners, inner padding and a shadow.",
     "indicator": "One rounded pill that slides between equal-width destinations over duration-medium. It resizes with the bar; reduced motion switches selection without movement."
   },
@@ -51,6 +53,18 @@
         {
           "name": "count",
           "type": "number"
+        }
+      ],
+      "returns": "string"
+    },
+    "dotLabel": {
+      "type": "function",
+      "description": "Names an item that shows a dot, replacing its accessible name: (label) => `{label}, new` by default. Vietnamese: `{label}, mới`. Optional.",
+      "tsType": "(label: string) => string",
+      "params": [
+        {
+          "name": "label",
+          "type": "string"
         }
       ],
       "returns": "string"
@@ -91,6 +105,11 @@
     "count": {
       "type": "number",
       "description": "On BottomNavItem: a count above zero adds a badge and names the count through countLabel. Zero and negative counts are hidden."
+    },
+    "dot": {
+      "type": "boolean",
+      "default": false,
+      "description": "On BottomNavItem: a dot on the icon that says something is new, without a number, named through dotLabel. A count above zero wins: the item shows the count and not the dot."
     },
     "asChild": {
       "type": "boolean",
@@ -147,7 +166,7 @@
   },
   "slots": {
     "children": {
-      "description": "3 to 5 BottomNavItem with href, icon, activeIcon and label, plus optional count and active.",
+      "description": "3 to 5 BottomNavItem with href, icon, activeIcon and label, plus optional count, dot and active.",
       "required": true
     }
   },
@@ -204,6 +223,12 @@
         "color": "color-text-on-danger",
         "border-radius": "radius-full",
         "padding-inline": "spacing-xs"
+      },
+      "dot": {
+        "background-color": "color-danger",
+        "border-radius": "radius-full",
+        "height": { "expr": "spacing-2xs * 3" },
+        "width": { "expr": "spacing-2xs * 3" }
       }
     },
     "states": {
@@ -274,6 +299,11 @@
       "title": "Icons only",
       "description": "Hide visible labels while preserving destination names for assistive technology.",
       "code": "<BottomNav label=\"Main\" value={destination} showLabels={false}>\n  <BottomNavItem href=\"#home\" onClick={selectDestination} icon={<IconHome size={20} />} activeIcon={<IconHomeFilled size={20} />} label=\"Home\" active />\n  <BottomNavItem href=\"#search\" onClick={selectDestination} icon={<IconSearch size={20} />} activeIcon={<IconSearchFilled size={20} />} label=\"Search\" />\n  <BottomNavItem href=\"#inbox\" onClick={selectDestination} icon={<IconMail size={20} />} activeIcon={<IconMailFilled size={20} />} label=\"Inbox\" count={3} />\n</BottomNav>"
+    },
+    {
+      "title": "New activity dot",
+      "description": "dot marks something new without a number, and dotLabel names it. A count on the same item wins over the dot.",
+      "code": "<BottomNav label=\"Main\" value={destination}>\n  <BottomNavItem href=\"#home\" onClick={selectDestination} icon={<IconHome size={20} />} activeIcon={<IconHomeFilled size={20} />} label=\"Home\" active />\n  <BottomNavItem href=\"#search\" onClick={selectDestination} icon={<IconSearch size={20} />} activeIcon={<IconSearchFilled size={20} />} label=\"Search\" dot />\n  <BottomNavItem href=\"#inbox\" onClick={selectDestination} icon={<IconMail size={20} />} activeIcon={<IconMailFilled size={20} />} label=\"Inbox\" count={3} dot />\n</BottomNav>"
     }
   ],
   "structure": {
@@ -326,6 +356,12 @@
               "kind": "text",
               "slot": "count",
               "when": "count"
+            },
+            {
+              "part": "dot",
+              "kind": "shape",
+              "shape": "circle",
+              "when": "dot"
             }
           ]
         },
@@ -388,6 +424,11 @@
         "title": "Icons only",
         "swift": "WerewolfBottomNav(label: \"Main\", selectedValue: destination, onSelect: { destination = $0 }, showLabels: false) {\n    WerewolfBottomNavItem(destination: \"home\", icon: AnyView(Image(systemName: \"house\")), activeIcon: AnyView(Image(systemName: \"house.fill\")), label: \"Home\")\n    WerewolfBottomNavItem(destination: \"search\", icon: AnyView(Image(systemName: \"magnifyingglass\")), activeIcon: AnyView(Image(systemName: \"magnifyingglass\")), label: \"Search\")\n    WerewolfBottomNavItem(destination: \"inbox\", icon: AnyView(Image(systemName: \"envelope\")), activeIcon: AnyView(Image(systemName: \"envelope.fill\")), label: \"Inbox\", count: 3)\n}",
         "kotlin": "WerewolfBottomNav(label = \"Main\", selectedValue = destination, onSelect = { destination = it }, showLabels = false) {\n    WerewolfBottomNavItem(destination = \"home\", icon = { Icon(homeIcon, contentDescription = null) }, activeIcon = { Icon(homeFilledIcon, contentDescription = null) }, label = \"Home\")\n    WerewolfBottomNavItem(destination = \"search\", icon = { Icon(searchIcon, contentDescription = null) }, activeIcon = { Icon(searchFilledIcon, contentDescription = null) }, label = \"Search\")\n    WerewolfBottomNavItem(destination = \"inbox\", icon = { Icon(mailIcon, contentDescription = null) }, activeIcon = { Icon(mailFilledIcon, contentDescription = null) }, label = \"Inbox\", count = 3)\n}"
+      },
+      {
+        "title": "New activity dot",
+        "swift": "WerewolfBottomNav(label: \"Main\", selectedValue: destination, onSelect: { destination = $0 }) {\n    WerewolfBottomNavItem(destination: \"home\", icon: AnyView(Image(systemName: \"house\")), activeIcon: AnyView(Image(systemName: \"house.fill\")), label: \"Home\")\n    WerewolfBottomNavItem(destination: \"search\", icon: AnyView(Image(systemName: \"magnifyingglass\")), activeIcon: AnyView(Image(systemName: \"magnifyingglass\")), label: \"Search\", dot: true)\n    WerewolfBottomNavItem(destination: \"inbox\", icon: AnyView(Image(systemName: \"envelope\")), activeIcon: AnyView(Image(systemName: \"envelope.fill\")), label: \"Inbox\", count: 3)\n}",
+        "kotlin": "WerewolfBottomNav(label = \"Main\", selectedValue = destination, onSelect = { destination = it }) {\n    WerewolfBottomNavItem(destination = \"home\", icon = { Icon(homeIcon, contentDescription = null) }, activeIcon = { Icon(homeFilledIcon, contentDescription = null) }, label = \"Home\")\n    WerewolfBottomNavItem(destination = \"search\", icon = { Icon(searchIcon, contentDescription = null) }, activeIcon = { Icon(searchFilledIcon, contentDescription = null) }, label = \"Search\", dot = true)\n    WerewolfBottomNavItem(destination = \"inbox\", icon = { Icon(mailIcon, contentDescription = null) }, activeIcon = { Icon(mailFilledIcon, contentDescription = null) }, label = \"Inbox\", count = 3)\n}"
       }
     ]
   }

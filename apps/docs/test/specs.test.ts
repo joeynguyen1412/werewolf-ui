@@ -420,7 +420,8 @@ const TEXTLESS_SOLIDS: Record<string, Set<string>> = {
   // The status dot of a Badge is the only solid in it and holds nothing; the label keeps its soft pair.
   badge: new Set(["dot"]),
   // The count badge sits on the icon among the bar's own icon and label colors; its text is color-text-on-danger (BottomNav test).
-  "bottom-nav": new Set(["badge"]),
+  // The new-activity dot holds nothing either; it is a decorative mark the item's name reads out.
+  "bottom-nav": new Set(["badge", "dot"]),
   // The dot marker of a Timeline event is a solid status color that holds nothing; the title keeps its primary text color.
   timeline: new Set(["dot"]),
 }

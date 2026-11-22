@@ -66,6 +66,52 @@ describe("BottomNav markup", () => {
     expect(container.querySelector("nav")?.hasAttribute("showLabels")).toBe(false)
   })
 
+  test("a dot marks new activity and is read through dotLabel", () => {
+    const container = document.createElement("div")
+    container.innerHTML = renderToStaticMarkup(
+      <BottomNav dotLabel={(label) => `${label}, mới`}>
+        <BottomNavItem href="/" icon={<span>H</span>} activeIcon={<span>HF</span>} label="Home" active />
+        <BottomNavItem href="/search" icon={<span>S</span>} activeIcon={<span>SF</span>} label="Search" dot />
+        <BottomNavItem href="/inbox" icon={<span>I</span>} activeIcon={<span>IF</span>} label="Inbox" />
+      </BottomNav>,
+    )
+    const search = container.querySelector('a[href="/search"]')!
+    expect(search.getAttribute("aria-label")).toBe("Search, mới")
+    const dot = search.querySelector('[data-slot="bottom-nav-dot"]')!
+    expect(dot.getAttribute("aria-hidden")).toBe("true")
+    expect(dot.classList.contains("bg-danger")).toBe(true)
+    expect(container.querySelector('a[href="/inbox"]')?.hasAttribute("aria-label")).toBe(false)
+  })
+
+  test("the default dotLabel reads the destination as new", () => {
+    const out = renderToStaticMarkup(
+      <BottomNav>
+        <BottomNavItem href="/" icon={<span>H</span>} activeIcon={<span>HF</span>} label="Home" active />
+        <BottomNavItem href="/search" icon={<span>S</span>} activeIcon={<span>SF</span>} label="Search" dot />
+        <BottomNavItem href="/inbox" icon={<span>I</span>} activeIcon={<span>IF</span>} label="Inbox" />
+      </BottomNav>,
+    )
+    expect(out).toContain('aria-label="Search, new"')
+  })
+
+  test("a count beats the dot, both in what is drawn and in the name", () => {
+    const container = document.createElement("div")
+    container.innerHTML = renderToStaticMarkup(
+      <BottomNav>
+        <BottomNavItem href="/" icon={<span>H</span>} activeIcon={<span>HF</span>} label="Home" active />
+        <BottomNavItem href="/inbox" icon={<span>I</span>} activeIcon={<span>IF</span>} label="Inbox" count={3} dot />
+        <BottomNavItem href="/search" icon={<span>S</span>} activeIcon={<span>SF</span>} label="Search" count={0} dot />
+      </BottomNav>,
+    )
+    const inbox = container.querySelector('a[href="/inbox"]')!
+    expect(inbox.getAttribute("aria-label")).toBe("Inbox, 3 new")
+    expect(inbox.querySelector('[data-slot="bottom-nav-dot"]')).toBeNull()
+    expect(inbox.textContent).toContain("3")
+    const search = container.querySelector('a[href="/search"]')!
+    expect(search.getAttribute("aria-label")).toBe("Search, new")
+    expect(search.querySelector('[data-slot="bottom-nav-dot"]')).not.toBeNull()
+  })
+
   test("the counter uses a solid status fill", () => {
     const container = document.createElement("div")
     container.innerHTML = renderToStaticMarkup(<Demo />)
@@ -144,7 +190,16 @@ describe("BottomNav asChild", () => {
 
 describe("BottomNav matches components/bottom-nav.spec.json", () => {
   test("every bound token is present on its part", () => {
+    const host = document.createElement("div")
+    host.innerHTML = renderToStaticMarkup(
+      <BottomNav>
+        <BottomNavItem href="/" icon={<span>H</span>} activeIcon={<span>HF</span>} label="Home" active />
+        <BottomNavItem href="/search" icon={<span>S</span>} activeIcon={<span>SF</span>} label="Search" dot />
+        <BottomNavItem href="/inbox" icon={<span>I</span>} activeIcon={<span>IF</span>} label="Inbox" />
+      </BottomNav>,
+    )
     const byPart: Record<string, Set<string>> = {
+      dot: new Set(host.querySelector('[data-slot="bottom-nav-dot"]')!.classList),
       root: new Set(bottomNavClassName.split(/\s+/)),
       list: new Set(bottomNavListClassName.split(/\s+/)),
       indicator: new Set(bottomNavIndicatorClassName.split(/\s+/)),

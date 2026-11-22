@@ -183,6 +183,28 @@ describe("Button matches components/button.spec.json", () => {
   })
 })
 
+describe("Button shape", () => {
+  test("circle makes an icon-only button a true circle, without the smoothed corner", () => {
+    const root = dom(<Button iconOnly aria-label="Back" shape="circle"><svg /></Button>)
+    expect(root.dataset.shape).toBe("circle")
+    expect(root.classList.contains("rounded-full")).toBe(true)
+    expect(root.classList.contains("rounded-element")).toBe(false)
+  })
+
+  test("a labelled circle is an error and keeps its corner", () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {})
+    try {
+      // @ts-expect-error a circle needs iconOnly
+      const root = dom(<Button shape="circle">Save</Button>)
+      expect(error).toHaveBeenCalledWith(expect.stringContaining('shape "circle" needs iconOnly'))
+      expect(root.dataset.shape).toBeUndefined()
+      expect(root.classList.contains("rounded-full")).toBe(false)
+    } finally {
+      error.mockRestore()
+    }
+  })
+})
+
 // Type check only (tsc): an icon-only button without a name does not compile.
 export function IconOnlyNeedsALabel() {
   return (

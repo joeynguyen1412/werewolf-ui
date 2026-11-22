@@ -368,7 +368,9 @@ const TEMPLATES: Record<string, Template> = {
       return [el("BottomNav", { label: "Main", value: { ref: "destination" }, showLabels: v.showLabels === false ? false : undefined },
           ...destinations.slice(0, Number(v.destinations) || 3).map(([id, label, glyph, activeGlyph]) => el("BottomNavItem", {
             href: `#${id}`, label, icon: icon(glyph, 20), activeIcon: icon(activeGlyph, 20),
-            count: id === "inbox" && v.badges === true ? toNumber(String(v.count)) : undefined, onClick: { ref: "selectDestination" },
+            count: id === "inbox" && v.badges === true ? toNumber(String(v.count)) : undefined,
+            // The dot prop control lands on Search, so the preview shows a dot next to the Inbox count.
+            dot: id === "search" && v.dot === true ? true : undefined, onClick: { ref: "selectDestination" },
           })))]
     },
   },
@@ -580,7 +582,12 @@ const TEMPLATES: Record<string, Template> = {
   },
   badge: {
     content: [text("label", "Beta"), toggle("icon", false)],
-    build: (spec, v) => [el("Badge", propAttrs(spec, v), v.icon && icon("IconCheck", 12), String(v.label))],
+    // An empty label with dot shows the dot-only badge, named with aria-label.
+    build: (spec, v) => {
+      const label = String(v.label)
+      const dotOnly = v.dot === true && label.trim() === ""
+      return [el("Badge", { ...propAttrs(spec, v), "aria-label": dotOnly ? "New" : undefined }, !dotOnly && v.icon && icon("IconCheck", 12), !dotOnly && label)]
+    },
   },
   breadcrumb: {
     // A three-step path. asChild (a router link) looks the same as the plain link, so the preview has no control for it.
@@ -663,12 +670,13 @@ const TEMPLATES: Record<string, Template> = {
   button: {
     content: [text("label", "Save"), choice("icon", ["none", "leading", "trailing"], "none")],
     build: (spec, v) => {
-      // An icon-only button always shows an icon, and its label moves to aria-label.
-      const iconOnly = v.iconOnly === true
+      // An icon-only button always shows an icon, and its label moves to aria-label. A circle exists only for an
+      // icon-only button, so the circle cell in Variants (and the control) shows one rather than a labelled pill.
+      const iconOnly = v.iconOnly === true || v.shape === "circle"
       // DESIGN.md 9.1: icons are 16px in sm and md controls, 20px in lg.
       const glyph = icon(v.icon === "trailing" && !iconOnly ? "IconArrowRight" : "IconPlus", v.size === "lg" ? 20 : 16)
       const inner = iconOnly ? [glyph] : [v.icon === "leading" && glyph, String(v.label), v.icon === "trailing" && glyph]
-      const attrs = { ...propAttrs(spec, v, ["asChild", "type"]), "aria-label": iconOnly ? String(v.label) || "Save" : undefined }
+      const attrs = { ...propAttrs(spec, v, ["asChild", "type"]), iconOnly: iconOnly || undefined, "aria-label": iconOnly ? String(v.label) || "Save" : undefined }
       return [el("Button", attrs, ...inner)]
     },
   },
