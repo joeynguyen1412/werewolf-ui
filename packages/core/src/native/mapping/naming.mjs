@@ -41,6 +41,7 @@ export function tokenName(reference, { platform = 'swift', type } = {}) {
 export const nativeObjectTypes = {
   leadingActions: { swift: '[WerewolfListAction]', kotlin: 'List<WerewolfListAction>' },
   trailingActions: { swift: '[WerewolfListAction]', kotlin: 'List<WerewolfListAction>' },
+  sections: { swift: '[WerewolfMenuSection]', kotlin: 'List<WerewolfMenuSection>' },
 };
 
 export function nativeObjectType(name, platform) {

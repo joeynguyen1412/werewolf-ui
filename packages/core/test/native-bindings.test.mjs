@@ -177,7 +177,7 @@ for (const platform of PLATFORMS) {
     test(`${platform.id} ${label}: no reference names a token that no binding binds`, () => {
       const bound = boundReferences(ir, platform.id);
       const referenced = tokenReferences(source, platform.id);
-      assert.ok(referenced.size > 0);
+      if (bound.size > 0) assert.ok(referenced.size > 0);
       const extra = [...referenced].filter((reference) => !bound.has(reference));
       assert.deepEqual(extra, []);
       const unused = [...bound].filter((reference) => !referenced.has(reference));

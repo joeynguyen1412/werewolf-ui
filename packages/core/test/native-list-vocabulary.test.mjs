@@ -76,8 +76,8 @@ test('every native icon set has chevronEnd, drawn toward the end of the reading 
   assert.match(kotlin, /autoMirror = true/, 'the drawn path flips with the layout direction');
 });
 
-test('the type table maps the two swipe action props, and only them', () => {
-  assert.deepEqual(Object.keys(nativeObjectTypes).sort(), ['leadingActions', 'trailingActions']);
+test('the type table maps the swipe action and menu section props, and only them', () => {
+  assert.deepEqual(Object.keys(nativeObjectTypes).sort(), ['leadingActions', 'sections', 'trailingActions']);
   for (const name of ['leadingActions', 'trailingActions']) {
     assert.equal(nativeObjectType(name, 'swift'), '[WerewolfListAction]');
     assert.equal(nativeObjectType(name, 'kotlin'), 'List<WerewolfListAction>');

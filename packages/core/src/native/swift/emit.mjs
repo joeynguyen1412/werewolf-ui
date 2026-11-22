@@ -90,6 +90,7 @@ function unsupported(message) {
 export function emitSwift(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitSwift needs a version string.');
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
+  if (ir.behavior?.present?.layer === 'menu') return emitMenu(ir, version);
   if (pickerOf(ir)) return emitPicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
@@ -2199,6 +2200,51 @@ function detentValues(model) {
 
 function hasHandleLabel(model) {
   return model.present?.layer === 'sheet' && model.ir.props?.handleLabel?.type === 'string';
+}
+
+function emitMenu(ir, version) {
+  const typeName = publicType(ir.name);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public struct ${typeName}<TriggerContent: View>: View {`, () => {
+    writer.line('private let sections: [WerewolfMenuSection]');
+    writer.line('private let isPresented: Binding<Bool>?');
+    writer.line('private let side: WerewolfOverlaySide');
+    writer.line('private let align: WerewolfOverlayAlign');
+    writer.line('private let trigger: TriggerContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('sections: [WerewolfMenuSection],');
+      writer.line('isPresented: Binding<Bool>? = nil,');
+      writer.line('side: WerewolfOverlaySide = .bottom,');
+      writer.line('align: WerewolfOverlayAlign = .start,');
+      writer.line('@ViewBuilder trigger: () -> TriggerContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.sections = sections');
+      writer.line('self.isPresented = isPresented');
+      writer.line('self.side = side');
+      writer.line('self.align = align');
+      writer.line('self.trigger = trigger()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('WerewolfMenuTrigger(', () => {
+        writer.line('sections: sections,');
+        writer.line('isPresented: isPresented,');
+        writer.line('side: side,');
+        writer.line('align: align');
+      }, ') {');
+      writer.indent(() => {
+        writer.line('trigger');
+      });
+      writer.line('}');
+    });
+  });
+  return { path: `${typeName}.swift`, content: writer.toString() };
 }
 
 function emitPresentView(writer, model) {

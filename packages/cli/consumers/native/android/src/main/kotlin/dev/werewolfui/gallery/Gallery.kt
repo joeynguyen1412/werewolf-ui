@@ -79,6 +79,9 @@ import dev.werewolfui.WerewolfLinkVariant
 import dev.werewolfui.WerewolfDataTrend
 import dev.werewolfui.WerewolfDataTrendSize
 import dev.werewolfui.WerewolfDataTrendTrend
+import dev.werewolfui.WerewolfDropdownMenu
+import dev.werewolfui.runtime.WerewolfMenuItem
+import dev.werewolfui.runtime.WerewolfMenuSection
 import dev.werewolfui.WerewolfMetadata
 import dev.werewolfui.WerewolfMetadataOrientation
 import dev.werewolfui.WerewolfPopover
@@ -191,6 +194,7 @@ private fun GalleryPage(title: String) {
         ButtonGroupGallery()
         CodeBlockGallery()
         TooltipGallery()
+        DropdownMenuGallery()
         AlertDialogGallery()
         DialogGallery()
         PopoverGallery()
@@ -1330,6 +1334,35 @@ private fun PopoverGallery() {
                     WerewolfText("Filter projects")
                     WerewolfButton(onClick = { filtering = false }, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Apply") }
                 }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=dropdown-menu
+@Composable
+private fun DropdownMenuGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("DropdownMenu")
+        WerewolfDropdownMenu(
+            sections = listOf(
+                WerewolfMenuSection(
+                    title = "Project",
+                    items = listOf(
+                        WerewolfMenuItem(id = "rename", label = "Rename") {},
+                        WerewolfMenuItem(id = "move", label = "Move", disabled = true) {},
+                    ),
+                ),
+                WerewolfMenuSection(
+                    items = listOf(
+                        WerewolfMenuItem(id = "delete", label = "Delete project", destructive = true) {},
+                    ),
+                ),
+            ),
+        ) {
+            WerewolfButton(variant = WerewolfButtonVariant.Secondary, onClick = {}) {
+                BasicText("Options")
             }
         }
     }

@@ -16,7 +16,8 @@
     "inset": "Đặt trên DropdownMenuItem, DropdownMenuSubTrigger hoặc DropdownMenuLabel. Căn label với các mục có icon hoặc dấu check.",
     "leadingIcon": "Đặt trên DropdownMenuItem hoặc DropdownMenuSubTrigger. Một icon trang trí 16px trước label: <IconPencil size={16} />.",
     "shortcut": "Đặt trên DropdownMenuItem. Shortcut bàn phím ở cuối: ⌘D. Ứng dụng tự xử lý phím.",
-    "asChild": "Đặt trên DropdownMenuItem. Render phần tử con (một link) thành mục, cho hành động sang trang khác. leadingIcon và shortcut không áp dụng; đặt icon bên trong link."
+    "asChild": "Đặt trên DropdownMenuItem. Render phần tử con (một link) thành mục, cho hành động sang trang khác. leadingIcon và shortcut không áp dụng; đặt icon bên trong link.",
+    "sections": "Các nhóm mục menu (WerewolfMenuSection với tiêu đề tùy chọn và các mục WerewolfMenuItem). Chỉ có trên native; bản web dựng từ DropdownMenuItem, DropdownMenuLabel và DropdownMenuSeparator."
   },
   "slots": {
     "trigger": "DropdownMenuTrigger với asChild bọc một Button.",

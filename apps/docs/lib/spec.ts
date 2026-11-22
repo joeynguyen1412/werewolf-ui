@@ -42,6 +42,7 @@ export type SpecBehavior = {
   clear?: { when: string; part: string }
   reveal?: { when: string; prop: string }
   tip?: { content: string; side: string; align: string; disabled: string; open?: string; onOpenChange?: string }
+  present?: { layer: "sheet" | "dialog" | "popover" | "menu"; prop?: string; event?: string; default?: string; dismissOnScrim?: boolean; swipe?: string }
   progress?: { value: string; max: string }
   select?: { prop: string; default?: string; event: string; item: string; clearable?: boolean }
 }
