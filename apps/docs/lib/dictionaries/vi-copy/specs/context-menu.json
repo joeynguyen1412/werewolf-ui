@@ -3,7 +3,7 @@
   "card": "Mở menu tại pointer khi nhấn chuột phải, khi nhấn phím context trên bàn phím, hoặc khi nhấn giữ trên cảm ứng, với cùng các mục và submenu như DropdownMenu.",
   "description": "Menu mở tại pointer khi nhấn chuột phải, khi dùng các phím context menu của bàn phím, hoặc khi nhấn giữ trên cảm ứng trên một vùng, với cùng các mục, nhóm, mục checkbox và radio, submenu, shortcut và kiểu destructive như DropdownMenu. Mọi hành động trong đó cũng phải tới được bằng cách khác.",
   "props": {
-    "onOpenChange": "Được gọi khi nó mở hoặc đóng.",
+    "onOpenChange": "Được gọi khi nó mở hoặc đóng. Trên iOS, .contextMenu của hệ thống không báo trạng thái mở, nên callback này không làm gì.",
     "modal": "Chặn tương tác bên ngoài khi đang mở.",
     "disabled": "Trên ContextMenuTrigger: bỏ qua menu tùy chỉnh và giữ menu của trình duyệt. Trên các phần mục: ngăn việc chọn.",
     "asChild": "Trên ContextMenuTrigger hoặc ContextMenuItem: dùng phần tử con duy nhất làm phần tử được render. Link tương tác và field chữ giữ context menu native của chúng.",
@@ -19,10 +19,13 @@
     "checked": "Trên ContextMenuCheckboxItem: trạng thái check được kiểm soát.",
     "onCheckedChange": "Trên ContextMenuCheckboxItem: nhận trạng thái check kế tiếp.",
     "value": "Trên ContextMenuRadioGroup: value đang được chọn. Trên ContextMenuRadioItem: định danh option bắt buộc.",
-    "onValueChange": "Trên ContextMenuRadioGroup: nhận value của mục radio được chọn."
+    "onValueChange": "Trên ContextMenuRadioGroup: nhận value của mục radio được chọn.",
+    "sections": "Chỉ trên native: các nhóm mục menu có cấu trúc, với tiêu đề nhóm tùy chọn và đường ngăn cách giữa các nhóm. Trên iOS, leadingIcon chỉ hiển thị Image hoặc Label bên trong .contextMenu hệ thống.",
+    "haptics": "Chỉ trên Android: phát một nhịp rung long-press có tiết lưu khi menu mở."
   },
   "slots": {
-    "children": "ContextMenuTrigger và ContextMenuContent với các phần mục."
+    "children": "ContextMenuTrigger và ContextMenuContent với các phần mục.",
+    "content": "Chỉ trên native: nội dung trigger được bao bởi menu nhấn giữ."
   },
   "anatomy": {
     "root": "ContextMenu: giữ trạng thái mở.",
@@ -85,7 +88,8 @@
       "Cảm ứng: nhấn giữ (khoảng 500ms, không di chuyển quá vài px) thì mở menu tại điểm chạm. Component tự làm việc này vì iOS Safari không phát contextmenu khi nhấn giữ. Nếu một sự kiện contextmenu native theo sau lần nhấn giữ, sự kiện đó bị bỏ qua để menu không mở hai lần.",
       "Chuột và bàn phím vẫn dùng được trên thiết bị có gắn chúng: nhấn chuột phải, Shift+F10 và phím Menu.",
       "Vùng trigger đặt -webkit-touch-callout: none và user-select: none để callout của trình duyệt và việc chọn chữ không tranh với nhấn giữ.",
-      "ContextMenuSub, ContextMenuSubTrigger và ContextMenuSubContent lồng một submenu phía sau một mục, với cùng chevron và tam giác an toàn như DropdownMenu: trên đường tới submenu đang mở, các mục pointer đi qua không được highlight cho tới khi nó dừng 150ms."
+      "ContextMenuSub, ContextMenuSubTrigger và ContextMenuSubContent lồng một submenu phía sau một mục, với cùng chevron và tam giác an toàn như DropdownMenu: trên đường tới submenu đang mở, các mục pointer đi qua không được highlight cho tới khi nó dừng 150ms.",
+      "Chỉ trên native: mọi mục không bị vô hiệu hóa trong sections đều được đăng ký làm hành động truy cập tùy chỉnh có tên ngay trên trigger, để người dùng VoiceOver và TalkBack không bao giờ phải tự tìm thao tác nhấn giữ."
     ]
   },
   "examples": [

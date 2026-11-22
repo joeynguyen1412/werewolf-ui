@@ -7,7 +7,7 @@ import { clusterOf } from '../mapping/cluster.mjs';
 import { cellsOf } from '../mapping/cells.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
-import { kotlinEnumCase, kotlinProp, publicType, tokenReference } from '../mapping/naming.mjs';
+import { kotlinEnumCase, kotlinProp, nativeObjectType, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
 import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
@@ -70,7 +70,7 @@ const ANY_TOKEN = new Proxy({}, {
 
 export function emitKotlin(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
-  if (ir.behavior?.present?.layer === 'menu') return emitMenu(ir, version);
+  if (ir.behavior?.present?.layer === 'menu') return ir.behavior.present.prop ? emitMenu(ir, version) : emitContextMenu(ir, version);
   if (pickerOf(ir)) return emitPicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
@@ -106,6 +106,46 @@ export function emitKotlin(ir, { version } = {}) {
       body: lines,
     }),
     warnings: [...warnings].sort(),
+  };
+}
+
+function emitContextMenu(ir, version) {
+  const typeName = publicType(ir.name);
+  const imports = [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.WerewolfContextMenuHost',
+    'dev.werewolfui.runtime.WerewolfMenuSection',
+  ];
+  const body = [
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}sections: ${nativeObjectType('sections', 'kotlin')},`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}onOpenChange: ((Boolean) -> Unit)? = null,`,
+    `${indent(1)}disabled: Boolean = false,`,
+    `${indent(1)}haptics: Boolean = true,`,
+    `${indent(1)}content: @Composable () -> Unit,`,
+    ') {',
+    `${indent(1)}WerewolfContextMenuHost(`,
+    `${indent(2)}sections = sections,`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(2)}onOpenChange = onOpenChange,`,
+    `${indent(2)}disabled = disabled,`,
+    `${indent(2)}haptics = haptics,`,
+    `${indent(2)}content = content,`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body,
+    }),
+    warnings: [],
   };
 }
 

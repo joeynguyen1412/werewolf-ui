@@ -40,7 +40,8 @@
       "Touch: a long press (about 500ms without moving more than a few px) opens the menu at the touch point. The component implements it itself because iOS Safari does not fire contextmenu on long press. If a native contextmenu event follows the long press, it is ignored so the menu does not open twice.",
       "Mouse and keyboard stay for devices with them attached: right click, Shift+F10 and the Menu key.",
       "The trigger area sets -webkit-touch-callout: none and user-select: none so the browser callout and text selection do not fight the long press.",
-      "ContextMenuSub, ContextMenuSubTrigger and ContextMenuSubContent nest a submenu behind an item, with the same chevron and safe triangle as DropdownMenu: on the way to an open submenu, the items the pointer crosses don't highlight until it rests for 150ms."
+      "ContextMenuSub, ContextMenuSubTrigger and ContextMenuSubContent nest a submenu behind an item, with the same chevron and safe triangle as DropdownMenu: on the way to an open submenu, the items the pointer crosses don't highlight until it rests for 150ms.",
+      "Native only: every non-disabled item in sections is registered as a named accessibility custom action on the trigger, so VoiceOver and TalkBack users never rely on discovering a long press."
     ]
   },
   "anatomy": {
@@ -62,7 +63,7 @@
   "props": {
     "onOpenChange": {
       "type": "function",
-      "description": "Called when it opens or closes.",
+      "description": "Called when it opens or closes. On iOS, system .contextMenu does not report open state, so this callback is a no-op.",
       "tsType": "(open: boolean) => void"
     },
     "modal": {
@@ -142,13 +143,160 @@
       "type": "function",
       "description": "On ContextMenuRadioGroup: receives the selected radio item value.",
       "tsType": "(value: string) => void"
+    },
+    "sections": {
+      "type": "object",
+      "tsType": "WerewolfMenuSection[]",
+      "description": "Native only: structured sections of menu items, with optional section titles and separators between sections. On iOS, leadingIcon only displays Image or Label inside system .contextMenu.",
+      "platforms": [
+        "ios",
+        "android"
+      ]
+    },
+    "haptics": {
+      "type": "boolean",
+      "default": true,
+      "description": "Android only: play a throttled long-press haptic tick when the menu opens.",
+      "platforms": [
+        "android"
+      ]
     }
   },
   "slots": {
     "children": {
       "description": "ContextMenuTrigger and ContextMenuContent with item parts.",
       "required": true
+    },
+    "content": {
+      "description": "Native only: trigger content wrapped by the long-press menu."
     }
+  },
+  "structure": {
+    "root": {
+      "part": "trigger",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "kind": "slot",
+          "slot": "content"
+        }
+      ]
+    },
+    "item": {
+      "part": "content",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "groupLabel",
+          "kind": "text",
+          "slot": "groupLabel"
+        },
+        {
+          "part": "separator",
+          "kind": "divider"
+        },
+        {
+          "part": "root",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "part": "icon",
+              "kind": "slot",
+              "slot": "leadingIcon"
+            },
+            {
+              "part": "destructiveIcon",
+              "kind": "slot",
+              "slot": "destructiveIcon"
+            },
+            {
+              "part": "destructive",
+              "kind": "text",
+              "slot": "destructiveLabel"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "present": {
+      "layer": "menu",
+      "event": "onOpenChange"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "modal",
+        "asChild",
+        "longPressDelay",
+        "loop",
+        "avoidCollisions",
+        "collisionPadding",
+        "onSelect",
+        "inset",
+        "shortcut",
+        "checked",
+        "onCheckedChange",
+        "value",
+        "onValueChange"
+      ],
+      "components": [
+        "ContextMenuCheckboxItem",
+        "ContextMenuRadioGroup",
+        "ContextMenuRadioItem",
+        "ContextMenuShortcut",
+        "ContextMenuSub",
+        "ContextMenuSubContent",
+        "ContextMenuSubTrigger"
+      ],
+      "parts": [
+        "indicator",
+        "shortcut",
+        "subTrigger",
+        "subIcon",
+        "subContent"
+      ],
+      "bindings": [
+        "z-index",
+        "ring-offset-color"
+      ],
+      "keyboard": [
+        "Shift+F10 / ContextMenu key",
+        "ArrowDown / ArrowUp",
+        "Enter / Space",
+        "ArrowRight / ArrowLeft",
+        "Escape",
+        "Type a letter"
+      ],
+      "states": [
+        "open",
+        "focus-visible"
+      ]
+    },
+    "examples": [
+      {
+        "title": "File row",
+        "swift": "WerewolfContextMenu(sections: [\n    WerewolfMenuSection(items: [\n        WerewolfMenuItem(id: \"rename\", label: \"Rename\", leadingIcon: { Image(systemName: \"pencil\") }, action: { renameFile() }),\n        WerewolfMenuItem(id: \"duplicate\", label: \"Duplicate\", disabled: true, action: { duplicateFile() })\n    ]),\n    WerewolfMenuSection(items: [\n        WerewolfMenuItem(id: \"delete\", label: \"Delete\", destructive: true, leadingIcon: { Image(systemName: \"trash\") }, action: { deleteFile() })\n    ])\n]) {\n    Text(\"report.pdf\")\n}",
+        "kotlin": "WerewolfContextMenu(sections = listOf(\n    WerewolfMenuSection(items = listOf(\n        WerewolfMenuItem(id = \"rename\", label = \"Rename\", onSelect = { renameFile() }),\n        WerewolfMenuItem(id = \"duplicate\", label = \"Duplicate\", disabled = true, onSelect = { duplicateFile() })\n    )),\n    WerewolfMenuSection(items = listOf(\n        WerewolfMenuItem(id = \"delete\", label = \"Delete\", destructive = true, onSelect = { deleteFile() })\n    ))\n)) {\n    WerewolfText(\"report.pdf\")\n}"
+      },
+      {
+        "title": "Disabled area",
+        "swift": "WerewolfContextMenu(sections: sections, disabled: true) {\n    Text(\"report.pdf\")\n}",
+        "kotlin": "WerewolfContextMenu(sections = sections, disabled: true) {\n    WerewolfText(\"report.pdf\")\n}"
+      }
+    ]
   },
   "states": [
     "default",
