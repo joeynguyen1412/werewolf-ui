@@ -1403,6 +1403,8 @@ private fun ContextMenuGallery() {
                 WerewolfText("locked.pdf")
             }
         }
+    }
+}
 
 // werewolf:gallery=slider
 @Composable

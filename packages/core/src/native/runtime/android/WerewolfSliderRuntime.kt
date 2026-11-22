@@ -159,11 +159,12 @@ internal fun WerewolfSliderControl(
             }
             .focusable(enabled),
     ) {
+        val widthDp = maxWidth
         val widthPx = constraints.maxWidth.toFloat()
         val thumbPx = with(density) { style.thumbWidth.toPx() }
         val targetPx = with(density) { max(style.thumbWidth.value, t.sizeTargetMin.value).dp.toPx() }
         val travelPx = max(widthPx - thumbPx, 0f)
-        val travelDp = max(maxWidth.value - style.thumbWidth.value, 0f).dp
+        val travelDp = max(widthDp.value - style.thumbWidth.value, 0f).dp
         val centerDp = style.thumbWidth / 2 + travelDp * shownFraction
 
         fun centerPx(): Float = thumbPx / 2 + WerewolfRange.fraction(currentValue, lower, upper) * travelPx
@@ -173,7 +174,7 @@ internal fun WerewolfSliderControl(
         if (enabled) {
             Box(
                 Modifier
-                    .size(maxWidth, totalHeight)
+                    .size(widthDp, totalHeight)
                     .pointerInput(widthPx, lower, upper, step, snaps) {
                         detectTapGestures { offset ->
                             val fraction = if (travelPx > 0f) (leading(offset.x) - thumbPx / 2) / travelPx else 0f
@@ -223,12 +224,12 @@ internal fun WerewolfSliderControl(
             Modifier
                 .align(Alignment.TopStart)
                 .height(rowHeight)
-                .width(maxWidth),
+                .width(widthDp),
         ) {
             Box(
                 Modifier
                     .align(Alignment.CenterStart)
-                    .width(maxWidth)
+                    .width(widthDp)
                     .height(style.trackHeight)
                     .background(style.trackColor, CircleShape),
             )

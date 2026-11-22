@@ -1372,6 +1372,9 @@ private struct ContextMenuGallery: View {
                         .foregroundStyle(theme.colorTextSecondary)
                 }
             }
+        }
+    }
+}
 
 // werewolf:gallery=slider
 private struct SliderGallery: View {
