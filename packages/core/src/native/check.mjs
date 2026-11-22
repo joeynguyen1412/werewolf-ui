@@ -5,6 +5,7 @@ import { clusterOf } from './mapping/cluster.mjs';
 import { cellsOf } from './mapping/cells.mjs';
 import { states as stateTable } from './mapping/states.mjs';
 import { whenParts } from './mapping/when.mjs';
+import { plotDraws, plotForms, plotOf, plotPropTypes } from './mapping/plot.mjs';
 
 const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts', 'keyboard', 'states', 'effects']);
 const NON_NODE_PARTS = new Set(['hitArea']);
@@ -29,6 +30,8 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkCluster(context);
   checkCells(context);
   checkCode(context);
+  checkHide(context);
+  checkPlot(context);
   checkMark(context);
   checkPresent(context);
   checkTip(context);
@@ -191,6 +194,68 @@ function checkCode({ spec }) {
   }
   if (code.lineNumber !== undefined && !parts.has(code.lineNumber)) {
     fail(spec, 'code', `behavior.code.lineNumber names ${code.lineNumber}, which is not a part of structure.`, 'behavior.code.lineNumber');
+  }
+}
+
+function arrayProp(prop) {
+  return prop?.type === 'object' && /(\[\]|^Array<|^Set<)/.test(prop.tsType ?? '');
+}
+
+function checkHide({ spec }) {
+  const hide = spec.behavior?.hide;
+  if (!hide) return;
+  if (!spec.structure?.item) fail(spec, 'hide', 'a hide behavior needs structure.item, the tree of one legend item.', 'structure.item');
+  for (const key of ['prop', ...(hide.default !== undefined ? ['default'] : []), 'item']) {
+    if (!arrayProp(spec.props?.[hide[key]])) {
+      fail(spec, 'hide', `behavior.hide.${key} names ${hide[key]}, which is not an array prop.`, `behavior.hide.${key}`);
+    }
+  }
+  if (spec.props?.[hide.event]?.type !== 'function') {
+    fail(spec, 'hide', `behavior.hide.event names ${hide.event}, which is not a function prop.`, 'behavior.hide.event');
+  }
+}
+
+function checkPlot({ spec, deferred }) {
+  const plots = plotOf(spec);
+  if (plots.length === 0) return;
+  for (const node of plots) {
+    const where = node.part ? `structure part ${node.part}` : 'structure';
+    if (!plotDraws.includes(node.draws)) {
+      fail(spec, 'plot', `${where} draws ${node.draws}, which is not one of ${plotDraws.join(', ')}.`, 'structure');
+    }
+    const wanted = node.draws === 'plot' ? 'root' : 'item';
+    if (node.tree !== wanted) {
+      fail(spec, 'plot', `${where} draws ${node.draws}, which belongs in structure.${wanted}.`, 'structure');
+    }
+    for (const [prop, type] of Object.entries(plotPropTypes(node.draws))) {
+      const name = node[prop];
+      if (name === undefined) {
+        if (prop === 'formatValue') continue;
+        fail(spec, 'plot', `${where} draws ${node.draws} and needs ${prop}.`, 'structure');
+      }
+      if (spec.props?.[name]?.type !== type) {
+        fail(spec, 'plot', `${where} ${prop} names ${name}, which is not a ${type} prop.`, 'structure');
+      }
+    }
+  }
+  const draws = plots.filter(node => node.draws === 'plot');
+  if (draws.length !== 1) fail(spec, 'plot', `structure draws plot ${draws.length} times; a chart has exactly one plot.`, 'structure');
+  const form = spec.props[draws[0].type];
+  const left = Array.isArray(deferred[draws[0].type]) ? deferred[draws[0].type] : [];
+  for (const value of form.values ?? []) {
+    if (!plotForms.includes(value) && !left.includes(value)) {
+      fail(spec, 'plot-forms', `form ${value} is neither drawn by the runtime nor listed in native.deferred.${draws[0].type}.`, `native.deferred.${draws[0].type}`);
+    }
+  }
+  for (const value of left) {
+    if (plotForms.includes(value)) {
+      fail(spec, 'plot-forms', `form ${value} is drawn by the runtime, so it cannot be deferred.`, `native.deferred.${draws[0].type}`);
+    }
+  }
+  for (const value of plotForms) {
+    if (!(form.values ?? []).includes(value)) {
+      fail(spec, 'plot-forms', `the runtime draws ${value}, which is not in props.${draws[0].type}.values.`, `props.${draws[0].type}`);
+    }
   }
 }
 

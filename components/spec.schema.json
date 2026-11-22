@@ -157,6 +157,18 @@
             "on": { "enum": ["press"] }
           }
         },
+        "hide": {
+          "description": "A set of hidden item ids, with the toggle shape: `prop` is the controlled list of ids, `default` the uncontrolled initial list, `event` reports the new list, and `item` names the prop that holds the items (series) whose ids the list refers to. Needs structure.item, the legend item whose press toggles one id.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "event", "item"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "item": { "$ref": "#/$defs/propName" }
+          }
+        },
         "busy": {
           "type": "object",
           "additionalProperties": false,
@@ -512,7 +524,7 @@
       "required": ["kind"],
       "properties": {
         "part": { "$ref": "#/$defs/propName" },
-        "kind": { "enum": ["box", "text", "slot", "shape", "field", "spinner", "divider", "spacer", "icon", "meter"] },
+        "kind": { "enum": ["box", "text", "slot", "shape", "field", "spinner", "divider", "spacer", "icon", "meter", "plot"] },
         "axis": { "enum": ["horizontal", "vertical", "overlay"] },
         "align": { "enum": ["start", "center", "end", "stretch"] },
         "justify": { "enum": ["start", "center", "end", "between"] },
@@ -523,6 +535,13 @@
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },
         "percent": { "type": "boolean" },
+        "draws": { "description": "On a plot: what the runtime draws into the leaf. `plot` is the chart canvas, `key` is the legend key glyph of one series.", "enum": ["plot", "key"] },
+        "type": { "description": "On a plot: the enum prop that picks the form to draw.", "$ref": "#/$defs/propName" },
+        "data": { "description": "On a plot that draws `plot`: the object prop that holds the rows or parts.", "$ref": "#/$defs/propName" },
+        "height": { "description": "On a plot that draws `plot`: the number prop for the plot height.", "$ref": "#/$defs/propName" },
+        "interactive": { "description": "On a plot that draws `plot`: the boolean prop that turns inspection on.", "$ref": "#/$defs/propName" },
+        "pending": { "description": "On a plot that draws `plot`: the boolean prop that dims the plot while the next data loads.", "$ref": "#/$defs/propName" },
+        "formatValue": { "description": "On a plot that draws `plot`: the optional function prop that formats a value.", "$ref": "#/$defs/propName" },
         "glass": { "description": "The box is a glass surface: the token fill over the platform blur, the solid surface under Reduce Transparency. thin is material-thin.", "enum": ["thin"] },
         "reportInset": { "description": "The box reports its height and the margin below it to the layer host as the bottom inset.", "type": "boolean" },
         "when": { "$ref": "#/$defs/when" },
@@ -545,7 +564,11 @@
         { "if": { "properties": { "kind": { "const": "shape" } }, "required": ["kind"] }, "then": { "properties": { "shape": true }, "required": ["shape"] } },
         { "if": { "properties": { "kind": { "const": "icon" } }, "required": ["kind"] }, "then": { "properties": { "glyph": true }, "required": ["glyph"] } },
         { "if": { "properties": { "kind": { "const": "meter" } }, "required": ["kind"] }, "then": { "properties": { "form": true, "indicator": true }, "required": ["form", "indicator"] } },
-        { "if": { "properties": { "scroll": true }, "required": ["scroll"] }, "then": { "properties": { "kind": { "const": "box" } } } }
+        { "if": { "properties": { "scroll": true }, "required": ["scroll"] }, "then": { "properties": { "kind": { "const": "box" } } } },
+        { "if": { "properties": { "kind": { "const": "plot" } }, "required": ["kind"] }, "then": { "properties": { "draws": true, "type": true }, "required": ["draws", "type"] } },
+        { "if": { "properties": { "draws": true }, "required": ["draws"] }, "then": { "properties": { "kind": { "const": "plot" } } } },
+        { "if": { "properties": { "draws": { "const": "plot" } }, "required": ["draws"] }, "then": { "properties": { "data": true, "height": true, "interactive": true, "pending": true }, "required": ["data", "height", "interactive", "pending"] } },
+        { "if": { "properties": { "draws": { "const": "key" } }, "required": ["draws"] }, "then": { "properties": { "data": false, "height": false, "interactive": false, "pending": false, "formatValue": false } } }
       ]
     },
     "nativeStatus": {

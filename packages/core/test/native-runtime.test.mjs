@@ -9,8 +9,8 @@ const tokensRoot = new URL('../../../tokens/', import.meta.url);
 const readJson = async (url) => JSON.parse(await fs.readFile(url, 'utf8'));
 
 const PLATFORMS = {
-  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfListRuntime'] },
-  android: { dir: 'android', ext: '.kt', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfBackdropBlur', 'WerewolfListRuntime'] },
+  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfListRuntime', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot'] },
+  android: { dir: 'android', ext: '.kt', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfBackdropBlur', 'WerewolfListRuntime', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot'] },
 };
 
 const sources = {};
@@ -228,20 +228,21 @@ test('Compose icons: outline glyphs built in code as ImageVector, replaceable, n
 });
 
 test('Compose runtime imports only compose ui, foundation, animation, runtime, the platform and Werewolf tokens, and activity-compose in the layer runtime alone', () => {
-  const allowed = /^(androidx\.compose\.(ui|foundation|animation|runtime)(\.|$)|android\.|kotlin\.|kotlinx\.coroutines\.|dev\.werewolfui\.)/;
+  const allowed = /^(androidx\.compose\.(ui|foundation|animation|runtime)(\.|$)|android\.|java\.util\.|kotlin\.|kotlinx\.coroutines\.|dev\.werewolfui\.)/;
+  const pure = new Set(['WerewolfChartModel']);
   for (const [name, code] of Object.entries(sources.android)) {
     const imports = [...code.matchAll(/^import ([\w.]+)/gm)].map((m) => m[1]);
-    assert.ok(imports.length > 0, name);
+    assert.ok(imports.length > 0 || pure.has(name), name);
     const rejected = imports.filter((i) => !allowed.test(i) && !(name === 'WerewolfLayers' && /^androidx\.activity\.compose\./.test(i)));
     assert.deepEqual(rejected, [], `${name} imports outside the allowed packages`);
     assert.ok(!imports.some((i) => /material/.test(i)), `${name} imports a component library`);
   }
 });
 
-test('the SwiftUI runtime imports only SwiftUI, UIKit and Foundation', () => {
+test('the SwiftUI runtime imports only SwiftUI, UIKit, Accessibility and Foundation', () => {
   for (const [name, code] of Object.entries(sources.ios)) {
     const imports = [...code.matchAll(/^import (\w+)/gm)].map((m) => m[1]);
-    assert.deepEqual(imports.filter((i) => !['SwiftUI', 'UIKit', 'Foundation'].includes(i)), [], name);
+    assert.deepEqual(imports.filter((i) => !['SwiftUI', 'UIKit', 'Accessibility', 'Foundation'].includes(i)), [], name);
   }
 });
 

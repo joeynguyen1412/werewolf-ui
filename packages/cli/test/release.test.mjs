@@ -16,7 +16,7 @@ test('release pack excludes stale build files and includes the complete offline 
     [...command.prefix, 'pack', '--dry-run', '--json', '--ignore-scripts', '-w', 'werewolf-ui'],
     { cwd: fileURLToPath(new URL('../../../', import.meta.url)), timeout: 30000 });
   const [packed] = JSON.parse(stdout);
-  const nativeNames = [...nativeTypeNames(), 'WerewolfFonts', 'WerewolfIcons', 'WerewolfLayers', 'WerewolfListRuntime', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme', 'WerewolfToaster'].sort();
+  const nativeNames = [...nativeTypeNames(), 'WerewolfFonts', 'WerewolfIcons', 'WerewolfLayers', 'WerewolfListRuntime', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme', 'WerewolfToaster', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot'].sort();
   const androidNames = [...nativeNames, 'WerewolfBackdropBlur'].sort();
   const nativeFiles = [
     ...androidNames.map(name => `data/native/android/${name}.kt`),
