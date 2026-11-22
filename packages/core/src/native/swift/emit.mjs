@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
@@ -125,32 +125,39 @@ function emitBar(source, version) {
   const { select, group, item } = splitSelect(source);
   const groupModel = buildModel(group);
   const itemModel = buildModel(item);
+  const dot = barDot(source);
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
   writer.line('import SwiftUI');
   writer.blank();
-  emitBarContext(writer, groupModel);
-  emitBarGroup(writer, groupModel, select);
+  emitBarContext(writer, groupModel, dot);
+  emitBarGroup(writer, groupModel, select, dot);
   emitBarRendering(writer, groupModel, select);
-  emitBarItem(writer, itemModel, select);
-  emitBarItemRendering(writer, itemModel, select);
-  emitBarItemStyle(writer, itemModel, select);
+  emitBarItem(writer, itemModel, select, dot);
+  emitBarItemRendering(writer, itemModel, select, dot);
+  emitBarItemStyle(writer, itemModel, select, dot);
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('applyingShadows')) emitHelpers(writer, text);
   return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
 }
 
-function emitBarContext(writer, model) {
+// An item dot (something new, no number) named through the bar's dotLabel. A count above zero wins over it.
+function barDot(ir) {
+  return ir.props?.dot?.type === 'boolean' && ir.props?.dotLabel?.type === 'function';
+}
+
+function emitBarContext(writer, model, dot) {
   const name = `${model.typeName}Selection`;
   writer.block(`fileprivate struct ${name} {`, () => {
     writer.line('let value: String?');
     writer.line('let select: (String) -> Void');
     writer.line('let showLabels: Bool');
     writer.line('let countLabel: (String, Int) -> String');
+    if (dot) writer.line('let dotLabel: (String) -> String');
   });
   writer.blank();
   writer.block(`private struct ${model.typeName}Key: EnvironmentKey {`, () => {
-    writer.line(`static let defaultValue = ${name}(value: nil, select: { _ in }, showLabels: true, countLabel: { label, _ in label })`);
+    writer.line(`static let defaultValue = ${name}(value: nil, select: { _ in }, showLabels: true, countLabel: { label, _ in label }${dot ? ', dotLabel: { label in label }' : ''})`);
   });
   writer.blank();
   writer.block('private extension EnvironmentValues {', () => {
@@ -162,7 +169,7 @@ function emitBarContext(writer, model) {
   writer.blank();
 }
 
-function emitBarGroup(writer, model, select) {
+function emitBarGroup(writer, model, select, dot) {
   const slot = model.slots[0] ?? 'children';
   const generic = `${pascal(slot)}Content`;
   const count = '(String, Int) -> String';
@@ -172,6 +179,7 @@ function emitBarGroup(writer, model, select) {
     writer.line(`private let ${select.event}: (String) -> Void`);
     writer.line('private let showLabels: Bool');
     writer.line(`private let countLabel: ${count}`);
+    if (dot) writer.line('private let dotLabel: (String) -> String');
     writer.line(`private let ${slot}: ${generic}`);
     writer.blank();
     writer.block('public init(', () => {
@@ -180,6 +188,7 @@ function emitBarGroup(writer, model, select) {
       writer.line(`${select.event}: @escaping (String) -> Void,`);
       writer.line('showLabels: Bool = true,');
       writer.line(`countLabel: @escaping ${count} = { label, count in "\\(label), \\(count) new" },`);
+      if (dot) writer.line('dotLabel: @escaping (String) -> String = { label in "\\(label), new" },');
       writer.line(`@ViewBuilder ${slot}: () -> ${generic}`);
     }, ') {');
     writer.indent(() => {
@@ -188,6 +197,7 @@ function emitBarGroup(writer, model, select) {
       writer.line(`self.${select.event} = ${select.event}`);
       writer.line('self.showLabels = showLabels');
       writer.line('self.countLabel = countLabel');
+      if (dot) writer.line('self.dotLabel = dotLabel');
       writer.line(`self.${slot} = ${slot}()`);
     });
     writer.line('}');
@@ -195,7 +205,7 @@ function emitBarGroup(writer, model, select) {
     writer.block('public var body: some View {', () => {
       writer.line(`${model.typeName}Rendering(label: label, ${select.prop}: ${select.prop}, ${slot}: ${slot})`);
       writer.indent(() => {
-        writer.line(`.environment(\\.${selectEnvironment(model)}, ${model.typeName}Selection(value: ${select.prop}, select: ${select.event}, showLabels: showLabels, countLabel: countLabel))`);
+        writer.line(`.environment(\\.${selectEnvironment(model)}, ${model.typeName}Selection(value: ${select.prop}, select: ${select.event}, showLabels: showLabels, countLabel: countLabel${dot ? ', dotLabel: dotLabel' : ''}))`);
       });
     });
   });
@@ -236,7 +246,7 @@ function emitBarRendering(writer, model, select) {
   writer.blank();
 }
 
-function emitBarItem(writer, model, select) {
+function emitBarItem(writer, model, select, dot) {
   const environment = selectEnvironment(model);
   const key = select.itemProp;
   writer.block(`public struct ${model.typeName}: View {`, () => {
@@ -248,13 +258,15 @@ function emitBarItem(writer, model, select) {
     writer.line('private let activeIcon: AnyView');
     writer.line('private let label: String');
     writer.line('private let count: Int');
+    if (dot) writer.line('private let dot: Bool');
     writer.blank();
     writer.block('public init(', () => {
       writer.line(`${key}: String,`);
       writer.line('icon: AnyView,');
       writer.line('activeIcon: AnyView,');
       writer.line('label: String,');
-      writer.line('count: Int = 0');
+      writer.line(dot ? 'count: Int = 0,' : 'count: Int = 0');
+      if (dot) writer.line('dot: Bool = false');
     }, ') {');
     writer.indent(() => {
       writer.line(`self.${key} = ${key}`);
@@ -262,18 +274,19 @@ function emitBarItem(writer, model, select) {
       writer.line('self.activeIcon = activeIcon');
       writer.line('self.label = label');
       writer.line('self.count = count');
+      if (dot) writer.line('self.dot = dot');
     });
     writer.line('}');
     writer.blank();
     writer.line(`private var selected: Bool { navigation.value == ${key} }`);
     writer.blank();
     writer.block('private var accessibleName: String {', () => {
-      writer.line('count > 0 ? navigation.countLabel(label, count) : label');
+      writer.line(dot ? 'count > 0 ? navigation.countLabel(label, count) : dot ? navigation.dotLabel(label) : label' : 'count > 0 ? navigation.countLabel(label, count) : label');
     });
     writer.blank();
     writer.block('public var body: some View {', () => {
       writer.block(`Button(action: { navigation.select(${key}) }) {`, () => writer.line('EmptyView()'));
-      writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${key}: ${key}, selected: selected, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, showLabels: navigation.showLabels))`);
+      writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${key}: ${key}, selected: selected, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, ${dot ? 'dot: dot, ' : ''}showLabels: navigation.showLabels))`);
       writer.line('.onHover { isHovered = $0 }');
       writer.line('.focused($isFocused)');
       writer.line('.werewolfHitArea()');
@@ -284,7 +297,7 @@ function emitBarItem(writer, model, select) {
   writer.blank();
 }
 
-function emitBarItemRendering(writer, model, select) {
+function emitBarItemRendering(writer, model, select, dot) {
   const key = select.itemProp;
   writer.block(`private struct ${model.typeName}Rendering: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
@@ -300,6 +313,7 @@ function emitBarItemRendering(writer, model, select) {
     writer.line('let activeIcon: AnyView');
     writer.line('let label: String');
     writer.line('let count: Int');
+    if (dot) writer.line('let dot: Bool');
     writer.line('let showLabels: Bool');
     writer.blank();
     writer.block('var body: some View {', () => {
@@ -321,7 +335,19 @@ function emitBarItemRendering(writer, model, select) {
               writer.line('.offset(x: layoutDirection == .rightToLeft ? -t.spacingXs : t.spacingXs, y: -t.spacingXs)');
               writer.line('.accessibilityHidden(true)');
             });
-          });
+          }, dot ? '} else if dot {' : '}');
+          if (dot) {
+            writer.indent(() => {
+              writer.line('Circle()');
+              writer.indent(() => {
+                writer.line('.fill(dotBackgroundColor ?? .clear)');
+                writer.line('.frame(width: dotWidth ?? 0, height: dotHeight ?? 0)');
+                writer.line('.offset(x: layoutDirection == .rightToLeft ? -t.spacing2xs : t.spacing2xs, y: -t.spacing2xs)');
+                writer.line('.accessibilityHidden(true)');
+              });
+            });
+            writer.line('}');
+          }
         });
         writer.block('if showLabels {', () => {
           writer.line('Text(label)');
@@ -351,7 +377,7 @@ function emitBarItemRendering(writer, model, select) {
   writer.blank();
 }
 
-function emitBarItemStyle(writer, model, select) {
+function emitBarItemStyle(writer, model, select, dot) {
   const key = select.itemProp;
   writer.block(`private struct ${model.typeName}ButtonStyle: ButtonStyle {`, () => {
     writer.line(`let ${key}: String`);
@@ -362,10 +388,11 @@ function emitBarItemStyle(writer, model, select) {
     writer.line('let activeIcon: AnyView');
     writer.line('let label: String');
     writer.line('let count: Int');
+    if (dot) writer.line('let dot: Bool');
     writer.line('let showLabels: Bool');
     writer.blank();
     writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
-      writer.line(`${model.typeName}Rendering(${key}: ${key}, selected: selected, isPressed: configuration.isPressed, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, showLabels: showLabels)`);
+      writer.line(`${model.typeName}Rendering(${key}: ${key}, selected: selected, isPressed: configuration.isPressed, isHovered: isHovered, isFocused: isFocused, icon: icon, activeIcon: activeIcon, label: label, count: count, ${dot ? 'dot: dot, ' : ''}showLabels: showLabels)`);
     });
   });
 }
@@ -1648,6 +1675,8 @@ function buildModel(ir) {
     icons: hasKind(ir.structure.root, 'icon'),
     extraBooleans: prepared.added,
     iconOnlyInit: ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
+    circle: circleShapeOf(ir),
+    mark: markOf(ir),
     states: usedStates(ir),
     groups: buildGroups(ir),
     usesLayoutDirection: false,
@@ -1659,6 +1688,13 @@ function buildModel(ir) {
 }
 
 const ENVIRONMENT = new Set(['hover', 'pressed', 'focus-visible']);
+
+// Button's shape: circle draws an icon-only root as a true circle. The labelled init has no shape, so a labelled
+// circle does not compile.
+function circleShapeOf(ir) {
+  const shape = ir.props?.shape;
+  return ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string' && shape?.type === 'enum' && (shape.values ?? []).includes('circle');
+}
 
 function emittedParts(ir) {
   const parts = new Set();
@@ -2097,12 +2133,16 @@ function emitView(writer, model) {
     if (model.pressable) writer.line(`private let ${swiftProp('onPress')}: () -> Void`);
     for (const slot of model.slots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
     writer.blank();
+    const labelledSkip = model.circle ? ['iconOnly', 'accessibilityLabel', 'shape'] : ['iconOnly', 'accessibilityLabel'];
+    const labelledImplied = model.circle ? { iconOnly: 'false', accessibilityLabel: '""', shape: '.default' } : { iconOnly: 'false', accessibilityLabel: '""' };
+    const markSkip = model.mark ? [model.mark.label, model.mark.ring].filter(Boolean) : [];
+    const markImplied = model.mark ? { [model.mark.label]: '""', ...(model.mark.ring ? { [model.mark.ring]: 'false' } : {}) } : {};
     const forms = model.iconOnlyInit
       ? [
         { first: [['iconOnly', 'Bool'], ['accessibilityLabel', 'String']], skip: [], implied: {} },
-        { first: [], skip: ['iconOnly', 'accessibilityLabel'], implied: { iconOnly: 'false', accessibilityLabel: '""' } },
+        { first: [], skip: labelledSkip, implied: labelledImplied },
       ]
-      : [{ first: [], skip: [], implied: {} }];
+      : [{ first: [], skip: markSkip, implied: markImplied }];
     if (members.some(member => member.erase)) {
       writer.block('public struct WerewolfAbsentSlot: View {', () => {
         writer.line('public var body: some View { EmptyView() }');
@@ -2129,6 +2169,80 @@ function emitView(writer, model) {
     });
   });
   writer.blank();
+  if (model.mark) emitMarkInit(writer, model, members);
+}
+
+// The dot-only form: no label slot, so the label generic is EmptyView, and the name is required.
+function emitMarkInit(writer, model, members) {
+  const { mark } = model;
+  const markParts = new Set([mark.part, mark.ringPart].filter(Boolean));
+  const shown = whenName(markNode(model)?.when);
+  const styling = new Set(model.groups.filter(group => markParts.has(group.part)).flatMap(group => changingAxes(model, group)));
+  const params = [`${mark.label}: String`];
+  if (mark.ring) params.push(`${mark.ring}: Bool = false`);
+  for (const member of members) {
+    if (styling.has(member.name) && member.name !== mark.ring) params.push(`${member.name}: ${member.type} = ${member.default}`);
+  }
+  const passed = new Set(params.map(param => param.slice(0, param.indexOf(':'))));
+  writer.block(`extension ${model.typeName} where ${pascal(model.slots[0])}Content == EmptyView {`, () => {
+    writer.block('public init(', () => {
+      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const member of members) {
+        const source = passed.has(member.name) ? member.name : member.name === shown ? 'true' : member.default;
+        writer.line(`self.${member.name} = ${source}`);
+      }
+      for (const slot of model.slots) writer.line(`self.${slot} = EmptyView()`);
+    });
+    writer.line('}');
+  });
+  writer.blank();
+}
+
+// The axes whose value changes the group's token, not only the keys it is stored under.
+function changingAxes(model, group) {
+  return model.axes.filter(axis => {
+    const byValue = new Map();
+    for (const [key, code] of group.entries) {
+      const value = JSON.parse(key)[0][axis];
+      byValue.set(value, [...(byValue.get(value) ?? []), JSON.stringify(code)].sort());
+    }
+    const shapes = [...byValue.values()].map(codes => JSON.stringify([...new Set(codes)]));
+    return new Set(shapes).size > 1;
+  });
+}
+
+function markNode(model) {
+  const visit = (node) => {
+    if (!node) return null;
+    if (node.part === model.mark.part) return node;
+    for (const child of node.children ?? []) {
+      const found = visit(child);
+      if (found) return found;
+    }
+    return null;
+  };
+  return visit(model.ir.structure.root);
+}
+
+function emitMarkBody(writer, model) {
+  const { mark } = model;
+  const part = mark.part;
+  const shape = markNode(model)?.shape === 'circle' ? 'Circle()' : `${camel(part)}Shape`;
+  writer.line(shape);
+  writer.indent(() => {
+    writer.line(`.fill(${value(part, 'background-color')} ?? .clear)`);
+    if (has(model, part, 'width')) writer.line(`.applying(${value(part, 'width')}) { $0.frame(width: $1) }`);
+    if (has(model, part, 'height')) writer.line(`.applying(${value(part, 'height')}) { $0.frame(height: $1) }`);
+    if (mark.ring) {
+      const ring = mark.ringPart;
+      if (has(model, ring, 'padding')) writer.line(`.applying(${mark.ring} ? ${value(ring, 'padding')} : nil) { $0.padding($1) }`);
+      writer.line(`.background(${camel(ring)}Shape.fill((${mark.ring} ? ${value(ring, 'background-color')} : nil) ?? .clear))`);
+    }
+    writer.line('.accessibilityElement()');
+    writer.line(`.accessibilityLabel(${mark.label})`);
+  });
 }
 
 const INIT_FIRST = ['value', 'onValueChange', 'placeholder', 'keyboard', 'leadingIcon', 'clearable', 'secure', 'showPasswordToggle'];
@@ -2228,7 +2342,13 @@ function emitRendering(writer, model) {
     } else writer.line('let isPressed: Bool');
     for (const slot of model.slots) writer.line(`let ${slot}: ${pascal(slot)}Content`);
     writer.blank();
-    writer.block('var body: some View {', () => emitNode(writer, model, model.ir.structure.root, true));
+    if (model.mark) {
+      writer.block('var body: some View {', () => {
+        writer.block(`if ${pascal(model.slots[0])}Content.self == EmptyView.self {`, () => emitMarkBody(writer, model), '} else {');
+        writer.indent(() => emitNode(writer, model, model.ir.structure.root, true));
+        writer.line('}');
+      });
+    } else writer.block('var body: some View {', () => emitNode(writer, model, model.ir.structure.root, true));
     emitStateKey(writer, model, flags);
     emitGroups(writer, model);
     if (model.progress) emitProgressAccessors(writer, model);
@@ -2344,10 +2464,18 @@ function emitShapes(writer, model) {
     writer.blank();
     const codes = groupCodes(model, part, 'border-radius');
     const radius = value(part, 'border-radius');
-    const body = codes.length === 0
+    let body = codes.length === 0
       ? 'RoundedRectangle(cornerRadius: 0)'
       : codes.every(code => code === 't.radiusFull') ? 'Capsule()' : `RoundedRectangle(cornerRadius: ${radius} ?? 0, theme: t)`;
+    // A circle has the circular style at half the square's side, never the continuous corner of the theme.
+    if (model.circle && part === 'root' && body.startsWith('RoundedRectangle(cornerRadius: ') && has(model, part, 'height')) {
+      body = `isCircle ? RoundedRectangle(cornerRadius: (${value(part, 'height')} ?? 0) / 2, style: .circular) : ${body}`;
+    }
     writer.block(`private var ${camel(part)}Shape: some InsettableShape {`, () => writer.line(body));
+  }
+  if (model.circle) {
+    writer.blank();
+    writer.block('private var isCircle: Bool {', () => writer.line('iconOnly && shape == .circle'));
   }
 }
 
@@ -2452,7 +2580,7 @@ function rootModifiers(model, part) {
   } else if (model.toggle) {
     out.push('.onTapGesture(perform: onToggle)');
   }
-  if (model.ir.props?.accessibilityLabel?.type === 'string') {
+  if (model.ir.props?.accessibilityLabel?.type === 'string' && model.mark?.label !== 'accessibilityLabel') {
     out.push('.applying(accessibilityLabel.isEmpty ? nil : accessibilityLabel) { $0.accessibilityLabel($1) }');
   }
   if (model.busy) {

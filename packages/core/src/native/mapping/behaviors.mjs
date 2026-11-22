@@ -1,8 +1,8 @@
 const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visible']);
 
-export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'hide', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
+export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'hide', 'mark', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
 
-const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'present', 'progress', 'pulse', 'reveal', 'select', 'stack', 'step', 'toggle']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];
@@ -36,13 +36,19 @@ export function discloseOf(ir) {
   };
 }
 
+export function markOf(ir) {
+  const mark = ir.behavior?.mark;
+  if (!mark) return null;
+  return { part: mark.part, label: mark.label, ring: mark.ring ?? null, ringPart: mark.ringPart ?? null };
+}
+
 export function presentOf(ir) {
   const present = ir.behavior?.present;
   if (!present) return null;
   return {
     layer: present.layer,
-    prop: present.prop,
-    event: present.event,
+    prop: present.prop ?? null,
+    event: present.event ?? null,
     fallback: present.default ?? null,
     dismissOnScrim: present.dismissOnScrim ?? true,
     swipe: present.swipe ?? null,

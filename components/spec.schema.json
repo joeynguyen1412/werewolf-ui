@@ -179,6 +179,18 @@
             "keepsFocus": { "type": "boolean" }
           }
         },
+        "mark": {
+          "description": "A part that is the whole component when the label slot is left out, such as Badge's dot: no root fill, padding or height, only the part, named by the label prop (a string). ring names a boolean prop that draws ringPart (base bindings only) around the part.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["part", "label"],
+          "properties": {
+            "part": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" },
+            "ring": { "$ref": "#/$defs/propName" },
+            "ringPart": { "$ref": "#/$defs/propName" }
+          }
+        },
         "cells": {
           "description": "A one-time code field of N repeated character cells backed by one hidden text field: prop holds the code string, event reports a filtered change, complete optionally fires once when the code reaches length, length is the number prop for the cell count, variant optionally names the enum prop (joined or split) that splits the cells into two groups around separator, pattern optionally names the enum prop (numeric or alphanumeric) that filters characters and picks the keyboard, group names the joined-cells container part, cell names the repeated cell part, caret names the caret shape part, and separator optionally names the divider part between split groups.",
           "type": "object",
@@ -237,13 +249,17 @@
           }
         },
         "tip": {
+          "description": "A short text hint anchored to a trigger: content holds the hint string, side and align name the placement enum props, disabled names the boolean prop that suppresses the tooltip, and optional open and onOpenChange control visibility.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["when", "part", "label"],
+          "required": ["content", "side", "align", "disabled"],
           "properties": {
-            "when": { "$ref": "#/$defs/propName" },
-            "part": { "$ref": "#/$defs/propName" },
-            "label": { "$ref": "#/$defs/propName" }
+            "content": { "$ref": "#/$defs/propName" },
+            "side": { "$ref": "#/$defs/propName" },
+            "align": { "$ref": "#/$defs/propName" },
+            "disabled": { "$ref": "#/$defs/propName" },
+            "open": { "$ref": "#/$defs/propName" },
+            "onOpenChange": { "$ref": "#/$defs/propName" }
           }
         },
         "progress": {
@@ -276,17 +292,27 @@
           }
         },
         "present": {
-          "description": "The root is a surface shown on a layer above the screen. layer is `sheet` (bottom edge) or `dialog` (centered); a toast is shown through the toaster and has no present behavior. prop is the boolean that says it is shown, default seeds the uncontrolled form on the web, event reports a change. dismissOnScrim says whether a tap outside closes it (default true), swipe names the boolean prop that turns the downward drag on. The runtime owns the scrim, placement, gestures, back, focus and motion; the spec draws only the surface.",
+          "description": "The root is a surface shown on a layer above the screen. layer is `sheet` (bottom edge), `dialog` (centered), `popover` (anchored panel), or `menu` (anchored or context action menu); a toast is shown through the toaster and has no present behavior. prop is the boolean that says it is shown, default seeds the uncontrolled form on the web, event reports a change (both required for sheet, dialog, and popover; optional for menu). dismissOnScrim says whether a tap outside closes it (default true), swipe names the boolean prop that turns the downward drag on. The runtime owns the scrim, placement, gestures, back, focus and motion; the spec draws only the surface.",
           "type": "object",
           "additionalProperties": false,
-          "required": ["layer", "prop", "event"],
+          "required": ["layer"],
           "properties": {
-            "layer": { "enum": ["sheet", "dialog"] },
+            "layer": { "enum": ["sheet", "dialog", "popover", "menu"] },
             "prop": { "$ref": "#/$defs/propName" },
             "default": { "$ref": "#/$defs/propName" },
             "event": { "$ref": "#/$defs/propName" },
             "dismissOnScrim": { "type": "boolean" },
             "swipe": { "$ref": "#/$defs/propName" }
+          },
+          "if": {
+            "properties": {
+              "layer": { "enum": ["sheet", "dialog", "popover"] }
+            },
+            "required": ["layer"]
+          },
+          "then": {
+            "properties": { "prop": true, "event": true },
+            "required": ["prop", "event"]
           }
         },
         "stack": {

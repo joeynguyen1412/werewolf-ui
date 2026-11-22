@@ -1,6 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, runtimeOwned, revealOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
@@ -230,12 +230,13 @@ function emitBar(source, version) {
   for (const model of [groupModel, itemModel]) {
     for (const entry of model.groups) typeImport(TYPES[entry.property], use);
   }
+  const dot = barDot(source);
   const lines = [
-    ...barContextLines(groupModel, use),
+    ...barContextLines(groupModel, use, dot),
     '',
-    ...barGroupLines(groupModel, select, use),
+    ...barGroupLines(groupModel, select, use, dot),
     '',
-    ...barItemLines(itemModel, select, use),
+    ...barItemLines(itemModel, select, use, dot),
   ];
   if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
   return {
@@ -250,7 +251,12 @@ function emitBar(source, version) {
   };
 }
 
-function barContextLines(model, use) {
+// An item dot (something new, no number) named through the bar's dotLabel. A count above zero wins over it.
+function barDot(ir) {
+  return ir.props?.dot?.type === 'boolean' && ir.props?.dotLabel?.type === 'function';
+}
+
+function barContextLines(model, use, dot) {
   use('androidx.compose.runtime.mutableStateMapOf');
   use('androidx.compose.runtime.staticCompositionLocalOf');
   use('androidx.compose.ui.unit.IntRect');
@@ -261,15 +267,16 @@ function barContextLines(model, use) {
     `${indent(1)}val onSelect: (String) -> Unit,`,
     `${indent(1)}val showLabels: Boolean,`,
     `${indent(1)}val countLabel: (String, Int) -> String,`,
+    ...(dot ? [`${indent(1)}val dotLabel: (String) -> String,`] : []),
     `${indent(1)}val bounds: MutableMap<String, IntRect>,`,
     `${indent(1)}val destinations: MutableSet<String>,`,
     ')',
     '',
-    `internal val ${selectLocal(model)} = staticCompositionLocalOf { ${name}(null, {}, true, { label, _ -> label }, mutableStateMapOf(), mutableSetOf()) }`,
+    `internal val ${selectLocal(model)} = staticCompositionLocalOf { ${name}(null, {}, true, { label, _ -> label }, ${dot ? '{ label -> label }, ' : ''}mutableStateMapOf(), mutableSetOf()) }`,
   ];
 }
 
-function barGroupLines(model, select, use) {
+function barGroupLines(model, select, use, dot) {
   for (const name of [
     'androidx.compose.runtime.Composable',
     'androidx.compose.runtime.CompositionLocalProvider',
@@ -322,7 +329,7 @@ function barGroupLines(model, select, use) {
     `${indent(1)}animationSpec = ${spec},`,
     `${indent(1)}label = "indicatorWidth",`,
     ')',
-    `CompositionLocalProvider(${selectLocal(model)} provides ${model.typeName}Selection(${select.prop}, ${select.event}, showLabels, countLabel, bounds, destinations)) {`,
+    `CompositionLocalProvider(${selectLocal(model)} provides ${model.typeName}Selection(${select.prop}, ${select.event}, showLabels, countLabel, ${dot ? 'dotLabel, ' : ''}bounds, destinations)) {`,
     `${indent(1)}Box(`,
     `${indent(2)}modifier = modifier.fillMaxWidth().werewolfBarInsets(),`,
     `${indent(2)}contentAlignment = Alignment.BottomCenter,`,
@@ -363,6 +370,7 @@ function barGroupLines(model, select, use) {
     `${indent(1)}label: String = "Main",`,
     `${indent(1)}showLabels: Boolean = true,`,
     `${indent(1)}countLabel: (String, Int) -> String = { itemLabel, count -> "$itemLabel, $count new" },`,
+    ...(dot ? [`${indent(1)}dotLabel: (String) -> String = { itemLabel -> "$itemLabel, new" },`] : []),
     `${indent(1)}children: @Composable RowScope.() -> Unit,`,
     ') {',
     ...body.map((line) => `${indent(1)}${line}`),
@@ -370,7 +378,7 @@ function barGroupLines(model, select, use) {
   ];
 }
 
-function barItemLines(model, select, use) {
+function barItemLines(model, select, use, dot) {
   for (const name of [
     'androidx.compose.runtime.Composable',
     'androidx.compose.runtime.CompositionLocalProvider',
@@ -416,6 +424,7 @@ function barItemLines(model, select, use) {
     'dev.werewolfui.runtime.werewolfOverlay',
     'dev.werewolfui.runtime.werewolfPressScale',
   ]) use(name);
+  if (dot) use('androidx.compose.foundation.layout.size');
   const key = select.itemProp;
   const body = [
     'val t = LocalWerewolf.current',
@@ -431,7 +440,7 @@ function barItemLines(model, select, use) {
   const family = fontFamilyExpression(model, 'label');
   const labelStyle = (color) => `TextStyle(color = ${color}, fontFamily = ${family}, fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight))`;
   body.push(
-    `val accessibleName = if (count > 0) navigation.countLabel(label, count) else label`,
+    dot ? 'val accessibleName = if (count > 0) navigation.countLabel(label, count) else if (dot) navigation.dotLabel(label) else label' : 'val accessibleName = if (count > 0) navigation.countLabel(label, count) else label',
     `DisposableEffect(${key}) {`,
     `${indent(1)}navigation.destinations.add(${key})`,
     `${indent(1)}onDispose { navigation.destinations.remove(${key}) }`,
@@ -475,6 +484,16 @@ function barItemLines(model, select, use) {
     `${indent(5)}.clearAndSetSemantics {},`,
     `${indent(4)}style = ${labelStyle('badgeColor')},`,
     `${indent(3)})`,
+    ...(dot ? [
+      `${indent(2)}} else if (dot) {`,
+      `${indent(3)}Box(`,
+      `${indent(4)}modifier = Modifier`,
+      `${indent(5)}.offset(x = t.spacing2xs, y = -t.spacing2xs)`,
+      `${indent(5)}.size(width = dotWidth, height = dotHeight)`,
+      `${indent(5)}.background(dotBackgroundColor, dotShape)`,
+      `${indent(5)}.clearAndSetSemantics {},`,
+      `${indent(3)})`,
+    ] : []),
     `${indent(2)}}`,
     `${indent(1)}}`,
     `${indent(1)}if (navigation.showLabels) {`,
@@ -496,6 +515,7 @@ function barItemLines(model, select, use) {
     `${indent(1)}label: String,`,
     `${indent(1)}modifier: Modifier = Modifier,`,
     `${indent(1)}count: Int = 0,`,
+    ...(dot ? [`${indent(1)}dot: Boolean = false,`] : []),
     ') {',
     ...body.map((line) => `${indent(1)}${line}`),
     '}',
@@ -1874,6 +1894,8 @@ function buildModel(ir, warnings) {
     triState: Boolean(toggle) && ir.props?.indeterminate?.type === 'boolean',
     extraBooleans: prepared.added,
     iconOnlyInit: !toggle && ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string',
+    circle: !toggle && ir.props?.iconOnly?.type === 'boolean' && ir.props?.accessibilityLabel?.type === 'string' && ir.props?.shape?.type === 'enum' && (ir.props.shape.values ?? []).includes('circle'),
+    mark: markOf(ir),
     usedSlots: usedSlotNames(ir.structure?.root),
   };
   model.emitted = emittedParts(ir);
@@ -2023,8 +2045,10 @@ function functionLines(model, use, warnings) {
   use('dev.werewolfui.runtime.LocalWerewolf');
   if (model.present) return presentLines(model, use, warnings);
   if (!model.toggle) {
-    const params = parameterLines(model, use);
+    const omit = new Set(model.mark ? [model.mark.label, model.mark.ring].filter(Boolean) : []);
+    const params = parameterLines(model, use, omit);
     const lines = composable(model, params, functionBody(model, use, warnings));
+    if (model.mark) return [...lines, '', ...markLines(model, use)];
     if (!model.iconOnlyInit) return lines;
     return [...iconOnlyWrapper(model, params), '', ...lines];
   }
@@ -2123,13 +2147,77 @@ function uncontrolledLines(model, use, rest) {
   return composable(model, params, body);
 }
 
+// The labelled overload: no iconOnly, accessibilityLabel or circle shape, so a labelled circle does not compile.
+function markOnly(model, part) {
+  return Boolean(model.mark?.ringPart) && part === model.mark.ringPart;
+}
+
+// The dot-only overload: no label, a required accessibilityLabel, only the mark part (and its ring) drawn.
+function markLines(model, use) {
+  const { mark } = model;
+  const parts = new Set([mark.part, mark.ringPart].filter(Boolean));
+  for (const name of [
+    'androidx.compose.foundation.background',
+    'androidx.compose.foundation.layout.Box',
+    'androidx.compose.foundation.layout.height',
+    'androidx.compose.foundation.layout.width',
+    'androidx.compose.ui.semantics.clearAndSetSemantics',
+    'androidx.compose.ui.semantics.contentDescription',
+  ]) use(name);
+  const styling = new Set();
+  for (const group of model.groups) {
+    if (!parts.has(group.part)) continue;
+    const visit = (tree) => {
+      if (!tree || tree.kind === 'leaf' || tree.kind === 'states') return;
+      styling.add(tree.axis);
+      for (const item of tree.cases ?? []) visit(item.node);
+    };
+    visit(groupTree(model, group));
+  }
+  const params = [`${mark.label}: String,`, 'modifier: Modifier = Modifier,'];
+  if (mark.ring) params.push(`${mark.ring}: Boolean = false,`);
+  for (const [prop, definition] of Object.entries(model.ir.props ?? {}).sort(([left], [right]) => left.localeCompare(right))) {
+    if (!styling.has(prop) || definition.type !== 'enum') continue;
+    const type = enumTypeName(model, prop);
+    params.push(`${prop}: ${type} = ${type}.${kotlinEnumCase(String(definition.default ?? definition.values[0]))},`);
+  }
+  const body = ['val t = LocalWerewolf.current'];
+  for (const group of model.groups) if (parts.has(group.part)) body.push(...propertyLines(model, group, use));
+  for (const line of shapeLines(model, use)) {
+    if ([...parts].some((part) => line.startsWith(`val ${camel(part)}Shape `))) body.push(line);
+  }
+  const part = mark.part;
+  const ring = mark.ringPart;
+  const outer = [`${indent(2)}.clearAndSetSemantics { contentDescription = ${mark.label} }`];
+  if (mark.ring) {
+    use('androidx.compose.ui.graphics.Color');
+    outer.push(`${indent(2)}.background(if (${mark.ring}) ${value(ring, 'background-color')} else Color.Transparent, ${camel(ring)}Shape)`);
+    if (has(model, ring, 'padding')) {
+      use('androidx.compose.foundation.layout.padding');
+      use('androidx.compose.ui.unit.dp');
+      outer.push(`${indent(2)}.padding(if (${mark.ring}) ${value(ring, 'padding')} else 0.dp)`);
+    }
+  }
+  outer[outer.length - 1] += ',';
+  body.push(
+    'Box(',
+    `${indent(1)}modifier = modifier`,
+    ...outer,
+    ') {',
+    `${indent(1)}Box(modifier = Modifier.width(${value(part, 'width')}).height(${value(part, 'height')}).background(${value(part, 'background-color')}, ${camel(part)}Shape))`,
+    '}',
+  );
+  return composable(model, params, body);
+}
+
 function iconOnlyWrapper(model, params) {
   const bare = params.map((line) => line.replace(/,$/, ''));
-  const signature = bare.filter((line) => !line.startsWith('iconOnly:') && !line.startsWith('accessibilityLabel:'));
+  const signature = bare.filter((line) => !line.startsWith('iconOnly:') && !line.startsWith('accessibilityLabel:') && !(model.circle && line.startsWith('shape:')));
   const args = bare.map((line) => {
     const name = line.slice(0, line.indexOf(':'));
     if (name === 'iconOnly') return 'iconOnly = false';
     if (name === 'accessibilityLabel') return 'accessibilityLabel = ""';
+    if (model.circle && name === 'shape') return `shape = ${enumTypeName(model, 'shape')}.Default`;
     return `${name} = ${name}`;
   });
   return [
@@ -2223,8 +2311,12 @@ function functionBody(model, use, warnings) {
     lines.push(`${indent(1)}initialFocus.requestFocus()`);
     lines.push('}');
   }
-  for (const group of model.groups) lines.push(...propertyLines(model, group, use));
-  for (const line of shapeLines(model, use)) lines.push(line);
+  for (const group of model.groups) {
+    if (!markOnly(model, group.part)) lines.push(...propertyLines(model, group, use));
+  }
+  for (const line of shapeLines(model, use)) {
+    if (!(model.mark?.ringPart && line.startsWith(`val ${camel(model.mark.ringPart)}Shape `))) lines.push(line);
+  }
   const animated = new Map();
   if (hasMotion) {
     use('androidx.compose.runtime.getValue');
@@ -2632,10 +2724,16 @@ function shapeLines(model, use) {
     } else if (codes.length > 0) {
       use('dev.werewolfui.runtime.werewolfCornerShape');
       const radius = value(part, 'border-radius');
+      const corner = model.circle && part === 'root' ? `${camel(part)}CornerShape` : name;
       if (isNullable(model, part, 'border-radius')) {
         use('androidx.compose.ui.unit.dp');
-        lines.push(`val ${name} = werewolfCornerShape(${radius} ?: 0.dp)`);
-      } else lines.push(`val ${name} = werewolfCornerShape(${radius})`);
+        lines.push(`val ${corner} = werewolfCornerShape(${radius} ?: 0.dp)`);
+      } else lines.push(`val ${corner} = werewolfCornerShape(${radius})`);
+      // A circle is CircleShape, never the smoothed corner of the theme.
+      if (corner !== name) {
+        use('androidx.compose.foundation.shape.CircleShape');
+        lines.push(`val ${name} = if (iconOnly && shape == ${enumTypeName(model, 'shape')}.Circle) CircleShape else ${corner}`);
+      }
     } else {
       use('androidx.compose.ui.graphics.RectangleShape');
       lines.push(`val ${name} = RectangleShape`);
@@ -2834,7 +2932,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.ui.semantics.hideFromAccessibility');
       semantics.push('if (alt.isEmpty()) hideFromAccessibility() else contentDescription = alt');
     }
-    if (model.ir.props?.accessibilityLabel?.type === 'string') {
+    if (model.ir.props?.accessibilityLabel?.type === 'string' && model.mark?.label !== 'accessibilityLabel') {
       use('androidx.compose.ui.semantics.contentDescription');
       semantics.push('if (accessibilityLabel.isNotEmpty()) contentDescription = accessibilityLabel');
     }

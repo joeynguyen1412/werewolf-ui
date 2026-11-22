@@ -1,6 +1,11 @@
 // Generated file, must not be edited by hand. Source: components/button.spec.json (werewolf-ui 0.1.0-beta.3).
 import SwiftUI
 
+public enum WerewolfButtonShape {
+    case `default`
+    case circle
+}
+
 public enum WerewolfButtonSize {
     case sm
     case md
@@ -25,6 +30,7 @@ public struct WerewolfButton<LabelContent: View>: View {
     private let leadingIcon: AnyView?
     private let loading: Bool
     private let loadingText: String
+    private let shape: WerewolfButtonShape
     private let size: WerewolfButtonSize
     private let trailingIcon: AnyView?
     private let variant: WerewolfButtonVariant
@@ -38,6 +44,7 @@ public struct WerewolfButton<LabelContent: View>: View {
         leadingIcon: AnyView? = nil,
         loading: Bool = false,
         loadingText: String = "",
+        shape: WerewolfButtonShape = .default,
         size: WerewolfButtonSize = .md,
         trailingIcon: AnyView? = nil,
         variant: WerewolfButtonVariant = .solid,
@@ -50,6 +57,7 @@ public struct WerewolfButton<LabelContent: View>: View {
         self.leadingIcon = leadingIcon
         self.loading = loading
         self.loadingText = loadingText
+        self.shape = shape
         self.size = size
         self.trailingIcon = trailingIcon
         self.variant = variant
@@ -74,6 +82,7 @@ public struct WerewolfButton<LabelContent: View>: View {
         self.leadingIcon = leadingIcon
         self.loading = loading
         self.loadingText = loadingText
+        self.shape = .default
         self.size = size
         self.trailingIcon = trailingIcon
         self.variant = variant
@@ -85,7 +94,7 @@ public struct WerewolfButton<LabelContent: View>: View {
         Button(action: loading ? {} : action) {
             label
         }
-        .buttonStyle(WerewolfButtonButtonStyle(accessibilityLabel: accessibilityLabel, fullWidth: fullWidth, iconOnly: iconOnly, leadingIcon: leadingIcon, loading: loading, loadingText: loadingText, size: size, trailingIcon: trailingIcon, variant: variant))
+        .buttonStyle(WerewolfButtonButtonStyle(accessibilityLabel: accessibilityLabel, fullWidth: fullWidth, iconOnly: iconOnly, leadingIcon: leadingIcon, loading: loading, loadingText: loadingText, shape: shape, size: size, trailingIcon: trailingIcon, variant: variant))
     }
 }
 
@@ -96,12 +105,13 @@ private struct WerewolfButtonButtonStyle: ButtonStyle {
     let leadingIcon: AnyView?
     let loading: Bool
     let loadingText: String
+    let shape: WerewolfButtonShape
     let size: WerewolfButtonSize
     let trailingIcon: AnyView?
     let variant: WerewolfButtonVariant
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfButtonRendering(accessibilityLabel: accessibilityLabel, fullWidth: fullWidth, iconOnly: iconOnly, leadingIcon: leadingIcon, loading: loading, loadingText: loadingText, size: size, trailingIcon: trailingIcon, variant: variant, isPressed: configuration.isPressed, label: configuration.label)
+        WerewolfButtonRendering(accessibilityLabel: accessibilityLabel, fullWidth: fullWidth, iconOnly: iconOnly, leadingIcon: leadingIcon, loading: loading, loadingText: loadingText, shape: shape, size: size, trailingIcon: trailingIcon, variant: variant, isPressed: configuration.isPressed, label: configuration.label)
     }
 }
 
@@ -118,6 +128,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
     let leadingIcon: AnyView?
     let loading: Bool
     let loadingText: String
+    let shape: WerewolfButtonShape
     let size: WerewolfButtonSize
     let trailingIcon: AnyView?
     let variant: WerewolfButtonVariant
@@ -690,7 +701,11 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
     }
 
     private var rootShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
+        isCircle ? RoundedRectangle(cornerRadius: (rootHeight ?? 0) / 2, style: .circular) : RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
+    }
+
+    private var isCircle: Bool {
+        iconOnly && shape == .circle
     }
 }
 

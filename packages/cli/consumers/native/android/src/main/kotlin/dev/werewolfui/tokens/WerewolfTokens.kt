@@ -17,7 +17,24 @@ class WerewolfShadowLayer(
 
 class WerewolfEasing(val x1: Float, val y1: Float, val x2: Float, val y2: Float)
 
-class WerewolfTokens private constructor(val isDark: Boolean) {
+/** A radius preset chosen at run time, matching the web presets (the `radius-base` names): it replaces the five radius
+ *  steps and the corner smoothing of the seed. Pass it to `WerewolfTheme(radius = ...)`. */
+enum class WerewolfRadius(
+    internal val inner: Dp,
+    internal val item: Dp,
+    internal val element: Dp,
+    internal val container: Dp,
+    internal val page: Dp,
+    internal val cornerSmoothing: Float,
+) {
+    Sharp(2.dp, 1.dp, 4.dp, 6.dp, 8.dp, 0f),
+    Default(6.dp, 11.dp, 12.dp, 16.dp, 20.dp, 0.6f),
+    Round(6.dp, 15.dp, 24.dp, 20.dp, 28.dp, 0.6f),
+    Pill(6.dp, 15.dp, 24.dp, 20.dp, 28.dp, 0f);
+}
+
+// Internal, not public: the runtime (WerewolfTheme) builds a preset theme; apps pick one through it.
+class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfRadius? = null) {
     val colorBackgroundPage: Color = if (isDark) WerewolfDark.colorBackgroundPage else WerewolfLight.colorBackgroundPage
     val colorBackgroundSurface: Color = if (isDark) WerewolfDark.colorBackgroundSurface else WerewolfLight.colorBackgroundSurface
     val colorBackgroundRaised: Color = if (isDark) WerewolfDark.colorBackgroundRaised else WerewolfLight.colorBackgroundRaised
@@ -158,13 +175,13 @@ class WerewolfTokens private constructor(val isDark: Boolean) {
     val outlineWidthFocusRing: Dp = if (isDark) WerewolfDark.outlineWidthFocusRing else WerewolfLight.outlineWidthFocusRing
     val outlineOffsetFocusRing: Dp = if (isDark) WerewolfDark.outlineOffsetFocusRing else WerewolfLight.outlineOffsetFocusRing
     val radiusNone: Dp = if (isDark) WerewolfDark.radiusNone else WerewolfLight.radiusNone
-    val radiusInner: Dp = if (isDark) WerewolfDark.radiusInner else WerewolfLight.radiusInner
-    val radiusItem: Dp = if (isDark) WerewolfDark.radiusItem else WerewolfLight.radiusItem
-    val radiusElement: Dp = if (isDark) WerewolfDark.radiusElement else WerewolfLight.radiusElement
-    val radiusContainer: Dp = if (isDark) WerewolfDark.radiusContainer else WerewolfLight.radiusContainer
-    val radiusPage: Dp = if (isDark) WerewolfDark.radiusPage else WerewolfLight.radiusPage
+    val radiusInner: Dp = radius?.inner ?: if (isDark) WerewolfDark.radiusInner else WerewolfLight.radiusInner
+    val radiusItem: Dp = radius?.item ?: if (isDark) WerewolfDark.radiusItem else WerewolfLight.radiusItem
+    val radiusElement: Dp = radius?.element ?: if (isDark) WerewolfDark.radiusElement else WerewolfLight.radiusElement
+    val radiusContainer: Dp = radius?.container ?: if (isDark) WerewolfDark.radiusContainer else WerewolfLight.radiusContainer
+    val radiusPage: Dp = radius?.page ?: if (isDark) WerewolfDark.radiusPage else WerewolfLight.radiusPage
     val radiusFull: Dp = if (isDark) WerewolfDark.radiusFull else WerewolfLight.radiusFull
-    val cornerSmoothing: Float = if (isDark) WerewolfDark.cornerSmoothing else WerewolfLight.cornerSmoothing
+    val cornerSmoothing: Float = radius?.cornerSmoothing ?: if (isDark) WerewolfDark.cornerSmoothing else WerewolfLight.cornerSmoothing
     val sizeElementSm: Dp = if (isDark) WerewolfDark.sizeElementSm else WerewolfLight.sizeElementSm
     val sizeElementMd: Dp = if (isDark) WerewolfDark.sizeElementMd else WerewolfLight.sizeElementMd
     val sizeElementLg: Dp = if (isDark) WerewolfDark.sizeElementLg else WerewolfLight.sizeElementLg

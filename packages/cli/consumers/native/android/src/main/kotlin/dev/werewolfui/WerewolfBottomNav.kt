@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -76,11 +77,12 @@ internal class WerewolfBottomNavSelection(
     val onSelect: (String) -> Unit,
     val showLabels: Boolean,
     val countLabel: (String, Int) -> String,
+    val dotLabel: (String) -> String,
     val bounds: MutableMap<String, IntRect>,
     val destinations: MutableSet<String>,
 )
 
-internal val LocalWerewolfBottomNav = staticCompositionLocalOf { WerewolfBottomNavSelection(null, {}, true, { label, _ -> label }, mutableStateMapOf(), mutableSetOf()) }
+internal val LocalWerewolfBottomNav = staticCompositionLocalOf { WerewolfBottomNavSelection(null, {}, true, { label, _ -> label }, { label -> label }, mutableStateMapOf(), mutableSetOf()) }
 
 @Composable
 fun WerewolfBottomNav(
@@ -90,6 +92,7 @@ fun WerewolfBottomNav(
     label: String = "Main",
     showLabels: Boolean = true,
     countLabel: (String, Int) -> String = { itemLabel, count -> "$itemLabel, $count new" },
+    dotLabel: (String) -> String = { itemLabel -> "$itemLabel, new" },
     children: @Composable RowScope.() -> Unit,
 ) {
     val t = LocalWerewolf.current
@@ -129,7 +132,7 @@ fun WerewolfBottomNav(
         animationSpec = if (reduced) snap() else tween(durationMillis = indicatorTransitionDuration, easing = indicatorTransitionTimingFunction.toCubicBezierEasing()),
         label = "indicatorWidth",
     )
-    CompositionLocalProvider(LocalWerewolfBottomNav provides WerewolfBottomNavSelection(selectedValue, onSelect, showLabels, countLabel, bounds, destinations)) {
+    CompositionLocalProvider(LocalWerewolfBottomNav provides WerewolfBottomNavSelection(selectedValue, onSelect, showLabels, countLabel, dotLabel, bounds, destinations)) {
         Box(
             modifier = modifier.fillMaxWidth().werewolfBarInsets(),
             contentAlignment = Alignment.BottomCenter,
@@ -170,6 +173,7 @@ fun RowScope.WerewolfBottomNavItem(
     label: String,
     modifier: Modifier = Modifier,
     count: Int = 0,
+    dot: Boolean = false,
 ) {
     val t = LocalWerewolf.current
     val navigation = LocalWerewolfBottomNav.current
@@ -258,6 +262,14 @@ fun RowScope.WerewolfBottomNavItem(
     val badgeColor = t.colorTextOnDanger
     // werewolf:property=badge.padding-inline
     val badgePaddingInline = t.spacingXs
+    // werewolf:property=dot.background-color
+    val dotBackgroundColor = t.colorDanger
+    // werewolf:property=dot.border-radius
+    val dotBorderRadius = t.radiusFull
+    // werewolf:property=dot.height
+    val dotHeight = t.spacing2xs * 3
+    // werewolf:property=dot.width
+    val dotWidth = t.spacing2xs * 3
     // werewolf:property=label.color
     val labelColor: Color = run {
         // werewolf:state=selected
@@ -275,7 +287,8 @@ fun RowScope.WerewolfBottomNavItem(
     val labelFontWeight = t.fontWeightMedium
     val itemShape = CircleShape
     val badgeShape = CircleShape
-    val accessibleName = if (count > 0) navigation.countLabel(label, count) else label
+    val dotShape = CircleShape
+    val accessibleName = if (count > 0) navigation.countLabel(label, count) else if (dot) navigation.dotLabel(label) else label
     DisposableEffect(destination) {
         navigation.destinations.add(destination)
         onDispose { navigation.destinations.remove(destination) }
@@ -318,6 +331,14 @@ fun RowScope.WerewolfBottomNavItem(
                         .padding(horizontal = badgePaddingInline)
                         .clearAndSetSemantics {},
                     style = TextStyle(color = badgeColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
+                )
+            } else if (dot) {
+                Box(
+                    modifier = Modifier
+                        .offset(x = t.spacing2xs, y = -t.spacing2xs)
+                        .size(width = dotWidth, height = dotHeight)
+                        .background(dotBackgroundColor, dotShape)
+                        .clearAndSetSemantics {},
                 )
             }
         }

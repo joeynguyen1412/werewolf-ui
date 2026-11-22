@@ -12,6 +12,9 @@ public struct WerewolfGallery: View {
                 WerewolfRoot(colorMode: WerewolfColorMode.dark) {
                     GalleryPage(title: "Dark")
                 }
+                WerewolfRoot(colorMode: WerewolfColorMode.light, radius: WerewolfRadius.sharp) {
+                    GalleryPage(title: "Light, sharp radius")
+                }
             }
         }
     }
@@ -138,6 +141,9 @@ private struct ButtonGallery: View {
                         }
                     }
                 }
+                WerewolfButton(iconOnly: true, accessibilityLabel: "Back", shape: .circle, variant: .ghost, action: {}) {
+                    Image(systemName: "chevron.left")
+                }
             }
         }
     }
@@ -179,6 +185,7 @@ private struct BadgeGallery: View {
                         }
                     }
                 }
+                WerewolfBadge(accessibilityLabel: "New messages", ring: true, variant: .destructive)
             }
         }
     }
@@ -834,7 +841,7 @@ private struct BottomNavGallery: View {
             GalleryHeading("BottomNav")
             WerewolfBottomNav(label: "Main", selectedValue: destination, onSelect: { destination = $0 }) {
                 WerewolfBottomNavItem(destination: "home", icon: AnyView(Image(systemName: "house")), activeIcon: AnyView(Image(systemName: "house.fill")), label: "Home")
-                WerewolfBottomNavItem(destination: "search", icon: AnyView(Image(systemName: "magnifyingglass")), activeIcon: AnyView(Image(systemName: "magnifyingglass")), label: "Search")
+                WerewolfBottomNavItem(destination: "search", icon: AnyView(Image(systemName: "magnifyingglass")), activeIcon: AnyView(Image(systemName: "magnifyingglass")), label: "Search", dot: true)
                 WerewolfBottomNavItem(destination: "inbox", icon: AnyView(Image(systemName: "envelope")), activeIcon: AnyView(Image(systemName: "envelope.fill")), label: "Inbox", count: 3)
             }
         }

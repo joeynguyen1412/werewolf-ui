@@ -46,6 +46,7 @@ import dev.werewolfui.WerewolfBottomNav
 import dev.werewolfui.WerewolfBottomNavItem
 import dev.werewolfui.WerewolfButtonGroup
 import dev.werewolfui.WerewolfButtonGroupOrientation
+import dev.werewolfui.WerewolfButtonShape
 import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfCard
@@ -134,12 +135,14 @@ import dev.werewolfui.runtime.WerewolfListAction
 import dev.werewolfui.runtime.WerewolfListActionTone
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.WerewolfTheme
+import dev.werewolfui.tokens.WerewolfRadius
 
 @Composable
 fun WerewolfGallery() {
     Column(Modifier.verticalScroll(rememberScrollState())) {
         WerewolfTheme(darkTheme = false) { GalleryPage(title = "Light") }
         WerewolfTheme(darkTheme = true) { GalleryPage(title = "Dark") }
+        WerewolfTheme(darkTheme = false, radius = WerewolfRadius.Sharp) { GalleryPage(title = "Light, sharp radius") }
     }
 }
 
@@ -240,6 +243,9 @@ private fun ButtonGallery() {
                 }
             }
         }
+        WerewolfButton(onClick = {}, iconOnly = true, accessibilityLabel = "Back", shape = WerewolfButtonShape.Circle, variant = WerewolfButtonVariant.Ghost) {
+            WerewolfText("<")
+        }
     }
 }
 
@@ -277,6 +283,7 @@ private fun BadgeGallery() {
                 }
             }
         }
+        WerewolfBadge(accessibilityLabel = "New messages", ring = true, variant = WerewolfBadgeVariant.Destructive)
     }
 }
 
@@ -865,7 +872,7 @@ private fun BottomNavGallery() {
         GalleryHeading("BottomNav")
         WerewolfBottomNav(selectedValue = destination, onSelect = { destination = it }, label = "Main") {
             WerewolfBottomNavItem(destination = "home", icon = { WerewolfText("H") }, activeIcon = { WerewolfText("H") }, label = "Home")
-            WerewolfBottomNavItem(destination = "search", icon = { WerewolfText("S") }, activeIcon = { WerewolfText("S") }, label = "Search")
+            WerewolfBottomNavItem(destination = "search", icon = { WerewolfText("S") }, activeIcon = { WerewolfText("S") }, label = "Search", dot = true)
             WerewolfBottomNavItem(destination = "inbox", icon = { WerewolfText("I") }, activeIcon = { WerewolfText("I") }, label = "Inbox", count = 3)
         }
     }

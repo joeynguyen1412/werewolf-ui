@@ -25,7 +25,9 @@ public enum WerewolfBadgeVariant {
 }
 
 public struct WerewolfBadge<LabelContent: View>: View {
+    private let accessibilityLabel: String
     private let dot: Bool
+    private let ring: Bool
     private let size: WerewolfBadgeSize
     private let variant: WerewolfBadgeVariant
     private let icon: AnyView?
@@ -38,7 +40,9 @@ public struct WerewolfBadge<LabelContent: View>: View {
         icon: AnyView? = nil,
         @ViewBuilder label: () -> LabelContent
     ) {
+        self.accessibilityLabel = ""
         self.dot = dot
+        self.ring = false
         self.size = size
         self.variant = variant
         self.icon = icon
@@ -46,14 +50,32 @@ public struct WerewolfBadge<LabelContent: View>: View {
     }
 
     public var body: some View {
-        WerewolfBadgeRendering(dot: dot, size: size, variant: variant, icon: icon, isPressed: false, label: label)
+        WerewolfBadgeRendering(accessibilityLabel: accessibilityLabel, dot: dot, ring: ring, size: size, variant: variant, icon: icon, isPressed: false, label: label)
+    }
+}
+
+extension WerewolfBadge where LabelContent == EmptyView {
+    public init(
+        accessibilityLabel: String,
+        ring: Bool = false,
+        variant: WerewolfBadgeVariant = .default
+    ) {
+        self.accessibilityLabel = accessibilityLabel
+        self.dot = true
+        self.ring = ring
+        self.size = .md
+        self.variant = variant
+        self.icon = nil
+        self.label = EmptyView()
     }
 }
 
 private struct WerewolfBadgeRendering<LabelContent: View>: View {
     @Environment(\.werewolfTheme) private var t
 
+    let accessibilityLabel: String
     let dot: Bool
+    let ring: Bool
     let size: WerewolfBadgeSize
     let variant: WerewolfBadgeVariant
     let icon: AnyView?
@@ -61,27 +83,38 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
     let label: LabelContent
 
     var body: some View {
-        HStack(alignment: .center, spacing: rootGap ?? 0) {
-            if dot {
-                Circle()
-                    .fill(dotBackgroundColor ?? .clear)
-                    .applying(dotWidth) { $0.frame(width: $1) }
-                    .applying(dotHeight) { $0.frame(height: $1) }
+        if LabelContent.self == EmptyView.self {
+            Circle()
+                .fill(dotBackgroundColor ?? .clear)
+                .applying(dotWidth) { $0.frame(width: $1) }
+                .applying(dotHeight) { $0.frame(height: $1) }
+                .applying(ring ? ringPadding : nil) { $0.padding($1) }
+                .background(ringShape.fill((ring ? ringBackgroundColor : nil) ?? .clear))
+                .accessibilityElement()
+                .accessibilityLabel(accessibilityLabel)
+        } else {
+            HStack(alignment: .center, spacing: rootGap ?? 0) {
+                if dot {
+                    Circle()
+                        .fill(dotBackgroundColor ?? .clear)
+                        .applying(dotWidth) { $0.frame(width: $1) }
+                        .applying(dotHeight) { $0.frame(height: $1) }
+                }
+                if let icon {
+                    icon
+                        .applying(iconColor) { $0.foregroundStyle($1) }
+                        .applying(iconWidth) { $0.frame(width: $1) }
+                        .applying(iconHeight) { $0.frame(height: $1) }
+                }
+                label
             }
-            if let icon {
-                icon
-                    .applying(iconColor) { $0.foregroundStyle($1) }
-                    .applying(iconWidth) { $0.frame(width: $1) }
-                    .applying(iconHeight) { $0.frame(height: $1) }
-            }
-            label
+            .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: rootFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+            .applying(rootColor) { $0.foregroundStyle($1) }
+            .applying(rootPaddingInline) { $0.padding(.horizontal, $1) }
+            .applying(rootHeight) { $0.frame(height: $1) }
+            .background(rootShape.fill(rootBackgroundColor ?? .clear))
+            .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         }
-        .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: rootFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
-        .applying(rootColor) { $0.foregroundStyle($1) }
-        .applying(rootPaddingInline) { $0.padding(.horizontal, $1) }
-        .applying(rootHeight) { $0.frame(height: $1) }
-        .background(rootShape.fill(rootBackgroundColor ?? .clear))
-        .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
     }
 
     private var rootBackgroundColor: Color? {
@@ -418,11 +451,30 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
         return t.sizeIconSm
     }
 
+    private var ringBackgroundColor: Color? {
+        // werewolf:property=ring.background-color
+        return t.colorBackgroundPage
+    }
+
+    private var ringBorderRadius: CGFloat? {
+        // werewolf:property=ring.border-radius
+        return t.radiusFull
+    }
+
+    private var ringPadding: CGFloat? {
+        // werewolf:property=ring.padding
+        return t.spacing2xs
+    }
+
     private var rootShape: some InsettableShape {
         RoundedRectangle(cornerRadius: rootBorderRadius ?? 0, theme: t)
     }
 
     private var dotShape: some InsettableShape {
+        Capsule()
+    }
+
+    private var ringShape: some InsettableShape {
         Capsule()
     }
 }

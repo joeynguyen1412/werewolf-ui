@@ -21,6 +21,7 @@ const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medi
 const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-sm items-stretch gap-xs rounded-full material-thin p-xs shadow-med"
 const bottomNavIndicatorClassName = "pointer-events-none absolute start-xs top-xs bottom-xs rounded-full bg-accent-muted [--bottom-nav-direction:1] rtl:[--bottom-nav-direction:-1] transition-none motion-safe:transition-[translate,width] duration-medium ease-standard"
 const bottomNavBadgeClassName = "absolute -end-xs -top-xs h-4 min-w-4 rounded-full bg-danger px-xs text-text-on-danger leading-none"
+const bottomNavDotClassName = "absolute -end-2xs -top-2xs"
 
 type Selection = { index: number; count: number }
 
@@ -47,6 +48,7 @@ type BottomNavContextValue = {
   value?: string
   showLabels: boolean
   countLabel: (label: string, count: number) => string
+  dotLabel: (label: string) => string
 }
 
 const BottomNavContext = React.createContext<BottomNavContextValue | null>(null)
@@ -62,6 +64,7 @@ type BottomNavProps = React.ComponentProps<"nav"> & {
   value?: string
   showLabels?: boolean
   countLabel?: (label: string, count: number) => string
+  dotLabel?: (label: string) => string
 }
 
 function BottomNav({
@@ -71,11 +74,12 @@ function BottomNav({
   value,
   showLabels = true,
   countLabel = (itemLabel, count) => `${itemLabel}, ${count} new`,
+  dotLabel = (itemLabel) => `${itemLabel}, new`,
   ...props
 }: BottomNavProps) {
   const listRef = React.useRef<HTMLUListElement | null>(null)
   const selection = useNavSelection(listRef)
-  const context = React.useMemo(() => ({ value, showLabels, countLabel }), [value, showLabels, countLabel])
+  const context = React.useMemo(() => ({ value, showLabels, countLabel, dotLabel }), [value, showLabels, countLabel, dotLabel])
   return (
     <BottomNavContext.Provider value={context}>
       <nav
@@ -110,6 +114,8 @@ type BottomNavItemProps = Omit<React.ComponentProps<"a">, "href"> & {
   label: string
   active?: boolean
   count?: number
+  /** Something is new, without a number. A count above zero wins over the dot. */
+  dot?: boolean
   asChild?: boolean
 }
 
@@ -120,6 +126,7 @@ function BottomNavItem({
   label,
   active = false,
   count,
+  dot = false,
   asChild = false,
   className,
   children,
@@ -127,12 +134,15 @@ function BottomNavItem({
 }: BottomNavItemProps) {
   const context = useBottomNav()
   const selected = context.value === undefined ? active : context.value === href
-  const accessibleLabel = count !== undefined && count > 0 ? context.countLabel(label, count) : undefined
+  const shown = count !== undefined && count > 0 ? count : 0
+  const counted = shown > 0
+  const dotted = dot && !counted
+  const accessibleLabel = counted ? context.countLabel(label, shown) : dotted ? context.dotLabel(label) : undefined
   const content = (
     <>
       <span className={bottomNavIconClassName} data-active={selected ? "true" : undefined} aria-hidden="true">
         {selected && activeIcon ? activeIcon : icon}
-        {count !== undefined && count > 0 && (
+        {counted && (
           <Badge
             aria-hidden="true"
             variant="destructive"
@@ -141,6 +151,7 @@ function BottomNavItem({
             {count}
           </Badge>
         )}
+        {dotted && <Badge dot variant="destructive" data-slot="bottom-nav-dot" className={bottomNavDotClassName} />}
       </span>
       <span data-slot="bottom-nav-label" className={cn(bottomNavLabelClassName, !context.showLabels && "sr-only")}>{label}</span>
     </>
@@ -193,5 +204,6 @@ export {
   bottomNavListClassName,
   bottomNavIndicatorClassName,
   bottomNavBadgeClassName,
+  bottomNavDotClassName,
 }
 export type { BottomNavItemProps, BottomNavProps }

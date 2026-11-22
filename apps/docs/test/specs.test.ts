@@ -230,7 +230,7 @@ describe("native-ready schema additions", () => {
         busy: { when: "loading", blocksPress: true, keepsFocus: true },
         clear: { when: "clearable", part: "groupButton" },
         reveal: { when: "showPasswordToggle", prop: "secure" },
-        tip: { when: "tooltip", part: "info", label: "tooltipLabel" },
+        tip: { content: "content", side: "side", align: "align", disabled: "disabled", open: "open", onOpenChange: "onOpenChange" },
       }
     })).toEqual([])
     for (const one of [
@@ -238,7 +238,9 @@ describe("native-ready schema additions", () => {
       { busy: { when: "loading" } },
       { clear: { when: "clearable", part: "groupButton" } },
       { reveal: { when: "showPasswordToggle", prop: "secure" } },
-      { tip: { when: "tooltip", part: "info", label: "tooltipLabel" } },
+      { tip: { content: "content", side: "side", align: "align", disabled: "disabled" } },
+      { present: { layer: "popover", prop: "open", event: "onOpenChange" } },
+      { present: { layer: "menu" } },
     ]) {
       expect(accepts((s) => { s.behavior = one }), JSON.stringify(one)).toEqual([])
     }
@@ -248,8 +250,9 @@ describe("native-ready schema additions", () => {
     expect(rejects((s) => { s.behavior = { busy: { when: "loading", blocksPress: "yes" } } })).toBe(true)
     expect(rejects((s) => { s.behavior = { clear: { when: "clearable" } } })).toBe(true)
     expect(rejects((s) => { s.behavior = { busy: { when: "loading", extra: true } } })).toBe(true)
-    expect(rejects((s) => { s.behavior = { tip: { when: "tooltip", part: "info" } } })).toBe(true)
-    expect(rejects((s) => { s.behavior = { tip: { when: "tooltip", part: "info", label: "tooltipLabel", extra: true } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { tip: { content: "content", side: "side" } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { tip: { content: "content", side: "side", align: "align", disabled: "disabled", extra: true } } })).toBe(true)
+    expect(rejects((s) => { s.behavior = { present: { layer: "popover" } } })).toBe(true)
     expect(rejects((s) => { s.behavior = { hint: { when: "tooltip", part: "info", label: "tooltipLabel" } } })).toBe(true)
   })
 
@@ -420,7 +423,8 @@ const TEXTLESS_SOLIDS: Record<string, Set<string>> = {
   // The status dot of a Badge is the only solid in it and holds nothing; the label keeps its soft pair.
   badge: new Set(["dot"]),
   // The count badge sits on the icon among the bar's own icon and label colors; its text is color-text-on-danger (BottomNav test).
-  "bottom-nav": new Set(["badge"]),
+  // The new-activity dot holds nothing either; it is a decorative mark the item's name reads out.
+  "bottom-nav": new Set(["badge", "dot"]),
   // The dot marker of a Timeline event is a solid status color that holds nothing; the title keeps its primary text color.
   timeline: new Set(["dot"]),
 }

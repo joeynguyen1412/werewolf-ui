@@ -23,6 +23,7 @@
       "With asChild (for example a link), use aria-disabled instead of disabled. The disabled styles follow it.",
       "An icon-only button needs an aria-label. With iconOnly the type requires it, so the code does not compile without one.",
       "On iOS and Android an icon-only button requires accessibilityLabel, the native twin of aria-label, enforced by the generated signature.",
+      "shape=\"circle\" changes only the outline. The name still comes from aria-label (accessibilityLabel on native), as for any icon-only button.",
       "Pressed scales the button to scale-pressed. Under prefers-reduced-motion it does not move; the pressed overlay still shows.",
       "The glossy variants keep the face under the label close to the solid: it only turns lighter below 55% of the height, about 0.05 white under the label's lowest line. With an accent near 4.5:1 for white text, check the label's lowest line on the glossy variant.",
       "loading sets aria-busy and aria-disabled. The spinner is decorative. Without loadingText the button keeps its label as the name; with loadingText the name is the visible text. The button is not disabled while loading, so focus does not jump away, and it does not look disabled: colors stay, with the spinner and a progress cursor."
@@ -62,6 +63,12 @@
       "type": "boolean",
       "default": false,
       "description": "Square button that shows only an icon: as wide as it is tall, no label padding. Requires aria-label (the type enforces it). Pass the icon with the size of the button: 16 in sm, md and lg, 20 in xl."
+    },
+    "shape": {
+      "type": "enum",
+      "values": ["default", "circle"],
+      "default": "default",
+      "description": "default keeps the radius-element corner. circle draws an icon-only button as a true circle, as phones draw Back, More or Send in a bar: fill, border, pressed overlay and focus ring all take radius-full, with no corner smoothing, and the diameter is the element height. Only with iconOnly: a labelled Button keeps its radius-element corner, the web type and the native signatures reject circle without iconOnly, and development builds on the web log an error."
     },
     "disabled": {
       "type": "boolean",
@@ -464,6 +471,11 @@
         "title": "Icon only",
         "swift": "WerewolfButton(iconOnly: true, accessibilityLabel: \"Add item\", action: { add() }) { Image(systemName: \"plus\") }",
         "kotlin": "WerewolfButton(iconOnly = true, accessibilityLabel = \"Add item\", onClick = { add() }) { Icon(addIcon, contentDescription = null) }"
+      },
+      {
+        "title": "Round icon",
+        "swift": "WerewolfButton(iconOnly: true, accessibilityLabel: \"Back\", shape: .circle, variant: .ghost, action: { back() }) { Image(systemName: \"chevron.left\") }",
+        "kotlin": "WerewolfButton(iconOnly = true, accessibilityLabel = \"Back\", onClick = { back() }, shape = WerewolfButtonShape.Circle, variant = WerewolfButtonVariant.Ghost) { Icon(backIcon, contentDescription = null) }"
       }
     ]
   },
@@ -508,6 +520,11 @@
       "title": "Icon only",
       "description": "A quiet square button in a row or toolbar. aria-label names the action.",
       "code": "<Button variant=\"ghost\" iconOnly aria-label=\"More actions\">\n  <IconDots size={16} />\n</Button>"
+    },
+    {
+      "title": "Round icon",
+      "description": "An icon-only button drawn as a circle, as in a phone's top bar or a send button. shape=\"circle\" works only with iconOnly.",
+      "code": "<div className=\"flex items-center gap-sm\">\n  <Button variant=\"ghost\" iconOnly shape=\"circle\" aria-label=\"Back\">\n    <IconArrowLeft size={16} />\n  </Button>\n  <Button iconOnly shape=\"circle\" aria-label=\"New file\">\n    <IconPlus size={16} />\n  </Button>\n</div>"
     },
     {
       "title": "Glossy",

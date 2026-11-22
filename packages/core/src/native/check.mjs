@@ -32,7 +32,9 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkCode(context);
   checkHide(context);
   checkPlot(context);
+  checkMark(context);
   checkPresent(context);
+  checkTip(context);
   checkSpeak(context);
   checkA11yAction(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
@@ -257,7 +259,28 @@ function checkPlot({ spec, deferred }) {
   }
 }
 
-const PRESENT_LAYERS = ['sheet', 'dialog'];
+function checkMark({ spec }) {
+  const mark = spec.behavior?.mark;
+  if (!mark) return;
+  if (!structureParts(spec).has(mark.part)) {
+    fail(spec, 'mark', `behavior.mark.part names ${mark.part}, which is not a part of structure.`, 'behavior.mark.part');
+  }
+  if (spec.props?.[mark.label]?.type !== 'string') {
+    fail(spec, 'mark', `behavior.mark.label names ${mark.label}, which is not a string prop.`, 'behavior.mark.label');
+  }
+  if ((mark.ring === undefined) !== (mark.ringPart === undefined)) {
+    fail(spec, 'mark', 'behavior.mark.ring and behavior.mark.ringPart go together.', 'behavior.mark');
+  }
+  if (mark.ring === undefined) return;
+  if (spec.props?.[mark.ring]?.type !== 'boolean') {
+    fail(spec, 'mark', `behavior.mark.ring names ${mark.ring}, which is not a boolean prop.`, 'behavior.mark.ring');
+  }
+  if (!spec.tokens?.base?.[mark.ringPart]) {
+    fail(spec, 'mark', `behavior.mark.ringPart names ${mark.ringPart}, which has no base bindings.`, 'behavior.mark.ringPart');
+  }
+}
+
+const PRESENT_LAYERS = ['sheet', 'dialog', 'popover', 'menu'];
 
 function checkPresent({ spec }) {
   const present = spec.behavior?.present;
@@ -265,13 +288,21 @@ function checkPresent({ spec }) {
   if (!PRESENT_LAYERS.includes(present.layer)) {
     fail(spec, 'present', `behavior.present.layer is ${present.layer}, which is not one of ${PRESENT_LAYERS.join(', ')}.`, 'behavior.present.layer');
   }
+  if (present.layer !== 'menu') {
+    if (present.prop === undefined) {
+      fail(spec, 'present', `behavior.present.prop is required for layer ${present.layer}.`, 'behavior.present.prop');
+    }
+    if (present.event === undefined) {
+      fail(spec, 'present', `behavior.present.event is required for layer ${present.layer}.`, 'behavior.present.event');
+    }
+  }
   for (const key of ['prop', 'default', 'swipe']) {
     if (present[key] === undefined) continue;
     if (spec.props?.[present[key]]?.type !== 'boolean') {
       fail(spec, 'present', `behavior.present.${key} names ${present[key]}, which is not a boolean prop.`, `behavior.present.${key}`);
     }
   }
-  if (spec.props?.[present.event]?.type !== 'function') {
+  if (present.event !== undefined && spec.props?.[present.event]?.type !== 'function') {
     fail(spec, 'present', `behavior.present.event names ${present.event}, which is not a function prop.`, 'behavior.present.event');
   }
   if (present.dismissOnScrim !== undefined && typeof present.dismissOnScrim !== 'boolean') {
@@ -279,6 +310,29 @@ function checkPresent({ spec }) {
   }
   if (spec.props?.title && spec.props.title.type !== 'string') {
     fail(spec, 'present', 'a presented surface names itself with title, so the title prop must be a string.', 'props.title');
+  }
+}
+
+function checkTip({ spec }) {
+  const tip = spec.behavior?.tip;
+  if (!tip) return;
+  const contentType = spec.props?.[tip.content]?.type;
+  if (contentType !== 'string' && contentType !== 'node') {
+    fail(spec, 'tip', `behavior.tip.content names ${tip.content}, which is not a string or node prop.`, 'behavior.tip.content');
+  }
+  for (const key of ['side', 'align']) {
+    if (spec.props?.[tip[key]]?.type !== 'enum') {
+      fail(spec, 'tip', `behavior.tip.${key} names ${tip[key]}, which is not an enum prop.`, `behavior.tip.${key}`);
+    }
+  }
+  for (const key of ['disabled', 'open']) {
+    if (tip[key] === undefined) continue;
+    if (spec.props?.[tip[key]]?.type !== 'boolean') {
+      fail(spec, 'tip', `behavior.tip.${key} names ${tip[key]}, which is not a boolean prop.`, `behavior.tip.${key}`);
+    }
+  }
+  if (tip.onOpenChange !== undefined && spec.props?.[tip.onOpenChange]?.type !== 'function') {
+    fail(spec, 'tip', `behavior.tip.onOpenChange names ${tip.onOpenChange}, which is not a function prop.`, 'behavior.tip.onOpenChange');
   }
 }
 
@@ -444,6 +498,7 @@ function checkEnumValues({ spec }, groups) {
 function checkParts({ spec, deferred }, groups) {
   const known = structureParts(spec);
   for (const name of Array.isArray(deferred.parts) ? deferred.parts : []) known.add(name);
+  if (spec.behavior?.mark?.ringPart) known.add(spec.behavior.mark.ringPart);
   for (const group of groups) {
     if (group.skipped) continue;
     for (const part of Object.keys(group.bindings ?? {})) {
