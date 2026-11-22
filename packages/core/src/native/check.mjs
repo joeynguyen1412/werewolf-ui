@@ -31,6 +31,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkCode(context);
   checkMark(context);
   checkPresent(context);
+  checkTip(context);
   checkSpeak(context);
   checkA11yAction(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
@@ -214,7 +215,7 @@ function checkMark({ spec }) {
   }
 }
 
-const PRESENT_LAYERS = ['sheet', 'dialog'];
+const PRESENT_LAYERS = ['sheet', 'dialog', 'popover', 'menu'];
 
 function checkPresent({ spec }) {
   const present = spec.behavior?.present;
@@ -222,13 +223,21 @@ function checkPresent({ spec }) {
   if (!PRESENT_LAYERS.includes(present.layer)) {
     fail(spec, 'present', `behavior.present.layer is ${present.layer}, which is not one of ${PRESENT_LAYERS.join(', ')}.`, 'behavior.present.layer');
   }
+  if (present.layer !== 'menu') {
+    if (present.prop === undefined) {
+      fail(spec, 'present', `behavior.present.prop is required for layer ${present.layer}.`, 'behavior.present.prop');
+    }
+    if (present.event === undefined) {
+      fail(spec, 'present', `behavior.present.event is required for layer ${present.layer}.`, 'behavior.present.event');
+    }
+  }
   for (const key of ['prop', 'default', 'swipe']) {
     if (present[key] === undefined) continue;
     if (spec.props?.[present[key]]?.type !== 'boolean') {
       fail(spec, 'present', `behavior.present.${key} names ${present[key]}, which is not a boolean prop.`, `behavior.present.${key}`);
     }
   }
-  if (spec.props?.[present.event]?.type !== 'function') {
+  if (present.event !== undefined && spec.props?.[present.event]?.type !== 'function') {
     fail(spec, 'present', `behavior.present.event names ${present.event}, which is not a function prop.`, 'behavior.present.event');
   }
   if (present.dismissOnScrim !== undefined && typeof present.dismissOnScrim !== 'boolean') {
@@ -236,6 +245,29 @@ function checkPresent({ spec }) {
   }
   if (spec.props?.title && spec.props.title.type !== 'string') {
     fail(spec, 'present', 'a presented surface names itself with title, so the title prop must be a string.', 'props.title');
+  }
+}
+
+function checkTip({ spec }) {
+  const tip = spec.behavior?.tip;
+  if (!tip) return;
+  const contentType = spec.props?.[tip.content]?.type;
+  if (contentType !== 'string' && contentType !== 'node') {
+    fail(spec, 'tip', `behavior.tip.content names ${tip.content}, which is not a string or node prop.`, 'behavior.tip.content');
+  }
+  for (const key of ['side', 'align']) {
+    if (spec.props?.[tip[key]]?.type !== 'enum') {
+      fail(spec, 'tip', `behavior.tip.${key} names ${tip[key]}, which is not an enum prop.`, `behavior.tip.${key}`);
+    }
+  }
+  for (const key of ['disabled', 'open']) {
+    if (tip[key] === undefined) continue;
+    if (spec.props?.[tip[key]]?.type !== 'boolean') {
+      fail(spec, 'tip', `behavior.tip.${key} names ${tip[key]}, which is not a boolean prop.`, `behavior.tip.${key}`);
+    }
+  }
+  if (tip.onOpenChange !== undefined && spec.props?.[tip.onOpenChange]?.type !== 'function') {
+    fail(spec, 'tip', `behavior.tip.onOpenChange names ${tip.onOpenChange}, which is not a function prop.`, 'behavior.tip.onOpenChange');
   }
 }
 

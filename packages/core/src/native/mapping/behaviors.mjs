@@ -47,8 +47,8 @@ export function presentOf(ir) {
   if (!present) return null;
   return {
     layer: present.layer,
-    prop: present.prop,
-    event: present.event,
+    prop: present.prop ?? null,
+    event: present.event ?? null,
     fallback: present.default ?? null,
     dismissOnScrim: present.dismissOnScrim ?? true,
     swipe: present.swipe ?? null,
