@@ -233,7 +233,7 @@ private fun pathOf(commands: List<WerewolfChartPathCommand>, scale: Float, rtl: 
 }
 
 private fun DrawScope.drawMarker(x: Float, y: Float, fill: Color, ring: Color, scale: Float) {
-    val radius = (WerewolfChartGeometry.MARKER_RADIUS + 1) * scale
+    val radius = ((WerewolfChartGeometry.MARKER_RADIUS + 1) * scale).toFloat()
     drawCircle(color = fill, radius = radius, center = Offset(x, y))
     drawCircle(color = ring, radius = radius, center = Offset(x, y), style = Stroke(width = 2 * scale))
 }
