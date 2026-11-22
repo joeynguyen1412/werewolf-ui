@@ -57,6 +57,7 @@ import dev.werewolfui.WerewolfChecklistItem
 import dev.werewolfui.WerewolfCodeBlock
 import dev.werewolfui.WerewolfCodeBlockSize
 import dev.werewolfui.WerewolfCodeBlockVariant
+import dev.werewolfui.WerewolfContextMenu
 import dev.werewolfui.WerewolfCounter
 import dev.werewolfui.WerewolfCounterSize
 import dev.werewolfui.WerewolfNumberInput
@@ -209,6 +210,7 @@ private fun GalleryPage(title: String) {
         OtpInputGallery()
         GroupAvatarGallery()
         ChecklistGallery()
+        ContextMenuGallery()
     }
 }
 
@@ -1363,6 +1365,39 @@ private fun DropdownMenuGallery() {
         ) {
             WerewolfButton(variant = WerewolfButtonVariant.Secondary, onClick = {}) {
                 BasicText("Options")
+            }
+        }
+    }
+}
+
+// werewolf:gallery=context-menu
+@Composable
+private fun ContextMenuGallery() {
+    val theme = LocalWerewolf.current
+    val sections = listOf(
+        WerewolfMenuSection(
+            title = "File",
+            items = listOf(
+                WerewolfMenuItem(id = "rename", label = "Rename", onSelect = {}),
+                WerewolfMenuItem(id = "duplicate", label = "Duplicate", disabled = true, onSelect = {}),
+            ),
+        ),
+        WerewolfMenuSection(
+            items = listOf(
+                WerewolfMenuItem(id = "delete", label = "Delete", destructive = true, onSelect = {}),
+            ),
+        ),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("ContextMenu")
+        WerewolfContextMenu(sections = sections) {
+            WerewolfCard {
+                WerewolfText("report.pdf")
+            }
+        }
+        WerewolfContextMenu(sections = sections, disabled = true) {
+            WerewolfCard {
+                WerewolfText("locked.pdf")
             }
         }
     }

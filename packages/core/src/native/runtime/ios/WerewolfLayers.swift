@@ -845,19 +845,31 @@ public struct WerewolfMenuTrigger<TriggerContent: View>: View {
 
     public var body: some View {
         Menu {
-            ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
-                if let title = section.title, !title.isEmpty {
-                    Section(title) {
-                        menuItems(section.items)
-                    }
-                } else {
-                    Section {
-                        menuItems(section.items)
-                    }
-                }
-            }
+            WerewolfMenuItemsView(sections: sections)
         } label: {
             trigger
+        }
+    }
+}
+
+public struct WerewolfMenuItemsView: View {
+    private let sections: [WerewolfMenuSection]
+
+    public init(sections: [WerewolfMenuSection]) {
+        self.sections = sections
+    }
+
+    public var body: some View {
+        ForEach(Array(sections.enumerated()), id: \.offset) { _, section in
+            if let title = section.title, !title.isEmpty {
+                Section(title) {
+                    menuItems(section.items)
+                }
+            } else {
+                Section {
+                    menuItems(section.items)
+                }
+            }
         }
     }
 
@@ -873,5 +885,43 @@ public struct WerewolfMenuTrigger<TriggerContent: View>: View {
             }
             .disabled(item.disabled)
         }
+    }
+}
+
+private struct WerewolfMenuAccessibilityActions: ViewModifier {
+    let sections: [WerewolfMenuSection]
+    let disabled: Bool
+
+    func body(content: Content) -> some View {
+        if disabled {
+            return AnyView(content)
+        }
+        let enabledItems = sections.flatMap(\.items).filter { !$0.disabled }
+        return enabledItems.reduce(AnyView(content)) { view, item in
+            AnyView(view.accessibilityAction(named: Text(item.label)) { item.action() })
+        }
+    }
+}
+
+private struct WerewolfContextMenuModifier: ViewModifier {
+    let sections: [WerewolfMenuSection]
+    let disabled: Bool
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        let accessible = content.modifier(WerewolfMenuAccessibilityActions(sections: sections, disabled: disabled))
+        if disabled {
+            accessible
+        } else {
+            accessible.contextMenu {
+                WerewolfMenuItemsView(sections: sections)
+            }
+        }
+    }
+}
+
+extension View {
+    public func werewolfContextMenu(sections: [WerewolfMenuSection], disabled: Bool = false) -> some View {
+        modifier(WerewolfContextMenuModifier(sections: sections, disabled: disabled))
     }
 }

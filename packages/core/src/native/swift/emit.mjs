@@ -90,7 +90,7 @@ function unsupported(message) {
 export function emitSwift(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitSwift needs a version string.');
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
-  if (ir.behavior?.present?.layer === 'menu') return emitMenu(ir, version);
+  if (ir.behavior?.present?.layer === 'menu') return ir.behavior.present.prop ? emitMenu(ir, version) : emitContextMenu(ir, version);
   if (pickerOf(ir)) return emitPicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
@@ -2242,6 +2242,35 @@ function emitMenu(ir, version) {
         writer.line('trigger');
       });
       writer.line('}');
+    });
+  });
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function emitContextMenu(ir, version) {
+  const writer = new SwiftWriter();
+  const typeName = publicType(ir.name);
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public struct ${typeName}<ContentContent: View>: View {`, () => {
+    writer.line(`private let sections: ${nativeObjectType('sections', 'swift')}`);
+    writer.line('private let disabled: Bool');
+    writer.line('private let onOpenChange: ((Bool) -> Void)?');
+    writer.line('private let content: ContentContent');
+    writer.blank();
+    writer.block(`public init(sections: ${nativeObjectType('sections', 'swift')}, disabled: Bool = false, onOpenChange: ((Bool) -> Void)? = nil, @ViewBuilder content: () -> ContentContent) {`, () => {
+      writer.line('self.sections = sections');
+      writer.line('self.disabled = disabled');
+      writer.line('self.onOpenChange = onOpenChange');
+      writer.line('self.content = content()');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('content');
+      writer.indent(() => {
+        writer.line('.werewolfContextMenu(sections: sections, disabled: disabled)');
+      });
     });
   });
   return { path: `${typeName}.swift`, content: writer.toString() };

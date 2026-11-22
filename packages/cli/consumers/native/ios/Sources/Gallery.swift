@@ -73,6 +73,7 @@ private struct GalleryPage: View {
             CodeBlockGallery()
             TooltipGallery()
             DropdownMenuGallery()
+            ContextMenuGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1313,6 +1314,61 @@ private struct DropdownMenuGallery: View {
             ]) {
                 WerewolfButton(variant: .secondary, action: {}) {
                     Text("Options")
+                }
+            }
+        }
+    }
+}
+
+// werewolf:gallery=context-menu
+private struct ContextMenuGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    private let sections: [WerewolfMenuSection] = [
+        WerewolfMenuSection(
+            title: "File",
+            items: [
+                WerewolfMenuItem(
+                    id: "rename",
+                    label: "Rename",
+                    leadingIcon: { Image(systemName: "pencil") },
+                    action: {}
+                ),
+                WerewolfMenuItem(
+                    id: "duplicate",
+                    label: "Duplicate",
+                    disabled: true,
+                    action: {}
+                ),
+            ]
+        ),
+        WerewolfMenuSection(
+            items: [
+                WerewolfMenuItem(
+                    id: "delete",
+                    label: "Delete",
+                    destructive: true,
+                    leadingIcon: { Image(systemName: "trash") },
+                    action: {}
+                ),
+            ]
+        ),
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("ContextMenu")
+            WerewolfContextMenu(sections: sections) {
+                WerewolfCard {
+                    Text("report.pdf")
+                        .font(.system(size: theme.fontSizeSm))
+                        .foregroundStyle(theme.colorTextPrimary)
+                }
+            }
+            WerewolfContextMenu(sections: sections, disabled: true) {
+                WerewolfCard {
+                    Text("locked.pdf")
+                        .font(.system(size: theme.fontSizeSm))
+                        .foregroundStyle(theme.colorTextSecondary)
                 }
             }
         }
