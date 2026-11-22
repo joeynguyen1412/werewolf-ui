@@ -118,17 +118,66 @@
     "formatValue": {
       "type": "function",
       "description": "(value, index) => string. Writes the value for the tooltip, the printed value and screen readers (aria-valuetext): (value) => `$${value}`."
+    },
+    "label": {
+      "type": "string",
+      "required": true,
+      "description": "The accessible name, read before the value. On iOS and Android it is the label argument; on the web it is aria-label or aria-labelledby.",
+      "platforms": ["ios", "android"]
+    },
+    "haptics": {
+      "type": "boolean",
+      "default": true,
+      "description": "With variant steps, a drag that lands on a new step gives one throttled selection tick. false turns it off. The default variant never gives one.",
+      "platforms": ["ios", "android"]
     }
   },
   "states": ["default", "focus-visible", "disabled"],
   "stateAttributes": {
     "disabled": "data-disabled"
   },
+  "behavior": {
+    "range": {
+      "prop": "value",
+      "default": "defaultValue",
+      "event": "onValueChange",
+      "commit": "onValueCommit",
+      "min": "min",
+      "max": "max",
+      "step": "step",
+      "variant": "variant",
+      "steps": "steps",
+      "label": "label",
+      "haptics": "haptics",
+      "disabled": "disabled"
+    }
+  },
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "overlay",
+      "align": "start",
+      "children": [
+        { "part": "track", "kind": "box", "axis": "overlay" },
+        { "part": "range", "kind": "box", "axis": "overlay" },
+        { "part": "indicator", "kind": "box", "axis": "overlay" },
+        {
+          "part": "thumb",
+          "kind": "box",
+          "axis": "overlay",
+          "align": "center",
+          "children": [{ "part": "grip", "kind": "box", "axis": "overlay" }]
+        },
+        { "part": "value", "kind": "text", "tabular": true }
+      ]
+    }
+  },
   "tokens": {
     "base": {
       "track": {
         "border-radius": "radius-full",
-        "background-color": "color-background-gray"
+        "background-color": "color-background-gray",
+        "height": { "expr": "spacing-md" }
       },
       "range": {
         "border-radius": "radius-full",
@@ -142,17 +191,24 @@
         "border-color": "color-border",
         "border-width": "border-width",
         "box-shadow": "shadow-low",
+        "width": { "expr": "spacing-lg" },
+        "height": { "expr": "spacing-xl" },
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
       "grip": {
         "border-radius": "radius-full",
         "color": "color-text-tertiary",
+        "width": { "expr": "spacing-2xs" },
+        "height": { "expr": "spacing-md" },
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
       "indicator": {
-        "color": "color-icon-secondary"
+        "color": "color-icon-secondary",
+        "width": { "expr": "border-width" },
+        "height": { "expr": "spacing-xs + spacing-2xs" },
+        "gap": { "expr": "spacing-xs" }
       },
       "label": {
         "font-family": "font-family-sans",
@@ -173,6 +229,7 @@
         "font-size": "font-size-sm",
         "padding-inline": "spacing-sm",
         "padding-block": "spacing-xs",
+        "gap": { "expr": "spacing-xs" },
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-enter"
       }
@@ -200,6 +257,54 @@
         }
       }
     }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": ["marks", "name", "thumbLabels", "showValue", "formatValue", "orientation"],
+      "parts": ["label"],
+      "keyboard": ["ArrowRight, ArrowUp", "ArrowLeft, ArrowDown", "PageUp, PageDown", "Home, End", "Tab"]
+    },
+    "a11y": {
+      "ios": {
+        "traits": ["adjustable"],
+        "label": "label",
+        "hint": null
+      },
+      "android": {
+        "role": "Slider"
+      }
+    },
+    "examples": [
+      {
+        "title": "Volume",
+        "swift": "WerewolfSlider(label: \"Volume\", value: volume, onValueChange: { volume = $0 })",
+        "kotlin": "WerewolfSlider(label = \"Volume\", value = volume, onValueChange = { volume = it })"
+      },
+      {
+        "title": "Save when the finger lifts",
+        "swift": "WerewolfSlider(label: \"Brightness\", defaultValue: 40, onValueCommit: { save(brightness: $0) })",
+        "kotlin": "WerewolfSlider(label = \"Brightness\", defaultValue = 40f, onValueCommit = { save(brightness = it) })"
+      },
+      {
+        "title": "Fixed steps with a tick",
+        "swift": "WerewolfSlider(label: \"Zoom\", defaultValue: 50, step: 25, variant: .steps)",
+        "kotlin": "WerewolfSlider(label = \"Zoom\", defaultValue = 50f, step = 25f, variant = WerewolfSliderVariant.Steps)"
+      },
+      {
+        "title": "Steps without the haptic",
+        "swift": "WerewolfSlider(label: \"Zoom\", defaultValue: 50, step: 25, variant: .steps, haptics: false)",
+        "kotlin": "WerewolfSlider(label = \"Zoom\", defaultValue = 50f, step = 25f, variant = WerewolfSliderVariant.Steps, haptics = false)"
+      },
+      {
+        "title": "Disabled",
+        "swift": "WerewolfSlider(label: \"Brightness\", defaultValue: 30).disabled(true)",
+        "kotlin": "WerewolfSlider(label = \"Brightness\", defaultValue = 30f, enabled = false)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

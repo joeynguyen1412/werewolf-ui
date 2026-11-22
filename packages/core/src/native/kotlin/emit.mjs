@@ -1,6 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
@@ -86,6 +86,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (cellsOf(ir)) return emitCells(ir, version);
   if (ir.behavior?.code) return emitCode(ir, version);
   if (tipOf(ir)) return emitTip(ir, version);
+  if (rangeOf(ir)) return emitRange(ir, version);
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
@@ -1497,6 +1498,138 @@ function findKotlinNode(node, predicate) {
     if (found) return found;
   }
   return null;
+}
+
+function emitRange(source, version) {
+  const range = rangeOf(source);
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const model = buildModel(source, warnings);
+  const typeName = model.typeName;
+  const { prop, fallback, event, commit, min, max, step, variant, steps, label, haptics } = range;
+  const variantType = enumTypeName(model, variant);
+  const variantDefault = kotlinEnumCase(String(source.props[variant].default ?? source.props[variant].values[0]));
+  const float = (number) => `${Number.isInteger(Number(number)) ? Number(number) : String(number)}f`;
+  const defaultValue = float(source.props[fallback]?.default ?? 0);
+  const minDefault = float(source.props[min]?.default ?? 0);
+  const maxDefault = float(source.props[max]?.default ?? 100);
+  const stepDefault = float(source.props[step]?.default ?? 1);
+  const hapticsDefault = source.props[haptics]?.default === false ? 'false' : 'true';
+  const groupOf = (part, property) => model.groups.find((group) => group.part === part && group.property === property);
+  const nullableOf = (part, property) => {
+    const group = groupOf(part, property);
+    return group ? treeHasNull(groupTree(model, group)) : false;
+  };
+  const arg = (part, property, fallbackValue) => {
+    if (!groupOf(part, property)) return fallbackValue;
+    return nullableOf(part, property) ? `${value(part, property)} ?: ${fallbackValue}` : value(part, property);
+  };
+  const rangeFill = nullableOf('range', 'color') ? `${value('range', 'color')} ?: ${arg('range', 'background-color', 'Color.Transparent')}` : arg('range', 'background-color', 'Color.Transparent');
+
+  for (const group of model.groups) typeImport(TYPES[group.property], use);
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.runtime.mutableStateOf');
+  use('androidx.compose.runtime.remember');
+  use('androidx.compose.runtime.setValue');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.graphics.Color');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  use('dev.werewolfui.runtime.WerewolfFontRole');
+  use('dev.werewolfui.runtime.WerewolfRange');
+  use('dev.werewolfui.runtime.WerewolfSliderBubbleStyle');
+  use('dev.werewolfui.runtime.WerewolfSliderControl');
+  use('dev.werewolfui.runtime.WerewolfSliderStyle');
+  use('dev.werewolfui.runtime.werewolfHitArea');
+  const fontGroup = groupOf('value', 'font-family');
+  const mono = fontGroup && JSON.stringify(groupTree(model, fontGroup)).includes('Mono');
+  const lines = [...enumLines(model), '', '@Composable', `fun ${typeName}(`];
+  lines.push(`${indent(1)}${label}: String,`);
+  lines.push(`${indent(1)}modifier: Modifier = Modifier,`);
+  lines.push(`${indent(1)}${prop}: Float? = null,`);
+  lines.push(`${indent(1)}${fallback}: Float = ${defaultValue},`);
+  lines.push(`${indent(1)}${event}: ((Float) -> Unit)? = null,`);
+  if (commit) lines.push(`${indent(1)}${commit}: ((Float) -> Unit)? = null,`);
+  lines.push(`${indent(1)}${min}: Float = ${minDefault},`);
+  lines.push(`${indent(1)}${max}: Float = ${maxDefault},`);
+  lines.push(`${indent(1)}${step}: Float = ${stepDefault},`);
+  lines.push(`${indent(1)}${variant}: ${variantType} = ${variantType}.${variantDefault},`);
+  if (haptics) lines.push(`${indent(1)}${haptics}: Boolean = ${hapticsDefault},`);
+  lines.push(`${indent(1)}enabled: Boolean = true,`);
+  lines.push(') {');
+  const body = [
+    'val t = LocalWerewolf.current',
+    `var current by remember { mutableStateOf(${fallback}) }`,
+    'var focusVisible by remember { mutableStateOf(false) }',
+    `val resolved = WerewolfRange.clamp(${prop} ?: current, ${min}, ${max})`,
+  ];
+  for (const group of model.groups) body.push(...propertyLines(model, group, use));
+  body.push('val bubble = WerewolfSliderBubbleStyle(');
+  body.push(`${indent(1)}background = ${arg('value', 'background-color', 'Color.Transparent')},`);
+  body.push(`${indent(1)}foreground = ${arg('value', 'color', 'Color.Transparent')},`);
+  body.push(`${indent(1)}radius = ${arg('value', 'border-radius', '0.dp')},`);
+  body.push(`${indent(1)}shadow = ${arg('value', 'box-shadow', 'emptyList()')},`);
+  body.push(`${indent(1)}role = WerewolfFontRole.${mono ? 'Mono' : 'Sans'},`);
+  body.push(`${indent(1)}fontSize = ${arg('value', 'font-size', '0.sp')},`);
+  body.push(`${indent(1)}horizontalPadding = ${arg('value', 'padding-inline', '0.dp')},`);
+  body.push(`${indent(1)}verticalPadding = ${arg('value', 'padding-block', '0.dp')},`);
+  body.push(`${indent(1)}gap = ${arg('value', 'gap', '0.dp')},`);
+  body.push(')');
+  body.push('val style = WerewolfSliderStyle(');
+  body.push(`${indent(1)}trackColor = ${arg('track', 'background-color', 'Color.Transparent')},`);
+  body.push(`${indent(1)}rangeColor = ${rangeFill},`);
+  body.push(`${indent(1)}trackHeight = ${arg('track', 'height', '0.dp')},`);
+  body.push(`${indent(1)}thumbColor = ${arg('thumb', 'background-color', 'Color.Transparent')},`);
+  body.push(`${indent(1)}thumbBorderColor = ${arg('thumb', 'border-color', 'Color.Transparent')},`);
+  body.push(`${indent(1)}thumbBorderWidth = ${arg('thumb', 'border-width', '0.dp')},`);
+  body.push(`${indent(1)}thumbRadius = ${arg('thumb', 'border-radius', '0.dp')},`);
+  body.push(`${indent(1)}thumbShadow = ${arg('thumb', 'box-shadow', 'emptyList()')},`);
+  body.push(`${indent(1)}thumbWidth = ${arg('thumb', 'width', '0.dp')},`);
+  body.push(`${indent(1)}thumbHeight = ${arg('thumb', 'height', '0.dp')},`);
+  body.push(`${indent(1)}focusColor = ${groupOf('thumb', 'outline-color') ? value('thumb', 'outline-color') : 'null'},`);
+  body.push(`${indent(1)}gripColor = ${arg('grip', 'color', 'Color.Transparent')},`);
+  body.push(`${indent(1)}gripWidth = ${arg('grip', 'width', '0.dp')},`);
+  body.push(`${indent(1)}gripHeight = ${arg('grip', 'height', '0.dp')},`);
+  body.push(`${indent(1)}tickColor = ${arg('indicator', 'color', 'Color.Transparent')},`);
+  body.push(`${indent(1)}tickActiveColor = ${rangeFill},`);
+  body.push(`${indent(1)}tickWidth = ${arg('indicator', 'width', '0.dp')},`);
+  body.push(`${indent(1)}tickHeight = ${arg('indicator', 'height', '0.dp')},`);
+  body.push(`${indent(1)}tickGap = ${arg('indicator', 'gap', '0.dp')},`);
+  body.push(`${indent(1)}bubble = bubble,`);
+  body.push(')');
+  body.push('WerewolfSliderControl(');
+  body.push(`${indent(1)}label = ${label},`);
+  body.push(`${indent(1)}value = resolved,`);
+  body.push(`${indent(1)}lower = ${min},`);
+  body.push(`${indent(1)}upper = ${max},`);
+  body.push(`${indent(1)}step = ${step},`);
+  body.push(`${indent(1)}snaps = ${variant} == ${variantType}.${kotlinEnumCase(steps)},`);
+  body.push(`${indent(1)}haptics = ${haptics ?? 'false'},`);
+  body.push(`${indent(1)}enabled = enabled,`);
+  body.push(`${indent(1)}style = style,`);
+  body.push(`${indent(1)}onFocusChange = { focusVisible = it },`);
+  body.push(`${indent(1)}onChange = { next ->`);
+  body.push(`${indent(2)}if (${prop} == null) current = next`);
+  body.push(`${indent(2)}${event}?.invoke(next)`);
+  body.push(`${indent(1)}},`);
+  body.push(`${indent(1)}onCommit = { next -> ${commit ? `${commit}?.invoke(next)` : 'Unit'} },`);
+  body.push(`${indent(1)}modifier = modifier.werewolfHitArea(),`);
+  body.push(')');
+  for (const line of body) lines.push(`${indent(1)}${line}`);
+  lines.push('}');
+  if (lines.some((line) => /\b0\.sp\b/.test(line))) use('androidx.compose.ui.unit.sp');
+  if (lines.some((line) => /\b0\.dp\b/.test(line))) use('androidx.compose.ui.unit.dp');
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
 }
 
 function emitTip(source, version) {

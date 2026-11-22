@@ -74,6 +74,7 @@ private struct GalleryPage: View {
             TooltipGallery()
             DropdownMenuGallery()
             ContextMenuGallery()
+            SliderGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1371,6 +1372,22 @@ private struct ContextMenuGallery: View {
                         .foregroundStyle(theme.colorTextSecondary)
                 }
             }
+
+// werewolf:gallery=slider
+private struct SliderGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var volume = 60.0
+    @State private var committed = 40.0
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingLg) {
+            GalleryHeading("Slider")
+            WerewolfSlider(label: "Volume", value: volume, onValueChange: { volume = $0 }, variant: WerewolfSliderVariant.default)
+            WerewolfSlider(label: "Brightness", defaultValue: committed, onValueCommit: { committed = $0 })
+            WerewolfSlider(label: "Zoom", defaultValue: 50, step: 25, variant: WerewolfSliderVariant.steps)
+            WerewolfSlider(label: "Zoom without a haptic", defaultValue: 50, step: 25, variant: WerewolfSliderVariant.steps, haptics: false)
+            WerewolfSlider(label: "Disabled", defaultValue: 30)
+                .disabled(true)
         }
     }
 }

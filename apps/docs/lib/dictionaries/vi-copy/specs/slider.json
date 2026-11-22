@@ -17,7 +17,9 @@
     "name": "Tên form. Trong form, mỗi giá trị được gửi dưới tên này.",
     "thumbLabels": "string[] tùy chọn, một tên accessible cho mỗi thumb, theo thứ tự, cho một khoảng (Giá tối thiểu, Giá tối đa). Mỗi tên thay aria-label trên thumb đó. (Schema của spec không có kiểu mảng, nên prop được khai báo là string.)",
     "showValue": "In giá trị cạnh track, hoặc bên dưới khi slider dọc. Tooltip vẫn hiện khi kéo hoặc dùng bàn phím.",
-    "formatValue": "(value, index) => string. Viết giá trị cho tooltip, cho số in ra khi showValue, và cho trình đọc màn hình (aria-valuetext): (value) => `$${value}`."
+    "formatValue": "(value, index) => string. Viết giá trị cho tooltip, cho số in ra khi showValue, và cho trình đọc màn hình (aria-valuetext): (value) => `$${value}`.",
+    "label": "Tên truy cập được, đọc trước giá trị. Trên iOS và Android đó là tham số label; trên web là aria-label hoặc aria-labelledby.",
+    "haptics": "Với variant steps, một lần kéo rơi vào bước mới cho một nhịp chọn có điều tiết. false tắt nó. Variant default không bao giờ rung."
   },
   "slots": {},
   "anatomy": {
