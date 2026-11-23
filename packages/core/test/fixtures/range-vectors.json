@@ -44,6 +44,9 @@
     { "value": 60, "expected": "60" },
     { "value": 33.333, "expected": "33.33" },
     { "value": 0.5, "expected": "0.5" },
-    { "value": 12.004, "expected": "12" }
+    { "value": 12.004, "expected": "12" },
+    { "value": 0.05, "expected": "0.05" },
+    { "value": 12345.67, "expected": "12345.67" },
+    { "value": 1234567.25, "expected": "1234567.25" }
   ]
 }

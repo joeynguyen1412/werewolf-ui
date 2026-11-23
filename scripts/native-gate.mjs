@@ -235,9 +235,15 @@ async function runRangeVectorsIos() {
     path.join(iosRoot, 'Tests/RangeVectors/main.swift'),
   ]);
   if (build.code !== 0) throw new Error(`range vectors build failed.\n${build.stdout}\n${build.stderr}`);
-  const result = await run(output, [], { cwd: repoRoot });
-  await rm(output, { force: true });
-  if (result.code !== 0) throw new Error(`range vectors failed.\n${result.stdout}\n${result.stderr}`);
+  const runs = [[], ['-AppleLocale', 'vi_VN', '-AppleLanguages', '(vi)']];
+  try {
+    for (const args of runs) {
+      const result = await run(output, args, { cwd: repoRoot });
+      if (result.code !== 0) throw new Error(`range vectors failed (${args.join(' ') || 'default locale'}).\n${result.stdout}\n${result.stderr}`);
+    }
+  } finally {
+    await rm(output, { force: true });
+  }
 }
 
 async function swiftSources(directory) {

@@ -50,8 +50,12 @@ public enum WerewolfRange {
     public static func text(_ value: Double) -> String {
         let rounded = (value * 100).rounded() / 100
         if rounded == rounded.rounded() { return String(Int(rounded)) }
-        return String(format: "%g", rounded)
+        var fixed = String(format: "%.2f", locale: posixLocale, rounded)
+        while fixed.hasSuffix("0") { fixed.removeLast() }
+        return fixed
     }
+
+    private static let posixLocale = Locale(identifier: "en_US_POSIX")
 
     private static func tidy(_ value: Double) -> Double {
         (value * 1_000_000).rounded() / 1_000_000
