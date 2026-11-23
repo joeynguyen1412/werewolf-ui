@@ -175,7 +175,7 @@ internal fun WerewolfSliderControl(
             Box(
                 Modifier
                     .size(widthDp, totalHeight)
-                    .pointerInput(widthPx, lower, upper, step, snaps) {
+                    .pointerInput(widthPx, lower, upper, step, snaps, rtl) {
                         detectTapGestures { offset ->
                             val fraction = if (travelPx > 0f) (leading(offset.x) - thumbPx / 2) / travelPx else 0f
                             val next = WerewolfRange.valueAt(fraction, lower, upper, step, snaps)
@@ -183,7 +183,7 @@ internal fun WerewolfSliderControl(
                             currentOnCommit(next)
                         }
                     }
-                    .pointerInput(widthPx, lower, upper, step, snaps, haptics) {
+                    .pointerInput(widthPx, lower, upper, step, snaps, haptics, rtl) {
                         var grab = 0f
                         var lastEmitted: Float? = null
                         fun moveTo(x: Float) {

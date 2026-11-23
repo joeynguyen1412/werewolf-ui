@@ -2975,7 +2975,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `shadow-inset`, its Tailwind utility and its native token stay as they are: the Switch track and the segmented Tabs track still use them. `inset-shadow` stays a `native: deferred` binding property.
 - The native Slider (next commit) follows the flat rails. DESIGN.md 5.6 and rule 32, AGENTS.md (Rail), STATUS and the changelog are updated.
 
-## 2026-11-22: native Slider for SwiftUI and Compose (pending review)
+## 2026-11-22: native Slider for SwiftUI and Compose (merged in #475)
 
 - Follows [the range controls addendum](specs/2026-11-19-native-range-controls-design.md) and Joey's answers in "2026-11-19: native range and continuous controls" and "2026-11-19: native haptics rule". Scope is Slider only; Rating and ColorPicker are not part of this change. Two commits: the `range` behavior and the Slider runtime first, then the generated component.
 - Vocabulary: one behavior key, `range` (`prop`, `default`, `event`, `commit`, `min`, `max`, `step`, `variant`, `steps`, `label`, `haptics`, `disabled`). The check names the prop a field gets wrong (`WW_NATIVE_SPEC`, rule `range`). A `transition-*` binding on a range part is owned by the runtime, like Tooltip. No new binding role, glyph or token. The `star` glyphs belong to Rating and wait for it.
