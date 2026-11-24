@@ -95,12 +95,48 @@
     },
     "name": {
       "type": "string",
+      "platforms": ["web"],
       "description": "Form name. The picked value is submitted under it."
     },
     "invalid": {
       "type": "boolean",
       "default": false,
       "description": "Sets aria-invalid, which draws the danger border. Pair it with error text in color-text-danger linked through aria-describedby."
+    },
+    "leadingIcon": {
+      "type": "node",
+      "platforms": ["ios", "android"],
+      "description": "Optional decorative icon before the value in the trigger, such as a globe or search icon: 16px in sm, md and lg, 20px in xl. Hidden from screen readers. Native only."
+    },
+    "options": {
+      "type": "object",
+      "tsType": "ComboboxOption[]",
+      "required": true,
+      "platforms": ["ios", "android"],
+      "description": "The options of the list, in order: each has a value, a label and optional disabled. They open in a bottom Sheet, filtered by the search input. Native only; the web builds them from ComboboxItem."
+    },
+    "sheetTitle": {
+      "type": "string",
+      "required": true,
+      "platforms": ["ios", "android"],
+      "description": "The name of the Sheet that holds the search input and options. Shown as its title and read by assistive technology. Native only."
+    },
+    "sheetSize": {
+      "type": "enum",
+      "values": ["sm", "md", "lg"],
+      "default": "lg",
+      "platforms": ["ios", "android"],
+      "description": "How tall the Sheet may grow: lg by default so the soft keyboard and filtered list both fit comfortably. Native only."
+    },
+    "query": {
+      "type": "string",
+      "platforms": ["ios", "android"],
+      "description": "Controlled search query inside the Sheet. Omit for built-in local case-insensitive substring filtering; pair with onQueryChange for custom or API filtering. Native only."
+    },
+    "onQueryChange": {
+      "type": "function",
+      "platforms": ["ios", "android"],
+      "description": "Called with the search text as the user types in the Sheet. When provided, the app owns filtering of options. Native only."
     }
   },
   "slots": {
@@ -125,7 +161,9 @@
         "box-shadow": "shadow-low"
       },
       "groupIcon": {
-        "color": "color-icon-secondary"
+        "color": "color-icon-secondary",
+        "width": { "expr": "size-icon-md" },
+        "height": { "expr": "size-icon-md" }
       },
       "placeholder": {
         "color": "color-text-secondary"
@@ -151,7 +189,9 @@
         "color": "color-text-primary"
       },
       "indicator": {
-        "color": "color-icon-primary"
+        "color": "color-icon-primary",
+        "width": { "expr": "size-icon-md" },
+        "height": { "expr": "size-icon-md" }
       },
       "groupLabel": {
         "height": "size-element-sm",
@@ -231,6 +271,48 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "group",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        { "kind": "slot", "slot": "leadingIcon", "when": "leadingIcon" },
+        { "part": "value", "kind": "text", "slot": "valueText" },
+        { "kind": "spacer" },
+        { "part": "groupIcon", "kind": "icon", "glyph": "chevron-down" }
+      ]
+    },
+    "item": {
+      "kind": "box",
+      "axis": "overlay",
+      "children": [{ "part": "indicator", "kind": "icon", "glyph": "check" }]
+    }
+  },
+  "native": {
+    "status": { "ios": "stable", "android": "stable" },
+    "requires": ["sheet", "list", "input", "empty-state"],
+    "deferred": {
+      "props": ["name", "defaultValue"],
+      "keyboard": ["Type", "ArrowDown, ArrowUp", "Enter", "Escape", "Tab"],
+      "parts": ["content", "item", "groupLabel", "empty", "placeholder"],
+      "states": ["highlighted"]
+    },
+    "examples": [
+      {
+        "title": "Country",
+        "swift": "WerewolfCombobox(options: countries, sheetTitle: \"Country\", emptyText: \"No country found.\", value: country, onValueChange: { country = $0 }, placeholder: \"Search countries\")",
+        "kotlin": "WerewolfCombobox(options = countries, sheetTitle = \"Country\", emptyText = \"No country found.\", value = country, onValueChange = { country = it }, placeholder = \"Search countries\")"
+      },
+      {
+        "title": "App-owned filtering",
+        "description": "Pass query and onQueryChange when the app filters or ranks options itself.",
+        "swift": "WerewolfCombobox(options: matches, sheetTitle: \"Assignee\", emptyText: \"No one found.\", value: assignee, onValueChange: { assignee = $0 }, query: query, onQueryChange: { query = $0 }, placeholder: \"Search people\")",
+        "kotlin": "WerewolfCombobox(options = matches, sheetTitle = \"Assignee\", emptyText = \"No one found.\", value = assignee, onValueChange = { assignee = it }, query = query, onQueryChange = { query = it }, placeholder = \"Search people\")"
+      }
+    ]
   },
   "guidelines": {
     "do": [

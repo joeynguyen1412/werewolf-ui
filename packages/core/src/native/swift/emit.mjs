@@ -961,6 +961,8 @@ function emitPicker(source, version) {
 }
 
 function emitPickerView(writer, triggerModel, source) {
+  const picker = pickerOf(source);
+  const searchable = Boolean(picker?.searchable);
   const type = publicType(source.name);
   const sizes = source.props.sheetSize.values.map(String);
   const sizeType = `${type}SheetSize`;
@@ -968,11 +970,18 @@ function emitPickerView(writer, triggerModel, source) {
   writer.block(`public struct ${type}Option: Hashable, Identifiable {`, () => {
     writer.line('public let value: String');
     writer.line('public let label: String');
+    if (searchable) writer.line('public let disabled: Bool');
     writer.blank();
-    writer.block('public init(value: String, label: String) {', () => {
-      writer.line('self.value = value');
-      writer.line('self.label = label');
-    });
+    writer.block(
+      searchable
+        ? 'public init(value: String, label: String, disabled: Bool = false) {'
+        : 'public init(value: String, label: String) {',
+      () => {
+        writer.line('self.value = value');
+        writer.line('self.label = label');
+        if (searchable) writer.line('self.disabled = disabled');
+      },
+    );
     writer.blank();
     writer.line('public var id: String { value }');
   });
@@ -983,34 +992,76 @@ function emitPickerView(writer, triggerModel, source) {
   writer.blank();
   writer.block(`public struct ${type}: View {`, () => {
     writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    if (searchable) writer.line('@Environment(\\.werewolfTheme) private var t');
     writer.line('@State private var storedOpen: Bool');
+    if (searchable) writer.line('@State private var storedQuery = ""');
     writer.blank();
-    for (const line of [
-      'invalid: Bool', 'leadingIcon: AnyView?', 'onOpenChange: ((Bool) -> Void)?', 'onValueChange: (String) -> Void', 'open: Bool?',
-      `options: [${type}Option]`, 'placeholder: String', `sheetSize: ${sizeType}`, 'sheetTitle: String', `size: ${type}Size`, 'value: String',
-    ]) writer.line(`private let ${line}`);
+    const fields = [
+      ...(searchable ? ['emptyText: String'] : []),
+      'invalid: Bool', 'leadingIcon: AnyView?', 'onOpenChange: ((Bool) -> Void)?',
+      ...(searchable ? ['onQueryChange: ((String) -> Void)?'] : []),
+      'onValueChange: (String) -> Void', 'open: Bool?',
+      `options: [${type}Option]`, 'placeholder: String',
+      ...(searchable ? ['query: String?'] : []),
+      `sheetSize: ${sizeType}`, 'sheetTitle: String', `size: ${type}Size`, 'value: String',
+    ];
+    for (const line of fields) writer.line(`private let ${line}`);
     writer.blank();
     writer.block('public init(', () => {
       const params = [
-        `options: [${type}Option]`, 'sheetTitle: String', 'value: String = ""', 'onValueChange: @escaping (String) -> Void = { _ in }',
-        'placeholder: String = ""', 'leadingIcon: AnyView? = nil', 'invalid: Bool = false', `size: ${type}Size = .${swiftEnumCase(String(source.props.size.default ?? source.props.size.values[0]))}`,
-        `sheetSize: ${sizeType} = .${sizeDefault}`, 'open: Bool? = nil', 'defaultOpen: Bool = false', 'onOpenChange: ((Bool) -> Void)? = nil',
+        `options: [${type}Option]`,
+        'sheetTitle: String',
+        ...(searchable ? ['emptyText: String'] : []),
+        'value: String = ""',
+        'onValueChange: @escaping (String) -> Void = { _ in }',
+        ...(searchable ? ['query: String? = nil', 'onQueryChange: ((String) -> Void)? = nil'] : []),
+        'placeholder: String = ""',
+        'leadingIcon: AnyView? = nil',
+        'invalid: Bool = false',
+        `size: ${type}Size = .${swiftEnumCase(String(source.props.size.default ?? source.props.size.values[0]))}`,
+        `sheetSize: ${sizeType} = .${sizeDefault}`,
+        'open: Bool? = nil',
+        'defaultOpen: Bool = false',
+        'onOpenChange: ((Bool) -> Void)? = nil',
       ];
       params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
     }, ') {');
     writer.indent(() => {
-      for (const name of ['invalid', 'leadingIcon', 'onOpenChange', 'onValueChange', 'open', 'options', 'placeholder', 'sheetSize', 'sheetTitle', 'size', 'value']) writer.line(`self.${name} = ${name}`);
+      const assign = [
+        ...(searchable ? ['emptyText'] : []),
+        'invalid', 'leadingIcon', 'onOpenChange',
+        ...(searchable ? ['onQueryChange'] : []),
+        'onValueChange', 'open', 'options', 'placeholder',
+        ...(searchable ? ['query'] : []),
+        'sheetSize', 'sheetTitle', 'size', 'value',
+      ];
+      for (const name of assign) writer.line(`self.${name} = ${name}`);
       writer.line('self._storedOpen = State(initialValue: defaultOpen)');
     });
     writer.line('}');
     writer.blank();
     writer.block(`private var picked: ${type}Option? {`, () => writer.line('options.first { $0.value == value }'));
     writer.blank();
+    if (searchable) {
+      writer.block('private var activeQuery: String {', () => writer.line('query ?? storedQuery'));
+      writer.blank();
+      writer.block('private func setQuery(_ next: String) {', () => {
+        writer.line('storedQuery = next');
+        writer.line('onQueryChange?(next)');
+      });
+      writer.blank();
+      writer.block(`private var filteredOptions: [${type}Option] {`, () => {
+        writer.line('if onQueryChange != nil || activeQuery.isEmpty { return options }');
+        writer.line('return options.filter { $0.label.localizedCaseInsensitiveContains(activeQuery) }');
+      });
+      writer.blank();
+    }
     writer.block('private var isOpen: Bool {', () => writer.line('(open ?? storedOpen) && isEnabled'));
     writer.blank();
     writer.block('private func setOpen(_ next: Bool) {', () => {
       writer.line('guard isEnabled || !next else { return }');
       writer.line('storedOpen = next');
+      if (searchable) writer.line('if !next { storedQuery = "" }');
       writer.line('onOpenChange?(next)');
     });
     writer.blank();
@@ -1027,22 +1078,37 @@ function emitPickerView(writer, triggerModel, source) {
       writer.indent(() => {
         writer.block('.background {', () => {
           writer.block('WerewolfSheet(isPresented: openBinding, title: sheetTitle, size: sheetSizeValue) {', () => {
-            writer.block('WerewolfList(label: sheetTitle, variant: .grouped) {', () => {
-              writer.block('ForEach(options) { option in', () => {
-                writer.block('WerewolfListItem(', () => {
-                  writer.line('action: {');
-                  writer.indent(() => {
-                    writer.line('onValueChange(option.value)');
-                    writer.line('setOpen(false)');
-                  });
-                  writer.line('},');
-                  writer.line('selected: option.value == value,');
-                  writer.line(`trailing: option.value == value ? AnyView(${type}IndicatorRendering(isPressed: false)) : nil`);
-                }, ') {');
-                writer.indent(() => writer.line('Text(option.label)'));
+            const emitList = (sourceVar) => {
+              writer.block('WerewolfList(label: sheetTitle, variant: .grouped) {', () => {
+                writer.block(`ForEach(${sourceVar}) { option in`, () => {
+                  writer.block('WerewolfListItem(', () => {
+                    writer.line('action: {');
+                    writer.indent(() => {
+                      writer.line('onValueChange(option.value)');
+                      writer.line('setOpen(false)');
+                    });
+                    writer.line('},');
+                    writer.line('selected: option.value == value,');
+                    writer.line(`trailing: option.value == value ? AnyView(${type}IndicatorRendering(isPressed: false)) : nil`);
+                  }, ') {');
+                  writer.indent(() => writer.line('Text(option.label)'));
+                  writer.line(searchable ? '}.disabled(option.disabled)' : '}');
+                });
+              });
+            };
+            if (searchable) {
+              writer.block('VStack(alignment: .leading, spacing: t.spacingMd) {', () => {
+                writer.line('WerewolfInput(value: activeQuery, onValueChange: { setQuery($0) }, placeholder: placeholder, clearable: true, onClear: { setQuery("") })');
+                writer.block('if filteredOptions.isEmpty {', () => {
+                  writer.line('WerewolfEmptyState(title: AnyView(Text(emptyText)))');
+                  writer.line('    .frame(maxWidth: .infinity)');
+                }, '} else {');
+                writer.indent(() => emitList('filteredOptions'));
                 writer.line('}');
               });
-            });
+            } else {
+              emitList('options');
+            }
           });
         });
       });

@@ -411,7 +411,7 @@
           "description": "Components whose generated file this one uses, such as the Checkbox a List shows in selection mode. `add --platform` installs them with it.",
           "type": "array",
           "uniqueItems": true,
-          "items": { "$ref": "#/$defs/propName" }
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
         },
         "deferred": {
           "description": "Prop name -> the values left out, plus `props`: whole props left out.",

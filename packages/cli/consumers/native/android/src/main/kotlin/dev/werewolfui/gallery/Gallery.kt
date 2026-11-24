@@ -57,6 +57,9 @@ import dev.werewolfui.WerewolfChecklistItem
 import dev.werewolfui.WerewolfCodeBlock
 import dev.werewolfui.WerewolfCodeBlockSize
 import dev.werewolfui.WerewolfCodeBlockVariant
+import dev.werewolfui.WerewolfCombobox
+import dev.werewolfui.WerewolfComboboxOption
+import dev.werewolfui.WerewolfComboboxSize
 import dev.werewolfui.WerewolfContextMenu
 import dev.werewolfui.WerewolfCounter
 import dev.werewolfui.WerewolfCounterSize
@@ -205,6 +208,7 @@ private fun GalleryPage(title: String) {
         BottomNavGallery()
         ListGallery()
         SelectGallery()
+        ComboboxGallery()
         SheetGallery()
         ToastGallery()
         TimelineGallery()
@@ -949,6 +953,29 @@ private fun SelectGallery() {
         WerewolfSelect(options = roles, sheetTitle = "Role", value = role, onValueChange = { role = it }, size = WerewolfSelectSize.Lg)
         WerewolfSelect(options = roles, sheetTitle = "Role", value = role, onValueChange = { role = it }, size = WerewolfSelectSize.Xl)
         WerewolfSelect(options = roles, sheetTitle = "Role", value = "viewer", enabled = false)
+    }
+}
+
+// werewolf:gallery=combobox
+@Composable
+private fun ComboboxGallery() {
+    val theme = LocalWerewolf.current
+    var country by remember { mutableStateOf("vn") }
+    val countries = listOf(
+        WerewolfComboboxOption("de", "Germany"),
+        WerewolfComboboxOption("jp", "Japan"),
+        WerewolfComboboxOption("vn", "Vietnam"),
+        WerewolfComboboxOption("us", "United States", disabled = true),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Combobox")
+        WerewolfCombobox(options = countries, sheetTitle = "Country", emptyText = "No country found.", value = country, onValueChange = { country = it }, placeholder = "Search countries")
+        WerewolfCombobox(options = countries, sheetTitle = "Country", emptyText = "No country found.", placeholder = "Search countries", invalid = true)
+        WerewolfCombobox(options = countries, sheetTitle = "Country", emptyText = "No country found.", value = country, onValueChange = { country = it }, size = WerewolfComboboxSize.Sm)
+        WerewolfCombobox(options = countries, sheetTitle = "Country", emptyText = "No country found.", value = country, onValueChange = { country = it }, size = WerewolfComboboxSize.Md)
+        WerewolfCombobox(options = countries, sheetTitle = "Country", emptyText = "No country found.", value = country, onValueChange = { country = it }, size = WerewolfComboboxSize.Lg)
+        WerewolfCombobox(options = countries, sheetTitle = "Country", emptyText = "No country found.", value = country, onValueChange = { country = it }, size = WerewolfComboboxSize.Xl)
+        WerewolfCombobox(options = countries, sheetTitle = "Country", emptyText = "No country found.", value = "vn", enabled = false)
     }
 }
 

@@ -183,19 +183,39 @@ function emitPicker(source, version) {
 }
 
 function pickerLines(triggerModel, source, use) {
+  const picker = pickerOf(source);
+  const searchable = Boolean(picker?.searchable);
   for (const name of [
     'androidx.compose.runtime.Composable', 'androidx.compose.runtime.getValue', 'androidx.compose.runtime.mutableStateOf', 'androidx.compose.runtime.remember',
     'androidx.compose.runtime.setValue', 'androidx.compose.ui.Modifier', 'dev.werewolfui.runtime.WerewolfText',
+    ...(searchable ? ['androidx.compose.foundation.layout.Arrangement', 'androidx.compose.foundation.layout.Column', 'androidx.compose.foundation.layout.fillMaxWidth', 'dev.werewolfui.runtime.LocalWerewolf'] : []),
   ]) use(name);
   const type = publicType(source.name);
   const sizes = source.props.sheetSize.values.map(String);
   const sizeType = `${type}SheetSize`;
   const sizeDefault = kotlinEnumCase(String(source.props.sheetSize.default ?? sizes[0]));
   const sizeDefaultMain = kotlinEnumCase(String(source.props.size.default ?? source.props.size.values[0]));
+  const listBlock = (sourceVar, pad) => [
+    `${indent(pad)}WerewolfList(label = sheetTitle, variant = WerewolfListVariant.Grouped) {`,
+    `${indent(pad + 1)}${sourceVar}.forEach { option ->`,
+    `${indent(pad + 2)}WerewolfListItem(`,
+    `${indent(pad + 3)}title = { WerewolfText(option.label) },`,
+    `${indent(pad + 3)}onClick = {`,
+    `${indent(pad + 4)}onValueChange(option.value)`,
+    `${indent(pad + 4)}setOpen(false)`,
+    `${indent(pad + 3)}},`,
+    `${indent(pad + 3)}selected = option.value == value,`,
+    ...(searchable ? [`${indent(pad + 3)}enabled = !option.disabled,`] : []),
+    `${indent(pad + 3)}trailing = if (option.value == value) ({ ${type}Indicator() }) else null,`,
+    `${indent(pad + 2)})`,
+    `${indent(pad + 1)}}`,
+    `${indent(pad)}}`,
+  ];
   return [
     `data class ${type}Option(`,
     `${indent(1)}val value: String,`,
     `${indent(1)}val label: String,`,
+    ...(searchable ? [`${indent(1)}val disabled: Boolean = false,`] : []),
     ')',
     '',
     `enum class ${sizeType} {`,
@@ -206,9 +226,14 @@ function pickerLines(triggerModel, source, use) {
     `fun ${type}(`,
     `${indent(1)}options: List<${type}Option>,`,
     `${indent(1)}sheetTitle: String,`,
+    ...(searchable ? [`${indent(1)}emptyText: String,`] : []),
     `${indent(1)}modifier: Modifier = Modifier,`,
     `${indent(1)}value: String = "",`,
     `${indent(1)}onValueChange: (String) -> Unit = {},`,
+    ...(searchable ? [
+      `${indent(1)}query: String? = null,`,
+      `${indent(1)}onQueryChange: ((String) -> Unit)? = null,`,
+    ] : []),
     `${indent(1)}enabled: Boolean = true,`,
     `${indent(1)}placeholder: String = "",`,
     `${indent(1)}leadingIcon: (@Composable () -> Unit)? = null,`,
@@ -219,14 +244,25 @@ function pickerLines(triggerModel, source, use) {
     `${indent(1)}defaultOpen: Boolean = false,`,
     `${indent(1)}onOpenChange: ((Boolean) -> Unit)? = null,`,
     ') {',
+    ...(searchable ? [`${indent(1)}val t = LocalWerewolf.current`] : []),
     `${indent(1)}var storedOpen by remember { mutableStateOf(defaultOpen) }`,
+    ...(searchable ? [
+      `${indent(1)}var storedQuery by remember { mutableStateOf("") }`,
+      `${indent(1)}val activeQuery = query ?: storedQuery`,
+      `${indent(1)}fun setQuery(next: String) {`,
+      `${indent(2)}storedQuery = next`,
+      `${indent(2)}onQueryChange?.invoke(next)`,
+      `${indent(1)}}`,
+    ] : []),
     `${indent(1)}val isOpen = (open ?: storedOpen) && enabled`,
     `${indent(1)}fun setOpen(next: Boolean) {`,
     `${indent(2)}if (!enabled && next) return`,
     `${indent(2)}storedOpen = next`,
+    ...(searchable ? [`${indent(2)}if (!next) storedQuery = ""`] : []),
     `${indent(2)}onOpenChange?.invoke(next)`,
     `${indent(1)}}`,
     `${indent(1)}val picked = options.firstOrNull { it.value == value }`,
+    ...(searchable ? [`${indent(1)}val filteredOptions = if (onQueryChange != null || activeQuery.isEmpty()) options else options.filter { it.label.contains(activeQuery, ignoreCase = true) }`] : []),
     `${indent(1)}${triggerModel.typeName}(`,
     `${indent(2)}valueText = picked?.label ?: placeholder,`,
     `${indent(2)}onClick = { setOpen(true) },`,
@@ -245,19 +281,27 @@ function pickerLines(triggerModel, source, use) {
     ...sizes.map((value) => `${indent(3)}${sizeType}.${kotlinEnumCase(value)} -> WerewolfSheetSize.${kotlinEnumCase(value)}`),
     `${indent(2)}},`,
     `${indent(1)}) {`,
-    `${indent(2)}WerewolfList(label = sheetTitle, variant = WerewolfListVariant.Grouped) {`,
-    `${indent(3)}options.forEach { option ->`,
-    `${indent(4)}WerewolfListItem(`,
-    `${indent(5)}title = { WerewolfText(option.label) },`,
-    `${indent(5)}onClick = {`,
-    `${indent(6)}onValueChange(option.value)`,
-    `${indent(6)}setOpen(false)`,
-    `${indent(5)}},`,
-    `${indent(5)}selected = option.value == value,`,
-    `${indent(5)}trailing = if (option.value == value) ({ ${type}Indicator() }) else null,`,
-    `${indent(4)})`,
-    `${indent(3)}}`,
-    `${indent(2)}}`,
+    ...(searchable
+      ? [
+          `${indent(2)}Column(verticalArrangement = Arrangement.spacedBy(t.spacingMd)) {`,
+          `${indent(3)}WerewolfInput(`,
+          `${indent(4)}onValueChange = { setQuery(it) },`,
+          `${indent(4)}placeholder = placeholder,`,
+          `${indent(4)}value = activeQuery,`,
+          `${indent(4)}clearable = true,`,
+          `${indent(4)}onClear = { setQuery("") },`,
+          `${indent(3)})`,
+          `${indent(3)}if (filteredOptions.isEmpty()) {`,
+          `${indent(4)}WerewolfEmptyState(`,
+          `${indent(5)}title = { WerewolfText(emptyText) },`,
+          `${indent(5)}modifier = Modifier.fillMaxWidth(),`,
+          `${indent(4)})`,
+          `${indent(3)}} else {`,
+          ...listBlock('filteredOptions', 3),
+          `${indent(3)}}`,
+          `${indent(2)}}`,
+        ]
+      : listBlock('options', 2)),
     `${indent(1)}}`,
     '}',
   ];
@@ -4035,7 +4079,8 @@ function textLines(node, model, use, animated, provided, centered = false) {
   lines.push(`${indent(1)}style = TextStyle(`);
   if (node.percent || stepDisplay || stackMore || clusterMore || node.tabular) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
   // The picker's value text takes its type from the trigger it sits in, as the text of a field takes it from the field.
-  const fontPart = model.ir.pickerRole === 'trigger' && !has(model, part, 'font-size') ? 'trigger' : part;
+  const rootPart = nodePart(model, model.ir.structure?.root) ?? 'trigger';
+  const fontPart = model.ir.pickerRole === 'trigger' && !has(model, part, 'font-size') ? rootPart : part;
   const ownColor = has(model, part, 'color');
   if (ownColor && !(provided && provided.part === part)) {
     const color = animated.get(`${part}\u0000color`) ?? value(part, 'color');
