@@ -1,8 +1,8 @@
 const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visible']);
 
-export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'hide', 'mark', 'present', 'progress', 'pulse', 'range', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
+export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'hide', 'mark', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
 
-const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'present', 'progress', 'pulse', 'range', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];
@@ -80,6 +80,45 @@ export function rangeOf(ir) {
   };
 }
 
+function firstSlot(node) {
+  if (!node) return null;
+  if (node.kind === 'slot') return node.slot;
+  for (const child of node.children ?? []) {
+    const found = firstSlot(child);
+    if (found) return found;
+  }
+  return null;
+}
+
+function findPart(node, part) {
+  if (!node) return null;
+  if (node.part === part) return node;
+  for (const child of node.children ?? []) {
+    const found = findPart(child, part);
+    if (found) return found;
+  }
+  return null;
+}
+
+export function recordsOf(ir) {
+  const records = ir.behavior?.records;
+  if (!records) return null;
+  const root = ir.structure?.root;
+  return {
+    label: records.label,
+    pending: records.pending,
+    pendingLabel: records.pendingLabel,
+    empty: records.empty,
+    selecting: records.selecting,
+    parts: { body: records.bodyPart, empty: records.emptyPart, bar: records.barPart },
+    slots: {
+      body: firstSlot(findPart(root, records.bodyPart)),
+      empty: firstSlot(findPart(root, records.emptyPart)),
+      bar: firstSlot(findPart(root, records.barPart)),
+    },
+  };
+}
+
 export function revealOf(ir) {
   const reveal = ir.behavior?.reveal;
   if (!reveal) return null;
@@ -137,6 +176,6 @@ export function runtimeOwned(ir, binding, platform) {
     if (platform !== 'swift' || present.layer !== 'sheet') return false;
     return binding.part === (ir.structure.root.part ?? 'root') && SYSTEM_SHEET_EDGE.has(binding.property);
   }
-  if ((ir.behavior?.tip || ir.behavior?.range) && binding.property.startsWith('transition-')) return true;
+  if ((ir.behavior?.tip || ir.behavior?.range || ir.behavior?.records) && binding.property.startsWith('transition-')) return true;
   return false;
 }

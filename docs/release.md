@@ -95,6 +95,18 @@ These four checks are not part of the automated gate. Walk the pilot gallery on 
 - The keyboard focus ring inside the row edge in `grouped` and outside in `cards`.
 - A bottom Sheet whose body is a `grouped` List of the same actions as a row's swipe actions (the screen path that makes swipe never the only way).
 
+#### Table
+
+`Table` scrolls its own rows, dims them while `pending`, pins its selection bar above the bottom inset and announces both, so the compile gate does not cover how it behaves. The fixtures hold a Table section in both galleries. Walk it by hand on a device before the release that ships `Table`:
+
+- A record list in both modes with `pending` toggling (Reload): the rows stay, dim to the pending opacity and keep their scroll position. VoiceOver and TalkBack say the loading label once, and Reduce Motion (iOS) or Remove animations (Android) makes the dim instant.
+- Search until nothing matches: the empty state replaces the rows without moving the toolbar, and its action clears the filters.
+- Filters Sheet and the row More menu: a choice closes the layer and focus returns to the button that opened it. Long press on a row opens the same menu.
+- Select mode: the bar rises above the bottom inset (try it with a BottomNav on screen and a gesture bar), the last row can be scrolled clear of it, and Select all and Clear change the count.
+- The largest Dynamic Type size and Android font scale 2.0: rows wrap, nothing is cut, and the bar's buttons stay reachable.
+- Right to left: rows, the bar and the menu mirror.
+- Never a horizontal grid: no screen in the gallery scrolls sideways.
+
 #### Timeline and TimelineItem
 
 The compile gate cannot see how the connector stretches, so walk the Timeline section of both galleries by hand before the release that ships `Timeline`:

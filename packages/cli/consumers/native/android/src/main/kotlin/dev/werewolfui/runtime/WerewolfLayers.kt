@@ -270,6 +270,8 @@ fun WerewolfLayerHost(content: @Composable () -> Unit) {
     val center = remember { WerewolfLayerCenter() }
     val toaster = remember { WerewolfToaster() }
     var reported by remember { mutableStateOf(0.dp) }
+    val explicitInset = LocalWerewolfBottomInset.current
+    val resolvedBottomInset = if (explicitInset > 0.dp) explicitInset else reported
     var hostSize by remember { mutableStateOf(IntSize.Zero) }
     var hostOrigin by remember { mutableStateOf(Offset.Zero) }
     CompositionLocalProvider(
@@ -288,7 +290,9 @@ fun WerewolfLayerHost(content: @Composable () -> Unit) {
                     .fillMaxSize()
                     .then(if (center.hasModal) Modifier.clearAndSetSemantics { } else Modifier),
             ) {
-                WerewolfBackdropSource(content)
+                CompositionLocalProvider(LocalWerewolfBottomInset provides resolvedBottomInset) {
+                    WerewolfBackdropSource(content)
+                }
             }
             for (entry in center.entries.sortedBy { WerewolfLayerOrder.of(it.spec.value.layer) }) {
                 key(entry.id) {

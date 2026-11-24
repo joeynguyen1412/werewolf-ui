@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
@@ -96,6 +96,7 @@ export function emitSwift(ir, { version } = {}) {
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
   if (discloseOf(ir)) return emitDisclose(ir, version);
+  if (recordsOf(ir)) return emitRecords(ir, version);
   const items = itemsOf(ir);
   if (items) {
     if (items.kind === 'checklist') return emitChecklist(ir, version);
@@ -124,6 +125,118 @@ export function emitSwift(ir, { version } = {}) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
   return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function emitRecords(source, version) {
+  const model = buildModel(source);
+  const records = recordsOf(source);
+  const { body, empty, bar } = records.parts;
+  const type = model.typeName;
+  const bodySlot = records.slots.body;
+  const emptySlot = records.slots.empty;
+  const barSlot = records.slots.bar;
+  const generic = name => (name === 'content' ? 'Content' : `${pascal(name)}Content`);
+  const defaultOf = (name, fallback) => JSON.stringify(String(source.props[name]?.default ?? fallback));
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  const params = (withBar) => [
+    `${records.label}: String`,
+    `${records.pending}: Bool = ${source.props[records.pending]?.default === true}`,
+    `${records.pendingLabel}: String = ${defaultOf(records.pendingLabel, 'Loading')}`,
+    `${records.empty}: Bool = ${source.props[records.empty]?.default === true}`,
+    `${records.selecting}: Bool = ${source.props[records.selecting]?.default === true}`,
+    `@ViewBuilder ${emptySlot}: () -> ${generic(emptySlot)}`,
+    ...(withBar ? [`@ViewBuilder ${barSlot}: () -> ${generic(barSlot)}`] : []),
+    `@ViewBuilder ${bodySlot}: () -> ${generic(bodySlot)}`,
+  ];
+  const generics = [bodySlot, emptySlot, barSlot].map(name => `${generic(name)}: View`);
+  writer.block(`public struct ${type}<${generics.join(', ')}>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfBottomInset) private var bottomInset');
+    writer.line('@State private var barSize: CGSize = .zero');
+    writer.blank();
+    writer.line(`private let ${records.label}: String`);
+    writer.line(`private let ${records.pending}: Bool`);
+    writer.line(`private let ${records.pendingLabel}: String`);
+    writer.line(`private let ${records.empty}: Bool`);
+    writer.line(`private let ${records.selecting}: Bool`);
+    writer.line(`private let ${emptySlot}: ${generic(emptySlot)}`);
+    writer.line(`private let ${barSlot}: ${generic(barSlot)}?`);
+    writer.line(`private let ${bodySlot}: ${generic(bodySlot)}`);
+    writer.blank();
+    writer.block('public init(', () => {
+      params(true).forEach((param, index, all) => writer.line(`${param}${index < all.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const name of [records.label, records.pending, records.pendingLabel, records.empty, records.selecting]) writer.line(`self.${name} = ${name}`);
+      writer.line(`self.${emptySlot} = ${emptySlot}()`);
+      writer.line(`self.${barSlot} = ${barSlot}()`);
+      writer.line(`self.${bodySlot} = ${bodySlot}()`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.line(`private var showsBar: Bool { ${records.selecting} && ${barSlot} != nil }`);
+    writer.blank();
+    const margin = has(model, bar, 'gap') ? `(${value(bar, 'gap')} ?? 0)` : '0';
+    writer.block('public var body: some View {', () => {
+      writer.block('ZStack(alignment: .bottom) {', () => {
+        writer.block('ScrollView {', () => {
+          writer.block('VStack(spacing: 0) {', () => {
+            writer.block(`if ${records.empty} {`, () => {
+              writer.line(emptySlot);
+              writer.indent(() => {
+                for (const modifier of partModifiers(model, empty)) writer.line(modifier);
+                writer.line('.frame(maxWidth: .infinity)');
+              });
+            }, '} else {');
+            writer.indent(() => writer.line(bodySlot));
+            writer.line('}');
+          });
+          writer.indent(() => {
+            writer.line(`.padding(.bottom, showsBar ? barSize.height + bottomInset + ${margin} + ${margin} : 0)`);
+            writer.line(`.werewolfPending(${records.pending}, label: ${records.pendingLabel})`);
+          });
+        });
+        writer.block(`if ${records.selecting}, let ${barSlot} {`, () => {
+          writer.block(`HStack(alignment: .center, spacing: ${has(model, bar, 'gap') ? `${value(bar, 'gap')} ?? 0` : '0'}) {`, () => writer.line(barSlot));
+          writer.indent(() => {
+            for (const modifier of partModifiers(model, bar, { filled: true })) writer.line(modifier);
+            writer.line('.werewolfMeasure($barSize)');
+            writer.line(`.padding(.horizontal, ${margin})`);
+            writer.line(`.padding(.bottom, bottomInset + ${margin})`);
+            writer.line('.transition(.move(edge: .bottom).combined(with: .opacity))');
+          });
+        });
+      });
+      writer.indent(() => {
+        for (const modifier of partModifiers(model, 'root')) writer.line(modifier);
+        writer.line(`.werewolfBarArrival(${records.selecting})`);
+        writer.line('.accessibilityElement(children: .contain)');
+        writer.line(`.accessibilityLabel(${records.label})`);
+      });
+    });
+    emitGroups(writer, model);
+    emitShapes(writer, model);
+  });
+  writer.blank();
+  writer.block(`extension ${type} where ${generic(barSlot)} == EmptyView {`, () => {
+    writer.block('public init(', () => {
+      const plain = params(false);
+      plain.forEach((param, index) => writer.line(`${param}${index < plain.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const name of [records.label, records.pending, records.pendingLabel, records.empty, records.selecting]) writer.line(`self.${name} = ${name}`);
+      writer.line(`self.${emptySlot} = ${emptySlot}()`);
+      writer.line(`self.${barSlot} = nil`);
+      writer.line(`self.${bodySlot} = ${bodySlot}()`);
+    });
+    writer.line('}');
+  });
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.applyingShadows(')) emitHelpers(writer, text);
+  return { path: `${type}.swift`, content: writer.toString() };
 }
 
 function emitRange(source, version) {

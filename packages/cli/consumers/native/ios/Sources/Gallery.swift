@@ -78,6 +78,7 @@ private struct GalleryPage: View {
             ContextMenuGallery()
             SliderGallery()
             CalendarGallery()
+            TableGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1467,6 +1468,131 @@ private struct CalendarGallery: View {
                 maxDate: "2026-11-30"
             )
             .disabled(true)
+
+// werewolf:gallery=table
+private struct TableGalleryCustomer: Identifiable {
+    let id: String
+    let name: String
+    let detail: String
+    let mrr: String
+    let status: String
+
+    var badge: WerewolfBadgeVariant {
+        switch status {
+        case "Active": return WerewolfBadgeVariant.success
+        case "Overdue": return WerewolfBadgeVariant.destructive
+        default: return WerewolfBadgeVariant.warning
+        }
+    }
+}
+
+private struct TableGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var query = ""
+    @State private var onlyActive = false
+    @State private var showFilters = false
+    @State private var pending = false
+    @State private var picking = false
+    @State private var picked = Set<String>()
+    @State private var opened: TableGalleryCustomer?
+    private let customers = [
+        TableGalleryCustomer(id: "acme", name: "Acme Inc", detail: "Pro plan, renews 12 Dec", mrr: "$1,240", status: "Active"),
+        TableGalleryCustomer(id: "globex", name: "Globex", detail: "Team plan, renews 3 Jan", mrr: "$890", status: "Overdue"),
+        TableGalleryCustomer(id: "initech", name: "Initech", detail: "Team plan, trial ends in 4 days", mrr: "$0", status: "Trial"),
+        TableGalleryCustomer(id: "umbrella", name: "Umbrella", detail: "Pro plan, renews 30 Nov", mrr: "$2,100", status: "Active"),
+        TableGalleryCustomer(id: "hooli", name: "Hooli", detail: "Pro plan, renews 8 Dec", mrr: "$640", status: "Active"),
+    ]
+
+    private var visible: [TableGalleryCustomer] {
+        customers.filter { customer in
+            (query.isEmpty || customer.name.localizedCaseInsensitiveContains(query)) && (!onlyActive || customer.status == "Active")
+        }
+    }
+
+    private func toggle(_ id: String, _ on: Bool) {
+        if on { picked.insert(id) } else { picked.remove(id) }
+    }
+
+    private func sections(for customer: TableGalleryCustomer) -> [WerewolfMenuSection] {
+        [
+            WerewolfMenuSection(items: [
+                WerewolfMenuItem(id: "open", label: "Open", leadingIcon: { Image(systemName: "arrow.up.right") }) { opened = customer },
+                WerewolfMenuItem(id: "select", label: "Select", leadingIcon: { Image(systemName: "checkmark.circle") }) { picking = true; picked.insert(customer.id) },
+            ]),
+            WerewolfMenuSection(items: [
+                WerewolfMenuItem(id: "delete", label: "Delete", destructive: true, leadingIcon: { Image(systemName: "trash") }) {},
+            ]),
+        ]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Table")
+            WerewolfInput(
+                value: query,
+                onValueChange: { query = $0 },
+                placeholder: "Search customers",
+                leadingIcon: Image(systemName: "magnifyingglass"),
+                leadingText: nil as WerewolfInput.WerewolfAbsentSlot?,
+                size: WerewolfInputSize.sm,
+                trailingIcon: nil as WerewolfInput.WerewolfAbsentSlot?,
+                trailingText: nil as WerewolfInput.WerewolfAbsentSlot?
+            )
+            HStack(spacing: theme.spacingSm) {
+                WerewolfButton(size: WerewolfButtonSize.sm, variant: WerewolfButtonVariant.secondary, action: { showFilters = true }) { Text("Filters") }
+                WerewolfButton(size: WerewolfButtonSize.sm, variant: WerewolfButtonVariant.secondary, action: { picking.toggle(); picked = [] }) { Text(picking ? "Done" : "Select") }
+                WerewolfButton(size: WerewolfButtonSize.sm, variant: WerewolfButtonVariant.ghost, action: { pending.toggle() }) { Text(pending ? "Stop loading" : "Reload") }
+            }
+            WerewolfTable(
+                label: "Customers",
+                pending: pending,
+                isEmpty: visible.isEmpty,
+                selectionMode: picking,
+                empty: {
+                    WerewolfEmptyState(
+                        action: AnyView(WerewolfButton(size: WerewolfButtonSize.sm, variant: WerewolfButtonVariant.secondary, action: { query = ""; onlyActive = false }) { Text("Clear filters") }),
+                        description: AnyView(Text("Try another search.")),
+                        title: AnyView(Text("No customers found"))
+                    )
+                },
+                selectionBar: {
+                    Text("\(picked.count) selected")
+                    WerewolfButton(size: WerewolfButtonSize.sm, variant: WerewolfButtonVariant.secondary, action: { picked = Set(visible.map { $0.id }) }) { Text("Select all") }
+                    WerewolfButton(size: WerewolfButtonSize.sm, variant: WerewolfButtonVariant.ghost, action: { picked = [] }) { Text("Clear") }
+                }
+            ) {
+                WerewolfList(label: "Customers", variant: WerewolfListVariant.cards, selectionMode: picking) {
+                    ForEach(visible) { customer in
+                        WerewolfContextMenu(sections: sections(for: customer)) {
+                            WerewolfListItem(
+                                action: { opened = customer },
+                                chevron: true,
+                                onSelectedChange: { on in toggle(customer.id, on) },
+                                selected: picked.contains(customer.id),
+                                supporting: AnyView(Text(customer.detail)),
+                                trailing: AnyView(
+                                    HStack(spacing: theme.spacingSm) {
+                                        Text(customer.mrr).monospacedDigit()
+                                        WerewolfBadge(variant: customer.badge) { Text(customer.status) }
+                                        WerewolfDropdownMenu(sections: sections(for: customer)) {
+                                            WerewolfButton(iconOnly: true, accessibilityLabel: "More for \(customer.name)", shape: WerewolfButtonShape.circle, size: WerewolfButtonSize.sm, variant: WerewolfButtonVariant.ghost, action: {}) {
+                                                Image(systemName: "ellipsis")
+                                            }
+                                        }
+                                    }
+                                )
+                            ) { Text(customer.name) }
+                        }
+                    }
+                }
+            }
+            .frame(height: theme.sizePanelSm)
+            WerewolfSheet(isPresented: $showFilters, title: "Filters", footer: AnyView(WerewolfButton(action: { showFilters = false }) { Text("Done") }), size: WerewolfSheetSize.sm) {
+                WerewolfSwitch(isOn: $onlyActive, label: Text("Active customers only"))
+            }
+            WerewolfSheet(isPresented: Binding(get: { opened != nil }, set: { if !$0 { opened = nil } }), title: opened?.name ?? "Customer", description: AnyView(Text(opened?.detail ?? "")), size: WerewolfSheetSize.md) {
+                Text("\(opened?.status ?? ""), \(opened?.mrr ?? "") a month")
+            }
         }
     }
 }

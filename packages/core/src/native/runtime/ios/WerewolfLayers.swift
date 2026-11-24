@@ -422,15 +422,17 @@ public struct WerewolfLayerHost<Content: View>: View {
     }
 
     public var body: some View {
+        let resolvedBottomInset = explicitInset > 0 ? explicitInset : reportedInset
         ZStack {
             content
+                .environment(\.werewolfBottomInset, resolvedBottomInset)
                 .accessibilityHidden(center.hasModal)
                 .onPreferenceChange(WerewolfBottomInsetKey.self) { reportedInset = $0 }
             ForEach(center.entries) { entry in
                 WerewolfDialogLayer(entry: entry)
                     .zIndex(Double(WerewolfLayerOrder.dialog))
             }
-            WerewolfToastStack(toaster: toaster, bottomInset: explicitInset > 0 ? explicitInset : reportedInset)
+            WerewolfToastStack(toaster: toaster, bottomInset: resolvedBottomInset)
                 .zIndex(Double(WerewolfLayerOrder.toast))
             if let tip = center.tooltip {
                 WerewolfTooltipOverlay(entry: tip, hostSize: hostSize, safeInsets: safeInsets)

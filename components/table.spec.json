@@ -27,7 +27,10 @@
       "TableEmpty is one row across every column, so the table still has its headers when nothing matches.",
       "TableSelectAll is a mixed checkbox: aria-checked is mixed while some rows are picked. A press then picks the rest; a press when all are picked clears them.",
       "TableSelection keeps a status region that reads the count (\"2 of 5 rows selected\") whenever it changes.",
-      "Select all and Clear selection go away once pressed, so focus moves first: to Clear selection after Select all, to the header checkbox after Clear selection."
+      "Select all and Clear selection go away once pressed, so focus moves first: to Clear selection after Select all, to the header checkbox after Clear selection.",
+      "Native: a phone never shows a multi-column grid. Table is a list of records (a List with variant cards), so each record reads as one row: the title, then the supporting line and the status Badge. The region is named by label.",
+      "Native: while pending the rows stay on screen at opacity-pending, the region reads pendingLabel as its value and a polite announcement says it once. Reduce motion makes the dim instant.",
+      "Native: while selectionMode is on the selection bar sits above the bottom inset (and the safe area), and the rows keep room under it. A row is a checkbox named by its title, and the bar says how many are picked."
     ]
   },
   "anatomy": {
@@ -46,7 +49,7 @@
     "selection": "TableSelection: a column (gap-md) around the bar, the toolbars and the table. Holds the picked rows and announces their count in a status region.",
     "selectAll": "TableSelectAll: the Checkbox in the header's fit cell. On when every row on screen is picked, partly on when some are.",
     "rowSelect": "TableRowSelect: the Checkbox in a row's fit cell, named \"Select <label>\". A checked one paints its row with the muted accent.",
-    "selectionBar": "TableSelectionBar: shows only while a row is picked. The count, up to max names then +N, Select all, the app's actions, Clear selection. Border, radius-container, surface fill.",
+    "selectionBar": "TableSelectionBar: shows only while a row is picked. The count, up to max names then +N, Select all, the app's actions, Clear selection. Border, radius-container, surface fill. On native the Table draws it, pinned above the bottom inset and the safe area with a gap of spacing-md, and the app fills it.",
     "body": "The body rows. With pending they stay on screen and dim to opacity-pending (duration-medium); the container is marked aria-busy, with a polite status next to it."
   },
   "props": {
@@ -107,7 +110,7 @@
     },
     "label": {
       "type": "string",
-      "description": "Set on TableRowSelect, with its value. The row's name: TableSelectionBar shows it, and it names the checkbox \"Select <label>\"."
+      "description": "Set on TableRowSelect, with its value. The row's name: TableSelectionBar shows it, and it names the checkbox \"Select <label>\". On native, set on Table: the name of the list of records for screen readers, such as Customers."
     },
     "max": {
       "type": "number",
@@ -123,6 +126,50 @@
       "type": "string",
       "default": "Loading",
       "description": "Table: read by screen readers in a polite status while pending."
+    },
+    "isEmpty": {
+      "type": "boolean",
+      "default": false,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only, on Table. There are no rows to show, or none match: the empty slot takes the place of the rows, so the region keeps its place."
+    },
+    "selectionMode": {
+      "type": "boolean",
+      "default": false,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only, on Table. Rows are being picked. The selection bar is pinned above the bottom inset while it is on, and the rows grow room under it so the last one stays reachable. Pass it to the List as well, so each row shows its checkbox."
+    },
+    "content": {
+      "type": "node",
+      "required": true,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only, on Table. The rows: a List with variant cards, one ListItem per record."
+    },
+    "empty": {
+      "type": "node",
+      "required": true,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only, on Table. What shows in place of the rows while isEmpty is on, usually an EmptyState with a way out such as clearing the search."
+    },
+    "selectionBar": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only, on Table. The content of the selection bar while selectionMode is on: the count, Select all, the app's actions and Clear selection. The Table draws the surface and pins it."
     }
   },
   "slots": {
@@ -283,5 +330,132 @@
       "description": "The user asked for page 2, which is still loading: page 1 stays, dimmed and marked busy. In an app, pending is the isPending of the transition that changes the page.",
       "code": "<Table pending pendingLabel=\"Loading page 2\" aria-label=\"Invoices\">\n  <TableHeader>\n    <TableRow>\n      <TableHead>Invoice</TableHead>\n      <TableHead numeric>Amount</TableHead>\n    </TableRow>\n  </TableHeader>\n  <TableBody>\n    <TableRow>\n      <TableCell>INV-001</TableCell>\n      <TableCell numeric>$250.00</TableCell>\n    </TableRow>\n    <TableRow>\n      <TableCell>INV-002</TableCell>\n      <TableCell numeric>$150.00</TableCell>\n    </TableRow>\n  </TableBody>\n</Table>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "kind": "box",
+      "axis": "vertical",
+      "children": [
+        {
+          "part": "body",
+          "kind": "box",
+          "axis": "vertical",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "content"
+            }
+          ]
+        },
+        {
+          "part": "empty",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "center",
+          "when": "isEmpty",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "empty"
+            }
+          ]
+        },
+        {
+          "part": "selectionBar",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "when": "selectionMode",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "selectionBar"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "records": {
+      "label": "label",
+      "pending": "pending",
+      "pendingLabel": "pendingLabel",
+      "empty": "isEmpty",
+      "selecting": "selectionMode",
+      "bodyPart": "body",
+      "emptyPart": "empty",
+      "barPart": "selectionBar"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "list",
+      "sheet",
+      "empty-state",
+      "button"
+    ],
+    "deferred": {
+      "props": [
+        "align",
+        "numeric",
+        "fit",
+        "sortDirection",
+        "onSort",
+        "selected",
+        "colSpan",
+        "defaultValue",
+        "value",
+        "onValueChange",
+        "max"
+      ],
+      "keyboard": [
+        "Tab",
+        "Enter, Space"
+      ],
+      "parts": [
+        "header",
+        "row",
+        "head",
+        "cell",
+        "footer",
+        "caption",
+        "sort",
+        "icon",
+        "toolbar",
+        "actions",
+        "selection",
+        "selectAll",
+        "rowSelect"
+      ],
+      "states": [
+        "hover",
+        "focus-visible"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Records list",
+        "description": "A phone shows records as cards, never as columns. The name and the main figure sit on the first line, the details and a status Badge on the second, the rest on a detail screen.",
+        "swift": "WerewolfTable(label: \"Customers\", pending: isLoading, isEmpty: customers.isEmpty, empty: {\n    WerewolfEmptyState(description: AnyView(Text(\"Try another search.\")), title: AnyView(Text(\"No customers found\")))\n}) {\n    WerewolfList(label: \"Customers\", variant: .cards) {\n        ForEach(customers) { customer in\n            WerewolfListItem(\n                action: { open(customer) },\n                chevron: true,\n                supporting: AnyView(Text(\"\\(customer.plan), \\(customer.owner)\")),\n                trailing: AnyView(Text(customer.mrr).monospacedDigit())\n            ) { Text(customer.name) }\n        }\n    }\n}",
+        "kotlin": "WerewolfTable(label = \"Customers\", pending = isLoading, isEmpty = customers.isEmpty(), empty = {\n    WerewolfEmptyState(description = { Text(\"Try another search.\") }) { Text(\"No customers found\") }\n}) {\n    WerewolfList(label = \"Customers\", variant = WerewolfListVariant.Cards) {\n        customers.forEach { customer ->\n            WerewolfListItem(\n                title = { Text(customer.name) },\n                onClick = { open(customer) },\n                chevron = true,\n                supporting = { Text(\"${customer.plan}, ${customer.owner}\") },\n                trailing = { Text(customer.mrr, style = TextStyle(fontFeatureSettings = \"tnum\")) },\n            )\n        }\n    }\n}"
+      },
+      {
+        "title": "Sort in a Sheet",
+        "description": "A header cannot sort on a phone. A secondary button in the toolbar opens a small Sheet of sort options, and choosing one closes it.",
+        "swift": "WerewolfButton(size: .sm, variant: .secondary, action: { showSort = true }) { Text(\"Sort\") }\nWerewolfSheet(isPresented: $showSort, title: \"Sort by\", size: .sm) {\n    WerewolfList(label: \"Sort options\", variant: .grouped) {\n        ForEach(sortOptions) { option in\n            WerewolfListItem(action: { sortBy = option; showSort = false }, selected: option == sortBy) { Text(option.title) }\n        }\n    }\n}",
+        "kotlin": "WerewolfButton(onClick = { showSort = true }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary) { Text(\"Sort\") }\nWerewolfSheet(open = showSort, onOpenChange = { showSort = it }, title = \"Sort by\", size = WerewolfSheetSize.Sm) {\n    WerewolfList(label = \"Sort options\", variant = WerewolfListVariant.Grouped) {\n        sortOptions.forEach { option ->\n            WerewolfListItem(title = { Text(option.title) }, onClick = { sortBy = option; showSort = false }, selected = option == sortBy)\n        }\n    }\n}"
+      },
+      {
+        "title": "Selection bar",
+        "description": "While selectionMode is on the bar is pinned above the bottom inset. Give it the count and the actions; the Table draws the surface. Pass selectionMode to the List too.",
+        "swift": "WerewolfTable(label: \"Customers\", selectionMode: picking, empty: { EmptyView() }, selectionBar: {\n    Text(\"\\(picked.count) selected\")\n    WerewolfButton(size: .sm, variant: .secondary, action: { exportPicked() }) { Text(\"Export\") }\n    WerewolfButton(size: .sm, variant: .ghost, action: { picked.removeAll() }) { Text(\"Clear\") }\n}) {\n    WerewolfList(label: \"Customers\", variant: .cards, selectionMode: picking) {\n        ForEach(customers) { customer in\n            WerewolfListItem(onSelectedChange: { on in toggle(customer, on) }, selected: picked.contains(customer.id)) { Text(customer.name) }\n        }\n    }\n}",
+        "kotlin": "WerewolfTable(label = \"Customers\", selectionMode = picking, selectionBar = {\n    Text(\"${picked.size} selected\")\n    WerewolfButton(onClick = { exportPicked() }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary) { Text(\"Export\") }\n    WerewolfButton(onClick = { picked = emptySet() }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost) { Text(\"Clear\") }\n}, empty = { }) {\n    WerewolfList(label = \"Customers\", variant = WerewolfListVariant.Cards, selectionMode = picking) {\n        customers.forEach { customer ->\n            WerewolfListItem(title = { Text(customer.name) }, selected = customer.id in picked, onSelectedChange = { on -> toggle(customer, on) })\n        }\n    }\n}"
+      }
+    ]
+  }
 }

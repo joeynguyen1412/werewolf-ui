@@ -44,7 +44,7 @@ describe("page markdown and llms.txt", () => {
 
   test("a component without native status stays a web page", () => {
     for (const lang of ["en", "vi"] as const) {
-      const md = markdownFor("/components/table", lang)!
+      const md = markdownFor("/components/breadcrumb", lang)!
       expect(md).not.toContain("Native:")
       expect(md).not.toContain("--platform")
     }
@@ -55,14 +55,14 @@ describe("page markdown and llms.txt", () => {
     const button = text
       .split("\n")
       .find((line) => line.includes("/components/button.md"))!
-    const table = text
+    const breadcrumb = text
       .split("\n")
-      .find((line) => line.includes("/components/table.md"))!
+      .find((line) => line.includes("/components/breadcrumb.md"))!
     const deps = dependencySummary(dependencyCountFor("button"))
     expect(button).toBe(
       `- [Button](${SITE}/components/button.md): ${firstSentence(SPECS.button.description)} ${deps} ${nativeStatusText(SPECS.button, "en")}`,
     )
-    expect(table).not.toContain("Native:")
+    expect(breadcrumb).not.toContain("Native:")
     expect(text).not.toMatch(/[ăâêôơưđạảãàáậầấẩẫ]/i)
     expect(text).not.toContain("\u2014")
   })

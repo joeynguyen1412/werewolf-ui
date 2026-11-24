@@ -122,10 +122,10 @@ test('a component without native status fails with its status and deferred list'
   await app.write('Package.swift', 'let package = Package(name: "App")\n');
   assert.equal((await init(app, ['--platform', 'ios'])).exitCode, 0);
   const before = await snapshot(app.root);
-  const result = await add(app, ['table', '--platform', 'ios']);
+  const result = await add(app, ['breadcrumb', '--platform', 'ios']);
   assert.equal(result.exitCode, 2);
   assert.equal(result.result.diagnostics[0].code, 'WW_NATIVE_UNSUPPORTED');
-  assert.match(result.result.diagnostics[0].message, /table/);
+  assert.match(result.result.diagnostics[0].message, /breadcrumb/);
   assert.match(result.result.diagnostics[0].message, /ios/);
   assert.match(result.result.diagnostics[0].message, /Status: none/);
   assert.match(result.result.diagnostics[0].message, /Deferred: none/);
