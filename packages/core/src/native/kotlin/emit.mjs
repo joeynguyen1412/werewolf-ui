@@ -60,7 +60,7 @@ const STATE_CONDITIONS = {
   'focus-visible': 'focusVisible',
 };
 const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, hover: 2, 'focus-visible': 3 };
-const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer', 'divider', 'icon', 'meter']);
+const SUPPORTED_KINDS = new Set(['box', 'text', 'slot', 'shape', 'spinner', 'field', 'spacer', 'divider', 'icon', 'meter', 'calendar']);
 
 const ANY_TOKEN = new Proxy({}, {
   has: () => true,
@@ -88,6 +88,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (ir.behavior?.code) return emitCode(ir, version);
   if (tipOf(ir)) return emitTip(ir, version);
   if (rangeOf(ir)) return emitRange(ir, version);
+  if (calendarOf(ir)) return emitCalendar(ir, version);
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
@@ -1800,6 +1801,124 @@ function emitRange(source, version) {
       body: lines,
     }),
     warnings: [...warnings].sort(),
+  };
+}
+
+function calendarOf(ir) {
+  const visit = (node) => {
+    if (!node) return false;
+    if (node.kind === 'calendar') return true;
+    return (node.children ?? []).some(visit);
+  };
+  return visit(ir?.structure?.root);
+}
+
+function calendarToken(source, state, part, property, fallback) {
+  const combination = source.combinations.find((entry) => entry.state === state);
+  const binding = combination?.bindings.find((entry) => entry.part === part && entry.property === property);
+  if (!binding?.token) return fallback;
+  return tokenReference(binding.token, { platform: 'kotlin', type: binding.type });
+}
+
+function emitCalendar(source, version) {
+  const typeName = publicType(source.name);
+  const modeType = `${typeName}Mode`;
+  const modeDefault = kotlinEnumCase(String(source.props.mode?.default ?? 'single'));
+  const startLabelDefault = JSON.stringify(String(source.props.rangeStartLabel?.default ?? 'start of range'));
+  const endLabelDefault = JSON.stringify(String(source.props.rangeEndLabel?.default ?? 'end of range'));
+  const imports = [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.runtime.getValue',
+    'androidx.compose.runtime.mutableStateOf',
+    'androidx.compose.runtime.remember',
+    'androidx.compose.runtime.setValue',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.WerewolfCalendarGrid',
+    'dev.werewolfui.runtime.WerewolfCalendarStyle',
+    'dev.werewolfui.runtime.WerewolfDatePickerValue',
+    'dev.werewolfui.runtime.rememberReduceMotion',
+    'dev.werewolfui.runtime.werewolfHitArea',
+  ];
+  const lines = [
+    `enum class ${modeType} {`,
+    ...source.props.mode.values.map((entry) => `${indent(1)}${kotlinEnumCase(entry)},`),
+    '}',
+    '',
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}mode: ${modeType} = ${modeType}.${modeDefault},`,
+    `${indent(1)}value: WerewolfDatePickerValue? = null,`,
+    `${indent(1)}defaultValue: WerewolfDatePickerValue? = null,`,
+    `${indent(1)}onValueChange: ((WerewolfDatePickerValue?) -> Unit)? = null,`,
+    `${indent(1)}minDate: String? = null,`,
+    `${indent(1)}maxDate: String? = null,`,
+    `${indent(1)}weekStartsOn: Int? = null,`,
+    `${indent(1)}enabled: Boolean = true,`,
+    `${indent(1)}rangeStartLabel: String = ${startLabelDefault},`,
+    `${indent(1)}rangeEndLabel: String = ${endLabelDefault},`,
+    ') {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    `${indent(1)}val reduced = rememberReduceMotion()`,
+    `${indent(1)}var current by remember { mutableStateOf(defaultValue) }`,
+    `${indent(1)}val style = WerewolfCalendarStyle(`,
+    `${indent(2)}rootFontFamily = ${calendarToken(source, 'default', 'root', 'font-family', 't.fontFamilySans')},`,
+    `${indent(2)}rootColor = ${calendarToken(source, 'default', 'root', 'color', 't.colorTextPrimary')},`,
+    `${indent(2)}rootPadding = ${calendarToken(source, 'default', 'root', 'padding', 't.spacingMd')},`,
+    `${indent(2)}labelFontSize = ${calendarToken(source, 'default', 'label', 'font-size', 't.fontSizeSm')},`,
+    `${indent(2)}labelFontWeight = ${calendarToken(source, 'default', 'label', 'font-weight', 't.fontWeightMedium')},`,
+    `${indent(2)}labelHeight = ${calendarToken(source, 'default', 'label', 'height', 't.sizeElementMd')},`,
+    `${indent(2)}headFontSize = ${calendarToken(source, 'default', 'head', 'font-size', 't.fontSizeXs')},`,
+    `${indent(2)}headFontWeight = ${calendarToken(source, 'default', 'head', 'font-weight', 't.fontWeightMedium')},`,
+    `${indent(2)}headColor = ${calendarToken(source, 'default', 'head', 'color', 't.colorTextSecondary')},`,
+    `${indent(2)}itemHeight = ${calendarToken(source, 'default', 'item', 'height', 't.sizeElementMd')},`,
+    `${indent(2)}itemBorderWidth = ${calendarToken(source, 'default', 'item', 'border-width', 't.borderWidth')},`,
+    `${indent(2)}itemRadius = ${calendarToken(source, 'default', 'item', 'border-radius', 't.radiusElement')},`,
+    `${indent(2)}itemFontSize = ${calendarToken(source, 'default', 'item', 'font-size', 't.fontSizeSm')},`,
+    `${indent(2)}itemFontWeight = ${calendarToken(source, 'default', 'item', 'font-weight', 't.fontWeightMedium')},`,
+    `${indent(2)}itemHoverOverlay = ${calendarToken(source, 'hover', 'item', 'overlay', 't.colorOverlayHover')},`,
+    `${indent(2)}itemPressedOverlay = ${calendarToken(source, 'pressed', 'item', 'overlay', 't.colorOverlayPressed')},`,
+    `${indent(2)}itemDisabledColor = ${calendarToken(source, 'disabled', 'item', 'color', 't.colorTextDisabled')},`,
+    `${indent(2)}selectedBackgroundColor = ${calendarToken(source, 'selected', 'item', 'background-color', 't.colorAccent')},`,
+    `${indent(2)}selectedColor = ${calendarToken(source, 'selected', 'item', 'color', 't.colorTextOnAccent')},`,
+    `${indent(2)}iconColor = ${calendarToken(source, 'default', 'icon', 'color', 't.colorIconSecondary')},`,
+    `${indent(2)}rangeBackgroundColor = ${calendarToken(source, 'default', 'range', 'background-color', 't.colorAccentMuted')},`,
+    `${indent(2)}rangeColor = ${calendarToken(source, 'default', 'range', 'color', 't.colorTextOnMuted')},`,
+    `${indent(2)}focusRingColor = ${calendarToken(source, 'focus-visible', 'item', 'outline-color', 't.colorFocusRing')},`,
+    `${indent(2)}focusRingWidth = ${calendarToken(source, 'focus-visible', 'item', 'outline-width', 't.outlineWidthFocusRing')},`,
+    `${indent(2)}focusRingOffset = ${calendarToken(source, 'focus-visible', 'item', 'outline-offset', 't.outlineOffsetFocusRing')},`,
+    `${indent(2)}itemTransitionDurationMs = ${calendarToken(source, 'default', 'item', 'transition-duration', 't.durationFastMs')},`,
+    `${indent(2)}itemTransitionEasing = ${calendarToken(source, 'default', 'item', 'transition-timing-function', 't.easeStandard')},`,
+    `${indent(2)}itemScalePressed = ${calendarToken(source, 'pressed', 'item', 'scale', 't.scalePressed')},`,
+    `${indent(1)})`,
+    `${indent(1)}WerewolfCalendarGrid(`,
+    `${indent(2)}isRange = mode == ${modeType}.Range,`,
+    `${indent(2)}value = value ?: current,`,
+    `${indent(2)}minDate = minDate,`,
+    `${indent(2)}maxDate = maxDate,`,
+    `${indent(2)}weekStartsOn = weekStartsOn,`,
+    `${indent(2)}rangeStartLabel = rangeStartLabel,`,
+    `${indent(2)}rangeEndLabel = rangeEndLabel,`,
+    `${indent(2)}enabled = enabled,`,
+    `${indent(2)}style = style,`,
+    `${indent(2)}onChange = { next ->`,
+    `${indent(3)}if (value == null) current = next`,
+    `${indent(3)}onValueChange?.invoke(next)`,
+    `${indent(2)}},`,
+    `${indent(2)}modifier = modifier.werewolfHitArea(),`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body: lines,
+    }),
+    warnings: [],
   };
 }
 

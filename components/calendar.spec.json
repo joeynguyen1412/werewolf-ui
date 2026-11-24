@@ -107,7 +107,7 @@
         "dropdown-years"
       ],
       "default": "dropdown",
-      "description": "How the caption moves between months. dropdown is a month select and a year select. dropdown-months and dropdown-years show one select and leave the other as text. label is the month and year as text. With a year select and no minDate or maxDate, the years run from 100 years before today to 100 years after. minDate and maxDate limit the selects and the previous and next buttons."
+      "description": "How the caption moves between months. dropdown is a month select and a year select. dropdown-months and dropdown-years show one select and leave the other as text. label is the month and year as text. With a year select and no minDate or maxDate, the years run from 100 years before today to 100 years after. minDate and maxDate limit the selects and the previous and next buttons. On native v1, all captionLayout values (label, dropdown, dropdown-months, dropdown-years) render as label until v2."
     },
     "rangeStartLabel": {
       "type": "string",
@@ -121,6 +121,20 @@
     }
   },
   "slots": {},
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "children": [
+        { "part": "label", "kind": "text" },
+        { "part": "icon", "kind": "icon", "glyph": "chevron-end" },
+        { "part": "head", "kind": "text" },
+        { "part": "item", "kind": "calendar" },
+        { "part": "range", "kind": "box", "axis": "horizontal" }
+      ]
+    }
+  },
   "states": [
     "default",
     "hover",
@@ -224,5 +238,42 @@
       "description": "The month and year as text, when the previous and next buttons are enough.",
       "code": "<Calendar captionLayout=\"label\" />"
     }
-  ]
+  ],
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": ["locale", "numberOfMonths"],
+      "captionLayout": ["dropdown", "dropdown-months", "dropdown-years"],
+      "keyboard": [
+        "Space, Enter",
+        "ArrowDown, ArrowUp, ArrowLeft, ArrowRight",
+        "Home, End",
+        "PageUp, PageDown",
+        "ArrowUp, ArrowDown"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Single date",
+        "description": "Inline month grid for picking a single date as an ISO string.",
+        "swift": "WerewolfCalendar(\n    mode: .single,\n    value: .single(\"2026-11-19\"),\n    onValueChange: { value in }\n)",
+        "kotlin": "WerewolfCalendar(\n    mode = WerewolfCalendarMode.Single,\n    value = WerewolfDatePickerValue.Single(\"2026-11-19\"),\n    onValueChange = { value -> },\n)"
+      },
+      {
+        "title": "Date range",
+        "description": "Range selection with a continuous muted band between the start and end caps.",
+        "swift": "WerewolfCalendar(\n    mode: .range,\n    defaultValue: .range(from: \"2026-11-05\", to: \"2026-11-10\"),\n    onValueChange: { value in }\n)",
+        "kotlin": "WerewolfCalendar(\n    mode = WerewolfCalendarMode.Range,\n    defaultValue = WerewolfDatePickerValue.Range(from = \"2026-11-05\", to = \"2026-11-10\"),\n    onValueChange = { value -> },\n)"
+      },
+      {
+        "title": "Bounds and Monday start",
+        "description": "Limit selectable dates with minDate and maxDate and start the week on Monday.",
+        "swift": "WerewolfCalendar(\n    minDate: \"2026-11-01\",\n    maxDate: \"2026-11-30\",\n    weekStartsOn: 1,\n    onValueChange: { value in }\n)",
+        "kotlin": "WerewolfCalendar(\n    minDate = \"2026-11-01\",\n    maxDate = \"2026-11-30\",\n    weekStartsOn = 1,\n    onValueChange = { value -> },\n)"
+      }
+    ]
+  }
 }

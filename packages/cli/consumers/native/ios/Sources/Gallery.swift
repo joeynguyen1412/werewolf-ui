@@ -77,6 +77,7 @@ private struct GalleryPage: View {
             DropdownMenuGallery()
             ContextMenuGallery()
             SliderGallery()
+            CalendarGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1437,6 +1438,35 @@ private struct SliderGallery: View {
             WerewolfSlider(label: "Zoom without a haptic", defaultValue: 50, step: 25, variant: WerewolfSliderVariant.steps, haptics: false)
             WerewolfSlider(label: "Disabled", defaultValue: 30)
                 .disabled(true)
+        }
+    }
+}
+
+// werewolf:gallery=calendar
+private struct CalendarGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var single: WerewolfDatePickerValue? = .single("2026-11-19")
+    @State private var range: WerewolfDatePickerValue? = .range(from: "2026-11-05", to: "2026-11-10")
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingLg) {
+            GalleryHeading("Calendar")
+            WerewolfCalendar(
+                mode: WerewolfCalendarMode.single,
+                value: single,
+                onValueChange: { single = $0 }
+            )
+            WerewolfCalendar(
+                mode: WerewolfCalendarMode.range,
+                value: range,
+                onValueChange: { range = $0 },
+                weekStartsOn: 1
+            )
+            WerewolfCalendar(
+                minDate: "2026-11-01",
+                maxDate: "2026-11-30"
+            )
+            .disabled(true)
         }
     }
 }

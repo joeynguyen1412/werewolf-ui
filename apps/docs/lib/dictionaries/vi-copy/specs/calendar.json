@@ -13,7 +13,7 @@
     "locale": "Một đối tượng date-fns Locale cho tên tháng và tên thứ. Mặc định là enUS.",
     "weekStartsOn": "Ngày đầu tuần: 0 là Chủ nhật hoặc 1 là Thứ hai. Theo locale khi không được đặt.",
     "numberOfMonths": "Số tháng hiện cùng lúc, cạnh nhau từ sm và xếp chồng khi dưới sm. Dùng hai tháng cho các khoảng thường bắc qua một tháng.",
-    "captionLayout": "Cách caption chuyển giữa các tháng. dropdown là một select tháng và một select năm. dropdown-months và dropdown-years hiện một select và để phần kia là chữ. label là tháng và năm dưới dạng chữ. Với select năm và không có minDate hoặc maxDate, các năm chạy từ 100 năm trước hôm nay đến 100 năm sau. minDate và maxDate giới hạn các select và các button tháng trước, tháng sau.",
+    "captionLayout": "Cách caption chuyển giữa các tháng. dropdown là một select tháng và một select năm. dropdown-months và dropdown-years hiện một select và để phần kia là chữ. label là tháng và năm dưới dạng chữ. Với select năm và không có minDate hoặc maxDate, các năm chạy từ 100 năm trước hôm nay đến 100 năm sau. minDate và maxDate giới hạn các select và các button tháng trước, tháng sau. Trên native v1, mọi giá trị captionLayout (label, dropdown, dropdown-months, dropdown-years) đều hiển thị dưới dạng label cho tới v2.",
     "rangeStartLabel": "Mode range. Được thêm vào tên truy cập của ngày bắt đầu; dịch nó theo locale.",
     "rangeEndLabel": "Mode range. Được thêm vào tên truy cập của ngày kết thúc; dịch nó theo locale."
   },

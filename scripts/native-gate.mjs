@@ -49,6 +49,8 @@ export async function runNativeGate({ log = console.log } = {}) {
       log('ios: chart vectors passed.');
       await runRangeVectorsIos();
       log('ios: range vectors passed.');
+      await runCalendarVectorsIos();
+      log('ios: calendar vectors passed.');
     }
   }
   if (!android.available) log(ANDROID_SKIP);
@@ -240,6 +242,26 @@ async function runRangeVectorsIos() {
     for (const args of runs) {
       const result = await run(output, args, { cwd: repoRoot });
       if (result.code !== 0) throw new Error(`range vectors failed (${args.join(' ') || 'default locale'}).\n${result.stdout}\n${result.stderr}`);
+    }
+  } finally {
+    await rm(output, { force: true });
+  }
+}
+
+async function runCalendarVectorsIos() {
+  const runtime = path.join(iosRoot, 'Sources/Generated/Runtime');
+  const output = path.join(os.tmpdir(), `werewolf-calendar-vectors-${process.pid}`);
+  const build = await run('xcrun', [
+    'swiftc', '-O', '-o', output,
+    path.join(runtime, 'WerewolfCalendarMath.swift'),
+    path.join(iosRoot, 'Tests/CalendarVectors/main.swift'),
+  ]);
+  if (build.code !== 0) throw new Error(`calendar vectors build failed.\n${build.stdout}\n${build.stderr}`);
+  const runs = [[], ['-AppleLocale', 'vi_VN', '-AppleLanguages', '(vi)']];
+  try {
+    for (const args of runs) {
+      const result = await run(output, args, { cwd: repoRoot });
+      if (result.code !== 0) throw new Error(`calendar vectors failed (${args.join(' ') || 'default locale'}).\n${result.stdout}\n${result.stderr}`);
     }
   } finally {
     await rm(output, { force: true });

@@ -51,6 +51,12 @@ export function nativeObjectType(name, platform) {
 // Prop types the schema cannot express, per component: an object prop is a value type the runtime owns, a function
 // prop has a signature. A prop of another component with the same name is never matched.
 export const nativeComponentTypes = {
+  calendar: {
+    value: { swift: 'WerewolfDatePickerValue?', kotlin: 'WerewolfDatePickerValue?' },
+    defaultValue: { swift: 'WerewolfDatePickerValue?', kotlin: 'WerewolfDatePickerValue?' },
+    onValueChange: { swift: '(WerewolfDatePickerValue?) -> Void', kotlin: '(WerewolfDatePickerValue?) -> Unit' },
+    weekStartsOn: { swift: 'Int?', kotlin: 'Int?' },
+  },
   chart: {
     data: { swift: 'WerewolfChartData', kotlin: 'WerewolfChartData' },
     series: { swift: '[WerewolfChartSeries]', kotlin: 'List<WerewolfChartSeries>' },

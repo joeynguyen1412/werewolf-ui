@@ -49,6 +49,8 @@ import dev.werewolfui.WerewolfButtonGroupOrientation
 import dev.werewolfui.WerewolfButtonShape
 import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
+import dev.werewolfui.WerewolfCalendar
+import dev.werewolfui.WerewolfCalendarMode
 import dev.werewolfui.WerewolfCard
 import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCheckbox
@@ -87,6 +89,7 @@ import dev.werewolfui.WerewolfDataTrend
 import dev.werewolfui.WerewolfDataTrendSize
 import dev.werewolfui.WerewolfDataTrendTrend
 import dev.werewolfui.WerewolfDropdownMenu
+import dev.werewolfui.runtime.WerewolfDatePickerValue
 import dev.werewolfui.runtime.WerewolfMenuItem
 import dev.werewolfui.runtime.WerewolfMenuSection
 import dev.werewolfui.WerewolfMetadata
@@ -205,6 +208,7 @@ private fun GalleryPage(title: String) {
         TooltipGallery()
         DropdownMenuGallery()
         SliderGallery()
+        CalendarGallery()
         AlertDialogGallery()
         DialogGallery()
         PopoverGallery()
@@ -1467,5 +1471,32 @@ private fun SliderGallery() {
         WerewolfSlider(label = "Zoom", defaultValue = 50f, step = 25f, variant = WerewolfSliderVariant.Steps)
         WerewolfSlider(label = "Zoom without a haptic", defaultValue = 50f, step = 25f, variant = WerewolfSliderVariant.Steps, haptics = false)
         WerewolfSlider(label = "Disabled", defaultValue = 30f, enabled = false)
+    }
+}
+
+// werewolf:gallery=calendar
+@Composable
+private fun CalendarGallery() {
+    val theme = LocalWerewolf.current
+    var single by remember { mutableStateOf<WerewolfDatePickerValue?>(WerewolfDatePickerValue.Single("2026-11-19")) }
+    var range by remember { mutableStateOf<WerewolfDatePickerValue?>(WerewolfDatePickerValue.Range(from = "2026-11-05", to = "2026-11-10")) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingLg)) {
+        GalleryHeading("Calendar")
+        WerewolfCalendar(
+            mode = WerewolfCalendarMode.Single,
+            value = single,
+            onValueChange = { single = it },
+        )
+        WerewolfCalendar(
+            mode = WerewolfCalendarMode.Range,
+            value = range,
+            onValueChange = { range = it },
+            weekStartsOn = 1,
+        )
+        WerewolfCalendar(
+            minDate = "2026-11-01",
+            maxDate = "2026-11-30",
+            enabled = false,
+        )
     }
 }

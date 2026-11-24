@@ -1,0 +1,79 @@
+{
+  "isLeapYear": [
+    { "year": 2024, "expected": true },
+    { "year": 2100, "expected": false },
+    { "year": 2000, "expected": true },
+    { "year": 2026, "expected": false }
+  ],
+  "daysInMonth": [
+    { "year": 2024, "month": 2, "expected": 29 },
+    { "year": 2100, "month": 2, "expected": 28 },
+    { "year": 2026, "month": 11, "expected": 30 },
+    { "year": 2026, "month": 12, "expected": 31 }
+  ],
+  "weekdayOf": [
+    { "year": 2026, "month": 11, "day": 1, "expected": 0 },
+    { "year": 2026, "month": 11, "day": 19, "expected": 4 },
+    { "year": 2024, "month": 2, "day": 29, "expected": 4 },
+    { "year": 2026, "month": 1, "day": 1, "expected": 4 }
+  ],
+  "monthGridDays": [
+    {
+      "year": 2026,
+      "month": 11,
+      "weekStartsOn": 0,
+      "expectedCount": 35,
+      "expectedFirst": "2026-11-01",
+      "expectedFirstInMonth": true,
+      "expectedLast": "2026-12-05",
+      "expectedLastInMonth": false
+    },
+    {
+      "year": 2026,
+      "month": 11,
+      "weekStartsOn": 1,
+      "expectedCount": 42,
+      "expectedFirst": "2026-10-26",
+      "expectedFirstInMonth": false,
+      "expectedLast": "2026-12-06",
+      "expectedLastInMonth": false
+    },
+    {
+      "year": 2026,
+      "month": 2,
+      "weekStartsOn": 0,
+      "expectedCount": 28,
+      "expectedFirst": "2026-02-01",
+      "expectedFirstInMonth": true,
+      "expectedLast": "2026-02-28",
+      "expectedLastInMonth": true
+    }
+  ],
+  "shiftMonth": [
+    { "year": 2026, "month": 1, "delta": -1, "expectedYear": 2025, "expectedMonth": 12 },
+    { "year": 2026, "month": 12, "delta": 1, "expectedYear": 2027, "expectedMonth": 1 },
+    { "year": 2026, "month": 11, "delta": -1, "expectedYear": 2026, "expectedMonth": 10 }
+  ],
+  "canNavigateMonth": [
+    { "year": 2026, "month": 11, "delta": -1, "minDate": "2026-11-01", "maxDate": null, "expected": false },
+    { "year": 2026, "month": 11, "delta": 1, "minDate": null, "maxDate": "2026-11-30", "expected": false },
+    { "year": 2026, "month": 11, "delta": 1, "minDate": null, "maxDate": "2026-12-01", "expected": true },
+    { "year": 2026, "month": 11, "delta": -1, "minDate": "2026-10-31", "maxDate": null, "expected": true }
+  ],
+  "isDateDisabled": [
+    { "iso": "2026-11-05", "minDate": "2026-11-10", "maxDate": "2026-11-20", "disabled": false, "expected": true },
+    { "iso": "2026-11-10", "minDate": "2026-11-10", "maxDate": "2026-11-20", "disabled": false, "expected": false },
+    { "iso": "2026-11-20", "minDate": "2026-11-10", "maxDate": "2026-11-20", "disabled": false, "expected": false },
+    { "iso": "2026-11-21", "minDate": "2026-11-10", "maxDate": "2026-11-20", "disabled": false, "expected": true },
+    { "iso": "2026-11-15", "minDate": null, "maxDate": null, "disabled": true, "expected": true }
+  ],
+  "selectRange": [
+    { "currentFrom": null, "currentTo": null, "tapped": "2026-11-05", "minDate": null, "maxDate": null, "disabled": false, "expectedFrom": "2026-11-05", "expectedTo": null },
+    { "currentFrom": "2026-11-05", "currentTo": null, "tapped": "2026-11-10", "minDate": null, "maxDate": null, "disabled": false, "expectedFrom": "2026-11-05", "expectedTo": "2026-11-10" },
+    { "currentFrom": "2026-11-10", "currentTo": null, "tapped": "2026-11-05", "minDate": null, "maxDate": null, "disabled": false, "expectedFrom": "2026-11-05", "expectedTo": "2026-11-10" },
+    { "currentFrom": "2026-11-07", "currentTo": null, "tapped": "2026-11-07", "minDate": null, "maxDate": null, "disabled": false, "expectedFrom": "2026-11-07", "expectedTo": "2026-11-07" },
+    { "currentFrom": "2026-11-07", "currentTo": "2026-11-07", "tapped": "2026-11-07", "minDate": null, "maxDate": null, "disabled": false, "expectedFrom": null, "expectedTo": null },
+    { "currentFrom": "2026-11-05", "currentTo": "2026-11-10", "tapped": "2026-11-20", "minDate": null, "maxDate": null, "disabled": false, "expectedFrom": "2026-11-20", "expectedTo": null },
+    { "currentFrom": "2026-11-05", "currentTo": null, "tapped": "2026-11-02", "minDate": "2026-11-04", "maxDate": null, "disabled": false, "expectedFrom": "2026-11-05", "expectedTo": null }
+  ]
+}

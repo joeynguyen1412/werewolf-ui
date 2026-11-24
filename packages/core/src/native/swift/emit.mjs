@@ -108,6 +108,7 @@ export function emitSwift(ir, { version } = {}) {
   if (ir.behavior?.code) return emitCode(ir, version);
   if (tipOf(ir)) return emitTip(ir, version);
   if (rangeOf(ir)) return emitRange(ir, version);
+  if (calendarOf(ir)) return emitCalendar(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -269,6 +270,138 @@ function emitRange(source, version) {
   writer.blank();
   const text = writer.toString();
   if (text.includes('.keyboardFocus(')) emitHelpers(writer, text);
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
+}
+
+function calendarOf(ir) {
+  const visit = (node) => {
+    if (!node) return false;
+    if (node.kind === 'calendar') return true;
+    return (node.children ?? []).some(visit);
+  };
+  return visit(ir?.structure?.root);
+}
+
+function calendarToken(source, state, part, property, fallback) {
+  const combination = source.combinations.find((entry) => entry.state === state);
+  const binding = combination?.bindings.find((entry) => entry.part === part && entry.property === property);
+  if (!binding?.token) return fallback;
+  return tokenReference(binding.token, { platform: 'swift', type: binding.type });
+}
+
+function emitCalendar(source, version) {
+  const model = buildModel(source);
+  const modeEnum = enumTypeName(model, 'mode');
+  const modeDefault = `.${swiftEnumCase(String(source.props.mode?.default ?? 'single'))}`;
+  const startLabelDefault = JSON.stringify(String(source.props.rangeStartLabel?.default ?? 'start of range'));
+  const endLabelDefault = JSON.stringify(String(source.props.rangeEndLabel?.default ?? 'end of range'));
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public enum ${modeEnum} {`, () => {
+    for (const entry of source.props.mode.values) {
+      writer.line(`case ${swiftEnumCase(entry)}`);
+    }
+  });
+  writer.blank();
+  writer.block(`public struct ${model.typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    writer.line('@State private var current: WerewolfDatePickerValue?');
+    writer.blank();
+    writer.line(`private let mode: ${modeEnum}`);
+    writer.line('private let value: WerewolfDatePickerValue?');
+    writer.line('private let onValueChange: ((WerewolfDatePickerValue?) -> Void)?');
+    writer.line('private let minDate: String?');
+    writer.line('private let maxDate: String?');
+    writer.line('private let weekStartsOn: Int?');
+    writer.line('private let rangeStartLabel: String');
+    writer.line('private let rangeEndLabel: String');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`mode: ${modeEnum} = ${modeDefault},`);
+      writer.line('value: WerewolfDatePickerValue? = nil,');
+      writer.line('defaultValue: WerewolfDatePickerValue? = nil,');
+      writer.line('onValueChange: ((WerewolfDatePickerValue?) -> Void)? = nil,');
+      writer.line('minDate: String? = nil,');
+      writer.line('maxDate: String? = nil,');
+      writer.line('weekStartsOn: Int? = nil,');
+      writer.line(`rangeStartLabel: String = ${startLabelDefault},`);
+      writer.line(`rangeEndLabel: String = ${endLabelDefault}`);
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.mode = mode');
+      writer.line('self.value = value');
+      writer.line('self._current = State(initialValue: defaultValue)');
+      writer.line('self.onValueChange = onValueChange');
+      writer.line('self.minDate = minDate');
+      writer.line('self.maxDate = maxDate');
+      writer.line('self.weekStartsOn = weekStartsOn');
+      writer.line('self.rangeStartLabel = rangeStartLabel');
+      writer.line('self.rangeEndLabel = rangeEndLabel');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('WerewolfCalendarGrid(');
+      writer.indent(() => {
+        writer.line('isRange: mode == .range,');
+        writer.line('value: value ?? current,');
+        writer.line('minDate: minDate,');
+        writer.line('maxDate: maxDate,');
+        writer.line('weekStartsOn: weekStartsOn,');
+        writer.line('rangeStartLabel: rangeStartLabel,');
+        writer.line('rangeEndLabel: rangeEndLabel,');
+        writer.line('style: style,');
+        writer.line('onChange: change');
+      });
+      writer.line(')');
+      writer.line('.werewolfPressScale(false)');
+      writer.line('.werewolfHitArea()');
+    });
+    writer.blank();
+    writer.block('private func change(_ next: WerewolfDatePickerValue?) {', () => {
+      writer.line('if value == nil { current = next }');
+      writer.line('onValueChange?(next)');
+    });
+    writer.blank();
+    writer.block('private var style: WerewolfCalendarStyle {', () => {
+      writer.line('WerewolfCalendarStyle(');
+      writer.indent(() => {
+        writer.line(`rootFontFamily: ${calendarToken(source, 'default', 'root', 'font-family', 't.fontFamilySans')},`);
+        writer.line(`rootColor: ${calendarToken(source, 'default', 'root', 'color', 't.colorTextPrimary')},`);
+        writer.line(`rootPadding: ${calendarToken(source, 'default', 'root', 'padding', 't.spacingMd')},`);
+        writer.line(`labelFontSize: ${calendarToken(source, 'default', 'label', 'font-size', 't.fontSizeSm')},`);
+        writer.line(`labelFontWeight: ${calendarToken(source, 'default', 'label', 'font-weight', 't.fontWeightMedium')},`);
+        writer.line(`labelHeight: ${calendarToken(source, 'default', 'label', 'height', 't.sizeElementMd')},`);
+        writer.line(`headFontSize: ${calendarToken(source, 'default', 'head', 'font-size', 't.fontSizeXs')},`);
+        writer.line(`headFontWeight: ${calendarToken(source, 'default', 'head', 'font-weight', 't.fontWeightMedium')},`);
+        writer.line(`headColor: ${calendarToken(source, 'default', 'head', 'color', 't.colorTextSecondary')},`);
+        writer.line(`itemHeight: ${calendarToken(source, 'default', 'item', 'height', 't.sizeElementMd')},`);
+        writer.line(`itemBorderWidth: ${calendarToken(source, 'default', 'item', 'border-width', 't.borderWidth')},`);
+        writer.line(`itemRadius: ${calendarToken(source, 'default', 'item', 'border-radius', 't.radiusElement')},`);
+        writer.line(`itemFontSize: ${calendarToken(source, 'default', 'item', 'font-size', 't.fontSizeSm')},`);
+        writer.line(`itemFontWeight: ${calendarToken(source, 'default', 'item', 'font-weight', 't.fontWeightMedium')},`);
+        writer.line(`itemHoverOverlay: ${calendarToken(source, 'hover', 'item', 'overlay', 't.colorOverlayHover')},`);
+        writer.line(`itemPressedOverlay: ${calendarToken(source, 'pressed', 'item', 'overlay', 't.colorOverlayPressed')},`);
+        writer.line(`itemDisabledColor: ${calendarToken(source, 'disabled', 'item', 'color', 't.colorTextDisabled')},`);
+        writer.line(`selectedBackgroundColor: ${calendarToken(source, 'selected', 'item', 'background-color', 't.colorAccent')},`);
+        writer.line(`selectedColor: ${calendarToken(source, 'selected', 'item', 'color', 't.colorTextOnAccent')},`);
+        writer.line(`iconColor: ${calendarToken(source, 'default', 'icon', 'color', 't.colorIconSecondary')},`);
+        writer.line(`rangeBackgroundColor: ${calendarToken(source, 'default', 'range', 'background-color', 't.colorAccentMuted')},`);
+        writer.line(`rangeColor: ${calendarToken(source, 'default', 'range', 'color', 't.colorTextOnMuted')},`);
+        writer.line(`focusRingColor: ${calendarToken(source, 'focus-visible', 'item', 'outline-color', 't.colorFocusRing')},`);
+        writer.line(`focusRingWidth: ${calendarToken(source, 'focus-visible', 'item', 'outline-width', 't.outlineWidthFocusRing')},`);
+        writer.line(`focusRingOffset: ${calendarToken(source, 'focus-visible', 'item', 'outline-offset', 't.outlineOffsetFocusRing')},`);
+        writer.line(`itemTransitionDuration: ${calendarToken(source, 'default', 'item', 'transition-duration', 't.durationFast')},`);
+        writer.line(`itemTransitionEasing: ${calendarToken(source, 'default', 'item', 'transition-timing-function', 't.easeStandard')},`);
+        writer.line(`itemScalePressed: ${calendarToken(source, 'pressed', 'item', 'scale', 't.scalePressed')}`);
+      });
+      writer.line(')');
+    });
+  });
+  writer.blank();
   return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
