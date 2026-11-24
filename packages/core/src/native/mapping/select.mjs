@@ -173,7 +173,7 @@ export function splitDisclose(ir) {
 // A list has selection and swipe actions; any other spec with structure.item is a static list of items that only
 // share a size with their container, such as Timeline.
 export function itemsOf(ir) {
-  if (!ir.structure?.item || ir.behavior?.select || ir.structure.item.kind === 'wheel') return null;
+  if (!ir.structure?.item || ir.behavior?.select || ir.structure.item.kind === 'wheel' || ir.structure.item.kind === 'calendar') return null;
   if (ir.props?.selectionMode) return { item: ir.structure.item.part ?? 'item', kind: 'list' };
   if (ir.props?.readOnly && ir.behavior?.progress) return { item: ir.structure.item.part ?? 'item', kind: 'checklist' };
   return { item: ir.structure.item.part ?? 'item', kind: 'static' };
@@ -363,6 +363,50 @@ export function splitPicker(ir) {
     combinations: restrict(ir, markParts, { states: false, axes }),
   };
   return { picker, trigger, mark };
+}
+
+export function datePickerOf(ir) {
+  if (ir.structure?.item?.kind !== 'calendar') return null;
+  return {
+    mode: 'mode',
+    value: 'value',
+    onValueChange: 'onValueChange',
+    minDate: 'minDate',
+    maxDate: 'maxDate',
+    weekStartsOn: 'weekStartsOn',
+    rangeStartLabel: 'rangeStartLabel',
+    rangeEndLabel: 'rangeEndLabel',
+    placeholder: 'placeholder',
+    sheetTitle: 'sheetTitle',
+  };
+}
+
+const DATE_PICKER_TRIGGER_PROPS = ['size', 'invalid'];
+
+export function splitDatePicker(ir) {
+  const triggerParts = treeParts(ir.structure.root);
+  const keep = (names) => Object.fromEntries(Object.entries(ir.props).filter(([name]) => names.includes(name)));
+  const axes = axisNames(ir);
+  const outsideTrigger = axes.filter((name) => !DATE_PICKER_TRIGGER_PROPS.includes(name));
+  const baseCombinations = restrict(ir, triggerParts, { states: true, axes: outsideTrigger });
+  const { slots, ...rest } = ir;
+  void slots;
+  const trigger = {
+    ...rest,
+    name: `${ir.name}-trigger`,
+    pickerRole: 'trigger',
+    pickerBase: ir.name,
+    structure: { root: ir.structure.root },
+    props: {
+      ...keep(DATE_PICKER_TRIGGER_PROPS),
+      placeholder: { type: 'boolean', default: false },
+      valueText: { type: 'string', required: true },
+      onPress: { type: 'function', description: 'Opens the date picker.' },
+    },
+    parts: ir.parts?.filter((entry) => triggerParts.has(entry.part)),
+    combinations: baseCombinations,
+  };
+  return { trigger };
 }
 
 export function wheelOf(ir) {

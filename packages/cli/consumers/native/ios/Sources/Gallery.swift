@@ -64,6 +64,7 @@ private struct GalleryPage: View {
             ListGallery()
             SelectGallery()
             ComboboxGallery()
+            DatePickerGallery()
             TimePickerGallery()
             SheetGallery()
             ToastGallery()
@@ -940,6 +941,27 @@ private struct ComboboxGallery: View {
     }
 }
 
+// werewolf:gallery=date-picker
+private struct DatePickerGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var single: WerewolfDatePickerValue? = .single("2026-11-19")
+    @State private var range: WerewolfDatePickerValue? = .range(from: "2026-11-05", to: "2026-11-10")
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("DatePicker")
+            WerewolfDatePicker(sheetTitle: "Start date", value: single, onValueChange: { single = $0 })
+            WerewolfDatePicker(sheetTitle: "Booking dates", mode: .range, value: range, onValueChange: { range = $0 }, placeholder: "Check-in to check-out")
+            WerewolfDatePicker(sheetTitle: "Start date", placeholder: "Pick a date", invalid: true)
+            WerewolfDatePicker(sheetTitle: "Start date", value: single, onValueChange: { single = $0 }, size: WerewolfDatePickerSize.sm)
+            WerewolfDatePicker(sheetTitle: "Start date", value: single, onValueChange: { single = $0 }, size: WerewolfDatePickerSize.md)
+            WerewolfDatePicker(sheetTitle: "Start date", value: single, onValueChange: { single = $0 }, size: WerewolfDatePickerSize.lg)
+            WerewolfDatePicker(sheetTitle: "Start date", value: single, onValueChange: { single = $0 }, size: WerewolfDatePickerSize.xl)
+            WerewolfDatePicker(sheetTitle: "Start date", value: .single("2026-11-19")).disabled(true)
+        }
+    }
+}
+
 // werewolf:gallery=time-picker
 private struct TimePickerGallery: View {
     @Environment(\.werewolfTheme) private var theme
@@ -1468,6 +1490,9 @@ private struct CalendarGallery: View {
                 maxDate: "2026-11-30"
             )
             .disabled(true)
+        }
+    }
+}
 
 // werewolf:gallery=table
 private struct TableGalleryCustomer: Identifiable {

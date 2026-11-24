@@ -223,6 +223,30 @@ object WerewolfCalendarMath {
         if (isRangeEnd) parts.add(rangeEndLabel)
         return parts.joinToString(", ")
     }
+
+    fun displayText(value: WerewolfDatePickerValue?, locale: Locale = Locale.getDefault()): String? {
+        if (value == null) return null
+        return when (value) {
+            is WerewolfDatePickerValue.Single -> formatDisplayDate(value.date, java.text.DateFormat.LONG, locale)
+            is WerewolfDatePickerValue.Range -> {
+                val fromText = formatDisplayDate(value.from, java.text.DateFormat.MEDIUM, locale) ?: return null
+                val to = value.to
+                if (to == null || to == value.from) {
+                    fromText
+                } else {
+                    val toText = formatDisplayDate(to, java.text.DateFormat.MEDIUM, locale) ?: return fromText
+                    "$fromText \u2013 $toText"
+                }
+            }
+        }
+    }
+
+    private fun formatDisplayDate(iso: String, style: Int, locale: Locale): String? {
+        val parts = parseIsoDate(iso) ?: return null
+        val cal = Calendar.getInstance(locale)
+        cal.set(parts.first, parts.second - 1, parts.third, 12, 0, 0)
+        return java.text.DateFormat.getDateInstance(style, locale).format(cal.time)
+    }
 }
 
 private typealias BoolFlag = Boolean

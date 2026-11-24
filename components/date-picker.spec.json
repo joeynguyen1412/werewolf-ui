@@ -61,6 +61,11 @@
       "default": false,
       "description": "true disables the trigger; a function receives a Date and disables single days in the Calendar, such as weekends or past dates."
     },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marks the value as wrong: sets aria-invalid, which draws the danger border."
+    },
     "minDate": {
       "type": "string",
       "description": "No day before this Date can be picked or navigated to."
@@ -95,7 +100,7 @@
         "dropdown-years"
       ],
       "default": "dropdown",
-      "description": "Passed to the Calendar. dropdown is a month select and a year select. dropdown-months and dropdown-years show one select and leave the other as text. label is the month and year as text. With a year select and no minDate or maxDate, the years run from 100 years before today to 100 years after."
+      "description": "Passed to the Calendar. dropdown is a month select and a year select. dropdown-months and dropdown-years show one select and leave the other as text. label is the month and year as text. With a year select and no minDate or maxDate, the years run from 100 years before today to 100 years after. On native v1, all captionLayout values (label, dropdown, dropdown-months, dropdown-years) render as label until v2."
     },
     "rangeStartLabel": {
       "type": "string",
@@ -127,11 +132,35 @@
       "type": "boolean",
       "default": false,
       "description": "Whether the open popover blocks interaction with the rest of the page."
+    },
+    "sheetTitle": {
+      "type": "string",
+      "required": true,
+      "platforms": ["ios", "android"],
+      "description": "The name of the Sheet that holds the Calendar. Shown as its title and read by assistive technology. Native only."
     }
   },
   "slots": {},
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        { "part": "icon", "kind": "icon", "glyph": "calendar" },
+        { "part": "label", "kind": "text", "slot": "valueText" },
+        { "kind": "spacer" }
+      ]
+    },
+    "item": {
+      "part": "content",
+      "kind": "calendar"
+    }
+  },
   "states": [
     "default",
+    "placeholder",
     "focus-visible",
     "disabled",
     "invalid",
@@ -141,6 +170,7 @@
     "base": {
       "root": {
         "gap": "spacing-sm",
+        "border-width": "border-width",
         "border-radius": "radius-element",
         "border-color": "color-border-strong",
         "background-color": "color-background-raised",
@@ -152,7 +182,9 @@
         "box-shadow": "shadow-low"
       },
       "icon": {
-        "color": "color-icon-secondary"
+        "color": "color-icon-secondary",
+        "width": { "expr": "size-icon-md" },
+        "height": { "expr": "size-icon-md" }
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -188,6 +220,11 @@
       }
     },
     "states": {
+      "placeholder": {
+        "root": {
+          "color": "color-text-secondary"
+        }
+      },
       "focus-visible": {
         "root": {
           "border-color": "color-focus-ring",
@@ -214,6 +251,32 @@
         }
       }
     }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": ["calendar", "sheet", "button"],
+    "deferred": {
+      "props": ["defaultValue", "locale", "modal", "numberOfMonths"],
+      "captionLayout": ["dropdown", "dropdown-months", "dropdown-years"],
+      "keyboard": ["Space, Enter", "Escape"]
+    },
+    "examples": [
+      {
+        "title": "In a form",
+        "description": "The trigger has the field look, and the Calendar opens in a bottom Sheet.",
+        "swift": "WerewolfDatePicker(\n    sheetTitle: \"Start date\",\n    value: date,\n    onValueChange: { date = $0 },\n    placeholder: \"When does it start?\"\n)",
+        "kotlin": "WerewolfDatePicker(\n    sheetTitle = \"Start date\",\n    value = date,\n    onValueChange = { date = it },\n    placeholder = \"When does it start?\",\n)"
+      },
+      {
+        "title": "Booking dates",
+        "description": "Range mode keeps a draft inside the Sheet with Clear and Done buttons.",
+        "swift": "WerewolfDatePicker(\n    sheetTitle: \"Booking dates\",\n    mode: .range,\n    value: range,\n    onValueChange: { range = $0 },\n    placeholder: \"Check-in to check-out\"\n)",
+        "kotlin": "WerewolfDatePicker(\n    sheetTitle = \"Booking dates\",\n    mode = WerewolfCalendarMode.Range,\n    value = range,\n    onValueChange = { range = it },\n    placeholder = \"Check-in to check-out\",\n)"
+      }
+    ]
   },
   "guidelines": {
     "do": [
