@@ -82,7 +82,7 @@ const rule = (spec) => {
 
 test('the spec schema has a copy glyph, horizontal scroll on box, and a code behavior', () => {
   assert.deepEqual(schema.$defs.structureNode.properties.glyph, {
-    enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'alert-triangle', 'circle-dashed', 'copy'],
+    enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'alert-triangle', 'circle-dashed', 'copy', 'calendar', 'clock'],
   });
   assert.deepEqual(schema.$defs.structureNode.properties.scroll, { enum: ['horizontal'] });
   const code = schema.properties.behavior.properties.code;

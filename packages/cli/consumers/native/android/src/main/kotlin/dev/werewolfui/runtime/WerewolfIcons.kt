@@ -198,6 +198,36 @@ object WerewolfIconDefaults {
             lineTo(8f, 16f)
         }
     }
+
+    val calendar: ImageVector by lazy {
+        glyph("WerewolfCalendar") {
+            moveTo(6f, 5f)
+            lineTo(18f, 5f)
+            arcTo(2f, 2f, 0f, false, true, 20f, 7f)
+            lineTo(20f, 19f)
+            arcTo(2f, 2f, 0f, false, true, 18f, 21f)
+            lineTo(6f, 21f)
+            arcTo(2f, 2f, 0f, false, true, 4f, 19f)
+            lineTo(4f, 7f)
+            arcTo(2f, 2f, 0f, false, true, 6f, 5f)
+            close()
+            moveTo(16f, 3f)
+            lineTo(16f, 7f)
+            moveTo(8f, 3f)
+            lineTo(8f, 7f)
+            moveTo(4f, 11f)
+            lineTo(20f, 11f)
+        }
+    }
+
+    val clock: ImageVector by lazy {
+        glyph("WerewolfClock") {
+            circle(12f, 12f, 9f)
+            moveTo(12f, 7f)
+            lineTo(12f, 12f)
+            lineTo(15f, 15f)
+        }
+    }
 }
 
 class WerewolfIcons(
@@ -216,6 +246,8 @@ class WerewolfIcons(
     val alertTriangle: ImageVector = WerewolfIconDefaults.alertTriangle,
     val circleDashed: ImageVector = WerewolfIconDefaults.circleDashed,
     val copy: ImageVector = WerewolfIconDefaults.copy,
+    val calendar: ImageVector = WerewolfIconDefaults.calendar,
+    val clock: ImageVector = WerewolfIconDefaults.clock,
 )
 
 val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons() }

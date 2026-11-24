@@ -61,7 +61,7 @@ test('every part the spec binds appears in one of the two trees, and the web ana
 });
 
 test('chevron-end is in the glyph enum and the resolved spec keeps the split trees', () => {
-  assert.deepEqual(schema.$defs.structureNode.properties.glyph, { enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'alert-triangle', 'circle-dashed', 'copy'] });
+  assert.deepEqual(schema.$defs.structureNode.properties.glyph, { enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'alert-triangle', 'circle-dashed', 'copy', 'calendar', 'clock'] });
   const ir = resolveSpec(spec, options);
   assert.ok(ir.structure.item);
   assert.equal(ir.combinations.length, 12);
