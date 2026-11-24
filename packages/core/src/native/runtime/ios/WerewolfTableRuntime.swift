@@ -29,3 +29,19 @@ extension View {
         modifier(WerewolfPendingModifier(pending: pending, label: label))
     }
 }
+
+private struct WerewolfBarArrivalModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    private let motion = WerewolfMotion()
+    let shown: Bool
+
+    func body(content: Content) -> some View {
+        content.animation(motion.animation(theme.easeEnter, duration: theme.durationMedium), value: shown)
+    }
+}
+
+extension View {
+    public func werewolfBarArrival(_ shown: Bool) -> some View {
+        modifier(WerewolfBarArrivalModifier(shown: shown))
+    }
+}

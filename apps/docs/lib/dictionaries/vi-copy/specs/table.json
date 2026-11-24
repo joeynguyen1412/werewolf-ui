@@ -13,10 +13,15 @@
     "defaultValue": "Đặt trên TableSelection. Value của các hàng được chọn ở lần render đầu, dạng mảng: [\"ada\"]. Mỗi value là value của một TableRowSelect.",
     "value": "Đặt trên TableSelection: các value đã chọn dạng mảng, khi bạn control chúng. Đi cùng onValueChange. TableRowSelect nhận một value, id của hàng đó.",
     "onValueChange": "Đặt trên TableSelection. Được gọi với mảng value đã chọn mới.",
-    "label": "Đặt trên TableRowSelect, cùng value của nó. Tên của hàng: TableSelectionBar hiện tên đó, và nó đặt tên checkbox \"Select <label>\".",
+    "label": "Đặt trên TableRowSelect, cùng value của nó. Tên của hàng: TableSelectionBar hiện tên đó, và nó đặt tên checkbox \"Select <label>\". Trên native, đặt trên Table: tên của danh sách bản ghi cho trình đọc màn hình, như Customers.",
     "max": "Đặt trên TableSelectionBar. Bao nhiêu tên hiện trước khi phần còn lại thành +N.",
     "pending": "Table: trang, lần sắp xếp hoặc bộ lọc tiếp theo vẫn đang tải. Đổi nó trong một transition (useTransition) để các hàng hiện tại ở lại, và truyền isPending: các hàng mờ xuống opacity-pending và table được đánh dấu aria-busy thay vì để trống.",
-    "pendingLabel": "Table: trình đọc màn hình đọc trong một status polite khi pending."
+    "pendingLabel": "Table: trình đọc màn hình đọc trong một status polite khi pending.",
+    "isEmpty": "Chỉ trên native, trên Table. Không có hàng nào để hiện, hoặc không hàng nào khớp: slot empty thay chỗ các hàng, nên vùng giữ nguyên vị trí.",
+    "selectionMode": "Chỉ trên native, trên Table. Đang chọn hàng. Thanh chọn được ghim phía trên bottom inset khi bật, và các hàng chừa chỗ bên dưới để hàng cuối vẫn với tới được. Truyền nó cho List nữa, để mỗi hàng hiện checkbox.",
+    "content": "Chỉ trên native, trên Table. Các hàng: một List với variant cards, mỗi bản ghi một ListItem.",
+    "empty": "Chỉ trên native, trên Table. Thứ hiện thay các hàng khi isEmpty bật, thường là EmptyState có lối ra như xóa tìm kiếm.",
+    "selectionBar": "Chỉ trên native, trên Table. Nội dung của thanh chọn khi selectionMode bật: số lượng, Select all, hành động của app và Clear selection. Table vẽ nền và ghim nó."
   },
   "slots": {
     "toolbar": "TableToolbar phía trên table (tìm kiếm, bộ lọc, TableActions với các button) và một cái phía dưới (số lượng, TableActions với Pagination).",
@@ -43,7 +48,7 @@
     "selection": "TableSelection: một cột (gap-md) bao quanh thanh, các toolbar và table. Giữ các hàng đã chọn và thông báo số lượng trong một vùng status.",
     "selectAll": "TableSelectAll: Checkbox trong cell fit của header. Bật khi mọi hàng trên màn hình được chọn, bật một phần khi chỉ một số hàng được chọn.",
     "rowSelect": "TableRowSelect: Checkbox trong cell fit của hàng, tên \"Select <label>\". Checkbox đã check tô hàng bằng accent muted.",
-    "selectionBar": "TableSelectionBar: chỉ hiện khi có hàng được chọn. Số lượng, tối đa max tên rồi +N, Select all, hành động của app, Clear selection. Viền, radius-container, nền surface.",
+    "selectionBar": "TableSelectionBar: chỉ hiện khi có hàng được chọn. Số lượng, tối đa max tên rồi +N, Select all, hành động của app, Clear selection. Viền, radius-container, nền surface. Trên native, Table vẽ nó, ghim phía trên bottom inset và safe area với khoảng cách spacing-md, còn app điền nội dung.",
     "body": "Các hàng body. Khi pending, chúng ở lại trên màn hình và mờ xuống opacity-pending (duration-medium); container được đánh dấu aria-busy, với một status polite bên cạnh."
   },
   "guidelines": {
@@ -86,7 +91,10 @@
       "TableEmpty là một hàng trải mọi cột, nên table vẫn có header khi không có gì khớp.",
       "TableSelectAll là checkbox mixed: aria-checked là mixed khi một số hàng được chọn. Nhấn lúc đó thì chọn phần còn lại; nhấn khi tất cả đã chọn thì xóa chúng.",
       "TableSelection giữ một vùng status đọc số lượng (\"2 of 5 rows selected\") mỗi khi số đó đổi.",
-      "Select all và Clear selection biến mất sau khi nhấn, nên focus chuyển trước: tới Clear selection sau Select all, tới checkbox header sau Clear selection."
+      "Select all và Clear selection biến mất sau khi nhấn, nên focus chuyển trước: tới Clear selection sau Select all, tới checkbox header sau Clear selection.",
+      "Chỉ trên native: điện thoại không bao giờ hiện lưới nhiều cột. Table là một danh sách bản ghi (List với variant cards), nên mỗi bản ghi đọc như một hàng: tiêu đề, rồi dòng phụ và Badge trạng thái. Vùng được đặt tên bằng label.",
+      "Chỉ trên native: khi pending, các hàng ở lại trên màn hình ở opacity-pending, vùng đọc pendingLabel làm giá trị và một thông báo lịch sự nói đúng một lần. Reduce motion làm độ mờ đổi tức thì.",
+      "Chỉ trên native: khi selectionMode bật, thanh chọn nằm phía trên bottom inset (và safe area), còn các hàng chừa chỗ bên dưới. Một hàng là một checkbox được đặt tên bằng tiêu đề của nó, và thanh nói đã chọn bao nhiêu hàng."
     ]
   },
   "examples": [

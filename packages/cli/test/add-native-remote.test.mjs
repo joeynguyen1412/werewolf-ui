@@ -34,7 +34,7 @@ const ITEMS = {
     file('android', 'screens/HomeScreen.kt', KOTLIN),
     { path: 'registry/blocks/home.tsx', type: 'registry:block', target: 'components/blocks/home.tsx', content: 'export const Home = () => null\n' },
   ], ['@werewolf/button']),
-  'needs-table': item('needs-table', [file('ios', 'Screens/Table.swift', SWIFT)], ['table']),
+  'needs-breadcrumb': item('needs-breadcrumb', [file('ios', 'Screens/Breadcrumb.swift', SWIFT)], ['breadcrumb']),
   'android-only': item('android-only', [file('android', 'screens/Only.kt', KOTLIN)]),
 };
 
@@ -128,10 +128,10 @@ test('writes nothing without a valid Pro license', async t => {
 test('stops with WW_NATIVE_UNSUPPORTED when a dependency has no native output', async t => {
   const app = await fixture(t, { platform: 'ios' });
   const before = await app.snapshot();
-  const result = await app.add([`${NAMESPACE}/needs-table`], { fetch: registry().fetch });
+  const result = await app.add([`${NAMESPACE}/needs-breadcrumb`], { fetch: registry().fetch });
   assert.equal(result.exitCode, 2, JSON.stringify(result.result));
   assert.equal(result.result.diagnostics[0].code, 'WW_NATIVE_UNSUPPORTED');
-  assert.match(result.result.diagnostics[0].message, /table/);
+  assert.match(result.result.diagnostics[0].message, /breadcrumb/);
   assert.deepEqual(await app.snapshot(), before);
 });
 

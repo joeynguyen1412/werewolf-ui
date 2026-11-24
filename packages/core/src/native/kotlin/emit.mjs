@@ -1,6 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
@@ -76,6 +76,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
   if (discloseOf(ir)) return emitDisclose(ir, version);
+  if (recordsOf(ir)) return emitRecords(ir, version);
   const items = itemsOf(ir);
   if (items) {
     if (items.kind === 'checklist') return emitChecklist(ir, version);
@@ -1231,6 +1232,140 @@ function stepGroupLines(model, step, use, warnings) {
     '',
     ...composable(model, uncontrolled, body),
   ];
+}
+
+function emitRecords(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const model = buildModel(source, warnings);
+  for (const group of model.groups) typeImport(TYPES[group.property], use);
+  const lines = recordsLines(model, use);
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${model.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function recordsLines(model, use) {
+  const records = recordsOf(model.ir);
+  const { body, empty, bar } = records.parts;
+  const { body: bodySlot, empty: emptySlot, bar: barSlot } = records.slots;
+  const props = model.ir.props;
+  for (const name of [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.runtime.getValue',
+    'androidx.compose.runtime.mutableStateOf',
+    'androidx.compose.runtime.remember',
+    'androidx.compose.runtime.setValue',
+    'androidx.compose.ui.Alignment',
+    'androidx.compose.ui.Modifier',
+    'androidx.compose.ui.layout.onSizeChanged',
+    'androidx.compose.ui.platform.LocalDensity',
+    'androidx.compose.ui.semantics.contentDescription',
+    'androidx.compose.ui.semantics.semantics',
+    'androidx.compose.ui.unit.dp',
+    'androidx.compose.foundation.layout.Arrangement',
+    'androidx.compose.foundation.layout.Box',
+    'androidx.compose.foundation.layout.Column',
+    'androidx.compose.foundation.layout.ColumnScope',
+    'androidx.compose.foundation.layout.Row',
+    'androidx.compose.foundation.layout.RowScope',
+    'androidx.compose.foundation.layout.WindowInsets',
+    'androidx.compose.foundation.layout.fillMaxSize',
+    'androidx.compose.foundation.layout.fillMaxWidth',
+    'androidx.compose.foundation.layout.navigationBars',
+    'androidx.compose.foundation.layout.padding',
+    'androidx.compose.foundation.layout.windowInsetsPadding',
+    'androidx.compose.foundation.rememberScrollState',
+    'androidx.compose.foundation.verticalScroll',
+    'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.LocalWerewolfBottomInset',
+    'dev.werewolfui.runtime.WerewolfBarArrival',
+    'dev.werewolfui.runtime.werewolfPending',
+  ]) use(name);
+  const params = [
+    `${records.label}: String,`,
+    'modifier: Modifier = Modifier,',
+    `${records.pending}: Boolean = ${props[records.pending]?.default === true},`,
+    `${records.pendingLabel}: String = ${JSON.stringify(String(props[records.pendingLabel]?.default ?? 'Loading'))},`,
+    `${records.empty}: Boolean = ${props[records.empty]?.default === true},`,
+    `${records.selecting}: Boolean = ${props[records.selecting]?.default === true},`,
+    `${barSlot}: (@Composable RowScope.() -> Unit)? = null,`,
+    `${emptySlot}: @Composable () -> Unit,`,
+    `${bodySlot}: @Composable ColumnScope.() -> Unit,`,
+  ];
+  const gap = has(model, bar, 'gap') ? dpOrZero(model, bar, 'gap', use) : '0.dp';
+  const gapExpr = gap.includes('?:') ? `(${gap})` : gap;
+  const none = { pressed: false, hover: false, focus: false };
+  const chain = (part) => modifierLines(model, use, new Map(), none, part, false);
+  const withChain = (level, head, part) => {
+    const parts = [...head, ...chain(part)];
+    const out = [`${indent(level)}modifier = Modifier`];
+    parts.forEach((line, index) => out.push(`${indent(level + 1)}${line}${index === parts.length - 1 ? ',' : ''}`));
+    return out;
+  };
+  const lines = ['val t = LocalWerewolf.current', 'val bottomInset = LocalWerewolfBottomInset.current', 'val density = LocalDensity.current'];
+  for (const group of model.groups) lines.push(...propertyLines(model, group, use));
+  lines.push(...shapeLines(model, use));
+  lines.push('var barHeight by remember { mutableStateOf(0.dp) }');
+  lines.push(`val showsBar = ${records.selecting} && ${barSlot} != null`);
+  const provided = providedColor(model);
+  const inner = [];
+  inner.push('Box(');
+  inner.push(`${indent(1)}modifier = modifier.semantics { contentDescription = ${records.label} },`);
+  inner.push(') {');
+  inner.push(`${indent(1)}Column(`);
+  inner.push(`${indent(2)}modifier = Modifier`);
+  inner.push(`${indent(3)}.fillMaxSize()`);
+  inner.push(`${indent(3)}.verticalScroll(rememberScrollState())`);
+  inner.push(`${indent(3)}.padding(bottom = if (showsBar) barHeight + bottomInset + ${gapExpr} + ${gapExpr} else 0.dp)`);
+  inner.push(`${indent(3)}.werewolfPending(${records.pending}, ${records.pendingLabel}),`);
+  inner.push(`${indent(1)}) {`);
+  inner.push(`${indent(2)}if (${records.empty}) {`);
+  inner.push(`${indent(3)}Box(`);
+  inner.push(...withChain(4, ['.fillMaxWidth()'], empty));
+  inner.push(`${indent(4)}contentAlignment = Alignment.Center,`);
+  inner.push(`${indent(3)}) {`);
+  inner.push(`${indent(4)}${emptySlot}()`);
+  inner.push(`${indent(3)}}`);
+  inner.push(`${indent(2)}} else {`);
+  inner.push(`${indent(3)}${bodySlot}()`);
+  inner.push(`${indent(2)}}`);
+  inner.push(`${indent(1)}}`);
+  inner.push(`${indent(1)}WerewolfBarArrival(shown = showsBar, modifier = Modifier.align(Alignment.BottomCenter)) {`);
+  inner.push(`${indent(2)}Row(`);
+  inner.push(...withChain(3, [
+    '.fillMaxWidth()',
+    '.windowInsetsPadding(WindowInsets.navigationBars)',
+    `.padding(horizontal = ${gapExpr})`,
+    `.padding(bottom = bottomInset + ${gapExpr})`,
+    '.onSizeChanged { barHeight = with(density) { it.height.toDp() } }',
+  ], bar));
+  inner.push(`${indent(3)}horizontalArrangement = Arrangement.spacedBy(${gap}),`);
+  inner.push(`${indent(3)}verticalAlignment = Alignment.CenterVertically,`);
+  inner.push(`${indent(2)}) {`);
+  inner.push(`${indent(3)}${barSlot}?.invoke(this)`);
+  inner.push(`${indent(2)}}`);
+  inner.push(`${indent(1)}}`);
+  inner.push('}');
+  if (provided) {
+    use('androidx.compose.runtime.CompositionLocalProvider');
+    use('dev.werewolfui.runtime.LocalWerewolfContentColor');
+    lines.push(`CompositionLocalProvider(LocalWerewolfContentColor provides ${parenthesizeElvis(value(provided.part, 'color'))}) {`);
+    for (const line of inner) lines.push(`${indent(1)}${line}`);
+    lines.push('}');
+  } else {
+    lines.push(...inner);
+  }
+  return composable(model, params, lines);
 }
 
 function emitStack(source, version) {

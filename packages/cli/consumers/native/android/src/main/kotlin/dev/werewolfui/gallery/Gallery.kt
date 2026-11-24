@@ -21,6 +21,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.werewolfui.WerewolfTable
+import dev.werewolfui.WerewolfTable
 import dev.werewolfui.WerewolfAccordion
 import dev.werewolfui.WerewolfAccordionItem
 import dev.werewolfui.WerewolfOtpInput
@@ -226,6 +228,7 @@ private fun GalleryPage(title: String) {
         GroupAvatarGallery()
         ChecklistGallery()
         ContextMenuGallery()
+        TableGallery()
     }
 }
 
@@ -1498,5 +1501,125 @@ private fun CalendarGallery() {
             maxDate = "2026-11-30",
             enabled = false,
         )
+
+// werewolf:gallery=table
+private data class TableGalleryCustomer(val id: String, val name: String, val detail: String, val mrr: String, val status: String)
+
+@Composable
+private fun TableGallery() {
+    val theme = LocalWerewolf.current
+    var query by remember { mutableStateOf("") }
+    var onlyActive by remember { mutableStateOf(false) }
+    var showFilters by remember { mutableStateOf(false) }
+    var pending by remember { mutableStateOf(false) }
+    var picking by remember { mutableStateOf(false) }
+    var picked by remember { mutableStateOf(setOf<String>()) }
+    var opened by remember { mutableStateOf<TableGalleryCustomer?>(null) }
+    val customers = listOf(
+        TableGalleryCustomer("acme", "Acme Inc", "Pro plan, renews 12 Dec", "$1,240", "Active"),
+        TableGalleryCustomer("globex", "Globex", "Team plan, renews 3 Jan", "$890", "Overdue"),
+        TableGalleryCustomer("initech", "Initech", "Team plan, trial ends in 4 days", "$0", "Trial"),
+        TableGalleryCustomer("umbrella", "Umbrella", "Pro plan, renews 30 Nov", "$2,100", "Active"),
+        TableGalleryCustomer("hooli", "Hooli", "Pro plan, renews 8 Dec", "$640", "Active"),
+    )
+    val visible = customers.filter { customer ->
+        (query.isEmpty() || customer.name.contains(query, ignoreCase = true)) && (!onlyActive || customer.status == "Active")
+    }
+    fun sectionsFor(customer: TableGalleryCustomer) = listOf(
+        WerewolfMenuSection(
+            items = listOf(
+                WerewolfMenuItem(id = "open", label = "Open", onSelect = { opened = customer }),
+                WerewolfMenuItem(id = "select", label = "Select", onSelect = { picking = true; picked = picked + customer.id }),
+            ),
+        ),
+        WerewolfMenuSection(
+            items = listOf(
+                WerewolfMenuItem(id = "delete", label = "Delete", destructive = true, onSelect = {}),
+            ),
+        ),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Table")
+        WerewolfInput(
+            onValueChange = { query = it },
+            placeholder = "Search customers",
+            value = query,
+            size = WerewolfInputSize.Sm,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+            WerewolfButton(onClick = { showFilters = true }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Filters") }
+            WerewolfButton(onClick = { picking = !picking; picked = emptySet() }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary) { WerewolfText(if (picking) "Done" else "Select") }
+            WerewolfButton(onClick = { pending = !pending }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost) { WerewolfText(if (pending) "Stop loading" else "Reload") }
+        }
+        WerewolfTable(
+            label = "Customers",
+            modifier = Modifier.height(theme.sizePanelSm),
+            pending = pending,
+            isEmpty = visible.isEmpty(),
+            selectionMode = picking,
+            selectionBar = {
+                WerewolfText("${picked.size} selected")
+                WerewolfButton(onClick = { picked = visible.map { it.id }.toSet() }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Select all") }
+                WerewolfButton(onClick = { picked = emptySet() }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost) { WerewolfText("Clear") }
+            },
+            empty = {
+                WerewolfEmptyState(
+                    action = {
+                        WerewolfButton(onClick = { query = ""; onlyActive = false }, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Clear filters") }
+                    },
+                    description = { WerewolfText("Try another search.") },
+                ) { WerewolfText("No customers found") }
+            },
+        ) {
+            WerewolfList(label = "Customers", variant = WerewolfListVariant.Cards, selectionMode = picking) {
+                visible.forEach { customer ->
+                    WerewolfContextMenu(sections = sectionsFor(customer)) {
+                        WerewolfListItem(
+                            title = { WerewolfText(customer.name) },
+                            onClick = { opened = customer },
+                            selected = customer.id in picked,
+                            onSelectedChange = { on -> picked = if (on) picked + customer.id else picked - customer.id },
+                            chevron = true,
+                            supporting = { WerewolfText(customer.detail) },
+                            trailing = {
+                                Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+                                    WerewolfText(customer.mrr)
+                                    WerewolfBadge(
+                                        variant = when (customer.status) {
+                                            "Active" -> WerewolfBadgeVariant.Success
+                                            "Overdue" -> WerewolfBadgeVariant.Destructive
+                                            else -> WerewolfBadgeVariant.Warning
+                                        },
+                                    ) { WerewolfText(customer.status) }
+                                    WerewolfDropdownMenu(sections = sectionsFor(customer)) {
+                                        WerewolfButton(onClick = {}, iconOnly = true, accessibilityLabel = "More for ${customer.name}", shape = WerewolfButtonShape.Circle, size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Ghost) {
+                                            WerewolfText("...")
+                                        }
+                                    }
+                                }
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        WerewolfSheet(
+            open = showFilters,
+            onOpenChange = { showFilters = it },
+            title = "Filters",
+            size = WerewolfSheetSize.Sm,
+            footer = { WerewolfButton(onClick = { showFilters = false }) { WerewolfText("Done") } },
+        ) {
+            WerewolfSwitch(checked = onlyActive, onCheckedChange = { onlyActive = it }, label = { WerewolfText("Active customers only") })
+        }
+        WerewolfSheet(
+            open = opened != null,
+            onOpenChange = { if (!it) opened = null },
+            title = opened?.name ?: "Customer",
+            size = WerewolfSheetSize.Md,
+            description = { WerewolfText(opened?.detail ?: "") },
+        ) {
+            WerewolfText("${opened?.status ?: ""}, ${opened?.mrr ?: ""} a month")
+        }
     }
 }
