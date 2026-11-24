@@ -2,6 +2,7 @@ package dev.werewolfui.gallery
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -14,9 +15,11 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -48,6 +51,7 @@ import dev.werewolfui.WerewolfBottomNav
 import dev.werewolfui.WerewolfBottomNavItem
 import dev.werewolfui.WerewolfButtonGroup
 import dev.werewolfui.WerewolfButtonGroupOrientation
+import dev.werewolfui.WerewolfCarousel
 import dev.werewolfui.WerewolfButtonShape
 import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
@@ -232,6 +236,7 @@ private fun GalleryPage(title: String) {
         ChecklistGallery()
         ContextMenuGallery()
         TableGallery()
+        CarouselGallery()
     }
 }
 
@@ -1645,5 +1650,48 @@ private fun TableGallery() {
         ) {
             WerewolfText("${opened?.status ?: ""}, ${opened?.mrr ?: ""} a month")
         }
+    }
+}
+
+// werewolf:gallery=carousel
+@Composable
+private fun CarouselGallery() {
+    val theme = LocalWerewolf.current
+    var index by remember { mutableIntStateOf(0) }
+    val slides = listOf("Coast", "Ridge", "Lake", "Cabin")
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Carousel")
+        WerewolfCarousel(
+            count = slides.size,
+            label = "Places",
+            index = index,
+            onIndexChange = { index = it },
+        ) { slideIndex ->
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(theme.sizePanelSm)
+                    .background(theme.colorBackgroundRaised),
+                contentAlignment = Alignment.Center,
+            ) {
+                WerewolfText(slides[slideIndex])
+            }
+        }
+        WerewolfCarousel(
+            count = 3,
+            label = "Looping places",
+            loop = true,
+        ) { slideIndex ->
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(theme.sizePanelSm)
+                    .background(theme.colorBackgroundSurface),
+                contentAlignment = Alignment.Center,
+            ) {
+                WerewolfText(slides[slideIndex])
+            }
+        }
+        WerewolfText("Slide ${index + 1} of ${slides.size}")
     }
 }

@@ -476,6 +476,20 @@ describe("platform support section", () => {
     for (const key of ["defaultOpen", "sideOffset"]) expect(rowOf(key)).toContain("|Yes|No|No|")
   })
 
+  test("a native Carousel supports count, label, index, defaultIndex, onIndexChange and loop, and defers labels", () => {
+    const html = markup("carousel")
+    expect(html).toContain('data-slot="platform-switch"')
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(rowOf("labels")).toContain("|Yes|No|No|")
+    for (const key of ["label", "index", "defaultIndex", "onIndexChange", "loop"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("count")).toContain("|No|Yes|Yes|")
+  })
+
   test("a native Stepper supports orientation and size, defers steps/current/onStepSelect/statusLabels, and adds StepperItem native props", () => {
     const html = markup("stepper")
     expect(html).toContain('data-slot="platform-switch"')
