@@ -17,6 +17,8 @@ public struct WerewolfIcons {
     public var alertTriangle: Image
     public var circleDashed: Image
     public var copy: Image
+    public var calendar: Image
+    public var clock: Image
 
     public init(
         clear: Image = Image(systemName: "xmark.circle.fill"),
@@ -33,7 +35,9 @@ public struct WerewolfIcons {
         arrowDown: Image = Image(systemName: "arrow.down"),
         alertTriangle: Image = Image(systemName: "exclamationmark.triangle"),
         circleDashed: Image = Image(systemName: "circle.dashed"),
-        copy: Image = Image(systemName: "doc.on.doc")
+        copy: Image = Image(systemName: "doc.on.doc"),
+        calendar: Image = Image(systemName: "calendar"),
+        clock: Image = Image(systemName: "clock")
     ) {
         self.clear = clear
         self.eye = eye
@@ -50,6 +54,8 @@ public struct WerewolfIcons {
         self.alertTriangle = alertTriangle
         self.circleDashed = circleDashed
         self.copy = copy
+        self.calendar = calendar
+        self.clock = clock
     }
 }
 

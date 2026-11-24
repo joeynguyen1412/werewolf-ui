@@ -2987,3 +2987,12 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Accessibility: one adjustable element (`accessibilityAdjustableAction` with increment and decrement by `step`; `progressBarRangeInfo` and `setProgress` on Android), the label then the value, the bubble hidden. Right to left mirrors the track and the drag; Reduce Motion drops the glide, the press scale and the bubble fade, while the thumb still follows the finger 1:1.
 - Gallery: a Slider section in both consumer fixtures; the docs component page shows the platform support table with the deferred props.
 - Not verified: feel on a device or simulator (the checklist is in `docs/release.md`), VoiceOver and TalkBack, and right to left with a real reader. The compile gate (`swiftc -typecheck`, `compileDebugKotlin`) and the range vectors run in the Native workflow; results are in the pull request.
+
+## 2026-11-24: native pickers refinement addendum and vocabulary (Joey approved; pending review)
+
+- [docs/specs/2026-11-24-native-pickers-design.md](specs/2026-11-24-native-pickers-design.md) refines [docs/specs/2026-11-19-native-pickers-design.md](specs/2026-11-19-native-pickers-design.md) with Joey's 2026-11-24 sign-off on all five points before generator/component work begins:
+  1. All five 2026-11-19 baseline answers stay locked (Combobox search inside `WerewolfSheet(size: .lg)` with local substring filtering + optional `query`/`onQueryChange`; unified `WerewolfCalendarGrid` for Calendar and DatePicker; iOS system wheel + Android snapping columns for TimePicker; ISO `"YYYY-MM-DD"` / `"HH:mm"` strings).
+  2. `Combobox` keeps `sheetSize: .lg` default and adds optional `leadingIcon` on the trigger for parity with `Select`.
+  3. `Calendar` and `DatePicker` ship `captionLayout: "label"` in v1 and defer `dropdown` / `dropdown-months` / `dropdown-years` to v2; both specs must document that all `captionLayout` values render as `label` on native v1.
+  4. `DatePicker` and `TimePicker` specs add `invalid: boolean = false` to `props` (matching their existing `invalid` state bindings and `Input` / `Select` / `Combobox`).
+  5. Vocabulary commit (a): `components/spec.schema.json` adds leaf `structure` `kind` values `calendar` and `wheel` (mirroring `meter` and `plot`, with no new `behavior` key or generic `grid` loop) and glyphs `calendar` and `clock`; `WerewolfIcons.swift` and `WerewolfIcons.kt` (core and consumer copies) add both glyphs with `native-pickers-vocabulary.test.mjs`.
