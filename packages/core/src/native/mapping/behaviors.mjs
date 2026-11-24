@@ -1,8 +1,8 @@
 const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visible']);
 
-export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'hide', 'mark', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
+export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'hide', 'mark', 'page', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
 
-const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'page', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];
@@ -40,6 +40,25 @@ export function markOf(ir) {
   const mark = ir.behavior?.mark;
   if (!mark) return null;
   return { part: mark.part, label: mark.label, ring: mark.ring ?? null, ringPart: mark.ringPart ?? null };
+}
+
+export function pageOf(ir) {
+  const page = ir.behavior?.page;
+  if (!page) return null;
+  const viewport = findPart(ir.structure?.root, page.viewport);
+  return {
+    prop: page.prop,
+    fallback: page.default ?? null,
+    event: page.event,
+    count: page.count,
+    loop: page.loop,
+    label: page.label,
+    viewport: page.viewport,
+    pill: page.pill,
+    dot: page.dot,
+    icon: page.icon,
+    slot: firstSlot(viewport),
+  };
 }
 
 export function presentOf(ir) {

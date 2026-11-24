@@ -6,6 +6,7 @@ import { cellsOf } from './mapping/cells.mjs';
 import { states as stateTable } from './mapping/states.mjs';
 import { whenParts } from './mapping/when.mjs';
 import { plotDraws, plotForms, plotOf, plotPropTypes } from './mapping/plot.mjs';
+import { pageOf } from './mapping/behaviors.mjs';
 
 const DEFERRED_META = new Set(['props', 'bindings', 'components', 'parts', 'keyboard', 'states', 'effects']);
 const NON_NODE_PARTS = new Set(['hitArea']);
@@ -34,6 +35,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkHide(context);
   checkPlot(context);
   checkMark(context);
+  checkPage(context);
   checkPresent(context);
   checkTip(context);
   checkRecords(context);
@@ -308,6 +310,35 @@ function checkMark({ spec }) {
   }
   if (!spec.tokens?.base?.[mark.ringPart]) {
     fail(spec, 'mark', `behavior.mark.ringPart names ${mark.ringPart}, which has no base bindings.`, 'behavior.mark.ringPart');
+  }
+}
+
+function checkPage({ spec }) {
+  const page = spec.behavior?.page;
+  if (!page) return;
+  for (const key of ['prop', ...(page.default !== undefined ? ['default'] : []), 'count']) {
+    if (spec.props?.[page[key]]?.type !== 'number') {
+      fail(spec, 'page', `behavior.page.${key} names ${page[key]}, which is not a number prop.`, `behavior.page.${key}`);
+    }
+  }
+  if (spec.props?.[page.event]?.type !== 'function') {
+    fail(spec, 'page', `behavior.page.event names ${page.event}, which is not a function prop.`, 'behavior.page.event');
+  }
+  if (spec.props?.[page.loop]?.type !== 'boolean') {
+    fail(spec, 'page', `behavior.page.loop names ${page.loop}, which is not a boolean prop.`, 'behavior.page.loop');
+  }
+  if (spec.props?.[page.label]?.type !== 'string') {
+    fail(spec, 'page', `behavior.page.label names ${page.label}, which is not a string prop.`, 'behavior.page.label');
+  }
+  const parts = structureParts(spec);
+  for (const key of ['viewport', 'pill', 'dot', 'icon']) {
+    if (!parts.has(page[key])) {
+      fail(spec, 'page', `behavior.page.${key} names ${page[key]}, which is not a part of structure.`, `behavior.page.${key}`);
+    }
+  }
+  const shape = pageOf(spec);
+  if (!shape?.slot) {
+    fail(spec, 'page', `the ${page.viewport} part holds no slot node, so there are no slides to page.`, 'behavior.page.viewport');
   }
 }
 

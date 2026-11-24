@@ -3054,3 +3054,10 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `packages/core/test/fixtures/range-vectors.json` covers the end of the range (step 30) and the continuous adjust cases; the Swift and Kotlin runners read `snaps` for adjusted cases. The repository has no TypeScript copy of the range math, so no TS reference changed.
 - Golden files for Combobox, DatePicker and TimePicker are regenerated: they were stale after the composite shadow change (#483), which the goldens did not pick up.
 - Status: pending review. Physical device, VoiceOver and TalkBack checks remain open.
+
+
+## 2026-11-24: add `page` behavior vocabulary for native Carousel (Joey approved; pending review)
+
+- Added the `page` behavior key to `components/spec.schema.json`, `packages/core/src/native/mapping/behaviors.mjs` (`pageOf`), and `packages/core/src/native/check.mjs` (`checkPage`), tested in `packages/core/test/native-page-vocabulary.test.mjs`.
+- Required fields: `prop` (`index`), `event` (`onIndexChange`), `count`, `loop`, `label`, `viewport` (must hold the slide `slot`), `pill`, `dot`, and `icon`. Optional field: `default` (`defaultIndex`).
+- No new structure kind, glyph, binding property, or token is added; the glass pill uses the existing `glass: "thin"` node attribute and `color-background-material-thin` token, and each dot uses `kind: "shape"`, `shape: "circle"`.
