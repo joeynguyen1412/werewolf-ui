@@ -577,6 +577,16 @@ describe("props table", () => {
     expect(row(html, "required")).toContain("Not generated for iOS and Android.")
     expect(row(html, "name")).toContain("Not generated for iOS and Android.")
   })
+
+  test("time-picker has native platform bar, support section, and deferred props", () => {
+    const html = markup("time-picker")
+    expect(html).toContain('data-slot="platform-bar"')
+    expect(html).toContain('id="support"')
+    expect(row(html, "defaultValue")).toContain("Not generated for iOS and Android.")
+    expect(row(html, "modal")).toContain("Not generated for iOS and Android.")
+    expect(row(html, "name")).toContain("Not generated for iOS and Android.")
+    expect(row(html, "invalid")).not.toContain("Not generated")
+  })
 })
 
 describe("native screenshots", () => {

@@ -9,7 +9,7 @@ import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, nativeObjectType, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
-import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
+import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
 
 const TYPES = {
@@ -72,6 +72,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
   if (ir.behavior?.present?.layer === 'menu') return ir.behavior.present.prop ? emitMenu(ir, version) : emitContextMenu(ir, version);
   if (pickerOf(ir)) return emitPicker(ir, version);
+  if (wheelOf(ir)) return emitTimePicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
   if (discloseOf(ir)) return emitDisclose(ir, version);
@@ -148,6 +149,132 @@ function emitContextMenu(ir, version) {
     }),
     warnings: [],
   };
+}
+
+function emitTimePicker(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const { trigger } = splitTimePicker(source);
+  const triggerModel = buildModel(trigger, warnings);
+  for (const entry of triggerModel.groups) typeImport(TYPES[entry.property], use);
+  const lines = [
+    ...enumLines(triggerModel),
+    '',
+    ...timePickerLines(triggerModel, source, use),
+    '',
+    ...functionLines(triggerModel, use, warnings),
+  ];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${publicType(source.name)}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function timePickerLines(triggerModel, source, use) {
+  for (const name of [
+    'androidx.compose.runtime.Composable', 'androidx.compose.runtime.getValue', 'androidx.compose.runtime.mutableIntStateOf',
+    'androidx.compose.runtime.mutableStateOf', 'androidx.compose.runtime.remember', 'androidx.compose.runtime.setValue',
+    'androidx.compose.ui.Modifier', 'androidx.compose.ui.platform.LocalContext',
+    'dev.werewolfui.runtime.WerewolfText', 'dev.werewolfui.runtime.WerewolfTimeColumns',
+    'dev.werewolfui.runtime.WerewolfTimeMath', 'dev.werewolfui.runtime.WerewolfTimeStep',
+  ]) use(name);
+  const type = publicType(source.name);
+  const sizeDefaultMain = kotlinEnumCase(String(source.props.size.default ?? source.props.size.values[0]));
+  const placeholderDefault = JSON.stringify(String(source.props.placeholder?.default ?? 'Pick a time'));
+  const hourLabelDefault = JSON.stringify(String(source.props.hourLabel?.default ?? 'Hours'));
+  const minuteLabelDefault = JSON.stringify(String(source.props.minuteLabel?.default ?? 'Minutes'));
+  return [
+    `enum class ${type}MinuteStep {`,
+    `${indent(1)}One,`,
+    `${indent(1)}Five,`,
+    `${indent(1)}Fifteen,`,
+    `${indent(1)}Thirty,`,
+    '}',
+    '',
+    `private fun ${type}MinuteStep.toTimeStep(): WerewolfTimeStep = when (this) {`,
+    `${indent(1)}${type}MinuteStep.One -> WerewolfTimeStep.One`,
+    `${indent(1)}${type}MinuteStep.Five -> WerewolfTimeStep.Five`,
+    `${indent(1)}${type}MinuteStep.Fifteen -> WerewolfTimeStep.Fifteen`,
+    `${indent(1)}${type}MinuteStep.Thirty -> WerewolfTimeStep.Thirty`,
+    '}',
+    '',
+    '@Composable',
+    `fun ${type}(`,
+    `${indent(1)}sheetTitle: String,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}value: String? = null,`,
+    `${indent(1)}onValueChange: ((String) -> Unit)? = null,`,
+    `${indent(1)}minuteStep: ${type}MinuteStep = ${type}MinuteStep.Five,`,
+    `${indent(1)}placeholder: String = ${placeholderDefault},`,
+    `${indent(1)}size: ${type}Size = ${type}Size.${sizeDefaultMain},`,
+    `${indent(1)}hourLabel: String = ${hourLabelDefault},`,
+    `${indent(1)}minuteLabel: String = ${minuteLabelDefault},`,
+    `${indent(1)}invalid: Boolean = false,`,
+    `${indent(1)}enabled: Boolean = true,`,
+    ') {',
+    `${indent(1)}val context = LocalContext.current`,
+    `${indent(1)}var isOpen by remember { mutableStateOf(false) }`,
+    `${indent(1)}var draftHour by remember { mutableIntStateOf(0) }`,
+    `${indent(1)}var draftMinute by remember { mutableIntStateOf(0) }`,
+    `${indent(1)}val step = minuteStep.toTimeStep()`,
+    `${indent(1)}fun openSheet() {`,
+    `${indent(2)}if (!enabled) return`,
+    `${indent(2)}val (h, m) = WerewolfTimeMath.initialDraft(value, step)`,
+    `${indent(2)}draftHour = h`,
+    `${indent(2)}draftMinute = m`,
+    `${indent(2)}isOpen = true`,
+    `${indent(1)}}`,
+    `${indent(1)}val displayValue = WerewolfTimeMath.displayText(context, value)`,
+    `${indent(1)}${triggerModel.typeName}(`,
+    `${indent(2)}valueText = displayValue ?: placeholder,`,
+    `${indent(2)}onClick = { openSheet() },`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(2)}enabled = enabled,`,
+    `${indent(2)}invalid = invalid,`,
+    `${indent(2)}placeholder = displayValue == null,`,
+    `${indent(2)}size = size,`,
+    `${indent(1)})`,
+    `${indent(1)}WerewolfSheet(`,
+    `${indent(2)}open = isOpen && enabled,`,
+    `${indent(2)}onOpenChange = { next ->`,
+    `${indent(3)}if (next) openSheet() else isOpen = false`,
+    `${indent(2)}},`,
+    `${indent(2)}title = sheetTitle.ifEmpty { placeholder },`,
+    `${indent(2)}size = WerewolfSheetSize.Sm,`,
+    `${indent(2)}footer = {`,
+    `${indent(3)}WerewolfButton(`,
+    `${indent(4)}onClick = {`,
+    `${indent(5)}onValueChange?.invoke(WerewolfTimeMath.format(draftHour, draftMinute))`,
+    `${indent(5)}isOpen = false`,
+    `${indent(4)}},`,
+    `${indent(4)}fullWidth = true,`,
+    `${indent(3)}) {`,
+    `${indent(4)}WerewolfText("Done")`,
+    `${indent(3)}}`,
+    `${indent(2)}},`,
+    `${indent(1)}) {`,
+    `${indent(2)}WerewolfTimeColumns(`,
+    `${indent(3)}hour = draftHour,`,
+    `${indent(3)}minute = draftMinute,`,
+    `${indent(3)}minuteStep = step,`,
+    `${indent(3)}hourLabel = hourLabel,`,
+    `${indent(3)}minuteLabel = minuteLabel,`,
+    `${indent(3)}onTimeChange = { h, m ->`,
+    `${indent(4)}draftHour = h`,
+    `${indent(4)}draftMinute = m`,
+    `${indent(3)}},`,
+    `${indent(2)})`,
+    `${indent(1)}}`,
+    '}',
+  ];
 }
 
 function emitPicker(source, version) {

@@ -28,5 +28,5 @@ export function nativeTypeNames() {
 }
 
 export function nativeTitleList() {
-  return nativeNames().map(pascal).join(', ');
+  return nativeNames().map(pascal).sort((a, b) => a.localeCompare(b, 'en')).join(', ');
 }
