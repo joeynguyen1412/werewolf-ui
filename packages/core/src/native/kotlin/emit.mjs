@@ -9,7 +9,7 @@ import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, nativeObjectType, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
-import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
+import { datePickerOf, itemsOf, pickerOf, selectOf, splitDatePicker, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
 
 const TYPES = {
@@ -72,6 +72,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
   if (ir.behavior?.present?.layer === 'menu') return ir.behavior.present.prop ? emitMenu(ir, version) : emitContextMenu(ir, version);
   if (pickerOf(ir)) return emitPicker(ir, version);
+  if (datePickerOf(ir)) return emitDatePicker(ir, version);
   if (wheelOf(ir)) return emitTimePicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
@@ -151,6 +152,155 @@ function emitContextMenu(ir, version) {
     }),
     warnings: [],
   };
+}
+
+function emitDatePicker(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const { trigger } = splitDatePicker(source);
+  const triggerModel = buildModel(trigger, warnings);
+  for (const entry of triggerModel.groups) typeImport(TYPES[entry.property], use);
+  const lines = [
+    ...enumLines(triggerModel),
+    '',
+    ...datePickerLines(triggerModel, source, use),
+    '',
+    ...functionLines(triggerModel, use, warnings),
+  ];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${publicType(source.name)}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function datePickerLines(triggerModel, source, use) {
+  for (const name of [
+    'androidx.compose.foundation.layout.Arrangement',
+    'androidx.compose.foundation.layout.Row',
+    'androidx.compose.foundation.layout.fillMaxWidth',
+    'androidx.compose.runtime.Composable', 'androidx.compose.runtime.getValue',
+    'androidx.compose.runtime.mutableStateOf', 'androidx.compose.runtime.remember', 'androidx.compose.runtime.setValue',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.WerewolfCalendarMath',
+    'dev.werewolfui.runtime.WerewolfDatePickerValue',
+    'dev.werewolfui.runtime.WerewolfText',
+  ]) use(name);
+  const type = publicType(source.name);
+  const sizeDefaultMain = kotlinEnumCase(String(source.props.size.default ?? source.props.size.values[0]));
+  const modeDefault = kotlinEnumCase(String(source.props.mode?.default ?? 'single'));
+  const placeholderDefault = JSON.stringify(String(source.props.placeholder?.default ?? 'Pick a date'));
+  const startLabelDefault = JSON.stringify(String(source.props.rangeStartLabel?.default ?? 'start of range'));
+  const endLabelDefault = JSON.stringify(String(source.props.rangeEndLabel?.default ?? 'end of range'));
+  return [
+    '@Composable',
+    `fun ${type}(`,
+    `${indent(1)}sheetTitle: String,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}mode: WerewolfCalendarMode = WerewolfCalendarMode.${modeDefault},`,
+    `${indent(1)}value: WerewolfDatePickerValue? = null,`,
+    `${indent(1)}onValueChange: ((WerewolfDatePickerValue?) -> Unit)? = null,`,
+    `${indent(1)}minDate: String? = null,`,
+    `${indent(1)}maxDate: String? = null,`,
+    `${indent(1)}weekStartsOn: Int? = null,`,
+    `${indent(1)}placeholder: String = ${placeholderDefault},`,
+    `${indent(1)}size: ${type}Size = ${type}Size.${sizeDefaultMain},`,
+    `${indent(1)}rangeStartLabel: String = ${startLabelDefault},`,
+    `${indent(1)}rangeEndLabel: String = ${endLabelDefault},`,
+    `${indent(1)}invalid: Boolean = false,`,
+    `${indent(1)}enabled: Boolean = true,`,
+    ') {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    `${indent(1)}var isOpen by remember { mutableStateOf(false) }`,
+    `${indent(1)}var draftValue by remember { mutableStateOf<WerewolfDatePickerValue?>(null) }`,
+    `${indent(1)}fun openSheet() {`,
+    `${indent(2)}if (!enabled) return`,
+    `${indent(2)}draftValue = value`,
+    `${indent(2)}isOpen = true`,
+    `${indent(1)}}`,
+    `${indent(1)}val displayValue = WerewolfCalendarMath.displayText(value)`,
+    `${indent(1)}val isCompleteRange = (draftValue as? WerewolfDatePickerValue.Range)?.to != null`,
+    `${indent(1)}${triggerModel.typeName}(`,
+    `${indent(2)}valueText = displayValue ?: placeholder,`,
+    `${indent(2)}onClick = { openSheet() },`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(2)}enabled = enabled,`,
+    `${indent(2)}invalid = invalid,`,
+    `${indent(2)}placeholder = displayValue == null,`,
+    `${indent(2)}size = size,`,
+    `${indent(1)})`,
+    `${indent(1)}WerewolfSheet(`,
+    `${indent(2)}open = isOpen && enabled,`,
+    `${indent(2)}onOpenChange = { next ->`,
+    `${indent(3)}if (next) openSheet() else isOpen = false`,
+    `${indent(2)}},`,
+    `${indent(2)}title = sheetTitle.ifEmpty { placeholder },`,
+    `${indent(2)}size = WerewolfSheetSize.Lg,`,
+    `${indent(2)}footer = if (mode == WerewolfCalendarMode.Range) {`,
+    `${indent(3)}{`,
+    `${indent(4)}Row(`,
+    `${indent(5)}modifier = Modifier.fillMaxWidth(),`,
+    `${indent(5)}horizontalArrangement = Arrangement.spacedBy(t.spacingSm),`,
+    `${indent(4)}) {`,
+    `${indent(5)}WerewolfButton(`,
+    `${indent(6)}onClick = {`,
+    `${indent(7)}draftValue = null`,
+    `${indent(7)}onValueChange?.invoke(null)`,
+    `${indent(7)}isOpen = false`,
+    `${indent(6)}},`,
+    `${indent(6)}modifier = Modifier.weight(1f),`,
+    `${indent(6)}fullWidth = true,`,
+    `${indent(6)}variant = WerewolfButtonVariant.Secondary,`,
+    `${indent(5)}) {`,
+    `${indent(6)}WerewolfText("Clear")`,
+    `${indent(5)}}`,
+    `${indent(5)}WerewolfButton(`,
+    `${indent(6)}onClick = {`,
+    `${indent(7)}if (isCompleteRange) {`,
+    `${indent(8)}onValueChange?.invoke(draftValue)`,
+    `${indent(8)}isOpen = false`,
+    `${indent(7)}}`,
+    `${indent(6)}},`,
+    `${indent(6)}modifier = Modifier.weight(1f),`,
+    `${indent(6)}enabled = isCompleteRange,`,
+    `${indent(6)}fullWidth = true,`,
+    `${indent(5)}) {`,
+    `${indent(6)}WerewolfText("Done")`,
+    `${indent(5)}}`,
+    `${indent(4)}}`,
+    `${indent(3)}}`,
+    `${indent(2)}} else {`,
+    `${indent(3)}null`,
+    `${indent(2)}},`,
+    `${indent(1)}) {`,
+    `${indent(2)}WerewolfCalendar(`,
+    `${indent(3)}mode = mode,`,
+    `${indent(3)}value = if (mode == WerewolfCalendarMode.Range) draftValue else value,`,
+    `${indent(3)}onValueChange = { next ->`,
+    `${indent(4)}if (mode == WerewolfCalendarMode.Range) {`,
+    `${indent(5)}draftValue = next`,
+    `${indent(4)}} else {`,
+    `${indent(5)}onValueChange?.invoke(next)`,
+    `${indent(5)}if (next != null) isOpen = false`,
+    `${indent(4)}}`,
+    `${indent(3)}},`,
+    `${indent(3)}minDate = minDate,`,
+    `${indent(3)}maxDate = maxDate,`,
+    `${indent(3)}weekStartsOn = weekStartsOn,`,
+    `${indent(3)}rangeStartLabel = rangeStartLabel,`,
+    `${indent(3)}rangeEndLabel = rangeEndLabel,`,
+    `${indent(2)})`,
+    `${indent(1)}}`,
+    '}',
+  ];
 }
 
 function emitTimePicker(source, version) {

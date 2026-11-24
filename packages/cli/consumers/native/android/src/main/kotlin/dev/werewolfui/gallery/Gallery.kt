@@ -53,6 +53,8 @@ import dev.werewolfui.WerewolfButtonSize
 import dev.werewolfui.WerewolfButtonVariant
 import dev.werewolfui.WerewolfCalendar
 import dev.werewolfui.WerewolfCalendarMode
+import dev.werewolfui.WerewolfDatePicker
+import dev.werewolfui.WerewolfDatePickerSize
 import dev.werewolfui.WerewolfCard
 import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCheckbox
@@ -218,6 +220,7 @@ private fun GalleryPage(title: String) {
         ListGallery()
         SelectGallery()
         ComboboxGallery()
+        DatePickerGallery()
         TimePickerGallery()
         SheetGallery()
         ToastGallery()
@@ -990,6 +993,25 @@ private fun ComboboxGallery() {
     }
 }
 
+// werewolf:gallery=date-picker
+@Composable
+private fun DatePickerGallery() {
+    val theme = LocalWerewolf.current
+    var single by remember { mutableStateOf<WerewolfDatePickerValue?>(WerewolfDatePickerValue.Single("2026-11-19")) }
+    var range by remember { mutableStateOf<WerewolfDatePickerValue?>(WerewolfDatePickerValue.Range(from = "2026-11-05", to = "2026-11-10")) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("DatePicker")
+        WerewolfDatePicker(sheetTitle = "Start date", value = single, onValueChange = { single = it })
+        WerewolfDatePicker(sheetTitle = "Booking dates", mode = WerewolfCalendarMode.Range, value = range, onValueChange = { range = it }, placeholder = "Check-in to check-out")
+        WerewolfDatePicker(sheetTitle = "Start date", placeholder = "Pick a date", invalid = true)
+        WerewolfDatePicker(sheetTitle = "Start date", value = single, onValueChange = { single = it }, size = WerewolfDatePickerSize.Sm)
+        WerewolfDatePicker(sheetTitle = "Start date", value = single, onValueChange = { single = it }, size = WerewolfDatePickerSize.Md)
+        WerewolfDatePicker(sheetTitle = "Start date", value = single, onValueChange = { single = it }, size = WerewolfDatePickerSize.Lg)
+        WerewolfDatePicker(sheetTitle = "Start date", value = single, onValueChange = { single = it }, size = WerewolfDatePickerSize.Xl)
+        WerewolfDatePicker(sheetTitle = "Start date", value = WerewolfDatePickerValue.Single("2026-11-19"), enabled = false)
+    }
+}
+
 // werewolf:gallery=time-picker
 @Composable
 private fun TimePickerGallery() {
@@ -1501,6 +1523,8 @@ private fun CalendarGallery() {
             maxDate = "2026-11-30",
             enabled = false,
         )
+    }
+}
 
 // werewolf:gallery=table
 private data class TableGalleryCustomer(val id: String, val name: String, val detail: String, val mrr: String, val status: String)

@@ -289,4 +289,33 @@ public enum WerewolfCalendarMath {
         if isRangeEnd { parts.append(rangeEndLabel) }
         return parts.joined(separator: ", ")
     }
+
+    public static func displayText(for value: WerewolfDatePickerValue?, locale: Locale = .current) -> String? {
+        guard let value else { return nil }
+        switch value {
+        case let .single(iso):
+            return formatDisplayDate(iso, style: .long, locale: locale)
+        case let .range(from, to):
+            guard let fromText = formatDisplayDate(from, style: .medium, locale: locale) else { return nil }
+            guard let to, to != from, let toText = formatDisplayDate(to, style: .medium, locale: locale) else {
+                return fromText
+            }
+            return "\(fromText) \u{2013} \(toText)"
+        }
+    }
+
+    private static func formatDisplayDate(_ iso: String, style: DateFormatter.Style, locale: Locale) -> String? {
+        guard let parts = parseIsoDate(iso) else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.locale = locale
+        guard let date = cal.date(from: DateComponents(year: parts.year, month: parts.month, day: parts.day)) else {
+            return iso
+        }
+        let formatter = DateFormatter()
+        formatter.calendar = cal
+        formatter.locale = locale
+        formatter.dateStyle = style
+        formatter.timeStyle = .none
+        return formatter.string(from: date)
+    }
 }

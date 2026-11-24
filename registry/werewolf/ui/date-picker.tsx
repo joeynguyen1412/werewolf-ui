@@ -35,6 +35,7 @@ const datePickerTriggerBase = [
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
   fieldDisabledClassName,
   "disabled:[&_svg]:text-icon-disabled",
+  "data-placeholder:text-text-secondary",
   // Invalid draws the danger border, like Input, and keeps it while focused.
   "aria-invalid:border-border-danger",
 ].join(" ")
@@ -147,6 +148,7 @@ function DatePicker(datePickerProps: DatePickerProps) {
         <button
           type="button"
           data-slot="date-picker-trigger"
+          data-placeholder={empty ? "" : undefined}
           disabled={disabled === true}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabelledBy}

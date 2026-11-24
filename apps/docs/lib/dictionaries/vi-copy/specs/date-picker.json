@@ -8,17 +8,19 @@
     "defaultValue": "Date, hoặc ở mode range thì khoảng, được chọn ở lần render đầu, khi bạn không kiểm soát nó.",
     "onValueChange": "Được gọi với Date đã chọn, hoặc undefined khi người dùng bỏ chọn. Ở mode range chỉ với một khoảng đủ, hoặc undefined khi một khoảng một ngày bị xóa.",
     "disabled": "true thì vô hiệu trigger; một hàm nhận một Date và vô hiệu từng ngày trong Calendar, chẳng hạn cuối tuần hoặc ngày đã qua.",
+    "invalid": "Đánh dấu giá trị là sai: đặt aria-invalid để vẽ viền danger.",
     "minDate": "Không ngày nào trước Date này được chọn hoặc được điều hướng tới.",
     "maxDate": "Không ngày nào sau Date này được chọn hoặc được điều hướng tới.",
     "locale": "Một đối tượng date-fns Locale cho chữ trên trigger và tên tháng, tên ngày trong tuần của Calendar. Mặc định là enUS.",
     "weekStartsOn": "Ngày đầu tuần trong Calendar: 0 Chủ nhật hoặc 1 Thứ hai. Theo locale khi không được đặt.",
     "numberOfMonths": "Số tháng Calendar hiện, cạnh nhau từ sm và xếp chồng khi dưới sm. Dùng hai cho các khoảng thường sang tháng khác.",
-    "captionLayout": "Truyền cho Calendar. dropdown là một select tháng và một select năm. dropdown-months và dropdown-years hiện một select và để phần kia là chữ. label là tháng và năm dưới dạng chữ. Với select năm và không có minDate hoặc maxDate, các năm chạy từ 100 năm trước hôm nay đến 100 năm sau.",
+    "captionLayout": "Truyền cho Calendar. dropdown là một select tháng và một select năm. dropdown-months và dropdown-years hiện một select và để phần kia là chữ. label là tháng và năm dưới dạng chữ. Với select năm và không có minDate hoặc maxDate, các năm chạy từ 100 năm trước hôm nay đến 100 năm sau. Trên bản native v1, mọi giá trị captionLayout (label, dropdown, dropdown-months, dropdown-years) đều hiển thị dạng label cho đến v2.",
     "rangeStartLabel": "Mode range. Được thêm vào tên truy cập của ngày bắt đầu trong Calendar; dịch nó theo locale.",
     "rangeEndLabel": "Mode range. Được thêm vào tên truy cập của ngày kết thúc trong Calendar; dịch nó theo locale.",
     "placeholder": "Chữ hiện trong trigger khi chưa chọn ngày. Nó cũng đặt tên dialog khi không có aria-label.",
     "size": "Chiều cao của trigger theo size-element-*, cùng các bước với Input và Select: sm 28px, md 32px (mặc định), lg 36px, xl 44px với chuột; trên cảm ứng md là 36px, lg 44px và xl 48px. Khớp với Input hoặc Button bên cạnh.",
-    "modal": "Popover đang mở có chặn tương tác với phần còn lại của trang hay không."
+    "modal": "Popover đang mở có chặn tương tác với phần còn lại của trang hay không.",
+    "sheetTitle": "Tên của Sheet chứa Calendar. Hiển thị làm tiêu đề và được công nghệ hỗ trợ đọc. Chỉ dùng trên native."
   },
   "slots": {},
   "anatomy": {

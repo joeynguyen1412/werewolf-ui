@@ -4,7 +4,7 @@ import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rang
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
-import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
+import { datePickerOf, itemsOf, pickerOf, selectOf, splitDatePicker, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
 import { cellsOf } from '../mapping/cells.mjs';
@@ -92,6 +92,7 @@ export function emitSwift(ir, { version } = {}) {
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
   if (ir.behavior?.present?.layer === 'menu') return ir.behavior.present.prop ? emitMenu(ir, version) : emitContextMenu(ir, version);
   if (pickerOf(ir)) return emitPicker(ir, version);
+  if (datePickerOf(ir)) return emitDatePicker(ir, version);
   if (wheelOf(ir)) return emitTimePicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
@@ -1184,6 +1185,160 @@ function emitDiscloseItemRendering(writer, model, disclose) {
     });
     emitGroups(writer, model);
     emitShapes(writer, model);
+  });
+  writer.blank();
+}
+
+function emitDatePicker(source, version) {
+  const { trigger } = splitDatePicker(source);
+  const triggerModel = buildModel(trigger);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, triggerModel);
+  emitDatePickerView(writer, triggerModel, source);
+  emitView(writer, triggerModel);
+  emitButtonStyle(writer, triggerModel);
+  emitRendering(writer, triggerModel);
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.keyboardFocus(')) emitHelpers(writer, text);
+  return { path: `${publicType(source.name)}.swift`, content: writer.toString() };
+}
+
+function emitDatePickerView(writer, triggerModel, source) {
+  const type = publicType(source.name);
+  const sizeDefault = swiftEnumCase(String(source.props.size.default ?? source.props.size.values[0]));
+  const modeDefault = `.${swiftEnumCase(String(source.props.mode?.default ?? 'single'))}`;
+  const placeholderDefault = JSON.stringify(String(source.props.placeholder?.default ?? 'Pick a date'));
+  const startLabelDefault = JSON.stringify(String(source.props.rangeStartLabel?.default ?? 'start of range'));
+  const endLabelDefault = JSON.stringify(String(source.props.rangeEndLabel?.default ?? 'end of range'));
+  writer.block(`public struct ${type}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    writer.line('@State private var isOpen = false');
+    writer.line('@State private var draftValue: WerewolfDatePickerValue?');
+    writer.blank();
+    for (const line of [
+      'invalid: Bool',
+      'maxDate: String?',
+      'minDate: String?',
+      'mode: WerewolfCalendarMode',
+      'onValueChange: ((WerewolfDatePickerValue?) -> Void)?',
+      'placeholder: String',
+      'rangeEndLabel: String',
+      'rangeStartLabel: String',
+      'sheetTitle: String',
+      `size: ${type}Size`,
+      'value: WerewolfDatePickerValue?',
+      'weekStartsOn: Int?',
+    ]) writer.line(`private let ${line}`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = [
+        'sheetTitle: String',
+        `mode: WerewolfCalendarMode = ${modeDefault}`,
+        'value: WerewolfDatePickerValue? = nil',
+        'onValueChange: ((WerewolfDatePickerValue?) -> Void)? = nil',
+        'minDate: String? = nil',
+        'maxDate: String? = nil',
+        'weekStartsOn: Int? = nil',
+        `placeholder: String = ${placeholderDefault}`,
+        `size: ${type}Size = .${sizeDefault}`,
+        `rangeStartLabel: String = ${startLabelDefault}`,
+        `rangeEndLabel: String = ${endLabelDefault}`,
+        'invalid: Bool = false',
+      ];
+      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const name of ['invalid', 'maxDate', 'minDate', 'mode', 'onValueChange', 'placeholder', 'rangeEndLabel', 'rangeStartLabel', 'sheetTitle', 'size', 'value', 'weekStartsOn']) {
+        writer.line(`self.${name} = ${name}`);
+      }
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('private var displayValue: String? {', () => {
+      writer.line('WerewolfCalendarMath.displayText(for: value)');
+    });
+    writer.blank();
+    writer.block('private var isCompleteRange: Bool {', () => {
+      writer.line('if case let .range(_, to) = draftValue { return to != nil }');
+      writer.line('return false');
+    });
+    writer.blank();
+    writer.block('private var openBinding: Binding<Bool> {', () => {
+      writer.block('Binding(', () => {
+        writer.line('get: { isOpen && isEnabled },');
+        writer.block('set: { next in', () => {
+          writer.line('guard isEnabled || !next else { return }');
+          writer.block('if next {', () => {
+            writer.line('draftValue = value');
+          });
+          writer.line('isOpen = next');
+        });
+      }, ')');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`${triggerModel.typeName}(valueText: displayValue ?? placeholder, invalid: invalid, placeholder: displayValue == nil, size: size, action: { openBinding.wrappedValue = true })`);
+      writer.indent(() => {
+        writer.block('.background {', () => {
+          writer.block('WerewolfSheet(', () => {
+            writer.line('isPresented: openBinding,');
+            writer.line('title: sheetTitle.isEmpty ? placeholder : sheetTitle,');
+            writer.line('footer: mode == .range ? AnyView(');
+            writer.indent(() => {
+              writer.block('HStack(spacing: t.spacingSm) {', () => {
+                writer.block('WerewolfButton(fullWidth: true, variant: .secondary, action: {', () => {
+                  writer.line('draftValue = nil');
+                  writer.line('onValueChange?(nil)');
+                  writer.line('isOpen = false');
+                }, '}) {');
+                writer.indent(() => writer.line('Text("Clear")'));
+                writer.line('}');
+                writer.block('WerewolfButton(fullWidth: true, action: {', () => {
+                  writer.block('if isCompleteRange {', () => {
+                    writer.line('onValueChange?(draftValue)');
+                    writer.line('isOpen = false');
+                  });
+                }, '}) {');
+                writer.indent(() => writer.line('Text("Done")'));
+                writer.line('}');
+                writer.line('.disabled(!isCompleteRange)');
+              });
+            });
+            writer.line(') : nil,');
+            writer.line('size: .lg');
+          }, ') {');
+          writer.indent(() => {
+            writer.line('WerewolfCalendar(');
+            writer.indent(() => {
+              writer.line('mode: mode,');
+              writer.line('value: mode == .range ? draftValue : value,');
+              writer.block('onValueChange: { next in', () => {
+                writer.block('if mode == .range {', () => {
+                  writer.line('draftValue = next');
+                }, '} else {');
+                writer.indent(() => {
+                  writer.line('onValueChange?(next)');
+                  writer.line('if next != nil { isOpen = false }');
+                });
+                writer.line('}');
+              }, '},');
+              writer.line('minDate: minDate,');
+              writer.line('maxDate: maxDate,');
+              writer.line('weekStartsOn: weekStartsOn,');
+              writer.line('rangeStartLabel: rangeStartLabel,');
+              writer.line('rangeEndLabel: rangeEndLabel');
+            });
+            writer.line(')');
+            writer.line('.frame(maxWidth: .infinity)');
+          });
+          writer.line('}');
+        });
+      });
+    });
   });
   writer.blank();
 }
