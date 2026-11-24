@@ -248,3 +248,13 @@ test('the layer runtime has no hardcoded color and references only tokens by the
     }
   }
 });
+
+test('the layer host passes the resolved bottom inset down to its content on both platforms', () => {
+  assert.match(swift.layers, /let resolvedBottomInset = explicitInset > 0 \? explicitInset : reportedInset/);
+  assert.match(swift.layers, /content\s+\.environment\(\\\.werewolfBottomInset, resolvedBottomInset\)/);
+  assert.match(swift.layers, /WerewolfToastStack\(toaster: toaster, bottomInset: resolvedBottomInset\)/);
+  assert.match(kotlin.layers, /val explicitInset = LocalWerewolfBottomInset\.current/);
+  assert.match(kotlin.layers, /val resolvedBottomInset = if \(explicitInset > 0\.dp\) explicitInset else reported/);
+  assert.match(kotlin.layers, /CompositionLocalProvider\(LocalWerewolfBottomInset provides resolvedBottomInset\) \{\s+WerewolfBackdropSource\(content\)/);
+  assert.match(kotlin.layers, /WerewolfToastHost\(toaster, reported\)/);
+});
