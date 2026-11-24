@@ -1,6 +1,3 @@
-// Reads packages/core/test/fixtures/range-vectors.json, the same file the Kotlin test reads, so the Slider value math is
-// checked on both platforms against one set of numbers. Built and run by scripts/native-gate.mjs with
-// WerewolfRangeMath.swift, the pure value math; it needs no simulator.
 import Foundation
 
 var failures = 0
@@ -44,7 +41,7 @@ for item in vectors["valueAt"] as! [[String: Any]] {
     close(double(item["expected"]), WerewolfRange.value(at: double(item["fraction"]), min: double(item["min"]), max: double(item["max"]), step: double(item["step"]), snaps: (item["snaps"] as! NSNumber).boolValue), "valueAt \(item)")
 }
 for item in vectors["adjusted"] as! [[String: Any]] {
-    close(double(item["expected"]), WerewolfRange.adjusted(double(item["value"]), by: (item["count"] as! NSNumber).intValue, min: double(item["min"]), max: double(item["max"]), step: double(item["step"])), "adjusted \(item)")
+    close(double(item["expected"]), WerewolfRange.adjusted(double(item["value"]), by: (item["count"] as! NSNumber).intValue, min: double(item["min"]), max: double(item["max"]), step: double(item["step"]), snaps: (item["snaps"] as! NSNumber).boolValue), "adjusted \(item)")
 }
 for item in vectors["tickValues"] as! [[String: Any]] {
     let expected = (item["expected"] as! [Any]).map(double)

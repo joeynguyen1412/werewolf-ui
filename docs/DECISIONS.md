@@ -3043,3 +3043,14 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `captionLayout` in v1: explicitly documented in `components/date-picker.spec.json` (and its Vietnamese copy) that on native v1 all `captionLayout` values (`label`, `dropdown`, `dropdown-months`, `dropdown-years`) render as `label` until v2.
 - Status is `stable` on both platforms; verified with `swiftc -typecheck`, `compileDebugKotlin`, `testDebugUnitTest`, and `node scripts/native-gate.mjs`. Physical device, VoiceOver, and TalkBack checks remain open.
 
+
+## 2026-11-24: native Slider follow-up fixes (pending review)
+
+- Follows [the 2026-11-22 native Slider entry](#2026-11-22-native-slider-for-swiftui-and-compose-merged-in-475). Four risks from the review of #475 and #476 are fixed in the shared runtime; the public API and the generated call sites are unchanged.
+- Stops include `max`: `WerewolfRange.snap` picks `max` when it is the nearest stop, and `tickValues` adds `max` when the step does not land on it. A range of 0 to 100 with step 30 now reaches 100 (it stopped at 90). `tickValues` for step 200 returns `[0, 100]` (it returned none), so the shared vectors changed that one expectation.
+- Continuous variant (`variant: default`): TalkBack gets no steps (`ProgressBarRangeInfo` steps 0), `setProgress` clamps to the range, and an accessibility step moves by `step` from the current value without re-snapping to the grid (iOS `adjusted(..., snaps: false)`). The steps variant keeps its behaviour and moves between stops, so from `max` a decrement lands on the last stop below it.
+- Compose: a drag cancelled after the value moved commits the last value, as the SwiftUI drag does when it ends. A drag cancelled before any move does not commit.
+- SwiftUI vertical drag: unchanged. A drag that starts vertical is ignored for the rest of the touch and the gesture stays simultaneous, so the surrounding ScrollView keeps the touch. Not checked on a device; the Native workflow and the simulator do not run scrolling.
+- `packages/core/test/fixtures/range-vectors.json` covers the end of the range (step 30) and the continuous adjust cases; the Swift and Kotlin runners read `snaps` for adjusted cases. The repository has no TypeScript copy of the range math, so no TS reference changed.
+- Golden files for Combobox, DatePicker and TimePicker are regenerated: they were stale after the composite shadow change (#483), which the goldens did not pick up.
+- Status: pending review. Physical device, VoiceOver and TalkBack checks remain open.

@@ -50,7 +50,6 @@ import androidx.compose.ui.unit.dp
 import dev.werewolfui.tokens.WerewolfShadowLayer
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.roundToInt
 
 internal class WerewolfSliderBubbleStyle(
     val background: Color,
@@ -125,7 +124,7 @@ internal fun WerewolfSliderControl(
     val ticks = if (snaps) WerewolfRange.tickValues(lower, upper, step) else emptyList()
     val rowHeight = max(style.thumbHeight.value, t.sizeTargetMin.value).dp
     val totalHeight = if (ticks.isEmpty()) rowHeight else rowHeight + style.tickGap + style.tickHeight
-    val stepCount = if (step > 0f) (((upper - lower) / step).roundToInt() - 1).coerceAtLeast(0) else 0
+    val stepCount = if (snaps) (WerewolfRange.stopCount(lower, upper, step) - 2).coerceAtLeast(0) else 0
 
     val shownFraction by animateFloatAsState(
         targetValue = WerewolfRange.fraction(value, lower, upper),
@@ -146,7 +145,7 @@ internal fun WerewolfSliderControl(
                 stateDescription = WerewolfRange.text(value)
                 progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(lower, max(lower, upper)), lower..max(lower, upper), stepCount)
                 setProgress { target ->
-                    val next = WerewolfRange.snap(target, lower, upper, if (step > 0f) step else (upper - lower) / 100f)
+                    val next = if (snaps) WerewolfRange.snap(target, lower, upper, if (step > 0f) step else (upper - lower) / 100f) else WerewolfRange.clamp(target, lower, upper)
                     if (next != currentValue) currentOnChange(next)
                     currentOnCommit(next)
                     true
@@ -186,17 +185,20 @@ internal fun WerewolfSliderControl(
                     .pointerInput(widthPx, lower, upper, step, snaps, haptics, rtl) {
                         var grab = 0f
                         var lastEmitted: Float? = null
+                        var moved = false
                         fun moveTo(x: Float) {
                             val fraction = if (travelPx > 0f) (leading(x) + grab - thumbPx / 2) / travelPx else 0f
                             val next = WerewolfRange.valueAt(fraction, lower, upper, step, snaps)
                             if (next == lastEmitted) return
                             lastEmitted = next
+                            moved = true
                             currentOnChange(next)
                             if (snaps && haptics) currentTick()
                         }
                         detectHorizontalDragGestures(
                             onDragStart = { offset ->
                                 dragging = true
+                                moved = false
                                 lastEmitted = currentValue
                                 val start = leading(offset.x)
                                 grab = if (abs(start - centerPx()) <= targetPx / 2) centerPx() - start else 0f
@@ -208,6 +210,7 @@ internal fun WerewolfSliderControl(
                                 lastEmitted = null
                             },
                             onDragCancel = {
+                                if (moved) currentOnCommit(lastEmitted ?: currentValue)
                                 dragging = false
                                 grab = 0f
                                 lastEmitted = null
