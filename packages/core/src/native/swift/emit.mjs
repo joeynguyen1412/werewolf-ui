@@ -3784,7 +3784,9 @@ function emitHelpers(writer, text) {
     if (text.includes('applyingShadows')) {
       helpers.push(() => {
         writer.block('func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {', () => {
-          writer.block('layers.filter { !$0.inset }.reduce(AnyView(self)) { view, layer in', () => {
+          writer.line('let outer = layers.filter { !$0.inset }');
+          writer.line('guard !outer.isEmpty else { return AnyView(self) }');
+          writer.block('return outer.reduce(AnyView(self.compositingGroup())) { view, layer in', () => {
             writer.line('AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))');
           });
         });
