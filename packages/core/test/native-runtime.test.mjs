@@ -9,8 +9,8 @@ const tokensRoot = new URL('../../../tokens/', import.meta.url);
 const readJson = async (url) => JSON.parse(await fs.readFile(url, 'utf8'));
 
 const PLATFORMS = {
-  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfListRuntime', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfSliderRuntime', 'WerewolfTimeColumns'] },
-  android: { dir: 'android', ext: '.kt', files: ['WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfBackdropBlur', 'WerewolfContextMenuRuntime', 'WerewolfListRuntime', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfSliderRuntime', 'WerewolfTimeColumns'] },
+  ios: { dir: 'ios', ext: '.swift', files: ['WerewolfCalendarGrid', 'WerewolfCalendarMath', 'WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfListRuntime', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfSliderRuntime', 'WerewolfTimeColumns'] },
+  android: { dir: 'android', ext: '.kt', files: ['WerewolfCalendarGrid', 'WerewolfCalendarMath', 'WerewolfTheme', 'WerewolfModifiers', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfSpinnerArc', 'WerewolfMeter', 'WerewolfLayers', 'WerewolfToaster', 'WerewolfBackdropBlur', 'WerewolfContextMenuRuntime', 'WerewolfListRuntime', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfSliderRuntime', 'WerewolfTimeColumns'] },
 };
 
 const sources = {};
@@ -228,7 +228,7 @@ test('Compose icons: outline glyphs built in code as ImageVector, replaceable, n
 });
 
 test('Compose runtime imports only compose ui, foundation, animation, runtime, the platform and Werewolf tokens, and activity-compose in the layer runtime alone', () => {
-  const allowed = /^(androidx\.compose\.(ui|foundation|animation|runtime)(\.|$)|android\.|java\.util\.|kotlin\.|kotlinx\.coroutines\.|dev\.werewolfui\.)/;
+  const allowed = /^(androidx\.compose\.(ui|foundation|animation|runtime)(\.|$)|android\.|java\.(util|text)\.|kotlin\.|kotlinx\.coroutines\.|dev\.werewolfui\.)/;
   const pure = new Set(['WerewolfChartModel']);
   for (const [name, code] of Object.entries(sources.android)) {
     const imports = [...code.matchAll(/^import ([\w.]+)/gm)].map((m) => m[1]);

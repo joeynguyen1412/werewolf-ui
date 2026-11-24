@@ -60,11 +60,16 @@ test('list_components platform ios and android returns only generated components
   const catalog = await everyComponent({});
   for (const platform of ['ios', 'android']) {
     const ready = core.native.list({ platform }).map(item => item.name);
-    const page = ok(await handlers.list_components({ platform, limit: 50 }), 'list_components');
-    assert.equal(page.nextCursor, null, platform);
-    assert.deepEqual(page.items.map(item => item.name), catalog.filter(name => ready.includes(name)), platform);
-    assert.deepEqual(page.items.map(item => item.type), Array(ready.length).fill('registry:ui'), platform);
-    assert.equal(page.items.some(item => item.namespace), false, platform);
+    const items = [];
+    let cursor;
+    do {
+      const page = ok(await handlers.list_components({ platform, limit: 50, ...(cursor ? { cursor } : {}) }), 'list_components');
+      items.push(...page.items);
+      cursor = page.nextCursor;
+    } while (cursor);
+    assert.deepEqual(items.map(item => item.name), catalog.filter(name => ready.includes(name)), platform);
+    assert.deepEqual(items.map(item => item.type), Array(ready.length).fill('registry:ui'), platform);
+    assert.equal(items.some(item => item.namespace), false, platform);
   }
 });
 

@@ -88,7 +88,7 @@ test('shared registry builder retains dependency names before publication and ch
 });
 
 const NATIVE_PILOTS = nativeNames();
-const NATIVE_RUNTIME = ['WerewolfFonts', 'WerewolfIcons', 'WerewolfLayers', 'WerewolfListRuntime', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme', 'WerewolfTimeColumns', 'WerewolfToaster', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfSliderRuntime'].sort();
+const NATIVE_RUNTIME = ['WerewolfCalendarGrid', 'WerewolfCalendarMath', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfLayers', 'WerewolfListRuntime', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfSpinnerArc', 'WerewolfTheme', 'WerewolfTimeColumns', 'WerewolfToaster', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfSliderRuntime'].sort();
 const ANDROID_ONLY_RUNTIME = ['WerewolfBackdropBlur', 'WerewolfContextMenuRuntime'];
 const NATIVE_PLATFORMS = [
   ['ios', '.swift', emitSwift],
