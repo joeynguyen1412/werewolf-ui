@@ -8,8 +8,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-// Reads packages/core/test/fixtures/range-vectors.json, the same file the Swift port reads, so the Slider value math is
-// checked on both platforms against one set of numbers.
 class WerewolfRangeVectorsTest {
     private val vectors = fixture("range-vectors.json")
     private val tolerance = vectors.getDouble("tolerance").toFloat()
@@ -57,7 +55,7 @@ class WerewolfRangeVectorsTest {
     @Test
     fun adjusted() {
         for (case in cases("adjusted")) {
-            close(case.getDouble("expected").toFloat(), WerewolfRange.adjusted(case.getDouble("value").toFloat(), case.getInt("count"), case.getDouble("min").toFloat(), case.getDouble("max").toFloat(), case.getDouble("step").toFloat()), "adjusted $case")
+            close(case.getDouble("expected").toFloat(), WerewolfRange.adjusted(case.getDouble("value").toFloat(), case.getInt("count"), case.getDouble("min").toFloat(), case.getDouble("max").toFloat(), case.getDouble("step").toFloat(), case.getBoolean("snaps")), "adjusted $case")
         }
     }
 

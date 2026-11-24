@@ -253,7 +253,7 @@ struct WerewolfSliderControl: View {
     }
 
     private func adjust(by count: Int) {
-        let next = WerewolfRange.adjusted(value, by: count, min: lower, max: upper, step: step)
+        let next = WerewolfRange.adjusted(value, by: count, min: lower, max: upper, step: step, snaps: snaps)
         if next != value { onChange(next) }
         onCommit(next)
     }
