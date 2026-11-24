@@ -36,6 +36,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkMark(context);
   checkPresent(context);
   checkTip(context);
+  checkRecords(context);
   checkSpeak(context);
   checkA11yAction(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
@@ -363,6 +364,43 @@ function checkTip({ spec }) {
   }
   if (tip.onOpenChange !== undefined && spec.props?.[tip.onOpenChange]?.type !== 'function') {
     fail(spec, 'tip', `behavior.tip.onOpenChange names ${tip.onOpenChange}, which is not a function prop.`, 'behavior.tip.onOpenChange');
+  }
+}
+
+function checkRecords({ spec }) {
+  const records = spec.behavior?.records;
+  if (!records) return;
+  const types = { label: 'string', pendingLabel: 'string', pending: 'boolean', empty: 'boolean', selecting: 'boolean' };
+  for (const [key, type] of Object.entries(types)) {
+    if (spec.props?.[records[key]]?.type !== type) {
+      fail(spec, 'records', `behavior.records.${key} names ${records[key]}, which is not a ${type} prop.`, `behavior.records.${key}`);
+    }
+  }
+  const find = (node, part) => {
+    if (!node) return null;
+    if (node.part === part) return node;
+    for (const child of node.children ?? []) {
+      const found = find(child, part);
+      if (found) return found;
+    }
+    return null;
+  };
+  const slotOf = (node) => {
+    if (!node) return null;
+    if (node.kind === 'slot') return node.slot;
+    for (const child of node.children ?? []) {
+      const found = slotOf(child);
+      if (found) return found;
+    }
+    return null;
+  };
+  for (const key of ['bodyPart', 'emptyPart', 'barPart']) {
+    const node = find(spec.structure?.root, records[key]);
+    if (!node) fail(spec, 'records', `behavior.records.${key} names ${records[key]}, which is not a part of structure.`, `behavior.records.${key}`);
+    const slot = slotOf(node);
+    if (!slot || spec.props?.[slot]?.type !== 'node') {
+      fail(spec, 'records', `behavior.records.${key} names ${records[key]}, which holds no slot that is a node prop.`, `behavior.records.${key}`);
+    }
   }
 }
 

@@ -282,6 +282,22 @@
             "disabled": { "$ref": "#/$defs/propName" }
           }
         },
+        "records": {
+          "description": "A list of records that can be loading, empty or picked. label names the string prop that is the accessible name of the region, pending and empty and selecting name the boolean props (the next rows are loading, there are no rows, rows can be picked), pendingLabel names the string prop a screen reader reads while pending. bodyPart, emptyPart and barPart are the parts of structure that hold the rows, the empty state and the selection bar, each with one slot. The runtime dims the body to the pending opacity, marks it busy and announces pendingLabel politely; the bar is pinned above the bottom inset while selecting.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["label", "pending", "pendingLabel", "empty", "selecting", "bodyPart", "emptyPart", "barPart"],
+          "properties": {
+            "label": { "$ref": "#/$defs/propName" },
+            "pending": { "$ref": "#/$defs/propName" },
+            "pendingLabel": { "$ref": "#/$defs/propName" },
+            "empty": { "$ref": "#/$defs/propName" },
+            "selecting": { "$ref": "#/$defs/propName" },
+            "bodyPart": { "$ref": "#/$defs/propName" },
+            "emptyPart": { "$ref": "#/$defs/propName" },
+            "barPart": { "$ref": "#/$defs/propName" }
+          }
+        },
         "progress": {
           "description": "How much of a task is done: value is a number prop between 0 and max, and no value means the amount is unknown. A meter node draws it and a percent text node writes it.",
           "type": "object",
