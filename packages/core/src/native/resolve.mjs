@@ -44,6 +44,26 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
     }
   }
 
+  const placeholderToken = typeof spec.tokens?.base?.placeholder?.color === 'string' && !spec.tokens?.states?.placeholder
+    ? spec.tokens.base.placeholder.color
+    : null;
+  if (placeholderToken && spec.props?.options && spec.props?.sheetTitle && spec.structure?.item) {
+    const rootPart = spec.structure.root?.part ?? 'root';
+    const placeholderBinding = {
+      part: rootPart,
+      role: bindingProperties.color.role,
+      property: 'color',
+      token: placeholderToken,
+      ...(types?.get(placeholderToken) ? { type: types.get(placeholderToken) } : {}),
+      value: tokenValue(placeholderToken, tokens.defaults),
+    };
+    for (const row of combinations.filter(entry => entry.state === 'default')) {
+      const bindings = row.bindings.filter(binding => !(binding.part === rootPart && binding.property === 'color'));
+      bindings.push(placeholderBinding);
+      combinations.push({ ...row, state: 'placeholder', bindings });
+    }
+  }
+
   return {
     name: spec.name,
     status: spec.native?.status ?? {},

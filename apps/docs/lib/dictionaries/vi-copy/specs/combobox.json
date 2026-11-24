@@ -14,7 +14,13 @@
     "size": "Chiều cao field theo size-element-*. Khớp Input hoặc Button cạnh nó: md trong form, sm chỉ trong UI dày đặc ưu tiên chuột, lg hoặc xl cho field chính của một màn hình và trên màn hình ưu tiên cảm ứng.",
     "disabled": "Không focus hoặc mở được; vẻ disabled trung tính.",
     "name": "Tên trong form. Giá trị đã chọn được gửi dưới tên đó.",
-    "invalid": "Đặt aria-invalid, để viền chuyển sang màu danger. Ghép với văn bản lỗi màu color-text-danger nối qua aria-describedby."
+    "invalid": "Đặt aria-invalid, để viền chuyển sang màu danger. Ghép với văn bản lỗi màu color-text-danger nối qua aria-describedby.",
+    "leadingIcon": "Chỉ native. Icon trang trí tùy chọn trước giá trị trong trigger, chẳng hạn quả địa cầu hoặc kính lúp: 16px ở sm, md và lg, 20px ở xl. Ẩn với screen reader.",
+    "options": "Chỉ native. Các lựa chọn theo thứ tự: mỗi lựa chọn có value, label và disabled tùy chọn. Chúng mở trong một Sheet cạnh dưới, được lọc qua ô tìm kiếm. Trên web, các lựa chọn là ComboboxItem.",
+    "sheetTitle": "Chỉ native. Tên của Sheet chứa ô tìm kiếm và các lựa chọn. Được vẽ làm tiêu đề và được công nghệ hỗ trợ đọc.",
+    "sheetSize": "Chỉ native. Sheet được cao tối đa bao nhiêu: mặc định lg để bàn phím mềm và danh sách đã lọc đều vừa vặn.",
+    "query": "Chỉ native. Chuỗi tìm kiếm được kiểm soát bên trong Sheet. Bỏ qua để lọc cục bộ theo chuỗi con không phân biệt hoa thường; ghép với onQueryChange khi ứng dụng tự lọc hoặc gọi API.",
+    "onQueryChange": "Chỉ native. Được gọi với nội dung tìm kiếm khi người dùng gõ trong Sheet. Khi truyền vào, ứng dụng tự lọc options."
   },
   "slots": {
     "items": "Các phần tử ComboboxItem (value, chữ, textValue tùy chọn và disabled), hoặc các phần tử ComboboxGroup với một tiêu đề bao quanh. Giữ chúng là con trực tiếp."

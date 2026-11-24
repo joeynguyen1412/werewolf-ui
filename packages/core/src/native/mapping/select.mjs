@@ -319,6 +319,10 @@ export function pickerOf(ir) {
     size: ir.props.sheetSize ? 'sheetSize' : null,
     sizes: ir.props.sheetSize?.values ?? [],
     sizeDefault: ir.props.sheetSize?.default ?? null,
+    searchable: Boolean(ir.props.emptyText),
+    emptyText: ir.props.emptyText ? 'emptyText' : null,
+    query: ir.props.query ? 'query' : null,
+    onQueryChange: ir.props.onQueryChange ? 'onQueryChange' : null,
   };
 }
 
