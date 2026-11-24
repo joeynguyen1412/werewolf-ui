@@ -80,6 +80,9 @@ import dev.werewolfui.WerewolfListItem
 import dev.werewolfui.WerewolfListVariant
 import dev.werewolfui.WerewolfLink
 import dev.werewolfui.WerewolfLinkVariant
+import dev.werewolfui.WerewolfTimePicker
+import dev.werewolfui.WerewolfTimePickerMinuteStep
+import dev.werewolfui.WerewolfTimePickerSize
 import dev.werewolfui.WerewolfDataTrend
 import dev.werewolfui.WerewolfDataTrendSize
 import dev.werewolfui.WerewolfDataTrendTrend
@@ -209,6 +212,7 @@ private fun GalleryPage(title: String) {
         ListGallery()
         SelectGallery()
         ComboboxGallery()
+        TimePickerGallery()
         SheetGallery()
         ToastGallery()
         TimelineGallery()
@@ -976,6 +980,23 @@ private fun ComboboxGallery() {
         WerewolfCombobox(options = countries, sheetTitle = "Country", emptyText = "No country found.", value = country, onValueChange = { country = it }, size = WerewolfComboboxSize.Lg)
         WerewolfCombobox(options = countries, sheetTitle = "Country", emptyText = "No country found.", value = country, onValueChange = { country = it }, size = WerewolfComboboxSize.Xl)
         WerewolfCombobox(options = countries, sheetTitle = "Country", emptyText = "No country found.", value = "vn", enabled = false)
+    }
+}
+
+// werewolf:gallery=time-picker
+@Composable
+private fun TimePickerGallery() {
+    val theme = LocalWerewolf.current
+    var time by remember { mutableStateOf<String?>("09:30") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("TimePicker")
+        WerewolfTimePicker(sheetTitle = "Check-in time", value = time, onValueChange = { time = it })
+        WerewolfTimePicker(sheetTitle = "Check-in time", placeholder = "Pick a time", invalid = true)
+        WerewolfTimePicker(sheetTitle = "Check-in time", value = time, onValueChange = { time = it }, minuteStep = WerewolfTimePickerMinuteStep.Fifteen, size = WerewolfTimePickerSize.Sm)
+        WerewolfTimePicker(sheetTitle = "Check-in time", value = time, onValueChange = { time = it }, size = WerewolfTimePickerSize.Md)
+        WerewolfTimePicker(sheetTitle = "Check-in time", value = time, onValueChange = { time = it }, size = WerewolfTimePickerSize.Lg)
+        WerewolfTimePicker(sheetTitle = "Check-in time", value = time, onValueChange = { time = it }, size = WerewolfTimePickerSize.Xl)
+        WerewolfTimePicker(sheetTitle = "Check-in time", value = "09:30", enabled = false)
     }
 }
 

@@ -173,7 +173,7 @@ export function splitDisclose(ir) {
 // A list has selection and swipe actions; any other spec with structure.item is a static list of items that only
 // share a size with their container, such as Timeline.
 export function itemsOf(ir) {
-  if (!ir.structure?.item || ir.behavior?.select) return null;
+  if (!ir.structure?.item || ir.behavior?.select || ir.structure.item.kind === 'wheel') return null;
   if (ir.props?.selectionMode) return { item: ir.structure.item.part ?? 'item', kind: 'list' };
   if (ir.props?.readOnly && ir.behavior?.progress) return { item: ir.structure.item.part ?? 'item', kind: 'checklist' };
   return { item: ir.structure.item.part ?? 'item', kind: 'static' };
@@ -363,4 +363,45 @@ export function splitPicker(ir) {
     combinations: restrict(ir, markParts, { states: false, axes }),
   };
   return { picker, trigger, mark };
+}
+
+export function wheelOf(ir) {
+  if (ir.structure?.item?.kind !== 'wheel') return null;
+  return {
+    value: 'value',
+    onValueChange: 'onValueChange',
+    minuteStep: 'minuteStep',
+    placeholder: 'placeholder',
+    hourLabel: 'hourLabel',
+    minuteLabel: 'minuteLabel',
+    sheetTitle: 'sheetTitle',
+  };
+}
+
+const TIME_PICKER_TRIGGER_PROPS = ['size', 'invalid'];
+
+export function splitTimePicker(ir) {
+  const triggerParts = treeParts(ir.structure.root);
+  const keep = (names) => Object.fromEntries(Object.entries(ir.props).filter(([name]) => names.includes(name)));
+  const axes = axisNames(ir);
+  const outsideTrigger = axes.filter((name) => !TIME_PICKER_TRIGGER_PROPS.includes(name));
+  const baseCombinations = restrict(ir, triggerParts, { states: true, axes: outsideTrigger });
+  const { slots, ...rest } = ir;
+  void slots;
+  const trigger = {
+    ...rest,
+    name: `${ir.name}-trigger`,
+    pickerRole: 'trigger',
+    pickerBase: ir.name,
+    structure: { root: ir.structure.root },
+    props: {
+      ...keep(TIME_PICKER_TRIGGER_PROPS),
+      placeholder: { type: 'boolean', default: false },
+      valueText: { type: 'string', required: true },
+      onPress: { type: 'function', description: 'Opens the time picker.' },
+    },
+    parts: ir.parts?.filter((entry) => triggerParts.has(entry.part)),
+    combinations: baseCombinations,
+  };
+  return { trigger };
 }

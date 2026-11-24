@@ -65,6 +65,11 @@
       "default": false,
       "description": "Disables the trigger."
     },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Marks the value as wrong: sets aria-invalid, which draws the danger border."
+    },
     "size": {
       "type": "enum",
       "values": [
@@ -93,10 +98,17 @@
     },
     "name": {
       "type": "string",
-      "description": "Form name. The submitted value is HH:mm, on a hidden input."
+      "description": "Form name. The submitted value is HH:mm, on a hidden input.",
+      "platforms": ["web"]
+    },
+    "sheetTitle": {
+      "type": "string",
+      "required": true,
+      "platforms": ["ios", "android"],
+      "description": "The name of the Sheet that holds the time wheel. Shown as its title and read by assistive technology. Native only."
     }
   },
-  "states": ["default", "focus-visible", "disabled", "invalid", "hover"],
+  "states": ["default", "placeholder", "focus-visible", "disabled", "invalid", "hover"],
   "tokens": {
     "base": {
       "root": {
@@ -113,7 +125,9 @@
         "border-width": "border-width"
       },
       "icon": {
-        "color": "color-icon-secondary"
+        "color": "color-icon-secondary",
+        "width": { "expr": "size-icon-md" },
+        "height": { "expr": "size-icon-md" }
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -149,6 +163,11 @@
       }
     },
     "states": {
+      "placeholder": {
+        "root": {
+          "color": "color-text-secondary"
+        }
+      },
       "focus-visible": {
         "root": {
           "border-color": "color-focus-ring",
@@ -175,6 +194,44 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        { "part": "icon", "kind": "icon", "glyph": "clock" },
+        { "part": "label", "kind": "text", "slot": "valueText" },
+        { "kind": "spacer" }
+      ]
+    },
+    "item": {
+      "part": "content",
+      "kind": "wheel"
+    }
+  },
+  "native": {
+    "status": { "ios": "stable", "android": "stable" },
+    "requires": ["sheet", "button"],
+    "deferred": {
+      "props": ["defaultValue", "modal", "name"],
+      "keyboard": ["Space, Enter", "ArrowUp / ArrowDown", "Escape"]
+    },
+    "examples": [
+      {
+        "title": "Check-in time",
+        "description": "The trigger has the field look, and the time wheel opens in a bottom Sheet with a Done button.",
+        "swift": "WerewolfTimePicker(sheetTitle: \"Check-in time\", value: time, onValueChange: { time = $0 })",
+        "kotlin": "WerewolfTimePicker(sheetTitle = \"Check-in time\", value = time, onValueChange = { time = it })"
+      },
+      {
+        "title": "Quarter hours",
+        "swift": "WerewolfTimePicker(sheetTitle: \"Check-in time\", value: time, onValueChange: { time = $0 }, minuteStep: .fifteen)",
+        "kotlin": "WerewolfTimePicker(sheetTitle = \"Check-in time\", value = time, onValueChange = { time = it }, minuteStep = WerewolfTimePickerMinuteStep.Fifteen)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

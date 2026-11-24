@@ -64,6 +64,7 @@ private struct GalleryPage: View {
             ListGallery()
             SelectGallery()
             ComboboxGallery()
+            TimePickerGallery()
             SheetGallery()
             ToastGallery()
             TimelineGallery()
@@ -933,6 +934,25 @@ private struct ComboboxGallery: View {
             WerewolfCombobox(options: countries, sheetTitle: "Country", emptyText: "No country found.", value: country, onValueChange: { country = $0 }, size: WerewolfComboboxSize.lg)
             WerewolfCombobox(options: countries, sheetTitle: "Country", emptyText: "No country found.", value: country, onValueChange: { country = $0 }, size: WerewolfComboboxSize.xl)
             WerewolfCombobox(options: countries, sheetTitle: "Country", emptyText: "No country found.", value: "vn").disabled(true)
+        }
+    }
+}
+
+// werewolf:gallery=time-picker
+private struct TimePickerGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var time: String? = "09:30"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("TimePicker")
+            WerewolfTimePicker(sheetTitle: "Check-in time", value: time, onValueChange: { time = $0 })
+            WerewolfTimePicker(sheetTitle: "Check-in time", placeholder: "Pick a time", invalid: true)
+            WerewolfTimePicker(sheetTitle: "Check-in time", value: time, onValueChange: { time = $0 }, minuteStep: .fifteen, size: WerewolfTimePickerSize.sm)
+            WerewolfTimePicker(sheetTitle: "Check-in time", value: time, onValueChange: { time = $0 }, size: WerewolfTimePickerSize.md)
+            WerewolfTimePicker(sheetTitle: "Check-in time", value: time, onValueChange: { time = $0 }, size: WerewolfTimePickerSize.lg)
+            WerewolfTimePicker(sheetTitle: "Check-in time", value: time, onValueChange: { time = $0 }, size: WerewolfTimePickerSize.xl)
+            WerewolfTimePicker(sheetTitle: "Check-in time", value: "09:30").disabled(true)
         }
     }
 }

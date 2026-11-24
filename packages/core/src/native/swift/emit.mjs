@@ -4,7 +4,7 @@ import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rang
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
-import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems } from '../mapping/select.mjs';
+import { itemsOf, pickerOf, selectOf, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
 import { cellsOf } from '../mapping/cells.mjs';
@@ -92,6 +92,7 @@ export function emitSwift(ir, { version } = {}) {
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
   if (ir.behavior?.present?.layer === 'menu') return ir.behavior.present.prop ? emitMenu(ir, version) : emitContextMenu(ir, version);
   if (pickerOf(ir)) return emitPicker(ir, version);
+  if (wheelOf(ir)) return emitTimePicker(ir, version);
   if (selectOf(ir)?.indicator) return emitBar(ir, version);
   if (selectOf(ir)) return emitSelect(ir, version);
   if (discloseOf(ir)) return emitDisclose(ir, version);
@@ -937,6 +938,129 @@ function emitDiscloseItemRendering(writer, model, disclose) {
     });
     emitGroups(writer, model);
     emitShapes(writer, model);
+  });
+  writer.blank();
+}
+
+function emitTimePicker(source, version) {
+  const { trigger } = splitTimePicker(source);
+  const triggerModel = buildModel(trigger);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, triggerModel);
+  emitTimePickerView(writer, triggerModel, source);
+  emitView(writer, triggerModel);
+  emitButtonStyle(writer, triggerModel);
+  emitRendering(writer, triggerModel);
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.keyboardFocus(')) emitHelpers(writer, text);
+  return { path: `${publicType(source.name)}.swift`, content: writer.toString() };
+}
+
+function emitTimePickerView(writer, triggerModel, source) {
+  const type = publicType(source.name);
+  const sizeDefault = swiftEnumCase(String(source.props.size.default ?? source.props.size.values[0]));
+  const placeholderDefault = JSON.stringify(String(source.props.placeholder?.default ?? 'Pick a time'));
+  const hourLabelDefault = JSON.stringify(String(source.props.hourLabel?.default ?? 'Hours'));
+  const minuteLabelDefault = JSON.stringify(String(source.props.minuteLabel?.default ?? 'Minutes'));
+  writer.block(`public enum ${type}MinuteStep {`, () => {
+    for (const name of ['one', 'five', 'fifteen', 'thirty']) writer.line(`case ${name}`);
+    writer.blank();
+    writer.block('fileprivate var stepValue: WerewolfTimeStep {', () => {
+      writer.line('switch self {');
+      for (const name of ['one', 'five', 'fifteen', 'thirty']) writer.line(`case .${name}: return .${name}`);
+      writer.line('}');
+    });
+  });
+  writer.blank();
+  writer.block(`public struct ${type}: View {`, () => {
+    writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    writer.line('@State private var isOpen = false');
+    writer.line('@State private var draftDate = Date()');
+    writer.blank();
+    for (const line of [
+      'hourLabel: String',
+      'invalid: Bool',
+      'minuteLabel: String',
+      `minuteStep: ${type}MinuteStep`,
+      'onValueChange: ((String) -> Void)?',
+      'placeholder: String',
+      'sheetTitle: String',
+      `size: ${type}Size`,
+      'value: String?',
+    ]) writer.line(`private let ${line}`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = [
+        'sheetTitle: String',
+        'value: String? = nil',
+        'onValueChange: ((String) -> Void)? = nil',
+        `minuteStep: ${type}MinuteStep = .five`,
+        `placeholder: String = ${placeholderDefault}`,
+        `size: ${type}Size = .${sizeDefault}`,
+        `hourLabel: String = ${hourLabelDefault}`,
+        `minuteLabel: String = ${minuteLabelDefault}`,
+        'invalid: Bool = false',
+      ];
+      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const name of ['hourLabel', 'invalid', 'minuteLabel', 'minuteStep', 'onValueChange', 'placeholder', 'sheetTitle', 'size', 'value']) {
+        writer.line(`self.${name} = ${name}`);
+      }
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('private var displayValue: String? {', () => {
+      writer.line('WerewolfTimeMath.displayText(for: value)');
+    });
+    writer.blank();
+    writer.block('private var openBinding: Binding<Bool> {', () => {
+      writer.block('Binding(', () => {
+        writer.line('get: { isOpen && isEnabled },');
+        writer.block('set: { next in', () => {
+          writer.line('guard isEnabled || !next else { return }');
+          writer.block('if next {', () => {
+            writer.line('draftDate = WerewolfTimeMath.initialDraft(value: value, step: minuteStep.stepValue)');
+          });
+          writer.line('isOpen = next');
+        });
+      }, ')');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`${triggerModel.typeName}(valueText: displayValue ?? placeholder, invalid: invalid, placeholder: displayValue == nil, size: size, action: { openBinding.wrappedValue = true })`);
+      writer.indent(() => {
+        writer.block('.background {', () => {
+          writer.block('WerewolfSheet(', () => {
+            writer.line('isPresented: openBinding,');
+            writer.line('title: sheetTitle.isEmpty ? placeholder : sheetTitle,');
+            writer.block('footer: AnyView(', () => {
+              writer.block('WerewolfButton(fullWidth: true, action: {', () => {
+                writer.line('onValueChange?(WerewolfTimeMath.formatted24Hour(from: draftDate, step: minuteStep.stepValue))');
+                writer.line('isOpen = false');
+              }, '}) {');
+              writer.indent(() => writer.line('Text("Done")'));
+              writer.line('}');
+            }, '),');
+            writer.line('size: .sm');
+          }, ') {');
+          writer.indent(() => {
+            writer.line('WerewolfTimeWheel(');
+            writer.indent(() => {
+              writer.line('selection: $draftDate,');
+              writer.line('minuteStep: minuteStep.stepValue,');
+              writer.line('accessibilityLabel: "\\(hourLabel), \\(minuteLabel)"');
+            });
+            writer.line(')');
+            writer.line('.frame(maxWidth: .infinity)');
+          });
+          writer.line('}');
+        });
+      });
+    });
   });
   writer.blank();
 }

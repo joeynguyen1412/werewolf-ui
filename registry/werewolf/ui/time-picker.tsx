@@ -31,6 +31,7 @@ const timePickerTriggerBase = [
   "[&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg]:text-icon-secondary",
   fieldDisabledClassName,
   "disabled:[&_svg]:text-icon-disabled",
+  "data-placeholder:text-text-secondary",
   "aria-invalid:border-border-danger",
 ].join(" ")
 
@@ -233,6 +234,7 @@ function TimePicker(timePickerProps: TimePickerProps) {
           <button
             type="button"
             data-slot="time-picker-trigger"
+            data-placeholder={current ? undefined : ""}
             disabled={disabled}
             aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}

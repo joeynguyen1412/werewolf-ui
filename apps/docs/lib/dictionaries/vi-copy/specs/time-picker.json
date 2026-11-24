@@ -9,11 +9,13 @@
     "minuteStep": "Số phút giữa các lựa chọn. 5 là mỗi năm phút. 1 liệt kê từng phút.",
     "placeholder": "Chữ hiện trong trigger khi chưa chọn giờ. Nó cũng đặt tên dialog khi không có aria-label.",
     "disabled": "Vô hiệu trigger.",
+    "invalid": "Đánh dấu giá trị sai: đặt aria-invalid, vẽ viền danger.",
     "size": "Chiều cao của trigger theo size-element-*, cùng các bước với Input và Select: sm 28px, md 32px (mặc định), lg 36px, xl 44px với chuột; trên cảm ứng md là 36px, lg 44px và xl 48px. Khớp với Input hoặc Button bên cạnh.",
     "modal": "Popover đang mở có chặn tương tác với phần còn lại của trang hay không.",
     "hourLabel": "Tên của danh sách giờ.",
     "minuteLabel": "Tên của danh sách phút.",
-    "name": "Tên trong form. Giá trị gửi đi là HH:mm, trên một input ẩn."
+    "name": "Tên trong form. Giá trị gửi đi là HH:mm, trên một input ẩn.",
+    "sheetTitle": "Chỉ native. Tên của Sheet chứa vòng quay chọn giờ. Được vẽ làm tiêu đề và được công nghệ hỗ trợ đọc. Bắt buộc."
   },
   "anatomy": {
     "root": "Button trigger: cùng vẻ field như DatePicker và Input, theo size bạn đặt.",
