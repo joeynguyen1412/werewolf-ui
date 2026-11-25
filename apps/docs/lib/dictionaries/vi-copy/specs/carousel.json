@@ -4,6 +4,7 @@
   "description": "Hiện một slide mỗi lần. Nút trước và sau nằm trên khung, và mỗi slide có một chấm trên viên kính. `loop` quay từ slide cuối về slide đầu.",
   "props": {
     "label": "Đặt tên vùng carousel cho công nghệ hỗ trợ.",
+    "count": "Chỉ trên native: số lượng slide trong carousel. Gọi slot slide với từng chỉ số từ 0 đến count - 1.",
     "index": "Slide đang hiện, tính từ 0. Gán cùng onIndexChange để điều khiển slide nào hiện.",
     "defaultIndex": "Slide hiện đầu tiên, tính từ 0, khi không gán index.",
     "onIndexChange": "Được gọi với chỉ số tiếp theo khi slide đổi.",
@@ -11,7 +12,8 @@
     "labels": "Chữ cho các nút và tên slide. Mặc định: Previous slide, Next slide, Slides, 2 of 4, Show slide 2."
   },
   "slots": {
-    "slides": "Một node cho mỗi slide, theo thứ tự. Mỗi slide hiện một mình."
+    "slides": "Một node cho mỗi slide, theo thứ tự. Mỗi slide hiện một mình.",
+    "slide": "Chỉ trên native: slide cho một chỉ số, được gọi từ 0 đến count - 1."
   },
   "anatomy": {
     "root": "Vùng được đặt tên bởi label.",

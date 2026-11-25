@@ -191,6 +191,24 @@
             "ringPart": { "$ref": "#/$defs/propName" }
           }
         },
+        "page": {
+          "description": "A horizontal pager of N indexed slides with a bottom dot-indicator pill: prop holds the 0-based active index, default optionally seeds the uncontrolled form, event reports index changes, count is the number prop for the slide count, loop is the boolean prop that wraps between ends, label names the region for assistive technology, viewport names the part holding the slide slot, pill names the indicator capsule part, dot names each indicator button part, and icon names the circle mark inside each dot.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "event", "count", "loop", "label", "viewport", "pill", "dot", "icon"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "count": { "$ref": "#/$defs/propName" },
+            "loop": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" },
+            "viewport": { "$ref": "#/$defs/propName" },
+            "pill": { "$ref": "#/$defs/propName" },
+            "dot": { "$ref": "#/$defs/propName" },
+            "icon": { "$ref": "#/$defs/propName" }
+          }
+        },
         "cells": {
           "description": "A one-time code field of N repeated character cells backed by one hidden text field: prop holds the code string, event reports a filtered change, complete optionally fires once when the code reaches length, length is the number prop for the cell count, variant optionally names the enum prop (joined or split) that splits the cells into two groups around separator, pattern optionally names the enum prop (numeric or alphanumeric) that filters characters and picks the keyboard, group names the joined-cells container part, cell names the repeated cell part, caret names the caret shape part, and separator optionally names the divider part between split groups.",
           "type": "object",

@@ -3054,3 +3054,20 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - `packages/core/test/fixtures/range-vectors.json` covers the end of the range (step 30) and the continuous adjust cases; the Swift and Kotlin runners read `snaps` for adjusted cases. The repository has no TypeScript copy of the range math, so no TS reference changed.
 - Golden files for Combobox, DatePicker and TimePicker are regenerated: they were stale after the composite shadow change (#483), which the goldens did not pick up.
 - Status: pending review. Physical device, VoiceOver and TalkBack checks remain open.
+
+
+## 2026-11-24: add `page` behavior vocabulary for native Carousel (Joey approved; pending review)
+
+- Added the `page` behavior key to `components/spec.schema.json`, `packages/core/src/native/mapping/behaviors.mjs` (`pageOf`), and `packages/core/src/native/check.mjs` (`checkPage`), tested in `packages/core/test/native-page-vocabulary.test.mjs`.
+- Required fields: `prop` (`index`), `event` (`onIndexChange`), `count`, `loop`, `label`, `viewport` (must hold the slide `slot`), `pill`, `dot`, and `icon`. Optional field: `default` (`defaultIndex`).
+- No new structure kind, glyph, binding property, or token is added; the glass pill uses the existing `glass: "thin"` node attribute and `color-background-material-thin` token, and each dot uses `kind: "shape"`, `shape: "circle"`.
+
+
+## 2026-11-24: native Carousel generated for SwiftUI and Compose (pending review)
+
+- Generates `WerewolfCarousel` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+) from `components/carousel.spec.json` using the `page` behavior.
+- API: `WerewolfCarousel(count:, label:, index:, defaultIndex:, onIndexChange:, loop:) { index in ... }` (Swift) and controlled/uncontrolled `WerewolfCarousel(count =, label =, ..., loop =) { index -> ... }` (Compose), matching `WerewolfAvatarStack`'s count + index-slot pattern. Native `loop` defaults to `false` (web keeps `true`).
+- Paging & `loop`: `WerewolfPageRuntime.swift` wraps `TabView(.page(indexDisplayMode: .never))` using leading/trailing sentinel tags when `loop` is on and snaps back without animation after settling; `WerewolfPageRuntime.kt` wraps `HorizontalPager` using virtual page indices when `loop` is on and animates dot jumps with `duration-medium` and `ease-enter` (honoring `rememberReduceMotion()`). Both report 0-based `index` / `onIndexChange` and update dot `current` state immediately.
+- Dots & glass pill: `count > 1` renders a `material-thin` `pill` (`werewolfGlass` on iOS, solid surface on Android with `android:glass` in `native.deferred.effects`, `shadow-med`, `spacing-sm` / `spacing-xs` padding) containing `16px` (`spacing-md`) circular dot buttons with `8px` (`spacing-xs`) circle marks (`color-text-tertiary` -> `color-icon-primary` when `current`).
+- Deferred to web: `labels` object prop, floating prev/next `step` buttons and `hitArea`, `track`/`item` parts, `hover`/`pressed`/`focus-visible`/`disabled` states, and desktop keyboard rows.
+- Status is `stable` on both platforms. Physical device, VoiceOver, and TalkBack checks remain open.

@@ -1,6 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, markOf, pageOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
@@ -84,6 +84,7 @@ export function emitKotlin(ir, { version } = {}) {
     return items.kind === 'static' ? emitStaticItems(ir, version) : emitItems(ir, version);
   }
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
+  if (pageOf(ir)) return emitPage(ir, version);
   if (stackOf(ir)) return emitStack(ir, version);
   if (clusterOf(ir)) return emitCluster(ir, version);
   if (cellsOf(ir)) return emitCells(ir, version);
@@ -1516,6 +1517,197 @@ function recordsLines(model, use) {
     lines.push(...inner);
   }
   return composable(model, params, lines);
+}
+
+function emitPage(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const page = pageOf(source);
+  const model = buildModel(source, warnings);
+  for (const group of model.groups) typeImport(TYPES[group.property], use);
+  const containerGroups = model.groups.filter((group) => group.part !== page.icon);
+  const iconGroups = model.groups.filter((group) => group.part === page.icon);
+  const viewportRadius = value(page.viewport, 'border-radius');
+  const pillFill = value(page.pill, 'background-color');
+  const pillRadius = value(page.pill, 'border-radius');
+  const pillPaddingInline = value(page.pill, 'padding-inline');
+  const pillPaddingBlock = value(page.pill, 'padding-block');
+  const pillShadow = value(page.pill, 'box-shadow');
+  const dotRadius = value(page.dot, 'border-radius');
+  const iconColor = value(page.icon, 'color');
+  const defaultFallback = Number(source.props[page.fallback]?.default ?? 0);
+
+  use('androidx.compose.foundation.background');
+  use('androidx.compose.foundation.clickable');
+  use('androidx.compose.foundation.layout.Box');
+  use('androidx.compose.foundation.layout.Row');
+  use('androidx.compose.foundation.layout.fillMaxWidth');
+  use('androidx.compose.foundation.layout.padding');
+  use('androidx.compose.foundation.layout.size');
+  use('androidx.compose.foundation.shape.RoundedCornerShape');
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.runtime.mutableIntStateOf');
+  use('androidx.compose.runtime.remember');
+  use('androidx.compose.runtime.setValue');
+  use('androidx.compose.ui.Alignment');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.draw.clip');
+  use('androidx.compose.ui.graphics.Color');
+  use('androidx.compose.ui.semantics.Role');
+  use('androidx.compose.ui.semantics.contentDescription');
+  use('androidx.compose.ui.semantics.selected');
+  use('androidx.compose.ui.semantics.semantics');
+  use('androidx.compose.ui.unit.Dp');
+  use('androidx.compose.ui.unit.times');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  use('dev.werewolfui.runtime.WerewolfCarouselPager');
+  use('dev.werewolfui.runtime.werewolfCornerShape');
+  use('dev.werewolfui.runtime.werewolfGlass');
+  use('dev.werewolfui.runtime.werewolfShadow');
+
+  const containerPropertyLines = [];
+  for (const group of containerGroups) containerPropertyLines.push(...propertyLines(model, group, use));
+  const iconPropertyLines = [];
+  for (const group of iconGroups) iconPropertyLines.push(...propertyLines(model, group, use));
+
+  const lines = [
+    '@Composable',
+    `fun ${model.typeName}(`,
+    `${indent(1)}${page.count}: Int,`,
+    `${indent(1)}${page.label}: String,`,
+    `${indent(1)}${page.prop}: Int,`,
+    `${indent(1)}${page.event}: (Int) -> Unit,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}${page.loop}: Boolean = false,`,
+    `${indent(1)}${page.slot}: @Composable (Int) -> Unit,`,
+    ') {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    ...containerPropertyLines.map((line) => `${indent(1)}${line}`),
+    `${indent(1)}var requestToken by remember { mutableIntStateOf(0) }`,
+    `${indent(1)}var requestedIndex by remember { mutableIntStateOf(0) }`,
+    `${indent(1)}val shown = if (${page.count} <= 0) 0 else if (${page.loop}) ((${page.prop} % ${page.count}) + ${page.count}) % ${page.count} else ${page.prop}.coerceIn(0, ${page.count} - 1)`,
+    `${indent(1)}fun commit(next: Int, animated: Boolean) {`,
+    `${indent(2)}if (${page.count} <= 0) return`,
+    `${indent(2)}val value = if (${page.loop}) ((next % ${page.count}) + ${page.count}) % ${page.count} else next.coerceIn(0, ${page.count} - 1)`,
+    `${indent(2)}if (animated) {`,
+    `${indent(3)}requestedIndex = value`,
+    `${indent(3)}requestToken += 1`,
+    `${indent(2)}}`,
+    `${indent(2)}if (value != shown) ${page.event}(value)`,
+    `${indent(1)}}`,
+    `${indent(1)}val viewportShape = werewolfCornerShape(${viewportRadius})`,
+    `${indent(1)}val pillShape = RoundedCornerShape(${pillRadius})`,
+    `${indent(1)}val dotShape = RoundedCornerShape(${dotRadius})`,
+    `${indent(1)}Box(modifier = modifier.semantics { contentDescription = ${page.label} }) {`,
+    `${indent(2)}Box(modifier = Modifier.fillMaxWidth().clip(viewportShape)) {`,
+    `${indent(3)}when {`,
+    `${indent(4)}${page.count} <= 0 -> Unit`,
+    `${indent(4)}${page.count} == 1 -> ${page.slot}(0)`,
+    `${indent(4)}else -> WerewolfCarouselPager(`,
+    `${indent(5)}count = ${page.count},`,
+    `${indent(5)}currentIndex = shown,`,
+    `${indent(5)}loop = ${page.loop},`,
+    `${indent(5)}requestToken = requestToken,`,
+    `${indent(5)}requestedIndex = requestedIndex,`,
+    `${indent(5)}onIndexChange = { commit(it, animated = false) },`,
+    `${indent(5)}modifier = Modifier.fillMaxWidth(),`,
+    `${indent(5)}slide = ${page.slot},`,
+    `${indent(4)})`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+    `${indent(2)}if (${page.count} > 1) {`,
+    `${indent(3)}Row(`,
+    `${indent(4)}modifier = Modifier`,
+    `${indent(5)}.align(Alignment.BottomCenter)`,
+    `${indent(5)}.padding(bottom = t.spacingSm)`,
+    `${indent(5)}.werewolfShadow(${pillShadow})`,
+    `${indent(5)}.werewolfGlass(pillShape, ${pillFill})`,
+    `${indent(5)}.padding(horizontal = ${pillPaddingInline}, vertical = ${pillPaddingBlock}),`,
+    `${indent(4)}verticalAlignment = Alignment.CenterVertically,`,
+    `${indent(3)}) {`,
+    `${indent(4)}repeat(${page.count}) { dotIndex ->`,
+    `${indent(5)}${model.typeName}Dot(`,
+    `${indent(6)}current = dotIndex == shown,`,
+    `${indent(6)}count = ${page.count},`,
+    `${indent(6)}dotIndex = dotIndex,`,
+    `${indent(6)}dotShape = dotShape,`,
+    `${indent(6)}onSelect = { commit(dotIndex, animated = true) },`,
+    `${indent(5)})`,
+    `${indent(4)}}`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    '}',
+    '',
+    '@Composable',
+    `private fun ${model.typeName}Dot(`,
+    `${indent(1)}current: Boolean,`,
+    `${indent(1)}count: Int,`,
+    `${indent(1)}dotIndex: Int,`,
+    `${indent(1)}dotShape: RoundedCornerShape,`,
+    `${indent(1)}onSelect: () -> Unit,`,
+    ') {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    ...iconPropertyLines.map((line) => `${indent(1)}${line}`),
+    `${indent(1)}Box(`,
+    `${indent(2)}modifier = Modifier`,
+    `${indent(3)}.size(2 * t.spacingXs)`,
+    `${indent(3)}.clip(dotShape)`,
+    `${indent(3)}.clickable(role = Role.Tab, onClick = onSelect)`,
+    `${indent(3)}.semantics {`,
+    `${indent(4)}selected = current`,
+    `${indent(4)}contentDescription = "Slide \${dotIndex + 1} of \$count"`,
+    `${indent(3)}},`,
+    `${indent(2)}contentAlignment = Alignment.Center,`,
+    `${indent(1)}) {`,
+    `${indent(2)}Box(`,
+    `${indent(3)}modifier = Modifier`,
+    `${indent(4)}.size(t.spacingXs)`,
+    `${indent(4)}.background(${iconColor} ?: Color.Transparent, dotShape),`,
+    `${indent(2)})`,
+    `${indent(1)}}`,
+    '}',
+    '',
+    '@Composable',
+    `fun ${model.typeName}(`,
+    `${indent(1)}${page.count}: Int,`,
+    `${indent(1)}${page.label}: String,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}${page.fallback ?? 'defaultIndex'}: Int = ${defaultFallback},`,
+    `${indent(1)}${page.event}: (Int) -> Unit = {},`,
+    `${indent(1)}${page.loop}: Boolean = false,`,
+    `${indent(1)}${page.slot}: @Composable (Int) -> Unit,`,
+    ') {',
+    `${indent(1)}var ${page.prop} by remember { mutableIntStateOf(${page.fallback ?? 'defaultIndex'}) }`,
+    `${indent(1)}${model.typeName}(`,
+    `${indent(2)}${page.count} = ${page.count},`,
+    `${indent(2)}${page.label} = ${page.label},`,
+    `${indent(2)}${page.prop} = ${page.prop},`,
+    `${indent(2)}${page.event} = { next ->`,
+    `${indent(3)}if (next != ${page.prop}) {`,
+    `${indent(4)}${page.prop} = next`,
+    `${indent(4)}${page.event}(next)`,
+    `${indent(3)}}`,
+    `${indent(2)}},`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(2)}${page.loop} = ${page.loop},`,
+    `${indent(2)}${page.slot} = ${page.slot},`,
+    `${indent(1)})`,
+    '}',
+  ];
+
+  return {
+    path: `android/${model.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
 }
 
 function emitStack(source, version) {

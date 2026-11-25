@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, discloseOf, markOf, pageOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
@@ -104,6 +104,7 @@ export function emitSwift(ir, { version } = {}) {
     return items.kind === 'static' ? emitStaticItems(ir, version) : emitItems(ir, version);
   }
   if (stepOf(ir) && ir.stepRole === undefined) return emitStep(ir, version);
+  if (pageOf(ir)) return emitPage(ir, version);
   if (stackOf(ir)) return emitStack(ir, version);
   if (clusterOf(ir)) return emitCluster(ir, version);
   if (cellsOf(ir)) return emitCells(ir, version);
@@ -1661,6 +1662,150 @@ function emitStep(source, version) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.keyboardFocus(') || text.includes('.werewolfToggleTrait(')) emitHelpers(writer, text);
   return { path: `${groupModel.typeName}.swift`, content: writer.toString() };
+}
+
+function emitPage(source, version) {
+  const page = pageOf(source);
+  const model = buildModel(source);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  const slot = pascal(page.slot);
+  const defaultFallback = source.props[page.fallback]?.default ?? 0;
+  const containerModel = { ...model, groups: model.groups.filter((group) => group.part !== page.icon) };
+  const iconModel = { ...model, groups: model.groups.filter((group) => group.part === page.icon) };
+  const viewportRadius = varName(page.viewport, 'border-radius');
+  const pillFill = varName(page.pill, 'background-color');
+  const pillRadius = varName(page.pill, 'border-radius');
+  const pillPaddingInline = varName(page.pill, 'padding-inline');
+  const pillPaddingBlock = varName(page.pill, 'padding-block');
+  const pillShadow = varName(page.pill, 'box-shadow');
+  const dotRadius = varName(page.dot, 'border-radius');
+  const iconColor = varName(page.icon, 'color');
+
+  writer.block(`public struct ${model.typeName}<${slot}Content: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line(`@State private var internalIndex: Int = ${defaultFallback}`);
+    writer.line('@State private var requestToken: Int = 0');
+    writer.line('@State private var requestedIndex: Int = 0');
+    writer.blank();
+    writer.line(`private let ${page.count}: Int`);
+    writer.line(`private let ${page.label}: String`);
+    writer.line(`private let ${page.prop}: Int?`);
+    writer.line(`private let ${page.fallback ?? 'defaultIndex'}: Int`);
+    writer.line(`private let ${page.event}: ((Int) -> Void)?`);
+    writer.line(`private let ${page.loop}: Bool`);
+    writer.line(`private let ${page.slot}: (Int) -> ${slot}Content`);
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`${page.count}: Int,`);
+      writer.line(`${page.label}: String,`);
+      writer.line(`${page.prop}: Int? = nil,`);
+      writer.line(`${page.fallback ?? 'defaultIndex'}: Int = ${defaultFallback},`);
+      writer.line(`${page.event}: ((Int) -> Void)? = nil,`);
+      writer.line(`${page.loop}: Bool = false,`);
+      writer.line(`@ViewBuilder ${page.slot}: @escaping (Int) -> ${slot}Content`);
+    }, ') {');
+    writer.indent(() => {
+      writer.line(`self.${page.count} = ${page.count}`);
+      writer.line(`self.${page.label} = ${page.label}`);
+      writer.line(`self.${page.prop} = ${page.prop}`);
+      writer.line(`self.${page.fallback ?? 'defaultIndex'} = ${page.fallback ?? 'defaultIndex'}`);
+      writer.line(`self.${page.event} = ${page.event}`);
+      writer.line(`self.${page.loop} = ${page.loop}`);
+      writer.line(`self.${page.slot} = ${page.slot}`);
+      writer.line(`self._internalIndex = State(initialValue: ${page.fallback ?? 'defaultIndex'})`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('ZStack(alignment: .bottom) {', () => {
+        writer.block('Group {', () => {
+          writer.block(`if ${page.count} <= 0 {`, () => {
+            writer.line('Color.clear');
+          }, `} else if ${page.count} == 1 {`);
+          writer.indent(() => writer.line(`${page.slot}(0)`));
+          writer.line('} else {');
+          writer.indent(() => {
+            writer.line(`WerewolfCarouselPager(${page.count}: ${page.count}, currentIndex: shown, ${page.loop}: ${page.loop}, requestToken: requestToken, requestedIndex: requestedIndex, onIndexChange: { commit($0, animated: false) }, ${page.slot}: ${page.slot})`);
+          });
+          writer.line('}');
+        });
+        writer.line(`.clipShape(RoundedRectangle(cornerRadius: ${viewportRadius} ?? 0, theme: t))`);
+        writer.block(`if ${page.count} > 1 {`, () => {
+          writer.block('HStack(spacing: 0) {', () => {
+            writer.block(`ForEach(0..<${page.count}, id: \\.self) { dotIndex in`, () => {
+              writer.line(`${model.typeName}Dot(current: dotIndex == shown, count: ${page.count}, dotIndex: dotIndex, dotRadius: ${dotRadius} ?? 0) {`);
+              writer.indent(() => writer.line('commit(dotIndex, animated: true)'));
+              writer.line('}');
+            });
+          });
+          writer.line(`.padding(.horizontal, ${pillPaddingInline} ?? 0)`);
+          writer.line(`.padding(.vertical, ${pillPaddingBlock} ?? 0)`);
+          writer.line(`.werewolfGlass(in: RoundedRectangle(cornerRadius: ${pillRadius} ?? 0, theme: t), fill: ${pillFill} ?? .clear)`);
+          writer.line('.compositingGroup()');
+          writer.line(`.applyingShadows(${pillShadow} ?? [])`);
+          writer.line('.padding(.bottom, t.spacingSm)');
+        });
+      });
+      writer.line('.accessibilityElement(children: .contain)');
+      writer.line(`.accessibilityLabel(${page.label})`);
+    });
+    writer.blank();
+    writer.block('private var shown: Int {', () => {
+      writer.line(`guard ${page.count} > 0 else { return 0 }`);
+      writer.line(`let raw = ${page.prop} ?? internalIndex`);
+      writer.line(`if ${page.loop} { return ((raw % ${page.count}) + ${page.count}) % ${page.count} }`);
+      writer.line(`return Swift.min(Swift.max(raw, 0), ${page.count} - 1)`);
+    });
+    writer.blank();
+    writer.block('private func commit(_ next: Int, animated: Bool) {', () => {
+      writer.line(`guard ${page.count} > 0 else { return }`);
+      writer.line('let previous = shown');
+      writer.line(`let value = ${page.loop} ? ((next % ${page.count}) + ${page.count}) % ${page.count} : Swift.min(Swift.max(next, 0), ${page.count} - 1)`);
+      writer.block(`if ${page.prop} == nil {`, () => {
+        writer.line('internalIndex = value');
+      });
+      writer.block('if animated {', () => {
+        writer.line('requestedIndex = value');
+        writer.line('requestToken += 1');
+      });
+      writer.block('if value != previous {', () => {
+        writer.line(`${page.event}?(value)`);
+      });
+    });
+    emitGroups(writer, containerModel);
+  });
+  writer.blank();
+  writer.block(`private struct ${model.typeName}Dot: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('let current: Bool');
+    writer.line('let count: Int');
+    writer.line('let dotIndex: Int');
+    writer.line('let dotRadius: CGFloat');
+    writer.line('let onSelect: () -> Void');
+    writer.blank();
+    writer.block('var body: some View {', () => {
+      writer.block('Button(action: onSelect) {', () => {
+        writer.line('RoundedRectangle(cornerRadius: dotRadius, theme: t)');
+        writer.indent(() => {
+          writer.line(`.fill(${iconColor} ?? .clear)`);
+          writer.line('.frame(width: t.spacingXs, height: t.spacingXs)');
+          writer.line('.frame(width: 2 * t.spacingXs, height: 2 * t.spacingXs)');
+          writer.line('.contentShape(RoundedRectangle(cornerRadius: dotRadius, theme: t))');
+        });
+      });
+      writer.line('.buttonStyle(.plain)');
+      writer.line('.accessibilityLabel("Slide \\(dotIndex + 1) of \\(count)")');
+      writer.line('.accessibilityAddTraits(current ? [.isSelected] : [])');
+    });
+    emitGroups(writer, iconModel);
+  });
+  writer.blank();
+  const text = writer.toString();
+  if (text.includes('.applying(') || text.includes('.applyingShadows(')) emitHelpers(writer, text);
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
 function emitStack(source, version) {

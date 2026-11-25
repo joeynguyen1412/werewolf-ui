@@ -80,6 +80,7 @@ private struct GalleryPage: View {
             SliderGallery()
             CalendarGallery()
             TableGallery()
+            CarouselGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1618,6 +1619,38 @@ private struct TableGallery: View {
             WerewolfSheet(isPresented: Binding(get: { opened != nil }, set: { if !$0 { opened = nil } }), title: opened?.name ?? "Customer", description: AnyView(Text(opened?.detail ?? "")), size: WerewolfSheetSize.md) {
                 Text("\(opened?.status ?? ""), \(opened?.mrr ?? "") a month")
             }
+        }
+    }
+}
+
+// werewolf:gallery=carousel
+private struct CarouselGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var index: Int = 0
+    private let slides = ["Coast", "Ridge", "Lake", "Cabin"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Carousel")
+            WerewolfCarousel(count: slides.count, label: "Places", index: index, onIndexChange: { index = $0 }) { slideIndex in
+                ZStack {
+                    theme.colorBackgroundRaised
+                    Text(slides[slideIndex])
+                        .foregroundStyle(theme.colorTextPrimary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(height: theme.sizePanelSm)
+            WerewolfCarousel(count: 3, label: "Looping places", loop: true) { slideIndex in
+                ZStack {
+                    theme.colorBackgroundSurface
+                    Text(slides[slideIndex])
+                        .foregroundStyle(theme.colorTextPrimary)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(height: theme.sizePanelSm)
+            Text("Slide \(index + 1) of \(slides.count)")
         }
     }
 }

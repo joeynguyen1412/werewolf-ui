@@ -50,6 +50,15 @@
       "description": "Names the carousel region for assistive technology.",
       "required": true
     },
+    "count": {
+      "type": "number",
+      "required": true,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: how many slides the carousel holds. Calls the slide slot with each index from 0 to count - 1."
+    },
     "index": {
       "type": "number",
       "description": "The slide on screen, from 0. Set it, with onIndexChange, to control which slide shows."
@@ -62,6 +71,12 @@
     "onIndexChange": {
       "type": "function",
       "tsType": "(index: number) => void",
+      "params": [
+        {
+          "name": "index",
+          "type": "number"
+        }
+      ],
       "description": "Called with the next index when the slide changes."
     },
     "loop": {
@@ -72,12 +87,19 @@
     "labels": {
       "type": "object",
       "tsType": "{ previous?: string; next?: string; indicators?: string; slide?: (current: number, total: number) => string; indicator?: (current: number) => string }",
+      "platforms": [
+        "web"
+      ],
       "description": "Words for the buttons and the slide names. Defaults: Previous slide, Next slide, Slides, 2 of 4, Show slide 2."
     }
   },
   "slots": {
     "slides": {
       "description": "One node per slide, in order. Each is shown on its own.",
+      "required": true
+    },
+    "slide": {
+      "description": "Native only: the slide for one index, called for 0 up to count - 1.",
       "required": true
     }
   },
@@ -189,5 +211,108 @@
       "description": "With loop off, Previous is disabled on the first photo and Next on the last.",
       "code": "<Carousel label=\"Places\" loop={false} className=\"w-full\">\n  <Image src={places.coast.src} alt={places.coast.alt} ratio=\"16 / 9\" className=\"w-full\" />\n  <Image src={places.ridge.src} alt={places.ridge.alt} ratio=\"16 / 9\" className=\"w-full\" />\n  <Image src={places.lake.src} alt={places.lake.alt} ratio=\"16 / 9\" className=\"w-full\" />\n</Carousel>"
     }
-  ]
+  ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "overlay",
+      "align": "center",
+      "children": [
+        {
+          "part": "viewport",
+          "kind": "box",
+          "axis": "overlay",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "slide"
+            }
+          ]
+        },
+        {
+          "part": "pill",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "glass": "thin",
+          "children": [
+            {
+              "part": "dot",
+              "kind": "box",
+              "axis": "overlay",
+              "align": "center",
+              "children": [
+                {
+                  "part": "icon",
+                  "kind": "shape",
+                  "shape": "circle"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "behavior": {
+    "page": {
+      "prop": "index",
+      "default": "defaultIndex",
+      "event": "onIndexChange",
+      "count": "count",
+      "loop": "loop",
+      "label": "label",
+      "viewport": "viewport",
+      "pill": "pill",
+      "dot": "dot",
+      "icon": "icon"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "labels"
+      ],
+      "parts": [
+        "track",
+        "item",
+        "step",
+        "hitArea"
+      ],
+      "states": [
+        "hover",
+        "pressed",
+        "focus-visible",
+        "disabled"
+      ],
+      "keyboard": [
+        "Tab",
+        "ArrowLeft, ArrowRight",
+        "Home, End",
+        "Enter, Space"
+      ],
+      "effects": [
+        "android:glass"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Places",
+        "description": "Swipe between slides and tap any dot on the glass pill.",
+        "swift": "WerewolfCarousel(count: 4, label: \"Places\") { index in\n    Text(\"Slide \\(index + 1)\")\n        .frame(maxWidth: .infinity, maxHeight: .infinity)\n}",
+        "kotlin": "WerewolfCarousel(count = 4, label = \"Places\") { index ->\n    WerewolfText(\"Slide ${index + 1}\")\n}"
+      },
+      {
+        "title": "Wraps around",
+        "description": "With loop on, swiping past the last slide wraps to the first.",
+        "swift": "WerewolfCarousel(count: 3, label: \"Places\", loop: true) { index in\n    Text(\"Slide \\(index + 1)\")\n        .frame(maxWidth: .infinity, maxHeight: .infinity)\n}",
+        "kotlin": "WerewolfCarousel(count = 3, label = \"Places\", loop = true) { index ->\n    WerewolfText(\"Slide ${index + 1}\")\n}"
+      }
+    ]
+  }
 }
