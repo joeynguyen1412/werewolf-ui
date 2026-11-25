@@ -256,6 +256,13 @@ const PART_VARIANT: Record<string, string> = {
   error: "",
   // Table: the bar that counts and names the picked rows.
   selectionBar: "",
+  // Chart: native readout and legend parts.
+  readoutLabel: "",
+  readoutValue: "",
+  legend: "",
+  legendItem: "",
+  legendLabel: "",
+  legendValue: "",
   // ColorPicker: the saturation and brightness area and its thumb, the hue bar and its thumb, the hex field and the
   // row of presets.
   area: "",

@@ -130,7 +130,22 @@ public struct WerewolfChartReadout: Equatable {
 
 public enum WerewolfChartModel {
     public static let maxSeries = 8
+    public static let patternThreshold = 4
     private static let percentMax = 100.0
+
+    public static func defaultHeight(_ type: WerewolfChartType) -> Double {
+        type == .sparkline ? 48 : 256
+    }
+
+    public static func emptyMessage(_ state: WerewolfChartState, labels: WerewolfChartLabels) -> String? {
+        switch state {
+        case .valid: return nil
+        case .empty: return labels.empty
+        case .allHidden: return labels.noSeries
+        case .zeroTotal: return labels.zeroTotal
+        case .invalid: return labels.invalid
+        }
+    }
 
     public static func isCartesian(_ type: WerewolfChartType) -> Bool {
         type == .line || type == .area || type == .bar || type == .sparkline

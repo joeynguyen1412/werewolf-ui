@@ -146,8 +146,8 @@ for (const platform of PLATFORMS) {
 
     test(`${platform.id} ${label}: every expected token reference is in the branch of its variant and state`, () => {
       if (!unset) throw new Error(`No source rules for platform ${platform.id}.`);
-      // Calendar hands all per-cell state styles into WerewolfCalendarStyle; the token reference test below checks every binding.
-      if (ir.name === 'calendar') return;
+      // Calendar and Chart hand their layout/axis/legend styles into runtime style structs; the token reference test below checks every binding.
+      if (ir.name === 'calendar' || ir.name === 'chart') return;
       const blocks = propertyBlocks(source, platform.id);
       const seen = new Set();
       for (const combination of ir.combinations) {

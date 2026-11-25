@@ -2,10 +2,16 @@
 package dev.werewolfui.runtime
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -18,8 +24,12 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
@@ -259,6 +269,860 @@ private fun DrawScope.drawPattern(
                 start = Offset(x(line.x1), (line.y1 * scale).toFloat()),
                 end = Offset(x(line.x2), (line.y2 * scale).toFloat()),
                 strokeWidth = (line.width * scale).toFloat(),
+            )
+        }
+    }
+}
+
+/** App-level Differentiate Without Color setting for charts on Android. */
+val LocalWerewolfDifferentiateWithoutColor = androidx.compose.runtime.compositionLocalOf { false }
+
+/** Token-derived visual style passed from the generated `WerewolfChart` into the runtime plot. */
+data class WerewolfChartStyle(
+    val rootFontSize: androidx.compose.ui.unit.TextUnit,
+    val rootColor: Color,
+    val rootGap: Dp,
+    val readoutLabelFontSize: androidx.compose.ui.unit.TextUnit,
+    val readoutLabelColor: Color,
+    val readoutValueFontSize: androidx.compose.ui.unit.TextUnit,
+    val readoutValueColor: Color,
+    val plotAxisColor: Color,
+    val plotAxisFontSize: androidx.compose.ui.unit.TextUnit,
+    val plotGridColor: Color,
+    val plotPendingOpacity: Float,
+    val legendGap: Dp,
+    val legendItemMinHeight: Dp,
+    val legendItemGap: Dp,
+    val legendItemRadius: Dp,
+    val legendLabelFontSize: androidx.compose.ui.unit.TextUnit,
+    val legendLabelColor: Color,
+    val legendValueFontSize: androidx.compose.ui.unit.TextUnit,
+    val legendValueColor: Color,
+    val readoutDurationMs: Int,
+    val readoutEasing: dev.werewolfui.tokens.WerewolfEasing,
+    val pendingDurationMs: Int,
+    val pendingEasing: dev.werewolfui.tokens.WerewolfEasing,
+) {
+    companion object {
+        fun resolve(
+            tokens: dev.werewolfui.tokens.WerewolfTokens,
+            rootFontSize: androidx.compose.ui.unit.TextUnit,
+            rootColor: Color,
+            rootGap: Dp,
+            plotPendingOpacity: Float,
+        ): WerewolfChartStyle = WerewolfChartStyle(
+            rootFontSize = rootFontSize,
+            rootColor = rootColor,
+            rootGap = rootGap,
+            readoutLabelFontSize = tokens.fontSizeXs,
+            readoutLabelColor = tokens.colorTextSecondary,
+            readoutValueFontSize = tokens.fontSizeMd,
+            readoutValueColor = tokens.colorTextPrimary,
+            plotAxisColor = tokens.colorTextSecondary,
+            plotAxisFontSize = tokens.fontSizeXs,
+            plotGridColor = tokens.colorBorder,
+            plotPendingOpacity = plotPendingOpacity,
+            legendGap = tokens.spacingSm,
+            legendItemMinHeight = tokens.sizeTargetMin,
+            legendItemGap = tokens.spacingXs,
+            legendItemRadius = tokens.radiusElement,
+            legendLabelFontSize = tokens.fontSizeSm,
+            legendLabelColor = tokens.colorTextPrimary,
+            legendValueFontSize = tokens.fontSizeSm,
+            legendValueColor = tokens.colorTextSecondary,
+            readoutDurationMs = tokens.durationFastMs,
+            readoutEasing = tokens.easeEnter,
+            pendingDurationMs = tokens.durationMediumMs,
+            pendingEasing = tokens.easeStandard,
+        )
+    }
+}
+
+/** The key glyph for one series or part: stroke for lines, swatch for area/bar, dot for composition/donut; hollow when hidden. */
+@Composable
+fun WerewolfChartKey(
+    type: WerewolfChartType,
+    paletteIndex: Int,
+    comparison: Boolean = false,
+    distinguish: Boolean = false,
+    hidden: Boolean = false,
+    isOther: Boolean = false,
+) {
+    val tokens = Werewolf.tokens
+    val color = if (isOther) tokens.colorBackgroundGray else WerewolfChartPalette.fill(tokens, paletteIndex)
+    val muted = tokens.colorTextTertiary
+    val scale = LocalDensity.current.density
+    if (type == WerewolfChartType.Line || type == WerewolfChartType.Sparkline) {
+        Canvas(
+            modifier = Modifier.size(16.dp, 10.dp).semantics { hideFromAccessibility() },
+        ) {
+            val y = size.height / 2f
+            val dash = WerewolfChartGeometry.seriesDash(paletteIndex, comparison, distinguish)
+            val effect = if (hidden) {
+                PathEffect.dashPathEffect(floatArrayOf(2f * scale, 2f * scale), 0f)
+            } else {
+                dash?.let { PathEffect.dashPathEffect(it.map { d -> (d * scale).toFloat() }.toFloatArray(), 0f) }
+            }
+            drawLine(
+                color = if (hidden) muted else color,
+                start = Offset(0f, y),
+                end = Offset(size.width, y),
+                strokeWidth = 2f * scale,
+                cap = StrokeCap.Round,
+                pathEffect = effect,
+            )
+        }
+    } else if (type == WerewolfChartType.Composition || type == WerewolfChartType.Donut) {
+        Canvas(
+            modifier = Modifier.size(8.dp).semantics { hideFromAccessibility() },
+        ) {
+            if (hidden) {
+                drawCircle(color = muted, style = Stroke(width = 1.5f * scale))
+            } else {
+                drawCircle(color = color)
+            }
+        }
+    } else {
+        Canvas(
+            modifier = Modifier.size(10.dp).semantics { hideFromAccessibility() },
+        ) {
+            val radius = minOf(tokens.radiusInner.value, 3f) * scale
+            val corner = androidx.compose.ui.geometry.CornerRadius(radius, radius)
+            if (hidden) {
+                drawRoundRect(color = muted, cornerRadius = corner, style = Stroke(width = 1.5f * scale))
+            } else {
+                drawRoundRect(color = color, cornerRadius = corner)
+                if (distinguish) {
+                    val box = Path().apply {
+                        addRoundRect(
+                            androidx.compose.ui.geometry.RoundRect(
+                                left = 0f,
+                                top = 0f,
+                                right = size.width,
+                                bottom = size.height,
+                                cornerRadius = corner,
+                            ),
+                        )
+                    }
+                    clipPath(box) {
+                        WerewolfChartGeometry.patternLines(0.0, 0.0, (size.width / scale).toDouble(), (size.height / scale).toDouble(), paletteIndex).forEach { line ->
+                            drawLine(
+                                color = tokens.colorBackgroundSurface,
+                                start = Offset((line.x1 * scale).toFloat(), (line.y1 * scale).toFloat()),
+                                end = Offset((line.x2 * scale).toFloat(), (line.y2 * scale).toFloat()),
+                                strokeWidth = (line.width * scale).toFloat(),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+object WerewolfChartFormatting {
+    fun formatNumber(value: Double, id: String, formatValue: ((Double, String) -> String)?, locale: java.util.Locale): String {
+        if (formatValue != null) return formatValue(value, id)
+        return WerewolfChartFormat.value(value, locale)
+    }
+
+    fun formatPercent(share: Double, locale: java.util.Locale): String {
+        val fmt = java.text.NumberFormat.getPercentInstance(locale)
+        fmt.maximumFractionDigits = 1
+        return fmt.format(share)
+    }
+
+    fun formatPercentAt(shares: List<Double?>, index: Int, locale: java.util.Locale): String =
+        formatPercent(shares.getOrNull(index) ?: 0.0, locale)
+
+    fun formatRowX(row: WerewolfChartRow, xScale: WerewolfChartXScale, formatX: ((Double) -> String)?, locale: java.util.Locale): String {
+        val x = row.x
+        if (xScale == WerewolfChartXScale.Category || x == null) return row.label
+        if (formatX != null) return formatX(x)
+        if (xScale == WerewolfChartXScale.Time) {
+            val fmt = java.text.SimpleDateFormat("MMM d", locale)
+            fmt.timeZone = java.util.TimeZone.getTimeZone("UTC")
+            return fmt.format(java.util.Date(x.toLong()))
+        }
+        return WerewolfChartFormat.compact(x, locale)
+    }
+
+    fun partReadout(
+        items: List<WerewolfChartItem>,
+        inspected: Int?,
+        labels: WerewolfChartLabels,
+        locale: java.util.Locale,
+        formatValue: ((Double, String) -> String)?,
+    ): WerewolfChartReadout {
+        val total = items.sumOf { it.value }
+        val shares = WerewolfChartGeometry.normalizedShares(items.map { it.value })
+        if (inspected != null && inspected in items.indices) {
+            val item = items[inspected]
+            val share = shares[inspected] ?: 0.0
+            return WerewolfChartReadout(
+                title = item.label,
+                entries = listOf(
+                    WerewolfChartReadoutEntry(item.id, labels.value, formatNumber(item.value, item.id, formatValue, locale)),
+                    WerewolfChartReadoutEntry("${item.id}-share", labels.share, formatPercent(share, locale)),
+                ),
+            )
+        }
+        return WerewolfChartReadout(
+            title = labels.total,
+            entries = listOf(WerewolfChartReadoutEntry("total", labels.total, formatNumber(total, "total", formatValue, locale))),
+        )
+    }
+}
+
+private class WerewolfCartesianPlan(
+    val frame: WerewolfChartFrame,
+    val axes: Boolean,
+    val grid: Boolean,
+    val horizontal: Boolean,
+    val domain: WerewolfChartSpan,
+    val ticks: List<Double>,
+    val tickLabels: List<String>,
+    val positions: List<Double>,
+    val visibleIndices: List<Int>,
+    val stacks: List<List<WerewolfChartStackValue?>>,
+)
+
+/** Full v1 plot renderer supporting `line`, `area`, `bar`, `sparkline`, `composition`, and `donut`. */
+@Composable
+fun WerewolfChartPlotView(
+    type: WerewolfChartType,
+    label: String,
+    data: WerewolfChartData,
+    hidden: Set<String>,
+    height: Dp,
+    interactive: Boolean,
+    haptics: Boolean,
+    pending: Boolean,
+    locale: java.util.Locale,
+    labels: WerewolfChartLabels,
+    formatValue: ((Double, String) -> String)?,
+    xScale: WerewolfChartXScale,
+    formatX: ((Double) -> String)?,
+    domain: WerewolfChartSpan?,
+    axes: Boolean,
+    grid: Boolean,
+    stack: WerewolfChartStack,
+    orientation: WerewolfChartOrientation,
+    layout: WerewolfChartLayout,
+    style: WerewolfChartStyle,
+    inspected: Int?,
+    onInspect: (Int?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val plotHeight = if (type == WerewolfChartType.Composition) (12 + WerewolfChartGeometry.ACTIVE_GROWTH * 2).dp else height
+    when (data) {
+        is WerewolfChartData.Rows -> CartesianPlotCanvas(
+            type = type,
+            label = label,
+            rows = data.rows,
+            series = data.series,
+            hidden = hidden,
+            height = plotHeight,
+            interactive = interactive,
+            haptics = haptics,
+            pending = pending,
+            locale = locale,
+            labels = labels,
+            formatValue = formatValue,
+            xScale = xScale,
+            formatX = formatX,
+            domain = domain,
+            axes = axes,
+            grid = grid,
+            stack = stack,
+            orientation = orientation,
+            layout = layout,
+            style = style,
+            inspected = inspected,
+            onInspect = onInspect,
+            modifier = modifier,
+        )
+        is WerewolfChartData.Parts -> PartsPlotCanvas(
+            type = type,
+            items = data.items,
+            height = plotHeight,
+            interactive = interactive,
+            locale = locale,
+            labels = labels,
+            formatValue = formatValue,
+            style = style,
+            inspected = inspected,
+            onInspect = onInspect,
+            modifier = modifier,
+        )
+    }
+}
+
+@Composable
+private fun CartesianPlotCanvas(
+    type: WerewolfChartType,
+    label: String,
+    rows: List<WerewolfChartRow>,
+    series: List<WerewolfChartSeries>,
+    hidden: Set<String>,
+    height: Dp,
+    interactive: Boolean,
+    haptics: Boolean,
+    pending: Boolean,
+    locale: java.util.Locale,
+    labels: WerewolfChartLabels,
+    formatValue: ((Double, String) -> String)?,
+    xScale: WerewolfChartXScale,
+    formatX: ((Double) -> String)?,
+    domain: WerewolfChartSpan?,
+    axes: Boolean,
+    grid: Boolean,
+    stack: WerewolfChartStack,
+    orientation: WerewolfChartOrientation,
+    layout: WerewolfChartLayout,
+    style: WerewolfChartStyle,
+    inspected: Int?,
+    onInspect: (Int?) -> Unit,
+    modifier: Modifier,
+) {
+    val tokens = Werewolf.tokens
+    val fonts = LocalWerewolfFonts.current
+    val measurer = rememberTextMeasurer()
+    val scale = LocalDensity.current.density
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val largeText = rememberLargeText()
+    val differentiate = LocalWerewolfDifferentiateWithoutColor.current
+    val isSparkline = type == WerewolfChartType.Sparkline
+    val showAxes = !isSparkline && axes
+    val showGrid = !isSparkline && grid
+    val effectiveInteractive = !isSparkline && interactive
+    val horizontal = type == WerewolfChartType.Bar && orientation == WerewolfChartOrientation.Horizontal
+
+    BoxWithConstraints(modifier.fillMaxWidth().height(height)) {
+        val widthDp = maxWidth.value.toDouble()
+        val heightDp = height.value.toDouble()
+        val plan = remember(widthDp, heightDp, type, rows, series, hidden, showAxes, showGrid, horizontal, xScale, domain, stack, layout, locale) {
+            val g = WerewolfChartGeometry
+            val visible = series.indices.filter { !hidden.contains(series[it].id) }
+            val axesOn = g.axesVisible(widthDp, heightDp, isSparkline, showAxes)
+            val bare = g.plotFrame(widthDp, heightDp, axesOn, 0.0)
+            val percentage = type == WerewolfChartType.Bar && layout == WerewolfChartLayout.Percentage
+            val stacked = (type == WerewolfChartType.Area && stack == WerewolfChartStack.Normal) || (type == WerewolfChartType.Bar && layout != WerewolfChartLayout.Grouped)
+            val stacks = rows.map { row ->
+                val raw = visible.map { row.values[series[it].id] }
+                if (type == WerewolfChartType.Area && stack == WerewolfChartStack.Normal && raw.contains(null)) {
+                    raw.map { null }
+                } else {
+                    val normalized = if (percentage) g.normalizedShares(raw) else raw
+                    if (stacked) g.stackValues(normalized) else normalized.map { v -> v?.let { WerewolfChartStackValue(0.0, it) } }
+                }
+            }
+            val flatValues = stacks.flatMap { rowStacks -> rowStacks.mapNotNull { it?.end } }
+            val categoryBand = g.categoryGutter(widthDp)
+            val intervals = if (horizontal) {
+                g.tickIntervals(widthDp - (if (axesOn) 12.0 else 5.0) - (if (axesOn) categoryBand else 5.0), 80.0)
+            } else {
+                g.tickIntervals(bare.bottom - bare.top, 48.0)
+            }
+            val derived = g.valueDomain(flatValues, type == WerewolfChartType.Bar || type == WerewolfChartType.Area)
+            val resolvedDomain = domain ?: if (percentage) WerewolfChartSpan(0.0, 100.0) else if (axesOn) g.niceDomain(derived, intervals) else derived
+            val ticks = g.chartTicks(resolvedDomain, intervals)
+            val tickLabels = ticks.map { tick ->
+                if (percentage) WerewolfChartFormatting.formatPercent(tick / 100.0, locale) else (formatValue?.invoke(tick, series.firstOrNull()?.id ?: "") ?: WerewolfChartFormat.compact(tick, locale))
+            }
+            val gutter = if (horizontal) categoryBand else g.valueGutter(tickLabels, widthDp)
+            val frame = g.plotFrame(widthDp, heightDp, axesOn, gutter)
+            val start = if (horizontal) frame.top else frame.left
+            val end = if (horizontal) frame.bottom else frame.right
+            val count = rows.size
+            val positions = if (xScale != WerewolfChartXScale.Category && count > 0) {
+                val first = rows[0].x ?: 0.0
+                val last = rows[count - 1].x ?: first
+                val inset = if (type == WerewolfChartType.Bar) (end - start) / maxOf(1, count) / 2.0 else 0.0
+                rows.map { g.scaleLinear(it.x ?: first, WerewolfChartSpan(first, last), WerewolfChartSpan(start + inset, end - inset)) }
+            } else if (type == WerewolfChartType.Bar) {
+                rows.indices.map { index -> start + ((index + 0.5) * (end - start)) / maxOf(1, count) }
+            } else {
+                rows.indices.map { index ->
+                    if (count <= 1) (start + end) / 2 else g.scaleLinear(index.toDouble(), WerewolfChartSpan(0.0, (count - 1).toDouble()), WerewolfChartSpan(start, end))
+                }
+            }
+            WerewolfCartesianPlan(frame, axesOn, !isSparkline && showGrid, horizontal, resolvedDomain, ticks, tickLabels, positions, visible, stacks)
+        }
+
+        val positionsPx = plan.positions.map { (it * scale).toFloat() }
+        val summary = WerewolfChartModel.summary(label, type, plan.visibleIndices.size, rows.size)
+        val readout = inspected?.let { rows.getOrNull(it) }?.let { row ->
+            WerewolfChartModel.readout(row, series, hidden, labels) { value, id ->
+                WerewolfChartFormatting.formatNumber(value, id, formatValue, locale)
+            }.spoken()
+        }
+        val tickStyle = TextStyle(
+            color = style.plotAxisColor,
+            fontSize = style.plotAxisFontSize,
+            fontFamily = fonts.resolve(WerewolfFontRole.Sans),
+            fontFeatureSettings = "tnum",
+        )
+        val tapModifier = if (effectiveInteractive && horizontal) {
+            Modifier.pointerInput(plan.positions, scale) {
+                detectTapGestures { offset ->
+                    val yDp = (offset.y / scale).toDouble()
+                    val row = WerewolfChartGeometry.nearestIndex(plan.positions, yDp)
+                    onInspect(if (row == inspected) null else row)
+                }
+            }
+        } else {
+            Modifier
+        }
+
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(height)
+                .werewolfScrub(if (horizontal) emptyList() else positionsPx, effectiveInteractive && !horizontal, haptics, inspected, onInspect)
+                .then(tapModifier)
+                .werewolfChartSemantics(label, summary, if (pending) labels.loading else readout, rows.size, inspected, onInspect),
+        ) {
+            fun px(value: Double): Float = (value * scale).toFloat()
+            fun mirrored(x: Double): Float = px(if (rtl) widthDp - x else x)
+            val frame = plan.frame
+            val valueRange = if (plan.horizontal) WerewolfChartSpan(frame.left, frame.right) else WerewolfChartSpan(frame.bottom, frame.top)
+            fun vPos(value: Double): Double = WerewolfChartGeometry.scaleLinear(value, plan.domain, valueRange)
+            val distinguish = series.size > 4 || differentiate
+
+            plan.ticks.forEachIndexed { index, tick ->
+                val pos = vPos(tick)
+                if (plan.grid) {
+                    drawLine(
+                        color = style.plotGridColor,
+                        start = if (plan.horizontal) Offset(mirrored(pos), px(frame.top)) else Offset(mirrored(frame.left), px(pos)),
+                        end = if (plan.horizontal) Offset(mirrored(pos), px(frame.bottom)) else Offset(mirrored(frame.right), px(pos)),
+                        strokeWidth = px(1.0),
+                        pathEffect = if (tick == 0.0) null else PathEffect.dashPathEffect(floatArrayOf(px(2.0), px(4.0)), 0f),
+                    )
+                }
+                if (plan.axes) {
+                    val result = measurer.measure(AnnotatedString(plan.tickLabels[index]), tickStyle)
+                    if (plan.horizontal) {
+                        val cx = mirrored(pos)
+                        val x = when {
+                            index == 0 -> if (rtl) cx - result.size.width else cx
+                            index == plan.ticks.lastIndex -> if (rtl) cx else cx - result.size.width
+                            else -> cx - result.size.width / 2f
+                        }
+                        drawText(result, topLeft = Offset(x, px(frame.bottom + 8)))
+                    } else {
+                        val x = if (rtl) mirrored(frame.left - 6) else mirrored(frame.left - 6) - result.size.width
+                        drawText(result, topLeft = Offset(x, px(pos) - result.size.height / 2f))
+                    }
+                }
+            }
+            if (plan.axes) {
+                val axisLength = if (plan.horizontal) frame.bottom - frame.top else frame.right - frame.left
+                val capacity = if (largeText) 2 else WerewolfChartGeometry.labelCapacity(axisLength, plan.horizontal)
+                WerewolfChartGeometry.shownLabels(rows.size, capacity).forEach { index ->
+                    val labelText = WerewolfChartFormatting.formatRowX(rows[index], xScale, formatX, locale)
+                    val result = measurer.measure(AnnotatedString(labelText), tickStyle)
+                    if (plan.horizontal) {
+                        val x = if (rtl) mirrored(frame.left - 6) else mirrored(frame.left - 6) - result.size.width
+                        drawText(result, topLeft = Offset(x, px(plan.positions[index]) - result.size.height / 2f))
+                    } else {
+                        val center = mirrored(plan.positions[index])
+                        val x = when {
+                            type == WerewolfChartType.Bar -> center - result.size.width / 2f
+                            index == 0 -> if (rtl) center - result.size.width else center
+                            index == rows.lastIndex -> if (rtl) center else center - result.size.width
+                            else -> center - result.size.width / 2f
+                        }
+                        drawText(result, topLeft = Offset(x, px(frame.bottom + 8)))
+                    }
+                }
+                if (plan.domain.from < 0.0 && plan.domain.to > 0.0) {
+                    val zero = vPos(0.0)
+                    drawLine(
+                        color = tokens.colorBorderStrong,
+                        start = if (plan.horizontal) Offset(mirrored(zero), px(frame.top)) else Offset(mirrored(frame.left), px(zero)),
+                        end = if (plan.horizontal) Offset(mirrored(zero), px(frame.bottom)) else Offset(mirrored(frame.right), px(zero)),
+                        strokeWidth = px(1.0),
+                    )
+                }
+            }
+
+            val clipLeft = minOf(mirrored(frame.left), mirrored(frame.right)) - px(4.0)
+            val clipRight = maxOf(mirrored(frame.left), mirrored(frame.right)) + px(4.0)
+            clipRect(left = clipLeft, top = px(frame.top - 4), right = clipRight, bottom = px(frame.bottom + 4)) {
+                if (type == WerewolfChartType.Bar) {
+                    val grouped = layout == WerewolfChartLayout.Grouped
+                    val step = (if (plan.horizontal) frame.bottom - frame.top else frame.right - frame.left) / maxOf(1, rows.size)
+                    val band = WerewolfChartGeometry.barBand(step, plan.visibleIndices.size, grouped)
+                    val breadthInfo = WerewolfChartGeometry.barBreadth(band, plan.visibleIndices.size, grouped)
+                    plan.visibleIndices.forEachIndexed { slot, seriesIndex ->
+                        val color = WerewolfChartPalette.fill(tokens, seriesIndex)
+                        rows.indices.forEach { rowIndex ->
+                            val seg = plan.stacks[rowIndex][slot]
+                            if (seg != null && seg.start != seg.end) {
+                                val startPos = vPos(seg.start)
+                                val endPos = vPos(seg.end)
+                                val cross = plan.positions[rowIndex] - band / 2.0 + (if (grouped) slot * breadthInfo.breadth + breadthInfo.gutter / 2.0 else 0.0)
+                                val barThickness = maxOf(0.0, breadthInfo.breadth - breadthInfo.gutter)
+                                val minV = minOf(startPos, endPos)
+                                val lenV = kotlin.math.abs(endPos - startPos)
+                                val leftPx = if (plan.horizontal) px(if (rtl) widthDp - (minV + lenV) else minV) else minOf(mirrored(cross), mirrored(cross + barThickness))
+                                val topPx = if (plan.horizontal) px(cross) else px(minV)
+                                val widthPx = if (plan.horizontal) px(lenV) else px(barThickness)
+                                val heightPx = if (plan.horizontal) px(barThickness) else px(lenV)
+                                val radiusPx = minOf(tokens.radiusInner.value * scale, minOf(widthPx, heightPx) / 2f)
+                                val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
+                                drawRoundRect(color = color, topLeft = Offset(leftPx, topPx), size = androidx.compose.ui.geometry.Size(widthPx, heightPx), cornerRadius = corner)
+                                if (distinguish) {
+                                    val barPath = Path().apply {
+                                        addRoundRect(androidx.compose.ui.geometry.RoundRect(leftPx, topPx, leftPx + widthPx, topPx + heightPx, corner))
+                                    }
+                                    clipPath(barPath) {
+                                        WerewolfChartGeometry.patternLines((leftPx / scale).toDouble(), (topPx / scale).toDouble(), ((leftPx + widthPx) / scale).toDouble(), ((topPx + heightPx) / scale).toDouble(), seriesIndex).forEach { stripe ->
+                                            drawLine(
+                                                color = tokens.colorBackgroundSurface,
+                                                start = Offset(px(stripe.x1), px(stripe.y1)),
+                                                end = Offset(px(stripe.x2), px(stripe.y2)),
+                                                strokeWidth = px(stripe.width),
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                } else {
+                    plan.visibleIndices.forEachIndexed { slot, seriesIndex ->
+                        val item = series[seriesIndex]
+                        val color = WerewolfChartPalette.fill(tokens, seriesIndex)
+                        val soft = WerewolfChartPalette.soft(tokens, seriesIndex)
+                        val topPoints = rows.indices.map { row ->
+                            plan.stacks[row][slot]?.let { WerewolfChartPoint(plan.positions[row], vPos(it.end)) }
+                        }
+                        val bottomPoints = rows.indices.map { row ->
+                            plan.stacks[row][slot]?.let { WerewolfChartPoint(plan.positions[row], vPos(it.start)) }
+                        }
+                        if (type == WerewolfChartType.Area) {
+                            val run = mutableListOf<Int>()
+                            fun flushArea() {
+                                if (run.isEmpty()) return
+                                val upper = run.mapNotNull { topPoints[it] }
+                                val lower = run.reversed().mapNotNull { bottomPoints[it] }
+                                if (upper.size > 1) {
+                                    val areaPath = pathOf(WerewolfChartGeometry.smoothPath(upper), scale, rtl, widthDp)
+                                    WerewolfChartGeometry.smoothPath(lower).forEach { cmd ->
+                                        val v = cmd.values
+                                        when (cmd.kind) {
+                                            'M', 'L' -> areaPath.lineTo(mirrored(v[0]), px(v[1]))
+                                            'C' -> areaPath.cubicTo(mirrored(v[0]), px(v[1]), mirrored(v[2]), px(v[3]), mirrored(v[4]), px(v[5]))
+                                        }
+                                    }
+                                    areaPath.close()
+                                    if (distinguish) {
+                                        drawPath(areaPath, soft)
+                                        clipPath(areaPath) {
+                                            WerewolfChartGeometry.patternLines(0.0, frame.top, widthDp, frame.bottom, seriesIndex).forEach { stripe ->
+                                                drawLine(
+                                                    color = color,
+                                                    start = Offset(mirrored(stripe.x1), px(stripe.y1)),
+                                                    end = Offset(mirrored(stripe.x2), px(stripe.y2)),
+                                                    strokeWidth = px(stripe.width),
+                                                )
+                                            }
+                                        }
+                                    } else {
+                                        drawPath(
+                                            areaPath,
+                                            brush = androidx.compose.ui.graphics.Brush.verticalGradient(
+                                                colors = listOf(soft, soft.copy(alpha = 0f)),
+                                                startY = px(frame.top),
+                                                endY = px(frame.bottom),
+                                            ),
+                                        )
+                                    }
+                                }
+                                run.clear()
+                            }
+                            rows.indices.forEach { row ->
+                                if (topPoints[row] != null) run.add(row) else flushArea()
+                            }
+                            flushArea()
+                        }
+                        val dash = WerewolfChartGeometry.seriesDash(seriesIndex, item.comparison, distinguish)
+                        val effect = dash?.let { PathEffect.dashPathEffect(it.map { d -> px(d) }.toFloatArray(), 0f) }
+                        WerewolfChartGeometry.lineSegments(topPoints).forEach { segment ->
+                            val outline = pathOf(WerewolfChartGeometry.smoothPath(segment), scale, rtl, widthDp)
+                            drawPath(outline, color, style = Stroke(width = px(2.0), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = effect))
+                            if (segment.size == 1) drawMarker(mirrored(segment[0].x), px(segment[0].y), color, tokens.colorBorderChartMarker, scale)
+                        }
+                    }
+                }
+            }
+
+            if (inspected != null && inspected in rows.indices && !isSparkline) {
+                if (plan.horizontal) {
+                    val y = px(plan.positions[inspected])
+                    drawLine(color = tokens.colorBorderStrong, start = Offset(mirrored(frame.left), y), end = Offset(mirrored(frame.right), y), strokeWidth = px(1.0))
+                } else {
+                    val x = mirrored(plan.positions[inspected])
+                    drawLine(color = tokens.colorBorderStrong, start = Offset(x, px(frame.top)), end = Offset(x, px(frame.bottom)), strokeWidth = px(1.0))
+                    if (type != WerewolfChartType.Bar) {
+                        plan.visibleIndices.forEachIndexed { slot, seriesIndex ->
+                            plan.stacks[inspected][slot]?.let { seg ->
+                                drawMarker(x, px(vPos(seg.end)), WerewolfChartPalette.fill(tokens, seriesIndex), tokens.colorBorderChartMarker, scale)
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PartsPlotCanvas(
+    type: WerewolfChartType,
+    items: List<WerewolfChartItem>,
+    height: Dp,
+    interactive: Boolean,
+    locale: java.util.Locale,
+    labels: WerewolfChartLabels,
+    formatValue: ((Double, String) -> String)?,
+    style: WerewolfChartStyle,
+    inspected: Int?,
+    onInspect: (Int?) -> Unit,
+    modifier: Modifier,
+) {
+    val tokens = Werewolf.tokens
+    val fonts = LocalWerewolfFonts.current
+    val measurer = rememberTextMeasurer()
+    val scale = LocalDensity.current.density
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val differentiate = LocalWerewolfDifferentiateWithoutColor.current
+    val shares = remember(items) { WerewolfChartGeometry.normalizedShares(items.map { it.value }).map { it ?: 0.0 } }
+    val coloredCount = remember(items) { items.count { it.role != WerewolfChartItemRole.Other } }
+    val paletteIndices = remember(items) {
+        var slot = 0
+        items.map { item -> if (item.role == WerewolfChartItemRole.Other) -1 else slot++ }
+    }
+
+    BoxWithConstraints(modifier.fillMaxWidth().height(height)) {
+        val widthDp = maxWidth.value.toDouble()
+        val heightDp = height.value.toDouble()
+        val tapModifier = if (interactive) {
+            Modifier.pointerInput(type, shares, widthDp, heightDp, rtl, inspected) {
+                detectTapGestures { offset ->
+                    val xDp = (offset.x / scale).toDouble()
+                    val yDp = (offset.y / scale).toDouble()
+                    if (type == WerewolfChartType.Composition) {
+                        val lx = if (rtl) widthDp - xDp else xDp
+                        val segments = WerewolfChartGeometry.compositionSegments(shares, widthDp, WerewolfChartGeometry.BAR_GAP)
+                        val hit = segments.firstOrNull { lx >= it.x && lx <= it.x + it.width }
+                        onInspect(if (hit == null || hit.row == inspected) null else hit.row)
+                    } else {
+                        val dl = WerewolfChartGeometry.donutLayout(widthDp, heightDp)
+                        val dx = xDp - widthDp / 2.0
+                        val dy = yDp - heightDp / 2.0
+                        val dist = kotlin.math.hypot(dx, dy)
+                        if (dist >= dl.inner && dist <= dl.radius + WerewolfChartGeometry.ACTIVE_GROWTH) {
+                            var angle = kotlin.math.atan2(dy, dx) + kotlin.math.PI / 2.0
+                            if (angle < 0.0) angle += kotlin.math.PI * 2.0
+                            val angles = WerewolfChartGeometry.donutAngles(shares, dl.radius)
+                            val hit = angles.firstOrNull { angle >= it.start && angle <= it.end }
+                            onInspect(if (hit == null || hit.row == inspected) null else hit.row)
+                        } else {
+                            onInspect(null)
+                        }
+                    }
+                }
+            }
+        } else {
+            Modifier
+        }
+
+        Canvas(
+            Modifier
+                .fillMaxWidth()
+                .height(height)
+                .then(tapModifier)
+                .semantics { hideFromAccessibility() },
+        ) {
+            fun px(value: Double): Float = (value * scale).toFloat()
+            val distinguish = coloredCount > 4 || differentiate
+            if (type == WerewolfChartType.Composition) {
+                val segments = WerewolfChartGeometry.compositionSegments(shares, widthDp, WerewolfChartGeometry.BAR_GAP)
+                segments.forEach { seg ->
+                    val active = inspected == seg.row
+                    val top = if (active) 0.0 else WerewolfChartGeometry.ACTIVE_GROWTH
+                    val barH = if (active) 12.0 + WerewolfChartGeometry.ACTIVE_GROWTH * 2 else 12.0
+                    val rx = if (rtl) widthDp - (seg.x + seg.width) else seg.x
+                    val pIdx = paletteIndices[seg.row]
+                    val fillColor = if (pIdx == -1) tokens.colorBackgroundGray else WerewolfChartPalette.fill(tokens, pIdx)
+                    val radiusPx = minOf(tokens.radiusInner.value * scale, minOf(px(seg.width), px(barH)) / 2f)
+                    val corner = androidx.compose.ui.geometry.CornerRadius(radiusPx, radiusPx)
+                    drawRoundRect(color = fillColor, topLeft = Offset(px(rx), px(top)), size = androidx.compose.ui.geometry.Size(px(seg.width), px(barH)), cornerRadius = corner)
+                    if (distinguish && pIdx >= 0) {
+                        val box = Path().apply {
+                            addRoundRect(androidx.compose.ui.geometry.RoundRect(px(rx), px(top), px(rx + seg.width), px(top + barH), corner))
+                        }
+                        clipPath(box) {
+                            WerewolfChartGeometry.patternLines(rx, top, rx + seg.width, top + barH, pIdx).forEach { stripe ->
+                                drawLine(color = tokens.colorBackgroundSurface, start = Offset(px(stripe.x1), px(stripe.y1)), end = Offset(px(stripe.x2), px(stripe.y2)), strokeWidth = px(stripe.width))
+                            }
+                        }
+                    }
+                }
+            } else {
+                val dl = WerewolfChartGeometry.donutLayout(widthDp, heightDp)
+                val cx = widthDp / 2.0
+                val cy = heightDp / 2.0
+                val angles = WerewolfChartGeometry.donutAngles(shares, dl.radius)
+                val ordered = angles.filter { inspected != it.row } + angles.filter { inspected == it.row }
+                ordered.forEach { sector ->
+                    val active = inspected == sector.row
+                    val outer = if (active) dl.radius + WerewolfChartGeometry.ACTIVE_GROWTH else dl.radius
+                    val cmds = WerewolfChartGeometry.donutSector(WerewolfChartDonutSector(cx, cy, dl.inner, outer, sector.drawStart, sector.drawEnd))
+                    val p = Path()
+                    var curX = cx
+                    var curY = cy
+                    cmds.forEach { cmd ->
+                        val v = cmd.values
+                        when (cmd.kind) {
+                            'M' -> {
+                                curX = v[0]
+                                curY = v[1]
+                                p.moveTo(px(curX), px(curY))
+                            }
+                            'L' -> {
+                                curX = v[0]
+                                curY = v[1]
+                                p.lineTo(px(curX), px(curY))
+                            }
+                            'A' -> {
+                                val rx = v[0]
+                                val sweep = v[4] > 0.5
+                                val ex = v[5]
+                                val ey = v[6]
+                                val a0 = Math.toDegrees(kotlin.math.atan2(curY - cy, curX - cx)).toFloat()
+                                var a1 = Math.toDegrees(kotlin.math.atan2(ey - cy, ex - cx)).toFloat()
+                                var sweepDeg = a1 - a0
+                                if (sweep && sweepDeg < 0f) sweepDeg += 360f
+                                if (!sweep && sweepDeg > 0f) sweepDeg -= 360f
+                                p.arcTo(
+                                    rect = androidx.compose.ui.geometry.Rect(px(cx - rx), px(cy - rx), px(cx + rx), px(cy + rx)),
+                                    startAngleDegrees = a0,
+                                    sweepAngleDegrees = sweepDeg,
+                                    forceMoveTo = false,
+                                )
+                                curX = ex
+                                curY = ey
+                            }
+                            'Z' -> p.close()
+                        }
+                    }
+                    val pIdx = paletteIndices[sector.row]
+                    val fillColor = if (pIdx == -1) tokens.colorBackgroundGray else WerewolfChartPalette.fill(tokens, pIdx)
+                    drawPath(p, fillColor)
+                    if (distinguish && pIdx >= 0) {
+                        clipPath(p) {
+                            WerewolfChartGeometry.patternLines(cx - outer, cy - outer, cx + outer, cy + outer, pIdx).forEach { stripe ->
+                                drawLine(color = tokens.colorBackgroundSurface, start = Offset(px(stripe.x1), px(stripe.y1)), end = Offset(px(stripe.x2), px(stripe.y2)), strokeWidth = px(stripe.width))
+                            }
+                        }
+                    }
+                }
+                val total = items.sumOf { it.value }
+                val formattedTotal = WerewolfChartFormatting.formatNumber(total, "total", formatValue, locale)
+                val compactTotal = WerewolfChartFormat.compact(total, locale)
+                val shownTotal = if (formattedTotal.length * 12.0 <= dl.inner * 1.6) formattedTotal else if (compactTotal.length * 12.0 <= dl.inner * 1.6) compactTotal else ""
+                if (shownTotal.isNotEmpty()) {
+                    val totalStyle = TextStyle(
+                        color = style.rootColor,
+                        fontSize = tokens.fontSizeLg,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                        fontFamily = fonts.resolve(WerewolfFontRole.Sans),
+                        fontFeatureSettings = "tnum",
+                    )
+                    val subStyle = TextStyle(
+                        color = style.plotAxisColor,
+                        fontSize = style.plotAxisFontSize,
+                        fontFamily = fonts.resolve(WerewolfFontRole.Sans),
+                    )
+                    val totalResult = measurer.measure(AnnotatedString(shownTotal), totalStyle)
+                    val subResult = measurer.measure(AnnotatedString(labels.total), subStyle)
+                    drawText(totalResult, topLeft = Offset(px(cx) - totalResult.size.width / 2f, px(cy) - totalResult.size.height + 2f))
+                    drawText(subResult, topLeft = Offset(px(cx) - subResult.size.width / 2f, px(cy) + 4f))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun WerewolfChartLegendItem(
+    type: WerewolfChartType,
+    label: String,
+    paletteIndex: Int,
+    style: WerewolfChartStyle,
+    modifier: Modifier = Modifier,
+    valueText: String? = null,
+    shareText: String? = null,
+    comparison: Boolean = false,
+    distinguish: Boolean = false,
+    hidden: Boolean = false,
+    isOther: Boolean = false,
+    onToggle: (() -> Unit)? = null,
+) {
+    val t = Werewolf.tokens
+    val fonts = LocalWerewolfFonts.current
+    val largeText = rememberLargeText()
+    val labelColor = if (hidden) t.colorTextTertiary else style.legendLabelColor
+    val interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interactionSource.collectIsPressedAsState()
+    val rowModifier = if (onToggle != null) {
+        modifier
+            .then(if (largeText) Modifier.fillMaxWidth() else Modifier)
+            .heightIn(min = style.legendItemMinHeight)
+            .werewolfHitArea()
+            .werewolfOverlay(t.colorOverlayPressed, androidx.compose.foundation.shape.RoundedCornerShape(style.legendItemRadius), pressed)
+            .werewolfPressScale(pressed)
+            .toggleable(
+                value = !hidden,
+                interactionSource = interactionSource,
+                indication = null,
+                role = androidx.compose.ui.semantics.Role.Switch,
+                onValueChange = { onToggle() },
+            )
+            .semantics(mergeDescendants = true) {
+                contentDescription = label
+            }
+    } else {
+        modifier.fillMaxWidth().then(if (largeText) Modifier.heightIn(min = style.legendItemMinHeight) else Modifier)
+    }
+    androidx.compose.foundation.layout.Row(
+        modifier = rowModifier,
+        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(style.legendItemGap),
+    ) {
+        WerewolfChartKey(type = type, paletteIndex = paletteIndex, comparison = comparison, distinguish = distinguish, hidden = hidden, isOther = isOther)
+        androidx.compose.foundation.text.BasicText(
+            text = label,
+            style = TextStyle(color = labelColor, fontSize = style.legendLabelFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Sans)),
+            maxLines = if (largeText) Int.MAX_VALUE else 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = if (valueText != null) Modifier.weight(1f) else Modifier,
+        )
+        if (valueText != null) {
+            androidx.compose.foundation.text.BasicText(
+                text = valueText,
+                style = TextStyle(color = style.legendValueColor, fontSize = style.legendValueFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Sans), fontFeatureSettings = "tnum"),
+            )
+        }
+        if (shareText != null) {
+            androidx.compose.foundation.text.BasicText(
+                text = shareText,
+                style = TextStyle(color = style.legendValueColor, fontSize = style.legendValueFontSize, fontFamily = fonts.resolve(WerewolfFontRole.Sans), fontFeatureSettings = "tnum"),
             )
         }
     }
