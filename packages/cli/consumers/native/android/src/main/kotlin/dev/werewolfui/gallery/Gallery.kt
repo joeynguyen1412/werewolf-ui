@@ -29,6 +29,14 @@ import dev.werewolfui.WerewolfTable
 import dev.werewolfui.WerewolfTable
 import dev.werewolfui.WerewolfAccordion
 import dev.werewolfui.WerewolfAccordionItem
+import dev.werewolfui.WerewolfChart
+import dev.werewolfui.runtime.WerewolfChartData
+import dev.werewolfui.runtime.WerewolfChartItem
+import dev.werewolfui.runtime.WerewolfChartItemRole
+import dev.werewolfui.runtime.WerewolfChartRow
+import dev.werewolfui.runtime.WerewolfChartSeries
+import dev.werewolfui.runtime.WerewolfChartStack
+import dev.werewolfui.runtime.WerewolfChartType
 import dev.werewolfui.WerewolfOtpInput
 import dev.werewolfui.WerewolfOtpInputPattern
 import dev.werewolfui.WerewolfOtpInputSize
@@ -261,6 +269,7 @@ private fun GalleryPage(title: String) {
         BreadcrumbGallery()
         PaginationGallery()
         SortableListGallery()
+        ChartGallery()
     }
 }
 
@@ -1890,5 +1899,35 @@ private fun SortableListGallery() {
             ),
             size = WerewolfSortableListSize.Sm,
         )
+    }
+}
+
+// werewolf:gallery=chart
+@Composable
+private fun ChartGallery() {
+    val theme = LocalWerewolf.current
+    val rows = listOf(
+        WerewolfChartRow("mon", "Mon", values = mapOf("views" to 120.0, "visits" to 84.0)),
+        WerewolfChartRow("tue", "Tue", values = mapOf("views" to 180.0, "visits" to 112.0)),
+        WerewolfChartRow("wed", "Wed", values = mapOf("views" to 150.0, "visits" to 96.0)),
+        WerewolfChartRow("thu", "Thu", values = mapOf("views" to 210.0, "visits" to 140.0)),
+    )
+    val series = listOf(
+        WerewolfChartSeries("views", "Views"),
+        WerewolfChartSeries("visits", "Visits"),
+    )
+    val parts = listOf(
+        WerewolfChartItem("direct", "Direct", 420.0),
+        WerewolfChartItem("search", "Search", 310.0),
+        WerewolfChartItem("other", "Other", 120.0, role = WerewolfChartItemRole.Other),
+    )
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+        GalleryHeading("Chart")
+        WerewolfChart(type = WerewolfChartType.Line, label = "Weekly activity", data = WerewolfChartData.Rows(rows, series))
+        WerewolfChart(type = WerewolfChartType.Area, label = "Audience over time", data = WerewolfChartData.Rows(rows, series), stack = WerewolfChartStack.Normal)
+        WerewolfChart(type = WerewolfChartType.Bar, label = "Grouped activity", data = WerewolfChartData.Rows(rows, series))
+        WerewolfChart(type = WerewolfChartType.Sparkline, label = "Views this week", data = WerewolfChartData.Rows(rows, listOf(WerewolfChartSeries("views", "Views"))))
+        WerewolfChart(type = WerewolfChartType.Composition, label = "Traffic sources", data = WerewolfChartData.Parts(parts))
+        WerewolfChart(type = WerewolfChartType.Donut, label = "Traffic share", data = WerewolfChartData.Parts(parts))
     }
 }

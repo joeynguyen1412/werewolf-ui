@@ -8,6 +8,7 @@ import { datePickerOf, itemsOf, pickerOf, selectOf, splitDatePicker, splitDisclo
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
 import { cellsOf } from '../mapping/cells.mjs';
+import { hideOf, plotOf } from '../mapping/plot.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
@@ -98,6 +99,7 @@ export function emitSwift(ir, { version } = {}) {
   if (selectOf(ir)) return emitSelect(ir, version);
   if (discloseOf(ir)) return emitDisclose(ir, version);
   if (recordsOf(ir)) return emitRecords(ir, version);
+  if (plotOf(ir).length > 0 && hideOf(ir)) return emitChart(ir, version);
   const items = itemsOf(ir);
   if (items) {
     if (items.kind === 'checklist') return emitChecklist(ir, version);
@@ -5677,4 +5679,217 @@ function emitChecklist(ir, version) {
   });
   writer.blank();
   return { path: 'WerewolfChecklist.swift', content: writer.toString() };
+}
+
+function chartBinding(ir, state, part, property, fallback) {
+  const row = ir.combinations?.find((item) => item.state === state);
+  const found = row?.bindings?.find((binding) => binding.part === part && binding.property === property);
+  return found?.token ? tokenReference(found.token, { platform: 'swift' }) : fallback;
+}
+
+function emitChart(ir, version) {
+  const typeName = publicType(ir.name);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('private var motion = WerewolfMotion()');
+    writer.line('@Environment(\\.dynamicTypeSize) private var dynamicTypeSize');
+    writer.line('@Environment(\\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor');
+    writer.line('private let type: WerewolfChartType');
+    writer.line('private let label: String');
+    writer.line('private let data: WerewolfChartData');
+    writer.line('private let description: String?');
+    writer.line('private let height: CGFloat?');
+    writer.line('private let legend: Bool?');
+    writer.line('private let interactive: Bool?');
+    writer.line('private let pending: Bool');
+    writer.line('private let haptics: Bool');
+    writer.line('private let hiddenSeries: [String]?');
+    writer.line('private let defaultHiddenSeries: [String]');
+    writer.line('private let onHiddenSeriesChange: (([String]) -> Void)?');
+    writer.line('private let labels: WerewolfChartLabels');
+    writer.line('private let locale: Locale');
+    writer.line('private let formatValue: ((Double, String) -> String)?');
+    writer.line('private let xScale: WerewolfChartXScale');
+    writer.line('private let formatX: ((Double) -> String)?');
+    writer.line('private let domain: WerewolfChartSpan?');
+    writer.line('private let axes: Bool');
+    writer.line('private let grid: Bool');
+    writer.line('private let stack: WerewolfChartStack');
+    writer.line('private let orientation: WerewolfChartOrientation');
+    writer.line('private let layout: WerewolfChartLayout');
+    writer.line('@State private var internalHidden: [String]');
+    writer.line('@State private var inspected: Int? = nil');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('type: WerewolfChartType,');
+      writer.line('label: String,');
+      writer.line('data: WerewolfChartData,');
+      writer.line('description: String? = nil,');
+      writer.line('height: CGFloat? = nil,');
+      writer.line('legend: Bool? = nil,');
+      writer.line('interactive: Bool? = nil,');
+      writer.line('pending: Bool = false,');
+      writer.line('haptics: Bool = true,');
+      writer.line('hiddenSeries: [String]? = nil,');
+      writer.line('defaultHiddenSeries: [String] = [],');
+      writer.line('onHiddenSeriesChange: (([String]) -> Void)? = nil,');
+      writer.line('labels: WerewolfChartLabels = WerewolfChartLabels(),');
+      writer.line('locale: Locale = .current,');
+      writer.line('formatValue: ((Double, String) -> String)? = nil,');
+      writer.line('xScale: WerewolfChartXScale = .category,');
+      writer.line('formatX: ((Double) -> String)? = nil,');
+      writer.line('domain: WerewolfChartSpan? = nil,');
+      writer.line('axes: Bool = true,');
+      writer.line('grid: Bool = true,');
+      writer.line('stack: WerewolfChartStack = .none,');
+      writer.line('orientation: WerewolfChartOrientation = .vertical,');
+      writer.line('layout: WerewolfChartLayout = .grouped');
+    }, ') {');
+    writer.indent(() => {
+      for (const field of ['type', 'label', 'data', 'description', 'height', 'legend', 'interactive', 'pending', 'haptics', 'hiddenSeries', 'defaultHiddenSeries', 'onHiddenSeriesChange', 'labels', 'locale', 'formatValue', 'xScale', 'formatX', 'domain', 'axes', 'grid', 'stack', 'orientation', 'layout']) {
+        writer.line(`self.${field} = ${field}`);
+      }
+      writer.line('self._internalHidden = State(initialValue: defaultHiddenSeries)');
+    });
+    writer.line('}');
+    writer.blank();
+
+    writer.line('private var currentHidden: [String] { hiddenSeries ?? internalHidden }');
+    writer.line('private var hiddenSet: Set<String> { Set(currentHidden) }');
+    writer.line('private var resolvedHeight: CGFloat { height ?? CGFloat(WerewolfChartModel.defaultHeight(type)) }');
+    writer.line('private var resolvedInteractive: Bool { interactive ?? (type != .sparkline) }');
+    writer.block('private var resolvedLegend: Bool {', () => {
+      writer.line('if let legend { return legend }');
+      writer.line('if type == .sparkline { return false }');
+      writer.line('if type == .bar, case let .rows(_, series) = data, series.count <= 1 { return false }');
+      writer.line('return true');
+    });
+    writer.blank();
+    writer.block('private func toggleSeries(_ id: String) {', () => {
+      writer.line('var next = currentHidden');
+      writer.line('if let index = next.firstIndex(of: id) { next.remove(at: index) } else { next.append(id) }');
+      writer.line('if hiddenSeries == nil { internalHidden = next }');
+      writer.line('onHiddenSeriesChange?(next)');
+    });
+    writer.blank();
+    writer.block('private var style: WerewolfChartStyle {', () => {
+      writer.line('_ = t.fontFamilySans');
+      writer.line('return WerewolfChartStyle.resolve(');
+      writer.indent(() => {
+        writer.line('theme: t,');
+        writer.line(`rootFontSize: ${chartBinding(ir, 'default', 'root', 'font-size', 't.fontSizeSm')},`);
+        writer.line(`rootColor: ${chartBinding(ir, 'default', 'root', 'color', 't.colorTextPrimary')},`);
+        writer.line(`rootGap: ${chartBinding(ir, 'default', 'root', 'gap', 't.spacingMd')},`);
+        writer.line(`plotPendingOpacity: ${chartBinding(ir, 'loading', 'plot', 'opacity', 't.opacityPending')}`);
+      });
+      writer.line(')');
+    });
+    writer.blank();
+    writer.block('private var currentReadout: WerewolfChartReadout? {', () => {
+      writer.block('if case let .rows(rows, series) = data {', () => {
+        writer.line('guard let index = inspected, rows.indices.contains(index) else { return nil }');
+        writer.line('return WerewolfChartModel.readout(row: rows[index], series: series, hidden: hiddenSet, labels: labels) { value, id in');
+        writer.line('    WerewolfChartFormatting.formatNumber(value, id: id, formatValue: formatValue, locale: locale)');
+        writer.line('}');
+      });
+      writer.block('if case let .parts(items) = data {', () => {
+        writer.line('return WerewolfChartFormatting.partReadout(items: items, inspected: inspected, labels: labels, locale: locale, formatValue: formatValue)');
+      });
+      writer.line('return nil');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('// werewolf:state=default');
+      writer.line('let s = style');
+      writer.line('let state = WerewolfChartModel.state(type: type, label: label, data: data, height: Double(resolvedHeight), xScale: xScale, domain: domain, stack: stack, layout: layout, hidden: hiddenSet)');
+      writer.block('VStack(alignment: .leading, spacing: s.rootGap) {', () => {
+        writer.block('if type != .sparkline {', () => {
+          writer.block('VStack(alignment: .leading, spacing: s.legendItemGap) {', () => {
+            writer.block('if let readout = currentReadout {', () => {
+              writer.line('Text(readout.title)');
+              writer.indent(() => {
+                writer.line('.werewolfFont(.sans, size: s.readoutLabelFontSize, weight: .regular)');
+                writer.line('.foregroundStyle(s.readoutLabelColor)');
+                writer.line('.lineLimit(dynamicTypeSize.isAccessibilitySize ? nil : 1)');
+              });
+              writer.block('HStack(spacing: s.legendGap) {', () => {
+                writer.block('ForEach(readout.entries, id: \\.id) { entry in', () => {
+                  writer.line('Text("\\(entry.label): \\(entry.value)")');
+                  writer.indent(() => {
+                    writer.line('.werewolfFont(.sans, size: s.readoutValueFontSize, weight: .medium)');
+                    writer.line('.monospacedDigit()');
+                    writer.line('.foregroundStyle(s.readoutValueColor)');
+                  });
+                });
+              });
+            });
+            writer.block('else {', () => {
+              writer.line('Text(" ")');
+              writer.indent(() => {
+                writer.line('.werewolfFont(.sans, size: s.readoutLabelFontSize, weight: .regular)');
+                writer.line('.accessibilityHidden(true)');
+              });
+              writer.line('Text(" ")');
+              writer.indent(() => {
+                writer.line('.werewolfFont(.sans, size: s.readoutValueFontSize, weight: .medium)');
+                writer.line('.accessibilityHidden(true)');
+              });
+            });
+          });
+          writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
+          writer.line('.animation(motion.animation(s.readoutEasing, duration: s.readoutDuration), value: inspected)');
+        });
+        writer.block('Group {', () => {
+          writer.block('if let message = WerewolfChartModel.emptyMessage(state, labels: labels) {', () => {
+            writer.line('Text(message).werewolfFont(.sans, size: s.rootFontSize, weight: .regular).foregroundStyle(s.plotAxisColor).frame(maxWidth: .infinity, minHeight: resolvedHeight)');
+          });
+          writer.block('else {', () => {
+            writer.line('WerewolfChartPlotView(type: type, label: label, data: data, hidden: hiddenSet, height: resolvedHeight, interactive: resolvedInteractive, haptics: haptics, pending: pending, locale: locale, labels: labels, formatValue: formatValue, xScale: xScale, formatX: formatX, domain: domain, axes: axes, grid: grid, stack: stack, orientation: orientation, layout: layout, style: s, inspected: $inspected)');
+          });
+        });
+        writer.line('.opacity(pending ? s.plotPendingOpacity : 1)');
+        writer.line('.animation(motion.animation(s.pendingEasing, duration: s.pendingDuration), value: pending)');
+        writer.block('if resolvedLegend {', () => {
+          writer.block('if case let .rows(_, series) = data {', () => {
+            writer.line('let distinguish = series.count > WerewolfChartModel.patternThreshold || differentiateWithoutColor');
+            writer.block('if dynamicTypeSize.isAccessibilitySize {', () => {
+              writer.block('VStack(alignment: .leading, spacing: s.legendGap) {', () => {
+                writer.block('ForEach(Array(series.enumerated()), id: \\.element.id) { index, item in', () => {
+                  writer.line('WerewolfChartLegendItem(type: type, label: item.label, paletteIndex: index, comparison: item.comparison, distinguish: distinguish, hidden: hiddenSet.contains(item.id), style: s, onToggle: { toggleSeries(item.id) })');
+                });
+              });
+            });
+            writer.block('else {', () => {
+              writer.block('WerewolfFlowLayout(spacing: s.legendGap) {', () => {
+                writer.block('ForEach(Array(series.enumerated()), id: \\.element.id) { index, item in', () => {
+                  writer.line('WerewolfChartLegendItem(type: type, label: item.label, paletteIndex: index, comparison: item.comparison, distinguish: distinguish, hidden: hiddenSet.contains(item.id), style: s, onToggle: { toggleSeries(item.id) })');
+                });
+              });
+            });
+          });
+          writer.block('if case let .parts(items) = data {', () => {
+            writer.line('let coloredCount = items.filter { $0.role != .other }.count');
+            writer.line('let distinguish = coloredCount > WerewolfChartModel.patternThreshold || differentiateWithoutColor');
+            writer.line('let shares = WerewolfChartGeometry.normalizedShares(items.map { $0.value })');
+            writer.block('VStack(alignment: .leading, spacing: s.legendGap) {', () => {
+              writer.block('ForEach(Array(items.enumerated()), id: \\.element.id) { index, item in', () => {
+                writer.line('let pIndex = item.role == .other ? -1 : items.prefix(index).filter { $0.role != .other }.count');
+                writer.line('let valueStr = WerewolfChartFormatting.formatNumber(item.value, id: item.id, formatValue: formatValue, locale: locale)');
+                writer.line('let shareStr = WerewolfChartFormatting.formatPercent(shares[index] ?? 0, locale: locale)');
+                writer.line('WerewolfChartLegendItem(type: type, label: item.label, valueText: valueStr, shareText: shareStr, paletteIndex: max(0, pIndex), distinguish: distinguish, isOther: item.role == .other, style: s)');
+              });
+            });
+          });
+        });
+      });
+      writer.line('.foregroundStyle(s.rootColor)');
+    });
+  });
+  writer.blank();
+  return { path: `${typeName}.swift`, content: writer.toString() };
 }

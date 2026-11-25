@@ -32,13 +32,19 @@
     "marker": "Vị trí mốc trên timeline, tùy chọn. Vị trí ngoài khoảng vẫn được mô tả, không có marker nhìn thấy.",
     "columns": "Chỉ cohort, bắt buộc các cột duy nhất. Mỗi hàng có một phần trăm hoặc null cho mỗi cột.",
     "thresholds": "Chỉ cohort: bốn mốc tăng dần trong (0, 100), xác định năm dải nhiệt có thứ tự của chart series 1, mỗi dải đậm hơn; giá trị in trên ô. Mặc định [20, 40, 60, 80].",
-    "weekStartsOn": "Chỉ activity. 0 bắt đầu mỗi tuần vào Chủ nhật và 1 bắt đầu vào Thứ hai. Các type chart khác bỏ qua."
+    "weekStartsOn": "Chỉ activity. 0 bắt đầu mỗi tuần vào Chủ nhật và 1 bắt đầu vào Thứ hai. Các type chart khác bỏ qua.",
+    "haptics": "Chỉ trên native: phát rung nhẹ có giới hạn tần suất khi kéo inspect chuyển sang hàng hoặc phần mới."
   },
   "slots": {},
   "anatomy": {
     "root": "Figure có tên, với description và trạng thái loading.",
     "plot": "Plot responsive và một bề mặt inspect bằng bàn phím. Đường line và cạnh area là đường cong monotone mượt, không vượt quá một giá trị; phần tô area mờ từ màu series ở opacity-subtle tới trong suốt. Đường lưới nét đứt và nhẹ; đường zero chuyển solid trên domain có dấu. Bar mảnh, chỉ bo đầu phía giá trị và không có outline. Các phần composition và cung donut cách nhau một khe 2px thay vì outline. Điểm line và area đang inspect dùng nền series của chúng, một vòng trắng 2px color-border-chart-marker và drop-shadow-low. Phần composition đang inspect nở thêm 4px phía trên và dưới track, còn cung donut đang inspect nở thêm 4px ra ngoài, vẽ lên trên các phần kề.",
     "legend": "Các button bật tắt series, với khóa gọn (một nét ngắn cho line, một ô mẫu nhỏ cho dấu có tô) hoặc một danh sách status tĩnh với icon status. Composition và donut liệt kê từng danh mục với lượng và share; hàng funnel hiện conversion từ giai đoạn trước, lượng và share của giai đoạn đầu, và mọi giai đoạn dùng series 1, vì các giai đoạn là một thước đo.",
+    "readoutLabel": "Nhãn hàng đang inspect hoặc tổng phía trên plot native.",
+    "readoutValue": "Các giá trị series hoặc phần đang inspect phía trên plot native.",
+    "legendItem": "Một button bật tắt series hoặc một hàng phần-trên-tổng tĩnh trong legend.",
+    "legendLabel": "Nhãn series hoặc danh mục bên trong một mục legend.",
+    "legendValue": "Giá trị và tỷ lệ đã định dạng bên trong một mục legend phần-trên-tổng.",
     "tooltip": "Các giá trị đang inspect, dạng gọn, cạnh pointer hoặc dấu được chọn bằng bàn phím, nằm trong plot và bo bằng radius-container.",
     "table": "Khung xem dữ liệu thô có ngữ nghĩa, với caption và header."
   },

@@ -83,10 +83,10 @@ test('structure keeps its root and item split, which the legend item uses', () =
   assert.deepEqual(Object.keys(schema.properties.structure.properties).sort(), ['item', 'root']);
 });
 
-test('behavior keys stay the closed vocabulary in the spec schema, and hide is not emitted yet', () => {
+test('behavior keys stay the closed vocabulary in the spec schema, and hide is emitted', () => {
   assert.deepEqual(behaviorKeys, Object.keys(schema.properties.behavior.properties).sort());
   assert.ok(behaviorKeys.includes('hide'));
-  assert.deepEqual(behaviorWarnings({ hide: {} }), ['hide behavior is not emitted yet']);
+  assert.deepEqual(behaviorWarnings({ hide: {} }), []);
 });
 
 test('a chart-shaped spec with a plot, a key and hide passes the completeness checks', () => {

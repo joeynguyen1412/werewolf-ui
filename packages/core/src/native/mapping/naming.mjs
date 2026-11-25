@@ -68,6 +68,10 @@ export const nativeComponentTypes = {
     labels: { swift: 'WerewolfChartLabels', kotlin: 'WerewolfChartLabels' },
     formatValue: { swift: '(Double, String) -> String', kotlin: '(Double, String) -> String' },
     formatX: { swift: '(Double) -> String', kotlin: '(Double) -> String' },
+    domain: { swift: 'WerewolfChartSpan?', kotlin: 'WerewolfChartSpan?' },
+    hiddenSeries: { swift: '[String]?', kotlin: 'List<String>?' },
+    defaultHiddenSeries: { swift: '[String]', kotlin: 'List<String>' },
+    onHiddenSeriesChange: { swift: '([String]) -> Void', kotlin: '(List<String>) -> Unit' },
   },
 };
 

@@ -56,7 +56,10 @@ data class WerewolfChartReadout(val title: String, val entries: List<WerewolfCha
 
 object WerewolfChartModel {
     const val MAX_SERIES = 8
+    const val PATTERN_THRESHOLD = 4
     private const val PERCENT_MAX = 100.0
+
+    fun defaultHeight(type: WerewolfChartType): Double = if (type == WerewolfChartType.Sparkline) 48.0 else 256.0
 
     fun isCartesian(type: WerewolfChartType): Boolean =
         type == WerewolfChartType.Line || type == WerewolfChartType.Area || type == WerewolfChartType.Bar || type == WerewolfChartType.Sparkline

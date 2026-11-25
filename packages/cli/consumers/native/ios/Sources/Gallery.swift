@@ -88,6 +88,7 @@ private struct GalleryPage: View {
             BreadcrumbGallery()
             PaginationGallery()
             SortableListGallery()
+            ChartGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1781,6 +1782,39 @@ private struct SortableListGallery: View {
                 ],
                 size: WerewolfSortableListSize.sm
             )
+        }
+    }
+}
+
+// werewolf:gallery=chart
+private struct ChartGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    private let rows = [
+        WerewolfChartRow(id: "mon", label: "Mon", values: ["views": 120, "visits": 84]),
+        WerewolfChartRow(id: "tue", label: "Tue", values: ["views": 180, "visits": 112]),
+        WerewolfChartRow(id: "wed", label: "Wed", values: ["views": 150, "visits": 96]),
+        WerewolfChartRow(id: "thu", label: "Thu", values: ["views": 210, "visits": 140])
+    ]
+    private let series = [
+        WerewolfChartSeries(id: "views", label: "Views"),
+        WerewolfChartSeries(id: "visits", label: "Visits")
+    ]
+    private let parts = [
+        WerewolfChartItem(id: "direct", label: "Direct", value: 420),
+        WerewolfChartItem(id: "search", label: "Search", value: 310),
+        WerewolfChartItem(id: "other", label: "Other", value: 120, role: .other)
+    ]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingMd) {
+            GalleryHeading("Chart")
+            WerewolfChart(type: .line, label: "Weekly activity", data: .rows(rows, series: series))
+            WerewolfChart(type: .area, label: "Audience over time", data: .rows(rows, series: series), stack: .normal)
+            WerewolfChart(type: .bar, label: "Grouped activity", data: .rows(rows, series: series))
+            WerewolfChart(type: .sparkline, label: "Views this week", data: .rows(rows, series: [WerewolfChartSeries(id: "views", label: "Views")]))
+            WerewolfChart(type: .composition, label: "Traffic sources", data: .parts(parts))
+            WerewolfChart(type: .donut, label: "Traffic share", data: .parts(parts))
         }
     }
 }
