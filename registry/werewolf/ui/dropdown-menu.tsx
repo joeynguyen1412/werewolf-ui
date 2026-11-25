@@ -9,7 +9,7 @@ import { Kbd, kbdVariants } from "@/registry/werewolf/ui/kbd"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { moveIndex, matchTypeahead } from "@/registry/werewolf/lib/behaviors"
-import { useDismiss, usePopup } from "@/registry/werewolf/lib/behaviors-popup"
+import { useDismiss, useHideOthers, usePopup, useScrollLock } from "@/registry/werewolf/lib/behaviors-popup"
 import { readDirection } from "@/registry/werewolf/lib/behaviors-state"
 
 // Token bindings mirror components/dropdown-menu.spec.json. A list of actions on the same raised surface as Select's
@@ -365,7 +365,7 @@ type DropdownMenuProps = {
   open?: boolean
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  /** While open, presses outside the menu only close it, and Tab stays inside. Default true. */
+  /** While open, the rest of the page is hidden from assistive tech and cannot scroll, presses outside only close the menu, and Tab stays inside. Default true. */
   modal?: boolean
   dir?: Direction
   children?: React.ReactNode
@@ -410,6 +410,8 @@ function DropdownMenu({ open: openProp, defaultOpen, onOpenChange, modal = true,
   }, [open])
 
   // A modal menu takes the pointer: the page under it ignores presses, which land on the root and close the menu.
+  // Scroll lock and hiding the rest of the page from assistive tech live in useScrollLock and useHideOthers (the
+  // latter runs in the content, once the portal is in the tree).
   React.useEffect(() => {
     if (!open || !modal) return
     const body = document.body
@@ -419,6 +421,8 @@ function DropdownMenu({ open: openProp, defaultOpen, onOpenChange, modal = true,
       body.style.pointerEvents = previous
     }
   }, [open, modal])
+
+  useScrollLock(open && modal)
 
   const { onClick: _toggle, ...triggerProps } = popup.getTriggerProps()
 
@@ -673,6 +677,28 @@ function outsideEvent(originalEvent: Event): OutsideEvent {
   return new CustomEvent("dropdownmenuoutside", { cancelable: true, detail: { originalEvent } })
 }
 
+// The portal root and the hide effect share this node, so the ref is set before the layout effect hides siblings.
+function HideOutside({
+  enabled,
+  onLayer,
+}: {
+  enabled: boolean
+  onLayer: (node: HTMLDivElement | null) => void
+}) {
+  const ref = React.useRef<HTMLDivElement | null>(null)
+  useHideOthers({ enabled, inside: [ref] })
+  return (
+    <div
+      ref={(node) => {
+        ref.current = node
+        onLayer(node)
+      }}
+      data-slot="dropdown-menu-layer"
+      className="contents pointer-events-auto"
+    />
+  )
+}
+
 function DropdownMenuContent({
   className,
   side = "bottom",
@@ -743,7 +769,7 @@ function DropdownMenuContent({
   if (!client || !(present || forceMount)) return null
   return (
     <>
-      {createPortal(<div ref={root.setLayer} data-slot="dropdown-menu-layer" className="contents pointer-events-auto" />, document.body)}
+      {createPortal(<HideOutside enabled={open && root.modal} onLayer={root.setLayer} />, document.body)}
       {root.layer && (
         <MenuSurface
           data-slot="dropdown-menu-content"

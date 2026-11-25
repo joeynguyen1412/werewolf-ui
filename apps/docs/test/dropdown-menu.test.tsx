@@ -489,4 +489,87 @@ describe("DropdownMenu without a menu primitive", () => {
     expect(trigger().getAttribute("aria-controls")).toBe(menu()!.id)
     expect(menu()!.getAttribute("aria-labelledby")).toBe(trigger().id)
   })
+
+  const hiddenFromTree = (element: Element | null) =>
+    !!element && (element.hasAttribute("inert") || element.getAttribute("aria-hidden") === "true")
+
+  test("a modal menu hides the rest of the page from assistive tech, then restores it, and Escape still returns focus", async () => {
+    const already = document.createElement("div")
+    already.setAttribute("data-already", "")
+    already.setAttribute("aria-hidden", "true")
+    document.body.append(already)
+    try {
+      await act(async () => root.render(<Actions />))
+      await key(trigger(), "Enter")
+      expect(hiddenFromTree(container)).toBe(true)
+      expect(hiddenFromTree(menu())).toBe(false)
+      expect(already.getAttribute("aria-hidden")).toBe("true")
+      expect(already.hasAttribute("inert")).toBe(false)
+      await key(document.activeElement!, "Escape")
+      expect(menu()).toBeNull()
+      expect(hiddenFromTree(container)).toBe(false)
+      expect(already.getAttribute("aria-hidden")).toBe("true")
+      expect(document.activeElement).toBe(trigger())
+    } finally {
+      already.remove()
+    }
+  })
+
+  test("a modal menu locks page scroll and compensates the scrollbar, then restores the body's styles", async () => {
+    const html = document.documentElement
+    const body = document.body
+    body.style.overflow = "auto"
+    body.style.paddingRight = "8px"
+    const inner = vi.spyOn(window, "innerWidth", "get").mockReturnValue(1024)
+    const previous = Object.getOwnPropertyDescriptor(html, "clientWidth")
+    Object.defineProperty(html, "clientWidth", { configurable: true, get: () => 1008 })
+    try {
+      await act(async () => root.render(<Actions />))
+      expect(body.style.overflow).toBe("auto")
+      expect(body.style.paddingRight).toBe("8px")
+      await key(trigger(), "Enter")
+      expect(body.style.overflow).toBe("hidden")
+      expect(body.style.paddingRight).toBe("24px")
+      await key(document.activeElement!, "Escape")
+      expect(body.style.overflow).toBe("auto")
+      expect(body.style.paddingRight).toBe("8px")
+    } finally {
+      inner.mockRestore()
+      if (previous) Object.defineProperty(html, "clientWidth", previous)
+      else Reflect.deleteProperty(html, "clientWidth")
+      body.style.overflow = ""
+      body.style.paddingRight = ""
+      html.style.overflow = ""
+    }
+  })
+
+  test("a non-modal menu neither hides the page nor locks scroll", async () => {
+    const html = document.documentElement
+    const body = document.body
+    const inner = vi.spyOn(window, "innerWidth", "get").mockReturnValue(1024)
+    const previous = Object.getOwnPropertyDescriptor(html, "clientWidth")
+    Object.defineProperty(html, "clientWidth", { configurable: true, get: () => 1008 })
+    try {
+      await act(async () =>
+        root.render(
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger>Options</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>Rename</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )
+      )
+      await key(trigger(), "Enter")
+      expect(menu()).not.toBeNull()
+      expect(hiddenFromTree(container)).toBe(false)
+      expect(body.style.overflow).toBe("")
+      expect(body.style.paddingRight).toBe("")
+      expect(html.style.overflow).toBe("")
+    } finally {
+      inner.mockRestore()
+      if (previous) Object.defineProperty(html, "clientWidth", previous)
+      else Reflect.deleteProperty(html, "clientWidth")
+    }
+  })
 })
