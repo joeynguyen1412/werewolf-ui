@@ -36,6 +36,20 @@ private fun PathBuilder.circle(cx: Float, cy: Float, r: Float) {
     close()
 }
 
+private fun PathBuilder.starOutline() {
+    moveTo(12f, 17.75f)
+    lineTo(5.828f, 20.995f)
+    lineTo(7.007f, 14.122f)
+    lineTo(2.007f, 9.255f)
+    lineTo(8.907f, 8.255f)
+    lineTo(11.993f, 2.002f)
+    lineTo(15.079f, 8.255f)
+    lineTo(21.979f, 9.255f)
+    lineTo(16.979f, 14.122f)
+    lineTo(18.158f, 20.995f)
+    close()
+}
+
 private fun PathBuilder.eyeOutline() {
     moveTo(2f, 12f)
     curveTo(4f, 7.5f, 7.5f, 5f, 12f, 5f)
@@ -80,6 +94,22 @@ object WerewolfIconDefaults {
             moveTo(6f, 15f)
             lineTo(12f, 9f)
             lineTo(18f, 15f)
+        }
+    }
+
+    val chevronStart: ImageVector by lazy {
+        glyph("WerewolfChevronStart", autoMirror = true) {
+            moveTo(15f, 6f)
+            lineTo(9f, 12f)
+            lineTo(15f, 18f)
+        }
+    }
+
+    val ellipsis: ImageVector by lazy {
+        glyph("WerewolfEllipsis") {
+            circle(5f, 12f, 1f)
+            circle(12f, 12f, 1f)
+            circle(19f, 12f, 1f)
         }
     }
 
@@ -228,6 +258,38 @@ object WerewolfIconDefaults {
             lineTo(15f, 15f)
         }
     }
+
+    val star: ImageVector by lazy { glyph("WerewolfStar") { starOutline() } }
+
+    val gripVertical: ImageVector by lazy {
+        glyph("WerewolfGripVertical") {
+            circle(9f, 5f, 1f)
+            circle(9f, 12f, 1f)
+            circle(9f, 19f, 1f)
+            circle(15f, 5f, 1f)
+            circle(15f, 12f, 1f)
+            circle(15f, 19f, 1f)
+        }
+    }
+
+    val starFilled: ImageVector by lazy {
+        ImageVector.Builder(
+            name = "WerewolfStarFilled",
+            defaultWidth = 24.dp,
+            defaultHeight = 24.dp,
+            viewportWidth = 24f,
+            viewportHeight = 24f,
+        ).apply {
+            path(
+                fill = SolidColor(Color.Black),
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = 2f,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+                pathBuilder = { starOutline() },
+            )
+        }.build()
+    }
 }
 
 class WerewolfIcons(
@@ -236,7 +298,9 @@ class WerewolfIcons(
     val eyeOff: ImageVector = WerewolfIconDefaults.eyeOff,
     val chevronDown: ImageVector = WerewolfIconDefaults.chevronDown,
     val chevronUp: ImageVector = WerewolfIconDefaults.chevronUp,
+    val chevronStart: ImageVector = WerewolfIconDefaults.chevronStart,
     val chevronEnd: ImageVector = WerewolfIconDefaults.chevronEnd,
+    val ellipsis: ImageVector = WerewolfIconDefaults.ellipsis,
     val check: ImageVector = WerewolfIconDefaults.check,
     val minus: ImageVector = WerewolfIconDefaults.minus,
     val plus: ImageVector = WerewolfIconDefaults.plus,
@@ -248,6 +312,9 @@ class WerewolfIcons(
     val copy: ImageVector = WerewolfIconDefaults.copy,
     val calendar: ImageVector = WerewolfIconDefaults.calendar,
     val clock: ImageVector = WerewolfIconDefaults.clock,
+    val star: ImageVector = WerewolfIconDefaults.star,
+    val starFilled: ImageVector = WerewolfIconDefaults.starFilled,
+    val gripVertical: ImageVector = WerewolfIconDefaults.gripVertical,
 )
 
 val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons() }

@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolveSpec } from '../src/native/resolve.mjs';
+import { checkNativeSpec } from '../src/native/check.mjs';
+import { emitSwift } from '../src/native/swift/emit.mjs';
+import { emitKotlin } from '../src/native/kotlin/emit.mjs';
+import { checkOutputRules } from './helpers/native-source.mjs';
+
+const manifest = JSON.parse(readFileSync(new URL('../data/manifest.json', import.meta.url), 'utf8'));
+const spec = JSON.parse(readFileSync(new URL('../../../components/sortable-list.spec.json', import.meta.url), 'utf8'));
+const iosRuntime = readFileSync(new URL('../src/native/runtime/ios/WerewolfSortableListRuntime.swift', import.meta.url), 'utf8');
+const androidRuntime = readFileSync(new URL('../src/native/runtime/android/WerewolfSortableListRuntime.kt', import.meta.url), 'utf8');
+const VERSION = '0.0.0-test';
+const options = { bindingProperties: manifest.bindingProperties, tokens: manifest.tokens };
+
+function emitted() {
+  const ir = resolveSpec(spec, options);
+  return { ir, swift: emitSwift(ir, { version: VERSION }).content, kotlin: emitKotlin(ir, { version: VERSION }) };
+}
+
+test('the SortableList spec passes the native completeness checks and lists what is deferred', () => {
+  checkNativeSpec(spec, options);
+  assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
+  assert.deepEqual(spec.native.deferred.props, ['labels']);
+  for (const prop of ['label', 'items', 'value', 'defaultValue', 'onValueChange', 'size', 'disabled']) {
+    assert.deepEqual(spec.props[prop].platforms, ['ios', 'android']);
+  }
+});
+
+test('swift: emits WerewolfSortableList delegating to WerewolfSortableListControl with gripVertical, drag gesture, and Move up/down actions', () => {
+  const { swift } = emitted();
+  assert.match(swift, /public struct WerewolfSortableList: View \{/);
+  assert.match(swift, /items: \[WerewolfSortableItem\]/);
+  assert.match(swift, /size: WerewolfSortableListSize = \.md/);
+  assert.match(swift, /WerewolfSortableListControl\(/);
+  assert.match(iosRuntime, /werewolfIcons\.gripVertical/);
+  assert.match(iosRuntime, /DragGesture\(/);
+  assert.match(iosRuntime, /\.accessibilityAction\(named: "Move up"\)/);
+  assert.match(iosRuntime, /\.accessibilityAction\(named: "Move down"\)/);
+  assert.match(iosRuntime, /\.werewolfHitArea\(\)/);
+});
+
+test('compose: emits WerewolfSortableList delegating to WerewolfSortableListControl with gripVertical, drag gesture, and CustomAccessibilityAction', () => {
+  const { kotlin } = emitted();
+  assert.deepEqual(kotlin.warnings, []);
+  const code = kotlin.content;
+  assert.match(code, /fun WerewolfSortableList\(/);
+  assert.match(code, /items: List<WerewolfSortableItem>/);
+  assert.match(code, /size: WerewolfSortableListSize = WerewolfSortableListSize\.Md/);
+  assert.match(code, /WerewolfSortableListControl\(/);
+  assert.match(androidRuntime, /icons\.gripVertical/);
+  assert.match(androidRuntime, /detectDragGestures/);
+  assert.match(androidRuntime, /CustomAccessibilityAction\("Move up"\)/);
+  assert.match(androidRuntime, /CustomAccessibilityAction\("Move down"\)/);
+  assert.match(androidRuntime, /\.werewolfHitArea\(\)/);
+  assert.doesNotMatch(code, /androidx\.compose\.material/);
+});
+
+test('both outputs follow the generated output rules', () => {
+  const { ir, swift, kotlin } = emitted();
+  assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
+  assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
+});

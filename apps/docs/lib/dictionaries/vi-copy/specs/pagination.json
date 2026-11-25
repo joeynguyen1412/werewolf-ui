@@ -7,6 +7,9 @@
     "pageCount": "Đặt trên Pagination. Có bao nhiêu trang.",
     "onPageChange": "Đặt trên Pagination. Được gọi với trang cần tới, khi các trang là button.",
     "siblingCount": "Đặt trên Pagination. Số trang hiện ở mỗi bên của trang hiện tại. Trang đầu và trang cuối luôn hiện.",
+    "label": "Chỉ trên native: tên trợ năng của điều hướng phân trang.",
+    "previousLabel": "Chỉ trên native: nhãn cho nút trang trước.",
+    "nextLabel": "Chỉ trên native: nhãn cho nút trang sau.",
     "getHref": "Đặt trên Pagination. Trả về URL của một trang: (page) => `?page=${page}`. Với prop này, các trang là link thật, nên mở được trong tab mới và hoạt động không cần JavaScript.",
     "isActive": "Đặt trên PaginationLink trong bố cục riêng của bạn. Đánh dấu trang hiện tại."
   },

@@ -1,8 +1,8 @@
 const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visible']);
 
-export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'color', 'disclose', 'hide', 'mark', 'page', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
+export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'color', 'disclose', 'hide', 'mark', 'navigate', 'page', 'paginate', 'present', 'progress', 'pulse', 'range', 'rate', 'records', 'reveal', 'select', 'sort', 'stack', 'step', 'tip', 'toggle', 'tokenize'];
 
-const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'color', 'disclose', 'mark', 'page', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'color', 'disclose', 'mark', 'navigate', 'page', 'paginate', 'present', 'progress', 'pulse', 'range', 'rate', 'records', 'reveal', 'select', 'sort', 'stack', 'step', 'tip', 'toggle', 'tokenize']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];
@@ -20,6 +20,30 @@ export function colorOf(ir) {
   const color = ir.behavior?.color;
   if (!color) return null;
   return { ...color };
+}
+
+export function navigateOf(ir) {
+  const nav = ir.behavior?.navigate;
+  if (!nav) return null;
+  return { ...nav };
+}
+
+export function paginateOf(ir) {
+  const pag = ir.behavior?.paginate;
+  if (!pag) return null;
+  return { ...pag };
+}
+
+export function sortOf(ir) {
+  const sort = ir.behavior?.sort;
+  if (!sort) return null;
+  return { ...sort };
+}
+
+export function tokenizeOf(ir) {
+  const tokenize = ir.behavior?.tokenize;
+  if (!tokenize) return null;
+  return { ...tokenize };
 }
 
 export function clearOf(ir) {

@@ -34,6 +34,31 @@
       "type": "boolean",
       "default": false,
       "description": "Set on BreadcrumbLink. Renders the child (the app's router link) with the link's look."
+    },
+    "items": {
+      "type": "object",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: ordered list of breadcrumb steps; ancestors carry an action and the last step is the current page."
+    },
+    "label": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "default": "Breadcrumb",
+      "description": "Native only: accessible name of the breadcrumb navigation."
+    },
+    "maxItems": {
+      "type": "number",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: maximum visible items before collapsing middle steps into an ellipsis menu."
     }
   },
   "slots": {
@@ -85,6 +110,58 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "list",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center"
+    }
+  },
+  "behavior": {
+    "navigate": {
+      "items": "items",
+      "label": "label",
+      "maxItems": "maxItems"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "asChild"
+      ],
+      "parts": [
+        "current",
+        "ellipsis",
+        "link",
+        "list",
+        "separator"
+      ],
+      "states": [
+        "focus-visible",
+        "hover"
+      ],
+      "keyboard": [
+        "Tab"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Path",
+        "swift": "WerewolfBreadcrumb(items: [\n    WerewolfBreadcrumbItem(label: \"Projects\", onPress: {}),\n    WerewolfBreadcrumbItem(label: \"Werewolf\", onPress: {}),\n    WerewolfBreadcrumbItem(label: \"Settings\")\n])",
+        "kotlin": "WerewolfBreadcrumb(items = listOf(\n    WerewolfBreadcrumbItem(\"Projects\", onClick = {}),\n    WerewolfBreadcrumbItem(\"Werewolf\", onClick = {}),\n    WerewolfBreadcrumbItem(\"Settings\"),\n))"
+      },
+      {
+        "title": "Long path",
+        "swift": "WerewolfBreadcrumb(items: [\n    WerewolfBreadcrumbItem(label: \"Projects\", onPress: {}),\n    WerewolfBreadcrumbItem(label: \"Werewolf\", onPress: {}),\n    WerewolfBreadcrumbItem(label: \"Components\", onPress: {}),\n    WerewolfBreadcrumbItem(label: \"Button\")\n], maxItems: 3)",
+        "kotlin": "WerewolfBreadcrumb(items = listOf(\n    WerewolfBreadcrumbItem(\"Projects\", onClick = {}),\n    WerewolfBreadcrumbItem(\"Werewolf\", onClick = {}),\n    WerewolfBreadcrumbItem(\"Components\", onClick = {}),\n    WerewolfBreadcrumbItem(\"Button\"),\n), maxItems = 3)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

@@ -88,7 +88,7 @@ test('shared registry builder retains dependency names before publication and ch
 });
 
 const NATIVE_PILOTS = nativeNames();
-const NATIVE_RUNTIME = ['WerewolfCalendarGrid', 'WerewolfCalendarMath', 'WerewolfColorPickerRuntime', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfLayers', 'WerewolfListRuntime', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfPageRuntime', 'WerewolfSpinnerArc', 'WerewolfTheme', 'WerewolfTimeColumns', 'WerewolfToaster', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfSliderRuntime', 'WerewolfTableRuntime'].sort();
+const NATIVE_RUNTIME = ['WerewolfBreadcrumbRuntime', 'WerewolfCalendarGrid', 'WerewolfCalendarMath', 'WerewolfColorPickerRuntime', 'WerewolfFonts', 'WerewolfIcons', 'WerewolfLayers', 'WerewolfListRuntime', 'WerewolfMeter', 'WerewolfModifiers', 'WerewolfPageRuntime', 'WerewolfPaginationRuntime', 'WerewolfRatingRuntime', 'WerewolfSortableListRuntime', 'WerewolfSpinnerArc', 'WerewolfTheme', 'WerewolfTimeColumns', 'WerewolfToaster', 'WerewolfChartModel', 'WerewolfChartGeometry', 'WerewolfChartPalette', 'WerewolfChartFormat', 'WerewolfChartInteraction', 'WerewolfChartAccessibility', 'WerewolfPlot', 'WerewolfRangeMath', 'WerewolfSliderRuntime', 'WerewolfTableRuntime', 'WerewolfTokenizerRuntime'].sort();
 const ANDROID_ONLY_RUNTIME = ['WerewolfBackdropBlur', 'WerewolfContextMenuRuntime'];
 const NATIVE_PLATFORMS = [
   ['ios', '.swift', emitSwift],

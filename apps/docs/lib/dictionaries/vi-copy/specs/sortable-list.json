@@ -4,6 +4,7 @@
   "description": "Danh sách người dùng sắp xếp lại bằng cách kéo tay nắm của một hàng hoặc bằng bàn phím, như các widget trên dashboard hoặc danh sách ưu tiên. Mỗi hàng có một tay nắm; phần còn lại của hàng chứa nội dung bất kỳ.",
   "props": {
     "label": "Trên SortableList: tên của danh sách cho trình đọc màn hình, như Widget trên dashboard. Trên SortableListItem: tên của hàng trong tay nắm và trong các thông báo; cũng là nội dung của hàng khi không có children.",
+    "items": "Chỉ trên native: danh sách hàng theo thứ tự dạng WerewolfSortableItem(value, label, disabled).",
     "value": "Trên SortableList: các value của item theo thứ tự, cho danh sách được kiểm soát; item không có trong đó theo sau theo thứ tự viết. Trên SortableListItem: định danh hàng trong thứ tự. Bắt buộc trên mọi item.",
     "defaultValue": "Thứ tự ban đầu, cho danh sách không kiểm soát. Không có nó, các hàng bắt đầu theo thứ tự viết.",
     "onValueChange": "Được gọi với thứ tự mới sau khi thả, và sau mỗi lần di chuyển bằng bàn phím.",
