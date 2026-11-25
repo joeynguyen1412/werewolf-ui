@@ -945,7 +945,7 @@
       ],
       "dependencies": [
         "@tabler/icons-react@^3.49.0",
-        "@radix-ui/react-dropdown-menu@^2.1.25"
+        "@radix-ui/react-slot@^1.3.3"
       ],
       "registryDependencies": [
         "@werewolf/utils",
