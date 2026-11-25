@@ -78,6 +78,8 @@ export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string
     type: { single: "One option", multiple: "Several options" },
     dir: { ltr: "Left to right", rtl: "Right to left" },
   },
+  toolbar: { dir: { ltr: "Left to right", rtl: "Right to left" } },
+  tree: { selectionMode: { none: "None", single: "One item", multiple: "Several items" } },
   calendar: {
     weekStartsOn: WEEK_START,
     captionLayout: { label: "Name only", dropdown: "Month and year", "dropdown-months": "Month", "dropdown-years": "Year" },
@@ -1763,6 +1765,60 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  toolbar: {
+    // The text formatting row from the examples: a ToggleGroup for the marks, then undo and redo. The ToggleGroup turns
+    // with the toolbar, and its arrow keys are the toolbar's (one Tab stop for the whole row).
+    content: [toggle("history", true)],
+    build: (spec, v) => {
+      const { orientation, dir } = propAttrs(spec, v, ["loop"])
+      const marks = [
+        { value: "bold", label: "Bold", icon: "IconBold" },
+        { value: "italic", label: "Italic", icon: "IconItalic" },
+        { value: "underline", label: "Underline", icon: "IconUnderline" },
+      ]
+      const history = [
+        { label: "Undo", icon: "IconArrowBackUp" },
+        { label: "Redo", icon: "IconArrowForwardUp" },
+      ]
+      return [
+        el(
+          "Toolbar",
+          { "aria-label": "Text formatting", orientation, dir },
+          el(
+            "ToggleGroup",
+            { type: "multiple", "aria-label": "Marks", orientation, size: "sm" },
+            ...marks.map((m) => el("ToggleGroupItem", { value: m.value, "aria-label": m.label, iconOnly: true }, icon(m.icon, 16)))
+          ),
+          v.history === true && el("ToolbarSeparator", {}),
+          ...(v.history === true
+            ? history.map((h) => el("Button", { variant: "ghost", size: "sm", iconOnly: true, "aria-label": h.label }, icon(h.icon, 16)))
+            : [])
+        ),
+      ]
+    },
+  },
+  tree: {
+    // A small project tree with one folder open. Check boxes cascade, so they take over from selectionMode
+    // (see inactiveControls); the value and the open branches are the reader's to change in the preview.
+    content: [toggle("icons", true)],
+    build: (spec, v) => {
+      const attrs = propAttrs(spec, v, ["value", "defaultValue", "expanded", "defaultExpanded"])
+      const withIcons = v.icons === true
+      const folder = withIcons ? icon("IconFolder", 16) : undefined
+      const file = withIcons ? icon("IconFile", 16) : undefined
+      const item = (value: string, label: string, ...children: JsxNode[]) =>
+        el("TreeItem", { value, label, icon: children.length ? folder : file }, ...children)
+      return [
+        el(
+          "Tree",
+          { "aria-label": "Project files", ...attrs, defaultExpanded: ["src"], className: "w-64 max-w-full" },
+          item("src", "src", item("src/app.tsx", "app.tsx"), item("src/lib", "lib", item("src/lib/utils.ts", "utils.ts")), item("src/styles.css", "styles.css")),
+          item("package.json", "package.json"),
+          item("README.md", "README.md")
+        ),
+      ]
+    },
+  },
   tooltip: {
     // The trigger is an icon button, named with aria-label in the same words as the tooltip.
     content: [text("label", "Copy link")],
@@ -1940,6 +1996,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   alert: new Set(["dismissLabel"]),
   toggle: new Set(["pressed"]),
   "toggle-group": new Set(["value", "defaultValue", "loop"]),
+  toolbar: new Set(["loop"]),
   link: new Set(["asChild", "href", "target", "rel"]),
   command: new Set(["label", "search", "loop", "open", "defaultOpen", "title", "description", "heading", "value", "textValue"]),
   accordion: new Set(["headingLevel"]),
@@ -2029,6 +2086,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "pagination") return new Set(["isActive"])
   if (name === "combobox") return new Set(["value", "open", "defaultOpen"])
   if (name === "tokenizer") return new Set(["value"])
+  if (name === "tree") return new Set(values.checkboxes === true ? ["selectionMode"] : [])
   // The invoice preview picks no rows; row picking shows in the Members and Many rows picked examples.
   if (name === "table") return new Set(["defaultValue", "value", "label", "max"])
   // The preview shows a toast with its button, so the open state and the Toast-only props have no part in it.

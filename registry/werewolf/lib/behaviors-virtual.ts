@@ -227,8 +227,15 @@ export function useVirtualList({
         end: layout.starts[index] + layout.sizes[index],
       })
 
+  // Any item's place, also outside the window: a list keeps its active row mounted (aria-activedescendant) with it.
+  const itemAt = (index: number): VirtualItem | undefined =>
+    index >= 0 && index < count
+      ? { index, key: getItemKey(index), start: layout.starts[index], size: layout.sizes[index], end: layout.starts[index] + layout.sizes[index] }
+      : undefined
+
   return {
     virtualItems,
+    itemAt,
     totalSize: layout.total,
     range,
     scrollOffset: scroll.offset,

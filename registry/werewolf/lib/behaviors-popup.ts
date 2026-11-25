@@ -128,3 +128,124 @@ export function usePopup({
     }),
   }
 }
+
+const SKIP_HIDE = new Set(["SCRIPT", "STYLE", "LINK", "META", "HEAD", "NOSCRIPT", "TEMPLATE", "BASE"])
+
+function inertIsSupported() {
+  return typeof HTMLElement !== "undefined" && "inert" in HTMLElement.prototype
+}
+
+type HideEntry = { count: number; previous: string | null; attribute: "inert" | "aria-hidden" }
+
+const hideCounts = new WeakMap<Element, HideEntry>()
+
+function claimHide(element: Element) {
+  const existing = hideCounts.get(element)
+  if (existing) {
+    existing.count += 1
+    return true
+  }
+  // Already hidden by another library or by the page itself: leave it, and do not restore it later.
+  if (element.hasAttribute("inert") || element.getAttribute("aria-hidden") === "true") return false
+  const attribute = inertIsSupported() ? "inert" : "aria-hidden"
+  hideCounts.set(element, { count: 1, previous: element.getAttribute(attribute), attribute })
+  element.setAttribute(attribute, attribute === "inert" ? "" : "true")
+  return true
+}
+
+function releaseHide(element: Element) {
+  const existing = hideCounts.get(element)
+  if (!existing) return
+  existing.count -= 1
+  if (existing.count > 0) return
+  hideCounts.delete(element)
+  if (existing.previous === null) element.removeAttribute(existing.attribute)
+  else element.setAttribute(existing.attribute, existing.previous)
+}
+
+export type HideOthersOptions = {
+  enabled: boolean
+  /** Elements that stay visible, usually the open layer (and any other portals of the same layer). */
+  inside: readonly React.RefObject<Element | null>[]
+}
+
+/**
+ * Hides the rest of the page from assistive tech while a modal layer is open, by marking sibling subtrees `inert`
+ * (or `aria-hidden` where `inert` is missing). The `inside` elements and their ancestors stay visible. A subtree
+ * another layer already hid is left as it is, and a second call only increments a count so closing one layer does
+ * not reveal what the other still needs hidden.
+ */
+export function useHideOthers({ enabled, inside }: HideOthersOptions) {
+  const latest = React.useRef(inside)
+  latest.current = inside
+
+  React.useLayoutEffect(() => {
+    if (!enabled) return
+    const targets = latest.current.map((ref) => ref.current).filter((node): node is Element => node != null)
+    if (targets.length === 0) return
+    const keep = new Set<Element>(targets)
+    for (const target of targets) {
+      let ancestor = target.parentElement
+      while (ancestor) {
+        keep.add(ancestor)
+        ancestor = ancestor.parentElement
+      }
+    }
+    const claimed: Element[] = []
+    for (const target of targets) {
+      let current: Element | null = target
+      while (current) {
+        const parent: Element | null = current.parentElement
+        if (!parent) break
+        for (const sibling of Array.from(parent.children)) {
+          if (keep.has(sibling) || SKIP_HIDE.has(sibling.tagName)) continue
+          if (claimHide(sibling)) claimed.push(sibling)
+        }
+        current = parent
+      }
+    }
+    return () => {
+      for (const element of claimed) releaseHide(element)
+    }
+  }, [enabled])
+}
+
+type ScrollLock = { count: number; overflow: string; paddingRight: string; rootOverflow: string }
+
+let scrollLock: ScrollLock | null = null
+
+/**
+ * Locks page scroll while a modal layer is open. The body's overflow is hidden and the scrollbar's width is added to
+ * its padding-right so the layout does not shift; both, and the root's overflow, go back to their previous inline
+ * values when the last lock is released.
+ */
+export function useScrollLock(enabled: boolean) {
+  React.useLayoutEffect(() => {
+    if (!enabled) return
+    const body = document.body
+    const root = document.documentElement
+    if (!scrollLock) {
+      const scrollbar = window.innerWidth - root.clientWidth
+      const padding = parseFloat(getComputedStyle(body).paddingRight) || 0
+      scrollLock = {
+        count: 0,
+        overflow: body.style.overflow,
+        paddingRight: body.style.paddingRight,
+        rootOverflow: root.style.overflow,
+      }
+      body.style.overflow = "hidden"
+      root.style.overflow = "hidden"
+      if (scrollbar > 0) body.style.paddingRight = `${padding + scrollbar}px`
+    }
+    scrollLock.count += 1
+    return () => {
+      if (!scrollLock) return
+      scrollLock.count -= 1
+      if (scrollLock.count > 0) return
+      body.style.overflow = scrollLock.overflow
+      body.style.paddingRight = scrollLock.paddingRight
+      root.style.overflow = scrollLock.rootOverflow
+      scrollLock = null
+    }
+  }, [enabled])
+}

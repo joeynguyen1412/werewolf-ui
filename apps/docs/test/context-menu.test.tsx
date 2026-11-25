@@ -170,6 +170,41 @@ describe("ContextMenu in the browser", () => {
     await act(async () => vi.advanceTimersByTime(600))
     expect(content()).toBeNull()
   })
+
+  test("an open menu hides the rest of the page and locks scroll, then restores both", async () => {
+    const html = document.documentElement
+    const body = document.body
+    const inner = vi.spyOn(window, "innerWidth", "get").mockReturnValue(1024)
+    const previous = Object.getOwnPropertyDescriptor(html, "clientWidth")
+    Object.defineProperty(html, "clientWidth", { configurable: true, get: () => 1008 })
+    try {
+      await act(async () => root.render(<Example />))
+      expect(container.hasAttribute("inert") || container.getAttribute("aria-hidden") === "true").toBe(false)
+      expect(body.style.overflow).toBe("")
+      await act(async () => {
+        trigger().dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 40, clientY: 60 }))
+      })
+      expect(content()?.textContent).toBe("Rename")
+      expect(container.hasAttribute("inert") || container.getAttribute("aria-hidden") === "true").toBe(true)
+      expect(body.style.overflow).toBe("hidden")
+      expect(body.style.paddingRight).toBe("16px")
+      await act(async () => {
+        content()!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }))
+      })
+      expect(content()).toBeNull()
+      expect(container.hasAttribute("inert")).toBe(false)
+      expect(container.getAttribute("aria-hidden")).toBe(null)
+      expect(body.style.overflow).toBe("")
+      expect(body.style.paddingRight).toBe("")
+    } finally {
+      inner.mockRestore()
+      if (previous) Object.defineProperty(html, "clientWidth", previous)
+      else Reflect.deleteProperty(html, "clientWidth")
+      body.style.overflow = ""
+      body.style.paddingRight = ""
+      html.style.overflow = ""
+    }
+  })
 })
 
 describe("ContextMenu matches components/context-menu.spec.json", () => {

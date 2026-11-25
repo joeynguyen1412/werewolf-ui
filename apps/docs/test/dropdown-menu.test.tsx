@@ -3,7 +3,7 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 import { IconTrash } from "@tabler/icons-react"
 
 import { expectEscapeRestoresFocus } from "./helpers/keyboard"
@@ -127,6 +127,50 @@ describe("DropdownMenu in the browser", () => {
     await key(document.activeElement!, "Enter")
     expect(ran).toEqual(["duplicate"])
     expect(menu()).toBeNull()
+  })
+
+  test("open state through usePopup: uncontrolled, defaultOpen and controlled each report one change per open or close", async () => {
+    const onOpenChange = vi.fn()
+    const Menu = (props: { open?: boolean; defaultOpen?: boolean }) => (
+      <DropdownMenu {...props} onOpenChange={onOpenChange}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary">Options</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Rename</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )
+    // Uncontrolled: Enter opens, Escape closes, one call each.
+    await act(async () => root.render(<Menu />))
+    await key(trigger(), "Enter")
+    expect(menu()).not.toBeNull()
+    await key(items()[0], "Escape")
+    expect(menu()).toBeNull()
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]])
+    await act(async () => root.unmount())
+    root = createRoot(container)
+
+    // defaultOpen starts open and still closes on its own.
+    onOpenChange.mockClear()
+    await act(async () => root.render(<Menu defaultOpen />))
+    expect(menu()).not.toBeNull()
+    await key(items()[0], "Escape")
+    expect(menu()).toBeNull()
+    expect(onOpenChange.mock.calls).toEqual([[false]])
+    await act(async () => root.unmount())
+    root = createRoot(container)
+
+    // Controlled closed: the trigger asks to open, and the menu stays closed until the owner says so.
+    onOpenChange.mockClear()
+    await act(async () => root.render(<Menu open={false} />))
+    await key(trigger(), "Enter")
+    expect(onOpenChange.mock.calls).toEqual([[true]])
+    expect(menu()).toBeNull()
+    expect(trigger().getAttribute("aria-expanded")).toBe("false")
+    await act(async () => root.render(<Menu open />))
+    expect(menu()).not.toBeNull()
+    expect(trigger().getAttribute("aria-expanded")).toBe("true")
   })
 
   test("Escape closes it and returns focus to the trigger", async () => {
@@ -351,6 +395,181 @@ describe("DropdownMenu matches components/dropdown-menu.spec.json", () => {
       expect(button![0], example.title).toContain('aria-haspopup="menu"')
       const named = /aria-label="[^"]+"/.test(button![0]) || button![1].replace(/<[^>]+>/g, "").trim().length > 0
       expect(named, example.title).toBe(true)
+    }
+  })
+})
+
+describe("DropdownMenu without a menu primitive", () => {
+  let container: HTMLDivElement
+  let root: Root
+
+  beforeEach(() => {
+    ran = []
+    container = document.createElement("div")
+    document.body.append(container)
+    root = createRoot(container)
+  })
+
+  afterEach(async () => {
+    await act(async () => root.unmount())
+    container.remove()
+    vi.restoreAllMocks()
+  })
+
+  const trigger = () => container.querySelector("button")!
+  const menu = () => document.querySelector<HTMLElement>('[role="menu"]')
+  const key = async (target: Element, k: string) => {
+    await act(async () => {
+      target.dispatchEvent(new KeyboardEvent("keydown", { key: k, bubbles: true, cancelable: true }))
+    })
+  }
+
+  test("ArrowUp on the trigger opens the menu on its last item; Home, End and typeahead move focus", async () => {
+    await act(async () => root.render(<Actions />))
+    await key(trigger(), "ArrowUp")
+    expect(document.activeElement?.textContent).toBe("Delete project")
+    await key(document.activeElement!, "Home")
+    expect(document.activeElement?.textContent).toBe("Rename")
+    await key(document.activeElement!, "End")
+    expect(document.activeElement?.textContent).toBe("Delete project")
+    await key(document.activeElement!, "d")
+    expect(document.activeElement?.textContent).toBe("Duplicate⌘D")
+  })
+
+  test("a press outside closes a modal menu and focus goes back to the trigger; the page ignores the pointer meanwhile", async () => {
+    await act(async () => root.render(<Actions />))
+    await key(trigger(), "Enter")
+    expect(document.body.style.pointerEvents).toBe("none")
+    await act(async () => void document.documentElement.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })))
+    expect(menu()).toBeNull()
+    expect(document.activeElement).toBe(trigger())
+    expect(document.body.style.pointerEvents).toBe("")
+  })
+
+  test("a non-modal menu closes when focus moves outside it, and leaves focus there", async () => {
+    await act(async () =>
+      root.render(
+        <>
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger>Options</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>Rename</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <input aria-label="Name" />
+        </>
+      )
+    )
+    await key(trigger(), "Enter")
+    expect(document.body.style.pointerEvents).toBe("")
+    const input = container.querySelector("input")!
+    await act(async () => input.focus())
+    expect(menu()).toBeNull()
+    expect(document.activeElement).toBe(input)
+  })
+
+  test("the menu flips above a trigger near the bottom and shifts to stay inside the screen", async () => {
+    vi.spyOn(HTMLElement.prototype, "offsetWidth", "get").mockReturnValue(192)
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(200)
+    await act(async () => root.render(<Actions />))
+    vi.spyOn(trigger(), "getBoundingClientRect").mockReturnValue(DOMRect.fromRect({ x: 1000, y: 740, width: 80, height: 20 }))
+    await key(trigger(), "Enter")
+    const content = menu()!
+    expect(content.getAttribute("data-side")).toBe("top")
+    expect(content.style.position).toBe("fixed")
+    // 740 - 4 (sideOffset) - 200, and 1024 - 8 (collisionPadding) - 192.
+    expect(content.style.top).toBe("536px")
+    expect(content.style.left).toBe("824px")
+  })
+
+  test("the trigger points at the open menu, which is named by it", async () => {
+    await act(async () => root.render(<Actions />))
+    expect(trigger().hasAttribute("aria-controls")).toBe(false)
+    await key(trigger(), "Enter")
+    expect(trigger().getAttribute("aria-controls")).toBe(menu()!.id)
+    expect(menu()!.getAttribute("aria-labelledby")).toBe(trigger().id)
+  })
+
+  const hiddenFromTree = (element: Element | null) =>
+    !!element && (element.hasAttribute("inert") || element.getAttribute("aria-hidden") === "true")
+
+  test("a modal menu hides the rest of the page from assistive tech, then restores it, and Escape still returns focus", async () => {
+    const already = document.createElement("div")
+    already.setAttribute("data-already", "")
+    already.setAttribute("aria-hidden", "true")
+    document.body.append(already)
+    try {
+      await act(async () => root.render(<Actions />))
+      await key(trigger(), "Enter")
+      expect(hiddenFromTree(container)).toBe(true)
+      expect(hiddenFromTree(menu())).toBe(false)
+      expect(already.getAttribute("aria-hidden")).toBe("true")
+      expect(already.hasAttribute("inert")).toBe(false)
+      await key(document.activeElement!, "Escape")
+      expect(menu()).toBeNull()
+      expect(hiddenFromTree(container)).toBe(false)
+      expect(already.getAttribute("aria-hidden")).toBe("true")
+      expect(document.activeElement).toBe(trigger())
+    } finally {
+      already.remove()
+    }
+  })
+
+  test("a modal menu locks page scroll and compensates the scrollbar, then restores the body's styles", async () => {
+    const html = document.documentElement
+    const body = document.body
+    body.style.overflow = "auto"
+    body.style.paddingRight = "8px"
+    const inner = vi.spyOn(window, "innerWidth", "get").mockReturnValue(1024)
+    const previous = Object.getOwnPropertyDescriptor(html, "clientWidth")
+    Object.defineProperty(html, "clientWidth", { configurable: true, get: () => 1008 })
+    try {
+      await act(async () => root.render(<Actions />))
+      expect(body.style.overflow).toBe("auto")
+      expect(body.style.paddingRight).toBe("8px")
+      await key(trigger(), "Enter")
+      expect(body.style.overflow).toBe("hidden")
+      expect(body.style.paddingRight).toBe("24px")
+      await key(document.activeElement!, "Escape")
+      expect(body.style.overflow).toBe("auto")
+      expect(body.style.paddingRight).toBe("8px")
+    } finally {
+      inner.mockRestore()
+      if (previous) Object.defineProperty(html, "clientWidth", previous)
+      else Reflect.deleteProperty(html, "clientWidth")
+      body.style.overflow = ""
+      body.style.paddingRight = ""
+      html.style.overflow = ""
+    }
+  })
+
+  test("a non-modal menu neither hides the page nor locks scroll", async () => {
+    const html = document.documentElement
+    const body = document.body
+    const inner = vi.spyOn(window, "innerWidth", "get").mockReturnValue(1024)
+    const previous = Object.getOwnPropertyDescriptor(html, "clientWidth")
+    Object.defineProperty(html, "clientWidth", { configurable: true, get: () => 1008 })
+    try {
+      await act(async () =>
+        root.render(
+          <DropdownMenu modal={false}>
+            <DropdownMenuTrigger>Options</DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem>Rename</DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )
+      )
+      await key(trigger(), "Enter")
+      expect(menu()).not.toBeNull()
+      expect(hiddenFromTree(container)).toBe(false)
+      expect(body.style.overflow).toBe("")
+      expect(body.style.paddingRight).toBe("")
+      expect(html.style.overflow).toBe("")
+    } finally {
+      inner.mockRestore()
+      if (previous) Object.defineProperty(html, "clientWidth", previous)
+      else Reflect.deleteProperty(html, "clientWidth")
     }
   })
 })

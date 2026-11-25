@@ -9,7 +9,7 @@ import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { comboboxEmptyClassName } from "@/registry/werewolf/ui/combobox"
 import { selectLabelClassName } from "@/registry/werewolf/ui/select"
 import { Kbd, KbdGroup, kbdVariants } from "@/registry/werewolf/ui/kbd"
-import { Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, CommandShortcut, commandClassName, commandInputClassName, commandItemClassName, commandSeparatorClassName } from "@/registry/werewolf/ui/command"
+import { COMMAND_VIRTUAL_THRESHOLD, Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, CommandShortcut, commandClassName, commandInputClassName, commandItemClassName, commandSeparatorClassName } from "@/registry/werewolf/ui/command"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -315,5 +315,101 @@ describe("Command shared keyboard behaviors", () => {
     await act(async () => root.render(<Actions />))
     await act(async () => field().focus())
     await expectListNavigation(field(), () => options().filter(option => option.getAttribute("aria-disabled") !== "true"), { loop: true })
+  })
+})
+
+describe("Command with a long list", () => {
+  const Many = ({ count, onSelect = () => {} }: { count: number; onSelect?: (value: string) => void }) => {
+    const half = Math.ceil(count / 2)
+    const items = (from: number, to: number) =>
+      Array.from({ length: to - from }, (_, i) => <CommandItem key={from + i} value={`file-${from + i}`} onSelect={onSelect}>{`File ${from + i}`}</CommandItem>)
+    return <Command label="Open a file">
+      <CommandGroup heading="Recent">{items(0, half)}</CommandGroup>
+      <CommandSeparator />
+      <CommandGroup heading="All files">{items(half, count)}</CommandGroup>
+    </Command>
+  }
+  const list = () => document.querySelector<HTMLElement>('[data-slot="command-list"]')!
+
+  test(`at ${COMMAND_VIRTUAL_THRESHOLD} options every row renders, in groups`, async () => {
+    await act(async () => root.render(<Many count={COMMAND_VIRTUAL_THRESHOLD} />))
+    expect(list().hasAttribute("data-virtual")).toBe(false)
+    expect(options()).toHaveLength(COMMAND_VIRTUAL_THRESHOLD)
+    expect(document.querySelectorAll('[role="group"]')).toHaveLength(2)
+    expect(options()[0].hasAttribute("aria-setsize")).toBe(false)
+  })
+
+  test("above the threshold only the rows in and near view render, each saying where it sits", async () => {
+    await act(async () => root.render(<Many count={500} />))
+    expect(list().hasAttribute("data-virtual")).toBe(true)
+    expect(options().length).toBeGreaterThan(5)
+    expect(options().length).toBeLessThan(30)
+    expect(options()[0].getAttribute("aria-setsize")).toBe("500")
+    expect(options()[0].getAttribute("aria-posinset")).toBe("1")
+    expect(document.querySelector('[data-slot="command-label"]')?.textContent).toBe("Recent")
+    // The spacer is as tall as every row together: 500 options, two headings and one separator, from the estimates.
+    expect(document.querySelector<HTMLElement>('[data-slot="command-spacer"]')!.style.height).toBe(`${500 * 32 + 2 * 28 + 9}px`)
+  })
+
+  test("the highlighted option stays in the page wherever it is, and Enter runs it", async () => {
+    const onSelect = vi.fn()
+    await act(async () => root.render(<Many count={500} onSelect={onSelect} />))
+    await key("End")
+    expect(active()?.textContent).toBe("File 499")
+    expect(active()?.getAttribute("aria-posinset")).toBe("500")
+    await key("Enter")
+    expect(onSelect).toHaveBeenCalledWith("file-499")
+    await key("Home")
+    expect(active()?.textContent).toBe("File 0")
+  })
+
+  test("scrolling the list mounts the rows that come into view", async () => {
+    await act(async () => root.render(<Many count={500} />))
+    expect(options().some(option => option.textContent === "File 300")).toBe(false)
+    const element = list()
+    Object.defineProperty(element, "scrollTop", { configurable: true, value: 300 * 32 })
+    await act(async () => void element.dispatchEvent(new Event("scroll")))
+    expect(options().some(option => option.textContent === "File 300")).toBe(true)
+    expect(options().some(option => option.textContent === "File 1")).toBe(false)
+  })
+
+  // The name of an option's group, read the way assistive tech does: from the element its aria-labelledby points at.
+  const groupName = (option: HTMLElement) => {
+    const group = option.closest<HTMLElement>('[role="group"]')
+    const labelledBy = group?.getAttribute("aria-labelledby")
+    return labelledBy ? document.getElementById(labelledBy)?.textContent : undefined
+  }
+
+  test("mounted options sit in a group named by its heading", async () => {
+    await act(async () => root.render(<Many count={500} />))
+    expect(options().every(option => groupName(option) === "Recent")).toBe(true)
+    // Only a group with mounted options is in the page.
+    expect(document.querySelectorAll('[role="group"]')).toHaveLength(1)
+  })
+
+  test("group name is accessible when scrolled to the middle of a group", async () => {
+    await act(async () => root.render(<Many count={500} />))
+    const element = list()
+    Object.defineProperty(element, "scrollTop", { configurable: true, value: 400 * 32 })
+    await act(async () => void element.dispatchEvent(new Event("scroll")))
+    const file400 = options().find(option => option.textContent === "File 400")!
+    expect(file400).toBeDefined()
+    // The heading of All files is far above the view, and still in the page for the group to point at.
+    expect(groupName(file400)).toBe("All files")
+    const heading = document.getElementById(file400.closest('[role="group"]')!.getAttribute("aria-labelledby")!)!
+    expect(heading.getAttribute("data-slot")).toBe("command-label")
+    expect(options().filter(option => option.textContent !== "File 0").every(option => groupName(option) === "All files")).toBe(true)
+    // The highlighted File 0 stays in the page, in its own Recent group with its heading.
+    expect(groupName(options().find(option => option.textContent === "File 0")!)).toBe("Recent")
+    expect(document.querySelectorAll('[role="group"]')).toHaveLength(2)
+  })
+
+  test("a search that leaves the threshold or fewer goes back to every row in groups", async () => {
+    await act(async () => root.render(<Many count={500} />))
+    await type("File 49")
+    // File 49 and File 490 to 499.
+    expect(list().hasAttribute("data-virtual")).toBe(false)
+    expect(options().map(option => option.textContent)).toEqual(["File 49", ...Array.from({ length: 10 }, (_, i) => `File ${490 + i}`)])
+    expect(document.querySelectorAll('[role="group"]')).toHaveLength(2)
   })
 })

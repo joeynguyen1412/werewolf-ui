@@ -37,8 +37,8 @@ const DIRECT: Source[] = [
     repo: "radix-ui/primitives",
     license: "MIT",
     used: {
-      en: "Behavior and accessibility with no styling, through 17 `@radix-ui/react-*` packages: accordion, alert-dialog, avatar, checkbox, dialog, dropdown-menu, popover, radio-group, select, slider, slot, switch, tabs, toast, toggle, toggle-group and tooltip. All visuals come from Werewolf tokens.",
-      vi: "Hành vi và khả năng truy cập, không kèm style, qua 17 package `@radix-ui/react-*`: accordion, alert-dialog, avatar, checkbox, dialog, dropdown-menu, popover, radio-group, select, slider, slot, switch, tabs, toast, toggle, toggle-group và tooltip. Toàn bộ giao diện đến từ token của Werewolf.",
+      en: "Behavior and accessibility with no styling, through 16 `@radix-ui/react-*` packages: accordion, alert-dialog, avatar, checkbox, dialog, popover, radio-group, select, slider, slot, switch, tabs, toast, toggle, toggle-group and tooltip. All visuals come from Werewolf tokens.",
+      vi: "Hành vi và khả năng truy cập, không kèm style, qua 16 package `@radix-ui/react-*`: accordion, alert-dialog, avatar, checkbox, dialog, popover, radio-group, select, slider, slot, switch, tabs, toast, toggle, toggle-group và tooltip. Toàn bộ giao diện đến từ token của Werewolf.",
     },
   },
   {

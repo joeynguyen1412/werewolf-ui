@@ -74,7 +74,7 @@
     "notes": [
       "Phần tử soạn thảo có role textbox với aria-multiline, mang tên, mô tả, aria-invalid, aria-required và aria-readonly, nên được đọc như một ô nhập.",
       "Đặt tên bằng aria-label, aria-labelledby hoặc một label có for trỏ tới id của nó. Label trỏ tới id sẽ đặt tên và focus ô khi bấm, nên FieldLabel và FieldControl dùng được trong Field.",
-      "Thanh công cụ là toolbar với một điểm dừng tab (roving tabindex). Các kiểu chữ và khối là nút bật tắt có aria-pressed; hoàn tác và làm lại là nút thường, bị tắt khi không có gì để hoàn tác hay làm lại.",
+      "Thanh công cụ là một Toolbar với một điểm dừng tab qua các nút đang bật. Các kiểu chữ và khối là nút bật tắt có aria-pressed; hoàn tác và làm lại là nút thường, bị tắt khi không có gì để hoàn tác hay làm lại.",
       "Placeholder ẩn với trình đọc màn hình và được đưa cho textbox dưới dạng aria-placeholder.",
       "Với showCount, textbox được mô tả bằng số đếm; gần maxLength, một vùng status nói còn bao nhiêu ký tự khi ngừng gõ.",
       "Liên kết người dùng thêm có rel=\"noopener noreferrer nofollow\". Địa chỉ script bị từ chối và ô địa chỉ được đánh dấu không hợp lệ."

@@ -8,6 +8,7 @@ import {
   fieldFocusClassName,
 } from "@/registry/werewolf/lib/field-surface"
 import { useListNavigation } from "@/registry/werewolf/lib/behaviors"
+import { useVirtualList, type VirtualItem } from "@/registry/werewolf/lib/behaviors-virtual"
 import { comboboxEmptyClassName, comboboxItemClassName, comboboxListClassName } from "@/registry/werewolf/ui/combobox"
 import { selectLabelClassName, selectSeparatorClassName } from "@/registry/werewolf/ui/select"
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/registry/werewolf/ui/dialog"
@@ -25,6 +26,16 @@ const commandItemClassName = cn(comboboxItemClassName, "justify-start [&_svg]:sh
 const commandShortcutClassName = "ms-auto shrink-0"
 const commandSeparatorClassName = cn(selectSeparatorClassName, "mx-0")
 const commandDialogMotionClassName = "transition-none data-[state=closed]:animate-none"
+// A long list mounts only its rows in and near view. Each row sits at its offset over a spacer as tall as the list.
+const commandVirtualRowClassName = "absolute inset-x-0"
+const commandVirtualSeparatorClassName = "py-xs"
+
+/** Above this many matching options the list renders only the rows in and near view (useVirtualList). At or below it, every row renders. */
+const COMMAND_VIRTUAL_THRESHOLD = 100
+// Estimated row heights in px, replaced once a row is measured: option, group heading, separator line with its spacing.
+const COMMAND_ROW_ESTIMATE = { option: 32, label: 28, separator: 9 } as const
+// The list's tallest size (18rem), used as the viewport before the list is measured, on the server and in tests.
+const COMMAND_LIST_VIEWPORT = 288
 
 type CommandItemProps = {
   value: string
@@ -110,17 +121,23 @@ function optionId(listId: string, value: string) {
   return `${listId}_${value.split("").map(character => character.charCodeAt(0).toString(16)).join("_")}`
 }
 
-function CommandOption({ option, id, active, onHighlight, onActivate }: {
+// In a virtual list an option says where it sits among all options, since most of them are not in the page.
+type VirtualPlace = { row: VirtualItem; posinset: number; setsize: number; measure: (element: Element | null) => void }
+
+function CommandOption({ option, id, active, onHighlight, onActivate, place }: {
   option: Option
   id: string
   active: boolean
   onHighlight: (value: string) => void
   onActivate: (option: Option) => void
+  place?: VirtualPlace
 }) {
   return <li
     id={id} role="option" data-slot="command-item" aria-selected={active}
     aria-disabled={option.disabled || undefined} data-disabled={option.disabled ? "" : undefined}
-    data-highlighted={active ? "" : undefined} className={commandItemClassName}
+    data-highlighted={active ? "" : undefined} className={cn(commandItemClassName, place && commandVirtualRowClassName)}
+    ref={place?.measure} data-index={place?.row.index} style={place && { top: place.row.start }}
+    aria-posinset={place?.posinset} aria-setsize={place?.setsize}
     onMouseDown={event => event.preventDefault()}
     onPointerMove={() => { if (!option.disabled) onHighlight(option.value) }}
     onClick={() => onActivate(option)}
@@ -159,6 +176,109 @@ function CommandResults({ entries, listId, label, activeValue, onHighlight, onAc
     })}
   </ul>
 }
+// A grouped row knows its group: the entry index, and the row index of the group's heading.
+type RowGroup = { entry: number; heading: string; labelRow: number }
+
+type Row =
+  | { kind: "option"; key: string; option: Option; posinset: number; group?: RowGroup }
+  | { kind: "label"; key: string; group: RowGroup }
+  | { kind: "separator"; key: string }
+
+/** The entries as one flat run of rows: a group becomes its heading followed by its options. */
+function rowsOf(entries: Entry[]): Row[] {
+  let posinset = 0
+  const rows: Row[] = []
+  const option = (option: Option, group?: RowGroup) =>
+    rows.push({ kind: "option", key: `option ${option.value}`, option, posinset: ++posinset, group })
+  entries.forEach((entry, index) => {
+    if (entry.kind === "item") option(entry.option)
+    else if (entry.kind === "separator") rows.push({ kind: "separator", key: `separator ${index}` })
+    else {
+      const group = { entry: index, heading: entry.heading, labelRow: rows.length }
+      rows.push({ kind: "label", key: `label ${index} ${entry.heading}`, group })
+      for (const item of entry.options) option(item, group)
+    }
+  })
+  return rows
+}
+
+function groupOf(row: Row) {
+  return row.kind === "separator" ? undefined : row.group
+}
+
+/**
+ * The results above COMMAND_VIRTUAL_THRESHOLD options. Only the rows in and near view are in the page, plus the
+ * highlighted option wherever it is, so aria-activedescendant always names an element. Options carry aria-posinset and
+ * aria-setsize. The mounted options of a group sit in a role="group" named by its heading, and that heading stays
+ * mounted with them even when it is scrolled out of view.
+ */
+function CommandVirtualResults({ entries, listId, label, activeValue, onHighlight, onActivate }: React.ComponentProps<typeof CommandResults>) {
+  const listRef = React.useRef<HTMLUListElement>(null)
+  const rows = rowsOf(entries)
+  const setsize = rows.reduce((total, row) => total + (row.kind === "option" ? 1 : 0), 0)
+  const virtual = useVirtualList({
+    count: rows.length,
+    estimateSize: (index) => COMMAND_ROW_ESTIMATE[rows[index].kind],
+    getScrollElement: () => listRef.current,
+    getItemKey: (index) => rows[index].key,
+    initialRect: { width: 0, height: COMMAND_LIST_VIEWPORT },
+  })
+  const { measureElement } = virtual
+  // A row with no box yet (not laid out) keeps its estimate.
+  const measure = React.useCallback((element: Element | null) => {
+    if (element && element.getBoundingClientRect().height > 0) measureElement(element)
+  }, [measureElement])
+  const activeRow = rows.findIndex(row => row.kind === "option" && row.option.value === activeValue)
+  const shown = [...virtual.virtualItems]
+  const pinned = activeRow === -1 || shown.some(row => row.index === activeRow) ? undefined : virtual.itemAt(activeRow)
+  if (pinned) shown.push(pinned)
+  shown.sort((a, b) => a.index - b.index)
+
+  const runs: { group?: RowGroup; places: VirtualItem[] }[] = []
+  for (const place of shown) {
+    const group = groupOf(rows[place.index])
+    const last = runs.at(-1)
+    if (group && last?.group === group) last.places.push(place)
+    else runs.push({ group, places: [place] })
+  }
+
+  const option = (place: VirtualItem, row: Extract<Row, { kind: "option" }>) =>
+    <CommandOption key={row.key} option={row.option} id={optionId(listId, row.option.value)}
+      active={row.option.value === activeValue} onHighlight={onHighlight} onActivate={onActivate}
+      place={{ row: place, posinset: row.posinset, setsize, measure }} />
+  const heading = (place: VirtualItem, group: RowGroup, id?: string) =>
+    <li key={`label ${group.entry}`} id={id} ref={measure} role="presentation" aria-hidden="true" data-index={place.index} style={{ top: place.start }}
+      data-slot="command-label" className={cn(selectLabelClassName, commandVirtualRowClassName)}>{group.heading}</li>
+
+  return <ul ref={listRef} id={listId} role="listbox" aria-label={label} data-slot="command-list" data-virtual=""
+    className={cn(comboboxListClassName, "relative")}>
+    <li role="presentation" aria-hidden="true" data-slot="command-spacer" style={{ height: virtual.totalSize }} />
+    {runs.map(({ group, places }) => {
+      if (!group) return places.map(place => {
+        const row = rows[place.index]
+        if (row.kind === "option") return option(place, row)
+        return <li key={row.key} ref={measure} role="presentation" aria-hidden="true" data-index={place.index} style={{ top: place.start }}
+          className={cn(commandVirtualRowClassName, commandVirtualSeparatorClassName)}>
+          <div data-slot="command-separator" className={commandSeparatorClassName} />
+        </li>
+      })
+      const options = places.flatMap(place => {
+        const row = rows[place.index]
+        return row.kind === "option" ? [option(place, row)] : []
+      })
+      const labelPlace = places.find(place => place.index === group.labelRow) ?? virtual.itemAt(group.labelRow)
+      if (!options.length) return labelPlace && heading(labelPlace, group)
+      const headingId = labelPlace && `${listId}_group_${group.entry}`
+      return <li key={`group ${group.entry}`} role="presentation">
+        <ul role="group" aria-labelledby={headingId} aria-label={headingId ? undefined : group.heading} data-slot="command-group">
+          {labelPlace && heading(labelPlace, group, headingId)}
+          {options}
+        </ul>
+      </li>
+    })}
+  </ul>
+}
+
 function useCommandState({ children, search, defaultSearch = "", onSearchChange }: CommandProps) {
   const [internalSearch, setInternalSearch] = React.useState(defaultSearch)
   const [highlighted, setHighlighted] = React.useState<string>()
@@ -213,7 +333,9 @@ function Command({ className, label, placeholder = "Search actions…", emptyTex
       aria-autocomplete="list" aria-activedescendant={activeId} autoComplete="off" placeholder={placeholder}
       onCompositionStart={() => { composing.current = true }} onCompositionEnd={() => { composing.current = false }}
       className={commandInputClassName} value={state.query} onChange={event => state.changeSearch(event.target.value)} />
-    <CommandResults entries={state.entries} listId={listId} label={label} activeValue={state.activeValue} onHighlight={state.setHighlighted} onActivate={activate} />
+    {state.options.length > COMMAND_VIRTUAL_THRESHOLD
+      ? <CommandVirtualResults entries={state.entries} listId={listId} label={label} activeValue={state.activeValue} onHighlight={state.setHighlighted} onActivate={activate} />
+      : <CommandResults entries={state.entries} listId={listId} label={label} activeValue={state.activeValue} onHighlight={state.setHighlighted} onActivate={activate} />}
     {state.options.length === 0 && <p data-slot="command-empty" role="status" className={comboboxEmptyClassName}>{emptyText}</p>}
   </div>
 }
@@ -261,7 +383,7 @@ function CommandDialog({ title, description, children, open, defaultOpen = false
 }
 
 export {
-  Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, CommandShortcut,
+  Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, CommandShortcut, COMMAND_VIRTUAL_THRESHOLD,
   commandClassName, commandInputClassName, commandItemClassName, commandShortcutClassName, commandSeparatorClassName,
   type CommandProps, type CommandDialogProps, type CommandGroupProps, type CommandItemProps,
 }
