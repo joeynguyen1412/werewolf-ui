@@ -2,10 +2,11 @@ import fs from 'node:fs/promises';
 
 /**
  * A stand-in for playwright-core's chromium: no browser starts. Every page reports `findings` from inspect, writes an
- * empty file for its screenshot and records what was asked of it in `calls`.
+ * empty file for its screenshot and records what was asked of it in `calls`. With `bridge` ({ snapshot, invoke }), the
+ * page has an agent bridge on window, and evaluate runs the page functions against it.
  */
-export function fakeChromium({ findings = [], failGoto = false, failLaunch = false, pageErrors = [], finalUrl } = {}) {
-  const calls = { launches: [], contexts: [], gotos: [], screenshots: [], routes: [], closed: 0 };
+export function fakeChromium({ findings = [], failGoto = false, failLaunch = false, pageErrors = [], finalUrl, bridge } = {}) {
+  const calls = { launches: [], contexts: [], gotos: [], screenshots: [], routes: [], invokes: [], closed: 0 };
   const chromium = {
     calls,
     async launch(options) {
@@ -28,7 +29,15 @@ export function fakeChromium({ findings = [], failGoto = false, failLaunch = fal
                   if (failGoto) throw new Error('net::ERR_CONNECTION_REFUSED at ' + url);
                   for (const message of pageErrors) listeners.pageerror?.(new Error(message));
                 },
-                async evaluate(fn) {
+                async waitForFunction(fn) {
+                  if (!bridge) throw new Error('Timeout 5000ms exceeded.');
+                },
+                async evaluate(fn, arg) {
+                  if (String(fn).includes('__werewolfAgentBridge')) {
+                    const previous = globalThis.window;
+                    globalThis.window = { __werewolfAgentBridge: { snapshot: bridge.snapshot, invoke: (...args) => { calls.invokes.push(args); return bridge.invoke(...args); } } };
+                    try { return await fn(arg); } finally { globalThis.window = previous; }
+                  }
                   if (fn.name === 'inspect') return findings.map(finding => ({ ...finding }));
                   if (String(fn).includes('scrollHeight')) return 900;
                   return undefined;

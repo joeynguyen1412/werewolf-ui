@@ -4,6 +4,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "@/registry/werewolf/lib/utils";
+import { composeRefs, useAgentField } from "@/registry/werewolf/lib/agent-control";
 import {
   fieldSurfaceClassName,
   fieldHoverClassName,
@@ -148,9 +149,13 @@ function Textarea({
   defaultValue,
   onChange,
   "aria-describedby": describedBy,
+  ref,
   ...props
 }: TextareaProps) {
   const countId = React.useId();
+  const fieldRef = React.useRef<HTMLTextAreaElement>(null);
+  const setRefs = React.useMemo(() => composeRefs(fieldRef, ref), [ref]);
+  useAgentField(fieldRef, { kind: "textarea" });
   const [typedLength, setTypedLength] = React.useState(
     () => String(defaultValue ?? "").length,
   );
@@ -183,6 +188,7 @@ function Textarea({
     value,
     defaultValue,
     ...props,
+    ref: setRefs,
     "aria-invalid": invalid ? true : ariaInvalid,
   };
 

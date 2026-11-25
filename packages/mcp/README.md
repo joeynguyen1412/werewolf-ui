@@ -2,7 +2,7 @@
 
 D1 handlers, schemas, result envelope and server factory shipped in PR #131. D2 stdio launch and scoped reads ship through PR #132. D3 packed equivalence and configured CLI-client documentation shipped in PR #133. The workspace is private and is not a published MCP executable.
 
-`toolHandlers({core, projectRoot, browser})` returns seven asynchronous handlers: `list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint` and `check_page`. `createServer({core, projectRoot, browser})` registers exactly those tools with read-only annotations. `browser` (`{chromium, env}`) is optional and replaces the browser `check_page` finds on its own; tests pass a fake one. The caller supplies an already loaded core. `startStdio({core, projectRoot})` validates and canonicalizes the selected directory before connecting one SDK stdio transport. It returns `{close, closed, projectRoot}`; `closed` resolves to the exit code. Direct path handlers expect the canonical root supplied by startup.
+`toolHandlers({core, projectRoot, browser})` returns eight asynchronous handlers: `list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint`, `check_page` and `operate_page`. `createServer({core, projectRoot, browser})` registers exactly those tools, all with read-only annotations except `operate_page`. `browser` (`{chromium, env}`) is optional and replaces the browser `check_page` finds on its own; tests pass a fake one. The caller supplies an already loaded core. `startStdio({core, projectRoot})` validates and canonicalizes the selected directory before connecting one SDK stdio transport. It returns `{close, closed, projectRoot}`; `closed` resolves to the exit code. Direct path handlers expect the canonical root supplied by startup.
 
 | Tool | Input | Result data |
 | --- | --- | --- |
@@ -13,6 +13,7 @@ D1 handlers, schemas, result envelope and server factory shipped in PR #131. D2 
 | `generate_theme` | Seed object with optional accent, gray-tint and radius-base | Unchanged core modes, token maps, artifacts and checks |
 | `lint` | Exactly one of files or paths, optional rules | Unchanged source-only core diagnostics, checkedFiles and coverage |
 | `check_page` | One `url` on this computer (localhost, *.localhost, 127.0.0.1, ::1) | `screenshotsDir` and four pages (desktop and phone, dark and light), each with its screenshot path and named findings. Uses `packages/cli/src/render-check.mjs` |
+| `operate_page` | One `url` on this computer and up to 20 `actions` (`name`, `action`, optional `value`) | `bridge`, the agent bridge snapshot as `controls`, each action's result and the snapshot `after` them. Uses `packages/cli/src/page-bridge.mjs` |
 
 `get_component` retains examples in `spec.examples` and API status in both `status` and `spec.status`. File paths identify packaged source. `destinations` describes the default proposed consumer paths, not resolved paths from a consumer configuration. `installCommand` starts with `npx werewolf-ui add`. Unknown names return `WW_COMPONENT` and at most three catalog suggestions.
 

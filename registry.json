@@ -7,7 +7,7 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "cn",
-      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look.",
+      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look. And agent-control: the small hook a control uses to register with an AgentBridge; without a bridge on the page it only reads a context.",
       "dependencies": [
         "cn@0.4.0"
       ],
@@ -18,6 +18,10 @@
         },
         {
           "path": "registry/werewolf/lib/field-surface.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/agent-control.ts",
           "type": "registry:lib"
         }
       ]
@@ -70,6 +74,21 @@
         },
         {
           "path": "registry/werewolf/lib/behaviors-virtual.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "agent-bridge",
+      "type": "registry:lib",
+      "title": "Agent bridge",
+      "description": "AgentBridge provider: Input, Textarea, Switch, Checkbox, RadioGroup and Tabs register their name, kind, state and actions, so an agent reads the page with snapshot() and acts with invoke() through the components' own change handlers, without screenshots. Read-only unless the app passes allow; password, payment and one-time-code fields never register. No dependency.",
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/lib/agent-bridge.ts",
           "type": "registry:lib"
         }
       ]

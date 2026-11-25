@@ -5,6 +5,7 @@ import * as CheckboxPrimitive from "@radix-ui/react-checkbox"
 import { IconCheck, IconMinus } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { composeRefs, useAgentToggle } from "@/registry/werewolf/lib/agent-control"
 import { LabelRow } from "@/registry/werewolf/ui/label"
 
 // Token bindings mirror components/checkbox.spec.json. A 16px box: raised with a light edge and low shadow when off, the
@@ -61,13 +62,18 @@ function Checkbox({
   "aria-invalid": ariaInvalid,
   id: idProp,
   "aria-describedby": describedBy,
+  ref,
   ...props
 }: CheckboxProps) {
+  const boxRef = React.useRef<HTMLButtonElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(boxRef, ref), [ref])
+  useAgentToggle(boxRef, { kind: "checkbox" })
   const generatedId = React.useId()
   const descriptionId = React.useId()
   const id = idProp ?? (label ? generatedId : undefined)
   const box = (
     <CheckboxPrimitive.Root
+      ref={setRefs}
       data-slot="checkbox"
       id={id}
       aria-describedby={[describedBy, description ? descriptionId : undefined].filter(Boolean).join(" ") || undefined}

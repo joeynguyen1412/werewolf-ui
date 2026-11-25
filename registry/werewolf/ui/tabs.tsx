@@ -6,6 +6,7 @@ import * as TabsPrimitive from "@radix-ui/react-tabs"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentChoice } from "@/registry/werewolf/lib/agent-control"
 
 // Token bindings mirror components/tabs.spec.json. The list is the control: it takes the size-element-* height, so a
 // tab list lines up with a Button or Input of the same size, and the triggers stretch to fill it.
@@ -246,6 +247,12 @@ function TabsList({ className, variant = "underline", size = "md", fullWidth = f
     [ref]
   )
   const box = useSelectedTabBox(listRef)
+  useAgentChoice(listRef, {
+    kind: "tabs",
+    option: '[role="tab"]',
+    selected: (element) => element.getAttribute("aria-selected") === "true",
+    valueOf: (element) => element.getAttribute("data-value") ?? "",
+  })
   // The first box is already the selected tab. A transition would slide the mark in from the first tab.
   const [slide, setSlide] = React.useState(false)
   React.useEffect(() => {
@@ -301,6 +308,7 @@ function TabsTrigger({ className, iconOnly = false, ...props }: TabsTriggerProps
   return (
     <TabsPrimitive.Trigger
       data-slot="tabs-trigger"
+      data-value={props.value}
       data-icon-only={iconOnly || undefined}
       className={cn(tabsTriggerVariants({ variant, size, iconOnly, fullWidth }), className)}
       {...props}
