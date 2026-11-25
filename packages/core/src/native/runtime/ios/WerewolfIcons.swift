@@ -11,6 +11,7 @@ public struct WerewolfIcons {
     public var chevronEnd: Image
     public var ellipsis: Image
     public var check: Image
+    public var checkDouble: Image
     public var minus: Image
     public var plus: Image
     public var x: Image
@@ -35,6 +36,7 @@ public struct WerewolfIcons {
         chevronEnd: Image = Image(systemName: "chevron.forward"),
         ellipsis: Image = Image(systemName: "ellipsis"),
         check: Image = Image(systemName: "checkmark"),
+        checkDouble: Image = Image(systemName: "checkmark"),
         minus: Image = Image(systemName: "minus"),
         plus: Image = Image(systemName: "plus"),
         x: Image = Image(systemName: "xmark"),
@@ -58,6 +60,7 @@ public struct WerewolfIcons {
         self.chevronEnd = chevronEnd
         self.ellipsis = ellipsis
         self.check = check
+        self.checkDouble = checkDouble
         self.minus = minus
         self.plus = plus
         self.x = x
