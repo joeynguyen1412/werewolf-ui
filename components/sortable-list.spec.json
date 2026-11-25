@@ -49,26 +49,36 @@
   "props": {
     "label": {
       "type": "string",
+      "platforms": ["ios", "android"],
       "description": "On SortableList: names the list for screen readers, such as Dashboard widgets. On SortableListItem: the row's name in its handle and in the announcements; also the row's content when it has no children.",
       "required": true
     },
+    "items": {
+      "type": "object",
+      "platforms": ["ios", "android"],
+      "description": "Native only: ordered rows as WerewolfSortableItem(value, label, disabled)."
+    },
     "value": {
       "type": "object",
+      "platforms": ["ios", "android"],
       "tsType": "string[] on SortableList, string on SortableListItem",
       "description": "On SortableList: item values in their order, for a controlled list; items not named follow in written order. On SortableListItem: identifies the row in the order. Required on every item."
     },
     "defaultValue": {
       "type": "object",
+      "platforms": ["ios", "android"],
       "tsType": "string[]",
       "description": "The first order, for an uncontrolled list. Without it the rows start in written order."
     },
     "onValueChange": {
       "type": "function",
+      "platforms": ["ios", "android"],
       "tsType": "(value: string[]) => void",
       "description": "Called with the new order after a drop, and after each keyboard move."
     },
     "size": {
       "type": "enum",
+      "platforms": ["ios", "android"],
       "values": [
         "sm",
         "md"
@@ -78,6 +88,7 @@
     },
     "disabled": {
       "type": "boolean",
+      "platforms": ["ios", "android"],
       "default": false,
       "description": "Set on SortableList or SortableListItem. Turns the handles off; the content stays as it is."
     },
@@ -192,6 +203,73 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch"
+    }
+  },
+  "behavior": {
+    "sort": {
+      "items": "items",
+      "prop": "value",
+      "default": "defaultValue",
+      "event": "onValueChange",
+      "size": "size",
+      "disabled": "disabled",
+      "label": "label"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "labels"
+      ],
+      "bindings": [
+        "z-index"
+      ],
+      "parts": [
+        "content",
+        "handle",
+        "hitArea",
+        "icon",
+        "list",
+        "root",
+        "sortableItem"
+      ],
+      "states": [
+        "dragging",
+        "focus-visible",
+        "hover",
+        "pressed"
+      ],
+      "keyboard": [
+        "Tab",
+        "Space / Enter",
+        "ArrowUp / ArrowDown",
+        "Home / End",
+        "Escape"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Dashboard widgets",
+        "swift": "WerewolfSortableList(label: \"Dashboard widgets\", items: [\n    WerewolfSortableItem(value: \"revenue\", label: \"Revenue\"),\n    WerewolfSortableItem(value: \"signups\", label: \"Sign-ups\"),\n    WerewolfSortableItem(value: \"churn\", label: \"Churn\")\n])",
+        "kotlin": "WerewolfSortableList(label = \"Dashboard widgets\", items = listOf(\n    WerewolfSortableItem(\"revenue\", \"Revenue\"),\n    WerewolfSortableItem(\"signups\", \"Sign-ups\"),\n    WerewolfSortableItem(\"churn\", \"Churn\"),\n))"
+      },
+      {
+        "title": "Small, with a locked row",
+        "swift": "WerewolfSortableList(label: \"Columns\", items: [\n    WerewolfSortableItem(value: \"name\", label: \"Name\", disabled: true),\n    WerewolfSortableItem(value: \"email\", label: \"Email\"),\n    WerewolfSortableItem(value: \"role\", label: \"Role\")\n], size: .sm)",
+        "kotlin": "WerewolfSortableList(label = \"Columns\", items = listOf(\n    WerewolfSortableItem(\"name\", \"Name\", disabled = true),\n    WerewolfSortableItem(\"email\", \"Email\"),\n    WerewolfSortableItem(\"role\", \"Role\"),\n), size = WerewolfSortableListSize.Sm)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

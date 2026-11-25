@@ -82,7 +82,12 @@ private struct GalleryPage: View {
             TableGallery()
             CarouselGallery()
             ImageGallery()
+            RatingGallery()
             ColorPickerGallery()
+            TokenizerGallery()
+            BreadcrumbGallery()
+            PaginationGallery()
+            SortableListGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1675,6 +1680,21 @@ private struct ImageGallery: View {
     }
 }
 
+// werewolf:gallery=rating
+private struct RatingGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var rating = 3
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Rating")
+            WerewolfRating(value: rating, onValueChange: { rating = $0 }, size: WerewolfRatingSize.sm, label: "Small rating")
+            WerewolfRating(value: rating, onValueChange: { rating = $0 }, size: WerewolfRatingSize.md, label: "Your rating")
+            WerewolfRating(value: 4, size: WerewolfRatingSize.lg, readOnly: true)
+        }
+    }
+}
+
 // werewolf:gallery=color-picker
 private struct ColorPickerGallery: View {
     @Environment(\.werewolfTheme) private var theme
@@ -1688,6 +1708,79 @@ private struct ColorPickerGallery: View {
             WerewolfColorPicker(label: "Large color", value: accent, onValueChange: { accent = $0 }, variant: WerewolfColorPickerVariant.input, size: WerewolfColorPickerSize.lg)
             WerewolfColorPicker(label: "XL color", value: accent, onValueChange: { accent = $0 }, variant: WerewolfColorPickerVariant.swatch, size: WerewolfColorPickerSize.xl)
             WerewolfColorPicker(label: "Inline color", value: accent, onValueChange: { accent = $0 }, variant: WerewolfColorPickerVariant.inline, swatches: ["#d93a3a", "#2a9d5c", "#7c5cff"])
+        }
+    }
+}
+
+// werewolf:gallery=tokenizer
+private struct TokenizerGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var tags = ["design", "tokens"]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Tokenizer")
+            WerewolfTokenizer(label: "Small tags", value: tags, onValueChange: { tags = $0 }, placeholder: "Add a tag", size: WerewolfTokenizerSize.sm)
+            WerewolfTokenizer(label: "Tags", value: tags, onValueChange: { tags = $0 }, placeholder: "Add a tag", size: WerewolfTokenizerSize.md)
+            WerewolfTokenizer(label: "Large tags", value: tags, onValueChange: { tags = $0 }, placeholder: "Add a tag", size: WerewolfTokenizerSize.lg)
+            WerewolfTokenizer(label: "XL tags", value: tags, onValueChange: { tags = $0 }, placeholder: "Add a tag", size: WerewolfTokenizerSize.xl)
+        }
+    }
+}
+
+// werewolf:gallery=breadcrumb
+private struct BreadcrumbGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Breadcrumb")
+            WerewolfBreadcrumb(items: [
+                WerewolfBreadcrumbItem(label: "Projects", onPress: {}),
+                WerewolfBreadcrumbItem(label: "Werewolf", onPress: {}),
+                WerewolfBreadcrumbItem(label: "Settings")
+            ])
+        }
+    }
+}
+
+// werewolf:gallery=pagination
+private struct PaginationGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var page = 4
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Pagination")
+            WerewolfPagination(page: page, pageCount: 10, onPageChange: { page = $0 })
+        }
+    }
+}
+
+// werewolf:gallery=sortable-list
+private struct SortableListGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("SortableList")
+            WerewolfSortableList(
+                label: "Dashboard widgets",
+                items: [
+                    WerewolfSortableItem(value: "revenue", label: "Revenue"),
+                    WerewolfSortableItem(value: "signups", label: "Sign-ups"),
+                    WerewolfSortableItem(value: "churn", label: "Churn", disabled: true)
+                ],
+                size: WerewolfSortableListSize.md
+            )
+            WerewolfSortableList(
+                label: "Compact widgets",
+                items: [
+                    WerewolfSortableItem(value: "a", label: "Alpha"),
+                    WerewolfSortableItem(value: "b", label: "Beta")
+                ],
+                size: WerewolfSortableListSize.sm
+            )
         }
     }
 }

@@ -266,6 +266,21 @@
             "duration": { "$ref": "#/$defs/tokenName" }
           }
         },
+        "rate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "default", "event", "max", "size", "readOnly", "disabled", "label"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "max": { "$ref": "#/$defs/propName" },
+            "size": { "$ref": "#/$defs/propName" },
+            "readOnly": { "$ref": "#/$defs/propName" },
+            "disabled": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" }
+          }
+        },
         "color": {
           "type": "object",
           "additionalProperties": false,
@@ -291,6 +306,60 @@
             "title": { "$ref": "#/$defs/propName" },
             "disabled": { "$ref": "#/$defs/propName" },
             "invalid": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" }
+          }
+        },
+        "tokenize": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "default", "event", "placeholder", "size", "max", "disabled", "invalid", "label"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "placeholder": { "$ref": "#/$defs/propName" },
+            "size": { "$ref": "#/$defs/propName" },
+            "max": { "$ref": "#/$defs/propName" },
+            "disabled": { "$ref": "#/$defs/propName" },
+            "invalid": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" }
+          }
+        },
+        "navigate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["items", "label", "maxItems"],
+          "properties": {
+            "items": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" },
+            "maxItems": { "$ref": "#/$defs/propName" }
+          }
+        },
+        "paginate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["page", "pageCount", "event", "siblingCount", "label", "previousLabel", "nextLabel"],
+          "properties": {
+            "page": { "$ref": "#/$defs/propName" },
+            "pageCount": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "siblingCount": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" },
+            "previousLabel": { "$ref": "#/$defs/propName" },
+            "nextLabel": { "$ref": "#/$defs/propName" }
+          }
+        },
+        "sort": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["items", "prop", "default", "event", "size", "disabled", "label"],
+          "properties": {
+            "items": { "$ref": "#/$defs/propName" },
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "size": { "$ref": "#/$defs/propName" },
+            "disabled": { "$ref": "#/$defs/propName" },
             "label": { "$ref": "#/$defs/propName" }
           }
         },

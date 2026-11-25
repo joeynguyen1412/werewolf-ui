@@ -108,6 +108,15 @@
     "locale": {
       "type": "string",
       "description": "BCP 47 locale for the numbers in the labels. Defaults to the document language."
+    },
+    "label": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "default": "",
+      "description": "Native only: accessible name of the rating group when interactive."
     }
   },
   "states": [
@@ -179,6 +188,70 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center"
+    }
+  },
+  "behavior": {
+    "rate": {
+      "prop": "value",
+      "default": "defaultValue",
+      "event": "onValueChange",
+      "max": "max",
+      "size": "size",
+      "readOnly": "readOnly",
+      "disabled": "disabled",
+      "label": "label"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "allowHalf",
+        "itemLabel",
+        "locale",
+        "name",
+        "required",
+        "valueText"
+      ],
+      "parts": [
+        "glyph",
+        "item",
+        "root"
+      ],
+      "states": [
+        "focus-visible",
+        "hover",
+        "checked+hover"
+      ],
+      "keyboard": [
+        "Tab",
+        "ArrowRight / ArrowUp",
+        "ArrowLeft / ArrowDown",
+        "Home / End"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Input",
+        "swift": "WerewolfRating(defaultValue: 0, label: \"Your rating\")",
+        "kotlin": "WerewolfRating(defaultValue = 0, label = \"Your rating\")"
+      },
+      {
+        "title": "Display",
+        "swift": "WerewolfRating(value: 4, readOnly: true)",
+        "kotlin": "WerewolfRating(value = 4, readOnly = true)"
+      }
+    ]
   },
   "guidelines": {
     "do": [
