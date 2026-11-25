@@ -8,7 +8,7 @@ import { useControllableState } from "@/registry/werewolf/lib/behaviors-state"
 import { CompositeFocusContext, useCompositeFocus, useInsideCompositeFocus } from "@/registry/werewolf/lib/behaviors-focus"
 import { reorderOffset, reorderTarget, startPointerDrag, useReorder, useResize } from "@/registry/werewolf/lib/behaviors-pointer"
 import { nextSelection, selectRange, useSelection } from "@/registry/werewolf/lib/behaviors-selection"
-import { useDismiss, usePopup } from "@/registry/werewolf/lib/behaviors-popup"
+import { useDismiss, useHideOthers, usePopup, useScrollLock } from "@/registry/werewolf/lib/behaviors-popup"
 import { keepInView, nearestScrollOffset, useElementSize } from "@/registry/werewolf/lib/behaviors-viewport"
 import { offsetForIndex, useVirtualList, virtualLayout, visibleRange } from "@/registry/werewolf/lib/behaviors-virtual"
 
@@ -343,6 +343,123 @@ describe("popup", () => {
     act(() => trigger.click())
     expect(changes).toEqual([true, false, true, false])
   })
+
+  const hiddenFromTree = (element: Element | null) =>
+    !!element && (element.hasAttribute("inert") || element.getAttribute("aria-hidden") === "true")
+
+  test("useHideOthers hides sibling subtrees and restores the previous attributes", () => {
+    function Layer({ enabled }: { enabled: boolean }) {
+      const ref = React.useRef<HTMLDivElement>(null)
+      useHideOthers({ enabled, inside: [ref] })
+      return <div ref={ref} data-layer="">Menu</div>
+    }
+    act(() =>
+      root.render(
+        <>
+          <div data-page="">Page</div>
+          <div data-already="" aria-hidden="true">Already</div>
+          <div data-shown="" aria-hidden="false">Shown</div>
+          <Layer enabled />
+        </>
+      )
+    )
+    const page = host.querySelector("[data-page]")!
+    const already = host.querySelector("[data-already]")!
+    const shown = host.querySelector("[data-shown]")!
+    const layer = host.querySelector("[data-layer]")!
+    expect(hiddenFromTree(page)).toBe(true)
+    expect(hiddenFromTree(layer)).toBe(false)
+    expect(already.getAttribute("aria-hidden")).toBe("true")
+    expect(already.hasAttribute("inert")).toBe(false)
+    expect(hiddenFromTree(shown)).toBe(true)
+    act(() =>
+      root.render(
+        <>
+          <div data-page="">Page</div>
+          <div data-already="" aria-hidden="true">Already</div>
+          <div data-shown="" aria-hidden="false">Shown</div>
+          <Layer enabled={false} />
+        </>
+      )
+    )
+    expect(page.hasAttribute("inert")).toBe(false)
+    expect(page.getAttribute("aria-hidden")).toBe(null)
+    expect(already.getAttribute("aria-hidden")).toBe("true")
+    expect(shown.getAttribute("aria-hidden")).toBe("false")
+    expect(shown.hasAttribute("inert")).toBe(false)
+  })
+
+  test("useHideOthers does not reveal a subtree another still-open layer hid", () => {
+    function Layer({ name, enabled }: { name: string; enabled: boolean }) {
+      const ref = React.useRef<HTMLDivElement>(null)
+      useHideOthers({ enabled, inside: [ref] })
+      return <div ref={ref} data-layer={name}>{name}</div>
+    }
+    function Stack({ hideFirst, hideSecond }: { hideFirst: boolean; hideSecond: boolean }) {
+      return (
+        <>
+          <div data-page="">Page</div>
+          {hideFirst && <Layer name="first" enabled={hideFirst} />}
+          {hideSecond && <Layer name="second" enabled={hideSecond} />}
+        </>
+      )
+    }
+    act(() => root.render(<Stack hideFirst hideSecond={false} />))
+    const page = host.querySelector("[data-page]")!
+    expect(hiddenFromTree(page)).toBe(true)
+    act(() => root.render(<Stack hideFirst hideSecond />))
+    expect(hiddenFromTree(page)).toBe(true)
+    expect(hiddenFromTree(host.querySelector("[data-layer=\"first\"]"))).toBe(true)
+    expect(hiddenFromTree(host.querySelector("[data-layer=\"second\"]"))).toBe(false)
+    act(() => root.render(<Stack hideFirst={false} hideSecond />))
+    expect(hiddenFromTree(page)).toBe(true)
+    expect(host.querySelector("[data-layer=\"first\"]")).toBeNull()
+    expect(hiddenFromTree(host.querySelector("[data-layer=\"second\"]"))).toBe(false)
+    act(() => root.render(<Stack hideFirst={false} hideSecond={false} />))
+    expect(hiddenFromTree(page)).toBe(false)
+  })
+
+  test("useScrollLock locks page scroll and restores previous inline styles after the last lock", () => {
+    const html = document.documentElement
+    const body = document.body
+    body.style.overflow = "auto"
+    body.style.paddingRight = "10px"
+    html.style.overflow = ""
+    const inner = vi.spyOn(window, "innerWidth", "get").mockReturnValue(1024)
+    const previous = Object.getOwnPropertyDescriptor(html, "clientWidth")
+    Object.defineProperty(html, "clientWidth", { configurable: true, get: () => 1008 })
+
+    function Locks({ first, second }: { first: boolean; second: boolean }) {
+      useScrollLock(first)
+      useScrollLock(second)
+      return null
+    }
+    try {
+      act(() => root.render(<Locks first second={false} />))
+      expect(body.style.overflow).toBe("hidden")
+      expect(html.style.overflow).toBe("hidden")
+      // 10px existing padding plus a 16px scrollbar.
+      expect(body.style.paddingRight).toBe("26px")
+      act(() => root.render(<Locks first second />))
+      expect(body.style.overflow).toBe("hidden")
+      expect(body.style.paddingRight).toBe("26px")
+      act(() => root.render(<Locks first={false} second />))
+      expect(body.style.overflow).toBe("hidden")
+      expect(body.style.paddingRight).toBe("26px")
+      act(() => root.render(<Locks first={false} second={false} />))
+      expect(body.style.overflow).toBe("auto")
+      expect(body.style.paddingRight).toBe("10px")
+      expect(html.style.overflow).toBe("")
+    } finally {
+      inner.mockRestore()
+      if (previous) Object.defineProperty(html, "clientWidth", previous)
+      else delete (html as { clientWidth?: number }).clientWidth
+      body.style.overflow = ""
+      body.style.paddingRight = ""
+      html.style.overflow = ""
+    }
+  })
+
 })
 
 describe("viewport", () => {

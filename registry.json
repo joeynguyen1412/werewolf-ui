@@ -42,7 +42,7 @@
       "name": "behaviors",
       "type": "registry:lib",
       "title": "Shared behaviors",
-      "description": "Keyboard: moveIndex, moveGridIndex, stepValue, useRovingFocus, useCompositeFocus (one tab stop over any focusable children), useListNavigation and useTypeahead. Pointer: startPointerDrag, useReorder and useResize. useSelection (single, multiple, Shift ranges), usePopup and useDismiss (Escape and outside presses, focus back on the trigger), useVirtualList (only the rows in view are mounted), useElementSize, useInViewport, keepInView and useControllableState. No dependency.",
+      "description": "Keyboard: moveIndex, moveGridIndex, stepValue, useRovingFocus, useCompositeFocus (one tab stop over any focusable children), useListNavigation and useTypeahead. Pointer: startPointerDrag, useReorder and useResize. useSelection (single, multiple, Shift ranges), usePopup and useDismiss (Escape and outside presses, focus back on the trigger), useHideOthers and useScrollLock (a modal layer hides the rest of the page from assistive tech and locks scroll), useVirtualList (only the rows in view are mounted), useElementSize, useInViewport, keepInView and useControllableState. No dependency.",
       "files": [
         {
           "path": "registry/werewolf/lib/behaviors.ts",
