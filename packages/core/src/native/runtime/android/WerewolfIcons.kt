@@ -302,6 +302,162 @@ object WerewolfIconDefaults {
             )
         }.build()
     }
+
+    val file: ImageVector by lazy {
+        glyph("WerewolfFile") {
+            moveTo(14f, 3f)
+            lineTo(14f, 7f)
+            arcTo(1f, 1f, 0f, false, false, 15f, 8f)
+            lineTo(19f, 8f)
+            moveTo(17f, 21f)
+            lineTo(7f, 21f)
+            arcTo(2f, 2f, 0f, false, true, 5f, 19f)
+            lineTo(5f, 5f)
+            arcTo(2f, 2f, 0f, false, true, 7f, 3f)
+            lineTo(14f, 3f)
+            lineTo(19f, 8f)
+            lineTo(19f, 19f)
+            arcTo(2f, 2f, 0f, false, true, 17f, 21f)
+            close()
+        }
+    }
+
+    val fileText: ImageVector by lazy {
+        glyph("WerewolfFileText") {
+            moveTo(14f, 3f)
+            lineTo(14f, 7f)
+            arcTo(1f, 1f, 0f, false, false, 15f, 8f)
+            lineTo(19f, 8f)
+            moveTo(17f, 21f)
+            lineTo(7f, 21f)
+            arcTo(2f, 2f, 0f, false, true, 5f, 19f)
+            lineTo(5f, 5f)
+            arcTo(2f, 2f, 0f, false, true, 7f, 3f)
+            lineTo(14f, 3f)
+            lineTo(19f, 8f)
+            lineTo(19f, 19f)
+            arcTo(2f, 2f, 0f, false, true, 17f, 21f)
+            close()
+            moveTo(9f, 9f)
+            lineTo(10f, 9f)
+            moveTo(9f, 13f)
+            lineTo(15f, 13f)
+            moveTo(9f, 17f)
+            lineTo(15f, 17f)
+        }
+    }
+
+    val filePdf: ImageVector by lazy {
+        glyph("WerewolfFilePdf") {
+            moveTo(14f, 3f)
+            lineTo(14f, 7f)
+            arcTo(1f, 1f, 0f, false, false, 15f, 8f)
+            lineTo(19f, 8f)
+            moveTo(5f, 12f)
+            lineTo(5f, 5f)
+            arcTo(2f, 2f, 0f, false, true, 7f, 3f)
+            lineTo(14f, 3f)
+            lineTo(19f, 8f)
+            lineTo(19f, 12f)
+            moveTo(5f, 18f)
+            lineTo(6.5f, 18f)
+            arcTo(1.5f, 1.5f, 0f, false, false, 6.5f, 15f)
+            lineTo(5f, 15f)
+            lineTo(5f, 21f)
+            moveTo(17f, 18f)
+            lineTo(19f, 18f)
+            moveTo(20f, 15f)
+            lineTo(17f, 15f)
+            lineTo(17f, 21f)
+            moveTo(11f, 15f)
+            lineTo(11f, 21f)
+            lineTo(12f, 21f)
+            arcTo(2f, 2f, 0f, false, false, 14f, 19f)
+            lineTo(14f, 17f)
+            arcTo(2f, 2f, 0f, false, false, 12f, 15f)
+            lineTo(11f, 15f)
+            close()
+        }
+    }
+
+    val fileZip: ImageVector by lazy {
+        glyph("WerewolfFileZip") {
+            moveTo(6f, 20.735f)
+            arcTo(2f, 2f, 0f, false, true, 5f, 19f)
+            lineTo(5f, 5f)
+            arcTo(2f, 2f, 0f, false, true, 7f, 3f)
+            lineTo(14f, 3f)
+            lineTo(19f, 8f)
+            lineTo(19f, 19f)
+            arcTo(2f, 2f, 0f, false, true, 18f, 20.735f)
+            moveTo(11f, 11f)
+            lineTo(13f, 11f)
+            moveTo(11f, 14f)
+            lineTo(13f, 14f)
+            moveTo(11f, 17f)
+            lineTo(13f, 17f)
+            moveTo(12f, 3f)
+            lineTo(12f, 8f)
+        }
+    }
+
+    val music: ImageVector by lazy {
+        glyph("WerewolfMusic") {
+            circle(6f, 17f, 3f)
+            circle(16f, 17f, 3f)
+            moveTo(9f, 17f)
+            lineTo(9f, 4f)
+            lineTo(19f, 4f)
+            lineTo(19f, 17f)
+            moveTo(9f, 8f)
+            lineTo(19f, 8f)
+        }
+    }
+
+    val photo: ImageVector by lazy {
+        glyph("WerewolfPhoto") {
+            moveTo(15f, 8f)
+            lineTo(15.01f, 8f)
+            moveTo(3f, 6f)
+            arcTo(3f, 3f, 0f, false, true, 6f, 3f)
+            lineTo(18f, 3f)
+            arcTo(3f, 3f, 0f, false, true, 21f, 6f)
+            lineTo(21f, 18f)
+            arcTo(3f, 3f, 0f, false, true, 18f, 21f)
+            lineTo(6f, 21f)
+            arcTo(3f, 3f, 0f, false, true, 3f, 18f)
+            close()
+            moveTo(3f, 16f)
+            lineTo(8f, 11f)
+            curveTo(8.928f, 10.107f, 10.072f, 10.107f, 11f, 11f)
+            lineTo(16f, 16f)
+            moveTo(14f, 14f)
+            lineTo(15f, 13f)
+            curveTo(15.928f, 12.107f, 17.072f, 12.107f, 18f, 13f)
+            lineTo(21f, 16f)
+        }
+    }
+
+    val video: ImageVector by lazy {
+        glyph("WerewolfVideo") {
+            moveTo(15f, 10f)
+            lineTo(19.553f, 7.724f)
+            arcTo(1f, 1f, 0f, false, true, 21f, 8.618f)
+            lineTo(21f, 15.382f)
+            arcTo(1f, 1f, 0f, false, true, 19.553f, 16.276f)
+            lineTo(15f, 14f)
+            close()
+            moveTo(3f, 8f)
+            arcTo(2f, 2f, 0f, false, true, 5f, 6f)
+            lineTo(13f, 6f)
+            arcTo(2f, 2f, 0f, false, true, 15f, 8f)
+            lineTo(15f, 16f)
+            arcTo(2f, 2f, 0f, false, true, 13f, 18f)
+            lineTo(5f, 18f)
+            arcTo(2f, 2f, 0f, false, true, 3f, 16f)
+            close()
+        }
+    }
 }
 
 class WerewolfIcons(
@@ -328,6 +484,13 @@ class WerewolfIcons(
     val star: ImageVector = WerewolfIconDefaults.star,
     val starFilled: ImageVector = WerewolfIconDefaults.starFilled,
     val gripVertical: ImageVector = WerewolfIconDefaults.gripVertical,
+    val file: ImageVector = WerewolfIconDefaults.file,
+    val fileText: ImageVector = WerewolfIconDefaults.fileText,
+    val filePdf: ImageVector = WerewolfIconDefaults.filePdf,
+    val fileZip: ImageVector = WerewolfIconDefaults.fileZip,
+    val music: ImageVector = WerewolfIconDefaults.music,
+    val photo: ImageVector = WerewolfIconDefaults.photo,
+    val video: ImageVector = WerewolfIconDefaults.video,
 )
 
 val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons() }

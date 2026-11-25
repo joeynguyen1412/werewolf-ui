@@ -110,6 +110,7 @@ export function emitSwift(ir, { version } = {}) {
   if (stackOf(ir)) return emitStack(ir, version);
   if (clusterOf(ir)) return emitCluster(ir, version);
   if (cellsOf(ir)) return emitCells(ir, version);
+  if (ir.name === 'attachment-preview') return emitAttachmentPreview(ir, version);
   if (ir.behavior?.code) return emitCode(ir, version);
   if (tipOf(ir)) return emitTip(ir, version);
   if (rangeOf(ir)) return emitRange(ir, version);
@@ -2621,6 +2622,178 @@ function findNode(node, predicate) {
     if (found) return found;
   }
   return null;
+}
+
+function emitAttachmentPreview(source, version) {
+  const model = buildModel(source);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  emitEnums(writer, model);
+  const members = [
+    { name: 'name', type: 'String', required: true },
+    { name: 'type', type: 'String?', default: 'nil' },
+    { name: 'sizeLabel', type: 'String?', default: 'nil' },
+    { name: 'thumbnail', type: 'AnyView?', default: 'nil' },
+    { name: 'progress', type: 'Double?', default: 'nil' },
+    { name: 'indeterminate', type: 'Bool', default: 'false' },
+    { name: 'error', type: 'String?', default: 'nil' },
+    { name: 'removeLabel', type: 'String', default: JSON.stringify(String(source.props?.removeLabel?.default ?? 'Remove {name}')) },
+    { name: 'uploadingLabel', type: 'String', default: JSON.stringify(String(source.props?.uploadingLabel?.default ?? 'Uploading {name}')) },
+    { name: 'onRemove', type: '(() -> Void)?', default: 'nil' },
+    { name: 'action', type: '(() -> Void)?', default: 'nil' },
+  ];
+  writer.block(`public struct ${model.typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line('private let motion = WerewolfMotion()');
+    writer.line('@State private var appeared = false');
+    writer.blank();
+    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    writer.blank();
+    writer.block('public init(', () => {
+      const params = members.map((member) => {
+        if (member.required) return `${member.name}: ${member.type}`;
+        const escaping = member.escaping ? '@escaping ' : '';
+        return `${member.name}: ${escaping}${member.type} = ${member.default}`;
+      });
+      params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
+    }, ') {');
+    writer.indent(() => {
+      for (const member of members) writer.line(`self.${member.name} = ${member.name}`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.line('private var invalid: Bool { !(error?.isEmpty ?? true) }');
+    writer.line('private var loading: Bool { (progress != nil || indeterminate) && !invalid }');
+    writer.line('private var resolvedRemoveLabel: String { removeLabel.replacingOccurrences(of: "{name}", with: name) }');
+    writer.line('private var resolvedUploadingLabel: String { uploadingLabel.replacingOccurrences(of: "{name}", with: name) }');
+    writer.blank();
+    writer.block('private var fileTypeIcon: Image {', () => {
+      writer.line('let mime = (type ?? "").lowercased()');
+      writer.line('let ext = name.lowercased().split(separator: ".").last.map(String.init) ?? ""');
+      writer.line('if mime.hasPrefix("image/") { return werewolfIcons.photo }');
+      writer.line('if mime.hasPrefix("video/") { return werewolfIcons.video }');
+      writer.line('if mime.hasPrefix("audio/") { return werewolfIcons.music }');
+      writer.line('if mime == "application/pdf" || ext == "pdf" { return werewolfIcons.filePdf }');
+      writer.line('if mime.contains("zip") || mime.contains("compressed") || mime.contains("tar") || mime.contains("gzip") || ["zip", "gz", "tar", "rar", "7z"].contains(ext) { return werewolfIcons.fileZip }');
+      writer.line('if mime.hasPrefix("text/") || ["txt", "md", "csv", "json", "doc", "docx"].contains(ext) { return werewolfIcons.fileText }');
+      writer.line('return werewolfIcons.file');
+    });
+    writer.blank();
+    writer.line('@ViewBuilder');
+    writer.block('private var thumbnailView: some View {', () => {
+      writer.block('ZStack {', () => {
+        writer.block('if let thumbnail {', () => {
+          writer.line('thumbnail');
+          writer.indent(() => {
+            writer.line(`.opacity(${value('image', 'opacity')} ?? 1)`);
+            writer.line(`.animation(motion.animation(${value('image', 'transition-timing-function')} ?? t.easeStandard, duration: ${value('root', 'transition-duration')} ?? t.durationMedium), value: loading)`);
+          });
+        }, '} else {');
+        writer.indent(() => {
+          writer.line('fileTypeIcon');
+          writer.indent(() => {
+            writer.line('.resizable()');
+            writer.line('.scaledToFit()');
+            writer.line(`.frame(width: ${value('icon', 'width')} ?? t.sizeIconMd, height: ${value('icon', 'height')} ?? t.sizeIconMd)`);
+            writer.line(`.foregroundStyle(${value('thumbnail', 'color')} ?? t.colorIconSecondary)`);
+          });
+        });
+        writer.line('}');
+      });
+      writer.line(`.frame(width: ${value('thumbnail', 'width')} ?? (t.spacing2xl + t.spacingSm), height: ${value('thumbnail', 'height')} ?? (t.spacing2xl + t.spacingSm))`);
+      writer.line(`.background(${value('thumbnail', 'background-color')} ?? t.colorBackgroundSunken)`);
+      writer.line('.clipShape(thumbnailShape)');
+      writer.line('.accessibilityHidden(true)');
+    });
+    writer.blank();
+    writer.line('@ViewBuilder');
+    writer.block('private var bodyColumn: some View {', () => {
+      writer.block(`VStack(alignment: .leading, spacing: ${value('body', 'gap')} ?? t.spacingXs) {`, () => {
+        writer.line('Text(name)');
+        writer.indent(() => {
+          for (const modifier of partModifiers(model, 'name', { textOnly: true })) writer.line(modifier);
+          writer.line('.lineLimit(1)');
+          writer.line('.truncationMode(.tail)');
+        });
+        writer.block('if invalid, let error {', () => {
+          writer.line('Text(error)');
+          writer.indent(() => {
+            for (const modifier of partModifiers(model, 'error', { textOnly: true })) writer.line(modifier);
+            writer.line('.lineLimit(1)');
+            writer.line('.truncationMode(.tail)');
+          });
+        }, '} else if loading {');
+        writer.indent(() => {
+          writer.line('WerewolfProgress(value: indeterminate ? nil : progress, size: .sm, variant: .bar)');
+          writer.indent(() => {
+            writer.line('.accessibilityLabel(resolvedUploadingLabel)');
+          });
+        });
+        writer.line('} else if let sizeLabel, !sizeLabel.isEmpty {');
+        writer.indent(() => {
+          writer.line('Text(sizeLabel)');
+          writer.indent(() => {
+            for (const modifier of partModifiers(model, 'meta', { textOnly: true })) writer.line(modifier);
+            writer.line('.lineLimit(1)');
+            writer.line('.truncationMode(.tail)');
+          });
+        });
+        writer.line('}');
+      });
+      writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block(`let tile = HStack(alignment: .center, spacing: ${value('root', 'gap')} ?? t.spacingSm) {`, () => {
+        writer.line('thumbnailView');
+        writer.line('bodyColumn');
+        writer.block('if let onRemove {', () => {
+          writer.block('WerewolfButton(iconOnly: true, accessibilityLabel: resolvedRemoveLabel, size: .sm, variant: .ghost, action: onRemove) {', () => {
+            writer.line('werewolfIcons.x');
+            writer.indent(() => {
+              writer.line('.resizable()');
+              writer.line('.scaledToFit()');
+              writer.line(`.frame(width: ${value('remove', 'width')} ?? t.sizeIconSm, height: ${value('remove', 'height')} ?? t.sizeIconSm)`);
+            });
+          });
+        });
+      });
+      writer.line(`.padding(${value('root', 'padding')} ?? t.spacingSm)`);
+      writer.line(`.frame(maxWidth: ${value('root', 'width')} ?? (t.spacing4xl * (1 + 1 + 1 + 1)), alignment: .leading)`);
+      writer.line(`.background(${value('root', 'background-color')} ?? t.colorBackgroundSurface, in: rootShape)`);
+      writer.line(`.overlay(rootShape.strokeBorder(${value('root', 'border-color')} ?? t.colorBorder, lineWidth: ${value('root', 'border-width')} ?? t.borderWidth))`);
+      writer.line('.opacity(appeared ? 1 : 0)');
+      writer.line(`.animation(motion.animation(${value('root', 'transition-timing-function')} ?? t.easeEnter, duration: ${value('root', 'transition-duration')} ?? t.durationMedium), value: appeared)`);
+      writer.line(`.animation(motion.animation(${value('root', 'transition-timing-function')} ?? t.easeEnter, duration: ${value('root', 'transition-duration')} ?? t.durationMedium), value: invalid)`);
+      writer.line('.onAppear { appeared = true }');
+      writer.blank();
+      writer.block('return Group {', () => {
+        writer.block('if let action {', () => {
+          writer.line('tile');
+          writer.indent(() => {
+            writer.line('.contentShape(rootShape)');
+            writer.line('.werewolfHitArea()');
+            writer.line('.onTapGesture(perform: action)');
+            writer.line('.accessibilityAddTraits(.isButton)');
+            writer.line('.accessibilityAction(named: Text(name), action)');
+          });
+        }, '} else {');
+        writer.indent(() => {
+          writer.line('tile');
+        });
+        writer.line('}');
+      });
+    });
+    emitGroups(writer, model);
+    emitShapes(writer, model);
+  });
+  writer.blank();
+  const text = writer.toString();
+  if (text.includes('.applying(')) emitHelpers(writer, text);
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
 function emitCode(source, version) {

@@ -25,6 +25,13 @@ public struct WerewolfIcons {
     public var star: Image
     public var starFilled: Image
     public var gripVertical: Image
+    public var file: Image
+    public var fileText: Image
+    public var filePdf: Image
+    public var fileZip: Image
+    public var music: Image
+    public var photo: Image
+    public var video: Image
 
     public init(
         clear: Image = Image(systemName: "xmark.circle.fill"),
@@ -49,7 +56,14 @@ public struct WerewolfIcons {
         clock: Image = Image(systemName: "clock"),
         star: Image = Image(systemName: "star"),
         starFilled: Image = Image(systemName: "star.fill"),
-        gripVertical: Image = Image(systemName: "line.3.horizontal")
+        gripVertical: Image = Image(systemName: "line.3.horizontal"),
+        file: Image = Image(systemName: "doc"),
+        fileText: Image = Image(systemName: "doc.text"),
+        filePdf: Image = Image(systemName: "doc.richtext"),
+        fileZip: Image = Image(systemName: "doc.zipper"),
+        music: Image = Image(systemName: "music.note"),
+        photo: Image = Image(systemName: "photo"),
+        video: Image = Image(systemName: "video")
     ) {
         self.clear = clear
         self.eye = eye
@@ -74,6 +88,13 @@ public struct WerewolfIcons {
         self.star = star
         self.starFilled = starFilled
         self.gripVertical = gripVertical
+        self.file = file
+        self.fileText = fileText
+        self.filePdf = filePdf
+        self.fileZip = fileZip
+        self.music = music
+        self.photo = photo
+        self.video = video
     }
 }
 

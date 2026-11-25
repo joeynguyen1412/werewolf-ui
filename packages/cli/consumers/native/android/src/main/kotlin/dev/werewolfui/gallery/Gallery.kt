@@ -57,6 +57,7 @@ import dev.werewolfui.WerewolfAvatarStackSize
 import dev.werewolfui.WerewolfAvatarVariant
 import dev.werewolfui.WerewolfAlertDialog
 import dev.werewolfui.WerewolfAlertDialogSize
+import dev.werewolfui.WerewolfAttachmentPreview
 import dev.werewolfui.WerewolfBadge
 import dev.werewolfui.WerewolfBadgeSize
 import dev.werewolfui.WerewolfBadgeVariant
@@ -276,6 +277,7 @@ private fun GalleryPage(title: String) {
         SortableListGallery()
         ChartGallery()
         MessageBubbleGallery()
+        AttachmentPreviewGallery()
     }
 }
 
@@ -1986,5 +1988,18 @@ private fun MessageBubbleGallery() {
         ) {
             WerewolfText("The report covers three regions.")
         }
+    }
+}
+
+// werewolf:gallery=attachment-preview
+@Composable
+private fun AttachmentPreviewGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+        GalleryHeading("AttachmentPreview")
+        WerewolfAttachmentPreview(name = "brief.pdf", type = "application/pdf", sizeLabel = "482 KB", onRemove = {})
+        WerewolfAttachmentPreview(name = "photo.jpg", type = "image/jpeg", progress = 40f, onRemove = {})
+        WerewolfAttachmentPreview(name = "recording.mov", type = "video/quicktime", error = "File is larger than 25 MB", onRemove = {})
+        WerewolfAttachmentPreview(name = "invoice-0042.pdf", type = "application/pdf", sizeLabel = "96 KB", onClick = {})
     }
 }
