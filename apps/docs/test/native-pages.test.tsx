@@ -611,6 +611,27 @@ describe("props table", () => {
     expect(row(html, "name")).toContain("Not generated for iOS and Android.")
     expect(row(html, "invalid")).not.toContain("Not generated")
   })
+
+  test("conversation-list has native platform bar, support section, and deferred web props", () => {
+    const html = markup("conversation-list")
+    expect(html).toContain('data-slot="platform-bar"')
+    expect(html).toContain('id="support"')
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(rowOf("href")).toContain("|Yes|No|No|")
+    expect(rowOf("asChild")).toContain("|Yes|No|No|")
+    expect(rowOf("labels")).toContain("|Yes|No|No|")
+    expect(rowOf("dateTime")).toContain("|Yes|Deferred|Deferred|")
+    expect(rowOf("active")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("typing")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("unread")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("onPress")).toContain("|No|Yes|Yes|")
+    expect(row(html, "dateTime")).toContain("Not generated for iOS and Android.")
+  })
 })
 
 describe("native screenshots", () => {

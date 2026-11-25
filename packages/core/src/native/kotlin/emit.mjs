@@ -80,6 +80,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (discloseOf(ir)) return emitDisclose(ir, version);
   if (recordsOf(ir)) return emitRecords(ir, version);
   if (plotOf(ir).length > 0 && hideOf(ir)) return emitChart(ir, version);
+  if (ir.name === 'conversation-list') return emitConversationList(ir, version);
   const items = itemsOf(ir);
   if (items) {
     if (items.kind === 'checklist') return emitChecklist(ir, version);
@@ -7079,6 +7080,232 @@ function emitMessageBubble(ir, version) {
 
   return {
     path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body,
+    }),
+    warnings: [],
+  };
+}
+
+function conversationToken(ir, part, property, state = 'default') {
+  const row = ir.combinations.find((item) => item.state === state);
+  const binding = row?.bindings?.filter((item) => item.part === part && item.property === property).at(-1);
+  if (!binding) throw new Error(`${ir.name}: missing ${state} ${part}.${property} binding.`);
+  return tokenReference(binding.token, { platform: 'kotlin', type: binding.type });
+}
+
+function emitConversationList(ir, version) {
+  const imports = [
+    'androidx.compose.foundation.background',
+    'androidx.compose.foundation.layout.Arrangement',
+    'androidx.compose.foundation.layout.Box',
+    'androidx.compose.foundation.layout.ColumnScope',
+    'androidx.compose.foundation.layout.Row',
+    'androidx.compose.foundation.layout.defaultMinSize',
+    'androidx.compose.foundation.layout.padding',
+    'androidx.compose.foundation.shape.RoundedCornerShape',
+    'androidx.compose.foundation.text.BasicText',
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.runtime.CompositionLocalProvider',
+    'androidx.compose.ui.Alignment',
+    'androidx.compose.ui.Modifier',
+    'androidx.compose.ui.semantics.clearAndSetSemantics',
+    'androidx.compose.ui.semantics.semantics',
+    'androidx.compose.ui.semantics.stateDescription',
+    'androidx.compose.ui.text.TextStyle',
+    'androidx.compose.ui.text.style.TextOverflow',
+    'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.LocalWerewolfContentColor',
+    'dev.werewolfui.runtime.LocalWerewolfFonts',
+    'dev.werewolfui.runtime.LocalWerewolfLineLimit',
+    'dev.werewolfui.runtime.LocalWerewolfTextStyle',
+    'dev.werewolfui.runtime.WerewolfConversationTrailing',
+    'dev.werewolfui.runtime.WerewolfFontRole',
+    'dev.werewolfui.runtime.WerewolfListAction',
+    'dev.werewolfui.runtime.WerewolfTypingDots',
+    'dev.werewolfui.runtime.WerewolfUnreadDot',
+    'dev.werewolfui.runtime.werewolfConversationTextStyle',
+    'dev.werewolfui.runtime.werewolfFontWeight',
+    'dev.werewolfui.runtime.werewolfHitArea',
+    'dev.werewolfui.runtime.werewolfUnreadBadgeText',
+  ];
+
+  const titleFontSize = conversationToken(ir, 'title', 'font-size');
+  const titleFontWeight = conversationToken(ir, 'title', 'font-weight');
+  const titleUnreadFontWeight = conversationToken(ir, 'title', 'font-weight', 'unread');
+  const titleColor = conversationToken(ir, 'title', 'color');
+  const titleCurrentColor = conversationToken(ir, 'title', 'color', 'current');
+  const timeFontSize = conversationToken(ir, 'time', 'font-size');
+  const timeColor = conversationToken(ir, 'time', 'color');
+  const previewFontSize = conversationToken(ir, 'preview', 'font-size');
+  const previewColor = conversationToken(ir, 'preview', 'color');
+  const previewUnreadColor = conversationToken(ir, 'preview', 'color', 'unread');
+  const typingGap = conversationToken(ir, 'typing', 'gap');
+  const typingFontSize = conversationToken(ir, 'typing', 'font-size');
+  const typingColor = conversationToken(ir, 'typing', 'color');
+  const unreadBackground = conversationToken(ir, 'unread', 'background-color');
+  const unreadHeight = conversationToken(ir, 'unread', 'height');
+  const unreadMinWidth = conversationToken(ir, 'unread', 'min-width');
+  const unreadPaddingInline = conversationToken(ir, 'unread', 'padding-inline');
+  const unreadFontSize = conversationToken(ir, 'unread', 'font-size');
+  const unreadFontWeight = conversationToken(ir, 'unread', 'font-weight');
+  const unreadColor = conversationToken(ir, 'unread', 'color');
+  const unreadBorderRadius = conversationToken(ir, 'unread', 'border-radius');
+
+  const body = [
+    '@Composable',
+    'fun WerewolfConversationList(',
+    `${indent(1)}label: String,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}content: @Composable ColumnScope.() -> Unit,`,
+    ') {',
+    `${indent(1)}WerewolfList(`,
+    `${indent(2)}label = label,`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(2)}variant = WerewolfListVariant.Grouped,`,
+    `${indent(2)}content = content,`,
+    `${indent(1)})`,
+    '}',
+    '',
+    '@Composable',
+    'fun WerewolfConversationListItem(',
+    `${indent(1)}title: @Composable () -> Unit,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}onClick: (() -> Unit)? = null,`,
+    `${indent(1)}active: Boolean = false,`,
+    `${indent(1)}avatar: (@Composable () -> Unit)? = null,`,
+    `${indent(1)}preview: (@Composable () -> Unit)? = null,`,
+    `${indent(1)}time: (@Composable () -> Unit)? = null,`,
+    `${indent(1)}typing: Boolean = false,`,
+    `${indent(1)}typingLabel: String? = null,`,
+    `${indent(1)}unread: Int? = null,`,
+    `${indent(1)}unreadDot: Boolean = false,`,
+    `${indent(1)}enabled: Boolean = true,`,
+    `${indent(1)}leadingActions: List<WerewolfListAction> = emptyList(),`,
+    `${indent(1)}trailingActions: List<WerewolfListAction> = emptyList(),`,
+    ') {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    `${indent(1)}val fonts = LocalWerewolfFonts.current`,
+    `${indent(1)}val lineLimit = LocalWerewolfLineLimit.current`,
+    `${indent(1)}val count = unread?.takeIf { it > 0 }`,
+    `${indent(1)}val isUnread = count != null || unreadDot`,
+    `${indent(1)}val isTyping = typing || typingLabel != null`,
+    `${indent(1)}val unreadText = when {`,
+    `${indent(2)}count == 1 -> "1 unread message"`,
+    `${indent(2)}count != null -> "$count unread messages"`,
+    `${indent(2)}unreadDot -> "Unread"`,
+    `${indent(2)}else -> null`,
+    `${indent(1)}}`,
+    `${indent(1)}val hitModifier = if (onClick != null) modifier.werewolfHitArea() else modifier`,
+    `${indent(1)}val rowModifier = if (unreadText != null) {`,
+    `${indent(2)}hitModifier.semantics { stateDescription = unreadText }`,
+    `${indent(1)}} else {`,
+    `${indent(2)}hitModifier`,
+    `${indent(1)}}`,
+    `${indent(1)}val titleColor = if (active) ${titleCurrentColor} else ${titleColor}`,
+    `${indent(1)}val titleStyle = werewolfConversationTextStyle(${titleFontSize}, if (isUnread) ${titleUnreadFontWeight} else ${titleFontWeight})`,
+    `${indent(1)}val previewColor = if (isUnread) ${previewUnreadColor} else ${previewColor}`,
+    `${indent(1)}val previewStyle = werewolfConversationTextStyle(${previewFontSize})`,
+    `${indent(1)}val typingStyle = werewolfConversationTextStyle(${typingFontSize}).copy(color = ${typingColor})`,
+    `${indent(1)}val timeStyle = werewolfConversationTextStyle(${timeFontSize}, smallLineHeight = true).copy(fontFeatureSettings = "tnum")`,
+    `${indent(1)}val unreadStyle = TextStyle(`,
+    `${indent(2)}color = ${unreadColor},`,
+    `${indent(2)}fontFamily = fonts.resolve(WerewolfFontRole.Sans),`,
+    `${indent(2)}fontSize = ${unreadFontSize},`,
+    `${indent(2)}fontWeight = werewolfFontWeight(${unreadFontWeight}),`,
+    `${indent(2)}fontFeatureSettings = "tnum",`,
+    `${indent(1)})`,
+    `${indent(1)}val supportingSlot: (@Composable () -> Unit)? = when {`,
+    `${indent(2)}isTyping -> {`,
+    `${indent(3)}{`,
+    `${indent(4)}CompositionLocalProvider(LocalWerewolfContentColor provides ${typingColor}) {`,
+    `${indent(5)}Row(`,
+    `${indent(6)}horizontalArrangement = Arrangement.spacedBy(${typingGap}),`,
+    `${indent(6)}verticalAlignment = Alignment.CenterVertically,`,
+    `${indent(5)}) {`,
+    `${indent(6)}WerewolfTypingDots()`,
+    `${indent(6)}BasicText(`,
+    `${indent(7)}text = typingLabel ?: "Typing",`,
+    `${indent(7)}style = typingStyle,`,
+    `${indent(7)}maxLines = lineLimit,`,
+    `${indent(7)}overflow = TextOverflow.Ellipsis,`,
+    `${indent(6)})`,
+    `${indent(5)}}`,
+    `${indent(4)}}`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+    `${indent(2)}preview != null -> {`,
+    `${indent(3)}{`,
+    `${indent(4)}CompositionLocalProvider(`,
+    `${indent(5)}LocalWerewolfContentColor provides previewColor,`,
+    `${indent(5)}LocalWerewolfTextStyle provides previewStyle,`,
+    `${indent(4)}) {`,
+    `${indent(5)}preview()`,
+    `${indent(4)}}`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+    `${indent(2)}else -> null`,
+    `${indent(1)}}`,
+    `${indent(1)}val trailingSlot: (@Composable () -> Unit)? = if (time != null || isUnread) {`,
+    `${indent(2)}{`,
+    `${indent(3)}WerewolfConversationTrailing {`,
+    `${indent(4)}if (time != null) {`,
+    `${indent(5)}CompositionLocalProvider(`,
+    `${indent(6)}LocalWerewolfContentColor provides ${timeColor},`,
+    `${indent(6)}LocalWerewolfTextStyle provides timeStyle,`,
+    `${indent(5)}) {`,
+    `${indent(6)}time()`,
+    `${indent(5)}}`,
+    `${indent(4)}}`,
+    `${indent(4)}if (count != null) {`,
+    `${indent(5)}Box(`,
+    `${indent(6)}modifier = Modifier`,
+    `${indent(7)}.defaultMinSize(minWidth = ${unreadMinWidth}, minHeight = ${unreadHeight})`,
+    `${indent(7)}.background(color = ${unreadBackground}, shape = RoundedCornerShape(${unreadBorderRadius}))`,
+    `${indent(7)}.padding(horizontal = ${unreadPaddingInline})`,
+    `${indent(7)}.clearAndSetSemantics {},`,
+    `${indent(6)}contentAlignment = Alignment.Center,`,
+    `${indent(5)}) {`,
+    `${indent(6)}BasicText(`,
+    `${indent(7)}text = werewolfUnreadBadgeText(count),`,
+    `${indent(7)}style = unreadStyle,`,
+    `${indent(6)})`,
+    `${indent(5)}}`,
+    `${indent(4)}} else if (unreadDot) {`,
+    `${indent(5)}WerewolfUnreadDot(color = ${unreadBackground})`,
+    `${indent(4)}}`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+    `${indent(1)}} else {`,
+    `${indent(2)}null`,
+    `${indent(1)}}`,
+    `${indent(1)}WerewolfListItem(`,
+    `${indent(2)}title = {`,
+    `${indent(3)}CompositionLocalProvider(`,
+    `${indent(4)}LocalWerewolfContentColor provides titleColor,`,
+    `${indent(4)}LocalWerewolfTextStyle provides titleStyle,`,
+    `${indent(3)}) {`,
+    `${indent(4)}title()`,
+    `${indent(3)}}`,
+    `${indent(2)}},`,
+    `${indent(2)}modifier = rowModifier,`,
+    `${indent(2)}onClick = onClick,`,
+    `${indent(2)}selected = active,`,
+    `${indent(2)}enabled = enabled,`,
+    `${indent(2)}leadingActions = leadingActions,`,
+    `${indent(2)}trailingActions = trailingActions,`,
+    `${indent(2)}leading = avatar,`,
+    `${indent(2)}supporting = supportingSlot,`,
+    `${indent(2)}trailing = trailingSlot,`,
+    `${indent(1)})`,
+    '}',
+  ];
+
+  return {
+    path: 'android/WerewolfConversationList.kt',
     content: kotlinFile({
       header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
       packageName: 'dev.werewolfui',
