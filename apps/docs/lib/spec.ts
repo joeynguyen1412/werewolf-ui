@@ -27,7 +27,7 @@ export type StructureNode = {
   justify?: "start" | "center" | "end" | "between"
   slot?: string
   shape?: "rect" | "circle"
-  glyph?: "check" | "minus" | "plus" | "x" | "chevron-end" | "chevron-down" | "arrow-up" | "arrow-down" | "alert-triangle" | "circle-dashed" | "copy" | "calendar" | "clock"
+  glyph?: "check" | "check-double" | "minus" | "plus" | "x" | "chevron-end" | "chevron-down" | "chevron-up" | "arrow-up" | "arrow-down" | "alert-triangle" | "circle-dashed" | "copy" | "calendar" | "clock"
   form?: "bar" | "ring" | "half-ring"
   indicator?: string
   percent?: boolean

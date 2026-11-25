@@ -89,6 +89,7 @@ private struct GalleryPage: View {
             PaginationGallery()
             SortableListGallery()
             ChartGallery()
+            MessageBubbleGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1815,6 +1816,59 @@ private struct ChartGallery: View {
             WerewolfChart(type: .sparkline, label: "Views this week", data: .rows(rows, series: [WerewolfChartSeries(id: "views", label: "Views")]))
             WerewolfChart(type: .composition, label: "Traffic sources", data: .parts(parts))
             WerewolfChart(type: .donut, label: "Traffic share", data: .parts(parts))
+        }
+    }
+}
+
+// werewolf:gallery=message-bubble
+private struct MessageBubbleGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("MessageBubble")
+            WerewolfMessageBubble(
+                variant: WerewolfMessageBubbleVariant.default,
+                author: AnyView(Text("Linh Tran")),
+                avatar: AnyView(WerewolfAvatar(alt: "", color: .blue) { Text("LT") }),
+                time: AnyView(Text("10:41")),
+                forwarded: true,
+                reactions: [WerewolfMessageReaction(emoji: "👍", count: 2, reacted: true)],
+                onReactionToggle: { _ in }
+            ) {
+                Text("Can you send the brief before the call?")
+            }
+            WerewolfMessageBubble(
+                avatar: AnyView(WerewolfAvatar(alt: "", color: .blue) { Text("LT") }),
+                grouped: true
+            ) {
+                Text("One question about the timeline.")
+            }
+            WerewolfMessageBubble(
+                side: .end,
+                variant: WerewolfMessageBubbleVariant.accent,
+                time: AnyView(Text("10:42")),
+                status: .read,
+                edited: true,
+                pinned: true
+            ) {
+                Text("Sure, sending it now.")
+            }
+            WerewolfMessageBubble(
+                side: .end,
+                variant: WerewolfMessageBubbleVariant.accent,
+                time: AnyView(Text("10:43")),
+                status: .failed,
+                onRetry: {}
+            ) {
+                Text("See you at 3.")
+            }
+            WerewolfMessageBubble(
+                variant: WerewolfMessageBubbleVariant.plain,
+                author: AnyView(Text("Assistant"))
+            ) {
+                Text("The report covers three regions.")
+            }
         }
     }
 }

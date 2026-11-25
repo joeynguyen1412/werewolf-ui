@@ -30,6 +30,11 @@ import dev.werewolfui.WerewolfTable
 import dev.werewolfui.WerewolfAccordion
 import dev.werewolfui.WerewolfAccordionItem
 import dev.werewolfui.WerewolfChart
+import dev.werewolfui.WerewolfMessageBubble
+import dev.werewolfui.WerewolfMessageBubbleSide
+import dev.werewolfui.WerewolfMessageBubbleStatus
+import dev.werewolfui.WerewolfMessageBubbleVariant
+import dev.werewolfui.WerewolfMessageReaction
 import dev.werewolfui.runtime.WerewolfChartData
 import dev.werewolfui.runtime.WerewolfChartItem
 import dev.werewolfui.runtime.WerewolfChartItemRole
@@ -270,6 +275,7 @@ private fun GalleryPage(title: String) {
         PaginationGallery()
         SortableListGallery()
         ChartGallery()
+        MessageBubbleGallery()
     }
 }
 
@@ -1929,5 +1935,56 @@ private fun ChartGallery() {
         WerewolfChart(type = WerewolfChartType.Sparkline, label = "Views this week", data = WerewolfChartData.Rows(rows, listOf(WerewolfChartSeries("views", "Views"))))
         WerewolfChart(type = WerewolfChartType.Composition, label = "Traffic sources", data = WerewolfChartData.Parts(parts))
         WerewolfChart(type = WerewolfChartType.Donut, label = "Traffic share", data = WerewolfChartData.Parts(parts))
+    }
+}
+
+// werewolf:gallery=message-bubble
+@Composable
+private fun MessageBubbleGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("MessageBubble")
+        WerewolfMessageBubble(
+            variant = WerewolfMessageBubbleVariant.Default,
+            author = { WerewolfText("Linh Tran") },
+            avatar = { WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Blue) { WerewolfText("LT") } },
+            time = { WerewolfText("10:41") },
+            forwarded = true,
+            reactions = listOf(WerewolfMessageReaction(emoji = "👍", count = 2, reacted = true)),
+            onReactionToggle = {},
+        ) {
+            WerewolfText("Can you send the brief before the call?")
+        }
+        WerewolfMessageBubble(
+            avatar = { WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Blue) { WerewolfText("LT") } },
+            grouped = true,
+        ) {
+            WerewolfText("One question about the timeline.")
+        }
+        WerewolfMessageBubble(
+            side = WerewolfMessageBubbleSide.End,
+            variant = WerewolfMessageBubbleVariant.Accent,
+            time = { WerewolfText("10:42") },
+            status = WerewolfMessageBubbleStatus.Read,
+            edited = true,
+            pinned = true,
+        ) {
+            WerewolfText("Sure, sending it now.")
+        }
+        WerewolfMessageBubble(
+            side = WerewolfMessageBubbleSide.End,
+            variant = WerewolfMessageBubbleVariant.Accent,
+            time = { WerewolfText("10:43") },
+            status = WerewolfMessageBubbleStatus.Failed,
+            onRetry = {},
+        ) {
+            WerewolfText("See you at 3.")
+        }
+        WerewolfMessageBubble(
+            variant = WerewolfMessageBubbleVariant.Plain,
+            author = { WerewolfText("Assistant") },
+        ) {
+            WerewolfText("The report covers three regions.")
+        }
     }
 }

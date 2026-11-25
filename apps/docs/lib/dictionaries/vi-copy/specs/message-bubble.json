@@ -120,5 +120,17 @@
       "Một dòng trạng thái ngắn trong giao diện. Dùng Alert hoặc Toast.",
       "Một gợi ý trên control. Dùng Tooltip."
     ]
+  },
+  "native": {
+    "examples": [
+      {
+        "title": "Hai người",
+        "description": "Tin của người khác nằm ở đầu với default; tin của chính người đọc nằm ở cuối với accent."
+      },
+      {
+        "title": "Trạng thái gửi và cảm xúc",
+        "description": "Tin gửi lỗi hiện Not sent kèm nút Retry; các cảm xúc xuống dòng trong các chip viên thuốc 24pt với vùng chạm 44pt."
+      }
+    ]
   }
 }

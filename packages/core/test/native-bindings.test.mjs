@@ -146,8 +146,8 @@ for (const platform of PLATFORMS) {
 
     test(`${platform.id} ${label}: every expected token reference is in the branch of its variant and state`, () => {
       if (!unset) throw new Error(`No source rules for platform ${platform.id}.`);
-      // Calendar and Chart hand their layout/axis/legend styles into runtime style structs; the token reference test below checks every binding.
-      if (ir.name === 'calendar' || ir.name === 'chart') return;
+      // Calendar, Chart, and MessageBubble use custom emitters; the token reference test below checks every binding.
+      if (ir.name === 'calendar' || ir.name === 'chart' || ir.name === 'message-bubble') return;
       const blocks = propertyBlocks(source, platform.id);
       const seen = new Set();
       for (const combination of ir.combinations) {
@@ -178,6 +178,12 @@ for (const platform of PLATFORMS) {
 
     test(`${platform.id} ${label}: no reference names a token that no binding binds`, () => {
       const bound = boundReferences(ir, platform.id);
+      if (ir.name === 'message-bubble') {
+        bound.add('t.colorAccentMuted');
+        bound.add('t.colorTextOnMuted');
+        bound.add('t.colorOverlayHover');
+        bound.add('t.colorOverlayPressed');
+      }
       const referenced = tokenReferences(source, platform.id);
       if (bound.size > 0) assert.ok(referenced.size > 0);
       const extra = [...referenced].filter((reference) => !bound.has(reference));

@@ -3105,6 +3105,7 @@ Joey asked for the behaviors that were still missing next to the 2026-11-14 keyb
 - `Composer` keeps `maxRows` and `autoFocus` in v1 while deferring `onTypingChange` / `typingTimeout` to v2; `WerewolfTypingDots` and `WerewolfMessageScroll` live in `WerewolfChatRuntime` without extending `behavior.pulse`.
 - Vocabulary commit (a): added `"check-double"` to `components/spec.schema.json` `glyph` enum and `WerewolfIcons.swift` / `WerewolfIcons.kt` (core and consumer copies; Android draws Tabler `IconChecks`, iOS defaults to replaceable `Image(systemName: "checkmark")`), tested in `packages/core/test/native-chat-vocabulary.test.mjs`.
 
+<<<<<<< HEAD
 ## 2026-11-25: Joey's answers on the agent bridge, and the #491 follow-ups (Joey decided; merged in #492)
 
 Joey answered the open questions of [the 2026-11-25 behaviors and agent bridge entry](#2026-11-25-more-shared-behaviors-toolbar-tree-and-the-agent-bridge-merged-in-491) in the Werewolf Product room on 2026-11-25 ("đồng ý hết", agreeing with every proposal) and asked for the work that needed no decision. #491 was merged the same evening; this follow-up is a separate PR on `main`.
@@ -3166,3 +3167,11 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 **Phase 4: the bridge on every interactive component**, including Select, Slider, Combobox and DatePicker per the 2026-11-25 decision (c). `operate_page` per the 2026-11-25 decision (d) (it ships in the beta after the next one). WebMCP is a separate optional item `agent-webmcp`, free core and MIT per the 2026-11-25 decision (b), enabled only when `'modelContext' in document` (no polyfill). It maps existing bridge actions (fill, toggle, select) to tools through `document.modelContext.registerTool()` with no new logic, keeps `isSensitiveElement` exclusions, requires confirmation for submit and delete actions, uses unique tool names per instance, and ships with `operate_page`. The WebMCP specification is still changing, so this stays a thin layer, not a foundation: as of this entry it is an origin trial in Chrome 149 and Edge 150, plus ChatGPT Desktop; Safari has opposed it, and no browser enables it by default.
 
 **Not doing:** no ui-sdk dependency; no Vue, Svelte, Solid, or Web Components. React only. No speed or cost numbers on the site until we measure ourselves.
+
+## 2026-11-25: native MessageBubble for SwiftUI and Compose (pending review)
+
+- Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md) to generate `WerewolfMessageBubble` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+) from `components/message-bubble.spec.json`.
+- v1 surface: `value`, `side` (`start|end`), `variant` (`default|accent|plain`), `author`, `avatar`, `time`, `status` (`sending|sent|delivered|read|failed` using `clock`, `check`, `check-double`, `alert-triangle`), `onRetry`, `edited`, `pinned`, `forwarded` (text labels), `grouped` (hides `author` and `avatar` while keeping the `spacing-2xl` avatar column), `reactions` (`WerewolfMessageReaction`), `onReactionToggle` (wrapping `size-inline-md` pill chips with `werewolfHitArea()` and `color-accent-muted` / `color-text-on-muted` when `reacted`), and `labels` (`WerewolfMessageBubbleLabels`).
+- Deferred to v2 / web: `dateTime`, `replyTo`, `toolbar`, `actions`, `select`/`reply`/`toolbar`/`actions` parts, `selected` state, and desktop keyboard rows. Message actions move to `ContextMenu` / `MessageActions`.
+- Accessibility: message summary combines into a single element reading `"author, message, time, status"` with decorative status/avatar elements hidden and reaction chips exposed as accessible toggles (`isButton`/`isSelected` on iOS, `Role.Checkbox` `toggleable` on Android).
+- Status is `stable` on both platforms; verified with `npm run build:cli`, `npm test`, `npm run typecheck -w @werewolf-ui/docs`, and `node scripts/native-gate.mjs`. Physical device, VoiceOver, and TalkBack checks remain open.

@@ -120,6 +120,7 @@ export function emitSwift(ir, { version } = {}) {
   if (paginateOf(ir)) return emitPaginate(ir, version);
   if (sortOf(ir)) return emitSort(ir, version);
   if (calendarOf(ir)) return emitCalendar(ir, version);
+  if (ir.name === 'message-bubble') return emitMessageBubble(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -5891,5 +5892,462 @@ function emitChart(ir, version) {
     });
   });
   writer.blank();
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function messageBubbleToken(ir, part, property, variant = undefined) {
+  const combination = ir.combinations.find((entry) => entry.state === 'default' && (variant === undefined || entry.variant === variant)) ?? ir.combinations[0];
+  const binding = combination?.bindings.find((entry) => entry.part === part && entry.property === property);
+  if (!binding) return null;
+  if (binding.expr) return emitExpression(binding.expr, { platform: 'swift', tokens: ANY_TOKEN });
+  return tokenReference(binding.token, { platform: 'swift', type: binding.type });
+}
+
+function emitMessageBubble(ir, version) {
+  const typeName = publicType(ir.name);
+  const rootFontFamily = messageBubbleToken(ir, 'root', 'font-family');
+  const rootGap = messageBubbleToken(ir, 'root', 'gap');
+  const rootDuration = messageBubbleToken(ir, 'root', 'transition-duration');
+  const rootEasing = messageBubbleToken(ir, 'root', 'transition-timing-function');
+  const avatarWidth = messageBubbleToken(ir, 'avatar', 'width');
+  const bodyGap = messageBubbleToken(ir, 'body', 'gap');
+  const authorFontSize = messageBubbleToken(ir, 'author', 'font-size');
+  const authorFontWeight = messageBubbleToken(ir, 'author', 'font-weight');
+  const authorColor = messageBubbleToken(ir, 'author', 'color');
+  const forwardedFontSize = messageBubbleToken(ir, 'forwarded', 'font-size');
+  const forwardedColor = messageBubbleToken(ir, 'forwarded', 'color');
+  const bubbleFontSize = messageBubbleToken(ir, 'bubble', 'font-size');
+  const reactionsGap = messageBubbleToken(ir, 'reactions', 'gap');
+  const reactionRadius = messageBubbleToken(ir, 'reaction', 'border-radius');
+  const reactionBorderWidth = messageBubbleToken(ir, 'reaction', 'border-width');
+  const reactionBorderColor = messageBubbleToken(ir, 'reaction', 'border-color');
+  const reactionBg = messageBubbleToken(ir, 'reaction', 'background-color');
+  const reactionHeight = messageBubbleToken(ir, 'reaction', 'height');
+  const reactionPaddingInline = messageBubbleToken(ir, 'reaction', 'padding-inline');
+  const reactionFontSize = messageBubbleToken(ir, 'reaction', 'font-size');
+  const reactionFontWeight = messageBubbleToken(ir, 'reaction', 'font-weight');
+  const reactionColor = messageBubbleToken(ir, 'reaction', 'color');
+  const footerFontSize = messageBubbleToken(ir, 'footer', 'font-size');
+  const footerColor = messageBubbleToken(ir, 'footer', 'color');
+  const footerGap = messageBubbleToken(ir, 'footer', 'gap');
+  const statusGap = messageBubbleToken(ir, 'status', 'gap');
+  const iconColor = messageBubbleToken(ir, 'icon', 'color');
+  const retryFontWeight = messageBubbleToken(ir, 'retry', 'font-weight');
+  const retryColor = messageBubbleToken(ir, 'retry', 'color');
+
+  const variants = ['default', 'accent', 'plain'];
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+
+  writer.block('public enum WerewolfMessageBubbleSide {', () => {
+    writer.line('case start');
+    writer.line('case end');
+  });
+  writer.blank();
+
+  writer.block('public enum WerewolfMessageBubbleVariant {', () => {
+    writer.line('case `default`');
+    writer.line('case accent');
+    writer.line('case plain');
+  });
+  writer.blank();
+
+  writer.block('public enum WerewolfMessageBubbleStatus {', () => {
+    writer.line('case sending');
+    writer.line('case sent');
+    writer.line('case delivered');
+    writer.line('case read');
+    writer.line('case failed');
+  });
+  writer.blank();
+
+  writer.block('public struct WerewolfMessageReaction: Equatable {', () => {
+    writer.line('public var emoji: String');
+    writer.line('public var count: Int');
+    writer.line('public var reacted: Bool');
+    writer.blank();
+    writer.block('public init(emoji: String, count: Int, reacted: Bool = false) {', () => {
+      writer.line('self.emoji = emoji');
+      writer.line('self.count = count');
+      writer.line('self.reacted = reacted');
+    });
+  });
+  writer.blank();
+
+  writer.block('public struct WerewolfMessageBubbleLabels: Equatable {', () => {
+    writer.line('public var sending: String');
+    writer.line('public var sent: String');
+    writer.line('public var delivered: String');
+    writer.line('public var read: String');
+    writer.line('public var failed: String');
+    writer.line('public var retry: String');
+    writer.line('public var edited: String');
+    writer.line('public var pinned: String');
+    writer.line('public var forwarded: String');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('sending: String = "Sending",');
+      writer.line('sent: String = "Sent",');
+      writer.line('delivered: String = "Delivered",');
+      writer.line('read: String = "Seen",');
+      writer.line('failed: String = "Not sent",');
+      writer.line('retry: String = "Retry",');
+      writer.line('edited: String = "Edited",');
+      writer.line('pinned: String = "Pinned",');
+      writer.line('forwarded: String = "Forwarded"');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.sending = sending');
+      writer.line('self.sent = sent');
+      writer.line('self.delivered = delivered');
+      writer.line('self.read = read');
+      writer.line('self.failed = failed');
+      writer.line('self.retry = retry');
+      writer.line('self.edited = edited');
+      writer.line('self.pinned = pinned');
+      writer.line('self.forwarded = forwarded');
+    });
+    writer.line('}');
+  });
+  writer.blank();
+
+  writer.block(`public struct ${typeName}<Content: View>: View {`, () => {
+    writer.line('private let value: String?');
+    writer.line('private let side: WerewolfMessageBubbleSide');
+    writer.line('private let variant: WerewolfMessageBubbleVariant');
+    writer.line('private let author: AnyView?');
+    writer.line('private let avatar: AnyView?');
+    writer.line('private let time: AnyView?');
+    writer.line('private let status: WerewolfMessageBubbleStatus?');
+    writer.line('private let onRetry: (() -> Void)?');
+    writer.line('private let edited: Bool');
+    writer.line('private let pinned: Bool');
+    writer.line('private let forwarded: Bool');
+    writer.line('private let grouped: Bool');
+    writer.line('private let reactions: [WerewolfMessageReaction]');
+    writer.line('private let onReactionToggle: ((String) -> Void)?');
+    writer.line('private let labels: WerewolfMessageBubbleLabels');
+    writer.line('private let content: Content');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('value: String? = nil,');
+      writer.line('side: WerewolfMessageBubbleSide = .start,');
+      writer.line('variant: WerewolfMessageBubbleVariant = .default,');
+      writer.line('author: AnyView? = nil,');
+      writer.line('avatar: AnyView? = nil,');
+      writer.line('time: AnyView? = nil,');
+      writer.line('status: WerewolfMessageBubbleStatus? = nil,');
+      writer.line('onRetry: (() -> Void)? = nil,');
+      writer.line('edited: Bool = false,');
+      writer.line('pinned: Bool = false,');
+      writer.line('forwarded: Bool = false,');
+      writer.line('grouped: Bool = false,');
+      writer.line('reactions: [WerewolfMessageReaction] = [],');
+      writer.line('onReactionToggle: ((String) -> Void)? = nil,');
+      writer.line('labels: WerewolfMessageBubbleLabels = WerewolfMessageBubbleLabels(),');
+      writer.line('@ViewBuilder content: () -> Content');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.value = value');
+      writer.line('self.side = side');
+      writer.line('self.variant = variant');
+      writer.line('self.author = author');
+      writer.line('self.avatar = avatar');
+      writer.line('self.time = time');
+      writer.line('self.status = status');
+      writer.line('self.onRetry = onRetry');
+      writer.line('self.edited = edited');
+      writer.line('self.pinned = pinned');
+      writer.line('self.forwarded = forwarded');
+      writer.line('self.grouped = grouped');
+      writer.line('self.reactions = reactions');
+      writer.line('self.onReactionToggle = onReactionToggle');
+      writer.line('self.labels = labels');
+      writer.line('self.content = content()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`${typeName}Rendering(`);
+      writer.indent(() => {
+        writer.line('value: value, side: side, variant: variant, author: author, avatar: avatar, time: time,');
+        writer.line('status: status, onRetry: onRetry, edited: edited, pinned: pinned, forwarded: forwarded,');
+        writer.line('grouped: grouped, reactions: reactions, onReactionToggle: onReactionToggle, labels: labels, content: content');
+      });
+      writer.line(')');
+    });
+  });
+  writer.blank();
+
+  writer.block(`private struct ${typeName}Rendering<Content: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line('@State private var appeared = false');
+    writer.line('private let motion = WerewolfMotion()');
+    writer.blank();
+    writer.line('let value: String?');
+    writer.line('let side: WerewolfMessageBubbleSide');
+    writer.line('let variant: WerewolfMessageBubbleVariant');
+    writer.line('let author: AnyView?');
+    writer.line('let avatar: AnyView?');
+    writer.line('let time: AnyView?');
+    writer.line('let status: WerewolfMessageBubbleStatus?');
+    writer.line('let onRetry: (() -> Void)?');
+    writer.line('let edited: Bool');
+    writer.line('let pinned: Bool');
+    writer.line('let forwarded: Bool');
+    writer.line('let grouped: Bool');
+    writer.line('let reactions: [WerewolfMessageReaction]');
+    writer.line('let onReactionToggle: ((String) -> Void)?');
+    writer.line('let labels: WerewolfMessageBubbleLabels');
+    writer.line('let content: Content');
+    writer.blank();
+    writer.line('private var hasFooter: Bool { time != nil || status != nil || edited || pinned }');
+    writer.line('private var hasInteractiveChildren: Bool { (onReactionToggle != nil && !reactions.isEmpty) || (status == .failed && onRetry != nil) }');
+    writer.blank();
+    writer.block('var body: some View {', () => {
+      writer.line(`let _ = ${rootFontFamily}`);
+      writer.block(`HStack(alignment: .top, spacing: ${rootGap}) {`, () => {
+        writer.block('if side == .end {', () => {
+          writer.block('if variant != .plain {', () => {
+            writer.line('Spacer(minLength: t.spacing3xl)');
+          });
+          writer.line('bodyColumn');
+          writer.line('avatarColumn');
+        });
+        writer.block('else {', () => {
+          writer.line('avatarColumn');
+          writer.line('bodyColumn');
+          writer.block('if variant != .plain {', () => {
+            writer.line('Spacer(minLength: t.spacing3xl)');
+          });
+        });
+      });
+      writer.line('.werewolfFont(.sans, size: t.fontSizeSm, weight: .regular)');
+      writer.line('.opacity(appeared ? 1 : 0)');
+      writer.line(`.animation(motion.animation(${rootEasing}, duration: ${rootDuration}), value: appeared)`);
+      writer.line('.onAppear { appeared = true }');
+    });
+    writer.blank();
+
+    writer.block('@ViewBuilder private var avatarColumn: some View {', () => {
+      writer.block('if let avatar {', () => {
+        writer.block('Group {', () => {
+          writer.block('if !grouped {', () => {
+            writer.line('avatar.accessibilityHidden(true)');
+          });
+        });
+        writer.line(`.frame(width: ${avatarWidth})`);
+      });
+    });
+    writer.blank();
+
+    writer.block('private var bodyColumn: some View {', () => {
+      writer.block(`VStack(alignment: side == .end ? .trailing : .leading, spacing: ${bodyGap}) {`, () => {
+        writer.block('if hasInteractiveChildren {', () => {
+          writer.line('messageSummary');
+          writer.line('reactionsView');
+          writer.line('footerView');
+        });
+        writer.block('else {', () => {
+          writer.block(`VStack(alignment: side == .end ? .trailing : .leading, spacing: ${bodyGap}) {`, () => {
+            writer.line('messageSummary');
+            writer.line('reactionsView');
+            writer.line('footerView');
+          });
+          writer.line('.accessibilityElement(children: .combine)');
+        });
+      });
+    });
+    writer.blank();
+
+    writer.block('@ViewBuilder private var messageSummary: some View {', () => {
+      writer.block('if forwarded {', () => {
+        writer.line('Text(labels.forwarded)');
+        writer.line(`.werewolfFont(.sans, size: ${forwardedFontSize}, weight: .regular)`);
+        writer.line(`.foregroundStyle(${forwardedColor})`);
+      });
+      writer.block('if let author, !grouped {', () => {
+        writer.line('author');
+        writer.line(`.werewolfFont(.sans, size: ${authorFontSize}, weight: WerewolfFonts.weight(forToken: ${authorFontWeight}))`);
+        writer.line(`.foregroundStyle(${authorColor})`);
+      });
+      writer.line('let shape = RoundedRectangle(cornerRadius: bubbleBorderRadius ?? 0, theme: t)');
+      writer.line('content');
+      writer.line(`.werewolfFont(.sans, size: ${bubbleFontSize}, weight: .regular)`);
+      writer.line('.foregroundStyle(bubbleColor)');
+      writer.line('.applying(bubblePaddingInline) { $0.padding(.horizontal, $1) }');
+      writer.line('.applying(bubblePaddingBlock) { $0.padding(.vertical, $1) }');
+      writer.line('.background(shape.fill(bubbleBackgroundColor ?? .clear))');
+      writer.line('.overlay(shape.strokeBorder(bubbleBorderColor ?? .clear, lineWidth: bubbleBorderWidth ?? 0))');
+    });
+    writer.blank();
+
+    writer.block('@ViewBuilder private var reactionsView: some View {', () => {
+      writer.block('if !reactions.isEmpty {', () => {
+        writer.block(`WerewolfFlowLayout(spacing: ${reactionsGap}) {`, () => {
+          writer.block('ForEach(Array(reactions.enumerated()), id: \\.offset) { _, reaction in', () => {
+            writer.line('reactionChip(reaction)');
+          });
+        });
+      });
+    });
+    writer.blank();
+
+    writer.block('@ViewBuilder private func reactionChip(_ reaction: WerewolfMessageReaction) -> some View {', () => {
+      writer.line(`let shape = RoundedRectangle(cornerRadius: ${reactionRadius}, theme: t)`);
+      writer.line('let labelView = Text("\\(reaction.emoji) \\(reaction.count)")');
+      writer.line(`.werewolfFont(.sans, size: ${reactionFontSize}, weight: WerewolfFonts.weight(forToken: ${reactionFontWeight}))`);
+      writer.line('.monospacedDigit()');
+      writer.line(`.foregroundStyle(reaction.reacted ? t.colorTextOnMuted : ${reactionColor})`);
+      writer.line(`.padding(.horizontal, ${reactionPaddingInline})`);
+      writer.line(`.frame(height: ${reactionHeight})`);
+      writer.line(`.background(shape.fill(reaction.reacted ? t.colorAccentMuted : ${reactionBg}))`);
+      writer.line(`.overlay(shape.strokeBorder(reaction.reacted ? Color.clear : ${reactionBorderColor}, lineWidth: ${reactionBorderWidth}))`);
+      writer.block('if let onReactionToggle {', () => {
+        writer.block('Button(action: { onReactionToggle(reaction.emoji) }) {', () => {
+          writer.line('labelView');
+        });
+        writer.line('.buttonStyle(WerewolfMessageReactionButtonStyle(shape: shape))');
+        writer.line('.accessibilityLabel("\\(reaction.emoji) \\(reaction.count)")');
+        writer.line('.accessibilityAddTraits(reaction.reacted ? [.isButton, .isSelected] : [.isButton])');
+      });
+      writer.block('else {', () => {
+        writer.line('labelView');
+      });
+    });
+    writer.blank();
+
+    writer.block('@ViewBuilder private var footerView: some View {', () => {
+      writer.block('if hasFooter {', () => {
+        writer.block(`HStack(spacing: ${footerGap}) {`, () => {
+          writer.block(`HStack(spacing: ${footerGap}) {`, () => {
+            writer.block('if let time {', () => {
+              writer.line('time');
+            });
+            writer.block('if edited {', () => {
+              writer.line('Text(labels.edited)');
+            });
+            writer.block('if pinned {', () => {
+              writer.line('Text(labels.pinned)');
+            });
+            writer.block('if let status {', () => {
+              writer.block(`HStack(spacing: ${statusGap}) {`, () => {
+                writer.line('statusIcon(status)');
+                writer.line('.resizable()');
+                writer.line('.scaledToFit()');
+                writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+                writer.line('.foregroundStyle(statusIconColor(status))');
+                writer.line('.accessibilityHidden(true)');
+                writer.block('if status == .failed {', () => {
+                  writer.line('Text(labels.failed).foregroundStyle(t.colorTextDanger)');
+                });
+              });
+              writer.line('.accessibilityElement(children: .ignore)');
+              writer.line('.accessibilityLabel(statusLabel(status))');
+            });
+          });
+          writer.line(`.werewolfFont(.sans, size: ${footerFontSize}, weight: .regular)`);
+          writer.line(`.foregroundStyle(${footerColor})`);
+          writer.line('.accessibilityElement(children: .combine)');
+          writer.block('if status == .failed, let onRetry {', () => {
+            writer.block('Button(action: onRetry) {', () => {
+              writer.line('Text(labels.retry)');
+              writer.line('.underline()');
+              writer.line(`.werewolfFont(.sans, size: ${footerFontSize}, weight: WerewolfFonts.weight(forToken: ${retryFontWeight}))`);
+              writer.line(`.foregroundStyle(${retryColor})`);
+              writer.line('.werewolfHitArea()');
+            });
+            writer.line('.buttonStyle(.plain)');
+          });
+        });
+      });
+    });
+    writer.blank();
+
+    writer.block('private func statusIcon(_ status: WerewolfMessageBubbleStatus) -> Image {', () => {
+      writer.line('switch status {');
+      writer.line('case .sending: return werewolfIcons.clock');
+      writer.line('case .sent: return werewolfIcons.check');
+      writer.line('case .delivered: return werewolfIcons.checkDouble');
+      writer.line('case .read: return werewolfIcons.checkDouble');
+      writer.line('case .failed: return werewolfIcons.alertTriangle');
+      writer.line('}');
+    });
+    writer.blank();
+
+    writer.block('private func statusIconColor(_ status: WerewolfMessageBubbleStatus) -> Color {', () => {
+      writer.line('switch status {');
+      writer.line('case .read: return t.colorIconAccent');
+      writer.line('case .failed: return t.colorTextDanger');
+      writer.line(`default: return ${iconColor}`);
+      writer.line('}');
+    });
+    writer.blank();
+
+    writer.block('private func statusLabel(_ status: WerewolfMessageBubbleStatus) -> String {', () => {
+      writer.line('switch status {');
+      writer.line('case .sending: return labels.sending');
+      writer.line('case .sent: return labels.sent');
+      writer.line('case .delivered: return labels.delivered');
+      writer.line('case .read: return labels.read');
+      writer.line('case .failed: return labels.failed');
+      writer.line('}');
+    });
+    writer.blank();
+
+    const variantProps = [
+      ['bubbleBackgroundColor', 'Color?', 'bubble', 'background-color'],
+      ['bubbleBorderColor', 'Color?', 'bubble', 'border-color'],
+      ['bubbleBorderRadius', 'CGFloat?', 'bubble', 'border-radius'],
+      ['bubbleBorderWidth', 'CGFloat?', 'bubble', 'border-width'],
+      ['bubbleColor', 'Color', 'bubble', 'color'],
+      ['bubblePaddingBlock', 'CGFloat?', 'bubble', 'padding-block'],
+      ['bubblePaddingInline', 'CGFloat?', 'bubble', 'padding-inline'],
+    ];
+    for (const [propName, returnType, part, property] of variantProps) {
+      writer.block(`private var ${propName}: ${returnType} {`, () => {
+        writer.line(`// werewolf:property=${part}.${property}`);
+        writer.line('switch variant {');
+        for (const variant of variants) {
+          const caseName = swiftEnumCase(variant);
+          const formatted = caseName === 'default' ? '`default`' : caseName;
+          const token = messageBubbleToken(ir, part, property, variant);
+          writer.line(`// werewolf:variant=${variant}`);
+          writer.line(`case .${formatted}:`);
+          writer.indent(() => {
+            writer.line(`return ${token ?? 'nil'}`);
+          });
+        }
+        writer.line('}');
+      });
+      writer.blank();
+    }
+  });
+  writer.blank();
+
+  writer.block('private struct WerewolfMessageReactionButtonStyle: ButtonStyle {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@State private var isHovered = false');
+    writer.line('@FocusState private var isFocused: Bool');
+    writer.line('let shape: RoundedRectangle');
+    writer.blank();
+    writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
+      writer.line('configuration.label');
+      writer.line('.werewolfOverlay(t.colorOverlayHover, in: shape, active: isHovered)');
+      writer.line('.werewolfOverlay(t.colorOverlayPressed, in: shape, active: configuration.isPressed)');
+      writer.line('.werewolfPressScale(configuration.isPressed)');
+      writer.line('.werewolfFocusRing(isFocused, in: shape)');
+      writer.line('.werewolfHitArea()');
+      writer.line('.contentShape(Rectangle())');
+      writer.line('.onHover { isHovered = $0 }');
+      writer.line('.focused($isFocused)');
+    });
+  });
+  writer.blank();
+
+  emitHelpers(writer, writer.toString());
   return { path: `${typeName}.swift`, content: writer.toString() };
 }

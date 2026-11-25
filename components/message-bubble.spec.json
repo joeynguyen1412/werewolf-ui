@@ -52,6 +52,127 @@
     "retry": "The underlined text button that sends a failed message again.",
     "actions": "Optional controls in the footer, such as a Copy button."
   },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "start",
+      "children": [
+        {
+          "part": "avatar",
+          "kind": "slot",
+          "slot": "avatar",
+          "when": "avatar"
+        },
+        {
+          "part": "body",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "part": "author",
+              "kind": "slot",
+              "slot": "author",
+              "when": "author"
+            },
+            {
+              "part": "forwarded",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "when": "forwarded"
+            },
+            {
+              "part": "bubble",
+              "kind": "box",
+              "axis": "vertical",
+              "align": "start",
+              "children": [
+                {
+                  "kind": "slot",
+                  "slot": "children"
+                }
+              ]
+            },
+            {
+              "part": "reactions",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "when": "reactions",
+              "children": [
+                {
+                  "part": "reaction",
+                  "kind": "box",
+                  "axis": "horizontal",
+                  "align": "center"
+                }
+              ]
+            },
+            {
+              "part": "footer",
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "children": [
+                {
+                  "kind": "slot",
+                  "slot": "time",
+                  "when": "time"
+                },
+                {
+                  "part": "status",
+                  "kind": "box",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "when": "status",
+                  "children": [
+                    {
+                      "part": "icon",
+                      "kind": "icon",
+                      "glyph": "clock",
+                      "when": "status=sending"
+                    },
+                    {
+                      "part": "icon",
+                      "kind": "icon",
+                      "glyph": "check",
+                      "when": "status=sent"
+                    },
+                    {
+                      "part": "icon",
+                      "kind": "icon",
+                      "glyph": "check-double",
+                      "when": "status=delivered"
+                    },
+                    {
+                      "part": "icon",
+                      "kind": "icon",
+                      "glyph": "check-double",
+                      "when": "status=read"
+                    },
+                    {
+                      "part": "icon",
+                      "kind": "icon",
+                      "glyph": "alert-triangle",
+                      "when": "status=failed"
+                    }
+                  ]
+                },
+                {
+                  "part": "retry",
+                  "kind": "text",
+                  "when": "onRetry"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  },
   "props": {
     "value": {
       "type": "string",
@@ -90,6 +211,9 @@
     },
     "dateTime": {
       "type": "string",
+      "platforms": [
+        "web"
+      ],
       "description": "The machine-readable time for the time element, such as 2026-10-23T10:42."
     },
     "status": {
@@ -106,6 +230,7 @@
     "onRetry": {
       "type": "function",
       "tsType": "() => void",
+      "params": [],
       "description": "With status failed: shows a Retry button that calls it."
     },
     "edited": {
@@ -126,6 +251,9 @@
     "replyTo": {
       "type": "object",
       "tsType": "{ author: React.ReactNode; text: React.ReactNode; onClick?: () => void }",
+      "platforms": [
+        "web"
+      ],
       "description": "The message this one answers, quoted above the bubble. onClick makes the quote a button that scrolls to it."
     },
     "reactions": {
@@ -136,14 +264,26 @@
     "onReactionToggle": {
       "type": "function",
       "tsType": "(emoji: string) => void",
+      "params": [
+        {
+          "name": "emoji",
+          "type": "string"
+        }
+      ],
       "description": "Makes each reaction chip a toggle button that adds or removes the reader's reaction."
     },
     "toolbar": {
       "type": "node",
+      "platforms": [
+        "web"
+      ],
       "description": "A MessageActions shown over the bubble on hover, focus or a tap. Hidden in selection mode."
     },
     "actions": {
       "type": "node",
+      "platforms": [
+        "web"
+      ],
       "description": "Controls in the footer, such as a Copy button. Use ghost Buttons in size sm. For actions on hover, use toolbar."
     },
     "grouped": {
@@ -174,8 +314,16 @@
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-enter"
       },
+      "avatar": {
+        "width": {
+          "expr": "spacing-2xl"
+        }
+      },
       "body": {
-        "gap": "spacing-xs"
+        "gap": "spacing-xs",
+        "padding-inline": {
+          "expr": "spacing-3xl"
+        }
       },
       "author": {
         "font-size": "font-size-xs",
@@ -194,7 +342,13 @@
         "gap": "spacing-2xs"
       },
       "icon": {
-        "color": "color-icon-secondary"
+        "color": "color-icon-secondary",
+        "width": {
+          "expr": "size-icon-sm"
+        },
+        "height": {
+          "expr": "size-icon-sm"
+        }
       },
       "actions": {
         "gap": "spacing-2xs"
@@ -261,6 +415,36 @@
             "color": "color-text-primary"
           }
         }
+      },
+      "status": {
+        "sending": {
+          "icon": {
+            "color": "color-icon-secondary"
+          }
+        },
+        "sent": {
+          "icon": {
+            "color": "color-icon-secondary"
+          }
+        },
+        "delivered": {
+          "icon": {
+            "color": "color-icon-secondary"
+          }
+        },
+        "read": {
+          "icon": {
+            "color": "color-icon-accent"
+          }
+        },
+        "failed": {
+          "status": {
+            "color": "color-text-danger"
+          },
+          "icon": {
+            "color": "color-text-danger"
+          }
+        }
       }
     },
     "states": {
@@ -319,5 +503,47 @@
   ],
   "stateAttributes": {
     "selected": "data-selected"
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "dateTime",
+        "replyTo",
+        "toolbar",
+        "actions"
+      ],
+      "parts": [
+        "select",
+        "reply",
+        "toolbar",
+        "actions"
+      ],
+      "states": [
+        "selected"
+      ],
+      "keyboard": [
+        "Tab",
+        "Arrow Left / Arrow Right",
+        "Space"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Two people",
+        "description": "Messages from others sit at the start in default; the reader's own sit at the end in accent.",
+        "swift": "VStack(spacing: t.spacingMd) {\n    WerewolfMessageBubble(\n        author: AnyView(Text(\"Linh Tran\")),\n        avatar: AnyView(WerewolfAvatar(alt: \"\", color: .blue) { Text(\"LT\") }),\n        time: AnyView(Text(\"10:41\"))\n    ) {\n        Text(\"Can you send the brief before the call?\")\n    }\n    WerewolfMessageBubble(\n        side: .end,\n        variant: .accent,\n        time: AnyView(Text(\"10:42\")),\n        status: .read\n    ) {\n        Text(\"Sure, sending it now.\")\n    }\n}",
+        "kotlin": "Column(verticalArrangement = Arrangement.spacedBy(t.spacingMd)) {\n    WerewolfMessageBubble(\n        author = { WerewolfText(\"Linh Tran\") },\n        avatar = { WerewolfAvatar(alt = \"\", color = WerewolfAvatarColor.Blue) { WerewolfText(\"LT\") } },\n        time = { WerewolfText(\"10:41\") },\n    ) {\n        WerewolfText(\"Can you send the brief before the call?\")\n    }\n    WerewolfMessageBubble(\n        side = WerewolfMessageBubbleSide.End,\n        variant = WerewolfMessageBubbleVariant.Accent,\n        time = { WerewolfText(\"10:42\") },\n        status = WerewolfMessageBubbleStatus.Read,\n    ) {\n        WerewolfText(\"Sure, sending it now.\")\n    }\n}"
+      },
+      {
+        "title": "Delivery states and reactions",
+        "description": "Failed messages show Not sent with Retry; reactions wrap in 24pt pill chips with 44pt hit targets.",
+        "swift": "VStack(spacing: t.spacingMd) {\n    WerewolfMessageBubble(\n        author: AnyView(Text(\"Linh Tran\")),\n        time: AnyView(Text(\"10:41\")),\n        forwarded: true,\n        reactions: [WerewolfMessageReaction(emoji: \"👍\", count: 2, reacted: true)],\n        onReactionToggle: toggleReaction\n    ) {\n        Text(\"The launch moved to Friday.\")\n    }\n    WerewolfMessageBubble(\n        side: .end,\n        variant: .accent,\n        time: AnyView(Text(\"10:48\")),\n        status: .failed,\n        onRetry: retrySend\n    ) {\n        Text(\"See you at 3.\")\n    }\n}",
+        "kotlin": "Column(verticalArrangement = Arrangement.spacedBy(t.spacingMd)) {\n    WerewolfMessageBubble(\n        author = { WerewolfText(\"Linh Tran\") },\n        time = { WerewolfText(\"10:41\") },\n        forwarded = true,\n        reactions = listOf(WerewolfMessageReaction(emoji = \"👍\", count = 2, reacted = true)),\n        onReactionToggle = toggleReaction,\n    ) {\n        WerewolfText(\"The launch moved to Friday.\")\n    }\n    WerewolfMessageBubble(\n        side = WerewolfMessageBubbleSide.End,\n        variant = WerewolfMessageBubbleVariant.Accent,\n        time = { WerewolfText(\"10:48\") },\n        status = WerewolfMessageBubbleStatus.Failed,\n        onRetry = retrySend,\n    ) {\n        WerewolfText(\"See you at 3.\")\n    }\n}"
+      }
+    ]
   }
 }
