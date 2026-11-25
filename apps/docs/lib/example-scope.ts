@@ -547,8 +547,8 @@ export const sampleUser = { name: "Ada Lovelace" }
 // URL (about 100 bytes), the way an app would store it next to the image.
 export const samplePhoto = {
   src: "/preview/image.webp",
-  placeholder: "data:image/webp;base64,UklGRkIAAABXRUJQVlA4IDYAAADQAQCdASoQAAkAA4BaJQBOgCIfphDw8AD+vHG0aMGwi8/yX2fQS0b/tpRtPIXVO/hCeZK3qAA=",
-  alt: "Hills at dusk under a pink sky",
+  placeholder: "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQAgCdASoQAAkAA4BaJYwCdAEUqmjrjVQAAP38+YDmf9Eo/Ca357fO1AWFdDm2ty8mQaRq1ONOedvyWep0rXs8n8nHwpa4AAA=",
+  alt: "Waves breaking against coastal rocks at dusk",
 }
 
 const placePhoto = (id: string, alt: string) => ({

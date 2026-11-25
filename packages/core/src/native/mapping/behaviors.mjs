@@ -1,8 +1,8 @@
 const STATE_ENVIRONMENT = new Set(['disabled', 'hover', 'pressed', 'focus-visible']);
 
-export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'hide', 'mark', 'page', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
+export const behaviorKeys = ['busy', 'cells', 'clear', 'cluster', 'code', 'color', 'disclose', 'hide', 'mark', 'page', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle'];
 
-const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'disclose', 'mark', 'page', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle']);
+const emittedBehaviors = new Set(['busy', 'cells', 'clear', 'cluster', 'code', 'color', 'disclose', 'mark', 'page', 'present', 'progress', 'pulse', 'range', 'records', 'reveal', 'select', 'stack', 'step', 'tip', 'toggle']);
 
 export function behaviorWarnings(behavior) {
   const warnings = [];
@@ -14,6 +14,12 @@ export function behaviorWarnings(behavior) {
     }
   }
   return warnings;
+}
+
+export function colorOf(ir) {
+  const color = ir.behavior?.color;
+  if (!color) return null;
+  return { ...color };
 }
 
 export function clearOf(ir) {
@@ -96,6 +102,21 @@ export function rangeOf(ir) {
     label: range.label,
     haptics: range.haptics ?? null,
     disabled: range.disabled ?? null,
+  };
+}
+
+export function rateOf(ir) {
+  const rate = ir.behavior?.rate;
+  if (!rate) return null;
+  return {
+    prop: rate.prop,
+    fallback: rate.default,
+    event: rate.event,
+    max: rate.max,
+    size: rate.size,
+    readOnly: rate.readOnly,
+    disabled: rate.disabled,
+    label: rate.label,
   };
 }
 

@@ -199,6 +199,15 @@
     "name": {
       "type": "string",
       "description": "Form field name. Renders a hidden input with the committed hex."
+    },
+    "label": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "default": "",
+      "description": "Native only: accessible name of the trigger, paired with the current hex."
     }
   },
   "states": [
@@ -265,9 +274,9 @@
       },
       "hueThumb": {
         "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "border-color": "color-border",
         "border-width": "border-width",
-        "border-radius": "radius-full",
+        "border-radius": "radius-inner",
         "box-shadow": "shadow-low",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
@@ -328,16 +337,10 @@
         },
         "areaThumb": {
           "overlay": "color-overlay-hover"
-        },
-        "hueThumb": {
-          "overlay": "color-overlay-hover"
         }
       },
       "pressed": {
         "areaThumb": {
-          "overlay": "color-overlay-pressed"
-        },
-        "hueThumb": {
           "overlay": "color-overlay-pressed"
         }
       },
@@ -384,6 +387,98 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "trigger",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center"
+    }
+  },
+  "behavior": {
+    "color": {
+      "prop": "value",
+      "default": "defaultValue",
+      "event": "onValueChange",
+      "commit": "onValueCommit",
+      "open": "open",
+      "defaultOpen": "defaultOpen",
+      "onOpenChange": "onOpenChange",
+      "variant": "variant",
+      "size": "size",
+      "triggerLabel": "triggerLabel",
+      "swatches": "swatches",
+      "showHexField": "showHexField",
+      "areaLabel": "areaLabel",
+      "hueLabel": "hueLabel",
+      "hexLabel": "hexLabel",
+      "hexPlaceholder": "hexPlaceholder",
+      "hexError": "hexError",
+      "title": "title",
+      "disabled": "disabled",
+      "invalid": "invalid",
+      "label": "label"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "align",
+        "brightnessLabel",
+        "children",
+        "name",
+        "saturationLabel"
+      ],
+      "parts": [
+        "area",
+        "areaThumb",
+        "content",
+        "hexField",
+        "hue",
+        "hueThumb",
+        "swatch",
+        "swatches",
+        "trigger"
+      ],
+      "keyboard": [
+        "Enter / Space",
+        "Escape",
+        "Tab / Shift+Tab",
+        "ArrowLeft / ArrowRight",
+        "ArrowDown / ArrowUp",
+        "Shift+Arrow",
+        "PageUp / PageDown",
+        "Home / End",
+        "Enter"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Basic",
+        "swift": "WerewolfColorPicker(label: \"Brand color\", defaultValue: \"#7c5cff\")",
+        "kotlin": "WerewolfColorPicker(label = \"Brand color\", defaultValue = \"#7c5cff\")"
+      },
+      {
+        "title": "Named trigger",
+        "swift": "WerewolfColorPicker(label: \"Accent color\", triggerLabel: \"Accent\")",
+        "kotlin": "WerewolfColorPicker(label = \"Accent color\", triggerLabel = \"Accent\")"
+      },
+      {
+        "title": "Swatch trigger with presets",
+        "swift": "WerewolfColorPicker(label: \"Label color\", defaultValue: \"#2a9d5c\", variant: .swatch, size: .sm, swatches: [\"#d93a3a\", \"#e0a020\", \"#2a9d5c\", \"#2f7de1\", \"#7c5cff\"])",
+        "kotlin": "WerewolfColorPicker(label = \"Label color\", defaultValue = \"#2a9d5c\", variant = WerewolfColorPickerVariant.Swatch, size = WerewolfColorPickerSize.Sm, swatches = listOf(\"#d93a3a\", \"#e0a020\", \"#2a9d5c\", \"#2f7de1\", \"#7c5cff\"))"
+      },
+      {
+        "title": "Disabled",
+        "swift": "WerewolfColorPicker(label: \"Brand color\", defaultValue: \"#7c5cff\", disabled: true)",
+        "kotlin": "WerewolfColorPicker(label = \"Brand color\", defaultValue = \"#7c5cff\", enabled = false)"
+      }
+    ]
   },
   "guidelines": {
     "do": [
