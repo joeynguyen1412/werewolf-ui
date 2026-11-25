@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, colorOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, colorOf, discloseOf, markOf, navigateOf, paginateOf, presentOf, pulseOf, rangeOf, rateOf, recordsOf, runtimeOwned, revealOf, sortOf, tipOf, toggleOf, tokenizeOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
@@ -110,7 +110,12 @@ export function emitSwift(ir, { version } = {}) {
   if (ir.behavior?.code) return emitCode(ir, version);
   if (tipOf(ir)) return emitTip(ir, version);
   if (rangeOf(ir)) return emitRange(ir, version);
+  if (rateOf(ir)) return emitRate(ir, version);
   if (colorOf(ir)) return emitColor(ir, version);
+  if (tokenizeOf(ir)) return emitTokenize(ir, version);
+  if (navigateOf(ir)) return emitNavigate(ir, version);
+  if (paginateOf(ir)) return emitPaginate(ir, version);
+  if (sortOf(ir)) return emitSort(ir, version);
   if (calendarOf(ir)) return emitCalendar(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
@@ -239,6 +244,278 @@ function emitRecords(source, version) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.applyingShadows(')) emitHelpers(writer, text);
   return { path: `${type}.swift`, content: writer.toString() };
+}
+
+function emitRate(ir, version) {
+  const rate = rateOf(ir);
+  const typeName = publicType(ir.name);
+  const sizeType = `${typeName}Size`;
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public enum ${sizeType} {`, () => {
+    for (const v of ir.props?.[rate.size]?.values ?? ['sm', 'md', 'lg']) {
+      writer.line(`case ${swiftEnumCase(v)}`);
+    }
+  });
+  writer.blank();
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line(`private let ${rate.prop}: Int?`);
+    writer.line(`private let ${rate.fallback}: Int`);
+    writer.line(`private let ${rate.event}: ((Int) -> Void)?`);
+    writer.line(`private let ${rate.max}: Int`);
+    writer.line(`private let ${rate.size}: ${sizeType}`);
+    writer.line(`private let ${rate.readOnly}: Bool`);
+    writer.line(`private let ${rate.disabled}: Bool`);
+    writer.line(`private let ${rate.label}: String`);
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`${rate.prop}: Int? = nil,`);
+      writer.line(`${rate.fallback}: Int = ${Number(ir.props?.[rate.fallback]?.default ?? 0)},`);
+      writer.line(`${rate.event}: ((Int) -> Void)? = nil,`);
+      writer.line(`${rate.max}: Int = ${Number(ir.props?.[rate.max]?.default ?? 5)},`);
+      writer.line(`${rate.size}: ${sizeType} = .${swiftEnumCase(String(ir.props?.[rate.size]?.default ?? 'md'))},`);
+      writer.line(`${rate.readOnly}: Bool = false,`);
+      writer.line(`${rate.disabled}: Bool = false,`);
+      writer.line(`${rate.label}: String = ""`);
+    }, ') {');
+    writer.indent(() => {
+      writer.line(`self.${rate.prop} = ${rate.prop}`);
+      writer.line(`self.${rate.fallback} = ${rate.fallback}`);
+      writer.line(`self.${rate.event} = ${rate.event}`);
+      writer.line(`self.${rate.max} = ${rate.max}`);
+      writer.line(`self.${rate.size} = ${rate.size}`);
+      writer.line(`self.${rate.readOnly} = ${rate.readOnly}`);
+      writer.line(`self.${rate.disabled} = ${rate.disabled}`);
+      writer.line(`self.${rate.label} = ${rate.label}`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`WerewolfRatingControl(value: ${rate.prop}, defaultValue: ${rate.fallback}, onValueChange: ${rate.event}, maxCount: ${rate.max}, size: sizeStep, readOnly: ${rate.readOnly}, disabled: ${rate.disabled}, label: ${rate.label})`);
+      writer.line('    .werewolfHitArea()');
+    });
+    writer.blank();
+    writer.block('private var sizeStep: WerewolfRatingStyleSize {', () => {
+      writer.line(`switch ${rate.size} {`);
+      writer.line('case .sm: return .sm');
+      writer.line('case .md: return .md');
+      writer.line('case .lg: return .lg');
+      writer.line('}');
+    });
+  });
+  writer.blank();
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+function emitNavigate(ir, version) {
+  const nav = navigateOf(ir);
+  const typeName = publicType(ir.name);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line(`private let ${nav.items}: [WerewolfBreadcrumbItem]`);
+    writer.line(`private let ${nav.label}: String`);
+    writer.line(`private let ${nav.maxItems}: Int?`);
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`${nav.items}: [WerewolfBreadcrumbItem],`);
+      writer.line(`${nav.label}: String = "Breadcrumb",`);
+      writer.line(`${nav.maxItems}: Int? = nil`);
+    }, ') {');
+    writer.indent(() => {
+      writer.line(`self.${nav.items} = ${nav.items}`);
+      writer.line(`self.${nav.label} = ${nav.label}`);
+      writer.line(`self.${nav.maxItems} = ${nav.maxItems}`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`WerewolfBreadcrumbControl(items: ${nav.items}, label: ${nav.label}, maxItems: ${nav.maxItems})`);
+    });
+  });
+  writer.blank();
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function emitPaginate(ir, version) {
+  const pag = paginateOf(ir);
+  const typeName = publicType(ir.name);
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line(`private let ${pag.page}: Int`);
+    writer.line(`private let ${pag.pageCount}: Int`);
+    writer.line(`private let ${pag.siblingCount}: Int`);
+    writer.line(`private let ${pag.label}: String`);
+    writer.line(`private let ${pag.previousLabel}: String`);
+    writer.line(`private let ${pag.nextLabel}: String`);
+    writer.line(`private let ${pag.event}: ((Int) -> Void)?`);
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`${pag.page}: Int,`);
+      writer.line(`${pag.pageCount}: Int,`);
+      writer.line(`${pag.siblingCount}: Int = 1,`);
+      writer.line(`${pag.label}: String = "Pagination",`);
+      writer.line(`${pag.previousLabel}: String = "Previous",`);
+      writer.line(`${pag.nextLabel}: String = "Next",`);
+      writer.line(`${pag.event}: ((Int) -> Void)? = nil`);
+    }, ') {');
+    writer.indent(() => {
+      writer.line(`self.${pag.page} = ${pag.page}`);
+      writer.line(`self.${pag.pageCount} = ${pag.pageCount}`);
+      writer.line(`self.${pag.siblingCount} = ${pag.siblingCount}`);
+      writer.line(`self.${pag.label} = ${pag.label}`);
+      writer.line(`self.${pag.previousLabel} = ${pag.previousLabel}`);
+      writer.line(`self.${pag.nextLabel} = ${pag.nextLabel}`);
+      writer.line(`self.${pag.event} = ${pag.event}`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`WerewolfPaginationControl(page: ${pag.page}, pageCount: ${pag.pageCount}, siblingCount: ${pag.siblingCount}, label: ${pag.label}, previousLabel: ${pag.previousLabel}, nextLabel: ${pag.nextLabel}, onPageChange: ${pag.event})`);
+    });
+  });
+  writer.blank();
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function emitSort(ir, version) {
+  const sort = sortOf(ir);
+  const typeName = publicType(ir.name);
+  const sizeType = `${typeName}Size`;
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public enum ${sizeType}: String, CaseIterable, Sendable {`, () => {
+    writer.line('case sm');
+    writer.line('case md');
+  });
+  writer.blank();
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line(`private let ${sort.label}: String`);
+    writer.line(`private let ${sort.items}: [WerewolfSortableItem]`);
+    writer.line(`private let ${sort.prop}: [String]?`);
+    writer.line(`private let ${sort.default}: [String]?`);
+    writer.line(`private let ${sort.size}: ${sizeType}`);
+    writer.line(`private let ${sort.disabled}: Bool`);
+    writer.line(`private let ${sort.event}: (([String]) -> Void)?`);
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`${sort.label}: String,`);
+      writer.line(`${sort.items}: [WerewolfSortableItem],`);
+      writer.line(`${sort.prop}: [String]? = nil,`);
+      writer.line(`${sort.default}: [String]? = nil,`);
+      writer.line(`${sort.size}: ${sizeType} = .md,`);
+      writer.line(`${sort.disabled}: Bool = false,`);
+      writer.line(`${sort.event}: (([String]) -> Void)? = nil`);
+    }, ') {');
+    writer.indent(() => {
+      writer.line(`self.${sort.label} = ${sort.label}`);
+      writer.line(`self.${sort.items} = ${sort.items}`);
+      writer.line(`self.${sort.prop} = ${sort.prop}`);
+      writer.line(`self.${sort.default} = ${sort.default}`);
+      writer.line(`self.${sort.size} = ${sort.size}`);
+      writer.line(`self.${sort.disabled} = ${sort.disabled}`);
+      writer.line(`self.${sort.event} = ${sort.event}`);
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line(`WerewolfSortableListControl(items: ${sort.items}, value: ${sort.prop}, defaultValue: ${sort.default}, onValueChange: ${sort.event}, size: ${sort.size} == .sm ? .sm : .md, disabled: ${sort.disabled}, label: ${sort.label})`);
+      writer.line('    .werewolfHitArea()');
+    });
+  });
+  writer.blank();
+  return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function emitTokenize(ir, version) {
+  const tok = tokenizeOf(ir);
+  const typeName = publicType(ir.name);
+  const sizeType = `${typeName}Size`;
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public enum ${sizeType} {`, () => {
+    for (const s of ir.props?.[tok.size]?.values ?? ['sm', 'md', 'lg', 'xl']) {
+      writer.line(`case ${swiftEnumCase(s)}`);
+    }
+  });
+  writer.blank();
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line(`private let ${tok.label}: String`);
+    writer.line(`private let ${tok.prop}: [String]?`);
+    writer.line(`private let ${tok.default}: [String]`);
+    writer.line(`private let ${tok.event}: (([String]) -> Void)?`);
+    writer.line(`private let ${tok.placeholder}: String`);
+    writer.line(`private let ${tok.size}: ${sizeType}`);
+    writer.line(`private let ${tok.max}: Int?`);
+    writer.line(`private let ${tok.disabled}: Bool`);
+    writer.line(`private let ${tok.invalid}: Bool`);
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`${tok.label}: String = "",`);
+      writer.line(`${tok.prop}: [String]? = nil,`);
+      writer.line(`${tok.default}: [String] = [],`);
+      writer.line(`${tok.event}: (([String]) -> Void)? = nil,`);
+      writer.line(`${tok.placeholder}: String = "",`);
+      writer.line(`${tok.size}: ${sizeType} = .${swiftEnumCase(String(ir.props?.[tok.size]?.default ?? 'md'))},`);
+      writer.line(`${tok.max}: Int? = nil,`);
+      writer.line(`${tok.disabled}: Bool = false,`);
+      writer.line(`${tok.invalid}: Bool = false`);
+    }, ') {');
+    writer.indent(() => {
+      for (const field of [tok.label, tok.prop, tok.default, tok.event, tok.placeholder, tok.size, tok.max, tok.disabled, tok.invalid]) {
+        writer.line(`self.${field} = ${field}`);
+      }
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('WerewolfTokenizerControl(', () => {
+        writer.line(`label: ${tok.label},`);
+        writer.line(`value: ${tok.prop},`);
+        writer.line(`defaultValue: ${tok.default},`);
+        writer.line(`onValueChange: ${tok.event},`);
+        writer.line(`placeholder: ${tok.placeholder},`);
+        writer.line('size: sizeStep,');
+        writer.line(`maxCount: ${tok.max},`);
+        writer.line(`disabled: ${tok.disabled},`);
+        writer.line(`invalid: ${tok.invalid}`);
+      }, ') { token, onRemove, isDisabled in');
+      writer.indent(() => {
+        writer.block('WerewolfToken(color: .gray) {', () => {
+          writer.line('WerewolfTokenizerChipContent(label: token, canRemove: !isDisabled, onRemove: onRemove)');
+        });
+      });
+      writer.line('}');
+      writer.line('.werewolfHitArea()');
+    });
+    writer.blank();
+    writer.block('private var sizeStep: WerewolfTokenizerSizeStep {', () => {
+      writer.line(`switch ${tok.size} {`);
+      writer.line('// werewolf:size=sm');
+      writer.line('case .sm: return .sm');
+      writer.line('// werewolf:size=md');
+      writer.line('case .md: return .md');
+      writer.line('// werewolf:size=lg');
+      writer.line('case .lg: return .lg');
+      writer.line('// werewolf:size=xl');
+      writer.line('case .xl: return .xl');
+      writer.line('}');
+    });
+  });
+  writer.blank();
+  return { path: `${typeName}.swift`, content: writer.toString() };
 }
 
 function emitColor(ir, version) {

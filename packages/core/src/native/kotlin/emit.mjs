@@ -1,6 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, colorOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, colorOf, discloseOf, markOf, navigateOf, paginateOf, presentOf, pulseOf, rangeOf, rateOf, recordsOf, runtimeOwned, revealOf, sortOf, tipOf, toggleOf, tokenizeOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
@@ -90,7 +90,12 @@ export function emitKotlin(ir, { version } = {}) {
   if (ir.behavior?.code) return emitCode(ir, version);
   if (tipOf(ir)) return emitTip(ir, version);
   if (rangeOf(ir)) return emitRange(ir, version);
+  if (rateOf(ir)) return emitRate(ir, version);
   if (colorOf(ir)) return emitColor(ir, version);
+  if (tokenizeOf(ir)) return emitTokenize(ir, version);
+  if (navigateOf(ir)) return emitNavigate(ir, version);
+  if (paginateOf(ir)) return emitPaginate(ir, version);
+  if (sortOf(ir)) return emitSort(ir, version);
   if (calendarOf(ir)) return emitCalendar(ir, version);
   const warnings = new Set();
   const imports = new Set();
@@ -1956,6 +1961,261 @@ function findKotlinNode(node, predicate) {
     if (found) return found;
   }
   return null;
+}
+
+function emitRate(ir, version) {
+  const rate = rateOf(ir);
+  const typeName = publicType(ir.name);
+  const sizeType = `${typeName}Size`;
+  const imports = [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.WerewolfRatingControl',
+    'dev.werewolfui.runtime.WerewolfRatingStyleSize',
+    'dev.werewolfui.runtime.werewolfHitArea',
+  ];
+  const lines = [
+    `enum class ${sizeType} {`,
+    ...(ir.props?.[rate.size]?.values ?? ['sm', 'md', 'lg']).map((v) => `${indent(1)}${kotlinEnumCase(v)},`),
+    '}',
+    '',
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}${rate.prop}: Int? = null,`,
+    `${indent(1)}${rate.fallback}: Int = ${Number(ir.props?.[rate.fallback]?.default ?? 0)},`,
+    `${indent(1)}${rate.event}: ((Int) -> Unit)? = null,`,
+    `${indent(1)}${rate.max}: Int = ${Number(ir.props?.[rate.max]?.default ?? 5)},`,
+    `${indent(1)}${rate.size}: ${sizeType} = ${sizeType}.${kotlinEnumCase(String(ir.props?.[rate.size]?.default ?? 'md'))},`,
+    `${indent(1)}${rate.readOnly}: Boolean = false,`,
+    `${indent(1)}enabled: Boolean = true,`,
+    `${indent(1)}${rate.label}: String = "",`,
+    ') {',
+    `${indent(1)}val sizeStep = when (${rate.size}) {`,
+    `${indent(2)}${sizeType}.Sm -> WerewolfRatingStyleSize.Sm`,
+    `${indent(2)}${sizeType}.Md -> WerewolfRatingStyleSize.Md`,
+    `${indent(2)}${sizeType}.Lg -> WerewolfRatingStyleSize.Lg`,
+    `${indent(1)}}`,
+    `${indent(1)}WerewolfRatingControl(`,
+    `${indent(2)}value = ${rate.prop},`,
+    `${indent(2)}defaultValue = ${rate.fallback},`,
+    `${indent(2)}onValueChange = ${rate.event},`,
+    `${indent(2)}max = ${rate.max},`,
+    `${indent(2)}size = sizeStep,`,
+    `${indent(2)}readOnly = ${rate.readOnly},`,
+    `${indent(2)}enabled = enabled,`,
+    `${indent(2)}label = ${rate.label},`,
+    `${indent(2)}modifier = modifier.werewolfHitArea(),`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body: lines,
+    }),
+    warnings: [],
+  };
+}
+function emitNavigate(ir, version) {
+  const nav = navigateOf(ir);
+  const typeName = publicType(ir.name);
+  const imports = [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.WerewolfBreadcrumbControl',
+    'dev.werewolfui.runtime.WerewolfBreadcrumbItem',
+  ];
+  const lines = [
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}${nav.items}: List<WerewolfBreadcrumbItem>,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}${nav.label}: String = "Breadcrumb",`,
+    `${indent(1)}${nav.maxItems}: Int? = null,`,
+    ') {',
+    `${indent(1)}WerewolfBreadcrumbControl(`,
+    `${indent(2)}items = ${nav.items},`,
+    `${indent(2)}label = ${nav.label},`,
+    `${indent(2)}maxItems = ${nav.maxItems},`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body: lines,
+    }),
+    warnings: [],
+  };
+}
+
+function emitPaginate(ir, version) {
+  const pag = paginateOf(ir);
+  const typeName = publicType(ir.name);
+  const imports = [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.WerewolfPaginationControl',
+  ];
+  const lines = [
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}${pag.page}: Int,`,
+    `${indent(1)}${pag.pageCount}: Int,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}${pag.event}: ((Int) -> Unit)? = null,`,
+    `${indent(1)}${pag.siblingCount}: Int = 1,`,
+    `${indent(1)}${pag.label}: String = "Pagination",`,
+    `${indent(1)}${pag.previousLabel}: String = "Previous",`,
+    `${indent(1)}${pag.nextLabel}: String = "Next",`,
+    ') {',
+    `${indent(1)}WerewolfPaginationControl(`,
+    `${indent(2)}page = ${pag.page},`,
+    `${indent(2)}pageCount = ${pag.pageCount},`,
+    `${indent(2)}onPageChange = ${pag.event},`,
+    `${indent(2)}siblingCount = ${pag.siblingCount},`,
+    `${indent(2)}label = ${pag.label},`,
+    `${indent(2)}previousLabel = ${pag.previousLabel},`,
+    `${indent(2)}nextLabel = ${pag.nextLabel},`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body: lines,
+    }),
+    warnings: [],
+  };
+}
+
+function emitSort(ir, version) {
+  const sort = sortOf(ir);
+  const typeName = publicType(ir.name);
+  const sizeType = `${typeName}Size`;
+  const imports = [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.WerewolfSortableItem',
+    'dev.werewolfui.runtime.WerewolfSortableListControl',
+    'dev.werewolfui.runtime.WerewolfSortableListStyleSize',
+    'dev.werewolfui.runtime.werewolfHitArea',
+  ];
+  const lines = [
+    `enum class ${sizeType} { Sm, Md }`,
+    '',
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}${sort.label}: String,`,
+    `${indent(1)}${sort.items}: List<WerewolfSortableItem>,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}${sort.prop}: List<String>? = null,`,
+    `${indent(1)}${sort.default}: List<String>? = null,`,
+    `${indent(1)}${sort.event}: ((List<String>) -> Unit)? = null,`,
+    `${indent(1)}${sort.size}: ${sizeType} = ${sizeType}.Md,`,
+    `${indent(1)}${sort.disabled}: Boolean = false,`,
+    ') {',
+    `${indent(1)}WerewolfSortableListControl(`,
+    `${indent(2)}items = ${sort.items},`,
+    `${indent(2)}value = ${sort.prop},`,
+    `${indent(2)}defaultValue = ${sort.default},`,
+    `${indent(2)}onValueChange = ${sort.event},`,
+    `${indent(2)}size = if (${sort.size} == ${sizeType}.Sm) WerewolfSortableListStyleSize.Sm else WerewolfSortableListStyleSize.Md,`,
+    `${indent(2)}disabled = ${sort.disabled},`,
+    `${indent(2)}label = ${sort.label},`,
+    `${indent(2)}modifier = modifier.werewolfHitArea(),`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body: lines,
+    }),
+    warnings: [],
+  };
+}
+
+function emitTokenize(ir, version) {
+  const tok = tokenizeOf(ir);
+  const typeName = publicType(ir.name);
+  const sizeType = `${typeName}Size`;
+  const imports = [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.WerewolfTokenizerChipContent',
+    'dev.werewolfui.runtime.WerewolfTokenizerControl',
+    'dev.werewolfui.runtime.WerewolfTokenizerSizeStep',
+    'dev.werewolfui.runtime.werewolfHitArea',
+  ];
+  const lines = [
+    `enum class ${sizeType} {`,
+    ...(ir.props?.[tok.size]?.values ?? ['sm', 'md', 'lg', 'xl']).map((s) => `${indent(1)}${kotlinEnumCase(s)},`),
+    '}',
+    '',
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}${tok.label}: String = "",`,
+    `${indent(1)}${tok.prop}: List<String>? = null,`,
+    `${indent(1)}${tok.default}: List<String> = emptyList(),`,
+    `${indent(1)}${tok.event}: ((List<String>) -> Unit)? = null,`,
+    `${indent(1)}${tok.placeholder}: String = "",`,
+    `${indent(1)}${tok.size}: ${sizeType} = ${sizeType}.${kotlinEnumCase(String(ir.props?.[tok.size]?.default ?? 'md'))},`,
+    `${indent(1)}${tok.max}: Int? = null,`,
+    `${indent(1)}enabled: Boolean = true,`,
+    `${indent(1)}${tok.invalid}: Boolean = false,`,
+    ') {',
+    `${indent(1)}val sizeStep = when (${tok.size}) {`,
+    `${indent(2)}${sizeType}.Sm -> WerewolfTokenizerSizeStep.Sm`,
+    `${indent(2)}${sizeType}.Md -> WerewolfTokenizerSizeStep.Md`,
+    `${indent(2)}${sizeType}.Lg -> WerewolfTokenizerSizeStep.Lg`,
+    `${indent(2)}${sizeType}.Xl -> WerewolfTokenizerSizeStep.Xl`,
+    `${indent(1)}}`,
+    `${indent(1)}WerewolfTokenizerControl(`,
+    `${indent(2)}label = ${tok.label},`,
+    `${indent(2)}value = ${tok.prop},`,
+    `${indent(2)}defaultValue = ${tok.default},`,
+    `${indent(2)}onValueChange = ${tok.event},`,
+    `${indent(2)}placeholder = ${tok.placeholder},`,
+    `${indent(2)}size = sizeStep,`,
+    `${indent(2)}maxCount = ${tok.max},`,
+    `${indent(2)}enabled = enabled,`,
+    `${indent(2)}invalid = ${tok.invalid},`,
+    `${indent(2)}modifier = modifier.werewolfHitArea(),`,
+    `${indent(2)}renderToken = { token, onRemove, isEnabled ->`,
+    `${indent(3)}WerewolfToken(color = WerewolfTokenColor.Gray) {`,
+    `${indent(4)}WerewolfTokenizerChipContent(label = token, canRemove = isEnabled, onRemove = onRemove)`,
+    `${indent(3)}}`,
+    `${indent(2)}},`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body: lines,
+    }),
+    warnings: [],
+  };
 }
 
 function emitColor(ir, version) {

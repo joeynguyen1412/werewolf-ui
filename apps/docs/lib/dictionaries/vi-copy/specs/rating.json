@@ -15,7 +15,8 @@
     "itemLabel": "Tên accessible của mỗi giá trị, số được format theo locale. Mặc định EN `{value} of {max} stars` (3.5 of 5 stars); VI `{value} trên {max} sao` (3,5 trên 5 sao).",
     "valueText": "Tên accessible khi readOnly, số được format theo locale. Mặc định EN `Rated {value} of {max} stars`; VI `Đánh giá {value} trên {max} sao`; với 0 thì EN `No rating yet`, VI `Chưa có đánh giá`.",
     "allowHalf": "Cho phép giá trị nửa (0.5, 1.5, ...). Phím mũi tên và con trỏ khi đó đi theo bước 0.5.",
-    "locale": "Locale BCP 47 cho các số trong label. Mặc định theo ngôn ngữ của document."
+    "locale": "Locale BCP 47 cho các số trong label. Mặc định theo ngôn ngữ của document.",
+    "label": "Chỉ trên native: tên accessible của nhóm đánh giá khi tương tác."
   },
   "slots": {},
   "anatomy": {

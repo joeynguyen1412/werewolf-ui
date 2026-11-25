@@ -45,6 +45,12 @@ import dev.werewolfui.WerewolfAlertDialogSize
 import dev.werewolfui.WerewolfBadge
 import dev.werewolfui.WerewolfBadgeSize
 import dev.werewolfui.WerewolfBadgeVariant
+import dev.werewolfui.WerewolfBreadcrumb
+import dev.werewolfui.runtime.WerewolfBreadcrumbItem
+import dev.werewolfui.WerewolfPagination
+import dev.werewolfui.WerewolfSortableList
+import dev.werewolfui.WerewolfSortableListSize
+import dev.werewolfui.runtime.WerewolfSortableItem
 import dev.werewolfui.WerewolfButton
 import dev.werewolfui.WerewolfBottomNav
 import dev.werewolfui.WerewolfBottomNavItem
@@ -113,6 +119,8 @@ import dev.werewolfui.WerewolfProgressVariant
 import dev.werewolfui.WerewolfRadioGroup
 import dev.werewolfui.WerewolfRadioGroupItem
 import dev.werewolfui.WerewolfRadioGroupOrientation
+import dev.werewolfui.WerewolfRating
+import dev.werewolfui.WerewolfRatingSize
 import dev.werewolfui.WerewolfSelect
 import dev.werewolfui.WerewolfSelectOption
 import dev.werewolfui.WerewolfSelectSize
@@ -141,6 +149,8 @@ import dev.werewolfui.WerewolfTabsVariant
 import dev.werewolfui.WerewolfSlider
 import dev.werewolfui.WerewolfSliderVariant
 import dev.werewolfui.WerewolfTooltip
+import dev.werewolfui.WerewolfTokenizer
+import dev.werewolfui.WerewolfTokenizerSize
 import dev.werewolfui.runtime.WerewolfOverlaySide
 import dev.werewolfui.WerewolfTextarea
 import dev.werewolfui.WerewolfTextareaSize
@@ -241,7 +251,12 @@ private fun GalleryPage(title: String) {
         ContextMenuGallery()
         TableGallery()
         ImageGallery()
+        RatingGallery()
         ColorPickerGallery()
+        TokenizerGallery()
+        BreadcrumbGallery()
+        PaginationGallery()
+        SortableListGallery()
     }
 }
 
@@ -1678,6 +1693,19 @@ private fun ImageGallery() {
     }
 }
 
+// werewolf:gallery=rating
+@Composable
+private fun RatingGallery() {
+    val theme = LocalWerewolf.current
+    var rating by remember { mutableStateOf(3) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Rating")
+        WerewolfRating(value = rating, onValueChange = { rating = it }, size = WerewolfRatingSize.Sm, label = "Small rating")
+        WerewolfRating(value = rating, onValueChange = { rating = it }, size = WerewolfRatingSize.Md, label = "Your rating")
+        WerewolfRating(value = 4, size = WerewolfRatingSize.Lg, readOnly = true)
+    }
+}
+
 // werewolf:gallery=color-picker
 @Composable
 private fun ColorPickerGallery() {
@@ -1719,6 +1747,101 @@ private fun ColorPickerGallery() {
             onValueChange = { accent = it },
             variant = WerewolfColorPickerVariant.Inline,
             swatches = listOf("#d93a3a", "#2a9d5c", "#7c5cff"),
+        )
+    }
+}
+
+// werewolf:gallery=tokenizer
+@Composable
+private fun TokenizerGallery() {
+    val theme = LocalWerewolf.current
+    var tags by remember { mutableStateOf(listOf("design", "tokens")) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Tokenizer")
+        WerewolfTokenizer(
+            label = "Small tags",
+            value = tags,
+            onValueChange = { tags = it },
+            placeholder = "Add a tag",
+            size = WerewolfTokenizerSize.Sm,
+        )
+        WerewolfTokenizer(
+            label = "Tags",
+            value = tags,
+            onValueChange = { tags = it },
+            placeholder = "Add a tag",
+            size = WerewolfTokenizerSize.Md,
+        )
+        WerewolfTokenizer(
+            label = "Large tags",
+            value = tags,
+            onValueChange = { tags = it },
+            placeholder = "Add a tag",
+            size = WerewolfTokenizerSize.Lg,
+        )
+        WerewolfTokenizer(
+            label = "XL tags",
+            value = tags,
+            onValueChange = { tags = it },
+            placeholder = "Add a tag",
+            size = WerewolfTokenizerSize.Xl,
+        )
+    }
+}
+
+// werewolf:gallery=breadcrumb
+@Composable
+private fun BreadcrumbGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Breadcrumb")
+        WerewolfBreadcrumb(
+            items = listOf(
+                WerewolfBreadcrumbItem("Projects", onClick = {}),
+                WerewolfBreadcrumbItem("Werewolf", onClick = {}),
+                WerewolfBreadcrumbItem("Settings"),
+            ),
+        )
+    }
+}
+
+// werewolf:gallery=pagination
+@Composable
+private fun PaginationGallery() {
+    val theme = LocalWerewolf.current
+    var page by remember { mutableStateOf(4) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Pagination")
+        WerewolfPagination(
+            page = page,
+            pageCount = 10,
+            onPageChange = { page = it },
+        )
+    }
+}
+
+// werewolf:gallery=sortable-list
+@Composable
+private fun SortableListGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("SortableList")
+        WerewolfSortableList(
+            label = "Dashboard widgets",
+            items = listOf(
+                WerewolfSortableItem("revenue", "Revenue"),
+                WerewolfSortableItem("signups", "Sign-ups"),
+                WerewolfSortableItem("churn", "Churn", disabled = true),
+            ),
+            size = WerewolfSortableListSize.Md,
+        )
+        WerewolfSortableList(
+            label = "Compact widgets",
+            items = listOf(
+                WerewolfSortableItem("a", "Alpha"),
+                WerewolfSortableItem("b", "Beta"),
+            ),
+            size = WerewolfSortableListSize.Sm,
         )
     }
 }

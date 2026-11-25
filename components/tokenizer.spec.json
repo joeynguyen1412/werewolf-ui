@@ -79,6 +79,15 @@
       "type": "boolean",
       "default": false,
       "description": "Sets aria-invalid, which draws the danger border. Pair it with error text in color-text-danger linked through aria-describedby."
+    },
+    "label": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "default": "",
+      "description": "Native only: accessible name of the tokenizer field."
     }
   },
   "states": ["default", "disabled", "invalid", "hover"],
@@ -144,6 +153,63 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "group",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center"
+    }
+  },
+  "behavior": {
+    "tokenize": {
+      "prop": "value",
+      "default": "defaultValue",
+      "event": "onValueChange",
+      "placeholder": "placeholder",
+      "size": "size",
+      "max": "max",
+      "disabled": "disabled",
+      "invalid": "invalid",
+      "label": "label"
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "token"
+    ],
+    "deferred": {
+      "props": [
+        "name",
+        "removeLabel"
+      ],
+      "parts": [
+        "group",
+        "placeholder"
+      ],
+      "keyboard": [
+        "Enter, comma",
+        "Backspace",
+        "Tab"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Invite by email",
+        "swift": "WerewolfTokenizer(label: \"Invite people\", defaultValue: [\"ada@example.com\", \"grace@example.com\"], placeholder: \"Add an email\")",
+        "kotlin": "WerewolfTokenizer(label = \"Invite people\", defaultValue = listOf(\"ada@example.com\", \"grace@example.com\"), placeholder = \"Add an email\")"
+      },
+      {
+        "title": "With a cap",
+        "swift": "WerewolfTokenizer(label: \"Tags\", defaultValue: [\"design\", \"tokens\"], placeholder: \"Add a tag\", size: .sm, max: 3)",
+        "kotlin": "WerewolfTokenizer(label = \"Tags\", defaultValue = listOf(\"design\", \"tokens\"), placeholder = \"Add a tag\", size = WerewolfTokenizerSize.Sm, max = 3)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

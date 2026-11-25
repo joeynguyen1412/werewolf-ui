@@ -3,7 +3,10 @@
   "card": "Đường dẫn tới trang hiện tại. Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink (asChild), BreadcrumbPage, BreadcrumbSeparator, BreadcrumbEllipsis.",
   "description": "Đường dẫn từ đỉnh app tới trang hiện tại: Dự án, Werewolf, Cài đặt. Mỗi cấp cha là một link chữ secondary; trang hiện tại là chữ primary, không phải link. Một caret nằm giữa các bước.",
   "props": {
-    "asChild": "Đặt trên BreadcrumbLink. Render child (link router của app) với giao diện của link."
+    "asChild": "Đặt trên BreadcrumbLink. Render child (link router của app) với giao diện của link.",
+    "items": "Chỉ trên native: danh sách các bước theo thứ tự; các bước cha có hành động và bước cuối là trang hiện tại.",
+    "label": "Chỉ trên native: tên truy cập của điều hướng breadcrumb.",
+    "maxItems": "Chỉ trên native: số bước tối đa trước khi thu gọn các bước giữa vào menu dấu ba chấm."
   },
   "slots": {
     "list": "BreadcrumbList với một BreadcrumbItem cho mỗi bước và một BreadcrumbSeparator giữa các bước. Item cuối chứa BreadcrumbPage."

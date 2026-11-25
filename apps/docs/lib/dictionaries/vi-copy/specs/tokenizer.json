@@ -12,7 +12,8 @@
     "disabled": "Không gõ được, và các token mất button xóa.",
     "name": "Tên form. Mỗi value được submit dưới tên này.",
     "removeLabel": "Đặt tên mỗi button xóa từ value của nó: (value) => `Remove ${value}` theo mặc định.",
-    "invalid": "Đặt aria-invalid, để viền chuyển sang màu danger. Ghép với văn bản lỗi màu color-text-danger nối qua aria-describedby."
+    "invalid": "Đặt aria-invalid, để viền chuyển sang màu danger. Ghép với văn bản lỗi màu color-text-danger nối qua aria-describedby.",
+    "label": "Chỉ trên native: tên truy cập của field tokenizer."
   },
   "slots": {},
   "anatomy": {

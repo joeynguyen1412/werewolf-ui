@@ -7,7 +7,9 @@ public struct WerewolfIcons {
     public var eyeOff: Image
     public var chevronDown: Image
     public var chevronUp: Image
+    public var chevronStart: Image
     public var chevronEnd: Image
+    public var ellipsis: Image
     public var check: Image
     public var minus: Image
     public var plus: Image
@@ -19,6 +21,9 @@ public struct WerewolfIcons {
     public var copy: Image
     public var calendar: Image
     public var clock: Image
+    public var star: Image
+    public var starFilled: Image
+    public var gripVertical: Image
 
     public init(
         clear: Image = Image(systemName: "xmark.circle.fill"),
@@ -26,7 +31,9 @@ public struct WerewolfIcons {
         eyeOff: Image = Image(systemName: "eye.slash"),
         chevronDown: Image = Image(systemName: "chevron.down"),
         chevronUp: Image = Image(systemName: "chevron.up"),
+        chevronStart: Image = Image(systemName: "chevron.backward"),
         chevronEnd: Image = Image(systemName: "chevron.forward"),
+        ellipsis: Image = Image(systemName: "ellipsis"),
         check: Image = Image(systemName: "checkmark"),
         minus: Image = Image(systemName: "minus"),
         plus: Image = Image(systemName: "plus"),
@@ -37,14 +44,19 @@ public struct WerewolfIcons {
         circleDashed: Image = Image(systemName: "circle.dashed"),
         copy: Image = Image(systemName: "doc.on.doc"),
         calendar: Image = Image(systemName: "calendar"),
-        clock: Image = Image(systemName: "clock")
+        clock: Image = Image(systemName: "clock"),
+        star: Image = Image(systemName: "star"),
+        starFilled: Image = Image(systemName: "star.fill"),
+        gripVertical: Image = Image(systemName: "line.3.horizontal")
     ) {
         self.clear = clear
         self.eye = eye
         self.eyeOff = eyeOff
         self.chevronDown = chevronDown
         self.chevronUp = chevronUp
+        self.chevronStart = chevronStart
         self.chevronEnd = chevronEnd
+        self.ellipsis = ellipsis
         self.check = check
         self.minus = minus
         self.plus = plus
@@ -56,6 +68,9 @@ public struct WerewolfIcons {
         self.copy = copy
         self.calendar = calendar
         self.clock = clock
+        self.star = star
+        self.starFilled = starFilled
+        self.gripVertical = gripVertical
     }
 }
 
