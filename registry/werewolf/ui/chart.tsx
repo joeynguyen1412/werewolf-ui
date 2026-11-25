@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type RefObject } from "react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useDismiss } from "@/registry/werewolf/lib/behaviors-popup"
 import { activityHeading, chartFormatter, chartGrid, chartInspection, chartLabels, chartLegend, chartTable, isCartesian, validateChart } from "@/registry/werewolf/lib/chart/model"
 import { isChartInspectionTarget, chartTooltipPosition, chartContext, chartDescriptionIds, isChartNavigationKey, moveChartInspection, revealChartInspection } from "@/registry/werewolf/lib/chart/interaction"
 import { MARK_STYLE, BOUNDARY, CHART_COLORS, PatternDefs, seriesDash, seriesFill, OTHER_FILL, UPTIME_FILLS, UPTIME_INK } from "@/registry/werewolf/lib/chart/plot-shared"
@@ -197,15 +198,12 @@ function useChartInspection(chart: ChartProps, hidden: ReadonlySet<string>, figu
     else pinned.current = true
   }
   const onPointerLeave = () => { if (!pinned.current && !state.keyboard) close() }
-  useEffect(() => {
-    const outside = (event: globalThis.PointerEvent) => {
-      if (event.target instanceof Node && !figure.current?.contains(event.target)) {
-        pinned.current = false; setState({ active: null, keyboard: false, pointer: null })
-      }
-    }
-    document.addEventListener("pointerdown", outside)
-    return () => document.removeEventListener("pointerdown", outside)
-  }, [figure])
+  useDismiss({
+    enabled: true,
+    inside: [figure],
+    escape: false,
+    onDismiss: () => { pinned.current = false; setState({ active: null, keyboard: false, pointer: null }) },
+  })
   return { state, inspect, events: { onKeyDown, onFocus, onBlur: () => { pointerMode.current = "mouse"; if (!pinned.current) close() }, onPointerMoveCapture, onPointerDownCapture, onPointerDown, onPointerLeave } }
 }
 

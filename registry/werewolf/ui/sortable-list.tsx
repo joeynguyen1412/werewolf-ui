@@ -5,6 +5,7 @@ import { IconGripVertical } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { moveIndex } from "@/registry/werewolf/lib/behaviors"
+import { useReorder } from "@/registry/werewolf/lib/behaviors-pointer"
 
 export type SortableListLabels = {
   /** Name of an item's handle. Default "Move {label}". */
@@ -94,8 +95,6 @@ export function resolveOrder(saved: readonly string[], present: readonly string[
   return [...kept, ...present.filter((value) => !placed.has(value))]
 }
 
-type Drag = { value: string; from: number; to: number; dy: number }
-type Measure = { centers: number[]; shift: number }
 type Grab = { value: string; origin: string[] }
 
 type SortableListContextValue = {
@@ -103,8 +102,8 @@ type SortableListContextValue = {
   size: SortableListSize
   disabled: boolean
   grabbed: string | null
-  drag: Drag | null
-  measure: React.RefObject<Measure | null>
+  offsetFor: (index: number) => number
+  dragFrom: number | null
   labels: Required<SortableListLabels>
   instructionsId: string
   register: (value: string, element: HTMLLIElement | null) => void
@@ -145,8 +144,7 @@ function SortableList({
 
   const [announcement, setAnnouncement] = React.useState("")
   const [grab, setGrab] = React.useState<Grab | null>(null)
-  const [drag, setDrag] = React.useState<Drag | null>(null)
-  const measure = React.useRef<Measure | null>(null)
+  const pointerLabel = React.useRef("")
   const elements = React.useRef(new Map<string, HTMLLIElement>())
   const focusAfterMove = React.useRef<string | null>(null)
 
@@ -212,50 +210,22 @@ function SortableList({
     setAnnouncement(fill(words.dropped, { label: itemLabel, ...position(order, itemValue) }))
   }
 
-  const onHandlePointerDown = (itemValue: string, itemLabel: string, event: React.PointerEvent<HTMLButtonElement>) => {
-    if (event.button !== 0 || grab) return
-    const rects = order.map((v) => elements.current.get(v)?.getBoundingClientRect())
-    if (rects.some((rect) => !rect)) return
-    const boxes = rects as DOMRect[]
-    const from = order.indexOf(itemValue)
-    const gap = boxes.length > 1 ? Math.max(boxes[1].top - boxes[0].bottom, 0) : 0
-    measure.current = { centers: boxes.map((box) => box.top + box.height / 2), shift: boxes[from].height + gap }
-    const startY = event.clientY
-    const handle = event.currentTarget
-    handle.setPointerCapture?.(event.pointerId)
-    setDrag({ value: itemValue, from, to: from, dy: 0 })
-    setAnnouncement(fill(words.pickedUp, { label: itemLabel, ...position(order, itemValue) }))
-
-    const targetFor = (dy: number) => {
-      const centers = measure.current!.centers
-      const center = centers[from] + dy
-      let to = 0
-      // A row below counts once the dragged row's middle reaches its middle; a row above until it does.
-      centers.forEach((c, i) => {
-        if ((i < from && c < center) || (i > from && c <= center)) to += 1
-      })
-      return to
-    }
-    const onMove = (moveEvent: PointerEvent) => {
-      const dy = moveEvent.clientY - startY
-      setDrag({ value: itemValue, from, to: targetFor(dy), dy })
-    }
-    const finish = (endEvent: PointerEvent, cancel: boolean) => {
-      handle.removeEventListener("pointermove", onMove)
-      handle.removeEventListener("pointerup", onUp)
-      handle.removeEventListener("pointercancel", onCancel)
-      const to = cancel ? from : targetFor(endEvent.clientY - startY)
-      setDrag(null)
-      measure.current = null
+  const reorder = useReorder({
+    count: order.length,
+    getElement: (index) => elements.current.get(order[index]),
+    onStart: (from) => setAnnouncement(fill(words.pickedUp, { label: pointerLabel.current, ...position(order, order[from]) })),
+    onEnd: ({ from, to, canceled }) => {
+      const itemValue = order[from]
       const next = to === from ? order : moveValue(order, from, to)
       if (to !== from) commit(next)
-      setAnnouncement(fill(cancel ? words.canceled : words.dropped, { label: itemLabel, ...position(next, itemValue) }))
-    }
-    const onUp = (upEvent: PointerEvent) => finish(upEvent, false)
-    const onCancel = (cancelEvent: PointerEvent) => finish(cancelEvent, true)
-    handle.addEventListener("pointermove", onMove)
-    handle.addEventListener("pointerup", onUp)
-    handle.addEventListener("pointercancel", onCancel)
+      setAnnouncement(fill(canceled ? words.canceled : words.dropped, { label: pointerLabel.current, ...position(next, itemValue) }))
+    },
+  })
+
+  const onHandlePointerDown = (itemValue: string, itemLabel: string, event: React.PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0 || grab) return
+    pointerLabel.current = itemLabel
+    reorder.onPointerDown(order.indexOf(itemValue), event)
   }
 
   const context: SortableListContextValue = {
@@ -263,8 +233,8 @@ function SortableList({
     size,
     disabled,
     grabbed: grab?.value ?? null,
-    drag,
-    measure,
+    offsetFor: reorder.offsetFor,
+    dragFrom: reorder.drag?.from ?? null,
     labels: words,
     instructionsId,
     register,
@@ -277,7 +247,7 @@ function SortableList({
   return (
     <SortableListContext.Provider value={context}>
       <div data-slot="sortable-list" data-size={size} className={cn(sortableListRootClassName, className)} {...props}>
-        <ul aria-label={label} data-slot="sortable-list-list" data-sorting={drag ? true : undefined} className={sortableListListClassName}>
+        <ul aria-label={label} data-slot="sortable-list-list" data-sorting={reorder.drag ? true : undefined} className={sortableListListClassName}>
           {order.map((itemValue) => byValue.get(itemValue))}
         </ul>
         <span id={instructionsId} hidden>
@@ -295,16 +265,8 @@ function SortableListItem({ value, label, disabled: itemDisabled, className, chi
   const list = useSortableList()
   const disabled = list.disabled || itemDisabled === true
   const index = list.order.indexOf(value)
-  const drag = list.drag
-  const dragging = drag?.value === value || list.grabbed === value
-
-  // While a pointer drags: the dragged row follows it, and each row between its old and new place slides one slot.
-  let offset = 0
-  if (drag && list.measure.current) {
-    if (drag.value === value) offset = drag.dy
-    else if (drag.from < drag.to && index > drag.from && index <= drag.to) offset = -list.measure.current.shift
-    else if (drag.to < drag.from && index >= drag.to && index < drag.from) offset = list.measure.current.shift
-  }
+  const dragging = list.dragFrom === index || list.grabbed === value
+  const offset = list.offsetFor(index)
 
   return (
     <li
