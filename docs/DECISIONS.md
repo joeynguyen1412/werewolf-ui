@@ -3199,3 +3199,10 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - The Chart docs page shows one type at a time behind a switcher. The props panel and table show the essentials (`type`, `label`, `data`, `series`, `description`, `height`, `legend`, `table`), the props of the selected type, and a collapsed Advanced group. The groups live in `apps/docs/lib/chart-docs.ts`, and a test fails when a spec prop has no group.
 - Not done: the 8px composition meter, the segment meter for table rows, the dot texture, the raw count inside a pill (rows carry one number), and the on-inverse success and danger text tokens for tooltip deltas. Swift and Kotlin chart geometry keeps its constants (`ACTIVE_GROWTH` 4); the donut grows 6px on web only.
 
+## 2026-11-25: native EmojiPicker generated for SwiftUI and Compose (pending review)
+
+- Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md) (Joey answer 6) to generate `WerewolfEmojiPicker` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+, foundation only) from `components/emoji-picker.spec.json`.
+- Built-in emoji table: `packages/core/scripts/build-emoji-data.mjs` deterministically ports `registry/werewolf/lib/emoji-data.ts` (8 categories, 536 emoji) into `WerewolfEmojiData.swift` and `WerewolfEmojiData.kt` (`--check` and `packages/core/test/native-emoji-picker.test.mjs` enforce sync).
+- Runtime and API: `WerewolfEmojiPickerView` in `WerewolfEmojiPickerRuntime.swift` and `WerewolfEmojiPickerRuntime.kt` renders a token-styled search field (`autoFocus`, accent-insensitive prefix matching), category nav bar (`frequent` + categories), and `LazyVGrid` / `LazyVerticalGrid` with `columns` (default `8`), `onEmojiSelect`, and `WerewolfEmojiPickerLabels`.
+- Deferred to web: `showPreview` (and `preview` part) and desktop arrow-key/Tab grid navigation (`Arrow Down`, `Arrow keys`, `Home / End`, `Enter / Space`, `Tab`).
+- Status is `stable` on both platforms. Physical device, VoiceOver, and TalkBack checks remain open.

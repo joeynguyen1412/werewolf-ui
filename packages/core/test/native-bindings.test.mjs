@@ -146,8 +146,8 @@ for (const platform of PLATFORMS) {
 
     test(`${platform.id} ${label}: every expected token reference is in the branch of its variant and state`, () => {
       if (!unset) throw new Error(`No source rules for platform ${platform.id}.`);
-      // Calendar, Chart, MessageBubble, and ConversationList use custom emitters; the token reference test below checks every binding.
-      if (ir.name === 'calendar' || ir.name === 'chart' || ir.name === 'message-bubble' || ir.name === 'conversation-list') return;
+      // Calendar, Chart, MessageBubble, ConversationList, and EmojiPicker use custom emitters; the token reference test below checks every binding.
+      if (ir.name === 'calendar' || ir.name === 'chart' || ir.name === 'message-bubble' || ir.name === 'conversation-list' || ir.name === 'emoji-picker') return;
       const blocks = propertyBlocks(source, platform.id);
       const seen = new Set();
       for (const combination of ir.combinations) {

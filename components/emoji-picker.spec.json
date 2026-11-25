@@ -193,6 +193,81 @@
       "Do not show emoji as images of text; keep the system emoji font."
     ]
   },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "children": [
+        { "part": "search", "kind": "field" },
+        {
+          "part": "nav",
+          "kind": "box",
+          "axis": "horizontal",
+          "children": [
+            { "part": "category", "kind": "box", "axis": "overlay" }
+          ]
+        },
+        {
+          "part": "viewport",
+          "kind": "box",
+          "axis": "vertical",
+          "children": [
+            {
+              "part": "section",
+              "kind": "box",
+              "axis": "vertical",
+              "children": [
+                { "part": "heading", "kind": "text" },
+                { "part": "item", "kind": "text" }
+              ]
+            },
+            { "part": "empty", "kind": "text" }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "showPreview"
+      ],
+      "parts": [
+        "preview"
+      ],
+      "keyboard": [
+        "Arrow Down",
+        "Arrow keys",
+        "Home / End",
+        "Enter / Space",
+        "Tab"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Picker",
+        "swift": "WerewolfEmojiPicker(onEmojiSelect: { emoji in pickEmoji(emoji) })",
+        "kotlin": "WerewolfEmojiPicker(onEmojiSelect = { emoji -> pickEmoji(emoji) })"
+      },
+      {
+        "title": "Frequently used",
+        "description": "Emoji the user picks most come first, in their own section.",
+        "swift": "WerewolfEmojiPicker(frequent: [\"👍\", \"❤️\", \"😂\", \"🎉\", \"🙏\", \"🔥\"], onEmojiSelect: { emoji in pickEmoji(emoji) })",
+        "kotlin": "WerewolfEmojiPicker(frequent = listOf(\"👍\", \"❤️\", \"😂\", \"🎉\", \"🙏\", \"🔥\"), onEmojiSelect = { emoji -> pickEmoji(emoji) })"
+      },
+      {
+        "title": "In a popover",
+        "description": "On mobile, open it inside a bottom Sheet from a button or reaction strip.",
+        "swift": "WerewolfSheet(open: $open, title: \"Emoji\") {\n    WerewolfEmojiPicker(autoFocus: true, onEmojiSelect: { emoji in pickEmoji(emoji); open = false })\n}",
+        "kotlin": "WerewolfSheet(open = open, onOpenChange = { open = it }, title = \"Emoji\") {\n    WerewolfEmojiPicker(autoFocus = true, onEmojiSelect = { emoji -> pickEmoji(emoji); open = false })\n}"
+      }
+    ]
+  },
   "examples": [
     {
       "title": "Picker",
