@@ -4,7 +4,7 @@ import * as React from "react"
 import { IconGripHorizontal, IconGripVertical } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { stepValue } from "@/registry/werewolf/lib/behaviors"
+import { useResize } from "@/registry/werewolf/lib/behaviors-pointer"
 
 type Orientation = "horizontal" | "vertical"
 
@@ -163,7 +163,6 @@ function ResizablePanel({ defaultSize: _defaultSize, minSize: _minSize, maxSize:
 function ResizableHandle({ label, withHandle = false, className, onKeyDown, onPointerDown, ...props }: ResizableHandleProps) {
   const group = useGroup()
   const index = React.useContext(IndexContext)
-  const [dragging, setDragging] = React.useState(false)
   const horizontal = group.orientation === "horizontal"
   const panel = group.panels[index]
   const next = group.panels[index + 1]
@@ -173,51 +172,31 @@ function ResizableHandle({ label, withHandle = false, className, onKeyDown, onPo
   const min = Math.max(panel.minSize, pair - next.maxSize)
   const max = Math.min(panel.maxSize, pair - next.minSize)
 
+  const resize = useResize({
+    value: size,
+    min,
+    max,
+    step: group.keyboardStep,
+    orientation: horizontal ? "horizontal" : "vertical",
+    getUnitsPerPixel: () => {
+      const box = group.groupRef.current?.getBoundingClientRect()
+      if (!box) return null
+      return 100 / ((horizontal ? box.width : box.height) || 1)
+    },
+    onChange: (target) => group.resize(index, target),
+    onCommit: group.commit,
+  })
+  const dragging = resize.dragging
+
   const keyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event)
-    if (event.defaultPrevented) return
-    const rtl = horizontal && getComputedStyle(event.currentTarget).direction === "rtl"
-    const target = stepValue(size, event.key, {
-      min,
-      max,
-      step: group.keyboardStep,
-      dir: rtl ? "rtl" : "ltr",
-      orientation: horizontal ? "horizontal" : "vertical",
-    })
-    if (target === null) return
-    event.preventDefault()
-    group.resize(index, target)
-    group.commit()
+    resize.onKeyDown(event)
   }
 
+  // The line takes the focus color from data-dragging while it moves, not a focus ring.
   const pointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     onPointerDown?.(event)
-    if (event.defaultPrevented || event.button !== 0) return
-    const box = group.groupRef.current?.getBoundingClientRect()
-    if (!box) return
-    // No text selection while dragging. The line takes the focus color from data-dragging, not a focus ring.
-    event.preventDefault()
-    const handle = event.currentTarget
-    handle.setPointerCapture?.(event.pointerId)
-    const total = horizontal ? box.width : box.height
-    const start = horizontal ? event.clientX : event.clientY
-    const rtl = horizontal && getComputedStyle(handle).direction === "rtl"
-    const startSize = size
-    setDragging(true)
-    const move = (moveEvent: PointerEvent) => {
-      const delta = ((horizontal ? moveEvent.clientX : moveEvent.clientY) - start) / (total || 1)
-      group.resize(index, startSize + (rtl ? -delta : delta) * 100)
-    }
-    const end = () => {
-      handle.removeEventListener("pointermove", move)
-      handle.removeEventListener("pointerup", end)
-      handle.removeEventListener("pointercancel", end)
-      setDragging(false)
-      group.commit()
-    }
-    handle.addEventListener("pointermove", move)
-    handle.addEventListener("pointerup", end)
-    handle.addEventListener("pointercancel", end)
+    resize.onPointerDown(event)
   }
 
   return (

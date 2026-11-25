@@ -1,0 +1,82 @@
+{
+  "name": "toolbar",
+  "card": "Một hàng Button, Toggle và ToggleGroup chỉ chiếm một điểm dừng Tab; phím mũi tên chuyển giữa các control.",
+  "description": "Một hàng control cùng tác động lên một thứ, như các nút định dạng trên trình soạn thảo hoặc các thao tác trên canvas. Chứa Button, Toggle và ToggleGroup và chỉ chiếm một điểm dừng Tab; phím mũi tên chuyển giữa các control.",
+  "props": {
+    "orientation": "horizontal: một hàng, di chuyển bằng Left và Right. vertical: một cột, di chuyển bằng Up và Down.",
+    "loop": "Vòng từ control cuối về control đầu và ngược lại.",
+    "dir": "Hướng chữ của phím mũi tên, đọc từ trang khi bỏ qua. RTL đảo Left và Right."
+  },
+  "slots": {
+    "controls": "Button, Toggle, ToggleGroup, ToolbarGroup và ToolbarSeparator, theo thứ tự đọc. Dùng size sm cho toolbar dày đặc."
+  },
+  "anatomy": {
+    "root": "Toolbar: một hàng (hoặc cột) control với gap-xs. Kích thước theo nội dung.",
+    "group": "ToolbarGroup: một cụm control có tên, cùng khoảng cách.",
+    "separator": "ToolbarSeparator: một đường 1px màu đường chia chạy ngang qua toolbar, có spacing-2xs mỗi bên."
+  },
+  "guidelines": {
+    "do": [
+      "Đặt tên và gắn Tooltip cho mọi control chỉ có icon.",
+      "Gom các control liên quan bằng ToolbarGroup và tách các nhóm bằng ToolbarSeparator.",
+      "Dùng một size cho mọi control trong toolbar, sm trong trình soạn thảo dày đặc."
+    ],
+    "dont": [
+      "Đừng đặt một form dài trong toolbar. Dùng Card hoặc Dialog.",
+      "Đừng dùng toolbar để điều hướng trang. Dùng Tabs hoặc Navbar.",
+      "Đừng lồng toolbar này trong toolbar khác."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Vào toolbar tại control dùng gần nhất, rồi rời toolbar."
+      },
+      {
+        "keys": "ArrowLeft, ArrowRight",
+        "action": "Trong toolbar ngang, chuyển tới control trước hoặc sau, theo hướng chữ, bỏ qua control disabled và vòng ở hai đầu."
+      },
+      {
+        "keys": "ArrowUp, ArrowDown",
+        "action": "Làm điều tương tự trong toolbar dọc."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Chuyển tới control đầu hoặc cuối."
+      },
+      {
+        "keys": "Space, Enter",
+        "action": "Nhấn control đang focus."
+      }
+    ],
+    "notes": [
+      "Toolbar cần aria-label hoặc aria-labelledby.",
+      "Chỉ một control có tabIndex 0: control được focus gần nhất. Các control còn lại có -1, nên Tab rời toolbar trong một bước.",
+      "ToggleGroup bên trong để phím mũi tên cho toolbar, nên cả hàng vẫn là một điểm dừng Tab.",
+      "Ô nhập chữ bên trong giữ phím mũi tên của nó; Tab đưa focus ra ngoài.",
+      "ToolbarGroup là một nhóm control có tên; ToolbarSeparator là một separator có aria-orientation vuông góc với toolbar."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Định dạng chữ",
+      "description": "Một ToggleGroup cho các kiểu chữ, các nút riêng cho hoàn tác và làm lại. Cả hàng là một điểm dừng Tab."
+    },
+    {
+      "title": "Dọc",
+      "description": "Một cột công cụ cạnh canvas, di chuyển bằng Up và Down."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Gom các control cùng tác động lên một thứ, như định dạng chữ trên trình soạn thảo hoặc công cụ cạnh canvas.",
+      "Cho một hàng nút icon chỉ một điểm dừng Tab, để người dùng bàn phím di chuyển bằng phím mũi tên."
+    ],
+    "whenNot": [
+      "Chọn một trong vài lựa chọn và giữ nguyên lựa chọn đó. Dùng ToggleGroup.",
+      "Chuyển giữa các trang hoặc mục. Dùng Tabs.",
+      "Đưa ra các thao tác cho một item trong danh sách. Dùng DropdownMenu."
+    ]
+  }
+}

@@ -5,6 +5,7 @@ import * as RadioGroupPrimitive from "@radix-ui/react-radio-group"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { composeRefs, useAgentChoice } from "@/registry/werewolf/lib/agent-control"
 import { LabelRow } from "@/registry/werewolf/ui/label"
 
 // Token bindings mirror components/radio-group.spec.json. One choice out of a few, each a 16px circle. The group is
@@ -87,11 +88,20 @@ type RadioGroupVariant = NonNullable<VariantProps<typeof radioGroupCva>["variant
 // option whether to draw itself as a card.
 const RadioGroupContext = React.createContext<{ disabled: boolean; variant: RadioGroupVariant }>({ disabled: false, variant: "default" })
 
-function RadioGroup({ className, orientation = "vertical", variant = "default", disabled = false, ...props }: RadioGroupProps) {
+function RadioGroup({ className, orientation = "vertical", variant = "default", disabled = false, ref, ...props }: RadioGroupProps) {
+  const groupRef = React.useRef<HTMLDivElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(groupRef, ref), [ref])
+  useAgentChoice(groupRef, {
+    kind: "radiogroup",
+    option: '[role="radio"]',
+    selected: (element) => element.getAttribute("aria-checked") === "true",
+    valueOf: (element) => (element as HTMLButtonElement).value,
+  })
   const context = React.useMemo(() => ({ disabled, variant: variant ?? "default" }), [disabled, variant])
   return (
     <RadioGroupContext.Provider value={context}>
       <RadioGroupPrimitive.Root
+        ref={setRefs}
         data-slot="radio-group"
         data-variant={variant}
         orientation={orientation ?? undefined}

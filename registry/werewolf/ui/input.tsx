@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { IconEye, IconEyeOff, IconLoader2, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentField } from "@/registry/werewolf/lib/agent-control"
 import {
   fieldSurfaceClassName,
   fieldHoverClassName,
@@ -221,6 +222,8 @@ function Input({
   const trailingTextId = React.useId()
   const group = React.useContext(InputGroupContext)
   const inputRef = React.useRef<HTMLInputElement>(null)
+  // The type it was given: a password stays out of agent snapshots even while its toggle shows the text.
+  useAgentField(inputRef, { kind: "input", sensitive: type === "password" })
   const setRef = React.useCallback(
     (node: HTMLInputElement | null) => {
       inputRef.current = node

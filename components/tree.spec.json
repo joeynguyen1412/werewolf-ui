@@ -1,0 +1,266 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "tree",
+  "title": "Tree",
+  "description": "Nested items that open and close, such as a file tree, an outline or nested categories. Arrow keys move through the rows and open branches, typing jumps to a name, and items can be selected one at a time, several at a time or with check boxes.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "tree",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Enters the tree at the focused or selected item, then leaves it."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Moves to the next or previous visible item, skipping disabled items. With Shift in multiple mode, extends the selection."
+      },
+      {
+        "keys": "ArrowRight",
+        "action": "Opens a closed branch, or moves to the first child of an open one. Reversed in right-to-left pages."
+      },
+      {
+        "keys": "ArrowLeft",
+        "action": "Closes an open branch, or moves to the parent. Reversed in right-to-left pages."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Moves to the first or last visible item."
+      },
+      {
+        "keys": "Space",
+        "action": "Selects the item; in multiple mode or with check boxes, toggles it."
+      },
+      {
+        "keys": "Enter",
+        "action": "Selects the item and runs onAction, such as opening a file."
+      },
+      {
+        "keys": "*",
+        "action": "Opens every branch at the same level as the focused item."
+      },
+      {
+        "keys": "Ctrl+A, Cmd+A",
+        "action": "Selects every visible item in multiple mode."
+      },
+      {
+        "keys": "Letters",
+        "action": "Moves to the next item whose name starts with the typed letters."
+      }
+    ],
+    "notes": [
+      "A tree requires aria-label or aria-labelledby.",
+      "Rows are flat siblings with aria-level, aria-setsize and aria-posinset, so the focus ring and the selected fill cover one row.",
+      "A branch has aria-expanded. Selection uses aria-selected, and the tree sets aria-multiselectable in multiple mode.",
+      "With checkboxes, rows use aria-checked instead: true, false or mixed for a branch with some items checked.",
+      "Only the focused item has tabIndex 0. Clicking the chevron opens or closes a branch without selecting it."
+    ]
+  },
+  "anatomy": {
+    "root": "The tree: a column of rows with spacing-2xs between them.",
+    "treeItem": "A row: the toggle, an optional check box and icon, the label and optional trailing content. Each level steps in by spacing-lg.",
+    "toggle": "A 16px chevron on a branch that turns down when it opens; empty space on a leaf, so labels line up.",
+    "checkbox": "With checkboxes: a 16px box drawn like Checkbox, with a check when on and a minus when mixed.",
+    "icon": "An optional 16px icon before the label.",
+    "label": "The item's name on one line, cut with an ellipsis when it does not fit.",
+    "trailing": "Optional content at the end of the row, such as a count, in 12px secondary text."
+  },
+  "props": {
+    "selectionMode": {
+      "type": "enum",
+      "values": [
+        "none",
+        "single",
+        "multiple"
+      ],
+      "default": "single",
+      "description": "none: items only open, close and run onAction. single: one selected item. multiple: several, with Shift ranges and Ctrl or Cmd to add."
+    },
+    "value": {
+      "type": "node",
+      "description": "Controlled selection: an array of item values. In single mode it holds at most one."
+    },
+    "defaultValue": {
+      "type": "node",
+      "description": "Initial selection when uncontrolled: an array of item values."
+    },
+    "onValueChange": {
+      "type": "function",
+      "description": "Receives the selected values in tree order.",
+      "tsType": "(value: string[]) => void"
+    },
+    "expanded": {
+      "type": "node",
+      "description": "Controlled open branches: an array of item values."
+    },
+    "defaultExpanded": {
+      "type": "node",
+      "description": "Branches open at first when uncontrolled."
+    },
+    "onExpandedChange": {
+      "type": "function",
+      "description": "Receives the values of the open branches.",
+      "tsType": "(expanded: string[]) => void"
+    },
+    "checkboxes": {
+      "type": "boolean",
+      "default": false,
+      "description": "A check box on every item, for multiple selection. Checking a branch checks everything under it; a branch with some items checked shows mixed."
+    },
+    "onAction": {
+      "type": "function",
+      "description": "Enter or a double click on an item, such as opening a file.",
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ]
+    },
+    "size": {
+      "type": "enum",
+      "values": [
+        "sm",
+        "md"
+      ],
+      "default": "md",
+      "description": "Row height: sm 28px for dense side panels, md 32px."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Set on TreeItem. The item can't be focused, selected or opened, and uses disabled colors."
+    }
+  },
+  "slots": {
+    "items": {
+      "description": "TreeItems, each with a value and a label; nest TreeItems inside one to make it a branch.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "selected",
+    "disabled"
+  ],
+  "stateAttributes": {
+    "selected": "data-selected",
+    "disabled": "data-disabled"
+  },
+  "tokens": {
+    "base": {
+      "root": {
+        "gap": "spacing-2xs",
+        "font-family": "font-family-sans"
+      },
+      "treeItem": {
+        "border-radius": "radius-element",
+        "gap": "spacing-xs",
+        "font-size": "font-size-sm",
+        "color": "color-text-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "toggle": {
+        "color": "color-icon-secondary",
+        "transition-duration": "duration-medium"
+      },
+      "checkbox": {
+        "border-radius": "radius-inner",
+        "border-color": "color-border-strong",
+        "background-color": "color-background-raised",
+        "box-shadow": "shadow-low"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "trailing": {
+        "font-size": "font-size-xs",
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "treeItem": {
+            "min-height": "size-element-sm"
+          }
+        },
+        "md": {
+          "treeItem": {
+            "min-height": "size-element-md"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "treeItem": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "treeItem": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "treeItem": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "selected": {
+        "treeItem": {
+          "background-color": "color-accent-muted",
+          "color": "color-text-on-muted"
+        },
+        "icon": {
+          "color": "color-icon-accent"
+        }
+      },
+      "disabled": {
+        "treeItem": {
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Give each item a short, unique name, so typeahead lands where people expect.",
+      "Open the branch that holds the current item on first load with defaultExpanded.",
+      "Use onAction for the main thing an item does, such as opening a file."
+    ],
+    "dont": [
+      "Do not use a tree for page navigation with a few sections. Use Sidebar.",
+      "Do not nest more than five or six levels; people lose their place.",
+      "Do not put buttons inside a row; use trailing for read-only content and a ContextMenu for actions."
+    ]
+  },
+  "examples": [
+    {
+      "title": "File tree",
+      "description": "Folders open and close, and Enter opens a file.",
+      "code": "<Tree aria-label=\"Project files\" defaultExpanded={[\"src\"]} className=\"w-64\">\n  <TreeItem value=\"src\" label=\"src\" icon={<IconFolder size={16} />}>\n    <TreeItem value=\"src/app.tsx\" label=\"app.tsx\" icon={<IconFile size={16} />} />\n    <TreeItem value=\"src/lib\" label=\"lib\" icon={<IconFolder size={16} />}>\n      <TreeItem value=\"src/lib/utils.ts\" label=\"utils.ts\" icon={<IconFile size={16} />} />\n    </TreeItem>\n  </TreeItem>\n  <TreeItem value=\"package.json\" label=\"package.json\" icon={<IconFile size={16} />} />\n</Tree>"
+    },
+    {
+      "title": "Check boxes",
+      "description": "Checking a branch checks everything under it; a branch with some items checked shows mixed.",
+      "code": "<Tree aria-label=\"Permissions\" checkboxes defaultExpanded={[\"billing\"]} defaultValue={[\"billing.view\"]} className=\"w-64\">\n  <TreeItem value=\"billing\" label=\"Billing\">\n    <TreeItem value=\"billing.view\" label=\"View invoices\" />\n    <TreeItem value=\"billing.pay\" label=\"Pay invoices\" />\n  </TreeItem>\n  <TreeItem value=\"members\" label=\"Members\">\n    <TreeItem value=\"members.invite\" label=\"Invite\" />\n    <TreeItem value=\"members.remove\" label=\"Remove\" />\n  </TreeItem>\n</Tree>"
+    },
+    {
+      "title": "Multiple selection, small",
+      "description": "Shift with a click or an arrow key selects a range; Ctrl or Cmd adds to it.",
+      "code": "<Tree aria-label=\"Layers\" selectionMode=\"multiple\" size=\"sm\" defaultExpanded={[\"header\"]} className=\"w-56\">\n  <TreeItem value=\"header\" label=\"Header\" trailing=\"3\">\n    <TreeItem value=\"logo\" label=\"Logo\" />\n    <TreeItem value=\"nav\" label=\"Navigation\" />\n    <TreeItem value=\"search\" label=\"Search\" disabled />\n  </TreeItem>\n  <TreeItem value=\"hero\" label=\"Hero\" />\n  <TreeItem value=\"footer\" label=\"Footer\" />\n</Tree>"
+    }
+  ]
+}

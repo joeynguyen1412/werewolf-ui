@@ -116,7 +116,7 @@ test('the catalog tools advertise an open world only while remote indexes are on
   const ajv = new Ajv({ strict: false });
   for (const tool of tools) {
     assert.equal(tool.annotations.openWorldHint, ['list_components', 'search', 'get_component'].includes(tool.name), tool.name);
-    assert.equal(tool.annotations.readOnlyHint, true);
+    assert.equal(tool.annotations.readOnlyHint, tool.name !== 'operate_page');
   }
   for (const [name, args] of [['list_components', { category: 'screen' }], ['search', { query: 'glow' }], ['get_component', { name: '@acme/glow' }], ['get_component', { name: '@acme/team-members' }]]) {
     const result = await online.callTool({ name, arguments: args });

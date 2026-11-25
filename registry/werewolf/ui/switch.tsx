@@ -5,6 +5,7 @@ import * as SwitchPrimitive from "@radix-ui/react-switch"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { composeRefs, useAgentToggle } from "@/registry/werewolf/lib/agent-control"
 import { LabelRow } from "@/registry/werewolf/ui/label"
 
 // Token bindings mirror components/switch.spec.json. A track with a thumb that slides to the end when on. Off: the
@@ -104,13 +105,18 @@ function Switch({
   requiredText,
   id: idProp,
   "aria-describedby": describedBy,
+  ref,
   ...props
 }: SwitchProps) {
+  const trackRef = React.useRef<HTMLButtonElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(trackRef, ref), [ref])
+  useAgentToggle(trackRef, { kind: "switch" })
   const generatedId = React.useId()
   const descriptionId = React.useId()
   const id = idProp ?? (label ? generatedId : undefined)
   const track = (
     <SwitchPrimitive.Root
+      ref={setRefs}
       data-slot="switch"
       data-size={size}
       id={id}

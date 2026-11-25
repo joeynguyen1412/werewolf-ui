@@ -1,0 +1,117 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "toolbar",
+  "title": "Toolbar",
+  "description": "A row of controls that act on one thing, such as the formatting buttons above an editor or the actions above a canvas. It holds Buttons, Toggles and ToggleGroups and takes one Tab stop; the arrow keys move between its controls.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "toolbar",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Enters the toolbar at the control used last, then leaves it."
+      },
+      {
+        "keys": "ArrowLeft, ArrowRight",
+        "action": "In a horizontal toolbar, moves to the previous or next control, follows the writing direction, skips disabled controls and wraps at the ends."
+      },
+      {
+        "keys": "ArrowUp, ArrowDown",
+        "action": "Does the same in a vertical toolbar."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Moves to the first or last control."
+      },
+      {
+        "keys": "Space, Enter",
+        "action": "Presses the focused control."
+      }
+    ],
+    "notes": [
+      "A toolbar requires aria-label or aria-labelledby.",
+      "Only one control has tabIndex 0: the one focused last. The rest have -1, so Tab leaves the toolbar in one step.",
+      "A ToggleGroup inside leaves its arrow keys to the toolbar, so the whole row stays one Tab stop.",
+      "A text field inside keeps its own arrow keys; Tab moves out of it.",
+      "ToolbarGroup is a named group of controls; ToolbarSeparator is a separator with aria-orientation across the toolbar."
+    ]
+  },
+  "anatomy": {
+    "root": "The toolbar: a row (or column) of controls with gap-xs. It sizes to its content.",
+    "group": "ToolbarGroup: a named cluster of controls with the same gap.",
+    "separator": "ToolbarSeparator: a 1px line in the divider color that runs across the toolbar, with spacing-2xs on each side."
+  },
+  "props": {
+    "orientation": {
+      "type": "enum",
+      "values": [
+        "horizontal",
+        "vertical"
+      ],
+      "default": "horizontal",
+      "description": "horizontal: a row, moved through with Left and Right. vertical: a column, moved through with Up and Down."
+    },
+    "loop": {
+      "type": "boolean",
+      "default": true,
+      "description": "Wraps from the last control to the first and back."
+    },
+    "dir": {
+      "type": "enum",
+      "values": [
+        "ltr",
+        "rtl"
+      ],
+      "default": "ltr",
+      "description": "Writing direction of the arrow keys, read from the page when left out. RTL reverses Left and Right."
+    }
+  },
+  "slots": {
+    "controls": {
+      "description": "Buttons, Toggles, ToggleGroups, ToolbarGroups and ToolbarSeparators, in reading order. Use size sm for a dense toolbar.",
+      "required": true
+    }
+  },
+  "states": [
+    "default"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "gap": "spacing-xs",
+        "font-family": "font-family-sans"
+      },
+      "group": {
+        "gap": "spacing-xs"
+      },
+      "separator": {
+        "border-color": "color-border"
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Give every icon-only control a name and a Tooltip.",
+      "Group related controls with ToolbarGroup and split the groups with ToolbarSeparator.",
+      "Use one size for every control in the toolbar, sm in dense editors."
+    ],
+    "dont": [
+      "Do not put a long form in a toolbar. Use a Card or a Dialog.",
+      "Do not use a toolbar for page navigation. Use Tabs or Navbar.",
+      "Do not nest one toolbar inside another."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Text formatting",
+      "description": "A ToggleGroup for the marks, separate buttons for undo and redo. One Tab stop for the whole row.",
+      "code": "<Toolbar aria-label=\"Text formatting\">\n  <ToggleGroup type=\"multiple\" aria-label=\"Marks\" size=\"sm\">\n    <ToggleGroupItem value=\"bold\" aria-label=\"Bold\" iconOnly><IconBold size={16} /></ToggleGroupItem>\n    <ToggleGroupItem value=\"italic\" aria-label=\"Italic\" iconOnly><IconItalic size={16} /></ToggleGroupItem>\n    <ToggleGroupItem value=\"underline\" aria-label=\"Underline\" iconOnly><IconUnderline size={16} /></ToggleGroupItem>\n  </ToggleGroup>\n  <ToolbarSeparator />\n  <Button variant=\"ghost\" size=\"sm\" iconOnly aria-label=\"Undo\"><IconArrowBackUp size={16} /></Button>\n  <Button variant=\"ghost\" size=\"sm\" iconOnly aria-label=\"Redo\"><IconArrowForwardUp size={16} /></Button>\n</Toolbar>"
+    },
+    {
+      "title": "Vertical",
+      "description": "A column of tools beside a canvas, moved through with Up and Down.",
+      "code": "<Toolbar aria-label=\"Drawing tools\" orientation=\"vertical\">\n  <ToggleGroup type=\"single\" defaultValue=\"select\" aria-label=\"Tool\" orientation=\"vertical\" size=\"sm\">\n    <ToggleGroupItem value=\"select\" aria-label=\"Select\" iconOnly><IconPointer size={16} /></ToggleGroupItem>\n    <ToggleGroupItem value=\"pen\" aria-label=\"Pen\" iconOnly><IconPencil size={16} /></ToggleGroupItem>\n    <ToggleGroupItem value=\"shape\" aria-label=\"Shape\" iconOnly><IconSquare size={16} /></ToggleGroupItem>\n  </ToggleGroup>\n  <ToolbarSeparator />\n  <Button variant=\"ghost\" size=\"sm\" iconOnly aria-label=\"Delete\"><IconTrash size={16} /></Button>\n</Toolbar>"
+    }
+  ]
+}

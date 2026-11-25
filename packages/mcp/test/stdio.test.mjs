@@ -39,7 +39,7 @@ for (const flags of [[], ['--json', '--yes']]) {
     assert.ok(messages.every(message => message.jsonrpc === '2.0'));
   });
 }
-test('bundled CLI initializes SDK client, lists seven tools and executes them successfully', { timeout: 30000 }, async t => {
+test('bundled CLI initializes SDK client, lists eight tools and executes them successfully', { timeout: 30000 }, async t => {
   const directory = await root(t);
   await fs.writeFile(path.join(directory, 'App.tsx'), 'const App = () => <div className="p-4" />;');
   const transport = new StdioClientTransport({ command: process.execPath, args: [entry, 'mcp', '--cwd', directory, '--json'], stderr: 'pipe', env: { ...getDefaultEnvironment(), WEREWOLF_UI_OFFLINE: '1' } });
@@ -50,7 +50,7 @@ test('bundled CLI initializes SDK client, lists seven tools and executes them su
   await client.connect(transport, { timeout: 10000 });
   assert.ok(client.getServerVersion());
   const { tools } = await client.listTools({}, { timeout: 10000 });
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['check_page', 'generate_theme', 'get_component', 'get_skill_file', 'lint', 'list_components', 'search']);
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['check_page', 'generate_theme', 'get_component', 'get_skill_file', 'lint', 'list_components', 'operate_page', 'search']);
   for (const [name, args] of [['list_components', {}], ['search', { query: 'button' }], ['get_component', { name: 'button' }], ['get_skill_file', { path: 'references/type.md' }],
     ['generate_theme', { seed: {} }], ['lint', { paths: ['App.tsx'] }], ['lint', { files: [{ path: '../display.tsx', content: '' }] }]]) {
     const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 10000 });
@@ -63,6 +63,8 @@ test('bundled CLI initializes SDK client, lists seven tools and executes them su
   // The page check never leaves this computer.
   const remote = await client.callTool({ name: 'check_page', arguments: { url: 'https://example.com/' } }, undefined, { timeout: 10000 });
   assert.equal(remote.structuredContent.diagnostics[0].code, 'WW_URL');
+  const operateRemote = await client.callTool({ name: 'operate_page', arguments: { url: 'https://example.com/' } }, undefined, { timeout: 10000 });
+  assert.equal(operateRemote.structuredContent.diagnostics[0].code, 'WW_URL');
   assert.equal(errors, '');
 });
 for (const signal of ['SIGINT', 'SIGTERM']) {
@@ -110,6 +112,6 @@ test('the bundled CLI reads remote indexes unless WEREWOLF_UI_OFFLINE=1, and say
     const { tools } = await client.listTools({}, { timeout: 10000 });
     return Object.fromEntries(tools.map(tool => [tool.name, tool.annotations.openWorldHint]).sort());
   };
-  assert.deepEqual(await hints({}), { check_page: false, generate_theme: false, get_component: true, get_skill_file: false, lint: false, list_components: true, search: true });
-  assert.deepEqual(await hints({ WEREWOLF_UI_OFFLINE: '1' }), { check_page: false, generate_theme: false, get_component: false, get_skill_file: false, lint: false, list_components: false, search: false });
+  assert.deepEqual(await hints({}), { check_page: false, generate_theme: false, get_component: true, get_skill_file: false, lint: false, list_components: true, operate_page: false, search: true });
+  assert.deepEqual(await hints({ WEREWOLF_UI_OFFLINE: '1' }), { check_page: false, generate_theme: false, get_component: false, get_skill_file: false, lint: false, list_components: false, operate_page: false, search: false });
 });

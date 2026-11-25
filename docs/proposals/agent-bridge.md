@@ -1,6 +1,6 @@
 # Agent bridge
 
-Status: Proposed, pending Joey. Written 2026-11-14 with the shared keyboard behaviors work ([spec](../specs/2026-11-14-shared-behaviors-design.md)). No code exists for it.
+Status: Built 2026-11-25 at Joey's request, pending review. Written 2026-11-14 with the shared keyboard behaviors work ([spec](../specs/2026-11-14-shared-behaviors-design.md)). The code is `registry/werewolf/lib/agent-bridge.ts`, `packages/cli/src/page-bridge.mjs` and the MCP tool `operate_page`; where it differs from this proposal is listed in [DECISIONS](../DECISIONS.md) under 2026-11-25.
 
 Question: should interactive Werewolf components describe themselves to an agent that is working on a running page, so the agent reads state and acts through the components instead of through screenshots and clicks?
 

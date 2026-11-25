@@ -29,11 +29,11 @@ function requestLeavesMachine(value) {
   return !isLoopback(url);
 }
 
-async function pinToLoopback(context) {
+export async function pinToLoopback(context) {
   await context.route('**/*', route => requestLeavesMachine(route.request().url()) ? route.abort() : route.continue());
 }
 
-function stayedOnLoopback(value) {
+export function stayedOnLoopback(value) {
   try { return isLoopback(new URL(value)); } catch { return false; }
 }
 
@@ -151,7 +151,7 @@ export async function loadChromium({ projectRoot }) {
   throw new WerewolfError('WW_BROWSER', `No browser library found. ${BROWSER_HELP}`);
 }
 
-async function launch(chromium, env) {
+export async function launch(chromium, env) {
   const attempts = env.CHROME_PATH ? [{ executablePath: env.CHROME_PATH }] : [{}, { channel: 'chrome' }];
   let last;
   for (const options of attempts) {

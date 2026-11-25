@@ -7,7 +7,7 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "cn",
-      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look.",
+      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look. And agent-control: the small hook a control uses to register with an AgentBridge; without a bridge on the page it only reads a context.",
       "dependencies": [
         "cn@0.4.0"
       ],
@@ -18,6 +18,10 @@
         },
         {
           "path": "registry/werewolf/lib/field-surface.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/agent-control.ts",
           "type": "registry:lib"
         }
       ]
@@ -37,11 +41,54 @@
     {
       "name": "behaviors",
       "type": "registry:lib",
-      "title": "Shared keyboard behaviors",
-      "description": "moveIndex, moveGridIndex and stepValue (pure key handling with loop, RTL and disabled skipping), useRovingFocus (one tab stop), useListNavigation (highlight that follows the keys while focus stays in the field) and useTypeahead (prefix matching of typed letters). No dependency.",
+      "title": "Shared behaviors",
+      "description": "Keyboard: moveIndex, moveGridIndex, stepValue, useRovingFocus, useCompositeFocus (one tab stop over any focusable children), useListNavigation and useTypeahead. Pointer: startPointerDrag, useReorder and useResize. useSelection (single, multiple, Shift ranges), usePopup and useDismiss (Escape and outside presses, focus back on the trigger), useVirtualList (only the rows in view are mounted), useElementSize, useInViewport, keepInView and useControllableState. No dependency.",
       "files": [
         {
           "path": "registry/werewolf/lib/behaviors.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-state.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-focus.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-pointer.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-selection.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-popup.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-viewport.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-virtual.ts",
+          "type": "registry:lib"
+        }
+      ]
+    },
+    {
+      "name": "agent-bridge",
+      "type": "registry:lib",
+      "title": "Agent bridge",
+      "description": "AgentBridge provider: Input, Textarea, Switch, Checkbox, RadioGroup and Tabs register their name, kind, state and actions, so an agent reads the page with snapshot() and acts with invoke() through the components' own change handlers, without screenshots. Read-only unless the app passes allow; password, payment and one-time-code fields never register. No dependency.",
+      "registryDependencies": [
+        "@werewolf/utils"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/lib/agent-bridge.ts",
           "type": "registry:lib"
         }
       ]
@@ -1308,12 +1355,56 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/behaviors",
         "@werewolf/tokens",
         "@werewolf/toggle"
       ],
       "files": [
         {
           "path": "registry/werewolf/ui/toggle-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A row or column of Buttons, Toggles and ToggleGroups that takes one Tab stop; the arrow keys, Home and End move between its controls. Groups and separators. Orientations: horizontal, vertical.",
+      "categories": [
+        "Actions"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/toolbar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Nested items that open and close, such as a file tree or an outline. Arrow keys move and open branches, typing jumps to a name. Selection: none, single or multiple with Shift ranges, or check boxes that cascade to children. Sizes: sm, md.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/tree.tsx",
           "type": "registry:ui"
         }
       ]
@@ -1503,6 +1594,7 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/behaviors",
         "@werewolf/tokens",
         "@werewolf/button",
         "@werewolf/table"

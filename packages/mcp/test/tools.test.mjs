@@ -8,7 +8,7 @@ const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json'
 
 test('handlers expose the five core tools and the page check, and report missing components', async () => {
   const handlers = toolHandlers({ core, projectRoot: process.cwd() });
-  assert.deepEqual(Object.keys(handlers).sort(), ['check_page', 'generate_theme', 'get_component', 'get_skill_file', 'lint', 'list_components', 'search']);
+  assert.deepEqual(Object.keys(handlers).sort(), ['check_page', 'generate_theme', 'get_component', 'get_skill_file', 'lint', 'list_components', 'operate_page', 'search']);
   const found = await handlers.get_component({ name: 'button' });
   assert.equal(found.structuredContent.data.spec.name, 'button');
   const missing = await handlers.get_component({ name: 'not-a-component' });
@@ -44,6 +44,10 @@ const invalidCases = [
   ['check_page', { url: 'localhost:3000' }, 'WW_URL'],
   ['check_page', { url: 'https://example.com/' }, 'WW_URL'],
   ['check_page', { url: 'http://169.254.169.254/latest/meta-data' }, 'WW_URL'],
+  ['operate_page', {}, 'WW_ARGUMENT'],
+  ['operate_page', { url: 'https://example.com/' }, 'WW_URL'],
+  ['operate_page', { url: 'http://localhost:3000/', actions: [{ name: 'Email' }] }, 'WW_ARGUMENT'],
+  ['operate_page', { url: 'http://localhost:3000/', actions: Array.from({ length: 21 }, () => ({ name: 'Email', action: 'clear' })) }, 'WW_ARGUMENT'],
 ];
 for (const [index, [name, args, code]] of invalidCases.entries()) {
   test(`${name} invalid case ${index} returns ${code}`, async () => {
@@ -65,6 +69,7 @@ test('five tools return core data inside one versioned envelope', async () => {
       destinations: [
         { sourcePath: 'registry/werewolf/lib/utils.ts', target: 'lib/utils.ts' },
         { sourcePath: 'registry/werewolf/lib/field-surface.ts', target: 'lib/field-surface.ts' },
+        { sourcePath: 'registry/werewolf/lib/agent-control.ts', target: 'lib/agent-control.ts' },
         { sourcePath: 'dist/tokens/web/tailwind.css', target: 'styles/werewolf.css' },
         { sourcePath: 'registry/werewolf/ui/button.tsx', target: 'components/ui/button.tsx' },
       ],
@@ -174,4 +179,40 @@ test('check_page returns screenshot paths and findings for a page on this comput
   const noBrowser = await toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium: fakeChromium({ failLaunch: true }), env: {} } })
     .check_page({ url: 'http://localhost:3000/' });
   assert.equal(noBrowser.structuredContent.diagnostics[0].code, 'WW_BROWSER');
+});
+
+test('operate_page reads the bridge snapshot, runs actions in order and returns the snapshot after them', async () => {
+  let checked = false;
+  const entry = () => ({ name: 'Email alerts', kind: 'switch', state: { checked }, actions: ['toggle', 'setChecked'], disabled: false });
+  const bridge = {
+    snapshot: () => [entry()],
+    invoke: async (name, action) => {
+      if (name !== 'Email alerts') return { ok: false, reason: 'not-found', message: `No control named ${name}.` };
+      if (action === 'toggle') checked = !checked;
+      return { ok: true, entry: entry() };
+    },
+  };
+  const chromium = fakeChromium({ bridge });
+  const operate = toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium, env: {} } }).operate_page;
+  const read = await operate({ url: 'http://localhost:3000/settings' });
+  assert.equal(read.structuredContent.ok, true, JSON.stringify(read));
+  assert.deepEqual(read.structuredContent.data, { url: 'http://localhost:3000/settings', bridge: true, controls: [entry()], results: [] });
+
+  const acted = await operate({ url: 'http://localhost:3000/settings', actions: [{ name: 'Email alerts', action: 'toggle' }, { name: 'Missing', action: 'toggle' }] });
+  const data = acted.structuredContent.data;
+  assert.deepEqual(data.results, [
+    { name: 'Email alerts', action: 'toggle', ok: true },
+    { name: 'Missing', action: 'toggle', ok: false, reason: 'not-found', message: 'No control named Missing.' },
+  ]);
+  assert.deepEqual(data.controls[0].state, { checked: false });
+  assert.deepEqual(data.after[0].state, { checked: true });
+  assert.deepEqual(chromium.calls.invokes.map(([name, action, args]) => [name, action, args]), [['Email alerts', 'toggle', {}], ['Missing', 'toggle', {}]]);
+  assert.ok(chromium.calls.routes.length > 0, 'requests are pinned to this computer');
+
+  const none = await toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium: fakeChromium(), env: {} } }).operate_page({ url: 'http://localhost:3000/' });
+  assert.equal(none.structuredContent.data.bridge, false);
+  assert.match(none.structuredContent.data.message, /AgentBridge/);
+  const down = await toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium: fakeChromium({ failGoto: true, bridge }), env: {} } })
+    .operate_page({ url: 'http://localhost:3999/' });
+  assert.equal(down.structuredContent.diagnostics[0].code, 'WW_PAGE');
 });
