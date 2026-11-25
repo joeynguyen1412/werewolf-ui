@@ -7,6 +7,7 @@ import { IconCheck, IconChevronRight } from "@tabler/icons-react"
 import { Kbd, kbdVariants } from "@/registry/werewolf/ui/kbd"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { usePopup } from "@/registry/werewolf/lib/behaviors-popup"
 
 // Token bindings mirror components/dropdown-menu.spec.json. A list of actions on the same raised surface as Select's
 // list, with items of the same height, corners and highlight, so menus and selects read as one family. A long menu
@@ -186,8 +187,14 @@ function useSafeTriangleHandlers<E extends HTMLElement>({
   }
 }
 
-function DropdownMenu({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
-  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" {...props} />
+// The open state goes through usePopup, so the menu is controlled or not in the same way as every other layer in the
+// registry, and onOpenChange runs once per change. The primitive keeps the trigger's ARIA, Escape, outside presses
+// and focus return, so usePopup's own dismiss and focus return stay off here.
+const DROPDOWN_MENU_POPUP = { role: "menu", dismiss: { escape: false, outside: false }, restoreFocus: false } as const
+
+function DropdownMenu({ open, defaultOpen, onOpenChange, ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Root>) {
+  const popup = usePopup({ open, defaultOpen, onOpenChange, ...DROPDOWN_MENU_POPUP })
+  return <DropdownMenuPrimitive.Root data-slot="dropdown-menu" open={popup.open} onOpenChange={popup.setOpen} {...props} />
 }
 
 function DropdownMenuTrigger({ ...props }: React.ComponentProps<typeof DropdownMenuPrimitive.Trigger>) {

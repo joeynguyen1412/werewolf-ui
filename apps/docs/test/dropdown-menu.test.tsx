@@ -3,7 +3,7 @@
 import { act } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToStaticMarkup } from "react-dom/server"
-import { afterEach, beforeAll, beforeEach, describe, expect, test } from "vitest"
+import { afterEach, beforeAll, beforeEach, describe, expect, test, vi } from "vitest"
 import { IconTrash } from "@tabler/icons-react"
 
 import { expectEscapeRestoresFocus } from "./helpers/keyboard"
@@ -127,6 +127,50 @@ describe("DropdownMenu in the browser", () => {
     await key(document.activeElement!, "Enter")
     expect(ran).toEqual(["duplicate"])
     expect(menu()).toBeNull()
+  })
+
+  test("open state through usePopup: uncontrolled, defaultOpen and controlled each report one change per open or close", async () => {
+    const onOpenChange = vi.fn()
+    const Menu = (props: { open?: boolean; defaultOpen?: boolean }) => (
+      <DropdownMenu {...props} onOpenChange={onOpenChange}>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary">Options</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem>Rename</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )
+    // Uncontrolled: Enter opens, Escape closes, one call each.
+    await act(async () => root.render(<Menu />))
+    await key(trigger(), "Enter")
+    expect(menu()).not.toBeNull()
+    await key(items()[0], "Escape")
+    expect(menu()).toBeNull()
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]])
+    await act(async () => root.unmount())
+    root = createRoot(container)
+
+    // defaultOpen starts open and still closes on its own.
+    onOpenChange.mockClear()
+    await act(async () => root.render(<Menu defaultOpen />))
+    expect(menu()).not.toBeNull()
+    await key(items()[0], "Escape")
+    expect(menu()).toBeNull()
+    expect(onOpenChange.mock.calls).toEqual([[false]])
+    await act(async () => root.unmount())
+    root = createRoot(container)
+
+    // Controlled closed: the trigger asks to open, and the menu stays closed until the owner says so.
+    onOpenChange.mockClear()
+    await act(async () => root.render(<Menu open={false} />))
+    await key(trigger(), "Enter")
+    expect(onOpenChange.mock.calls).toEqual([[true]])
+    expect(menu()).toBeNull()
+    expect(trigger().getAttribute("aria-expanded")).toBe("false")
+    await act(async () => root.render(<Menu open />))
+    expect(menu()).not.toBeNull()
+    expect(trigger().getAttribute("aria-expanded")).toBe("true")
   })
 
   test("Escape closes it and returns focus to the trigger", async () => {
