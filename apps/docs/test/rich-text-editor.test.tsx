@@ -131,7 +131,7 @@ describe("RichTextEditor", () => {
     expect((document.activeElement as HTMLElement).dataset.tool).toBe("bold")
     await act(async () => void press(document.activeElement!, { key: "Escape" }))
     // The editor focuses on the next frame.
-    await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)))
+    await act(async () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())))
     expect(document.activeElement).toBe(content())
     await run((editor) => editor.commands.selectAll())
     await click(tool(toolbar, "bold")!)
