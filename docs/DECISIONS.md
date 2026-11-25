@@ -3127,7 +3127,7 @@ Done in this follow-up:
 
 ## 2026-11-26 (`@radix-ui/react-*` replacement plan)
 
-Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+7) ("ok, làm đi"), and at 00:49 (UTC+7) asked to record it, including WebMCP in Phase 4 ("Ok ghi vào plan"). This PR records the plan only; later PRs do the work. Status: pending review. This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+7) ("ok, làm đi"), and at 00:49 (UTC+7) asked to record it, including WebMCP in Phase 4 ("Ok ghi vào plan"). This PR records the plan only; later PRs do the work. Status: merged in #493. This entry says merged in the last commit of its own PR, because Joey merges it himself.
 
 **Goal.** Replace `@radix-ui/react-*` with our own behaviors, in the ui-sdk style. No ui-sdk dependency. React only. DropdownMenu and ContextMenu are already done in #492 (DropdownMenu no longer uses `@radix-ui/react-dropdown-menu`; ContextMenu is built on that DropdownMenu and kept its public API).
 
