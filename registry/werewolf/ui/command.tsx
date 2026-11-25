@@ -176,26 +176,41 @@ function CommandResults({ entries, listId, label, activeValue, onHighlight, onAc
     })}
   </ul>
 }
+// A grouped row knows its group: the entry index, and the row index of the group's heading.
+type RowGroup = { entry: number; heading: string; labelRow: number }
+
 type Row =
-  | { kind: "option"; key: string; option: Option; posinset: number }
-  | { kind: "label"; key: string; heading: string }
+  | { kind: "option"; key: string; option: Option; posinset: number; group?: RowGroup }
+  | { kind: "label"; key: string; group: RowGroup }
   | { kind: "separator"; key: string }
 
 /** The entries as one flat run of rows: a group becomes its heading followed by its options. */
 function rowsOf(entries: Entry[]): Row[] {
   let posinset = 0
-  const option = (option: Option): Row => ({ kind: "option", key: `option ${option.value}`, option, posinset: ++posinset })
-  return entries.flatMap((entry, index): Row[] => {
-    if (entry.kind === "item") return [option(entry.option)]
-    if (entry.kind === "separator") return [{ kind: "separator", key: `separator ${index}` }]
-    return [{ kind: "label", key: `label ${index} ${entry.heading}`, heading: entry.heading }, ...entry.options.map(option)]
+  const rows: Row[] = []
+  const option = (option: Option, group?: RowGroup) =>
+    rows.push({ kind: "option", key: `option ${option.value}`, option, posinset: ++posinset, group })
+  entries.forEach((entry, index) => {
+    if (entry.kind === "item") option(entry.option)
+    else if (entry.kind === "separator") rows.push({ kind: "separator", key: `separator ${index}` })
+    else {
+      const group = { entry: index, heading: entry.heading, labelRow: rows.length }
+      rows.push({ kind: "label", key: `label ${index} ${entry.heading}`, group })
+      for (const item of entry.options) option(item, group)
+    }
   })
+  return rows
+}
+
+function groupOf(row: Row) {
+  return row.kind === "separator" ? undefined : row.group
 }
 
 /**
  * The results above COMMAND_VIRTUAL_THRESHOLD options. Only the rows in and near view are in the page, plus the
  * highlighted option wherever it is, so aria-activedescendant always names an element. Options carry aria-posinset and
- * aria-setsize; group headings stay visible but the options are not wrapped in groups.
+ * aria-setsize. The mounted options of a group sit in a role="group" named by its heading, and that heading stays
+ * mounted with them even when it is scrolled out of view.
  */
 function CommandVirtualResults({ entries, listId, label, activeValue, onHighlight, onActivate }: React.ComponentProps<typeof CommandResults>) {
   const listRef = React.useRef<HTMLUListElement>(null)
@@ -218,19 +233,47 @@ function CommandVirtualResults({ entries, listId, label, activeValue, onHighligh
   const pinned = activeRow === -1 || shown.some(row => row.index === activeRow) ? undefined : virtual.itemAt(activeRow)
   if (pinned) shown.push(pinned)
   shown.sort((a, b) => a.index - b.index)
+
+  const runs: { group?: RowGroup; places: VirtualItem[] }[] = []
+  for (const place of shown) {
+    const group = groupOf(rows[place.index])
+    const last = runs.at(-1)
+    if (group && last?.group === group) last.places.push(place)
+    else runs.push({ group, places: [place] })
+  }
+
+  const option = (place: VirtualItem, row: Extract<Row, { kind: "option" }>) =>
+    <CommandOption key={row.key} option={row.option} id={optionId(listId, row.option.value)}
+      active={row.option.value === activeValue} onHighlight={onHighlight} onActivate={onActivate}
+      place={{ row: place, posinset: row.posinset, setsize, measure }} />
+  const heading = (place: VirtualItem, group: RowGroup, id?: string) =>
+    <li key={`label ${group.entry}`} id={id} ref={measure} role="presentation" aria-hidden="true" data-index={place.index} style={{ top: place.start }}
+      data-slot="command-label" className={cn(selectLabelClassName, commandVirtualRowClassName)}>{group.heading}</li>
+
   return <ul ref={listRef} id={listId} role="listbox" aria-label={label} data-slot="command-list" data-virtual=""
     className={cn(comboboxListClassName, "relative")}>
     <li role="presentation" aria-hidden="true" data-slot="command-spacer" style={{ height: virtual.totalSize }} />
-    {shown.map(place => {
-      const row = rows[place.index]
-      if (row.kind === "option") return <CommandOption key={row.key} option={row.option} id={optionId(listId, row.option.value)}
-        active={row.option.value === activeValue} onHighlight={onHighlight} onActivate={onActivate}
-        place={{ row: place, posinset: row.posinset, setsize, measure }} />
-      if (row.kind === "label") return <li key={row.key} ref={measure} role="presentation" aria-hidden data-index={place.index} style={{ top: place.start }}
-        data-slot="command-label" className={cn(selectLabelClassName, commandVirtualRowClassName)}>{row.heading}</li>
-      return <li key={row.key} ref={measure} role="presentation" aria-hidden data-index={place.index} style={{ top: place.start }}
-        className={cn(commandVirtualRowClassName, commandVirtualSeparatorClassName)}>
-        <div data-slot="command-separator" className={commandSeparatorClassName} />
+    {runs.map(({ group, places }) => {
+      if (!group) return places.map(place => {
+        const row = rows[place.index]
+        if (row.kind === "option") return option(place, row)
+        return <li key={row.key} ref={measure} role="presentation" aria-hidden="true" data-index={place.index} style={{ top: place.start }}
+          className={cn(commandVirtualRowClassName, commandVirtualSeparatorClassName)}>
+          <div data-slot="command-separator" className={commandSeparatorClassName} />
+        </li>
+      })
+      const options = places.flatMap(place => {
+        const row = rows[place.index]
+        return row.kind === "option" ? [option(place, row)] : []
+      })
+      const labelPlace = places.find(place => place.index === group.labelRow) ?? virtual.itemAt(group.labelRow)
+      if (!options.length) return labelPlace && heading(labelPlace, group)
+      const headingId = labelPlace && `${listId}_group_${group.entry}`
+      return <li key={`group ${group.entry}`} role="presentation">
+        <ul role="group" aria-labelledby={headingId} aria-label={headingId ? undefined : group.heading} data-slot="command-group">
+          {labelPlace && heading(labelPlace, group, headingId)}
+          {options}
+        </ul>
       </li>
     })}
   </ul>

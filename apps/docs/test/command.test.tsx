@@ -373,6 +373,37 @@ describe("Command with a long list", () => {
     expect(options().some(option => option.textContent === "File 1")).toBe(false)
   })
 
+  // The name of an option's group, read the way assistive tech does: from the element its aria-labelledby points at.
+  const groupName = (option: HTMLElement) => {
+    const group = option.closest<HTMLElement>('[role="group"]')
+    const labelledBy = group?.getAttribute("aria-labelledby")
+    return labelledBy ? document.getElementById(labelledBy)?.textContent : undefined
+  }
+
+  test("mounted options sit in a group named by its heading", async () => {
+    await act(async () => root.render(<Many count={500} />))
+    expect(options().every(option => groupName(option) === "Recent")).toBe(true)
+    // Only a group with mounted options is in the page.
+    expect(document.querySelectorAll('[role="group"]')).toHaveLength(1)
+  })
+
+  test("group name is accessible when scrolled to the middle of a group", async () => {
+    await act(async () => root.render(<Many count={500} />))
+    const element = list()
+    Object.defineProperty(element, "scrollTop", { configurable: true, value: 400 * 32 })
+    await act(async () => void element.dispatchEvent(new Event("scroll")))
+    const file400 = options().find(option => option.textContent === "File 400")!
+    expect(file400).toBeDefined()
+    // The heading of All files is far above the view, and still in the page for the group to point at.
+    expect(groupName(file400)).toBe("All files")
+    const heading = document.getElementById(file400.closest('[role="group"]')!.getAttribute("aria-labelledby")!)!
+    expect(heading.getAttribute("data-slot")).toBe("command-label")
+    expect(options().filter(option => option.textContent !== "File 0").every(option => groupName(option) === "All files")).toBe(true)
+    // The highlighted File 0 stays in the page, in its own Recent group with its heading.
+    expect(groupName(options().find(option => option.textContent === "File 0")!)).toBe("Recent")
+    expect(document.querySelectorAll('[role="group"]')).toHaveLength(2)
+  })
+
   test("a search that leaves the threshold or fewer goes back to every row in groups", async () => {
     await act(async () => root.render(<Many count={500} />))
     await type("File 49")
