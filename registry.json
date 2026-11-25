@@ -37,11 +37,39 @@
     {
       "name": "behaviors",
       "type": "registry:lib",
-      "title": "Shared keyboard behaviors",
-      "description": "moveIndex, moveGridIndex and stepValue (pure key handling with loop, RTL and disabled skipping), useRovingFocus (one tab stop), useListNavigation (highlight that follows the keys while focus stays in the field) and useTypeahead (prefix matching of typed letters). No dependency.",
+      "title": "Shared behaviors",
+      "description": "Keyboard: moveIndex, moveGridIndex, stepValue, useRovingFocus, useCompositeFocus (one tab stop over any focusable children), useListNavigation and useTypeahead. Pointer: startPointerDrag, useReorder and useResize. useSelection (single, multiple, Shift ranges), usePopup and useDismiss (Escape and outside presses, focus back on the trigger), useVirtualList (only the rows in view are mounted), useElementSize, useInViewport, keepInView and useControllableState. No dependency.",
       "files": [
         {
           "path": "registry/werewolf/lib/behaviors.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-state.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-focus.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-pointer.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-selection.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-popup.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-viewport.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/behaviors-virtual.ts",
           "type": "registry:lib"
         }
       ]
