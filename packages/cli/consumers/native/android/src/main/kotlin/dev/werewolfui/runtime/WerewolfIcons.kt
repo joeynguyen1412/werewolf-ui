@@ -129,6 +129,18 @@ object WerewolfIconDefaults {
         }
     }
 
+    val checkDouble: ImageVector by lazy {
+        glyph("WerewolfCheckDouble") {
+            moveTo(7f, 12f)
+            lineTo(12f, 17f)
+            lineTo(22f, 7f)
+            moveTo(2f, 12f)
+            lineTo(7f, 17f)
+            moveTo(12f, 12f)
+            lineTo(17f, 7f)
+        }
+    }
+
     val minus: ImageVector by lazy {
         glyph("WerewolfMinus") {
             moveTo(5f, 12f)
@@ -302,6 +314,7 @@ class WerewolfIcons(
     val chevronEnd: ImageVector = WerewolfIconDefaults.chevronEnd,
     val ellipsis: ImageVector = WerewolfIconDefaults.ellipsis,
     val check: ImageVector = WerewolfIconDefaults.check,
+    val checkDouble: ImageVector = WerewolfIconDefaults.checkDouble,
     val minus: ImageVector = WerewolfIconDefaults.minus,
     val plus: ImageVector = WerewolfIconDefaults.plus,
     val x: ImageVector = WerewolfIconDefaults.x,
