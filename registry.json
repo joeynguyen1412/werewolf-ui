@@ -2012,7 +2012,7 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/behaviors",
+        "@werewolf/toolbar",
         "@werewolf/tokens",
         "@werewolf/toggle",
         "@werewolf/tooltip",

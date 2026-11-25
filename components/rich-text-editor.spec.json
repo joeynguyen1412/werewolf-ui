@@ -36,7 +36,7 @@
     "notes": [
       "The editable element has role textbox with aria-multiline, and carries the name, description, aria-invalid, aria-required and aria-readonly, so it reads as one field.",
       "Name it with aria-label, aria-labelledby or a label whose for points at its id. A label for the id names the field and focuses it on press, so FieldLabel and FieldControl work inside a Field.",
-      "The toolbar is a toolbar with one tab stop (roving tabindex). Marks and blocks are toggle buttons with aria-pressed; undo and redo are plain buttons, disabled when there is nothing to undo or redo.",
+      "The toolbar is a Toolbar with one tab stop over its enabled buttons. Marks and blocks are toggle buttons with aria-pressed; undo and redo are plain buttons, disabled when there is nothing to undo or redo.",
       "The placeholder is hidden from screen readers and given to the textbox as aria-placeholder instead.",
       "With showCount, the textbox is described by the count; near maxLength a status region says how many characters are left once typing pauses.",
       "A link the user adds gets rel=\"noopener noreferrer nofollow\". Script addresses are refused and the address field is marked invalid."

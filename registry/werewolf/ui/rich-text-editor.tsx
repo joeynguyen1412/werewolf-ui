@@ -30,9 +30,9 @@ import {
   fieldSurfaceClassName,
   fieldHoverClassName,
 } from "@/registry/werewolf/lib/field-surface"
-import { useRovingFocus } from "@/registry/werewolf/lib/behaviors"
 import { Input, InputGroup, InputGroupButton } from "@/registry/werewolf/ui/input"
 import { Toggle, toggleVariants } from "@/registry/werewolf/ui/toggle"
+import { Toolbar, ToolbarSeparator } from "@/registry/werewolf/ui/toolbar"
 import { Tooltip, TooltipGroup } from "@/registry/werewolf/ui/tooltip"
 
 // Token bindings mirror components/rich-text-editor.spec.json. The field box is Textarea's (raised fill, light edge,
@@ -51,11 +51,13 @@ const rootClassName = [
   "data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-border-strong data-disabled:bg-transparent data-disabled:shadow-none data-disabled:text-text-disabled",
 ].join(" ")
 
-const toolbarClassName = "flex flex-wrap items-center gap-2xs border-b border-border p-xs"
+// On top of Toolbar's row: full width under the box edge, wrapping on a narrow field, a tighter gap between tools.
+const toolbarClassName = "w-auto flex-wrap gap-2xs border-b border-border p-xs"
 // A tool that can't act now (redo with nothing to redo) keeps the toolbar quiet: no disabled fill, only the
 // disabled icon color.
 const toolClassName = "disabled:bg-transparent data-[state=on]:disabled:bg-transparent"
-const separatorClassName = "mx-2xs h-4 shrink-0 border-s border-border"
+// A short line between groups, centered on the tools, instead of Toolbar's full-height one.
+const separatorClassName = "h-4 border-s in-data-[orientation=horizontal]:self-center"
 const linkRowClassName = "flex items-center gap-xs border-b border-border p-xs"
 
 // The formatted text. Blocks are spaced by spacing-sm; headings take the type scale one step down, so a heading
@@ -485,19 +487,11 @@ function RichTextEditor({
     return () => found.forEach((label) => label.removeEventListener("click", focus))
   }, [editor, id, ariaLabel, ariaLabelledBy])
 
-  // Toolbar: one tab stop, arrow keys move between buttons (roving tabindex).
-  const toolbarRef = React.useRef<HTMLDivElement>(null)
-  const flatTools = groups.flat()
+  // Toolbar: one tab stop over the enabled tools, the arrow keys, Home and End move between them (Toolbar's composite
+  // focus). Escape goes back to the text.
   const isToolEnabled = (tool: RichTextTool) => editable && !!editor && (state?.enabled[tool] ?? TOOLS[tool].can === undefined)
-  const roving = useRovingFocus({
-    count: flatTools.length,
-    disabled: (index) => !isToolEnabled(flatTools[index]),
-    onEscape: (event) => {
-      event.preventDefault()
-      editor?.commands.focus()
-    },
-  })
-  const toolButtons = () => [...(toolbarRef.current?.querySelectorAll<HTMLButtonElement>('[data-slot="rich-text-editor-tool"]') ?? [])].filter((b) => !b.disabled)
+  const toolButtons = () =>
+    [...(document.getElementById(toolbarId)?.querySelectorAll<HTMLButtonElement>('[data-slot="rich-text-editor-tool"]') ?? [])].filter((b) => !b.disabled)
 
   // Link row: an address field under the toolbar for the selection or the link at the caret.
   const [linkOpen, setLinkOpen] = React.useState(false)
@@ -584,19 +578,22 @@ function RichTextEditor({
     >
       {showToolbar && (
         <TooltipGroup>
-          <div
-            ref={toolbarRef}
+          <Toolbar
             id={toolbarId}
-            role="toolbar"
             aria-label={labels.toolbar}
             aria-controls={id}
             aria-disabled={disabled || undefined}
             data-slot="rich-text-editor-toolbar"
             className={toolbarClassName}
+            onKeyDown={(event) => {
+              if (event.key !== "Escape") return
+              event.preventDefault()
+              editor?.commands.focus()
+            }}
           >
             {groups.map((group, g) => (
               <React.Fragment key={g}>
-                {g > 0 && <span aria-hidden="true" data-slot="rich-text-editor-separator" className={separatorClassName} />}
+                {g > 0 && <ToolbarSeparator data-slot="rich-text-editor-separator" className={separatorClassName} />}
                 {group.map((tool) => {
                   const def = TOOLS[tool]
                   const Icon = def.icon
@@ -609,7 +606,8 @@ function RichTextEditor({
                     "aria-label": label,
                     "aria-keyshortcuts": keys?.aria,
                     disabled: !isEnabled,
-                    ...roving.getItemProps(flatTools.indexOf(tool)),
+                    // Toolbar moves the one tab stop between enabled tools; a disabled tool never holds it.
+                    tabIndex: -1,
                     // Prevented because a press on a toolbar button would otherwise move the caret and selection out of the text.
                     onMouseDown: (event: React.MouseEvent) => event.preventDefault(),
                   }
@@ -647,7 +645,7 @@ function RichTextEditor({
                 })}
               </React.Fragment>
             ))}
-          </div>
+          </Toolbar>
         </TooltipGroup>
       )}
       {showToolbar && linkOpen && (

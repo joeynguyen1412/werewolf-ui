@@ -121,6 +121,28 @@ describe("RichTextEditor", () => {
     expect(tool(toolbar, "bold")!.tabIndex).toBe(-1)
   })
 
+  test("the toolbar is a Toolbar: Escape goes back to the text, and a tool enabled later joins the arrow keys", async () => {
+    await mount(<RichTextEditor aria-label="Notes" defaultValue="<p>Hello</p>" toolbar={["bold", "|", "undo"]} />)
+    const toolbar = slot(container, "rich-text-editor-toolbar")!
+    expect(toolbar.querySelector('[data-slot="rich-text-editor-separator"]')!.getAttribute("role")).toBe("separator")
+    // Nothing to undo yet: the arrow keys stay on bold.
+    await act(async () => tool(toolbar, "bold")!.focus())
+    await act(async () => void press(document.activeElement!, { key: "ArrowRight" }))
+    expect((document.activeElement as HTMLElement).dataset.tool).toBe("bold")
+    await act(async () => void press(document.activeElement!, { key: "Escape" }))
+    // The editor focuses on the next frame.
+    await act(async () => new Promise((resolve) => requestAnimationFrame(resolve)))
+    expect(document.activeElement).toBe(content())
+    await run((editor) => editor.commands.selectAll())
+    await click(tool(toolbar, "bold")!)
+    expect(tool(toolbar, "undo")!.disabled).toBe(false)
+    await act(async () => tool(toolbar, "bold")!.focus())
+    await act(async () => void press(document.activeElement!, { key: "ArrowRight" }))
+    expect((document.activeElement as HTMLElement).dataset.tool).toBe("undo")
+    expect(tool(toolbar, "undo")!.tabIndex).toBe(0)
+    expect(tool(toolbar, "bold")!.tabIndex).toBe(-1)
+  })
+
   test("a toolbar toggle formats the selection and reports HTML", async () => {
     const onValueChange = vi.fn()
     await mount(<RichTextEditor aria-label="Notes" defaultValue="<p>Hello</p>" onValueChange={onValueChange} />)
