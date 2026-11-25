@@ -682,7 +682,7 @@
         "aspectRatio": { "$ref": "#/$defs/propName" },
         "slot": { "$ref": "#/$defs/propName" },
         "shape": { "enum": ["rect", "circle"] },
-        "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end", "chevron-down", "chevron-up", "arrow-up", "arrow-down", "alert-triangle", "circle-dashed", "copy", "calendar", "clock"] },
+        "glyph": { "enum": ["check", "check-double", "minus", "plus", "x", "chevron-end", "chevron-down", "chevron-up", "arrow-up", "arrow-down", "alert-triangle", "circle-dashed", "copy", "calendar", "clock"] },
         "scroll": { "enum": ["horizontal"] },
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },

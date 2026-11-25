@@ -69,7 +69,7 @@ test('the spec schema has a step behavior and a plus glyph', () => {
   assert.deepEqual(step.required, ['prop', 'event', 'decrement', 'increment', 'display']);
   assert.deepEqual(Object.keys(step.properties).sort(), ['clampOnBlur', 'decrement', 'default', 'display', 'event', 'increment', 'max', 'min', 'nullable', 'prop', 'step']);
   assert.equal(step.additionalProperties, false);
-  assert.deepEqual(schema.$defs.structureNode.properties.glyph, { enum: ['check', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'alert-triangle', 'circle-dashed', 'copy', 'calendar', 'clock'] });
+  assert.deepEqual(schema.$defs.structureNode.properties.glyph, { enum: ['check', 'check-double', 'minus', 'plus', 'x', 'chevron-end', 'chevron-down', 'chevron-up', 'arrow-up', 'arrow-down', 'alert-triangle', 'circle-dashed', 'copy', 'calendar', 'clock'] });
 });
 
 test('behavior keys stay the closed vocabulary in the spec schema, and step is emitted', () => {
