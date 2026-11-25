@@ -5,7 +5,6 @@ import { cva } from "class-variance-authority"
 import { IconAlertCircle, IconArrowForwardUp, IconCheck, IconChecks, IconClock, IconPin } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { useDismiss } from "@/registry/werewolf/lib/behaviors-popup"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 
 export type MessageStatus = "sending" | "sent" | "delivered" | "read" | "failed"
@@ -246,7 +245,14 @@ function MessageBubble({
   const [active, setActive] = React.useState(false)
 
   // A tap outside the message closes the toolbar a tap opened.
-  useDismiss({ enabled: active, inside: [rootRef], escape: false, onDismiss: () => setActive(false) })
+  React.useEffect(() => {
+    if (!active) return
+    const close = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setActive(false)
+    }
+    document.addEventListener("pointerdown", close)
+    return () => document.removeEventListener("pointerdown", close)
+  }, [active])
 
   const StatusIcon = status ? STATUS_ICONS[status] : undefined
   const hasFooter = time !== undefined || status !== undefined || actions !== undefined || edited || pinned

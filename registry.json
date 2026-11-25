@@ -1766,7 +1766,6 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/behaviors",
         "@werewolf/tokens",
         "@werewolf/checkbox"
       ],
