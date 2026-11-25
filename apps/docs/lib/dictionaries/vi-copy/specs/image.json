@@ -6,11 +6,15 @@
     "src": "Ảnh đầy đủ. Cho đến khi được gán và tải xong, bản làm mờ (hoặc khung xám) hiện. Một src mới hiện lại bản làm mờ cho đến khi ảnh mới tải xong.",
     "alt": "Ảnh đang hiện gì, cho trình đọc màn hình. \"\" cho ảnh trang trí.",
     "placeholderSrc": "Một bản làm mờ nhỏ của cùng ảnh, tốt nhất là data URL nội tuyến vài trăm byte (16 nhân 9 pixel là đủ), tạo khi thêm ảnh (lúc build hoặc khi upload), để hiện cùng trang và không cần request. Không có thì khung hiện nền xám nhạt.",
-    "ratio": "Tỷ lệ rộng trên cao của khung, chẳng hạn 16 / 9 hoặc \"4 / 3\". Giữ chỗ trước khi có gì tải, nên không có gì dịch chuyển. Hoặc đặt một class aspect (aspect-video) hoặc một chiều cao bằng className."
+    "ratio": "Tỷ lệ rộng trên cao của khung: 1:1, 4:3, 3:2, 16:9 hoặc 21:9. Giữ chỗ trước khi có gì tải, nên không có gì dịch chuyển. Trên web cũng có thể truyền tỷ lệ CSS tùy chỉnh hoặc đặt chiều cao bằng className.",
+    "radius": "Bo góc của khung: auto theo token radius-container của theme; full bo tròn hoàn toàn (radius-full).",
+    "placeholder": "Chỉ trên native: view placeholder làm mờ hiện phía sau ảnh trong lúc tải."
   },
-  "slots": {},
+  "slots": {
+    "image": "Chỉ trên native: view ảnh bạn cung cấp, vẽ đè lên nền xám và cắt theo tỷ lệ và bo góc."
+  },
   "anatomy": {
-    "root": "Khung: bo góc element, nền xám nhạt, cắt những gì bên trong. ratio đặt tỷ lệ khung, nên chỗ được giữ trước khi có gì tải.",
+    "root": "Khung: bo góc theo theme hoặc tròn hoàn toàn, nền xám nhạt, cắt những gì bên trong. ratio đặt tỷ lệ khung, nên chỗ được giữ trước khi có gì tải.",
     "blurred": "placeholderSrc: vài pixel của cùng bức ảnh, phóng tới khung và làm mờ, hiện ngay.",
     "image": "Ảnh đầy đủ ở trên. Trong suốt cho đến khi tải xong, rồi fade vào với duration-medium."
   },
@@ -39,6 +43,14 @@
     {
       "title": "Một ảnh bìa",
       "description": "Bản làm mờ hiện ngay, và ảnh đầy đủ fade đè lên."
+    },
+    {
+      "title": "Các tỷ lệ khung",
+      "description": "Các tỷ lệ chuẩn giữ kích thước khung trước khi ảnh tải."
+    },
+    {
+      "title": "Bo tròn hoàn toàn",
+      "description": "auto theo bo góc của theme; full bo tròn thành viên thuốc hoặc hình tròn."
     },
     {
       "title": "Vẫn đang tải",

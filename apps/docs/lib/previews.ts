@@ -404,13 +404,14 @@ const TEMPLATES: Record<string, Template> = {
   image: {
     // loaded off shows the frame before the image arrives: only the blurred copy. blurred off drops placeholderSrc,
     // so the frame shows the gray fill.
-    content: [toggle("loaded", true), toggle("blurred", true), choice("ratio", ["16 / 9", "4 / 3", "1 / 1"], "16 / 9")],
-    replaces: ["src", "alt", "placeholderSrc", "ratio"],
-    build: (_spec, v) => [el("Image", {
+    content: [toggle("loaded", true), toggle("blurred", true)],
+    replaces: ["src", "alt", "placeholderSrc"],
+    build: (spec, v) => [el("Image", {
+      ...propAttrs(spec, v),
       src: v.loaded === true ? { ref: "photo.src" } : undefined,
       placeholderSrc: v.blurred === true ? { ref: "photo.placeholder" } : undefined,
       alt: { ref: "photo.alt" },
-      ratio: String(v.ratio),
+      ratio: String(v.ratio ?? "16:9"),
       className: "w-80",
     })],
   },

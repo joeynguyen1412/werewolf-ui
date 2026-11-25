@@ -9,7 +9,7 @@ import spec from "../../../components/image.spec.json"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { exampleHandlers, samplePhoto, scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Image, imageBlurredClassName, imageClassName, imageRootClassName } from "@/registry/werewolf/ui/image"
+import { Image, imageBlurredClassName, imageClassName, imageRadiusVariants, imageRootClassName } from "@/registry/werewolf/ui/image"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -20,8 +20,17 @@ const classesOf = (s: string) => new Set(s.split(/\s+/))
 
 describe("Image markup", () => {
   test("the frame reserves its space from ratio before anything loads", () => {
-    const out = html(<Image src="/a.webp" alt="A hill" ratio="16 / 9" />)
+    const out = html(<Image src="/a.webp" alt="A hill" ratio="16:9" />)
     expect(out).toMatch(/^<span data-slot="image" data-status="loading" class="[^"]+" style="aspect-ratio:16 \/ 9">/)
+    expect(html(<Image src="/a.webp" alt="A hill" ratio="21:9" />)).toContain("style=\"aspect-ratio:21 / 9\"")
+    expect(html(<Image src="/a.webp" alt="A hill" ratio="3:2" />)).toContain("style=\"aspect-ratio:3 / 2\"")
+    expect(html(<Image src="/a.webp" alt="A hill" ratio="4:3" />)).toContain("style=\"aspect-ratio:4 / 3\"")
+    expect(html(<Image src="/a.webp" alt="A hill" ratio="1:1" />)).toContain("style=\"aspect-ratio:1 / 1\"")
+  })
+
+  test("radius switches between theme container radius and full rounding", () => {
+    expect(html(<Image src="/a.webp" alt="A hill" />)).toContain("rounded-container")
+    expect(html(<Image src="/a.webp" alt="A hill" radius="full" />)).toContain("rounded-full")
   })
 
   test("the blurred copy shows first and is hidden from screen readers; the full image starts transparent", () => {
@@ -34,7 +43,7 @@ describe("Image markup", () => {
   test("without src only the blurred copy (or the gray frame) is drawn", () => {
     expect(html(<Image placeholderSrc="data:x" alt="A hill" />)).not.toContain("image-full")
     // Until there is a src, the frame carries the name.
-    expect(html(<Image alt="A hill" />)).toBe(`<span data-slot="image" data-status="loading" role="img" aria-label="A hill" class="${imageRootClassName}"></span>`)
+    expect(html(<Image alt="A hill" />)).toBe(`<span data-slot="image" data-status="loading" role="img" aria-label="A hill" class="${imageRootClassName} ${imageRadiusVariants.auto}"></span>`)
     expect(html(<Image alt="" />)).not.toContain("role=")
   })
 
@@ -93,22 +102,24 @@ describe("Image loading in the browser", () => {
 
 describe("Image matches components/image.spec.json", () => {
   test("applies every bound token", () => {
-    const byPart: Record<string, Set<string>> = {
-      root: classesOf(imageRootClassName),
-      blurred: classesOf(imageBlurredClassName),
-      image: classesOf(imageClassName),
+    for (const radius of ["auto", "full"] as const) {
+      const byPart: Record<string, Set<string>> = {
+        root: new Set([...classesOf(imageRootClassName), ...classesOf(imageRadiusVariants[radius])]),
+        blurred: classesOf(imageBlurredClassName),
+        image: classesOf(imageClassName),
+      }
+      const missing = bindingsFor(imageSpec, { radius })
+        .filter((b) => !byPart[b.part]?.has(b.className))
+        .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
+      expect(missing, radius).toEqual([])
     }
-    const missing = bindingsFor(imageSpec, {})
-      .filter((b) => !byPart[b.part]?.has(b.className))
-      .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
-    expect(missing).toEqual([])
   })
 
   test("every example renders with an alt and a reserved ratio", () => {
     for (const example of imageSpec.examples) {
       const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents, values: exampleHandlers })}</>)
       expect(out, example.title).toMatch(new RegExp(`(alt|aria-label)="${samplePhoto.alt}"`))
-      expect(out, example.title).toContain("aspect-ratio:16 / 9")
+      expect(out, example.title).toMatch(/aspect-ratio:\d+ \/ \d+/)
     }
   })
 

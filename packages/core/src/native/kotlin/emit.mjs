@@ -1,6 +1,6 @@
 import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, markOf, pageOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, colorOf, discloseOf, markOf, pageOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
@@ -91,6 +91,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (ir.behavior?.code) return emitCode(ir, version);
   if (tipOf(ir)) return emitTip(ir, version);
   if (rangeOf(ir)) return emitRange(ir, version);
+  if (colorOf(ir)) return emitColor(ir, version);
   if (calendarOf(ir)) return emitCalendar(ir, version);
   const warnings = new Set();
   const imports = new Set();
@@ -2149,6 +2150,102 @@ function findKotlinNode(node, predicate) {
   return null;
 }
 
+function emitColor(ir, version) {
+  const color = colorOf(ir);
+  const typeName = publicType(ir.name);
+  const variantType = `${typeName}Variant`;
+  const sizeType = `${typeName}Size`;
+  const imports = [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.WerewolfColorPickerControl',
+    'dev.werewolfui.runtime.WerewolfColorPickerMode',
+    'dev.werewolfui.runtime.WerewolfColorPickerSizeStep',
+    'dev.werewolfui.runtime.werewolfHitArea',
+  ];
+  const lines = [
+    `enum class ${variantType} {`,
+    ...(ir.props?.[color.variant]?.values ?? ['input', 'swatch', 'inline']).map((v) => `${indent(1)}${kotlinEnumCase(v)},`),
+    '}',
+    '',
+    `enum class ${sizeType} {`,
+    ...(ir.props?.[color.size]?.values ?? ['sm', 'md', 'lg', 'xl']).map((s) => `${indent(1)}${kotlinEnumCase(s)},`),
+    '}',
+    '',
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}${color.label}: String = "",`,
+    `${indent(1)}${color.prop}: String? = null,`,
+    `${indent(1)}${color.default}: String = "",`,
+    `${indent(1)}${color.event}: ((String) -> Unit)? = null,`,
+    `${indent(1)}${color.commit}: ((String) -> Unit)? = null,`,
+    `${indent(1)}${color.open}: Boolean? = null,`,
+    `${indent(1)}${color.defaultOpen}: Boolean = false,`,
+    `${indent(1)}${color.onOpenChange}: ((Boolean) -> Unit)? = null,`,
+    `${indent(1)}${color.variant}: ${variantType} = ${variantType}.${kotlinEnumCase(String(ir.props?.[color.variant]?.default ?? 'input'))},`,
+    `${indent(1)}${color.size}: ${sizeType} = ${sizeType}.${kotlinEnumCase(String(ir.props?.[color.size]?.default ?? 'md'))},`,
+    `${indent(1)}${color.triggerLabel}: String? = null,`,
+    `${indent(1)}${color.swatches}: List<String> = emptyList(),`,
+    `${indent(1)}${color.showHexField}: Boolean = true,`,
+    `${indent(1)}${color.areaLabel}: String = "Saturation and brightness",`,
+    `${indent(1)}${color.hueLabel}: String = "Hue",`,
+    `${indent(1)}${color.hexLabel}: String = "Hex",`,
+    `${indent(1)}${color.hexPlaceholder}: String? = null,`,
+    `${indent(1)}${color.hexError}: String? = null,`,
+    `${indent(1)}${color.title}: String? = null,`,
+    `${indent(1)}enabled: Boolean = true,`,
+    `${indent(1)}${color.invalid}: Boolean = false,`,
+    ') {',
+    `${indent(1)}val mode = when (${color.variant}) {`,
+    `${indent(2)}${variantType}.Input -> WerewolfColorPickerMode.Input`,
+    `${indent(2)}${variantType}.Swatch -> WerewolfColorPickerMode.Swatch`,
+    `${indent(2)}${variantType}.Inline -> WerewolfColorPickerMode.Inline`,
+    `${indent(1)}}`,
+    `${indent(1)}val sizeStep = when (${color.size}) {`,
+    `${indent(2)}${sizeType}.Sm -> WerewolfColorPickerSizeStep.Sm`,
+    `${indent(2)}${sizeType}.Md -> WerewolfColorPickerSizeStep.Md`,
+    `${indent(2)}${sizeType}.Lg -> WerewolfColorPickerSizeStep.Lg`,
+    `${indent(2)}${sizeType}.Xl -> WerewolfColorPickerSizeStep.Xl`,
+    `${indent(1)}}`,
+    `${indent(1)}WerewolfColorPickerControl(`,
+    `${indent(2)}label = ${color.label},`,
+    `${indent(2)}value = ${color.prop},`,
+    `${indent(2)}defaultValue = ${color.default},`,
+    `${indent(2)}onValueChange = ${color.event},`,
+    `${indent(2)}onValueCommit = ${color.commit},`,
+    `${indent(2)}open = ${color.open},`,
+    `${indent(2)}defaultOpen = ${color.defaultOpen},`,
+    `${indent(2)}onOpenChange = ${color.onOpenChange},`,
+    `${indent(2)}mode = mode,`,
+    `${indent(2)}size = sizeStep,`,
+    `${indent(2)}triggerLabel = ${color.triggerLabel},`,
+    `${indent(2)}swatches = ${color.swatches},`,
+    `${indent(2)}showHexField = ${color.showHexField},`,
+    `${indent(2)}areaLabel = ${color.areaLabel},`,
+    `${indent(2)}hueLabel = ${color.hueLabel},`,
+    `${indent(2)}hexLabel = ${color.hexLabel},`,
+    `${indent(2)}hexPlaceholder = ${color.hexPlaceholder},`,
+    `${indent(2)}hexError = ${color.hexError},`,
+    `${indent(2)}title = ${color.title},`,
+    `${indent(2)}enabled = enabled,`,
+    `${indent(2)}invalid = ${color.invalid},`,
+    `${indent(2)}modifier = modifier.werewolfHitArea(),`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body: lines,
+    }),
+    warnings: [],
+  };
+}
+
 function emitRange(source, version) {
   const range = rangeOf(source);
   const warnings = new Set();
@@ -3357,6 +3454,17 @@ function functionBody(model, use, warnings) {
     const { value: valueName, max: maxName } = model.progress;
     lines.push(`val progressFraction: Float? = ${valueName}?.let { if (${maxName} > 0f) (it / ${maxName}).coerceIn(0f, 1f) else 0f }`);
   }
+  if (model.ir.structure?.root?.aspectRatio) {
+    const propName = model.ir.structure.root.aspectRatio;
+    const typeName = enumTypeName(model, propName);
+    const values = model.ir.props?.[propName]?.values ?? [];
+    lines.push(`val rootAspectRatio: Float = when (${propName}) {`);
+    for (const v of values) {
+      const [w, h] = String(v).split(':');
+      lines.push(`${indent(1)}${typeName}.${kotlinEnumCase(v)} -> ${w}f / ${h}f`);
+    }
+    lines.push('}');
+  }
   if (toggleAlias(model) && model.ir.selectRole !== 'item') lines.push(`val ${toggleAlias(model)} = ${model.toggle.prop}`);
   if (model.ir.selectRole === 'item') {
     const select = model.ir.behavior.select;
@@ -4200,6 +4308,11 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   if (part === 'addon') {
     use('androidx.compose.foundation.layout.fillMaxHeight');
     add('fillMaxHeight()');
+  }
+  const aspectRatioProp = model.ir.structure?.root?.aspectRatio;
+  if (aspectRatioProp && part === (model.ir.structure.root.part ?? 'root')) {
+    use('androidx.compose.foundation.layout.aspectRatio');
+    add('aspectRatio(rootAspectRatio)');
   }
   if (has(model, part, 'background-color')) {
     use('androidx.compose.foundation.background');

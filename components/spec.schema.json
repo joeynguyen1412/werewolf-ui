@@ -266,6 +266,34 @@
             "duration": { "$ref": "#/$defs/tokenName" }
           }
         },
+        "color": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["prop", "default", "event", "commit", "open", "defaultOpen", "onOpenChange", "variant", "size", "swatches", "showHexField", "areaLabel", "hueLabel", "hexLabel", "disabled", "invalid", "label"],
+          "properties": {
+            "prop": { "$ref": "#/$defs/propName" },
+            "default": { "$ref": "#/$defs/propName" },
+            "event": { "$ref": "#/$defs/propName" },
+            "commit": { "$ref": "#/$defs/propName" },
+            "open": { "$ref": "#/$defs/propName" },
+            "defaultOpen": { "$ref": "#/$defs/propName" },
+            "onOpenChange": { "$ref": "#/$defs/propName" },
+            "variant": { "$ref": "#/$defs/propName" },
+            "size": { "$ref": "#/$defs/propName" },
+            "triggerLabel": { "$ref": "#/$defs/propName" },
+            "swatches": { "$ref": "#/$defs/propName" },
+            "showHexField": { "$ref": "#/$defs/propName" },
+            "areaLabel": { "$ref": "#/$defs/propName" },
+            "hueLabel": { "$ref": "#/$defs/propName" },
+            "hexLabel": { "$ref": "#/$defs/propName" },
+            "hexPlaceholder": { "$ref": "#/$defs/propName" },
+            "hexError": { "$ref": "#/$defs/propName" },
+            "title": { "$ref": "#/$defs/propName" },
+            "disabled": { "$ref": "#/$defs/propName" },
+            "invalid": { "$ref": "#/$defs/propName" },
+            "label": { "$ref": "#/$defs/propName" }
+          }
+        },
         "tip": {
           "description": "A short text hint anchored to a trigger: content holds the hint string, side and align name the placement enum props, disabled names the boolean prop that suppresses the tooltip, and optional open and onOpenChange control visibility.",
           "type": "object",
@@ -582,6 +610,7 @@
         "axis": { "enum": ["horizontal", "vertical", "overlay"] },
         "align": { "enum": ["start", "center", "end", "stretch"] },
         "justify": { "enum": ["start", "center", "end", "between"] },
+        "aspectRatio": { "$ref": "#/$defs/propName" },
         "slot": { "$ref": "#/$defs/propName" },
         "shape": { "enum": ["rect", "circle"] },
         "glyph": { "enum": ["check", "minus", "plus", "x", "chevron-end", "chevron-down", "chevron-up", "arrow-up", "arrow-down", "alert-triangle", "circle-dashed", "copy", "calendar", "clock"] },
