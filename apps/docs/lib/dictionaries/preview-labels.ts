@@ -34,6 +34,8 @@ const vi: PreviewLabels = {
     type: { single: "Một lựa chọn", multiple: "Nhiều lựa chọn" },
     dir: { ltr: "Trái sang phải", rtl: "Phải sang trái" },
   },
+  toolbar: { dir: { ltr: "Trái sang phải", rtl: "Phải sang trái" } },
+  tree: { selectionMode: { none: "Không chọn", single: "Một mục", multiple: "Nhiều mục" } },
   calendar: {
     weekStartsOn: WEEK_START,
     captionLayout: { label: "Chỉ tên", dropdown: "Tháng và năm", "dropdown-months": "Tháng", "dropdown-years": "Năm" },

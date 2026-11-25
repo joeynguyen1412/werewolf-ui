@@ -401,6 +401,7 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     toast: ["open", "onOpenChange", "action", "dismissible"],
     toggle: ["pressed"],
     "toggle-group": ["value", "defaultValue", "loop"],
+    toolbar: ["loop"],
     link: ["asChild", "href", "target", "rel"],
     command: ["label", "search", "loop", "open", "defaultOpen", "title", "description", "heading", "value", "textValue"],
     checkbox: ["name", "value", "required"],
