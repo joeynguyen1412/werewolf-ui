@@ -79,6 +79,8 @@ import toggleSpec from "@/specs/toggle.spec.json"
 import tokenSpec from "@/specs/token.spec.json"
 import tokenizerSpec from "@/specs/tokenizer.spec.json"
 import tooltipSpec from "@/specs/tooltip.spec.json"
+import toolbarSpec from "@/specs/toolbar.spec.json"
+import treeSpec from "@/specs/tree.spec.json"
 
 export const SPECS: Record<string, ComponentSpec> = {
   accordion: accordionSpec as ComponentSpec,
@@ -160,4 +162,6 @@ export const SPECS: Record<string, ComponentSpec> = {
   token: tokenSpec as ComponentSpec,
   tokenizer: tokenizerSpec as ComponentSpec,
   tooltip: tooltipSpec as ComponentSpec,
+  toolbar: toolbarSpec as ComponentSpec,
+  tree: treeSpec as ComponentSpec,
 }

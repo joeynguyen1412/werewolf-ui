@@ -125,8 +125,8 @@ export const STATE_PART_VARIANT: Record<string, Record<string, string>> = {
 }
 
 // SortableList rows and ResizablePanels handles carry their own data-dragging; a ConversationList row its own
-// data-current and data-unread; an EmojiPicker category button its own data-current.
-const STATE_OWNER_PARTS = new Set(["content", "plot", "sortableItem", "handle", "conversation", "category", "listItem"])
+// data-current and data-unread; an EmojiPicker category button its own data-current; a Tree row its own data-selected.
+const STATE_OWNER_PARTS = new Set(["content", "plot", "sortableItem", "handle", "conversation", "category", "listItem", "treeItem"])
 
 const PART_VARIANT: Record<string, string> = {
   plot: "",
@@ -284,6 +284,11 @@ const PART_VARIANT: Record<string, string> = {
   // SortableList: one row that moves, and the grip button at its start.
   sortableItem: "",
   handle: "",
+  // Tree: one row, which carries its own data-selected and data-disabled, its open and close chevron, and the drawn
+  // check box of a row in checkbox mode.
+  treeItem: "",
+  toggle: "",
+  checkbox: "",
   // Navbar: the link to the home page at the start of the row.
   brand: "",
   // ResizablePanels: one panel, and the small grip on a handle.

@@ -4,6 +4,7 @@ import * as React from "react"
 import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useInsideCompositeFocus } from "@/registry/werewolf/lib/behaviors-focus"
 import { toggleVariants, type ToggleStyleProps, type ToggleIconProps } from "@/registry/werewolf/ui/toggle"
 
 type GroupName =
@@ -22,6 +23,8 @@ type ToggleGroupItemProps = Omit<React.ComponentProps<typeof ToggleGroupPrimitiv
 const ToggleGroupContext = React.createContext<ToggleStyleProps>({ variant: "default", size: "md" })
 
 function ToggleGroup({ className, variant = "default", size = "md", orientation = "horizontal", loop = true, children, ...props }: ToggleGroupProps) {
+  // Inside a Toolbar the toolbar moves focus, so the row keeps one Tab stop instead of one per group.
+  const insideComposite = useInsideCompositeFocus()
   return (
     <ToggleGroupContext.Provider value={{ variant, size }}>
       <ToggleGroupPrimitive.Root
@@ -30,6 +33,7 @@ function ToggleGroup({ className, variant = "default", size = "md", orientation 
         data-size={size}
         orientation={orientation}
         loop={loop}
+        rovingFocus={!insideComposite}
         className={cn("flex w-fit items-center gap-xs data-[orientation=vertical]:flex-col", className)}
         {...props}
       >

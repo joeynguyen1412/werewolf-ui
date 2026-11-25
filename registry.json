@@ -1336,12 +1336,56 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
+        "@werewolf/behaviors",
         "@werewolf/tokens",
         "@werewolf/toggle"
       ],
       "files": [
         {
           "path": "registry/werewolf/ui/toggle-group.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "toolbar",
+      "type": "registry:ui",
+      "title": "Toolbar",
+      "description": "A row or column of Buttons, Toggles and ToggleGroups that takes one Tab stop; the arrow keys, Home and End move between its controls. Groups and separators. Orientations: horizontal, vertical.",
+      "categories": [
+        "Actions"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/toolbar.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tree",
+      "type": "registry:ui",
+      "title": "Tree",
+      "description": "Nested items that open and close, such as a file tree or an outline. Arrow keys move and open branches, typing jumps to a name. Selection: none, single or multiple with Shift ranges, or check boxes that cascade to children. Sizes: sm, md.",
+      "categories": [
+        "Data display"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/tree.tsx",
           "type": "registry:ui"
         }
       ]

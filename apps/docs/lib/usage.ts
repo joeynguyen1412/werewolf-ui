@@ -324,6 +324,28 @@ export const usage: Record<string, Usage> = {
       "Show how far a single operation has run. Use Progress.",
     ],
   },
+  toolbar: {
+    when: [
+      "Group the controls that act on one thing, such as text formatting above an editor or tools beside a canvas.",
+      "Give a row of icon buttons one Tab stop, so keyboard users move through it with the arrow keys.",
+    ],
+    whenNot: [
+      "Pick one option from a few that stays selected. Use ToggleGroup.",
+      "Move between pages or sections. Use Tabs.",
+      "Offer actions for one item in a list. Use DropdownMenu.",
+    ],
+  },
+  tree: {
+    when: [
+      "Show nested items that open and close, such as a file tree, an outline or nested categories.",
+      "Pick several nested options at once with check boxes, such as permissions.",
+    ],
+    whenNot: [
+      "Link a few app sections. Use Sidebar.",
+      "Show flat rows with columns. Use Table.",
+      "Hide and show long sections of content. Use Accordion.",
+    ],
+  },
   "sortable-list": {
     when: [
       "Let someone set their own order, such as the widgets on a dashboard or a list of priorities.",

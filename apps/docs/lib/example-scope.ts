@@ -3,6 +3,11 @@ import type * as React from "react"
 import { createElement } from "react"
 import { vi as viLocale } from "react-day-picker/locale"
 import {
+  IconArrowBackUp,
+  IconArrowForwardUp,
+  IconFile,
+  IconPointer,
+  IconSquare,
   IconArrowLeft,
   IconArrowRight,
   IconChevronDown,
@@ -249,6 +254,8 @@ import { Carousel } from "@/registry/werewolf/ui/carousel"
 import { Image } from "@/registry/werewolf/ui/image"
 import { Toggle } from "@/registry/werewolf/ui/toggle"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
+import { Toolbar, ToolbarGroup, ToolbarSeparator } from "@/registry/werewolf/ui/toolbar"
+import { Tree, TreeItem } from "@/registry/werewolf/ui/tree"
 import { Link } from "@/registry/werewolf/ui/link"
 import { EmptyState } from "@/registry/werewolf/ui/empty-state"
 import { Command, CommandDialog, CommandGroup, CommandItem, CommandSeparator, CommandShortcut } from "@/registry/werewolf/ui/command"
@@ -270,6 +277,11 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   ToggleGroupItem: { component: ToggleGroupItem, from: ui("toggle-group") },
   ToggleGroup: { component: ToggleGroup, from: ui("toggle-group") },
   Toggle: { component: Toggle, from: ui("toggle") },
+  Toolbar: { component: Toolbar, from: ui("toolbar") },
+  ToolbarGroup: { component: ToolbarGroup, from: ui("toolbar") },
+  ToolbarSeparator: { component: ToolbarSeparator, from: ui("toolbar") },
+  Tree: { component: Tree, from: ui("tree") },
+  TreeItem: { component: TreeItem, from: ui("tree") },
   Carousel: { component: Carousel, from: ui("carousel") },
   Image: { component: Image, from: ui("image") },
   KbdGroup: { component: KbdGroup, from: ui("kbd") },
@@ -496,6 +508,11 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   IconMinus: { component: IconMinus, from: ICONS },
   IconArrowRight: { component: IconArrowRight, from: ICONS },
   IconTrash: { component: IconTrash, from: ICONS },
+  IconArrowBackUp: { component: IconArrowBackUp, from: ICONS },
+  IconArrowForwardUp: { component: IconArrowForwardUp, from: ICONS },
+  IconFile: { component: IconFile, from: ICONS },
+  IconPointer: { component: IconPointer, from: ICONS },
+  IconSquare: { component: IconSquare, from: ICONS },
   IconUser: { component: IconUser, from: ICONS },
   IconUserFilled: { component: IconUserFilled, from: ICONS },
   IconRuler: { component: IconRuler, from: ICONS },

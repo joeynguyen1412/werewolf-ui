@@ -1,0 +1,118 @@
+{
+  "name": "tree",
+  "card": "Các item lồng nhau mở và đóng được, như cây thư mục hoặc dàn ý. Phím mũi tên di chuyển và mở nhánh, gõ chữ để nhảy tới tên.",
+  "description": "Các item lồng nhau mở và đóng được, như cây thư mục, dàn ý hoặc danh mục lồng nhau. Phím mũi tên di chuyển giữa các hàng và mở nhánh, gõ chữ để nhảy tới một tên, và item có thể được chọn từng cái, nhiều cái hoặc bằng ô chọn.",
+  "props": {
+    "selectionMode": "none: item chỉ mở, đóng và chạy onAction. single: một item được chọn. multiple: nhiều item, với Shift để chọn một dải và Ctrl hoặc Cmd để thêm.",
+    "value": "Lựa chọn controlled: một mảng value của item. Ở single chứa nhiều nhất một value.",
+    "defaultValue": "Lựa chọn ban đầu khi uncontrolled: một mảng value của item.",
+    "onValueChange": "Nhận các value được chọn theo thứ tự trong cây.",
+    "expanded": "Các nhánh đang mở, controlled: một mảng value của item.",
+    "defaultExpanded": "Các nhánh mở lúc đầu khi uncontrolled.",
+    "onExpandedChange": "Nhận value của các nhánh đang mở.",
+    "checkboxes": "Một ô chọn trên mỗi item, để chọn nhiều. Chọn một nhánh sẽ chọn mọi thứ bên dưới; nhánh có một phần item được chọn hiện trạng thái mixed.",
+    "onAction": "Enter hoặc nhấp đúp vào một item, như mở một file.",
+    "size": "Chiều cao hàng: sm 28px cho panel bên dày đặc, md 32px.",
+    "disabled": "Đặt trên TreeItem. Item không focus, chọn hay mở được, và dùng màu disabled."
+  },
+  "slots": {
+    "items": "Các TreeItem, mỗi item có value và label; lồng TreeItem vào trong một item để biến nó thành nhánh."
+  },
+  "anatomy": {
+    "root": "Cây: một cột các hàng, cách nhau spacing-2xs.",
+    "treeItem": "Một hàng: nút mở, ô chọn và icon tùy chọn, nhãn và nội dung cuối hàng tùy chọn. Mỗi cấp thụt vào spacing-lg.",
+    "toggle": "Một chevron 16px trên nhánh, xoay xuống khi mở; khoảng trống trên lá, để các nhãn thẳng hàng.",
+    "checkbox": "Với checkboxes: một ô 16px vẽ như Checkbox, có dấu check khi bật và dấu trừ khi mixed.",
+    "icon": "Một icon 16px tùy chọn trước nhãn.",
+    "label": "Tên item trên một dòng, cắt bằng dấu ba chấm khi không vừa.",
+    "trailing": "Nội dung tùy chọn ở cuối hàng, như một số đếm, chữ phụ 12px."
+  },
+  "guidelines": {
+    "do": [
+      "Đặt cho mỗi item một tên ngắn, không trùng, để gõ chữ nhảy đúng chỗ người dùng mong đợi.",
+      "Mở nhánh chứa item hiện tại ngay lần tải đầu bằng defaultExpanded.",
+      "Dùng onAction cho việc chính của một item, như mở file."
+    ],
+    "dont": [
+      "Đừng dùng cây để điều hướng trang chỉ có vài mục. Dùng Sidebar.",
+      "Đừng lồng quá năm hay sáu cấp; người dùng sẽ lạc.",
+      "Đừng đặt nút trong một hàng; dùng trailing cho nội dung chỉ đọc và ContextMenu cho thao tác."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Vào cây tại item đang focus hoặc đang chọn, rồi rời cây."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Chuyển tới item hiện ra kế tiếp hoặc trước đó, bỏ qua item disabled. Với Shift ở chế độ multiple, mở rộng lựa chọn."
+      },
+      {
+        "keys": "ArrowRight",
+        "action": "Mở một nhánh đang đóng, hoặc chuyển tới item con đầu tiên của nhánh đang mở. Đảo ngược ở trang phải sang trái."
+      },
+      {
+        "keys": "ArrowLeft",
+        "action": "Đóng một nhánh đang mở, hoặc chuyển về item cha. Đảo ngược ở trang phải sang trái."
+      },
+      {
+        "keys": "Home, End",
+        "action": "Chuyển tới item hiện ra đầu hoặc cuối."
+      },
+      {
+        "keys": "Space",
+        "action": "Chọn item; ở chế độ multiple hoặc với checkboxes, bật tắt item."
+      },
+      {
+        "keys": "Enter",
+        "action": "Chọn item và chạy onAction, như mở một file."
+      },
+      {
+        "keys": "*",
+        "action": "Mở mọi nhánh cùng cấp với item đang focus."
+      },
+      {
+        "keys": "Ctrl+A, Cmd+A",
+        "action": "Chọn mọi item đang hiện ở chế độ multiple."
+      },
+      {
+        "keys": "Letters",
+        "action": "Chuyển tới item kế tiếp có tên bắt đầu bằng các chữ vừa gõ."
+      }
+    ],
+    "notes": [
+      "Cây cần aria-label hoặc aria-labelledby.",
+      "Các hàng là anh em phẳng với aria-level, aria-setsize và aria-posinset, nên vòng focus và nền chọn chỉ phủ một hàng.",
+      "Nhánh có aria-expanded. Lựa chọn dùng aria-selected, và cây đặt aria-multiselectable ở chế độ multiple.",
+      "Với checkboxes, các hàng dùng aria-checked thay thế: true, false hoặc mixed cho nhánh có một phần item được chọn.",
+      "Chỉ item đang focus có tabIndex 0. Nhấp vào chevron mở hoặc đóng nhánh mà không chọn nó."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Cây thư mục",
+      "description": "Thư mục mở và đóng, và Enter mở một file."
+    },
+    {
+      "title": "Ô chọn",
+      "description": "Chọn một nhánh sẽ chọn mọi thứ bên dưới; nhánh có một phần item được chọn hiện trạng thái mixed."
+    },
+    {
+      "title": "Chọn nhiều, cỡ nhỏ",
+      "description": "Shift kèm nhấp hoặc phím mũi tên chọn một dải; Ctrl hoặc Cmd để thêm vào."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiện các item lồng nhau mở và đóng được, như cây thư mục, dàn ý hoặc danh mục lồng nhau.",
+      "Chọn nhiều lựa chọn lồng nhau cùng lúc bằng ô chọn, như quyền truy cập."
+    ],
+    "whenNot": [
+      "Liên kết vài mục của app. Dùng Sidebar.",
+      "Hiện các hàng phẳng có cột. Dùng Table.",
+      "Ẩn và hiện các đoạn nội dung dài. Dùng Accordion."
+    ]
+  }
+}
