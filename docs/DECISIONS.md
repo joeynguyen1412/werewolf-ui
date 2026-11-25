@@ -3105,7 +3105,7 @@ Joey asked for the behaviors that were still missing next to the 2026-11-14 keyb
 - `Composer` keeps `maxRows` and `autoFocus` in v1 while deferring `onTypingChange` / `typingTimeout` to v2; `WerewolfTypingDots` and `WerewolfMessageScroll` live in `WerewolfChatRuntime` without extending `behavior.pulse`.
 - Vocabulary commit (a): added `"check-double"` to `components/spec.schema.json` `glyph` enum and `WerewolfIcons.swift` / `WerewolfIcons.kt` (core and consumer copies; Android draws Tabler `IconChecks`, iOS defaults to replaceable `Image(systemName: "checkmark")`), tested in `packages/core/test/native-chat-vocabulary.test.mjs`.
 
-## 2026-11-25: Joey's answers on the agent bridge, and the #491 follow-ups (Joey decided; pending review)
+## 2026-11-25: Joey's answers on the agent bridge, and the #491 follow-ups (Joey decided; merged in #492)
 
 Joey answered the open questions of [the 2026-11-25 behaviors and agent bridge entry](#2026-11-25-more-shared-behaviors-toolbar-tree-and-the-agent-bridge-merged-in-491) in the Werewolf Product room on 2026-11-25 ("đồng ý hết", agreeing with every proposal) and asked for the work that needed no decision. #491 was merged the same evening; this follow-up is a separate PR on `main`.
 
