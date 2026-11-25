@@ -35,8 +35,39 @@
       "description": "A small blurred version of the same image, best an inline data URL of a few hundred bytes (16 by 9 pixels is enough), made when the image is added (at build time or on upload), so it shows with the page and needs no request. Without it the frame shows the soft gray fill."
     },
     "ratio": {
-      "type": "string",
-      "description": "Width to height of the frame, such as 16 / 9 or \"4 / 3\". Reserves the space before anything loads, so nothing moves. Or set an aspect class (aspect-video) or a height with className."
+      "type": "enum",
+      "values": [
+        "1:1",
+        "4:3",
+        "3:2",
+        "16:9",
+        "21:9"
+      ],
+      "default": "16:9",
+      "description": "Width to height of the frame: 1:1, 4:3, 3:2, 16:9 or 21:9. Reserves the space before anything loads, so nothing moves. On web you can also pass a custom CSS aspect-ratio or set a height with className."
+    },
+    "radius": {
+      "type": "enum",
+      "values": [
+        "auto",
+        "full"
+      ],
+      "default": "auto",
+      "description": "Corner radius of the frame: auto follows the theme's radius-container token; full clips to a pill or circle (radius-full)."
+    },
+    "placeholder": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: a blurred placeholder view shown behind the image while it loads."
+    }
+  },
+  "slots": {
+    "image": {
+      "description": "Native only: the image view you supply, drawn over the gray frame and clipped to the ratio and radius.",
+      "required": true
     }
   },
   "states": [
@@ -45,8 +76,7 @@
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-gray",
-        "border-radius": "radius-container"
+        "background-color": "color-background-gray"
       },
       "blurred": {
         "filter-blur": "blur-lg"
@@ -55,7 +85,87 @@
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-standard"
       }
+    },
+    "variants": {
+      "radius": {
+        "auto": {
+          "root": {
+            "border-radius": "radius-container"
+          }
+        },
+        "full": {
+          "root": {
+            "border-radius": "radius-full"
+          }
+        }
+      }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "overlay",
+      "align": "center",
+      "aspectRatio": "ratio",
+      "children": [
+        {
+          "part": "blurred",
+          "kind": "slot",
+          "slot": "placeholder",
+          "when": "placeholder"
+        },
+        {
+          "part": "image",
+          "kind": "slot",
+          "slot": "image"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "src",
+        "placeholderSrc"
+      ],
+      "bindings": [
+        "filter-blur"
+      ]
+    },
+    "a11y": {
+      "ios": {
+        "traits": [],
+        "label": "alt",
+        "hint": null
+      }
+    },
+    "examples": [
+      {
+        "title": "A cover image",
+        "swift": "WerewolfImage(alt: \"Waves breaking against coastal rocks at dusk\", ratio: .ratio16x9) {\n    Image(\"coast\")\n        .resizable()\n        .scaledToFill()\n}",
+        "kotlin": "WerewolfImage(alt = \"Waves breaking against coastal rocks at dusk\", ratio = WerewolfImageRatio.Ratio16x9) {\n    Image(\n        painter = painterResource(R.drawable.coast),\n        contentDescription = null,\n        contentScale = ContentScale.Crop,\n        modifier = Modifier.fillMaxSize(),\n    )\n}"
+      },
+      {
+        "title": "Aspect ratios",
+        "swift": "WerewolfImage(alt: \"Studio desk\", ratio: .ratio4x3) {\n    Image(\"studio\")\n        .resizable()\n        .scaledToFill()\n}",
+        "kotlin": "WerewolfImage(alt = \"Studio desk\", ratio = WerewolfImageRatio.Ratio4x3) {\n    Image(\n        painter = painterResource(R.drawable.studio),\n        contentDescription = null,\n        contentScale = ContentScale.Crop,\n        modifier = Modifier.fillMaxSize(),\n    )\n}"
+      },
+      {
+        "title": "Round corners",
+        "swift": "WerewolfImage(alt: \"Handmade ceramics\", radius: .full, ratio: .ratio1x1) {\n    Image(\"ceramics\")\n        .resizable()\n        .scaledToFill()\n}",
+        "kotlin": "WerewolfImage(alt = \"Handmade ceramics\", radius = WerewolfImageRadius.Full, ratio = WerewolfImageRatio.Ratio1x1) {\n    Image(\n        painter = painterResource(R.drawable.ceramics),\n        contentDescription = null,\n        contentScale = ContentScale.Crop,\n        modifier = Modifier.fillMaxSize(),\n    )\n}"
+      },
+      {
+        "title": "Still loading",
+        "swift": "WerewolfImage(alt: \"Waves breaking against coastal rocks at dusk\", ratio: .ratio16x9, placeholder: AnyView(Image(\"coast-blur\").resizable().scaledToFill())) {\n    EmptyView()\n}",
+        "kotlin": "WerewolfImage(alt = \"Waves breaking against coastal rocks at dusk\", ratio = WerewolfImageRatio.Ratio16x9, placeholder = { Image(painterResource(R.drawable.coast_blur), contentDescription = null, contentScale = ContentScale.Crop) }) {}"
+      }
+    ]
   },
   "guidelines": {
     "do": [
@@ -73,12 +183,22 @@
     {
       "title": "A cover image",
       "description": "The blurred copy shows at once, and the full image fades in over it.",
-      "code": "<Image src={photo.src} placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"16 / 9\" className=\"w-80\" />"
+      "code": "<Image src={photo.src} placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"16:9\" className=\"w-80\" />"
+    },
+    {
+      "title": "Aspect ratios",
+      "description": "Standard ratios keep the frame size before the image loads.",
+      "code": "<div className=\"flex flex-wrap items-start gap-md\">\n  <Image src={photo.src} placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"1:1\" className=\"w-32\" />\n  <Image src={photo.src} placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"4:3\" className=\"w-40\" />\n  <Image src={photo.src} placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"3:2\" className=\"w-44\" />\n  <Image src={photo.src} placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"21:9\" className=\"w-64\" />\n</div>"
+    },
+    {
+      "title": "Round corners",
+      "description": "auto follows the theme radius; full clips to a pill or circle.",
+      "code": "<Image src={photo.src} placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"1:1\" radius=\"full\" className=\"w-40\" />"
     },
     {
       "title": "Still loading",
       "description": "Without src yet, the blurred copy holds the frame.",
-      "code": "<Image placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"16 / 9\" className=\"w-80\" />"
+      "code": "<Image placeholderSrc={photo.placeholder} alt={photo.alt} ratio=\"16:9\" className=\"w-80\" />"
     }
   ]
 }

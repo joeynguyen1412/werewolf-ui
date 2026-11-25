@@ -2,12 +2,17 @@ const pascal = (value) => String(value).replace(/(^|-)([a-z0-9])/g, (_, __, char
 
 const camel = (value) => pascal(value).replace(/^[A-Z]/, character => character.toLowerCase());
 
+const ratioIdentifier = (value) => {
+  const match = /^(\d+):(\d+)$/.exec(String(value));
+  return match ? `ratio-${match[1]}x${match[2]}` : null;
+};
+
 export function swiftEnumCase(value) {
-  return camel(value);
+  return camel(ratioIdentifier(value) ?? value);
 }
 
 export function kotlinEnumCase(value) {
-  return pascal(value);
+  return pascal(ratioIdentifier(value) ?? value);
 }
 
 export function swiftProp(name) {

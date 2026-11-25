@@ -71,6 +71,7 @@ function lintKotlin(source, fileName) {
   for (const line of stripped.split('\n')) {
     const expression = /\bt\.\w+/.test(line) && /[+\-*/]/.test(line);
     if (expression) continue;
+    if (/Ratio\d+x\d+\s*->/.test(line)) continue;
     for (const match of line.matchAll(/(?<![\w.])(\d+(?:\.\d+)?)f?\b/g)) {
       const value = Number(match[1]);
       if (/:\s*(Double|Float|Int)\s*=\s*$/.test(line.slice(0, match.index))) continue;

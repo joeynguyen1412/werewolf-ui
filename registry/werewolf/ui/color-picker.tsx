@@ -140,8 +140,25 @@ const colorPickerHueClassName = "relative h-3 w-full shrink-0 cursor-pointer tou
 const colorPickerThumbClassName = [
   "absolute block size-4 -translate-1/2 rounded-full border border-border-strong bg-background-raised shadow-low",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-  "transition-control duration-fast ease-standard",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
+].join(" ")
+
+// Matches Slider's horizontal thumb: a 16x24px raised knob with a 2px grip line, centered on the 12px hue bar.
+const colorPickerHueThumbClassName = [
+  "group/thumb absolute flex h-6 w-4 -translate-1/2 items-center justify-center rounded-inner outline-hidden",
+  "border border-border bg-background-raised shadow-low",
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
+  "focus-visible:focus-ring",
+  "in-data-disabled:bg-background-disabled in-data-disabled:shadow-none",
+].join(" ")
+
+const colorPickerHueGripClassName = [
+  "pointer-events-none h-3 w-0.5 rounded-full bg-current text-text-tertiary",
+  "transition-[color] duration-fast ease-standard motion-reduce:transition-none",
+  "group-hover/thumb:text-icon-accent group-focus-visible/thumb:text-icon-accent",
+  "in-data-disabled:text-icon-disabled in-data-disabled:group-hover/thumb:text-icon-disabled",
 ].join(" ")
 
 const colorPickerHexFieldClassName = "rounded-element font-mono in-data-invalid:border-border-danger"
@@ -436,10 +453,12 @@ function ColorPickerHue({ className, ...props }: React.ComponentProps<"div">) {
         aria-valuemax={359}
         aria-valuenow={now}
         aria-valuetext={`${hex}, ${now}°`}
-        className={colorPickerThumbClassName}
+        className={colorPickerHueThumbClassName}
         style={{ left: `${(hsv.h / 359) * 100}%`, top: "50%" }}
         onKeyDown={onKeyDown}
-      />
+      >
+        <span aria-hidden="true" className={colorPickerHueGripClassName} />
+      </div>
     </div>
   )
 }
@@ -783,6 +802,8 @@ export {
   colorPickerHexFieldClassName,
   colorPickerInlineClassName,
   colorPickerHueClassName,
+  colorPickerHueGripClassName,
+  colorPickerHueThumbClassName,
   colorPickerPresetClassName,
   colorPickerSwatchClassName,
   colorPickerSwatchesClassName,

@@ -80,6 +80,8 @@ private struct GalleryPage: View {
             SliderGallery()
             CalendarGallery()
             TableGallery()
+            ImageGallery()
+            ColorPickerGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1618,6 +1620,41 @@ private struct TableGallery: View {
             WerewolfSheet(isPresented: Binding(get: { opened != nil }, set: { if !$0 { opened = nil } }), title: opened?.name ?? "Customer", description: AnyView(Text(opened?.detail ?? "")), size: WerewolfSheetSize.md) {
                 Text("\(opened?.status ?? ""), \(opened?.mrr ?? "") a month")
             }
+        }
+    }
+}
+
+// werewolf:gallery=image
+private struct ImageGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("Image")
+            WerewolfImage(alt: "Waves breaking against coastal rocks at dusk", ratio: .ratio16x9) {
+                theme.colorAccentMuted
+            }
+            WerewolfImage(alt: "Handmade ceramics", radius: .full, ratio: .ratio1x1) {
+                theme.colorBackgroundBlue
+            }
+            .frame(width: theme.spacing5xl)
+        }
+    }
+}
+
+// werewolf:gallery=color-picker
+private struct ColorPickerGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var accent = "#7c5cff"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("ColorPicker")
+            WerewolfColorPicker(label: "Accent color", value: accent, onValueChange: { accent = $0 }, variant: WerewolfColorPickerVariant.input, size: WerewolfColorPickerSize.sm)
+            WerewolfColorPicker(label: "Medium color", value: accent, onValueChange: { accent = $0 }, variant: WerewolfColorPickerVariant.swatch, size: WerewolfColorPickerSize.md)
+            WerewolfColorPicker(label: "Large color", value: accent, onValueChange: { accent = $0 }, variant: WerewolfColorPickerVariant.input, size: WerewolfColorPickerSize.lg)
+            WerewolfColorPicker(label: "XL color", value: accent, onValueChange: { accent = $0 }, variant: WerewolfColorPickerVariant.swatch, size: WerewolfColorPickerSize.xl)
+            WerewolfColorPicker(label: "Inline color", value: accent, onValueChange: { accent = $0 }, variant: WerewolfColorPickerVariant.inline, swatches: ["#d93a3a", "#2a9d5c", "#7c5cff"])
         }
     }
 }

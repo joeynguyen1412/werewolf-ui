@@ -1,6 +1,6 @@
 import { emit as emitExpression } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
-import { behaviorWarnings, clearOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
+import { behaviorWarnings, clearOf, colorOf, discloseOf, markOf, presentOf, pulseOf, rangeOf, recordsOf, runtimeOwned, revealOf, tipOf, toggleOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
@@ -110,6 +110,7 @@ export function emitSwift(ir, { version } = {}) {
   if (ir.behavior?.code) return emitCode(ir, version);
   if (tipOf(ir)) return emitTip(ir, version);
   if (rangeOf(ir)) return emitRange(ir, version);
+  if (colorOf(ir)) return emitColor(ir, version);
   if (calendarOf(ir)) return emitCalendar(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
@@ -238,6 +239,140 @@ function emitRecords(source, version) {
   const text = writer.toString();
   if (text.includes('.applying(') || text.includes('.applyingShadows(')) emitHelpers(writer, text);
   return { path: `${type}.swift`, content: writer.toString() };
+}
+
+function emitColor(ir, version) {
+  const color = colorOf(ir);
+  const typeName = publicType(ir.name);
+  const variantType = `${typeName}Variant`;
+  const sizeType = `${typeName}Size`;
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public enum ${variantType} {`, () => {
+    for (const v of ir.props?.[color.variant]?.values ?? ['input', 'swatch', 'inline']) {
+      writer.line(`case ${swiftEnumCase(v)}`);
+    }
+  });
+  writer.blank();
+  writer.block(`public enum ${sizeType} {`, () => {
+    for (const s of ir.props?.[color.size]?.values ?? ['sm', 'md', 'lg', 'xl']) {
+      writer.line(`case ${swiftEnumCase(s)}`);
+    }
+  });
+  writer.blank();
+  writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line(`private let ${color.label}: String`);
+    writer.line(`private let ${color.prop}: String?`);
+    writer.line(`private let ${color.default}: String`);
+    writer.line(`private let ${color.event}: ((String) -> Void)?`);
+    writer.line(`private let ${color.commit}: ((String) -> Void)?`);
+    writer.line(`private let ${color.open}: Bool?`);
+    writer.line(`private let ${color.defaultOpen}: Bool`);
+    writer.line(`private let ${color.onOpenChange}: ((Bool) -> Void)?`);
+    writer.line(`private let ${color.variant}: ${variantType}`);
+    writer.line(`private let ${color.size}: ${sizeType}`);
+    writer.line(`private let ${color.triggerLabel}: String?`);
+    writer.line(`private let ${color.swatches}: [String]`);
+    writer.line(`private let ${color.showHexField}: Bool`);
+    writer.line(`private let ${color.areaLabel}: String`);
+    writer.line(`private let ${color.hueLabel}: String`);
+    writer.line(`private let ${color.hexLabel}: String`);
+    writer.line(`private let ${color.hexPlaceholder}: String?`);
+    writer.line(`private let ${color.hexError}: String?`);
+    writer.line(`private let ${color.title}: String?`);
+    writer.line(`private let ${color.disabled}: Bool`);
+    writer.line(`private let ${color.invalid}: Bool`);
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line(`${color.label}: String = "",`);
+      writer.line(`${color.prop}: String? = nil,`);
+      writer.line(`${color.default}: String = "",`);
+      writer.line(`${color.event}: ((String) -> Void)? = nil,`);
+      writer.line(`${color.commit}: ((String) -> Void)? = nil,`);
+      writer.line(`${color.open}: Bool? = nil,`);
+      writer.line(`${color.defaultOpen}: Bool = false,`);
+      writer.line(`${color.onOpenChange}: ((Bool) -> Void)? = nil,`);
+      writer.line(`${color.variant}: ${variantType} = .${swiftEnumCase(String(ir.props?.[color.variant]?.default ?? 'input'))},`);
+      writer.line(`${color.size}: ${sizeType} = .${swiftEnumCase(String(ir.props?.[color.size]?.default ?? 'md'))},`);
+      writer.line(`${color.triggerLabel}: String? = nil,`);
+      writer.line(`${color.swatches}: [String] = [],`);
+      writer.line(`${color.showHexField}: Bool = true,`);
+      writer.line(`${color.areaLabel}: String = "Saturation and brightness",`);
+      writer.line(`${color.hueLabel}: String = "Hue",`);
+      writer.line(`${color.hexLabel}: String = "Hex",`);
+      writer.line(`${color.hexPlaceholder}: String? = nil,`);
+      writer.line(`${color.hexError}: String? = nil,`);
+      writer.line(`${color.title}: String? = nil,`);
+      writer.line(`${color.disabled}: Bool = false,`);
+      writer.line(`${color.invalid}: Bool = false`);
+    }, ') {');
+    writer.indent(() => {
+      for (const field of [
+        color.label, color.prop, color.default, color.event, color.commit,
+        color.open, color.defaultOpen, color.onOpenChange, color.variant, color.size,
+        color.triggerLabel, color.swatches, color.showHexField, color.areaLabel, color.hueLabel,
+        color.hexLabel, color.hexPlaceholder, color.hexError, color.title, color.disabled, color.invalid,
+      ]) {
+        writer.line(`self.${field} = ${field}`);
+      }
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('WerewolfColorPickerControl(', () => {
+        writer.line(`label: ${color.label},`);
+        writer.line(`value: ${color.prop},`);
+        writer.line(`defaultValue: ${color.default},`);
+        writer.line(`onValueChange: ${color.event},`);
+        writer.line(`onValueCommit: ${color.commit},`);
+        writer.line(`open: ${color.open},`);
+        writer.line(`defaultOpen: ${color.defaultOpen},`);
+        writer.line(`onOpenChange: ${color.onOpenChange},`);
+        writer.line('mode: mode,');
+        writer.line('size: sizeStep,');
+        writer.line(`triggerLabel: ${color.triggerLabel},`);
+        writer.line(`swatches: ${color.swatches},`);
+        writer.line(`showHexField: ${color.showHexField},`);
+        writer.line(`areaLabel: ${color.areaLabel},`);
+        writer.line(`hueLabel: ${color.hueLabel},`);
+        writer.line(`hexLabel: ${color.hexLabel},`);
+        writer.line(`hexPlaceholder: ${color.hexPlaceholder},`);
+        writer.line(`hexError: ${color.hexError},`);
+        writer.line(`title: ${color.title},`);
+        writer.line(`disabled: ${color.disabled},`);
+        writer.line(`invalid: ${color.invalid}`);
+      }, ')');
+      writer.line('.werewolfHitArea()');
+    });
+    writer.blank();
+    writer.block('private var mode: WerewolfColorPickerMode {', () => {
+      writer.line(`switch ${color.variant} {`);
+      writer.line('// werewolf:variant=input');
+      writer.line('case .input: return .input');
+      writer.line('// werewolf:variant=swatch');
+      writer.line('case .swatch: return .swatch');
+      writer.line('// werewolf:variant=inline');
+      writer.line('case .inline: return .inline');
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('private var sizeStep: WerewolfColorPickerSizeStep {', () => {
+      writer.line(`switch ${color.size} {`);
+      writer.line('// werewolf:size=sm');
+      writer.line('case .sm: return .sm');
+      writer.line('// werewolf:size=md');
+      writer.line('case .md: return .md');
+      writer.line('// werewolf:size=lg');
+      writer.line('case .lg: return .lg');
+      writer.line('// werewolf:size=xl');
+      writer.line('case .xl: return .xl');
+      writer.line('}');
+    });
+  });
+  writer.blank();
+  return { path: `${typeName}.swift`, content: writer.toString() };
 }
 
 function emitRange(source, version) {
@@ -3304,6 +3439,7 @@ function emitRendering(writer, model) {
     emitGroups(writer, model);
     if (model.progress) emitProgressAccessors(writer, model);
     if (model.step) emitStepAccessors(writer, model);
+    if (model.ir.structure?.root?.aspectRatio) emitAspectRatioAccessor(writer, model, model.ir.structure.root.aspectRatio);
     emitShapes(writer, model);
     if (model.segment) emitSegments(writer, model);
     if (model.textField) emitTextField(writer, model);
@@ -3797,6 +3933,19 @@ function emitProgressAccessors(writer, model) {
   });
 }
 
+function emitAspectRatioAccessor(writer, model, propName) {
+  const values = model.ir.props?.[propName]?.values ?? [];
+  writer.blank();
+  writer.block('private var rootAspectRatio: CGFloat {', () => {
+    writer.line(`switch ${propName} {`);
+    for (const value of values) {
+      const [w, h] = String(value).split(':');
+      writer.line(`case .${swiftEnumCase(value)}: return ${w}.0 / ${h}.0`);
+    }
+    writer.line('}');
+  });
+}
+
 function emitMeter(writer, model, node, part) {
   if (!part || !has(model, part, 'height')) throw unsupported(`${model.ir.name}: a meter needs a height binding on its part.`);
   const indicator = node.indicator;
@@ -4126,15 +4275,26 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   if (axis !== 'overlay' && part && has(model, part, gapProperty)) args.push(`spacing: ${value(part, gapProperty)} ?? 0`);
   else if (axis !== 'overlay' && (model.ir.itemsRole || model.ir.staticRole)) args.push('spacing: 0');
   const justify = node.justify;
-  writer.block(`${stack}(${args.join(', ')}) {`, () => {
-    if (axis !== 'overlay' && (justify === 'end' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
-    (node.children ?? []).forEach((child, index) => {
-      if (axis !== 'overlay' && justify === 'between' && index > 0) writer.line('Spacer(minLength: 0)');
-      const firstText = (node.children ?? []).findIndex(candidate => candidate.kind === 'text');
-      emitChild(writer, model, child, { leading: firstText > -1 && index < firstText, unwrapped });
+  const emitStack = () => {
+    writer.block(`${stack}(${args.join(', ')}) {`, () => {
+      if (axis !== 'overlay' && (justify === 'end' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
+      (node.children ?? []).forEach((child, index) => {
+        if (axis !== 'overlay' && justify === 'between' && index > 0) writer.line('Spacer(minLength: 0)');
+        const firstText = (node.children ?? []).findIndex(candidate => candidate.kind === 'text');
+        emitChild(writer, model, child, { leading: firstText > -1 && index < firstText, unwrapped });
+      });
+      if (axis !== 'overlay' && (justify === 'start' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
     });
-    if (axis !== 'overlay' && (justify === 'start' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
-  });
+  };
+  if (node.aspectRatio) {
+    writer.line('Color.clear');
+    writer.indent(() => {
+      writer.line('.aspectRatio(rootAspectRatio, contentMode: .fit)');
+      writer.block('.overlay {', emitStack);
+    });
+  } else {
+    emitStack();
+  }
   for (const modifier of modifiers) writer.line(modifier);
   if (model.ir.staticRole && model.ir.props?.orientation) {
     if (node.when === 'orientation=horizontal') writer.line('.frame(maxWidth: .infinity)');

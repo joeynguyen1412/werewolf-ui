@@ -18,6 +18,8 @@ import {
   colorPickerContentClassName,
   colorPickerHexFieldClassName,
   colorPickerHueClassName,
+  colorPickerHueGripClassName,
+  colorPickerHueThumbClassName,
   colorPickerSwatchClassName,
   colorPickerSwatchesClassName,
   colorPickerThumbClassName,
@@ -513,7 +515,7 @@ describe("ColorPicker matches components/color-picker.spec.json", () => {
       area: set(colorPickerAreaClassName),
       areaThumb: set(colorPickerThumbClassName),
       hue: set(colorPickerHueClassName),
-      hueThumb: set(colorPickerThumbClassName),
+      hueThumb: set(colorPickerHueThumbClassName, colorPickerHueGripClassName),
       hexField: set(colorPickerHexFieldClassName),
       swatches: set(colorPickerSwatchesClassName),
     }

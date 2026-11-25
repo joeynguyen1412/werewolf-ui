@@ -2,9 +2,11 @@ package dev.werewolfui.gallery
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -63,6 +65,9 @@ import dev.werewolfui.WerewolfChecklistItem
 import dev.werewolfui.WerewolfCodeBlock
 import dev.werewolfui.WerewolfCodeBlockSize
 import dev.werewolfui.WerewolfCodeBlockVariant
+import dev.werewolfui.WerewolfColorPicker
+import dev.werewolfui.WerewolfColorPickerSize
+import dev.werewolfui.WerewolfColorPickerVariant
 import dev.werewolfui.WerewolfCombobox
 import dev.werewolfui.WerewolfComboboxOption
 import dev.werewolfui.WerewolfComboboxSize
@@ -76,6 +81,9 @@ import dev.werewolfui.WerewolfEmptyState
 import dev.werewolfui.WerewolfField
 import dev.werewolfui.WerewolfGroupAvatar
 import dev.werewolfui.WerewolfGroupAvatarSize
+import dev.werewolfui.WerewolfImage
+import dev.werewolfui.WerewolfImageRadius
+import dev.werewolfui.WerewolfImageRatio
 import dev.werewolfui.WerewolfInput
 import dev.werewolfui.WerewolfInputSize
 import dev.werewolfui.WerewolfKbd
@@ -232,6 +240,8 @@ private fun GalleryPage(title: String) {
         ChecklistGallery()
         ContextMenuGallery()
         TableGallery()
+        ImageGallery()
+        ColorPickerGallery()
     }
 }
 
@@ -1645,5 +1655,70 @@ private fun TableGallery() {
         ) {
             WerewolfText("${opened?.status ?: ""}, ${opened?.mrr ?: ""} a month")
         }
+    }
+}
+
+// werewolf:gallery=image
+@Composable
+private fun ImageGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("Image")
+        WerewolfImage(alt = "Waves breaking against coastal rocks at dusk", ratio = WerewolfImageRatio.Ratio16x9) {
+            Box(modifier = Modifier.fillMaxSize().background(theme.colorAccentMuted))
+        }
+        WerewolfImage(
+            alt = "Handmade ceramics",
+            modifier = Modifier.width(theme.spacing5xl),
+            radius = WerewolfImageRadius.Full,
+            ratio = WerewolfImageRatio.Ratio1x1,
+        ) {
+            Box(modifier = Modifier.fillMaxSize().background(theme.colorBackgroundBlue))
+        }
+    }
+}
+
+// werewolf:gallery=color-picker
+@Composable
+private fun ColorPickerGallery() {
+    val theme = LocalWerewolf.current
+    var accent by remember { mutableStateOf("#7c5cff") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("ColorPicker")
+        WerewolfColorPicker(
+            label = "Accent color",
+            value = accent,
+            onValueChange = { accent = it },
+            variant = WerewolfColorPickerVariant.Input,
+            size = WerewolfColorPickerSize.Sm,
+        )
+        WerewolfColorPicker(
+            label = "Medium color",
+            value = accent,
+            onValueChange = { accent = it },
+            variant = WerewolfColorPickerVariant.Swatch,
+            size = WerewolfColorPickerSize.Md,
+        )
+        WerewolfColorPicker(
+            label = "Large color",
+            value = accent,
+            onValueChange = { accent = it },
+            variant = WerewolfColorPickerVariant.Input,
+            size = WerewolfColorPickerSize.Lg,
+        )
+        WerewolfColorPicker(
+            label = "XL color",
+            value = accent,
+            onValueChange = { accent = it },
+            variant = WerewolfColorPickerVariant.Swatch,
+            size = WerewolfColorPickerSize.Xl,
+        )
+        WerewolfColorPicker(
+            label = "Inline color",
+            value = accent,
+            onValueChange = { accent = it },
+            variant = WerewolfColorPickerVariant.Inline,
+            swatches = listOf("#d93a3a", "#2a9d5c", "#7c5cff"),
+        )
     }
 }

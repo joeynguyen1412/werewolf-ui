@@ -27,7 +27,8 @@
     "children": "Nội dung riêng của ứng dụng dưới các preset, chẳng hạn liên kết đặt lại, một dòng trợ giúp hoặc các button xuất. Bản thân component không giữ chữ nào ngoài các prop label của nó.",
     "disabled": "Trigger không focus hoặc mở được.",
     "invalid": "Đánh dấu trigger là invalid trong form (aria-invalid). Ô hex cũng tự hiện invalid khi chữ đã gõ không phải một màu.",
-    "name": "Tên field trong form. Render một input ẩn với hex đã commit."
+    "name": "Tên field trong form. Render một input ẩn với hex đã commit.",
+    "label": "Chỉ trên native: tên truy cập của trigger, ghép cùng mã hex hiện tại."
   },
   "slots": {},
   "anatomy": {

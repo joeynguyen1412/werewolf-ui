@@ -22,10 +22,12 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   const context = { spec, bindingProperties: bindingProperties ?? {}, tokenNames: tokenNames(tokens), deferred };
 
   checkStructure(context);
+  checkAspectRatio(context);
   checkSelect(context);
   checkDisclose(context);
   checkProgress(context);
   checkRange(context);
+  checkRate(context);
   checkStep(context);
   checkStack(context);
   checkCluster(context);
@@ -56,6 +58,20 @@ function tokenNames(tokens) {
 
 function checkStructure({ spec }) {
   if (!spec.structure?.root) fail(spec, 'structure', 'a native-ready spec needs a structure with a root node.', 'structure');
+}
+
+function checkAspectRatio({ spec }) {
+  const propName = spec.structure?.root?.aspectRatio;
+  if (!propName) return;
+  const prop = spec.props?.[propName];
+  if (prop?.type !== 'enum' || !Array.isArray(prop.values) || prop.values.length === 0) {
+    fail(spec, 'aspect-ratio', `structure.root.aspectRatio names ${propName}, which is not an enum prop with values.`, 'structure.root.aspectRatio');
+  }
+  for (const value of prop.values) {
+    if (!/^\d+:\d+$/.test(String(value))) {
+      fail(spec, 'aspect-ratio', `structure.root.aspectRatio prop ${propName} has value "${value}", expected "<width>:<height>".`, `props.${propName}.values`);
+    }
+  }
 }
 
 function usesProgress(node) {
@@ -105,6 +121,30 @@ function checkRange({ spec }) {
     if (range[key] !== undefined && spec.props?.[range[key]]?.type !== 'boolean') {
       fail(spec, 'range', `behavior.range.${key} names ${range[key]}, which is not a boolean prop.`, `behavior.range.${key}`);
     }
+  }
+}
+
+function checkRate({ spec }) {
+  const rate = spec.behavior?.rate;
+  if (!rate) return;
+  for (const key of ['prop', 'default', 'max']) {
+    if (spec.props?.[rate[key]]?.type !== 'number') {
+      fail(spec, 'rate', `behavior.rate.${key} names ${rate[key]}, which is not a number prop.`, `behavior.rate.${key}`);
+    }
+  }
+  if (spec.props?.[rate.event]?.type !== 'function') {
+    fail(spec, 'rate', `behavior.rate.event names ${rate.event}, which is not a function prop.`, 'behavior.rate.event');
+  }
+  if (spec.props?.[rate.size]?.type !== 'enum') {
+    fail(spec, 'rate', `behavior.rate.size names ${rate.size}, which is not an enum prop.`, 'behavior.rate.size');
+  }
+  for (const key of ['readOnly', 'disabled']) {
+    if (spec.props?.[rate[key]]?.type !== 'boolean') {
+      fail(spec, 'rate', `behavior.rate.${key} names ${rate[key]}, which is not a boolean prop.`, `behavior.rate.${key}`);
+    }
+  }
+  if (spec.props?.[rate.label]?.type !== 'string') {
+    fail(spec, 'rate', `behavior.rate.label names ${rate.label}, which is not a string prop.`, 'behavior.rate.label');
   }
 }
 

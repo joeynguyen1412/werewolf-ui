@@ -4,11 +4,28 @@ import * as React from "react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
+const IMAGE_RATIOS = {
+  "1:1": "1 / 1",
+  "4:3": "4 / 3",
+  "3:2": "3 / 2",
+  "16:9": "16 / 9",
+  "21:9": "21 / 9",
+} as const
+
+type ImageRatio = keyof typeof IMAGE_RATIOS
+
+const imageRadiusVariants = {
+  auto: "rounded-container",
+  full: "rounded-full",
+} as const
+
+type ImageRadius = keyof typeof imageRadiusVariants
+
 // Token bindings mirror components/image.spec.json. An image that never shows an empty box or pops in: the frame keeps
 // its size from ratio (or the width and height you give it), a small blurred copy of the picture (placeholderSrc,
 // inlined as a data URL so it needs no request) shows at once, and the full image fades in over it once it has loaded.
 // No fade under prefers-reduced-motion: the image just appears. Works in any React app; it needs no framework.
-const imageRootClassName = "relative block overflow-hidden rounded-container bg-background-gray"
+const imageRootClassName = "relative block overflow-hidden bg-background-gray"
 // The blurred copy fills the frame. The blur smooths the few pixels of the data URL as it is scaled up.
 const imageBlurredClassName = "absolute inset-0 size-full object-cover blur-lg"
 // The full image starts transparent and fades in on load, with duration-medium, the same duration a skeleton uses to
@@ -31,15 +48,17 @@ type ImageProps = Omit<React.ComponentProps<"img">, "className" | "style" | "pla
    * it shows with the page and needs no request of its own. Without it the frame shows the soft gray fill.
    */
   placeholderSrc?: string
-  /** Width to height of the frame, such as 16 / 9 or "4 / 3". Reserves the space before anything loads. */
-  ratio?: number | string
+  /** Width to height of the frame: "1:1", "4:3", "3:2", "16:9", "21:9", or a custom CSS aspect-ratio / number. Reserves the space before anything loads. */
+  ratio?: ImageRatio | number | (string & {})
+  /** Corner radius of the frame: "auto" follows the theme's container radius; "full" clips to a pill or circle. */
+  radius?: ImageRadius
   /** Classes for the frame: size, corners. */
   className?: string
   /** Style for the frame. */
   style?: React.CSSProperties
 }
 
-function Image({ src, alt, placeholderSrc, ratio, className, style, onLoad, onError, ref, ...props }: ImageProps) {
+function Image({ src, alt, placeholderSrc, ratio, radius = "auto", className, style, onLoad, onError, ref, ...props }: ImageProps) {
   const [status, setStatus] = React.useState<ImageStatus>("loading")
   const [shownSrc, setShownSrc] = React.useState(src)
   // A new src starts over: the placeholder shows again until the new image loads.
@@ -66,6 +85,8 @@ function Image({ src, alt, placeholderSrc, ratio, className, style, onLoad, onEr
     setStatus(img.naturalWidth > 0 ? "loaded" : "error")
   }, [src])
 
+  const resolvedRatio = typeof ratio === "string" && ratio in IMAGE_RATIOS ? IMAGE_RATIOS[ratio as ImageRatio] : ratio
+
   return (
     <span
       data-slot="image"
@@ -73,8 +94,8 @@ function Image({ src, alt, placeholderSrc, ratio, className, style, onLoad, onEr
       // Until there is a src the frame stands in for the image, so it carries the name.
       role={!src && alt ? "img" : undefined}
       aria-label={!src && alt ? alt : undefined}
-      className={cn(imageRootClassName, className)}
-      style={ratio === undefined ? style : { aspectRatio: ratio, ...style }}
+      className={cn(imageRootClassName, imageRadiusVariants[radius], className)}
+      style={resolvedRatio === undefined ? style : { aspectRatio: resolvedRatio, ...style }}
     >
       {placeholderSrc && (
         <img data-slot="image-blurred" src={placeholderSrc} alt="" aria-hidden="true" className={imageBlurredClassName} />
@@ -109,4 +130,4 @@ function Image({ src, alt, placeholderSrc, ratio, className, style, onLoad, onEr
   )
 }
 
-export { Image, imageRootClassName, imageBlurredClassName, imageClassName, type ImageProps }
+export { Image, imageRootClassName, imageRadiusVariants, imageBlurredClassName, imageClassName, type ImageProps, type ImageRatio, type ImageRadius }
