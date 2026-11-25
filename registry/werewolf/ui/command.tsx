@@ -32,7 +32,7 @@ const commandVirtualSeparatorClassName = "py-xs"
 
 /** Above this many matching options the list renders only the rows in and near view (useVirtualList). At or below it, every row renders. */
 const COMMAND_VIRTUAL_THRESHOLD = 100
-// First guesses in px until a row is measured: an option, a group heading and a separator line with its spacing.
+// Estimated row heights in px, replaced once a row is measured: option, group heading, separator line with its spacing.
 const COMMAND_ROW_ESTIMATE = { option: 32, label: 28, separator: 9 } as const
 // The list's tallest size (18rem), used as the viewport before the list is measured, on the server and in tests.
 const COMMAND_LIST_VIEWPORT = 288
