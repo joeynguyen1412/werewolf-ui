@@ -136,10 +136,8 @@ function CommandOption({ option, id, active, onHighlight, onActivate, place }: {
     id={id} role="option" data-slot="command-item" aria-selected={active}
     aria-disabled={option.disabled || undefined} data-disabled={option.disabled ? "" : undefined}
     data-highlighted={active ? "" : undefined} className={cn(commandItemClassName, place && commandVirtualRowClassName)}
-    {...(place && {
-      ref: place.measure, "data-index": place.row.index, style: { top: place.row.start },
-      "aria-posinset": place.posinset, "aria-setsize": place.setsize,
-    })}
+    ref={place?.measure} data-index={place?.row.index} style={place && { top: place.row.start }}
+    aria-posinset={place?.posinset} aria-setsize={place?.setsize}
     onMouseDown={event => event.preventDefault()}
     onPointerMove={() => { if (!option.disabled) onHighlight(option.value) }}
     onClick={() => onActivate(option)}
@@ -186,11 +184,11 @@ type Row =
 /** The entries as one flat run of rows: a group becomes its heading followed by its options. */
 function rowsOf(entries: Entry[]): Row[] {
   let posinset = 0
-  const option = (option: Option): Row => ({ kind: "option", key: `option:${option.value}`, option, posinset: ++posinset })
+  const option = (option: Option): Row => ({ kind: "option", key: `option ${option.value}`, option, posinset: ++posinset })
   return entries.flatMap((entry, index): Row[] => {
     if (entry.kind === "item") return [option(entry.option)]
-    if (entry.kind === "separator") return [{ kind: "separator", key: `separator:${index}` }]
-    return [{ kind: "label", key: `label:${index}:${entry.heading}`, heading: entry.heading }, ...entry.options.map(option)]
+    if (entry.kind === "separator") return [{ kind: "separator", key: `separator ${index}` }]
+    return [{ kind: "label", key: `label ${index} ${entry.heading}`, heading: entry.heading }, ...entry.options.map(option)]
   })
 }
 
@@ -228,9 +226,10 @@ function CommandVirtualResults({ entries, listId, label, activeValue, onHighligh
       if (row.kind === "option") return <CommandOption key={row.key} option={row.option} id={optionId(listId, row.option.value)}
         active={row.option.value === activeValue} onHighlight={onHighlight} onActivate={onActivate}
         place={{ row: place, posinset: row.posinset, setsize, measure }} />
-      const common = { ref: measure, role: "presentation", "aria-hidden": true, "data-index": place.index, style: { top: place.start } } as const
-      if (row.kind === "label") return <li key={row.key} {...common} data-slot="command-label" className={cn(selectLabelClassName, commandVirtualRowClassName)}>{row.heading}</li>
-      return <li key={row.key} {...common} className={cn(commandVirtualRowClassName, commandVirtualSeparatorClassName)}>
+      if (row.kind === "label") return <li key={row.key} ref={measure} role="presentation" aria-hidden data-index={place.index} style={{ top: place.start }}
+        data-slot="command-label" className={cn(selectLabelClassName, commandVirtualRowClassName)}>{row.heading}</li>
+      return <li key={row.key} ref={measure} role="presentation" aria-hidden data-index={place.index} style={{ top: place.start }}
+        className={cn(commandVirtualRowClassName, commandVirtualSeparatorClassName)}>
         <div data-slot="command-separator" className={commandSeparatorClassName} />
       </li>
     })}
