@@ -97,6 +97,7 @@
     "submitOnEnter": {
       "type": "boolean",
       "default": true,
+      "platforms": ["web"],
       "description": "Enter sends and Shift+Enter starts a new line. With false, Enter starts a new line and only the button sends."
     },
     "actions": {
@@ -120,15 +121,18 @@
     "onTypingChange": {
       "type": "function",
       "tsType": "(typing: boolean) => void",
+      "platforms": ["web"],
       "description": "Called with true when the reader starts typing and false once they stop: after typingTimeout without a key, when the text is cleared or sent, when the field loses focus, and on unmount. Send it to the others, who show it with MessageList typingUsers."
     },
     "typingTimeout": {
       "type": "number",
       "default": 3000,
+      "platforms": ["web"],
       "description": "How long without typing, in ms, before onTypingChange(false)."
     },
     "name": {
       "type": "string",
+      "platforms": ["web"],
       "description": "The name of the text field in a submitted form."
     },
     "autoFocus": {
@@ -139,7 +143,32 @@
     "labels": {
       "type": "object",
       "tsType": "{ send?: string; stop?: string; replyingTo?: string; cancelReply?: string }",
+      "platforms": ["web"],
       "description": "Button names and the words before a reply. Defaults: Send, Stop, Replying to, Cancel reply. Vietnamese: Gửi, Dừng, Đang trả lời, Hủy trả lời."
+    },
+    "sendLabel": {
+      "type": "string",
+      "default": "Send",
+      "platforms": ["ios", "android"],
+      "description": "Native only: accessibility label for the send button."
+    },
+    "stopLabel": {
+      "type": "string",
+      "default": "Stop",
+      "platforms": ["ios", "android"],
+      "description": "Native only: accessibility label for the stop button while pending."
+    },
+    "replyingToLabel": {
+      "type": "string",
+      "default": "Replying to",
+      "platforms": ["ios", "android"],
+      "description": "Native only: prefix read before the reply author."
+    },
+    "cancelReplyLabel": {
+      "type": "string",
+      "default": "Cancel reply",
+      "platforms": ["ios", "android"],
+      "description": "Native only: accessibility label for the cancel reply button."
     }
   },
   "states": [
@@ -205,6 +234,107 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "reply",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "when": "replyTo"
+        },
+        {
+          "part": "attachments",
+          "kind": "slot",
+          "slot": "attachments",
+          "when": "attachments"
+        },
+        {
+          "part": "input",
+          "kind": "field",
+          "multiline": true,
+          "children": [
+            {
+              "part": "placeholder",
+              "kind": "text",
+              "slot": "placeholder",
+              "when": "placeholder"
+            }
+          ]
+        },
+        {
+          "part": "toolbar",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "children": [
+            {
+              "part": "actions",
+              "kind": "slot",
+              "slot": "actions",
+              "when": "actions"
+            },
+            {
+              "kind": "spacer"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "button"
+    ],
+    "deferred": {
+      "props": [
+        "name",
+        "submitOnEnter",
+        "onTypingChange",
+        "typingTimeout",
+        "labels"
+      ],
+      "keyboard": [
+        "Enter",
+        "Shift + Enter",
+        "Tab"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Message",
+        "swift": "WerewolfComposer(label: \"Message\", placeholder: \"Write a message\", onSubmit: sendMessage)",
+        "kotlin": "WerewolfComposer(label = \"Message\", placeholder = \"Write a message\", onSubmit = ::sendMessage)"
+      },
+      {
+        "title": "With attachments",
+        "description": "Files show above the text while they upload; canSubmit lets the message go without text.",
+        "swift": "WerewolfComposer(label: \"Message\", placeholder: \"Add a message\", canSubmit: true, onSubmit: sendMessage, attachments: AnyView(WerewolfAttachmentPreview(name: \"brief.pdf\", type: \"application/pdf\", sizeLabel: \"482 KB\", onRemove: removeFile)))",
+        "kotlin": "WerewolfComposer(label = \"Message\", placeholder = \"Add a message\", canSubmit = true, onSubmit = ::sendMessage, attachments = { WerewolfAttachmentPreview(name = \"brief.pdf\", type = \"application/pdf\", sizeLabel = \"482 KB\", onRemove = ::removeFile) })"
+      },
+      {
+        "title": "Stop a reply",
+        "description": "While the assistant answers, the send button becomes a stop button.",
+        "swift": "WerewolfComposer(label: \"Message\", placeholder: \"Ask anything\", pending: true, onStop: stopReply)",
+        "kotlin": "WerewolfComposer(label = \"Message\", placeholder = \"Ask anything\", pending = true, onStop = ::stopReply)"
+      },
+      {
+        "title": "Reply",
+        "description": "The reply bar sits above the text until the message is sent or canceled.",
+        "swift": "WerewolfComposer(label: \"Message\", placeholder: \"Write a reply\", replyTo: WerewolfComposerReply(author: \"Linh Tran\", text: \"See you at 3?\"), onCancelReply: cancelReply, onSubmit: sendMessage)",
+        "kotlin": "WerewolfComposer(label = \"Message\", placeholder = \"Write a reply\", replyTo = WerewolfComposerReply(author = \"Linh Tran\", text = \"See you at 3?\"), onCancelReply = ::cancelReply, onSubmit = ::sendMessage)"
+      }
+    ]
   },
   "guidelines": {
     "do": [

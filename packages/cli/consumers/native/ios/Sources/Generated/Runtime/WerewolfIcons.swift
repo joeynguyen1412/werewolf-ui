@@ -32,6 +32,9 @@ public struct WerewolfIcons {
     public var music: Image
     public var photo: Image
     public var video: Image
+    public var arrowBackUp: Image
+    public var send: Image
+    public var stop: Image
 
     public init(
         clear: Image = Image(systemName: "xmark.circle.fill"),
@@ -63,7 +66,10 @@ public struct WerewolfIcons {
         fileZip: Image = Image(systemName: "doc.zipper"),
         music: Image = Image(systemName: "music.note"),
         photo: Image = Image(systemName: "photo"),
-        video: Image = Image(systemName: "video")
+        video: Image = Image(systemName: "video"),
+        arrowBackUp: Image = Image(systemName: "arrow.uturn.backward"),
+        send: Image = Image(systemName: "paperplane"),
+        stop: Image = Image(systemName: "stop")
     ) {
         self.clear = clear
         self.eye = eye
@@ -95,6 +101,9 @@ public struct WerewolfIcons {
         self.music = music
         self.photo = photo
         self.video = video
+        self.arrowBackUp = arrowBackUp
+        self.send = send
+        self.stop = stop
     }
 }
 

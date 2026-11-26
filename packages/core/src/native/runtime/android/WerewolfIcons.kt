@@ -458,6 +458,48 @@ object WerewolfIconDefaults {
             close()
         }
     }
+
+    val arrowBackUp: ImageVector by lazy {
+        glyph("WerewolfArrowBackUp", autoMirror = true) {
+            moveTo(9f, 14f)
+            lineTo(4f, 9f)
+            lineTo(9f, 4f)
+            moveTo(4f, 9f)
+            lineTo(15f, 9f)
+            curveTo(18.314f, 9f, 21f, 11.686f, 21f, 15f)
+            curveTo(21f, 18.314f, 18.314f, 21f, 15f, 21f)
+            lineTo(11f, 21f)
+        }
+    }
+
+    val send: ImageVector by lazy {
+        glyph("WerewolfSend", autoMirror = true) {
+            moveTo(10f, 14f)
+            lineTo(21f, 3f)
+            moveTo(21f, 3f)
+            lineTo(14.5f, 21f)
+            curveTo(14.3f, 21.5f, 13.6f, 21.5f, 13.4f, 21f)
+            lineTo(10f, 14f)
+            lineTo(3f, 10.6f)
+            curveTo(2.5f, 10.4f, 2.5f, 9.7f, 3f, 9.5f)
+            lineTo(21f, 3f)
+            close()
+        }
+    }
+
+    val stop: ImageVector by lazy {
+        glyph("WerewolfStop") {
+            moveTo(5f, 7f)
+            curveTo(5f, 5.895f, 5.895f, 5f, 7f, 5f)
+            lineTo(17f, 5f)
+            curveTo(18.105f, 5f, 19f, 5.895f, 19f, 7f)
+            lineTo(19f, 17f)
+            curveTo(19f, 18.105f, 18.105f, 19f, 17f, 19f)
+            lineTo(7f, 19f)
+            curveTo(5.895f, 19f, 5f, 18.105f, 5f, 17f)
+            close()
+        }
+    }
 }
 
 class WerewolfIcons(
@@ -491,6 +533,9 @@ class WerewolfIcons(
     val music: ImageVector = WerewolfIconDefaults.music,
     val photo: ImageVector = WerewolfIconDefaults.photo,
     val video: ImageVector = WerewolfIconDefaults.video,
+    val arrowBackUp: ImageVector = WerewolfIconDefaults.arrowBackUp,
+    val send: ImageVector = WerewolfIconDefaults.send,
+    val stop: ImageVector = WerewolfIconDefaults.stop,
 )
 
 val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons() }

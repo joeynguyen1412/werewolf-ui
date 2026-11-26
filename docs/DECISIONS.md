@@ -2789,6 +2789,15 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Vocabulary added across dedicated commits before `components/stepper.spec.json`: `alert-triangle` in `spec.schema.json` and `WerewolfIcons`; orientation-inherited static item groups with filled rounded dividers and `WerewolfEqualRow`; and `native.a11y.action` for conditional item press actions.
 - Status is `stable` on both platforms; Native CI must pass on the PR branch before merge, with device VoiceOver and TalkBack checks still open.
 
+## 2026-11-26: native Composer generated (chat suite; pending review)
+
+- `WerewolfComposer` is generated for SwiftUI and Compose from `components/composer.spec.json` (`status: stable` on both platforms).
+- Multiline field grows from 1 line up to `maxRows` (default 8) using `.lineLimit(1...max(1, maxRows))` on iOS (`TextField(..., axis: .vertical)`) and `minLines = 1` / `maxLines = maxRows` on Android (`BasicTextField`), then scrolls. Respects platform keyboard avoidance without custom keyboard height listeners.
+- Includes `value` / `defaultValue` / `onValueChange`, `placeholder`, `label`, `disabled` (`enabled` on Compose), `autoFocus` (included in v1 per Joey), `canSubmit` + `onSubmit`, `pending` + `onStop`, `actions` and `attachments` slots, and `replyTo` (`WerewolfComposerReply`) + `onCancelReply` preview banner.
+- Adds `arrowBackUp`, `send`, and `stop` glyphs to `WerewolfIcons.swift` and `WerewolfIcons.kt`, and native-only label props `sendLabel`, `stopLabel`, `replyingToLabel`, and `cancelReplyLabel`.
+- Defers `name`, `submitOnEnter`, `onTypingChange`, `typingTimeout`, and `labels` to `native.deferred.props` per the 2026-11-25 chat addendum.
+- Native CI must pass on `feat/native-composer` before merge; simulator/device keyboard avoidance and VoiceOver/TalkBack checks remain open.
+
 ## 2026-11-20: DECISIONS status cleanup for #438 to #454 (Joey asked; merged)
 
 - Joey asked for the cleanup in the Werewolf Product room on 2026-11-20. Stale pending-review markers for work already on `main` were updated, checked with `git blame` and `gh pr list --state merged` on 2026-11-20: 16 headings, covering PRs #438, #439, #440, #441, #447 (with the answers in #448), #449, #450, #451, #453 (six addendum headings) and #454, plus the 2026-10-26 Pro screen catalog heading.

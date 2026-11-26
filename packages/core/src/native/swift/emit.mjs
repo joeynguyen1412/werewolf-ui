@@ -125,6 +125,7 @@ export function emitSwift(ir, { version } = {}) {
   if (calendarOf(ir)) return emitCalendar(ir, version);
   if (ir.name === 'message-bubble') return emitMessageBubble(ir, version);
   if (ir.name === 'emoji-picker') return emitEmojiPicker(ir, version);
+  if (ir.name === 'composer') return emitComposer(ir, version);
   const model = buildModel(withoutPressStates(ir));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
@@ -6983,4 +6984,294 @@ function emitMessageList(ir, version) {
   });
   writer.blank();
   return { path: 'WerewolfMessageList.swift', content: writer.toString() };
+}
+
+function emitComposer(ir, version) {
+  const writer = new SwiftWriter();
+  const maxRowsDefault = Number(ir.props?.maxRows?.default ?? 8);
+  const autoFocusDefault = ir.props?.autoFocus?.default === true;
+  const pendingDefault = ir.props?.pending?.default === true;
+  const disabledDefault = ir.props?.disabled?.default === true;
+  const sendLabelDefault = JSON.stringify(String(ir.props?.sendLabel?.default ?? 'Send'));
+  const stopLabelDefault = JSON.stringify(String(ir.props?.stopLabel?.default ?? 'Stop'));
+  const replyingToLabelDefault = JSON.stringify(String(ir.props?.replyingToLabel?.default ?? 'Replying to'));
+  const cancelReplyLabelDefault = JSON.stringify(String(ir.props?.cancelReplyLabel?.default ?? 'Cancel reply'));
+
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block('public struct WerewolfComposerReply: Equatable {', () => {
+    writer.line('public var author: String');
+    writer.line('public var text: String');
+    writer.blank();
+    writer.block('public init(author: String, text: String) {', () => {
+      writer.line('self.author = author');
+      writer.line('self.text = text');
+    });
+  });
+  writer.blank();
+  writer.block('public struct WerewolfComposer: View {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line('@Environment(\\.isEnabled) private var isEnabled');
+    writer.line('@State private var internalText: String');
+    writer.line('@State private var isHovered = false');
+    writer.line('@FocusState private var isFocused: Bool');
+    writer.line('private let motion = WerewolfMotion()');
+    writer.blank();
+    writer.line('private let label: String');
+    writer.line('private let value: String?');
+    writer.line('private let defaultValue: String');
+    writer.line('private let onValueChange: ((String) -> Void)?');
+    writer.line('private let onSubmit: ((String) -> Void)?');
+    writer.line('private let placeholder: String');
+    writer.line('private let canSubmit: Bool?');
+    writer.line('private let pending: Bool');
+    writer.line('private let onStop: (() -> Void)?');
+    writer.line('private let disabled: Bool');
+    writer.line('private let maxRows: Int');
+    writer.line('private let autoFocus: Bool');
+    writer.line('private let actions: AnyView?');
+    writer.line('private let attachments: AnyView?');
+    writer.line('private let replyTo: WerewolfComposerReply?');
+    writer.line('private let onCancelReply: (() -> Void)?');
+    writer.line('private let sendLabel: String');
+    writer.line('private let stopLabel: String');
+    writer.line('private let replyingToLabel: String');
+    writer.line('private let cancelReplyLabel: String');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('label: String,');
+      writer.line('value: String? = nil,');
+      writer.line('defaultValue: String = "",');
+      writer.line('onValueChange: ((String) -> Void)? = nil,');
+      writer.line('onSubmit: ((String) -> Void)? = nil,');
+      writer.line('placeholder: String = "",');
+      writer.line('canSubmit: Bool? = nil,');
+      writer.line(`pending: Bool = ${pendingDefault},`);
+      writer.line('onStop: (() -> Void)? = nil,');
+      writer.line(`disabled: Bool = ${disabledDefault},`);
+      writer.line(`maxRows: Int = ${maxRowsDefault},`);
+      writer.line(`autoFocus: Bool = ${autoFocusDefault},`);
+      writer.line('actions: AnyView? = nil,');
+      writer.line('attachments: AnyView? = nil,');
+      writer.line('replyTo: WerewolfComposerReply? = nil,');
+      writer.line('onCancelReply: (() -> Void)? = nil,');
+      writer.line(`sendLabel: String = ${sendLabelDefault},`);
+      writer.line(`stopLabel: String = ${stopLabelDefault},`);
+      writer.line(`replyingToLabel: String = ${replyingToLabelDefault},`);
+      writer.line(`cancelReplyLabel: String = ${cancelReplyLabelDefault}`);
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.label = label');
+      writer.line('self.value = value');
+      writer.line('self.defaultValue = defaultValue');
+      writer.line('self.onValueChange = onValueChange');
+      writer.line('self.onSubmit = onSubmit');
+      writer.line('self.placeholder = placeholder');
+      writer.line('self.canSubmit = canSubmit');
+      writer.line('self.pending = pending');
+      writer.line('self.onStop = onStop');
+      writer.line('self.disabled = disabled');
+      writer.line('self.maxRows = maxRows');
+      writer.line('self.autoFocus = autoFocus');
+      writer.line('self.actions = actions');
+      writer.line('self.attachments = attachments');
+      writer.line('self.replyTo = replyTo');
+      writer.line('self.onCancelReply = onCancelReply');
+      writer.line('self.sendLabel = sendLabel');
+      writer.line('self.stopLabel = stopLabel');
+      writer.line('self.replyingToLabel = replyingToLabel');
+      writer.line('self.cancelReplyLabel = cancelReplyLabel');
+      writer.line('self._internalText = State(initialValue: defaultValue)');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.line('private var effectiveDisabled: Bool { disabled || !isEnabled }');
+    writer.line('private var currentText: String { value ?? internalText }');
+    writer.line('private var isControlled: Bool { value != nil }');
+    writer.line('private var sendable: Bool { !effectiveDisabled && !pending && (canSubmit ?? !currentText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty) }');
+    writer.line('private var stoppable: Bool { pending && onStop != nil && !effectiveDisabled }');
+    writer.line('private var rootShape: RoundedRectangle { RoundedRectangle(cornerRadius: t.radiusContainer) }');
+    writer.blank();
+    writer.block('private var fieldBinding: Binding<String> {', () => {
+      writer.block('Binding(', () => {
+        writer.line('get: { currentText },');
+        writer.block('set: { next in', () => {
+          writer.line('if !isControlled { internalText = next }');
+          writer.line('onValueChange?(next)');
+        });
+      }, ')');
+    });
+    writer.blank();
+    writer.block('private var rootBorderColor: Color {', () => {
+      writer.line('if isFocused && !effectiveDisabled { return t.colorFocusRing }');
+      writer.line('if isHovered && !effectiveDisabled { return t.colorBorderControl }');
+      writer.line('return t.colorBorderStrong');
+    });
+    writer.blank();
+    writer.line('private var focusRingColor: Color? { isFocused && !effectiveDisabled ? t.colorBorder : nil }');
+    writer.line('private var rootFontFamily: String { t.fontFamilySans }');
+    writer.line('private var inputColor: Color { effectiveDisabled ? t.colorTextDisabled : t.colorTextPrimary }');
+    writer.line('private var placeholderColor: Color { effectiveDisabled ? t.colorTextDisabled : t.colorTextSecondary }');
+    writer.line('private var stateKey: [Bool] { [isHovered, isFocused, effectiveDisabled] }');
+    writer.line('private var rootDash: [CGFloat] { effectiveDisabled ? [t.spacing2xs, t.spacing2xs] : [] }');
+    writer.line('private var rootShadows: [WerewolfShadowLayer]? { effectiveDisabled ? nil : t.shadowLow }');
+    writer.line('private var rootFill: Color { effectiveDisabled ? .clear : t.colorBackgroundRaised }');
+    writer.blank();
+    writer.block('private func send() {', () => {
+      writer.line('guard sendable else { return }');
+      writer.line('let textToSend = currentText');
+      writer.line('onSubmit?(textToSend)');
+      writer.line('if !isControlled { internalText = "" }');
+      writer.line('isFocused = true');
+    });
+    writer.blank();
+    writer.line('@ViewBuilder');
+    writer.block('private func replyBanner(_ reply: WerewolfComposerReply) -> some View {', () => {
+      writer.block('HStack(spacing: t.spacingSm) {', () => {
+        writer.line('werewolfIcons.arrowBackUp');
+        writer.indent(() => {
+          writer.line('.resizable()');
+          writer.line('.scaledToFit()');
+          writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+          writer.line('.foregroundStyle(t.colorIconSecondary)');
+          writer.line('.accessibilityHidden(true)');
+        });
+        writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
+          writer.line('Text(reply.author)');
+          writer.indent(() => {
+            writer.line('.werewolfFont(.sans, size: t.fontSizeXs, weight: WerewolfFonts.weight(forToken: t.fontWeightMedium))');
+            writer.line('.foregroundStyle(t.colorTextSecondary)');
+            writer.line('.lineLimit(1)');
+          });
+          writer.line('Text(reply.text)');
+          writer.indent(() => {
+            writer.line('.werewolfFont(.sans, size: t.fontSizeXs, weight: .regular)');
+            writer.line('.foregroundStyle(t.colorTextTertiary)');
+            writer.line('.lineLimit(1)');
+          });
+        });
+        writer.line('Spacer(minLength: 0)');
+        writer.block('if let onCancelReply {', () => {
+          writer.block('WerewolfButton(iconOnly: true, accessibilityLabel: cancelReplyLabel, size: .sm, variant: .ghost, action: onCancelReply) {', () => {
+            writer.line('werewolfIcons.x');
+            writer.indent(() => {
+              writer.line('.resizable()');
+              writer.line('.scaledToFit()');
+              writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+            });
+          });
+          writer.line('.disabled(effectiveDisabled)');
+        });
+      });
+      writer.line('.padding(.leading, t.spacingSm)');
+      writer.line('.overlay(alignment: .leading) { Rectangle().fill(t.colorBorderStrong).frame(width: t.borderWidth) }');
+      writer.line('.transition(.opacity)');
+    });
+    writer.blank();
+    writer.line('@ViewBuilder');
+    writer.block('private var textField: some View {', () => {
+      writer.block('ZStack(alignment: .topLeading) {', () => {
+        writer.block('if currentText.isEmpty && !placeholder.isEmpty {', () => {
+          writer.line('Text(placeholder)');
+          writer.indent(() => {
+            writer.line('.allowsHitTesting(false)');
+            writer.line('.werewolfFont(.sans, size: t.fontSizeInput, weight: .regular, lineHeight: t.bodyLeading)');
+            writer.line('.foregroundStyle(placeholderColor)');
+          });
+        });
+        writer.line('TextField("", text: fieldBinding, axis: .vertical)');
+        writer.indent(() => {
+          writer.line('.textFieldStyle(.plain)');
+          writer.line('.lineLimit(1...max(1, maxRows))');
+          writer.line('.submitLabel(.send)');
+          writer.line('.focused($isFocused)');
+          writer.line('.disabled(effectiveDisabled)');
+          writer.line('.werewolfFont(.sans, size: t.fontSizeInput, weight: .regular, lineHeight: t.bodyLeading)');
+          writer.line('.foregroundStyle(inputColor)');
+          writer.line('.accessibilityLabel(label)');
+          writer.line('.accessibilityHint(replyTo.map { "\\(replyingToLabel) \\($0.author): \\($0.text)" } ?? "")');
+        });
+      });
+    });
+    writer.blank();
+    writer.line('@ViewBuilder');
+    writer.block('private var toolbar: some View {', () => {
+      writer.block('HStack(spacing: t.spacingSm) {', () => {
+        writer.block('if let actions {', () => {
+          writer.line('actions');
+        });
+        writer.line('Spacer(minLength: 0)');
+        writer.block('if stoppable, let onStop {', () => {
+          writer.block('WerewolfButton(iconOnly: true, accessibilityLabel: stopLabel, size: .sm, variant: .secondary, action: onStop) {', () => {
+            writer.line('werewolfIcons.stop');
+            writer.indent(() => {
+              writer.line('.resizable()');
+              writer.line('.scaledToFit()');
+              writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+            });
+          });
+        }, '} else {');
+        writer.indent(() => {
+          writer.block('WerewolfButton(iconOnly: true, accessibilityLabel: sendLabel, size: .sm, variant: .solid, action: send) {', () => {
+            writer.line('werewolfIcons.send');
+            writer.indent(() => {
+              writer.line('.resizable()');
+              writer.line('.scaledToFit()');
+              writer.line('.frame(width: t.sizeIconSm, height: t.sizeIconSm)');
+            });
+          });
+          writer.line('.disabled(!sendable)');
+        });
+        writer.line('}');
+      });
+    });
+    writer.blank();
+    writer.line('@ViewBuilder');
+    writer.block('private var contentStack: some View {', () => {
+      writer.block('VStack(alignment: .leading, spacing: t.spacingSm) {', () => {
+        writer.block('if let replyTo {', () => {
+          writer.line('replyBanner(replyTo)');
+        });
+        writer.block('if let attachments {', () => {
+          writer.line('attachments');
+        });
+        writer.line('textField');
+        writer.line('toolbar');
+      });
+    });
+    writer.blank();
+    writer.line('@ViewBuilder');
+    writer.block('private var styledSurface: some View {', () => {
+      writer.line('contentStack');
+      writer.indent(() => {
+        writer.line('.werewolfFont(.sans, size: t.fontSizeInput, weight: .regular)');
+        writer.line('.padding(.horizontal, t.spacingMd)');
+        writer.line('.padding(.vertical, t.spacingSm)');
+        writer.line('.background(rootShape.fill(rootFill))');
+        writer.line('.overlay(rootShape.strokeBorder(rootBorderColor, style: StrokeStyle(lineWidth: t.borderWidth, dash: rootDash)))');
+        writer.line('.applying(rootShadows) { $0.applyingShadows($1) }');
+        writer.line('.werewolfFocusRing(focusRingColor, in: rootShape)');
+      });
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('styledSurface');
+      writer.indent(() => {
+        writer.line('.contentShape(rootShape)');
+        writer.line('.werewolfHitArea()');
+        writer.line('.onTapGesture { if !effectiveDisabled { isFocused = true } }');
+        writer.line('.onHover { isHovered = $0 }');
+        writer.line('.animation(motion.animation(t.easeStandard, duration: t.durationFast), value: stateKey)');
+        writer.line('.animation(motion.animation(t.easeEnter, duration: t.durationFast), value: replyTo != nil)');
+        writer.block('.onAppear {', () => {
+          writer.line('if autoFocus && !effectiveDisabled { isFocused = true }');
+        });
+      });
+    });
+  });
+  writer.blank();
+  emitHelpers(writer, writer.toString());
+  return { path: 'WerewolfComposer.swift', content: writer.toString() };
 }

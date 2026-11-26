@@ -23,7 +23,11 @@
     "typingTimeout": "Thời gian không gõ, tính bằng ms, trước khi gọi onTypingChange(false).",
     "name": "Tên của ô văn bản trong form được gửi.",
     "autoFocus": "Focus vào ô văn bản khi mount, như khi một cuộc trò chuyện mở ra.",
-    "labels": "Tên các nút và chữ trước một tin trả lời. Mặc định: Send, Stop, Replying to, Cancel reply. Tiếng Việt: Gửi, Dừng, Đang trả lời, Hủy trả lời."
+    "labels": "Tên các nút và chữ trước một tin trả lời. Mặc định: Send, Stop, Replying to, Cancel reply. Tiếng Việt: Gửi, Dừng, Đang trả lời, Hủy trả lời.",
+    "sendLabel": "Chỉ trên native: nhãn trợ năng cho nút gửi.",
+    "stopLabel": "Chỉ trên native: nhãn trợ năng cho nút dừng khi đang chờ.",
+    "replyingToLabel": "Chỉ trên native: tiền tố đọc trước tên người gửi trong thanh trả lời.",
+    "cancelReplyLabel": "Chỉ trên native: nhãn trợ năng cho nút hủy trả lời."
   },
   "anatomy": {
     "root": "Form, được vẽ như hộp field nổi của Textarea: tệp đính kèm, nội dung và thanh công cụ xếp chồng.",

@@ -1978,3 +1978,40 @@ private struct MessageListGallery: View {
         }
     }
 }
+
+// werewolf:gallery=composer
+private struct ComposerGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @Environment(\.werewolfIcons) private var werewolfIcons
+    @State private var draft = ""
+    @State private var replyTo: WerewolfComposerReply? = WerewolfComposerReply(author: "Linh Tran", text: "See you at 3?")
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingMd) {
+            GalleryHeading("Composer")
+            WerewolfComposer(
+                label: "Message",
+                value: draft,
+                onValueChange: { draft = $0 },
+                onSubmit: { _ in draft = "" },
+                placeholder: "Write a message",
+                actions: AnyView(
+                    WerewolfButton(iconOnly: true, accessibilityLabel: "Attach", size: .sm, variant: .ghost, action: {}) {
+                        werewolfIcons.plus
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: theme.sizeIconSm, height: theme.sizeIconSm)
+                    }
+                ),
+                replyTo: replyTo,
+                onCancelReply: { replyTo = nil }
+            )
+            WerewolfComposer(
+                label: "Message",
+                placeholder: "Ask anything",
+                pending: true,
+                onStop: {}
+            )
+        }
+    }
+}
