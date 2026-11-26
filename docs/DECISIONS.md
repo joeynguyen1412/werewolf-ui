@@ -3182,3 +3182,11 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - File-type icons: added `file`, `fileText`, `filePdf`, `fileZip`, `music`, `photo`, and `video` to `WerewolfIcons.swift` and `WerewolfIcons.kt` (core and consumer copies) so the decorative fallback icon is replaceable through the theme environment on both platforms.
 - Deferred to web: `src` (replaced by `thumbnail` slot), `href` (replaced by `onPress`), `fileSize`, `formatSize`, `labels` (replaced by `removeLabel` and `uploadingLabel` strings), and desktop keyboard rows (`Tab`, `Enter / Space`).
 - Status is `stable` on both platforms (`requires: ["progress", "button"]`).
+
+## 2026-11-25: native ConversationList generated for SwiftUI and Compose (pending review)
+
+- Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md). Generates `WerewolfConversationList` and `WerewolfConversationListItem` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+) from `components/conversation-list.spec.json`.
+- Composition: wraps `WerewolfList(variant: .grouped)` / `WerewolfList(variant = WerewolfListVariant.Grouped)` and `WerewolfListItem`, forwarding `avatar` as `leading`, `title` (with `font-weight-semibold` when unread, `color-text-on-muted` when `active`), `preview` or `WerewolfTypingDots` + `typingLabel` as `supporting`, `time` + `unread` pill (`size-inline-sm`, `99+` cap) or `unreadDot` (`spacing-sm`) as `trailing`, and `leadingActions` / `trailingActions` swipe actions.
+- Runtime: adds `WerewolfChatRuntime.swift` and `WerewolfChatRuntime.kt` with `WerewolfTypingDots` (three staggered `spacing-xs` dots pulsing on `duration-loop`, static under `WerewolfMotion.reduced` / `rememberReduceMotion()`, hidden from accessibility).
+- Deferred to web: `href`, `asChild`, `dateTime`, and `labels` object prop, plus `hover`, `focus-visible`, `Tab`, and `Enter`.
+- Status is `stable` on both platforms; compiled via `node scripts/native-gate.mjs` (`swiftc -typecheck`, `compileDebugKotlin`, `testDebugUnitTest`). Physical device, VoiceOver, and TalkBack checks remain open.

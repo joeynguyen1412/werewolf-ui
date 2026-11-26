@@ -94,6 +94,8 @@ import dev.werewolfui.WerewolfColorPickerVariant
 import dev.werewolfui.WerewolfCombobox
 import dev.werewolfui.WerewolfComboboxOption
 import dev.werewolfui.WerewolfComboboxSize
+import dev.werewolfui.WerewolfConversationList
+import dev.werewolfui.WerewolfConversationListItem
 import dev.werewolfui.WerewolfContextMenu
 import dev.werewolfui.WerewolfCounter
 import dev.werewolfui.WerewolfCounterSize
@@ -2001,5 +2003,41 @@ private fun AttachmentPreviewGallery() {
         WerewolfAttachmentPreview(name = "photo.jpg", type = "image/jpeg", progress = 40f, onRemove = {})
         WerewolfAttachmentPreview(name = "recording.mov", type = "video/quicktime", error = "File is larger than 25 MB", onRemove = {})
         WerewolfAttachmentPreview(name = "invoice-0042.pdf", type = "application/pdf", sizeLabel = "96 KB", onClick = {})
+    }
+}
+
+// werewolf:gallery=conversation-list
+@Composable
+private fun ConversationListGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("ConversationList")
+        WerewolfConversationList(label = "Conversations") {
+            WerewolfConversationListItem(
+                title = { WerewolfText("Linh Tran") },
+                onClick = {},
+                active = true,
+                avatar = { WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Blue, size = WerewolfAvatarSize.Lg) { WerewolfText("LT") } },
+                preview = { WerewolfText("Got it, thanks!") },
+                time = { WerewolfText("10:44") },
+            )
+            WerewolfConversationListItem(
+                title = { WerewolfText("Design team") },
+                onClick = {},
+                avatar = { WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Purple, size = WerewolfAvatarSize.Lg) { WerewolfText("DT") } },
+                time = { WerewolfText("09:12") },
+                typing = true,
+                typingLabel = "Minh is typing",
+                unread = 3,
+                trailingActions = listOf(WerewolfListAction(label = "Archive", onClick = {}) { WerewolfText("a") }),
+            )
+            WerewolfConversationListItem(
+                title = { WerewolfText("Onboarding email draft") },
+                onClick = {},
+                preview = { WerewolfText("Here is a shorter version.") },
+                time = { WerewolfText("Yesterday") },
+                unreadDot = true,
+            )
+        }
     }
 }

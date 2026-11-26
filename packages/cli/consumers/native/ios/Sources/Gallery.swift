@@ -1888,3 +1888,38 @@ private struct AttachmentPreviewGallery: View {
         }
     }
 }
+
+// werewolf:gallery=conversation-list
+private struct ConversationListGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("ConversationList")
+            WerewolfConversationList(label: "Conversations") {
+                WerewolfConversationListItem(
+                    active: true,
+                    avatar: AnyView(WerewolfAvatar(alt: "", color: .blue, size: .lg) { Text("LT") }),
+                    preview: AnyView(Text("Got it, thanks!")),
+                    time: AnyView(Text("10:44")),
+                    action: {}
+                ) { Text("Linh Tran") }
+                WerewolfConversationListItem(
+                    avatar: AnyView(WerewolfAvatar(alt: "", color: .purple, size: .lg) { Text("DT") }),
+                    time: AnyView(Text("09:12")),
+                    typing: true,
+                    typingLabel: "Minh is typing",
+                    unread: 3,
+                    action: {},
+                    trailingActions: [WerewolfListAction(label: "Archive", action: {}, icon: { Image(systemName: "archivebox") })]
+                ) { Text("Design team") }
+                WerewolfConversationListItem(
+                    preview: AnyView(Text("Here is a shorter version.")),
+                    time: AnyView(Text("Yesterday")),
+                    unreadDot: true,
+                    action: {}
+                ) { Text("Onboarding email draft") }
+            }
+        }
+    }
+}

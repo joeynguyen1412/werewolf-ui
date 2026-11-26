@@ -100,6 +100,7 @@ export function emitSwift(ir, { version } = {}) {
   if (discloseOf(ir)) return emitDisclose(ir, version);
   if (recordsOf(ir)) return emitRecords(ir, version);
   if (plotOf(ir).length > 0 && hideOf(ir)) return emitChart(ir, version);
+  if (ir.name === 'conversation-list') return emitConversationList(ir, version);
   const items = itemsOf(ir);
   if (items) {
     if (items.kind === 'checklist') return emitChecklist(ir, version);
@@ -6523,4 +6524,196 @@ function emitMessageBubble(ir, version) {
 
   emitHelpers(writer, writer.toString());
   return { path: `${typeName}.swift`, content: writer.toString() };
+}
+
+function conversationToken(ir, part, property, state = 'default') {
+  const row = ir.combinations.find(item => item.state === state);
+  const binding = row?.bindings?.filter(item => item.part === part && item.property === property).at(-1);
+  if (!binding) throw new Error(`${ir.name}: missing ${state} ${part}.${property} binding.`);
+  return tokenReference(binding.token, { platform: 'swift', type: binding.type });
+}
+
+function emitConversationList(ir, version) {
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+
+  const titleFontSize = conversationToken(ir, 'title', 'font-size');
+  const titleFontWeight = conversationToken(ir, 'title', 'font-weight');
+  const titleUnreadFontWeight = conversationToken(ir, 'title', 'font-weight', 'unread');
+  const titleColor = conversationToken(ir, 'title', 'color');
+  const titleCurrentColor = conversationToken(ir, 'title', 'color', 'current');
+  const timeFontSize = conversationToken(ir, 'time', 'font-size');
+  const timeColor = conversationToken(ir, 'time', 'color');
+  const previewFontSize = conversationToken(ir, 'preview', 'font-size');
+  const previewColor = conversationToken(ir, 'preview', 'color');
+  const previewUnreadColor = conversationToken(ir, 'preview', 'color', 'unread');
+  const typingGap = conversationToken(ir, 'typing', 'gap');
+  const typingFontSize = conversationToken(ir, 'typing', 'font-size');
+  const typingColor = conversationToken(ir, 'typing', 'color');
+  const unreadBackground = conversationToken(ir, 'unread', 'background-color');
+  const unreadHeight = conversationToken(ir, 'unread', 'height');
+  const unreadMinWidth = conversationToken(ir, 'unread', 'min-width');
+  const unreadPaddingInline = conversationToken(ir, 'unread', 'padding-inline');
+  const unreadFontSize = conversationToken(ir, 'unread', 'font-size');
+  const unreadFontWeight = conversationToken(ir, 'unread', 'font-weight');
+  const unreadColor = conversationToken(ir, 'unread', 'color');
+  const unreadBorderRadius = conversationToken(ir, 'unread', 'border-radius');
+
+  writer.block('public struct WerewolfConversationList<ContentContent: View>: View {', () => {
+    writer.line('private let label: String');
+    writer.line('private let content: ContentContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('label: String,');
+      writer.line('@ViewBuilder content: () -> ContentContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.label = label');
+      writer.line('self.content = content()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('WerewolfList(label: label, variant: .grouped) {', () => {
+        writer.line('content');
+      });
+    });
+  });
+  writer.blank();
+
+  writer.block('public struct WerewolfConversationListItem<TitleContent: View>: View {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfLargeText) private var largeText');
+    writer.line('private let active: Bool');
+    writer.line('private let avatar: AnyView?');
+    writer.line('private let preview: AnyView?');
+    writer.line('private let time: AnyView?');
+    writer.line('private let typing: Bool');
+    writer.line('private let typingLabel: String?');
+    writer.line('private let unread: Int?');
+    writer.line('private let unreadDot: Bool');
+    writer.line('private let action: (() -> Void)?');
+    writer.line('private let leadingActions: [WerewolfListAction]');
+    writer.line('private let trailingActions: [WerewolfListAction]');
+    writer.line('private let title: TitleContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('active: Bool = false,');
+      writer.line('avatar: AnyView? = nil,');
+      writer.line('preview: AnyView? = nil,');
+      writer.line('time: AnyView? = nil,');
+      writer.line('typing: Bool = false,');
+      writer.line('typingLabel: String? = nil,');
+      writer.line('unread: Int? = nil,');
+      writer.line('unreadDot: Bool = false,');
+      writer.line('action: (() -> Void)? = nil,');
+      writer.line('leadingActions: [WerewolfListAction] = [],');
+      writer.line('trailingActions: [WerewolfListAction] = [],');
+      writer.line('@ViewBuilder title: () -> TitleContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.active = active');
+      writer.line('self.avatar = avatar');
+      writer.line('self.preview = preview');
+      writer.line('self.time = time');
+      writer.line('self.typing = typing');
+      writer.line('self.typingLabel = typingLabel');
+      writer.line('self.unread = unread');
+      writer.line('self.unreadDot = unreadDot');
+      writer.line('self.action = action');
+      writer.line('self.leadingActions = leadingActions');
+      writer.line('self.trailingActions = trailingActions');
+      writer.line('self.title = title()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('private var count: Int? {', () => {
+      writer.line('unread.flatMap { $0 > 0 ? $0 : nil }');
+    });
+    writer.line('private var isUnread: Bool { count != nil || unreadDot }');
+    writer.line('private var isTyping: Bool { typing || typingLabel != nil }');
+    writer.line('private var unreadText: String? { count.map { $0 == 1 ? "1 unread message" : "\\($0) unread messages" } ?? (unreadDot ? "Unread" : nil) }');
+    writer.blank();
+    writer.block('private var supportingView: AnyView? {', () => {
+      writer.block('if isTyping {', () => {
+        writer.line('return AnyView(');
+        writer.indent(() => {
+          writer.block(`HStack(spacing: ${typingGap}) {`, () => {
+            writer.line('WerewolfTypingDots()');
+            writer.line('Text(typingLabel ?? "Typing")');
+            writer.line('.lineLimit(largeText ? nil : 1)');
+          });
+          writer.line(`.werewolfFont(.sans, size: ${typingFontSize}, weight: .regular)`);
+          writer.line(`.foregroundStyle(${typingColor})`);
+        });
+        writer.line(')');
+      });
+      writer.block('if let preview {', () => {
+        writer.line('return AnyView(');
+        writer.indent(() => {
+          writer.line('preview');
+          writer.line(`.werewolfFont(.sans, size: ${previewFontSize}, weight: .regular)`);
+          writer.line(`.foregroundStyle(isUnread ? ${previewUnreadColor} : ${previewColor})`);
+          writer.line('.lineLimit(largeText ? nil : 1)');
+        });
+        writer.line(')');
+      });
+      writer.line('return nil');
+    });
+    writer.blank();
+    writer.block('private var trailingView: AnyView? {', () => {
+      writer.line('if time == nil && !isUnread { return nil }');
+      writer.line('return AnyView(');
+      writer.indent(() => {
+        writer.block('WerewolfConversationTrailing {', () => {
+          writer.block('if let time {', () => {
+            writer.line('time');
+            writer.line(`.werewolfFont(.sans, size: ${timeFontSize}, weight: .regular)`);
+            writer.line(`.foregroundStyle(${timeColor})`);
+            writer.line('.monospacedDigit()');
+          });
+          writer.block('if let count {', () => {
+            writer.line('Text(werewolfUnreadBadgeText(count))');
+            writer.line(`.werewolfFont(.sans, size: ${unreadFontSize}, weight: WerewolfFonts.weight(forToken: ${unreadFontWeight}))`);
+            writer.line(`.foregroundStyle(${unreadColor})`);
+            writer.line('.monospacedDigit()');
+            writer.line(`.padding(.horizontal, ${unreadPaddingInline})`);
+            writer.line(`.frame(minWidth: ${unreadMinWidth}, minHeight: ${unreadHeight})`);
+            writer.line(`.background(${unreadBackground}, in: RoundedRectangle(cornerRadius: ${unreadBorderRadius}))`);
+            writer.line('.accessibilityHidden(true)');
+          }, '} else if unreadDot {');
+          writer.indent(() => {
+            writer.line(`WerewolfUnreadDot(color: ${unreadBackground})`);
+          });
+          writer.line('}');
+        });
+      });
+      writer.line(')');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('WerewolfListItem(', () => {
+        writer.line('action: action,');
+        writer.line('leading: avatar,');
+        writer.line('leadingActions: leadingActions,');
+        writer.line('selected: active,');
+        writer.line('supporting: supportingView,');
+        writer.line('trailing: trailingView,');
+        writer.line('trailingActions: trailingActions');
+      }, ') {');
+      writer.indent(() => {
+        writer.line('title');
+        writer.line(`.werewolfFont(.sans, size: ${titleFontSize}, weight: WerewolfFonts.weight(forToken: isUnread ? ${titleUnreadFontWeight} : ${titleFontWeight}))`);
+        writer.line(`.foregroundStyle(active ? ${titleCurrentColor} : ${titleColor})`);
+        writer.line('.lineLimit(largeText ? nil : 1)');
+      });
+      writer.line('}');
+      writer.line('.werewolfHitArea()');
+      writer.line('.accessibilityValue(unreadText ?? "")');
+    });
+  });
+  writer.blank();
+  return { path: 'WerewolfConversationList.swift', content: writer.toString() };
 }

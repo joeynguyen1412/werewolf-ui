@@ -82,17 +82,162 @@
     },
     "href": {
       "type": "string",
+      "platforms": [
+        "web"
+      ],
       "description": "With it the row is a link; without it a button."
     },
     "asChild": {
       "type": "boolean",
       "default": false,
+      "platforms": [
+        "web"
+      ],
       "description": "For router links: the row's classes and content move onto its only child."
     },
     "labels": {
       "type": "object",
       "tsType": "{ unread?: (count: number | undefined) => string; typing?: string }",
+      "platforms": [
+        "web"
+      ],
       "description": "On ConversationList: the words read after an unread row (count is undefined for a dot) and shown while someone types. Defaults: 3 unread messages, Unread, Typing. Vietnamese: 3 tin chưa đọc, Chưa đọc, Đang soạn tin."
+    },
+    "onPress": {
+      "type": "function",
+      "tsType": "() => void",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only, on ConversationListItem: called when the conversation row is pressed."
+    },
+    "leadingActions": {
+      "type": "object",
+      "tsType": "{ label: string; icon: ReactNode; tone?: \"default\" | \"danger\"; onPress: () => void }[]",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only, on ConversationListItem: actions revealed by swiping toward the end."
+    },
+    "trailingActions": {
+      "type": "object",
+      "tsType": "{ label: string; icon: ReactNode; tone?: \"default\" | \"danger\"; onPress: () => void }[]",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only, on ConversationListItem: actions revealed by swiping toward the start, such as Archive or Delete."
+    }
+  },
+  "slots": {
+    "content": {
+      "description": "The ConversationListItem rows of the list. On native the app supplies them as the content closure.",
+      "required": true
+    },
+    "avatar": {
+      "description": "Optional Avatar or GroupAvatar at the start of a row."
+    },
+    "title": {
+      "description": "The person, group or agent, on one line.",
+      "required": true
+    },
+    "preview": {
+      "description": "The last message, on one line."
+    },
+    "time": {
+      "description": "When the last message came, as shown."
+    }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "list",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "children": [
+            {
+              "kind": "slot",
+              "slot": "content"
+            }
+          ]
+        }
+      ]
+    },
+    "item": {
+      "part": "conversation",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "avatar",
+          "kind": "slot",
+          "slot": "avatar",
+          "when": "avatar"
+        },
+        {
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "children": [
+                {
+                  "part": "title",
+                  "kind": "text",
+                  "slot": "title"
+                },
+                {
+                  "kind": "spacer"
+                },
+                {
+                  "part": "time",
+                  "kind": "text",
+                  "slot": "time",
+                  "when": "time"
+                }
+              ]
+            },
+            {
+              "kind": "box",
+              "axis": "horizontal",
+              "align": "center",
+              "children": [
+                {
+                  "part": "typing",
+                  "kind": "text",
+                  "when": "typing"
+                },
+                {
+                  "part": "preview",
+                  "kind": "text",
+                  "slot": "preview",
+                  "when": "preview"
+                },
+                {
+                  "kind": "spacer"
+                },
+                {
+                  "part": "unread",
+                  "kind": "text",
+                  "when": "unread"
+                }
+              ]
+            }
+          ]
+        }
+      ]
     }
   },
   "states": [
@@ -210,5 +355,50 @@
       "description": "Rows without avatars suit a list of threads or assistant chats. unread as true shows a dot.",
       "code": "<ConversationList label=\"Chats\" className=\"w-72 max-w-full\"><ConversationListItem active title=\"Quarterly report summary\" preview=\"Sales grew in two of three regions.\" time=\"Today\" /><ConversationListItem unread title=\"Onboarding email draft\" preview=\"Here is a shorter version.\" time=\"Yesterday\" /><ConversationListItem title=\"SQL for churn by plan\" preview=\"The query groups accounts by plan.\" time=\"Oct 20\" /></ConversationList>"
     }
-  ]
+  ],
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "list",
+      "avatar"
+    ],
+    "deferred": {
+      "props": [
+        "href",
+        "asChild",
+        "dateTime",
+        "labels"
+      ],
+      "parts": [
+        "conversation",
+        "list",
+        "root"
+      ],
+      "states": [
+        "hover",
+        "focus-visible"
+      ],
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Inbox",
+        "description": "Conversations built on WerewolfList and WerewolfListItem with avatars, typing dots, unread badges, and swipe actions.",
+        "swift": "WerewolfConversationList(label: \"Conversations\") {\n    WerewolfConversationListItem(\n        active: true,\n        avatar: AnyView(WerewolfAvatar(alt: \"\", color: .blue, size: .lg) { Text(\"LT\") }),\n        preview: AnyView(Text(\"Got it, thanks!\")),\n        time: AnyView(Text(\"10:44\")),\n        action: {}\n    ) { Text(\"Linh Tran\") }\n    WerewolfConversationListItem(\n        avatar: AnyView(WerewolfAvatar(alt: \"\", color: .purple, size: .lg) { Text(\"DT\") }),\n        time: AnyView(Text(\"09:12\")),\n        typing: true,\n        typingLabel: \"Minh is typing\",\n        unread: 3,\n        action: {},\n        trailingActions: [WerewolfListAction(label: \"Archive\", action: {}, icon: { Image(systemName: \"archivebox\") })]\n    ) { Text(\"Design team\") }\n    WerewolfConversationListItem(\n        avatar: AnyView(WerewolfAvatar(alt: \"\", color: .green, size: .lg) { Text(\"AP\") }),\n        preview: AnyView(Text(\"See you Monday.\")),\n        time: AnyView(Text(\"Mon\")),\n        action: {}\n    ) { Text(\"An Pham\") }\n}",
+        "kotlin": "WerewolfConversationList(label = \"Conversations\") {\n    WerewolfConversationListItem(\n        title = { WerewolfText(\"Linh Tran\") },\n        onClick = {},\n        active = true,\n        avatar = { WerewolfAvatar(alt = \"\", color = WerewolfAvatarColor.Blue, size = WerewolfAvatarSize.Lg) { WerewolfText(\"LT\") } },\n        preview = { WerewolfText(\"Got it, thanks!\") },\n        time = { WerewolfText(\"10:44\") },\n    )\n    WerewolfConversationListItem(\n        title = { WerewolfText(\"Design team\") },\n        onClick = {},\n        avatar = { WerewolfAvatar(alt = \"\", color = WerewolfAvatarColor.Purple, size = WerewolfAvatarSize.Lg) { WerewolfText(\"DT\") } },\n        time = { WerewolfText(\"09:12\") },\n        typing = true,\n        typingLabel = \"Minh is typing\",\n        unread = 3,\n        trailingActions = listOf(WerewolfListAction(label = \"Archive\", onClick = {}) { WerewolfText(\"a\") }),\n    )\n    WerewolfConversationListItem(\n        title = { WerewolfText(\"An Pham\") },\n        onClick = {},\n        avatar = { WerewolfAvatar(alt = \"\", color = WerewolfAvatarColor.Green, size = WerewolfAvatarSize.Lg) { WerewolfText(\"AP\") } },\n        preview = { WerewolfText(\"See you Monday.\") },\n        time = { WerewolfText(\"Mon\") },\n    )\n}"
+      },
+      {
+        "title": "Without avatars",
+        "description": "Rows without avatars suit a list of threads or assistant chats. unreadDot shows an unread dot.",
+        "swift": "WerewolfConversationList(label: \"Chats\") {\n    WerewolfConversationListItem(active: true, preview: AnyView(Text(\"Sales grew in two of three regions.\")), time: AnyView(Text(\"Today\")), action: {}) { Text(\"Quarterly report summary\") }\n    WerewolfConversationListItem(preview: AnyView(Text(\"Here is a shorter version.\")), time: AnyView(Text(\"Yesterday\")), unreadDot: true, action: {}) { Text(\"Onboarding email draft\") }\n    WerewolfConversationListItem(preview: AnyView(Text(\"The query groups accounts by plan.\")), time: AnyView(Text(\"Oct 20\")), action: {}) { Text(\"SQL for churn by plan\") }\n}",
+        "kotlin": "WerewolfConversationList(label = \"Chats\") {\n    WerewolfConversationListItem(title = { WerewolfText(\"Quarterly report summary\") }, onClick = {}, active = true, preview = { WerewolfText(\"Sales grew in two of three regions.\") }, time = { WerewolfText(\"Today\") })\n    WerewolfConversationListItem(title = { WerewolfText(\"Onboarding email draft\") }, onClick = {}, preview = { WerewolfText(\"Here is a shorter version.\") }, time = { WerewolfText(\"Yesterday\") }, unreadDot = true)\n    WerewolfConversationListItem(title = { WerewolfText(\"SQL for churn by plan\") }, onClick = {}, preview = { WerewolfText(\"The query groups accounts by plan.\") }, time = { WerewolfText(\"Oct 20\") })\n}"
+      }
+    ]
+  }
 }

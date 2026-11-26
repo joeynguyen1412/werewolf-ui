@@ -14,7 +14,17 @@
     "active": "Cuộc trò chuyện đang mở: aria-current=\"page\" và nền accent dịu.",
     "href": "Có nó thì hàng là liên kết; không có thì là nút.",
     "asChild": "Cho liên kết của router: class và nội dung của hàng chuyển sang phần tử con duy nhất.",
-    "labels": "Trên ConversationList: chữ được đọc sau một hàng chưa đọc (count là undefined cho chấm) và hiện khi có người đang gõ. Mặc định: 3 unread messages, Unread, Typing. Tiếng Việt: 3 tin chưa đọc, Chưa đọc, Đang soạn tin."
+    "labels": "Trên ConversationList: chữ được đọc sau một hàng chưa đọc (count là undefined cho chấm) và hiện khi có người đang gõ. Mặc định: 3 unread messages, Unread, Typing. Tiếng Việt: 3 tin chưa đọc, Chưa đọc, Đang soạn tin.",
+    "onPress": "Chỉ dành cho native, trên ConversationListItem: được gọi khi nhấn vào hàng cuộc trò chuyện.",
+    "leadingActions": "Chỉ dành cho native, trên ConversationListItem: các hành động hiện ra khi vuốt về phía cuối.",
+    "trailingActions": "Chỉ dành cho native, trên ConversationListItem: các hành động hiện ra khi vuốt về phía đầu, như Lưu trữ hoặc Xóa."
+  },
+  "slots": {
+    "content": "Các hàng ConversationListItem của danh sách. Trên native, ứng dụng truyền chúng qua content closure.",
+    "avatar": "Avatar hoặc GroupAvatar tùy chọn ở đầu hàng.",
+    "title": "Người, nhóm hoặc agent, trên một dòng.",
+    "preview": "Tin cuối, trên một dòng.",
+    "time": "Lúc tin cuối tới, như được hiện."
   },
   "anatomy": {
     "root": "Landmark điều hướng.",
