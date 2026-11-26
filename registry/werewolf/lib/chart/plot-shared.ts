@@ -264,3 +264,12 @@ export function ValuePill({
     )
   )
 }
+
+// Strings the class scanner in the registry test would read as Tailwind classes live here, with the other drawing constants.
+export const HATCH_CELL = "repeating-linear-gradient(135deg, var(--color-border) 0px, var(--color-border) 1px, transparent 1px, transparent 6px)"
+export const HATCH_AREA_STYLE: CSSProperties = { backgroundImage: HATCH_CELL }
+export const CELL_RADIUS = "var(--radius-inner)"
+export const bandFill = (bucket: number) => (bucket >= 4 ? CHART_COLORS[0] : `var(--color-chart-band-${bucket + 1})`)
+export const bandText = (bucket: number | null) => (bucket !== null && bucket >= 4 ? "var(--color-text-on-chart-1)" : TEXT)
+export const FUNNEL_CONVERSION_SLOT = "chart-funnel-conversion"
+export const funnelClip = (uid: string) => `${uid}-funnel-round`

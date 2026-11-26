@@ -10,6 +10,8 @@ import {
   CHART_COLORS,
   ACCENT,
   EDGE,
+  FUNNEL_CONVERSION_SLOT,
+  funnelClip,
   FOCUS,
   HatchDefs,
   HatchedTrack,
@@ -192,7 +194,7 @@ function FunnelColumns(props: PartsPlotProps) {
     <PlotSvg width={props.width} height={FUNNEL_TOP + plotHeight + FUNNEL_LABEL}>
       <HatchDefs uid={props.uid} />
       <defs>
-        <clipPath id={`${props.uid}-funnel-round`}>
+        <clipPath id={funnelClip(props.uid)}>
           {data.map((stage, row) => <rect key={stage.id} x={row * pitch + (pitch - column) / 2} y={FUNNEL_TOP} width={column} height={plotHeight} rx={radius} ry={radius} />)}
         </clipPath>
       </defs>
@@ -208,7 +210,7 @@ function FunnelColumns(props: PartsPlotProps) {
         return <g key={stage.id} {...inspectMark(props, row, 0)}>
           <rect x={row * pitch} y={0} width={pitch} height={bottom + FUNNEL_LABEL} fill="none" pointerEvents="all" />
           <HatchedTrack uid={props.uid} x={x} y={FUNNEL_TOP} width={column} height={plotHeight} radius={radius} />
-          <g clipPath={`url(#${props.uid}-funnel-round)`}>
+          <g clipPath={`url(#${funnelClip(props.uid)})`}>
             {lost > 0 && <rect x={x} y={bottom - kept - lost} width={column} height={lost} fill={hatchDataFill(props.uid)} data-slot="chart-funnel-lost" />}
             {stage.value > 0 && <rect data-slot="chart-funnel-bar" x={x} y={bottom - kept} width={column} height={kept}
               fill={last ? ACCENT : EDGE} />}
@@ -217,7 +219,7 @@ function FunnelColumns(props: PartsPlotProps) {
           {lost >= 18 && <text x={x + column / 2} y={bottom - kept - lost / 2 + 4} textAnchor="middle" fill={TEXT} style={MONO_STYLE} pointerEvents="none">{`−${props.format(loss, stage.id)}`}</text>}
           <ValuePill x={x + column / 2} y={inside ? bottom - kept + 16 : bottom - kept - 14} text={pillText} selected={last} />
           <text x={row * pitch + pitch / 2} y={bottom + 18} textAnchor="middle" fill={SECONDARY} style={TICK_STYLE} pointerEvents="none"><title>{stage.label}</title>{shortLabel(stage.label, pitch - 4)}</text>
-          {row > 0 && <ValuePill x={row * pitch} y={FUNNEL_TOP - 14} text={percentOf(props, stage.value, data[row - 1].value)} slot="chart-funnel-conversion" />}
+          {row > 0 && <ValuePill x={row * pitch} y={FUNNEL_TOP - 14} text={percentOf(props, stage.value, data[row - 1].value)} slot={FUNNEL_CONVERSION_SLOT} />}
         </g>
       })}
     </PlotSvg>

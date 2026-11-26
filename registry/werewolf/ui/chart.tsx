@@ -6,7 +6,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { useDismiss } from "@/registry/werewolf/lib/behaviors-popup"
 import { activityHeading, chartFormatter, chartGrid, chartInspection, chartLabels, chartLegend, chartTable, isCartesian, validateChart } from "@/registry/werewolf/lib/chart/model"
 import { isChartInspectionTarget, chartTooltipPosition, chartContext, chartDescriptionIds, isChartNavigationKey, moveChartInspection, revealChartInspection } from "@/registry/werewolf/lib/chart/interaction"
-import { MARK_STYLE, BOUNDARY, CHART_COLORS, PatternDefs, seriesDash, seriesFill, OTHER_FILL, UPTIME_FILLS, UPTIME_INK } from "@/registry/werewolf/lib/chart/plot-shared"
+import { HATCH_AREA_STYLE, MARK_STYLE, BOUNDARY, CHART_COLORS, PatternDefs, seriesDash, seriesFill, OTHER_FILL, UPTIME_FILLS, UPTIME_INK } from "@/registry/werewolf/lib/chart/plot-shared"
 import { ChartPlot } from "@/registry/werewolf/lib/chart/plot"
 import type { ChartActive, ChartLabels, ChartProps } from "@/registry/werewolf/lib/chart/types"
 import { Button } from "@/registry/werewolf/ui/button"
@@ -17,13 +17,16 @@ const DEFAULT_HEIGHT = 256
 const SPARKLINE_HEIGHT = 48
 const COMPACT_HEIGHT = 32
 const chartPropNames = new Set([
-  "type", "data", "series", "label", "description", "height", "legend", "interactive", "pending", "table", "locale", "labels", "formatValue", "className",
+  "type", "data", "series", "label", "description", "height", "legend", "interactive", "pending", "table", "emptyAction", "locale", "labels", "formatValue", "className",
   "xScale", "formatX", "domain", "axes", "grid", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "stack", "layout", "orientation", "compact", "range", "marker", "columns", "thresholds", "weekStartsOn",
 ])
+// An empty plot is the same hatch as an empty track, over the whole plot area, with its message and action on top.
+const hatchedAreaClassName = "flex items-center justify-center rounded-container border border-border bg-background-raised"
+const hatchedAreaStyle = HATCH_AREA_STYLE
 const rootClassName = "flex w-full min-w-0 flex-col gap-md font-sans text-sm text-text-primary"
 const plotClassName = "relative min-w-0 transition-opacity duration-medium ease-standard motion-reduce:transition-none data-pending:opacity-pending"
 const surfaceClassName = "relative min-w-0 rounded-inner outline-hidden focus-visible:focus-ring"
-const tooltipClassName = "pointer-events-none absolute left-0 top-0 z-tooltip w-max max-w-full wrap-anywhere rounded-container border border-transparent bg-background-raised px-md py-sm text-sm text-text-primary ring-1 ring-border shadow-med starting:opacity-0 transition-opacity duration-fast ease-enter motion-reduce:transition-none"
+const tooltipClassName = "pointer-events-none absolute left-0 top-0 z-tooltip w-max max-w-full wrap-anywhere rounded-container border border-transparent bg-background-inverse px-md py-sm text-sm text-text-inverse shadow-med starting:opacity-0 transition-opacity duration-fast ease-enter motion-reduce:transition-none"
 
 function figureAttributes(props: ChartProps): ComponentProps<"figure"> {
   // Removing the visualization vocabulary leaves only native attributes from ChartBase.
@@ -230,7 +233,7 @@ function InspectionTooltip({ chart, active, uid, surface, width, pointer }: { ch
     onAnimationEnd={() => { if (!active) setPrevious(null) }} className={cn(tooltipClassName, "data-[state=closed]:animate-exit-fade")}>
     <div className="font-medium">{info.title}</div>
     <dl className="mt-xs grid gap-xs">{info.values.map((value, index) => <div key={index} data-active={isCartesian(chart) && chart.series[active?.series ?? -1]?.id === value.id || undefined} className="flex flex-wrap items-baseline justify-between gap-x-lg gap-y-xs data-active:font-medium">
-      <dt className="flex items-center gap-sm text-text-secondary">{isCartesian(chart) && chart.series.some(series => series.id === value.id) && <svg aria-hidden="true" width={8} height={8}><circle cx={4} cy={4} r={4} fill={CHART_COLORS[chart.series.findIndex(series => series.id === value.id)]} /></svg>}{value.label}</dt><dd className="tabular-nums">{value.value}</dd>
+      <dt className="flex items-center gap-sm text-text-inverse">{isCartesian(chart) && chart.series.some(series => series.id === value.id) && <svg aria-hidden="true" width={8} height={8}><circle cx={4} cy={4} r={4} fill={CHART_COLORS[chart.series.findIndex(series => series.id === value.id)]} /></svg>}{value.label}</dt><dd className="font-mono tabular-nums">{value.value}</dd>
     </div>)}</dl>
   </div>
 }
@@ -259,7 +262,11 @@ function ChartContent({ chart, uid }: { chart: ChartProps; uid: string }) {
   const active = current && current.row < counts.rows && current.series < counts.columns && (!isCartesian(chart) || !hidden.has(chart.series[current.series]?.id)) ? current : null
   return <div ref={figure} className="flex min-w-0 flex-col gap-md">
     <div data-slot="chart-plot" data-pending={chart.pending || undefined} className={plotClassName}>
-      {empty || allHidden ? <p data-slot="chart-empty" className="flex items-center justify-center px-md py-lg text-text-secondary" style={{ minHeight: chartHeight(chart) }}>{allHidden ? labels.noSeries : labels.empty}</p>
+      {empty && chart.pending ? <div data-slot="chart-skeleton" aria-hidden="true" className={cn(hatchedAreaClassName, "motion-safe:animate-pulse")} style={{ ...hatchedAreaStyle, minHeight: chartHeight(chart) }} />
+        : empty || allHidden ? <div data-slot="chart-empty" className={cn(hatchedAreaClassName, "flex-col gap-md px-md py-lg text-text-secondary")} style={{ ...hatchedAreaStyle, minHeight: chartHeight(chart) }}>
+          <p className="m-0 rounded-full bg-background-raised px-md py-xs">{allHidden ? labels.noSeries : labels.empty}</p>
+          {chart.emptyAction}
+        </div>
         : <div ref={surface} data-slot="chart-surface" data-keyboard-focus={inspection.state.keyboard || undefined} role="group" aria-label={chart.label}
           tabIndex={interactive ? 0 : undefined} className={surfaceClassName}
           {...(interactive ? inspection.events : {})}>

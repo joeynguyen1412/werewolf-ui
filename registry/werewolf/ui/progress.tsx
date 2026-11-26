@@ -21,7 +21,7 @@ const progressCva = cva("relative h-3 w-full shrink-0", {
 const progressVariants = (...args: Parameters<typeof progressCva>) =>
   cn(progressCva(...args))
 
-// Two separate pills. The accent is the part that is done. The gray is the rest, and it starts spacing-xs (4px)
+// Two separate pills. The accent is the part that is done. The rest is the hatched empty track with a 1px border, and it starts spacing-xs (4px)
 // after the accent, so the tracks do not touch. Each end stays round because the pill is the segment, not a mask.
 const progressIndicatorClassName = [
   "absolute inset-y-0 rounded-full bg-accent",
@@ -30,7 +30,7 @@ const progressIndicatorClassName = [
 ].join(" ")
 
 const progressTrackClassName = [
-  "absolute inset-y-0 rounded-full bg-background-gray",
+  "hatch absolute inset-y-0 rounded-full border border-border bg-background-raised",
   "motion-safe:transition-[width,inset-inline-start] duration-medium ease-standard",
 ].join(" ")
 
@@ -188,6 +188,7 @@ function GrayStroke({
   cy,
   r,
   dash,
+  hatch,
 }: {
   semicircle: boolean
   d: string
@@ -195,31 +196,25 @@ function GrayStroke({
   cy: number
   r: number
   dash: Dash
+  hatch: string
 }) {
+  // The empty rest is three strokes on one dash: a 1px border, a raised base, then the hatch on top of it.
   const shared = {
     fill: "none" as const,
-    strokeWidth: RING_STROKE,
     strokeLinecap: dash.cap,
     pathLength: 100,
     strokeDasharray: dash.array,
     strokeDashoffset: dash.offset,
-    "data-slot": "progress-track",
     className: progressArcMotionClassName,
   }
-  return semicircle ? (
-    <path
-      d={d}
-      {...shared}
-      style={{ stroke: "var(--color-background-gray)" }}
-    />
-  ) : (
-    <circle
-      cx={cx}
-      cy={cy}
-      r={r}
-      {...shared}
-      style={{ stroke: "var(--color-background-gray)" }}
-    />
+  const Arc = (extra: React.ComponentProps<"path">) =>
+    semicircle ? <path d={d} {...shared} {...extra} /> : <circle cx={cx} cy={cy} r={r} {...shared} {...(extra as React.ComponentProps<"circle">)} />
+  return (
+    <>
+      <Arc strokeWidth={RING_STROKE} data-slot="progress-track" className={cn(progressArcMotionClassName, "stroke-border")} />
+      <Arc strokeWidth={RING_STROKE - 2} style={{ stroke: "var(--color-background-raised)" }} />
+      <Arc strokeWidth={RING_STROKE - 2} style={{ stroke: `url(#${hatch})` }} />
+    </>
   )
 }
 
@@ -282,6 +277,7 @@ function ProgressRing({
   labelId?: string
 }) {
   const { box, r, cx, cy, height } = ringGeometry(size, semicircle)
+  const hatch = React.useId().replace(/[^a-zA-Z0-9_-]/g, "")
   const d = `M ${RING_STROKE / 2} ${cy} A ${r} ${r} 0 0 1 ${box - RING_STROKE / 2} ${cy}`
   const spans = ringSpans(r, semicircle, percent)
   const gray = dashOf(spans.gray)
@@ -309,6 +305,11 @@ function ProgressRing({
           size === "sm" ? "w-20" : "w-28",
         )}
       >
+        <defs>
+          <pattern id={hatch} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <path d="M 0 0 V 6" className="stroke-border" strokeWidth={1} />
+          </pattern>
+        </defs>
         <g transform={semicircle ? undefined : `rotate(${-90} ${cx} ${cy})`}>
           {gray && (
             <GrayStroke
@@ -318,6 +319,7 @@ function ProgressRing({
               cy={cy}
               r={r}
               dash={gray}
+              hatch={hatch}
             />
           )}
           {accent && (

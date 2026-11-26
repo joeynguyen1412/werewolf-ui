@@ -136,8 +136,10 @@ describe("Progress markup", () => {
     expect(progressArcClassName.split(" ")).not.toContain("shadow-inset")
   })
 
-  test("the remainder is its own soft gray track, not the sunken fill", () => {
-    expect(progressTrackClassName.split(" ")).toContain("bg-background-gray")
+  test("the remainder is its own hatched track with a 1px border, not the sunken fill", () => {
+    expect(progressTrackClassName.split(" ")).toContain("hatch")
+    expect(progressTrackClassName.split(" ")).toContain("border-border")
+    expect(progressTrackClassName.split(" ")).toContain("bg-background-raised")
     expect(progressTrackClassName.split(" ")).toContain("rounded-full")
     expect(progressTrackClassName.split(" ")).not.toContain(
       "bg-background-sunken",

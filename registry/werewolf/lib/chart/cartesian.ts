@@ -367,7 +367,7 @@ function ZeroSideClips({ props, layout }: { props: CartesianPlotProps; layout: C
   return createElement("defs", null, side(false), side(true))
 }
 function AreaGradients({ props }: { props: CartesianPlotProps }) {
-  if (props.chart.type !== "area") return null
+  if (props.chart.type !== "area" && props.chart.type !== "sparkline") return null
   return createElement("defs", null, CHART_COLORS.map((color, index) =>
     createElement("linearGradient", { key: index, id: `${props.uid}-area-${index}`, x1: 0, y1: 0, x2: 0, y2: 1 },
       createElement("stop", { offset: "0%", stopColor: `var(--color-background-chart-strong-${index + 1})` }),
@@ -544,6 +544,33 @@ function LineEndPills({ props, layout }: { props: CartesianPlotProps; layout: Ca
   }))
 }
 const PILL_GAP = 22
+
+// Sparkline: a line over a soft fill with its end dot, or with the lowest and highest points marked. A benchmark
+// becomes a dashed limit with the part of the plot above it hatched, since that is the over-budget zone.
+function SparkDecor({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
+  const chart = props.chart
+  if (chart.type !== "sparkline" || !layout.series.length) return null
+  const series = layout.series[0]
+  const points = seriesPoints(layout, 0, "end")
+  const present = points.flatMap((point, row) => point ? [{ point, row, value: chart.data[row].values[series.id] ?? 0 }] : [])
+  if (!present.length) return null
+  const last = present[present.length - 1]
+  const lowest = present.reduce((best, item) => item.value < best.value ? item : best)
+  const highest = present.reduce((best, item) => item.value > best.value ? item : best)
+  const dot = (item: { point: ChartPoint; row: number }, key: string, filled: boolean) => createElement("circle", {
+    key, "data-slot": "chart-spark-marker", cx: item.point.x, cy: item.point.y, r: 3,
+    fill: filled ? CHART_COLORS[series.index] : SURFACE, stroke: filled ? "var(--color-border-chart-marker)" : CHART_COLORS[series.index], strokeWidth: 2
+  })
+  const limit = chart.benchmark && Number.isFinite(chart.benchmark.value) ? valuePosition(chart.benchmark.value, layout) : null
+  return createElement("g", { pointerEvents: "none" },
+    limit !== null && limit > layout.top && createElement("rect", {
+      "data-slot": "chart-over-budget", x: layout.left, y: layout.top, width: layout.right - layout.left, height: Math.min(limit, layout.bottom) - layout.top,
+      fill: hatchFill(props.uid) }),
+    limit !== null && createElement("line", { x1: layout.left, x2: layout.right, y1: limit, y2: limit, stroke: TEXT, strokeWidth: 1.5, strokeDasharray: "6 4" }),
+    chart.markers === "extremes"
+      ? [dot(lowest, "low", false), dot(highest, "high", false), last.row !== lowest.row && last.row !== highest.row && dot(last, "end", true)]
+      : dot(last, "end", true))
+}
 
 function BarSeries({
   props,
@@ -760,7 +787,7 @@ export function CartesianPlot(props: CartesianPlotProps) {
     createElement(
       "g",
       { clipPath: `url(#${props.uid}-plot-clip)` },
-      props.chart.type === "area" && layout.series.map((series, index) => !series.comparison && createElement(AreaFill, { key: series.id, props, layout, index })),
+      (props.chart.type === "area" || props.chart.type === "sparkline") && layout.series.map((series, index) => !series.comparison && createElement(AreaFill, { key: series.id, props, layout, index })),
       props.chart.type === "bar" && layout.series.map((series, index) =>
         createElement(BarSeries, { key: series.id, props, layout, index })
       )
@@ -773,6 +800,7 @@ export function CartesianPlot(props: CartesianPlotProps) {
     createElement(PercentageLabels, { props, layout }),
     createElement(BarPills, { props, layout }),
     createElement(LineEndPills, { props, layout }),
+    createElement(SparkDecor, { props, layout }),
     createElement(PercentageZeroLabels, { props: props, layout: layout }),
     createElement(BarBands, { props, layout }),
     props.chart.type !== "bar" && createElement(CartesianInspection, { props: props, layout: layout })

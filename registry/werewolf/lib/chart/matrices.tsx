@@ -1,6 +1,10 @@
 import { activityLevel, CALENDAR_CELL, CALENDAR_GAP, cohortBucket, placeActivity, uptimeSummary } from "./geometry"
 import {
   ACTIVITY_RAMP,
+  CELL_RADIUS,
+  HATCH_CELL,
+  bandFill,
+  bandText,
   EDGE,
   HatchDefs,
   hatchFill,
@@ -30,14 +34,10 @@ const DEFAULT_THRESHOLDS = [20, 40, 60, 80]
 
 // Five bands of series 1, light to dark: four tints and then the solid itself. Text on the first four is primary
 // text; on the solid it is the series' own on-color. Unobserved cells are hatched with a border, like any empty track.
-const HATCH_CELL = "repeating-linear-gradient(135deg, var(--color-border) 0px, var(--color-border) 1px, transparent 1px, transparent 6px)"
-const bandFill = (bucket: number) => bucket >= 4 ? CHART_COLORS[0] : `var(--color-chart-band-${bucket + 1})`
-const bandText = (bucket: number | null) => bucket !== null && bucket >= 4 ? "var(--color-text-on-chart-1)" : "var(--color-text-primary)"
-
 function DensityGlyph({ bucket, tile = false }: { bucket: number | null; levels?: number; uid?: string; tile?: boolean }) {
   return <svg data-slot="chart-density" data-bucket={bucket ?? "missing"} aria-hidden="true"
     width={tile ? "100%" : 16} height={tile ? "100%" : 12} className={tile ? "absolute inset-0" : "shrink-0"}
-    style={bucket === null ? { background: HATCH_CELL, border: `1px solid ${EDGE}`, borderRadius: "var(--radius-inner)" } : undefined}>
+    style={bucket === null ? { background: HATCH_CELL, border: `1px solid ${EDGE}`, borderRadius: CELL_RADIUS } : undefined}>
     <rect width="100%" height="100%" style={MARK_STYLE} fill={bucket === null ? "none" : bandFill(bucket)} />
   </svg>
 }

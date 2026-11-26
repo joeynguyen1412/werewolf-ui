@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react"
+import type { ComponentProps, ReactNode } from "react"
 
 export type ChartSeries = { id: string; label: string; comparison?: boolean }
 export type ChartRow = { id: string; label: string; x?: number; values: Record<string, number | null> }
@@ -18,7 +18,7 @@ export type ChartLabels = {
 export type ChartFormatter = (value: number, id: string) => string
 export type ChartBase = Omit<ComponentProps<"figure">, "children" | "onChange"> & {
   label: string; description?: string; height?: number; legend?: boolean; interactive?: boolean; pending?: boolean
-  table?: "toggle" | "visible" | "hidden"; locale?: string; labels?: Partial<ChartLabels>; formatValue?: ChartFormatter
+  table?: "toggle" | "visible" | "hidden"; emptyAction?: ReactNode; locale?: string; labels?: Partial<ChartLabels>; formatValue?: ChartFormatter
 }
 export type ChartCartesianBase = ChartBase & {
   data: ChartRow[]; series: ChartSeries[]; xScale?: "category" | "linear" | "time"
@@ -29,7 +29,7 @@ export type ChartCartesianBase = ChartBase & {
 export type ChartCartesianProps = ChartCartesianBase & (
   { type: "line" } | { type: "area"; stack?: "none" | "normal" } |
   { type: "bar"; orientation?: "vertical" | "horizontal"; layout?: "grouped" | "stacked" | "percentage"; compact?: boolean } |
-  { type: "sparkline" }
+  { type: "sparkline"; markers?: "end" | "extremes" }
 )
 export type ChartPartsProps = ChartBase & { type: "composition" | "donut" | "funnel"; data: ChartItem[]; orientation?: "vertical" | "horizontal" }
 export type ChartTimelineProps = ChartBase & { type: "timeline"; data: ChartRange[]; range: [number, number]; marker?: { value: number; label: string }; formatX?: (value: number) => string }
