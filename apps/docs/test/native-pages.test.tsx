@@ -649,6 +649,26 @@ describe("props table", () => {
     expect(rowOf("onPress")).toContain("|No|Yes|Yes|")
     expect(row(html, "dateTime")).toContain("Not generated for iOS and Android.")
   })
+
+  test("message-list has native platform bar, support section, and deferred selection props", () => {
+    const html = markup("message-list")
+    expect(html).toContain('data-slot="platform-bar"')
+    expect(html).toContain('id="support"')
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(rowOf("label")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("typing")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("typingUsers")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("typingVariant")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("stickToBottom")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("selectionMode")).toContain("|Yes|Deferred|Deferred|")
+    expect(rowOf("selected")).toContain("|Yes|Deferred|Deferred|")
+    expect(row(html, "selectionMode")).toContain("Not generated for iOS and Android.")
+  })
 })
 
 describe("native screenshots", () => {

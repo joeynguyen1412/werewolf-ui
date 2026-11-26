@@ -118,6 +118,84 @@
       "required": true
     }
   },
+  "slots": {
+    "children": {
+      "description": "MessageBubbles, oldest first, with a Separator label between days. On native the app supplies them as the content closure.",
+      "required": true
+    },
+    "typingAvatar": {
+      "description": "Optional Avatar beside the typing indicator."
+    }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "align": "stretch",
+      "children": [
+        {
+          "part": "viewport",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "stretch",
+          "children": [
+            {
+              "part": "content",
+              "kind": "box",
+              "axis": "vertical",
+              "align": "stretch",
+              "children": [
+                {
+                  "kind": "slot",
+                  "slot": "children"
+                },
+                {
+                  "part": "typing",
+                  "kind": "box",
+                  "axis": "horizontal",
+                  "align": "center",
+                  "when": "typing",
+                  "children": [
+                    {
+                      "kind": "slot",
+                      "slot": "typingAvatar",
+                      "when": "typingAvatar"
+                    },
+                    {
+                      "part": "typingBubble",
+                      "kind": "box",
+                      "axis": "horizontal",
+                      "align": "center",
+                      "children": [
+                        {
+                          "part": "dot",
+                          "kind": "box",
+                          "axis": "horizontal",
+                          "align": "center"
+                        }
+                      ]
+                    },
+                    {
+                      "part": "typingText",
+                      "kind": "text",
+                      "when": "typingUsers"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "part": "jump",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center"
+        }
+      ]
+    }
+  },
   "states": [
     "default",
     "focus-visible"
@@ -225,5 +303,58 @@
       "description": "In selection mode every message has a checkbox; a press on a row picks it, and Shift picks a range.",
       "code": "<MessageList selectionMode defaultSelected={pickedMessages} onSelectionModeChange={setSelectionMode} label=\"Messages with Linh\" className=\"h-80 w-full max-w-md rounded-container border border-border\"><MessageBubble value=\"m1\" author=\"Linh Tran\" avatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} time=\"10:41\">Can you send the brief before the call?</MessageBubble><MessageBubble value=\"m2\" side=\"end\" variant=\"accent\" time=\"10:42\" status=\"read\">Sure, sending it now.</MessageBubble><MessageBubble value=\"m3\" author=\"Linh Tran\" avatar={<Avatar alt=\"\" color=\"blue\">LT</Avatar>} time=\"10:44\">Got it, thanks!</MessageBubble></MessageList>"
     }
-  ]
+  ],
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "button",
+      "avatar-stack"
+    ],
+    "deferred": {
+      "props": [
+        "selectionMode",
+        "onSelectionModeChange",
+        "selected",
+        "defaultSelected",
+        "onSelectedChange"
+      ],
+      "bindings": [
+        "animation-duration"
+      ],
+      "parts": [
+        "root"
+      ],
+      "states": [
+        "focus-visible"
+      ],
+      "keyboard": [
+        "Tab",
+        "Arrow Up / Arrow Down",
+        "Page Up / Page Down, Home / End",
+        "Escape"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Conversation",
+        "swift": "WerewolfMessageList(label: \"Messages with Linh\") {\n    WerewolfSeparator(label: AnyView(Text(\"Today\")))\n    WerewolfMessageBubble(author: AnyView(Text(\"Linh Tran\")), avatar: AnyView(WerewolfAvatar(alt: \"\", color: .blue) { Text(\"LT\") }), time: AnyView(Text(\"10:41\"))) {\n        Text(\"Can you send the brief before the call?\")\n    }\n    WerewolfMessageBubble(side: .end, variant: .accent, time: AnyView(Text(\"10:42\")), status: .read) {\n        Text(\"Sure, sending it now.\")\n    }\n    WerewolfMessageBubble(author: AnyView(Text(\"Linh Tran\")), avatar: AnyView(WerewolfAvatar(alt: \"\", color: .blue) { Text(\"LT\") }), time: AnyView(Text(\"10:44\"))) {\n        Text(\"Got it, thanks!\")\n    }\n}",
+        "kotlin": "WerewolfMessageList(label = \"Messages with Linh\") {\n    WerewolfSeparator(label = { WerewolfText(\"Today\") })\n    WerewolfMessageBubble(author = { WerewolfText(\"Linh Tran\") }, avatar = { WerewolfAvatar(alt = \"\", color = WerewolfAvatarColor.Blue) { WerewolfText(\"LT\") } }, time = { WerewolfText(\"10:41\") }) {\n        WerewolfText(\"Can you send the brief before the call?\")\n    }\n    WerewolfMessageBubble(side = WerewolfMessageBubbleSide.End, variant = WerewolfMessageBubbleVariant.Accent, time = { WerewolfText(\"10:42\") }, status = WerewolfMessageBubbleStatus.Read) {\n        WerewolfText(\"Sure, sending it now.\")\n    }\n    WerewolfMessageBubble(author = { WerewolfText(\"Linh Tran\") }, avatar = { WerewolfAvatar(alt = \"\", color = WerewolfAvatarColor.Blue) { WerewolfText(\"LT\") } }, time = { WerewolfText(\"10:44\") }) {\n        WerewolfText(\"Got it, thanks!\")\n    }\n}"
+      },
+      {
+        "title": "Typing",
+        "description": "The indicator sits after the last message; its words are announced once.",
+        "swift": "WerewolfMessageList(\n    label: \"Messages with Linh\",\n    typing: true,\n    typingLabel: \"Linh is typing\",\n    typingAvatar: AnyView(WerewolfAvatar(alt: \"\", color: .blue) { Text(\"LT\") })\n) {\n    WerewolfMessageBubble(side: .end, variant: .accent, time: AnyView(Text(\"10:42\")), status: .read) {\n        Text(\"Are we still on for 3?\")\n    }\n}",
+        "kotlin": "WerewolfMessageList(\n    label = \"Messages with Linh\",\n    typing = true,\n    typingLabel = \"Linh is typing\",\n    typingAvatar = { WerewolfAvatar(alt = \"\", color = WerewolfAvatarColor.Blue) { WerewolfText(\"LT\") } },\n) {\n    WerewolfMessageBubble(side = WerewolfMessageBubbleSide.End, variant = WerewolfMessageBubbleVariant.Accent, time = { WerewolfText(\"10:42\") }, status = WerewolfMessageBubbleStatus.Read) {\n        WerewolfText(\"Are we still on for 3?\")\n    }\n}"
+      },
+      {
+        "title": "Assistant thinking",
+        "description": "typingVariant plain draws the dots without a bubble, where the plain reply will appear.",
+        "swift": "WerewolfMessageList(\n    label: \"Chat with the assistant\",\n    typing: true,\n    typingLabel: \"Assistant is writing\",\n    typingVariant: .plain\n) {\n    WerewolfMessageBubble(side: .end) {\n        Text(\"Summarize the October report.\")\n    }\n}",
+        "kotlin": "WerewolfMessageList(\n    label = \"Chat with the assistant\",\n    typing = true,\n    typingLabel = \"Assistant is writing\",\n    typingVariant = WerewolfMessageListTypingVariant.Plain,\n) {\n    WerewolfMessageBubble(side = WerewolfMessageBubbleSide.End) {\n        WerewolfText(\"Summarize the October report.\")\n    }\n}"
+      }
+    ]
+  }
 }

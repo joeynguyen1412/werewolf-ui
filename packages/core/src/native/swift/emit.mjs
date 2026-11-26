@@ -101,6 +101,7 @@ export function emitSwift(ir, { version } = {}) {
   if (recordsOf(ir)) return emitRecords(ir, version);
   if (plotOf(ir).length > 0 && hideOf(ir)) return emitChart(ir, version);
   if (ir.name === 'conversation-list') return emitConversationList(ir, version);
+  if (ir.name === 'message-list') return emitMessageList(ir, version);
   const items = itemsOf(ir);
   if (items) {
     if (items.kind === 'checklist') return emitChecklist(ir, version);
@@ -6813,4 +6814,173 @@ function emitConversationList(ir, version) {
   });
   writer.blank();
   return { path: 'WerewolfConversationList.swift', content: writer.toString() };
+}
+
+function messageListToken(ir, part, property, typingVariant = 'default') {
+  const row = ir.combinations.find(
+    item => item.state === 'default' && (item.variants?.typingVariant ?? 'default') === typingVariant,
+  );
+  const binding = row?.bindings?.filter(item => item.part === part && item.property === property).at(-1);
+  if (!binding) throw new Error(`${ir.name}: missing ${typingVariant} ${part}.${property} binding.`);
+  return tokenReference(binding.token, { platform: 'swift', type: binding.type });
+}
+
+function emitMessageList(ir, version) {
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+
+  const viewportRadius = messageListToken(ir, 'viewport', 'border-radius');
+  const contentGap = messageListToken(ir, 'content', 'gap');
+  const contentPadding = messageListToken(ir, 'content', 'padding');
+  const typingGap = messageListToken(ir, 'typing', 'gap');
+  const typingDuration = messageListToken(ir, 'typing', 'transition-duration');
+  const typingEasing = messageListToken(ir, 'typing', 'transition-timing-function');
+  const bubblePaddingBlock = messageListToken(ir, 'typingBubble', 'padding-block');
+  const bubblePaddingInline = messageListToken(ir, 'typingBubble', 'padding-inline');
+  const bubbleGap = messageListToken(ir, 'typingBubble', 'gap');
+  const bubbleRadius = messageListToken(ir, 'typingBubble', 'border-radius');
+  const bubbleBorderWidth = messageListToken(ir, 'typingBubble', 'border-width');
+  const bubbleBorderColor = messageListToken(ir, 'typingBubble', 'border-color');
+  const bubbleBackground = messageListToken(ir, 'typingBubble', 'background-color');
+  const bubbleColor = messageListToken(ir, 'typingBubble', 'color');
+  const typingTextFontSize = messageListToken(ir, 'typingText', 'font-size');
+  const typingTextColor = messageListToken(ir, 'typingText', 'color');
+  const jumpDuration = messageListToken(ir, 'jump', 'transition-duration');
+  const jumpEasing = messageListToken(ir, 'jump', 'transition-timing-function');
+
+  writer.block('public enum WerewolfMessageListTypingVariant {', () => {
+    writer.line('case `default`');
+    writer.line('case plain');
+  });
+  writer.blank();
+
+  writer.block('public struct WerewolfMessageList<ContentContent: View>: View {', () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfIcons) private var icons');
+    writer.line('private let motion = WerewolfMotion()');
+    writer.line('private let label: String');
+    writer.line('private let typing: Bool');
+    writer.line('private let typingUsers: [WerewolfMessageListTypingUser]');
+    writer.line('private let typingLabel: String?');
+    writer.line('private let typingAvatar: AnyView?');
+    writer.line('private let typingVariant: WerewolfMessageListTypingVariant');
+    writer.line('private let stickToBottom: Bool');
+    writer.line('private let labels: WerewolfMessageListLabels');
+    writer.line('private let content: ContentContent');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('label: String,');
+      writer.line('typing: Bool = false,');
+      writer.line('typingUsers: [WerewolfMessageListTypingUser] = [],');
+      writer.line('typingLabel: String? = nil,');
+      writer.line('typingAvatar: AnyView? = nil,');
+      writer.line('typingVariant: WerewolfMessageListTypingVariant = .default,');
+      writer.line('stickToBottom: Bool = true,');
+      writer.line('labels: WerewolfMessageListLabels = WerewolfMessageListLabels(),');
+      writer.line('@ViewBuilder content: () -> ContentContent');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.label = label');
+      writer.line('self.typing = typing');
+      writer.line('self.typingUsers = typingUsers');
+      writer.line('self.typingLabel = typingLabel');
+      writer.line('self.typingAvatar = typingAvatar');
+      writer.line('self.typingVariant = typingVariant');
+      writer.line('self.stickToBottom = stickToBottom');
+      writer.line('self.labels = labels');
+      writer.line('self.content = content()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.line('private var isTyping: Bool { typing || !typingUsers.isEmpty }');
+    writer.line('private var typingNames: [String] { typingUsers.map(\\.name) }');
+    writer.line('private var typingWords: String { typingLabel ?? labels.typing(typingNames) }');
+    writer.blank();
+    writer.block('@ViewBuilder private var resolvedTypingAvatar: some View {', () => {
+      writer.block('if let typingAvatar {', () => {
+        writer.line('typingAvatar');
+      }, '} else {');
+      writer.indent(() => {
+        writer.line('let avatars = typingUsers.compactMap(\\.avatar)');
+        writer.block('if avatars.count > 1 {', () => {
+          writer.block('WerewolfAvatarStack(count: avatars.count, size: .sm) { index in', () => {
+            writer.line('avatars[index]');
+          });
+        }, '} else if let first = avatars.first {');
+        writer.indent(() => {
+          writer.line('first');
+        });
+        writer.line('}');
+      });
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('@ViewBuilder private var typingBubble: some View {', () => {
+      writer.block('if typingVariant == .plain {', () => {
+        writer.line(`WerewolfTypingDots(spacing: ${bubbleGap})`);
+        writer.line(`.foregroundStyle(${bubbleColor})`);
+        writer.line(`.padding(.vertical, ${bubblePaddingBlock})`);
+      }, '} else {');
+      writer.indent(() => {
+        writer.line(`WerewolfTypingDots(spacing: ${bubbleGap})`);
+        writer.line(`.foregroundStyle(${bubbleColor})`);
+        writer.line(`.padding(.horizontal, ${bubblePaddingInline})`);
+        writer.line(`.padding(.vertical, ${bubblePaddingBlock})`);
+        writer.line(`.background(${bubbleBackground}, in: RoundedRectangle(cornerRadius: ${bubbleRadius}))`);
+        writer.block('.overlay {', () => {
+          writer.line(`RoundedRectangle(cornerRadius: ${bubbleRadius})`);
+          writer.line(`.stroke(${bubbleBorderColor}, lineWidth: ${bubbleBorderWidth})`);
+        });
+      });
+      writer.line('}');
+    });
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.block('WerewolfMessageScroll(', () => {
+        writer.line('label: label,');
+        writer.line('stickToBottom: stickToBottom,');
+        writer.line(`contentGap: ${contentGap},`);
+        writer.line(`contentPadding: ${contentPadding},`);
+        writer.line(`viewportCornerRadius: ${viewportRadius},`);
+        writer.line(`jumpPadding: ${contentPadding},`);
+        writer.line(`jumpDuration: ${jumpDuration},`);
+        writer.line(`jumpEasing: ${jumpEasing},`);
+        writer.block('content: {', () => {
+          writer.line('content');
+          writer.block('if isTyping {', () => {
+            writer.block(`HStack(alignment: .center, spacing: ${typingGap}) {`, () => {
+              writer.line('resolvedTypingAvatar');
+              writer.line('typingBubble');
+              writer.block('if !typingNames.isEmpty {', () => {
+                writer.line('Text(typingWords)');
+                writer.line(`.werewolfFont(.sans, size: ${typingTextFontSize}, weight: .regular)`);
+                writer.line(`.foregroundStyle(${typingTextColor})`);
+                writer.line('.lineLimit(1)');
+              });
+            });
+            writer.line('.accessibilityElement(children: .ignore)');
+            writer.line('.accessibilityLabel(typingWords)');
+            writer.line(`.transition(.opacity.animation(motion.animation(${typingEasing}, duration: ${typingDuration})))`);
+          });
+        }, '},');
+        writer.block('jumpButton: { jump in', () => {
+          writer.block('WerewolfButton(', () => {
+            writer.line('iconOnly: true,');
+            writer.line('accessibilityLabel: labels.jumpToLatest,');
+            writer.line('size: .sm,');
+            writer.line('variant: .secondary,');
+            writer.line('action: jump');
+          }, ') {');
+          writer.indent(() => {
+            writer.line('icons.arrowDown');
+          });
+          writer.line('}');
+        });
+      }, ')');
+    });
+  });
+  writer.blank();
+  return { path: 'WerewolfMessageList.swift', content: writer.toString() };
 }

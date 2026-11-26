@@ -18,6 +18,10 @@
     "labels": "Tên của nút quay xuống và chữ được đọc cho lựa chọn và cho người đang soạn tin. Mặc định: Jump to latest, 2 selected, Typing, Linh is typing, Linh and An are typing, Linh, An and 2 others are typing. Tiếng Việt: Tới tin mới nhất, Đã chọn 2, Đang soạn tin, Linh đang soạn tin, Linh và An đang soạn tin, Linh, An và 2 người khác đang soạn tin.",
     "children": "Các MessageBubble, cũ nhất trước, với nhãn Separator giữa các ngày."
   },
+  "slots": {
+    "children": "Các MessageBubble, cũ nhất trước, với nhãn Separator giữa các ngày. Trên native, ứng dụng truyền chúng qua closure nội dung.",
+    "typingAvatar": "Avatar tùy chọn bên cạnh chỉ báo đang soạn tin."
+  },
   "anatomy": {
     "root": "Khung. Cho nó một chiều cao (h-96, flex-1); vùng xem lấp đầy nó.",
     "viewport": "Nhật ký cuộn.",

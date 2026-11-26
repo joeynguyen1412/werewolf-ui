@@ -81,6 +81,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (recordsOf(ir)) return emitRecords(ir, version);
   if (plotOf(ir).length > 0 && hideOf(ir)) return emitChart(ir, version);
   if (ir.name === 'conversation-list') return emitConversationList(ir, version);
+  if (ir.name === 'message-list') return emitMessageList(ir, version);
   const items = itemsOf(ir);
   if (items) {
     if (items.kind === 'checklist') return emitChecklist(ir, version);
@@ -7397,6 +7398,182 @@ function emitConversationList(ir, version) {
 
   return {
     path: 'android/WerewolfConversationList.kt',
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body,
+    }),
+    warnings: [],
+  };
+}
+
+function messageListToken(ir, part, property, typingVariant = 'default') {
+  const row = ir.combinations.find(
+    (item) => item.state === 'default' && (item.variants?.typingVariant ?? 'default') === typingVariant,
+  );
+  const binding = row?.bindings?.filter((item) => item.part === part && item.property === property).at(-1);
+  if (!binding) throw new Error(`${ir.name}: missing ${typingVariant} ${part}.${property} binding.`);
+  return tokenReference(binding.token, { platform: 'kotlin', type: binding.type });
+}
+
+function emitMessageList(ir, version) {
+  const imports = [
+    'androidx.compose.animation.AnimatedVisibility',
+    'androidx.compose.animation.fadeIn',
+    'androidx.compose.animation.fadeOut',
+    'androidx.compose.animation.core.snap',
+    'androidx.compose.animation.core.tween',
+    'androidx.compose.foundation.Image',
+    'androidx.compose.foundation.background',
+    'androidx.compose.foundation.border',
+    'androidx.compose.foundation.layout.Arrangement',
+    'androidx.compose.foundation.layout.Box',
+    'androidx.compose.foundation.layout.ColumnScope',
+    'androidx.compose.foundation.layout.Row',
+    'androidx.compose.foundation.layout.padding',
+    'androidx.compose.foundation.shape.RoundedCornerShape',
+    'androidx.compose.foundation.text.BasicText',
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.runtime.CompositionLocalProvider',
+    'androidx.compose.ui.Alignment',
+    'androidx.compose.ui.Modifier',
+    'androidx.compose.ui.graphics.ColorFilter',
+    'androidx.compose.ui.semantics.contentDescription',
+    'androidx.compose.ui.semantics.semantics',
+    'androidx.compose.ui.text.style.TextOverflow',
+    'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.LocalWerewolfContentColor',
+    'dev.werewolfui.runtime.LocalWerewolfIcons',
+    'dev.werewolfui.runtime.WerewolfMessageListLabels',
+    'dev.werewolfui.runtime.WerewolfMessageListTypingUser',
+    'dev.werewolfui.runtime.WerewolfMessageScroll',
+    'dev.werewolfui.runtime.WerewolfTypingDots',
+    'dev.werewolfui.runtime.rememberReduceMotion',
+    'dev.werewolfui.runtime.toCubicBezierEasing',
+    'dev.werewolfui.runtime.werewolfConversationTextStyle',
+    'dev.werewolfui.runtime.werewolfIconMdFrame',
+  ];
+
+  const viewportRadius = messageListToken(ir, 'viewport', 'border-radius');
+  const contentGap = messageListToken(ir, 'content', 'gap');
+  const contentPadding = messageListToken(ir, 'content', 'padding');
+  const typingGap = messageListToken(ir, 'typing', 'gap');
+  const typingDurationMs = messageListToken(ir, 'typing', 'transition-duration');
+  const typingEasing = messageListToken(ir, 'typing', 'transition-timing-function');
+  const bubblePaddingBlock = messageListToken(ir, 'typingBubble', 'padding-block');
+  const bubblePaddingInline = messageListToken(ir, 'typingBubble', 'padding-inline');
+  const bubbleGap = messageListToken(ir, 'typingBubble', 'gap');
+  const bubbleRadius = messageListToken(ir, 'typingBubble', 'border-radius');
+  const bubbleBorderWidth = messageListToken(ir, 'typingBubble', 'border-width');
+  const bubbleBorderColor = messageListToken(ir, 'typingBubble', 'border-color');
+  const bubbleBackground = messageListToken(ir, 'typingBubble', 'background-color');
+  const bubbleColor = messageListToken(ir, 'typingBubble', 'color');
+  const typingTextFontSize = messageListToken(ir, 'typingText', 'font-size');
+  const typingTextColor = messageListToken(ir, 'typingText', 'color');
+  const jumpDurationMs = messageListToken(ir, 'jump', 'transition-duration');
+  const jumpEasing = messageListToken(ir, 'jump', 'transition-timing-function');
+
+  const body = [
+    'enum class WerewolfMessageListTypingVariant {',
+    `${indent(1)}Default,`,
+    `${indent(1)}Plain,`,
+    '}',
+    '',
+    '@Composable',
+    'fun WerewolfMessageList(',
+    `${indent(1)}label: String,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}typing: Boolean = false,`,
+    `${indent(1)}typingUsers: List<WerewolfMessageListTypingUser> = emptyList(),`,
+    `${indent(1)}typingLabel: String? = null,`,
+    `${indent(1)}typingAvatar: (@Composable () -> Unit)? = null,`,
+    `${indent(1)}typingVariant: WerewolfMessageListTypingVariant = WerewolfMessageListTypingVariant.Default,`,
+    `${indent(1)}stickToBottom: Boolean = true,`,
+    `${indent(1)}labels: WerewolfMessageListLabels = WerewolfMessageListLabels(),`,
+    `${indent(1)}content: @Composable ColumnScope.() -> Unit,`,
+    ') {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    `${indent(1)}val icons = LocalWerewolfIcons.current`,
+    `${indent(1)}val reduced = rememberReduceMotion()`,
+    `${indent(1)}val isTyping = typing || typingUsers.isNotEmpty()`,
+    `${indent(1)}val typingNames = typingUsers.map { it.name }`,
+    `${indent(1)}val typingWords = typingLabel ?: labels.typing(typingNames)`,
+    `${indent(1)}val typingAvatars = typingUsers.mapNotNull { it.avatar }`,
+    `${indent(1)}val typingTextStyle = werewolfConversationTextStyle(${typingTextFontSize}, smallLineHeight = true).copy(color = ${typingTextColor})`,
+    `${indent(1)}WerewolfMessageScroll(`,
+    `${indent(2)}label = label,`,
+    `${indent(2)}modifier = modifier,`,
+    `${indent(2)}stickToBottom = stickToBottom,`,
+    `${indent(2)}contentGap = ${contentGap},`,
+    `${indent(2)}contentPadding = ${contentPadding},`,
+    `${indent(2)}viewportCornerRadius = ${viewportRadius},`,
+    `${indent(2)}jumpPadding = ${contentPadding},`,
+    `${indent(2)}jumpDurationMs = ${jumpDurationMs},`,
+    `${indent(2)}jumpEasing = ${jumpEasing},`,
+    `${indent(2)}jumpButton = { jump ->`,
+    `${indent(3)}WerewolfButton(`,
+    `${indent(4)}onClick = jump,`,
+    `${indent(4)}variant = WerewolfButtonVariant.Secondary,`,
+    `${indent(4)}size = WerewolfButtonSize.Sm,`,
+    `${indent(4)}iconOnly = true,`,
+    `${indent(4)}accessibilityLabel = labels.jumpToLatest,`,
+    `${indent(3)}) {`,
+    `${indent(4)}Image(`,
+    `${indent(5)}imageVector = icons.arrowDown,`,
+    `${indent(5)}contentDescription = null,`,
+    `${indent(5)}colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),`,
+    `${indent(5)}modifier = Modifier.werewolfIconMdFrame(),`,
+    `${indent(4)})`,
+    `${indent(3)}}`,
+    `${indent(2)}},`,
+    `${indent(1)}) {`,
+    `${indent(2)}content()`,
+    `${indent(2)}AnimatedVisibility(`,
+    `${indent(3)}visible = isTyping,`,
+    `${indent(3)}enter = fadeIn(if (reduced) snap() else tween(durationMillis = ${typingDurationMs}, easing = ${typingEasing}.toCubicBezierEasing())),`,
+    `${indent(3)}exit = fadeOut(if (reduced) snap() else tween(durationMillis = ${typingDurationMs}, easing = ${typingEasing}.toCubicBezierEasing())),`,
+    `${indent(2)}) {`,
+    `${indent(3)}Row(`,
+    `${indent(4)}modifier = Modifier.semantics(mergeDescendants = true) { contentDescription = typingWords },`,
+    `${indent(4)}horizontalArrangement = Arrangement.spacedBy(${typingGap}),`,
+    `${indent(4)}verticalAlignment = Alignment.CenterVertically,`,
+    `${indent(3)}) {`,
+    `${indent(4)}when {`,
+    `${indent(5)}typingAvatar != null -> typingAvatar()`,
+    `${indent(5)}typingAvatars.size > 1 -> WerewolfAvatarStack(count = typingAvatars.size, size = WerewolfAvatarStackSize.Sm) { index -> typingAvatars[index]() }`,
+    `${indent(5)}typingAvatars.size == 1 -> typingAvatars.first()()`,
+    `${indent(4)}}`,
+    `${indent(4)}val bubbleModifier = if (typingVariant == WerewolfMessageListTypingVariant.Plain) {`,
+    `${indent(5)}Modifier.padding(vertical = ${bubblePaddingBlock})`,
+    `${indent(4)}} else {`,
+    `${indent(5)}val shape = RoundedCornerShape(${bubbleRadius})`,
+    `${indent(5)}Modifier`,
+    `${indent(6)}.background(color = ${bubbleBackground}, shape = shape)`,
+    `${indent(6)}.border(width = ${bubbleBorderWidth}, color = ${bubbleBorderColor}, shape = shape)`,
+    `${indent(6)}.padding(horizontal = ${bubblePaddingInline}, vertical = ${bubblePaddingBlock})`,
+    `${indent(4)}}`,
+    `${indent(4)}Box(modifier = bubbleModifier, contentAlignment = Alignment.Center) {`,
+    `${indent(5)}CompositionLocalProvider(LocalWerewolfContentColor provides ${bubbleColor}) {`,
+    `${indent(6)}WerewolfTypingDots(spacing = ${bubbleGap})`,
+    `${indent(5)}}`,
+    `${indent(4)}}`,
+    `${indent(4)}if (typingNames.isNotEmpty()) {`,
+    `${indent(5)}BasicText(`,
+    `${indent(6)}text = typingWords,`,
+    `${indent(6)}style = typingTextStyle,`,
+    `${indent(6)}maxLines = 1,`,
+    `${indent(6)}overflow = TextOverflow.Ellipsis,`,
+    `${indent(5)})`,
+    `${indent(4)}}`,
+    `${indent(3)}}`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    '}',
+  ];
+
+  return {
+    path: 'android/WerewolfMessageList.kt',
     content: kotlinFile({
       header: `// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`,
       packageName: 'dev.werewolfui',
