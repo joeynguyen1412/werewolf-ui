@@ -52,7 +52,7 @@ const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'ins
 export function colorNamespaces(names) {
   const color = names.filter((n) => n.startsWith('color-') && !isMaterial(n)).map((n) => n.slice('color-'.length));
   const solids = color.filter((n) => n === 'accent' || SOLIDS.includes(n));
-  const fill = color.filter((n) => n.startsWith('background-') || n === 'accent-muted' || n === 'overlay-scrim' || n === 'overlay-scrim-sheet' || solids.includes(n));
+  const fill = color.filter((n) => n.startsWith('background-') || /^chart-band-[1-4]$/.test(n) || n === 'accent-muted' || n === 'overlay-scrim' || n === 'overlay-scrim-sheet' || solids.includes(n));
   const text = color.filter((n) => n.startsWith('text-'));
   const icon = color.filter((n) => n.startsWith('icon-'));
   const border = color.filter((n) => n === 'border' || n.startsWith('border-'));
@@ -63,7 +63,7 @@ export function colorNamespaces(names) {
     'outline-color': ['focus-ring'], // outline-focus-ring
     'ring-color': [...border, 'focus-ring', 'accent'], // ring-border (shadowed layers, DESIGN.md 15 rule 9), ring-focus-ring, ring-accent (a picked tile)
     'placeholder-color': text, // placeholder-text-tertiary
-    fill: [...solids, ...icon, ...color.filter(n => /^background-chart-[1-8]$/.test(n))], // fill-red (chart series), fill-icon-primary
+    fill: [...solids, ...icon, ...color.filter(n => /^background-chart-(strong-)?[1-8]$/.test(n) || /^chart-band-[1-4]$/.test(n))], // fill-red (chart series), fill-icon-primary
     stroke: [...solids, ...icon, ...border], // stroke-blue, stroke-border (grid lines)
   };
 }

@@ -147,6 +147,48 @@
           "$value": "{color.background.red}",
           "$description": "Soft area fill for chart series 8, following the chart palette."
         }
+      },
+      "chart-strong": {
+        "1": {
+          "$type": "color",
+          "$value": "{_derived.hue.orange.strong}",
+          "$description": "Stronger tint of chart series 1, one step above color-background-chart-1. Top of an area fade; solid, no alpha."
+        },
+        "2": {
+          "$type": "color",
+          "$value": "{_derived.hue.blue.strong}",
+          "$description": "Stronger tint of chart series 2, one step above color-background-chart-2. Top of an area fade; solid, no alpha."
+        },
+        "3": {
+          "$type": "color",
+          "$value": "{_derived.hue.green.strong}",
+          "$description": "Stronger tint of chart series 3, one step above color-background-chart-3. Top of an area fade; solid, no alpha."
+        },
+        "4": {
+          "$type": "color",
+          "$value": "{_derived.hue.pink.strong}",
+          "$description": "Stronger tint of chart series 4, one step above color-background-chart-4. Top of an area fade; solid, no alpha."
+        },
+        "5": {
+          "$type": "color",
+          "$value": "{_derived.hue.yellow.strong}",
+          "$description": "Stronger tint of chart series 5, one step above color-background-chart-5. Top of an area fade; solid, no alpha."
+        },
+        "6": {
+          "$type": "color",
+          "$value": "{_derived.hue.teal.strong}",
+          "$description": "Stronger tint of chart series 6, one step above color-background-chart-6. Top of an area fade; solid, no alpha."
+        },
+        "7": {
+          "$type": "color",
+          "$value": "{_derived.hue.purple.strong}",
+          "$description": "Stronger tint of chart series 7, one step above color-background-chart-7. Top of an area fade; solid, no alpha."
+        },
+        "8": {
+          "$type": "color",
+          "$value": "{_derived.hue.red.strong}",
+          "$description": "Stronger tint of chart series 8, one step above color-background-chart-8. Top of an area fade; solid, no alpha."
+        }
       }
     },
     "text": {
@@ -600,14 +642,68 @@
       "$description": "Solid fill for chart series, status dots, avatars. Text on it only with color-text-on-pink."
     },
     "chart": {
-      "1": { "$type": "color", "$value": "{color.orange}", "$description": "Chart series 1. Follows the first hue in chart-palette.json; use chartPalette to keep this order." },
-      "2": { "$type": "color", "$value": "{color.blue}", "$description": "Chart series 2. Follows the second hue in chart-palette.json; use chartPalette to keep this order." },
-      "3": { "$type": "color", "$value": "{color.green}", "$description": "Chart series 3. Follows the third hue in chart-palette.json; use chartPalette to keep this order." },
-      "4": { "$type": "color", "$value": "{color.pink}", "$description": "Chart series 4. Follows the fourth hue in chart-palette.json; use chartPalette to keep this order." },
-      "5": { "$type": "color", "$value": "{color.yellow}", "$description": "Chart series 5. Follows the fifth hue in chart-palette.json; use chartPalette to keep this order." },
-      "6": { "$type": "color", "$value": "{color.teal}", "$description": "Chart series 6. Follows the sixth hue in chart-palette.json; use chartPalette to keep this order." },
-      "7": { "$type": "color", "$value": "{color.purple}", "$description": "Chart series 7. Follows the seventh hue in chart-palette.json; use chartPalette to keep this order." },
-      "8": { "$type": "color", "$value": "{color.red}", "$description": "Chart series 8. Follows the eighth hue in chart-palette.json; use chartPalette to keep this order." }
+      "1": {
+        "$type": "color",
+        "$value": "{color.orange}",
+        "$description": "Chart series 1. Follows the first hue in chart-palette.json; use chartPalette to keep this order."
+      },
+      "2": {
+        "$type": "color",
+        "$value": "{color.blue}",
+        "$description": "Chart series 2. Follows the second hue in chart-palette.json; use chartPalette to keep this order."
+      },
+      "3": {
+        "$type": "color",
+        "$value": "{color.green}",
+        "$description": "Chart series 3. Follows the third hue in chart-palette.json; use chartPalette to keep this order."
+      },
+      "4": {
+        "$type": "color",
+        "$value": "{color.pink}",
+        "$description": "Chart series 4. Follows the fourth hue in chart-palette.json; use chartPalette to keep this order."
+      },
+      "5": {
+        "$type": "color",
+        "$value": "{color.yellow}",
+        "$description": "Chart series 5. Follows the fifth hue in chart-palette.json; use chartPalette to keep this order."
+      },
+      "6": {
+        "$type": "color",
+        "$value": "{color.teal}",
+        "$description": "Chart series 6. Follows the sixth hue in chart-palette.json; use chartPalette to keep this order."
+      },
+      "7": {
+        "$type": "color",
+        "$value": "{color.purple}",
+        "$description": "Chart series 7. Follows the seventh hue in chart-palette.json; use chartPalette to keep this order."
+      },
+      "8": {
+        "$type": "color",
+        "$value": "{color.red}",
+        "$description": "Chart series 8. Follows the eighth hue in chart-palette.json; use chartPalette to keep this order."
+      },
+      "band": {
+        "1": {
+          "$type": "color",
+          "$value": "{_derived.chart.band.1}",
+          "$description": "Cohort band 1 of 5, a tint of chart series 1 from light to dark. Step 5 is color-chart-1 with color-text-on-orange; steps 1 to 4 take color-text-primary."
+        },
+        "2": {
+          "$type": "color",
+          "$value": "{_derived.chart.band.2}",
+          "$description": "Cohort band 2 of 5, a tint of chart series 1 from light to dark. Step 5 is color-chart-1 with color-text-on-orange; steps 1 to 4 take color-text-primary."
+        },
+        "3": {
+          "$type": "color",
+          "$value": "{_derived.chart.band.3}",
+          "$description": "Cohort band 3 of 5, a tint of chart series 1 from light to dark. Step 5 is color-chart-1 with color-text-on-orange; steps 1 to 4 take color-text-primary."
+        },
+        "4": {
+          "$type": "color",
+          "$value": "{_derived.chart.band.4}",
+          "$description": "Cohort band 4 of 5, a tint of chart series 1 from light to dark. Step 5 is color-chart-1 with color-text-on-orange; steps 1 to 4 take color-text-primary."
+        }
+      }
     },
     "danger": {
       "$type": "color",
