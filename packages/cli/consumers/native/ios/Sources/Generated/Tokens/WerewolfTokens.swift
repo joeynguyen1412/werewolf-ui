@@ -109,6 +109,14 @@ public struct WerewolfTokens {
     public let colorBackgroundChart6: Color
     public let colorBackgroundChart7: Color
     public let colorBackgroundChart8: Color
+    public let colorBackgroundChartStrong1: Color
+    public let colorBackgroundChartStrong2: Color
+    public let colorBackgroundChartStrong3: Color
+    public let colorBackgroundChartStrong4: Color
+    public let colorBackgroundChartStrong5: Color
+    public let colorBackgroundChartStrong6: Color
+    public let colorBackgroundChartStrong7: Color
+    public let colorBackgroundChartStrong8: Color
     public let colorTextPrimary: Color
     public let colorTextSecondary: Color
     public let colorTextTertiary: Color
@@ -143,6 +151,14 @@ public struct WerewolfTokens {
     public let colorTextOnBlue: Color
     public let colorTextOnPurple: Color
     public let colorTextOnPink: Color
+    public let colorTextOnChart1: Color
+    public let colorTextOnChart2: Color
+    public let colorTextOnChart3: Color
+    public let colorTextOnChart4: Color
+    public let colorTextOnChart5: Color
+    public let colorTextOnChart6: Color
+    public let colorTextOnChart7: Color
+    public let colorTextOnChart8: Color
     public let colorIconPrimary: Color
     public let colorIconSecondary: Color
     public let colorIconDisabled: Color
@@ -210,6 +226,10 @@ public struct WerewolfTokens {
     public let colorChart6: Color
     public let colorChart7: Color
     public let colorChart8: Color
+    public let colorChartBand1: Color
+    public let colorChartBand2: Color
+    public let colorChartBand3: Color
+    public let colorChartBand4: Color
     public let colorDanger: Color
     public let colorSuccess: Color
     public let colorWarning: Color
@@ -344,6 +364,14 @@ public struct WerewolfTokens {
         colorBackgroundChart6 = isDark ? WerewolfDark.colorBackgroundChart6 : WerewolfLight.colorBackgroundChart6
         colorBackgroundChart7 = isDark ? WerewolfDark.colorBackgroundChart7 : WerewolfLight.colorBackgroundChart7
         colorBackgroundChart8 = isDark ? WerewolfDark.colorBackgroundChart8 : WerewolfLight.colorBackgroundChart8
+        colorBackgroundChartStrong1 = isDark ? WerewolfDark.colorBackgroundChartStrong1 : WerewolfLight.colorBackgroundChartStrong1
+        colorBackgroundChartStrong2 = isDark ? WerewolfDark.colorBackgroundChartStrong2 : WerewolfLight.colorBackgroundChartStrong2
+        colorBackgroundChartStrong3 = isDark ? WerewolfDark.colorBackgroundChartStrong3 : WerewolfLight.colorBackgroundChartStrong3
+        colorBackgroundChartStrong4 = isDark ? WerewolfDark.colorBackgroundChartStrong4 : WerewolfLight.colorBackgroundChartStrong4
+        colorBackgroundChartStrong5 = isDark ? WerewolfDark.colorBackgroundChartStrong5 : WerewolfLight.colorBackgroundChartStrong5
+        colorBackgroundChartStrong6 = isDark ? WerewolfDark.colorBackgroundChartStrong6 : WerewolfLight.colorBackgroundChartStrong6
+        colorBackgroundChartStrong7 = isDark ? WerewolfDark.colorBackgroundChartStrong7 : WerewolfLight.colorBackgroundChartStrong7
+        colorBackgroundChartStrong8 = isDark ? WerewolfDark.colorBackgroundChartStrong8 : WerewolfLight.colorBackgroundChartStrong8
         colorTextPrimary = isDark ? WerewolfDark.colorTextPrimary : WerewolfLight.colorTextPrimary
         colorTextSecondary = isDark ? WerewolfDark.colorTextSecondary : WerewolfLight.colorTextSecondary
         colorTextTertiary = isDark ? WerewolfDark.colorTextTertiary : WerewolfLight.colorTextTertiary
@@ -378,6 +406,14 @@ public struct WerewolfTokens {
         colorTextOnBlue = isDark ? WerewolfDark.colorTextOnBlue : WerewolfLight.colorTextOnBlue
         colorTextOnPurple = isDark ? WerewolfDark.colorTextOnPurple : WerewolfLight.colorTextOnPurple
         colorTextOnPink = isDark ? WerewolfDark.colorTextOnPink : WerewolfLight.colorTextOnPink
+        colorTextOnChart1 = isDark ? WerewolfDark.colorTextOnChart1 : WerewolfLight.colorTextOnChart1
+        colorTextOnChart2 = isDark ? WerewolfDark.colorTextOnChart2 : WerewolfLight.colorTextOnChart2
+        colorTextOnChart3 = isDark ? WerewolfDark.colorTextOnChart3 : WerewolfLight.colorTextOnChart3
+        colorTextOnChart4 = isDark ? WerewolfDark.colorTextOnChart4 : WerewolfLight.colorTextOnChart4
+        colorTextOnChart5 = isDark ? WerewolfDark.colorTextOnChart5 : WerewolfLight.colorTextOnChart5
+        colorTextOnChart6 = isDark ? WerewolfDark.colorTextOnChart6 : WerewolfLight.colorTextOnChart6
+        colorTextOnChart7 = isDark ? WerewolfDark.colorTextOnChart7 : WerewolfLight.colorTextOnChart7
+        colorTextOnChart8 = isDark ? WerewolfDark.colorTextOnChart8 : WerewolfLight.colorTextOnChart8
         colorIconPrimary = isDark ? WerewolfDark.colorIconPrimary : WerewolfLight.colorIconPrimary
         colorIconSecondary = isDark ? WerewolfDark.colorIconSecondary : WerewolfLight.colorIconSecondary
         colorIconDisabled = isDark ? WerewolfDark.colorIconDisabled : WerewolfLight.colorIconDisabled
@@ -445,6 +481,10 @@ public struct WerewolfTokens {
         colorChart6 = isDark ? WerewolfDark.colorChart6 : WerewolfLight.colorChart6
         colorChart7 = isDark ? WerewolfDark.colorChart7 : WerewolfLight.colorChart7
         colorChart8 = isDark ? WerewolfDark.colorChart8 : WerewolfLight.colorChart8
+        colorChartBand1 = isDark ? WerewolfDark.colorChartBand1 : WerewolfLight.colorChartBand1
+        colorChartBand2 = isDark ? WerewolfDark.colorChartBand2 : WerewolfLight.colorChartBand2
+        colorChartBand3 = isDark ? WerewolfDark.colorChartBand3 : WerewolfLight.colorChartBand3
+        colorChartBand4 = isDark ? WerewolfDark.colorChartBand4 : WerewolfLight.colorChartBand4
         colorDanger = isDark ? WerewolfDark.colorDanger : WerewolfLight.colorDanger
         colorSuccess = isDark ? WerewolfDark.colorSuccess : WerewolfLight.colorSuccess
         colorWarning = isDark ? WerewolfDark.colorWarning : WerewolfLight.colorWarning

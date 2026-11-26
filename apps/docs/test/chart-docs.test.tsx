@@ -7,6 +7,7 @@ import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { controlsFor, defaultValues, previewCode, previewTree } from "@/lib/previews"
 import { SPECS } from "@/lib/specs"
+import { CHART_GROUPED_PROPS, chartPropGroups } from "@/lib/chart-docs"
 
 const root = path.resolve(import.meta.dirname, "../../..")
 const read = (file: string) => readFileSync(path.join(root, file), "utf8")
@@ -23,12 +24,30 @@ describe("Chart documentation contract", () => {
     expect(spec.tokens.base.root).toEqual({ "font-family": "font-family-sans", "font-size": "font-size-sm", color: "color-text-primary", gap: "spacing-md" })
   })
 
-  test("covers every chart form and layout variant without dashboard screens", () => {
+  test("keeps examples for behaviors the type switcher cannot show, and every type through the playground", () => {
     const spec = JSON.parse(read("components/chart.spec.json"))
     const examples = spec.examples.map((example: { code: string }) => example.code).join("\n")
-    for (const type of types) expect(examples).toContain(`type="${type}"`)
+    expect(spec.examples.length).toBeLessThanOrEqual(20)
     expect(examples).not.toContain("ChartDashboards")
-    for (const variant of ["normal", "grouped", "stacked", "percentage", "horizontal", "vertical"]) expect(examples).toContain(`"${variant}"`)
+    const defaults = defaultValues(controlsFor(SPECS.chart))
+    for (const type of types) expect(previewCode(previewTree(SPECS.chart, { ...defaults, type }))).toContain(`type="${type}"`)
+    for (const variant of ["normal", "grouped", "stacked", "percentage", "horizontal"]) {
+      const layout: Record<string, string> = variant === "normal" ? { type: "area", stack: "normal" } : variant === "horizontal" ? { type: "bar", orientation: "horizontal" } : { type: "bar", layout: variant }
+      expect(previewCode(previewTree(SPECS.chart, { ...defaults, ...layout }))).toContain(`"${variant}"`)
+    }
+  })
+
+  test("every chart prop belongs to a docs group, and each type shows only its own props", () => {
+    const spec = JSON.parse(read("components/chart.spec.json"))
+    for (const name of Object.keys(spec.props)) expect(CHART_GROUPED_PROPS.has(name), `${name} has no group`).toBe(true)
+    for (const name of CHART_GROUPED_PROPS) expect(spec.props[name], `${name} is not in the spec`).toBeTruthy()
+    expect(chartPropGroups("line").essential).toEqual(["type", "label", "data", "series", "description", "height", "legend", "table"])
+    expect(chartPropGroups("bar").specific).toEqual(expect.arrayContaining(["orientation", "layout", "compact"]))
+    expect(chartPropGroups("line").specific).not.toEqual(expect.arrayContaining(["layout", "stack"]))
+    expect(chartPropGroups("timeline").specific).toEqual(["range", "marker"])
+    for (const name of ["labels", "formatValue", "formatX", "locale", "xScale", "domain", "axes", "grid", "hiddenSeries", "defaultHiddenSeries", "onHiddenSeriesChange", "interactive", "pending"]) {
+      expect(chartPropGroups("line").advanced).toContain(name)
+    }
   })
 
   test("registers all private chart modules and docs entry points", () => {

@@ -327,13 +327,13 @@ export function donutAngles(shares: number[], radius: number): Array<{ row: numb
 }
 
 /** Segments of the composition bar: x and width per visible part, separated by the part gap. */
-export function compositionSegments(shares: number[], width: number, inset = 2): Array<{ row: number; x: number; width: number }> {
-  const room = Math.max(1, Math.max(1, width - inset * 2) - PART_GAP * Math.max(0, shares.filter((share) => share > 0).length - 1))
+export function compositionSegments(shares: number[], width: number, inset = 2, gap = PART_GAP): Array<{ row: number; x: number; width: number }> {
+  const room = Math.max(1, Math.max(1, width - inset * 2) - gap * Math.max(0, shares.filter((share) => share > 0).length - 1))
   let x = inset
   return shares.flatMap((share, row) => {
     if (share <= 0) return []
     const segment = { row, x, width: (share / 100) * room }
-    x += segment.width + PART_GAP
+    x += segment.width + gap
     return [segment]
   })
 }

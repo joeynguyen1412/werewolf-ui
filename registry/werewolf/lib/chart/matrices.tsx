@@ -1,9 +1,13 @@
 import { activityLevel, CALENDAR_CELL, CALENDAR_GAP, cohortBucket, placeActivity, uptimeSummary } from "./geometry"
 import {
-  ACTIVITY_EMPTY,
-  ACTIVITY_FILL,
-  ACTIVITY_STRENGTH,
-  BOUNDARY,
+  ACTIVITY_RAMP,
+  CELL_RADIUS,
+  HATCH_CELL,
+  bandFill,
+  bandText,
+  EDGE,
+  HatchDefs,
+  hatchFill,
   MARK_STYLE,
   UNOBSERVED_MARK,
   formatChartPercentage,
@@ -28,21 +32,13 @@ type ActivityPlotProps = ChartPlotProps & { chart: ChartActivityProps }
 const STEP = CALENDAR_CELL + CALENDAR_GAP
 const DEFAULT_THRESHOLDS = [20, 40, 60, 80]
 
-// Heat scale: one hue (series 1) whose fill grows stronger with each band. The value text sits directly on it;
-// the strongest step stays light enough for primary text in both themes.
-const HEAT_MIN = 0.08
-const HEAT_MAX = 0.56
-
-function heatOpacity(bucket: number, levels: number): number {
-  return HEAT_MIN + (HEAT_MAX - HEAT_MIN) * bucket / Math.max(1, levels - 1)
-}
-
-function DensityGlyph({ bucket, levels, tile = false }: { bucket: number | null; levels: number; uid?: string; tile?: boolean }) {
+// Five bands of series 1, light to dark: four tints and then the solid itself. Text on the first four is primary
+// text; on the solid it is the series' own on-color. Unobserved cells are hatched with a border, like any empty track.
+function DensityGlyph({ bucket, tile = false }: { bucket: number | null; levels?: number; uid?: string; tile?: boolean }) {
   return <svg data-slot="chart-density" data-bucket={bucket ?? "missing"} aria-hidden="true"
-    width={tile ? "100%" : 16} height={tile ? "100%" : 12} className={tile ? "absolute inset-0" : "shrink-0"}>
-    <rect width="100%" height="100%" style={MARK_STYLE}
-      fill={bucket === null ? "none" : CHART_COLORS[0]} fillOpacity={bucket === null ? undefined : heatOpacity(bucket, levels)}
-      stroke={bucket === null ? BOUNDARY : "none"} strokeWidth={2} strokeDasharray={bucket === null ? "3 3" : undefined} />
+    width={tile ? "100%" : 16} height={tile ? "100%" : 12} className={tile ? "absolute inset-0" : "shrink-0"}
+    style={bucket === null ? { background: HATCH_CELL, border: `1px solid ${EDGE}`, borderRadius: CELL_RADIUS } : undefined}>
+    <rect width="100%" height="100%" style={MARK_STYLE} fill={bucket === null ? "none" : bandFill(bucket)} />
   </svg>
 }
 
@@ -117,7 +113,7 @@ export function CohortPlot(props: CohortPlotProps) {
                   >
                     <span className="relative flex min-h-10 items-center justify-center whitespace-nowrap p-sm">
                       <DensityGlyph bucket={cohortBucket(value, props.chart.thresholds)} levels={levels} uid={`${props.uid}cell${rowIndex}x${column}`} tile />
-                      <span className="relative text-text-primary tabular-nums">
+                      <span className="relative font-mono tabular-nums" style={{ color: bandText(cohortBucket(value, props.chart.thresholds)) }}>
                         {value === null
                           ? UNOBSERVED_MARK
                           : formatChartPercentage(props, value)}
@@ -157,6 +153,7 @@ function UptimeRow({ props, index, strip }: { props: UptimePlotProps; index: num
         <div className="font-mono text-xs text-text-secondary tabular-nums">{coverage}</div>
       </div>
       <PlotSvg width={strip} height={CALENDAR_CELL}>
+        {index === 0 && <HatchDefs uid={props.uid} />}
         {row.samples.map((sample, column) => (
           <rect
             key={sample.id}
@@ -166,10 +163,9 @@ function UptimeRow({ props, index, strip }: { props: UptimePlotProps; index: num
             width={CALENDAR_CELL}
             height={CALENDAR_CELL}
             style={MARK_STYLE}
-            fill={UPTIME_FILLS[sample.status]}
-            stroke={isKeyboardActive(props, index, column) ? FOCUS : sample.status === "unknown" ? BOUNDARY : "none"}
+            fill={sample.status === "unknown" ? hatchFill(props.uid) : UPTIME_FILLS[sample.status]}
+            stroke={isKeyboardActive(props, index, column) ? FOCUS : sample.status === "unknown" ? EDGE : "none"}
             strokeWidth={isKeyboardActive(props, index, column) ? 2 : 1}
-            strokeDasharray={sample.status === "unknown" && !isKeyboardActive(props, index, column) ? "2 2" : undefined}
           >
             <title>{uptimeSampleTitle(props, sample)}</title>
           </rect>
@@ -249,6 +245,7 @@ export function ActivityPlot(props: ActivityPlotProps) {
         </PlotSvg>
         <div data-slot="chart-activity-scroll" className="min-w-0 flex-1 overflow-auto" style={fitted(props)}>
           <PlotSvg width={gridWidth} height={height}>
+            <HatchDefs uid={props.uid} />
             {visibleMonths.map((mark) => (
               <text key={mark.week} x={mark.week * STEP} y={12} fill={SECONDARY} style={TICK_STYLE}>{mark.text}</text>
             ))}
@@ -258,7 +255,7 @@ export function ActivityPlot(props: ActivityPlotProps) {
                   const level = cell ? activityLevel(cell.value, placed.maximum) : null
                   const x = week * STEP
                   const y = MONTH_ROW + weekday * STEP
-                  if (!cell) return <rect key={week} x={x} y={y} width={CALENDAR_CELL} height={CALENDAR_CELL} style={MARK_STYLE} fill={ACTIVITY_EMPTY} />
+                  if (!cell) return <rect key={week} x={x} y={y} width={CALENDAR_CELL} height={CALENDAR_CELL} style={MARK_STYLE} fill={ACTIVITY_RAMP[0]} />
                   return (
                     <rect
                       key={cell.id}
@@ -269,11 +266,9 @@ export function ActivityPlot(props: ActivityPlotProps) {
                       width={CALENDAR_CELL}
                       height={CALENDAR_CELL}
                       style={MARK_STYLE}
-                      fill={level === null ? "none" : level === 0 ? ACTIVITY_EMPTY : ACTIVITY_FILL}
-                      fillOpacity={level !== null && level > 0 ? ACTIVITY_STRENGTH[level - 1] : undefined}
-                      stroke={isKeyboardActive(props, weekday, week) ? FOCUS : level === null ? BOUNDARY : "none"}
+                      fill={level === null ? hatchFill(props.uid) : ACTIVITY_RAMP[level]}
+                      stroke={isKeyboardActive(props, weekday, week) ? FOCUS : level === null ? EDGE : "none"}
                       strokeWidth={isKeyboardActive(props, weekday, week) ? 2 : 1}
-                      strokeDasharray={level === null && !isKeyboardActive(props, weekday, week) ? "2 2" : undefined}
                     >
                       <title>{cell.label}</title>
                     </rect>
@@ -289,7 +284,7 @@ export function ActivityPlot(props: ActivityPlotProps) {
         <span>{props.labels.less}</span>
         {[0, 1, 2, 3, 4].map((level) => (
           <svg key={level} width={CALENDAR_CELL} height={CALENDAR_CELL} aria-hidden="true">
-            <rect width={CALENDAR_CELL} height={CALENDAR_CELL} style={MARK_STYLE} fill={level === 0 ? ACTIVITY_EMPTY : ACTIVITY_FILL} fillOpacity={level === 0 ? undefined : ACTIVITY_STRENGTH[level - 1]} />
+            <rect width={CALENDAR_CELL} height={CALENDAR_CELL} style={MARK_STYLE} fill={ACTIVITY_RAMP[level]} />
           </svg>
         ))}
         <span>{props.labels.more}</span>

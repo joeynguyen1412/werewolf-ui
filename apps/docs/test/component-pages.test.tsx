@@ -260,7 +260,8 @@ describe("variants", () => {
     expect(byName.select).toEqual(["size"])
     expect(byName.dialog).toEqual(["size"])
     expect(byName.calendar).toEqual(["weekStartsOn", "captionLayout"])
-    expect(byName.chart).toEqual(["table", "xScale"])
+    // The chart page shows one type at a time behind a switcher, so it has no Variants section.
+    expect(byName.chart).toEqual([])
     // The closed trigger looks the same for every first weekday, so only the size varies.
     expect(byName["date-picker"]).toEqual(["size"])
   })

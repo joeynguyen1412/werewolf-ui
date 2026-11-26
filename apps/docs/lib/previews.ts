@@ -270,7 +270,7 @@ function chartPreview(v: Values, lang: Lang): JsxNode {
   } : undefined
   const ref = (name: string) => ({ ref: name })
   if (type === "composition" || type === "donut") return el("Chart", { ...common, labels, data: ref("sampleChartParts") })
-  if (type === "funnel") return el("Chart", { ...common, labels, data: ref("sampleFunnelParts") })
+  if (type === "funnel") return el("Chart", { ...common, labels, data: ref("sampleFunnelParts"), ...(v.orientation === "horizontal" ? { orientation: "horizontal" } : {}) })
   if (type === "timeline") return el("Chart", { ...common, labels, data: ref("sampleChartRanges"), range: [0, 28], marker: { value: 14, label: "Checkpoint" } })
   if (type === "cohort") return el("Chart", { ...common, labels, data: ref("sampleChartCohorts"), columns: ref("sampleCohortColumns") })
   if (type === "uptime") return el("Chart", { ...common, labels, data: ref("sampleChartUptime") })
@@ -281,6 +281,8 @@ function chartPreview(v: Values, lang: Lang): JsxNode {
   const series = type === "sparkline" ? "sampleSparkSeries" : v.dataset === "eight" ? "sampleEightSeries" : rows === "sampleSignedRows" ? "sampleSignedSeries" : "sampleChartSeries"
   return el("Chart", { ...common, labels, data: ref(rows), series: ref(series), axes: v.axes === true, grid: v.grid === true, xScale: String(v.xScale || "category"),
     ...(type === "area" ? { stack: String(v.stack || "none") } : {}),
+    ...(type === "sparkline" && v.markers === "extremes" ? { markers: "extremes" } : {}),
+    ...(v.benchmark === true ? { benchmark: type === "bar" ? { value: 400, label: "Goal 400" } : { value: 300, label: "Goal 300" } } : {}),
     ...(type === "bar" ? { orientation: String(v.orientation || "vertical"), layout: String(v.layout || "grouped"), compact: v.compact === true } : {}),
   })
 }
@@ -323,7 +325,7 @@ function fieldPresetText(text: string, key: "label" | "description" | "error") {
 
 const TEMPLATES: Record<string, Template> = {
   chart: {
-    content: [choice("dataset", ["standard", "missing", "signed", "eight"], "standard")],
+    content: [choice("dataset", ["standard", "missing", "signed", "eight"], "standard"), toggle("benchmark", false)],
     propDefaults: { label: "Weekly activity", height: "256" },
     build: (_spec, v, lang) => [chartPreview(v, lang)],
   },
@@ -2059,7 +2061,8 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "chart") {
     const cartesian = ["line", "area", "bar", "sparkline"].includes(String(values.type))
     return new Set([
-      ...(values.type !== "area" ? ["stack"] : []), ...(values.type !== "bar" ? ["orientation", "layout", "compact"] : []),
+      ...(values.type !== "area" ? ["stack"] : []), ...(values.type !== "bar" ? ["layout", "compact"] : []), ...(values.type !== "bar" && values.type !== "funnel" ? ["orientation"] : []),
+      ...(values.type !== "sparkline" ? ["markers"] : []), ...(!cartesian ? ["benchmark"] : []),
       ...(values.type !== "activity" ? ["weekStartsOn"] : []),
       ...(!cartesian ? ["axes", "grid", "xScale", "dataset"] : []), ...(values.type === "sparkline" || values.xScale === "linear" ? ["dataset"] : []),
     ])
@@ -2136,7 +2139,7 @@ const HIDDEN_ENUMS: Record<string, Set<string>> = {
   calendar: new Set(["mode"]),
   "date-picker": new Set(["weekStartsOn", "mode", "captionLayout"]),
   // Each chart form, and area stack and bar direction, already appears under Examples.
-  chart: new Set(["type", "stack", "orientation", "layout"]),
+  chart: new Set(["type", "stack", "orientation", "layout", "markers"]),
   // Placement only moves the closed popup; the trigger looks the same.
   select: new Set(["position", "side", "align"]),
 }
@@ -2144,6 +2147,8 @@ const HIDDEN_ENUMS: Record<string, Set<string>> = {
 /** Enum props shown in the Variants section, in spec order. Needs a preview template to render them. */
 export function visualEnums(spec: ComponentSpec): [string, PropSpec][] {
   if (!hasPreview(spec.name)) return []
+  // Chart shows one type at a time behind its switcher; the preview's props panel covers what is left.
+  if (spec.name === "chart") return []
   return Object.entries(spec.props).filter(
     ([name, p]) =>
       p.type === "enum" && appliesOnWeb(p) && (!NATIVE_ENUMS.has(name) || (spec.name === "scroll-area" && name === "type")) && !HIDDEN_ENUMS[spec.name]?.has(name) && (p.values?.length ?? 0) > 0

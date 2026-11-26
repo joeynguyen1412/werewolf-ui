@@ -52,7 +52,7 @@ const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'ins
 export function colorNamespaces(names) {
   const color = names.filter((n) => n.startsWith('color-') && !isMaterial(n)).map((n) => n.slice('color-'.length));
   const solids = color.filter((n) => n === 'accent' || SOLIDS.includes(n));
-  const fill = color.filter((n) => n.startsWith('background-') || n === 'accent-muted' || n === 'overlay-scrim' || n === 'overlay-scrim-sheet' || solids.includes(n));
+  const fill = color.filter((n) => n.startsWith('background-') || /^chart-band-[1-4]$/.test(n) || n === 'accent-muted' || n === 'overlay-scrim' || n === 'overlay-scrim-sheet' || solids.includes(n));
   const text = color.filter((n) => n.startsWith('text-'));
   const icon = color.filter((n) => n.startsWith('icon-'));
   const border = color.filter((n) => n === 'border' || n.startsWith('border-'));
@@ -443,6 +443,9 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
     ...shadowNames.map(shadow),
     ...shadowNames.map(n => `@utility drop-${n} {\n  filter: var(--werewolf-drop-${n});\n}`),
     ...(names.includes('shadow-inset') ? [insetShadow] : []),
+    '',
+    '/* Hatch: the one drawing for remaining, empty and no data. 1px lines at 135 degrees every 6px; pair with border border-border on an empty track. */',
+    '@utility hatch {\n  background-image: repeating-linear-gradient(135deg, var(--color-border) 0px, var(--color-border) 1px, transparent 1px, transparent 6px);\n}',
     '',
     '/* Gloss: a lit-from-above sheen and inner edges on a solid (glossy Button). Pair with bg-<solid> and a shadow-* class. */',
     glossProperty,

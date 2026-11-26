@@ -3190,3 +3190,12 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Runtime: adds `WerewolfChatRuntime.swift` and `WerewolfChatRuntime.kt` with `WerewolfTypingDots` (three staggered `spacing-xs` dots pulsing on `duration-loop`, static under `WerewolfMotion.reduced` / `rememberReduceMotion()`, hidden from accessibility).
 - Deferred to web: `href`, `asChild`, `dateTime`, and `labels` object prop, plus `hover`, `focus-visible`, `Tab`, and `Enter`.
 - Status is `stable` on both platforms; compiled via `node scripts/native-gate.mjs` (`swiftc -typecheck`, `compileDebugKotlin`, `testDebugUnitTest`). Physical device, VoiceOver, and TalkBack checks remain open.
+
+## 2026-11-26: chart visual language and Chart docs page (pending review)
+
+- Implements the Design canvas redesign of Chart, Progress and DataTrend: hatched empty tracks, single-series emphasis in accent with neutral context marks, mono value pills, a benchmark line, dotted grids over a `color-border-strong` baseline, a hatched inspection band, solid-stop area fades, 2px stacked gaps, pill composition with leader labels, vertical funnel columns, state-by-fill timelines, banded cohorts, hatched no-data, a five-step ink activity ramp and an inverse tooltip.
+- New public tokens (design decision, raised in this PR): `color-background-chart-strong-1..8`, `color-chart-band-1..4`, `color-text-on-chart-1..8`. New Tailwind utility `hatch`. `aliasForChart` rebinds the strong tint and the on-text to the series order. Counts: 157 color tokens per mode.
+- New Chart props: `benchmark` (line, area, bar, sparkline), `markers` (sparkline), `emptyAction`, and `orientation` for funnel (default vertical; horizontal keeps the row layout). The ink and neutral emphasis applies to single-series grouped bars only.
+- The Chart docs page shows one type at a time behind a switcher. The props panel and table show the essentials (`type`, `label`, `data`, `series`, `description`, `height`, `legend`, `table`), the props of the selected type, and a collapsed Advanced group. The groups live in `apps/docs/lib/chart-docs.ts`, and a test fails when a spec prop has no group.
+- Not done: the 8px composition meter, the segment meter for table rows, the dot texture, the raw count inside a pill (rows carry one number), and the on-inverse success and danger text tokens for tooltip deltas. Swift and Kotlin chart geometry keeps its constants (`ACTIVE_GROWTH` 4); the donut grows 6px on web only.
+

@@ -37,7 +37,7 @@ export function deriveColors(seed, mode) {
   const h = (k) => t[k].hex;
   return {
     'focus-ring': h('focus-ring'),
-    chart: { 'marker-border': '#ffffff' },
+    chart: { 'marker-border': '#ffffff', band: Object.fromEntries([1, 2, 3, 4].map((i) => [i, h(`band-${theme.chart.order?.[0] ?? 'orange'}-${i}`)])) },
     neutral: Object.fromEntries([
       ...NEUTRAL_KEYS.map((k) => [k, h(`background-${k}`)]),
       ...TEXT_KEYS.map((k) => [k, h(k)]),
@@ -61,6 +61,8 @@ export function deriveColors(seed, mode) {
     hue: Object.fromEntries(PALETTE.map((name) => [name, {
       solid: h(name),
       background: h(`background-${name}`),
+      strong: h(`background-strong-${name}`),
+      band: Object.fromEntries([1, 2, 3, 4].map((i) => [i, h(`band-${name}-${i}`)])),
       border: h(`border-${name}`),
       text: h(`text-${name}`),
       'on-solid': h(`text-on-${name}`),

@@ -136,8 +136,10 @@ describe("Progress markup", () => {
     expect(progressArcClassName.split(" ")).not.toContain("shadow-inset")
   })
 
-  test("the remainder is its own soft gray track, not the sunken fill", () => {
-    expect(progressTrackClassName.split(" ")).toContain("bg-background-gray")
+  test("the remainder is its own hatched track with a 1px border, not the sunken fill", () => {
+    expect(progressTrackClassName.split(" ")).toContain("hatch")
+    expect(progressTrackClassName.split(" ")).toContain("border-border")
+    expect(progressTrackClassName.split(" ")).toContain("bg-background-raised")
     expect(progressTrackClassName.split(" ")).toContain("rounded-full")
     expect(progressTrackClassName.split(" ")).not.toContain(
       "bg-background-sunken",
@@ -251,7 +253,8 @@ describe("Progress matches components/progress.spec.json", () => {
       label: new Set(progressLabelClassName.split(" ")),
       value: new Set(progressValueClassName.split(" ")),
     }
-    parts.track = new Set(progressTrackClassName.split(" "))
+    // Native keeps the soft gray track until the hatch is ported; the web remainder is the hatch on a raised base.
+    parts.track = new Set([...progressTrackClassName.split(" "), "bg-background-gray"])
     if (variant === "bar") {
       parts.root = new Set(progressVariants({ size }).split(" "))
     }

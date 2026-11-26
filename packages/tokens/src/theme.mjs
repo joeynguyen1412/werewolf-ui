@@ -402,6 +402,13 @@ export function generateTheme(seedIn) {
       // WCAG ratio, same rule as on-accent. solveSolid already guarantees one of them reaches 4.5:1.
       t[`text-on-${hue}`] = bestOn(t[hue]).c;
       t[`background-${hue}`] = muted(base, mode);
+      // One step stronger than the soft fill: the top of an area fade and the base of the cohort bands.
+      t[`background-strong-${hue}`] = make(light ? 0.88 : 0.34, Math.min(base.cSeed * 0.4, 0.09), base.h);
+      // Four tints between the page and the solid, light to dark in the light theme and dim to bright in the dark one.
+      // Primary text stays on them (checked below); the fifth step is the solid itself with its on-hue text.
+      [0.25, 0.45, 0.65, 0.85].forEach((share, i) => {
+        t[`band-${hue}-${i + 1}`] = make(light ? [0.95, 0.89, 0.83, 0.77][i] : [0.30, 0.36, 0.42, 0.48][i], Math.min(base.cSeed * share * 0.6, 0.14), base.h);
+      });
       // Same chroma as before; only L moves, from the old fixed L toward more contrast until 3:1 on all four
       // backgrounds (DECISIONS 2026-10-05). gray lands on border-control.
       t[`border-${hue}`] = solveText({ H: base.h, C: Math.min(base.cSeed * 0.5, 0.1), bgs: controlBgs, wcagMin: 3, preferL: light ? 0.85 : 0.40, dir });
@@ -478,6 +485,10 @@ export function generateTheme(seedIn) {
       check(mode, s, t[s], 'background-page', page, 'wcag', 3);
       check(mode, `text-on-${s}`, t[`text-on-${s}`], s, t[s], 'wcag', 4.5);
       check(mode, `icon-on-${s}`, t[`icon-on-${s}`], s, t[s], 'wcag', 4.5);
+    }
+    for (const hue of Object.keys(HUES)) {
+      for (const i of [1, 2, 3, 4]) check(mode, 'text-primary', t['text-primary'], `band-${hue}-${i}`, t[`band-${hue}-${i}`], 'wcag', 4.5);
+      check(mode, 'text-primary', t['text-primary'], `background-strong-${hue}`, t[`background-strong-${hue}`], 'wcag', 4.5);
     }
     for (const hue of Object.keys(HUES)) {
       for (const state of ['hover', 'pressed']) {

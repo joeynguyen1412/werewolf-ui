@@ -35,14 +35,14 @@
   },
   "anatomy": {
     "root": "Named figure with description and loading state.",
-    "plot": "Responsive plot and one keyboard inspection surface. Lines and area edges are smooth monotone curves that never overshoot a value; area fills fade from the series color at opacity-subtle to transparent. Grid lines are dashed and quiet; the zero line turns solid on signed domains. Bars are slim, round only their value end and never get outlines. Composition parts and donut sectors are separated by a 2px gap instead of an outline. Inspected line and area points use their series fill, a white 2px color-border-chart-marker ring and drop-shadow-low. The inspected composition part grows 4px above and below the track, and the inspected donut sector grows 4px outward, drawn above its neighbors.",
+    "plot": "Responsive plot and one keyboard inspection surface. Every bar and column sits on a hatched track that shows the whole domain: 1px lines at 135 degrees every 6px, with a 1px color-border edge on any empty track, ring or arc. Hatched \"Other\" parts carry the same 1px edge; funnel loss, which sits inside an edged track, has none. In a single-series chart the selected or largest mark is color-accent, with an optional fade to a neutral, and every other mark is color-border; hue only means series identity, in chart-1 to chart-8 order. Grid lines are dotted hairlines in color-border over a solid color-border-strong baseline. Value pills carry mono tabular figures on a raised capsule, inside the mark when it fits and above it otherwise. Lines and area edges are smooth monotone curves that never overshoot a value, and area fills fade from color-background-chart-strong-N to the surface with solid stops. Grouped bars round their value end; stacked segments are split by 2px gaps. Inspection draws a hatched band with a border above fills and below lines and dots, so series colors show through. Composition parts are 14px pills 4px apart, donut sectors are 2px apart and the inspected one grows 6px outward.",
     "legend": "Series visibility buttons with compact keys (a short stroke for lines, a small swatch for filled marks) or a static status list with status icons. Composition and donut list each category with its amount and share; funnel rows show the conversion from the previous stage, the amount and the share of the first stage, and every stage uses series 1, since stages are one measure.",
     "readoutLabel": "Inspected row or total label above the native plot.",
     "readoutValue": "Inspected series or part values above the native plot.",
     "legendItem": "One series toggle button or static part-to-whole row in the legend.",
     "legendLabel": "Series or category label inside a legend item.",
     "legendValue": "Formatted value and share inside a part-to-whole legend item.",
-    "tooltip": "Compact inspected values beside the pointer or keyboard-selected mark, bounded inside the plot and rounded with radius-container.",
+    "tooltip": "Compact inspected values beside the pointer or keyboard-selected mark on the inverse surface, bounded inside the plot and rounded with radius-container. Values are mono tabular figures.",
     "table": "Semantic raw-data view with caption and headers."
   },
   "props": {
@@ -82,7 +82,7 @@
     "series": {
       "type": "object",
       "tsType": "ChartSeries[]",
-      "description": "Required for line, area, bar and sparkline. Stable ids map to values; comparison adds a dashed stroke. Sparkline takes one series."
+      "description": "Required for line, area, bar and sparkline; the other types read everything from data. Stable ids map to values; comparison adds a dashed stroke. Sparkline takes one series."
     },
     "height": {
       "type": "number",
@@ -102,6 +102,10 @@
       "type": "boolean",
       "default": false,
       "description": "Retain current data, mark the figure busy and dim only the plot."
+    },
+    "emptyAction": {
+      "type": "node",
+      "description": "Shown under the message when the plot has no data: a button to connect a source or widen the range. The empty state is a hatched area, the same drawing as an empty track."
     },
     "table": {
       "type": "enum",
@@ -158,6 +162,11 @@
       "default": true,
       "description": "Show Cartesian grid lines. Defaults true except sparkline and compact bar."
     },
+    "benchmark": {
+      "type": "object",
+      "tsType": "{ value: number; label?: string }",
+      "description": "Line, area, bar and sparkline: one target. A 1.5px dashed rule with its value tag in the axis gutter, in chart-1 when the plot has a single series and in ink when it has several, since chart-1 is a series color there. On a sparkline the part above it is hatched as the over-budget zone."
+    },
     "hiddenSeries": {
       "type": "object",
       "tsType": "string[]",
@@ -189,7 +198,7 @@
         "horizontal"
       ],
       "default": "vertical",
-      "description": "Bar only: vertical or horizontal bars."
+      "description": "Bar: vertical or horizontal bars. Funnel: vertical columns (default) or horizontal rows."
     },
     "layout": {
       "type": "enum",
@@ -205,6 +214,15 @@
       "type": "boolean",
       "default": false,
       "description": "Bar only: short numeric cell display without axes or legend. A shared domain gives comparable lengths."
+    },
+    "markers": {
+      "type": "enum",
+      "values": [
+        "end",
+        "extremes"
+      ],
+      "default": "end",
+      "description": "Sparkline only: a dot on the last point, or the lowest and highest points marked as well."
     },
     "range": {
       "type": "object",
@@ -234,7 +252,10 @@
     "haptics": {
       "type": "boolean",
       "default": true,
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Emit a throttled selection haptic when scrubbing snaps to a new row or part."
     }
   },
@@ -257,8 +278,15 @@
           "kind": "box",
           "axis": "vertical",
           "children": [
-            { "part": "readoutLabel", "kind": "text" },
-            { "part": "readoutValue", "kind": "text", "tabular": true }
+            {
+              "part": "readoutLabel",
+              "kind": "text"
+            },
+            {
+              "part": "readoutValue",
+              "kind": "text",
+              "tabular": true
+            }
           ]
         },
         {
@@ -285,9 +313,21 @@
       "axis": "horizontal",
       "align": "center",
       "children": [
-        { "part": "legendKey", "kind": "plot", "draws": "key", "type": "type" },
-        { "part": "legendLabel", "kind": "text" },
-        { "part": "legendValue", "kind": "text", "tabular": true }
+        {
+          "part": "legendKey",
+          "kind": "plot",
+          "draws": "key",
+          "type": "type"
+        },
+        {
+          "part": "legendLabel",
+          "kind": "text"
+        },
+        {
+          "part": "legendValue",
+          "kind": "text",
+          "tabular": true
+        }
       ]
     }
   },
@@ -322,8 +362,22 @@
       "android": "stable"
     },
     "deferred": {
-      "type": ["funnel", "timeline", "cohort", "uptime", "activity"],
-      "props": ["compact", "table", "range", "marker", "columns", "thresholds", "weekStartsOn"]
+      "type": [
+        "funnel",
+        "timeline",
+        "cohort",
+        "uptime",
+        "activity"
+      ],
+      "props": [
+        "compact",
+        "table",
+        "range",
+        "marker",
+        "columns",
+        "thresholds",
+        "weekStartsOn"
+      ]
     },
     "examples": [
       {
@@ -343,13 +397,13 @@
   "guidelines": {
     "do": [
       "Use the ten discriminated data contracts. Keep ids stable and row labels complete.",
-      "Use series in chartPalette order; mark comparisons with comparison=true and supply direct labels or patterns for more than four series.",
+      "Use series in chartPalette order; mark comparisons with comparison=true and supply direct labels or patterns for more than four series. With one series use ink for the mark to look at and neutral for the rest.",
       "Put values and labels on neutral surfaces. Compose metrics with the full DataTrend block and goals with Progress.",
       "Keep prior content while refreshing. Use a delayed Skeleton only for a first load.",
       "Label sample datasets as illustrative and derive every chart, metric and table on a screen from the same rows."
     ],
     "dont": [
-      "Do not pick arbitrary hues, apply color alpha, add opacity steps or animate chart drawing.",
+      "Do not pick arbitrary hues, apply color alpha, add opacity steps or animate chart drawing. Hatching means remaining, empty or no data and nothing else.",
       "Do not connect across missing values, clamp invalid facts or treat null as zero.",
       "Do not average unequal-duration availability samples or count status cells as uptime.",
       "Do not imply that cohort heat bands are success thresholds.",
@@ -358,59 +412,24 @@
   },
   "examples": [
     {
-      "title": "Three-series line",
+      "title": "Line",
       "description": "Original illustrative data. Copy includes the complete local setup.",
       "code": "<Chart type=\"line\" label=\"Weekly activity\" data={sampleChartRows} series={sampleChartSeries} />"
     },
     {
-      "title": "Overlaid areas",
+      "title": "Area",
       "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"area\" label=\"Audience over time\" data={sampleChartRows} series={sampleChartSeries} stack=\"none\" />"
+      "code": "<Chart type=\"area\" label=\"Audience over time\" data={sampleChartRows} series={sampleChartSeries} />"
     },
     {
-      "title": "Stacked areas",
+      "title": "Bar",
       "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"area\" label=\"Allocation over time\" data={sampleChartRows} series={sampleChartSeries} stack=\"normal\" />"
-    },
-    {
-      "title": "Vertical grouped bars",
-      "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"bar\" label=\"Grouped activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"vertical\" layout=\"grouped\" />"
-    },
-    {
-      "title": "Vertical stacked bars",
-      "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"bar\" label=\"Stacked activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"vertical\" layout=\"stacked\" />"
-    },
-    {
-      "title": "Vertical percentage bars",
-      "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"bar\" label=\"Percentage activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"vertical\" layout=\"percentage\" />"
-    },
-    {
-      "title": "Horizontal grouped bars",
-      "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"bar\" label=\"Grouped activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"horizontal\" layout=\"grouped\" />"
-    },
-    {
-      "title": "Horizontal stacked bars",
-      "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"bar\" label=\"Stacked activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"horizontal\" layout=\"stacked\" />"
-    },
-    {
-      "title": "Horizontal percentage bars",
-      "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"bar\" label=\"Percentage activity\" data={sampleChartRows} series={sampleChartSeries} orientation=\"horizontal\" layout=\"percentage\" />"
-    },
-    {
-      "title": "Compact table bar",
-      "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"bar\" label=\"Views against a shared maximum\" data={sampleChartRows} series={sampleSparkSeries} orientation=\"horizontal\" compact domain={[0, 600]} table=\"hidden\" />"
+      "code": "<Chart type=\"bar\" label=\"Weekly activity\" data={sampleChartRows} series={sampleChartSeries} />"
     },
     {
       "title": "Sparkline",
       "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"sparkline\" label=\"Views this week\" data={sampleChartRows} series={sampleSparkSeries} />"
+      "code": "<Chart type=\"sparkline\" label=\"Visits trend\" data={sampleChartRows} series={sampleSparkSeries} />"
     },
     {
       "title": "Composition",
@@ -423,29 +442,34 @@
       "code": "<Chart type=\"donut\" label=\"Traffic sources\" data={sampleChartParts} />"
     },
     {
-      "title": "Ordered funnel",
+      "title": "Funnel",
       "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"funnel\" label=\"Journey conversion\" data={sampleFunnelParts} />"
+      "code": "<Chart type=\"funnel\" label=\"Signup funnel\" data={sampleFunnelParts} />"
     },
     {
       "title": "Timeline",
       "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"timeline\" label=\"Delivery schedule\" data={sampleChartRanges} range={[0, 28]} marker={{ value: 14, label: \"Checkpoint\" }} />"
+      "code": "<Chart type=\"timeline\" label=\"Project phases\" data={sampleChartRanges} range={[0, 28]} marker={{ value: 14, label: \"Today\" }} />"
     },
     {
-      "title": "Cohort retention",
-      "description": "Original illustrative cohorts. Null means not yet observed; zero means an observed zero percent.",
+      "title": "Cohort",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
       "code": "<Chart type=\"cohort\" label=\"Weekly retention\" data={sampleChartCohorts} columns={sampleCohortColumns} />"
     },
     {
-      "title": "Service uptime",
-      "description": "Original equal-duration observations. Unknown periods remain explicit; summaries average known availability.",
-      "code": "<Chart type=\"uptime\" label=\"Daily service availability\" data={sampleChartUptime} />"
+      "title": "Uptime",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"uptime\" label=\"Service uptime\" data={sampleChartUptime} />"
     },
     {
-      "title": "Daily activity",
-      "description": "One cell per day. Columns are weeks and rows are weekdays. Zero is an empty cell and a missing day stays empty with a dashed edge. The title sums known values.",
-      "code": "<Chart type=\"activity\" label=\"events in the last year\" data={sampleChartActivity} />"
+      "title": "Activity",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"activity\" label=\"Daily activity\" data={sampleChartActivity} />"
+    },
+    {
+      "title": "Benchmark line",
+      "description": "One target on a single-series bar chart. The selected bar is ink, the others stay neutral. Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"bar\" label=\"Weekly visits\" data={sampleChartRows} series={sampleSparkSeries} benchmark={{ value: 400, label: \"Goal 400\" }} />"
     },
     {
       "title": "Current and prior periods",
@@ -476,11 +500,6 @@
       "title": "Pending refresh",
       "description": "Original illustrative data stays visible while only the plot dims.",
       "code": "<Chart type=\"line\" label=\"Activity being refreshed\" data={sampleChartRows} series={sampleChartSeries} pending />"
-    },
-    {
-      "title": "Localized labels",
-      "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"line\" label=\"Activity with custom labels\" data={sampleMissingRows} series={sampleChartSeries} locale=\"en-GB\" labels={sampleChartLabels} />"
     }
   ]
 }

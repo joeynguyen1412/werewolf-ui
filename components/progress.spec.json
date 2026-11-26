@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "progress",
   "title": "Progress",
-  "description": "A bar, circle or half circle that shows how much of a task is done when the amount is known: an upload, an import, storage used. Each shape is Slider's 12px track, and a bar is a flat rail like it. The accent is the part that is done. The gray remainder is its own track, 4px away, and there is no stop dot. With no value it shows that work runs without saying how much is left. label names the task, and showValue adds the percentage.",
+  "description": "A bar, circle or half circle that shows how much of a task is done when the amount is known: an upload, an import, storage used. Each shape is Slider's 12px track, and a bar is a flat rail like it. The accent is the part that is done. The remainder is its own hatched track with a 1px border, 4px away, and there is no stop dot. With no value it shows that work runs without saying how much is left. label names the task, and showValue adds the percentage.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -18,8 +18,8 @@
   },
   "anatomy": {
     "root": "The meter. A bar is 12px tall and as wide as its parent. A circle is a ring, 80px (sm) or 112px (md) across. A half circle is the top half of that ring. The stroke is 12px, the same as the bar.",
-    "indicator": "The accent track from the start, as long as the share of the work that is done, radius-full. On a circle or half circle it is the accent arc. It stops 4px short of the gray track. With no value, a third of the meter that pulses, with the gray track 4px away on both sides.",
-    "track": "The gray remainder as its own track, radius-full, 4px (spacing-xs) from the accent. At 0% it is the whole meter. At 100% it is absent. On a circle or half circle it is the gray arc.",
+    "indicator": "The accent track from the start, as long as the share of the work that is done, radius-full. On a circle or half circle it is the accent arc. It stops 4px short of the hatched track. With no value, a third of the meter that pulses, with the hatched track 4px away on both sides.",
+    "track": "The remainder as its own hatched track with a 1px border, radius-full, 4px (spacing-xs) from the accent. At 0% it is the whole meter. At 100% it is absent. On a circle or half circle it is the hatched arc with the same 1px border.",
     "wrapper": "With label, or with showValue on a bar: the column that holds the label row above the track, gap-xs.",
     "header": "The label row: the label, then on a bar the percentage at the end, gap-sm.",
     "label": "14px medium primary text that names the task.",
@@ -364,7 +364,7 @@
     },
     {
       "title": "Half circle",
-      "description": "The same ring, open along the bottom. The gray arc stays 4px from the accent.",
+      "description": "The same ring, open along the bottom. The hatched arc stays 4px from the accent.",
       "code": "<Progress variant=\"semicircle\" label=\"Storage used\" value={72} showValue />"
     }
   ]
