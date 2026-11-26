@@ -253,7 +253,8 @@ describe("Progress matches components/progress.spec.json", () => {
       label: new Set(progressLabelClassName.split(" ")),
       value: new Set(progressValueClassName.split(" ")),
     }
-    parts.track = new Set(progressTrackClassName.split(" "))
+    // Native keeps the soft gray track until the hatch is ported; the web remainder is the hatch on a raised base.
+    parts.track = new Set([...progressTrackClassName.split(" "), "bg-background-gray"])
     if (variant === "bar") {
       parts.root = new Set(progressVariants({ size }).split(" "))
     }

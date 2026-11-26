@@ -100,8 +100,7 @@
         "bar": {
           "track": {
             "border-radius": "radius-full",
-            "background-color": "color-background-raised",
-            "border-color": "color-border"
+            "background-color": "color-background-gray"
           },
           "indicator": {
             "border-radius": "radius-full",
@@ -112,8 +111,7 @@
         },
         "circle": {
           "track": {
-            "background-color": "color-background-raised",
-            "border-color": "color-border"
+            "background-color": "color-background-gray"
           },
           "indicator": {
             "stroke": "color-accent",
@@ -123,8 +121,7 @@
         },
         "semicircle": {
           "track": {
-            "background-color": "color-background-raised",
-            "border-color": "color-border"
+            "background-color": "color-background-gray"
           },
           "indicator": {
             "stroke": "color-accent",
