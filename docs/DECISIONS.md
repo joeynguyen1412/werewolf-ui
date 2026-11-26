@@ -3124,3 +3124,45 @@ Done in this follow-up:
 - **Joey, 2026-11-25 23:20 (UTC+7): DropdownMenu drops its menu primitive, and virtual Command keeps its groups.** DropdownMenu no longer uses `@radix-ui/react-dropdown-menu`: open state and Escape and outside presses go through `usePopup` and `useDismiss`, arrow keys, Home and End through `moveIndex`, typeahead through `matchTypeahead`, and it places itself (flip and shift inside the viewport, portal into one layer for the menu and its submenus) with every export and prop kept; this supersedes the line above where the primitive kept the trigger ARIA, Escape and focus return. The package leaves `registry.json` and `apps/docs/package.json` (`dropdown-menu` now needs `@radix-ui/react-slot` for `asChild`, still 4 registry items and 4 npm packages; `context-menu` stays at 5); every other `@radix-ui/react-*` package stays. In virtual mode Command wraps the mounted options of each group in `role="group"` labelled by its heading through `aria-labelledby`, and keeps that heading mounted while any of its options is; a group with no mounted option is left out.
 - **Joey, 2026-11-25 23:47 (UTC+7): a modal DropdownMenu hides the rest of the page and locks scroll.** While `modal` is true (the default), `useHideOthers` marks the sibling subtrees of the menu's portal `inert` (or `aria-hidden` where `inert` is missing) and `useScrollLock` locks page scroll, adding the scrollbar width to the body's `padding-right` so the layout does not shift; both restore the previous values on close, and a second lock or hide does not un-hide or unlock what another still-open layer set. `modal={false}` does neither. ContextMenu uses the same path (it is modal by default too). These hooks live in the behaviors layer so Dialog can use them later.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+
+## 2026-11-26 (`@radix-ui/react-*` replacement plan)
+
+Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+7) ("ok, làm đi"), and at 00:49 (UTC+7) asked to record it, including WebMCP in Phase 4 ("Ok ghi vào plan"). This PR records the plan only; later PRs do the work. Status: merged in #493. This entry says merged in the last commit of its own PR, because Joey merges it himself.
+
+**Goal.** Replace `@radix-ui/react-*` with our own behaviors, in the ui-sdk style. No ui-sdk dependency. React only. DropdownMenu and ContextMenu are already done in #492 (DropdownMenu no longer uses `@radix-ui/react-dropdown-menu`; ContextMenu is built on that DropdownMenu and kept its public API).
+
+**Remaining `@radix-ui/react-*` packages on `main`:** 16, counted on 2026-11-26 from `apps/docs/package.json`, `registry.json`, and source imports (do not assume an older figure). Each package below is listed with every file that imports it. `#492` already removed `@radix-ui/react-dropdown-menu`.
+
+- `@radix-ui/react-accordion`: `registry/werewolf/ui/accordion.tsx`, `registry/werewolf/ui/sidebar.tsx`
+- `@radix-ui/react-alert-dialog`: `registry/werewolf/ui/alert-dialog.tsx`
+- `@radix-ui/react-avatar`: `registry/werewolf/ui/avatar.tsx`
+- `@radix-ui/react-checkbox`: `registry/werewolf/ui/checkbox.tsx`
+- `@radix-ui/react-dialog`: `registry/werewolf/ui/dialog.tsx`, `registry/werewolf/ui/sheet.tsx`
+- `@radix-ui/react-popover`: `registry/werewolf/ui/popover.tsx`, `registry/werewolf/ui/combobox.tsx`
+- `@radix-ui/react-radio-group`: `registry/werewolf/ui/radio-group.tsx`, `registry/werewolf/ui/rating.tsx`
+- `@radix-ui/react-select`: `registry/werewolf/ui/select.tsx`
+- `@radix-ui/react-slider`: `registry/werewolf/ui/slider.tsx`
+- `@radix-ui/react-slot`: ten files (Chief counted 9; the tenth is `dropdown-menu`, which started importing Slot in #492): `registry/werewolf/ui/button.tsx`, `registry/werewolf/ui/field.tsx`, `registry/werewolf/ui/dropdown-menu.tsx`, `registry/werewolf/ui/sidebar.tsx`, `registry/werewolf/ui/breadcrumb.tsx`, `registry/werewolf/ui/link.tsx`, `registry/werewolf/ui/context-menu.tsx`, `registry/werewolf/ui/bottom-nav.tsx`, `registry/werewolf/ui/navbar.tsx`, `registry/werewolf/ui/conversation-list.tsx`
+- `@radix-ui/react-switch`: `registry/werewolf/ui/switch.tsx`
+- `@radix-ui/react-tabs`: `registry/werewolf/ui/tabs.tsx`
+- `@radix-ui/react-toast`: `registry/werewolf/ui/toast.tsx`
+- `@radix-ui/react-toggle`: `registry/werewolf/ui/toggle.tsx`
+- `@radix-ui/react-toggle-group`: `registry/werewolf/ui/toggle-group.tsx`
+- `@radix-ui/react-tooltip`: `registry/werewolf/ui/tooltip.tsx`
+
+**Per-wave rules.** One PR per wave. Every public export and prop stays. Existing tests stay unedited. No new dependencies. Keep the registry ceiling of 9 items per component (npm ceiling 8). Attach the agent bridge in the same PR when the wave has something to register. Before push, run `npm run build:cli`, `npm test`, docs typecheck, and `npm run test:consumers`.
+
+**Phase 1: replace `@radix-ui/react-*` wave by wave.**
+
+1. **Slot.** Replace the ten imports above with our own `Slot` and `Slottable`. Compatibility: merge props (slot props first, then child props override), the child's event handler runs first and then the slot's, join `className`, merge `style`, compose refs, and support `Slottable`.
+2. **Popover, Tooltip, Select.**
+3. **Checkbox, Switch, Toggle, ToggleGroup, RadioGroup, Tabs, Accordion, Slider, Avatar.**
+4. **Dialog, AlertDialog, Sheet, Toast.** Reuse `useHideOthers` and `useScrollLock` from #492. Focus scope and live region are still missing (Phase 2).
+
+**Phase 2: add missing behaviors** (focus scope, live region, grid navigation, unified change event). Each behavior gets its own docs page.
+
+**Phase 3: teach agents to compose components.** A section in the werewolf-design skill, plus an MCP tool that lists behaviors. Acceptance: an agent builds a component that does not exist yet (for example a user picker) and a11y tests pass.
+
+**Phase 4: the bridge on every interactive component**, including Select, Slider, Combobox and DatePicker per the 2026-11-25 decision (c). `operate_page` per the 2026-11-25 decision (d) (it ships in the beta after the next one). WebMCP is a separate optional item `agent-webmcp`, free core and MIT per the 2026-11-25 decision (b), enabled only when `'modelContext' in document` (no polyfill). It maps existing bridge actions (fill, toggle, select) to tools through `document.modelContext.registerTool()` with no new logic, keeps `isSensitiveElement` exclusions, requires confirmation for submit and delete actions, uses unique tool names per instance, and ships with `operate_page`. The WebMCP specification is still changing, so this stays a thin layer, not a foundation: as of this entry it is an origin trial in Chrome 149 and Edge 150, plus ChatGPT Desktop; Safari has opposed it, and no browser enables it by default.
+
+**Not doing:** no ui-sdk dependency; no Vue, Svelte, Solid, or Web Components. React only. No speed or cost numbers on the site until we measure ourselves.
