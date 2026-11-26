@@ -103,6 +103,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (sortOf(ir)) return emitSort(ir, version);
   if (calendarOf(ir)) return emitCalendar(ir, version);
   if (ir.name === 'message-bubble') return emitMessageBubble(ir, version);
+  if (ir.name === 'emoji-picker') return emitEmojiPicker(ir, version);
   const warnings = new Set();
   const imports = new Set();
   const use = (name) => imports.add(name);
@@ -2746,6 +2747,96 @@ function emitCalendar(source, version) {
     `${indent(3)}onValueChange?.invoke(next)`,
     `${indent(2)}},`,
     `${indent(2)}modifier = modifier.werewolfHitArea(),`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body: lines,
+    }),
+    warnings: [],
+  };
+}
+
+function emojiPickerToken(source, state, part, property, fallback) {
+  const combination = source.combinations.find((entry) => entry.state === state);
+  const binding = combination?.bindings.findLast((entry) => entry.part === part && entry.property === property);
+  if (!binding?.token) return fallback;
+  return tokenReference(binding.token, { platform: 'kotlin', type: binding.type });
+}
+
+function emitEmojiPicker(source, version) {
+  const typeName = publicType(source.name);
+  const columnsDefault = Number(source.props?.columns?.default ?? 8);
+  const autoFocusDefault = source.props?.autoFocus?.default === true;
+  const imports = [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.WerewolfEmojiCategory',
+    'dev.werewolfui.runtime.WerewolfEmojiData',
+    'dev.werewolfui.runtime.WerewolfEmojiPickerLabels',
+    'dev.werewolfui.runtime.WerewolfEmojiPickerStyle',
+    'dev.werewolfui.runtime.WerewolfEmojiPickerView',
+    'dev.werewolfui.runtime.rememberReduceMotion',
+  ];
+  const lines = [
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}onEmojiSelect: ((String) -> Unit)? = null,`,
+    `${indent(1)}frequent: List<String> = emptyList(),`,
+    `${indent(1)}categories: List<WerewolfEmojiCategory> = WerewolfEmojiData.categories,`,
+    `${indent(1)}columns: Int = ${columnsDefault},`,
+    `${indent(1)}autoFocus: Boolean = ${autoFocusDefault},`,
+    `${indent(1)}enabled: Boolean = true,`,
+    `${indent(1)}labels: WerewolfEmojiPickerLabels = WerewolfEmojiPickerLabels(),`,
+    ') {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    `${indent(1)}val reduced = rememberReduceMotion()`,
+    `${indent(1)}val style = WerewolfEmojiPickerStyle(`,
+    `${indent(2)}rootFontFamily = ${calendarToken(source, 'default', 'root', 'font-family', 't.fontFamilySans')},`,
+    `${indent(2)}rootGap = ${calendarToken(source, 'default', 'root', 'gap', 't.spacingSm')},`,
+    `${indent(2)}navGap = ${calendarToken(source, 'default', 'nav', 'gap', 't.spacing2xs')},`,
+    `${indent(2)}categoryRadius = ${calendarToken(source, 'default', 'category', 'border-radius', 't.radiusElement')},`,
+    `${indent(2)}categoryColor = ${calendarToken(source, 'default', 'category', 'color', 't.colorIconSecondary')},`,
+    `${indent(2)}categoryCurrentBackgroundColor = ${emojiPickerToken(source, 'current', 'category', 'background-color', 't.colorAccentMuted')},`,
+    `${indent(2)}categoryCurrentColor = ${emojiPickerToken(source, 'current', 'category', 'color', 't.colorIconAccent')},`,
+    `${indent(2)}categoryHoverOverlay = ${calendarToken(source, 'hover', 'category', 'overlay', 't.colorOverlayHover')},`,
+    `${indent(2)}categoryPressedOverlay = ${calendarToken(source, 'pressed', 'category', 'overlay', 't.colorOverlayPressed')},`,
+    `${indent(2)}viewportRadius = ${calendarToken(source, 'default', 'viewport', 'border-radius', 't.radiusContainer')},`,
+    `${indent(2)}sectionGap = ${calendarToken(source, 'default', 'section', 'gap', 't.spacingXs')},`,
+    `${indent(2)}sectionPaddingBottom = ${calendarToken(source, 'default', 'section', 'padding-bottom', 't.spacingSm')},`,
+    `${indent(2)}headingFontSize = ${calendarToken(source, 'default', 'heading', 'font-size', 't.fontSizeXs')},`,
+    `${indent(2)}headingFontWeight = ${calendarToken(source, 'default', 'heading', 'font-weight', 't.fontWeightMedium')},`,
+    `${indent(2)}headingColor = ${calendarToken(source, 'default', 'heading', 'color', 't.colorTextSecondary')},`,
+    `${indent(2)}itemRadius = ${calendarToken(source, 'default', 'item', 'border-radius', 't.radiusElement')},`,
+    `${indent(2)}itemFontSize = ${calendarToken(source, 'default', 'item', 'font-size', 't.fontSizeXl')},`,
+    `${indent(2)}itemHoverOverlay = ${calendarToken(source, 'hover', 'item', 'overlay', 't.colorOverlayHover')},`,
+    `${indent(2)}itemPressedOverlay = ${calendarToken(source, 'pressed', 'item', 'overlay', 't.colorOverlayPressed')},`,
+    `${indent(2)}itemScalePressed = ${calendarToken(source, 'pressed', 'item', 'scale', 't.scalePressed')},`,
+    `${indent(2)}itemTransitionDurationMs = ${calendarToken(source, 'default', 'item', 'transition-duration', 't.durationFastMs')},`,
+    `${indent(2)}itemTransitionEasing = ${calendarToken(source, 'default', 'item', 'transition-timing-function', 't.easeStandard')},`,
+    `${indent(2)}focusRingColor = ${calendarToken(source, 'focus-visible', 'item', 'outline-color', 't.colorFocusRing')},`,
+    `${indent(2)}focusRingWidth = ${calendarToken(source, 'focus-visible', 'item', 'outline-width', 't.outlineWidthFocusRing')},`,
+    `${indent(2)}focusRingOffset = ${calendarToken(source, 'focus-visible', 'item', 'outline-offset', 't.outlineOffsetFocusRing')},`,
+    `${indent(2)}emptyFontSize = ${calendarToken(source, 'default', 'empty', 'font-size', 't.fontSizeSm')},`,
+    `${indent(2)}emptyColor = ${calendarToken(source, 'default', 'empty', 'color', 't.colorTextSecondary')},`,
+    `${indent(1)})`,
+    `${indent(1)}WerewolfEmojiPickerView(`,
+    `${indent(2)}frequent = frequent,`,
+    `${indent(2)}categories = categories,`,
+    `${indent(2)}columns = columns,`,
+    `${indent(2)}autoFocus = autoFocus,`,
+    `${indent(2)}labels = labels,`,
+    `${indent(2)}enabled = enabled,`,
+    `${indent(2)}style = style,`,
+    `${indent(2)}onEmojiSelect = onEmojiSelect,`,
+    `${indent(2)}modifier = modifier,`,
     `${indent(1)})`,
     '}',
   ];

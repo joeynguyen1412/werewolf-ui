@@ -80,6 +80,7 @@ import dev.werewolfui.WerewolfCalendar
 import dev.werewolfui.WerewolfCalendarMode
 import dev.werewolfui.WerewolfDatePicker
 import dev.werewolfui.WerewolfDatePickerSize
+import dev.werewolfui.WerewolfEmojiPicker
 import dev.werewolfui.WerewolfCard
 import dev.werewolfui.WerewolfCardVariant
 import dev.werewolfui.WerewolfCheckbox
@@ -280,6 +281,8 @@ private fun GalleryPage(title: String) {
         ChartGallery()
         MessageBubbleGallery()
         AttachmentPreviewGallery()
+        ConversationListGallery()
+        EmojiPickerGallery()
     }
 }
 
@@ -2039,5 +2042,27 @@ private fun ConversationListGallery() {
                 unreadDot = true,
             )
         }
+    }
+}
+
+// werewolf:gallery=emoji-picker
+@Composable
+private fun EmojiPickerGallery() {
+    val theme = LocalWerewolf.current
+    var pickedEmoji by remember { mutableStateOf("👍") }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+        GalleryHeading("EmojiPicker")
+        WerewolfEmojiPicker(
+            onEmojiSelect = { emoji -> pickedEmoji = emoji },
+            frequent = listOf("👍", "❤️", "😂", "🎉", "🙏", "🔥"),
+            modifier = Modifier.height(theme.sizeElementXl * 6),
+        )
+        BasicText(
+            text = "Picked: $pickedEmoji",
+            style = TextStyle(
+                color = theme.colorTextSecondary,
+                fontSize = theme.fontSizeSm,
+            ),
+        )
     }
 }

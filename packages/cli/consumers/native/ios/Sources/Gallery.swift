@@ -91,6 +91,7 @@ private struct GalleryPage: View {
             ChartGallery()
             MessageBubbleGallery()
             AttachmentPreviewGallery()
+            EmojiPickerGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1920,6 +1921,26 @@ private struct ConversationListGallery: View {
                     action: {}
                 ) { Text("Onboarding email draft") }
             }
+        }
+    }
+}
+
+// werewolf:gallery=emoji-picker
+private struct EmojiPickerGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var pickedEmoji: String = "👍"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingMd) {
+            GalleryHeading("EmojiPicker")
+            WerewolfEmojiPicker(
+                onEmojiSelect: { emoji in pickedEmoji = emoji },
+                frequent: ["👍", "❤️", "😂", "🎉", "🙏", "🔥"]
+            )
+            .frame(height: theme.sizeElementXl * 6)
+            Text("Picked: \(pickedEmoji)")
+                .font(.system(size: theme.fontSizeSm))
+                .foregroundStyle(theme.colorTextSecondary)
         }
     }
 }
