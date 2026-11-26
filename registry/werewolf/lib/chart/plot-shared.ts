@@ -135,9 +135,14 @@ export const UPTIME_FILLS = {
   danger: "var(--color-danger)",
   unknown: "none"
 }
-export const ACTIVITY_EMPTY = "var(--color-background-gray)"
-export const ACTIVITY_FILL = "var(--color-green)"
-export const ACTIVITY_STRENGTH = [0.4, 0.65, 0.82, 1]
+// Five ink steps, no hue and no alpha: empty, then three grays, then accent for the busiest days.
+export const ACTIVITY_RAMP = [
+  "var(--color-border)",
+  "var(--color-border-strong)",
+  "var(--color-text-tertiary)",
+  "var(--color-text-secondary)",
+  "var(--color-accent)"
+]
 export const UPTIME_INK = {
   success: "var(--color-icon-on-success)",
   warning: "var(--color-icon-on-warning)",

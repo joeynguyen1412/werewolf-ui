@@ -316,7 +316,7 @@ describe("chart plotting geometry", () => {
     })
     const marks = [...dom.querySelectorAll('svg [data-slot="chart-mark"]')]
     expect(marks.map((mark) => mark.getAttribute("fill"))).toEqual([
-      "var(--color-background-gray)",
+      "url(#test-hatch-data)",
       "var(--color-chart-1)",
       "var(--color-chart-2)"
     ])
@@ -381,13 +381,14 @@ describe("chart plotting geometry", () => {
     expect(Number(dom.querySelector("svg")?.getAttribute("width"))).toBeGreaterThanOrEqual(720)
     expect(dom.textContent).toContain("90%Coverage: 89 / 90")
     const unknown = dom.querySelector('[data-row="0"][data-series="0"]')
-    expect(unknown?.getAttribute("fill")).toBe("none")
-    expect(unknown?.getAttribute("stroke-dasharray")).toBe("2 2")
+    expect(unknown?.getAttribute("fill")).toBe("url(#test-hatch)")
+    expect(unknown?.getAttribute("stroke")).toBe("var(--color-border)")
+    expect(unknown?.getAttribute("stroke-dasharray")).toBeNull()
     expect(dom.querySelector('[data-row="0"][data-series="1"]')?.getAttribute("fill")).toBe("var(--color-success)")
     const cell = dom.querySelector('[data-row="0"][data-series="1"]')
     expect(cell?.getAttribute("width")).toBe(cell?.getAttribute("height"))
     expect(Number(cell?.getAttribute("width"))).toBeGreaterThanOrEqual(11)
-    expect(dom.querySelector("pattern")).toBeNull()
+    expect([...dom.querySelectorAll("pattern")].map((pattern) => pattern.id)).toEqual(["test-hatch", "test-hatch-inspect", "test-hatch-data"])
   })
 })
 
@@ -453,25 +454,38 @@ describe("chart visual contracts", () => {
     ]}, {active:{row:0,series:0}})
     expect(dom.querySelectorAll('circle')).toHaveLength(0)
   })
-  test("composition parts are separate rounded pieces split by a gap, with no outline", () => {
+  test("composition parts are 14px pills split by a 4px gap, with no outline", () => {
     const dom = renderPlot({type:'composition',label:'Mix',data:plotItems})
     const marks = [...dom.querySelectorAll('rect[data-slot="chart-mark"]')]
     expect(dom.querySelector('clipPath')).toBeNull()
-    expect(marks.every(mark=>mark.getAttribute('style')?.includes('rx:var(--radius-inner)') && mark.getAttribute('stroke')==='none')).toBe(true)
-    expect(Number(marks[1].getAttribute('x')) - Number(marks[0].getAttribute('x')) - Number(marks[0].getAttribute('width'))).toBeCloseTo(2)
+    expect(marks.every(mark=>mark.getAttribute('rx')==='7' && mark.getAttribute('height')==='14' && mark.getAttribute('stroke')==='none')).toBe(true)
+    expect(Number(marks[1].getAttribute('x')) - Number(marks[0].getAttribute('x')) - Number(marks[0].getAttribute('width'))).toBeCloseTo(4)
   })
-  test("funnel stages share an origin, one series color and the first-stage ratio", () => {
-    const dom = renderPlot({type:'funnel',label:'Funnel',data:plotItems})
+  test("horizontal funnel stages share an origin and the first-stage ratio, with the last stage in accent", () => {
+    const dom = renderPlot({type:'funnel',label:'Funnel',orientation:'horizontal',data:plotItems})
     const bars = [...dom.querySelectorAll<SVGRectElement>('[data-slot="chart-funnel"] [data-slot="chart-funnel-bar"]')]
     expect(bars).toHaveLength(2)
     expect(bars[0].getAttribute('x')).toBe(bars[1].getAttribute('x'))
     expect(Number(bars[1].getAttribute('width'))/Number(bars[0].getAttribute('width'))).toBeCloseTo(plotItems[1].value/plotItems[0].value)
-    expect(bars.map(bar=>bar.getAttribute('fill'))).toEqual(['var(--color-chart-1)','var(--color-chart-1)'])
-    expect(bars.every(bar=>bar.getAttribute('style')?.includes('rx:var(--radius-inner)'))).toBe(true)
+    expect(bars.map(bar=>bar.getAttribute('fill'))).toEqual(['var(--color-border)','var(--color-accent)'])
+    expect(dom.querySelectorAll('[data-slot="chart-track"]')).toHaveLength(2)
+  })
+  test("vertical funnel keeps the kept amount at the bottom with the hatched loss above it and a conversion chip between columns", () => {
+    const dom = renderPlot({type:'funnel',label:'Funnel',data:plotItems})
+    const bars = [...dom.querySelectorAll<SVGRectElement>('[data-slot="chart-funnel-bar"]')]
+    expect(bars).toHaveLength(2)
+    expect(Number(bars[1].getAttribute('height'))/Number(bars[0].getAttribute('height'))).toBeCloseTo(plotItems[1].value/plotItems[0].value)
+    expect(Number(bars[0].getAttribute('y'))+Number(bars[0].getAttribute('height'))).toBeCloseTo(Number(bars[1].getAttribute('y'))+Number(bars[1].getAttribute('height')))
+    const lost = dom.querySelector('[data-slot="chart-funnel-lost"]')
+    expect(lost?.getAttribute('fill')).toBe('url(#test-hatch-data)')
+    expect(lost?.getAttribute('stroke')).toBeNull()
+    expect(Number(lost?.getAttribute('y'))+Number(lost?.getAttribute('height'))).toBeCloseTo(Number(bars[1].getAttribute('y')))
+    expect(bars.map(bar=>bar.getAttribute('fill'))).toEqual(['var(--color-border)','var(--color-accent)'])
+    expect(dom.querySelectorAll('[data-slot="chart-funnel-conversion"]')).toHaveLength(1)
   })
 })
 
-test("activity calendar plot labels weekdays and strengthens chart series 1", () => {
+test("activity calendar plot labels weekdays and steps through a five-level ink ramp", () => {
   const dom = renderPlot({
     type: "activity", label: "events in the last year", weekStartsOn: 1, data: [
       { id: "mon", label: "Oct 12", date: "2026-10-12", value: 0 },
@@ -486,10 +500,11 @@ test("activity calendar plot labels weekdays and strengthens chart series 1", ()
   expect(dom.textContent).toContain("Oct")
   const quiet = dom.querySelector('[data-level="0"]')
   const strong = dom.querySelector('[data-level="4"]')
-  expect(quiet?.getAttribute("fill")).toBe("var(--color-background-gray)")
-  expect(strong?.getAttribute("fill")).toBe("var(--color-green)")
-  expect(strong?.getAttribute("fill-opacity")).toBe("1")
+  expect(quiet?.getAttribute("fill")).toBe("var(--color-border)")
+  expect(strong?.getAttribute("fill")).toBe("var(--color-accent)")
+  expect(strong?.getAttribute("fill-opacity")).toBeNull()
   expect(Number(strong?.getAttribute("width"))).toBe(Number(strong?.getAttribute("height")))
-  expect(dom.querySelector('[data-level="missing"]')?.getAttribute("stroke-dasharray")).toBe("2 2")
+  expect(dom.querySelector('[data-level="missing"]')?.getAttribute("fill")).toBe("url(#test-hatch)")
+  expect(dom.querySelector('[data-level="missing"]')?.getAttribute("stroke")).toBe("var(--color-border)")
   expect(dom.querySelector('[data-row="0"][data-series="0"]')?.getAttribute("data-level")).toBe("0")
 })

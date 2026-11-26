@@ -31,7 +31,7 @@ export type ChartCartesianProps = ChartCartesianBase & (
   { type: "bar"; orientation?: "vertical" | "horizontal"; layout?: "grouped" | "stacked" | "percentage"; compact?: boolean } |
   { type: "sparkline" }
 )
-export type ChartPartsProps = ChartBase & { type: "composition" | "donut" | "funnel"; data: ChartItem[] }
+export type ChartPartsProps = ChartBase & { type: "composition" | "donut" | "funnel"; data: ChartItem[]; orientation?: "vertical" | "horizontal" }
 export type ChartTimelineProps = ChartBase & { type: "timeline"; data: ChartRange[]; range: [number, number]; marker?: { value: number; label: string }; formatX?: (value: number) => string }
 export type ChartCohortProps = ChartBase & { type: "cohort"; data: ChartCohortRow[]; columns: Array<{ id: string; label: string }>; thresholds?: [number, number, number, number] }
 export type ChartUptimeProps = ChartBase & { type: "uptime"; data: ChartUptimeRow[] }

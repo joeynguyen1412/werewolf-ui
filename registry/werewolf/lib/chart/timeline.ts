@@ -2,7 +2,11 @@ import { createElement } from "react"
 import { timelineStatus } from "./model"
 import { domainMidpoint, timelinePosition } from "./geometry"
 import {
-  BOUNDARY,
+  ACCENT,
+  HatchDefs,
+  STRONG,
+  ValuePill,
+  hatchFill,
   MARK_STYLE,
   TEXT,
   LABEL_STYLE,
@@ -20,11 +24,15 @@ import type { ChartPlotProps, ChartTimelineProps } from "./types"
 type TimelinePlotProps = ChartPlotProps & {
   chart: ChartTimelineProps
 }
-const RANGE_COLORS = {
-  neutral: "var(--color-background-gray)",
-  success: "var(--color-success)",
-  warning: "var(--color-warning)",
-  danger: "var(--color-danger)"
+// State reads from the fill, never from a hue: done is gray, in progress is accent up to the marker and hatched after
+// it, planned is hatched with a dashed edge. Without a marker nothing has a "now", so every range reads as done.
+type RangeState = "done" | "progress" | "planned"
+function rangeState(props: TimelinePlotProps, start: number, end: number): RangeState {
+  const now = props.chart.marker?.value
+  if (now === undefined) return "done"
+  if (end <= now) return "done"
+  if (start >= now) return "planned"
+  return "progress"
 }
 function TimelineRow({
   props,
@@ -43,11 +51,33 @@ function TimelineRow({
   const from = timelinePosition(entry.start, props.chart.range, [start, end]) ?? start
   const to = timelinePosition(entry.end, props.chart.range, [start, end]) ?? end
   const status = timelineStatus(props.chart, row, props.labels)
-  // Solid ranges with no outline; status reads from the text under each label, the legend and the data table.
   const focused = isKeyboardActive(props, row, 0)
+  const state = rangeState(props, entry.start, entry.end)
+  const now = props.chart.marker ? timelinePosition(props.chart.marker.value, props.chart.range, [start, end]) : null
+  const focus = focused ? { stroke: FOCUS, strokeWidth: 2 } : undefined
+  const mark = () => {
+    if (from === to) return createElement("path", {
+      d: `M ${from} ${y - 6} L ${from + 5} ${y} L ${from} ${y + 6} L ${from - 5} ${y} Z`,
+      fill: state === "planned" ? hatchFill(props.uid) : state === "progress" ? ACCENT : STRONG,
+      stroke: focused ? FOCUS : state === "done" ? "none" : state === "progress" ? ACCENT : STRONG,
+      strokeWidth: focused ? 2 : 1,
+      strokeDasharray: state === "planned" && !focused ? "3 3" : undefined
+    })
+    const rect = { x: from, y: y - 8, width: to - from, height: 16, rx: 8, ry: 8 }
+    if (state === "done") return createElement("rect", { ...rect, fill: STRONG, ...focus })
+    if (state === "planned") return createElement("rect", { ...rect, fill: hatchFill(props.uid), stroke: focused ? FOCUS : STRONG, strokeWidth: focused ? 2 : 1, strokeDasharray: focused ? undefined : "3 3" })
+    const split = Math.min(to, Math.max(from, now ?? from))
+    return createElement(
+      "g",
+      null,
+      createElement("clipPath", { id: `${props.uid}-tl-${row}` }, createElement("rect", { x: from, y: y - 9, width: Math.max(0, split - from), height: 18 })),
+      createElement("rect", { ...rect, fill: hatchFill(props.uid), stroke: focused ? FOCUS : ACCENT, strokeWidth: focused ? 2 : 1 }),
+      createElement("rect", { ...rect, fill: ACCENT, clipPath: `url(#${props.uid}-tl-${row})`, "data-slot": "chart-timeline-progress" })
+    )
+  }
   return createElement(
     "g",
-    { ...inspectMark(props, row, 0) },
+    { ...inspectMark(props, row, 0), "data-state": state },
     createElement(
       "text",
       { x: 0, y: y - 2, fill: TEXT, style: LABEL_STYLE },
@@ -60,23 +90,7 @@ function TimelineRow({
       shortLabel(status, start - 18)
     ),
     createElement("line", { x1: start, y1: y, x2: end, y2: y, stroke: GRID, strokeDasharray: "2 4" }),
-    from === to
-      ? createElement("path", {
-          d: `M ${from} ${y - 6} L ${from + 5} ${y} L ${from} ${y + 6} L ${from - 5} ${y} Z`,
-          fill: entry.status ? RANGE_COLORS[entry.status] : "var(--color-chart-1)",
-          stroke: focused ? FOCUS : "none",
-          strokeWidth: 2
-        })
-      : createElement("rect", {
-          x: from,
-          y: y - 8,
-          width: to - from,
-          height: 16,
-          style: MARK_STYLE,
-          fill: entry.status ? RANGE_COLORS[entry.status] : "var(--color-chart-1)",
-          stroke: focused ? FOCUS : "none",
-          strokeWidth: focused ? 2 : undefined
-        }),
+    mark(),
     createElement("rect", {
       x: start,
       y: y - 27,
@@ -103,6 +117,7 @@ export function TimelinePlot(props: TimelinePlotProps) {
     createElement(
       PlotSvg,
       { width: width, height: contentHeight },
+      createElement(HatchDefs, { uid: props.uid }),
       [chart.range[0], domainMidpoint(chart.range), chart.range[1]].map((value, index) => {
         const x = timelinePosition(value, chart.range, [start, end]) ?? start
         return createElement(
@@ -143,21 +158,16 @@ export function TimelinePlot(props: TimelinePlotProps) {
             x2: marker,
             y1: 22,
             y2: contentHeight - 26,
-            stroke: BOUNDARY,
-            strokeDasharray: "4 3",
+            stroke: ACCENT,
             strokeWidth: 1.5
           }),
-          createElement(
-            "text",
-            {
-              x: marker,
-              y: 14,
-              textAnchor: marker > width / 2 ? "end" : "start",
-              style: TICK_STYLE,
-              fill: SECONDARY
-            },
-            shortLabel(chart.marker.label, width / 2)
-          )
+          createElement(ValuePill, {
+            x: marker,
+            y: 10,
+            anchor: marker > width / 2 ? "end" : "start",
+            text: shortLabel(chart.marker.label, width / 2),
+            selected: true
+          })
         )
     )
   )

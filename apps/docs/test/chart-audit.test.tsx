@@ -307,29 +307,26 @@ describe("forms", () => {
     ],
   };
 
-  test("cohort heat fills grow stronger with each bucket and unobserved cells stay unfilled", () => {
+  test("cohort bands step through four chart tints to the series solid and unobserved cells are hatched with a border", () => {
     const node = plot(cohort);
-    const strength = (bucket: string) =>
-      Number(
-        node
-          .querySelector(
-            `[data-slot="chart-density-legend"] [data-bucket="${bucket}"] rect`,
-          )
-          ?.getAttribute("fill-opacity"),
-      );
-    expect(strength("0")).toBeGreaterThan(0);
-    expect(strength("4")).toBeLessThanOrEqual(0.56);
-    for (let bucket = 1; bucket < 5; bucket++)
-      expect(strength(String(bucket))).toBeGreaterThan(
-        strength(String(bucket - 1)),
-      );
-    expect(
+    const fill = (bucket: string) =>
       node
-        .querySelector(
-          '[data-row="0"][data-series="2"] [data-bucket="missing"] rect',
-        )
-        ?.getAttribute("fill"),
-    ).toBe("none");
+        .querySelector(`[data-slot="chart-density-legend"] [data-bucket="${bucket}"] rect`)
+        ?.getAttribute("fill");
+    expect([0, 1, 2, 3, 4].map((bucket) => fill(String(bucket)))).toEqual([
+      "var(--color-chart-band-1)",
+      "var(--color-chart-band-2)",
+      "var(--color-chart-band-3)",
+      "var(--color-chart-band-4)",
+      "var(--color-chart-1)",
+    ]);
+    expect(node.querySelector("[fill-opacity]")).toBeNull();
+    const missing = node.querySelector(
+      '[data-row="0"][data-series="2"] [data-bucket="missing"]',
+    );
+    expect(missing?.querySelector("rect")?.getAttribute("fill")).toBe("none");
+    expect(missing?.getAttribute("style")).toContain("repeating-linear-gradient(135deg");
+    expect(missing?.getAttribute("style")).toContain("1px solid var(--color-border)");
     expect(node.querySelector('th[scope="row"] span')?.className).toContain(
       "truncate",
     );
@@ -458,7 +455,7 @@ describe("inspected parts grow above their neighbors", () => {
 
   test("without inspection every part keeps the resting size", () => {
     const node = plot({ type: "composition", label: "Mix", data: parts })
-    expect(new Set([...node.querySelectorAll('svg rect[data-slot="chart-mark"]')].map(mark => mark.getAttribute("height")))).toEqual(new Set(["12"]))
+    expect(new Set([...node.querySelectorAll('svg rect[data-slot="chart-mark"]')].map(mark => mark.getAttribute("height")))).toEqual(new Set(["14"]))
     expect(node.querySelector("[data-active]")).toBeNull()
   })
 })
