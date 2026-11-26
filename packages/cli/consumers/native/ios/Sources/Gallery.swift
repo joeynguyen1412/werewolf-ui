@@ -1944,3 +1944,37 @@ private struct EmojiPickerGallery: View {
         }
     }
 }
+
+// werewolf:gallery=message-list
+private struct MessageListGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingSm) {
+            GalleryHeading("MessageList")
+            WerewolfMessageList(
+                label: "Messages with Linh",
+                typing: true,
+                typingUsers: [WerewolfMessageListTypingUser(name: "Linh", avatar: AnyView(WerewolfAvatar(alt: "", color: .blue, size: .sm) { Text("LT") }))]
+            ) {
+                WerewolfSeparator(label: AnyView(Text("Today")))
+                WerewolfMessageBubble(
+                    author: AnyView(Text("Linh Tran")),
+                    avatar: AnyView(WerewolfAvatar(alt: "", color: .blue) { Text("LT") }),
+                    time: AnyView(Text("10:41"))
+                ) {
+                    Text("Can you send the brief before the call?")
+                }
+                WerewolfMessageBubble(
+                    side: .end,
+                    variant: .accent,
+                    time: AnyView(Text("10:42")),
+                    status: .read
+                ) {
+                    Text("Sure, sending it now.")
+                }
+            }
+            .frame(height: theme.sizeElementXl * 6)
+        }
+    }
+}

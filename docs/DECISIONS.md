@@ -3072,6 +3072,14 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Deferred to web: `labels` object prop, floating prev/next `step` buttons and `hitArea`, `track`/`item` parts, `hover`/`pressed`/`focus-visible`/`disabled` states, and desktop keyboard rows.
 - Status is `stable` on both platforms. Physical device, VoiceOver, and TalkBack checks remain open.
 
+## 2026-11-26: native MessageList generated for SwiftUI and Compose (pending review)
+
+- Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md). Generates `WerewolfMessageList` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+) from `components/message-list.spec.json`.
+- Runtime: adds `WerewolfMessageScroll`, `WerewolfMessageListLabels`, and `WerewolfMessageListTypingUser` to `WerewolfChatRuntime.swift` and `WerewolfChatRuntime.kt`, owning initial scroll-to-bottom, `stickToBottom` auto-following within the bottom threshold (`sizeElementMd`), and the animated `Jump to latest` secondary icon `WerewolfButton` (`arrowDown`) honoring `WerewolfMotion.reduced` / `rememberReduceMotion()`.
+- Typing indicator: reuses `WerewolfTypingDots`, `WerewolfAvatarStack` (`max: 3`, `size: .sm` / `WerewolfAvatarStackSize.Sm`) for multiple `typingUsers`, `typingVariant` (`default` neutral bordered bubble vs `plain`), and `typingLabel` / `labels.typing(names)` accessibility announcements.
+- Deferred to v2/web: `selectionMode`, `onSelectionModeChange`, `selected`, `defaultSelected`, `onSelectedChange`, `focus-visible`, `animation-duration` binding, and desktop keyboard rows (`Tab`, `Arrow Up / Arrow Down`, `Page Up / Page Down, Home / End`, `Escape`).
+- Status is `stable` on both platforms (`requires: ["button", "avatar-stack"]`). Physical device, VoiceOver, and TalkBack checks remain open.
+
 ## 2026-11-25: native Chart v1 generated for SwiftUI and Compose (pending review)
 
 - Follows [the Chart addendum](specs/2026-11-19-native-chart-design.md) and Joey's answers of 2026-11-19 to generate `WerewolfChart` and `WerewolfChartLegendItem` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+) from `components/chart.spec.json`.
@@ -3206,3 +3214,11 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Runtime and API: `WerewolfEmojiPickerView` in `WerewolfEmojiPickerRuntime.swift` and `WerewolfEmojiPickerRuntime.kt` renders a token-styled search field (`autoFocus`, accent-insensitive prefix matching), category nav bar (`frequent` + categories), and `LazyVGrid` / `LazyVerticalGrid` with `columns` (default `8`), `onEmojiSelect`, and `WerewolfEmojiPickerLabels`.
 - Deferred to web: `showPreview` (and `preview` part) and desktop arrow-key/Tab grid navigation (`Arrow Down`, `Arrow keys`, `Home / End`, `Enter / Space`, `Tab`).
 - Status is `stable` on both platforms. Physical device, VoiceOver, and TalkBack checks remain open.
+
+## 2026-11-26: native MessageList generated for SwiftUI and Compose (pending review)
+
+- Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md). Generates `WerewolfMessageList` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+) from `components/message-list.spec.json`.
+- Runtime: adds `WerewolfMessageScroll`, `WerewolfMessageListLabels`, and `WerewolfMessageListTypingUser` to `WerewolfChatRuntime.swift` and `WerewolfChatRuntime.kt`, owning initial scroll-to-bottom, `stickToBottom` auto-following within the bottom threshold (`sizeElementMd`), and the animated `Jump to latest` secondary icon `WerewolfButton` (`arrowDown`) honoring `WerewolfMotion.reduced` / `rememberReduceMotion()`.
+- Typing indicator: reuses `WerewolfTypingDots`, `WerewolfAvatarStack` (`max: 3`, `size: .sm` / `WerewolfAvatarStackSize.Sm`) for multiple `typingUsers`, `typingVariant` (`default` neutral bordered bubble vs `plain`), and `typingLabel` / `labels.typing(names)` accessibility announcements.
+- Deferred to v2/web: `selectionMode`, `onSelectionModeChange`, `selected`, `defaultSelected`, `onSelectedChange`, `focus-visible`, `animation-duration` binding, and desktop keyboard rows (`Tab`, `Arrow Up / Arrow Down`, `Page Up / Page Down, Home / End`, `Escape`).
+- Status is `stable` on both platforms (`requires: ["button", "avatar-stack"]`). Physical device, VoiceOver, and TalkBack checks remain open.

@@ -1,5 +1,8 @@
 package dev.werewolfui.gallery
 
+import dev.werewolfui.WerewolfMessageList
+import dev.werewolfui.runtime.WerewolfMessageListTypingUser
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -2064,5 +2067,42 @@ private fun EmojiPickerGallery() {
                 fontSize = theme.fontSizeSm,
             ),
         )
+    }
+}
+
+// werewolf:gallery=message-list
+@Composable
+private fun MessageListGallery() {
+    val theme = LocalWerewolf.current
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
+        GalleryHeading("MessageList")
+        WerewolfMessageList(
+            label = "Messages with Linh",
+            modifier = Modifier.height(theme.sizeElementXl * 6),
+            typing = true,
+            typingUsers = listOf(
+                WerewolfMessageListTypingUser(
+                    name = "Linh",
+                    avatar = { WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Blue, size = WerewolfAvatarSize.Sm) { WerewolfText("LT") } },
+                ),
+            ),
+        ) {
+            WerewolfSeparator(label = { WerewolfText("Today") })
+            WerewolfMessageBubble(
+                author = { WerewolfText("Linh Tran") },
+                avatar = { WerewolfAvatar(alt = "", color = WerewolfAvatarColor.Blue) { WerewolfText("LT") } },
+                time = { WerewolfText("10:41") },
+            ) {
+                WerewolfText("Can you send the brief before the call?")
+            }
+            WerewolfMessageBubble(
+                side = WerewolfMessageBubbleSide.End,
+                variant = WerewolfMessageBubbleVariant.Accent,
+                time = { WerewolfText("10:42") },
+                status = WerewolfMessageBubbleStatus.Read,
+            ) {
+                WerewolfText("Sure, sending it now.")
+            }
+        }
     }
 }
