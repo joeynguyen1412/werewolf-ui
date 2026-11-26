@@ -40,6 +40,7 @@ import dev.werewolfui.WerewolfTable
 import dev.werewolfui.WerewolfAccordion
 import dev.werewolfui.WerewolfAccordionItem
 import dev.werewolfui.WerewolfChart
+import dev.werewolfui.WerewolfMessageActions
 import dev.werewolfui.WerewolfMessageBubble
 import dev.werewolfui.WerewolfMessageBubbleSide
 import dev.werewolfui.WerewolfMessageBubbleStatus
@@ -293,6 +294,7 @@ private fun GalleryPage(title: String) {
         AttachmentPreviewGallery()
         ConversationListGallery()
         EmojiPickerGallery()
+        MessageActionsGallery()
     }
 }
 
@@ -2153,6 +2155,47 @@ private fun ComposerGallery() {
             placeholder = "Ask anything",
             pending = true,
             onStop = {},
+        )
+    }
+}
+
+// werewolf:gallery=message-actions
+@Composable
+private fun MessageActionsGallery() {
+    val theme = LocalWerewolf.current
+    var lastAction by remember { mutableStateOf("Long press the bubble") }
+    var pinned by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+        GalleryHeading("MessageActions")
+        WerewolfMessageActions(
+            onReact = { emoji -> lastAction = "Reacted $emoji" },
+            onReply = { lastAction = "Reply" },
+            onForward = { lastAction = "Forward" },
+            pinned = pinned,
+            onPinnedChange = { next ->
+                pinned = next
+                lastAction = if (next) "Pinned" else "Unpinned"
+            },
+            onSelect = { lastAction = "Select" },
+            sections = listOf(
+                WerewolfMenuSection(
+                    items = listOf(
+                        WerewolfMenuItem(id = "copy", label = "Copy text", onSelect = { lastAction = "Copied" }),
+                        WerewolfMenuItem(id = "delete", label = "Delete", destructive = true, onSelect = { lastAction = "Deleted" }),
+                    ),
+                ),
+            ),
+        ) {
+            WerewolfMessageBubble(side = WerewolfMessageBubbleSide.Start, time = { WerewolfText("10:24") }, pinned = pinned) {
+                WerewolfText("Long press or use TalkBack actions.")
+            }
+        }
+        BasicText(
+            text = lastAction,
+            style = TextStyle(
+                color = theme.colorTextSecondary,
+                fontSize = theme.fontSizeSm,
+            ),
         )
     }
 }

@@ -365,6 +365,22 @@ describe("platform support section", () => {
     }
   })
 
+  test("a native MessageActions lists popover and desktop keyboard rows as deferred and keeps all action handlers", () => {
+    const html = markup("message-actions")
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    for (const keys of ["Tab", "Arrow Left / Arrow Right", "Home / End", "Enter / Space", "Escape"]) {
+      expect(rowOf(`keyboard:${keys}`)).toContain(`${keys}|Yes|Deferred|Deferred|`)
+    }
+    for (const key of ["onReact", "quickReactions", "frequentEmoji", "onReply", "onForward", "pinned", "onPinnedChange", "onSelect", "labels"]) {
+      expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    }
+  })
+
   test("a native Accordion lists type, headingLevel and keyboard rows as deferred and keeps collapsible, value and disabled", () => {
     const html = markup("accordion")
     const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))

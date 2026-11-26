@@ -1052,6 +1052,7 @@ fun WerewolfMenuTrigger(
 fun WerewolfMenuContent(
     sections: List<WerewolfMenuSection>,
     onDismiss: () -> Unit,
+    header: (@Composable () -> Unit)? = null,
 ) {
     val theme = LocalWerewolf.current
     val shape = werewolfCornerShape(theme.radiusContainer)
@@ -1079,6 +1080,18 @@ fun WerewolfMenuContent(
             .verticalScroll(rememberScrollState())
             .padding(theme.spacingXs),
     ) {
+        if (header != null) {
+            header()
+            if (sections.isNotEmpty()) {
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = theme.spacingXs)
+                        .height(theme.borderWidth)
+                        .background(theme.colorBorder),
+                )
+            }
+        }
         sections.forEachIndexed { sectionIndex, section ->
             if (sectionIndex > 0) {
                 Box(
