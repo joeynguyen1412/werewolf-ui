@@ -102,6 +102,59 @@
     "pressed",
     "focus-visible"
   ],
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "vertical",
+      "children": [
+        {
+          "part": "quick",
+          "kind": "box",
+          "axis": "horizontal",
+          "children": [
+            { "part": "reaction", "kind": "text" }
+          ]
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": ["emoji-picker", "sheet"],
+    "deferred": {
+      "parts": ["popover"],
+      "keyboard": [
+        "Tab",
+        "Arrow Left / Arrow Right",
+        "Home / End",
+        "Enter / Space",
+        "Escape"
+      ]
+    },
+    "examples": [
+      {
+        "title": "Context menu",
+        "swift": "WerewolfMessageActions(\n    onReact: { emoji in addReaction(emoji) },\n    onReply: { replyToMessage() },\n    onForward: { forwardMessage() },\n    pinned: pinned,\n    onPinnedChange: { next in pinned = next },\n    onSelect: { startSelection() }\n) {\n    WerewolfMessageBubble(side: .start, time: AnyView(Text(\"10:24\"))) {\n        Text(\"Ship the native chat components today?\")\n    }\n}",
+        "kotlin": "WerewolfMessageActions(\n    onReact = { emoji -> addReaction(emoji) },\n    onReply = { replyToMessage() },\n    onForward = { forwardMessage() },\n    pinned = pinned,\n    onPinnedChange = { next -> pinned = next },\n    onSelect = { startSelection() },\n) {\n    WerewolfMessageBubble(side = WerewolfMessageBubbleSide.Start, time = { WerewolfText(\"10:24\") }) {\n        WerewolfText(\"Ship the native chat components today?\")\n    }\n}"
+      },
+      {
+        "title": "Pinned message",
+        "description": "Pin stays marked while the message is pinned.",
+        "swift": "WerewolfMessageActions(\n    pinned: true,\n    onReact: { emoji in addReaction(emoji) },\n    onReply: { replyToMessage() },\n    onPinnedChange: { next in setPinned(next) }\n) {\n    WerewolfMessageBubble(side: .start, time: AnyView(Text(\"10:24\")), pinned: true) {\n        Text(\"Meet at 10:00 in the studio.\")\n    }\n}",
+        "kotlin": "WerewolfMessageActions(\n    pinned = true,\n    onReact = { emoji -> addReaction(emoji) },\n    onReply = { replyToMessage() },\n    onPinnedChange = { next -> setPinned(next) },\n) {\n    WerewolfMessageBubble(side = WerewolfMessageBubbleSide.Start, time = { WerewolfText(\"10:24\") }, pinned = true) {\n        WerewolfText(\"Meet at 10:00 in the studio.\")\n    }\n}"
+      },
+      {
+        "title": "With a More menu",
+        "description": "Extra menu sections follow the built-in actions.",
+        "swift": "WerewolfMessageActions(\n    onReact: { emoji in addReaction(emoji) },\n    onReply: { replyToMessage() },\n    sections: [\n        WerewolfMenuSection(items: [\n            WerewolfMenuItem(id: \"copy\", label: \"Copy text\", action: { copyText() }),\n            WerewolfMenuItem(id: \"edit\", label: \"Edit\", action: { editMessage() }),\n            WerewolfMenuItem(id: \"delete\", label: \"Delete\", destructive: true, action: { deleteMessage() })\n        ])\n    ]\n) {\n    WerewolfMessageBubble(side: .end, variant: .accent, time: AnyView(Text(\"10:25\"))) {\n        Text(\"Sounds good, see you there.\")\n    }\n}",
+        "kotlin": "WerewolfMessageActions(\n    onReact = { emoji -> addReaction(emoji) },\n    onReply = { replyToMessage() },\n    sections = listOf(\n        WerewolfMenuSection(items = listOf(\n            WerewolfMenuItem(id = \"copy\", label = \"Copy text\", onSelect = { copyText() }),\n            WerewolfMenuItem(id = \"edit\", label = \"Edit\", onSelect = { editMessage() }),\n            WerewolfMenuItem(id = \"delete\", label = \"Delete\", destructive = true, onSelect = { deleteMessage() }),\n        )),\n    ),\n) {\n    WerewolfMessageBubble(side = WerewolfMessageBubbleSide.End, variant = WerewolfMessageBubbleVariant.Accent, time = { WerewolfText(\"10:25\") }) {\n        WerewolfText(\"Sounds good, see you there.\")\n    }\n}"
+      }
+    ]
+  },
   "tokens": {
     "base": {
       "root": {

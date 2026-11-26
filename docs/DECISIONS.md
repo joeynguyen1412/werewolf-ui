@@ -3231,3 +3231,10 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Typing indicator: reuses `WerewolfTypingDots`, `WerewolfAvatarStack` (`max: 3`, `size: .sm` / `WerewolfAvatarStackSize.Sm`) for multiple `typingUsers`, `typingVariant` (`default` neutral bordered bubble vs `plain`), and `typingLabel` / `labels.typing(names)` accessibility announcements.
 - Deferred to v2/web: `selectionMode`, `onSelectionModeChange`, `selected`, `defaultSelected`, `onSelectedChange`, `focus-visible`, `animation-duration` binding, and desktop keyboard rows (`Tab`, `Arrow Up / Arrow Down`, `Page Up / Page Down, Home / End`, `Escape`).
 - Status is `stable` on both platforms (`requires: ["button", "avatar-stack"]`). Physical device, VoiceOver, and TalkBack checks remain open.
+
+## 2026-11-26: native MessageActions generated for SwiftUI and Compose (pending review)
+
+- Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md) (Joey answers 3 and 6) to generate `WerewolfMessageActions` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+, foundation only) from `components/message-actions.spec.json`.
+- Platform adaptation: adapts the web hover toolbar to long-press `ContextMenu` plus VoiceOver/TalkBack custom accessibility actions (`onReply`, `onForward`, `pinned` / `onPinnedChange`, `onSelect`, custom `sections`, and `React`). Android renders the horizontal `quickReactions` strip with a trailing `+` button inside `WerewolfLayer.Menu` (`WerewolfMenuContent` header slot); iOS exposes quick reactions and `+` (`More reactions`) in a `React` submenu inside `.contextMenu`. Tapping `+` opens `WerewolfEmojiPicker` inside a `WerewolfSheet`.
+- Deferred to web: `popover` part and desktop toolbar keyboard rows (`Tab`, `Arrow Left / Arrow Right`, `Home / End`, `Enter / Space`, `Escape`).
+- Status is `stable` on both platforms (`requires: ["emoji-picker", "sheet"]`). Physical device, VoiceOver, and TalkBack checks remain open.

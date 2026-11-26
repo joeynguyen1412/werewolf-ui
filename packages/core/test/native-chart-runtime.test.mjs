@@ -161,7 +161,7 @@ test('the scrub haptic is the only haptic in the runtime, and it goes through th
     assert.doesNotMatch(code, swiftHaptics, `Swift ${name}`);
   }
   for (const [name, code] of everyRuntimeFile('android')) {
-    if (name === 'WerewolfChartInteraction.kt' || name === 'WerewolfContextMenuRuntime.kt') continue;
+    if (name === 'WerewolfChartInteraction.kt' || name === 'WerewolfContextMenuRuntime.kt' || name === 'WerewolfMessageActionsRuntime.kt') continue;
     assert.doesNotMatch(code, kotlinHaptics, `Kotlin ${name}`);
   }
   assert.deepEqual([...swift.WerewolfChartInteraction.matchAll(new RegExp(swiftHaptics.source, 'g'))].map((match) => match[0]), ['UISelectionFeedbackGenerator']);

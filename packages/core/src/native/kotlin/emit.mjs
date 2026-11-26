@@ -104,6 +104,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (sortOf(ir)) return emitSort(ir, version);
   if (calendarOf(ir)) return emitCalendar(ir, version);
   if (ir.name === 'message-bubble') return emitMessageBubble(ir, version);
+  if (ir.name === 'message-actions') return emitMessageActions(ir, version);
   if (ir.name === 'emoji-picker') return emitEmojiPicker(ir, version);
   if (ir.name === 'composer') return emitComposer(ir, version);
   const warnings = new Set();
@@ -2769,6 +2770,107 @@ function emojiPickerToken(source, state, part, property, fallback) {
   const binding = combination?.bindings.findLast((entry) => entry.part === part && entry.property === property);
   if (!binding?.token) return fallback;
   return tokenReference(binding.token, { platform: 'kotlin', type: binding.type });
+}
+
+function emitMessageActions(source, version) {
+  const typeName = publicType(source.name);
+  const pinnedDefault = source.props?.pinned?.default === true ? 'true' : 'false';
+  const imports = [
+    'androidx.compose.runtime.Composable',
+    'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.WerewolfMenuSection',
+    'dev.werewolfui.runtime.WerewolfMessageActionsDefaults',
+    'dev.werewolfui.runtime.WerewolfMessageActionsHost',
+    'dev.werewolfui.runtime.WerewolfMessageActionsLabels',
+    'dev.werewolfui.runtime.WerewolfMessageActionsStyle',
+    'dev.werewolfui.runtime.rememberReduceMotion',
+    'dev.werewolfui.runtime.werewolfHitArea',
+  ];
+  const lines = [
+    '@Composable',
+    `fun ${typeName}(`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}onReact: ((String) -> Unit)? = null,`,
+    `${indent(1)}quickReactions: List<String> = WerewolfMessageActionsDefaults.quickReactions,`,
+    `${indent(1)}frequentEmoji: List<String>? = null,`,
+    `${indent(1)}onReply: (() -> Unit)? = null,`,
+    `${indent(1)}onForward: (() -> Unit)? = null,`,
+    `${indent(1)}pinned: Boolean = ${pinnedDefault},`,
+    `${indent(1)}onPinnedChange: ((Boolean) -> Unit)? = null,`,
+    `${indent(1)}onSelect: (() -> Unit)? = null,`,
+    `${indent(1)}sections: List<WerewolfMenuSection> = emptyList(),`,
+    `${indent(1)}disabled: Boolean = false,`,
+    `${indent(1)}haptics: Boolean = true,`,
+    `${indent(1)}onOpenChange: ((Boolean) -> Unit)? = null,`,
+    `${indent(1)}labels: WerewolfMessageActionsLabels = WerewolfMessageActionsLabels(),`,
+    `${indent(1)}content: @Composable () -> Unit,`,
+    ') {',
+    `${indent(1)}val t = LocalWerewolf.current`,
+    `${indent(1)}val reduced = rememberReduceMotion()`,
+    `${indent(1)}val style = WerewolfMessageActionsStyle(`,
+    `${indent(2)}rootFontFamily = ${calendarToken(source, 'default', 'root', 'font-family', 't.fontFamilySans')},`,
+    `${indent(2)}rootGap = ${calendarToken(source, 'default', 'root', 'gap', 't.spacing2xs')},`,
+    `${indent(2)}rootRadius = ${calendarToken(source, 'default', 'root', 'border-radius', 't.radiusElement')},`,
+    `${indent(2)}rootBackgroundColor = ${calendarToken(source, 'default', 'root', 'background-color', 't.colorBackgroundRaised')},`,
+    `${indent(2)}rootPadding = ${calendarToken(source, 'default', 'root', 'padding', 't.spacing2xs')},`,
+    `${indent(2)}rootShadow = ${calendarToken(source, 'default', 'root', 'box-shadow', 't.shadowMed')},`,
+    `${indent(2)}rootRingColor = ${calendarToken(source, 'default', 'root', 'ring-color', 't.colorBorder')},`,
+    `${indent(2)}reactionRadius = ${calendarToken(source, 'default', 'reaction', 'border-radius', 't.radiusElement')},`,
+    `${indent(2)}reactionFontSize = ${calendarToken(source, 'default', 'reaction', 'font-size', 't.fontSizeXl')},`,
+    `${indent(2)}reactionHoverOverlay = ${calendarToken(source, 'hover', 'reaction', 'overlay', 't.colorOverlayHover')},`,
+    `${indent(2)}reactionPressedOverlay = ${calendarToken(source, 'pressed', 'reaction', 'overlay', 't.colorOverlayPressed')},`,
+    `${indent(2)}reactionScalePressed = ${calendarToken(source, 'pressed', 'reaction', 'scale', 't.scalePressed')},`,
+    `${indent(2)}reactionTransitionDurationMs = ${calendarToken(source, 'default', 'reaction', 'transition-duration', 't.durationFastMs')},`,
+    `${indent(2)}reactionTransitionEasing = ${calendarToken(source, 'default', 'reaction', 'transition-timing-function', 't.easeStandard')},`,
+    `${indent(2)}focusRingColor = ${calendarToken(source, 'focus-visible', 'reaction', 'outline-color', 't.colorFocusRing')},`,
+    `${indent(2)}focusRingWidth = ${calendarToken(source, 'focus-visible', 'reaction', 'outline-width', 't.outlineWidthFocusRing')},`,
+    `${indent(2)}focusRingOffset = ${calendarToken(source, 'focus-visible', 'reaction', 'outline-offset', 't.outlineOffsetFocusRing')},`,
+    `${indent(1)})`,
+    `${indent(1)}WerewolfMessageActionsHost(`,
+    `${indent(2)}onReact = onReact,`,
+    `${indent(2)}quickReactions = quickReactions,`,
+    `${indent(2)}frequentEmoji = frequentEmoji,`,
+    `${indent(2)}onReply = onReply,`,
+    `${indent(2)}onForward = onForward,`,
+    `${indent(2)}pinned = pinned,`,
+    `${indent(2)}onPinnedChange = onPinnedChange,`,
+    `${indent(2)}onSelect = onSelect,`,
+    `${indent(2)}sections = sections,`,
+    `${indent(2)}labels = labels,`,
+    `${indent(2)}disabled = disabled,`,
+    `${indent(2)}haptics = haptics,`,
+    `${indent(2)}onOpenChange = onOpenChange,`,
+    `${indent(2)}style = style,`,
+    `${indent(2)}modifier = modifier.werewolfHitArea(),`,
+    `${indent(2)}pickerSheet = { pickerOpen, onPickerOpenChange, onPick ->`,
+    `${indent(3)}WerewolfSheet(`,
+    `${indent(4)}open = pickerOpen,`,
+    `${indent(4)}onOpenChange = onPickerOpenChange,`,
+    `${indent(4)}title = labels.emojiPicker.picker,`,
+    `${indent(3)}) {`,
+    `${indent(4)}WerewolfEmojiPicker(`,
+    `${indent(5)}onEmojiSelect = onPick,`,
+    `${indent(5)}frequent = frequentEmoji ?: quickReactions,`,
+    `${indent(5)}autoFocus = true,`,
+    `${indent(5)}labels = labels.emojiPicker,`,
+    `${indent(4)})`,
+    `${indent(3)}}`,
+    `${indent(2)}},`,
+    `${indent(2)}content = content,`,
+    `${indent(1)})`,
+    '}',
+  ];
+  return {
+    path: `android/${typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports,
+      body: lines,
+    }),
+    warnings: [],
+  };
 }
 
 function emitEmojiPicker(source, version) {

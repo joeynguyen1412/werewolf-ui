@@ -124,6 +124,7 @@ export function emitSwift(ir, { version } = {}) {
   if (sortOf(ir)) return emitSort(ir, version);
   if (calendarOf(ir)) return emitCalendar(ir, version);
   if (ir.name === 'message-bubble') return emitMessageBubble(ir, version);
+  if (ir.name === 'message-actions') return emitMessageActions(ir, version);
   if (ir.name === 'emoji-picker') return emitEmojiPicker(ir, version);
   if (ir.name === 'composer') return emitComposer(ir, version);
   const model = buildModel(withoutPressStates(ir));
@@ -945,6 +946,125 @@ function emojiPickerToken(source, state, part, property, fallback) {
   const binding = combination?.bindings.findLast((entry) => entry.part === part && entry.property === property);
   if (!binding?.token) return fallback;
   return tokenReference(binding.token, { platform: 'swift', type: binding.type });
+}
+
+function emitMessageActions(source, version) {
+  const model = buildModel(source);
+  const pinnedDefault = source.props?.pinned?.default === true ? 'true' : 'false';
+  const writer = new SwiftWriter();
+  writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
+  writer.line('import SwiftUI');
+  writer.blank();
+  writer.block(`public struct ${model.typeName}<Content: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.blank();
+    writer.line('private let onReact: ((String) -> Void)?');
+    writer.line('private let quickReactions: [String]');
+    writer.line('private let frequentEmoji: [String]?');
+    writer.line('private let onReply: (() -> Void)?');
+    writer.line('private let onForward: (() -> Void)?');
+    writer.line('private let pinned: Bool');
+    writer.line('private let onPinnedChange: ((Bool) -> Void)?');
+    writer.line('private let onSelect: (() -> Void)?');
+    writer.line('private let sections: [WerewolfMenuSection]');
+    writer.line('private let disabled: Bool');
+    writer.line('private let labels: WerewolfMessageActionsLabels');
+    writer.line('private let content: Content');
+    writer.blank();
+    writer.block('public init(', () => {
+      writer.line('onReact: ((String) -> Void)? = nil,');
+      writer.line('quickReactions: [String] = WerewolfMessageActionsDefaults.quickReactions,');
+      writer.line('frequentEmoji: [String]? = nil,');
+      writer.line('onReply: (() -> Void)? = nil,');
+      writer.line('onForward: (() -> Void)? = nil,');
+      writer.line(`pinned: Bool = ${pinnedDefault},`);
+      writer.line('onPinnedChange: ((Bool) -> Void)? = nil,');
+      writer.line('onSelect: (() -> Void)? = nil,');
+      writer.line('sections: [WerewolfMenuSection] = [],');
+      writer.line('disabled: Bool = false,');
+      writer.line('labels: WerewolfMessageActionsLabels = WerewolfMessageActionsLabels(),');
+      writer.line('@ViewBuilder content: () -> Content');
+    }, ') {');
+    writer.indent(() => {
+      writer.line('self.onReact = onReact');
+      writer.line('self.quickReactions = quickReactions');
+      writer.line('self.frequentEmoji = frequentEmoji');
+      writer.line('self.onReply = onReply');
+      writer.line('self.onForward = onForward');
+      writer.line('self.pinned = pinned');
+      writer.line('self.onPinnedChange = onPinnedChange');
+      writer.line('self.onSelect = onSelect');
+      writer.line('self.sections = sections');
+      writer.line('self.disabled = disabled');
+      writer.line('self.labels = labels');
+      writer.line('self.content = content()');
+    });
+    writer.line('}');
+    writer.blank();
+    writer.block('public var body: some View {', () => {
+      writer.line('WerewolfMessageActionsView(');
+      writer.indent(() => {
+        writer.line('onReact: onReact,');
+        writer.line('quickReactions: quickReactions,');
+        writer.line('frequentEmoji: frequentEmoji,');
+        writer.line('onReply: onReply,');
+        writer.line('onForward: onForward,');
+        writer.line('pinned: pinned,');
+        writer.line('onPinnedChange: onPinnedChange,');
+        writer.line('onSelect: onSelect,');
+        writer.line('sections: sections,');
+        writer.line('disabled: disabled,');
+        writer.line('labels: labels,');
+        writer.line('style: style,');
+        writer.line('pickerSheet: { isPresented, onPick in');
+        writer.indent(() => {
+          writer.line('WerewolfSheet(isPresented: isPresented, title: labels.emojiPicker.picker) {');
+          writer.indent(() => {
+            writer.line('WerewolfEmojiPicker(');
+            writer.indent(() => {
+              writer.line('onEmojiSelect: onPick,');
+              writer.line('frequent: frequentEmoji ?? quickReactions,');
+              writer.line('autoFocus: true,');
+              writer.line('labels: labels.emojiPicker');
+            });
+            writer.line(')');
+          });
+          writer.line('}');
+        });
+        writer.line('},');
+        writer.line('content: content');
+      });
+      writer.line(')');
+      writer.line('.werewolfHitArea()');
+      writer.line('.werewolfPressScale(false)');
+    });
+    writer.blank();
+    writer.block('private var style: WerewolfMessageActionsStyle {', () => {
+      writer.line('WerewolfMessageActionsStyle(');
+      writer.indent(() => {
+        writer.line(`rootFontFamily: ${calendarToken(source, 'default', 'root', 'font-family', 't.fontFamilySans')},`);
+        writer.line(`rootGap: ${calendarToken(source, 'default', 'root', 'gap', 't.spacing2xs')},`);
+        writer.line(`rootRadius: ${calendarToken(source, 'default', 'root', 'border-radius', 't.radiusElement')},`);
+        writer.line(`rootBackgroundColor: ${calendarToken(source, 'default', 'root', 'background-color', 't.colorBackgroundRaised')},`);
+        writer.line(`rootPadding: ${calendarToken(source, 'default', 'root', 'padding', 't.spacing2xs')},`);
+        writer.line(`rootShadow: ${calendarToken(source, 'default', 'root', 'box-shadow', 't.shadowMed')},`);
+        writer.line(`rootRingColor: ${calendarToken(source, 'default', 'root', 'ring-color', 't.colorBorder')},`);
+        writer.line(`reactionRadius: ${calendarToken(source, 'default', 'reaction', 'border-radius', 't.radiusElement')},`);
+        writer.line(`reactionFontSize: ${calendarToken(source, 'default', 'reaction', 'font-size', 't.fontSizeXl')},`);
+        writer.line(`reactionHoverOverlay: ${calendarToken(source, 'hover', 'reaction', 'overlay', 't.colorOverlayHover')},`);
+        writer.line(`reactionPressedOverlay: ${calendarToken(source, 'pressed', 'reaction', 'overlay', 't.colorOverlayPressed')},`);
+        writer.line(`reactionScalePressed: ${calendarToken(source, 'pressed', 'reaction', 'scale', 't.scalePressed')},`);
+        writer.line(`reactionTransitionDuration: ${calendarToken(source, 'default', 'reaction', 'transition-duration', 't.durationFast')},`);
+        writer.line(`reactionTransitionEasing: ${calendarToken(source, 'default', 'reaction', 'transition-timing-function', 't.easeStandard')},`);
+        writer.line(`focusRingColor: ${calendarToken(source, 'focus-visible', 'reaction', 'outline-color', 't.colorFocusRing')},`);
+        writer.line(`focusRingWidth: ${calendarToken(source, 'focus-visible', 'reaction', 'outline-width', 't.outlineWidthFocusRing')},`);
+        writer.line(`focusRingOffset: ${calendarToken(source, 'focus-visible', 'reaction', 'outline-offset', 't.outlineOffsetFocusRing')}`);
+      });
+      writer.line(')');
+    });
+  });
+  writer.blank();
+  return { path: `${model.typeName}.swift`, content: writer.toString() };
 }
 
 function emitEmojiPicker(source, version) {

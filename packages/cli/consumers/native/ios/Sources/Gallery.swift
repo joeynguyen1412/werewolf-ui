@@ -92,6 +92,7 @@ private struct GalleryPage: View {
             MessageBubbleGallery()
             AttachmentPreviewGallery()
             EmojiPickerGallery()
+            MessageActionsGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -2012,6 +2013,43 @@ private struct ComposerGallery: View {
                 pending: true,
                 onStop: {}
             )
+        }
+    }
+}
+
+// werewolf:gallery=message-actions
+private struct MessageActionsGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+    @State private var lastAction: String = "Long press the bubble"
+    @State private var pinned: Bool = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingMd) {
+            GalleryHeading("MessageActions")
+            WerewolfMessageActions(
+                onReact: { emoji in lastAction = "Reacted \(emoji)" },
+                onReply: { lastAction = "Reply" },
+                onForward: { lastAction = "Forward" },
+                pinned: pinned,
+                onPinnedChange: { next in
+                    pinned = next
+                    lastAction = next ? "Pinned" : "Unpinned"
+                },
+                onSelect: { lastAction = "Select" },
+                sections: [
+                    WerewolfMenuSection(items: [
+                        WerewolfMenuItem(id: "copy", label: "Copy text", action: { lastAction = "Copied" }),
+                        WerewolfMenuItem(id: "delete", label: "Delete", destructive: true, action: { lastAction = "Deleted" })
+                    ])
+                ]
+            ) {
+                WerewolfMessageBubble(side: .start, time: AnyView(Text("10:24")), pinned: pinned) {
+                    Text("Long press or use VoiceOver actions.")
+                }
+            }
+            Text(lastAction)
+                .font(.system(size: theme.fontSizeSm))
+                .foregroundStyle(theme.colorTextSecondary)
         }
     }
 }
