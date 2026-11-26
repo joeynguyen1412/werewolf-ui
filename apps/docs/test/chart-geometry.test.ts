@@ -508,3 +508,14 @@ test("activity calendar plot labels weekdays and steps through a five-level ink 
   expect(dom.querySelector('[data-level="missing"]')?.getAttribute("stroke")).toBe("var(--color-border)")
   expect(dom.querySelector('[data-row="0"][data-series="0"]')?.getAttribute("data-level")).toBe("0")
 })
+
+test("hovering a bar group draws a muted panel around the whole group, drawn before the hatched tracks", () => {
+  const dom = renderPlot({ type: "bar", label: "Bars", data: plotRows, series: plotSeries }, { active: { row: 1, series: 0 } })
+  const band = dom.querySelector('[data-slot="chart-inspection-band"]')
+  expect(band?.getAttribute("fill")).toBe("var(--color-background-sunken)")
+  const tracks = [...dom.querySelectorAll('[data-slot="chart-track"] rect')].map(rect => Number(rect.getAttribute("x")))
+  const x = Number(band?.getAttribute("x")), end = x + Number(band?.getAttribute("width"))
+  const group = tracks.filter(left => left > x && left < end)
+  expect(new Set(group).size).toBe(plotSeries.length)
+  expect(band!.compareDocumentPosition(dom.querySelector('[data-slot="chart-tracks"]')!) & 4).toBeTruthy()
+})

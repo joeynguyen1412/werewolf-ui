@@ -32,6 +32,7 @@ import {
   ON_INVERSE,
   ON_SERIES,
   STRONG,
+  SUNKEN,
   SURFACE,
   TEXT,
   ValuePill,
@@ -513,6 +514,20 @@ function InspectionBand({ props, layout }: { props: CartesianPlotProps; layout: 
   if (position === undefined) return null
   const count = props.chart.data.length
   const step = props.chart.type === "bar" ? barStep(props, layout) : ((layout.horizontal ? layout.bottom - layout.top : layout.right - layout.left) / Math.max(1, count - 1))
+  if (props.chart.type === "bar") {
+    // Hover on bars is a muted panel around the whole group; hatching stays for empty tracks only.
+    const size = Math.min(step, barBand(props, layout) + BAND_PADDING * 2)
+    return createElement("rect", {
+      "data-slot": "chart-inspection-band",
+      x: layout.horizontal ? layout.left : position - size / 2,
+      y: layout.horizontal ? position - size / 2 : layout.top,
+      width: layout.horizontal ? layout.right - layout.left : size,
+      height: layout.horizontal ? size : layout.bottom - layout.top,
+      rx: 8,
+      fill: SUNKEN,
+      pointerEvents: "none"
+    })
+  }
   const size = Math.min(48, Math.max(14, step * 0.9))
   return createElement("rect", {
     "data-slot": "chart-inspection-band",
@@ -544,6 +559,7 @@ function LineEndPills({ props, layout }: { props: CartesianPlotProps; layout: Ca
   }))
 }
 const PILL_GAP = 22
+const BAND_PADDING = 8
 
 // Sparkline: a line over a soft fill with its end dot, or with the lowest and highest points marked. A benchmark
 // becomes a dashed limit with the part of the plot above it hatched, since that is the over-budget zone.
@@ -782,8 +798,8 @@ export function CartesianPlot(props: CartesianPlotProps) {
     ),
     createElement(CartesianAxes, { props: props, layout: layout }),
     props.chart.type === "bar" && createElement(CartesianInspection, { props, layout }),
+    props.chart.type === "bar" && createElement(InspectionBand, { props, layout }),
     createElement(BarTracks, { props, layout }),
-    props.chart.type === "bar" && !singleSeriesBars(props) && createElement(InspectionBand, { props, layout }),
     createElement(
       "g",
       { clipPath: `url(#${props.uid}-plot-clip)` },
