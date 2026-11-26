@@ -96,6 +96,50 @@
   },
   "examples": [
     {
+      "title": "Đường",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Area",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Bar",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Sparkline",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Composition",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Donut",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Funnel",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Timeline",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Cohort",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Uptime",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
+      "title": "Activity",
+      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
+    },
+    {
       "title": "Đường mục tiêu",
       "description": "Một mục tiêu trên bar chart một series. Cột được chọn dùng màu mực, các cột còn lại giữ trung tính. Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
     },

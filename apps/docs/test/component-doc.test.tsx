@@ -136,13 +136,13 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     expect(markup).not.toContain(">Props</p>")
   })
 
-  // The chart panel keeps the type in a switcher above the preview and shows only the props of the selected type
+  // The chart panel lists the type first and shows only the props of the selected type
   // (line here), with the rest inside a collapsed Advanced group that closes the panel.
   const propsPanel = () => markup.match(spec.name === "chart" ? />Props<\/p>[\s\S]*?<\/details>/ : />Props<\/p>[\s\S]*?<\/ul>/)?.[0] ?? ""
   const panelControls = () => {
     const all = controlsFor(spec)
     if (spec.name !== "chart") return all
-    return all.filter((c) => c.name !== "type" && !belongsToOtherType(c.name, "line"))
+    return all.filter((c) => !belongsToOtherType(c.name, "line"))
   }
 
   test.runIf(hasPreview(spec.name) && controlsFor(spec).length > 0)("every enum control in the props panel is a Select, or a segmented row for a few short values, named after its prop", () => {

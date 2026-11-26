@@ -153,7 +153,7 @@ function UptimeRow({ props, index, strip }: { props: UptimePlotProps; index: num
         <div className="font-mono text-xs text-text-secondary tabular-nums">{coverage}</div>
       </div>
       <PlotSvg width={strip} height={CALENDAR_CELL}>
-        <HatchDefs uid={props.uid} />
+        {index === 0 && <HatchDefs uid={props.uid} />}
         {row.samples.map((sample, column) => (
           <rect
             key={sample.id}

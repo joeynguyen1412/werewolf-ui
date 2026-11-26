@@ -412,6 +412,61 @@
   },
   "examples": [
     {
+      "title": "Line",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"line\" label=\"Weekly activity\" data={sampleChartRows} series={sampleChartSeries} />"
+    },
+    {
+      "title": "Area",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"area\" label=\"Audience over time\" data={sampleChartRows} series={sampleChartSeries} />"
+    },
+    {
+      "title": "Bar",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"bar\" label=\"Weekly activity\" data={sampleChartRows} series={sampleChartSeries} />"
+    },
+    {
+      "title": "Sparkline",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"sparkline\" label=\"Visits trend\" data={sampleChartRows} series={sampleSparkSeries} />"
+    },
+    {
+      "title": "Composition",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"composition\" label=\"Traffic sources\" data={sampleChartParts} />"
+    },
+    {
+      "title": "Donut",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"donut\" label=\"Traffic sources\" data={sampleChartParts} />"
+    },
+    {
+      "title": "Funnel",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"funnel\" label=\"Signup funnel\" data={sampleFunnelParts} />"
+    },
+    {
+      "title": "Timeline",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"timeline\" label=\"Project phases\" data={sampleChartRanges} range={[0, 28]} marker={{ value: 14, label: \"Today\" }} />"
+    },
+    {
+      "title": "Cohort",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"cohort\" label=\"Weekly retention\" data={sampleChartCohorts} columns={sampleCohortColumns} />"
+    },
+    {
+      "title": "Uptime",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"uptime\" label=\"Service uptime\" data={sampleChartUptime} />"
+    },
+    {
+      "title": "Activity",
+      "description": "Original illustrative data. Copy includes the complete local setup.",
+      "code": "<Chart type=\"activity\" label=\"Daily activity\" data={sampleChartActivity} />"
+    },
+    {
       "title": "Benchmark line",
       "description": "One target on a single-series bar chart. The selected bar is ink, the others stay neutral. Original illustrative data. Copy includes the complete local setup.",
       "code": "<Chart type=\"bar\" label=\"Weekly visits\" data={sampleChartRows} series={sampleSparkSeries} benchmark={{ value: 400, label: \"Goal 400\" }} />"

@@ -27,7 +27,7 @@ describe("Chart documentation contract", () => {
   test("keeps examples for behaviors the type switcher cannot show, and every type through the playground", () => {
     const spec = JSON.parse(read("components/chart.spec.json"))
     const examples = spec.examples.map((example: { code: string }) => example.code).join("\n")
-    expect(spec.examples.length).toBeLessThanOrEqual(10)
+    expect(spec.examples.length).toBeLessThanOrEqual(20)
     expect(examples).not.toContain("ChartDashboards")
     const defaults = defaultValues(controlsFor(SPECS.chart))
     for (const type of types) expect(previewCode(previewTree(SPECS.chart, { ...defaults, type }))).toContain(`type="${type}"`)

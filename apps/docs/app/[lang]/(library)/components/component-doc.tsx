@@ -19,7 +19,7 @@ import { responsiveExamples } from "@/lib/responsive-examples"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { useExampleValues } from "@/lib/example-state"
-import { CHART_TYPES, belongsToOtherType, chartPropGroups } from "@/lib/chart-docs"
+import { belongsToOtherType, chartPropGroups } from "@/lib/chart-docs"
 import {
   controlsFor,
   defaultValues,
@@ -290,22 +290,6 @@ function DemoCell({ code, codeLang = "tsx", codeFooter, cardFooter, labelledBy, 
   )
 }
 
-/** One tab per chart type. The page shows a single type at a time, so a person scans one chart and its props. */
-function ChartTypeSwitcher({ value, onChange }: { value: string; onChange: (type: string) => void }) {
-  const t = useText()
-  return (
-    <Tabs value={value} onValueChange={onChange} className="min-w-0">
-      <div className="overflow-x-auto">
-        <TabsList variant="segmented" size="sm" aria-label={t.chartTypes} data-slot="chart-type-switcher">
-          {CHART_TYPES.map((type) => (
-            <TabsTrigger key={type} value={type}>{type}</TabsTrigger>
-          ))}
-        </TabsList>
-      </div>
-    </Tabs>
-  )
-}
-
 function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeShot[] }) {
   const t = useText()
   const lang = React.useContext(DocLang)
@@ -340,10 +324,10 @@ function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeSho
   // Chart: essentials and the selected type's own props stay in view; everything else sits in a collapsed group.
   const chartGroups = chart ? chartPropGroups(String(values.type)) : null
   const shownControls = chartGroups
-    ? controls.filter((c) => c.name !== "type" && (chartGroups.essential.includes(c.name) || chartGroups.specific.includes(c.name)))
+    ? controls.filter((c) => (chartGroups.essential.includes(c.name) || chartGroups.specific.includes(c.name)))
     : controls
   const advancedControls = chartGroups
-    ? controls.filter((c) => c.name !== "type" && !chartGroups.essential.includes(c.name) && !chartGroups.specific.includes(c.name) && !belongsToOtherType(c.name, String(values.type)))
+    ? controls.filter((c) => !chartGroups.essential.includes(c.name) && !chartGroups.specific.includes(c.name) && !belongsToOtherType(c.name, String(values.type)))
     : []
   const widePreview = spec.name === "sidebar" || spec.name === "bottom-nav" || spec.name === "chart"
 
@@ -354,8 +338,6 @@ function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeSho
       {platform !== "web" ? (
         <NativePreview spec={spec} platform={platform} shots={shots} tree={tree} values={values} controls={controls} inactive={inactive} onChange={setValues} onReset={reset} exampleValues={example.values} />
       ) : (
-      <div className="flex flex-col gap-md">
-      {chart && <ChartTypeSwitcher value={String(values.type)} onChange={(type) => setValues({ ...values, type })} />}
       <DemoCell code={code} labelledBy="preview">
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
         <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && !widePreview && "lg:grid-cols-[minmax(0,1fr)_360px]")}>
@@ -383,7 +365,6 @@ function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeSho
           )}
         </div>
       </DemoCell>
-      </div>
       )}
     </Section>
   )
@@ -671,16 +652,13 @@ function PropsTable({ spec, rows }: { spec: ComponentSpec; rows: PropRow[] }) {
 /** Chart props in three groups: the essentials, the props of the selected type, and a collapsed Advanced group. */
 function ChartPropsTables({ spec }: { spec: ComponentSpec }) {
   const t = useText()
-  const { type, setType } = React.useContext(DocChart)
+  const { type } = React.useContext(DocChart)
   const groups = chartPropGroups(type)
   const pick = (names: string[]): PropRow[] => names.flatMap((name) => (spec.props[name] ? [[name, spec.props[name]] as PropRow] : []))
   const specific = pick(groups.specific)
   return (
     <div className="flex flex-col gap-lg">
-      <div className="flex flex-col gap-sm">
-        <ChartTypeSwitcher value={type} onChange={setType} />
-        <p className="text-sm text-text-secondary">{t.typeHint}</p>
-      </div>
+      <p className="text-sm text-text-secondary">{t.typeHint}</p>
       <PropsTable spec={spec} rows={pick(groups.essential)} />
       {specific.length > 0 && (
         <div className="flex flex-col gap-sm">
