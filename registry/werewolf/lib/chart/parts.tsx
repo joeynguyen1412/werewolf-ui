@@ -49,6 +49,12 @@ function partFill(props: PartsPlotProps, part: Part): string {
     : seriesFill(props.uid, part.palette, props.chart.data.filter((item) => item.role !== "other").length > 4)
 }
 
+// "Other" is the hatch, so it carries the 1px edge every hatched shape has; keyboard focus replaces it.
+function partStroke(props: PartsPlotProps, part: Part, row: number): string {
+  if (isKeyboardActive(props, row, 0)) return FOCUS
+  return part.palette === -1 ? EDGE : "none"
+}
+
 function PartLabels({ props, parts }: { props: PartsPlotProps; parts: Part[] }) {
   return (
     <ul
@@ -60,7 +66,7 @@ function PartLabels({ props, parts }: { props: PartsPlotProps; parts: Part[] }) 
       {parts.map((part, row) => (
         <li key={part.id} {...inspectMark(props, row, 0)} className="flex min-w-0 items-center gap-sm">
           <svg aria-hidden="true" width={8} height={8} className="shrink-0">
-            <circle cx={4} cy={4} r={4} fill={partFill(props, part)} />
+            <circle cx={4} cy={4} r={part.palette === -1 ? 3.5 : 4} fill={partFill(props, part)} stroke={part.palette === -1 ? EDGE : "none"} />
           </svg>
           <span className="min-w-0 flex-1 truncate text-text-primary" title={part.label}>{part.label}</span>
           <span className="shrink-0 text-text-secondary tabular-nums">{props.format(part.value, part.id)}</span>
@@ -95,8 +101,8 @@ function CompositionPlot(props: PartsPlotProps) {
       height={active ? BAR_HEIGHT + GROWTH : BAR_HEIGHT}
       rx={(active ? BAR_HEIGHT + GROWTH : BAR_HEIGHT) / 2}
       fill={partFill(props, part)}
-      stroke={isKeyboardActive(props, row, 0) ? FOCUS : "none"}
-      strokeWidth={isKeyboardActive(props, row, 0) ? 2 : undefined}
+      stroke={partStroke(props, part, row)}
+      strokeWidth={isKeyboardActive(props, row, 0) ? 2 : 1}
     />
   )
   const active = segments.find(({ row }) => isActive(props, row, 0))
@@ -145,8 +151,8 @@ function DonutPlot(props: PartsPlotProps) {
       d={donutSector({ cx: diameter / 2, cy: diameter / 2, inner, outer: active ? radius + GROWTH : radius,
         start: drawStart, end: drawEnd })}
       fill={partFill(props, part)}
-      stroke={isKeyboardActive(props, row, 0) ? FOCUS : "none"}
-      strokeWidth={isKeyboardActive(props, row, 0) ? 2 : undefined}
+      stroke={partStroke(props, part, row)}
+      strokeWidth={isKeyboardActive(props, row, 0) ? 2 : 1}
     />
   )
   return (

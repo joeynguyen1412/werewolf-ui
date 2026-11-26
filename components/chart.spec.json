@@ -35,7 +35,7 @@
   },
   "anatomy": {
     "root": "Named figure with description and loading state.",
-    "plot": "Responsive plot and one keyboard inspection surface. Every bar and column sits on a hatched track that shows the whole domain: 1px lines at 135 degrees every 6px, with a 1px color-border edge on any empty track, ring or arc. Hatched data (Other, funnel loss) has no edge. In a single-series chart the selected or largest mark is color-accent, with an optional fade to a neutral, and every other mark is color-border; hue only means series identity, in chart-1 to chart-8 order. Grid lines are dotted hairlines in color-border over a solid color-border-strong baseline. Value pills carry mono tabular figures on a raised capsule, inside the mark when it fits and above it otherwise. Lines and area edges are smooth monotone curves that never overshoot a value, and area fills fade from color-background-chart-strong-N to the surface with solid stops. Grouped bars round their value end; stacked segments are split by 2px gaps. Inspection draws a hatched band with a border above fills and below lines and dots, so series colors show through. Composition parts are 14px pills 4px apart, donut sectors are 2px apart and the inspected one grows 6px outward.",
+    "plot": "Responsive plot and one keyboard inspection surface. Every bar and column sits on a hatched track that shows the whole domain: 1px lines at 135 degrees every 6px, with a 1px color-border edge on any empty track, ring or arc. Hatched \"Other\" parts carry the same 1px edge; funnel loss, which sits inside an edged track, has none. In a single-series chart the selected or largest mark is color-accent, with an optional fade to a neutral, and every other mark is color-border; hue only means series identity, in chart-1 to chart-8 order. Grid lines are dotted hairlines in color-border over a solid color-border-strong baseline. Value pills carry mono tabular figures on a raised capsule, inside the mark when it fits and above it otherwise. Lines and area edges are smooth monotone curves that never overshoot a value, and area fills fade from color-background-chart-strong-N to the surface with solid stops. Grouped bars round their value end; stacked segments are split by 2px gaps. Inspection draws a hatched band with a border above fills and below lines and dots, so series colors show through. Composition parts are 14px pills 4px apart, donut sectors are 2px apart and the inspected one grows 6px outward.",
     "legend": "Series visibility buttons with compact keys (a short stroke for lines, a small swatch for filled marks) or a static status list with status icons. Composition and donut list each category with its amount and share; funnel rows show the conversion from the previous stage, the amount and the share of the first stage, and every stage uses series 1, since stages are one measure.",
     "readoutLabel": "Inspected row or total label above the native plot.",
     "readoutValue": "Inspected series or part values above the native plot.",
@@ -500,11 +500,6 @@
       "title": "Pending refresh",
       "description": "Original illustrative data stays visible while only the plot dims.",
       "code": "<Chart type=\"line\" label=\"Activity being refreshed\" data={sampleChartRows} series={sampleChartSeries} pending />"
-    },
-    {
-      "title": "Localized labels",
-      "description": "Original illustrative data. Copy includes the complete local setup.",
-      "code": "<Chart type=\"line\" label=\"Activity with custom labels\" data={sampleMissingRows} series={sampleChartSeries} locale=\"en-GB\" labels={sampleChartLabels} />"
     }
   ]
 }

@@ -41,7 +41,7 @@
   "slots": {},
   "anatomy": {
     "root": "Figure có tên, với description và trạng thái loading.",
-    "plot": "Plot responsive và một bề mặt inspect bằng bàn phím. Mỗi cột và thanh nằm trên một track gạch chéo cho thấy toàn miền giá trị: nét 1px góc 135 độ, cách nhau 6px, viền 1px color-border cho mọi track, vòng hoặc cung rỗng. Dữ liệu gạch chéo (Other, phần rơi của funnel) không có viền. Với chart một series, mark được chọn hoặc lớn nhất dùng color-accent, các mark còn lại dùng color-border; màu hue chỉ nghĩa là danh tính series, theo thứ tự chart-1 đến chart-8. Lưới là nét chấm mảnh color-border trên đường nền color-border-strong. Value pill dùng số mono tabular trên viên nang raised, nằm trong mark nếu vừa và nằm trên mark nếu không. Đường và mép area là đường cong monotone mượt không vượt giá trị; vùng fill của area chuyển từ color-background-chart-strong-N sang bề mặt bằng các điểm dừng đặc. Bar grouped bo ở đầu giá trị; các đoạn stacked cách nhau 2px. Inspect vẽ một dải gạch chéo có viền, nằm trên fill và dưới đường và chấm. Phần composition là pill 14px cách nhau 4px, cung donut cách nhau 2px và cung đang inspect lớn thêm 6px ra ngoài.",
+    "plot": "Plot responsive và một bề mặt inspect bằng bàn phím. Mỗi cột và thanh nằm trên một track gạch chéo cho thấy toàn miền giá trị: nét 1px góc 135 độ, cách nhau 6px, viền 1px color-border cho mọi track, vòng hoặc cung rỗng. Phần \"Other\" gạch chéo có cùng viền 1px; phần rơi của funnel nằm trong track đã có viền nên không thêm viền. Với chart một series, mark được chọn hoặc lớn nhất dùng color-accent, các mark còn lại dùng color-border; màu hue chỉ nghĩa là danh tính series, theo thứ tự chart-1 đến chart-8. Lưới là nét chấm mảnh color-border trên đường nền color-border-strong. Value pill dùng số mono tabular trên viên nang raised, nằm trong mark nếu vừa và nằm trên mark nếu không. Đường và mép area là đường cong monotone mượt không vượt giá trị; vùng fill của area chuyển từ color-background-chart-strong-N sang bề mặt bằng các điểm dừng đặc. Bar grouped bo ở đầu giá trị; các đoạn stacked cách nhau 2px. Inspect vẽ một dải gạch chéo có viền, nằm trên fill và dưới đường và chấm. Phần composition là pill 14px cách nhau 4px, cung donut cách nhau 2px và cung đang inspect lớn thêm 6px ra ngoài.",
     "legend": "Các button bật tắt series, với khóa gọn (một nét ngắn cho line, một ô mẫu nhỏ cho dấu có tô) hoặc một danh sách status tĩnh với icon status. Composition và donut liệt kê từng danh mục với lượng và share; hàng funnel hiện conversion từ giai đoạn trước, lượng và share của giai đoạn đầu, và mọi giai đoạn dùng series 1, vì các giai đoạn là một thước đo.",
     "readoutLabel": "Nhãn hàng đang inspect hoặc tổng phía trên plot native.",
     "readoutValue": "Các giá trị series hoặc phần đang inspect phía trên plot native.",
@@ -166,10 +166,6 @@
     {
       "title": "Làm mới pending",
       "description": "Data minh họa gốc vẫn hiện, chỉ plot bị mờ."
-    },
-    {
-      "title": "Nhãn theo locale",
-      "description": "Data minh họa gốc. Bản copy gồm toàn bộ thiết lập cục bộ."
     }
   ],
   "usage": {

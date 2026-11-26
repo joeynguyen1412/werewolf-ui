@@ -519,3 +519,14 @@ test("hovering a bar group draws a muted panel around the whole group, drawn bef
   expect(new Set(group).size).toBe(plotSeries.length)
   expect(band!.compareDocumentPosition(dom.querySelector('[data-slot="chart-tracks"]')!) & 4).toBeTruthy()
 })
+
+test("a hatched Other part carries the 1px border, in the composition and the donut", () => {
+  for (const type of ["composition", "donut"] as const) {
+    const dom = renderPlot({ type, label: "Other", data: [{ id: "other", label: "Other", value: 1, role: "other" }, ...plotItems] })
+    const other = dom.querySelector('svg [data-slot="chart-mark"]')
+    expect(other?.getAttribute("fill")).toBe("url(#test-hatch-data)")
+    expect(other?.getAttribute("stroke")).toBe("var(--color-border)")
+    expect(other?.getAttribute("stroke-width")).toBe("1")
+    expect(dom.querySelectorAll('svg [data-slot="chart-mark"]')[1]?.getAttribute("stroke")).toBe("none")
+  }
+})
