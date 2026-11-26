@@ -8,6 +8,7 @@ import { ComponentDoc } from "@/app/[lang]/(library)/components/component-doc"
 import { sectionsFor, variantId } from "@/lib/doc-sections"
 import { controlsFor, hasPreview, isCompactEnum, optionLabel, visualEnums } from "@/lib/previews"
 import { usage } from "@/lib/usage"
+import { belongsToOtherType } from "@/lib/chart-docs"
 import type { ComponentSpec } from "@/lib/spec"
 import { repoRoot } from "./helpers/tokens"
 
@@ -135,9 +136,18 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     expect(markup).not.toContain(">Props</p>")
   })
 
+  // The chart panel keeps the type in a switcher above the preview and shows only the props of the selected type
+  // (line here), with the rest inside a collapsed Advanced group that closes the panel.
+  const propsPanel = () => markup.match(spec.name === "chart" ? />Props<\/p>[\s\S]*?<\/details>/ : />Props<\/p>[\s\S]*?<\/ul>/)?.[0] ?? ""
+  const panelControls = () => {
+    const all = controlsFor(spec)
+    if (spec.name !== "chart") return all
+    return all.filter((c) => c.name !== "type" && !belongsToOtherType(c.name, "line"))
+  }
+
   test.runIf(hasPreview(spec.name) && controlsFor(spec).length > 0)("every enum control in the props panel is a Select, or a segmented row for a few short values, named after its prop", () => {
     // Only the panel: a RadioGroup page shows a real radio group in its preview and examples.
-    const panel = markup.match(/>Props<\/p>[\s\S]*?<\/ul>/)?.[0] ?? ""
+    const panel = propsPanel()
     expect(panel.length).toBeGreaterThan(0)
     expect(panel).not.toContain('role="radiogroup"')
     // Select renders a hidden native select for form submission on the server; only visible ones are banned in the
@@ -146,7 +156,7 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     const visibleSelects = [...panel.matchAll(/<select\b[^>]*>/g)].map((m) => m[0]).filter((tag) => !tag.includes('aria-hidden="true"'))
     expect(visibleSelects).toEqual([])
     const comboboxes = [...markup.matchAll(/<button[^>]*role="combobox"[^>]*>/g)].map((m) => m[0])
-    for (const control of controlsFor(spec).filter((c) => c.kind === "select")) {
+    for (const control of panelControls().filter((c) => c.kind === "select")) {
       if (isCompactEnum(control)) {
         expect(panel, control.name).toMatch(new RegExp(`role="tablist"[^>]*aria-label="${control.name}"|aria-label="${control.name}"[^>]*role="tablist"`))
       } else {
@@ -156,9 +166,9 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
   })
 
   test.runIf(hasPreview(spec.name))("every boolean control in the props panel is the registry Switch, md, named after its prop", () => {
-    const panel = markup.match(/>Props<\/p>[\s\S]*?<\/ul>/)?.[0] ?? ""
+    const panel = propsPanel()
     const switches = [...panel.matchAll(/<button[^>]*role="switch"[^>]*>/g)].map((m) => m[0])
-    const booleans = controlsFor(spec).filter((c) => c.kind === "switch")
+    const booleans = panelControls().filter((c) => c.kind === "switch")
     expect(switches).toHaveLength(booleans.length)
     for (const control of booleans) {
       const tag = switches.find((b) => b.includes(`aria-label="${control.name}"`))

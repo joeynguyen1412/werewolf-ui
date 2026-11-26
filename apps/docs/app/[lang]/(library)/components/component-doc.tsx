@@ -19,6 +19,7 @@ import { responsiveExamples } from "@/lib/responsive-examples"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { useExampleValues } from "@/lib/example-state"
+import { CHART_TYPES, belongsToOtherType, chartPropGroups } from "@/lib/chart-docs"
 import {
   controlsFor,
   defaultValues,
@@ -68,6 +69,8 @@ const DocText = React.createContext(getDictionary("en").componentDoc)
 const useText = () => React.useContext(DocText)
 const DocLang = React.createContext<Lang>("en")
 const DocPlatform = React.createContext<DocsPlatform>("web")
+/** The chart type shown on the page. The preview and the props table follow it, so one switch drives both. */
+const DocChart = React.createContext<{ type: string; setType: (type: string) => void }>({ type: "line", setType: () => {} })
 const DocUsage = React.createContext<{ when: string[]; whenNot: string[] } | null>(null)
 /** The label for a coded value in the page language: the translation, else PREVIEW_LABELS, then sample copy. */
 function usePreviewLabel() {
@@ -95,12 +98,15 @@ export function ComponentDoc({
   const shown = new Set(sections.map((s) => s.id))
   const pageUsage = usageText ?? usage[spec.name] ?? { when: [], whenNot: [] }
   const [platform, setPlatform] = React.useState<DocsPlatform>("web")
+  const [chartType, setChartType] = React.useState("line")
+  const chartValue = React.useMemo(() => ({ type: chartType, setType: setChartType }), [chartType])
   const platforms = nativePlatforms(spec)
   const t = dict.componentDoc
   return (
     <DocLang.Provider value={lang}>
     <DocPlatform.Provider value={platform}>
     <DocUsage.Provider value={pageUsage}>
+    <DocChart.Provider value={chartValue}>
     <DocText.Provider value={t}>
       <div data-slot="component-doc" className="flex gap-2xl">
         <main className="flex min-w-0 flex-1 flex-col gap-3xl">
@@ -127,6 +133,7 @@ export function ComponentDoc({
         <OnThisPage sections={sections} label={dict.nav.onThisPage} />
       </div>
     </DocText.Provider>
+    </DocChart.Provider>
     </DocUsage.Provider>
     </DocPlatform.Provider>
     </DocLang.Provider>
@@ -283,6 +290,22 @@ function DemoCell({ code, codeLang = "tsx", codeFooter, cardFooter, labelledBy, 
   )
 }
 
+/** One tab per chart type. The page shows a single type at a time, so a person scans one chart and its props. */
+function ChartTypeSwitcher({ value, onChange }: { value: string; onChange: (type: string) => void }) {
+  const t = useText()
+  return (
+    <Tabs value={value} onValueChange={onChange} className="min-w-0">
+      <div className="overflow-x-auto">
+        <TabsList variant="segmented" size="sm" aria-label={t.chartTypes} data-slot="chart-type-switcher">
+          {CHART_TYPES.map((type) => (
+            <TabsTrigger key={type} value={type}>{type}</TabsTrigger>
+          ))}
+        </TabsList>
+      </div>
+    </Tabs>
+  )
+}
+
 function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeShot[] }) {
   const t = useText()
   const lang = React.useContext(DocLang)
@@ -294,6 +317,15 @@ function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeSho
   )
   const defaults = React.useMemo(() => localizeValues(defaultValues(allControls), allControls, lang), [allControls, lang])
   const [values, setValues] = React.useState<Values>(defaults)
+  const chart = spec.name === "chart"
+  const chartContext = React.useContext(DocChart)
+  // The page-level chart type and this panel's `type` value are one thing; whichever side changes carries the other.
+  React.useEffect(() => {
+    if (chart) chartContext.setType(String(values.type))
+  }, [chart, values.type]) // eslint-disable-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    if (chart) setValues((current) => (current.type === chartContext.type ? current : { ...current, type: chartContext.type }))
+  }, [chart, chartContext.type])
   const inactive = inactiveControls(spec.name, values)
   const tree = previewTree(spec, values, lang)
   const code = previewCode(tree, lang)
@@ -305,6 +337,14 @@ function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeSho
   }, [values, example.values.setOpen, example.setAlertVisible])
 
   const reset = () => setValues(defaults)
+  // Chart: essentials and the selected type's own props stay in view; everything else sits in a collapsed group.
+  const chartGroups = chart ? chartPropGroups(String(values.type)) : null
+  const shownControls = chartGroups
+    ? controls.filter((c) => c.name !== "type" && (chartGroups.essential.includes(c.name) || chartGroups.specific.includes(c.name)))
+    : controls
+  const advancedControls = chartGroups
+    ? controls.filter((c) => c.name !== "type" && !chartGroups.essential.includes(c.name) && !chartGroups.specific.includes(c.name) && !belongsToOtherType(c.name, String(values.type)))
+    : []
   const widePreview = spec.name === "sidebar" || spec.name === "bottom-nav" || spec.name === "chart"
 
   // The props panel is part of the Preview tab, so the Code tab gets the full width of the cell. Values live here,
@@ -314,6 +354,8 @@ function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeSho
       {platform !== "web" ? (
         <NativePreview spec={spec} platform={platform} shots={shots} tree={tree} values={values} controls={controls} inactive={inactive} onChange={setValues} onReset={reset} exampleValues={example.values} />
       ) : (
+      <div className="flex flex-col gap-md">
+      {chart && <ChartTypeSwitcher value={String(values.type)} onChange={(type) => setValues({ ...values, type })} />}
       <DemoCell code={code} labelledBy="preview">
         {/* A component with nothing to change in its preview (Breadcrumb) gets no panel, and the demo the full width. */}
         <div className={cn("grid grid-cols-[minmax(0,1fr)]", controls.length > 0 && !widePreview && "lg:grid-cols-[minmax(0,1fr)_360px]")}>
@@ -330,7 +372,8 @@ function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeSho
           {controls.length > 0 && (
             <ControlsPanel
               component={spec.name}
-              controls={controls}
+              controls={shownControls}
+              advanced={advancedControls}
               values={values}
               inactive={inactive}
               onChange={setValues}
@@ -340,6 +383,7 @@ function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeSho
           )}
         </div>
       </DemoCell>
+      </div>
       )}
     </Section>
   )
@@ -348,6 +392,7 @@ function PreviewSection({ spec, shots }: { spec: ComponentSpec; shots: NativeSho
 function ControlsPanel({
   component,
   controls,
+  advanced = [],
   values,
   inactive,
   onChange,
@@ -357,6 +402,8 @@ function ControlsPanel({
 }: {
   component: string
   controls: Control[]
+  /** Props most readers never touch, in a group that starts closed. */
+  advanced?: Control[]
   values: Values
   inactive: Set<string>
   onChange: (v: Values) => void
@@ -365,6 +412,26 @@ function ControlsPanel({
   footer?: React.ReactNode
 }) {
   const t = useText()
+  const row = (c: Control) => {
+    const current = values[c.name]
+    const dirty = current !== c.default
+    const disabled = inactive.has(c.name)
+    return (
+      <li key={c.name} className="flex items-center justify-between gap-md">
+        <span className="flex min-w-0 items-center gap-sm text-sm text-text-secondary">
+          {dirty && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-accent" />}
+          <span className="truncate font-sans">{c.name}</span>
+        </span>
+        <ControlInput
+          component={component}
+          control={c}
+          value={current}
+          disabled={disabled}
+          onChange={(v) => onChange({ ...values, [c.name]: v })}
+        />
+      </li>
+    )
+  }
   return (
     <div className={cn("flex flex-col gap-md p-md", className)}>
       <div className="flex items-center justify-between gap-sm">
@@ -373,28 +440,13 @@ function ControlsPanel({
           {t.reset}
         </Button>
       </div>
-      <ul className="flex flex-col gap-md">
-        {controls.map((c) => {
-          const current = values[c.name]
-          const dirty = current !== c.default
-          const disabled = inactive.has(c.name)
-          return (
-            <li key={c.name} className="flex items-center justify-between gap-md">
-              <span className="flex min-w-0 items-center gap-sm text-sm text-text-secondary">
-                {dirty && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-accent" />}
-                <span className="truncate font-sans">{c.name}</span>
-              </span>
-              <ControlInput
-                component={component}
-                control={c}
-                value={current}
-                disabled={disabled}
-                onChange={(v) => onChange({ ...values, [c.name]: v })}
-              />
-            </li>
-          )
-        })}
-      </ul>
+      <ul className="flex flex-col gap-md">{controls.map(row)}</ul>
+      {advanced.length > 0 && (
+        <details data-slot="advanced-controls" className="group border-t border-border pt-md">
+          <summary className="cursor-pointer text-sm font-medium text-text-primary">{t.advanced}</summary>
+          <ul className="mt-md flex flex-col gap-md">{advanced.map(row)}</ul>
+        </details>
+      )}
       {footer}
     </div>
   )
@@ -568,6 +620,84 @@ function AnatomySection({ spec }: { spec: ComponentSpec }) {
   )
 }
 
+type PropRow = [string, ComponentSpec["props"][string]]
+
+function PropsTable({ spec, rows }: { spec: ComponentSpec; rows: PropRow[] }) {
+  const t = useText()
+  const lang = React.useContext(DocLang)
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
+            {[t.name, t.type, t.values, t.defaultColumn, t.description].map((h) => (
+              <th key={h} scope="col" className="py-sm pr-lg font-regular">
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(([name, prop]) => (
+            <tr key={name} data-prop={name} className="border-b border-border align-top">
+              <td className="py-sm pr-lg font-mono text-text-primary">
+                {name}
+                {prop.required && <span className="text-text-tertiary"> {t.requiredMark}</span>}
+              </td>
+              <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{prop.tsType ?? prop.type}</td>
+              <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
+                {prop.values?.join(" | ") ?? "-"}
+              </td>
+              <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
+                {prop.default === undefined ? "-" : String(prop.default)}
+              </td>
+              <td className="py-sm text-text-secondary">
+                {prop.description}
+                {propNotes(spec, name, prop, lang).map((note) => (
+                  <span key={note} className="text-text-tertiary">
+                    {" "}
+                    {note}
+                  </span>
+                ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Chart props in three groups: the essentials, the props of the selected type, and a collapsed Advanced group. */
+function ChartPropsTables({ spec }: { spec: ComponentSpec }) {
+  const t = useText()
+  const { type, setType } = React.useContext(DocChart)
+  const groups = chartPropGroups(type)
+  const pick = (names: string[]): PropRow[] => names.flatMap((name) => (spec.props[name] ? [[name, spec.props[name]] as PropRow] : []))
+  const specific = pick(groups.specific)
+  return (
+    <div className="flex flex-col gap-lg">
+      <div className="flex flex-col gap-sm">
+        <ChartTypeSwitcher value={type} onChange={setType} />
+        <p className="text-sm text-text-secondary">{t.typeHint}</p>
+      </div>
+      <PropsTable spec={spec} rows={pick(groups.essential)} />
+      {specific.length > 0 && (
+        <div className="flex flex-col gap-sm">
+          <h3 className="text-sm font-medium text-text-primary">{format(t.typeProps, { type })}</h3>
+          <PropsTable spec={spec} rows={specific} />
+        </div>
+      )}
+      <details data-slot="advanced-props" className="flex flex-col gap-sm">
+        <summary className="cursor-pointer text-sm font-medium text-text-primary">{t.advanced}</summary>
+        <div className="mt-sm">
+          <PropsTable spec={spec} rows={pick(groups.advanced)} />
+        </div>
+      </details>
+    </div>
+  )
+}
+
 function PropsSection({ spec }: { spec: ComponentSpec }) {
   const t = useText()
   const lang = React.useContext(DocLang)
@@ -576,47 +706,7 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
   const componentNote = deferredComponentNote(spec, lang)
   return (
     <Section id="props">
-      {rows.length > 0 && (
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse text-left text-sm">
-            <thead>
-              <tr className="border-b border-border-strong font-mono text-xs text-text-tertiary">
-                {[t.name, t.type, t.values, t.defaultColumn, t.description].map((h) => (
-                  <th key={h} scope="col" className="py-sm pr-lg font-regular">
-                    {h}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map(([name, prop]) => (
-                <tr key={name} data-prop={name} className="border-b border-border align-top">
-                  <td className="py-sm pr-lg font-mono text-text-primary">
-                    {name}
-                    {prop.required && <span className="text-text-tertiary"> {t.requiredMark}</span>}
-                  </td>
-                  <td className="py-sm pr-lg font-mono text-xs text-text-secondary">{prop.tsType ?? prop.type}</td>
-                  <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
-                    {prop.values?.join(" | ") ?? "-"}
-                  </td>
-                  <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
-                    {prop.default === undefined ? "-" : String(prop.default)}
-                  </td>
-                  <td className="py-sm text-text-secondary">
-                    {prop.description}
-                    {propNotes(spec, name, prop, lang).map((note) => (
-                      <span key={note} className="text-text-tertiary">
-                        {" "}
-                        {note}
-                      </span>
-                    ))}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+      {spec.name === "chart" ? <ChartPropsTables spec={spec} /> : rows.length > 0 && <PropsTable spec={spec} rows={rows} />}
       {componentNote && <p className="text-sm text-text-secondary">{componentNote}</p>}
       {slots.length > 0 && (
         <div className="flex flex-col gap-sm">

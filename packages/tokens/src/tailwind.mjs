@@ -63,7 +63,7 @@ export function colorNamespaces(names) {
     'outline-color': ['focus-ring'], // outline-focus-ring
     'ring-color': [...border, 'focus-ring', 'accent'], // ring-border (shadowed layers, DESIGN.md 15 rule 9), ring-focus-ring, ring-accent (a picked tile)
     'placeholder-color': text, // placeholder-text-tertiary
-    fill: [...solids, ...icon, ...color.filter(n => /^background-chart-(strong-)?[1-8]$/.test(n) || /^chart-band-[1-4]$/.test(n))], // fill-red (chart series), fill-icon-primary
+    fill: [...solids, ...icon, ...color.filter(n => /^background-chart-[1-8]$/.test(n))], // fill-red (chart series), fill-icon-primary
     stroke: [...solids, ...icon, ...border], // stroke-blue, stroke-border (grid lines)
   };
 }

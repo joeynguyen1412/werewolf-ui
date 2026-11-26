@@ -8,10 +8,14 @@ import { createCn } from "cn/config"
 
 const hues = ["gray", "red", "orange", "yellow", "green", "teal", "blue", "purple", "pink"]
 const charts = Array.from({ length: 8 }, (_, i) => `chart-${i + 1}`)
+// Stronger series tints for area fades, and the four cohort bands between the page and chart-1.
+const chartStrong = charts.map((n) => `chart-strong-${n.slice("chart-".length)}`)
+const chartBands = [1, 2, 3, 4].map((n) => `chart-band-${n}`)
 const statuses = ["danger", "success", "warning", "info"]
 const solids = ["accent", ...hues, ...charts, ...statuses]
 const fills = [
-  ...["page", "surface", "raised", "sunken", "inverse", "disabled", ...hues, ...charts, ...statuses].map((n) => `background-${n}`),
+  ...["page", "surface", "raised", "sunken", "inverse", "disabled", ...hues, ...charts, ...chartStrong, ...statuses].map((n) => `background-${n}`),
+  ...chartBands,
   "accent-muted",
   "overlay-scrim",
   "overlay-scrim-sheet",
@@ -20,7 +24,7 @@ const fills = [
 const texts = [
   ...["primary", "secondary", "tertiary", "disabled", "inverse", "accent", "on-accent", "on-muted"].map((n) => `text-${n}`),
   ...[...hues, ...statuses].map((n) => `text-${n}`),
-  ...[...hues, ...statuses].map((s) => `text-on-${s}`),
+  ...[...hues, ...statuses, ...charts].map((s) => `text-on-${s}`),
 ]
 const icons = [...["primary", "secondary", "disabled", "accent", "on-accent"], ...statuses.map((s) => `on-${s}`)].map((n) => `icon-${n}`)
 const borders = ["border", "border-strong", "border-control", "border-chart-marker", ...[...hues, ...statuses].map((n) => `border-${n}`)]
