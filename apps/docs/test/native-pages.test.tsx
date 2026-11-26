@@ -669,6 +669,24 @@ describe("props table", () => {
     expect(rowOf("selected")).toContain("|Yes|Deferred|Deferred|")
     expect(row(html, "selectionMode")).toContain("Not generated for iOS and Android.")
   })
+
+  test("composer has native platform bar, support section, and deferred web props", () => {
+    const html = markup("composer")
+    expect(html).toContain('data-slot="platform-bar"')
+    expect(html).toContain('id="support"')
+    const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
+    const rowOf = (key: string) => {
+      const start = table.indexOf(`data-support-row="${key}"`)
+      expect(start, key).toBeGreaterThan(-1)
+      return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
+    }
+    expect(rowOf("autoFocus")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("maxRows")).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("onTypingChange")).toContain("|Yes|No|No|")
+    expect(rowOf("submitOnEnter")).toContain("|Yes|No|No|")
+    expect(rowOf("labels")).toContain("|Yes|No|No|")
+    expect(row(html, "onTypingChange")).toContain("Not generated for iOS and Android.")
+  })
 })
 
 describe("native screenshots", () => {

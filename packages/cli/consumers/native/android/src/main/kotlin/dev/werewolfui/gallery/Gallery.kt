@@ -3,6 +3,7 @@ package dev.werewolfui.gallery
 import dev.werewolfui.WerewolfMessageList
 import dev.werewolfui.runtime.WerewolfMessageListTypingUser
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
@@ -25,9 +27,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import dev.werewolfui.WerewolfComposer
+import dev.werewolfui.WerewolfComposerReply
+import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.WerewolfTable
 import dev.werewolfui.WerewolfTable
 import dev.werewolfui.WerewolfAccordion
@@ -2104,5 +2111,48 @@ private fun MessageListGallery() {
                 WerewolfText("Sure, sending it now.")
             }
         }
+    }
+}
+
+// werewolf:gallery=composer
+@Composable
+private fun ComposerGallery() {
+    val theme = LocalWerewolf.current
+    val icons = LocalWerewolfIcons.current
+    var draft by remember { mutableStateOf("") }
+    var replyTo by remember { mutableStateOf<WerewolfComposerReply?>(WerewolfComposerReply(author = "Linh Tran", text = "See you at 3?")) }
+    Column(verticalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
+        GalleryHeading("Composer")
+        WerewolfComposer(
+            label = "Message",
+            value = draft,
+            onValueChange = { draft = it },
+            onSubmit = { draft = "" },
+            placeholder = "Write a message",
+            actions = {
+                WerewolfButton(
+                    onClick = {},
+                    iconOnly = true,
+                    accessibilityLabel = "Attach",
+                    size = WerewolfButtonSize.Sm,
+                    variant = WerewolfButtonVariant.Ghost,
+                ) {
+                    Image(
+                        imageVector = icons.plus,
+                        contentDescription = null,
+                        colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
+                        modifier = Modifier.size(theme.sizeIconSm),
+                    )
+                }
+            },
+            replyTo = replyTo,
+            onCancelReply = { replyTo = null },
+        )
+        WerewolfComposer(
+            label = "Message",
+            placeholder = "Ask anything",
+            pending = true,
+            onStop = {},
+        )
     }
 }
