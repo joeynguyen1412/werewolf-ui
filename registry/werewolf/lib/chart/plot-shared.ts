@@ -19,6 +19,21 @@ export const SURFACE = "var(--color-background-surface)"
 export const TEXT = "var(--color-text-primary)"
 export const SECONDARY = "var(--color-text-secondary)"
 export const GRID = "var(--color-border)"
+export const EDGE = "var(--color-border)"
+export const STRONG = "var(--color-border-strong)"
+export const ACCENT = "var(--color-accent)"
+export const ON_ACCENT = "var(--color-text-on-accent)"
+export const RAISED = "var(--color-background-raised)"
+export const SUNKEN = "var(--color-background-sunken)"
+export const INVERSE = "var(--color-background-inverse)"
+export const ON_INVERSE = "var(--color-text-inverse)"
+export const MONO_STYLE: CSSProperties = {
+  fontFamily: "var(--font-family-mono)",
+  fontSize: "var(--font-size-xs)",
+  fontVariantNumeric: "tabular-nums"
+}
+export const PILL_HEIGHT = 20
+export const ON_SERIES = Array.from({ length: 8 }, (_, index) => `var(--color-text-on-chart-${index + 1})`)
 export const FOCUS = "var(--color-focus-ring)"
 export const TICK_STYLE: CSSProperties = {
   fontSize: "var(--font-size-xs)",
@@ -148,3 +163,99 @@ export function uptimeSampleTitle(props: ChartPlotProps, sample: ChartUptimeSamp
 
 
 export const UNOBSERVED_MARK = "-"
+
+/**
+ * The hatch is one drawing for "remaining, empty, no data": 1px lines at 135 degrees every 6px.
+ * The inspection hatch is lighter and wider, so series colors show through it.
+ */
+export function HatchDefs({ uid }: { uid: string }) {
+  const hatch = (id: string, step: number, stroke: string, width = 1) =>
+    createElement(
+      "pattern",
+      { id: `${uid}-${id}`, width: step, height: step, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" },
+      createElement("path", { d: `M 0 0 V ${step}`, stroke, strokeWidth: width })
+    )
+  return createElement(
+    "defs",
+    null,
+    hatch("hatch", 6, GRID),
+    hatch("hatch-inspect", 7, STRONG),
+    hatch("hatch-data", 5, STRONG, 1.5)
+  )
+}
+export const hatchFill = (uid: string) => `url(#${uid}-hatch)`
+export const hatchDataFill = (uid: string) => `url(#${uid}-hatch-data)`
+
+/** An empty track: the full domain behind a mark, hatched and edged with one pixel of border. */
+export function HatchedTrack({
+  uid,
+  x,
+  y,
+  width,
+  height,
+  radius,
+  slot = "chart-track"
+}: {
+  uid: string
+  x: number
+  y: number
+  width: number
+  height: number
+  radius: number
+  slot?: string
+}) {
+  const shared = { x, y, width, height, rx: radius, ry: radius }
+  return createElement(
+    "g",
+    { "data-slot": slot, pointerEvents: "none" },
+    createElement("rect", { ...shared, fill: RAISED }),
+    createElement("rect", { ...shared, fill: hatchFill(uid), stroke: EDGE, strokeWidth: 1 })
+  )
+}
+
+/** Width of a pill that holds `text` in mono 12px: about 7px per character plus its padding. */
+export const pillWidth = (text: string) => Math.ceil(text.length * 7 + 14)
+
+/** A value pill: mono tabular text on a raised capsule with a border; the selected mark's pill is filled with accent. */
+export function ValuePill({
+  x,
+  y,
+  text,
+  selected,
+  fill,
+  color,
+  anchor = "middle",
+  slot = "chart-pill"
+}: {
+  x: number
+  y: number
+  text: string
+  selected?: boolean
+  fill?: string
+  color?: string
+  anchor?: "start" | "middle" | "end"
+  slot?: string
+}) {
+  const width = pillWidth(text)
+  const left = anchor === "middle" ? x - width / 2 : anchor === "end" ? x - width : x
+  const background = fill ?? (selected ? ACCENT : RAISED)
+  return createElement(
+    "g",
+    { "data-slot": slot, pointerEvents: "none" },
+    createElement("rect", {
+      x: left,
+      y: y - PILL_HEIGHT / 2,
+      width,
+      height: PILL_HEIGHT,
+      rx: PILL_HEIGHT / 2,
+      ry: PILL_HEIGHT / 2,
+      fill: background,
+      stroke: fill || selected ? "none" : EDGE
+    }),
+    createElement(
+      "text",
+      { x: left + width / 2, y: y + 4, textAnchor: "middle", fill: color ?? (selected ? ON_ACCENT : TEXT), style: MONO_STYLE },
+      text
+    )
+  )
+}

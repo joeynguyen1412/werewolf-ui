@@ -24,12 +24,25 @@ import {
   type ChartStack
 } from "./geometry"
 import {
-  BOUNDARY,
+  ACCENT,
+  EDGE,
+  HatchDefs,
+  HatchedTrack,
+  INVERSE,
+  ON_INVERSE,
+  ON_SERIES,
+  STRONG,
+  SURFACE,
+  TEXT,
+  ValuePill,
+  hatchFill,
+  pillWidth,
   MARK_STYLE,
   formatChartPercentage,
   CHART_COLORS,
   GRID,
   PatternDefs,
+  MONO_STYLE,
   PlotSvg,
   SECONDARY,
   TICK_STYLE,
@@ -107,6 +120,7 @@ function layoutCartesian(props: CartesianPlotProps): CartesianLayout {
   const series = chart.series.flatMap((item, index) => (hidden.has(item.id) ? [] : [{ ...item, index }]))
   const stacks = rowStacks(chart, series)
   const values = stacks.flatMap((row) => row.flatMap((segment) => (segment ? [segment.end] : [])))
+  if (chart.benchmark && Number.isFinite(chart.benchmark.value)) values.push(chart.benchmark.value)
   const percentage = chart.type === "bar" && chart.layout === "percentage"
   const categoryBand = categoryGutter(width)
   // Horizontal value labels sit side by side and need more room than stacked vertical ones.
@@ -227,8 +241,7 @@ function CartesianAxes({ props, layout }: { props: CartesianPlotProps; layout: C
         x2: horizontal ? baseline : right,
         y1: horizontal ? top : baseline,
         y2: horizontal ? bottom : baseline,
-        // A signed domain needs a firm zero line; otherwise the baseline stays as quiet as the grid.
-        stroke: domain[0] < 0 && domain[1] > 0 ? BOUNDARY : GRID
+        stroke: STRONG
       })
   )
 }
@@ -357,8 +370,8 @@ function AreaGradients({ props }: { props: CartesianPlotProps }) {
   if (props.chart.type !== "area") return null
   return createElement("defs", null, CHART_COLORS.map((color, index) =>
     createElement("linearGradient", { key: index, id: `${props.uid}-area-${index}`, x1: 0, y1: 0, x2: 0, y2: 1 },
-      createElement("stop", { offset: "0%", stopColor: color, style: { stopOpacity: "var(--opacity-subtle)" } }),
-      createElement("stop", { offset: "100%", stopColor: color, stopOpacity: 0 }))))
+      createElement("stop", { offset: "0%", stopColor: `var(--color-background-chart-strong-${index + 1})` }),
+      createElement("stop", { offset: "100%", stopColor: SURFACE }))))
 }
 function barStep(props: CartesianPlotProps, layout: CartesianLayout): number {
   let step = (layout.horizontal ? layout.bottom - layout.top : layout.right - layout.left) / Math.max(1, props.chart.data.length)
@@ -367,6 +380,171 @@ function barStep(props: CartesianPlotProps, layout: CartesianLayout): number {
   }
   return step
 }
+// One series: hue has nothing to identify, so ink marks the selected (or largest) bar and the rest stay neutral.
+function singleSeriesBars(props: CartesianPlotProps): boolean {
+  return props.chart.type === "bar" && props.chart.series.length === 1 && (props.chart.layout ?? "grouped") === "grouped"
+}
+function emphasisRow(props: CartesianPlotProps, layout: CartesianLayout): number {
+  if (!singleSeriesBars(props)) return -1
+  if (props.active) return props.active.row
+  let best = -1
+  let top = -Infinity
+  layout.stacks.forEach((row, index) => {
+    const end = row[0]?.end
+    if (end !== undefined && end > top) { top = end; best = index }
+  })
+  return best
+}
+function EmphasisGradient({ props }: { props: CartesianPlotProps }) {
+  if (!singleSeriesBars(props)) return null
+  return createElement("defs", null,
+    createElement("linearGradient", { id: `${props.uid}-emphasis`, x1: 0, y1: 0, x2: 0, y2: 1 },
+      createElement("stop", { offset: "0%", stopColor: ACCENT }),
+      createElement("stop", { offset: "35%", stopColor: ACCENT }),
+      createElement("stop", { offset: "100%", stopColor: STRONG })))
+}
+function BarTracks({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
+  if (props.chart.type !== "bar") return null
+  const grouped = (props.chart.layout ?? "grouped") === "grouped"
+  const band = barBand(props, layout)
+  const { breadth, gutter } = barBreadth(band, layout.series.length, grouped)
+  const near = valuePosition(layout.domain[0], layout)
+  const far = valuePosition(layout.domain[1], layout)
+  const length = Math.abs(far - near)
+  const thickness = Math.max(0, breadth - gutter)
+  const radius = props.chart.compact ? Math.min(thickness, length) / 2 : Math.min(6, thickness / 2)
+  const slots = grouped ? layout.series.length : 1
+  return createElement("g", { "data-slot": "chart-tracks" }, layout.positions.flatMap((position, row) =>
+    Array.from({ length: slots }, (_, slot) => {
+      const cross = position - band / 2 + (grouped ? slot * breadth + gutter / 2 : 0)
+      const size = grouped ? thickness : band
+      return createElement(HatchedTrack, {
+        key: `${row}-${slot}`,
+        uid: props.uid,
+        x: layout.horizontal ? Math.min(near, far) : cross,
+        y: layout.horizontal ? cross : Math.min(near, far),
+        width: layout.horizontal ? length : size,
+        height: layout.horizontal ? size : length,
+        radius: Math.min(radius, size / 2)
+      })
+    })))
+}
+function BarPills({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
+  const chart = props.chart
+  if (chart.type !== "bar" || chart.compact || chart.layout === "percentage") return null
+  const grouped = (chart.layout ?? "grouped") === "grouped"
+  const step = barStep(props, layout)
+  const emphasis = emphasisRow(props, layout)
+  const pills = layout.stacks.flatMap((row, index) => {
+    const active = props.active?.row === index
+    const segments = row.flatMap((segment, slot) => segment ? [{ segment, slot }] : [])
+    if (!segments.length) return []
+    // A grouped plot with several series has no single value per category, so only the inspected bar gets a pill.
+    const shown = grouped ? segments.filter(({ slot }) => layout.series.length === 1 || (active && layout.series[slot].index === props.active?.series)) : [{
+      segment: { start: 0, end: segments.reduce((sum, item) => sum + (item.segment.end - item.segment.start), 0) }, slot: 0 }]
+    return shown.map(({ segment, slot }) => ({ index, slot, segment, active }))
+  })
+  return createElement("g", { "data-slot": "chart-pills" }, pills.map(({ index, slot, segment, active }) => {
+    const text = props.format(segment.end - (grouped ? 0 : segment.start), layout.series[slot]?.id ?? "")
+    const width = pillWidth(text)
+    if (!active && step < width + 4 && index !== emphasis) return null
+    const end = valuePosition(segment.end, layout)
+    const selected = index === emphasis || (active && !singleSeriesBars(props) && layout.series.length === 1)
+    const breadth = barBreadth(barBand(props, layout), layout.series.length, grouped)
+    const cross = layout.positions[index] - barBand(props, layout) / 2 + (grouped ? slot * breadth.breadth + breadth.gutter / 2 : 0) + (grouped ? (breadth.breadth - breadth.gutter) / 2 : barBand(props, layout) / 2)
+    if (layout.horizontal) {
+      const room = layout.right - end
+      return createElement(ValuePill, { key: `${index}-${slot}`, x: room >= width + 8 ? end + 6 : end - 6, y: cross, text, selected, anchor: room >= width + 8 ? "start" : "end" })
+    }
+    const length = Math.abs(valuePosition(segment.start, layout) - end)
+    const inside = length >= 34 && breadth.breadth - breadth.gutter >= width
+    return createElement(ValuePill, { key: `${index}-${slot}`, x: cross, y: inside ? end + 16 : end - 14, text, selected })
+  }))
+}
+function PercentageLabels({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
+  if (props.chart.type !== "bar" || props.chart.layout !== "percentage" || props.chart.series.length > 4) return null
+  const band = barBand(props, layout)
+  return createElement("g", { "data-slot": "chart-segment-labels", pointerEvents: "none" }, layout.stacks.flatMap((row, index) =>
+    row.flatMap((segment, slot) => {
+      if (!segment || segment.end - segment.start <= 0) return []
+      const from = valuePosition(segment.start, layout)
+      const to = valuePosition(segment.end, layout)
+      const text = formatChartPercentage(props, segment.end - segment.start)
+      const length = Math.abs(to - from)
+      if (length < (layout.horizontal ? text.length * 7 + 8 : 18) || band < (layout.horizontal ? 14 : text.length * 7 + 4)) return []
+      return [createElement("text", {
+        key: `${index}-${slot}`,
+        x: layout.horizontal ? (from + to) / 2 : layout.positions[index],
+        y: layout.horizontal ? layout.positions[index] + 4 : (from + to) / 2 + 4,
+        textAnchor: "middle",
+        fill: ON_SERIES[layout.series[slot].index],
+        style: MONO_STYLE
+      }, text)]
+    })))
+}
+function Benchmark({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
+  const benchmark = props.chart.benchmark
+  if (!benchmark || !Number.isFinite(benchmark.value) || props.chart.type === "sparkline") return null
+  const single = props.chart.series.length === 1
+  const position = valuePosition(benchmark.value, layout)
+  const text = benchmark.label ?? props.format(benchmark.value, props.chart.series[0]?.id ?? "")
+  return createElement("g", { "data-slot": "chart-benchmark", pointerEvents: "none" },
+    createElement("line", {
+      x1: layout.horizontal ? position : layout.left,
+      x2: layout.horizontal ? position : layout.right,
+      y1: layout.horizontal ? layout.top : position,
+      y2: layout.horizontal ? layout.bottom : position,
+      stroke: single ? CHART_COLORS[0] : TEXT,
+      strokeWidth: 1.5,
+      strokeDasharray: "6 4"
+    }),
+    createElement(ValuePill, {
+      x: layout.horizontal ? position : layout.left + 4,
+      y: layout.horizontal ? layout.top - 8 : position,
+      anchor: layout.horizontal ? "middle" : "start",
+      text,
+      fill: single ? CHART_COLORS[0] : INVERSE,
+      color: single ? ON_SERIES[0] : ON_INVERSE
+    }))
+}
+function InspectionBand({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
+  if (!props.active) return null
+  const position = layout.positions[props.active.row]
+  if (position === undefined) return null
+  const count = props.chart.data.length
+  const step = props.chart.type === "bar" ? barStep(props, layout) : ((layout.horizontal ? layout.bottom - layout.top : layout.right - layout.left) / Math.max(1, count - 1))
+  const size = Math.min(48, Math.max(14, step * 0.9))
+  return createElement("rect", {
+    "data-slot": "chart-inspection-band",
+    x: layout.horizontal ? layout.left : position - size / 2,
+    y: layout.horizontal ? position - size / 2 : layout.top,
+    width: layout.horizontal ? layout.right - layout.left : size,
+    height: layout.horizontal ? size : layout.bottom - layout.top,
+    rx: 4,
+    fill: `url(#${props.uid}-hatch-inspect)`,
+    stroke: EDGE,
+    pointerEvents: "none"
+  })
+}
+function LineEndPills({ props, layout }: { props: CartesianPlotProps; layout: CartesianLayout }) {
+  if (props.chart.type !== "line" && props.chart.type !== "area") return null
+  if (props.width < 260 || layout.series.length > 3 || layout.horizontal) return null
+  const ends = layout.series.flatMap((series, index) => {
+    const points = seriesPoints(layout, index, "end")
+    const row = points.map((point, at) => point ? at : -1).filter((at) => at >= 0).pop()
+    return row === undefined ? [] : [{ row, series, point: points[row]! }]
+  }).sort((a, b) => a.point.y - b.point.y)
+  const placed: number[] = []
+  return createElement("g", { "data-slot": "chart-end-pills" }, ends.flatMap(({ row, series, point }) => {
+    const y = Math.max(layout.top - 4, point.y - 18)
+    if (placed.some((other) => Math.abs(other - y) < PILL_GAP)) return []
+    placed.push(y)
+    const value = props.chart.data[row].values[series.id]
+    return value == null ? [] : [createElement(ValuePill, { key: series.id, x: point.x + 4, y, anchor: "end", text: props.format(value, series.id) })]
+  }))
+}
+const PILL_GAP = 22
+
 function BarSeries({
   props,
   layout,
@@ -392,6 +570,8 @@ function BarSeries({
       const negative = segment.end < segment.start
       // A grouped bar starts at zero, so its zero end extends under the clip and only the value end is rounded.
       if (grouped && start === zero) start += (end > start ? -1 : 1) * BASE_EXTENSION
+      // Stacked segments are split by a 2px gap; the first segment sits on the baseline.
+      if (!grouped && segment.start !== 0) start += Math.sign(end - start) * Math.min(2, Math.abs(end - start) / 2)
       const cross = layout.positions[rowIndex] - band / 2 + (grouped ? index * breadth + gutter / 2 : 0)
       const rect = createElement("rect", {
         ...inspectMark(props, rowIndex, series.index),
@@ -399,7 +579,9 @@ function BarSeries({
         y: layout.horizontal ? cross : Math.min(start, end),
         width: layout.horizontal ? Math.abs(end - start) : Math.max(0, breadth - gutter),
         height: layout.horizontal ? Math.max(0, breadth - gutter) : Math.abs(end - start),
-        fill: seriesFill(props.uid, series.index, props.chart.series.length > 4),
+        fill: singleSeriesBars(props)
+          ? (rowIndex === emphasisRow(props, layout) ? `url(#${props.uid}-emphasis)` : EDGE)
+          : seriesFill(props.uid, series.index, props.chart.series.length > 4),
         style: grouped ? MARK_STYLE : undefined,
         clipPath: grouped ? undefined : `url(#${props.uid}-bar-${rowIndex})`,
         stroke: "none"
@@ -551,7 +733,9 @@ export function CartesianPlot(props: CartesianPlotProps) {
   return createElement(
     PlotSvg,
     { width: props.width, height: props.height },
+    createElement(HatchDefs, { uid: props.uid }),
     props.chart.series.length > 4 && createElement(PatternDefs, { uid: props.uid }),
+    createElement(EmphasisGradient, { props }),
     createElement(StackedBarClips, { props, layout }),
     createElement(ZeroSideClips, { props, layout }),
     createElement(AreaGradients, { props }),
@@ -571,6 +755,8 @@ export function CartesianPlot(props: CartesianPlotProps) {
     ),
     createElement(CartesianAxes, { props: props, layout: layout }),
     props.chart.type === "bar" && createElement(CartesianInspection, { props, layout }),
+    createElement(BarTracks, { props, layout }),
+    props.chart.type === "bar" && !singleSeriesBars(props) && createElement(InspectionBand, { props, layout }),
     createElement(
       "g",
       { clipPath: `url(#${props.uid}-plot-clip)` },
@@ -579,21 +765,16 @@ export function CartesianPlot(props: CartesianPlotProps) {
         createElement(BarSeries, { key: series.id, props, layout, index })
       )
     ),
+    props.chart.type !== "bar" && createElement(InspectionBand, { props, layout }),
+    createElement(Benchmark, { props, layout }),
     props.chart.type !== "bar" && layout.series.map((series, index) =>
       createElement(LineSeries, { key: series.id, props, layout, index })
     ),
+    createElement(PercentageLabels, { props, layout }),
+    createElement(BarPills, { props, layout }),
+    createElement(LineEndPills, { props, layout }),
     createElement(PercentageZeroLabels, { props: props, layout: layout }),
     createElement(BarBands, { props, layout }),
-    props.active &&
-      createElement("line", {
-        x1: layout.horizontal ? layout.left : layout.positions[props.active.row],
-        x2: layout.horizontal ? layout.right : layout.positions[props.active.row],
-        y1: layout.horizontal ? layout.positions[props.active.row] : layout.top,
-        y2: layout.horizontal ? layout.positions[props.active.row] : layout.bottom,
-        stroke: BOUNDARY,
-        strokeDasharray: "2 4",
-        pointerEvents: "none"
-      }),
     props.chart.type !== "bar" && createElement(CartesianInspection, { props: props, layout: layout })
   )
 }

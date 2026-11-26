@@ -23,6 +23,7 @@ export type ChartBase = Omit<ComponentProps<"figure">, "children" | "onChange"> 
 export type ChartCartesianBase = ChartBase & {
   data: ChartRow[]; series: ChartSeries[]; xScale?: "category" | "linear" | "time"
   formatX?: (value: number) => string; domain?: [number, number]; axes?: boolean; grid?: boolean
+  benchmark?: { value: number; label?: string }
   hiddenSeries?: string[]; defaultHiddenSeries?: string[]; onHiddenSeriesChange?: (ids: string[]) => void
 }
 export type ChartCartesianProps = ChartCartesianBase & (

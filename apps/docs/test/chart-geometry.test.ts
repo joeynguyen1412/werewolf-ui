@@ -415,13 +415,12 @@ describe("chart visual contracts", () => {
     expect(dom.querySelector('circle[data-slot="chart-mark"][data-row="1"]')?.getAttribute('r')).toBe('4')
   })
 
-  test("area fills fade from the series color to transparent, with solid outlines and no idle point dots", () => {
+  test("area fills fade from a stronger series tint to the surface with solid stops and no alpha", () => {
     const dom = renderPlot({type:"area",label:"Area",data:plotRows,series:plotSeries})
     const stops = [...dom.querySelectorAll('[id="test-area-0"] stop')]
-    expect(stops.map(stop => stop.getAttribute("stop-color"))).toEqual(["var(--color-chart-1)", "var(--color-chart-1)"])
-    expect(stops[0].getAttribute("style")).toContain("stop-opacity:var(--opacity-subtle)")
-    expect(stops[1].getAttribute("stop-opacity")).toBe("0")
-    expect(dom.querySelector('pattern')).toBeNull()
+    expect(stops.map(stop => stop.getAttribute("stop-color"))).toEqual(["var(--color-background-chart-strong-1)", "var(--color-background-surface)"])
+    for (const stop of stops) { expect(stop.getAttribute("stop-opacity")).toBeNull(); expect(stop.getAttribute("style")).toBeNull() }
+    expect(dom.querySelector('pattern:not([id$="hatch"]):not([id$="hatch-inspect"]):not([id$="hatch-data"])')).toBeNull()
     expect(dom.querySelector('path[fill="url(#test-area-0)"]')).not.toBeNull()
     expect([...dom.querySelectorAll('circle[data-slot="chart-mark"]')].every(mark=>mark.getAttribute('r')==='0')).toBe(true)
   })

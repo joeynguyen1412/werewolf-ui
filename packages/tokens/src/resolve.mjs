@@ -71,6 +71,8 @@ export function aliasForChart(alias, chart) {
     if (!background) throw new TypeError(`alias is missing color.background.chart.${i + 1}.`);
     background.$value = `{color.background.${hue}}`;
     const strong = mapped.color?.background?.['chart-strong']?.[String(i + 1)];
+    const onChart = mapped.color?.text?.['on-chart']?.[String(i + 1)];
+    if (onChart) onChart.$value = `{_derived.hue.${hue}.on-solid}`;
     if (strong) strong.$value = `{_derived.hue.${hue}.strong}`;
   });
   return mapped;

@@ -353,6 +353,48 @@
         "$type": "color",
         "$value": "{_derived.hue.pink.on-solid}",
         "$description": "Text on color-pink (solid Avatar fallback). White or #0a0a0a, whichever is higher; meets 4.5:1."
+      },
+      "on-chart": {
+        "1": {
+          "$type": "color",
+          "$value": "{_derived.hue.orange.on-solid}",
+          "$description": "Text on color-chart-1. White or #0a0a0a, whichever is higher; meets 4.5:1."
+        },
+        "2": {
+          "$type": "color",
+          "$value": "{_derived.hue.blue.on-solid}",
+          "$description": "Text on color-chart-2. White or #0a0a0a, whichever is higher; meets 4.5:1."
+        },
+        "3": {
+          "$type": "color",
+          "$value": "{_derived.hue.green.on-solid}",
+          "$description": "Text on color-chart-3. White or #0a0a0a, whichever is higher; meets 4.5:1."
+        },
+        "4": {
+          "$type": "color",
+          "$value": "{_derived.hue.pink.on-solid}",
+          "$description": "Text on color-chart-4. White or #0a0a0a, whichever is higher; meets 4.5:1."
+        },
+        "5": {
+          "$type": "color",
+          "$value": "{_derived.hue.yellow.on-solid}",
+          "$description": "Text on color-chart-5. White or #0a0a0a, whichever is higher; meets 4.5:1."
+        },
+        "6": {
+          "$type": "color",
+          "$value": "{_derived.hue.teal.on-solid}",
+          "$description": "Text on color-chart-6. White or #0a0a0a, whichever is higher; meets 4.5:1."
+        },
+        "7": {
+          "$type": "color",
+          "$value": "{_derived.hue.purple.on-solid}",
+          "$description": "Text on color-chart-7. White or #0a0a0a, whichever is higher; meets 4.5:1."
+        },
+        "8": {
+          "$type": "color",
+          "$value": "{_derived.hue.red.on-solid}",
+          "$description": "Text on color-chart-8. White or #0a0a0a, whichever is higher; meets 4.5:1."
+        }
       }
     },
     "icon": {

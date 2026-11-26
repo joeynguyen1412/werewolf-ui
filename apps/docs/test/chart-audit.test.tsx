@@ -65,7 +65,8 @@ function plot(chart: ChartProps, overrides: Partial<ChartPlotProps> = {}) {
 }
 // Category labels carry their full text in a <title>; read the visible text only.
 const visible = (text: Element) => text.lastChild?.textContent ?? "";
-const texts = (node: Element) => [...node.querySelectorAll("svg text")].map(visible);
+// Value pills carry data, not axis ticks, so axis assertions read only the text outside them.
+const texts = (node: Element) => [...node.querySelectorAll("svg text")].filter((text) => !text.closest('[data-slot="chart-pill"]')).map(visible);
 const y = (element: Element | null | undefined, attribute = "y") =>
   Number(element?.getAttribute(attribute));
 
@@ -139,7 +140,7 @@ describe("value axis", () => {
       series: [series[0]],
     });
     const baseline = [...node.querySelectorAll("line")].find(
-      (line) => line.getAttribute("stroke") === "var(--color-border-control)",
+      (line) => line.getAttribute("stroke") === "var(--color-border-strong)" && line.getAttribute("y1") === line.getAttribute("y2") && !line.getAttribute("stroke-dasharray"),
     );
     // Bars run past zero and a half-plane clip cuts them flat exactly at the baseline.
     const above = node.querySelector('[id="audit-above-zero"] rect');
