@@ -12,7 +12,16 @@
     "href": "Mở hoặc tải tệp về, như tệp đính kèm trong tin đã gửi.",
     "onRemove": "Hiện nút gỡ và được gọi khi nút được nhấn.",
     "formatSize": "Định dạng fileSize. Mặc định theo đơn vị thập phân, như 482 KB hoặc 1.3 MB.",
-    "labels": "Tên nút và thanh tiến độ, với {name} cho tệp. Mặc định: Remove {name}, Uploading {name}. Tiếng Việt: Gỡ {name}, Đang tải lên {name}."
+    "labels": "Tên nút và thanh tiến độ, với {name} cho tệp. Mặc định: Remove {name}, Uploading {name}. Tiếng Việt: Gỡ {name}, Đang tải lên {name}.",
+    "sizeLabel": "Chỉ trên native: chuỗi kích thước tệp đã định dạng hiện dưới tên khi không tải lên hoặc lỗi, như 482 KB.",
+    "thumbnail": "Chỉ trên native: view ảnh thu nhỏ cho tệp ảnh. Không có nó, icon loại tệp trang trí được hiện.",
+    "indeterminate": "Chỉ trên native: hiện thanh tiến độ không xác định khi tải lên mà chưa rõ phần trăm.",
+    "onPress": "Chỉ trên native: được gọi khi ô tệp đính kèm được nhấn, như để mở tệp đã gửi.",
+    "removeLabel": "Chỉ trên native: tên trợ năng cho nút gỡ, với {name} cho tệp.",
+    "uploadingLabel": "Chỉ trên native: tên trợ năng cho thanh tiến độ tải lên, với {name} cho tệp."
+  },
+  "slots": {
+    "thumbnail": "Chỉ trên native: view ảnh thu nhỏ tùy chọn vẽ trong hộp 40px nền sunken. Không có nó, icon loại tệp trang trí được hiện."
   },
   "anatomy": {
     "root": "Ô: ảnh thu nhỏ, phần thân và nút gỡ trên một hàng, rộng tối đa 256px.",

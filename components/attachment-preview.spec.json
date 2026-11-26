@@ -81,6 +81,62 @@
       "type": "object",
       "tsType": "{ remove?: string; uploading?: string }",
       "description": "Button and progress names, with {name} for the file. Defaults: Remove {name}, Uploading {name}. Vietnamese: Gỡ {name}, Đang tải lên {name}."
+    },
+    "sizeLabel": {
+      "type": "string",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: preformatted file size text shown under the name when not uploading or failed, such as 482 KB."
+    },
+    "thumbnail": {
+      "type": "node",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: thumbnail view for an image attachment. Without it, a decorative file-type icon shows."
+    },
+    "indeterminate": {
+      "type": "boolean",
+      "default": false,
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: shows an indeterminate progress bar while uploading without a known percentage."
+    },
+    "onPress": {
+      "type": "function",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: called when the attachment tile is pressed, such as to open a sent file."
+    },
+    "removeLabel": {
+      "type": "string",
+      "default": "Remove {name}",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: accessible name for the remove button, with {name} for the file."
+    },
+    "uploadingLabel": {
+      "type": "string",
+      "default": "Uploading {name}",
+      "platforms": [
+        "ios",
+        "android"
+      ],
+      "description": "Native only: accessible name for the upload progress bar, with {name} for the file."
+    }
+  },
+  "slots": {
+    "thumbnail": {
+      "description": "Native only: optional thumbnail view drawn in the 40px sunken box. Without it, a decorative file-type icon shows."
     }
   },
   "states": [
@@ -102,13 +158,41 @@
         "border-color": "color-border",
         "background-color": "color-background-surface",
         "padding": "spacing-sm",
+        "width": {
+          "expr": "spacing-4xl * 4"
+        },
         "transition-duration": "duration-medium",
         "transition-timing-function": "ease-enter"
       },
       "thumbnail": {
+        "width": {
+          "expr": "spacing-2xl + spacing-sm"
+        },
+        "height": {
+          "expr": "spacing-2xl + spacing-sm"
+        },
         "border-radius": "radius-inner",
         "background-color": "color-background-sunken",
         "color": "color-icon-secondary"
+      },
+      "icon": {
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        }
+      },
+      "image": {
+        "transition-timing-function": "ease-standard"
+      },
+      "remove": {
+        "width": {
+          "expr": "size-icon-sm"
+        },
+        "height": {
+          "expr": "size-icon-sm"
+        }
       },
       "body": {
         "gap": "spacing-xs"
@@ -139,6 +223,121 @@
         }
       }
     }
+  },
+  "structure": {
+    "root": {
+      "part": "root",
+      "kind": "box",
+      "axis": "horizontal",
+      "align": "center",
+      "children": [
+        {
+          "part": "thumbnail",
+          "kind": "box",
+          "axis": "overlay",
+          "align": "center",
+          "children": [
+            {
+              "part": "image",
+              "kind": "slot",
+              "slot": "thumbnail",
+              "when": "thumbnail",
+              "accessibilityHidden": true
+            },
+            {
+              "part": "icon",
+              "kind": "icon",
+              "glyph": "copy",
+              "when": "!thumbnail",
+              "accessibilityHidden": true
+            }
+          ]
+        },
+        {
+          "part": "body",
+          "kind": "box",
+          "axis": "vertical",
+          "align": "start",
+          "children": [
+            {
+              "part": "name",
+              "kind": "text",
+              "slot": "name"
+            },
+            {
+              "part": "error",
+              "kind": "text",
+              "slot": "error",
+              "when": "error"
+            },
+            {
+              "part": "meta",
+              "kind": "text",
+              "slot": "sizeLabel",
+              "when": "sizeLabel"
+            }
+          ]
+        },
+        {
+          "part": "remove",
+          "kind": "icon",
+          "glyph": "x",
+          "when": "onRemove"
+        }
+      ]
+    }
+  },
+  "native": {
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "progress",
+      "button"
+    ],
+    "deferred": {
+      "props": [
+        "fileSize",
+        "src",
+        "href",
+        "formatSize",
+        "labels"
+      ],
+      "keyboard": [
+        "Tab",
+        "Enter / Space"
+      ]
+    },
+    "a11y": {
+      "ios": {
+        "traits": [],
+        "label": "name",
+        "hint": null
+      }
+    },
+    "examples": [
+      {
+        "title": "Files",
+        "swift": "WerewolfAttachmentPreview(name: \"brief.pdf\", type: \"application/pdf\", sizeLabel: \"482 KB\", onRemove: { removeFile() })",
+        "kotlin": "WerewolfAttachmentPreview(name = \"brief.pdf\", type = \"application/pdf\", sizeLabel = \"482 KB\", onRemove = { removeFile() })"
+      },
+      {
+        "title": "Uploading",
+        "swift": "WerewolfAttachmentPreview(name: \"photo.jpg\", type: \"image/jpeg\", progress: 40, onRemove: { removeFile() })",
+        "kotlin": "WerewolfAttachmentPreview(name = \"photo.jpg\", type = \"image/jpeg\", progress = 40f, onRemove = { removeFile() })"
+      },
+      {
+        "title": "Upload failed",
+        "swift": "WerewolfAttachmentPreview(name: \"recording.mov\", type: \"video/quicktime\", error: \"File is larger than 25 MB\", onRemove: { removeFile() })",
+        "kotlin": "WerewolfAttachmentPreview(name = \"recording.mov\", type = \"video/quicktime\", error = \"File is larger than 25 MB\", onRemove = { removeFile() })"
+      },
+      {
+        "title": "In a sent message",
+        "swift": "WerewolfAttachmentPreview(name: \"invoice-0042.pdf\", type: \"application/pdf\", sizeLabel: \"96 KB\", action: { openInvoice() })",
+        "kotlin": "WerewolfAttachmentPreview(name = \"invoice-0042.pdf\", type = \"application/pdf\", sizeLabel = \"96 KB\", onClick = { openInvoice() })"
+      }
+    ]
   },
   "guidelines": {
     "do": [

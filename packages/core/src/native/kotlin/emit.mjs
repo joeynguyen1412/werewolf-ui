@@ -90,6 +90,7 @@ export function emitKotlin(ir, { version } = {}) {
   if (stackOf(ir)) return emitStack(ir, version);
   if (clusterOf(ir)) return emitCluster(ir, version);
   if (cellsOf(ir)) return emitCells(ir, version);
+  if (ir.name === 'attachment-preview') return emitAttachmentPreview(ir, version);
   if (ir.behavior?.code) return emitCode(ir, version);
   if (tipOf(ir)) return emitTip(ir, version);
   if (rangeOf(ir)) return emitRange(ir, version);
@@ -2858,6 +2859,232 @@ function emitTip(source, version) {
     }),
     warnings: [],
   };
+}
+
+function emitAttachmentPreview(source, version) {
+  const warnings = new Set();
+  const imports = new Set();
+  const use = (name) => imports.add(name);
+  const model = buildModel(source, warnings);
+  for (const group of model.groups) typeImport(TYPES[group.property], use);
+  const lines = [...enumLines(model), '', ...attachmentPreviewLines(model, use)];
+  if (lines.some((line) => /(?:^|[^\w.])\d+(?:\.\d+)? \*/.test(line))) use('androidx.compose.ui.unit.times');
+  return {
+    path: `android/${model.typeName}.kt`,
+    content: kotlinFile({
+      header: `// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`,
+      packageName: 'dev.werewolfui',
+      imports: [...imports],
+      body: lines,
+    }),
+    warnings: [...warnings].sort(),
+  };
+}
+
+function attachmentPreviewLines(model, use) {
+  use('androidx.compose.animation.animateColorAsState');
+  use('androidx.compose.animation.core.animateFloatAsState');
+  use('androidx.compose.animation.core.snap');
+  use('androidx.compose.animation.core.tween');
+  use('androidx.compose.foundation.Image');
+  use('androidx.compose.foundation.background');
+  use('androidx.compose.foundation.border');
+  use('androidx.compose.foundation.clickable');
+  use('androidx.compose.foundation.layout.Arrangement');
+  use('androidx.compose.foundation.layout.Box');
+  use('androidx.compose.foundation.layout.Column');
+  use('androidx.compose.foundation.layout.Row');
+  use('androidx.compose.foundation.layout.fillMaxWidth');
+  use('androidx.compose.foundation.layout.padding');
+  use('androidx.compose.foundation.layout.size');
+  use('androidx.compose.foundation.layout.widthIn');
+  use('androidx.compose.foundation.text.BasicText');
+  use('androidx.compose.runtime.Composable');
+  use('androidx.compose.runtime.LaunchedEffect');
+  use('androidx.compose.runtime.getValue');
+  use('androidx.compose.runtime.mutableStateOf');
+  use('androidx.compose.runtime.remember');
+  use('androidx.compose.runtime.setValue');
+  use('androidx.compose.ui.Alignment');
+  use('androidx.compose.ui.Modifier');
+  use('androidx.compose.ui.draw.alpha');
+  use('androidx.compose.ui.draw.clip');
+  use('androidx.compose.ui.graphics.ColorFilter');
+  use('androidx.compose.ui.graphics.vector.ImageVector');
+  use('androidx.compose.ui.semantics.Role');
+  use('androidx.compose.ui.semantics.contentDescription');
+  use('androidx.compose.ui.semantics.semantics');
+  use('androidx.compose.ui.text.TextStyle');
+  use('androidx.compose.ui.text.style.TextOverflow');
+  use('dev.werewolfui.runtime.LocalWerewolf');
+  use('dev.werewolfui.runtime.LocalWerewolfFonts');
+  use('dev.werewolfui.runtime.LocalWerewolfIcons');
+  use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
+  use('dev.werewolfui.runtime.WerewolfFontRole');
+  use('dev.werewolfui.runtime.rememberReduceMotion');
+  use('dev.werewolfui.runtime.toCubicBezierEasing');
+  use('dev.werewolfui.runtime.werewolfFontWeight');
+  use('dev.werewolfui.runtime.werewolfHitArea');
+
+  const removeDefault = String(model.ir.props?.removeLabel?.default ?? 'Remove {name}');
+  const uploadingDefault = String(model.ir.props?.uploadingLabel?.default ?? 'Uploading {name}');
+
+  const body = [
+    'val t = LocalWerewolf.current',
+    'val fonts = LocalWerewolfFonts.current',
+    'val icons = LocalWerewolfIcons.current',
+    'val reduced = rememberReduceMotion()',
+    'val invalid = !error.isNullOrEmpty()',
+    'val loading = (progress != null || indeterminate) && !invalid',
+  ];
+  for (const group of model.groups) body.push(...propertyLines(model, group, use));
+  body.push(...shapeLines(model, use));
+  body.push(
+    'var appeared by remember { mutableStateOf(false) }',
+    'LaunchedEffect(Unit) { appeared = true }',
+    `val enterDuration = ${value('root', 'transition-duration')} ?: t.durationMediumMs`,
+    `val enterEasing = (${value('root', 'transition-timing-function')} ?: t.easeEnter).toCubicBezierEasing()`,
+    'val tileAlpha by animateFloatAsState(',
+    `${indent(1)}targetValue = if (appeared) 1f else 0f,`,
+    `${indent(1)}animationSpec = if (reduced) snap() else tween(durationMillis = enterDuration, easing = enterEasing),`,
+    `${indent(1)}label = "attachment-preview-enter",`,
+    ')',
+    'val animatedBorderColor by animateColorAsState(',
+    `${indent(1)}targetValue = ${value('root', 'border-color')} ?: t.colorBorder,`,
+    `${indent(1)}animationSpec = if (reduced) snap() else tween(durationMillis = enterDuration, easing = enterEasing),`,
+    `${indent(1)}label = "attachment-preview-border",`,
+    ')',
+    'val animatedImageAlpha by animateFloatAsState(',
+    `${indent(1)}targetValue = ${value('image', 'opacity')} ?: 1f,`,
+    `${indent(1)}animationSpec = if (reduced) snap() else tween(durationMillis = enterDuration, easing = (${value('image', 'transition-timing-function')} ?: t.easeStandard).toCubicBezierEasing()),`,
+    `${indent(1)}label = "attachment-preview-image-opacity",`,
+    ')',
+    'val resolvedRemoveLabel = removeLabel.replace("{name}", name)',
+    'val resolvedUploadingLabel = uploadingLabel.replace("{name}", name)',
+    'val nameStyle = LocalWerewolfTextStyle.current.merge(',
+    `${indent(1)}TextStyle(`,
+    `${indent(2)}color = ${value('name', 'color')} ?: t.colorTextPrimary,`,
+    `${indent(2)}fontFamily = fonts.resolve(WerewolfFontRole.Sans),`,
+    `${indent(2)}fontSize = ${value('name', 'font-size')} ?: t.fontSizeSm,`,
+    `${indent(2)}fontWeight = werewolfFontWeight(${value('name', 'font-weight')} ?: t.fontWeightMedium),`,
+    `${indent(1)})`,
+    ')',
+    'val metaStyle = LocalWerewolfTextStyle.current.merge(',
+    `${indent(1)}TextStyle(`,
+    `${indent(2)}color = ${value('meta', 'color')} ?: t.colorTextSecondary,`,
+    `${indent(2)}fontFamily = fonts.resolve(WerewolfFontRole.Sans),`,
+    `${indent(2)}fontSize = ${value('meta', 'font-size')} ?: t.fontSizeXs,`,
+    `${indent(1)})`,
+    ')',
+    'val errorStyle = LocalWerewolfTextStyle.current.merge(',
+    `${indent(1)}TextStyle(`,
+    `${indent(2)}color = ${value('error', 'color')} ?: t.colorTextDanger,`,
+    `${indent(2)}fontFamily = fonts.resolve(WerewolfFontRole.Sans),`,
+    `${indent(2)}fontSize = ${value('error', 'font-size')} ?: t.fontSizeXs,`,
+    `${indent(1)})`,
+    ')',
+    'val tileModifier = modifier',
+    `${indent(1)}.widthIn(max = ${value('root', 'width')} ?: (t.spacing4xl * (1 + 1 + 1 + 1)))`,
+    `${indent(1)}.fillMaxWidth()`,
+    `${indent(1)}.alpha(tileAlpha)`,
+    `${indent(1)}.clip(rootShape)`,
+    `${indent(1)}.background(${value('root', 'background-color')} ?: t.colorBackgroundSurface, rootShape)`,
+    `${indent(1)}.border(${value('root', 'border-width')} ?: t.borderWidth, animatedBorderColor, rootShape)`,
+    `${indent(1)}.then(if (onClick != null) Modifier.werewolfHitArea().clickable(role = Role.Button, onClick = onClick) else Modifier)`,
+    `${indent(1)}.padding(${value('root', 'padding')} ?: t.spacingSm)`,
+    'Row(',
+    `${indent(1)}modifier = tileModifier,`,
+    `${indent(1)}verticalAlignment = Alignment.CenterVertically,`,
+    `${indent(1)}horizontalArrangement = Arrangement.spacedBy(${value('root', 'gap')} ?: t.spacingSm),`,
+    ') {',
+    `${indent(1)}Box(`,
+    `${indent(2)}modifier = Modifier`,
+    `${indent(3)}.size(${value('thumbnail', 'width')} ?: (t.spacing2xl + t.spacingSm), ${value('thumbnail', 'height')} ?: (t.spacing2xl + t.spacingSm))`,
+    `${indent(3)}.clip(thumbnailShape)`,
+    `${indent(3)}.background(${value('thumbnail', 'background-color')} ?: t.colorBackgroundSunken),`,
+    `${indent(2)}contentAlignment = Alignment.Center,`,
+    `${indent(1)}) {`,
+    `${indent(2)}if (thumbnail != null) {`,
+    `${indent(3)}Box(modifier = Modifier.alpha(animatedImageAlpha)) {`,
+    `${indent(4)}thumbnail()`,
+    `${indent(3)}}`,
+    `${indent(2)}} else {`,
+    `${indent(3)}Image(`,
+    `${indent(4)}imageVector = attachmentPreviewIconFor(icons, type, name),`,
+    `${indent(4)}contentDescription = null,`,
+    `${indent(4)}colorFilter = ColorFilter.tint(${value('thumbnail', 'color')} ?: t.colorIconSecondary),`,
+    `${indent(4)}modifier = Modifier.size(${value('icon', 'width')} ?: t.sizeIconMd, ${value('icon', 'height')} ?: t.sizeIconMd),`,
+    `${indent(3)})`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    `${indent(1)}Column(`,
+    `${indent(2)}modifier = Modifier.weight(1f),`,
+    `${indent(2)}verticalArrangement = Arrangement.spacedBy(${value('body', 'gap')} ?: t.spacingXs),`,
+    `${indent(1)}) {`,
+    `${indent(2)}BasicText(text = name, style = nameStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)`,
+    `${indent(2)}when {`,
+    `${indent(3)}invalid && error != null -> BasicText(text = error, style = errorStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)`,
+    `${indent(3)}loading -> WerewolfProgress(`,
+    `${indent(4)}value = if (indeterminate) null else progress,`,
+    `${indent(4)}size = WerewolfProgressSize.Sm,`,
+    `${indent(4)}variant = WerewolfProgressVariant.Bar,`,
+    `${indent(4)}modifier = Modifier.fillMaxWidth().semantics { contentDescription = resolvedUploadingLabel },`,
+    `${indent(3)})`,
+    `${indent(3)}!sizeLabel.isNullOrEmpty() -> BasicText(text = sizeLabel, style = metaStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    `${indent(1)}if (onRemove != null) {`,
+    `${indent(2)}WerewolfButton(`,
+    `${indent(3)}onClick = onRemove,`,
+    `${indent(3)}iconOnly = true,`,
+    `${indent(3)}accessibilityLabel = resolvedRemoveLabel,`,
+    `${indent(3)}size = WerewolfButtonSize.Sm,`,
+    `${indent(3)}variant = WerewolfButtonVariant.Ghost,`,
+    `${indent(2)}) {`,
+    `${indent(3)}Image(`,
+    `${indent(4)}imageVector = icons.x,`,
+    `${indent(4)}contentDescription = null,`,
+    `${indent(4)}colorFilter = ColorFilter.tint(LocalWerewolfTextStyle.current.color),`,
+    `${indent(4)}modifier = Modifier.size(${value('remove', 'width')} ?: t.sizeIconSm, ${value('remove', 'height')} ?: t.sizeIconSm),`,
+    `${indent(3)})`,
+    `${indent(2)}}`,
+    `${indent(1)}}`,
+    '}',
+  );
+
+  return [
+    '@Composable',
+    `fun ${model.typeName}(`,
+    `${indent(1)}name: String,`,
+    `${indent(1)}modifier: Modifier = Modifier,`,
+    `${indent(1)}type: String? = null,`,
+    `${indent(1)}sizeLabel: String? = null,`,
+    `${indent(1)}thumbnail: (@Composable () -> Unit)? = null,`,
+    `${indent(1)}progress: Float? = null,`,
+    `${indent(1)}indeterminate: Boolean = false,`,
+    `${indent(1)}error: String? = null,`,
+    `${indent(1)}removeLabel: String = ${JSON.stringify(removeDefault)},`,
+    `${indent(1)}uploadingLabel: String = ${JSON.stringify(uploadingDefault)},`,
+    `${indent(1)}onRemove: (() -> Unit)? = null,`,
+    `${indent(1)}onClick: (() -> Unit)? = null,`,
+    ') {',
+    ...body.map((line) => (line ? `${indent(1)}${line}` : '')),
+    '}',
+    '',
+    'private fun attachmentPreviewIconFor(icons: dev.werewolfui.runtime.WerewolfIcons, type: String?, name: String): ImageVector {',
+    `${indent(1)}val mime = (type ?: "").lowercase()`,
+    `${indent(1)}val extension = name.lowercase().substringAfterLast('.', "")`,
+    `${indent(1)}return when {`,
+    `${indent(2)}mime.startsWith("image/") -> icons.photo`,
+    `${indent(2)}mime.startsWith("video/") -> icons.video`,
+    `${indent(2)}mime.startsWith("audio/") -> icons.music`,
+    `${indent(2)}mime == "application/pdf" || extension == "pdf" -> icons.filePdf`,
+    `${indent(2)}mime.contains("zip") || mime.contains("compressed") || mime.contains("tar") || mime.contains("gzip") || extension in setOf("zip", "gz", "tar", "rar", "7z") -> icons.fileZip`,
+    `${indent(2)}mime.startsWith("text/") || extension in setOf("txt", "md", "csv", "json", "doc", "docx") -> icons.fileText`,
+    `${indent(2)}else -> icons.file`,
+    `${indent(1)}}`,
+    '}',
+  ];
 }
 
 function emitCode(source, version) {

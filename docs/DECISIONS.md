@@ -3105,7 +3105,6 @@ Joey asked for the behaviors that were still missing next to the 2026-11-14 keyb
 - `Composer` keeps `maxRows` and `autoFocus` in v1 while deferring `onTypingChange` / `typingTimeout` to v2; `WerewolfTypingDots` and `WerewolfMessageScroll` live in `WerewolfChatRuntime` without extending `behavior.pulse`.
 - Vocabulary commit (a): added `"check-double"` to `components/spec.schema.json` `glyph` enum and `WerewolfIcons.swift` / `WerewolfIcons.kt` (core and consumer copies; Android draws Tabler `IconChecks`, iOS defaults to replaceable `Image(systemName: "checkmark")`), tested in `packages/core/test/native-chat-vocabulary.test.mjs`.
 
-<<<<<<< HEAD
 ## 2026-11-25: Joey's answers on the agent bridge, and the #491 follow-ups (Joey decided; merged in #492)
 
 Joey answered the open questions of [the 2026-11-25 behaviors and agent bridge entry](#2026-11-25-more-shared-behaviors-toolbar-tree-and-the-agent-bridge-merged-in-491) in the Werewolf Product room on 2026-11-25 ("đồng ý hết", agreeing with every proposal) and asked for the work that needed no decision. #491 was merged the same evening; this follow-up is a separate PR on `main`.
@@ -3175,3 +3174,11 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Deferred to v2 / web: `dateTime`, `replyTo`, `toolbar`, `actions`, `select`/`reply`/`toolbar`/`actions` parts, `selected` state, and desktop keyboard rows. Message actions move to `ContextMenu` / `MessageActions`.
 - Accessibility: message summary combines into a single element reading `"author, message, time, status"` with decorative status/avatar elements hidden and reaction chips exposed as accessible toggles (`isButton`/`isSelected` on iOS, `Role.Checkbox` `toggleable` on Android).
 - Status is `stable` on both platforms; verified with `npm run build:cli`, `npm test`, `npm run typecheck -w @werewolf-ui/docs`, and `node scripts/native-gate.mjs`. Physical device, VoiceOver, and TalkBack checks remain open.
+
+## 2026-11-25: native AttachmentPreview for SwiftUI and Compose (pending review)
+
+- Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md) to generate `WerewolfAttachmentPreview` for SwiftUI and Jetpack Compose from `components/attachment-preview.spec.json`.
+- API & slots: static tile (`width` `spacing-4xl * 4`, 256pt/dp max) with `name`, `type`, native-only `sizeLabel` (preformatted string passed by the app), optional app-owned `thumbnail` slot (40x40 `spacing-2xl + spacing-sm` box on `color-background-sunken` with `radius-inner`), `progress` + `indeterminate` driving `WerewolfProgress(size: .sm, variant: .bar)` while uploading (with `opacity-pending` on `thumbnail`), `error` state (`color-border-danger` + `color-text-danger`), optional `onRemove` driving a `sm` `ghost` icon-only `WerewolfButton` (`WerewolfIcons.x`), and optional `onPress` (`action` / `onClick`).
+- File-type icons: added `file`, `fileText`, `filePdf`, `fileZip`, `music`, `photo`, and `video` to `WerewolfIcons.swift` and `WerewolfIcons.kt` (core and consumer copies) so the decorative fallback icon is replaceable through the theme environment on both platforms.
+- Deferred to web: `src` (replaced by `thumbnail` slot), `href` (replaced by `onPress`), `fileSize`, `formatSize`, `labels` (replaced by `removeLabel` and `uploadingLabel` strings), and desktop keyboard rows (`Tab`, `Enter / Space`).
+- Status is `stable` on both platforms (`requires: ["progress", "button"]`).

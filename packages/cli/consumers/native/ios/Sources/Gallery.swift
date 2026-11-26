@@ -90,6 +90,7 @@ private struct GalleryPage: View {
             SortableListGallery()
             ChartGallery()
             MessageBubbleGallery()
+            AttachmentPreviewGallery()
         }
         .padding(theme.spacingLg)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1869,6 +1870,21 @@ private struct MessageBubbleGallery: View {
             ) {
                 Text("The report covers three regions.")
             }
+        }
+    }
+}
+
+// werewolf:gallery=attachment-preview
+private struct AttachmentPreviewGallery: View {
+    @Environment(\.werewolfTheme) private var theme
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: theme.spacingMd) {
+            GalleryHeading("AttachmentPreview")
+            WerewolfAttachmentPreview(name: "brief.pdf", type: "application/pdf", sizeLabel: "482 KB", onRemove: {})
+            WerewolfAttachmentPreview(name: "photo.jpg", type: "image/jpeg", progress: 40, onRemove: {})
+            WerewolfAttachmentPreview(name: "recording.mov", type: "video/quicktime", error: "File is larger than 25 MB", onRemove: {})
+            WerewolfAttachmentPreview(name: "invoice-0042.pdf", type: "application/pdf", sizeLabel: "96 KB", action: {})
         }
     }
 }
