@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/popover.spec.json (werewolf-ui 0.1.0-beta.3).
+// Generated file, must not be edited by hand. Source: components/popover.spec.json (werewolf-ui 0.1.0-beta.4).
 import SwiftUI
 
 public struct WerewolfPopover<TriggerContent: View, ContentContent: View>: View {

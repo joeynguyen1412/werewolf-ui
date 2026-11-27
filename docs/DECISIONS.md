@@ -3238,3 +3238,12 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Platform adaptation: adapts the web hover toolbar to long-press `ContextMenu` plus VoiceOver/TalkBack custom accessibility actions (`onReply`, `onForward`, `pinned` / `onPinnedChange`, `onSelect`, custom `sections`, and `React`). Android renders the horizontal `quickReactions` strip with a trailing `+` button inside `WerewolfLayer.Menu` (`WerewolfMenuContent` header slot); iOS exposes quick reactions and `+` (`More reactions`) in a `React` submenu inside `.contextMenu`. Tapping `+` opens `WerewolfEmojiPicker` inside a `WerewolfSheet`.
 - Deferred to web: `popover` part and desktop toolbar keyboard rows (`Tab`, `Arrow Left / Arrow Right`, `Home / End`, `Enter / Space`, `Escape`).
 - Status is `stable` on both platforms (`requires: ["emoji-picker", "sheet"]`). Physical device, VoiceOver, and TalkBack checks remain open.
+
+## 2026-11-27: Release 0.1.0-beta.4 (Joey asked; merged in #503)
+
+- Joey asked in the Werewolf Product room on 2026-11-27 to prepare release `0.1.0-beta.4` (dist tag `beta`). The PR bumps `werewolf-ui` from `0.1.0-beta.3` in the same places as beta.3; the private workspace packages stay `0.0.0`. Joey merges, runs Publish, approves the stage and moves `latest`. Steps and changelog: [release.md](release.md#release-010-beta4).
+- In this release: 69 native components (36 more than beta.3), the native radius preset at run time, `corner-smoothing` and the reshuffled radius presets, the chart tokens and Chart look, `init` in an empty or non-web directory, MCP remote indexes read only with that registry's key, and Toolbar, Tree and `agent-bridge` in the catalog (85 items, 80 components).
+- **`operate_page` is not in this release** (2026-11-25 decision). `createServer` leaves out the tools in `UNRELEASED_TOOLS` unless `unreleased` is true, so the published server offers seven read-only tools and refuses `operate_page` as an unknown tool. The code stays; the beta that ships it empties the set. The agent bridge itself ships, free core and MIT.
+- No CLI command, option or exit code changes. The reshuffled radius presets (2026-11-21) change the corners of an existing app after `init` or `theme`; `--radius-base 8px` keeps the old `default` corners.
+- `RELEASES` has no date for beta.4 until the publish record adds it, as for beta.3. No publish date is set here.
+- This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.

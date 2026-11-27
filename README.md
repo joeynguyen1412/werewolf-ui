@@ -2,7 +2,7 @@
 
 Werewolf UI is a design system for anyone in tech who builds apps with AI coding agents: designers, design engineers and engineers. It gives the agent a small set of role-based tokens, handwritten React components and written rules, so the screens it generates look designed and stay consistent.
 
-The CLI and MCP server are on npm as `werewolf-ui@0.1.0-beta.3` (dist tags `latest` and `beta`).
+The CLI and MCP server are on npm as `werewolf-ui@0.1.0-beta.4` (dist tags `latest` and `beta`).
 
 Docs: https://www.werewolf-ui.dev (English and Vietnamese).
 
@@ -42,11 +42,11 @@ Components are also published as a registry under the `@werewolf` namespace (`ht
 
 ## Components
 
-77 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
+80 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
 
-`button`, `button-group`, `input`, `number-input`, `counter`, `list`, `otp-input`, `select`, `tabs`, `calendar`, `date-picker`, `time-picker`, `card`, `carousel`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `avatar-stack`, `group-avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `rating`, `switch`, `separator`, `skeleton`, `spinner`, `stepper`, `timeline`, `logo`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`, `scroll-area`, `hover-card`, `context-menu`, `bottom-nav`, `data-trend`, `chart`, `checklist`, `sortable-list`, `navbar`, `resizable-panels`, `message-list`, `message-bubble`, `composer`, `file-upload`, `attachment-preview`, `code-block`, `conversation-list`, `message-actions`, `emoji-picker`, `rich-text-editor`.
+`button`, `button-group`, `input`, `number-input`, `counter`, `list`, `otp-input`, `select`, `tabs`, `calendar`, `date-picker`, `time-picker`, `card`, `carousel`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `avatar-stack`, `group-avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `rating`, `switch`, `separator`, `skeleton`, `spinner`, `stepper`, `timeline`, `logo`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`, `scroll-area`, `hover-card`, `context-menu`, `bottom-nav`, `data-trend`, `chart`, `checklist`, `sortable-list`, `navbar`, `resizable-panels`, `message-list`, `message-bubble`, `composer`, `file-upload`, `attachment-preview`, `code-block`, `conversation-list`, `message-actions`, `emoji-picker`, `rich-text-editor`, `toolbar`, `tree`.
 
-The registry also ships `tokens` (the token stylesheet, installed to `styles/werewolf.css`) and a `utils` helper for class joining.
+The registry also ships `tokens` (the token stylesheet, installed to `styles/werewolf.css`), a `utils` helper for class joining, the shared `behaviors` hooks and `agent-bridge`, the provider an app adds when it wants agents to read and operate its controls.
 
 ## Foundations
 
@@ -74,7 +74,7 @@ The default `--platform web` writes CSS variables and the Tailwind v4 theme.
 
 SwiftUI and Jetpack Compose components are generated from the same JSON specs as the React ones and install with the CLI. They target iOS 16 (Xcode 15) and Android (Jetpack Compose, minSdk 24). Set a project up with `npx werewolf-ui init --platform ios` (or `android`), then install a component with `npx werewolf-ui add button --platform ios`.
 
-Native components today: Alert, AlertDialog, Avatar, Badge, BottomNav, Button, ButtonGroup, Card, Checkbox, Counter, Dialog, EmptyState, Field, Input, Kbd, Label, Link, List (with ListItem), Metadata, Progress, RadioGroup, Select, Separator, Sheet, Skeleton, Spinner, Switch, Tabs, Textarea, Toast, Toggle, ToggleGroup and Token. Each component page shows its native status and the props a platform leaves out. A component without native status returns `WW_NATIVE_UNSUPPORTED`.
+Native components today: Accordion, Alert, AlertDialog, AttachmentPreview, Avatar, AvatarStack, Badge, BottomNav, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Checkbox, Checklist, CodeBlock, ColorPicker, Combobox, Composer, ContextMenu, ConversationList, Counter, DataTrend, DatePicker, Dialog, DropdownMenu, EmojiPicker, EmptyState, Field, GroupAvatar, Image, Input, Kbd, Label, Link, List (with ListItem), MessageActions, MessageBubble, MessageList, Metadata, NumberInput, OtpInput, Pagination, Popover, Progress, RadioGroup, Rating, Select, Separator, Sheet, Skeleton, Slider, SortableList, Spinner, Stepper, Switch, Table, Tabs, Textarea, Timeline, TimePicker, Toast, Toggle, ToggleGroup, Token, Tokenizer and Tooltip. Each component page shows its native status and the props a platform leaves out. A component without native status returns `WW_NATIVE_UNSUPPORTED`.
 
 ## Pro
 

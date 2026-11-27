@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/composer.spec.json (werewolf-ui 0.1.0-beta.3).
+// Generated file, must not be edited by hand. Source: components/composer.spec.json (werewolf-ui 0.1.0-beta.4).
 import SwiftUI
 
 public struct WerewolfComposerReply: Equatable {

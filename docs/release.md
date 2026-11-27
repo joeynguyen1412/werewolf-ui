@@ -320,6 +320,91 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.1.0-beta.4
+
+Prepared on 2026-11-27 for Joey to publish. Not published yet: only Joey runs
+**Publish** and approves the stage with two-factor. The `RELEASES` entry goes
+out undated; the publish record adds the npm publish date (UTC), as for beta.3.
+
+The version is bumped from `0.1.0-beta.3` to `0.1.0-beta.4` in the same places
+as beta.3: the package, the lockfile, the `version` fallback in `run.mjs`, the
+packed README tarball name, the release, catalog and native emit tests, and the
+version header of the native consumer fixtures (regenerated with
+`scripts/native-gate.mjs`, header only, 69 iOS and 69 Android). The stale-data
+check in `package-data` now asks for `0.1.0-beta.5`. The private workspace
+packages keep `0.0.0`. The docs move in the same PR: `CLI_VERSION`,
+`CLI_CATALOG` (adds `agent-bridge`, `toolbar`, `tree`), `RELEASES`, the
+changelog note and Site updates rows in English and Vietnamese, the AI agents
+page, `README.md`, `docs/cli.md`, `docs/mcp.md` and the CLI README.
+
+`operate_page` stays out of this version (DECISIONS, 2026-11-25): the same PR
+adds `UNRELEASED_TOOLS` to `packages/mcp/src/server.mjs`, so the published
+server offers seven read-only tools and answers a call to `operate_page` as an
+unknown tool. The handler, its schema and `page-bridge.mjs` stay in the bundle;
+the beta that ships the tool empties the set and moves the tests back to eight.
+
+Changelog against `0.1.0-beta.3` (`git log 04581bd..` on `main`, PR 446 to
+PR 502):
+
+- Native: 69 generated SwiftUI and Compose components, 36 more than beta.3
+  (all native status stable): Accordion, AttachmentPreview, AvatarStack,
+  Breadcrumb, Calendar, Carousel, Chart, Checklist, CodeBlock, ColorPicker,
+  Combobox, Composer, ContextMenu, ConversationList, DataTrend, DatePicker,
+  DropdownMenu, EmojiPicker, GroupAvatar, Image, MessageActions, MessageBubble,
+  MessageList, NumberInput, OtpInput, Pagination, Popover, Rating, Slider,
+  SortableList, Stepper, Table, Timeline, TimePicker, Tokenizer and Tooltip
+  (PR 449 to PR 501). Native vocabulary for overlays, pickers and chat (PR 467,
+  PR 477, PR 490). Fixes: Slider text in the
+  POSIX locale and its maximum, outer shadows on SwiftUI (PR 476, PR 483,
+  PR 484).
+- Native radius preset at run time on `WerewolfRoot` and `WerewolfTheme`
+  (PR 470).
+- Tokens: `corner-smoothing`, the iOS continuous corner on every platform
+  (PR 461). Radius presets reshuffled (PR 463): `default` 6/12/16/20px with
+  smoothing, `round` 6/24/20/28px with smoothing, `pill` the same radii with
+  circular corners; the old 4/8/12/16px `default` is gone
+  (`--radius-base 8px` restores it). Chart tokens
+  `color-background-chart-strong-1..8`, `color-chart-band-1..4`,
+  `color-text-on-chart-1..8` and the `hatch` utility (PR 497).
+- CLI: `init` in an empty or non-web directory (PR 459).
+- MCP: a remote registry index is read only with that registry's key, and a
+  registry without a key adds nothing (PR 458). `operate_page` is not served.
+- Catalog: Toolbar, Tree and `agent-bridge` (PR 491), so 85 items and 80
+  components. Web changes: circle icon Button, dot-only Badge, BottomNav dot
+  (PR 469), flat Slider and Progress rails (PR 475), Image aspect ratios and
+  ColorPicker hue knob (PR 486), shared behaviors, RichTextEditor on Toolbar,
+  DropdownMenu without its menu primitive, modal DropdownMenu hides the page and
+  locks scroll, virtual Command (PR 491, PR 492), new Chart look (PR 497).
+- Agent bridge: free core, MIT. Input, Textarea, Switch, Checkbox, RadioGroup
+  and Tabs register; Select, Slider, Combobox and DatePicker come later.
+- Breaking: no command, option or exit code changes. The reshuffled radius
+  presets change the corners of an existing app after `init` or `theme`.
+- Site only, not in the tarball: the `@radix-ui/react-*` replacement plan
+  (PR 493), records (PR 446 to PR 448, PR 452, PR 453, PR 455) and the
+  analytics bump (PR 502).
+
+Local results on 2026-11-27 are in the pull request body. The native compile
+gate needs Xcode and an Android SDK; it runs in the **Native** workflow and in
+Publish's `native` job.
+
+1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
+   `0.1.0-beta.4` and `dry_run` checked. Wait for green, the `native` and
+   `platforms` jobs included.
+2. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.4.tgz --tag beta`.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
+   `0.1.0-beta.4`. Run the clean public install check: a fresh app, then
+   `npx werewolf-ui@0.1.0-beta.4 --version`, init, add and the MCP tools
+   (seven). The workflow stages only `beta`, so move `latest` by hand:
+   `npm dist-tag add werewolf-ui@0.1.0-beta.4 latest`.
+5. Record the publish here (time, commit, runs, integrity, tags), add the npm
+   publish date (UTC) to the beta.4 entry in `RELEASES`, make `date` required
+   again, and mark the DECISIONS entry published.
+
 ## Release 0.1.0-beta.3
 
 `werewolf-ui@0.1.0-beta.3` is published on 2026-11-19 at 07:23:14 UTC from
