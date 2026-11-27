@@ -12,7 +12,7 @@ import Ajv from 'ajv/dist/2020.js';
 import { z } from 'zod';
 import postcss from 'postcss';
 import { createCore } from '../../core/src/index.mjs';
-import { toolHandlers } from '../src/server.mjs';
+import { toolHandlers, UNRELEASED_TOOLS } from '../src/server.mjs';
 import { inputSchemas, outputSchemas } from '../src/schemas.mjs';
 
 const execute = promisify(execFile);
@@ -79,7 +79,7 @@ async function protocol(t, binary, consumer) {
   transport.stderr.on('data', chunk => { stderr += chunk; });
   await client.connect(transport, { timeout: 10000 });
   const { tools } = await client.listTools({}, { timeout: 10000 });
-  assert.deepEqual(tools.map(tool => tool.name).sort(), Object.keys(inputSchemas).sort());
+  assert.deepEqual(tools.map(tool => tool.name).sort(), Object.keys(inputSchemas).filter(name => !UNRELEASED_TOOLS.has(name)).sort());
   const ajv = new Ajv({ strict: false });
   const validators = {};
   for (const tool of tools) {

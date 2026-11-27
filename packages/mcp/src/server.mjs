@@ -25,6 +25,8 @@ const descriptions = {
 const REMOTE_TOOLS = new Set(['list_components', 'search', 'get_component']);
 // operate_page changes the running app's state when it runs actions, so it is the one tool that is not read-only.
 const WRITING_TOOLS = new Set(['operate_page']);
+// Kept out of the published server until Joey ships it (DECISIONS, 2026-11-25): createServer leaves these out unless `unreleased` is true.
+export const UNRELEASED_TOOLS = new Set(['operate_page']);
 
 /**
  * `browser` ({ chromium, env }) replaces the browser the page check finds on its own; tests pass a fake one.
@@ -36,8 +38,9 @@ export function toolHandlers({ core, projectRoot, browser, remote }) {
     operate_page: operatePage(core, projectRoot, browser) });
 }
 
-export function createServer({ core, projectRoot, browser, remote }) {
-  const handlers = toolHandlers({ core, projectRoot, browser, remote });
+export function createServer({ core, projectRoot, browser, remote, unreleased = false }) {
+  const handlers = Object.fromEntries(Object.entries(toolHandlers({ core, projectRoot, browser, remote }))
+    .filter(([name]) => unreleased || !UNRELEASED_TOOLS.has(name)));
   const server = new McpServer({ name: 'werewolf-ui', version: core.dataVersion });
   const advertisedOutputs = Object.fromEntries(Object.entries(outputSchemas).map(([name, schema]) => [name, z.toJSONSchema(schema)]));
   for (const [name, handler] of Object.entries(handlers)) {

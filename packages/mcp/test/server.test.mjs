@@ -15,8 +15,8 @@ const validInputs = { list_components: {}, search: { query: 'button' }, get_comp
   check_page: { url: 'http://localhost:3000/' }, operate_page: { url: 'http://localhost:3000/' } };
 const ajv = new Ajv({ strict: false });
 
-async function connection(t) {
-  const server = createServer({ core, projectRoot: '/never-read', browser: { chromium: fakeChromium(), env: {} } });
+async function connection(t, { unreleased = false } = {}) {
+  const server = createServer({ core, projectRoot: '/never-read', browser: { chromium: fakeChromium(), env: {} }, unreleased });
   const client = new Client({ name: 'werewolf-test', version: '1' });
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   t.after(async () => { await client.close(); await server.close(); });
@@ -25,8 +25,16 @@ async function connection(t) {
   return client;
 }
 
-test('SDK advertises exactly eight tools, all read-only but operate_page, with valid input and output schemas', { timeout: 10000 }, async t => {
+test('the published server advertises seven read-only tools and refuses operate_page', { timeout: 10000 }, async t => {
   const client = await connection(t);
+  const { tools } = await client.listTools();
+  assert.deepEqual(tools.map(tool => tool.name).sort(), Object.keys(validInputs).filter(name => name !== 'operate_page').sort());
+  for (const tool of tools) assert.equal(tool.annotations.readOnlyHint, true, tool.name);
+  await assert.rejects(client.callTool({ name: 'operate_page', arguments: validInputs.operate_page }), /Unknown Werewolf tool/);
+});
+
+test('with unreleased tools the SDK advertises exactly eight tools, all read-only but operate_page, with valid input and output schemas', { timeout: 10000 }, async t => {
+  const client = await connection(t, { unreleased: true });
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(tool => tool.name).sort(), Object.keys(validInputs).sort());
   for (const tool of tools) {
