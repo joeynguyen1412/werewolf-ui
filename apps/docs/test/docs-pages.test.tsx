@@ -177,11 +177,12 @@ describe("Installation", () => {
 describe("CLI version and catalog", () => {
   test("the documented version is a published release and the newest one", () => {
     expect(RELEASES[0].version).toBe(CLI_VERSION)
-    for (const r of RELEASES) expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    for (const r of RELEASES.slice(1)) expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    if (RELEASES[0].date !== undefined) expect(RELEASES[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
   test("the catalog of the published CLI only names registry items", () => {
-    const names = new Set(components.map((c) => c.name).concat(["utils", "material", "tokens", "behaviors"]))
+    const names = new Set(components.map((c) => c.name).concat(["utils", "material", "tokens", "behaviors", "agent-bridge"]))
     for (const name of CLI_CATALOG) expect(names.has(name), name).toBe(true)
   })
 

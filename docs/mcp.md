@@ -1,6 +1,6 @@
 # Local MCP tools
 
-The CLI includes a stdio server with eight tools; all but `operate_page` are read-only. `operate_page` is on main and not published yet. `check_page` shipped in `0.1.0-beta.0`. `get_skill_file` reads one file of the design skill. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-beta.3` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
+The CLI includes a stdio server with seven read-only tools. An eighth, `operate_page`, is written but `createServer` leaves it out (`UNRELEASED_TOOLS` in `packages/mcp/src/server.mjs`), so `0.1.0-beta.4` does not offer it; it ships in a later beta (DECISIONS, 2026-11-25). `check_page` shipped in `0.1.0-beta.0`. `get_skill_file` reads one file of the design skill. D1 handlers, D2 transport and D3 packed equivalence and connection documentation ship on main through PRs #131, #132 and #133. The CLI is published on npm as `werewolf-ui@0.1.0-beta.4` (the docs site pins this version in its MCP entry); the verification below was run against `0.1.0-alpha.0`. Component APIs remain draft.
 
 ## Connect the published package
 
@@ -9,7 +9,7 @@ Node 20 or newer and npx must be available to the client process. Configure this
 ```json
 {
   "command": "npx",
-  "args": ["--yes", "werewolf-ui@0.1.0-beta.3", "mcp", "--cwd", "/absolute/path/to/app"]
+  "args": ["--yes", "werewolf-ui@0.1.0-beta.4", "mcp", "--cwd", "/absolute/path/to/app"]
 }
 ```
 
@@ -66,7 +66,7 @@ Disk selections must be explicit relative source files: .js, .jsx, .ts, .tsx, .m
 
 `check_page` opens one page of the app running on this computer: `localhost`, a `*.localhost` name, `127.0.0.1` or `::1`. Any other host returns `WW_URL`, so the tool never reaches another site. It loads the page at 1440px with a mouse and at 390px with touch, in dark and light, waits for it to settle, scrolls through it once and saves full-page screenshots to a new folder under the system temp directory; it writes nothing in the project. Each page has findings named `overflow`, `small-target`, `heading-in-picture`, `hidden-text`, `near-tangent` or `page-error` (the same checks as `npx werewolf-ui check`, see [docs/cli.md](cli.md)). Open the screenshots to review the page; a page without findings is not proof that it is right. It needs `playwright-core` and its Chromium in the project, or `CHROME_PATH`; otherwise `WW_BROWSER`. A page that does not load returns `WW_PAGE`. One call takes several seconds per view.
 
-`operate_page` reads and changes a page of the app running on this computer without a screenshot. The page must mount `AgentBridge` from the `agent-bridge` registry item (`npx werewolf-ui add agent-bridge`); its Input, Textarea, Switch, Checkbox, RadioGroup and Tabs then report a name (their accessible name, with ` (2)` for a repeat), a kind, their state and their actions. Without `actions` the tool returns that snapshot. With up to 20 `actions` (`name`, `action`, optional `value`) it runs them in order through the components' own change handlers and returns each result and the snapshot after them. The app's `allow` decides which actions run; without `allow` every action returns `read-only`. Password, payment and one-time-code fields, and anything inside `data-agent-sensitive`, are never listed. The same loopback guard as `check_page` applies (`WW_URL`), and the browser is found the same way (`WW_BROWSER`, `WW_PAGE`). A page without the bridge returns `bridge: false` and a message. The browser closes after each call, so state the page keeps only in memory starts fresh on the next call.
+Not served yet (see above). `operate_page` reads and changes a page of the app running on this computer without a screenshot. The page must mount `AgentBridge` from the `agent-bridge` registry item (`npx werewolf-ui add agent-bridge`); its Input, Textarea, Switch, Checkbox, RadioGroup and Tabs then report a name (their accessible name, with ` (2)` for a repeat), a kind, their state and their actions. Without `actions` the tool returns that snapshot. With up to 20 `actions` (`name`, `action`, optional `value`) it runs them in order through the components' own change handlers and returns each result and the snapshot after them. The app's `allow` decides which actions run; without `allow` every action returns `read-only`. Password, payment and one-time-code fields, and anything inside `data-agent-sensitive`, are never listed. The same loopback guard as `check_page` applies (`WW_URL`), and the browser is found the same way (`WW_BROWSER`, `WW_PAGE`). A page without the bridge returns `bridge: false` and a message. The browser closes after each call, so state the page keeps only in memory starts fresh on the next call.
 
 ## Remote registry indexes (from 0.1.0-beta.2)
 
