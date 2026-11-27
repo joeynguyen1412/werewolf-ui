@@ -3239,11 +3239,19 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Deferred to web: `popover` part and desktop toolbar keyboard rows (`Tab`, `Arrow Left / Arrow Right`, `Home / End`, `Enter / Space`, `Escape`).
 - Status is `stable` on both platforms (`requires: ["emoji-picker", "sheet"]`). Physical device, VoiceOver, and TalkBack checks remain open.
 
-## 2026-11-27: Release 0.1.0-beta.4 (Joey asked; merged in #503)
+## 2026-11-27: Release 0.1.0-beta.4 (Joey asked; merged in #503, published 2026-11-27)
 
 - Joey asked in the Werewolf Product room on 2026-11-27 to prepare release `0.1.0-beta.4` (dist tag `beta`). The PR bumps `werewolf-ui` from `0.1.0-beta.3` in the same places as beta.3; the private workspace packages stay `0.0.0`. Joey merges, runs Publish, approves the stage and moves `latest`. Steps and changelog: [release.md](release.md#release-010-beta4).
 - In this release: 69 native components (36 more than beta.3), the native radius preset at run time, `corner-smoothing` and the reshuffled radius presets, the chart tokens and Chart look, `init` in an empty or non-web directory, MCP remote indexes read only with that registry's key, and Toolbar, Tree and `agent-bridge` in the catalog (85 items, 80 components).
 - **`operate_page` is not in this release** (2026-11-25 decision). `createServer` leaves out the tools in `UNRELEASED_TOOLS` unless `unreleased` is true, so the published server offers seven read-only tools and refuses `operate_page` as an unknown tool. The code stays; the beta that ships it empties the set. The agent bridge itself ships, free core and MIT.
 - No CLI command, option or exit code changes. The reshuffled radius presets (2026-11-21) change the corners of an existing app after `init` or `theme`; `--radius-base 8px` keeps the old `default` corners.
 - `RELEASES` has no date for beta.4 until the publish record adds it, as for beta.3. No publish date is set here.
+- This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+
+## 2026-11-27: docs after the 0.1.0-beta.4 publish (Joey asked; pending review)
+
+- Joey published beta.4 and asked for a PR that records it (Werewolf Product room, 2026-11-27).
+- Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-11-27: Release 0.1.0-beta.4 (PR 503) merged on 2026-11-27 at 04:30:15 UTC and published on 2026-11-27 at 06:03:17 UTC from `271bdc5`, the squash of PR 503, through Publish runs #22 (dry run) and #23 and stage `7bec856f-fe77-4518-836b-770f01c18d81`. No later commit landed before the publish. The npm integrity equals the run's gate and its independent pack. `latest` and `beta` point to `0.1.0-beta.4`, `alpha` stays on `0.1.0-alpha.4`; the workflow stages only `beta`, so `latest` was moved by hand. The publish record is in [release.md](release.md#release-010-beta4).
+- `RELEASES` dates beta.4 2026-11-27, the npm publish date in UTC. With no undated entry left, `date` is required again on every entry and the changelog heading always shows it, as after the beta.3 publish. The English and Vietnamese changelog notes are unchanged; no commit landed after PR 503.
+- The packed catalog of beta.4 (`data/manifest.json` in the npm tarball) has 85 items, the same names as `CLI_CATALOG`, and `data/native` carries the 69 generated components for iOS and Android. The README, `docs/cli.md` and `docs/mcp.md` already name beta.4 and its dist tags, so they do not change. `operate_page` stays out of the published server, as decided on 2026-11-25 and recorded in PR 503.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
