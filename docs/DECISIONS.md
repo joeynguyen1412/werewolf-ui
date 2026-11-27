@@ -3248,7 +3248,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - `RELEASES` has no date for beta.4 until the publish record adds it, as for beta.3. No publish date is set here.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
-## 2026-11-27: docs after the 0.1.0-beta.4 publish (Joey asked; pending review)
+## 2026-11-27: docs after the 0.1.0-beta.4 publish (Joey asked; merged in #504)
 
 - Joey published beta.4 and asked for a PR that records it (Werewolf Product room, 2026-11-27).
 - Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-11-27: Release 0.1.0-beta.4 (PR 503) merged on 2026-11-27 at 04:30:15 UTC and published on 2026-11-27 at 06:03:17 UTC from `271bdc5`, the squash of PR 503, through Publish runs #22 (dry run) and #23 and stage `7bec856f-fe77-4518-836b-770f01c18d81`. No later commit landed before the publish. The npm integrity equals the run's gate and its independent pack. `latest` and `beta` point to `0.1.0-beta.4`, `alpha` stays on `0.1.0-alpha.4`; the workflow stages only `beta`, so `latest` was moved by hand. The publish record is in [release.md](release.md#release-010-beta4).
