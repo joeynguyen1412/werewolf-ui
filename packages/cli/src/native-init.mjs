@@ -74,6 +74,8 @@ function withPlatform(stored, platform) {
   return [...web, platform];
 }
 
+const QUALIFIED_GENERATED = /(?<![\w.])dev\.werewolfui\.(tokens|runtime)\b/g;
+
 function packageRoot(name) {
   return name.replace(/\.(?:tokens|runtime)$/, '');
 }
@@ -85,11 +87,7 @@ function androidDirectory(packageName) {
 function rewriteAndroid(content, packageName) {
   const root = packageRoot(packageName);
   if (root === TOKEN_ROOT) return content;
-  return content
-    .replaceAll(`package ${TOKEN_ROOT}.tokens`, `package ${root}.tokens`)
-    .replaceAll(`package ${TOKEN_ROOT}.runtime`, `package ${root}.runtime`)
-    .replaceAll(`import ${TOKEN_ROOT}.tokens`, `import ${root}.tokens`)
-    .replaceAll(`import ${TOKEN_ROOT}.runtime`, `import ${root}.runtime`);
+  return content.replace(QUALIFIED_GENERATED, `${root}.$1`);
 }
 
 function stripComments(source) {
