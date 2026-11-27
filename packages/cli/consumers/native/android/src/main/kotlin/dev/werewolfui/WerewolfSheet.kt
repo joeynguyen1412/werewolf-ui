@@ -134,13 +134,13 @@ fun WerewolfSheet(
             Column(
                 modifier = modifier
                     .fillMaxWidth()
+                    .werewolfShadow(contentBoxShadow, contentShape)
                     .background(contentBackgroundColor, contentShape)
                     .drawBehind {
                         val edge = contentBorderTopWidth.toPx()
                         drawRect(color = contentBorderColor, topLeft = Offset(0f, 0f), size = Size(this.size.width, edge))
                     }
-                    .padding(contentPadding)
-                    .werewolfShadow(contentBoxShadow),
+                    .padding(contentPadding),
                 verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.Start,
             ) {

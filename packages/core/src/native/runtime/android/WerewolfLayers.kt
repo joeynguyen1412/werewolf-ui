@@ -1073,7 +1073,7 @@ fun WerewolfMenuContent(
     Column(
         Modifier
             .widthIn(min = WerewolfMenuMetrics.MinWidth, max = theme.sizePanelPopover)
-            .werewolfShadow(theme.shadowMed)
+            .werewolfShadow(theme.shadowMed, shape)
             .clip(shape)
             .background(theme.colorBackgroundRaised, shape)
             .border(BorderStroke(theme.borderWidth, theme.colorBorder), shape)

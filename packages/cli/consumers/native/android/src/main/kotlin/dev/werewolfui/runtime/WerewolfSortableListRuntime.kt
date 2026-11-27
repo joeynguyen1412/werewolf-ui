@@ -123,7 +123,7 @@ internal fun WerewolfSortableListControl(
                     .onSizeChanged { sizePx ->
                         if (sizePx.height > 0) rowHeightPx = sizePx.height.toFloat()
                     }
-                    .then(if (isDragging) Modifier.werewolfShadow(t.shadowMed) else Modifier)
+                    .then(if (isDragging) Modifier.werewolfShadow(t.shadowMed, shape) else Modifier)
                     .clip(shape)
                     .background(if (isDragging) t.colorBackgroundRaised else t.colorBackgroundSurface, shape)
                     .border(t.borderWidth, t.colorBorder, shape)

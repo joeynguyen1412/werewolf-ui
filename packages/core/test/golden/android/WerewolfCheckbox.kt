@@ -311,9 +311,9 @@ fun WerewolfCheckbox(
                 .width(rootWidth)
                 .height(rootHeight)
                 .then(if (rootWidth == null) Modifier.fillMaxWidth() else Modifier)
+                .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
-                .werewolfShadow(rootBoxShadow)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
                     rootOutlineColor != null,

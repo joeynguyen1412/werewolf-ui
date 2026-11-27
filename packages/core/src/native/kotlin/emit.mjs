@@ -721,7 +721,7 @@ function barGroupLines(model, select, use, dot) {
     `${indent(4)}.padding(bottom = listMarginBottom)`,
     `${indent(4)}.werewolfReportBottomInset(listMarginBottom)`,
     `${indent(4)}.werewolfBarWidth()`,
-    `${indent(4)}.werewolfShadow(listBoxShadow)`,
+    `${indent(4)}.werewolfShadow(listBoxShadow, listShape)`,
     `${indent(4)}.werewolfGlass(listShape, listBackgroundColor)`,
     `${indent(4)}.selectableGroup()`,
     `${indent(4)}.semantics { contentDescription = label }`,
@@ -1637,7 +1637,7 @@ function emitPage(source, version) {
     `${indent(4)}modifier = Modifier`,
     `${indent(5)}.align(Alignment.BottomCenter)`,
     `${indent(5)}.padding(bottom = t.spacingSm)`,
-    `${indent(5)}.werewolfShadow(${pillShadow})`,
+    `${indent(5)}.werewolfShadow(${pillShadow}, pillShape)`,
     `${indent(5)}.werewolfGlass(pillShape, ${pillFill})`,
     `${indent(5)}.padding(horizontal = ${pillPaddingInline}, vertical = ${pillPaddingBlock}),`,
     `${indent(4)}verticalAlignment = Alignment.CenterVertically,`,
@@ -2074,7 +2074,7 @@ function cellsLines(model, use, warnings) {
     body.push(`${indent(3)}}`);
   }
   const groupShadowMod = hasGroup(group, 'box-shadow')
-    ? `if (enabled) Modifier.werewolfShadow(${propVar(group, 'box-shadow')}) else Modifier`
+    ? `if (enabled) Modifier.werewolfShadow(${propVar(group, 'box-shadow')}, RoundedCornerShape(${cellRadius})) else Modifier`
     : 'Modifier';
   body.push(`${indent(3)}Row(`);
   body.push(`${indent(4)}horizontalArrangement = Arrangement.spacedBy(-${cellBorderWidth}),`);
@@ -3026,7 +3026,7 @@ function emitTip(source, version) {
     `${indent(3)}val shape = werewolfCornerShape(rootBorderRadius)`,
     `${indent(3)}Box(`,
     `${indent(4)}modifier = Modifier`,
-    `${indent(5)}.werewolfShadow(rootBoxShadow)`,
+    `${indent(5)}.werewolfShadow(rootBoxShadow, shape)`,
     `${indent(5)}.clip(shape)`,
     `${indent(5)}.background(rootBackgroundColor)`,
     `${indent(5)}.border(rootBorderWidth, Color.Transparent, shape)`,
@@ -4612,7 +4612,7 @@ function shapeLines(model, use) {
   for (const group of model.groups) {
     if (model.field && !model.step && group.part === 'root') continue;
     if (dividers.has(group.part) && !has(model, group.part, 'border-radius')) continue;
-    if (['background-color', 'border-color', 'border-width', 'overlay', 'outline-color', 'ring-color'].includes(group.property) && !parts.includes(group.part)) {
+    if (['background-color', 'border-color', 'border-width', 'box-shadow', 'overlay', 'outline-color', 'ring-color'].includes(group.property) && !parts.includes(group.part)) {
       parts.push(group.part);
     }
   }
@@ -5000,6 +5000,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     use('androidx.compose.foundation.layout.aspectRatio');
     add('aspectRatio(rootAspectRatio)');
   }
+  if (has(model, part, 'box-shadow')) {
+    use('dev.werewolfui.runtime.werewolfShadow');
+    add(`werewolfShadow(${value(part, 'box-shadow')}, ${shape})`);
+  }
   if (has(model, part, 'background-color')) {
     use('androidx.compose.foundation.background');
     const color = paint(model, part, 'background-color', animated);
@@ -5067,10 +5071,6 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       continue;
     }
     add(paddingCall(property, dpOrZero(model, part, property, use)));
-  }
-  if (has(model, part, 'box-shadow')) {
-    use('dev.werewolfui.runtime.werewolfShadow');
-    add(`werewolfShadow(${value(part, 'box-shadow')})`);
   }
   if (has(model, part, 'overlay')) {
     use('dev.werewolfui.runtime.werewolfOverlay');
@@ -5834,6 +5834,10 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
   const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
   const color = fillProperty ? paint(model, part, fillProperty) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
+  if (has(model, part, 'box-shadow')) {
+    use('dev.werewolfui.runtime.werewolfShadow');
+    chain.push(`.werewolfShadow(${value(part, 'box-shadow')}, ${camel(part)}Shape)`);
+  }
   chain.push(`.background(${color}, ${camel(part)}Shape)`);
   if (part === 'handle' && hasHandleLabel(model)) {
     use('androidx.compose.ui.semantics.Role');
@@ -5842,10 +5846,6 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
     use('androidx.compose.ui.semantics.role');
     use('androidx.compose.ui.semantics.semantics');
     chain.push(`.semantics { contentDescription = handleLabel; role = Role.Button; onClick(label = handleLabel) { ${model.present.event}(false); true } }`);
-  }
-  if (has(model, part, 'box-shadow')) {
-    use('dev.werewolfui.runtime.werewolfShadow');
-    chain.push(`.werewolfShadow(${value(part, 'box-shadow')})`);
   }
   if (has(model, part, 'offset-inline-start')) {
     use('androidx.compose.foundation.layout.offset');
@@ -7867,7 +7867,7 @@ function emitComposer(ir, version) {
     `${indent(1)}Column(`,
     `${indent(2)}modifier = modifier`,
     `${indent(3)}.fillMaxWidth()`,
-    `${indent(3)}.then(if (enabled) Modifier.werewolfShadow(t.shadowLow) else Modifier)`,
+    `${indent(3)}.then(if (enabled) Modifier.werewolfShadow(t.shadowLow, rootShape) else Modifier)`,
     `${indent(3)}.clip(rootShape)`,
     `${indent(3)}.background(if (enabled) t.colorBackgroundRaised else Color.Transparent, rootShape)`,
     `${indent(3)}.border(t.borderWidth, animatedBorderColor, rootShape)`,

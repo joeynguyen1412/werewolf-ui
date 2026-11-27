@@ -200,10 +200,10 @@ fun WerewolfCounter(
                 .hoverable(interactionSource = interactionSource)
                 .focusable(interactionSource = interactionSource)
                 .height(rootHeight)
+                .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .clip(rootShape)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
-                .werewolfShadow(rootBoxShadow)
                 .werewolfFocusRing(
                     rootRingColor,
                     rootShape,

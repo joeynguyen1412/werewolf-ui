@@ -265,10 +265,10 @@ private fun WerewolfSelectTrigger(
                 .hoverable(interactionSource = interactionSource)
                 .focusable(interactionSource = interactionSource)
                 .height(triggerHeight)
+                .werewolfShadow(triggerBoxShadow, triggerShape)
                 .background(animatedTriggerBackgroundColor, triggerShape)
                 .border(triggerBorderWidth, triggerBorderColor, triggerShape)
                 .padding(start = triggerPaddingInline, end = triggerPaddingInline)
-                .werewolfShadow(triggerBoxShadow)
                 .werewolfFocusRing(
                     triggerRingColor,
                     triggerShape,

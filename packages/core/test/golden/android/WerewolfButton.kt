@@ -628,10 +628,10 @@ fun WerewolfButton(
                 .height(rootHeight)
                 .then(if (iconOnly) Modifier.width(rootHeight) else Modifier)
                 .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
+                .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
-                .werewolfShadow(rootBoxShadow)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
                     rootOutlineColor != null,

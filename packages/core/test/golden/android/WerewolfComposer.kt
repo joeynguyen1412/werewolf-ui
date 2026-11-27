@@ -168,7 +168,7 @@ fun WerewolfComposer(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (enabled) Modifier.werewolfShadow(t.shadowLow) else Modifier)
+            .then(if (enabled) Modifier.werewolfShadow(t.shadowLow, rootShape) else Modifier)
             .clip(rootShape)
             .background(if (enabled) t.colorBackgroundRaised else Color.Transparent, rootShape)
             .border(t.borderWidth, animatedBorderColor, rootShape)

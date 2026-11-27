@@ -277,11 +277,11 @@ fun WerewolfTextarea(
                 .werewolfHitArea()
                 .fillMaxWidth()
                 .hoverable(interactionSource = interactionSource)
+                .werewolfShadow(groupBoxShadow, groupShape)
                 .background(animatedGroupBackgroundColor, groupShape)
                 .border(groupBorderWidth, groupBorderColor, groupShape)
                 .padding(start = groupPaddingInline, end = groupPaddingInline)
                 .padding(top = groupPaddingBlock, bottom = groupPaddingBlock)
-                .werewolfShadow(groupBoxShadow)
                 .werewolfFocusRing(
                     groupRingColor,
                     groupShape,

@@ -294,11 +294,11 @@ fun WerewolfNumberInput(
                 .fillMaxWidth()
                 .hoverable(interactionSource = interactionSource)
                 .height(rootHeight)
+                .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .clip(rootShape)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
                 .padding(start = rootPaddingInline, end = rootPaddingInline)
-                .werewolfShadow(rootBoxShadow)
                 .werewolfFocusRing(
                     rootRingColor,
                     rootShape,

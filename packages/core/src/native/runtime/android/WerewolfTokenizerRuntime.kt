@@ -110,7 +110,7 @@ internal fun WerewolfTokenizerControl(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = minHeight)
-            .werewolfShadow(if (enabled) t.shadowLow else emptyList())
+            .werewolfShadow(if (enabled) t.shadowLow else emptyList(), shape)
             .background(if (enabled) t.colorBackgroundRaised else t.colorBackgroundDisabled, shape)
             .border(t.borderWidth, borderColor, shape)
             .clickable(

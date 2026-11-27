@@ -306,10 +306,10 @@ private fun WerewolfComboboxTrigger(
                 .hoverable(interactionSource = interactionSource)
                 .focusable(interactionSource = interactionSource)
                 .height(groupHeight)
+                .werewolfShadow(groupBoxShadow, groupShape)
                 .background(animatedGroupBackgroundColor, groupShape)
                 .border(groupBorderWidth, groupBorderColor, groupShape)
                 .padding(start = groupPaddingInline, end = groupPaddingInline)
-                .werewolfShadow(groupBoxShadow)
                 .werewolfFocusRing(
                     groupRingColor,
                     groupShape,

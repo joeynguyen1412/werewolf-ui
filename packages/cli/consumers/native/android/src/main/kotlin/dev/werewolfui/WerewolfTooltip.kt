@@ -59,7 +59,7 @@ fun WerewolfTooltip(
             val shape = werewolfCornerShape(rootBorderRadius)
             Box(
                 modifier = Modifier
-                    .werewolfShadow(rootBoxShadow)
+                    .werewolfShadow(rootBoxShadow, shape)
                     .clip(shape)
                     .background(rootBackgroundColor)
                     .border(rootBorderWidth, Color.Transparent, shape)

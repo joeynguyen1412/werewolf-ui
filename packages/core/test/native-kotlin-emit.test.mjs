@@ -359,7 +359,7 @@ test('button: iconOnly requires an accessibility label, and loading drops the ac
   assert.match(content, /if \(fullWidth\) Modifier\.fillMaxWidth\(\)/);
   assert.match(content, /if \(iconOnly\) Modifier\.width\(rootHeight\)/);
   assert.match(content, /if \(iconOnly\) 0\.dp else rootPaddingInline/);
-  assert.match(content, /werewolfShadow\(rootBoxShadow\)/);
+  assert.match(content, /werewolfShadow\(rootBoxShadow, rootShape\)/);
 });
 
 test('button: loadingText cross-fades with the label over duration-fast', () => {
@@ -546,4 +546,49 @@ test('badge: the dot is a circle only when dot is set, and the label is the trai
   assert.match(content, /rootBackgroundColor \?: Color\.Transparent/);
   assert.match(content, /rootBorderColor \?: Color\.Transparent/);
   assert.equal(emitBadge().file.content, content);
+});
+
+const PAINT = /^\.(background|werewolfGlass|clip|border)\(/;
+
+function shadowAfterPaint(content) {
+  const late = [];
+  let painted = null;
+  let shadow = null;
+  for (const line of content.split('\n')) {
+    const item = line.trim();
+    if (!item.startsWith('.')) {
+      painted = null;
+      shadow = null;
+      continue;
+    }
+    if (/werewolfShadow\(/.test(item)) {
+      if (painted) late.push(`${item} after ${painted}`);
+      shadow = item;
+    } else if (PAINT.test(item)) {
+      painted ??= item;
+      shadow = null;
+    } else if (shadow && /^\.padding\(/.test(item)) late.push(`${item} between ${shadow} and the background`);
+  }
+  return late;
+}
+
+for (const spec of nativeSpecs()) {
+  test(`${spec.name}: the Kotlin shadow comes before the background and the padding, with the part's shape`, () => {
+    const ir = resolveSpec(spec, { bindingProperties: catalog.bindingProperties, tokens: catalog.tokens });
+    const { content } = emitKotlin(ir, { version: TEST_VERSION });
+    assert.deepEqual(shadowAfterPaint(content), []);
+    for (const call of content.match(/werewolfShadow\([^\n]*/g) ?? []) assert.match(call, /^werewolfShadow\([^,]+, (\w*[Ss]hape\)|RoundedCornerShape\()/, call);
+  });
+}
+
+test('werewolfShadow blurs a shadow around the shape and never fills the box', () => {
+  const runtime = readFileSync(new URL('../src/native/runtime/android/WerewolfModifiers.kt', import.meta.url), 'utf8');
+  const start = runtime.indexOf('fun Modifier.werewolfShadow(');
+  const body = runtime.slice(start, runtime.indexOf('\n}\n', start));
+  assert.match(body, /fun Modifier\.werewolfShadow\(layers: List<WerewolfShadowLayer>\?, shape: Shape\)/);
+  assert.doesNotMatch(body, /drawRect\(/);
+  assert.match(body, /dropShadow\(\s*shape,/);
+  assert.match(body, /radius = layer\.blur/);
+  assert.match(body, /spread = layer\.spread/);
+  assert.match(body, /layer\.inset/);
 });
