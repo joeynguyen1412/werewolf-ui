@@ -250,7 +250,7 @@ internal fun WerewolfSliderControl(
                     .offset(x = centerDp - style.thumbWidth / 2)
                     .werewolfPressScale(dragging)
                     .size(style.thumbWidth, style.thumbHeight)
-                    .werewolfShadow(style.thumbShadow)
+                    .werewolfShadow(style.thumbShadow, thumbShape)
                     .background(style.thumbColor, thumbShape)
                     .border(style.thumbBorderWidth, style.thumbBorderColor, thumbShape)
                     .werewolfFocusRing(style.focusColor, thumbShape),
@@ -262,6 +262,7 @@ internal fun WerewolfSliderControl(
                         .background(style.gripColor, CircleShape),
                 )
                 val gapPx = with(density) { style.bubble.gap.roundToPx() }
+                val bubbleShape = werewolfCornerShape(style.bubble.radius)
                 Box(
                     Modifier
                         .align(Alignment.TopCenter)
@@ -271,8 +272,8 @@ internal fun WerewolfSliderControl(
                         }
                         .alpha(bubbleAlpha)
                         .clearAndSetSemantics {}
-                        .werewolfShadow(style.bubble.shadow)
-                        .background(style.bubble.background, werewolfCornerShape(style.bubble.radius))
+                        .werewolfShadow(style.bubble.shadow, bubbleShape)
+                        .background(style.bubble.background, bubbleShape)
                         .padding(horizontal = style.bubble.horizontalPadding, vertical = style.bubble.verticalPadding),
                 ) {
                     BasicText(

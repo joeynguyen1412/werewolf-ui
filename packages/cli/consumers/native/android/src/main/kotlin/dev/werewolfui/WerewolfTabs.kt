@@ -553,8 +553,8 @@ fun WerewolfTabsTrigger(
                 Box(
                     modifier = Modifier
                         .then(if (markHeight != null) Modifier.height(markHeight) else Modifier)
-                        .background(markBackgroundColor ?: Color.Transparent, markShape)
-                        .werewolfShadow(markBoxShadow),
+                        .werewolfShadow(markBoxShadow, markShape)
+                        .background(markBackgroundColor ?: Color.Transparent, markShape),
                 )
             }
             Row(

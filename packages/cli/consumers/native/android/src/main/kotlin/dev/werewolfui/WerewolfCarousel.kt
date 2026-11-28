@@ -93,7 +93,7 @@ fun WerewolfCarousel(
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
                     .padding(bottom = t.spacingSm)
-                    .werewolfShadow(pillBoxShadow)
+                    .werewolfShadow(pillBoxShadow, pillShape)
                     .werewolfGlass(pillShape, pillBackgroundColor)
                     .padding(horizontal = pillPaddingInline, vertical = pillPaddingBlock),
                 verticalAlignment = Alignment.CenterVertically,

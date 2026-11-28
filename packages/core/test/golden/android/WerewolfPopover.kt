@@ -72,11 +72,11 @@ fun WerewolfPopover(
                 modifier = Modifier
                     .fillMaxWidth()
                     .fillMaxWidth()
+                    .werewolfShadow(contentBoxShadow, contentShape)
                     .background(contentBackgroundColor, contentShape)
                     .border(contentBorderWidth, contentBorderColor, contentShape)
                     .padding(start = contentPaddingInline, end = contentPaddingInline)
-                    .padding(top = contentPaddingBlock, bottom = contentPaddingBlock)
-                    .werewolfShadow(contentBoxShadow),
+                    .padding(top = contentPaddingBlock, bottom = contentPaddingBlock),
                 verticalArrangement = Arrangement.Top,
                 horizontalAlignment = Alignment.Start,
             ) {

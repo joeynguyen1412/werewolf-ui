@@ -102,10 +102,10 @@ fun WerewolfAlertDialog(
                 modifier = modifier
                     .fillMaxWidth()
                     .fillMaxWidth()
+                    .werewolfShadow(contentBoxShadow, contentShape)
                     .background(contentBackgroundColor, contentShape)
                     .border(contentBorderWidth, contentBorderColor, contentShape)
-                    .padding(contentPadding)
-                    .werewolfShadow(contentBoxShadow),
+                    .padding(contentPadding),
                 verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterVertically),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

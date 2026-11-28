@@ -381,8 +381,8 @@ fun WerewolfSwitch(
                     modifier = Modifier
                         .width(thumbWidth)
                         .height(thumbHeight)
+                        .werewolfShadow(thumbBoxShadow, thumbShape)
                         .background(thumbBackgroundColor, thumbShape)
-                        .werewolfShadow(thumbBoxShadow)
                         .offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -animatedThumbOffsetInlineStart else animatedThumbOffsetInlineStart),
                 )
             }

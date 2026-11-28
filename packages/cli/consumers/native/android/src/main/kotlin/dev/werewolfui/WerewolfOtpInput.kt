@@ -162,6 +162,7 @@ fun WerewolfOtpInput(
     val inputFontFamily = t.fontFamilySans
     // werewolf:property=input.font-size
     val inputFontSize = t.fontSizeInput
+    val groupShape = werewolfCornerShape(groupBorderRadius)
     val slotShape = werewolfCornerShape(slotBorderRadius)
     val caretShape = werewolfCornerShape(caretBorderRadius)
     fun filterCode(raw: String): String = (if (pattern == WerewolfOtpInputPattern.Numeric) raw.filter { it.isDigit() } else raw.filter { it.isLetterOrDigit() }).take(length.coerceAtLeast(0))
@@ -184,7 +185,7 @@ fun WerewolfOtpInput(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(-slotBorderWidth),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = if (enabled) Modifier.werewolfShadow(groupBoxShadow) else Modifier,
+                    modifier = if (enabled) Modifier.werewolfShadow(groupBoxShadow, RoundedCornerShape(slotBorderRadius)) else Modifier,
                 ) {
                     for (index in range) {
                         val isFirst = index == range.first

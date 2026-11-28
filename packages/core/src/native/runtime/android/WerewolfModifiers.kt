@@ -34,8 +34,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -46,12 +46,14 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.tokens.WerewolfEasing
@@ -64,14 +66,23 @@ import kotlin.math.tan
 
 fun WerewolfEasing.toCubicBezierEasing(): CubicBezierEasing = CubicBezierEasing(x1, y1, x2, y2)
 
-fun Modifier.werewolfShadow(layers: List<WerewolfShadowLayer>?): Modifier {
+// Apply before background and padding so the shadow follows the outer edge of the shape. The first layer paints on top, as on the web.
+fun Modifier.werewolfShadow(layers: List<WerewolfShadowLayer>?, shape: Shape): Modifier {
     if (layers.isNullOrEmpty()) return this
-    return drawBehind {
-        for (layer in layers) {
-            if (layer.inset) continue
-            drawRect(color = layer.color, topLeft = Offset(layer.x.toPx(), layer.y.toPx()), size = size)
-        }
+    var modifier = this
+    for (layer in layers.asReversed()) {
+        if (layer.inset) continue
+        modifier = modifier.dropShadow(
+            shape,
+            Shadow(
+                radius = layer.blur,
+                color = layer.color,
+                spread = layer.spread,
+                offset = DpOffset(layer.x, layer.y),
+            ),
+        )
     }
+    return modifier
 }
 
 @Composable

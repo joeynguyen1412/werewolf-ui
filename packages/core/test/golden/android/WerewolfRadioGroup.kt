@@ -338,9 +338,9 @@ fun WerewolfRadioGroupItem(
                 .width(itemWidth)
                 .height(itemHeight)
                 .then(if (itemWidth == null) Modifier.fillMaxWidth() else Modifier)
+                .werewolfShadow(itemBoxShadow, itemShape)
                 .background(itemBackgroundColor, itemShape)
                 .border(itemBorderWidth, itemBorderColor, itemShape)
-                .werewolfShadow(itemBoxShadow)
                 .werewolfOverlay(itemOverlay ?: Color.Transparent, itemShape, itemOverlay != null)
                 .werewolfFocusRing(
                     itemOutlineColor != null,

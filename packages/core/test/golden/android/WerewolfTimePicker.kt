@@ -283,10 +283,10 @@ private fun WerewolfTimePickerTrigger(
                 .hoverable(interactionSource = interactionSource)
                 .focusable(interactionSource = interactionSource)
                 .height(rootHeight)
+                .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
                 .padding(start = rootPaddingInline, end = rootPaddingInline)
-                .werewolfShadow(rootBoxShadow)
                 .werewolfFocusRing(
                     rootRingColor,
                     rootShape,

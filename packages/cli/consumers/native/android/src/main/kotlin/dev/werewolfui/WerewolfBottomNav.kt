@@ -142,7 +142,7 @@ fun WerewolfBottomNav(
                     .padding(bottom = listMarginBottom)
                     .werewolfReportBottomInset(listMarginBottom)
                     .werewolfBarWidth()
-                    .werewolfShadow(listBoxShadow)
+                    .werewolfShadow(listBoxShadow, listShape)
                     .werewolfGlass(listShape, listBackgroundColor)
                     .selectableGroup()
                     .semantics { contentDescription = label }

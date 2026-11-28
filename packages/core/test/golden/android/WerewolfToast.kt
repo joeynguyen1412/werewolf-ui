@@ -166,11 +166,11 @@ fun WerewolfToast(
     CompositionLocalProvider(LocalWerewolfContentColor provides animatedRootColor) {
         Row(
             modifier = modifier
+                .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
                 .padding(start = rootPaddingInline, end = rootPaddingInline)
-                .padding(top = rootPaddingBlock, bottom = rootPaddingBlock)
-                .werewolfShadow(rootBoxShadow),
+                .padding(top = rootPaddingBlock, bottom = rootPaddingBlock),
             horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {

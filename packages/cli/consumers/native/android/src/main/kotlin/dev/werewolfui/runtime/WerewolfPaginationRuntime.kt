@@ -145,7 +145,7 @@ internal fun WerewolfPaginationControl(
                         .then(
                             if (isCurrent) {
                                 Modifier
-                                    .werewolfShadow(t.shadowLow)
+                                    .werewolfShadow(t.shadowLow, shape)
                                     .clip(shape)
                                     .background(t.colorBackgroundRaised, shape)
                                     .border(t.borderWidth, t.colorBorder, shape)

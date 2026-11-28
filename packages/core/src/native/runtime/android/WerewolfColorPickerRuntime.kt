@@ -241,7 +241,7 @@ internal fun WerewolfColorPickerControl(
                 minWidth = if (mode == WerewolfColorPickerMode.Swatch) triggerHeight else 0.dp,
                 minHeight = triggerHeight,
             )
-            .werewolfShadow(if (enabled) t.shadowLow else emptyList())
+            .werewolfShadow(if (enabled) t.shadowLow else emptyList(), triggerShape)
             .background(if (enabled) t.colorBackgroundRaised else t.colorBackgroundDisabled, triggerShape)
             .border(t.borderWidth, if (invalid) t.colorBorderDanger else t.colorBorderStrong, triggerShape)
             .clickable(
@@ -403,7 +403,7 @@ private fun WerewolfColorPickerPanel(
                     .offset(x = xDp - t.spacingLg / 2, y = yDp - t.spacingLg / 2)
                     .werewolfPressScale(draggingArea)
                     .size(t.spacingLg)
-                    .werewolfShadow(t.shadowLow)
+                    .werewolfShadow(t.shadowLow, CircleShape)
                     .background(t.colorBackgroundRaised, CircleShape)
                     .border(t.borderWidth, t.colorBorderStrong, CircleShape),
             )
@@ -470,7 +470,7 @@ private fun WerewolfColorPickerPanel(
                         .offset(x = centerDp - thumbWidth / 2)
                         .werewolfPressScale(draggingHue)
                         .size(thumbWidth, thumbHeight)
-                        .werewolfShadow(t.shadowLow)
+                        .werewolfShadow(t.shadowLow, thumbShape)
                         .background(t.colorBackgroundRaised, thumbShape)
                         .border(t.borderWidth, t.colorBorder, thumbShape),
                     contentAlignment = Alignment.Center,

@@ -382,10 +382,10 @@ fun WerewolfInput(
                 .fillMaxWidth()
                 .hoverable(interactionSource = interactionSource)
                 .height(groupHeight)
+                .werewolfShadow(groupBoxShadow, groupShape)
                 .background(animatedGroupBackgroundColor, groupShape)
                 .clip(groupShape)
                 .border(groupBorderWidth, groupBorderColor, groupShape)
-                .werewolfShadow(groupBoxShadow)
                 .werewolfFocusRing(
                     groupRingColor,
                     groupShape,
