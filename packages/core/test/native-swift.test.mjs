@@ -371,9 +371,7 @@ const swiftc = spawnSync('xcrun', ['--find', 'swiftc'], { encoding: 'utf8' });
 const sdk = spawnSync('xcrun', ['--sdk', 'iphonesimulator', '--show-sdk-path'], { encoding: 'utf8' });
 const canTypecheck = process.platform === 'darwin' && swiftc.status === 0 && sdk.status === 0;
 
-test('swiftc type-checks the generated fixtures with the runtime and the token files for iOS 16', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-swift-'));
-  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+async function baseSources(dir) {
   const repo = new URL('../../../', import.meta.url);
   const alias = JSON.parse(readFileSync(new URL('tokens/alias.json', repo), 'utf8'));
   const chart = JSON.parse(readFileSync(new URL('tokens/chart-palette.json', repo), 'utf8')).order;
@@ -390,13 +388,22 @@ test('swiftc type-checks the generated fixtures with the runtime and the token f
     await fs.copyFile(new URL(name, runtime), target);
     sources.push(target);
   }
+  return sources;
+}
+
+const typecheck = (sources) => spawnSync('xcrun', ['swiftc', '-typecheck', '-sdk', sdk.stdout.trim(), '-target', 'arm64-apple-ios16.0-simulator', ...sources], { encoding: 'utf8' });
+
+test('swiftc type-checks the generated fixtures with the runtime and the token files for iOS 16', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-swift-'));
+  t.after(() => fs.rm(dir, { recursive: true, force: true }));
+  const sources = await baseSources(dir);
   for (const [, spec] of FIXTURES) {
     const { path: file, content } = emitted(spec);
     const target = path.join(dir, file);
     await fs.writeFile(target, content);
     sources.push(target);
   }
-  const result = spawnSync('xcrun', ['swiftc', '-typecheck', '-sdk', sdk.stdout.trim(), '-target', 'arm64-apple-ios16.0-simulator', ...sources], { encoding: 'utf8' });
+  const result = typecheck(sources);
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });
@@ -418,42 +425,15 @@ struct ButtonUsage: View {
 }
 `;
 
-const buttonDirectory = (t, usage) => componentDirectory(t, button, usage);
-
-async function componentDirectory(t, spec, usage) {
+async function buttonDirectory(t, usage) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-native-'));
   t.after(() => fs.rm(dir, { recursive: true, force: true }));
-  const repo = new URL('../../../', import.meta.url);
-  const alias = JSON.parse(readFileSync(new URL('tokens/alias.json', repo), 'utf8'));
-  const chart = JSON.parse(readFileSync(new URL('tokens/chart-palette.json', repo), 'utf8')).order;
-  const files = await renderTokens({ seed: readSeed(new URL('tokens/seed.json', repo)), alias, chart, platforms: ['ios'] });
-  const sources = [];
-  for (const file of files.filter((f) => f.path.startsWith('ios/'))) {
-    const target = path.join(dir, path.basename(file.path));
-    await fs.writeFile(target, file.content);
-    sources.push(target);
-  }
-  const runtime = new URL('../src/native/runtime/ios/', import.meta.url);
-  for (const name of await fs.readdir(runtime)) {
-    const target = path.join(dir, name);
-    await fs.copyFile(new URL(name, runtime), target);
-    sources.push(target);
-  }
-  const generated = emitted(spec);
+  const sources = await baseSources(dir);
+  const generated = emitted(button);
   await fs.writeFile(path.join(dir, generated.path), generated.content);
-  sources.push(path.join(dir, generated.path));
   await fs.writeFile(path.join(dir, 'Usage.swift'), usage);
-  sources.push(path.join(dir, 'Usage.swift'));
-  return sources;
+  return [...sources, path.join(dir, generated.path), path.join(dir, 'Usage.swift')];
 }
-
-const typecheck = (sources) => spawnSync('xcrun', ['swiftc', '-typecheck', '-sdk', sdk.stdout.trim(), '-target', 'arm64-apple-ios16.0-simulator', ...sources], { encoding: 'utf8' });
-
-test('button: the spec examples compile against the generated Button', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await buttonDirectory(t, BUTTON_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
 
 const SWITCH_USAGE = `import SwiftUI
 
@@ -493,12 +473,6 @@ struct InputUsage: View {
 }
 `;
 
-test('input: the spec examples compile against the generated Input', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, input, INPUT_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
-
 const LABEL_USAGE = `import SwiftUI
 
 struct LabelUsage: View {
@@ -510,12 +484,6 @@ struct LabelUsage: View {
     }
 }
 `;
-
-test('label: the spec examples compile against the generated Label', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, label, LABEL_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
 
 const SEPARATOR_USAGE = `import SwiftUI
 
@@ -535,12 +503,6 @@ struct SeparatorUsage: View {
 }
 `;
 
-test('separator: the spec examples compile against the generated Separator', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, separator, SEPARATOR_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
-
 const CARD_USAGE = `import SwiftUI
 
 struct CardUsage: View {
@@ -553,12 +515,6 @@ struct CardUsage: View {
     }
 }
 `;
-
-test('card: the spec examples compile against the generated Card', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, cardSpec, CARD_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
 
 const SPINNER_USAGE = `import SwiftUI
 
@@ -573,12 +529,6 @@ struct SpinnerUsage: View {
 }
 `;
 
-test('spinner: the spec examples compile against the generated Spinner', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, spinnerSpec, SPINNER_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
-
 const EMPTY_STATE_USAGE = `import SwiftUI
 
 struct EmptyStateUsage: View {
@@ -590,12 +540,6 @@ struct EmptyStateUsage: View {
     }
 }
 `;
-
-test('empty-state: the spec examples compile against the generated Empty State', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, emptyStateSpec, EMPTY_STATE_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
 
 const ALERT_USAGE = `import SwiftUI
 
@@ -609,12 +553,6 @@ struct AlertUsage: View {
 }
 `;
 
-test('alert: the spec examples compile against the generated Alert', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, alertSpec, ALERT_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
-
 const TOKEN_USAGE = `import SwiftUI
 
 struct TokenUsage: View {
@@ -626,12 +564,6 @@ struct TokenUsage: View {
     }
 }
 `;
-
-test('token: the spec examples compile against the generated Token', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, tokenSpec, TOKEN_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
 
 const KBD_USAGE = `import SwiftUI
 
@@ -646,12 +578,6 @@ struct KbdUsage: View {
 }
 `;
 
-test('kbd: the spec examples compile against the generated Kbd', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, kbdSpec, KBD_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
-
 const SKELETON_USAGE = `import SwiftUI
 
 struct SkeletonUsage: View {
@@ -665,12 +591,6 @@ struct SkeletonUsage: View {
 }
 `;
 
-test('skeleton: the spec examples compile against the generated Skeleton', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, skeletonSpec, SKELETON_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
-
 const LINK_USAGE = `import SwiftUI
 
 struct LinkUsage: View {
@@ -682,12 +602,6 @@ struct LinkUsage: View {
     }
 }
 `;
-
-test('link: the spec examples compile against the generated Link', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, linkSpec, LINK_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
 
 const TEXTAREA_USAGE = `import SwiftUI
 
@@ -702,12 +616,6 @@ struct TextareaUsage: View {
     }
 }
 `;
-
-test('textarea: the spec examples compile against the generated Textarea', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, textareaSpec, TEXTAREA_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
 
 const CHECKBOX_USAGE = `import SwiftUI
 
@@ -726,12 +634,6 @@ struct CheckboxUsage: View {
     }
 }
 `;
-
-test('checkbox: the spec examples compile against the generated Checkbox', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, checkboxSpec, CHECKBOX_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
 
 const RADIO_GROUP_USAGE = `import SwiftUI
 
@@ -754,12 +656,6 @@ struct RadioGroupUsage: View {
 }
 `;
 
-test('radio group: the spec examples compile against the generated RadioGroup', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, radioGroupSpec, RADIO_GROUP_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
-
 const PROGRESS_USAGE = `import SwiftUI
 
 struct ProgressUsage: View {
@@ -774,12 +670,6 @@ struct ProgressUsage: View {
     }
 }
 `;
-
-test('progress: the spec examples compile against the generated Progress', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, progressSpec, PROGRESS_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
 
 const AVATAR_USAGE = `import SwiftUI
 
@@ -803,12 +693,6 @@ struct AvatarUsage: View {
 }
 `;
 
-test('avatar: the spec examples compile against the generated Avatar', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, avatarSpec, AVATAR_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
-
 const TOGGLE_USAGE = `import SwiftUI
 
 struct ToggleUsage: View {
@@ -825,12 +709,6 @@ struct ToggleUsage: View {
     }
 }
 `;
-
-test('toggle: the spec examples compile against the generated Toggle', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, toggleSpec, TOGGLE_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
 
 const TABS_USAGE = `import SwiftUI
 
@@ -857,12 +735,6 @@ struct TabsUsage: View {
 }
 `;
 
-test('tabs: the spec examples compile against the generated Tabs', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, tabsSpec, TABS_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
-
 const TOGGLE_GROUP_USAGE = `import SwiftUI
 
 struct ToggleGroupUsage: View {
@@ -888,12 +760,6 @@ struct ToggleGroupUsage: View {
 }
 `;
 
-test('toggle group: the spec examples compile against the generated ToggleGroup', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, toggleGroupSpec, TOGGLE_GROUP_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
-
 const FIELD_USAGE = `import SwiftUI
 
 struct FieldUsage: View {
@@ -916,17 +782,67 @@ struct FieldUsage: View {
 }
 `;
 
-test('field: the spec examples compile against the generated Field', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, fieldSpec, FIELD_USAGE));
+const SPEC_EXAMPLES = [
+  ['button', 'Button', button, BUTTON_USAGE],
+  ['input', 'Input', input, INPUT_USAGE],
+  ['label', 'Label', label, LABEL_USAGE],
+  ['separator', 'Separator', separator, SEPARATOR_USAGE],
+  ['card', 'Card', cardSpec, CARD_USAGE],
+  ['spinner', 'Spinner', spinnerSpec, SPINNER_USAGE],
+  ['empty-state', 'Empty State', emptyStateSpec, EMPTY_STATE_USAGE],
+  ['alert', 'Alert', alertSpec, ALERT_USAGE],
+  ['token', 'Token', tokenSpec, TOKEN_USAGE],
+  ['kbd', 'Kbd', kbdSpec, KBD_USAGE],
+  ['skeleton', 'Skeleton', skeletonSpec, SKELETON_USAGE],
+  ['link', 'Link', linkSpec, LINK_USAGE],
+  ['textarea', 'Textarea', textareaSpec, TEXTAREA_USAGE],
+  ['checkbox', 'Checkbox', checkboxSpec, CHECKBOX_USAGE],
+  ['radio group', 'RadioGroup', radioGroupSpec, RADIO_GROUP_USAGE],
+  ['progress', 'Progress', progressSpec, PROGRESS_USAGE],
+  ['avatar', 'Avatar', avatarSpec, AVATAR_USAGE],
+  ['toggle', 'Toggle', toggleSpec, TOGGLE_USAGE],
+  ['tabs', 'Tabs', tabsSpec, TABS_USAGE],
+  ['toggle group', 'ToggleGroup', toggleGroupSpec, TOGGLE_GROUP_USAGE],
+  ['field', 'Field', fieldSpec, FIELD_USAGE],
+  ['switch', 'Switch', switchSpec, SWITCH_USAGE],
+];
+
+let exampleRun;
+function typecheckExamples() {
+  exampleRun ??= (async () => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-examples-'));
+    const sources = await baseSources(dir);
+    const files = new Map();
+    for (const [label, , spec, usage] of SPEC_EXAMPLES) {
+      const generated = emitted(spec);
+      const usageFile = `${label.replace(/[^a-z]+/g, '-')}-usage.swift`;
+      await fs.writeFile(path.join(dir, generated.path), generated.content);
+      await fs.writeFile(path.join(dir, usageFile), usage);
+      sources.push(path.join(dir, generated.path), path.join(dir, usageFile));
+      files.set(label, [generated.path, usageFile]);
+    }
+    const result = typecheck(sources);
+    await fs.rm(dir, { recursive: true, force: true });
+    return { result, files };
+  })();
+  return exampleRun;
+}
+
+const diagnosticsFor = (stderr, names) =>
+  stderr.split('\n').filter((line) => names.some((name) => line.includes(`/${name}:`)));
+
+test('every spec example compiles in one swiftc run with the runtime and the token files', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async () => {
+  const { result } = await typecheckExamples();
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   assert.equal(result.stderr.trim(), '', result.stderr);
 });
 
-test('switch: the spec examples compile against the generated Switch', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
-  const result = typecheck(await componentDirectory(t, switchSpec, SWITCH_USAGE));
-  assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
-  assert.equal(result.stderr.trim(), '', result.stderr);
-});
+for (const [label, generated] of SPEC_EXAMPLES) {
+  test(`${label}: the spec examples compile against the generated ${generated}`, { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async () => {
+    const { result, files } = await typecheckExamples();
+    assert.deepEqual(diagnosticsFor(result.stderr, files.get(label)), []);
+  });
+}
 
 test('button: an icon-only button without an accessibility label does not compile', { skip: !canTypecheck && 'no Swift toolchain with the iOS simulator SDK' }, async (t) => {
   const usage = `import SwiftUI
