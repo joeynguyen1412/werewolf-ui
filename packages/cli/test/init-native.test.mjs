@@ -169,6 +169,9 @@ test('android init uses the Gradle namespace, rewrites packages, and keeps a sto
   assert.equal(await app.read('src/main/kotlin/com/example/app/runtime/WerewolfTheme.kt'), themeSource);
   assert.ok(detected.result.data.files.every(file => file.platform === 'android'));
   const runtime = await runtimeSources('android');
+  for (const file of runtime) {
+    assert.doesNotMatch(await app.read(`src/main/kotlin/com/example/app/runtime/${file.name}`), /\bdev\.werewolfui\.(?:tokens|runtime)\b/, `${file.name} keeps a qualified dev.werewolfui name`);
+  }
   await assertLedger(app, [
     ...placed('src/main/kotlin/com/example/app', 'tokens', TOKEN_NAMES.android),
     ...placed('src/main/kotlin/com/example/app', 'runtime', runtime.map(file => file.name)),
