@@ -1,6 +1,6 @@
 # Agent bridge
 
-Status: Built 2026-11-25 at Joey's request, pending review. Written 2026-11-14 with the shared keyboard behaviors work ([spec](../specs/2026-11-14-shared-behaviors-design.md)). The code is `registry/werewolf/lib/agent-bridge.ts`, `packages/cli/src/page-bridge.mjs` and the MCP tool `operate_page`; where it differs from this proposal is listed in [DECISIONS](../DECISIONS.md) under 2026-11-25.
+Status: Built 2026-11-25 at Joey's request (expanded 2026-11-29 to all ten initial controls: Input, Textarea, Select, Switch, Checkbox, RadioGroup, Slider, Tabs, Combobox, DatePicker), pending review. Written 2026-11-14 with the shared keyboard behaviors work ([spec](../specs/2026-11-14-shared-behaviors-design.md)). The code is `registry/werewolf/lib/agent-bridge.ts`, `registry/werewolf/lib/agent-control.ts`, `packages/cli/src/page-bridge.mjs` and the MCP tool `operate_page`; where it differs from this proposal is listed in [DECISIONS](../DECISIONS.md) under 2026-11-25.
 
 Question: should interactive Werewolf components describe themselves to an agent that is working on a running page, so the agent reads state and acts through the components instead of through screenshots and clicks?
 
@@ -41,7 +41,11 @@ Where two components share a label, the name gets a stable suffix from its posit
 
 ## Cost
 
-- Per component: a small registration call (name, kind, state, actions) wired to the component's existing change handler. First components: Input, Textarea, Select, Switch, Checkbox, RadioGroup, Slider, Tabs, Combobox, DatePicker.
+- Per component: a small registration call (name, kind, state, actions) wired to the component's existing change handler. First components: Input, Textarea, Select, Switch, Checkbox, RadioGroup, Slider, Tabs, Combobox, DatePicker (all ten now register through helpers in `registry/werewolf/lib/agent-control.ts` inside `@werewolf/utils`, keeping every component within the registry ceiling of 9).
+  - `select` (SelectTrigger button): state `{ value, placeholder?, invalid, required, options }`, action `select({ value })`.
+  - `slider` (primary thumb or range group): state `{ value: number[], min, max, step, orientation }`, actions `setValue({ value })`, `stepUp({ value? })`, `stepDown({ value? })`.
+  - `combobox` (Combobox `<input>`): state `{ value, placeholder?, invalid, options }`, actions `select({ value })`, `clear()`.
+  - `datepicker` (trigger button): state `{ mode: "single" | "range", value: YYYY-MM-DD | { from, to } | null, placeholder?, invalid }`, actions `setValue({ value })`, `clear()`.
 - Bundle size when the provider is absent: zero beyond one context read. A test measures it and fails if a component pulls more.
 - Tests: a snapshot test per component, an `invoke` test that goes through the change handler, a test that sensitive fields never register, and a test that a refused action changes nothing.
 - Docs: one page, a section in the AI agents and MCP page, and a line in the design skill.

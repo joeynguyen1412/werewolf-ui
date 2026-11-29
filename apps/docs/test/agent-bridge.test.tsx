@@ -14,8 +14,13 @@ import {
   type AgentRequest,
 } from "@/registry/werewolf/lib/agent-bridge"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
+import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
+import { DatePicker } from "@/registry/werewolf/ui/date-picker"
+import { type DateRange } from "@/registry/werewolf/ui/calendar"
 import { Input } from "@/registry/werewolf/ui/input"
 import { RadioGroup, RadioGroupItem } from "@/registry/werewolf/ui/radio-group"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from "@/registry/werewolf/ui/select"
+import { Slider } from "@/registry/werewolf/ui/slider"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
@@ -178,5 +183,504 @@ describe("AgentBridge", () => {
     expect(isSensitiveElement(field("b"))).toBe(false)
     expect(isSensitiveElement(field("c"))).toBe(true)
     expect(isSensitiveElement(field("d"))).toBe(true)
+  })
+})
+
+describe("AgentBridge Select", () => {
+  test("snapshot lists options even while closed, and select updates uncontrolled state, hidden select and currentAgentRequest", async () => {
+    const changes: [string, AgentRequest | null][] = []
+    const formChanges: string[] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <form onChange={(event) => formChanges.push((event.target as unknown as HTMLSelectElement).value)}>
+            <label htmlFor="role">Role</label>
+            <Select
+              name="role"
+              required
+              onValueChange={(next) => changes.push([next, currentAgentRequest()])}
+            >
+              <SelectTrigger id="role" invalid>
+                <SelectValue placeholder="Choose a role" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectGroup>
+                  <SelectLabel>Access</SelectLabel>
+                  <SelectItem value="viewer">Viewer</SelectItem>
+                  <SelectItem value="editor">Editor</SelectItem>
+                </SelectGroup>
+                <SelectSeparator />
+                <SelectItem value="owner" disabled>
+                  Owner
+                </SelectItem>
+              </SelectContent>
+            </Select>
+          </form>
+        </AgentBridge>
+      )
+    )
+
+    const api = bridge()!
+    expect(document.querySelector('[role="listbox"]')).toBeNull()
+    expect(api.snapshot()).toEqual([
+      {
+        name: "Role",
+        kind: "select",
+        state: {
+          value: null,
+          placeholder: "Choose a role",
+          invalid: true,
+          required: true,
+          options: [
+            { value: "viewer", label: "Viewer", disabled: false },
+            { value: "editor", label: "Editor", disabled: false },
+            { value: "owner", label: "Owner", disabled: true },
+          ],
+        },
+        actions: ["select"],
+        disabled: false,
+      },
+    ])
+
+    const res = await act(() => api.invoke("Role", "select", { value: "editor" }))
+    expect(res).toMatchObject({ ok: true, entry: { state: { value: "editor", placeholder: "Choose a role" } } })
+    expect(changes).toHaveLength(1)
+    expect(changes[0][0]).toBe("editor")
+    expect(changes[0][1]).toMatchObject({ name: "Role", action: "select", kind: "select", source: "agent" })
+    expect(host.querySelector('[data-slot="select-trigger"]')?.textContent).toContain("Editor")
+    const hiddenSelect = host.querySelector('select[name="role"]') as HTMLSelectElement
+    expect(hiddenSelect.value).toBe("editor")
+    expect(formChanges).toEqual(["editor"])
+
+    expect(await act(() => api.invoke("Role", "select", { value: "owner" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Role", "select", { value: "missing" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(changes).toHaveLength(1)
+  })
+
+  test("controlled and disabled Select respect parent state and disabled guard", async () => {
+    const onRejected = vi.fn()
+    function ControlledSelect() {
+      const [value, setValue] = React.useState<string | undefined>("viewer")
+      return (
+        <>
+          <Select
+            value={value}
+            onValueChange={(next) => {
+              if (next === "admin") onRejected(next)
+              else setValue(next)
+            }}
+          >
+            <SelectTrigger aria-label="Tier">
+              <SelectValue placeholder="Pick tier" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="viewer">Viewer</SelectItem>
+              <SelectItem value="pro">Pro</SelectItem>
+              <SelectItem value="admin">Admin</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select disabled defaultValue="viewer">
+            <SelectTrigger aria-label="Locked tier">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="viewer">Viewer</SelectItem>
+            </SelectContent>
+          </Select>
+        </>
+      )
+    }
+
+    act(() => root.render(<AgentBridge allow={() => true}><ControlledSelect /></AgentBridge>))
+    const api = bridge()!
+    expect(await act(() => api.invoke("Tier", "select", { value: "pro" }))).toMatchObject({ ok: true, entry: { state: { value: "pro" } } })
+    expect(await act(() => api.invoke("Tier", "select", { value: "admin" }))).toMatchObject({ ok: true, entry: { state: { value: "pro" } } })
+    expect(onRejected).toHaveBeenCalledWith("admin")
+    expect(api.snapshot().find((entry) => entry.name === "Locked tier")?.disabled).toBe(true)
+    expect(await act(() => api.invoke("Locked tier", "select", { value: "viewer" }))).toMatchObject({ ok: false, reason: "disabled" })
+  })
+})
+
+describe("AgentBridge Slider", () => {
+  test("single-thumb Slider supports setValue, stepUp, stepDown and fires both change and commit with currentAgentRequest", async () => {
+    const events: [string, number[], string | undefined][] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Slider
+            aria-label="Volume"
+            defaultValue={[60]}
+            min={0}
+            max={100}
+            step={5}
+            onValueChange={(v) => events.push(["change", v, currentAgentRequest()?.source])}
+            onValueCommit={(v) => events.push(["commit", v, currentAgentRequest()?.source])}
+          />
+        </AgentBridge>
+      )
+    )
+
+    const api = bridge()!
+    expect(api.snapshot()).toEqual([
+      {
+        name: "Volume",
+        kind: "slider",
+        state: { value: [60], min: 0, max: 100, step: 5, orientation: "horizontal" },
+        actions: ["setValue", "stepUp", "stepDown"],
+        disabled: false,
+      },
+    ])
+
+    expect(await act(() => api.invoke("Volume", "setValue", { value: 73 }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: [75] } },
+    })
+    expect(host.querySelector('[role="slider"]')?.getAttribute("aria-valuenow")).toBe("75")
+    expect(await act(() => api.invoke("Volume", "stepUp"))).toMatchObject({ ok: true, entry: { state: { value: [80] } } })
+    expect(await act(() => api.invoke("Volume", "stepDown"))).toMatchObject({ ok: true, entry: { state: { value: [75] } } })
+    expect(await act(() => api.invoke("Volume", "setValue", { value: [200] }))).toMatchObject({ ok: true, entry: { state: { value: [100] } } })
+    expect(await act(() => api.invoke("Volume", "setValue", { value: "bad" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Volume", "setValue", { value: [10, 20] }))).toMatchObject({ ok: false, reason: "failed" })
+
+    expect(events).toEqual([
+      ["change", [75], "agent"],
+      ["commit", [75], "agent"],
+      ["change", [80], "agent"],
+      ["commit", [80], "agent"],
+      ["change", [75], "agent"],
+      ["commit", [75], "agent"],
+      ["change", [100], "agent"],
+      ["commit", [100], "agent"],
+    ])
+  })
+
+  test("range, controlled and disabled Sliders work cleanly", async () => {
+    function RangeAndControlled() {
+      const [controlled, setControlled] = React.useState([25])
+      return (
+        <>
+          <span id="price-label">Price</span>
+          <Slider
+            aria-labelledby="price-label"
+            thumbLabels={["Minimum price", "Maximum price"]}
+            defaultValue={[20, 80]}
+            min={0}
+            max={100}
+            step={10}
+          />
+          <Slider
+            aria-label="Controlled"
+            value={controlled}
+            onValueChange={setControlled}
+            orientation="vertical"
+          />
+          <Slider aria-label="Locked slider" defaultValue={[30]} disabled />
+        </>
+      )
+    }
+
+    act(() => root.render(<AgentBridge allow={() => true}><RangeAndControlled /></AgentBridge>))
+    const api = bridge()!
+    expect(api.snapshot().map((entry) => [entry.name, entry.kind, entry.disabled])).toEqual([
+      ["Price", "slider", false],
+      ["Controlled", "slider", false],
+      ["Locked slider", "slider", true],
+    ])
+
+    expect(await act(() => api.invoke("Price", "setValue", { value: [30, 70] }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: [30, 70], step: 10 } },
+    })
+    expect(await act(() => api.invoke("Price", "stepUp", { value: 0 }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: [40, 70] } },
+    })
+    expect(await act(() => api.invoke("Price", "stepDown", { value: 1 }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: [40, 60] } },
+    })
+    expect(await act(() => api.invoke("Price", "setValue", { value: 50 }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Price", "stepUp", { value: 3 }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Controlled", "setValue", { value: 42 }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: [42], orientation: "vertical" } },
+    })
+    expect(await act(() => api.invoke("Locked slider", "setValue", { value: 50 }))).toMatchObject({
+      ok: false,
+      reason: "disabled",
+    })
+  })
+})
+
+describe("AgentBridge Combobox", () => {
+  test("registers once as combobox, lists options, selects and clears via onValueChange with currentAgentRequest", async () => {
+    const changes: [string, string | undefined][] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <form>
+            <label htmlFor="fruit">Fruit</label>
+            <Combobox
+              id="fruit"
+              name="fruit"
+              placeholder="Pick a fruit"
+              emptyText="No fruit found."
+              invalid
+              onValueChange={(next) => changes.push([next, currentAgentRequest()?.source])}
+            >
+              <ComboboxItem value="apricot">Apricot</ComboboxItem>
+              <ComboboxItem value="banana" disabled>
+                Banana
+              </ComboboxItem>
+              <ComboboxGroup heading="Citrus">
+                <ComboboxItem value="lemon">Lemon</ComboboxItem>
+              </ComboboxGroup>
+            </Combobox>
+          </form>
+        </AgentBridge>
+      )
+    )
+
+    const api = bridge()!
+    const snap = api.snapshot()
+    // The raw <input role="combobox"> must not also register as kind "input".
+    expect(snap).toEqual([
+      {
+        name: "Fruit",
+        kind: "combobox",
+        state: {
+          value: null,
+          placeholder: "Pick a fruit",
+          invalid: true,
+          options: [
+            { value: "apricot", label: "Apricot", disabled: false },
+            { value: "banana", label: "Banana", disabled: true },
+            { value: "lemon", label: "Lemon", disabled: false },
+          ],
+        },
+        actions: ["select", "clear"],
+        disabled: false,
+      },
+    ])
+
+    expect(await act(() => api.invoke("Fruit", "select", { value: "lemon" }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: "lemon" } },
+    })
+    expect((host.querySelector("#fruit") as HTMLInputElement).value).toBe("Lemon")
+    expect((host.querySelector('input[type="hidden"][name="fruit"]') as HTMLInputElement).value).toBe("lemon")
+
+    expect(await act(() => api.invoke("Fruit", "clear"))).toMatchObject({
+      ok: true,
+      entry: { state: { value: null } },
+    })
+    expect((host.querySelector("#fruit") as HTMLInputElement).value).toBe("")
+    expect(changes).toEqual([
+      ["lemon", "agent"],
+      ["", "agent"],
+    ])
+
+    expect(await act(() => api.invoke("Fruit", "select", { value: "banana" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Fruit", "select", { value: "pear" }))).toMatchObject({ ok: false, reason: "failed" })
+  })
+
+  test("controlled, readOnly and disabled Combobox handle actions properly", async () => {
+    function ControlledCombobox() {
+      const [val, setVal] = React.useState("")
+      return (
+        <>
+          <Combobox aria-label="Status" value={val} onValueChange={setVal} emptyText="None">
+            <ComboboxItem value="open">Open</ComboboxItem>
+            <ComboboxItem value="closed">Closed</ComboboxItem>
+          </Combobox>
+          <Combobox aria-label="Readonly status" defaultValue="open" readOnly emptyText="None">
+            <ComboboxItem value="open">Open</ComboboxItem>
+            <ComboboxItem value="closed">Closed</ComboboxItem>
+          </Combobox>
+          <Combobox aria-label="Disabled status" disabled emptyText="None">
+            <ComboboxItem value="open">Open</ComboboxItem>
+          </Combobox>
+        </>
+      )
+    }
+
+    act(() => root.render(<AgentBridge allow={() => true}><ControlledCombobox /></AgentBridge>))
+    const api = bridge()!
+    expect(await act(() => api.invoke("Status", "select", { value: "closed" }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: "closed" } },
+    })
+    expect(await act(() => api.invoke("Readonly status", "select", { value: "closed" }))).toMatchObject({
+      ok: false,
+      reason: "failed",
+    })
+    expect(await act(() => api.invoke("Readonly status", "clear"))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Disabled status", "select", { value: "open" }))).toMatchObject({
+      ok: false,
+      reason: "disabled",
+    })
+  })
+})
+
+describe("AgentBridge DatePicker", () => {
+  test("single mode parses local calendar date without UTC shift, validates bounds/disabled, and clears", async () => {
+    const changes: [Date | undefined, string | undefined][] = []
+    const min = new Date(2030, 2, 10)
+    const max = new Date(2030, 2, 20)
+    const isSunday = (d: Date) => d.getDay() === 0
+
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <label htmlFor="start-date">Start date</label>
+          <DatePicker
+            id="start-date"
+            placeholder="Select start"
+            minDate={min}
+            maxDate={max}
+            disabled={isSunday}
+            aria-invalid
+            onValueChange={(next) => changes.push([next, currentAgentRequest()?.source])}
+          />
+        </AgentBridge>
+      )
+    )
+
+    const api = bridge()!
+    expect(api.snapshot()).toEqual([
+      {
+        name: "Start date",
+        kind: "datepicker",
+        state: {
+          mode: "single",
+          value: null,
+          placeholder: "Select start",
+          invalid: true,
+        },
+        actions: ["setValue", "clear"],
+        disabled: false,
+      },
+    ])
+
+    // Thursday inside [Mar 10, Mar 20], so the Sunday matcher leaves it enabled.
+    expect(await act(() => api.invoke("Start date", "setValue", { value: "2030-03-14" }))).toMatchObject({
+      ok: true,
+      entry: { state: { mode: "single", value: "2030-03-14" } },
+    })
+    const picked = changes[0][0]!
+    expect([picked.getFullYear(), picked.getMonth(), picked.getDate(), picked.getHours()]).toEqual([2030, 2, 14, 0])
+    expect(changes[0][1]).toBe("agent")
+    expect(host.querySelector('[data-slot="date-picker-trigger"]')?.textContent).toContain("March 14th, 2030")
+
+    // Disallowed dates: before minDate, after maxDate, matcher-disabled Sunday (2030-03-17), and invalid calendar input.
+    expect(await act(() => api.invoke("Start date", "setValue", { value: "2030-03-09" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Start date", "setValue", { value: "2030-03-21" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Start date", "setValue", { value: "2030-03-17" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Start date", "setValue", { value: "2030-02-30" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Start date", "setValue", { value: "not-a-date" }))).toMatchObject({ ok: false, reason: "failed" })
+
+    expect(await act(() => api.invoke("Start date", "clear"))).toMatchObject({
+      ok: true,
+      entry: { state: { mode: "single", value: null } },
+    })
+    expect(changes[1]).toEqual([undefined, "agent"])
+    expect(host.querySelector('[data-slot="date-picker-trigger"]')?.textContent).toBe("Select start")
+  })
+
+  test("range, controlled and disabled DatePickers work as expected", async () => {
+    const blockedDay = new Date(2026, 10, 8)
+    const rangeChanges: (DateRange | undefined)[] = []
+
+    function ControlledRange() {
+      const [range, setRange] = React.useState<DateRange | undefined>(undefined)
+      return (
+        <>
+          <DatePicker
+            aria-label="Trip dates"
+            mode="range"
+            value={range}
+            disabled={(d) => d.getFullYear() === 2026 && d.getMonth() === 10 && d.getDate() === blockedDay.getDate()}
+            onValueChange={(next) => {
+              rangeChanges.push(next)
+              setRange(next)
+            }}
+          />
+          <DatePicker aria-label="Locked date" disabled />
+        </>
+      )
+    }
+
+    act(() => root.render(<AgentBridge allow={() => true}><ControlledRange /></AgentBridge>))
+    const api = bridge()!
+    expect(api.snapshot()).toEqual([
+      {
+        name: "Trip dates",
+        kind: "datepicker",
+        state: { mode: "range", value: null, placeholder: "Pick a date", invalid: false },
+        actions: ["setValue", "clear"],
+        disabled: false,
+      },
+      {
+        name: "Locked date",
+        kind: "datepicker",
+        state: { mode: "single", value: null, placeholder: "Pick a date", invalid: false },
+        actions: ["setValue", "clear"],
+        disabled: true,
+      },
+    ])
+
+    expect(
+      await act(() => api.invoke("Trip dates", "setValue", { value: { from: "2026-11-10", to: "2026-11-15" } }))
+    ).toMatchObject({
+      ok: true,
+      entry: { state: { mode: "range", value: { from: "2026-11-10", to: "2026-11-15" } } },
+    })
+    expect(rangeChanges[0]).toEqual({ from: new Date(2026, 10, 10), to: new Date(2026, 10, 15) })
+
+    // Range spanning a disabled day, inverted range, and malformed range object all fail cleanly.
+    expect(
+      await act(() => api.invoke("Trip dates", "setValue", { value: { from: "2026-11-05", to: "2026-11-10" } }))
+    ).toMatchObject({ ok: false, reason: "failed" })
+    expect(
+      await act(() => api.invoke("Trip dates", "setValue", { value: { from: "2026-11-15", to: "2026-11-10" } }))
+    ).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Trip dates", "setValue", { value: "2026-11-10" }))).toMatchObject({
+      ok: false,
+      reason: "failed",
+    })
+
+    expect(await act(() => api.invoke("Trip dates", "clear"))).toMatchObject({
+      ok: true,
+      entry: { state: { mode: "range", value: null } },
+    })
+    expect(await act(() => api.invoke("Locked date", "setValue", { value: "2026-11-10" }))).toMatchObject({
+      ok: false,
+      reason: "disabled",
+    })
+  })
+
+  test("data-agent-sensitive excludes Select, Slider, Combobox and DatePicker", () => {
+    act(() =>
+      root.render(
+        <AgentBridge>
+          <div data-agent-sensitive>
+            <Select>
+              <SelectTrigger aria-label="Hidden select">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="a">A</SelectItem>
+              </SelectContent>
+            </Select>
+            <Slider aria-label="Hidden slider" defaultValue={[10]} />
+            <Combobox aria-label="Hidden combobox" emptyText="None">
+              <ComboboxItem value="a">A</ComboboxItem>
+            </Combobox>
+            <DatePicker aria-label="Hidden date" />
+          </div>
+        </AgentBridge>
+      )
+    )
+    expect(bridge()!.snapshot()).toEqual([])
   })
 })

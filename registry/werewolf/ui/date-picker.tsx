@@ -13,6 +13,7 @@ import {
 } from "@/registry/werewolf/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/popover"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { composeRefs, useAgentDatePicker } from "@/registry/werewolf/lib/agent-control"
 import {
   fieldSurfaceClassName,
   fieldHoverClassName,
@@ -103,8 +104,9 @@ function DatePicker(datePickerProps: DatePickerProps) {
     "aria-label": ariaLabel,
     "aria-describedby": ariaDescribedBy,
     "aria-labelledby": ariaLabelledBy,
+    ref,
     ...props
-  } = datePickerProps as DatePickerAnyProps
+  } = datePickerProps as DatePickerAnyProps & { ref?: React.Ref<HTMLButtonElement> }
   const [internal, setInternal] = React.useState<Date | DateRange | undefined>(defaultValue)
   const [open, setOpen] = React.useState(false)
   // Range mode only: the range being picked while the popover is open. The app hears about it once it is complete.
@@ -112,6 +114,8 @@ function DatePicker(datePickerProps: DatePickerProps) {
   const controlled = Object.prototype.hasOwnProperty.call(datePickerProps, "value")
   const current = controlled ? value : internal
   const report = onValueChange as ((next: Date | DateRange | undefined) => void) | undefined
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(triggerRef, ref), [ref])
   const valueId = React.useId()
   // A label (htmlFor, aria-label or aria-labelledby) replaces the button's text as its name, so the picked date joins
   // the description, ahead of the caller's hint. Without one the text is the name already.
@@ -123,6 +127,21 @@ function DatePicker(datePickerProps: DatePickerProps) {
     if (!controlled) setInternal(next)
     report?.(next)
   }
+
+  useAgentDatePicker({
+    triggerRef,
+    mode,
+    value: current,
+    placeholder,
+    minDate,
+    maxDate,
+    disabled,
+    onCommit: (next) => {
+      commit(next)
+      setDraft(next instanceof Date ? undefined : next)
+      if (open) setOpen(false)
+    },
+  })
 
   // Opening starts the draft from the value; closing (Escape, an outside click) drops it, so a start without an end
   // never reaches the app.
@@ -146,6 +165,7 @@ function DatePicker(datePickerProps: DatePickerProps) {
     <Popover open={open} onOpenChange={onOpenChange} modal={modal}>
       <PopoverTrigger asChild>
         <button
+          ref={setRefs}
           type="button"
           data-slot="date-picker-trigger"
           data-placeholder={empty ? "" : undefined}

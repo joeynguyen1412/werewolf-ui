@@ -4,6 +4,7 @@ import * as React from "react"
 import * as SliderPrimitive from "@radix-ui/react-slider"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { composeRefs, useAgentSlider } from "@/registry/werewolf/lib/agent-control"
 import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 
 // Token bindings mirror components/slider.spec.json. A flat rail: a 12px track in the soft gray fill with the accent
@@ -221,30 +222,37 @@ function stepNotches(min: number, max: number, step: number) {
   )
 }
 
-function Slider({
-  className,
-  value,
-  defaultValue,
-  min = 0,
-  max = 100,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledby,
-  thumbLabels,
-  variant = "default",
-  marks,
-  showValue = false,
-  formatValue,
-  step,
-  onValueChange,
-  onPointerDown,
-  style,
-  ...props
-}: SliderProps) {
+function Slider(sliderProps: SliderProps) {
+  const {
+    className,
+    value,
+    defaultValue,
+    min = 0,
+    max = 100,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledby,
+    thumbLabels,
+    variant = "default",
+    marks,
+    showValue = false,
+    formatValue,
+    step,
+    onValueChange,
+    onPointerDown,
+    style,
+    ref,
+    ...props
+  } = sliderProps
+  const controlled =
+    value !== undefined ||
+    (Object.prototype.hasOwnProperty.call(sliderProps, "value") && defaultValue === undefined)
   // The values on screen: the controlled ones, or our copy of the uncontrolled ones, for the track and the tooltip.
   const [uncontrolled, setUncontrolled] = React.useState(
     () => defaultValue ?? [min],
   )
-  const values = value ?? uncontrolled
+  const values = (controlled ? value : uncontrolled) ?? [min]
+  const rootRef = React.useRef<HTMLSpanElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(rootRef, ref), [ref])
   // One thumb per value, so a range is two values. Without a value, one thumb at min.
   const count = values.length
   const orientation = props.orientation ?? "horizontal"
@@ -252,6 +260,21 @@ function Slider({
     step ?? (variant === "steps" && max > min ? (max - min) / 4 : undefined)
   const notches =
     variant === "steps" ? stepNotches(min, max, resolvedStep ?? 1) : []
+  useAgentSlider({
+    elementRef: rootRef,
+    values,
+    min,
+    max,
+    step: resolvedStep ?? 1,
+    orientation,
+    minStepsBetweenThumbs: props.minStepsBetweenThumbs,
+    preserveThumbOrder: props.preserveThumbOrder,
+    onCommit: (next) => {
+      if (!controlled) setUncontrolled(next)
+      onValueChange?.(next)
+      props.onValueCommit?.(next)
+    },
+  })
 
   // pressing: from a press on the slider until the pointer is let go anywhere. dragging: the pointer has moved since,
   // so everything follows it with no transition.
@@ -287,11 +310,11 @@ function Slider({
 
   const control = (
     <SliderPrimitive.Root
+      ref={setRefs}
       data-slot="slider"
       data-pressing={pressing ? "" : undefined}
       data-dragging={dragging ? "" : undefined}
-      value={value}
-      defaultValue={defaultValue}
+      value={values}
       min={min}
       max={max}
       step={resolvedStep}
@@ -306,7 +329,7 @@ function Slider({
         ["--slider-high" as string]: high,
       }}
       onValueChange={(next) => {
-        if (value === undefined) setUncontrolled(next)
+        if (!controlled) setUncontrolled(next)
         onValueChange?.(next)
       }}
       onPointerDown={(event) => {
@@ -316,6 +339,9 @@ function Slider({
         setPressing(true)
       }}
       {...props}
+      role={range ? "group" : props.role}
+      aria-label={range ? ariaLabel : undefined}
+      aria-labelledby={range ? ariaLabelledby : undefined}
     >
       <span
         data-slot="slider-track"
