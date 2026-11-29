@@ -13,7 +13,7 @@ const read = async relative => JSON.parse(await fs.readFile(new URL(relative, im
 const alias = await read('../../../tokens/alias.json');
 const chart = (await read('../../../tokens/chart-palette.json')).order;
 const seed = readSeed(new URL('../../../tokens/seed.json', import.meta.url));
-// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button, 2026-11-08 inline sizes, 2026-11-15 shadow-inset and the raised bevel, 2026-11-18 the bottom Sheet scrim and spring (web only), 2026-11-21 the corner-smoothing token and its web rule, reworked after review to smooth only radius-scale corners.
+// Approved output snapshots: 2026-10-15 foundations, 2026-10-16 chart order, soft backgrounds, white marker border and SVG shadow utilities, 2026-10-20 ring-accent, 2026-10-26 material-clear and higher glass saturation, 2026-10-30 glass gloss on glossy Button, 2026-11-08 inline sizes, 2026-11-15 shadow-inset and the raised bevel, 2026-11-18 the bottom Sheet scrim and spring (web only), 2026-11-21 the corner-smoothing token and its web rule, reworked after review to smooth only radius-scale corners, 2026-11-29 the shortest rgba alpha that keeps the same 8-bit value (web only).
 const hashes = await read('./fixtures/build-sha256.json');
 const allPlatforms = ['web', 'ios', 'android'];
 async function output(t) {
