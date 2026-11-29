@@ -3291,7 +3291,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - `docs/cli.md` no longer calls remote registry indexes and the `WW_REMOTE_INDEX` warnings "not released yet": they are in the published tarball since `0.1.0-beta.2` (checked in the packed `dist/cli.mjs` of that version).
 - `RELEASES` has no date for beta.5 until the publish record adds it, as for beta.4. No publish date is set here.
 
-## 2026-11-29: docs after the 0.1.0-beta.5 publish (Joey asked; pending review)
+## 2026-11-29: docs after the 0.1.0-beta.5 publish (Joey asked; merged in #511)
 
 - Joey published beta.5 and asked for a PR that records it (Werewolf Product room, 2026-11-29).
 - Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-11-29: Release 0.1.0-beta.5 (PR 510) merged on 2026-11-29 at 08:09:46 UTC and published on 2026-11-29 at 09:24:02 UTC from `7483b4e`, the squash of PR 510, through Publish runs #24 (dry run) and #25 and stage `77904ac4-f04e-4c83-945f-8f0be2a95869`. No later commit landed before the publish. The npm integrity equals the run's gate and its independent pack. `latest` and `beta` point to `0.1.0-beta.5`, `alpha` stays on `0.1.0-alpha.4`; the workflow stages only `beta`, so `latest` was moved by hand. The publish record is in [release.md](release.md#release-010-beta5).
