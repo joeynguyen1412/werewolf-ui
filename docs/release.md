@@ -322,9 +322,22 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.1.0-beta.5
 
-Prepared on 2026-11-29 for Joey to publish. Not published yet: only Joey runs
-**Publish** and approves the stage with two-factor. The `RELEASES` entry goes
-out undated; the publish record adds the npm publish date (UTC), as for beta.4.
+`werewolf-ui@0.1.0-beta.5` is published on 2026-11-29 at 09:24:02 UTC from
+`main` at `7483b4e` (PR 510), through Publish runs #24 (46241373231, dry run)
+and #25 (46244410171) and an approved stage with `--tag beta` (stage id
+`77904ac4-f04e-4c83-945f-8f0be2a95869`). Integrity
+`sha512-NIsoHgXWl4Hp+OTG6b3G82ueDbEWhbdeGx2RKZNuxu+zH5+lH0M5WcKf4UBoDY8+Ve4S5ellw22CPJws1hBLNw==`
+(shasum `90b480c82a3be070ccf14bc91970d201dc5a145d`), the same in the run's
+gate, its independent pack and on npm. Dist tags `latest` and `beta` point to
+it; the workflow stages only `beta`, so `latest` was moved by hand, and
+`alpha` stays on `0.1.0-alpha.4`. The packed catalog has 85 items, equal to
+`CLI_CATALOG`, and `data/native` carries the 69 generated components for iOS
+and Android.
+
+The release was prepared in PR 510 (`7483b4e`), the squash onto `main`. No
+later commit landed before the publish. The `RELEASES` entry went out undated
+at merge; the publish record adds 2026-11-29 (UTC) and `date` is required on
+every entry again.
 
 The version is bumped from `0.1.0-beta.4` to `0.1.0-beta.5` in the same places
 as beta.4: the package, the lockfile, the `version` fallback in `run.mjs`, the
@@ -344,8 +357,8 @@ and **Consumers** passes; none of the four registers yet, so
 `UNRELEASED_TOOLS` keeps it and the published server still offers seven
 read-only tools.
 
-Changelog against `0.1.0-beta.4` (`git log 271bdc5..c39c90d` on `main`, PR
-504 to PR 509):
+Changelog against `0.1.0-beta.4` (`git log 271bdc5..7483b4e` on `main`, PR
+504 to PR 510):
 
 - MCP security fix (PR 508): `list_components`, `search` and `get_component`
   use a `werewolf.json` registry entry, and the environment variables its
@@ -378,9 +391,11 @@ Publish's `native` job.
 
 1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
    `0.1.0-beta.5` and `dry_run` checked. Wait for green, the `native` and
-   `platforms` jobs included.
+   `platforms` jobs included. Done: run #24 (46241373231).
 2. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.5.tgz --tag beta`.
+   Done: run #25 (46244410171), stage id
+   `77904ac4-f04e-4c83-945f-8f0be2a95869`.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
@@ -389,10 +404,11 @@ Publish's `native` job.
    `0.1.0-beta.5`. Run the clean public install check: a fresh app, then
    `npx werewolf-ui@0.1.0-beta.5 --version`, init, add and the MCP tools
    (seven). The workflow stages only `beta`, so move `latest` by hand:
-   `npm dist-tag add werewolf-ui@0.1.0-beta.5 latest`.
+   `npm dist-tag add werewolf-ui@0.1.0-beta.5 latest`. Done on 2026-11-29:
+   `latest` and `beta` both point to `0.1.0-beta.5`.
 5. Record the publish here (time, commit, runs, integrity, tags), add the npm
    publish date (UTC) to the beta.5 entry in `RELEASES`, make `date` required
-   again, and mark the DECISIONS entry published.
+   again, and mark the DECISIONS entry published. Done on 2026-11-29.
 
 ## Release 0.1.0-beta.4
 
