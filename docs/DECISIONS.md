@@ -3263,3 +3263,11 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - This narrows the 2026-11-21 entry above ("the app's `werewolf.json` entry for the namespace"). The Pro flow it describes keeps working: Pro is on the free site's `related` list, so a `werewolf.json` entry with `Bearer ${WEREWOLF_PRO_KEY}` still reads the Pro index in CI. A third-party registry that is not on that list needs `npx werewolf-ui login` for MCP to show its entries.
 - `npx werewolf-ui add` is unchanged: it still expands `${...}` in `werewolf.json` headers, because the user runs it and names the namespace. `docs/cli.md` already tells users to review `registries` in an app they did not write. Open for Joey: whether `add` should also confirm a registry host it has not seen before.
 - Tests: `packages/mcp/test/remote-index.test.mjs` covers the attack (no request to the host and the variable never leaves), the CI flow through a related registry, and `keyStatus` for both.
+
+## 2026-11-29: audit follow-ups, dev dependencies and repository hygiene (pending review)
+
+- Dev dependencies moved within their ranges for `npm audit`: `vite` 8.3.2 to 8.4.0 (high: launch-editor command injection on Windows; `rolldown` follows), `fast-uri` 3.1.8 to 3.1.9, `qs` 6.16.0 to 6.17.1. The published `werewolf-ui` package had no audit finding before or after.
+- `style-dictionary` stays at 5.6.0. `npm audit fix` also moves it to 5.8.0, which changes the token output bytes (5 tests in `packages/tokens/test` fail against the approved fixtures). Moving it is a separate change with a fixture review.
+- Still reported: `glob` and `minimatch` under `style-dictionary` (`@bundled-es-modules/glob` pins `glob` ^13; an `overrides` entry to ^14 does not resolve). They only read this repository's own token files at build time, so the advisories (pattern DoS, AbortSignal bypass) have no untrusted input here.
+- `scripts/__pycache__/deslop_comments.cpython-313.pyc` was committed by mistake and is removed; `__pycache__/` is ignored. A machine-specific screenshot path in `docs/reviews/2026-10-14-component-doc-previews.md` is removed.
+- `docs/mcp.md` says what `AgentBridge` `expose` publishes and how to keep it out of a production build. The default stays `true`, because `operate_page` should keep working against `next start` and preview builds.
