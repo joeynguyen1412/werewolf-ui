@@ -1,0 +1,68 @@
+{
+  "name": "copy-button",
+  "card": "Sao chép một chuỗi vào clipboard với hiệu ứng chuyển icon tại chỗ và thông báo trạng thái. Các variant: ghost, secondary, soft. Các size: sm, md, lg, xl.",
+  "description": "Sao chép một giá trị văn bản vào clipboard với hiệu ứng chuyển icon tại chỗ và thông báo trạng thái lịch sự. Mặc định chỉ hiện icon, hoặc kèm nhãn bên cạnh icon.",
+  "props": {
+    "value": "Văn bản thuần được ghi vào clipboard khi nhấn.",
+    "label": "Tên accessible lúc nghỉ khi iconOnly, và chữ hiển thị trên nút khi iconOnly là false.",
+    "copiedLabel": "Tên accessible, chữ hiển thị khi có nhãn, và thông báo trạng thái lịch sự sau khi sao chép.",
+    "size": "Chiều cao từ size-element-*: sm 28px, md 32px, lg 36px, xl 44px khi dùng chuột; lớn hơn trên cảm ứng. Icon là 16px tới lg, 20px ở xl.",
+    "variant": "ghost cho hành động nhẹ trong thanh công cụ hoặc hàng, secondary cho nút có viền nổi, soft cho nền accent dịu.",
+    "iconOnly": "Mặc định là nút vuông chỉ có icon. Đặt false để hiện label bên cạnh icon.",
+    "timeout": "Thời gian tính bằng mili-giây trước khi trạng thái xác nhận đã sao chép trở về ban đầu.",
+    "disabled": "Vô hiệu hóa lượt nhấn và áp dụng giao diện disabled trung tính.",
+    "onCopy": "Được gọi với chuỗi đã sao chép sau khi ghi vào clipboard thành công."
+  },
+  "anatomy": {
+    "root": "Phần tử button.",
+    "icon": "Hai icon sao chép và dấu kiểm chuyển mờ tại chỗ bên trong button, 16px ở sm, md và lg, 20px ở xl. Dấu kiểm dùng color-text-success.",
+    "hitArea": "::before trong suốt căn giữa trên root, không bao giờ nhỏ hơn size-target-min (24px với chuột, 44px trên cảm ứng)."
+  },
+  "guidelines": {
+    "do": [
+      "Truyền đúng chuỗi văn bản thuần cần sao chép, như API token, lệnh CLI hoặc URL chia sẻ.",
+      "Ghép CopyButton chỉ có icon với Tooltip hoặc label rõ ràng để người dùng biết nút sao chép thứ gì."
+    ],
+    "dont": [
+      "Đừng dùng CopyButton cho hành động chung không ghi vào clipboard; hãy dùng Button.",
+      "Đừng bỏ qua nhãn mô tả khi có nhiều nút sao chép trên cùng một màn hình."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển focus tới button và hiện focus ring."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Sao chép giá trị vào clipboard và thông báo nhãn đã sao chép."
+      }
+    ],
+    "notes": [
+      "Mặc định type=\"button\" để không submit form ngoài ý muốn.",
+      "Đặt aria-label thành label (mặc định \"Copy\") khi nghỉ và copiedLabel (mặc định \"Copied\") sau khi sao chép.",
+      "Vùng live role=\"status\" lịch sự thông báo copiedLabel khi sao chép thành công."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Chỉ icon",
+      "description": "Nút sao chép vuông gọn cho token trong dòng, lệnh hoặc hàng bảng."
+    },
+    {
+      "title": "Có nhãn",
+      "description": "Đặt iconOnly={false} để hiện nhãn bên cạnh icon chuyển mờ."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Cho phép người dùng sao chép nhanh một lệnh, mã token, đường dẫn hoặc đoạn văn bản ngắn chỉ với một cú nhấn.",
+      "Hiển thị phản hồi xác nhận ngay tại nút cùng thông báo lịch sự cho trình đọc màn hình."
+    ],
+    "whenNot": [
+      "Hiển thị một khối mã nhiều dòng có tô màu cú pháp và đánh số dòng. Dùng CodeBlock.",
+      "Kích hoạt một hành động chung không ghi vào clipboard. Dùng Button."
+    ]
+  }
+}

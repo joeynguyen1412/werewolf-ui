@@ -2025,6 +2025,50 @@
           "type": "registry:ui"
         }
       ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Single disclosure section that expands and collapses content in place without a mandatory heading wrapper. Supports open, defaultOpen, onOpenChange and disabled.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/collapsible.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "CopyButton",
+      "description": "Copies a text value to the clipboard with an in-place icon cross-fade and polite status announcement. Variants: ghost, secondary, soft. Sizes: sm, md, lg, xl. iconOnly by default with label, copiedLabel, timeout and onCopy.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/copy-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
     }
   ]
 }

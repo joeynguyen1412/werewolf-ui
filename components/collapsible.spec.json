@@ -1,0 +1,162 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "collapsible",
+  "title": "Collapsible",
+  "description": "A single disclosure section that expands and collapses its content in place without a mandatory heading wrapper, suited for advanced form options or reasoning traces.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the trigger button and, when open, into the disclosed content."
+      },
+      {
+        "keys": "Space, Enter",
+        "action": "Toggles the disclosed content open or closed."
+      }
+    ],
+    "notes": [
+      "CollapsibleTrigger is a button with aria-expanded and aria-controls pointing to CollapsibleContent.",
+      "Unlike Accordion, CollapsibleTrigger does not wrap itself in an h2-h4 heading, so it fits inside forms and inline status blocks.",
+      "Closed content unmounts after the collapse animation finishes, or at once under prefers-reduced-motion."
+    ]
+  },
+  "anatomy": {
+    "root": "Collapsible: a column as wide as its parent.",
+    "trigger": "CollapsibleTrigger: the button that toggles the section, at least sm height with 14px medium text, neutral hover and pressed overlays, and a focus ring.",
+    "icon": "Optional Tabler icon inside the trigger, secondary by default.",
+    "hitArea": "Transparent ::before centered on the trigger, never smaller than size-target-min (24px on mouse, 44px on touch).",
+    "content": "CollapsibleContent: the disclosed container, 14px secondary text, growing in on open and collapsing on close.",
+    "body": "The padded inner block inside the content, py-sm, so nothing shows while the container height is zero."
+  },
+  "props": {
+    "open": {
+      "type": "boolean",
+      "description": "Controlled open state. Pair with onOpenChange."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Initial open state when uncontrolled."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "tsType": "(open: boolean) => void",
+      "description": "Called with the next open state when the trigger is activated.",
+      "params": [
+        {
+          "name": "open",
+          "type": "boolean"
+        }
+      ]
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Prevents toggling the section and dims the trigger."
+    }
+  },
+  "slots": {
+    "trigger": {
+      "description": "CollapsibleTrigger holding the toggle label and optional icon.",
+      "required": true
+    },
+    "content": {
+      "description": "CollapsibleContent holding the disclosed body.",
+      "required": true
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "disabled"
+  ],
+  "tokens": {
+    "base": {
+      "trigger": {
+        "min-height": "size-element-sm",
+        "padding-inline": "spacing-sm",
+        "padding-block": "spacing-xs",
+        "gap": "spacing-xs",
+        "border-radius": "radius-element",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "icon": {
+        "color": "color-icon-secondary"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      },
+      "content": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
+      },
+      "body": {
+        "padding-block": "spacing-sm"
+      }
+    },
+    "states": {
+      "hover": {
+        "trigger": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "trigger": {
+          "overlay": "color-overlay-pressed",
+          "scale": "scale-pressed"
+        }
+      },
+      "focus-visible": {
+        "trigger": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "trigger": {
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Use Collapsible for one optional section, such as advanced form fields or a reasoning block.",
+      "Keep the trigger label clear about what opens or closes."
+    ],
+    "dont": [
+      "Don't use Collapsible for a stack of sections that share dividers or headings; use Accordion.",
+      "Don't hide required fields inside a collapsed section."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Advanced options",
+      "description": "A compact disclosure inside a form without adding a heading.",
+      "code": "<Collapsible className=\"max-w-md\">\n  <CollapsibleTrigger>\n    Show advanced options\n    <IconChevronDown size={16} className=\"in-data-[state=open]:rotate-180 motion-safe:transition-transform duration-medium ease-standard\" aria-hidden=\"true\" />\n  </CollapsibleTrigger>\n  <CollapsibleContent>\n    Webhook retries run three times with exponential backoff.\n  </CollapsibleContent>\n</Collapsible>"
+    },
+    {
+      "title": "Reasoning trace",
+      "description": "Starts open with defaultOpen for an assistant step summary.",
+      "code": "<Collapsible defaultOpen className=\"max-w-md\">\n  <CollapsibleTrigger>\n    Thought for 4s\n    <IconChevronDown size={16} className=\"in-data-[state=open]:rotate-180 motion-safe:transition-transform duration-medium ease-standard\" aria-hidden=\"true\" />\n  </CollapsibleTrigger>\n  <CollapsibleContent>\n    Checked token contrast pairs across both light and dark themes.\n  </CollapsibleContent>\n</Collapsible>"
+    }
+  ]
+}

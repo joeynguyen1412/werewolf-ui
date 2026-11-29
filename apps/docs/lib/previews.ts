@@ -95,6 +95,7 @@ export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string
     defaultValue: { [NONE]: "None", ...byValue([...new Set([...ROLES, ...Object.values(ROLE_GROUPS).flat()])], roleValue) },
   },
   toast: { duration: { "4000": "4 s", "8000": "8 s" } },
+  "copy-button": { timeout: { "1000": "1 s", "2000": "2 s", "4000": "4 s" } },
   token: {
     swatch: { [NONE]: "None", ...Object.fromEntries(Object.entries(HUE_LABELS).map(([hue, label]) => [`var(--color-${hue})`, label])) },
   },
@@ -683,6 +684,39 @@ const TEMPLATES: Record<string, Template> = {
       const inner = iconOnly ? [glyph] : [v.icon === "leading" && glyph, String(v.label), v.icon === "trailing" && glyph]
       const attrs = { ...propAttrs(spec, v, ["asChild", "type"]), iconOnly: iconOnly || undefined, "aria-label": iconOnly ? String(v.label) || "Save" : undefined }
       return [el("Button", attrs, ...inner)]
+    },
+  },
+  collapsible: {
+    content: [text("trigger", "Show advanced options"), text("body", "Webhook retries run three times with exponential backoff.")],
+    build: (spec, v) => {
+      const { open, defaultOpen, disabled } = propAttrs(spec, v)
+      return [
+        el(
+          "Collapsible",
+          { ...controlled(open), defaultOpen, disabled, className: "max-w-md" },
+          el(
+            "CollapsibleTrigger",
+            {},
+            String(v.trigger) || "Show advanced options",
+            el("IconChevronDown", { size: 16, className: "in-data-[state=open]:rotate-180 motion-safe:transition-transform duration-medium ease-standard", "aria-hidden": "true" })
+          ),
+          el("CollapsibleContent", {}, String(v.body) || "Webhook retries run three times with exponential backoff.")
+        ),
+      ]
+    },
+  },
+  "copy-button": {
+    content: [],
+    propDefaults: { value: "npx werewolf-ui add copy-button" },
+    build: (spec, v) => {
+      const { value, timeout, ...attrs } = propAttrs(spec, v)
+      return [
+        el("CopyButton", {
+          value: String(value ?? "npx werewolf-ui add copy-button"),
+          timeout: toNumber(timeout),
+          ...attrs,
+        }),
+      ]
     },
   },
   "button-group": {
@@ -2095,6 +2129,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   // The preview shows a toast with its button, so the open state and the Toast-only props have no part in it.
   if (name === "toast") return new Set()
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
+  if (name === "collapsible") return new Set(values.open === true ? ["defaultOpen"] : [])
   // The trigger owns collapse state; changing an initial default would not update a mounted provider.
   if (name === "sidebar") return new Set(["collapsed", "defaultCollapsed", "asChild", "open", "active", "href", "value", "defaultValue", ...(values.variant === "panel" ? ["collapsible", "count"] : ["defaultOpen"])])
   if (name === "calendar" || name === "date-picker") {

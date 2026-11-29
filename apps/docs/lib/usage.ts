@@ -809,4 +809,24 @@ export const usage: Record<string, Usage> = {
       "As a button or link on its own. To make a token copyable, wrap it in a button and give the button the label.",
     ],
   },
+  collapsible: {
+    when: [
+      "Hide and show one optional section, such as advanced form fields or an assistant reasoning summary.",
+      "Disclose content in place without adding a heading element.",
+    ],
+    whenNot: [
+      "A stack of sections with dividers or arrow-key navigation between titles. Use Accordion.",
+      "Switching between views of the same content. Use Tabs.",
+    ],
+  },
+  "copy-button": {
+    when: [
+      "Let users copy a command, token, URL, or short snippet in one press.",
+      "Show in-place confirmation on the button with a polite screen-reader status announcement.",
+    ],
+    whenNot: [
+      "Display a multi-line code snippet with syntax highlighting and line numbers. Use CodeBlock.",
+      "Trigger a general action that does not write to the clipboard. Use Button.",
+    ],
+  },
 }

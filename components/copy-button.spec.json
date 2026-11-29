@@ -1,0 +1,274 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "copy-button",
+  "title": "CopyButton",
+  "description": "Copies a text value to the clipboard with an in-place icon cross-fade and a polite status announcement. Icon-only by default, or labelled alongside the icon.",
+  "status": "draft",
+  "element": "button",
+  "a11y": {
+    "role": "button",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the button and shows the focus ring."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Copies the value to the clipboard and announces the copied label."
+      }
+    ],
+    "notes": [
+      "Defaults to type=\"button\" so it never submits a form by accident.",
+      "Sets aria-label to label (default \"Copy\") when idle and copiedLabel (default \"Copied\") after copying.",
+      "A polite role=\"status\" live region announces copiedLabel when the copy succeeds."
+    ]
+  },
+  "anatomy": {
+    "root": "The button element.",
+    "icon": "The cross-fading copy and check icons inside the button, 16px in sm, md and lg, 20px in xl. The check mark uses color-text-success.",
+    "hitArea": "Transparent ::before centered on the root, never smaller than size-target-min (24px on mouse, 44px on touch)."
+  },
+  "props": {
+    "value": {
+      "type": "string",
+      "required": true,
+      "description": "Plain text written to the clipboard when pressed."
+    },
+    "label": {
+      "type": "string",
+      "default": "Copy",
+      "description": "Idle accessible name when iconOnly, and visible button text when iconOnly is false."
+    },
+    "copiedLabel": {
+      "type": "string",
+      "default": "Copied",
+      "description": "Accessible name, visible text when labelled, and polite status announcement after copying."
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg", "xl"],
+      "default": "md",
+      "description": "Height from size-element-*: sm 28px, md 32px, lg 36px, xl 44px with a mouse; larger on touch. Icons are 16px up to lg, 20px in xl."
+    },
+    "variant": {
+      "type": "enum",
+      "values": ["ghost", "secondary", "soft"],
+      "default": "ghost",
+      "description": "ghost for quiet toolbar or inline actions, secondary for a raised bordered button, soft for muted accent fill."
+    },
+    "iconOnly": {
+      "type": "boolean",
+      "default": true,
+      "description": "Square icon-only button by default. Set to false to display label beside the icon."
+    },
+    "timeout": {
+      "type": "number",
+      "default": 2000,
+      "description": "Duration in milliseconds before the copied confirmation resets to idle."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Disables presses and applies neutral disabled styling."
+    },
+    "onCopy": {
+      "type": "function",
+      "tsType": "(value: string) => void",
+      "description": "Called with the copied string after clipboard write succeeds.",
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "states": ["default", "hover", "pressed", "focus-visible", "disabled"],
+  "tokens": {
+    "base": {
+      "root": {
+        "border-radius": "radius-element",
+        "border-width": "border-width",
+        "font-family": "font-family-sans",
+        "font-weight": "font-weight-medium",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      }
+    },
+    "variants": {
+      "variant": {
+        "ghost": {
+          "root": {
+            "color": "color-text-secondary"
+          },
+          "icon": {
+            "color": "color-icon-secondary"
+          }
+        },
+        "secondary": {
+          "root": {
+            "background-color": "color-background-raised",
+            "border-color": "color-border",
+            "color": "color-text-primary",
+            "box-shadow": "shadow-low"
+          },
+          "icon": {
+            "color": "color-icon-secondary"
+          }
+        },
+        "soft": {
+          "root": {
+            "background-color": "color-accent-muted",
+            "color": "color-text-on-muted"
+          },
+          "icon": {
+            "color": "color-text-on-muted"
+          }
+        }
+      },
+      "size": {
+        "sm": {
+          "root": {
+            "height": "size-element-sm",
+            "padding-inline": "spacing-md",
+            "gap": "spacing-xs",
+            "font-size": "font-size-sm"
+          },
+          "icon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
+          }
+        },
+        "md": {
+          "root": {
+            "height": "size-element-md",
+            "padding-inline": "spacing-md",
+            "gap": "spacing-sm",
+            "font-size": "font-size-sm"
+          },
+          "icon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
+          }
+        },
+        "lg": {
+          "root": {
+            "height": "size-element-lg",
+            "padding-inline": "spacing-lg",
+            "gap": "spacing-sm",
+            "font-size": "font-size-sm"
+          },
+          "icon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
+          }
+        },
+        "xl": {
+          "root": {
+            "height": "size-element-xl",
+            "padding-inline": "spacing-xl",
+            "gap": "spacing-sm",
+            "font-size": "font-size-md"
+          },
+          "icon": {
+            "height": "size-icon-lg",
+            "width": "size-icon-lg"
+          }
+        }
+      }
+    },
+    "states": {
+      "pressed": {
+        "root": {
+          "scale": "scale-pressed"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "disabled": {
+        "root": {
+          "background-color": "color-background-disabled",
+          "color": "color-text-disabled"
+        },
+        "icon": {
+          "color": "color-icon-disabled"
+        }
+      }
+    },
+    "variantStates": {
+      "variant": {
+        "ghost": {
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover",
+              "color": "color-text-primary"
+            },
+            "icon": {
+              "color": "color-icon-primary"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed"
+            }
+          }
+        },
+        "secondary": {
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed"
+            }
+          }
+        },
+        "soft": {
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed"
+            }
+          }
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Pass the exact plain-text value to copy, such as an API token, CLI command, or share URL.",
+      "Pair an icon-only CopyButton with a Tooltip or clear label so its purpose is unmistakable."
+    ],
+    "dont": [
+      "Don't use CopyButton for general actions that do not write to the clipboard; use Button.",
+      "Don't omit a descriptive label when multiple copy buttons sit on the same screen."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Icon only",
+      "description": "Compact square copy button for inline tokens, commands, or table rows.",
+      "code": "<div className=\"flex items-center gap-sm\">\n  <code className=\"font-mono text-sm text-text-primary\">npx werewolf-ui add copy-button</code>\n  <CopyButton value=\"npx werewolf-ui add copy-button\" label=\"Copy command\" />\n</div>"
+    },
+    {
+      "title": "With label",
+      "description": "Set iconOnly={false} to show the label beside the cross-fading icon.",
+      "code": "<CopyButton variant=\"secondary\" iconOnly={false} value=\"https://www.werewolf-ui.dev\" label=\"Copy link\" copiedLabel=\"Link copied\" />"
+    }
+  ]
+}

@@ -19,12 +19,14 @@ import carouselSpec from "@/specs/carousel.spec.json"
 import chartSpec from "@/specs/chart.spec.json"
 import checklistSpec from "@/specs/checklist.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
+import collapsibleSpec from "@/specs/collapsible.spec.json"
 import colorPickerSpec from "@/specs/color-picker.spec.json"
 import comboboxSpec from "@/specs/combobox.spec.json"
 import composerSpec from "@/specs/composer.spec.json"
 import conversationListSpec from "@/specs/conversation-list.spec.json"
 import commandSpec from "@/specs/command.spec.json"
 import contextMenuSpec from "@/specs/context-menu.spec.json"
+import copyButtonSpec from "@/specs/copy-button.spec.json"
 import counterSpec from "@/specs/counter.spec.json"
 import listSpec from "@/specs/list.spec.json"
 import datePickerSpec from "@/specs/date-picker.spec.json"
@@ -101,12 +103,14 @@ export const SPECS: Record<string, ComponentSpec> = {
   checklist: checklistSpec as ComponentSpec,
   chart: chartSpec as ComponentSpec,
   checkbox: checkboxSpec as ComponentSpec,
+  collapsible: collapsibleSpec as ComponentSpec,
   "color-picker": colorPickerSpec as ComponentSpec,
   combobox: comboboxSpec as ComponentSpec,
   composer: composerSpec as ComponentSpec,
   "conversation-list": conversationListSpec as ComponentSpec,
   command: commandSpec as ComponentSpec,
   "context-menu": contextMenuSpec as ComponentSpec,
+  "copy-button": copyButtonSpec as ComponentSpec,
   counter: counterSpec as ComponentSpec,
   list: listSpec as ComponentSpec,
   "date-picker": datePickerSpec as ComponentSpec,

@@ -95,6 +95,8 @@ import { Button } from "@/registry/werewolf/ui/button"
 import { ButtonGroup, ButtonGroupSeparator } from "@/registry/werewolf/ui/button-group"
 import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/werewolf/ui/collapsible"
+import { CopyButton } from "@/registry/werewolf/ui/copy-button"
 import { Checklist } from "@/registry/werewolf/ui/checklist"
 import { AttachmentPreview } from "@/registry/werewolf/ui/attachment-preview"
 import { CodeBlock } from "@/registry/werewolf/ui/code-block"
@@ -326,6 +328,10 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   TimelineItem: { component: TimelineItem, from: ui("timeline") },
   RichTextEditor: { component: RichTextEditor, from: ui("rich-text-editor") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
+  Collapsible: { component: Collapsible, from: ui("collapsible") },
+  CollapsibleTrigger: { component: CollapsibleTrigger, from: ui("collapsible") },
+  CollapsibleContent: { component: CollapsibleContent, from: ui("collapsible") },
+  CopyButton: { component: CopyButton, from: ui("copy-button") },
   Checklist: { component: Checklist, from: ui("checklist") },
   AttachmentPreview: { component: AttachmentPreview, from: ui("attachment-preview") },
   FileUpload: { component: FileUpload, from: ui("file-upload") },
