@@ -249,7 +249,7 @@ test('installed tarball runs CLI and core without repository data or private dep
   assert.match(notices, /typescript@5\.9\.3/);
   assert.match(notices, /ThirdPartyNoticeText\.txt/);
   assert.match(notices, /jsonc-parser@3\.3\.1/);
-  assert.match(notices, /style-dictionary@5\.6\.0/);
+  assert.match(notices, /style-dictionary@5\.8\.0/);
   assert.match(notices, /Copyright Style Dictionary Contributors/);
   assert.match(notices, /Apache License/);
   assert.match(notices, /Blue Oak Model License/);

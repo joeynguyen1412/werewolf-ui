@@ -3271,3 +3271,13 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Still reported: `glob` and `minimatch` under `style-dictionary` (`@bundled-es-modules/glob` pins `glob` ^13; an `overrides` entry to ^14 does not resolve). They only read this repository's own token files at build time, so the advisories (pattern DoS, AbortSignal bypass) have no untrusted input here.
 - `scripts/__pycache__/deslop_comments.cpython-313.pyc` was committed by mistake and is removed; `__pycache__/` is ignored. A machine-specific screenshot path in `docs/reviews/2026-10-14-component-doc-previews.md` is removed.
 - `docs/mcp.md` says what `AgentBridge` `expose` publishes and how to keep it out of a production build. The default stays `true`, because `operate_page` should keep working against `next start` and preview builds.
+
+## 2026-11-29: style-dictionary 5.8.0 and the shortest rgba alpha (pending review)
+
+- `packages/tokens` moves from `style-dictionary` 5.6.0 to 5.8.0 (follow-up to the audit entry above). 5.7.1 fixes a prototype pollution advisory in `convertTokenData`; this repository did not hit that path, but the build should not ship with it.
+- The only output change is the alpha of `rgba()` in `web/dark.css`, `web/light.css` and `web/werewolf.css`: the `color/css` transform now writes the shortest decimal that maps back to the same 8-bit alpha (`0.85` instead of `0.8509803921568627`, which is 217/255). Checked for both covered seeds: 102 alpha values for the default seed and 76 for violet changed, none maps to another 8-bit value, and no other line changed. JSON, SwiftUI and Compose output are byte-identical.
+- Contrast is unaffected. `solveMaterial` in `packages/tokens/src/theme.mjs` checks each 0.05 step at the 8-bit alpha just under it (0.9 at 229/255), so the written 0.9 is never below the checked value.
+- The six web CSS hashes in `packages/tokens/test/fixtures/build-sha256.json` are updated; nothing else in the fixture moved.
+- Other 5.7 and 5.8 changes do not touch this build: no `include` option (source over include merging), no `time`/`duration` tokens through `time/seconds`, no `sketch/palette` format.
+- Still reported by `npm audit`: `glob` and `minimatch` through `@bundled-es-modules/glob`, which 5.8.0 still uses (4 moderate, build-time only, reading this repository's own token files).
+- The CLI bundles `style-dictionary` (`dist/THIRD-PARTY-NOTICES.txt` lists it), so from the next published version `npx werewolf-ui init`, `theme` and `tokens build` write the same short alphas in a user's CSS. Colors render the same. `packages/cli/test/portable.test.mjs` now expects `style-dictionary@5.8.0` in the notices.
