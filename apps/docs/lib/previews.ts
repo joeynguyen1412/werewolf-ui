@@ -89,12 +89,16 @@ export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string
   checkbox: { checked: { false: "Off", true: "On", indeterminate: "Mixed" } },
   combobox: { defaultValue: { [NONE]: "None", ...byValue(FRUITS, fruitValue) } },
   "dropdown-menu": { sideOffset: SIDE_OFFSET },
+  "phone-input": {
+    defaultCountry: { US: "United States (+1)", VN: "Vietnam (+84)", GB: "United Kingdom (+44)", JP: "Japan (+81)" },
+  },
   popover: { sideOffset: SIDE_OFFSET },
   select: {
     dir: { ltr: "Left to right", rtl: "Right to left" },
     defaultValue: { [NONE]: "None", ...byValue([...new Set([...ROLES, ...Object.values(ROLE_GROUPS).flat()])], roleValue) },
   },
   toast: { duration: { "4000": "4 s", "8000": "8 s" } },
+  "copy-button": { timeout: { "1000": "1 s", "2000": "2 s", "4000": "4 s" } },
   token: {
     swatch: { [NONE]: "None", ...Object.fromEntries(Object.entries(HUE_LABELS).map(([hue, label]) => [`var(--color-${hue})`, label])) },
   },
@@ -228,6 +232,11 @@ const VI_RICH_TEXT_LABELS = {
   cancelLink: "Hủy",
 }
 const VI_COMPOSER_LABELS = { send: "Gửi", stop: "Dừng", replyingTo: "Đang trả lời", cancelReply: "Hủy trả lời" }
+const VI_PHONE_INPUT_LABELS = {
+  countrySelect: "Mã quốc gia",
+  searchPlaceholder: "Tìm kiếm quốc gia",
+  emptyText: "Không tìm thấy quốc gia.",
+}
 const VI_EMOJI_LABELS = {
   picker: "Biểu tượng cảm xúc",
   search: "Tìm biểu tượng cảm xúc",
@@ -685,6 +694,39 @@ const TEMPLATES: Record<string, Template> = {
       return [el("Button", attrs, ...inner)]
     },
   },
+  collapsible: {
+    content: [text("trigger", "Show advanced options"), text("body", "Webhook retries run three times with exponential backoff.")],
+    build: (spec, v) => {
+      const { open, defaultOpen, disabled } = propAttrs(spec, v)
+      return [
+        el(
+          "Collapsible",
+          { ...controlled(open), defaultOpen, disabled, className: "max-w-md" },
+          el(
+            "CollapsibleTrigger",
+            {},
+            String(v.trigger) || "Show advanced options",
+            el("IconChevronDown", { size: 16, className: "in-data-[state=open]:rotate-180 motion-safe:transition-transform duration-medium ease-standard", "aria-hidden": "true" })
+          ),
+          el("CollapsibleContent", {}, String(v.body) || "Webhook retries run three times with exponential backoff.")
+        ),
+      ]
+    },
+  },
+  "copy-button": {
+    content: [],
+    propDefaults: { value: "npx werewolf-ui add copy-button" },
+    build: (spec, v) => {
+      const { value, timeout, ...attrs } = propAttrs(spec, v)
+      return [
+        el("CopyButton", {
+          value: String(value ?? "npx werewolf-ui add copy-button"),
+          timeout: toNumber(timeout),
+          ...attrs,
+        }),
+      ]
+    },
+  },
   "button-group": {
     // content picks labels with icons, labels only or icons only; a solid attached group gets separators between Buttons.
     content: [choice("content", ["labels", "icons", "iconOnly"], "labels")],
@@ -885,6 +927,32 @@ const TEMPLATES: Record<string, Template> = {
         ),
       ]
     },
+  },
+  "phone-input": {
+    content: [text("label", "Phone number")],
+    replaces: ["value", "defaultValue", "country", "countries", "labels"],
+    propDefaults: { placeholder: "(415) 555-0192" },
+    build: (spec, v, lang) => [
+      el(
+        "Field",
+        { className: "w-full max-w-sm", disabled: v.disabled === true || undefined, invalid: v.invalid === true || undefined },
+        el("FieldLabel", { htmlFor: "preview-phone-input" }, String(v.label) || (lang === "vi" ? "Số điện thoại" : "Phone number")),
+        el(
+          "FieldControl",
+          {},
+          el("PhoneInput", {
+            id: "preview-phone-input",
+            ...propAttrs(spec, v, ["value", "defaultValue", "country", "countries", "name", "readOnly", "required", "labels", "invalid", "disabled"]),
+            disabled: v.disabled === true || undefined,
+            invalid: v.invalid === true || undefined,
+            "aria-describedby": v.invalid === true ? "preview-phone-input-error" : undefined,
+            labels: lang === "vi" ? { ...VI_PHONE_INPUT_LABELS } : undefined,
+          })
+        ),
+        v.invalid === true &&
+          el("FieldError", { id: "preview-phone-input-error", dir: "auto" }, lang === "vi" ? "Nhập số điện thoại hợp lệ." : "Enter a valid phone number.")
+      ),
+    ],
   },
   label: {
     // A label always names a real control, so the preview pairs it with an Input and links them. required and
@@ -1971,6 +2039,60 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  "tool-call": {
+    content: [text("title", "Search documentation"), toggle("details", true)],
+    propDefaults: { tool: "search_docs", duration: "420ms" },
+    build: (spec, v, lang) => {
+      const vi = lang === "vi"
+      const attrs = propAttrs(spec, v, ["open", "defaultOpen", "labels"])
+      const details = v.details === true
+      return [
+        el("ToolCall", {
+          ...attrs,
+          title: String(v.title) || (vi ? "Tìm trong tài liệu" : "Search documentation"),
+          tool: String(v.tool) || undefined,
+          duration: String(v.duration) || undefined,
+          input: details ? '{"query": "color-accent"}' : undefined,
+          output: details
+            ? v.status === "error"
+              ? vi
+                ? "Hết thời gian chờ kết nối"
+                : "Request timed out"
+              : vi
+                ? "Tìm thấy 4 kết quả phù hợp."
+                : "Found 4 matching results."
+            : undefined,
+          defaultOpen: details || undefined,
+          labels: vi ? { input: "Đầu vào", output: "Đầu ra", running: "Đang chạy", success: "Hoàn thành", error: "Thất bại" } : undefined,
+          className: "max-w-md",
+        }),
+      ]
+    },
+  },
+  citation: {
+    content: [text("snippet", "Two DTCG layers hold user choices and public role tokens.")],
+    propDefaults: { index: "1", title: "Design tokens reference", href: "https://www.werewolf-ui.dev/docs/tokens" },
+    build: (spec, v, lang) => {
+      const vi = lang === "vi"
+      const attrs = propAttrs(spec, v, ["open", "defaultOpen"])
+      return [
+        el(
+          "p",
+          { className: "text-sm text-text-primary" },
+          vi ? "Mỗi token vai trò tham chiếu tới một giá trị dẫn xuất" : "Every public role token points to a derived value",
+          el("Citation", {
+            ...attrs,
+            index: String(v.index) || undefined,
+            title: String(v.title) || "Design tokens reference",
+            href: String(v.href) || "https://www.werewolf-ui.dev/docs/tokens",
+            domain: String(v.domain) || undefined,
+            snippet: String(v.snippet) || undefined,
+          }),
+          "."
+        ),
+      ]
+    },
+  },
 }
 
 export const hasPreview = (name: string) => name in TEMPLATES
@@ -2025,6 +2147,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   counter: new Set(["name", "required", "decrementLabel", "incrementLabel", "value", "onValueChange"]),
   field: new Set(["id", "name"]),
   input: new Set(["readOnly"]),
+  "phone-input": new Set(["value", "defaultValue", "country", "countries", "name", "readOnly", "required", "labels"]),
   popover: new Set(["modal"]),
   "radio-group": new Set(["name", "required"]),
   rating: new Set(["value", "defaultValue", "onValueChange", "name", "required", "itemLabel", "valueText", "locale", "readOnly"]),
@@ -2038,6 +2161,8 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   table: new Set(["colSpan"]),
   textarea: new Set(["readOnly"]),
   tokenizer: new Set(["name"]),
+  "tool-call": new Set(["open", "defaultOpen"]),
+  citation: new Set(["open", "defaultOpen"]),
 }
 
 export function controlsFor(spec: ComponentSpec): Control[] {
@@ -2095,6 +2220,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   // The preview shows a toast with its button, so the open state and the Toast-only props have no part in it.
   if (name === "toast") return new Set()
   if (name === "accordion") return new Set(["value", ...(values.type === "multiple" ? ["collapsible"] : [])])
+  if (name === "collapsible") return new Set(values.open === true ? ["defaultOpen"] : [])
   // The trigger owns collapse state; changing an initial default would not update a mounted provider.
   if (name === "sidebar") return new Set(["collapsed", "defaultCollapsed", "asChild", "open", "active", "href", "value", "defaultValue", ...(values.variant === "panel" ? ["collapsible", "count"] : ["defaultOpen"])])
   if (name === "calendar" || name === "date-picker") {

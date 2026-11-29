@@ -19,12 +19,15 @@ import carouselSpec from "@/specs/carousel.spec.json"
 import chartSpec from "@/specs/chart.spec.json"
 import checklistSpec from "@/specs/checklist.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
+import citationSpec from "@/specs/citation.spec.json"
+import collapsibleSpec from "@/specs/collapsible.spec.json"
 import colorPickerSpec from "@/specs/color-picker.spec.json"
 import comboboxSpec from "@/specs/combobox.spec.json"
 import composerSpec from "@/specs/composer.spec.json"
 import conversationListSpec from "@/specs/conversation-list.spec.json"
 import commandSpec from "@/specs/command.spec.json"
 import contextMenuSpec from "@/specs/context-menu.spec.json"
+import copyButtonSpec from "@/specs/copy-button.spec.json"
 import counterSpec from "@/specs/counter.spec.json"
 import listSpec from "@/specs/list.spec.json"
 import datePickerSpec from "@/specs/date-picker.spec.json"
@@ -50,6 +53,7 @@ import navbarSpec from "@/specs/navbar.spec.json"
 import numberInputSpec from "@/specs/number-input.spec.json"
 import otpInputSpec from "@/specs/otp-input.spec.json"
 import paginationSpec from "@/specs/pagination.spec.json"
+import phoneInputSpec from "@/specs/phone-input.spec.json"
 import popoverSpec from "@/specs/popover.spec.json"
 import progressSpec from "@/specs/progress.spec.json"
 import radioGroupSpec from "@/specs/radio-group.spec.json"
@@ -74,6 +78,7 @@ import tableSpec from "@/specs/table.spec.json"
 import tabsSpec from "@/specs/tabs.spec.json"
 import textareaSpec from "@/specs/textarea.spec.json"
 import toastSpec from "@/specs/toast.spec.json"
+import toolCallSpec from "@/specs/tool-call.spec.json"
 import toggleGroupSpec from "@/specs/toggle-group.spec.json"
 import toggleSpec from "@/specs/toggle.spec.json"
 import tokenSpec from "@/specs/token.spec.json"
@@ -101,12 +106,15 @@ export const SPECS: Record<string, ComponentSpec> = {
   checklist: checklistSpec as ComponentSpec,
   chart: chartSpec as ComponentSpec,
   checkbox: checkboxSpec as ComponentSpec,
+  citation: citationSpec as ComponentSpec,
+  collapsible: collapsibleSpec as ComponentSpec,
   "color-picker": colorPickerSpec as ComponentSpec,
   combobox: comboboxSpec as ComponentSpec,
   composer: composerSpec as ComponentSpec,
   "conversation-list": conversationListSpec as ComponentSpec,
   command: commandSpec as ComponentSpec,
   "context-menu": contextMenuSpec as ComponentSpec,
+  "copy-button": copyButtonSpec as ComponentSpec,
   counter: counterSpec as ComponentSpec,
   list: listSpec as ComponentSpec,
   "date-picker": datePickerSpec as ComponentSpec,
@@ -132,6 +140,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   "number-input": numberInputSpec as ComponentSpec,
   "otp-input": otpInputSpec as ComponentSpec,
   pagination: paginationSpec as ComponentSpec,
+  "phone-input": phoneInputSpec as ComponentSpec,
   popover: popoverSpec as ComponentSpec,
   progress: progressSpec as ComponentSpec,
   "radio-group": radioGroupSpec as ComponentSpec,
@@ -157,6 +166,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   tabs: tabsSpec as ComponentSpec,
   textarea: textareaSpec as ComponentSpec,
   toast: toastSpec as ComponentSpec,
+  "tool-call": toolCallSpec as ComponentSpec,
   toggle: toggleSpec as ComponentSpec,
   "toggle-group": toggleGroupSpec as ComponentSpec,
   token: tokenSpec as ComponentSpec,

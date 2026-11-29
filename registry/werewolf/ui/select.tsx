@@ -7,6 +7,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import {
+  composeRefs,
+  textContentOf,
+  useAgentSelect,
+  type AgentSelectBridge,
+} from "@/registry/werewolf/lib/agent-control"
+import {
   fieldSurfaceClassName,
   fieldHoverClassName,
   fieldFocusClassName,
@@ -77,16 +83,86 @@ const selectSeparatorClassName = "-mx-xs my-xs border-t border-border"
 // Only rendered while options are out of view above or below.
 const selectScrollButtonClassName = "flex cursor-default items-center justify-center py-xs text-icon-secondary"
 
-function Select({ ...props }: React.ComponentProps<typeof SelectPrimitive.Root>) {
-  return <SelectPrimitive.Root data-slot="select" {...props} />
+const SelectAgentContext = React.createContext<{
+  agent: AgentSelectBridge
+  triggerRef: React.RefObject<HTMLButtonElement | null>
+} | null>(null)
+
+function Select(selectProps: React.ComponentProps<typeof SelectPrimitive.Root>) {
+  const {
+    value: valueProp,
+    defaultValue,
+    onValueChange,
+    open: openProp,
+    defaultOpen,
+    onOpenChange,
+    required,
+    children,
+    ...props
+  } = selectProps
+  const controlled =
+    valueProp !== undefined ||
+    (Object.prototype.hasOwnProperty.call(selectProps, "value") && defaultValue === undefined)
+  const [uncontrolled, setUncontrolled] = React.useState(defaultValue)
+  const currentValue = controlled ? valueProp : uncontrolled
+
+  const openControlled = openProp !== undefined
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen ?? false)
+  const currentOpen = openControlled ? openProp : uncontrolledOpen
+
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+
+  const commitValue = (next: string) => {
+    if (!controlled) setUncontrolled(next)
+    if (next !== currentValue) onValueChange?.(next)
+  }
+
+  const handleOpenChange = (next: boolean) => {
+    if (!openControlled) setUncontrolledOpen(next)
+    onOpenChange?.(next)
+  }
+
+  const agent = useAgentSelect({
+    triggerRef,
+    value: currentValue,
+    required,
+    onSelect: (next) => {
+      commitValue(next)
+      if (currentOpen) handleOpenChange(false)
+    },
+  })
+
+  const context = React.useMemo(() => ({ agent, triggerRef }), [agent])
+
+  return (
+    <SelectAgentContext.Provider value={context}>
+      <SelectPrimitive.Root
+        data-slot="select"
+        {...props}
+        required={required}
+        value={currentValue ?? ""}
+        onValueChange={commitValue}
+        open={currentOpen}
+        onOpenChange={handleOpenChange}
+      >
+        {children}
+      </SelectPrimitive.Root>
+    </SelectAgentContext.Provider>
+  )
 }
 
 // The primitive drops className, so the classes go on a wrapper: a long value ends in an ellipsis on one line instead
 // of wrapping inside a narrow trigger.
-function SelectValue({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
+function SelectValue({ className, placeholder, ...props }: React.ComponentProps<typeof SelectPrimitive.Value>) {
+  const agentContext = React.useContext(SelectAgentContext)
+  const placeholderText = textContentOf(placeholder).replace(/\s+/g, " ").trim()
+  React.useLayoutEffect(() => {
+    if (!agentContext || !placeholderText) return
+    return agentContext.agent.registerPlaceholder(placeholderText)
+  }, [agentContext, placeholderText])
   return (
     <span data-slot="select-value" className={cn("min-w-0 truncate", className)}>
-      <SelectPrimitive.Value {...props} />
+      <SelectPrimitive.Value placeholder={placeholder} {...props} />
     </span>
   )
 }
@@ -117,10 +193,14 @@ function SelectTrigger({
   invalid,
   "aria-invalid": ariaInvalid,
   children,
+  ref,
   ...props
 }: SelectTriggerProps) {
+  const agentContext = React.useContext(SelectAgentContext)
+  const setRefs = React.useMemo(() => composeRefs(agentContext?.triggerRef, ref), [agentContext?.triggerRef, ref])
   return (
     <SelectPrimitive.Trigger
+      ref={setRefs}
       data-slot="select-trigger"
       data-size={size}
       className={cn(selectTriggerVariants({ size }), className)}
@@ -180,9 +260,21 @@ function SelectSeparator({ className, ...props }: React.ComponentProps<typeof Se
   return <SelectPrimitive.Separator data-slot="select-separator" className={cn(selectSeparatorClassName, className)} {...props} />
 }
 
-function SelectItem({ className, children, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
+function SelectItem({ className, children, ref, ...props }: React.ComponentProps<typeof SelectPrimitive.Item>) {
+  const itemRef = React.useRef<HTMLDivElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(itemRef, ref), [ref])
+  const agentContext = React.useContext(SelectAgentContext)
+  React.useLayoutEffect(() => {
+    if (!agentContext) return
+    return agentContext.agent.registerItem({
+      value: props.value,
+      disabled: Boolean(props.disabled),
+      element: () => itemRef.current,
+      label: () => (props.textValue ?? itemRef.current?.textContent ?? "").replace(/\s+/g, " ").trim(),
+    })
+  }, [agentContext, props.value, props.disabled, props.textValue])
   return (
-    <SelectPrimitive.Item data-slot="select-item" className={cn(selectItemClassName, className)} {...props}>
+    <SelectPrimitive.Item ref={setRefs} data-slot="select-item" className={cn(selectItemClassName, className)} {...props}>
       <SelectPrimitive.ItemText>{children}</SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator data-slot="select-indicator" className={selectIndicatorClassName}>
         <IconCheck size={16} />

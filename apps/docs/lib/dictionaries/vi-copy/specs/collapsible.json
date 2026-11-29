@@ -1,0 +1,70 @@
+{
+  "name": "collapsible",
+  "card": "Một phần mở đóng tại chỗ không cần heading bao ngoài. Collapsible (open, defaultOpen, onOpenChange, disabled), CollapsibleTrigger, CollapsibleContent.",
+  "description": "Một phần đóng mở đơn lẻ giúp mở rộng và thu gọn nội dung tại chỗ mà không cần heading bao ngoài bắt buộc, phù hợp cho tùy chọn nâng cao trong form hoặc khối suy luận.",
+  "props": {
+    "open": "Trạng thái mở có kiểm soát. Ghép với onOpenChange.",
+    "defaultOpen": "Trạng thái mở ban đầu khi không kiểm soát.",
+    "onOpenChange": "Được gọi với trạng thái mở tiếp theo khi kích hoạt nút mở.",
+    "disabled": "Ngăn đóng mở phần nội dung và làm mờ nút kích hoạt."
+  },
+  "slots": {
+    "trigger": "CollapsibleTrigger chứa nhãn bật tắt và icon tùy chọn.",
+    "content": "CollapsibleContent chứa nội dung được mở ra."
+  },
+  "anatomy": {
+    "root": "Collapsible: một cột rộng bằng phần tử cha.",
+    "trigger": "CollapsibleTrigger: nút bật tắt phần nội dung, cao tối thiểu bằng control sm với chữ medium 14px, overlay hover và pressed trung tính, và focus ring.",
+    "icon": "Icon Tabler tùy chọn bên trong trigger, mặc định màu secondary.",
+    "hitArea": "::before trong suốt căn giữa trên trigger, không bao giờ nhỏ hơn size-target-min (24px với chuột, 44px trên cảm ứng).",
+    "content": "CollapsibleContent: vùng chứa mở ra, chữ secondary 14px, giãn vào khi mở và thu lại khi đóng.",
+    "body": "Khối có padding bên trong content, py-sm, để không có gì lộ ra khi chiều cao bằng 0."
+  },
+  "guidelines": {
+    "do": [
+      "Dùng Collapsible cho một phần tùy chọn đơn lẻ, chẳng hạn trường nâng cao trong form hoặc khối suy luận.",
+      "Giữ nhãn trigger rõ ràng về nội dung sẽ mở hoặc đóng."
+    ],
+    "dont": [
+      "Đừng dùng Collapsible cho nhiều phần xếp chồng dùng chung đường kẻ hoặc heading; hãy dùng Accordion.",
+      "Đừng giấu các trường bắt buộc bên trong phần đang đóng."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Chuyển focus tới nút trigger và, khi đang mở, đi vào nội dung bên trong."
+      },
+      {
+        "keys": "Space, Enter",
+        "action": "Đóng hoặc mở phần nội dung."
+      }
+    ],
+    "notes": [
+      "CollapsibleTrigger là một button có aria-expanded và aria-controls trỏ tới CollapsibleContent.",
+      "Khác với Accordion, CollapsibleTrigger không bọc mình trong heading h2-h4, nên đặt vừa trong form và các khối trạng thái trong dòng.",
+      "Nội dung khi đóng sẽ unmount sau khi hoạt ảnh thu gọn kết thúc, hoặc ngay lập tức dưới prefers-reduced-motion."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Tùy chọn nâng cao",
+      "description": "Một phần đóng mở gọn trong form không cần thêm heading."
+    },
+    {
+      "title": "Quá trình suy luận",
+      "description": "Mở sẵn với defaultOpen cho phần tóm tắt bước của trợ lý."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Ẩn và hiện một phần tùy chọn, chẳng hạn cài đặt nâng cao trong form hoặc tóm tắt bước suy luận.",
+      "Cần đóng mở tại chỗ mà không muốn thêm cấp heading."
+    ],
+    "whenNot": [
+      "Nhiều phần xếp chồng có đường kẻ chia hoặc điều hướng bằng phím mũi tên. Dùng Accordion.",
+      "Chuyển giữa các chế độ xem của cùng nội dung. Dùng Tabs."
+    ]
+  }
+}

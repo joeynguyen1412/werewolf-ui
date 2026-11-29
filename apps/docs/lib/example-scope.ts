@@ -95,6 +95,9 @@ import { Button } from "@/registry/werewolf/ui/button"
 import { ButtonGroup, ButtonGroupSeparator } from "@/registry/werewolf/ui/button-group"
 import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
+import { Citation } from "@/registry/werewolf/ui/citation"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/werewolf/ui/collapsible"
+import { CopyButton } from "@/registry/werewolf/ui/copy-button"
 import { Checklist } from "@/registry/werewolf/ui/checklist"
 import { AttachmentPreview } from "@/registry/werewolf/ui/attachment-preview"
 import { CodeBlock } from "@/registry/werewolf/ui/code-block"
@@ -165,6 +168,7 @@ import { Counter } from "@/registry/werewolf/ui/counter"
 import { List, ListItem } from "@/registry/werewolf/ui/list"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { OtpInput } from "@/registry/werewolf/ui/otp-input"
+import { PhoneInput } from "@/registry/werewolf/ui/phone-input"
 import { Label } from "@/registry/werewolf/ui/label"
 import { Metadata, MetadataItem } from "@/registry/werewolf/ui/metadata"
 import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks, NavbarMenu } from "@/registry/werewolf/ui/navbar"
@@ -245,6 +249,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui
 import { Textarea } from "@/registry/werewolf/ui/textarea"
 import { Toast, ToastAction, Toaster, toast } from "@/registry/werewolf/ui/toast"
 import { Token } from "@/registry/werewolf/ui/token"
+import { ToolCall } from "@/registry/werewolf/ui/tool-call"
 import { Tokenizer } from "@/registry/werewolf/ui/tokenizer"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
@@ -326,6 +331,11 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   TimelineItem: { component: TimelineItem, from: ui("timeline") },
   RichTextEditor: { component: RichTextEditor, from: ui("rich-text-editor") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
+  Citation: { component: Citation, from: ui("citation") },
+  Collapsible: { component: Collapsible, from: ui("collapsible") },
+  CollapsibleTrigger: { component: CollapsibleTrigger, from: ui("collapsible") },
+  CollapsibleContent: { component: CollapsibleContent, from: ui("collapsible") },
+  CopyButton: { component: CopyButton, from: ui("copy-button") },
   Checklist: { component: Checklist, from: ui("checklist") },
   AttachmentPreview: { component: AttachmentPreview, from: ui("attachment-preview") },
   FileUpload: { component: FileUpload, from: ui("file-upload") },
@@ -402,6 +412,7 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   ListItem: { component: ListItem, from: ui("list") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
   OtpInput: { component: OtpInput, from: ui("otp-input") },
+  PhoneInput: { component: PhoneInput, from: ui("phone-input") },
   Label: { component: Label, from: ui("label") },
   DataTrend: { component: DataTrend, from: ui("data-trend") },
   Metadata: { component: Metadata, from: ui("metadata") },
@@ -493,6 +504,7 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   Toast: { component: Toast, from: ui("toast") },
   ToastAction: { component: ToastAction, from: ui("toast") },
   Token: { component: Token, from: ui("token") },
+  ToolCall: { component: ToolCall, from: ui("tool-call") },
   Tokenizer: { component: Tokenizer, from: ui("tokenizer") },
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   IconCheck: { component: IconCheck, from: ICONS },

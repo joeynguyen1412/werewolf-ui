@@ -1,11 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 
 export type AgentActionArgs = { value?: unknown }
 
 export type AgentControl = {
-  /** Component kind as an agent should read it: input, textarea, switch, checkbox, radiogroup, tabs. */
+  /** Component kind as an agent should read it: input, textarea, select, switch, checkbox, radiogroup, slider, tabs, combobox, datepicker. */
   kind: string
   /** The element that carries the control's accessible name, focus and state. */
   element: () => HTMLElement | null
@@ -200,6 +201,408 @@ export function useAgentChoice(
         if (!target) throw new Error(`No option ${String(value)}.`)
         if (isControlDisabled(target)) throw new Error(`${String(value)} is disabled.`)
         pressElement(target)
+      },
+    },
+  })
+}
+
+export type AgentSelectOption = { value: string; label: string; disabled: boolean }
+
+export type AgentSelectItemEntry = {
+  value: string
+  disabled: boolean
+  element: () => HTMLElement | null
+  label: () => string
+}
+
+export type AgentSelectBridge = {
+  registerItem: (entry: AgentSelectItemEntry) => () => void
+  registerPlaceholder: (text: string) => () => void
+}
+
+/** Extracts normalized plain text from a React node so options and placeholders expose readable labels. */
+export function textContentOf(node: React.ReactNode): string {
+  if (typeof node === "string" || typeof node === "number") return String(node)
+  if (Array.isArray(node)) return node.map(textContentOf).join("")
+  if (React.isValidElement(node)) return textContentOf((node.props as { children?: React.ReactNode }).children)
+  return ""
+}
+
+/**
+ * Registers a Select trigger and collects items via context so snapshot() sees every option even while closed.
+ */
+export function useAgentSelect({
+  triggerRef,
+  value,
+  required,
+  onSelect,
+}: {
+  triggerRef: React.RefObject<HTMLElement | null>
+  value: string | undefined
+  required?: boolean
+  onSelect: (value: string) => void
+}): AgentSelectBridge {
+  const itemsRef = React.useRef(new Set<AgentSelectItemEntry>())
+  const placeholdersRef = React.useRef(new Set<string>())
+
+  const getOptions = (): AgentSelectOption[] => {
+    const entries = [...itemsRef.current]
+      .map((entry) => ({ entry, node: entry.element() }))
+      .filter((pair): pair is { entry: AgentSelectItemEntry; node: HTMLElement } => pair.node !== null)
+    entries.sort((a, b) => (a.node.compareDocumentPosition(b.node) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1))
+    return entries.map(({ entry }) => ({
+      value: entry.value,
+      label: entry.label(),
+      disabled: entry.disabled,
+    }))
+  }
+
+  useAgentControl({
+    kind: "select",
+    element: () => triggerRef.current,
+    state: () => {
+      const trigger = triggerRef.current
+      const placeholder = [...placeholdersRef.current].find(Boolean)
+      return {
+        value: value || null,
+        ...(placeholder ? { placeholder } : {}),
+        invalid: trigger?.getAttribute("aria-invalid") === "true",
+        required: Boolean(required),
+        options: getOptions(),
+      }
+    },
+    actions: {
+      select: ({ value: next }) => {
+        if (next === undefined || next === null) throw new Error(`No option ${String(next)}.`)
+        const key = String(next)
+        const target = getOptions().find((option) => option.value === key)
+        if (!target) throw new Error(`No option ${key}.`)
+        if (target.disabled) throw new Error(`${key} is disabled.`)
+        flushSync(() => onSelect(target.value))
+      },
+    },
+  })
+
+  return React.useMemo<AgentSelectBridge>(
+    () => ({
+      registerItem: (entry) => {
+        itemsRef.current.add(entry)
+        return () => {
+          itemsRef.current.delete(entry)
+        }
+      },
+      registerPlaceholder: (text) => {
+        placeholdersRef.current.add(text)
+        return () => {
+          placeholdersRef.current.delete(text)
+        }
+      },
+    }),
+    [],
+  )
+}
+
+function decimalCount(value: number): number {
+  const parts = String(value).split(".")
+  return parts[1]?.length ?? 0
+}
+
+function roundToPrecision(value: number, precision: number): number {
+  const factor = 10 ** precision
+  return Math.round((value + Number.EPSILON) * factor) / factor
+}
+
+function snapSliderValue(raw: number, min: number, max: number, step: number): number {
+  if (max <= min) return min
+  const clamped = Math.min(max, Math.max(min, raw))
+  if (!(step > 0)) return clamped
+  const precision = Math.max(decimalCount(min), decimalCount(step))
+  const stepped = roundToPrecision(Math.round((clamped - min) / step) * step + min, precision)
+  return Math.min(max, Math.max(min, stepped))
+}
+
+/** Registers a single or range Slider, exposing bounds and step and committing snapped values through its handlers. */
+export function useAgentSlider({
+  elementRef,
+  values,
+  min,
+  max,
+  step,
+  orientation,
+  minStepsBetweenThumbs = 0,
+  preserveThumbOrder = false,
+  onCommit,
+}: {
+  elementRef: React.RefObject<HTMLElement | null>
+  values: number[]
+  min: number
+  max: number
+  step: number
+  orientation: "horizontal" | "vertical"
+  minStepsBetweenThumbs?: number
+  preserveThumbOrder?: boolean
+  onCommit: (next: number[]) => void
+}) {
+  const resolveElement = () => {
+    const root = elementRef.current
+    if (!root) return null
+    if (values.length > 1) return root
+    return root.querySelector<HTMLElement>('[role="slider"]') ?? root
+  }
+
+  const commitIfChanged = (next: number[]) => {
+    if (next.length === values.length && next.every((v, i) => v === values[i])) return
+    flushSync(() => onCommit(next))
+  }
+
+  const stepThumb = (direction: 1 | -1, thumbArg: unknown) => {
+    if (values.length === 0) throw new Error("Slider has no thumbs.")
+    let index = 0
+    if (thumbArg !== undefined && thumbArg !== null) {
+      if (typeof thumbArg !== "number" || !Number.isInteger(thumbArg) || thumbArg < 0 || thumbArg >= values.length) {
+        throw new Error(`No thumb at index ${String(thumbArg)}.`)
+      }
+      index = thumbArg
+    }
+    const delta = (step > 0 ? step : 1) * direction
+    const minDist = minStepsBetweenThumbs * (step > 0 ? step : 1)
+    let candidate = snapSliderValue(values[index] + delta, min, max, step)
+    if (preserveThumbOrder) {
+      const lower = values[index - 1] === undefined ? min : values[index - 1] + minDist
+      const upper = values[index + 1] === undefined ? max : values[index + 1] - minDist
+      candidate = snapSliderValue(Math.min(upper, Math.max(lower, candidate)), min, max, step)
+      const next = [...values]
+      next[index] = candidate
+      commitIfChanged(next)
+      return
+    }
+    const next = [...values]
+    next[index] = candidate
+    next.sort((a, b) => a - b)
+    if (minDist > 0) {
+      for (let i = 0; i < next.length - 1; i++) {
+        if (next[i + 1] - next[i] < minDist - 1e-9) return
+      }
+    }
+    commitIfChanged(next)
+  }
+
+  useAgentControl({
+    kind: "slider",
+    element: resolveElement,
+    state: () => ({
+      value: [...values],
+      min,
+      max,
+      step,
+      orientation,
+    }),
+    actions: {
+      setValue: ({ value: raw }) => {
+        if (values.length === 0) throw new Error("Slider has no thumbs.")
+        let parsed: number[]
+        if (values.length === 1) {
+          if (typeof raw === "number") parsed = [raw]
+          else if (Array.isArray(raw) && raw.length === 1 && typeof raw[0] === "number") parsed = [raw[0]]
+          else throw new Error("Expected a finite number or single-element number array.")
+        } else {
+          if (!Array.isArray(raw) || raw.length !== values.length) {
+            throw new Error(`Expected an array of ${values.length} numbers.`)
+          }
+          parsed = raw as number[]
+        }
+        if (parsed.some((n) => typeof n !== "number" || !Number.isFinite(n))) {
+          throw new Error("Slider values must be finite numbers.")
+        }
+        const next = parsed.map((n) => snapSliderValue(n, min, max, step)).sort((a, b) => a - b)
+        const minDist = minStepsBetweenThumbs * (step > 0 ? step : 1)
+        if (minDist > 0) {
+          for (let i = 0; i < next.length - 1; i++) {
+            if (next[i + 1] - next[i] < minDist - 1e-9) {
+              throw new Error("Slider thumbs are closer than minStepsBetweenThumbs.")
+            }
+          }
+        }
+        commitIfChanged(next)
+      },
+      stepUp: ({ value: thumbIndex }) => stepThumb(1, thumbIndex),
+      stepDown: ({ value: thumbIndex }) => stepThumb(-1, thumbIndex),
+    },
+  })
+}
+
+export type AgentComboboxOption = { value: string; label: string; disabled: boolean }
+
+/** Registers a Combobox input with its options, select and clear actions. */
+export function useAgentCombobox({
+  inputRef,
+  value,
+  options,
+  onSelect,
+  onClear,
+}: {
+  inputRef: React.RefObject<HTMLInputElement | null>
+  value: string
+  options: AgentComboboxOption[]
+  onSelect: (option: AgentComboboxOption) => void
+  onClear: () => void
+}) {
+  useAgentControl({
+    kind: "combobox",
+    element: () => inputRef.current,
+    state: () => {
+      const input = inputRef.current
+      const placeholder = input?.getAttribute("placeholder")?.trim()
+      return {
+        value: value || null,
+        ...(placeholder ? { placeholder } : {}),
+        invalid: input?.getAttribute("aria-invalid") === "true",
+        options,
+      }
+    },
+    actions: {
+      select: ({ value: next }) => {
+        if (inputRef.current?.readOnly) throw new Error("The field is read-only.")
+        if (next === undefined || next === null) throw new Error(`No option ${String(next)}.`)
+        const key = String(next)
+        const target = options.find((option) => option.value === key)
+        if (!target) throw new Error(`No option ${key}.`)
+        if (target.disabled) throw new Error(`${key} is disabled.`)
+        flushSync(() => onSelect(target))
+      },
+      clear: () => {
+        if (inputRef.current?.readOnly) throw new Error("The field is read-only.")
+        flushSync(() => onClear())
+      },
+    },
+  })
+}
+
+export type AgentDateRange = { from?: Date; to?: Date }
+
+function toIsoDate(date: Date): string {
+  const y = String(date.getFullYear()).padStart(4, "0")
+  const m = String(date.getMonth() + 1).padStart(2, "0")
+  const d = String(date.getDate()).padStart(2, "0")
+  return `${y}-${m}-${d}`
+}
+
+function parseIsoDate(input: unknown): Date {
+  if (typeof input !== "string") throw new Error("Expected a YYYY-MM-DD date string.")
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(input.trim())
+  if (!match) throw new Error(`Invalid date "${input}". Expected YYYY-MM-DD.`)
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+  // Local calendar fields avoid the UTC midnight day shift in western timezones.
+  const date = new Date(year, month - 1, day)
+  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) {
+    throw new Error(`Invalid calendar date "${input}".`)
+  }
+  return date
+}
+
+function startOfLocalDay(date: Date): number {
+  return new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+}
+
+type DateLimits = { minDate?: Date; maxDate?: Date; disabled?: boolean | ((date: Date) => boolean) }
+
+function validateCalendarDate(date: Date, { minDate, maxDate, disabled }: DateLimits) {
+  const day = startOfLocalDay(date)
+  if (minDate && day < startOfLocalDay(minDate)) {
+    throw new Error(`Date ${toIsoDate(date)} is before minimum ${toIsoDate(minDate)}.`)
+  }
+  if (maxDate && day > startOfLocalDay(maxDate)) {
+    throw new Error(`Date ${toIsoDate(date)} is after maximum ${toIsoDate(maxDate)}.`)
+  }
+  if (disabled === true || (typeof disabled === "function" && disabled(date))) {
+    throw new Error(`Date ${toIsoDate(date)} is disabled.`)
+  }
+}
+
+function validateCalendarRange(from: Date, to: Date | undefined, limits: DateLimits) {
+  validateCalendarDate(from, limits)
+  if (!to) return
+  if (startOfLocalDay(to) < startOfLocalDay(from)) {
+    throw new Error(`Range end ${toIsoDate(to)} is before start ${toIsoDate(from)}.`)
+  }
+  validateCalendarDate(to, limits)
+  if (typeof limits.disabled === "function") {
+    const cursor = new Date(from.getFullYear(), from.getMonth(), from.getDate())
+    const end = startOfLocalDay(to)
+    while (cursor.getTime() <= end) {
+      if (limits.disabled(new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate()))) {
+        throw new Error(`Date ${toIsoDate(cursor)} in range is disabled.`)
+      }
+      cursor.setDate(cursor.getDate() + 1)
+    }
+  }
+}
+
+/** Registers a single or range DatePicker trigger using local ISO YYYY-MM-DD dates. */
+export function useAgentDatePicker({
+  triggerRef,
+  mode,
+  value,
+  placeholder,
+  minDate,
+  maxDate,
+  disabled,
+  onCommit,
+}: {
+  triggerRef: React.RefObject<HTMLElement | null>
+  mode: "single" | "range"
+  value: Date | AgentDateRange | undefined
+  placeholder?: string
+  minDate?: Date
+  maxDate?: Date
+  disabled?: boolean | ((date: Date) => boolean)
+  onCommit: (next: Date | { from: Date; to?: Date } | undefined) => void
+}) {
+  useAgentControl({
+    kind: "datepicker",
+    element: () => triggerRef.current,
+    state: () => {
+      const trigger = triggerRef.current
+      let formatted: string | { from: string | null; to: string | null } | null = null
+      if (mode === "range") {
+        const range = value as AgentDateRange | undefined
+        if (range?.from) {
+          formatted = {
+            from: toIsoDate(range.from),
+            to: range.to ? toIsoDate(range.to) : null,
+          }
+        }
+      } else if (value instanceof Date) {
+        formatted = toIsoDate(value)
+      }
+      return {
+        mode,
+        value: formatted,
+        ...(placeholder ? { placeholder } : {}),
+        invalid: trigger?.getAttribute("aria-invalid") === "true",
+      }
+    },
+    actions: {
+      setValue: ({ value: raw }) => {
+        if (mode === "range") {
+          if (typeof raw !== "object" || raw === null || !("from" in raw)) {
+            throw new Error('Expected { from: "YYYY-MM-DD", to?: "YYYY-MM-DD" }.')
+          }
+          const { from: rawFrom, to: rawTo } = raw as { from: unknown; to?: unknown }
+          const from = parseIsoDate(rawFrom)
+          const to = rawTo === undefined || rawTo === null ? undefined : parseIsoDate(rawTo)
+          validateCalendarRange(from, to, { minDate, maxDate, disabled })
+          flushSync(() => onCommit(to ? { from, to } : { from, to: undefined }))
+          return
+        }
+        const date = parseIsoDate(raw)
+        validateCalendarDate(date, { minDate, maxDate, disabled })
+        flushSync(() => onCommit(date))
+      },
+      clear: () => {
+        flushSync(() => onCommit(undefined))
       },
     },
   })

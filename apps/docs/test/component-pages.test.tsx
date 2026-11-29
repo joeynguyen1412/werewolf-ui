@@ -443,9 +443,12 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     "date-picker": ["value", "defaultValue", "minDate", "maxDate", "locale", "weekStartsOn", "rangeStartLabel", "rangeEndLabel", "modal", "captionLayout"],
     "time-picker": ["value", "defaultValue", "name", "modal", "hourLabel", "minuteLabel"],
     input: ["readOnly"],
+    "phone-input": ["value", "defaultValue", "country", "countries", "name", "readOnly", "required", "labels"],
     textarea: ["readOnly"],
     breadcrumb: ["asChild"],
     table: ["colSpan"],
+    "tool-call": ["open", "defaultOpen"],
+    citation: ["open", "defaultOpen"],
   }
 
   test.each(Object.entries(hidden))("%s: props that change nothing on screen have no panel control", (name, props) => {

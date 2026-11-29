@@ -7,7 +7,7 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "cn",
-      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look. And agent-control: the small hook a control uses to register with an AgentBridge; without a bridge on the page it only reads a context.",
+      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look. And agent-control: the small hooks controls use to register with an AgentBridge; without a bridge on the page they only read a context.",
       "dependencies": [
         "cn@0.4.0"
       ],
@@ -82,7 +82,7 @@
       "name": "agent-bridge",
       "type": "registry:lib",
       "title": "Agent bridge",
-      "description": "AgentBridge provider: Input, Textarea, Switch, Checkbox, RadioGroup and Tabs register their name, kind, state and actions, so an agent reads the page with snapshot() and acts with invoke() through the components' own change handlers, without screenshots. Read-only unless the app passes allow; password, payment and one-time-code fields never register. No dependency.",
+      "description": "AgentBridge provider: Input, Textarea, Select, Switch, Checkbox, RadioGroup, Slider, Tabs, Combobox and DatePicker register their name, kind, state and actions, so an agent reads the page with snapshot() and acts with invoke() through the components' own change handlers, without screenshots. Read-only unless the app passes allow; password, payment and one-time-code fields never register. No dependency.",
       "registryDependencies": [
         "@werewolf/utils"
       ],
@@ -242,6 +242,31 @@
       "files": [
         {
           "path": "registry/werewolf/ui/otp-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "phone-input",
+      "type": "registry:ui",
+      "title": "PhoneInput",
+      "description": "Telephone field pairing a searchable country dial-code selector with a national number input inside one unified raised field box. Sizes: sm, md, lg, xl. Supports defaultCountry, country, countries allowlist, invalid, disabled, readOnly and name.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/logo",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/phone-input.tsx",
           "type": "registry:ui"
         }
       ]
@@ -2022,6 +2047,97 @@
       "files": [
         {
           "path": "registry/werewolf/ui/rich-text-editor.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "collapsible",
+      "type": "registry:ui",
+      "title": "Collapsible",
+      "description": "Single disclosure section that expands and collapses content in place without a mandatory heading wrapper. Supports open, defaultOpen, onOpenChange and disabled.",
+      "categories": [
+        "Layout"
+      ],
+      "dependencies": [],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/collapsible.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "copy-button",
+      "type": "registry:ui",
+      "title": "CopyButton",
+      "description": "Copies a text value to the clipboard with an in-place icon cross-fade and polite status announcement. Variants: ghost, secondary, soft. Sizes: sm, md, lg, xl. iconOnly by default with label, copiedLabel, timeout and onCopy.",
+      "categories": [
+        "Actions"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/copy-button.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "tool-call",
+      "type": "registry:ui",
+      "title": "ToolCall",
+      "description": "Compact, expandable step for tool and function invocations in chat and agent streams. Shows a status mark (running, success, error), title, optional tool identifier and duration, and expands to reveal input, output or custom details.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/tokens",
+        "@werewolf/spinner"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/tool-call.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
+      "name": "citation",
+      "type": "registry:ui",
+      "title": "Citation",
+      "description": "Inline source reference pill for RAG and AI answers that opens a keyboard- and touch-accessible preview popover with the source domain, external title link and optional snippet.",
+      "categories": [
+        "Chat"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/tokens",
+        "@werewolf/popover"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/citation.tsx",
           "type": "registry:ui"
         }
       ]

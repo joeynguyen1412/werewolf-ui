@@ -1,0 +1,275 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "phone-input",
+  "title": "PhoneInput",
+  "description": "A telephone field that pairs a searchable country dial-code selector with a national number input inside one unified raised field box. Typing filters countries by name, ISO code or dial code; submitting with name sends the combined dial-prefixed number.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "textbox",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves focus between the country selector button and the telephone input."
+      },
+      {
+        "keys": "Enter, Space, ArrowDown",
+        "action": "On the country selector button, opens the searchable country list and focuses its search field."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Inside the open country list, moves the highlight through matching countries."
+      },
+      {
+        "keys": "Enter",
+        "action": "Picks the highlighted country, closes the list and moves focus to the telephone input."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the country list and returns focus to the country selector button."
+      }
+    ],
+    "notes": [
+      "Always pair with a visible FieldLabel or aria-label so the telephone input has an accessible name.",
+      "The phone input uses type=\"tel\", inputMode=\"tel\", autoComplete=\"tel-national\" and font-size-input (16px on touch) so mobile browsers do not zoom on focus.",
+      "The country trigger extends its touch target to size-target-min via ::before while the native input keeps its full row height.",
+      "With name, a hidden input submits the full dial-prefixed phone number."
+    ]
+  },
+  "anatomy": {
+    "root": "PhoneInput: the field group and the anchored country picker layer.",
+    "group": "The unified raised field box: border-border-strong, bg-background-raised, shadow-low, radius-element and size-element-* heights, showing focus, disabled and invalid states through :has().",
+    "trigger": "The leading country selector button showing the 4:3 flag, dial code and chevron, separated from the text input by a border-border divider.",
+    "hitArea": "The ::before touch-target extension on the country selector button up to size-target-min.",
+    "input": "The national telephone input (type=\"tel\", inputMode=\"tel\") filling the rest of the field box.",
+    "placeholder": "Placeholder text inside the telephone input in secondary text color.",
+    "content": "The searchable country picker panel anchored under the field box on a raised surface with shadow-med.",
+    "item": "A country option row in the listbox with flag, country name and dial code.",
+    "indicator": "The check mark shown at the end of the currently selected country option.",
+    "empty": "The status message shown when no country matches the search query."
+  },
+  "props": {
+    "value": {
+      "type": "string",
+      "description": "Controlled national phone number value."
+    },
+    "defaultValue": {
+      "type": "string",
+      "default": "",
+      "description": "Initial national phone number value when uncontrolled."
+    },
+    "onValueChange": {
+      "type": "function",
+      "params": [{ "name": "value", "type": "string" }],
+      "description": "Called with the national phone number string when the input changes."
+    },
+    "country": {
+      "type": "string",
+      "description": "Controlled ISO 3166-1 alpha-2 country code (uppercase or lowercase), such as \"US\" or \"VN\"."
+    },
+    "defaultCountry": {
+      "type": "string",
+      "default": "US",
+      "description": "Initial ISO 3166-1 alpha-2 country code when uncontrolled."
+    },
+    "onCountryChange": {
+      "type": "function",
+      "params": [{ "name": "country", "type": "string" }],
+      "description": "Called with the uppercase ISO country code when the user selects another country."
+    },
+    "countries": {
+      "type": "object",
+      "tsType": "readonly string[]",
+      "description": "Optional allowlist of ISO 3166-1 alpha-2 country codes to display in the country list."
+    },
+    "size": {
+      "type": "enum",
+      "values": ["sm", "md", "lg", "xl"],
+      "default": "md",
+      "description": "Field height from size-element-*: sm 28px, md 32px (default), lg 36px, xl 44px on mouse."
+    },
+    "placeholder": {
+      "type": "string",
+      "description": "Hint text shown while the telephone input is empty, such as \"(415) 555-0192\"."
+    },
+    "disabled": {
+      "type": "boolean",
+      "default": false,
+      "description": "Disables both the country selector button and the telephone input."
+    },
+    "readOnly": {
+      "type": "boolean",
+      "default": false,
+      "description": "Keeps the telephone number readable and focusable while blocking edits and country changes."
+    },
+    "invalid": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sets aria-invalid on the telephone input and draws the danger border on the field box."
+    },
+    "required": {
+      "type": "boolean",
+      "default": false,
+      "description": "Sets the native required attribute on the telephone input."
+    },
+    "name": {
+      "type": "string",
+      "description": "Form field name; submits the combined dial-prefixed phone number via a hidden input."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "PhoneInputLabels",
+      "description": "Localized labels for the country selector button, search placeholder and empty search state."
+    }
+  },
+  "states": ["default", "hover", "focus-visible", "pressed", "highlighted", "disabled", "invalid"],
+  "tokens": {
+    "base": {
+      "group": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border-strong",
+        "border-radius": "radius-element",
+        "border-width": "border-width",
+        "color": "color-text-primary",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard",
+        "box-shadow": "shadow-low"
+      },
+      "trigger": {
+        "border-start-radius": "radius-element",
+        "border-inline-end-width": "border-width",
+        "border-color": "color-border",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "color": "color-text-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      },
+      "input": {
+        "border-end-radius": "radius-element",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-input",
+        "color": "color-text-primary"
+      },
+      "placeholder": {
+        "color": "color-text-secondary"
+      },
+      "content": {
+        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "box-shadow": "shadow-med",
+        "padding": "spacing-xs",
+        "gap": "spacing-xs",
+        "z-index": "z-index-popover",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
+      },
+      "item": {
+        "height": "size-element-md",
+        "border-radius": "radius-item",
+        "padding-inline": "spacing-sm",
+        "gap": "spacing-sm",
+        "font-size": "font-size-sm",
+        "color": "color-text-primary"
+      },
+      "indicator": {
+        "color": "color-icon-primary"
+      },
+      "empty": {
+        "padding-inline": "spacing-sm",
+        "padding-block": "spacing-sm",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "size": {
+        "sm": {
+          "group": { "height": "size-element-sm" },
+          "trigger": { "padding-inline": "spacing-sm", "gap": "spacing-xs" },
+          "input": { "padding-inline": "spacing-md" }
+        },
+        "md": {
+          "group": { "height": "size-element-md" },
+          "trigger": { "padding-inline": "spacing-sm", "gap": "spacing-xs" },
+          "input": { "padding-inline": "spacing-md" }
+        },
+        "lg": {
+          "group": { "height": "size-element-lg" },
+          "trigger": { "padding-inline": "spacing-md", "gap": "spacing-xs" },
+          "input": { "padding-inline": "spacing-md" }
+        },
+        "xl": {
+          "group": { "height": "size-element-xl" },
+          "trigger": { "padding-inline": "spacing-lg", "gap": "spacing-sm" },
+          "input": { "padding-inline": "spacing-lg" }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "group": { "border-color": "color-border-control" },
+        "trigger": { "overlay": "color-overlay-hover" }
+      },
+      "focus-visible": {
+        "group": { "border-color": "color-focus-ring", "ring-color": "color-border" },
+        "trigger": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      },
+      "pressed": {
+        "trigger": { "overlay": "color-overlay-pressed" }
+      },
+      "highlighted": {
+        "item": { "overlay": "color-overlay-hover" }
+      },
+      "disabled": {
+        "group": { "color": "color-text-disabled", "border-color": "color-border-strong" },
+        "trigger": { "color": "color-text-disabled" },
+        "input": { "color": "color-text-disabled" }
+      },
+      "invalid": {
+        "group": { "border-color": "color-border-danger" }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Pair PhoneInput with a visible FieldLabel inside Field so the telephone input has an accessible name and linked error text.",
+      "Use defaultCountry to preselect the expected region while allowing users to switch countries.",
+      "Use size lg or xl on touch-first checkout screens for comfortable tapping."
+    ],
+    "dont": [
+      "Don't strip or block formatting characters like spaces, dashes or parentheses while the user types.",
+      "Don't use NumberInput for phone numbers; phone numbers are identifiers, not quantities.",
+      "Don't leave out a visible label; placeholder text disappears as soon as typing begins."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Checkout contact",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Phone number</FieldLabel>\n  <FieldControl>\n    <PhoneInput defaultCountry=\"US\" placeholder=\"(415) 555-0192\" />\n  </FieldControl>\n  <FieldDescription>Used only for delivery updates.</FieldDescription>\n</Field>"
+    },
+    {
+      "title": "Restricted regions",
+      "description": "Limit the country selector to supported shipping regions with countries.",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Delivery phone</FieldLabel>\n  <FieldControl>\n    <PhoneInput defaultCountry=\"VN\" countries={[\"VN\", \"SG\", \"TH\", \"JP\", \"US\"]} placeholder=\"901 234 567\" />\n  </FieldControl>\n</Field>"
+    },
+    {
+      "title": "Invalid",
+      "code": "<Field className=\"w-full max-w-sm\">\n  <FieldLabel>Phone number</FieldLabel>\n  <FieldControl>\n    <PhoneInput defaultCountry=\"US\" defaultValue=\"123\" />\n  </FieldControl>\n  <FieldError>Enter a valid phone number.</FieldError>\n</Field>"
+    }
+  ]
+}

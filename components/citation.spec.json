@@ -1,0 +1,188 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "citation",
+  "title": "Citation",
+  "description": "Inline source reference pill for RAG and AI answers that opens a keyboard- and touch-accessible preview popover with the source domain, external title link and optional excerpt.",
+  "status": "draft",
+  "element": "button",
+  "a11y": {
+    "role": "button",
+    "keyboard": [
+      {
+        "keys": "Enter, Space",
+        "action": "Opens or closes the source preview popover."
+      },
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the external link inside the open popover."
+      },
+      {
+        "keys": "Escape",
+        "action": "Closes the popover and returns focus to the citation pill."
+      }
+    ],
+    "notes": [
+      "The trigger defaults its `aria-label` to `${title} (${domain})` so compact `[1]` pills remain meaningful to screen readers.",
+      "The 20px pill extends its touch target to `size-target-min` (44px on touch) via a centered transparent `::before` pseudo-element."
+    ]
+  },
+  "anatomy": {
+    "root": "The inline pill button: `size-inline-sm` (20px) tall, `radius-full`, gray fill and monospace secondary text.",
+    "hitArea": "Transparent `::before` centered on the pill, never smaller than `size-target-min` (24px on mouse, 44px on touch).",
+    "content": "The Popover panel holding the source domain, external title link and optional excerpt.",
+    "domain": "Host label and external-link icon at the top of the preview card in tertiary text.",
+    "link": "Underlined external link for the source title inside the preview card (`target=\"_blank\"` and `rel=\"noopener noreferrer\"`).",
+    "snippet": "Optional quoted excerpt in small secondary text inside the preview card."
+  },
+  "props": {
+    "index": {
+      "type": "string",
+      "tsType": "number | string",
+      "description": "Optional reference number or marker shown inside the inline pill, such as `1`."
+    },
+    "title": {
+      "type": "string",
+      "required": true,
+      "description": "Required source title shown as the external link in the preview popover and used in the trigger `aria-label`."
+    },
+    "href": {
+      "type": "string",
+      "required": true,
+      "description": "Required source URL opened by the external link and used to derive `domain` when omitted."
+    },
+    "domain": {
+      "type": "string",
+      "description": "Optional short host label. Derived safely from `href` when omitted."
+    },
+    "snippet": {
+      "type": "node",
+      "description": "Optional quoted excerpt shown inside the preview popover."
+    },
+    "showDomain": {
+      "type": "boolean",
+      "default": false,
+      "description": "Shows the domain text beside the index inside the inline pill. When `false`, the pill shows `index`, or `domain` if `index` is omitted."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Controlled open state of the preview popover. Pair with `onOpenChange`."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Initial open state when uncontrolled."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "tsType": "(open: boolean) => void",
+      "params": [
+        {
+          "name": "open",
+          "type": "boolean"
+        }
+      ],
+      "description": "Called with `true` or `false` when the preview popover opens or closes."
+    }
+  },
+  "slots": {},
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "height": "size-inline-sm",
+        "border-radius": "radius-full",
+        "background-color": "color-background-gray",
+        "color": "color-text-secondary",
+        "font-family": "font-family-mono",
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "padding-inline": "spacing-xs",
+        "gap": "spacing-2xs",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      },
+      "content": {
+        "gap": "spacing-xs"
+      },
+      "domain": {
+        "font-size": "font-size-xs",
+        "color": "color-text-tertiary",
+        "gap": "spacing-sm"
+      },
+      "link": {
+        "border-radius": "radius-inner",
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "snippet": {
+        "font-size": "font-size-xs",
+        "color": "color-text-secondary"
+      }
+    },
+    "states": {
+      "hover": {
+        "root": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "root": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "root": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        },
+        "link": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Place compact `[1]` citations inline at the end of the claim they support.",
+      "Include a short `snippet` so readers can verify the source before leaving the page.",
+      "Always pass a descriptive `title` so screen readers and preview cards name the source clearly."
+    ],
+    "dont": [
+      "Do not pack long paragraphs into `snippet`; keep excerpts to one or two sentences.",
+      "Do not use `Citation` for general navigation links; use Link."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Inline citations",
+      "description": "Compact numbered pills inside an assistant answer that open a source preview popover on press.",
+      "code": "<div className=\"flex max-w-md flex-col gap-xs text-sm text-text-primary\">\n  <p>Every public role token points to a derived value.<Citation index={1} title=\"Design tokens reference\" href=\"https://www.werewolf-ui.dev/docs/tokens\" snippet=\"Two DTCG layers hold user choices and public role tokens.\" /></p>\n  <p>Compact controls extend their hit area on touch.<Citation index={2} title=\"Accessibility guide\" href=\"https://www.werewolf-ui.dev/docs/accessibility\" snippet=\"Compact controls extend their hit area to 44px on touch.\" /></p>\n</div>"
+    },
+    {
+      "title": "With domain in the pill",
+      "description": "showDomain displays the host beside the reference index inside the inline pill.",
+      "code": "<Citation index={1} showDomain title=\"Color system\" href=\"https://www.werewolf-ui.dev/docs/foundations/colors\" snippet=\"Neutral and accent pairs are checked for WCAG and APCA contrast.\" />"
+    },
+    {
+      "title": "Without an index",
+      "description": "When index is omitted, the pill falls back to displaying the source domain.",
+      "code": "<Citation title=\"CLI reference\" href=\"https://www.werewolf-ui.dev/docs/cli\" />"
+    }
+  ]
+}

@@ -46,6 +46,9 @@ const vi: PreviewLabels = {
     checked: { false: "Tắt", true: "Bật", indeterminate: "Hỗn hợp" },
   },
   combobox: { defaultValue: { none: NONE } },
+  "phone-input": {
+    defaultCountry: { US: "Hoa Kỳ (+1)", VN: "Việt Nam (+84)", GB: "Vương quốc Anh (+44)", JP: "Nhật Bản (+81)" },
+  },
   select: {
     dir: { ltr: "Trái sang phải", rtl: "Phải sang trái" },
     defaultValue: { none: NONE },

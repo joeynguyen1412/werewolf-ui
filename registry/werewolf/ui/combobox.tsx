@@ -6,6 +6,7 @@ import { IconChevronDown, IconCheck } from "@tabler/icons-react"
 import { type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { textContentOf, useAgentCombobox } from "@/registry/werewolf/lib/agent-control"
 import { useListNavigation } from "@/registry/werewolf/lib/behaviors"
 import { inputGroupVariants, inputInGroupClassName } from "@/registry/werewolf/ui/input"
 import {
@@ -71,13 +72,6 @@ function useInputRef(ref: React.Ref<HTMLInputElement> | undefined) {
 
 type Option = { value: string; label: React.ReactNode; text: string; disabled: boolean; group?: string }
 
-const textOf = (node: React.ReactNode): string => {
-  if (typeof node === "string" || typeof node === "number") return String(node)
-  if (Array.isArray(node)) return node.map(textOf).join("")
-  if (React.isValidElement(node)) return textOf((node.props as { children?: React.ReactNode }).children)
-  return ""
-}
-
 function optionsIn(children: React.ReactNode, group?: string): Option[] {
   return React.Children.toArray(children).flatMap((child): Option[] => {
     if (!React.isValidElement(child)) return []
@@ -87,7 +81,7 @@ function optionsIn(children: React.ReactNode, group?: string): Option[] {
     }
     if (child.type !== ComboboxItem) return []
     const { value, children: label, textValue, disabled = false } = child.props as ComboboxItemProps
-    return [{ value, label, text: textValue ?? textOf(label), disabled, group }]
+    return [{ value, label, text: textValue ?? textContentOf(label), disabled, group }]
   })
 }
 
@@ -109,28 +103,33 @@ type ComboboxProps = Omit<React.ComponentProps<"input">, "value" | "defaultValue
     children: React.ReactNode
   }
 
-function Combobox({
-  className,
-  size = "md",
-  value: valueProp,
-  defaultValue = "",
-  onValueChange,
-  open: openProp,
-  defaultOpen = false,
-  onOpenChange,
-  emptyText,
-  invalid = false,
-  "aria-invalid": ariaInvalid,
-  name,
-  disabled = false,
-  children,
-  onKeyDown,
-  ref,
-  ...props
-}: ComboboxProps) {
+function Combobox(comboboxProps: ComboboxProps) {
+  const {
+    className,
+    size = "md",
+    value: valueProp,
+    defaultValue = "",
+    onValueChange,
+    open: openProp,
+    defaultOpen = false,
+    onOpenChange,
+    emptyText,
+    invalid = false,
+    "aria-invalid": ariaInvalid,
+    name,
+    disabled = false,
+    children,
+    onKeyDown,
+    ref,
+    ...props
+  } = comboboxProps
   const options = React.useMemo(() => optionsIn(children), [children])
+  const controlled =
+    valueProp !== undefined ||
+    (Object.prototype.hasOwnProperty.call(comboboxProps, "value") &&
+      !Object.prototype.hasOwnProperty.call(comboboxProps, "defaultValue"))
   const [uncontrolledValue, setUncontrolledValue] = React.useState(defaultValue)
-  const value = valueProp ?? uncontrolledValue
+  const value = (controlled ? valueProp : uncontrolledValue) ?? ""
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(defaultOpen)
   const open = openProp ?? uncontrolledOpen
   // The text the user typed; null while they haven't, so the field shows the picked option.
@@ -181,10 +180,39 @@ function Combobox({
   }
 
   const pick = (option: Option) => {
-    if (valueProp === undefined) setUncontrolledValue(option.value)
+    setQuery(null)
+    if (!controlled) setUncontrolledValue(option.value)
     onValueChange?.(option.value)
     setOpen(false)
   }
+
+  const clear = () => {
+    setQuery(null)
+    if (!controlled) setUncontrolledValue("")
+    if (value !== "") onValueChange?.("")
+    setOpen(false)
+  }
+
+  const agentOptions = React.useMemo(
+    () =>
+      options.map((option) => ({
+        value: option.value,
+        label: option.text.replace(/\s+/g, " ").trim(),
+        disabled: option.disabled,
+      })),
+    [options],
+  )
+
+  useAgentCombobox({
+    inputRef,
+    value,
+    options: agentOptions,
+    onSelect: (selectedOption) => {
+      const target = options.find((option) => option.value === selectedOption.value)
+      if (target) pick(target)
+    },
+    onClear: clear,
+  })
 
   const navigation = useListNavigation({
     items: enabled,

@@ -1,0 +1,90 @@
+{
+  "name": "tool-call",
+  "card": "Khối gọi công cụ gọn nhẹ, có thể mở rộng cho luồng chat và agent, hiện trạng thái, tên hàm, thời lượng và dữ liệu chi tiết.",
+  "description": "Bước gọn nhẹ, có thể mở rộng cho các lượt gọi công cụ và hàm trong luồng chat và agent. Hiện biểu tượng trạng thái, tóm tắt dễ đọc, tên định danh và thời lượng tùy chọn, rồi mở ra để xem `input`, `output` hoặc nội dung tùy chỉnh.",
+  "props": {
+    "title": "Tóm tắt dễ đọc của bước thực hiện, ví dụ Search documentation.",
+    "tool": "Định danh kỹ thuật hoặc tên hàm tùy chọn hiển thị bằng chữ monospace bậc ba, ví dụ `search_docs`.",
+    "status": "Trạng thái thực thi: `running` hiện Spinner nhỏ, `success` hiện dấu tích, `error` hiện tam giác cảnh báo.",
+    "duration": "Thời gian chạy đã định dạng ở mép cuối, ví dụ `420ms`.",
+    "input": "Tham số hoặc truy vấn đầu vào tùy chọn hiển thị trong phần mở rộng.",
+    "output": "Kết quả hoặc thông báo lỗi tùy chọn hiển thị trong phần mở rộng.",
+    "children": "Nội dung chi tiết tùy chỉnh hiển thị trong phần mở rộng.",
+    "open": "Trạng thái mở được điều khiển từ bên ngoài. Đi kèm `onOpenChange`.",
+    "defaultOpen": "Trạng thái mở ban đầu khi không điều khiển.",
+    "onOpenChange": "Được gọi với trạng thái mở tiếp theo khi người dùng bấm tiêu đề.",
+    "labels": "Nhãn cho phần đầu vào, đầu ra và trạng thái đọc màn hình. Mặc định: `Input`, `Output`, `Running`, `Completed`, `Failed`."
+  },
+  "slots": {
+    "title": "Tóm tắt dễ đọc của lượt gọi công cụ.",
+    "input": "Tham số hoặc truy vấn đầu vào tùy chọn.",
+    "output": "Kết quả hoặc thông báo lỗi tùy chọn.",
+    "children": "Nội dung chi tiết tùy chỉnh."
+  },
+  "anatomy": {
+    "root": "Khung ngoài: nền chìm, viền và góc bo vùng chứa, không đổ bóng.",
+    "header": "Hàng tóm tắt gồm dấu trạng thái, tiêu đề, tên công cụ, thời lượng và mũi tên mở rộng. Là nút khi có nội dung mở rộng, tĩnh khi không có.",
+    "hitArea": "Lớp ::before trong suốt căn giữa trên nút tiêu đề, tối thiểu `size-target-min` (24px trên chuột, 44px trên cảm ứng).",
+    "status": "Dấu trạng thái ở đầu hàng: Spinner nhỏ khi đang chạy, dấu tích với `color-text-success` khi thành công, tam giác cảnh báo với `color-text-danger` khi lỗi.",
+    "title": "Tóm tắt dễ đọc bằng chữ chính đậm vừa.",
+    "tool": "Định danh hàm tùy chọn bằng chữ monospace bậc ba.",
+    "duration": "Thời gian thực thi ở mép cuối bằng chữ monospace bậc ba với số đều chiều rộng.",
+    "chevron": "Mũi tên phải 16px xoay khi mở rộng.",
+    "content": "Vùng thu gọn bên dưới tiêu đề mở bằng `duration-medium` và `ease-enter`, đóng bằng `animate-exit-collapse`.",
+    "body": "Lớp bọc bên trong giữ đường ngăn trên và khoảng đệm `spacing-md` để khung thu gọn về 0 mượt mà.",
+    "label": "Nhãn mục (`Input`, `Output`) bằng chữ phụ cỡ nhỏ đậm vừa.",
+    "payload": "Khối monospace trên nền trang với góc bo trong cho đầu vào hoặc kết quả; đổi sang màu báo lỗi khi thất bại."
+  },
+  "guidelines": {
+    "do": [
+      "Viết tóm tắt rõ ràng ở title và giữ tên hàm thô trong tool.",
+      "Bỏ qua input, output và children khi không có dữ liệu chi tiết để hàng giữ nguyên dạng tĩnh.",
+      "Dịch nhãn labels khi giao diện không dùng tiếng Anh."
+    ],
+    "dont": [
+      "Đừng lồng ToolCall vào trong một Card nổi; nền chìm của nó tự tách biệt gọn gàng trên trang hoặc trong luồng tin nhắn.",
+      "Đừng để bước ở trạng thái running sau khi luồng xử lý đã kết thúc."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Di chuyển focus tới nút tiêu đề khi có `input`, `output` hoặc `children`, rồi tới các điều khiển bên trong vùng mở rộng."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "Trên nút tiêu đề, mở hoặc thu gọn vùng chi tiết."
+      }
+    ],
+    "notes": [
+      "Khi bỏ qua `input`, `output` và `children`, tiêu đề hiển thị dạng tĩnh không có nút bấm hay mũi tên.",
+      "Biểu tượng trạng thái được ẩn khỏi trình đọc màn hình (`aria-hidden`) và đi kèm từ trạng thái ẩn (`Running`, `Completed`, `Failed`), tùy chỉnh được qua `labels`."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Lượt gọi công cụ đang mở",
+      "description": "Bước đã hoàn thành mở sẵn để xem truy vấn đầu vào và tóm tắt kết quả."
+    },
+    {
+      "title": "Bước đang chạy và bước lỗi",
+      "description": "Bước đang chạy không có chi tiết giữ dạng tĩnh, còn bước lỗi mở ra để hiện thông báo lỗi."
+    },
+    {
+      "title": "Bước tĩnh",
+      "description": "Khi không có input, output hay children, thành phần không render mũi tên hay nút bấm."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Hiển thị từng lượt gọi công cụ hoặc hàm trong câu trả lời của agent cùng trạng thái, thời lượng và dữ liệu vào ra.",
+      "Cho phép người dùng mở chi tiết kỹ thuật theo nhu cầu mà không làm rối mạch hội thoại."
+    ],
+    "whenNot": [
+      "Danh sách sự kiện theo dòng thời gian chung của hệ thống hoặc đơn hàng. Dùng Timeline.",
+      "Khối mã nguồn dài cần tô màu cú pháp và nút sao chép. Dùng CodeBlock.",
+      "Mục hỏi đáp hoặc nhóm cài đặt chung trên trang. Dùng Accordion."
+    ]
+  }
+}

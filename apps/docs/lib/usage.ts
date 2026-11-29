@@ -557,6 +557,16 @@ export const usage: Record<string, Usage> = {
       "Free-form text. Use Input.",
     ],
   },
+  "phone-input": {
+    when: [
+      "Collect an international phone number with a country dial code in checkout, verification or profile forms.",
+      "Pair a searchable country picker directly beside the national phone number inside one unified field.",
+    ],
+    whenNot: [
+      "Collect a single fixed-country number without a country code picker. Use Input with type tel.",
+      "Enter an adjustable quantity or amount. Use NumberInput.",
+    ],
+  },
   label: {
     when: [
       "Name a form control with text that stays on screen while the user types.",
@@ -807,6 +817,48 @@ export const usage: Record<string, Usage> = {
     whenNot: [
       "Status or categories. Use Badge.",
       "As a button or link on its own. To make a token copyable, wrap it in a button and give the button the label.",
+    ],
+  },
+  collapsible: {
+    when: [
+      "Hide and show one optional section, such as advanced form fields or an assistant reasoning summary.",
+      "Disclose content in place without adding a heading element.",
+    ],
+    whenNot: [
+      "A stack of sections with dividers or arrow-key navigation between titles. Use Accordion.",
+      "Switching between views of the same content. Use Tabs.",
+    ],
+  },
+  "copy-button": {
+    when: [
+      "Let users copy a command, token, URL, or short snippet in one press.",
+      "Show in-place confirmation on the button with a polite screen-reader status announcement.",
+    ],
+    whenNot: [
+      "Display a multi-line code snippet with syntax highlighting and line numbers. Use CodeBlock.",
+      "Trigger a general action that does not write to the clipboard. Use Button.",
+    ],
+  },
+  "tool-call": {
+    when: [
+      "Display individual tool or function invocations in an assistant stream with status, duration and expandable details.",
+      "Let readers inspect raw arguments and outputs on demand without cluttering the conversation.",
+    ],
+    whenNot: [
+      "General chronological events such as an order history or activity feed. Use Timeline.",
+      "Standalone syntax-highlighted code with a copy button. Use CodeBlock.",
+      "General page FAQ sections or form disclosures. Use Accordion.",
+    ],
+  },
+  citation: {
+    when: [
+      "Attach inline numbered source references to RAG or AI answers with a keyboard- and touch-accessible preview.",
+      "Let readers verify the source domain, title and excerpt before opening an external link.",
+    ],
+    whenNot: [
+      "Standard navigation links in prose. Use Link.",
+      "Design token names or short machine values. Use Token.",
+      "Hover-only previews that do not need touch activation. Use HoverCard.",
     ],
   },
 }

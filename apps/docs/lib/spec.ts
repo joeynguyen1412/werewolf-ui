@@ -345,6 +345,12 @@ const PART_VARIANT: Record<string, string> = {
   supporting: "",
   trailing: "",
   chevron: "[&_svg]:",
+  // ToolCall and Citation parts.
+  tool: "",
+  duration: "",
+  payload: "",
+  domain: "",
+  snippet: "",
 }
 
 // Parts drawn by a wrapper around a native control. The control's state shows on the wrapper through :has(), so

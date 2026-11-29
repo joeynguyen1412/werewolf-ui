@@ -1,0 +1,80 @@
+{
+  "name": "citation",
+  "card": "Thẻ trích dẫn nguồn nội dòng mở popover xem trước nguồn có thể dùng bằng bàn phím và cảm ứng.",
+  "description": "Thẻ tham chiếu nguồn nội dòng cho câu trả lời RAG và AI, mở popover xem trước có thể thao tác bằng bàn phím và cảm ứng với tên miền nguồn, liên kết tiêu đề ngoài và trích đoạn tùy chọn.",
+  "props": {
+    "index": "Số thứ tự hoặc ký hiệu tham chiếu tùy chọn hiện trong thẻ nội dòng, ví dụ `1`.",
+    "title": "Tiêu đề nguồn bắt buộc hiện làm liên kết ngoài trong popover xem trước và dùng cho `aria-label` của nút kích hoạt.",
+    "href": "URL nguồn bắt buộc được mở từ liên kết ngoài và dùng để suy ra `domain` khi bỏ qua.",
+    "domain": "Nhãn tên miền ngắn tùy chọn. Tự động tách an toàn từ `href` khi bỏ qua.",
+    "snippet": "Đoạn trích dẫn tùy chọn hiển thị bên trong popover xem trước.",
+    "showDomain": "Hiện tên miền cạnh số thứ tự bên trong thẻ nội dòng. Khi `false`, thẻ hiện `index`, hoặc `domain` nếu thiếu `index`.",
+    "open": "Trạng thái mở được điều khiển của popover xem trước. Đi kèm `onOpenChange`.",
+    "defaultOpen": "Trạng thái mở ban đầu khi không điều khiển.",
+    "onOpenChange": "Được gọi với `true` hoặc `false` khi popover xem trước mở hoặc đóng."
+  },
+  "anatomy": {
+    "root": "Nút thẻ nội dòng: cao `size-inline-sm` (20px), `radius-full`, nền xám và chữ phụ monospace.",
+    "hitArea": "Lớp `::before` trong suốt căn giữa trên thẻ, không nhỏ hơn `size-target-min` (24px trên chuột, 44px trên cảm ứng).",
+    "content": "Khung Popover chứa tên miền nguồn, liên kết tiêu đề ngoài và trích đoạn tùy chọn.",
+    "domain": "Nhãn tên miền và icon liên kết ngoài ở đầu thẻ xem trước bằng chữ bậc ba.",
+    "link": "Liên kết ngoài có gạch chân cho tiêu đề nguồn bên trong thẻ xem trước (`target=\"_blank\"` và `rel=\"noopener noreferrer\"`).",
+    "snippet": "Đoạn trích dẫn tùy chọn bằng chữ phụ cỡ nhỏ bên trong thẻ xem trước."
+  },
+  "guidelines": {
+    "do": [
+      "Đặt trích dẫn `[1]` gọn gàng ngay sau ý hoặc số liệu mà nguồn hỗ trợ.",
+      "Thêm `snippet` ngắn để người đọc kiểm chứng nguồn trước khi rời trang.",
+      "Luôn truyền `title` rõ ràng để trình đọc màn hình và thẻ xem trước gọi tên nguồn chính xác."
+    ],
+    "dont": [
+      "Đừng nhồi đoạn văn dài vào `snippet`; giữ trích đoạn trong một hai câu.",
+      "Đừng dùng `Citation` cho liên kết điều hướng thông thường; hãy dùng Link."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Enter, Space",
+        "action": "Mở hoặc đóng popover xem trước nguồn."
+      },
+      {
+        "keys": "Tab",
+        "action": "Di chuyển focus vào liên kết ngoài bên trong popover đang mở."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng popover và trả focus về lại thẻ trích dẫn."
+      }
+    ],
+    "notes": [
+      "Nút kích hoạt mặc định gán `aria-label` là `${title} (${domain})` để thẻ `[1]` gọn vẫn có ý nghĩa đầy đủ cho trình đọc màn hình.",
+      "Thẻ cao 20px mở rộng vùng chạm lên `size-target-min` (44px trên cảm ứng) bằng phần tử giả `::before` căn giữa."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Trích dẫn nội dòng",
+      "description": "Các thẻ đánh số gọn trong câu trả lời của trợ lý, bấm vào mở popover xem trước nguồn."
+    },
+    {
+      "title": "Hiện tên miền trong thẻ",
+      "description": "showDomain hiển thị tên miền cạnh số tham chiếu ngay trong thẻ nội dòng."
+    },
+    {
+      "title": "Không có số thứ tự",
+      "description": "Khi bỏ qua index, thẻ tự hiển thị tên miền của nguồn."
+    }
+  ],
+  "usage": {
+    "when": [
+      "Gắn thẻ tham chiếu nguồn nội dòng vào câu trả lời RAG hoặc AI kèm xem trước nhanh trên cả chuột, bàn phím và cảm ứng.",
+      "Cho phép người đọc kiểm tra tên miền, tiêu đề và đoạn trích trước khi mở liên kết ngoài."
+    ],
+    "whenNot": [
+      "Liên kết điều hướng thông thường trong văn bản. Dùng Link.",
+      "Tên token thiết kế hoặc nhãn giá trị kỹ thuật. Dùng Token.",
+      "Thẻ xem trước chỉ hiện khi di chuột mà không cần thao tác chạm trên di động. Dùng HoverCard."
+    ]
+  }
+}
