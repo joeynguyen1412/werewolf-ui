@@ -3282,7 +3282,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Still reported by `npm audit`: `glob` and `minimatch` through `@bundled-es-modules/glob`, which 5.8.0 still uses (4 moderate, build-time only, reading this repository's own token files).
 - The CLI bundles `style-dictionary` (`dist/THIRD-PARTY-NOTICES.txt` lists it), so from the next published version `npx werewolf-ui init`, `theme` and `tokens build` write the same short alphas in a user's CSS. Colors render the same. `packages/cli/test/portable.test.mjs` now expects `style-dictionary@5.8.0` in the notices.
 
-## 2026-11-29: Release 0.1.0-beta.5 (Joey asked; pending review)
+## 2026-11-29: Release 0.1.0-beta.5 (Joey asked; merged in #510, published 2026-11-29)
 
 - Joey asked on 2026-11-29 to prepare release `0.1.0-beta.5` (dist tag `beta`). The PR bumps `werewolf-ui` from `0.1.0-beta.4` in the same places as beta.4; the private workspace packages stay `0.0.0`. Joey merges, runs Publish, approves the stage and moves `latest`. Steps and changelog: [release.md](release.md#release-010-beta5).
 - In this release: the MCP fix that uses a `werewolf.json` registry only when the free site lists it (PR 508), the Android runtime package rewrite (PR 505), Compose shadows drawn around the shape (PR 506) and style-dictionary 5.8.0 with the shortest `rgba()` alpha (PR 509). The catalog is unchanged (85 items, 80 components), so `CLI_CATALOG` does not move.
@@ -3290,3 +3290,11 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - No CLI command, option or exit code changes. An app that relied on MCP reading a third-party registry from `werewolf.json` alone needs `npx werewolf-ui login` for it.
 - `docs/cli.md` no longer calls remote registry indexes and the `WW_REMOTE_INDEX` warnings "not released yet": they are in the published tarball since `0.1.0-beta.2` (checked in the packed `dist/cli.mjs` of that version).
 - `RELEASES` has no date for beta.5 until the publish record adds it, as for beta.4. No publish date is set here.
+
+## 2026-11-29: docs after the 0.1.0-beta.5 publish (Joey asked; pending review)
+
+- Joey published beta.5 and asked for a PR that records it (Werewolf Product room, 2026-11-29).
+- Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-11-29: Release 0.1.0-beta.5 (PR 510) merged on 2026-11-29 at 08:09:46 UTC and published on 2026-11-29 at 09:24:02 UTC from `7483b4e`, the squash of PR 510, through Publish runs #24 (dry run) and #25 and stage `77904ac4-f04e-4c83-945f-8f0be2a95869`. No later commit landed before the publish. The npm integrity equals the run's gate and its independent pack. `latest` and `beta` point to `0.1.0-beta.5`, `alpha` stays on `0.1.0-alpha.4`; the workflow stages only `beta`, so `latest` was moved by hand. The publish record is in [release.md](release.md#release-010-beta5).
+- `RELEASES` dates beta.5 2026-11-29, the npm publish date in UTC. With no undated entry left, `date` is required again on every entry and the changelog heading always shows it, as after the beta.4 publish. The English and Vietnamese changelog notes are unchanged; no commit landed after PR 510. PR 505, PR 506, PR 508 and PR 509 are already in those notes and in `docs/release.md`; PR 507 is recorded there as not in the tarball.
+- The packed catalog of beta.5 (`data/manifest.json` in the npm tarball) has 85 items, the same names as `CLI_CATALOG`, and `data/native` carries the 69 generated components for iOS and Android. The README, `docs/cli.md` and `docs/mcp.md` already name beta.5 and its dist tags, so they do not change. `operate_page` stays out of the published server, as decided on 2026-11-25 and recorded in PR 510.
+- This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
