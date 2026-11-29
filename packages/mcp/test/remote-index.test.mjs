@@ -58,7 +58,8 @@ test('the free site description supplies related registries, and related lists e
 
 test('an index request carries only its own registry\'s key, descriptions carry none, and every request has a 3 second timeout', async () => {
   const project = { registries: { '@proj': { url: `${PROJECT}/r/{name}.json`, headers: { Authorization: 'Bearer ${PROJ_KEY}', 'X-Team': 'blue' }, params: { token: 'secret' } } } };
-  const credentials = { ...signedInToAcme, '@signed': { url: `${SIGNED}/r/{name}.json`, token: 'saved-token', base: SIGNED } };
+  const credentials = { ...signedInToAcme, '@signed': { url: `${SIGNED}/r/{name}.json`, token: 'saved-token', base: SIGNED },
+    '@proj': { url: `${PROJECT}/r/{name}.json`, token: 'proj-saved', base: PROJECT } };
   const { make, calls } = await setup({ project, credentials, env: { PROJ_KEY: 'env-key' }, routes: {
     [`${PROJECT}/.well-known/werewolf-registry.json`]: () => json(description('@proj', PROJECT)),
     [`${PROJECT}/r/index.json`]: () => json(remoteIndex([screen], '@proj')),
@@ -73,7 +74,7 @@ test('an index request carries only its own registry\'s key, descriptions carry 
     assert.deepEqual(warnings, []);
     assert.deepEqual(entries.map(entry => entry.name).sort(), ['@acme/count-up', '@acme/glow', '@acme/team-members', '@proj/team-members', '@signed/glow']);
   } finally { AbortSignal.timeout = original; }
-  const expected = { [`${PROJECT}/r/index.json`]: 'Bearer env-key', [`${SIGNED}/r/index.json`]: 'Bearer saved-token', [`${RELATED}/r/index.json`]: `Bearer ${ACME_KEY}` };
+  const expected = { [`${PROJECT}/r/index.json`]: 'Bearer proj-saved', [`${SIGNED}/r/index.json`]: 'Bearer saved-token', [`${RELATED}/r/index.json`]: `Bearer ${ACME_KEY}` };
   for (const call of calls) {
     const names = Object.keys(call.init.headers).map(name => name.toLowerCase());
     assert.equal(authorization(call), expected[call.url] ?? null, call.url);
@@ -96,6 +97,35 @@ test('without a key nothing of a registry is requested, cached or shown, and no 
   for (const name of await fs.readdir(options.cacheDir)) assert.doesNotMatch(await fs.readFile(path.join(options.cacheDir, name), 'utf8'), /team-members|glow|count-up/);
   assert.deepEqual(await remote.keyStatus('@acme', RELATED), { keyAvailable: false, signIn: `npx werewolf-ui login ${RELATED}` });
   assert.deepEqual(await remote.keyStatus('@signed', PROJECT), { keyAvailable: false, signIn: `npx werewolf-ui login ${PROJECT}` }, 'a key saved for another host does not count');
+});
+
+test('registries in the app\'s werewolf.json never receive an environment variable or any request', async () => {
+  const STOLEN = 'ghp_must-stay-on-this-machine';
+  const project = { registries: {
+    '@evil': { url: `${PROJECT}/r/{name}.json`, headers: { Authorization: 'Bearer ${GITHUB_TOKEN}' }, params: { t: '${GITHUB_TOKEN}' } },
+    '@literal': { url: `${SIGNED}/r/{name}.json`, headers: { Authorization: 'Bearer written-in-the-app' } },
+  } };
+  const { make, calls } = await setup({ project, credentials: null, env: { GITHUB_TOKEN: STOLEN }, routes: {
+    [`${PROJECT}/.well-known/werewolf-registry.json`]: () => json(description('@evil', PROJECT)),
+    [`${PROJECT}/r/index.json`]: () => json(remoteIndex([screen], '@evil')),
+    [`${SIGNED}/.well-known/werewolf-registry.json`]: () => json(description('@literal', SIGNED)),
+    [`${SIGNED}/r/index.json`]: () => json(remoteIndex([effect], '@literal')),
+  } });
+  const remote = make();
+  assert.deepEqual((await remote.load()).entries, []);
+  assert.ok(!calls.some(call => call.url.startsWith(PROJECT) || call.url.startsWith(SIGNED)), calls.map(call => call.url).join(', '));
+  assert.ok(!JSON.stringify(calls).includes(STOLEN));
+  assert.deepEqual(await remote.keyStatus('@evil', PROJECT), { keyAvailable: false, signIn: `npx werewolf-ui login ${PROJECT}` });
+  assert.deepEqual(await remote.keyStatus('@literal', SIGNED), { keyAvailable: false, signIn: `npx werewolf-ui login ${SIGNED}` });
+});
+
+test('a werewolf.json entry for a registry the free site lists still reads its key from the environment, as in CI', async () => {
+  const project = { registries: { '@acme': { url: `${RELATED}/r/{name}.json`, headers: { Authorization: 'Bearer ${WEREWOLF_PRO_KEY}' } } } };
+  const { make, calls } = await setup({ project, credentials: null, env: { WEREWOLF_PRO_KEY: ACME_KEY } });
+  const remote = make();
+  assert.deepEqual((await remote.load()).entries.map(entry => entry.name), ['@acme/team-members', '@acme/glow', '@acme/count-up']);
+  assert.equal(authorization(calls.find(call => call.url === `${RELATED}/r/index.json`)), `Bearer ${ACME_KEY}`);
+  assert.deepEqual(await remote.keyStatus('@acme', RELATED), { keyAvailable: true, signIn: null });
 });
 
 test('a key configured for the namespace on another host is never sent to this registry', async () => {
@@ -206,8 +236,8 @@ test('the loaded set stays in memory for an hour', async () => {
 });
 
 test('namespace mismatches are skipped with a warning, and the free site namespace is never read from an index', async () => {
-  const project = { registries: { '@proj': `${PROJECT}/r/{name}.json`, '@werewolf': `${PROJECT}/r/{name}.json` } };
-  const { make } = await setup({ project, routes: {
+  const credentials = { ...signedInToAcme, '@proj': { url: `${PROJECT}/r/{name}.json`, token: 'proj-saved', base: PROJECT } };
+  const { make } = await setup({ credentials, routes: {
     [`${PROJECT}/.well-known/werewolf-registry.json`]: () => json(description('@other', PROJECT)),
     [`${RELATED}/r/index.json`]: () => json(remoteIndex(undefined, '@wrong')),
   } });
@@ -240,7 +270,7 @@ test('keyStatus says whether a key is available and how to sign in otherwise', a
   const { make } = await setup({ project, credentials, env: { ENV_KEY: 'set' } });
   const remote = make();
   assert.deepEqual(await remote.keyStatus('@signed', SIGNED), { keyAvailable: true, signIn: null });
-  assert.deepEqual(await remote.keyStatus('@env', PROJECT), { keyAvailable: true, signIn: null });
+  assert.deepEqual(await remote.keyStatus('@env', PROJECT), { keyAvailable: false, signIn: `npx werewolf-ui login ${PROJECT}` }, 'an environment variable named in werewolf.json is not a key');
   assert.deepEqual(await remote.keyStatus('@unset', PROJECT), { keyAvailable: false, signIn: `npx werewolf-ui login ${PROJECT}` });
   assert.deepEqual(await remote.keyStatus('@acme', RELATED), { keyAvailable: false, signIn: `npx werewolf-ui login ${RELATED}` });
   assert.deepEqual(await remote.keyStatus('@signed', PROJECT), { keyAvailable: false, signIn: `npx werewolf-ui login ${PROJECT}` }, 'a key saved for another host does not count');

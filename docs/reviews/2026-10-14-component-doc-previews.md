@@ -54,7 +54,7 @@ The rendered playground and printed code are generated from the same tree, inclu
 - DatePicker: four normal controls; Vietnamese month/day formatting and Monday week start. Single selection closes immediately. A two-month mobile range remains open after the first date and closes after the second, displaying the selected range.
 - Select, Popover and Tooltip also use their portals correctly. Popover's preview height stays 379px closed/open at 375px; Done closes it. Keyboard focus opens Tooltip, and Escape dismisses it.
 
-Screenshots are saved in `/Users/nguyen/.codex/visualizations/2026/10/14/01a13942-4a98-78f3-adae-59bd0788aaca/`: dropdown-desktop.jpg, dropdown-mobile.jpg, combobox-desktop.jpg, combobox-mobile.jpg, combobox-short-viewport.jpg, toggle-examples.jpg, toggle-group-examples.jpg, toggle-group-mobile.jpg, color-picker-controls.jpg, color-picker-mobile.jpg, date-picker-controls.jpg and date-picker-mobile.jpg.
+Screenshots were saved in the reviewer's local tool folder (not committed): dropdown-desktop.jpg, dropdown-mobile.jpg, combobox-desktop.jpg, combobox-mobile.jpg, combobox-short-viewport.jpg, toggle-examples.jpg, toggle-group-examples.jpg, toggle-group-mobile.jpg, color-picker-controls.jpg, color-picker-mobile.jpg, date-picker-controls.jpg and date-picker-mobile.jpg.
 
 ## Validation
 

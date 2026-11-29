@@ -12,3 +12,4 @@ apps/docs/public/r/
 apps/docs/public/tokens.css
 apps/docs/public/site-kit.json
 *.tsbuildinfo
+__pycache__/
