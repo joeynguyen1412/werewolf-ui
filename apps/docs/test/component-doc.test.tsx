@@ -80,8 +80,7 @@ describe.each(specs.map((s) => [s.name, s] as const))("%s page", (_name, spec) =
     for (const [prop] of visualEnums(spec)) {
       const section = page.querySelector(`section[aria-labelledby="${variantId(prop)}"]`)
       expect(section, prop).not.toBeNull()
-      const group = section?.innerHTML ?? ""
-      expect(group.match(/bg-background-page/g), prop).toHaveLength(1)
+      expect(section?.querySelectorAll(':scope > [data-slot="tabs"].bg-background-page'), prop).toHaveLength(1)
     }
   })
 

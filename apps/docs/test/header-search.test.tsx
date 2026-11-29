@@ -44,6 +44,46 @@ describe("header search", () => {
   })
 
   const trigger = () => container.querySelector<HTMLButtonElement>('[data-slot="header-search"]')!
+  const groupLabel = (group: Element) => {
+    const direct = group.getAttribute("aria-label")
+    if (direct) return direct
+    const id = group.getAttribute("aria-labelledby")
+    return id ? document.getElementById(id)?.textContent ?? null : null
+  }
+  const typeQuery = async (value: string) => {
+    const input = document.querySelector<HTMLInputElement>('[data-slot="command-input"]')
+    if (!input) throw new Error("The command input is missing")
+    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!
+    await act(async () => {
+      setter.call(input, value)
+      input.dispatchEvent(new Event("input", { bubbles: true }))
+    })
+  }
+  const collectVisibleGroupsAndOptions = async () => {
+    const list = document.querySelector<HTMLElement>('[data-slot="command-list"]')!
+    const labels: string[] = []
+    const options = new Set<string>()
+    const record = () => {
+      for (const group of list.querySelectorAll('[role="group"]')) {
+        const label = groupLabel(group)
+        if (label && !labels.includes(label)) labels.push(label)
+      }
+      for (const item of list.querySelectorAll('[role="option"]')) {
+        if (item.textContent) options.add(item.textContent)
+      }
+    }
+    record()
+    if (list.hasAttribute("data-virtual")) {
+      const spacer = list.querySelector<HTMLElement>('[data-slot="command-spacer"]')!
+      const total = Number.parseFloat(spacer.style.height) || 0
+      for (let top = 0; top <= total; top += 200) {
+        Object.defineProperty(list, "scrollTop", { configurable: true, value: top })
+        await act(async () => void list.dispatchEvent(new Event("scroll")))
+        record()
+      }
+    }
+    return { labels, options: [...options] }
+  }
 
   test("the trigger names the search and opens a dialog only when used", () => {
     expect(trigger().getAttribute("aria-haspopup")).toBe("dialog")
@@ -53,12 +93,11 @@ describe("header search", () => {
 
   test("the palette lists docs pages and every component category", async () => {
     await act(async () => trigger().click())
-    const panel = document.querySelector('[role="dialog"]')!
-    const labels = [...panel.querySelectorAll('[role="group"]')].map((group) => group.getAttribute("aria-label"))
+    const { labels, options } = await collectVisibleGroupsAndOptions()
     const expected = [...navFor("en", en), ...navFor("en", en, "components")].map((group) => group.label)
     expect(labels).toEqual(expected)
-    expect(panel.textContent).toContain("Installation")
-    expect(panel.textContent).toContain("Button")
+    expect(options).toContain("Installation")
+    expect(options).toContain("Button")
   })
 
   test("Cmd+K opens it from anywhere but a text field", async () => {
@@ -72,6 +111,7 @@ describe("header search", () => {
 
   test("picking a result closes the dialog and navigates", async () => {
     await act(async () => trigger().click())
+    await typeQuery("Button")
     const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((item) => item.textContent === "Button")!
     await act(async () => option.click())
     expect(document.querySelector('[role="dialog"]')).toBeNull()
@@ -99,6 +139,7 @@ describe("header search", () => {
 
   test("a separator sits between each pair of groups, none before the first or after the last", async () => {
     await act(async () => trigger().click())
+    await typeQuery("list")
     const panel = document.querySelector('[role="dialog"]')!
     const groups = panel.querySelectorAll('[role="group"]').length
     expect(groups).toBeGreaterThan(1)
@@ -199,12 +240,10 @@ describe("header search", () => {
 
     test("one list covers docs, components and the Pro kinds", async () => {
       await open(proMenu)
-      const panel = document.querySelector('[role="dialog"]')!
-      const labels = [...panel.querySelectorAll('[role="group"]')].map((group) => group.getAttribute("aria-label"))
+      const { labels, options } = await collectVisibleGroupsAndOptions()
       expect(labels.at(-1)).toBe("Pro: Screens")
       expect(labels).toContain(navFor("en", en, "components")[0].label)
-      const names = [...panel.querySelectorAll('[role="option"]')].map((item) => item.textContent)
-      expect(names).toEqual(expect.arrayContaining(["Installation", "Button", "All Screens", "Cash health"]))
+      expect(options).toEqual(expect.arrayContaining(["Installation", "Button", "All Screens", "Cash health"]))
     })
 
     test("a Pro result opens with a full page load, a docs result through the router", async () => {
@@ -213,6 +252,7 @@ describe("header search", () => {
       try {
         await open(proMenu)
         const pick = async (name: string) => {
+          await typeQuery(name)
           const option = [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((item) => item.textContent === name)!
           await act(async () => option.click())
         }
@@ -230,18 +270,13 @@ describe("header search", () => {
 
     test("a Pro item is found by its category word", async () => {
       await open(proMenu)
-      const input = document.querySelector<HTMLInputElement>('[data-slot="command-input"]')!
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!
-      await act(async () => {
-        setter.call(input, "finance")
-        input.dispatchEvent(new Event("input", { bubbles: true }))
-      })
+      await typeQuery("finance")
       expect([...document.querySelectorAll('[role="option"]')].map((item) => item.textContent)).toEqual(["Cash health"])
     })
 
     test("without the menu there are no Pro groups", async () => {
       await open(null)
-      const labels = [...document.querySelectorAll('[role="group"]')].map((group) => group.getAttribute("aria-label"))
+      const { labels } = await collectVisibleGroupsAndOptions()
       expect(labels.some((label) => label?.startsWith("Pro"))).toBe(false)
     })
   })
