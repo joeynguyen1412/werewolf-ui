@@ -839,4 +839,26 @@ export const usage: Record<string, Usage> = {
       "Trigger a general action that does not write to the clipboard. Use Button.",
     ],
   },
+  "tool-call": {
+    when: [
+      "Display individual tool or function invocations in an assistant stream with status, duration and expandable details.",
+      "Let readers inspect raw arguments and outputs on demand without cluttering the conversation.",
+    ],
+    whenNot: [
+      "General chronological events such as an order history or activity feed. Use Timeline.",
+      "Standalone syntax-highlighted code with a copy button. Use CodeBlock.",
+      "General page FAQ sections or form disclosures. Use Accordion.",
+    ],
+  },
+  citation: {
+    when: [
+      "Attach inline numbered source references to RAG or AI answers with a keyboard- and touch-accessible preview.",
+      "Let readers verify the source domain, title and excerpt before opening an external link.",
+    ],
+    whenNot: [
+      "Standard navigation links in prose. Use Link.",
+      "Design token names or short machine values. Use Token.",
+      "Hover-only previews that do not need touch activation. Use HoverCard.",
+    ],
+  },
 }

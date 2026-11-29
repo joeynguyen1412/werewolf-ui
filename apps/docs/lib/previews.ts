@@ -2039,6 +2039,60 @@ const TEMPLATES: Record<string, Template> = {
       ]
     },
   },
+  "tool-call": {
+    content: [text("title", "Search documentation"), toggle("details", true)],
+    propDefaults: { tool: "search_docs", duration: "420ms" },
+    build: (spec, v, lang) => {
+      const vi = lang === "vi"
+      const attrs = propAttrs(spec, v, ["open", "defaultOpen", "labels"])
+      const details = v.details === true
+      return [
+        el("ToolCall", {
+          ...attrs,
+          title: String(v.title) || (vi ? "Tìm trong tài liệu" : "Search documentation"),
+          tool: String(v.tool) || undefined,
+          duration: String(v.duration) || undefined,
+          input: details ? '{"query": "color-accent"}' : undefined,
+          output: details
+            ? v.status === "error"
+              ? vi
+                ? "Hết thời gian chờ kết nối"
+                : "Request timed out"
+              : vi
+                ? "Tìm thấy 4 kết quả phù hợp."
+                : "Found 4 matching results."
+            : undefined,
+          defaultOpen: details || undefined,
+          labels: vi ? { input: "Đầu vào", output: "Đầu ra", running: "Đang chạy", success: "Hoàn thành", error: "Thất bại" } : undefined,
+          className: "max-w-md",
+        }),
+      ]
+    },
+  },
+  citation: {
+    content: [text("snippet", "Two DTCG layers hold user choices and public role tokens.")],
+    propDefaults: { index: "1", title: "Design tokens reference", href: "https://www.werewolf-ui.dev/docs/tokens" },
+    build: (spec, v, lang) => {
+      const vi = lang === "vi"
+      const attrs = propAttrs(spec, v, ["open", "defaultOpen"])
+      return [
+        el(
+          "p",
+          { className: "text-sm text-text-primary" },
+          vi ? "Mỗi token vai trò tham chiếu tới một giá trị dẫn xuất" : "Every public role token points to a derived value",
+          el("Citation", {
+            ...attrs,
+            index: String(v.index) || undefined,
+            title: String(v.title) || "Design tokens reference",
+            href: String(v.href) || "https://www.werewolf-ui.dev/docs/tokens",
+            domain: String(v.domain) || undefined,
+            snippet: String(v.snippet) || undefined,
+          }),
+          "."
+        ),
+      ]
+    },
+  },
 }
 
 export const hasPreview = (name: string) => name in TEMPLATES
@@ -2107,6 +2161,8 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   table: new Set(["colSpan"]),
   textarea: new Set(["readOnly"]),
   tokenizer: new Set(["name"]),
+  "tool-call": new Set(["open", "defaultOpen"]),
+  citation: new Set(["open", "defaultOpen"]),
 }
 
 export function controlsFor(spec: ComponentSpec): Control[] {

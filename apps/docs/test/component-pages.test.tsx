@@ -447,6 +447,8 @@ describe("props panel: readable labels, unit selects, no-op controls hidden", ()
     textarea: ["readOnly"],
     breadcrumb: ["asChild"],
     table: ["colSpan"],
+    "tool-call": ["open", "defaultOpen"],
+    citation: ["open", "defaultOpen"],
   }
 
   test.each(Object.entries(hidden))("%s: props that change nothing on screen have no panel control", (name, props) => {

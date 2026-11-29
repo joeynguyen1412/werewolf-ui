@@ -19,6 +19,7 @@ import carouselSpec from "@/specs/carousel.spec.json"
 import chartSpec from "@/specs/chart.spec.json"
 import checklistSpec from "@/specs/checklist.spec.json"
 import checkboxSpec from "@/specs/checkbox.spec.json"
+import citationSpec from "@/specs/citation.spec.json"
 import collapsibleSpec from "@/specs/collapsible.spec.json"
 import colorPickerSpec from "@/specs/color-picker.spec.json"
 import comboboxSpec from "@/specs/combobox.spec.json"
@@ -77,6 +78,7 @@ import tableSpec from "@/specs/table.spec.json"
 import tabsSpec from "@/specs/tabs.spec.json"
 import textareaSpec from "@/specs/textarea.spec.json"
 import toastSpec from "@/specs/toast.spec.json"
+import toolCallSpec from "@/specs/tool-call.spec.json"
 import toggleGroupSpec from "@/specs/toggle-group.spec.json"
 import toggleSpec from "@/specs/toggle.spec.json"
 import tokenSpec from "@/specs/token.spec.json"
@@ -104,6 +106,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   checklist: checklistSpec as ComponentSpec,
   chart: chartSpec as ComponentSpec,
   checkbox: checkboxSpec as ComponentSpec,
+  citation: citationSpec as ComponentSpec,
   collapsible: collapsibleSpec as ComponentSpec,
   "color-picker": colorPickerSpec as ComponentSpec,
   combobox: comboboxSpec as ComponentSpec,
@@ -163,6 +166,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   tabs: tabsSpec as ComponentSpec,
   textarea: textareaSpec as ComponentSpec,
   toast: toastSpec as ComponentSpec,
+  "tool-call": toolCallSpec as ComponentSpec,
   toggle: toggleSpec as ComponentSpec,
   "toggle-group": toggleGroupSpec as ComponentSpec,
   token: tokenSpec as ComponentSpec,

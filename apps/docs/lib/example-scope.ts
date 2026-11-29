@@ -95,6 +95,7 @@ import { Button } from "@/registry/werewolf/ui/button"
 import { ButtonGroup, ButtonGroupSeparator } from "@/registry/werewolf/ui/button-group"
 import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
+import { Citation } from "@/registry/werewolf/ui/citation"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/werewolf/ui/collapsible"
 import { CopyButton } from "@/registry/werewolf/ui/copy-button"
 import { Checklist } from "@/registry/werewolf/ui/checklist"
@@ -248,6 +249,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui
 import { Textarea } from "@/registry/werewolf/ui/textarea"
 import { Toast, ToastAction, Toaster, toast } from "@/registry/werewolf/ui/toast"
 import { Token } from "@/registry/werewolf/ui/token"
+import { ToolCall } from "@/registry/werewolf/ui/tool-call"
 import { Tokenizer } from "@/registry/werewolf/ui/tokenizer"
 import { Tooltip } from "@/registry/werewolf/ui/tooltip"
 
@@ -329,6 +331,7 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   TimelineItem: { component: TimelineItem, from: ui("timeline") },
   RichTextEditor: { component: RichTextEditor, from: ui("rich-text-editor") },
   Checkbox: { component: Checkbox, from: ui("checkbox") },
+  Citation: { component: Citation, from: ui("citation") },
   Collapsible: { component: Collapsible, from: ui("collapsible") },
   CollapsibleTrigger: { component: CollapsibleTrigger, from: ui("collapsible") },
   CollapsibleContent: { component: CollapsibleContent, from: ui("collapsible") },
@@ -501,6 +504,7 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   Toast: { component: Toast, from: ui("toast") },
   ToastAction: { component: ToastAction, from: ui("toast") },
   Token: { component: Token, from: ui("token") },
+  ToolCall: { component: ToolCall, from: ui("tool-call") },
   Tokenizer: { component: Tokenizer, from: ui("tokenizer") },
   Tooltip: { component: Tooltip, from: ui("tooltip") },
   IconCheck: { component: IconCheck, from: ICONS },

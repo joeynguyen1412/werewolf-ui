@@ -1,0 +1,267 @@
+{
+  "$schema": "./spec.schema.json",
+  "name": "tool-call",
+  "title": "ToolCall",
+  "description": "Compact, expandable step for tool and function invocations in chat and agent streams. Shows a status mark, a human summary, an optional identifier and duration, and expands to reveal `input`, `output` or custom details.",
+  "status": "draft",
+  "element": "div",
+  "a11y": {
+    "role": "generic",
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Moves focus to the header button when `input`, `output` or `children` are present, then to any controls inside the expanded panel."
+      },
+      {
+        "keys": "Enter, Space",
+        "action": "On the header button, expands or collapses the detail panel."
+      }
+    ],
+    "notes": [
+      "When `input`, `output` or `children` is omitted, the header renders as static text without a button or chevron.",
+      "Status icons are hidden from screen readers (`aria-hidden`) and paired with visually hidden status words (`Running`, `Completed`, `Failed`), customizable via `labels`."
+    ]
+  },
+  "anatomy": {
+    "root": "The outer container: sunken fill, border and container corners, without drop shadows.",
+    "header": "Summary row holding the status mark, title, optional tool name, duration and chevron. A button when expandable, static otherwise.",
+    "hitArea": "Transparent ::before centered on the header button, at least `size-target-min` (24px on mouse, 44px on touch).",
+    "status": "Status mark at the start: a small Spinner while running, a check in `color-text-success` on success, a warning triangle in `color-text-danger` on error.",
+    "title": "Human-readable summary in medium primary text.",
+    "tool": "Optional function identifier in monospace tertiary text.",
+    "duration": "Optional elapsed time at the trailing edge in monospace tertiary text with tabular digits.",
+    "chevron": "Turning 16px right chevron shown when the step can expand.",
+    "content": "Collapsible panel below the header that opens with `duration-medium` and `ease-enter` and exits with `animate-exit-collapse`.",
+    "body": "Inner wrapper carrying the top divider and `spacing-md` padding so the collapsing container shrinks cleanly to zero.",
+    "label": "Section label (`Input`, `Output`) in small medium secondary text.",
+    "payload": "Monospace block on page fill with inner corners for arguments or output; switches to danger tokens on error."
+  },
+  "props": {
+    "title": {
+      "type": "node",
+      "required": true,
+      "description": "Human-readable summary of the step, such as Search documentation."
+    },
+    "tool": {
+      "type": "string",
+      "description": "Optional technical or function identifier shown in monospace tertiary text, such as `search_docs`."
+    },
+    "status": {
+      "type": "enum",
+      "values": [
+        "running",
+        "success",
+        "error"
+      ],
+      "default": "success",
+      "description": "Invocation state: `running` shows a small Spinner, `success` shows a check, `error` shows a warning triangle."
+    },
+    "duration": {
+      "type": "string",
+      "description": "Optional formatted elapsed time shown at the trailing edge, such as `420ms`."
+    },
+    "input": {
+      "type": "node",
+      "description": "Optional arguments or query payload shown inside the expanded panel."
+    },
+    "output": {
+      "type": "node",
+      "description": "Optional result or error message shown inside the expanded panel."
+    },
+    "children": {
+      "type": "node",
+      "description": "Optional custom detail body rendered inside the expanded panel."
+    },
+    "open": {
+      "type": "boolean",
+      "description": "Controlled open state. Pair with `onOpenChange`."
+    },
+    "defaultOpen": {
+      "type": "boolean",
+      "default": false,
+      "description": "Initial open state when uncontrolled."
+    },
+    "onOpenChange": {
+      "type": "function",
+      "tsType": "(open: boolean) => void",
+      "params": [
+        {
+          "name": "open",
+          "type": "boolean"
+        }
+      ],
+      "description": "Called with the next open state when the user toggles the header."
+    },
+    "labels": {
+      "type": "object",
+      "tsType": "{ input?: string; output?: string; running?: string; success?: string; error?: string }",
+      "description": "Section and screen-reader status labels. Defaults: `Input`, `Output`, `Running`, `Completed`, `Failed`."
+    }
+  },
+  "slots": {
+    "title": {
+      "description": "Human-readable summary of the tool invocation.",
+      "required": true
+    },
+    "input": {
+      "description": "Optional arguments or query payload."
+    },
+    "output": {
+      "description": "Optional result or error message."
+    },
+    "children": {
+      "description": "Optional custom detail content."
+    }
+  },
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible"
+  ],
+  "tokens": {
+    "base": {
+      "root": {
+        "background-color": "color-background-sunken",
+        "border-color": "color-border",
+        "border-width": "border-width",
+        "border-radius": "radius-container",
+        "font-family": "font-family-sans",
+        "color": "color-text-primary"
+      },
+      "header": {
+        "min-height": "size-element-md",
+        "padding-inline": "spacing-md",
+        "padding-block": "spacing-sm",
+        "gap": "spacing-sm",
+        "border-radius": "radius-container",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
+      },
+      "hitArea": {
+        "min-height": "size-target-min",
+        "min-width": "size-target-min"
+      },
+      "title": {
+        "font-size": "font-size-sm",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-primary"
+      },
+      "tool": {
+        "font-family": "font-family-mono",
+        "font-size": "font-size-xs",
+        "color": "color-text-tertiary"
+      },
+      "duration": {
+        "font-family": "font-family-mono",
+        "font-size": "font-size-xs",
+        "color": "color-text-tertiary"
+      },
+      "chevron": {
+        "color": "color-icon-secondary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-standard"
+      },
+      "content": {
+        "font-family": "font-family-sans",
+        "font-size": "font-size-sm",
+        "color": "color-text-secondary",
+        "transition-duration": "duration-medium",
+        "transition-timing-function": "ease-enter"
+      },
+      "body": {
+        "padding": "spacing-md",
+        "gap": "spacing-sm",
+        "border-top-width": "border-width",
+        "border-color": "color-border"
+      },
+      "label": {
+        "font-size": "font-size-xs",
+        "font-weight": "font-weight-medium",
+        "color": "color-text-secondary"
+      },
+      "payload": {
+        "border-radius": "radius-inner",
+        "border-width": "border-width",
+        "border-color": "color-border",
+        "background-color": "color-background-page",
+        "padding-inline": "spacing-sm",
+        "padding-block": "spacing-xs",
+        "font-family": "font-family-mono",
+        "font-size": "font-size-xs",
+        "color": "color-text-secondary"
+      }
+    },
+    "variants": {
+      "status": {
+        "running": {
+          "status": {
+            "color": "color-icon-secondary"
+          }
+        },
+        "success": {
+          "status": {
+            "color": "color-text-success"
+          }
+        },
+        "error": {
+          "status": {
+            "color": "color-text-danger"
+          },
+          "payload": {
+            "border-color": "color-border-danger",
+            "background-color": "color-background-danger",
+            "color": "color-text-danger"
+          }
+        }
+      }
+    },
+    "states": {
+      "hover": {
+        "header": {
+          "overlay": "color-overlay-hover"
+        }
+      },
+      "pressed": {
+        "header": {
+          "overlay": "color-overlay-pressed"
+        }
+      },
+      "focus-visible": {
+        "header": {
+          "outline-color": "color-focus-ring",
+          "outline-width": "outline-width-focus-ring",
+          "outline-offset": "outline-offset-focus-ring"
+        }
+      }
+    }
+  },
+  "guidelines": {
+    "do": [
+      "Write a plain human summary in title and keep the raw function name in tool.",
+      "Omit input, output and children when there is nothing to inspect so the row stays static.",
+      "Translate labels when the interface is not in English."
+    ],
+    "dont": [
+      "Do not nest ToolCall inside a raised Card; its sunken surface sits cleanly on the page or in a message stream.",
+      "Do not leave a step in running status after the stream stops."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Expanded tool call",
+      "description": "Completed step opened by default to inspect its input query and output summary.",
+      "code": "<ToolCall defaultOpen status=\"success\" title=\"Search documentation\" tool=\"search_docs\" duration=\"420ms\" input=\"query: color-accent\" output=\"Found 4 matching pages.\" className=\"max-w-md\" />"
+    },
+    {
+      "title": "Running and failed steps",
+      "description": "Active invocation without details stays static while a failed step expands to show the error output.",
+      "code": "<div className=\"flex w-full max-w-md flex-col gap-sm\">\n  <ToolCall status=\"running\" title=\"Indexing files\" tool=\"index_workspace\" />\n  <ToolCall defaultOpen status=\"error\" title=\"Fetch release notes\" tool=\"fetch_url\" duration=\"1.8s\" input=\"https://werewolf-ui.dev/releases\" output=\"Request timed out after 1800ms\" />\n</div>"
+    },
+    {
+      "title": "Static step",
+      "description": "Without input, output or children, no chevron or disclosure button is rendered.",
+      "code": "<ToolCall status=\"success\" title=\"Read tokens.css\" tool=\"read_file\" duration=\"18ms\" className=\"max-w-md\" />"
+    }
+  ]
+}
