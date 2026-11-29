@@ -3281,3 +3281,12 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Other 5.7 and 5.8 changes do not touch this build: no `include` option (source over include merging), no `time`/`duration` tokens through `time/seconds`, no `sketch/palette` format.
 - Still reported by `npm audit`: `glob` and `minimatch` through `@bundled-es-modules/glob`, which 5.8.0 still uses (4 moderate, build-time only, reading this repository's own token files).
 - The CLI bundles `style-dictionary` (`dist/THIRD-PARTY-NOTICES.txt` lists it), so from the next published version `npx werewolf-ui init`, `theme` and `tokens build` write the same short alphas in a user's CSS. Colors render the same. `packages/cli/test/portable.test.mjs` now expects `style-dictionary@5.8.0` in the notices.
+
+## 2026-11-29: Release 0.1.0-beta.5 (Joey asked; pending review)
+
+- Joey asked on 2026-11-29 to prepare release `0.1.0-beta.5` (dist tag `beta`). The PR bumps `werewolf-ui` from `0.1.0-beta.4` in the same places as beta.4; the private workspace packages stay `0.0.0`. Joey merges, runs Publish, approves the stage and moves `latest`. Steps and changelog: [release.md](release.md#release-010-beta5).
+- In this release: the MCP fix that uses a `werewolf.json` registry only when the free site lists it (PR 508), the Android runtime package rewrite (PR 505), Compose shadows drawn around the shape (PR 506) and style-dictionary 5.8.0 with the shortest `rgba()` alpha (PR 509). The catalog is unchanged (85 items, 80 components), so `CLI_CATALOG` does not move.
+- **`operate_page` is still not in this release.** The 2026-11-25 decision waits for Select, Slider, Combobox and DatePicker on the agent bridge and a **Consumers** pass; none of the four registers yet. `UNRELEASED_TOOLS` keeps it, and the published server offers seven read-only tools.
+- No CLI command, option or exit code changes. An app that relied on MCP reading a third-party registry from `werewolf.json` alone needs `npx werewolf-ui login` for it.
+- `docs/cli.md` no longer calls remote registry indexes and the `WW_REMOTE_INDEX` warnings "not released yet": they are in the published tarball since `0.1.0-beta.2` (checked in the packed `dist/cli.mjs` of that version).
+- `RELEASES` has no date for beta.5 until the publish record adds it, as for beta.4. No publish date is set here.

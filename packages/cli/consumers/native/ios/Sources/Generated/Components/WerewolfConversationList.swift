@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/conversation-list.spec.json (werewolf-ui 0.1.0-beta.4).
+// Generated file, must not be edited by hand. Source: components/conversation-list.spec.json (werewolf-ui 0.1.0-beta.5).
 import SwiftUI
 
 public struct WerewolfConversationList<ContentContent: View>: View {
