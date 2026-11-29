@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/accordion.spec.json (werewolf-ui 0.1.0-beta.4).
+// Generated file, must not be edited by hand. Source: components/accordion.spec.json (werewolf-ui 0.1.0-beta.5).
 import SwiftUI
 
 fileprivate struct WerewolfAccordionSelection {

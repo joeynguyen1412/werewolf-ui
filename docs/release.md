@@ -320,6 +320,80 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.1.0-beta.5
+
+Prepared on 2026-11-29 for Joey to publish. Not published yet: only Joey runs
+**Publish** and approves the stage with two-factor. The `RELEASES` entry goes
+out undated; the publish record adds the npm publish date (UTC), as for beta.4.
+
+The version is bumped from `0.1.0-beta.4` to `0.1.0-beta.5` in the same places
+as beta.4: the package, the lockfile, the `version` fallback in `run.mjs`, the
+packed README tarball name, the release, catalog and native emit tests, and the
+version header of the native consumer fixtures (regenerated with
+`scripts/native-gate.mjs`, header only, 69 iOS and 69 Android). The stale-data
+check in `package-data` now asks for `0.1.0-beta.6`. The private workspace
+packages keep `0.0.0`. The docs move in the same PR: `CLI_VERSION`,
+`RELEASES`, the changelog note and a Site updates row in English and
+Vietnamese, the AI agents page, `README.md`, `docs/cli.md`, `docs/mcp.md` and
+the CLI README. `CLI_CATALOG` does not change: no registry item was added or
+removed after beta.4.
+
+`operate_page` stays out of this version. The 2026-11-25 decision holds it
+until Select, Slider, Combobox and DatePicker register with the agent bridge
+and **Consumers** passes; none of the four registers yet, so
+`UNRELEASED_TOOLS` keeps it and the published server still offers seven
+read-only tools.
+
+Changelog against `0.1.0-beta.4` (`git log 271bdc5..c39c90d` on `main`, PR
+504 to PR 509):
+
+- MCP security fix (PR 508): `list_components`, `search` and `get_component`
+  use a `werewolf.json` registry entry, and the environment variables its
+  headers name, only when the registry's base is on the free site's `related`
+  list. Other `werewolf.json` registries get no request, so a cloned app can
+  no longer receive a variable such as `GITHUB_TOKEN` when an agent lists
+  components. `login` keys and the Pro CI flow keep working; `add` is
+  unchanged.
+- Android: `init --platform android` rewrites fully qualified
+  `dev.werewolfui` names in runtime files (`WerewolfPlot.kt`,
+  `WerewolfChatRuntime.kt`), which failed to compile in beta.4 in any app with
+  its own package (PR 505). `Modifier.werewolfShadow` draws each outer layer
+  around the component's shape with Compose `dropShadow` instead of filling a
+  grey rect, and the generator applies it before the background and padding
+  (PR 506). Apps set up with beta.4 get both by running `init` and `add` with
+  `--platform android` again.
+- Tokens: the bundled `style-dictionary` moves from 5.6.0 to 5.8.0 (PR 509).
+  Only the `rgba()` alpha in the web CSS changes, to the shortest decimal with
+  the same 8-bit value; JSON, SwiftUI and Compose output are byte-identical.
+- Breaking: no command, option or exit code changes. An app that relied on MCP
+  reading a third-party registry from `werewolf.json` alone now needs
+  `npx werewolf-ui login` for that registry.
+- Not in the tarball: one swiftc run for every Swift spec example (PR 507), the
+  dev dependency audit bumps, the removed `.pyc` and the `AgentBridge`
+  `expose` docs (PR 508), and the beta.4 publish record (PR 504).
+
+Local results on 2026-11-29 are in the pull request body. The native compile
+gate needs Xcode and an Android SDK; it runs in the **Native** workflow and in
+Publish's `native` job.
+
+1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
+   `0.1.0-beta.5` and `dry_run` checked. Wait for green, the `native` and
+   `platforms` jobs included.
+2. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.5.tgz --tag beta`.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
+   `0.1.0-beta.5`. Run the clean public install check: a fresh app, then
+   `npx werewolf-ui@0.1.0-beta.5 --version`, init, add and the MCP tools
+   (seven). The workflow stages only `beta`, so move `latest` by hand:
+   `npm dist-tag add werewolf-ui@0.1.0-beta.5 latest`.
+5. Record the publish here (time, commit, runs, integrity, tags), add the npm
+   publish date (UTC) to the beta.5 entry in `RELEASES`, make `date` required
+   again, and mark the DECISIONS entry published.
+
 ## Release 0.1.0-beta.4
 
 `werewolf-ui@0.1.0-beta.4` is published on 2026-11-27 at 06:03:17 UTC from
