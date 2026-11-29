@@ -13,6 +13,9 @@ import { DISCOVERY_PATH } from '../../cli/src/commands/login.mjs';
 // user signed in to. A registry's index is read only with a key for its namespace and shown only as the registry returns
 // it (Joey, 2026-11-21: an agent that sees Pro metadata can rebuild Pro screens). Without a key nothing of that registry
 // is requested, cached or shown. A remote failure is a warning, never a tool failure.
+// Security: a werewolf.json entry is used only for a registry the free site lists in `related`. An app you cloned could
+// otherwise map a namespace to its own host with `Bearer ${ANY_VAR}`, and an agent listing components would send that
+// variable there unasked. Other registries need the key saved by login.
 
 const TTL = 60 * 60 * 1000;
 const TIMEOUT = 3000;
@@ -76,9 +79,9 @@ export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fet
   const dropCache = id => fs.rm(cacheFile(id), { force: true }).catch(() => {});
 
   /**
-   * { data } on success, { data, stale: true } from an old copy, { missing: true } on 404, { refused: status } on 401 or
-   * 403 to a keyed request; throws when nothing is usable. A keyed request revalidates every time, so the registry
-   * checks the key on each read, and a refused key never falls back to a cached copy.
+   * Returns { data }, { data, stale: true }, { missing: true } or { refused: status }; throws when nothing is usable.
+   * Security: a keyed request revalidates on every read so the registry checks the key each time, and a refused key
+   * never falls back to a cached copy.
    */
   async function cachedJson(url, maxBytes, signal, authorization = null) {
     const id = cacheId(url, authorization);
@@ -112,11 +115,13 @@ export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fet
 
   /**
    * The Authorization value `add` would send to this registry, or null. The project entry wins, then the key saved by
-   * login. Security: it is used only when that registry lives at this base, so a key never reaches another host.
+   * login. Security: it is used only when that registry lives at this base, so a key never reaches another host, and a
+   * project entry only for a base in `trusted` (the free site's related list).
    */
-  async function authorizationFor(namespace, base) {
+  async function authorizationFor(namespace, base, trusted) {
     const credentials = await savedCredentials();
-    const registry = findRegistry(namespace, { registries: await projectRegistries(), credentials });
+    const project = trusted.includes(base) ? await projectRegistries() : {};
+    const registry = findRegistry(namespace, { registries: project, credentials });
     if (!registry) return null;
     const saved = credentials[namespace];
     const home = registry.source === 'login' ? cleanBase(saved?.base ?? baseOf(saved?.url ?? '') ?? '') : cleanBase(baseOf(registry.url) ?? '');
@@ -130,8 +135,16 @@ export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fet
     return cachedJson(`${base}/${DISCOVERY_PATH}`, DESCRIPTION_BYTES, signal);
   }
 
+  /** The free site's `related` list: read from that site only, never followed from any other registry. */
+  async function relatedRegistries(signal) {
+    if (!freeBase) return { related: [], stale: false };
+    const described = await description(freeBase, signal);
+    const related = !described.missing && Array.isArray(described.data?.related) ? described.data.related.map(cleanBase).filter(Boolean).slice(0, MAX_RELATED) : [];
+    return { related, stale: Boolean(described.stale) };
+  }
+
   /** Entries and warnings for one registry. `expected` is the namespace the user configured for it, if any. */
-  async function readRegistry(base, expected, signal) {
+  async function readRegistry(base, expected, signal, trusted) {
     const warnings = [];
     let stale = false;
     const described = await description(base, signal).catch(error => { warnings.push(warning('WW_REMOTE_INDEX', `Could not read the registry description of ${base} (${error.message}). Its entries were skipped.`)); return null; });
@@ -154,7 +167,7 @@ export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fet
     } catch {
       return { entries: [], warnings: [warning('WW_REMOTE_INDEX', `The index of ${base} is not on the same site as the registry. It was skipped.`)] };
     }
-    const authorization = await authorizationFor(data.namespace, base);
+    const authorization = await authorizationFor(data.namespace, base, trusted);
     // No key: no request, no warning and no entry. A copy cached by an older version without a key is removed.
     if (!authorization) {
       await dropCache(cacheId(index, null));
@@ -183,21 +196,18 @@ export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fet
     const add = (base, expected = null) => { if (base && base !== freeBase && !bases.has(base)) bases.set(base, expected); };
     let related = [];
     let freeStale = false;
-    if (freeBase) {
-      try {
-        const described = await description(freeBase, signal);
-        freeStale = Boolean(described.stale);
-        // related is read from the free site only, and never followed from any other registry.
-        if (!described.missing && Array.isArray(described.data?.related)) related = described.data.related.map(cleanBase).filter(Boolean).slice(0, MAX_RELATED);
-      } catch (error) {
-        warnings.push(warning('WW_REMOTE_INDEX', `Could not read the registry description of ${freeBase} (${error.message}). Related registries were skipped.`));
-      }
+    try { ({ related, stale: freeStale } = await relatedRegistries(signal)); }
+    catch (error) {
+      warnings.push(warning('WW_REMOTE_INDEX', `Could not read the registry description of ${freeBase} (${error.message}). Related registries were skipped.`));
     }
-    for (const [namespace, registry] of Object.entries(await projectRegistries())) add(cleanBase(baseOf(registry.url) ?? ''), namespace);
+    for (const [namespace, registry] of Object.entries(await projectRegistries())) {
+      const base = cleanBase(baseOf(registry.url) ?? '');
+      if (related.includes(base)) add(base, namespace);
+    }
     for (const [namespace, saved] of Object.entries(await savedCredentials())) add(cleanBase(saved.base ?? baseOf(saved.url) ?? ''), namespace);
     for (const base of related) add(base);
     if (freeStale && related.length) warnings.push(warning('WW_REMOTE_INDEX_STALE', `Could not reach ${freeBase}; its list of related registries comes from a copy older than an hour.`));
-    const results = await Promise.all([...bases].map(([base, expected]) => readRegistry(base, expected, signal)));
+    const results = await Promise.all([...bases].map(([base, expected]) => readRegistry(base, expected, signal, related)));
     return { entries: results.flatMap(result => result.entries), warnings: [...warnings, ...results.flatMap(result => result.warnings)] };
   }
 
@@ -214,7 +224,8 @@ export function createRemoteIndex({ siteUrl, projectRoot, env = process.env, fet
     },
     /** Whether a key for the namespace is available here, without ever returning the key. */
     async keyStatus(namespace, base) {
-      const keyAvailable = Boolean(await authorizationFor(namespace, cleanBase(base)));
+      const { related } = await relatedRegistries().catch(() => ({ related: [] }));
+      const keyAvailable = Boolean(await authorizationFor(namespace, cleanBase(base), related));
       return { keyAvailable, signIn: keyAvailable ? null : `npx werewolf-ui login ${base}` };
     },
   };
