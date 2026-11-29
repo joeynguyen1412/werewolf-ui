@@ -247,6 +247,31 @@
       ]
     },
     {
+      "name": "phone-input",
+      "type": "registry:ui",
+      "title": "PhoneInput",
+      "description": "Telephone field pairing a searchable country dial-code selector with a national number input inside one unified raised field box. Sizes: sm, md, lg, xl. Supports defaultCountry, country, countries allowlist, invalid, disabled, readOnly and name.",
+      "categories": [
+        "Forms"
+      ],
+      "dependencies": [
+        "@tabler/icons-react@^3.49.0",
+        "class-variance-authority@^0.7.1"
+      ],
+      "registryDependencies": [
+        "@werewolf/utils",
+        "@werewolf/behaviors",
+        "@werewolf/logo",
+        "@werewolf/tokens"
+      ],
+      "files": [
+        {
+          "path": "registry/werewolf/ui/phone-input.tsx",
+          "type": "registry:ui"
+        }
+      ]
+    },
+    {
       "name": "select",
       "type": "registry:ui",
       "title": "Select",

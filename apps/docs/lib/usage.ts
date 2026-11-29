@@ -557,6 +557,16 @@ export const usage: Record<string, Usage> = {
       "Free-form text. Use Input.",
     ],
   },
+  "phone-input": {
+    when: [
+      "Collect an international phone number with a country dial code in checkout, verification or profile forms.",
+      "Pair a searchable country picker directly beside the national phone number inside one unified field.",
+    ],
+    whenNot: [
+      "Collect a single fixed-country number without a country code picker. Use Input with type tel.",
+      "Enter an adjustable quantity or amount. Use NumberInput.",
+    ],
+  },
   label: {
     when: [
       "Name a form control with text that stays on screen while the user types.",

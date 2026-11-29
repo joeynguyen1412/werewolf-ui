@@ -52,6 +52,7 @@ import navbarSpec from "@/specs/navbar.spec.json"
 import numberInputSpec from "@/specs/number-input.spec.json"
 import otpInputSpec from "@/specs/otp-input.spec.json"
 import paginationSpec from "@/specs/pagination.spec.json"
+import phoneInputSpec from "@/specs/phone-input.spec.json"
 import popoverSpec from "@/specs/popover.spec.json"
 import progressSpec from "@/specs/progress.spec.json"
 import radioGroupSpec from "@/specs/radio-group.spec.json"
@@ -136,6 +137,7 @@ export const SPECS: Record<string, ComponentSpec> = {
   "number-input": numberInputSpec as ComponentSpec,
   "otp-input": otpInputSpec as ComponentSpec,
   pagination: paginationSpec as ComponentSpec,
+  "phone-input": phoneInputSpec as ComponentSpec,
   popover: popoverSpec as ComponentSpec,
   progress: progressSpec as ComponentSpec,
   "radio-group": radioGroupSpec as ComponentSpec,

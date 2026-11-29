@@ -1,0 +1,98 @@
+{
+  "name": "phone-input",
+  "card": "Trường nhập số điện thoại ghép bộ chọn mã vùng quốc gia có tìm kiếm với ô nhập số trong cùng một hộp trường nổi thống nhất.",
+  "description": "Trường nhập số điện thoại ghép bộ chọn mã vùng quốc gia có tìm kiếm với ô nhập số quốc gia trong cùng một hộp trường nổi thống nhất. Khi gõ sẽ lọc quốc gia theo tên, mã ISO hoặc mã quay số; khi gửi form với name sẽ gửi số đã ghép mã vùng.",
+  "props": {
+    "value": "Giá trị số điện thoại quốc gia khi bạn kiểm soát.",
+    "defaultValue": "Giá trị số điện thoại quốc gia ban đầu khi không kiểm soát.",
+    "onValueChange": "Được gọi với chuỗi số điện thoại quốc gia khi ô nhập thay đổi.",
+    "country": "Mã quốc gia ISO 3166-1 alpha-2 được kiểm soát (chữ hoa hoặc chữ thường), chẳng hạn \"US\" hoặc \"VN\".",
+    "defaultCountry": "Mã quốc gia ISO 3166-1 alpha-2 ban đầu khi không kiểm soát.",
+    "onCountryChange": "Được gọi với mã quốc gia ISO viết hoa khi người dùng chọn quốc gia khác.",
+    "countries": "Danh sách mã quốc gia ISO 3166-1 alpha-2 tùy chọn để giới hạn các quốc gia hiển thị.",
+    "size": "Chiều cao trường từ size-element-*: sm 28px, md 32px (mặc định), lg 36px, xl 44px trên chuột.",
+    "placeholder": "Văn bản gợi ý hiển thị khi ô nhập số điện thoại trống, chẳng hạn \"(415) 555-0192\".",
+    "disabled": "Vô hiệu hóa cả nút chọn quốc gia lẫn ô nhập số điện thoại.",
+    "readOnly": "Giữ số điện thoại có thể đọc và focus nhưng chặn chỉnh sửa và đổi quốc gia.",
+    "invalid": "Đặt aria-invalid lên ô nhập số điện thoại và vẽ viền danger trên hộp trường.",
+    "required": "Đặt thuộc tính required gốc lên ô nhập số điện thoại.",
+    "name": "Tên trường form; gửi số điện thoại đã ghép mã vùng qua một input ẩn.",
+    "labels": "Nhãn bản địa hóa cho nút chọn quốc gia, placeholder tìm kiếm và trạng thái không tìm thấy."
+  },
+  "anatomy": {
+    "root": "PhoneInput: nhóm trường và lớp chọn quốc gia neo bên dưới.",
+    "group": "Hộp trường nổi thống nhất: border-border-strong, bg-background-raised, shadow-low, radius-element và chiều cao size-element-*, thể hiện trạng thái focus, disabled và invalid qua :has().",
+    "trigger": "Nút chọn quốc gia ở đầu trường hiển thị cờ 4:3, mã quay số và mũi tên xuống, tách khỏi ô nhập chữ bằng đường kẻ border-border.",
+    "hitArea": "Vùng chạm mở rộng ::before trên nút chọn quốc gia đạt tối thiểu size-target-min.",
+    "input": "Ô nhập số điện thoại quốc gia (type=\"tel\", inputMode=\"tel\") chiếm phần còn lại của hộp trường.",
+    "placeholder": "Văn bản placeholder bên trong ô nhập số điện thoại với màu chữ phụ.",
+    "content": "Bảng chọn quốc gia có ô tìm kiếm neo dưới hộp trường trên bề mặt nổi với shadow-med.",
+    "item": "Một hàng tùy chọn quốc gia trong listbox gồm cờ, tên quốc gia và mã quay số.",
+    "indicator": "Dấu kiểm hiển thị ở cuối tùy chọn quốc gia đang được chọn.",
+    "empty": "Thông báo trạng thái hiển thị khi không có quốc gia nào khớp từ khóa tìm kiếm."
+  },
+  "guidelines": {
+    "do": [
+      "Luôn ghép PhoneInput với FieldLabel hiển thị bên trong Field để ô nhập có tên truy cập và văn bản lỗi được liên kết.",
+      "Dùng defaultCountry để chọn trước vùng mặc định nhưng vẫn cho phép người dùng đổi quốc gia.",
+      "Dùng kích thước lg hoặc xl trên màn hình thanh toán ưu tiên cảm ứng để chạm thoải mái."
+    ],
+    "dont": [
+      "Không xóa hoặc chặn ký tự định dạng như dấu cách, dấu gạch ngang hoặc dấu ngoặc đơn khi người dùng đang gõ.",
+      "Không dùng NumberInput cho số điện thoại; số điện thoại là định danh, không phải số lượng.",
+      "Không bỏ qua nhãn hiển thị; văn bản gợi ý sẽ biến mất ngay khi bắt đầu gõ."
+    ]
+  },
+  "a11y": {
+    "keyboard": [
+      {
+        "keys": "Tab",
+        "action": "Di chuyển focus giữa nút chọn quốc gia và ô nhập số điện thoại."
+      },
+      {
+        "keys": "Enter, Space, ArrowDown",
+        "action": "Trên nút chọn quốc gia, mở danh sách quốc gia có tìm kiếm và focus vào ô tìm kiếm."
+      },
+      {
+        "keys": "ArrowDown, ArrowUp",
+        "action": "Trong danh sách quốc gia đang mở, di chuyển phần tô sáng qua các quốc gia khớp."
+      },
+      {
+        "keys": "Enter",
+        "action": "Chọn quốc gia đang tô sáng, đóng danh sách và chuyển focus sang ô nhập số điện thoại."
+      },
+      {
+        "keys": "Escape",
+        "action": "Đóng danh sách quốc gia và trả focus về nút chọn quốc gia."
+      }
+    ],
+    "notes": [
+      "Luôn ghép với FieldLabel hiển thị hoặc aria-label để ô nhập số điện thoại có tên truy cập.",
+      "Ô nhập dùng type=\"tel\", inputMode=\"tel\", autoComplete=\"tel-national\" và font-size-input (16px trên cảm ứng) để trình duyệt di động không phóng to khi focus.",
+      "Nút chọn quốc gia mở rộng vùng chạm tới size-target-min qua ::before trong khi input gốc giữ nguyên chiều cao hàng.",
+      "Khi truyền name, một input ẩn sẽ gửi đầy đủ số điện thoại có mã vùng."
+    ]
+  },
+  "examples": [
+    {
+      "title": "Liên hệ thanh toán"
+    },
+    {
+      "title": "Giới hạn khu vực",
+      "description": "Giới hạn bộ chọn quốc gia theo các vùng giao hàng được hỗ trợ bằng countries."
+    },
+    {
+      "title": "Không hợp lệ"
+    }
+  ],
+  "usage": {
+    "when": [
+      "Thu thập số điện thoại quốc tế với mã quay số quốc gia trong biểu mẫu thanh toán, xác minh hoặc hồ sơ.",
+      "Cần bộ chọn quốc gia có tìm kiếm ngay cạnh ô nhập số quốc gia trong cùng một trường thống nhất."
+    ],
+    "whenNot": [
+      "Chỉ thu thập số nội địa ở một quốc gia cố định không cần chọn mã vùng. Dùng Input với type tel.",
+      "Nhập số lượng hoặc giá tiền có thể tăng giảm. Dùng NumberInput."
+    ]
+  }
+}

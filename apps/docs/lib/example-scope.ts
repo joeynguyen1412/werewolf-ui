@@ -167,6 +167,7 @@ import { Counter } from "@/registry/werewolf/ui/counter"
 import { List, ListItem } from "@/registry/werewolf/ui/list"
 import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { OtpInput } from "@/registry/werewolf/ui/otp-input"
+import { PhoneInput } from "@/registry/werewolf/ui/phone-input"
 import { Label } from "@/registry/werewolf/ui/label"
 import { Metadata, MetadataItem } from "@/registry/werewolf/ui/metadata"
 import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks, NavbarMenu } from "@/registry/werewolf/ui/navbar"
@@ -408,6 +409,7 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   ListItem: { component: ListItem, from: ui("list") },
   NumberInput: { component: NumberInput, from: ui("number-input") },
   OtpInput: { component: OtpInput, from: ui("otp-input") },
+  PhoneInput: { component: PhoneInput, from: ui("phone-input") },
   Label: { component: Label, from: ui("label") },
   DataTrend: { component: DataTrend, from: ui("data-trend") },
   Metadata: { component: Metadata, from: ui("metadata") },

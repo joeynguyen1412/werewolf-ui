@@ -89,6 +89,9 @@ export const PREVIEW_LABELS: Record<string, Record<string, Record<string, string
   checkbox: { checked: { false: "Off", true: "On", indeterminate: "Mixed" } },
   combobox: { defaultValue: { [NONE]: "None", ...byValue(FRUITS, fruitValue) } },
   "dropdown-menu": { sideOffset: SIDE_OFFSET },
+  "phone-input": {
+    defaultCountry: { US: "United States (+1)", VN: "Vietnam (+84)", GB: "United Kingdom (+44)", JP: "Japan (+81)" },
+  },
   popover: { sideOffset: SIDE_OFFSET },
   select: {
     dir: { ltr: "Left to right", rtl: "Right to left" },
@@ -229,6 +232,11 @@ const VI_RICH_TEXT_LABELS = {
   cancelLink: "Hủy",
 }
 const VI_COMPOSER_LABELS = { send: "Gửi", stop: "Dừng", replyingTo: "Đang trả lời", cancelReply: "Hủy trả lời" }
+const VI_PHONE_INPUT_LABELS = {
+  countrySelect: "Mã quốc gia",
+  searchPlaceholder: "Tìm kiếm quốc gia",
+  emptyText: "Không tìm thấy quốc gia.",
+}
 const VI_EMOJI_LABELS = {
   picker: "Biểu tượng cảm xúc",
   search: "Tìm biểu tượng cảm xúc",
@@ -919,6 +927,32 @@ const TEMPLATES: Record<string, Template> = {
         ),
       ]
     },
+  },
+  "phone-input": {
+    content: [text("label", "Phone number")],
+    replaces: ["value", "defaultValue", "country", "countries", "labels"],
+    propDefaults: { placeholder: "(415) 555-0192" },
+    build: (spec, v, lang) => [
+      el(
+        "Field",
+        { className: "w-full max-w-sm", disabled: v.disabled === true || undefined, invalid: v.invalid === true || undefined },
+        el("FieldLabel", { htmlFor: "preview-phone-input" }, String(v.label) || (lang === "vi" ? "Số điện thoại" : "Phone number")),
+        el(
+          "FieldControl",
+          {},
+          el("PhoneInput", {
+            id: "preview-phone-input",
+            ...propAttrs(spec, v, ["value", "defaultValue", "country", "countries", "name", "readOnly", "required", "labels", "invalid", "disabled"]),
+            disabled: v.disabled === true || undefined,
+            invalid: v.invalid === true || undefined,
+            "aria-describedby": v.invalid === true ? "preview-phone-input-error" : undefined,
+            labels: lang === "vi" ? { ...VI_PHONE_INPUT_LABELS } : undefined,
+          })
+        ),
+        v.invalid === true &&
+          el("FieldError", { id: "preview-phone-input-error", dir: "auto" }, lang === "vi" ? "Nhập số điện thoại hợp lệ." : "Enter a valid phone number.")
+      ),
+    ],
   },
   label: {
     // A label always names a real control, so the preview pairs it with an Input and links them. required and
@@ -2059,6 +2093,7 @@ export const PANEL_HIDDEN: Record<string, Set<string>> = {
   counter: new Set(["name", "required", "decrementLabel", "incrementLabel", "value", "onValueChange"]),
   field: new Set(["id", "name"]),
   input: new Set(["readOnly"]),
+  "phone-input": new Set(["value", "defaultValue", "country", "countries", "name", "readOnly", "required", "labels"]),
   popover: new Set(["modal"]),
   "radio-group": new Set(["name", "required"]),
   rating: new Set(["value", "defaultValue", "onValueChange", "name", "required", "itemLabel", "valueText", "locale", "readOnly"]),

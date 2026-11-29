@@ -681,5 +681,9 @@
   "Webhook retries run three times with exponential backoff.": "Webhook thử lại ba lần với thời gian chờ tăng dần.",
   "Thought for 4s": "Đã suy nghĩ trong 4 giây",
   "Checked token contrast pairs across both light and dark themes.": "Đã kiểm tra độ tương phản của các cặp token trên cả giao diện sáng và tối.",
-  "Copy command": "Sao chép lệnh"
+  "Copy command": "Sao chép lệnh",
+  "Phone number": "Số điện thoại",
+  "Used only for delivery updates.": "Chỉ dùng cho cập nhật giao hàng.",
+  "Delivery phone": "Số điện thoại nhận hàng",
+  "Enter a valid phone number.": "Nhập số điện thoại hợp lệ."
 }
