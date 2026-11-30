@@ -270,7 +270,7 @@ function chartPreview(v: Values, lang: Lang): JsxNode {
   const common = { type, label: String(v.label || "Weekly activity"), description: String(v.description || "Original illustrative data."),
     ...(height !== 256 ? { height } : {}), ...(v.legend === false ? { legend: false } : {}),
     ...(v.interactive === false ? { interactive: false } : {}), ...(v.pending === true ? { pending: true } : {}),
-    ...(v.table && v.table !== "toggle" ? { table: String(v.table) } : {}),
+    ...(v.table && v.table !== "hidden" ? { table: String(v.table) } : {}),
     ...(v.locale && v.locale !== "en" ? { locale: String(v.locale) } : {}), className: "w-full min-w-0" }
   const labels = lang === "vi" ? {
     ...VI_CHART_LABELS,

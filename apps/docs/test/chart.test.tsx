@@ -135,8 +135,17 @@ describe("Chart inspection and controls", () => {
       expect(button?.getAttribute('aria-pressed')).toBe('true')
     } finally { await m.cleanup() }
   })
-  test("data toggle opens and closes a named region", async () => {
+  test("draws no data toggle by default and keeps the table for screen readers", async () => {
     const m = await mount(base)
+    try {
+      expect(m.el.querySelector('[data-slot="chart-data-toggle"]')).toBeNull()
+      const data = m.el.querySelector('[data-slot="chart-data"]')
+      expect(data?.className).toContain('sr-only')
+      expect(data?.querySelectorAll('tbody tr').length).toBe(base.data.length)
+    } finally { await m.cleanup() }
+  })
+  test("data toggle opens and closes a named region when table is toggle", async () => {
+    const m = await mount({ ...base, table: 'toggle' })
     try {
       const button = m.el.querySelector<HTMLButtonElement>('[data-slot="chart-data-toggle"]')
       expect(button?.textContent).toContain('View data')
