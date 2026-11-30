@@ -118,6 +118,33 @@ describe("screen recipe platforms and the mobile shell", () => {
     expect(errorsOf({ ...mobile, native: { ...native, web: native.ios } })).not.toEqual([])
   })
 
+  const phone = { file: "registry/blocks/settings/settings-phone.tsx", symbol: "SettingsPhone" }
+
+  test("a web screen can name its phone view", () => {
+    expect(errorsOf({ ...screen, phone })).toEqual([])
+    expect(errorsOf({ ...screen, phone, platforms: ["web", "ios"], native: { ios: native.ios } })).toEqual([])
+  })
+
+  test("a phone view ships on web", () => {
+    expect(errorsOf({ ...screen, phone, platforms: ["ios", "android"], native })).not.toEqual([])
+  })
+
+  test("the mobile shell has no phone view", () => {
+    expect(errorsOf({ ...mobile, phone })).not.toEqual([])
+  })
+
+  test("a phone view has the same shape as entry", () => {
+    expect(errorsOf({ ...screen, phone: { ...phone, extra: 1 } })).not.toEqual([])
+    expect(errorsOf({ ...screen, phone: { file: phone.file } })).not.toEqual([])
+  })
+
+  test("DESIGN.md gives the mobile shell a web form below md", () => {
+    const design = fs.readFileSync(path.join(repoRoot, "DESIGN.md"), "utf8")
+    const section = design.slice(design.indexOf("### 9.10"), design.indexOf("## 10."))
+    expect(section).toMatch(/`phone`/)
+    expect(section).toMatch(/below md/)
+  })
+
   test("DESIGN.md names the mobile shell", () => {
     const design = fs.readFileSync(path.join(repoRoot, "DESIGN.md"), "utf8")
     expect(design).toMatch(/^### 9\.10 Mobile app \(native\)$/m)
