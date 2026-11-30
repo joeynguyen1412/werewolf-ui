@@ -186,3 +186,20 @@ test('both outputs follow the generated output rules', () => {
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
 });
+
+test('hover and press draw no overlay; hover recolors the label and icon unless selected', () => {
+  assert.equal(spec.tokens.states.hover.item, undefined);
+  assert.deepEqual(spec.tokens.states.hover.label, { color: 'color-text-primary' });
+  assert.deepEqual(spec.tokens.states.hover.icon, { color: 'color-icon-primary' });
+  assert.deepEqual(spec.tokens.states.pressed.item, { scale: 'scale-pressed' });
+  const { swift, kotlin } = emitted();
+  for (const source of [swift, kotlin.content]) {
+    assert.doesNotMatch(source, /colorOverlayHover|colorOverlayPressed/);
+    // selected is checked before hover for the label color
+    const label = source.slice(source.indexOf('werewolf:property=label.color'));
+    assert.ok(label.indexOf('werewolf:state=selected') !== -1, 'selected recolors the label');
+    assert.ok(label.indexOf('werewolf:state=selected') < label.indexOf('werewolf:state=hover'), 'selected wins over hover');
+    const both = label.slice(label.indexOf('werewolf:state=selected+hover'), label.indexOf('werewolf:state=hover\n'));
+    assert.match(both, /colorTextOnMuted/, 'a hovered selected item keeps its selected label color');
+  }
+});
