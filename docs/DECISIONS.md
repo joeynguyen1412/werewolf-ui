@@ -3312,3 +3312,9 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
   - **Slider** (`useAgentSlider`): exposes `value`, `min`, `max`, `step`, and `orientation` for single and multi-thumb sliders, with `setValue`, `stepUp`, and `stepDown` actions snapping to `step` and respecting `minStepsBetweenThumbs`, pending review.
   - **Combobox** (`useAgentCombobox`): exposes `value`, `placeholder`, `invalid`, and `options`, with `select` and `clear` actions respecting `readOnly`, pending review.
   - **DatePicker** (`useAgentDatePicker`): exposes `mode` (`single` or `range`), local ISO `YYYY-MM-DD` `value`, `placeholder`, and `invalid`, with `setValue` and `clear` actions validating `minDate`, `maxDate`, and `disabled`, pending review.
+
+## 2026-11-30: Chart keeps its data table out of the layout by default (Joey asked; pending review)
+
+- `Chart` now defaults `table` to `hidden` for every type, not only sparkline and compact bars. The semantic data table stays in the markup for screen readers; nothing is drawn. Joey: a table that opens inside the chart (the View data toggle) pushes every panel below it down, so dashboards must not do it by default.
+- `table="toggle"` keeps the in-place View data button for pages that want it, and `table="visible"` still draws the table. Show the values somewhere that does not move the layout, such as a data page with a Back action or a Sheet (the native plan already maps the table to a View data Sheet, 2026-11-19).
+- Existing pages that relied on the default toggle lose the button until they pass `table="toggle"`.

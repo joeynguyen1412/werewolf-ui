@@ -10,7 +10,7 @@
     "keyboard": [
       {
         "keys": "Tab",
-        "action": "Enter the plot once; legend buttons and data toggle remain separate controls."
+        "action": "Enter the plot once; legend buttons and the data toggle (table=toggle) remain separate controls."
       },
       {
         "keys": "Arrow keys",
@@ -114,8 +114,8 @@
         "visible",
         "hidden"
       ],
-      "default": "toggle",
-      "description": "Toggle reveals the semantic data view. Hidden keeps the table accessible with visually hidden presentation. Sparkline defaults hidden."
+      "default": "hidden",
+      "description": "Hidden (the default) keeps the semantic data table in the markup for screen readers without drawing it, so the chart never changes the layout around it; show the values elsewhere, such as a data page or a Sheet. Toggle adds a View data button that opens the table under the chart and pushes the content below it down. Visible draws the table."
     },
     "locale": {
       "type": "string",

@@ -12,7 +12,7 @@
     "legend": "Hiện legend của series hoặc status. Mặc định true, trừ sparkline và bar một series. Composition, donut và funnel giữ nhãn trực tiếp, không legend trùng.",
     "interactive": "Bật inspect bằng pointer, cảm ứng và bàn phím. Mặc định true, trừ sparkline.",
     "pending": "Giữ data hiện tại, đánh dấu figure đang bận và chỉ làm mờ plot.",
-    "table": "Toggle hiện khung dữ liệu có ngữ nghĩa. Hidden giữ bảng vẫn truy cập được, với phần trình bày ẩn khỏi mắt. Sparkline mặc định hidden.",
+    "table": "Hidden (mặc định) giữ bảng dữ liệu có ngữ nghĩa trong markup cho trình đọc màn hình mà không vẽ ra, nên chart không bao giờ làm xô layout xung quanh; hãy hiển thị số liệu ở nơi khác, như một trang dữ liệu hoặc một Sheet. Toggle thêm nút View data mở bảng ngay dưới chart và đẩy nội dung bên dưới xuống. Visible vẽ bảng ra.",
     "locale": "Locale định dạng số, đặt rõ, dùng chung cho server và client.",
     "labels": "Ghi đè chữ của viewData, hideData, loading, empty, missing, unobserved, invalid, noSeries, zeroTotal, value, total, cohortSize, conversion, share, coverage, success, warning, danger, unknown, neutral, start, end, status, point, less và more. Giá trị thô dùng formatValue; phần trăm dẫn xuất luôn dùng định dạng phần trăm theo locale.",
     "formatValue": "Định dạng một số hữu hạn và id ổn định của series hoặc item, không đổi hình học.",
@@ -71,7 +71,7 @@
     "keyboard": [
       {
         "keys": "Tab",
-        "action": "Vào plot một lần; các button legend và toggle dữ liệu vẫn là các control riêng."
+        "action": "Vào plot một lần; các button legend và toggle dữ liệu (table=toggle) vẫn là các control riêng."
       },
       {
         "keys": "Arrow keys",

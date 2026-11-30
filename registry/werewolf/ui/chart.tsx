@@ -125,7 +125,8 @@ function ChartLegend({ chart, hidden, toggle, uid }: { chart: ChartProps; hidden
 }
 
 function ChartData({ chart, labels, uid }: { chart: ChartProps; labels: ChartLabels; uid: string }) {
-  const mode = chart.table ?? (chart.type === "sparkline" || (chart.type === "bar" && chart.compact) ? "hidden" : "toggle")
+  // Hidden by default: a table opening in place pushes everything under the chart down. Show the data elsewhere.
+  const mode = chart.table ?? "hidden"
   const [open, setOpen] = useState(false)
   const data = chartTable(chart, chartFormatter(chart), labels)
   const visible = mode === "visible" || (mode === "toggle" && open)
