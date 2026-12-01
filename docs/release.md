@@ -344,8 +344,9 @@ the condition of the 2026-11-25 decision. The `UNRELEASED_TOOLS` set and the
 offers eight tools: seven read-only and `operate_page`, the first that is not.
 The packed-CLI and stdio tests list all eight and check that `operate_page`
 refuses a remote URL with `WW_URL`. The 2026-11-25 decision also asked for a
-**Consumers** pass; run `npm run test:consumers` and the Publish dry run before
-approving the stage.
+**Consumers** pass: `npm run test:consumers` passed locally on 2026-12-01 (3 of
+3 cases) after the consumer MCP check learned the eighth tool. The Publish dry
+run repeats it on the CI matrix.
 
 Changelog against `0.1.0-beta.5` (`git log 7483b4e..0dd346e` on `main`, PR 511
 to PR 515):

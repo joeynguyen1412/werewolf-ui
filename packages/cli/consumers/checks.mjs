@@ -83,7 +83,7 @@ export async function verifyMcp(app, version) {
   transport.stderr.on('data', chunk => { stderr = (stderr + chunk).slice(-8192); });
   try {
     await client.connect(transport, { timeout: 10000 });
-    const names = ['list_components', 'search', 'get_component', 'get_skill_file', 'generate_theme', 'lint', 'check_page'];
+    const names = ['list_components', 'search', 'get_component', 'get_skill_file', 'generate_theme', 'lint', 'check_page', 'operate_page'];
     assert.deepEqual((await client.listTools({}, { timeout: 10000 })).tools.map(tool => tool.name).sort(), names.toSorted());
     for (const [name, args] of [['list_components', {}], ['search', { query: 'button' }], ['get_component', { name: 'dialog' }], ['get_skill_file', {}], ['generate_theme', { seed: { accent: '#7c5cff' } }], ['lint', { paths: ['src/Bad.tsx'] }]]) {
       const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 10000 });
@@ -93,6 +93,8 @@ export async function verifyMcp(app, version) {
     // The page check needs no browser to refuse a page that is not on this computer.
     const remote = await client.callTool({ name: 'check_page', arguments: { url: 'https://example.com/' } }, undefined, { timeout: 10000 });
     assert.equal(remote.structuredContent.diagnostics[0].code, 'WW_URL');
+    const operateRemote = await client.callTool({ name: 'operate_page', arguments: { url: 'https://example.com/' } }, undefined, { timeout: 10000 });
+    assert.equal(operateRemote.structuredContent.diagnostics[0].code, 'WW_URL');
   } finally { await client.close(); }
   assert.equal(stderr, '');
   assert.equal(await app.read('tokens/seed.json'), seed);
