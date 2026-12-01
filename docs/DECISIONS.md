@@ -3319,6 +3319,11 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - `table="toggle"` keeps the in-place View data button for pages that want it, and `table="visible"` still draws the table. Show the values somewhere that does not move the layout, such as a data page with a Back action or a Sheet (the native plan already maps the table to a View data Sheet, 2026-11-19).
 - Existing pages that relied on the default toggle lose the button until they pass `table="toggle"`.
 
+## 2026-11-30: A web screen can ship its phone design below md (Joey decided; pending review)
+
+- Screens that only reflow their desktop layout below md were unusable on a phone. A web screen can now name a `phone` view in its recipe: below md it replaces the whole interface with the screen's phone design instead of the small-screen rules (DESIGN.md 9.9).
+- The phone view matches the native phone design of the same screen (structure, copy, states, shell behavior), so a screen looks alike on mobile web, iOS and Android. It uses the mobile shell's web form: the web BottomNav, a stack per tab, a top bar per screen, bottom Sheets and lists.
+- Schema: `phone` has the shape of `entry`. A recipe with `phone` ships on web (no `platforms`, or `platforms` with `web`). A recipe with `shell: "mobile"` stays native only and cannot have `phone`. DESIGN.md 9.10 gains "On the web"; the layout table of the mobile shell still comes with its first screen.
 ## 2026-11-30: BottomNav hover without an overlay (Joey asked; pending review)
 
 - A BottomNav item no longer draws `color-overlay-hover` or `color-overlay-pressed`. Joey: the overlay on the item flashed on every tap while the selection indicator slid under it.

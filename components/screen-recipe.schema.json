@@ -208,6 +208,25 @@
               },
               "type": "array"
             }
+          },
+          "phone": false
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "phone",
+          "platforms"
+        ]
+      },
+      "then": {
+        "properties": {
+          "platforms": {
+            "type": "array",
+            "contains": {
+              "const": "web"
+            }
           }
         }
       }
@@ -248,7 +267,7 @@
       "$ref": "#/$defs/symbol"
     },
     "shell": {
-      "description": "The page shell of a screen. sidebar: an app with several sections (DESIGN.md 9.4). topbar: an app with few sections or mobile first. focus: one task with no navigation, such as sign-in (9.5). steps: a linear flow of several screens. marketing: a public page made of stacked sections (9.6). mobile: a native phone app with tab roots in a BottomNav, a navigation stack per tab and a top bar per screen; no web layout (9.10). It needs `platforms` without web.",
+      "description": "The page shell of a screen. sidebar: an app with several sections (DESIGN.md 9.4). topbar: an app with few sections or mobile first. focus: one task with no navigation, such as sign-in (9.5). steps: a linear flow of several screens. marketing: a public page made of stacked sections (9.6). mobile: a native phone app with tab roots in a BottomNav, a navigation stack per tab and a top bar per screen; no web layout of its own (9.10); it needs `platforms` without web. A web screen's phone view (`phone`) uses the mobile shell's web form below md.",
       "$ref": "#/$defs/shell"
     },
     "shells": {
@@ -268,7 +287,7 @@
       ]
     },
     "platforms": {
-      "description": "Platforms the screen ships on. Absent means [\"web\"]. A native platform needs its entry in `native`; the mobile shell never lists web.",
+      "description": "Platforms the screen ships on. Absent means [\"web\"]. A native platform needs its entry in `native`; the mobile shell never lists web, and a recipe with `phone` always ships on web.",
       "type": "array",
       "minItems": 1,
       "uniqueItems": true,
@@ -295,6 +314,10 @@
           "$ref": "#/$defs/nativeSymbol"
         }
       }
+    },
+    "phone": {
+      "description": "The web view of the screen's phone design, as a file relative to the repository root and an exported symbol, like entry. Below md it replaces the whole interface instead of the small-screen rules (DESIGN.md 9.9, 9.10): the same structure, copy, states and shell behavior as the native screens, on the mobile shell's web form. A recipe with phone ships on web; the mobile shell has none.",
+      "$ref": "#/$defs/symbol"
     },
     "useWhen": {
       "description": "User intents the screen answers, written the way a user asks. MCP search matches on these.",

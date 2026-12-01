@@ -701,7 +701,7 @@ The content sits straight on the page: there is no inset panel (rule 22 is the S
 
 ### 9.9 Small screens
 
-Merged in #311 (Joey, 2026-11-04). What each part of a screen does below md. Breakpoints change the layout only (9); none of these changes a component's size.
+Merged in #311 (Joey, 2026-11-04). What each part of a screen does below md. Breakpoints change the layout only (9); none of these changes a component's size. A screen that names a `phone` view in its recipe renders that view below md instead of these rules (9.10).
 
 | Part | Below md |
 | --- | --- |
@@ -721,7 +721,9 @@ Merged in #311 (Joey, 2026-11-04). What each part of a screen does below md. Bre
 
 ### 9.10 Mobile app (native)
 
-Joey decided 2026-11-16 (pending review). The `mobile` shell of a screen recipe: a native phone app built from the generated SwiftUI and Compose components, with tab roots in a BottomNav, a navigation stack per tab and a top bar per screen. It has no web layout, so a recipe with `shell: "mobile"` declares `platforms` of `ios`, `android` or both (never `web`) and a `native` entry for each. The web `topbar` shell (9.8) is unchanged. The layout table of this shell comes with the first screen that uses it: its look is Joey's own design brief, and until then agents do not invent regions, sizes or tokens for it.
+Joey decided 2026-11-16 (pending review). The `mobile` shell of a screen recipe: a native phone app built from the generated SwiftUI and Compose components, with tab roots in a BottomNav, a navigation stack per tab and a top bar per screen. It has no web layout of its own (a web screen's `phone` view is its web form, below), so a recipe with `shell: "mobile"` declares `platforms` of `ios`, `android` or both (never `web`) and a `native` entry for each. The web `topbar` shell (9.8) is unchanged. The layout table of this shell comes with the first screen that uses it: its look is Joey's own design brief, and until then agents do not invent regions, sizes or tokens for it.
+
+**On the web (Joey, 2026-11-30; pending review).** A web screen can ship its phone design as a `phone` view, named in its recipe next to `entry`. That view replaces the whole interface below md; it is not a reflow of the desktop screen, and the rules in 9.9 do not apply to it. It has the same structure, copy, states and shell behavior as the screen's native phone design: tab roots in the web BottomNav, a navigation stack per tab with Back, a top bar per screen, Sheets from the bottom edge and lists instead of tables. It is built from the free web components and the tokens, like any web screen. At md and up the desktop screen shows, unchanged. A recipe with `phone` ships on web; a recipe whose `shell` is `mobile` stays native only and has no `phone`.
 
 ## 10. Typography
 
