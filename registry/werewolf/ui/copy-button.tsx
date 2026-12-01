@@ -7,7 +7,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 // Token bindings mirror components/copy-button.spec.json. Ghost, secondary or soft button that copies a string to the
-// clipboard, cross-fades IconCopy to IconCheck in place, and announces the copied state politely.
+// clipboard, fades and shrinks IconCopy while IconCheck draws its stroke in place, and announces the copied state politely.
 const copyButtonVariants = cva(
   [
     "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none",
@@ -20,7 +20,7 @@ const copyButtonVariants = cva(
     "outline-hidden focus-visible:focus-ring",
     "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
-    "data-copied:[&_svg]:text-text-success data-copied:hover:[&_svg]:text-text-success",
+    "data-copied:[&_[data-slot=copy-button-check]]:text-text-success data-copied:hover:[&_[data-slot=copy-button-check]]:text-text-success",
   ],
   {
     variants: {
@@ -131,18 +131,32 @@ function CopyButton({
       className={cn(copyButtonVariants({ variant, size: s, iconOnly }), className)}
       {...props}
     >
-      {/* Both icons stay mounted in one grid cell so the check fades in as the copy mark fades out. */}
-      <span
-        data-slot="copy-button-icon"
-        aria-hidden="true"
-        className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard"
-      >
-        <IconCopy size={iconSize} className={cn(copied && "opacity-0")} />
-        <IconCheck size={iconSize} className={cn(!copied && "opacity-0")} />
+      {/* Both marks stay mounted in one cell so the copy icon can shrink and fade while the check draws, and a reverse
+          does not remount a half-drawn stroke. */}
+      <span data-slot="copy-button-icon" aria-hidden="true" className="grid *:col-start-1 *:row-start-1">
+        <IconCopy
+          data-slot="copy-button-copy"
+          size={iconSize}
+          className={cn(
+            "origin-center transition-opacity duration-fast ease-standard motion-safe:transition-[opacity,scale]",
+            copied && "opacity-0 motion-safe:icon-leave-scale"
+          )}
+        />
+        <IconCheck
+          data-slot="copy-button-check"
+          data-copied={copied || undefined}
+          size={iconSize}
+          className={cn("icon-check-draw transition-opacity duration-fast ease-standard", !copied && "opacity-0")}
+        />
       </span>
       {!iconOnly && (
-        <span data-slot="copy-button-label" aria-hidden="true">
-          {copied ? copiedLabel : label}
+        <span
+          data-slot="copy-button-label"
+          aria-hidden="true"
+          className="grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard"
+        >
+          <span className={cn(copied && "opacity-0")}>{label}</span>
+          <span className={cn(!copied && "opacity-0")}>{copiedLabel}</span>
         </span>
       )}
       <span data-slot="copy-button-status" role="status" className="sr-only">

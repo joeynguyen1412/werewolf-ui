@@ -273,6 +273,35 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   };
   const exitKeyframe = ([name, body]) => `@keyframes werewolf-exit-${name} {\n  to {\n    ${body}\n  }\n}`;
   const hasMotion = ['duration-fast', 'duration-medium', 'ease-standard', 'ease-exit'].every((n) => names.includes(n));
+  // Tabler IconCheck is M5 12l5 5l10 -10 in a 24 viewBox, about 21.2 long. 22 covers the tip. path:last-of-type
+  // skips a leading empty box path if the icon pack adds one. When data-copied leaves, the offset snaps back after
+  // duration-fast so the next copy can draw again; under reduced motion the stroke is already complete.
+  const ICON_CHECK_STROKE = 22;
+  const checkDraw = `@utility icon-check-draw {
+  & path:last-of-type {
+    stroke-dasharray: ${ICON_CHECK_STROKE};
+    stroke-dashoffset: ${ICON_CHECK_STROKE};
+    transition-property: stroke-dashoffset;
+    transition-duration: 0s;
+    transition-delay: var(--duration-fast);
+    transition-timing-function: var(--ease-standard);
+  }
+  &[data-copied] path:last-of-type {
+    stroke-dashoffset: 0;
+    transition-duration: var(--duration-medium);
+    transition-delay: 0s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    & path:last-of-type,
+    &[data-copied] path:last-of-type {
+      stroke-dashoffset: 0;
+      transition-property: none;
+    }
+  }
+}`;
+  const leaveScale = `@utility icon-leave-scale {
+  scale: 0.95;
+}`;
   // Spring exits of a bottom Sheet (Joey, 2026-11-18): like the iOS system sheet, the panel moves down on the spring
   // without fading, and its scrim fades on the same spring. Under reduced motion both only fade, on ease-exit.
   const springExits = [
@@ -430,6 +459,10 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
       '/* Exits: data-[state=closed]:animate-exit-<motion>. Fade under reduced motion. */',
       ...exitKeyframes.map(exitKeyframe),
       ...exitKeyframes.map(exit),
+      '',
+      '/* Check confirmation: icon-check-draw on a Tabler check (add data-copied to draw it); icon-leave-scale shrinks the outgoing mark. */',
+      checkDraw,
+      leaveScale,
       '',
     ] : []),
     ...(hasSpring ? [

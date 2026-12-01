@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "copy-button",
   "title": "CopyButton",
-  "description": "Copies a text value to the clipboard with an in-place icon cross-fade and a polite status announcement. Icon-only by default, or labelled alongside the icon.",
+  "description": "Copies a text value to the clipboard with an in-place drawn check confirmation and a polite status announcement. Icon-only by default, or labelled alongside the icon.",
   "status": "draft",
   "element": "button",
   "a11y": {
@@ -25,7 +25,7 @@
   },
   "anatomy": {
     "root": "The button element.",
-    "icon": "The cross-fading copy and check icons inside the button, 16px in sm, md and lg, 20px in xl. The check mark uses color-text-success.",
+    "icon": "The copy and check icons share one cell, 16px in sm, md and lg, 20px in xl. The copy mark fades and shrinks out; the check stroke draws on in color-text-success. Under reduced motion the swap is an opacity change only.",
     "hitArea": "Transparent ::before centered on the root, never smaller than size-target-min (24px on mouse, 44px on touch)."
   },
   "props": {
@@ -267,7 +267,7 @@
     },
     {
       "title": "With label",
-      "description": "Set iconOnly={false} to show the label beside the cross-fading icon.",
+      "description": "Set iconOnly={false} to show the label beside the icon. Both labels share one cell and cross-fade.",
       "code": "<CopyButton variant=\"secondary\" iconOnly={false} value=\"https://www.werewolf-ui.dev\" label=\"Copy link\" copiedLabel=\"Link copied\" />"
     }
   ]
