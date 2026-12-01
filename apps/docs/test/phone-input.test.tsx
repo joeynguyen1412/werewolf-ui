@@ -86,9 +86,9 @@ describe("PhoneInput interactions in the browser", () => {
   const trigger = () => container.querySelector<HTMLButtonElement>('[data-slot="phone-input-country"]')!
   const phoneInput = () => container.querySelector<HTMLInputElement>('[data-slot="phone-input-input"]')!
   const hiddenInput = () => container.querySelector<HTMLInputElement>('input[type="hidden"]')
-  const content = () => container.querySelector<HTMLElement>('[data-slot="phone-input-content"]')
-  const searchInput = () => container.querySelector<HTMLInputElement>('[data-slot="phone-input-search-input"]')!
-  const options = () => [...container.querySelectorAll<HTMLLIElement>('[role="option"]')]
+  const content = () => document.querySelector<HTMLElement>('[data-slot="phone-input-content"]')
+  const searchInput = () => document.querySelector<HTMLInputElement>('[data-slot="phone-input-search-input"]')!
+  const options = () => [...document.querySelectorAll<HTMLLIElement>('[role="option"]')]
 
   const typeInto = async (input: HTMLInputElement, value: string) => {
     await act(async () => {
@@ -133,7 +133,7 @@ describe("PhoneInput interactions in the browser", () => {
 
     await typeInto(searchInput(), "zzznomatch")
     expect(options()).toHaveLength(0)
-    expect(container.querySelector('[data-slot="phone-input-empty"]')?.textContent).toBe("Nothing found.")
+    expect(document.querySelector('[data-slot="phone-input-empty"]')?.textContent).toBe("Nothing found.")
   })
 
   test("keyboard arrow navigation and Enter pick a country, update dial code and move focus to phone input", async () => {
@@ -301,6 +301,23 @@ describe("PhoneInput interactions in the browser", () => {
     expect(onValueChange).toHaveBeenLastCalledWith("")
     expect(phoneInput().value).toBe("")
   })
+
+  test("portals the country picker to document.body so overflow-hidden containers cannot clip or scroll-shift it", async () => {
+    await act(async () =>
+      root.render(
+        <div className="overflow-hidden">
+          <PhoneInput aria-label="Phone" />
+        </div>
+      )
+    )
+    await click(trigger())
+    const layer = content()
+    expect(layer).not.toBeNull()
+    expect(layer!.parentElement).toBe(document.body)
+    expect(container.contains(layer)).toBe(false)
+    expect(layer!.style.position).toBe("fixed")
+    expect(layer!.getAttribute("data-side")).toMatch(/^(top|bottom)$/)
+  })
 })
 
 describe("PhoneInput matches components/phone-input.spec.json", () => {
@@ -329,15 +346,15 @@ describe("PhoneInput matches components/phone-input.spec.json", () => {
     })
     // Trigger empty state render too so `empty` part classes can be inspected directly.
     await act(async () => {
-      const search = container.querySelector<HTMLInputElement>('[data-slot="phone-input-search-input"]')!
+      const search = document.querySelector<HTMLInputElement>('[data-slot="phone-input-search-input"]')!
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!
       setter.call(search, "zzznomatch")
       search.dispatchEvent(new Event("input", { bubbles: true }))
     })
-    const emptyClasses = classesOn(container.querySelector('[data-slot="phone-input-empty"]'))
+    const emptyClasses = classesOn(document.querySelector('[data-slot="phone-input-empty"]'))
 
     await act(async () => {
-      const search = container.querySelector<HTMLInputElement>('[data-slot="phone-input-search-input"]')!
+      const search = document.querySelector<HTMLInputElement>('[data-slot="phone-input-search-input"]')!
       const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!
       setter.call(search, "United States")
       search.dispatchEvent(new Event("input", { bubbles: true }))
@@ -350,9 +367,9 @@ describe("PhoneInput matches components/phone-input.spec.json", () => {
       hitArea: classesOn(container.querySelector('[data-slot="phone-input-country"]')),
       input: classesOn(container.querySelector('[data-slot="phone-input-input"]')),
       placeholder: classesOn(container.querySelector('[data-slot="phone-input-input"]')),
-      content: classesOn(container.querySelector('[data-slot="phone-input-content"]')),
-      item: classesOn(container.querySelector('[data-slot="phone-input-option"]')),
-      indicator: classesOn(container.querySelector('[data-slot="phone-input-indicator"]')),
+      content: classesOn(document.querySelector('[data-slot="phone-input-content"]')),
+      item: classesOn(document.querySelector('[data-slot="phone-input-option"]')),
+      indicator: classesOn(document.querySelector('[data-slot="phone-input-indicator"]')),
       empty: emptyClasses,
     }
 
