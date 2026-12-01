@@ -313,7 +313,6 @@ fun RowScope.WerewolfBottomNavItem(
             .focusable(interactionSource = interactionSource)
             .semantics { contentDescription = accessibleName }
             .werewolfPressScale(itemScale != null)
-            .werewolfOverlay(itemOverlay ?: Color.Transparent, itemShape, itemOverlay != null)
             .werewolfFocusRing(itemOutlineColor != null, itemShape)
             .padding(horizontal = itemPaddingInline, vertical = itemPaddingBlock),
         verticalArrangement = Arrangement.spacedBy(itemGap, Alignment.CenterVertically),

@@ -1519,7 +1519,6 @@ function emitBarItemRendering(writer, model, select, dot) {
       writer.line('.applying(itemPaddingBlock) { $0.padding(.vertical, $1) }');
       writer.line('.frame(maxWidth: .infinity)');
       writer.line('.applying(itemMinHeight) { $0.frame(minHeight: $1) }');
-      writer.line('.werewolfOverlay(itemOverlay ?? .clear, in: itemShape, active: itemOverlay != nil)');
       writer.line('.werewolfPressScale(itemScale != nil)');
       writer.line('.werewolfFocusRing(itemOutlineColor != nil, in: itemShape)');
       writer.line('.animation(itemTransitionTimingFunction.flatMap { easing in itemTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)');
