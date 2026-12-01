@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { createPortal } from "react-dom"
 import { cva, type VariantProps } from "class-variance-authority"
 import { IconCheck, IconChevronDown, IconSearch } from "@tabler/icons-react"
 
@@ -173,10 +174,10 @@ const phoneInputClassName = [
 ].join(" ")
 
 const phoneCountryContentClassName = [
-  "absolute top-full start-0 z-popover mt-xs flex w-panel-popover max-w-[calc(100vw-2*var(--spacing-sm))] flex-col gap-xs",
+  "z-popover flex w-panel-popover max-w-[calc(100vw-2*var(--spacing-sm))] flex-col gap-xs",
   "rounded-container border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xs font-sans text-text-primary shadow-med",
   "transition-[scale,opacity] duration-medium ease-enter starting:opacity-0 motion-safe:starting:scale-95",
-  "data-[state=closed]:animate-exit-scale origin-top",
+  "data-[state=closed]:animate-exit-scale data-[side=bottom]:origin-top data-[side=top]:origin-bottom",
 ].join(" ")
 
 const phoneCountrySearchBoxClassName = [
@@ -193,7 +194,7 @@ const phoneCountrySearchInputClassName = [
   "outline-hidden placeholder:text-text-secondary",
 ].join(" ")
 
-const phoneCountryListClassName = "max-h-60 overflow-y-auto outline-hidden"
+const phoneCountryListClassName = "min-h-0 flex-1 max-h-60 overflow-y-auto outline-hidden"
 
 const phoneCountryItemClassName = [
   "flex h-element-md w-full cursor-default items-center gap-sm select-none",
@@ -307,6 +308,85 @@ function usePresence(open: boolean, nodeRef: React.RefObject<HTMLElement | null>
   return mounted
 }
 
+type PhonePopupPlacement = { x: number; y: number; side: "top" | "bottom"; maxHeight: number }
+
+const POPUP_SIDE_OFFSET = 4
+const POPUP_COLLISION_PADDING = 8
+
+function placePhoneContent(anchor: DOMRect, width: number, height: number, rtl: boolean): PhonePopupPlacement {
+  const vv = window.visualViewport
+  const vpLeft = vv?.offsetLeft ?? 0
+  const vpTop = vv?.offsetTop ?? 0
+  const vpWidth = vv?.width ?? window.innerWidth
+  const vpHeight = vv?.height ?? window.innerHeight
+  const roomBottom = vpTop + vpHeight - anchor.bottom - POPUP_SIDE_OFFSET - POPUP_COLLISION_PADDING
+  const roomTop = anchor.top - vpTop - POPUP_SIDE_OFFSET - POPUP_COLLISION_PADDING
+  const side: "top" | "bottom" = roomBottom < height && roomTop > roomBottom ? "top" : "bottom"
+  const available = Math.floor(side === "bottom" ? roomBottom : roomTop)
+  const maxHeight = Math.max(120, Math.min(available, Math.floor(vpHeight - 2 * POPUP_COLLISION_PADDING)))
+  const effectiveHeight = Math.min(height, maxHeight)
+  const rawX = rtl ? anchor.right - width : anchor.left
+  const rawY = side === "bottom" ? anchor.bottom + POPUP_SIDE_OFFSET : anchor.top - POPUP_SIDE_OFFSET - effectiveHeight
+  const x = Math.max(vpLeft + POPUP_COLLISION_PADDING, Math.min(rawX, vpLeft + vpWidth - POPUP_COLLISION_PADDING - width))
+  const y = Math.max(vpTop + POPUP_COLLISION_PADDING, Math.min(rawY, vpTop + vpHeight - POPUP_COLLISION_PADDING - effectiveHeight))
+  return { x, y, side, maxHeight }
+}
+
+function usePhonePopupPlacement(
+  popupRef: React.RefObject<HTMLElement | null>,
+  anchorRef: React.RefObject<HTMLElement | null>,
+  active: boolean
+) {
+  const [placement, setPlacement] = React.useState<PhonePopupPlacement | null>(null)
+
+  React.useLayoutEffect(() => {
+    if (!active) {
+      setPlacement(null)
+      return
+    }
+    const update = () => {
+      const popup = popupRef.current
+      const anchor = anchorRef.current
+      if (!popup || !anchor) return
+      const rtl = getComputedStyle(anchor).direction === "rtl"
+      const next = placePhoneContent(anchor.getBoundingClientRect(), popup.offsetWidth, popup.offsetHeight, rtl)
+      setPlacement((current) =>
+        current &&
+        current.x === next.x &&
+        current.y === next.y &&
+        current.side === next.side &&
+        current.maxHeight === next.maxHeight
+          ? current
+          : next
+      )
+    }
+    update()
+    let frame = 0
+    const schedule = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(update)
+    }
+    window.addEventListener("resize", schedule)
+    window.addEventListener("scroll", schedule, true)
+    const vv = window.visualViewport
+    vv?.addEventListener("resize", schedule)
+    vv?.addEventListener("scroll", schedule)
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(schedule) : null
+    if (popupRef.current) observer?.observe(popupRef.current)
+    if (anchorRef.current) observer?.observe(anchorRef.current)
+    return () => {
+      cancelAnimationFrame(frame)
+      window.removeEventListener("resize", schedule)
+      window.removeEventListener("scroll", schedule, true)
+      vv?.removeEventListener("resize", schedule)
+      vv?.removeEventListener("scroll", schedule)
+      observer?.disconnect()
+    }
+  }, [active, popupRef, anchorRef])
+
+  return placement
+}
+
 function focusPhoneInput(event: React.PointerEvent<HTMLDivElement>) {
   const input = event.currentTarget.querySelector<HTMLInputElement>('[data-slot="phone-input-input"]')
   const target = event.target as HTMLElement
@@ -353,6 +433,7 @@ function PhoneInput({
   const selectedCountry = resolveCountry(countryProp ?? uncontrolledCountry, availableCountries)
 
   const inputRef = React.useRef<HTMLInputElement>(null)
+  const groupRef = React.useRef<HTMLDivElement>(null)
   const triggerRef = React.useRef<HTMLButtonElement>(null)
   const popupRef = React.useRef<HTMLDivElement>(null)
   const searchInputRef = React.useRef<HTMLInputElement>(null)
@@ -380,6 +461,7 @@ function PhoneInput({
   })
 
   const mounted = usePresence(popup.open, popupRef)
+  const placement = usePhonePopupPlacement(popupRef, groupRef, mounted)
 
   const filteredCountries = React.useMemo(() => {
     const trimmed = query.trim().toLowerCase()
@@ -453,6 +535,7 @@ function PhoneInput({
       className={cn("relative w-full min-w-0", className)}
     >
       <div
+        ref={groupRef}
         data-slot="phone-input-group"
         data-size={fieldSize}
         className={phoneInputVariants({ size: fieldSize })}
@@ -494,12 +577,19 @@ function PhoneInput({
         />
         {name && <input type="hidden" name={name} value={submittedValue} disabled={disabled} />}
       </div>
-      {mounted && (
+      {mounted && typeof document !== "undefined" && createPortal(
         <div
           {...layerProps}
           ref={composeRefs(popupRef, popupLayerRef)}
           data-slot="phone-input-content"
+          data-side={placement?.side ?? "bottom"}
           className={phoneCountryContentClassName}
+          style={{
+            position: "fixed",
+            left: placement?.x ?? 0,
+            top: placement?.y ?? 0,
+            maxHeight: placement?.maxHeight,
+          }}
         >
           <div data-slot="phone-input-search" className={phoneCountrySearchBoxClassName}>
             <IconSearch size={16} aria-hidden="true" className="shrink-0 text-icon-secondary" />
@@ -588,7 +678,8 @@ function PhoneInput({
               {mergedLabels.emptyText}
             </p>
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   )
