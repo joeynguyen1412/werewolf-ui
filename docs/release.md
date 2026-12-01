@@ -320,6 +320,69 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.1.0-beta.6
+
+`werewolf-ui@0.1.0-beta.6` is prepared in this PR and not published yet. Joey
+merges it, runs Publish and approves the stage; the publish record (time,
+commit, runs, integrity, tags) is added after that, as for beta.5.
+
+The version is bumped from `0.1.0-beta.5` to `0.1.0-beta.6` in the same places
+as beta.5: the package, the lockfile, the `version` fallback in `run.mjs`, the
+packed README tarball name, the release, catalog and native emit tests, and the
+version header of the native consumer fixtures (header only, 69 iOS and 69
+Android). The stale-data check in `package-data` now asks for `0.1.0-beta.7`.
+The private workspace packages keep `0.0.0`. The docs move in the same PR:
+`CLI_VERSION`, `CLI_CATALOG` (adds `citation`, `collapsible`, `copy-button`,
+`phone-input` and `tool-call`, 90 items), an undated `RELEASES` entry, the
+changelog note and Site updates rows in English and Vietnamese, `README.md`,
+`docs/cli.md`, `docs/mcp.md` and the CLI README.
+
+`operate_page` stays out of this version. Select, Slider, Combobox and
+DatePicker register with the agent bridge since PR 512, but the 2026-11-25
+decision also asks for a **Consumers** pass and Joey's call on shipping the
+first MCP tool that writes. `UNRELEASED_TOOLS` keeps it, and the published
+server still offers seven read-only tools.
+
+Changelog against `0.1.0-beta.5` (`git log 7483b4e..0dd346e` on `main`, PR 511
+to PR 515):
+
+- New registry items (PR 512): Collapsible, CopyButton, PhoneInput, ToolCall
+  and Citation. Select, Slider, Combobox and DatePicker register with
+  `agent-bridge`.
+- Chart defaults `table` to hidden for every type; `table="toggle"` keeps the
+  in-place View data button (PR 513).
+- BottomNav hover recolors the label and icon of an unselected item, with no
+  overlay, on a fine pointer only. The generated SwiftUI and Compose BottomNav
+  follow the spec, and the spec schema gains the selected and hover state and
+  `stateVariants` (PR 514).
+- A screen recipe can name a `phone` view that replaces the interface below
+  `md` (PR 515).
+- Breaking: no command, option or exit code changes. Native apps set up with
+  beta.5 get the BottomNav change by running `add BottomNav --platform ios` or
+  `--platform android` again.
+- Not in the tarball: the beta.5 publish record (PR 511).
+
+The native compile gate needs Xcode and an Android SDK; it runs in the
+**Native** workflow and in Publish's `native` job.
+
+1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
+   `0.1.0-beta.6` and `dry_run` checked. Wait for green, the `native` and
+   `platforms` jobs included.
+2. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.6.tgz --tag beta`.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
+   `0.1.0-beta.6`. Run the clean public install check: a fresh app, then
+   `npx werewolf-ui@0.1.0-beta.6 --version`, init, add and the MCP tools
+   (seven). The workflow stages only `beta`, so move `latest` by hand:
+   `npm dist-tag add werewolf-ui@0.1.0-beta.6 latest`.
+5. Record the publish here (time, commit, runs, integrity, tags), add the npm
+   publish date (UTC) to the beta.6 entry in `RELEASES`, make `date` required
+   again, and mark the DECISIONS entry published.
+
 ## Release 0.1.0-beta.5
 
 `werewolf-ui@0.1.0-beta.5` is published on 2026-11-29 at 09:24:02 UTC from

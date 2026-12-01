@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/carousel.spec.json (werewolf-ui 0.1.0-beta.5).
+// Generated file, must not be edited by hand. Source: components/carousel.spec.json (werewolf-ui 0.1.0-beta.6).
 import SwiftUI
 
 public struct WerewolfCarousel<SlideContent: View>: View {

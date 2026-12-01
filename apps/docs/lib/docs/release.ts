@@ -4,27 +4,29 @@ import { components } from "@/lib/nav"
 import { registryItemUrl } from "@/lib/site-url.mjs"
 
 /** The version `latest` and `beta` point to on npm. */
-export const CLI_VERSION = "0.1.0-beta.5"
+export const CLI_VERSION = "0.1.0-beta.6"
 
 /** Every registry item packed into CLI_VERSION (`data/manifest.json`), components and support items alike. */
 export const CLI_CATALOG: readonly string[] = [
   "accordion", "agent-bridge", "alert", "alert-dialog", "attachment-preview", "avatar", "avatar-stack", "badge", "behaviors", "bottom-nav",
-  "breadcrumb", "button", "button-group", "calendar", "card", "carousel", "chart", "checkbox", "checklist", "code-block",
-  "color-picker", "combobox", "command", "composer", "context-menu", "conversation-list", "counter", "data-trend",
+  "breadcrumb", "button", "button-group", "calendar", "card", "carousel", "chart", "checkbox", "checklist", "citation", "code-block",
+  "collapsible", "color-picker", "combobox", "command", "composer", "context-menu", "conversation-list", "copy-button", "counter", "data-trend",
   "date-picker",
   "dialog", "dropdown-menu", "emoji-picker", "empty-state", "field", "file-upload", "group-avatar",
   "hover-card", "image", "input", "kbd", "label", "link", "list", "logo", "material", "message-actions", "message-bubble",
-  "message-list", "metadata", "navbar", "number-input", "otp-input", "pagination", "popover", "progress",
+  "message-list", "metadata", "navbar", "number-input", "otp-input", "pagination", "phone-input", "popover", "progress",
   "radio-group", "rating", "resizable-panels", "rich-text-editor", "scroll-area", "select", "separator", "sheet",
   "sidebar", "skeleton", "slider", "sortable-list", "spinner", "stepper", "switch", "table", "tabs", "textarea",
-  "time-picker", "timeline", "toast", "toggle", "toggle-group", "token", "tokenizer", "tokens", "toolbar", "tooltip", "tree",
+  "time-picker", "timeline", "toast", "toggle", "toggle-group", "token", "tokenizer", "tokens", "tool-call", "toolbar", "tooltip", "tree",
   "utils",
 ]
 
-export type Release = { version: string; date: string }
+/** `date` is left out until the version is on npm; the publish record adds it. */
+export type Release = { version: string; date?: string }
 
-/** Published versions, newest first. Dates are the npm publish dates (UTC). */
+/** Versions, newest first. Dates are the npm publish dates (UTC); only the newest may be undated. */
 export const RELEASES: readonly Release[] = [
+  { version: "0.1.0-beta.6" },
   { version: "0.1.0-beta.5", date: "2026-11-29" },
   { version: "0.1.0-beta.4", date: "2026-11-27" },
   { version: "0.1.0-beta.3", date: "2026-11-19" },
