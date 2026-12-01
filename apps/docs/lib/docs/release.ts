@@ -21,12 +21,11 @@ export const CLI_CATALOG: readonly string[] = [
   "utils",
 ]
 
-/** `date` is left out until the version is on npm; the publish record adds it. */
-export type Release = { version: string; date?: string }
+export type Release = { version: string; date: string }
 
-/** Versions, newest first. Dates are the npm publish dates (UTC); only the newest may be undated. */
+/** Published versions, newest first. Dates are the npm publish dates (UTC). */
 export const RELEASES: readonly Release[] = [
-  { version: "0.1.0-beta.6" },
+  { version: "0.1.0-beta.6", date: "2026-12-01" },
   { version: "0.1.0-beta.5", date: "2026-11-29" },
   { version: "0.1.0-beta.4", date: "2026-11-27" },
   { version: "0.1.0-beta.3", date: "2026-11-19" },
