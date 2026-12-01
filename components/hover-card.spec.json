@@ -148,7 +148,7 @@
   "examples": [
     {
       "title": "User preview",
-      "code": "<HoverCard>\n  <HoverCardTrigger asChild>\n    <Link href=\"#khanh\">Khanh Nguyen</Link>\n  </HoverCardTrigger>\n  <HoverCardContent>\n    <div className=\"flex items-start gap-md\">\n      <Avatar alt=\"\" size=\"lg\">KN</Avatar>\n      <div className=\"flex flex-col gap-xs\">\n        <p className=\"text-sm font-medium\">Khanh Nguyen</p>\n        <p className=\"text-sm text-text-secondary\">Product designer</p>\n      </div>\n    </div>\n  </HoverCardContent>\n</HoverCard>"
+      "code": "<HoverCard>\n  <HoverCardTrigger asChild>\n    <Link href=\"#joey\">Joey Nguyen</Link>\n  </HoverCardTrigger>\n  <HoverCardContent>\n    <div className=\"flex items-start gap-md\">\n      <Avatar alt=\"\" size=\"lg\">JN</Avatar>\n      <div className=\"flex flex-col gap-xs\">\n        <p className=\"text-sm font-medium\">Joey Nguyen</p>\n        <p className=\"text-sm text-text-secondary\">Building agent experience at werewolf-ui.dev</p>\n      </div>\n    </div>\n  </HoverCardContent>\n</HoverCard>"
     },
     {
       "title": "Project preview",
