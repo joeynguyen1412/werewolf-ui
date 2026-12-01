@@ -3318,3 +3318,10 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - `Chart` now defaults `table` to `hidden` for every type, not only sparkline and compact bars. The semantic data table stays in the markup for screen readers; nothing is drawn. Joey: a table that opens inside the chart (the View data toggle) pushes every panel below it down, so dashboards must not do it by default.
 - `table="toggle"` keeps the in-place View data button for pages that want it, and `table="visible"` still draws the table. Show the values somewhere that does not move the layout, such as a data page with a Back action or a Sheet (the native plan already maps the table to a View data Sheet, 2026-11-19).
 - Existing pages that relied on the default toggle lose the button until they pass `table="toggle"`.
+
+## 2026-11-30: BottomNav hover without an overlay (Joey asked; pending review)
+
+- A BottomNav item no longer draws `color-overlay-hover` or `color-overlay-pressed`. Joey: the overlay on the item flashed on every tap while the selection indicator slid under it.
+- Hover recolors the label to `color-text-primary` and the icon to `color-icon-primary` on an item that is not selected, and only with a fine pointer (`pointer-fine:`), so a tap never leaves a hover color behind. The selected item keeps `color-text-on-muted` and `color-icon-accent`. Press keeps `scale-pressed` under `motion-safe:`. This is an exception to "hover and pressed are overlays" (DESIGN.md 5.6), for BottomNav only.
+- The change is in the spec, so the generated SwiftUI and Compose BottomNav change with the web one: no overlay, the same recolor on a trackpad or mouse hover, and a new compound state `selected+hover` (mapped in `mapping/states.mjs`) so the selected colors win over hover.
+- The spec schema gains `selected+hover` and `stateVariants`: per state and part, the web class variant a binding uses when neither the default variant nor `stateAttributes` fits. BottomNav needs it because its label and icon recolor while the pointer is over the whole item (`pointer-fine:not-in-data-active:group-hover/navitem:`). Native code reads the state, never `stateVariants`.

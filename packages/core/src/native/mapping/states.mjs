@@ -22,6 +22,7 @@ export const states = {
   indeterminate: prop,
   'selected+disabled': { ios: 'prop and Environment.isEnabled', android: 'prop and enabled' },
   'checked+hover': { ios: 'prop and onHover', android: 'prop and hoverable', touch: 'never' },
+  'selected+hover': { ios: 'prop and onHover', android: 'prop and hoverable', touch: 'never' },
   'checked+pressed': { ios: 'prop and ButtonStyle.Configuration.isPressed', android: 'prop and collectIsPressedAsState' },
   'checked+disabled': { ios: 'prop and Environment.isEnabled', android: 'prop and enabled' },
   'indeterminate+hover': { ios: 'prop and onHover', android: 'prop and hoverable', touch: 'never' },

@@ -175,10 +175,21 @@
     "pressed",
     "focus-visible",
     "selected",
-    "hover"
+    "hover",
+    "selected+hover"
   ],
   "stateAttributes": {
     "selected": "data-active"
+  },
+  "stateVariants": {
+    "hover": {
+      "icon": "pointer-fine:not-in-data-active:group-hover/navitem:",
+      "label": "pointer-fine:not-in-data-active:group-hover/navitem:"
+    },
+    "selected+hover": {
+      "icon": "data-active:",
+      "label": "in-data-active:"
+    }
   },
   "tokens": {
     "base": {
@@ -234,7 +245,6 @@
     "states": {
       "pressed": {
         "item": {
-          "overlay": "color-overlay-pressed",
           "scale": "scale-pressed"
         }
       },
@@ -257,8 +267,19 @@
         }
       },
       "hover": {
-        "item": {
-          "overlay": "color-overlay-hover"
+        "icon": {
+          "color": "color-icon-primary"
+        },
+        "label": {
+          "color": "color-text-primary"
+        }
+      },
+      "selected+hover": {
+        "icon": {
+          "color": "color-icon-accent"
+        },
+        "label": {
+          "color": "color-text-on-muted"
         }
       }
     }
