@@ -3331,10 +3331,18 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - The change is in the spec, so the generated SwiftUI and Compose BottomNav change with the web one: no overlay, the same recolor on a trackpad or mouse hover, and a new compound state `selected+hover` (mapped in `mapping/states.mjs`) so the selected colors win over hover.
 - The spec schema gains `selected+hover` and `stateVariants`: per state and part, the web class variant a binding uses when neither the default variant nor `stateAttributes` fits. BottomNav needs it because its label and icon recolor while the pointer is over the whole item (`pointer-fine:not-in-data-active:group-hover/navitem:`). Native code reads the state, never `stateVariants`.
 
-## 2026-12-01: Release 0.1.0-beta.6 (Joey asked; pending review)
+## 2026-12-01: Release 0.1.0-beta.6 (Joey asked; merged in #516, published 2026-12-01)
 
 - Joey asked on 2026-12-01 to prepare release `0.1.0-beta.6` (dist tag `beta`). The PR bumps `werewolf-ui` from `0.1.0-beta.5` in the same places as beta.5; the private workspace packages stay `0.0.0`. Joey merges, runs Publish, approves the stage and moves `latest`. Steps and changelog: [release.md](release.md#release-010-beta6).
 - In this release: the MCP tool `operate_page`, Collapsible, CopyButton, PhoneInput, ToolCall and Citation, with Select, Slider, Combobox and DatePicker on the agent bridge (PR 512), the Chart table hidden by default (PR 513), BottomNav hover without an overlay (PR 514) and the `phone` view of a screen recipe (PR 515). `CLI_CATALOG` grows from 85 to 90 items.
 - **`operate_page` ships in this release (Joey decided on 2026-12-01).** The four components the 2026-11-25 decision waited for register since PR 512. The PR removes `UNRELEASED_TOOLS` and the `unreleased` option of `createServer`, so the published server offers eight tools, seven read-only and `operate_page`, the first that is not (`readOnlyHint: false`). The MCP packed and stdio tests list all eight. The decision's **Consumers** pass ran locally on 2026-12-01 (`npm run test:consumers`, 3 of 3 cases, npm with Next and Vite) after `checks.mjs` learned the eighth tool; Publish's dry run repeats it on the CI matrix.
 - No CLI command, option or exit code changes.
-- `RELEASES` has no date for beta.6 until the publish record adds it. No publish date is set here.
+- `RELEASES` had no date for beta.6 until the publish record added it.
+
+## 2026-12-01: docs after the 0.1.0-beta.6 publish (Joey asked; pending review)
+
+- Joey published beta.6 (stage approved and `latest` moved by hand, 2026-12-01) and the PR records it.
+- Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-12-01: Release 0.1.0-beta.6 (PR 516) merged on 2026-12-01 at 06:27:07 UTC and published on 2026-12-01 at 07:15:44 UTC from `3e7e102`, the squash of PR 516, through Publish runs #26 (dry run, every job green including `native` and `platforms`) and #27 and stage `bc9af925-2414-48cd-8db2-1332d68a0baa`. No later commit landed before the publish. The npm integrity equals the integrity of run #27's pack. `latest` and `beta` point to `0.1.0-beta.6`, `alpha` stays on `0.1.0-alpha.4`.
+- `RELEASES` dates beta.6 2026-12-01, the npm publish date in UTC. With no undated entry left, `date` is required again on every entry and the changelog heading always shows it. The changelog notes are unchanged.
+- The packed catalog of beta.6 has 90 items, the same names as `CLI_CATALOG`. `operate_page` is served: the stdio and packed tests list eight tools.
+- This entry says pending review until Joey merges the PR.
