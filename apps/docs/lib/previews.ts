@@ -360,14 +360,14 @@ const TEMPLATES: Record<string, Template> = {
     },
   },
   "hover-card": {
-    content: [text("name", "Khanh Nguyen"), text("description", "Product designer building thoughtful tools.")],
+    content: [text("name", "Joey Nguyen"), text("description", "Building agent experience at werewolf-ui.dev")],
     build: (spec, v) => {
       const attrs = propAttrs(spec, v)
       return [el("HoverCard", { ...controlled(attrs.open), defaultOpen: attrs.defaultOpen, openDelay: toNumber(attrs.openDelay), closeDelay: toNumber(attrs.closeDelay) },
-        el("HoverCardTrigger", { asChild: true }, el("Link", { href: "#profile" }, String(v.name) || "Khanh Nguyen")),
+        el("HoverCardTrigger", { asChild: true }, el("Link", { href: "#profile" }, String(v.name) || "Joey Nguyen")),
         el("HoverCardContent", { side: attrs.side, align: attrs.align, sideOffset: toNumber(attrs.sideOffset), alignOffset: toNumber(attrs.alignOffset), avoidCollisions: attrs.avoidCollisions },
           el("div", { className: "flex items-start gap-md" },
-            el("Avatar", { alt: "", size: "lg" }, "KN"),
+            el("Avatar", { alt: "", size: "lg" }, "JN"),
             el("div", { className: "flex flex-col gap-xs" },
               el("p", { className: "text-sm font-medium" }, String(v.name)),
               el("p", { className: "text-sm text-text-secondary" }, String(v.description))))))]
