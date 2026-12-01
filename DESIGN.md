@@ -276,6 +276,8 @@ APCA comes from `colorjs.io` (MIT, APCA 0.0.98G). `apca-w3` is not used because 
 
 Hover and pressed have no colors of their own. Layer the overlay on top of the element's normal fill (on web, a pseudo-element or a second background layer).
 
+One exception (Joey, 2026-11-30; pending review): a BottomNav item has no overlay. Hover recolors the label to `color-text-primary` and the icon to `color-icon-primary` on an item that is not selected, with a fine pointer only (on iOS and Android, a trackpad or a mouse); the selected item does not change. Press keeps the scale (`scale-pressed`) and adds no layer. An overlay under the sliding selection indicator flashed on every tap.
+
 | Token | Light | Dark |
 | --- | --- | --- |
 | `color-overlay-hover` | black 4% (`#0000000a`) | white 6% (`#ffffff0f`) |

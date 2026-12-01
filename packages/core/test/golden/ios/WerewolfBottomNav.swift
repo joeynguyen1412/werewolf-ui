@@ -294,20 +294,6 @@ private struct WerewolfBottomNavItemRendering: View {
         return nil
     }
 
-    private var itemOverlay: Color? {
-        // werewolf:property=item.overlay
-        // werewolf:state=pressed
-        if isPressed {
-            return t.colorOverlayPressed
-        }
-        // werewolf:state=hover
-        if isHovered {
-            return t.colorOverlayHover
-        }
-        // werewolf:state=default
-        return nil
-    }
-
     private var itemPaddingBlock: CGFloat? {
         // werewolf:property=item.padding-block
         return t.spacingXs
@@ -340,6 +326,14 @@ private struct WerewolfBottomNavItemRendering: View {
 
     private var iconColor: Color? {
         // werewolf:property=icon.color
+        // werewolf:state=selected+hover
+        if selected && isHovered {
+            return t.colorIconAccent
+        }
+        // werewolf:state=hover
+        if isHovered {
+            return t.colorIconPrimary
+        }
         // werewolf:state=selected
         if selected {
             return t.colorIconAccent
@@ -390,6 +384,14 @@ private struct WerewolfBottomNavItemRendering: View {
 
     private var labelColor: Color? {
         // werewolf:property=label.color
+        // werewolf:state=selected+hover
+        if selected && isHovered {
+            return t.colorTextOnMuted
+        }
+        // werewolf:state=hover
+        if isHovered {
+            return t.colorTextPrimary
+        }
         // werewolf:state=selected
         if selected {
             return t.colorTextOnMuted

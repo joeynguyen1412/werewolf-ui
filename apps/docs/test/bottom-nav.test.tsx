@@ -112,6 +112,18 @@ describe("BottomNav markup", () => {
     expect(search.querySelector('[data-slot="bottom-nav-dot"]')).not.toBeNull()
   })
 
+  test("an item has no hover or pressed overlay; hover recolors the label and icon of an unselected item on a fine pointer", () => {
+    expect(bottomNavItemClassName).not.toMatch(/overlay-hover|overlay-pressed/)
+    expect(bottomNavItemClassName).toContain("motion-safe:active:scale-pressed")
+    expect(bottomNavItemClassName).toContain("focus-visible:focus-ring")
+    expect(bottomNavLabelClassName).toMatch(/pointer-fine:[^ ]*hover[^ ]*:text-text-primary/)
+    expect(bottomNavIconClassName).toMatch(/pointer-fine:[^ ]*hover[^ ]*:\[&_svg\]:text-icon-primary/)
+    // The hover classes never apply to the selected item.
+    for (const name of [bottomNavLabelClassName, bottomNavIconClassName]) {
+      for (const token of name.split(" ").filter((c) => c.includes("hover"))) expect(token).toMatch(/not-in-data-active|not-data-active/)
+    }
+  })
+
   test("the counter uses a solid status fill", () => {
     const container = document.createElement("div")
     container.innerHTML = renderToStaticMarkup(<Demo />)

@@ -79,7 +79,7 @@
       "items": {
         "enum": [
           "default", "hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "read-only", "current", "completed", "dragging", "unread",
-          "checked", "indeterminate", "selected+disabled",
+          "checked", "indeterminate", "selected+disabled", "selected+hover",
           "checked+hover", "checked+pressed", "checked+disabled", "indeterminate+hover", "indeterminate+pressed", "indeterminate+disabled"
         ]
       }
@@ -616,6 +616,14 @@
       "type": "object",
       "propertyNames": { "enum": ["hover", "pressed", "focus-visible", "disabled", "selected", "invalid", "open", "loading", "placeholder", "highlighted", "selected+disabled", "checked", "checked+hover", "checked+disabled", "read-only", "current", "completed", "dragging", "unread"] },
       "additionalProperties": { "type": "string", "pattern": "^data-([a-z]+(-[a-z]+)*|\\[state=(on|hovered|checked|disabled|checkedhover|checkeddisabled)\\])(:disabled)?$" }
+    },
+    "stateVariants": {
+      "description": "Web only. State -> part -> the class variant a binding of that state uses on that part, when neither the default variant nor stateAttributes fits: BottomNav recolors the label and icon while the pointer is over the whole item, not over the part itself (pointer-fine:not-in-data-active:group-hover/navitem:). It wins over stateAttributes for that part. Native code reads the state, never this.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": { "type": "string", "pattern": "^[a-z0-9\\[\\]=&_:/()-]+:$" }
+      }
     },
     "guidelines": {
       "type": "object",

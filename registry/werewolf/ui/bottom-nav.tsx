@@ -9,15 +9,17 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const bottomNavClassName = "fixed inset-x-0 bottom-0 z-sticky pointer-events-none pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] pb-safe-bottom md:hidden"
 
 const bottomNavItemClassName = [
-  "relative flex min-h-(--size-element-xl) w-full flex-col items-center justify-center gap-2xs rounded-full px-xs py-xs",
+  "group/navitem relative flex min-h-(--size-element-xl) w-full flex-col items-center justify-center gap-2xs rounded-full px-xs py-xs",
   "font-sans text-xs font-medium text-text-secondary outline-hidden transition-control duration-fast ease-standard",
-  "hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed focus-visible:focus-ring",
+  "motion-safe:active:scale-pressed focus-visible:focus-ring",
   "in-data-active:bg-accent-muted",
   "in-data-indicator:bg-transparent",
 ].join(" ")
 
-const bottomNavIconClassName = "relative inline-flex [&_svg]:shrink-0 [&_svg]:text-icon-secondary data-active:[&_svg]:text-icon-accent"
-const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medium text-text-secondary in-data-active:text-text-on-muted"
+// Hover recolors the label and icon of an item that is not selected, on a fine pointer only. No overlay: one under the
+// sliding indicator flashed on every tap (Joey, 2026-11-30).
+const bottomNavIconClassName = "relative inline-flex [&_svg]:shrink-0 [&_svg]:text-icon-secondary [&_svg]:transition-[color] [&_svg]:duration-fast [&_svg]:ease-standard pointer-fine:not-in-data-active:group-hover/navitem:[&_svg]:text-icon-primary data-active:[&_svg]:text-icon-accent"
+const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medium text-text-secondary transition-[color] duration-fast ease-standard pointer-fine:not-in-data-active:group-hover/navitem:text-text-primary in-data-active:text-text-on-muted"
 const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-sm items-stretch gap-xs rounded-full material-thin p-xs shadow-med"
 const bottomNavIndicatorClassName = "pointer-events-none absolute start-xs top-xs bottom-xs rounded-full bg-accent-muted [--bottom-nav-direction:1] rtl:[--bottom-nav-direction:-1] transition-none motion-safe:transition-[translate,width] duration-medium ease-standard"
 const bottomNavBadgeClassName = "absolute -end-xs -top-xs h-4 min-w-4 rounded-full bg-danger px-xs text-text-on-danger leading-none"

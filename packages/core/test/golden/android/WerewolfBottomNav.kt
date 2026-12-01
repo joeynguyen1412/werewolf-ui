@@ -215,19 +215,6 @@ fun RowScope.WerewolfBottomNavItem(
         // werewolf:state=default
         null
     }
-    // werewolf:property=item.overlay
-    val itemOverlay: Color? = run {
-        // werewolf:state=pressed
-        if (pressed) {
-            return@run t.colorOverlayPressed
-        }
-        // werewolf:state=hover
-        if (hovered) {
-            return@run t.colorOverlayHover
-        }
-        // werewolf:state=default
-        null
-    }
     // werewolf:property=item.padding-block
     val itemPaddingBlock = t.spacingXs
     // werewolf:property=item.padding-inline
@@ -247,6 +234,14 @@ fun RowScope.WerewolfBottomNavItem(
     val itemTransitionTimingFunction = t.easeStandard
     // werewolf:property=icon.color
     val iconColor: Color = run {
+        // werewolf:state=selected+hover
+        if (selected && hovered) {
+            return@run t.colorIconAccent
+        }
+        // werewolf:state=hover
+        if (hovered) {
+            return@run t.colorIconPrimary
+        }
         // werewolf:state=selected
         if (selected) {
             return@run t.colorIconAccent
@@ -272,6 +267,14 @@ fun RowScope.WerewolfBottomNavItem(
     val dotWidth = t.spacing2xs * 3
     // werewolf:property=label.color
     val labelColor: Color = run {
+        // werewolf:state=selected+hover
+        if (selected && hovered) {
+            return@run t.colorTextOnMuted
+        }
+        // werewolf:state=hover
+        if (hovered) {
+            return@run t.colorTextPrimary
+        }
         // werewolf:state=selected
         if (selected) {
             return@run t.colorTextOnMuted

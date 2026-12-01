@@ -83,6 +83,7 @@ export type ComponentSpec = {
   }
   /** State selectors the component places on its root or on repeated state-owning parts. */
   stateAttributes?: Record<string, string>
+  stateVariants?: Record<string, Record<string, string>>
   structure?: { root: StructureNode; item?: StructureNode }
   behavior?: SpecBehavior
   native?: SpecNative
@@ -528,19 +529,22 @@ export function classFor({
   property,
   token,
   stateAttribute,
+  stateVariant: specVariant,
 }: {
   state?: string
   part: string
   property: string
   token: string
   stateAttribute?: string
+  /** The spec's own class variant for this state on this part (stateVariants), which wins over every other. */
+  stateVariant?: string
 }) {
   if (!(part in PART_VARIANT)) throw new Error(`no class variant for part ${part}`)
   if (!state && ICON_PARTS.has(part) && (property === "width" || property === "height") && token.startsWith("size-icon-")) {
     return `[&_svg:not([class*='size-'])]:${token}`
   }
   const states = state ? state.split("+") : []
-  const native = state ? STATE_PART_VARIANT[state]?.[part] : undefined
+  const native = state ? specVariant ?? STATE_PART_VARIANT[state]?.[part] : undefined
   if (!native && !stateAttribute)
     for (const s of states) if (!(s in STATE_VARIANT)) throw new Error(`no class variant for state ${s}`)
   const motion = MOTION.has(property) ? "motion-safe:" : ""
@@ -554,12 +558,32 @@ export function classFor({
   return `${motion}${stateVariant}${PART_VARIANT[part]}${utilityFor(property, token)}`
 }
 
-const flatten = (bindings: Bindings, scope: string, state?: string, attributes: Record<string, string> = {}): Binding[] =>
+const flatten = (
+  bindings: Bindings,
+  scope: string,
+  state?: string,
+  attributes: Record<string, string> = {},
+  variants: Record<string, Record<string, string>> = {},
+): Binding[] =>
   Object.entries(bindings).flatMap(([part, props]) =>
     Object.entries(props).flatMap(([property, token]) =>
       typeof token !== "string"
         ? []
-        : [{ scope, state, part, property, token, className: classFor({ state, part, property, token, stateAttribute: state ? attributes[state] : undefined }) }]
+        : [{
+            scope,
+            state,
+            part,
+            property,
+            token,
+            className: classFor({
+              state,
+              part,
+              property,
+              token,
+              stateAttribute: state ? attributes[state] : undefined,
+              stateVariant: state ? variants[state]?.[part] : undefined,
+            }),
+          }]
     )
   )
 
@@ -578,10 +602,10 @@ export function bindingsFor(spec: ComponentSpec, selection: Record<string, strin
     ...compoundVariants
       .filter(({ when }) => Object.entries(when).every(([prop, value]) => valueOf(spec, selection, prop) === value))
       .flatMap(({ when, bindings }) => flatten(bindings, Object.entries(when).map(([p, v]) => `${p}=${v}`).join(", "))),
-    ...Object.entries(states).flatMap(([state, b]) => flatten(b, state, state, spec.stateAttributes)),
+    ...Object.entries(states).flatMap(([state, b]) => flatten(b, state, state, spec.stateAttributes, spec.stateVariants)),
     ...Object.entries(variantStates).flatMap(([prop, byValue]) => {
       const value = valueOf(spec, selection, prop)
-      return Object.entries(byValue[value] ?? {}).flatMap(([state, b]) => flatten(b, `${state} (${prop}=${value})`, state, spec.stateAttributes))
+      return Object.entries(byValue[value] ?? {}).flatMap(([state, b]) => flatten(b, `${state} (${prop}=${value})`, state, spec.stateAttributes, spec.stateVariants))
     }),
   ]
 }
