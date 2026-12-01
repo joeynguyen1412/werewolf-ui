@@ -306,6 +306,21 @@ test('exits leave with ease-exit, one step faster than they came, and only fade 
   assert.ok(!/scale: 0(?:\.[0-8]\d*)?;/.test(css), 'an exit must not scale below 0.95');
 });
 
+test('icon-check-draw strokes the last path, completes on data-copied, and is fully drawn under reduced motion', () => {
+  const start = css.indexOf('@utility icon-check-draw {');
+  assert.ok(start > -1, 'missing @utility icon-check-draw');
+  const body = css.slice(start, css.indexOf('@utility icon-leave-scale {', start));
+  assert.match(body, /stroke-dasharray: 22;/);
+  assert.match(body, /stroke-dashoffset: 22;/);
+  assert.match(body, /transition-delay: var\(--duration-fast\);/);
+  assert.match(body, /&\[data-copied\] path:last-of-type \{\n {4}stroke-dashoffset: 0;\n {4}transition-duration: var\(--duration-medium\);/);
+  assert.match(body, /@media \(prefers-reduced-motion: reduce\) \{/);
+  assert.match(body, /transition-property: none;/);
+  assert.ok(!body.includes('transition: all'));
+  const scale = css.slice(css.indexOf('@utility icon-leave-scale {'), css.indexOf('}', css.indexOf('@utility icon-leave-scale {')));
+  assert.match(scale, /scale: 0\.95;/);
+});
+
 test('the spring exits of a bottom Sheet run on duration-spring and ease-spring, and only fade under reduced motion', () => {
   for (const name of ['spring-bottom', 'spring-fade']) {
     const start = css.indexOf(`@utility animate-exit-${name} {`);

@@ -1,7 +1,7 @@
 {
   "name": "copy-button",
-  "card": "Sao chép một chuỗi vào clipboard với hiệu ứng chuyển icon tại chỗ và thông báo trạng thái. Các variant: ghost, secondary, soft. Các size: sm, md, lg, xl.",
-  "description": "Sao chép một giá trị văn bản vào clipboard với hiệu ứng chuyển icon tại chỗ và thông báo trạng thái lịch sự. Mặc định chỉ hiện icon, hoặc kèm nhãn bên cạnh icon.",
+  "card": "Sao chép một chuỗi vào clipboard với dấu kiểm được vẽ tại chỗ và thông báo trạng thái. Các variant: ghost, secondary, soft. Các size: sm, md, lg, xl.",
+  "description": "Sao chép một giá trị văn bản vào clipboard với dấu kiểm được vẽ tại chỗ và thông báo trạng thái lịch sự. Mặc định chỉ hiện icon, hoặc kèm nhãn bên cạnh icon.",
   "props": {
     "value": "Văn bản thuần được ghi vào clipboard khi nhấn.",
     "label": "Tên accessible lúc nghỉ khi iconOnly, và chữ hiển thị trên nút khi iconOnly là false.",
@@ -15,7 +15,7 @@
   },
   "anatomy": {
     "root": "Phần tử button.",
-    "icon": "Hai icon sao chép và dấu kiểm chuyển mờ tại chỗ bên trong button, 16px ở sm, md và lg, 20px ở xl. Dấu kiểm dùng color-text-success.",
+    "icon": "Hai icon sao chép và dấu kiểm dùng chung một ô, 16px ở sm, md và lg, 20px ở xl. Icon sao chép mờ và thu nhỏ; nét dấu kiểm được vẽ bằng color-text-success. Khi giảm chuyển động, chỉ đổi độ mờ.",
     "hitArea": "::before trong suốt căn giữa trên root, không bao giờ nhỏ hơn size-target-min (24px với chuột, 44px trên cảm ứng)."
   },
   "guidelines": {
@@ -52,7 +52,7 @@
     },
     {
       "title": "Có nhãn",
-      "description": "Đặt iconOnly={false} để hiện nhãn bên cạnh icon chuyển mờ."
+      "description": "Đặt iconOnly={false} để hiện nhãn bên cạnh icon. Hai nhãn dùng chung một ô và chuyển mờ."
     }
   ],
   "usage": {

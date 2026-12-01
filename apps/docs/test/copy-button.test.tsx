@@ -15,6 +15,18 @@ import { CopyButton, copyButtonVariants } from "@/registry/werewolf/ui/copy-butt
 const copyButtonSpec = spec as ComponentSpec
 const variants = copyButtonSpec.props.variant.values as ("ghost" | "secondary" | "soft")[]
 const sizes = copyButtonSpec.props.size.values as ("sm" | "md" | "lg" | "xl")[]
+const CHECK_PATH = "M5 12l5 5l10 -10"
+
+const icon = (button: HTMLElement, slot: "copy-button-copy" | "copy-button-check") =>
+  button.querySelector<SVGElement>(`[data-slot="${slot}"]`)!
+
+const classNameOf = (el: Element) => el.getAttribute("class") ?? ""
+
+const labelParts = (button: HTMLElement) =>
+  [...button.querySelectorAll("[data-slot='copy-button-label'] span")].map((el) => ({
+    text: el.textContent,
+    hidden: el.classList.contains("opacity-0"),
+  }))
 
 const dom = (node: React.ReactElement) => {
   const host = document.createElement("div")
@@ -39,17 +51,41 @@ describe("CopyButton markup", () => {
     expect(status.classList.contains("sr-only")).toBe(true)
     expect(status.textContent).toBe("")
 
-    const icons = [...button.querySelectorAll("svg")]
-    expect(icons).toHaveLength(2)
-    expect(icons[0].classList.contains("opacity-0")).toBe(false)
-    expect(icons[1].classList.contains("opacity-0")).toBe(true)
+    const copy = icon(button, "copy-button-copy")
+    const check = icon(button, "copy-button-check")
+    expect(copy.classList.contains("opacity-0")).toBe(false)
+    expect(check.classList.contains("opacity-0")).toBe(true)
+    expect(classNameOf(check)).toContain("icon-check-draw")
+    expect(check.hasAttribute("data-copied")).toBe(false)
+    expect(classNameOf(copy)).toContain("motion-safe:transition-[opacity,scale]")
+    expect(classNameOf(copy)).toContain("transition-opacity")
+    expect(classNameOf(copy)).not.toContain("icon-leave-scale")
+  })
+
+  test("IconCheck last path is the Tabler check stroke that icon-check-draw targets", () => {
+    const check = icon(dom(<CopyButton value="npm i werewolf-ui" />), "copy-button-check")
+    const paths = [...check.querySelectorAll("path")]
+    expect(paths.length).toBeGreaterThanOrEqual(1)
+    expect(paths.at(-1)?.getAttribute("d")).toBe(CHECK_PATH)
+    const box = paths[0]
+    if (paths.length > 1) expect(box.getAttribute("stroke")).toBe("none")
+    // 5√2 + 10√2 ≈ 21.21; the utility uses 22 so the tip finishes inside the stroke.
+    expect(5 * Math.SQRT2 + 10 * Math.SQRT2).toBeGreaterThan(21)
+    expect(5 * Math.SQRT2 + 10 * Math.SQRT2).toBeLessThan(22)
   })
 
   test("iconOnly={false} shows the text label beside the icon", () => {
     const button = dom(<CopyButton value="npm i werewolf-ui" iconOnly={false} label="Copy command" />)
     expect(button.hasAttribute("data-icon-only")).toBe(false)
     expect(button.getAttribute("aria-label")).toBe("Copy command")
-    expect(button.querySelector('[data-slot="copy-button-label"]')?.textContent).toBe("Copy command")
+    expect(labelParts(button)).toEqual([
+      { text: "Copy command", hidden: false },
+      { text: "Copied", hidden: true },
+    ])
+    const label = button.querySelector('[data-slot="copy-button-label"]')!
+    expect(label.className).toContain("grid")
+    expect(label.className).toContain("*:col-start-1")
+    expect(label.className).toContain("*:transition-opacity")
   })
 
   test("icon size is 16 in sm, md, lg and 20 in xl", () => {
@@ -84,7 +120,7 @@ describe("CopyButton clipboard and ARIA behavior", () => {
   const buttonEl = () => container.querySelector<HTMLButtonElement>('[data-slot="copy-button"]')!
   const statusEl = () => container.querySelector<HTMLElement>('[data-slot="copy-button-status"]')!
 
-  test("writes to clipboard, cross-fades icon, announces copiedLabel, calls onCopy, and resets after timeout", async () => {
+  test("writes to clipboard, draws the check, announces copiedLabel, calls onCopy, and resets after timeout", async () => {
     vi.useFakeTimers()
     const writeText = vi.fn(async () => {})
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true })
@@ -105,15 +141,23 @@ describe("CopyButton clipboard and ARIA behavior", () => {
     expect(buttonEl().getAttribute("aria-label")).toBe("Key copied")
     expect(statusEl().textContent).toBe("Key copied")
 
-    const marks = [...buttonEl().querySelectorAll("svg")]
-    expect(marks.map((m) => m.classList.contains("opacity-0"))).toEqual([true, false])
-    expect(buttonEl().querySelector('[data-slot="copy-button-icon"]')!.className).toContain("*:transition-opacity")
+    const copyMark = icon(buttonEl(), "copy-button-copy")
+    const checkMark = icon(buttonEl(), "copy-button-check")
+    expect(copyMark.classList.contains("opacity-0")).toBe(true)
+    expect(classNameOf(copyMark)).toContain("motion-safe:icon-leave-scale")
+    expect(checkMark.classList.contains("opacity-0")).toBe(false)
+    expect(checkMark.getAttribute("data-copied")).toBe("true")
+    expect(classNameOf(checkMark)).toContain("icon-check-draw")
+    expect(buttonEl().className).toContain("data-copied:[&_[data-slot=copy-button-check]]:text-text-success")
 
     await act(async () => vi.advanceTimersByTime(1500))
     expect(buttonEl().hasAttribute("data-copied")).toBe(false)
     expect(buttonEl().getAttribute("aria-label")).toBe("Copy key")
     expect(statusEl().textContent).toBe("")
-    expect([...buttonEl().querySelectorAll("svg")].map((m) => m.classList.contains("opacity-0"))).toEqual([false, true])
+    expect(icon(buttonEl(), "copy-button-copy").classList.contains("opacity-0")).toBe(false)
+    expect(classNameOf(icon(buttonEl(), "copy-button-copy"))).not.toContain("icon-leave-scale")
+    expect(icon(buttonEl(), "copy-button-check").classList.contains("opacity-0")).toBe(true)
+    expect(icon(buttonEl(), "copy-button-check").hasAttribute("data-copied")).toBe(false)
   })
 
   test("labelled button updates visible label while copied", async () => {
@@ -127,9 +171,15 @@ describe("CopyButton clipboard and ARIA behavior", () => {
     await act(async () => {
       buttonEl().click()
     })
-    expect(buttonEl().querySelector('[data-slot="copy-button-label"]')?.textContent).toBe("Link copied")
+    expect(labelParts(buttonEl())).toEqual([
+      { text: "Copy link", hidden: true },
+      { text: "Link copied", hidden: false },
+    ])
     await act(async () => vi.advanceTimersByTime(2000))
-    expect(buttonEl().querySelector('[data-slot="copy-button-label"]')?.textContent).toBe("Copy link")
+    expect(labelParts(buttonEl())).toEqual([
+      { text: "Copy link", hidden: false },
+      { text: "Link copied", hidden: true },
+    ])
   })
 
   test("disabled prevents clipboard writes and onCopy", async () => {
@@ -176,13 +226,25 @@ describe("CopyButton classes and spec bindings", () => {
         "transition-control",
         "duration-fast",
         "ease-standard",
-        "data-copied:[&_svg]:text-text-success",
+        "data-copied:[&_[data-slot=copy-button-check]]:text-text-success",
       ]) {
         expect(classes.has(expected), `${size}: ${expected}`).toBe(true)
       }
       expect(classes.has("transition-colors")).toBe(false)
       expect(classes.has("transition-all")).toBe(false)
     }
+  })
+
+  test("scale and stroke motion stay behind motion-safe or the icon-check-draw reduced-motion rule", () => {
+    const button = dom(<CopyButton value="x" />)
+    const copy = icon(button, "copy-button-copy")
+    const check = icon(button, "copy-button-check")
+    expect(classNameOf(copy)).toContain("motion-safe:transition-[opacity,scale]")
+    expect(classNameOf(copy).split(/\s+/).includes("icon-leave-scale")).toBe(false)
+    expect(classNameOf(copy).split(/\s+/).includes("motion-safe:icon-leave-scale")).toBe(false)
+    expect(classNameOf(check)).toContain("icon-check-draw")
+    expect(classNameOf(check)).toContain("transition-opacity")
+    expect(classNameOf(check)).not.toContain("icon-leave-scale")
   })
 
   test("bidirectional spec-to-class token bindings match across all variants and sizes", () => {
