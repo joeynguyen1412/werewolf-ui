@@ -136,6 +136,21 @@ describe("every written docs page exists in both languages", () => {
   })
 })
 
+describe("Introduction", () => {
+  test("ends with a Built by Joey Nguyen section and the same links in both languages", () => {
+    const en = loadDoc("introduction", "en")
+    const vi = loadDoc("introduction", "vi")
+    expect(en.sections.at(-1)).toMatchObject({ id: "built-by", title: "Built by Joey Nguyen" })
+    expect(vi.sections.at(-1)).toMatchObject({ id: "built-by", title: "Xây dựng bởi Joey Nguyen" })
+    for (const lang of locales) {
+      const md = docToMarkdown(loadDoc("introduction", lang))
+      expect(md).toContain("https://github.com/joeynguyen1412")
+      expect(md).toContain("https://x.com/itsjoeyng")
+      expect(md).toContain("mailto:support@werewolf-ui.dev")
+    }
+  })
+})
+
 describe("Installation", () => {
   test("leads with CLI setup and keeps registry installation as an alternative", () => {
     const doc = loadDoc("installation", "en")

@@ -59,6 +59,10 @@ const en = (count: number) => ({
     ],
     next: "New here? Start with [Installation](/docs/installation).",
   },
+  built: {
+    title: "Built by Joey Nguyen",
+    text: "Joey Nguyen designs and maintains Werewolf UI, building agent experience at werewolf-ui.dev. Reach him on [GitHub](https://github.com/joeynguyen1412), [X](https://x.com/itsjoeyng) or [support@werewolf-ui.dev](mailto:support@werewolf-ui.dev).",
+  },
 })
 
 const vi = (count: number): ReturnType<typeof en> => ({
@@ -117,6 +121,10 @@ const vi = (count: number): ReturnType<typeof en> => ({
     ],
     next: "Mới bắt đầu? Đọc [Cài đặt](/docs/installation) trước.",
   },
+  built: {
+    title: "Xây dựng bởi Joey Nguyen",
+    text: "Joey Nguyen thiết kế và duy trì Werewolf UI, xây dựng trải nghiệm agent tại werewolf-ui.dev. Liên hệ qua [GitHub](https://github.com/joeynguyen1412), [X](https://x.com/itsjoeyng) hoặc [support@werewolf-ui.dev](mailto:support@werewolf-ui.dev).",
+  },
 })
 
 const copy: Translated<typeof en> = { en, vi }
@@ -151,6 +159,7 @@ export function introductionDoc(lang: Lang): Doc {
           { type: "p", text: c.map.next },
         ],
       },
+      { id: "built-by", title: c.built.title, blocks: [{ type: "p", text: c.built.text }] },
     ],
   }
 }
