@@ -13,7 +13,7 @@ const execute = promisify(execFile);
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
 
-test('installed tarball serves seven offline tools without consumer writes or execution', { timeout: 60000 }, async t => {
+test('installed tarball serves eight offline tools without consumer writes or execution', { timeout: 60000 }, async t => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'werewolf-packed-mcp-'));
   t.after(() => fs.rm(root, { recursive: true, force: true }));
   const [packed] = JSON.parse((await execute(npm, ['pack', '--json', '--ignore-scripts', '--workspace', 'werewolf-ui', '--pack-destination', root], { cwd: repo, timeout: 20000 })).stdout);
@@ -33,13 +33,14 @@ test('installed tarball serves seven offline tools without consumer writes or ex
   transport.stderr.on('data', chunk => { stderr += chunk; });
   await client.connect(transport, { timeout: 10000 });
   const { tools } = await client.listTools({}, { timeout: 10000 });
-  assert.deepEqual(tools.map(tool => tool.name).sort(), ['check_page', 'generate_theme', 'get_component', 'get_skill_file', 'lint', 'list_components', 'search']);
+  assert.deepEqual(tools.map(tool => tool.name).sort(), ['check_page', 'generate_theme', 'get_component', 'get_skill_file', 'lint', 'list_components', 'operate_page', 'search']);
   // The page check needs a browser library the consumer has not installed, and never leaves this computer.
   const remote = await client.callTool({ name: 'check_page', arguments: { url: 'https://example.com/' } }, undefined, { timeout: 10000 });
   assert.equal(remote.structuredContent.diagnostics[0].code, 'WW_URL');
   const local = await client.callTool({ name: 'check_page', arguments: { url: 'http://localhost:9/' } }, undefined, { timeout: 30000 });
   assert.ok(['WW_BROWSER', 'WW_PAGE'].includes(local.structuredContent.diagnostics[0].code), JSON.stringify(local.structuredContent));
-  await assert.rejects(client.callTool({ name: 'operate_page', arguments: { url: 'http://localhost:9/' } }, undefined, { timeout: 10000 }), /Unknown Werewolf tool/);
+  const operateRemote = await client.callTool({ name: 'operate_page', arguments: { url: 'https://example.com/' } }, undefined, { timeout: 10000 });
+  assert.equal(operateRemote.structuredContent.diagnostics[0].code, 'WW_URL');
   for (const [name, args] of [['list_components', {}], ['search', { query: 'button' }], ['get_component', { name: 'button' }], ['get_skill_file', {}], ['generate_theme', { seed: {} }], ['lint', { paths: ['App.tsx'] }]]) {
     const result = await client.callTool({ name, arguments: args }, undefined, { timeout: 10000 });
     assert.equal(result.structuredContent.ok, true, JSON.stringify(result));

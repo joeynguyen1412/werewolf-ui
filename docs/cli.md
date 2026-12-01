@@ -10,7 +10,7 @@ Beta. The CLI is published on npm as `werewolf-ui@0.1.0-beta.6` (dist tags `late
 | `logout [namespace]` | Remove a saved key and revoke it at the registry | No | The key file only |
 | `theme` | Change seed choices and regenerate token CSS | Yes, initialized | Seed and generated CSS together |
 | `lint [paths...]` | Static styling checks, optional safe fixes | Yes (init optional) | Only with `--fix` |
-| `mcp` | Local stdio server with seven read-only tools | Any existing directory | Never |
+| `mcp` | Local stdio server with eight tools, seven of them read-only | Any existing directory | Never |
 | `check <url...>` | Screenshots of running pages at desktop and phone width, both themes, with named render findings | No | Screenshots in a new temporary folder only |
 | `tokens build` | Export token artifacts for one platform | Yes, initialized | Artifacts under `--out`, staged with rollback |
 | `docs [component]` | Docs page URL, opened in an interactive terminal | No | Never |
@@ -226,7 +226,7 @@ Options: `--cwd`, `--fix`. Lint installs nothing and does not detect a package m
 npx werewolf-ui mcp --cwd ./my-app
 ```
 
-Option: `--cwd` (any existing directory; init is optional). Starts a local stdio server with seven read-only tools: `list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint` and `check_page` (opens only pages on this computer). An eighth tool, `operate_page`, is in the code but the server does not offer it until a later release. Client configuration, tool contracts and limits: [docs/mcp.md](mcp.md).
+Option: `--cwd` (any existing directory; init is optional). Starts a local stdio server with eight tools: `list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint`, `check_page` and `operate_page` (the last two open only pages on this computer). `operate_page` (from `0.1.0-beta.6`) is the one tool that is not read-only: it runs actions on a page whose app mounts `AgentBridge`, through the components' own handlers, and only the actions the app allows. Client configuration, tool contracts and limits: [docs/mcp.md](mcp.md).
 
 From 0.1.0-beta.2: `list_components`, `search` and `get_component` also show screens, effects and motion pieces from the remote registry indexes this computer holds a key for, never their source. The server finds the registries you signed in to with `login` and the related registries the Werewolf site lists, and reads a registry's index only with the key `add` would send to it (a registry without a key adds nothing; from 0.1.0-beta.4). From 0.1.0-beta.6 it uses an app's `werewolf.json` entry, and the environment variables its headers name, only for a registry on the Werewolf site's related list; any other `werewolf.json` registry is ignored, so an app you cloned cannot make the server send a variable to its own host. Requests time out after 3 seconds and are cached in the user cache folder (`$XDG_CACHE_HOME/werewolf-ui`, `~/.cache/werewolf-ui`, or `%LOCALAPPDATA%\werewolf-ui` on Windows; `WEREWOLF_UI_CACHE_DIR` overrides). Set `WEREWOLF_UI_OFFLINE=1` to turn remote indexes off. Problems are warnings (`WW_REMOTE_INDEX`, `WW_REMOTE_INDEX_STALE`), never a failed tool. An index entry may list `platforms` (`web`, `ios`, `android`); an entry without the field is web only. With `platform` `ios` or `android`, `list_components` and `search` return the remote entries that list that platform, and with `web` (the default) only the web ones. The bundled catalog follows the native component list as before.
 

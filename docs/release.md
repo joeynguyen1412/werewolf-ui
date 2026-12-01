@@ -337,11 +337,15 @@ The private workspace packages keep `0.0.0`. The docs move in the same PR:
 changelog note and Site updates rows in English and Vietnamese, `README.md`,
 `docs/cli.md`, `docs/mcp.md` and the CLI README.
 
-`operate_page` stays out of this version. Select, Slider, Combobox and
-DatePicker register with the agent bridge since PR 512, but the 2026-11-25
-decision also asks for a **Consumers** pass and Joey's call on shipping the
-first MCP tool that writes. `UNRELEASED_TOOLS` keeps it, and the published
-server still offers seven read-only tools.
+`operate_page` ships in this version (Joey asked on 2026-12-01). Select,
+Slider, Combobox and DatePicker register with the agent bridge since PR 512,
+the condition of the 2026-11-25 decision. The `UNRELEASED_TOOLS` set and the
+`unreleased` option of `createServer` are removed, so the published server
+offers eight tools: seven read-only and `operate_page`, the first that is not.
+The packed-CLI and stdio tests list all eight and check that `operate_page`
+refuses a remote URL with `WW_URL`. The 2026-11-25 decision also asked for a
+**Consumers** pass; run `npm run test:consumers` and the Publish dry run before
+approving the stage.
 
 Changelog against `0.1.0-beta.5` (`git log 7483b4e..0dd346e` on `main`, PR 511
 to PR 515):
@@ -357,9 +361,13 @@ to PR 515):
   `stateVariants` (PR 514).
 - A screen recipe can name a `phone` view that replaces the interface below
   `md` (PR 515).
-- Breaking: no command, option or exit code changes. Native apps set up with
-  beta.5 get the BottomNav change by running `add BottomNav --platform ios` or
-  `--platform android` again.
+- MCP `operate_page` is served: it reads the agent bridge snapshot of a page on
+  this computer and runs up to 20 actions through the components' own change
+  handlers, only the ones the app's `allow` permits.
+- Breaking: no command, option or exit code changes. An MCP client that
+  assumed every tool is read-only now sees one tool with `readOnlyHint: false`.
+  Native apps set up with beta.5 get the BottomNav change by running
+  `add BottomNav --platform ios` or `--platform android` again.
 - Not in the tarball: the beta.5 publish record (PR 511).
 
 The native compile gate needs Xcode and an Android SDK; it runs in the
@@ -377,7 +385,7 @@ The native compile gate needs Xcode and an Android SDK; it runs in the
 4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
    `0.1.0-beta.6`. Run the clean public install check: a fresh app, then
    `npx werewolf-ui@0.1.0-beta.6 --version`, init, add and the MCP tools
-   (seven). The workflow stages only `beta`, so move `latest` by hand:
+   (eight). The workflow stages only `beta`, so move `latest` by hand:
    `npm dist-tag add werewolf-ui@0.1.0-beta.6 latest`.
 5. Record the publish here (time, commit, runs, integrity, tags), add the npm
    publish date (UTC) to the beta.6 entry in `RELEASES`, make `date` required
