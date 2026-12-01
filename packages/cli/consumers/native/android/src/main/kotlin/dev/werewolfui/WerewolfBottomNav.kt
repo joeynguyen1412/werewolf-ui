@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/bottom-nav.spec.json (werewolf-ui 0.1.0-beta.5).
+// Generated file, must not be edited by hand. Source: components/bottom-nav.spec.json (werewolf-ui 0.1.0-beta.6).
 package dev.werewolfui
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -313,7 +313,6 @@ fun RowScope.WerewolfBottomNavItem(
             .focusable(interactionSource = interactionSource)
             .semantics { contentDescription = accessibleName }
             .werewolfPressScale(itemScale != null)
-            .werewolfOverlay(itemOverlay ?: Color.Transparent, itemShape, itemOverlay != null)
             .werewolfFocusRing(itemOutlineColor != null, itemShape)
             .padding(horizontal = itemPaddingInline, vertical = itemPaddingBlock),
         verticalArrangement = Arrangement.spacedBy(itemGap, Alignment.CenterVertically),

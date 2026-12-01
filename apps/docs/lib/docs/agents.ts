@@ -17,6 +17,7 @@ const TOOL_ROWS = [
   ["`generate_theme`", '`{"seed":{"radius-base":"round"}}`'],
   ["`lint`", '`{"paths":["src/App.tsx"]}`'],
   ["`check_page`", '`{"url":"http://localhost:3000/settings"}`'],
+  ["`operate_page`", '`{"url":"http://localhost:3000/settings","actions":[{"name":"Email alerts","action":"toggle"}]}`'],
 ]
 
 const AGENT_FILE_ROWS = [
@@ -50,8 +51,8 @@ const en = {
     note: "The first launch downloads the package; after that the bundled catalog works offline, with no hosted service or API key. Any existing directory works, init is optional. Stdout carries protocol messages only, so do not redirect stderr into it.",
   },
   tools: {
-    title: "The seven tools",
-    text: "Every tool is read-only. MCP never installs components, edits files or writes a theme: your agent uses the CLI for that.",
+    title: "The eight tools",
+    text: "Seven tools are read-only. `operate_page` is the exception: it changes the page of your running app, only through the components' own handlers and only for the actions your app allows. MCP never installs components, edits files or writes a theme: your agent uses the CLI for that.",
     head: ["Tool", "Example arguments", "Returns"],
     returns: [
       "Component summaries with their API status, paged",
@@ -61,6 +62,7 @@ const en = {
       "Dark and light token maps and contrast checks for a seed",
       "Styling diagnostics and what was checked",
       "Screenshots at desktop and phone width in dark and light, each with named render problems. Only pages on your computer",
+      "The page's agent bridge snapshot and the result of each action you ask for. Needs the `agent-bridge` item mounted. Only pages on your computer",
     ],
   },
   discovery: {
@@ -98,8 +100,8 @@ const vi: typeof en = {
     note: "Lần chạy đầu tải package; sau đó catalog trong package dùng được offline, không cần dịch vụ online hay API key. Thư mục nào đã tồn tại cũng được, init không bắt buộc. Stdout chỉ dành cho giao thức, nên đừng chuyển stderr vào đó.",
   },
   tools: {
-    title: "Bảy công cụ",
-    text: "Mọi công cụ đều chỉ đọc. MCP không cài component, sửa file hay ghi theme: agent dùng CLI cho những việc đó.",
+    title: "Tám công cụ",
+    text: "Bảy công cụ chỉ đọc. `operate_page` là ngoại lệ: nó thay đổi trang của app đang chạy, chỉ qua hàm xử lý của chính các component và chỉ với những hành động app cho phép. MCP không cài component, sửa file hay ghi theme: agent dùng CLI cho những việc đó.",
     head: ["Công cụ", "Ví dụ tham số", "Trả về"],
     returns: [
       "Tóm tắt component kèm trạng thái API, có phân trang",
@@ -109,6 +111,7 @@ const vi: typeof en = {
       "Bảng token tối và sáng cùng kết quả kiểm tra tương phản cho một seed",
       "Lỗi style và phạm vi đã kiểm tra",
       "Ảnh chụp ở độ rộng desktop và điện thoại, chế độ tối và sáng, mỗi ảnh kèm lỗi hiển thị đã gọi tên. Chỉ trang trên máy bạn",
+      "Trạng thái agent bridge của trang và kết quả từng hành động bạn yêu cầu. Cần mục `agent-bridge` đã được gắn. Chỉ trang trên máy bạn",
     ],
   },
   discovery: {

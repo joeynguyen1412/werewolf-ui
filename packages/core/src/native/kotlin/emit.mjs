@@ -844,7 +844,6 @@ function barItemLines(model, select, use, dot) {
     `${indent(2)}.focusable(interactionSource = interactionSource)`,
     `${indent(2)}.semantics { contentDescription = accessibleName }`,
     `${indent(2)}.werewolfPressScale(itemScale != null)`,
-    `${indent(2)}.werewolfOverlay(itemOverlay ?: Color.Transparent, itemShape, itemOverlay != null)`,
     `${indent(2)}.werewolfFocusRing(itemOutlineColor != null, itemShape)`,
     `${indent(2)}.padding(horizontal = itemPaddingInline, vertical = itemPaddingBlock),`,
     `${indent(1)}verticalArrangement = Arrangement.spacedBy(itemGap, Alignment.CenterVertically),`,

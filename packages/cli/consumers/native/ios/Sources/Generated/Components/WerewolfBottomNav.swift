@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/bottom-nav.spec.json (werewolf-ui 0.1.0-beta.5).
+// Generated file, must not be edited by hand. Source: components/bottom-nav.spec.json (werewolf-ui 0.1.0-beta.6).
 import SwiftUI
 
 fileprivate struct WerewolfBottomNavSelection {
@@ -238,7 +238,6 @@ private struct WerewolfBottomNavItemRendering: View {
         .applying(itemPaddingBlock) { $0.padding(.vertical, $1) }
         .frame(maxWidth: .infinity)
         .applying(itemMinHeight) { $0.frame(minHeight: $1) }
-        .werewolfOverlay(itemOverlay ?? .clear, in: itemShape, active: itemOverlay != nil)
         .werewolfPressScale(itemScale != nil)
         .werewolfFocusRing(itemOutlineColor != nil, in: itemShape)
         .animation(itemTransitionTimingFunction.flatMap { easing in itemTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
