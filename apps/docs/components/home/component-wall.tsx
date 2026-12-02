@@ -21,6 +21,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { cn } from "@/registry/werewolf/lib/utils"
 import type { HomeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
+import { PauseOffscreen } from "./pause-offscreen"
 import { Reveal } from "./reveal"
 import { revealItem } from "./reveal-item"
 
@@ -28,8 +29,8 @@ type Samples = HomeCopy["wall"]["samples"]
 type Tile = { name: string; preview: React.ReactNode }
 
 /**
- * Three rows of real components, eighteen in all, drawn from the registry itself. Each row holds its tiles three
- * times over so the track can slide by a third and loop without a seam.
+ * Three rows of real components, eighteen in all, drawn from the registry itself. Each row holds its tiles twice
+ * so the track can slide by half and loop without a seam.
  */
 function rows(s: Samples): Tile[][] {
   return [
@@ -163,8 +164,8 @@ function WallTile({ tile }: { tile: Tile }) {
       data-component={tile.name}
       className={cn(
         "group/tile flex w-72 shrink-0 flex-col overflow-clip rounded-container border border-border bg-background-surface",
-        "transition-[translate,box-shadow,border-color] duration-medium ease-standard",
-        "hover:-translate-y-xs hover:border-border-strong hover:shadow-med",
+        "transition-[translate,border-color] duration-medium ease-standard",
+        "hover:-translate-y-xs hover:border-border-strong",
       )}
     >
       <div inert className="flex h-33 items-center justify-center p-lg">
@@ -201,7 +202,14 @@ export function ComponentWall({
   command: string
 }) {
   return (
-    <section aria-labelledby="wall" data-slot="component-wall" className="group/wall overflow-clip py-4xl">
+    <section
+      aria-labelledby="wall"
+      data-slot="component-wall"
+      data-below-fold=""
+      data-pause-offscreen=""
+      className="group/wall overflow-clip py-4xl"
+    >
+      <PauseOffscreen />
       <Reveal stagger className="mx-auto flex w-full max-w-6xl flex-wrap items-end justify-between gap-x-3xl gap-y-xl px-md pb-3xl md:px-xl">
         <div className="flex min-w-0 flex-1 basis-96 flex-col gap-md">
           <h2 id="wall" {...revealItem(0)} className="max-w-3xl font-display text-display-2 text-pretty">
@@ -233,7 +241,7 @@ export function ComponentWall({
                 "hover:[animation-play-state:paused] group-focus-within/wall:[animation-play-state:paused]",
               )}
             >
-              {[0, 1, 2].flatMap((copyIndex) =>
+              {[0, 1].flatMap((copyIndex) =>
                 tiles.map((tile) => <WallTile key={`${copyIndex}-${tile.name}`} tile={tile} />),
               )}
             </div>

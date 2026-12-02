@@ -34,6 +34,7 @@ function Section({
   text,
   split = false,
   first = false,
+  belowFold = false,
   children,
 }: {
   id: string
@@ -41,10 +42,11 @@ function Section({
   text?: React.ReactNode
   split?: boolean
   first?: boolean
+  belowFold?: boolean
   children: React.ReactNode
 }) {
   return (
-    <section aria-labelledby={id}>
+    <section aria-labelledby={id} data-below-fold={belowFold ? "" : undefined}>
       <Reveal
         stagger
         className={cn(
@@ -109,7 +111,7 @@ export function HomePage({
         count={count}
       />
 
-      <Section id="seed" title={c.seed.title} text={c.seed.text}>
+      <Section id="seed" title={c.seed.title} text={c.seed.text} belowFold>
         <SeedPlayground dict={dict} copy={c.seed} dashboard={c.dashboard} />
       </Section>
 
@@ -132,7 +134,7 @@ export function HomePage({
       />
 
       {/* Pro gets its own dark showcase, wider than the other sections, with the heading inside it (Joey, 2026-10-31). */}
-      <section aria-labelledby="pro" className="mx-auto w-full max-w-7xl px-md py-4xl md:px-xl">
+      <section aria-labelledby="pro" data-below-fold="" className="mx-auto w-full max-w-7xl px-md py-4xl md:px-xl">
         <Reveal>
           <ProScreens
             lang={lang}
@@ -147,7 +149,7 @@ export function HomePage({
         </Reveal>
       </section>
 
-      <Section id="faq" title={c.faq.title} split>
+      <Section id="faq" title={c.faq.title} split belowFold>
         <Accordion headingLevel={3}>
           {c.faq.items.map((item, index) => (
             <AccordionItem key={item.q} value={`q${index}`}>

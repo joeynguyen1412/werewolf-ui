@@ -101,9 +101,11 @@ describe("home scene", () => {
     expect(html).toMatch(/<section aria-labelledby="setup" class="pin:pointer-events-none pin:absolute pin:inset-0">/)
     expect(html).toMatch(/pin:pointer-events-none pin:h-full pin:py-xl/)
     // The prompt column covers the headline until the scene places it, so it stays invisible and click-through.
+    expect(html).toMatch(/data-slot="setup-text"/)
     expect(html).toMatch(
-      /pin:pointer-events-none pin:opacity-0 pin:will-change-transform pin:group-data-ready\/scene:pointer-events-auto pin:group-data-ready\/scene:opacity-100/,
+      /pin:pointer-events-none pin:opacity-0 pin:group-data-ready\/scene:pointer-events-auto pin:group-data-ready\/scene:opacity-100/,
     )
+    expect(html).not.toContain("will-change-transform")
   })
 
   test("the blocks take no pointer hover: they start in the hero frame and only follow the scroll", () => {
@@ -282,7 +284,7 @@ describe("pinned scene", () => {
     mockLayout()
     const root = await mount()
     const copyButton = [...container.querySelectorAll("button")].find((b) => b.textContent!.trim() === "Copy prompt")!
-    const setupText = copyButton.closest<HTMLElement>(".pin\\:will-change-transform")!
+    const setupText = copyButton.closest<HTMLElement>('[data-slot="setup-text"]')!
     const slider = container.querySelector<HTMLElement>('[role="slider"]')!
 
     // At the top the setup text waits below the stage; focusing into it scrolls to the still part of the setup step.

@@ -16,25 +16,19 @@
   background-color: color-mix(in srgb, var(--color-background-material-thin), transparent 45%);
 }
 
-/* Where content scrolls under the header (Joey, 2026-10-30): the glass reaches --fade past the header, and the blur grows toward the
-   top like a lens (Joey's reference, 2026-10-31). Two layers with overlapping masks: a light blur that fades in from
-   the bottom edge, and a strong one that fades in higher up, so there is no hard edge and the page never shows
-   through sharp. Each backdrop blur is redrawn on every scrolled frame; the six it had before made the scroll
-   stutter, and in a trace two cost well under half of that. The tint eases out over the fade. */
+/* Where content scrolls under the header (Joey, 2026-10-30): the glass reaches --fade past the header, and the blur
+   grows toward the top like a lens (Joey's reference, 2026-10-31). One masked backdrop-filter layer (2026-12-02): a
+   second overlapping layer (and the six before that) was redrawn on every scrolled frame and made the homepage
+   stutter. The mask still fades in from the bottom so there is no hard edge, and the tint eases out over the fade. */
 [data-slot="site-header-fade"] {
   --fade: var(--spacing-xl);
   height: calc(100% + var(--fade));
 }
 
 [data-slot="site-header-fade-blur"] {
-  --fade-mask: linear-gradient(to top, transparent, black 35%);
+  --fade-mask: linear-gradient(to top, transparent, black 50%);
   -webkit-mask-image: var(--fade-mask);
   mask-image: var(--fade-mask);
-  -webkit-backdrop-filter: blur(var(--blur-sm));
-  backdrop-filter: blur(var(--blur-sm));
-}
-[data-slot="site-header-fade-blur"]:nth-child(2) {
-  --fade-mask: linear-gradient(to top, transparent 25%, black 75%);
   -webkit-backdrop-filter: blur(var(--blur-material-thick));
   backdrop-filter: blur(var(--blur-material-thick));
 }
@@ -510,17 +504,17 @@ html[data-theme-wipe]::view-transition-new(root) {
   z-index: 1;
 }
 
-/* The component wall's rows (components/home/component-wall.tsx) slide by a third, because each row holds its tiles
-   three times. The speed is a pace for reading, not a UI transition, so it has no duration token. Used behind
-   motion-safe: with reduced motion the rows stand still. */
+/* The component wall's rows (components/home/component-wall.tsx) slide by half, because each row holds its tiles
+   twice. The speed is a pace for reading, not a UI transition, so it has no duration token. Used behind
+   motion-safe: with reduced motion the rows stand still. Off screen, `[data-offscreen]` pauses the animation. */
 @keyframes wall-left {
   to {
-    translate: -33.3333% 0;
+    translate: -50% 0;
   }
 }
 @keyframes wall-right {
   from {
-    translate: -33.3333% 0;
+    translate: -50% 0;
   }
   to {
     translate: 0 0;
@@ -538,4 +532,38 @@ html[data-theme-wipe]::view-transition-new(root) {
   --wall-mask: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
   -webkit-mask-image: var(--wall-mask);
   mask-image: var(--wall-mask);
+}
+
+/* Below-the-fold homepage sections skip rendering while off screen. `auto` on contain-intrinsic-size stores the
+   last laid-out size so the page height (and the homepage smooth scroller) stays stable after the first paint. Never
+   on the pinned home scene: its height is the scroll track. */
+[data-below-fold] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 36rem;
+}
+
+/* Looping effects on the footer aurora, the Pro effects board and the component wall pause while off screen. */
+[data-offscreen],
+[data-offscreen] *,
+[data-offscreen]::before,
+[data-offscreen]::after,
+[data-offscreen] *::before,
+[data-offscreen] *::after {
+  animation-play-state: paused;
+}
+
+/* The footer aurora keeps a softer, contained blur (14px, down from the effect default of 36px) so it stays alive
+   without a full-width 36px filter burning frames at rest. */
+[data-slot="site-footer"][data-aurora] {
+  --effect-aurora-blur: 14px;
+  overflow: hidden;
+  contain: paint;
+}
+
+/* On the Pro effects board, aurora, grain and glow stay on a still frame until the tile is hovered or focused, so
+   the six tiles do not all repaint at full cost at once. Shimmer, spotlight and magnetic keep a light motion. */
+[data-slot="pro-effects"] li[data-effect="aurora"]:not(:hover):not(:focus-within),
+[data-slot="pro-effects"] li[data-effect="grain"]:not(:hover):not(:focus-within),
+[data-slot="pro-effects"] li[data-effect="glow"]:not(:hover):not(:focus-within) {
+  animation-play-state: paused;
 }

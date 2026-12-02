@@ -45,8 +45,8 @@ export function SiteHeaderFrame({ children, center }: { children: React.ReactNod
 
   const clear = overlay && !scrolled
   // No rule under the header: the page runs on under it, and once content scrolls below it the glass sets it apart.
-  // Where the page scrolls under the header, the glass reaches past it and fades out, so what scrolls under it blurs
-  // more the higher it goes, with no edge (Joey, 2026-10-30; globals.css, site-header-fade).
+  // Where the page scrolls under the header, one masked blur reaches past it and fades out, with no edge
+  // (Joey, 2026-10-30; one layer since 2026-12-02; globals.css, site-header-fade).
   // While a mega menu is open the header goes above the page's own sticky bars (the page title bar, the docs sidebar):
   // they come later in the page and share its layer, so they would paint over the panel.
   return (
@@ -66,9 +66,7 @@ export function SiteHeaderFrame({ children, center }: { children: React.ReactNod
             clear ? "opacity-0" : "opacity-100",
           )}
         >
-          {FADE_LAYERS.map((layer) => (
-            <span key={layer} data-slot="site-header-fade-blur" className="absolute inset-0" />
-          ))}
+          <span data-slot="site-header-fade-blur" className="absolute inset-0" />
           <span data-slot="site-header-fade-tint" className="absolute inset-0" />
         </span>
       ) : (
@@ -93,6 +91,3 @@ export function SiteHeaderFrame({ children, center }: { children: React.ReactNod
   )
 }
 
-// The blur layers of the header fade: a light one, then a strong one faded in higher up
-// (globals.css, site-header-fade-blur).
-const FADE_LAYERS = [1, 2]

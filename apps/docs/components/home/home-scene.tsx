@@ -84,6 +84,13 @@ const mixPose = (a: Pose, b: Pose, t: number): Pose => ({
   k: mix(a.k, b.k, t),
 })
 const pose = (rect: Rect, r = 0, k = 1): Pose => ({ ...rect, r, k })
+const moving = (t: number) => t > 0 && t < 1
+const setWillChange = (el: HTMLElement | null, on: boolean) => {
+  if (!el) return
+  const next = on ? "transform" : "auto"
+  if (el.style.willChange !== next) el.style.willChange = next
+}
+
 
 type Geometry = {
   /** The pinned stage: its height (one step on the scale), width and its top under the header. */
@@ -136,6 +143,10 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const [titleShown, setTitleShown] = React.useState(false)
   // Which note of each side has its pin on screen, as the handle uncovers the screens.
   const [lit, setLit] = React.useState(ALL_LIT)
+  // The before iframe waits until the compare step, so it does not mount during the hero or the fly.
+  const [beforeReady, setBeforeReady] = React.useState(false)
+  const beforeReadyRef = React.useRef(false)
+
 
   const root = React.useRef<HTMLDivElement>(null)
   const stage = React.useRef<HTMLDivElement>(null)
@@ -235,6 +246,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       const hw = (p.k * p.w) / 2
       const hh = (p.k * p.h) / 2
       block.style.transform = `translate3d(${p.x + hw}px, ${p.y + hh}px, 0) rotate(${p.r}deg) translate(${-hw}px, ${-hh}px) scale(${sx}, ${sy})`
+      setWillChange(block, moving(t1) || moving(t2) || moving(shrink))
       // Written only when it changes: every attribute write restyles the block and its contents.
       const phase = t2 > 0 ? "dash" : t1 === 0 ? "hero" : t1 < 1 ? "fly" : "rest"
       if (block.dataset.phase !== phase) block.dataset.phase = phase
@@ -268,6 +280,14 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     const labelsIn = progress(v, [STEPS.reveal[1] - 0.2, STEPS.reveal[1]])
     labels.current!.style.opacity = String(labelsIn)
     pins.current!.style.opacity = String(labelsIn)
+    if (!beforeReadyRef.current && v >= STEPS.compare[0] - 0.08) {
+      beforeReadyRef.current = true
+      setBeforeReady(true)
+    }
+    setWillChange(hero.current, moving(fly))
+    setWillChange(setupText.current, moving(fly) || moving(aside))
+    setWillChange(shell.current, moving(frameIn) || moving(shrink))
+    setWillChange(head.current, moving(title))
     // Pins are put on their elements once the comparison is in place, and again after every measure or iframe load.
     if (labelsIn > 0 && pinsStale.current) {
       const container = pins.current!.querySelector<HTMLElement>('[data-slot="compare-pins"]')
@@ -474,7 +494,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
           // and blurs there, like the rest of the page, instead of being cut at the header's edge (Joey, 2026-10-31).
           className="relative pin:sticky pin:top-(--site-header-height) pin:h-[calc(100dvh-var(--site-header-height,3.5rem))] pin:[clip-path:inset(calc(var(--site-header-height,3.5rem)*-1)_0_0_0)]"
         >
-          <div ref={hero} className="pin:absolute pin:inset-0 pin:will-change-transform">
+          <div ref={hero} className="pin:absolute pin:inset-0">
             <Hero lang={lang} copy={copy} />
           </div>
 
@@ -485,7 +505,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
             <div className="mx-auto grid w-full max-w-6xl gap-2xl px-md pt-5xl pb-4xl md:px-xl lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-3xl pin:pointer-events-none pin:h-full pin:py-xl">
               <div
                 ref={setupText}
-                className="flex min-w-0 flex-col justify-center pin:pointer-events-none pin:opacity-0 pin:will-change-transform pin:group-data-ready/scene:pointer-events-auto pin:group-data-ready/scene:opacity-100"
+                data-slot="setup-text"
+                className="flex min-w-0 flex-col justify-center pin:pointer-events-none pin:opacity-0 pin:group-data-ready/scene:pointer-events-auto pin:group-data-ready/scene:opacity-100"
               >
                 <Reveal stagger className="flex flex-col gap-lg">
                   <h2 id="setup" {...revealItem(0)} className="font-display text-display-2 text-pretty">
@@ -529,7 +550,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                       style={pinned ? { zIndex: 1 } : undefined}
                       className={cn(
                         "group/block size-full rounded-container",
-                        "pin:invisible pin:absolute pin:top-0 pin:left-0 pin:origin-top-left pin:will-change-transform pin:group-data-ready/scene:visible",
+                        "pin:invisible pin:absolute pin:top-0 pin:left-0 pin:origin-top-left pin:group-data-ready/scene:visible",
                       )}
                     >
                       {/* The shadow sits on the card itself, so it arrives with the card and never before it. */}
@@ -572,7 +593,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               ref={shell}
               copy={d}
               decorative
-              className="absolute inset-x-xl top-md bottom-xl mx-auto max-w-[88rem] origin-top-left opacity-0 shadow-high will-change-transform"
+              className="absolute inset-x-xl top-md bottom-xl mx-auto max-w-[88rem] origin-top-left opacity-0 shadow-high"
             >
               <div aria-hidden="true" className="grid min-h-0 flex-1 gap-x-md gap-y-xl" style={DASHBOARD_GRID}>
                 {DASHBOARD_BLOCKS.map((id, index) => (
@@ -594,7 +615,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               style={{ zIndex: 2, clipPath: "inset(0 100% 0 0)" }}
             >
               <div ref={beforeCanvas} className="origin-top-left">
-                <DashboardBeforeScreen title={copy.intro.before} />
+                <DashboardBeforeScreen title={copy.intro.before} ready={beforeReady} />
               </div>
             </div>
             <div

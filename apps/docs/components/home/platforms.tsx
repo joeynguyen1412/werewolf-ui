@@ -186,6 +186,7 @@ export function Platforms({
       ref={section}
       aria-labelledby="platforms"
       data-slot="platforms"
+      data-below-fold=""
       className="mx-auto w-full max-w-6xl px-md py-5xl md:px-xl"
     >
       <Reveal stagger className="flex flex-col items-center gap-md pb-3xl text-center">

@@ -9,20 +9,29 @@ export const DASHBOARD_BEFORE_SRC = "/demo/dashboard-before.html"
 
 // The "before" side of the homepage comparison runs in an iframe, so none of the site's tokens reach it: its colors
 // and fonts are its own on purpose, and it stays light in dark mode, like most screens an agent ships. The iframe
-// mounts only once the frame comes near the viewport, so the page loads only for readers who scroll to it.
+// mounts only once the comparison is about to be seen: the pinned scene passes `ready` at the compare step, and the
+// plain section uses a tight intersection root so the load is not triggered during the hero.
 export function DashboardBeforeScreen({
   title,
   className,
   style,
+  ready,
 }: {
   title: string
   className?: string
   style?: React.CSSProperties
+  /** When false, the iframe stays unmounted (pinned scene: wait for the compare step). Omit in the plain section. */
+  ready?: boolean
 }) {
   const ref = React.useRef<HTMLDivElement>(null)
   const [near, setNear] = React.useState(false)
+  const allowed = ready !== false
 
   React.useEffect(() => {
+    if (!allowed) {
+      setNear(false)
+      return
+    }
     const node = ref.current
     if (!node) return
     if (typeof IntersectionObserver === "undefined") {
@@ -36,11 +45,11 @@ export function DashboardBeforeScreen({
           observer.disconnect()
         }
       },
-      { rootMargin: "600px" },
+      { rootMargin: "80px" },
     )
     observer.observe(node)
     return () => observer.disconnect()
-  }, [])
+  }, [allowed])
 
   return (
     <div ref={ref} data-slot="dashboard-before" style={style} className={cn("size-full bg-background-surface", className)}>

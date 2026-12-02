@@ -414,7 +414,10 @@ export function MegaNav({
         data-slot="mega-nav-shell"
         data-open={open ? "" : undefined}
         className={cn(
-          "absolute top-0 left-1/2 flex -translate-x-1/2 flex-col overflow-clip material-thick shadow-low",
+          // Closed: a solid pill, so it does not stack a second backdrop blur on the header fade.
+          // Open: the panel hangs below the bar and uses the thick material.
+          "absolute top-0 left-1/2 flex -translate-x-1/2 flex-col overflow-clip shadow-low",
+          open ? "material-thick" : "border border-border bg-background-surface",
           "max-w-[calc(100vw-2*(max(var(--spacing-safe-left),var(--spacing-safe-right))+var(--spacing-md)))]",
           "box-content",
           menuShellRadiusClassName,
