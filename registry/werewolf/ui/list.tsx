@@ -122,15 +122,25 @@ function SwipeActionRow({
 }) {
   const lead = leadingActions ?? []
   const trail = trailingActions ?? []
-  const maxLead = lead.length * SWIPE_ACTION_WIDTH
-  const maxTrail = trail.length * SWIPE_ACTION_WIDTH
+  const leadRef = React.useRef<HTMLDivElement | null>(null)
+  const trailRef = React.useRef<HTMLDivElement | null>(null)
   const [offset, setOffset] = React.useState(0)
+  const offsetRef = React.useRef(0)
   const [dragging, setDragging] = React.useState(false)
+  const suppressClickRef = React.useRef(false)
   const drag = React.useRef<{ id: number; startX: number; startY: number; origin: number; locked: "h" | "v" | null } | null>(null)
+
+  const measureLead = () => (lead.length > 0 ? leadRef.current?.offsetWidth || lead.length * SWIPE_ACTION_WIDTH : 0)
+  const measureTrail = () => (trail.length > 0 ? trailRef.current?.offsetWidth || trail.length * SWIPE_ACTION_WIDTH : 0)
+
+  const updateOffset = (next: number) => {
+    offsetRef.current = next
+    setOffset(next)
+  }
 
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (disabled || event.button !== 0 || !event.isPrimary) return
-    drag.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, origin: offset, locked: null }
+    drag.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, origin: offsetRef.current, locked: null }
   }
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -142,6 +152,7 @@ function SwipeActionRow({
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
       if (Math.abs(dx) > Math.abs(dy)) {
         state.locked = "h"
+        suppressClickRef.current = true
         event.currentTarget.setPointerCapture?.(event.pointerId)
         setDragging(true)
       } else {
@@ -150,8 +161,10 @@ function SwipeActionRow({
         return
       }
     }
+    const maxLead = measureLead()
+    const maxTrail = measureTrail()
     const next = Math.max(-maxTrail, Math.min(maxLead, state.origin + dx))
-    setOffset(next)
+    updateOffset(next)
   }
 
   const finish = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -160,21 +173,42 @@ function SwipeActionRow({
     drag.current = null
     if (state.locked !== "h") return
     setDragging(false)
-    if (offset > maxLead * 0.45 && maxLead > 0) setOffset(maxLead)
-    else if (offset < -maxTrail * 0.45 && maxTrail > 0) setOffset(-maxTrail)
-    else setOffset(0)
+    if (event.type === "pointercancel") {
+      updateOffset(0)
+      return
+    }
+    const maxLead = measureLead()
+    const maxTrail = measureTrail()
+    const current = offsetRef.current
+    if (current > maxLead * 0.45 && maxLead > 0) updateOffset(maxLead)
+    else if (current < -maxTrail * 0.45 && maxTrail > 0) updateOffset(-maxTrail)
+    else updateOffset(0)
+  }
+
+  const onClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false
+      event.preventDefault()
+      event.stopPropagation()
+      return
+    }
+    if (offsetRef.current !== 0) {
+      event.preventDefault()
+      event.stopPropagation()
+      updateOffset(0)
+    }
   }
 
   return (
     <div data-slot="list-swipe-container" className="relative overflow-hidden rounded-[inherit]">
       {lead.length > 0 && (
-        <div data-slot="list-leading-actions" className="absolute inset-y-0 start-0 flex items-stretch">
+        <div ref={leadRef} data-slot="list-leading-actions" className="absolute inset-y-0 start-0 flex items-stretch">
           {lead.map((action) => (
             <button
               key={action.label}
               type="button"
               onClick={() => {
-                setOffset(0)
+                updateOffset(0)
                 action.onPress()
               }}
               className={cn(
@@ -189,13 +223,13 @@ function SwipeActionRow({
         </div>
       )}
       {trail.length > 0 && (
-        <div data-slot="list-trailing-actions" className="absolute inset-y-0 end-0 flex items-stretch">
+        <div ref={trailRef} data-slot="list-trailing-actions" className="absolute inset-y-0 end-0 flex items-stretch">
           {trail.map((action) => (
             <button
               key={action.label}
               type="button"
               onClick={() => {
-                setOffset(0)
+                updateOffset(0)
                 action.onPress()
               }}
               className={cn(
@@ -215,6 +249,7 @@ function SwipeActionRow({
         onPointerMove={onPointerMove}
         onPointerUp={finish}
         onPointerCancel={finish}
+        onClickCapture={onClickCapture}
         style={offset !== 0 ? { transform: `translate3d(${offset}px, 0, 0)` } : undefined}
         className={cn(
           "relative bg-background-surface touch-pan-y",

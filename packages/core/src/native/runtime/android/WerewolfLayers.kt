@@ -642,14 +642,17 @@ private fun WerewolfSheetSurface(
     val inset = WindowInsets.navigationBars.union(WindowInsets.ime)
     val full = spec.detent == WerewolfDetent.Full
 
+    val currentSpec by rememberUpdatedState(spec)
+    val currentHeight by rememberUpdatedState(height)
+
     fun settleOrDismiss(velocityY: Float) {
         val offset = dragged.value
-        val closes = offset >= WerewolfSheetDismiss.HeightFraction * height ||
+        val closes = offset >= WerewolfSheetDismiss.HeightFraction * currentHeight ||
             offset >= distancePx ||
             velocityY >= velocityPx
         scope.launch {
             if (closes) {
-                spec.onDismissRequest()
+                currentSpec.onDismissRequest()
             } else if (reduced) {
                 dragged.snapTo(0f)
             } else {
@@ -662,10 +665,10 @@ private fun WerewolfSheetSurface(
     }
 
     // Cooperates with the sheet's scrollable body so pulling down at scroll top drags the sheet smoothly.
-    val sheetNestedScroll = remember(spec.swipeToDismiss, height, distancePx, velocityPx, reduced) {
+    val sheetNestedScroll = remember(distancePx, velocityPx, reduced) {
         object : NestedScrollConnection {
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (!spec.swipeToDismiss || source != NestedScrollSource.UserInput) return Offset.Zero
+                if (!currentSpec.swipeToDismiss || source != NestedScrollSource.UserInput) return Offset.Zero
                 if (available.y < 0f && dragged.value > 0f) {
                     val consumed = maxOf(available.y, -dragged.value)
                     scope.launch { dragged.snapTo((dragged.value + consumed).coerceAtLeast(0f)) }
@@ -675,7 +678,7 @@ private fun WerewolfSheetSurface(
             }
 
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (!spec.swipeToDismiss || source != NestedScrollSource.UserInput) return Offset.Zero
+                if (!currentSpec.swipeToDismiss || source != NestedScrollSource.UserInput) return Offset.Zero
                 if (available.y > 0f) {
                     scope.launch { dragged.snapTo((dragged.value + available.y).coerceAtLeast(0f)) }
                     return Offset(0f, available.y)
@@ -684,7 +687,7 @@ private fun WerewolfSheetSurface(
             }
 
             override suspend fun onPreFling(available: Velocity): Velocity {
-                if (!spec.swipeToDismiss || dragged.value <= 0f) return Velocity.Zero
+                if (!currentSpec.swipeToDismiss || dragged.value <= 0f) return Velocity.Zero
                 settleOrDismiss(available.y)
                 return available
             }

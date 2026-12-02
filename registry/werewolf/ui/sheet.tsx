@@ -260,13 +260,14 @@ function useKeyboardInset(enabled: boolean, content: HTMLDivElement | null) {
     const revealFocus = () => {
       const field = document.activeElement
       if (!(field instanceof HTMLElement) || field === content || !content.contains(field)) return
-      const box = content.getBoundingClientRect()
+      const scroller = content.querySelector<HTMLElement>('[data-slot="sheet-body"]') ?? content
+      const box = scroller.getBoundingClientRect()
       const target = field.getBoundingClientRect()
       const below = target.bottom - box.bottom
       const above = box.top - target.top
       const delta = below > 0 ? below : above > 0 ? -above : 0
-      // Smooth or instant comes from the panel's motion-safe:scroll-smooth, so reduced motion jumps.
-      if (delta) content.scrollBy({ top: delta })
+      // Smooth or instant comes from the scroller's motion-safe:scroll-smooth, so reduced motion jumps.
+      if (delta) scroller.scrollBy({ top: delta })
     }
 
     const update = () => {

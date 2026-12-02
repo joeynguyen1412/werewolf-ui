@@ -463,13 +463,16 @@ describe("a bottom Sheet stays above the on-screen keyboard", () => {
     expect(classesOf("right", "md").some((c) => c.includes("keyboard"))).toBe(false)
   })
 
-  test("the focused field is scrolled into view inside the sheet; smooth only when motion is allowed", async () => {
+  test("the focused field is scrolled into view inside the sheet body; smooth only when motion is allowed", async () => {
     expect(classesOf("bottom", "md")).toContain("motion-safe:scroll-smooth")
     expect(classesOf("bottom", "md")).not.toContain("scroll-smooth")
     const panel = await open()
+    const body = panel.querySelector<HTMLElement>('[data-slot="sheet-body"]')!
+    expect(body).not.toBeNull()
+    expect(body.className).toContain("motion-safe:scroll-smooth")
     const calls: ScrollToOptions[] = []
-    panel.scrollBy = ((options: ScrollToOptions) => calls.push(options)) as typeof panel.scrollBy
-    panel.getBoundingClientRect = () => ({ top: 300, bottom: 500, height: 200, width: 360, left: 0, right: 360, x: 0, y: 300, toJSON: () => ({}) })
+    body.scrollBy = ((options: ScrollToOptions) => calls.push(options)) as typeof body.scrollBy
+    body.getBoundingClientRect = () => ({ top: 300, bottom: 500, height: 200, width: 360, left: 0, right: 360, x: 0, y: 300, toJSON: () => ({}) })
     const field = document.getElementById("name") as HTMLInputElement
     field.getBoundingClientRect = () => ({ top: 540, bottom: 580, height: 40, width: 300, left: 0, right: 300, x: 0, y: 540, toJSON: () => ({}) })
     await act(async () => field.focus())
