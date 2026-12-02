@@ -69,6 +69,8 @@ describe("site footer", () => {
     expect(off).not.toContain("data-effect-palette")
     const on = renderToStaticMarkup(<SiteFooter lang="en" effects />)
     expect(on).toMatch(/<footer[^>]*data-aurora=""[^>]*data-effect-palette="aurora"/)
+    expect(on).toContain('data-pause-offscreen=""')
+    expect(on).toContain('data-slot="pause-offscreen"')
     expect(on).not.toContain("data-mesh")
     expect(on).not.toContain("data-grain")
     const cardAt = on.indexOf('data-slot="site-footer-card"')

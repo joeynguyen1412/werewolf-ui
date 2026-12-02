@@ -10,6 +10,8 @@ import { ProEffectsPreload } from "@/components/home/zone-effects-preload"
 import { Reveal } from "@/components/home/reveal"
 import { Hero } from "@/components/home/hero"
 import { homeCopy } from "@/lib/docs/home"
+import { PauseOffscreen } from "@/components/home/pause-offscreen"
+import { DashboardBeforeScreen } from "@/components/home/dashboard/before"
 import { PRO_MOTION_JS } from "@/lib/site-zone"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -105,6 +107,33 @@ describe("home motion", () => {
     const markup = renderToStaticMarkup(<ProEffectsPreload enabled />)
     expect(preload).toHaveBeenCalledWith("/pro/effects.css", { as: "style" })
     expect(markup.replace(/<link [^>]*rel="preload"[^>]*\/>/g, "")).toBe("")
+  })
+
+  test("looping effects pause while their host is off screen, and resume when it comes in", async () => {
+    await act(async () =>
+      root.render(
+        <div data-pause-offscreen="" data-slot="fixture">
+          <PauseOffscreen />
+          on
+        </div>,
+      ),
+    )
+    const host = container.querySelector('[data-slot="fixture"]')!
+    expect(host.hasAttribute("data-offscreen")).toBe(true)
+    await act(async () => observed!([{ isIntersecting: true }]))
+    expect(host.hasAttribute("data-offscreen")).toBe(false)
+    await act(async () => observed!([{ isIntersecting: false }]))
+    expect(host.hasAttribute("data-offscreen")).toBe(true)
+  })
+
+  test("the before screen stays unmounted until the compare step is ready", async () => {
+    await act(async () => root.render(<DashboardBeforeScreen title="Before" ready={false} />))
+    expect(container.querySelector("iframe")).toBeNull()
+    await act(async () => root.render(<DashboardBeforeScreen title="Before" ready />))
+    await act(async () => observed!([{ isIntersecting: true }]))
+    const frame = container.querySelector("iframe")
+    expect(frame).not.toBeNull()
+    expect(frame!.getAttribute("src")).toBe("/demo/dashboard-before.html")
   })
 
   test("Pro motion is a zone feature: without the zone nothing loads, and the homepage marks what moves", async () => {

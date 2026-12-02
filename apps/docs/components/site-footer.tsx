@@ -9,6 +9,7 @@ import { LICENSE_URL, NPM_URL } from "@/lib/site-links"
 import { footerFloor } from "@/site-kit/chrome"
 import { LanguageSwitch } from "./language-switch"
 import { LogoMark } from "./logo-mark"
+import { PauseOffscreen } from "./home/pause-offscreen"
 import { ZoneLink } from "./zone-link"
 
 type FooterLink = {
@@ -85,9 +86,11 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
   return (
     <footer
       data-slot="site-footer"
+      data-pause-offscreen={effects ? "" : undefined}
       {...floor}
       className="relative isolate border-t border-border pl-safe-left pr-safe-right pb-safe-bottom"
     >
+      {effects ? <PauseOffscreen /> : null}
       <div
         className={cn(
           "px-md pt-md md:px-xl md:pt-xl",

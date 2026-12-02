@@ -3353,3 +3353,9 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Below iOS 26 the recipe is unchanged: `fill` over `.ultraThinMaterial` with the edge stroke. The deployment target stays iOS 16.
 - Reduce Transparency still wins over both and draws the solid `color-background-surface`.
 - Android is unchanged (solid surface): Liquid Glass is an iOS material, and the blur spike stays deferred.
+
+## 2026-12-02: homepage scroll and effects performance (Joey asked; merged in #524)
+
+- Joey reported the homepage stuttered ("ở trang chủ của tôi khá giật") and on 2026-12-02 asked to land all four fixes in one PR ("làm tất cả trong 1 PR luôn"). After review he asked to keep the header as it was ("giữ header như cũ đi, còn lại ok"). The two-layer header fade and mega-nav glass from 2026-10-31 are unchanged.
+- Footer aurora and the Pro effects board, plus the component wall, pause their CSS animations while off screen (`data-offscreen` via an IntersectionObserver). The footer aurora blur is 14px (was the effect default of 36px) and the floor is paint-contained. On the effects board, aurora, grain and glow stay on a still frame until the tile is hovered or focused, so all six tiles are still visible without running the heavy loops at once.
+- The pinned homepage scene no longer keeps `will-change: transform` on its layers for the whole visit: it is set only while a layer is moving. The "before" comparison iframe mounts at the compare step (or with an 80px intersection root in the plain section), not during the hero. Below-the-fold sections (`SeedPlayground`, `ComponentWall`, `Platforms`, `ProScreens`, FAQ) use `content-visibility: auto` with `contain-intrinsic-size: auto 36rem`. That attribute is never on the pinned scene. The component wall loops two copies of each row (`translate: -50%`) and no longer transitions `box-shadow` on hover.

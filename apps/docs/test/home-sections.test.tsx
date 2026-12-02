@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+import path from "node:path"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, test } from "vitest"
 
@@ -102,10 +104,21 @@ describe("component wall", () => {
     expect(html).toContain("motion-safe:animate-wall-left")
     expect(html).toContain("motion-safe:animate-wall-right")
     expect(html).toContain('data-slot="button"')
+    expect(html).toContain('data-below-fold=""')
+    expect(html).toContain('data-pause-offscreen=""')
+    // Two copies of 16 unique tiles, so the track can loop at -50% without a seam.
+    expect(html.match(/data-slot="wall-tile"/g)).toHaveLength(32)
+    expect(html).not.toContain("hover:shadow-med")
     expect(render("vi")).toContain('href="/vi/components"')
   })
 
   test("the preview is inert, so nothing in it can take focus", () => {
     expect(render("en")).toMatch(/<div inert=""[^>]*>/)
+  })
+
+  test("the wall loop slides by half, matching the two tile copies", () => {
+    const css = readFileSync(path.resolve(__dirname, "../app/globals.css"), "utf8")
+    expect(css).toContain("translate: -50% 0;")
+    expect(css).not.toContain("-33.3333%")
   })
 })

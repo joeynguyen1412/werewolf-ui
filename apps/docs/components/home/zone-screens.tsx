@@ -12,6 +12,7 @@ import { proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
 
 import { DASHBOARD_CANVAS } from "./dashboard/data"
+import { PauseOffscreen } from "./pause-offscreen"
 import filesShot from "./showcase-shots/files.webp"
 import cashShot from "./showcase-shots/cash-health.webp"
 import boardShot from "./showcase-shots/board.webp"
@@ -89,8 +90,10 @@ function EffectsBoard({ copy, enabled }: { copy: HomeCopy["pro"]; enabled: boole
   return (
     <div
       data-slot="pro-effects"
+      data-pause-offscreen=""
       className="@container absolute inset-0 flex flex-col gap-sm bg-background-sunken p-sm @min-[40rem]:gap-md @min-[40rem]:p-lg"
     >
+      <PauseOffscreen />
       <ul className="grid min-h-0 flex-1 grid-cols-2 grid-rows-3 gap-sm @min-[40rem]:grid-cols-3 @min-[40rem]:grid-rows-2 @min-[40rem]:gap-md">
         {PRO_EFFECTS.map((effect) => (
           <li
