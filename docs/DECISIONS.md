@@ -3352,4 +3352,4 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Joey asked on 2026-12-02 to use the system Liquid Glass on iOS. `werewolfGlass` (the BottomNav capsule, the Carousel dots pill, and every Pro shell bar that calls it) now draws `glassEffect(.regular, in: shape)` from iOS 26. The system glass refracts, lights its own rim and keeps its content legible over any backdrop, so it takes neither the `fill` tint nor the `color-border-material-edge` stroke.
 - Below iOS 26 the recipe is unchanged: `fill` over `.ultraThinMaterial` with the edge stroke. The deployment target stays iOS 16.
 - Reduce Transparency still wins over both and draws the solid `color-background-surface`.
-- Android is unchanged (solid surface): Liquid Glass is Apple's material, and the blur spike stays deferred.
+- Android is unchanged (solid surface): Liquid Glass is an iOS material, and the blur spike stays deferred.
