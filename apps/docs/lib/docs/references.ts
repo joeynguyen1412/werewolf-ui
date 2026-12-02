@@ -59,6 +59,15 @@ const DIRECT: Source[] = [
       vi: "Bộ icon của docs và registry, qua `@tabler/icons-react`. App của bạn có thể dùng bất kỳ bộ icon nào; xem [Icon](/docs/iconography).",
     },
   },
+  {
+    name: "Glisse",
+    repo: "0kzh/glisse",
+    license: "MIT",
+    used: {
+      en: "A faithful implementation of Apple's Liquid Glass for the web, as React components whose glass bends, frosts and lights what is behind it, by Kelvin Zhang. Werewolf learned from this approach for its own liquid glass and writes that itself, with no dependency on it. Site: [glisse.kelvinzhang.com](https://glisse.kelvinzhang.com).",
+      vi: "Bản hiện thực trung thành Liquid Glass của Apple cho web, dưới dạng component React có lớp kính uốn, làm mờ và chiếu sáng những gì ở phía sau, của Kelvin Zhang. Werewolf học cách làm này cho liquid glass của mình và tự viết phần đó, không phụ thuộc vào Glisse. Site: [glisse.kelvinzhang.com](https://glisse.kelvinzhang.com).",
+    },
+  },
 ]
 
 const TOKENS: Source[] = [
