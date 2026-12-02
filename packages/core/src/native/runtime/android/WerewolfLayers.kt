@@ -64,7 +64,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.util.VelocityTracker
@@ -638,6 +642,55 @@ private fun WerewolfSheetSurface(
     val inset = WindowInsets.navigationBars.union(WindowInsets.ime)
     val full = spec.detent == WerewolfDetent.Full
 
+    fun settleOrDismiss(velocityY: Float) {
+        val offset = dragged.value
+        val closes = offset >= WerewolfSheetDismiss.HeightFraction * height ||
+            offset >= distancePx ||
+            velocityY >= velocityPx
+        scope.launch {
+            if (closes) {
+                spec.onDismissRequest()
+            } else if (reduced) {
+                dragged.snapTo(0f)
+            } else {
+                dragged.animateTo(
+                    0f,
+                    tween(durationMillis = theme.durationMediumMs, easing = theme.easeStandard.toCubicBezierEasing()),
+                )
+            }
+        }
+    }
+
+    // Cooperates with the sheet's scrollable body so pulling down at scroll top drags the sheet smoothly.
+    val sheetNestedScroll = remember(spec.swipeToDismiss, height, distancePx, velocityPx, reduced) {
+        object : NestedScrollConnection {
+            override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                if (!spec.swipeToDismiss || source != NestedScrollSource.UserInput) return Offset.Zero
+                if (available.y < 0f && dragged.value > 0f) {
+                    val consumed = maxOf(available.y, -dragged.value)
+                    scope.launch { dragged.snapTo((dragged.value + consumed).coerceAtLeast(0f)) }
+                    return Offset(0f, consumed)
+                }
+                return Offset.Zero
+            }
+
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (!spec.swipeToDismiss || source != NestedScrollSource.UserInput) return Offset.Zero
+                if (available.y > 0f) {
+                    scope.launch { dragged.snapTo((dragged.value + available.y).coerceAtLeast(0f)) }
+                    return Offset(0f, available.y)
+                }
+                return Offset.Zero
+            }
+
+            override suspend fun onPreFling(available: Velocity): Velocity {
+                if (!spec.swipeToDismiss || dragged.value <= 0f) return Velocity.Zero
+                settleOrDismiss(available.y)
+                return available
+            }
+        }
+    }
+
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
         val cap = if (full) maxHeight else maxHeight * spec.detent.fraction
         Column(
@@ -652,6 +705,7 @@ private fun WerewolfSheetSurface(
                     alpha = progress
                     translationY = dragged.value + (1f - progress) * hiddenOffset * height
                 }
+                .nestedScroll(sheetNestedScroll)
                 .pointerInput(spec.swipeToDismiss) {
                     detectTapGestures { }
                 }
@@ -659,25 +713,7 @@ private fun WerewolfSheetSurface(
                     if (!spec.swipeToDismiss) return@pointerInput
                     detectVerticalDragGestures(
                         onDragStart = { tracker.resetTracking() },
-                        onDragEnd = {
-                            val velocity = tracker.calculateVelocity().y
-                            val offset = dragged.value
-                            val closes = offset >= WerewolfSheetDismiss.HeightFraction * height ||
-                                offset >= distancePx ||
-                                velocity >= velocityPx
-                            scope.launch {
-                                if (closes) {
-                                    spec.onDismissRequest()
-                                } else if (reduced) {
-                                    dragged.snapTo(0f)
-                                } else {
-                                    dragged.animateTo(
-                                        0f,
-                                        tween(durationMillis = theme.durationMediumMs, easing = theme.easeStandard.toCubicBezierEasing()),
-                                    )
-                                }
-                            }
-                        },
+                        onDragEnd = { settleOrDismiss(tracker.calculateVelocity().y) },
                         onDragCancel = { scope.launch { dragged.snapTo(0f) } },
                         onVerticalDrag = { change, amount ->
                             tracker.addPosition(change.uptimeMillis, change.position)

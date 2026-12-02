@@ -483,8 +483,6 @@ private struct WerewolfPresentModifier<Surface: View>: ViewModifier {
 
 private struct WerewolfSystemSheet<Surface: View>: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
-    @State private var container: CGSize = .zero
-    @State private var contentSize: CGSize = .zero
     let isPresented: Binding<Bool>
     let title: String
     let detent: WerewolfDetent
@@ -494,30 +492,28 @@ private struct WerewolfSystemSheet<Surface: View>: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .werewolfMeasure($container)
             .sheet(isPresented: isPresented, onDismiss: onDismiss) {
-                let height = detent.height(content: contentSize.height, container: container.height)
                 WerewolfLayerHost {
-                    ScrollView(.vertical) {
-                        surface().werewolfMeasure($contentSize)
-                    }
-                    .accessibilityLabel(title)
+                    surface()
+                        .accessibilityLabel(title)
                 }
-                .modifier(WerewolfSheetPresentation(detent: detent, height: height, swipeToDismiss: swipeToDismiss, background: theme.colorBackgroundRaised, cornerRadius: theme.radiusPage))
+                .modifier(WerewolfSheetPresentation(detent: detent, swipeToDismiss: swipeToDismiss, background: theme.colorBackgroundRaised, cornerRadius: theme.radiusPage))
             }
     }
 }
 
 private struct WerewolfSheetPresentation: ViewModifier {
     let detent: WerewolfDetent
-    let height: CGFloat
     let swipeToDismiss: Bool
     let background: Color
     let cornerRadius: CGFloat
 
+    /// Deterministic fractional detents prevent jumping from `.medium` on first frame and allow smooth expansion to `.large`.
     private var detents: Set<PresentationDetent> {
-        if detent == .full { return [.large] }
-        return height > 0 ? [.height(height)] : [.medium]
+        switch detent {
+        case .full: return [.large]
+        case .sm, .md, .lg: return [.fraction(detent.fraction), .large]
+        }
     }
 
     @ViewBuilder

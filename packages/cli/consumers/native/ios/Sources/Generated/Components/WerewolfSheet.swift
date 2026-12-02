@@ -93,7 +93,10 @@ private struct WerewolfSheetRendering<ContentContent: View>: View {
                         .applying(descriptionColor) { $0.foregroundStyle($1) }
                 }
             }
-            content
+            ScrollView(.vertical) {
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
             if let footer {
                 HStack(alignment: .center, spacing: footerGap ?? 0) {
                     Spacer(minLength: 0)

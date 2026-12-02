@@ -20,7 +20,7 @@ import {
 // only on the side that faces the content.
 const sheetContentCva = cva(
   [
-    "fixed z-overlay flex flex-col gap-lg overflow-y-auto",
+    "fixed z-overlay flex flex-col gap-lg",
     "border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
     // Slides in from its edge on open, only when the user allows motion; otherwise it fades in. On close it slides back
@@ -34,18 +34,18 @@ const sheetContentCva = cva(
     variants: {
       // Each side adds the safe area insets of the screen edges it touches to its spacing-xl padding.
       side: {
-        top: "inset-x-0 top-0 border-b pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-top",
-        right: "inset-y-0 right-0 w-full border-s pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:translate-x-full data-[state=closed]:animate-exit-slide-right",
+        top: "inset-x-0 top-0 overflow-y-auto border-b pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] motion-safe:starting:-translate-y-full data-[state=closed]:animate-exit-slide-top",
+        right: "inset-y-0 right-0 w-full overflow-y-auto border-s pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:translate-x-full data-[state=closed]:animate-exit-slide-right",
         // Like the iOS system sheet, a bottom sheet presents and dismisses on a critically damped spring (duration-spring,
         // ease-spring) and never fades while it moves. Under reduced motion it fades in and out like the other sides.
         // While the on-screen keyboard is open (data-keyboard, useKeyboardInset) it sits on top of the keyboard, no
         // taller than the visible viewport, and drops the home indicator inset that the keyboard covers.
         bottom: [
-          "inset-x-0 bottom-[var(--sheet-keyboard-inset,0)] border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
+          "inset-x-0 bottom-[var(--sheet-keyboard-inset,0)] overflow-hidden border-t pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]",
           "motion-safe:starting:translate-y-full motion-safe:transition-[translate] motion-safe:duration-spring motion-safe:ease-spring data-[state=closed]:animate-exit-spring-bottom",
           "data-[keyboard=open]:max-h-[var(--sheet-visible-height)] data-[keyboard=open]:pb-xl motion-safe:scroll-smooth",
         ],
-        left: "inset-y-0 left-0 w-full border-e pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
+        left: "inset-y-0 left-0 w-full overflow-y-auto border-e pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] pt-[calc(var(--spacing-xl)+var(--spacing-safe-top))] pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))] motion-safe:starting:-translate-x-full data-[state=closed]:animate-exit-slide-left",
       },
       // Width for left and right, height for top and bottom. full covers the screen along that side.
       size: {
@@ -154,6 +154,7 @@ type Swipe = { pointerId: number; startY: number; lastY: number; lastTime: numbe
 /** Swipe to dismiss on a bottom sheet: the panel follows the finger down, then closes or settles back. */
 function useSheetSwipe(enabled: boolean) {
   const contentRef = React.useRef<HTMLDivElement | null>(null)
+  const bodyRef = React.useRef<HTMLDivElement | null>(null)
   const overlayRef = React.useRef<HTMLDivElement | null>(null)
   const closeRef = React.useRef<HTMLButtonElement | null>(null)
   const swipe = React.useRef<Swipe | null>(null)
@@ -179,7 +180,8 @@ function useSheetSwipe(enabled: boolean) {
     const target = event.target as Element
     // The handle row and the header always start a drag; the body only when it is scrolled to the top.
     const onChrome = Boolean(target.closest('[data-slot="sheet-handle-row"], [data-slot="sheet-header"]'))
-    if (!onChrome && (content.scrollTop > 0 || ownsDrag(target, content))) return
+    const scroller = bodyRef.current ?? content
+    if (!onChrome && (scroller.scrollTop > 0 || content.scrollTop > 0 || ownsDrag(target, content))) return
     swipe.current = {
       pointerId: event.pointerId,
       startY: event.clientY,
@@ -240,7 +242,7 @@ function useSheetSwipe(enabled: boolean) {
     content.addEventListener("transitionend", done, { once: true })
   }
 
-  return { contentRef, overlayRef, closeRef, onPointerDown, onPointerMove, onPointerEnd }
+  return { contentRef, bodyRef, overlayRef, closeRef, onPointerDown, onPointerMove, onPointerEnd }
 }
 
 /**
@@ -339,6 +341,14 @@ function SheetContent({
     },
     [ref, swipe.contentRef]
   )
+  const headerNodes: React.ReactNode[] = []
+  const bodyNodes: React.ReactNode[] = []
+  const footerNodes: React.ReactNode[] = []
+  React.Children.forEach(children, (child) => {
+    if (React.isValidElement(child) && child.type === SheetHeader) headerNodes.push(child)
+    else if (React.isValidElement(child) && child.type === SheetFooter) footerNodes.push(child)
+    else bodyNodes.push(child)
+  })
   return (
     <SheetPortal>
       <SheetOverlay ref={swipe.overlayRef} data-side={side} />
@@ -355,7 +365,7 @@ function SheetContent({
         {...props}
       >
         {swipeable && (
-          <div data-slot="sheet-handle-row" className={sheetHandleRowClassName}>
+          <div data-slot="sheet-handle-row" className={cn("shrink-0", sheetHandleRowClassName)}>
             {/* Decorative, like the iOS grabber: a drag starts here, a tap does nothing. Escape, the corner close button
                 and the scrim are the other ways to close. */}
             <div data-slot="sheet-handle" aria-hidden="true" className={sheetHandleClassName} />
@@ -364,7 +374,17 @@ function SheetContent({
             <DialogPrimitive.Close ref={swipe.closeRef} hidden tabIndex={-1} data-slot="sheet-swipe-close" />
           </div>
         )}
-        {children}
+        {headerNodes}
+        {bodyNodes.length > 0 && (
+          <div
+            ref={swipe.bodyRef}
+            data-slot="sheet-body"
+            className="flex min-h-0 flex-1 flex-col gap-lg overflow-y-auto overscroll-y-contain motion-safe:scroll-smooth"
+          >
+            {bodyNodes}
+          </div>
+        )}
+        {footerNodes}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="sheet-close-button" className={dialogCloseClassName}>
             <IconX size={16} />
@@ -377,11 +397,11 @@ function SheetContent({
 }
 
 function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sheet-header" className={cn(dialogHeaderClassName, className)} {...props} />
+  return <div data-slot="sheet-header" className={cn("shrink-0", dialogHeaderClassName, className)} {...props} />
 }
 
 function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="sheet-footer" className={cn(sheetFooterClassName, className)} {...props} />
+  return <div data-slot="sheet-footer" className={cn("shrink-0", sheetFooterClassName, className)} {...props} />
 }
 
 function SheetTitle({ className, ...props }: React.ComponentProps<typeof DialogPrimitive.Title>) {

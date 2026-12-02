@@ -113,7 +113,7 @@ describe("Pagination matches components/pagination.spec.json", () => {
       ellipsis: new Set(paginationEllipsisClassName.split(" ")),
     }
     const missing = bindingsFor(paginationSpec, {})
-      .filter((b) => !byPart[b.part]?.has(b.className))
+      .filter((b) => !(byPart[b.part]?.has(b.className) || (b.className.startsWith("hover:") && byPart[b.part]?.has(`pointer-fine:${b.className}`))))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])
   })

@@ -3797,6 +3797,8 @@ function emitTree(writer, model, tree) {
 
 function enumTypeName(model, name) {
   if (name === 'keyboard') return 'WerewolfKeyboard';
+  if (name === 'contentType') return 'WerewolfContentType';
+  if (name === 'returnKey') return 'WerewolfReturnKey';
   if (model.present?.layer === 'popover' && name === 'side') return 'WerewolfOverlaySide';
   if (model.present?.layer === 'popover' && name === 'align') return 'WerewolfOverlayAlign';
   const inherited = (model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(name))
@@ -4656,6 +4658,12 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
         emitCrossFade(writer, model, node.slot, modifiers);
         return;
       }
+      if (model.present?.layer === 'sheet' && node.kind === 'slot' && node.slot === 'content') {
+        writer.block('ScrollView(.vertical) {', () => {
+          emitContent(writer, node.slot, [...modifiers, '.frame(maxWidth: .infinity, alignment: .leading)']);
+        });
+        return;
+      }
       emitContent(writer, prop?.type === 'string' && node.kind === 'text' ? `Text(${node.slot})` : node.slot, modifiers);
       return;
     }
@@ -4958,6 +4966,11 @@ function emitTextField(writer, model) {
   if (model.states.has('focus-visible')) writer.line('.focused($isFocused)');
   if (stepField) writer.line('.keyboardType(.decimalPad)');
   else if (model.ir.props?.keyboard?.type === 'enum') writer.line('.keyboardType(fieldKeyboard)');
+  if (!stepField && !model.multiline) {
+    if (model.ir.props?.contentType?.type === 'enum') writer.line('.textContentType(fieldContentType)');
+    if (model.ir.props?.returnKey?.type === 'enum') writer.line('.submitLabel(fieldSubmitLabel)');
+    if (model.ir.props?.onSubmit?.type === 'function') writer.line('.onSubmit { if !readOnly { onSubmit() } }');
+  }
   writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
   if (stepField) {
     writer.line('.onAppear { draftText = formatNumber(current) }');
@@ -5057,22 +5070,62 @@ function emitFieldAccessors(writer, model) {
     writer.line('}');
     writer.line('return Binding(get: { value }, set: { onValueChange($0) })');
   });
-  if (model.ir.props?.keyboard?.type !== 'enum') return;
-  const keyboards = {
-    default: '.default',
-    email: '.emailAddress',
-    number: '.decimalPad',
-    phone: '.phonePad',
-    url: '.URL',
-  };
-  writer.blank();
-  writer.block('private var fieldKeyboard: UIKeyboardType {', () => {
-    writer.line('switch keyboard {');
-    writer.indent(() => {
-      for (const name of model.ir.props.keyboard.values) writer.line(`case .${swiftEnumCase(name)}: return ${keyboards[name]}`);
+  if (model.ir.props?.keyboard?.type === 'enum') {
+    const keyboards = {
+      default: '.default',
+      email: '.emailAddress',
+      number: '.decimalPad',
+      phone: '.phonePad',
+      url: '.URL',
+    };
+    writer.blank();
+    writer.block('private var fieldKeyboard: UIKeyboardType {', () => {
+      writer.line('switch keyboard {');
+      writer.indent(() => {
+        for (const name of model.ir.props.keyboard.values) writer.line(`case .${swiftEnumCase(name)}: return ${keyboards[name]}`);
+      });
+      writer.line('}');
     });
-    writer.line('}');
-  });
+  }
+  if (model.ir.props?.contentType?.type === 'enum') {
+    const contentTypes = {
+      none: 'nil',
+      name: '.name',
+      email: '.emailAddress',
+      username: '.username',
+      password: '.password',
+      newPassword: '.newPassword',
+      oneTimeCode: '.oneTimeCode',
+      phone: '.telephoneNumber',
+      url: '.URL',
+    };
+    writer.blank();
+    writer.block('private var fieldContentType: UITextContentType? {', () => {
+      writer.line('switch contentType {');
+      writer.indent(() => {
+        for (const name of model.ir.props.contentType.values) writer.line(`case .${swiftEnumCase(name)}: return ${contentTypes[name]}`);
+      });
+      writer.line('}');
+    });
+  }
+  if (model.ir.props?.returnKey?.type === 'enum') {
+    const submitLabels = {
+      default: '.return',
+      next: '.next',
+      go: '.go',
+      done: '.done',
+      search: '.search',
+      send: '.send',
+    };
+    writer.blank();
+    writer.block('private var fieldSubmitLabel: SubmitLabel {', () => {
+      writer.line('switch returnKey {');
+      writer.indent(() => {
+        for (const name of model.ir.props.returnKey.values) writer.line(`case .${swiftEnumCase(name)}: return ${submitLabels[name]}`);
+      });
+      writer.line('}');
+    });
+  }
 }
 
 function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {

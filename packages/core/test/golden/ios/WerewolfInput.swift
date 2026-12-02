@@ -1,12 +1,33 @@
 // Generated file, must not be edited by hand. Source: components/input.spec.json (werewolf-ui 0.0.0-test).
 import SwiftUI
 
+public enum WerewolfContentType {
+    case none
+    case name
+    case email
+    case username
+    case password
+    case newPassword
+    case oneTimeCode
+    case phone
+    case url
+}
+
 public enum WerewolfKeyboard {
     case `default`
     case email
     case number
     case phone
     case url
+}
+
+public enum WerewolfReturnKey {
+    case `default`
+    case next
+    case go
+    case done
+    case search
+    case send
 }
 
 public enum WerewolfInputSize {
@@ -19,6 +40,7 @@ public enum WerewolfInputSize {
 public struct WerewolfInput: View {
     private let clearLabel: String
     private let clearable: Bool
+    private let contentType: WerewolfContentType
     private let invalid: Bool
     private let keyboard: WerewolfKeyboard
     private let leadingIcon: AnyView?
@@ -26,9 +48,11 @@ public struct WerewolfInput: View {
     private let loading: Bool
     private let loadingLabel: String
     private let onClear: () -> Void
+    private let onSubmit: () -> Void
     private let onValueChange: (String) -> Void
     private let placeholder: String
     private let readOnly: Bool
+    private let returnKey: WerewolfReturnKey
     private let secure: Bool
     private let showPasswordLabel: String
     private let showPasswordToggle: Bool
@@ -51,12 +75,15 @@ public struct WerewolfInput: View {
         secure: Bool = false,
         showPasswordToggle: Bool = false,
         clearLabel: String = "Clear",
+        contentType: WerewolfContentType = .none,
         invalid: Bool = false,
         leadingText: LeadingTextSlot? = nil as WerewolfAbsentSlot?,
         loading: Bool = false,
         loadingLabel: String = "Loading",
         onClear: @escaping () -> Void = {},
+        onSubmit: @escaping () -> Void = {},
         readOnly: Bool = false,
+        returnKey: WerewolfReturnKey = .default,
         showPasswordLabel: String = "Show password",
         size: WerewolfInputSize = .md,
         trailingIcon: TrailingIconSlot? = nil as WerewolfAbsentSlot?,
@@ -64,6 +91,7 @@ public struct WerewolfInput: View {
     ) {
         self.clearLabel = clearLabel
         self.clearable = clearable
+        self.contentType = contentType
         self.invalid = invalid
         self.keyboard = keyboard
         self.leadingIcon = leadingIcon.map { AnyView($0) }
@@ -71,9 +99,11 @@ public struct WerewolfInput: View {
         self.loading = loading
         self.loadingLabel = loadingLabel
         self.onClear = onClear
+        self.onSubmit = onSubmit
         self.onValueChange = onValueChange
         self.placeholder = placeholder
         self.readOnly = readOnly
+        self.returnKey = returnKey
         self.secure = secure
         self.showPasswordLabel = showPasswordLabel
         self.showPasswordToggle = showPasswordToggle
@@ -84,7 +114,7 @@ public struct WerewolfInput: View {
     }
 
     public var body: some View {
-        WerewolfInputRendering(clearLabel: clearLabel, clearable: clearable, invalid: invalid, keyboard: keyboard, leadingIcon: leadingIcon, leadingText: leadingText, loading: loading, loadingLabel: loadingLabel, onClear: onClear, onValueChange: onValueChange, placeholder: placeholder, readOnly: readOnly, secure: secure, showPasswordLabel: showPasswordLabel, showPasswordToggle: showPasswordToggle, size: size, trailingIcon: trailingIcon, trailingText: trailingText, value: value, isPressed: false)
+        WerewolfInputRendering(clearLabel: clearLabel, clearable: clearable, contentType: contentType, invalid: invalid, keyboard: keyboard, leadingIcon: leadingIcon, leadingText: leadingText, loading: loading, loadingLabel: loadingLabel, onClear: onClear, onSubmit: onSubmit, onValueChange: onValueChange, placeholder: placeholder, readOnly: readOnly, returnKey: returnKey, secure: secure, showPasswordLabel: showPasswordLabel, showPasswordToggle: showPasswordToggle, size: size, trailingIcon: trailingIcon, trailingText: trailingText, value: value, isPressed: false)
     }
 }
 
@@ -99,6 +129,7 @@ private struct WerewolfInputRendering: View {
 
     let clearLabel: String
     let clearable: Bool
+    let contentType: WerewolfContentType
     let invalid: Bool
     let keyboard: WerewolfKeyboard
     let leadingIcon: AnyView?
@@ -106,9 +137,11 @@ private struct WerewolfInputRendering: View {
     let loading: Bool
     let loadingLabel: String
     let onClear: () -> Void
+    let onSubmit: () -> Void
     let onValueChange: (String) -> Void
     let placeholder: String
     let readOnly: Bool
+    let returnKey: WerewolfReturnKey
     let secure: Bool
     let showPasswordLabel: String
     let showPasswordToggle: Bool
@@ -622,6 +655,9 @@ private struct WerewolfInputRendering: View {
         }
         .focused($isFocused)
         .keyboardType(fieldKeyboard)
+        .textContentType(fieldContentType)
+        .submitLabel(fieldSubmitLabel)
+        .onSubmit { if !readOnly { onSubmit() } }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -639,6 +675,31 @@ private struct WerewolfInputRendering: View {
             case .number: return .decimalPad
             case .phone: return .phonePad
             case .url: return .URL
+        }
+    }
+
+    private var fieldContentType: UITextContentType? {
+        switch contentType {
+            case .none: return nil
+            case .name: return .name
+            case .email: return .emailAddress
+            case .username: return .username
+            case .password: return .password
+            case .newPassword: return .newPassword
+            case .oneTimeCode: return .oneTimeCode
+            case .phone: return .telephoneNumber
+            case .url: return .URL
+        }
+    }
+
+    private var fieldSubmitLabel: SubmitLabel {
+        switch returnKey {
+            case .default: return .return
+            case .next: return .next
+            case .go: return .go
+            case .done: return .done
+            case .search: return .search
+            case .send: return .send
         }
     }
 

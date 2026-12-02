@@ -31,29 +31,29 @@ const buttonVariants = cva(
       // Hover and pressed layer an overlay on the variant's own fill. Solids use the layer made for them:
       // the generic one barely shows on a near-white or near-black accent.
       variant: {
-        solid: "bg-accent shadow-low text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
+        solid: "bg-accent shadow-low text-text-on-accent [&_svg]:text-icon-on-accent pointer-fine:hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
         // A raised key: the raised fill and low shadow inside a border-border edge. A ring outside the border would leave
         // a 1px gap above the dark mode's lit top edge and read as a double line.
-        secondary: "border-border bg-background-raised shadow-low text-text-primary [&_svg]:text-icon-secondary hover:overlay-hover active:overlay-pressed",
+        secondary: "border-border bg-background-raised shadow-low text-text-primary [&_svg]:text-icon-secondary pointer-fine:hover:overlay-hover active:overlay-pressed",
         // Agents guess this name first. Label and icon use the danger solid's own on-tokens
         // (4.53:1) and overlays, the only pairing allowed on color-danger.
         // A strong action that is not the main one: the muted accent fill with its own on-muted text.
-        soft: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted hover:overlay-hover active:overlay-pressed",
+        soft: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted pointer-fine:hover:overlay-hover active:overlay-pressed",
         // A text-only action inside running text: always underlined (text-accent equals text-primary in dark), no
         // fill, no height or padding of its own. The hit area still reaches size-target-min.
-        link: "h-auto bg-transparent px-0 text-text-accent underline underline-offset-4 [&_svg]:text-icon-accent hover:decoration-2 disabled:bg-transparent aria-disabled:bg-transparent",
-        destructive: "bg-danger text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger",
+        link: "h-auto bg-transparent px-0 text-text-accent underline underline-offset-4 [&_svg]:text-icon-accent pointer-fine:hover:decoration-2 disabled:bg-transparent aria-disabled:bg-transparent",
+        destructive: "bg-danger text-text-on-danger [&_svg]:text-icon-on-danger pointer-fine:hover:overlay-hover-on-danger active:overlay-pressed-on-danger",
         // Lighter destructive actions. The soft pair holds 4.5:1 in every state.
-        "destructive-soft": "border-border-danger bg-background-danger text-text-danger [&_svg]:text-text-danger hover:overlay-hover active:overlay-pressed",
+        "destructive-soft": "border-border-danger bg-background-danger text-text-danger [&_svg]:text-text-danger pointer-fine:hover:overlay-hover active:overlay-pressed",
         // No fill and no border until hover: toolbars, icon buttons, actions inside a card or row that would be noisy
         // as secondary. Quieter than secondary at rest: the label rises to primary on hover.
-        ghost: "bg-transparent text-text-secondary [&_svg]:text-icon-secondary hover:overlay-hover hover:text-text-primary hover:[&_svg]:text-icon-primary active:overlay-pressed",
+        ghost: "bg-transparent text-text-secondary [&_svg]:text-icon-secondary pointer-fine:hover:overlay-hover pointer-fine:hover:text-text-primary pointer-fine:hover:[&_svg]:text-icon-primary active:overlay-pressed",
         // Raised versions of solid and destructive: the same fill and on-colors under a sheen lit from above, with
         // inner edges and a med shadow that drops to low when pressed. The gloss layers are solved per theme so the
         // label keeps 4.5:1 across the whole sheen, under hover and pressed too. border-0: the inner glows stop at the
         // padding box, so a transparent border would leave an unlit 1px line round the edge.
-        glossy: "border-0 bg-accent gloss-on-accent shadow-med text-text-on-accent [&_svg]:text-icon-on-accent hover:overlay-hover-on-accent active:overlay-pressed-on-accent active:shadow-low",
-        "destructive-glossy": "border-0 bg-danger gloss-on-danger shadow-med text-text-on-danger [&_svg]:text-icon-on-danger hover:overlay-hover-on-danger active:overlay-pressed-on-danger active:shadow-low",
+        glossy: "border-0 bg-accent gloss-on-accent shadow-med text-text-on-accent [&_svg]:text-icon-on-accent pointer-fine:hover:overlay-hover-on-accent active:overlay-pressed-on-accent active:shadow-low",
+        "destructive-glossy": "border-0 bg-danger gloss-on-danger shadow-med text-text-on-danger [&_svg]:text-icon-on-danger pointer-fine:hover:overlay-hover-on-danger active:overlay-pressed-on-danger active:shadow-low",
       },
       // One step per element height: text 14px in sm, md and lg, 16px in xl; icons 16px up to lg, 20px in xl.
       // Icon sizes must match the size prop passed to the icon (DESIGN.md 9.1), because CSS width and

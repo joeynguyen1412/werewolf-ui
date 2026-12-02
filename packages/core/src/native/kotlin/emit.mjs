@@ -5151,10 +5151,15 @@ function fieldLines(node, model, use, animated) {
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
   use('dev.werewolfui.runtime.WerewolfFontRole');
   const stepField = Boolean(model.step);
-  if (stepField) {
+  const hasReturnKey = !stepField && !node.multiline && model.ir.props?.returnKey?.type === 'enum';
+  const hasOnSubmit = !stepField && !node.multiline && model.ir.props?.onSubmit?.type === 'function';
+  const hasContentType = !stepField && !node.multiline && model.ir.props?.contentType?.type === 'enum';
+  if (stepField || hasReturnKey || hasOnSubmit) {
     use('androidx.compose.foundation.text.KeyboardActions');
-    use('androidx.compose.ui.focus.onFocusChanged');
     use('androidx.compose.ui.text.input.ImeAction');
+  }
+  if (stepField) {
+    use('androidx.compose.ui.focus.onFocusChanged');
   }
   const color = paint(model, node.part ?? 'root', 'color', animated);
   const placeholderColor = has(model, 'placeholder', 'color') ? paint(model, 'placeholder', 'color', animated) : 'Color.Unspecified';
@@ -5171,6 +5176,19 @@ function fieldLines(node, model, use, animated) {
       lines.push(`${indent(1)}${keyboardType}.${kotlinEnumCase(name)} -> ${keyboards[name]}`);
     }
     lines.push('}');
+    if (hasReturnKey) {
+      const returnKeyType = enumTypeName(model, 'returnKey');
+      const imeActions = { default: 'ImeAction.Default', next: 'ImeAction.Next', go: 'ImeAction.Go', done: 'ImeAction.Done', search: 'ImeAction.Search', send: 'ImeAction.Send' };
+      lines.push('val imeAction = when (returnKey) {');
+      for (const name of model.ir.props.returnKey.values) {
+        lines.push(`${indent(1)}${returnKeyType}.${kotlinEnumCase(name)} -> ${imeActions[name]}`);
+      }
+      lines.push('}');
+    }
+    if (hasContentType) {
+      const contentTypeType = enumTypeName(model, 'contentType');
+      lines.push(`val autoCorrect = contentType != ${contentTypeType}.Password && contentType != ${contentTypeType}.NewPassword && contentType != ${contentTypeType}.Email && contentType != ${contentTypeType}.Username && contentType != ${contentTypeType}.OneTimeCode && contentType != ${contentTypeType}.Url`);
+    }
   }
   lines.push('val fieldStyle = TextStyle(');
   lines.push(`${indent(1)}color = ${color},`);
@@ -5207,7 +5225,13 @@ function fieldLines(node, model, use, animated) {
     lines.push(`${indent(1)}singleLine = true,`);
     lines.push(`${indent(1)}visualTransformation = VisualTransformation.None,`);
   } else {
-    lines.push(`${indent(1)}keyboardOptions = KeyboardOptions(keyboardType = keyboardType),`);
+    const kbArgs = ['keyboardType = keyboardType'];
+    if (hasReturnKey) kbArgs.push('imeAction = imeAction');
+    if (hasContentType) kbArgs.push('autoCorrectEnabled = autoCorrect');
+    lines.push(`${indent(1)}keyboardOptions = KeyboardOptions(${kbArgs.join(', ')}),`);
+    if (hasOnSubmit) {
+      lines.push(`${indent(1)}keyboardActions = KeyboardActions(onDone = { if (!readOnly) onSubmit() }, onGo = { if (!readOnly) onSubmit() }, onNext = { if (!readOnly) onSubmit() }, onSearch = { if (!readOnly) onSubmit() }, onSend = { if (!readOnly) onSubmit() }),`);
+    }
     lines.push(`${indent(1)}singleLine = true,`);
     lines.push(`${indent(1)}visualTransformation = if (obscured) PasswordVisualTransformation() else VisualTransformation.None,`);
   }
@@ -5728,6 +5752,21 @@ function slotLines(node, model, use) {
   const hidden = node.accessibilityHidden === true;
   const focused = node.initialFocus === true;
   const invoke = model.ir.slots?.[slot]?.required === true || model.ir.props?.[slot]?.required === true ? `${slot}()` : `${slot}?.invoke()`;
+  if (model.present?.layer === 'sheet' && slot === 'content') {
+    use('androidx.compose.foundation.layout.Box');
+    use('androidx.compose.foundation.rememberScrollState');
+    use('androidx.compose.foundation.verticalScroll');
+    use('androidx.compose.ui.Modifier');
+    return [
+      'Box(',
+      `${indent(1)}modifier = Modifier`,
+      `${indent(2)}.weight(1f, fill = false)`,
+      `${indent(2)}.verticalScroll(rememberScrollState()),`,
+      ') {',
+      `${indent(1)}${invoke}`,
+      '}',
+    ];
+  }
   let body = [invoke];
   if (width || height || colored || hidden || focused) {
     use('androidx.compose.foundation.layout.Box');
@@ -6310,6 +6349,8 @@ function walkKinds(node, part, warnings) {
 
 function enumTypeName(model, prop) {
   if (prop === 'keyboard') return 'WerewolfKeyboard';
+  if (prop === 'contentType') return 'WerewolfContentType';
+  if (prop === 'returnKey') return 'WerewolfReturnKey';
   if (model.present?.layer === 'popover' && prop === 'side') return 'WerewolfOverlaySide';
   if (model.present?.layer === 'popover' && prop === 'align') return 'WerewolfOverlayAlign';
   const inherited = (model.ir.selectRole === 'item' && (model.ir.selectInherited ?? []).includes(prop))

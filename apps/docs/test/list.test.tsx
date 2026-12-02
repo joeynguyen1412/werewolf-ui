@@ -140,17 +140,21 @@ describe("List", () => {
     expect(out.indexOf(">S<")).toBeLessThan(out.indexOf(">R<"))
   })
 
-  test("native swipe actions are not rendered on web", () => {
+  test("swipe actions are supported on web, iOS, and Android and render action triggers", () => {
     for (const name of ["leadingActions", "trailingActions"]) {
-      expect(listSpec.props[name].platforms).toEqual(["ios", "android"])
+      expect(listSpec.props[name].platforms).toEqual(["web", "ios", "android"])
     }
-    const out = html(
+    let deleted = 0
+    const container = mount(
       <List label="x">
-        <ListItem title="Acme" {...({ trailingActions: [{ label: "Delete", tone: "danger" }] } as object)} />
+        <ListItem title="Acme" trailingActions={[{ label: "Delete", tone: "danger", onPress: () => deleted++ }]} />
       </List>
     )
-    expect(out).not.toContain("Delete")
-    expect(out).not.toContain("trailingActions")
+    const actionBtn = container.querySelector<HTMLButtonElement>('[data-slot="list-trailing-actions"] button')
+    expect(actionBtn).not.toBeNull()
+    expect(actionBtn?.textContent).toBe("Delete")
+    act(() => actionBtn!.click())
+    expect(deleted).toBe(1)
   })
 
   test("a row has a minimum height from the touch target and never a fixed one", () => {

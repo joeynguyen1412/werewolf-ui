@@ -23,7 +23,10 @@
     "showPasswordToggle": "Chỉ với type password: một nút bật tắt ở cuối hiện mật khẩu dạng văn bản. Tên của nút giữ nguyên và aria-pressed cho biết mật khẩu có đang hiện không.",
     "showPasswordLabel": "Tên của nút hiện mật khẩu, cho trang dịch sang ngôn ngữ khác.",
     "loading": "Một Spinner nhỏ ở cuối khi giá trị đang được kiểm tra hoặc tìm. Đặt aria-busy trên input; field vẫn sửa được.",
-    "loadingLabel": "Điều spinner nói với trình đọc màn hình, chẳng hạn Checking name."
+    "loadingLabel": "Điều spinner nói với trình đọc màn hình, chẳng hạn Checking name.",
+    "contentType": "Gợi ý tự động điền và xác thực hệ thống trên native (ví dụ email, mật khẩu, mã OTP). Tương ứng autoComplete trên web.",
+    "returnKey": "Nhãn phím Enter trên bàn phím ảo native (default, next, go, done, search, send). Tương ứng enterKeyHint trên web.",
+    "onSubmit": "Được gọi khi người dùng nhấn phím Enter trên bàn phím ảo."
   },
   "slots": {
     "value": "Giá trị văn bản controlled hoặc uncontrolled."
