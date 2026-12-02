@@ -3347,10 +3347,10 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - The packed catalog of beta.6 has 90 items, the same names as `CLI_CATALOG`. `operate_page` is served: the stdio and packed tests list eight tools.
 - This entry says pending review until Joey merges the PR.
 
-## 2026-12-02: homepage scroll and effects performance (Joey asked; pending review)
+## 2026-12-02: homepage scroll and effects performance (Joey asked; merged in #524)
 
 - Joey reported the homepage stuttered ("ở trang chủ của tôi khá giật") and on 2026-12-02 asked to land all four fixes in one PR ("làm tất cả trong 1 PR luôn").
 - Footer aurora and the Pro effects board, plus the component wall, pause their CSS animations while off screen (`data-offscreen` via an IntersectionObserver). The footer aurora blur is 14px (was the effect default of 36px) and the floor is paint-contained. On the effects board, aurora, grain and glow stay on a still frame until the tile is hovered or focused, so all six tiles are still visible without running the heavy loops at once.
 - The header fade is one masked `backdrop-filter` layer (was two, and six before that on 2026-10-31). The gradient mask and tint stay, so there is still no hard edge. The closed mega-nav pill is a solid surface (`bg-background-surface`); `material-thick` is used only while the menu is open, so it does not stack a second blur on the header fade.
 - The pinned homepage scene no longer keeps `will-change: transform` on its layers for the whole visit: it is set only while a layer is moving. The "before" comparison iframe mounts at the compare step (or with an 80px intersection root in the plain section), not during the hero. Below-the-fold sections (`SeedPlayground`, `ComponentWall`, `Platforms`, `ProScreens`, FAQ) use `content-visibility: auto` with `contain-intrinsic-size: auto 36rem`. That attribute is never on the pinned scene. The component wall loops two copies of each row (`translate: -50%`) and no longer transitions `box-shadow` on hover.
-- This entry revises the two-layer header fade recorded on 2026-10-31. Status: pending review until Joey merges the PR.
+- This entry revises the two-layer header fade recorded on 2026-10-31.
