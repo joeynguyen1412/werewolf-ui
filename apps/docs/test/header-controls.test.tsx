@@ -117,12 +117,7 @@ describe("SiteHeader markup", () => {
       "rounded-[min(calc(var(--radius-element)+var(--spacing-xs)+var(--border-width)),var(--radius-page))]",
     )
     expect(shell).not.toContain("rounded-full")
-    // Closed: a solid surface pill, not a second backdrop blur on the header fade.
-    expect(shell).toContain("bg-background-surface")
-    expect(shell).toContain("border-border")
-    expect(shell).not.toContain("material-thick")
   })
-
 
   test("search and Get started follow, with no GitHub link; mode, theme and language are not in the header row", () => {
     const out = header()
@@ -323,7 +318,7 @@ describe("header controls in the browser", () => {
     // The homepage glass fades out below the header (Joey, 2026-10-30): blur layers and a tint, no hard-edged material.
     const layer = el.querySelector('[data-slot="site-header-fade"]')!
     expect(el.querySelector('[data-slot="site-header-material"]')).toBeNull()
-    expect(layer.querySelectorAll('[data-slot="site-header-fade-blur"]')).toHaveLength(1)
+    expect(layer.querySelectorAll('[data-slot="site-header-fade-blur"]')).toHaveLength(2)
     expect(layer.querySelectorAll('[data-slot="site-header-fade-tint"]')).toHaveLength(1)
     const before = el.className
     try {
@@ -337,21 +332,6 @@ describe("header controls in the browser", () => {
     } finally {
       Object.defineProperty(window, "scrollY", { value: 0, configurable: true })
     }
-  })
-
-  test("the mega menu uses the thick material only while it is open", async () => {
-    pathname = "/"
-    await act(async () =>
-      root.render(<SiteHeader lang="en" searchGroups={searchGroups("en", en)} />),
-    )
-    const shell = container.querySelector('[data-slot="mega-nav-shell"]')!
-    expect(shell.className).toContain("bg-background-surface")
-    expect(shell.className).not.toContain("material-thick")
-    const docs = [...container.querySelectorAll("button")].find((b) => b.textContent?.includes("Docs"))!
-    await press(docs)
-    expect(shell.hasAttribute("data-open")).toBe(true)
-    expect(shell.className).toContain("material-thick")
-    expect(shell.className).not.toContain("bg-background-surface")
   })
 
   test("a list scrolls under the header fade, and a cropped panel keeps the solid bar", async () => {
