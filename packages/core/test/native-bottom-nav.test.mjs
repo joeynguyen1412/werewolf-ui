@@ -154,6 +154,15 @@ test('ios: the capsule is glass over a system blur, and Reduce Transparency draw
   assert.doesNotMatch(solid.slice(0, solid.indexOf('} else {')), /ultraThinMaterial|colorBorderMaterialEdge/);
 });
 
+test('ios: from iOS 26 the capsule is the system Liquid Glass, and older systems keep the blur recipe', () => {
+  const glass = swiftModifiers.slice(swiftModifiers.indexOf('struct WerewolfGlassModifier'));
+  const body = glass.slice(0, glass.indexOf('\n}\n'));
+  const liquid = body.slice(body.indexOf('} else if #available(iOS 26.0, *) {'));
+  assert.ok(body.indexOf('if reduceTransparency {') < body.indexOf('#available(iOS 26.0, *)'), 'Reduce Transparency wins over Liquid Glass');
+  assert.match(liquid.slice(0, liquid.indexOf('} else {', 10)), /content\.glassEffect\(\.regular, in: shape\)/);
+  assert.match(liquid.slice(liquid.indexOf('} else {', 10)), /\.ultraThinMaterial/);
+});
+
 test('android: the capsule is the solid surface fill for now, and neither the blur spike nor its flag is used', () => {
   const { kotlin } = emitted();
   assert.match(kotlin.content, /\.werewolfGlass\(listShape, listBackgroundColor\)/);

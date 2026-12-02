@@ -3346,3 +3346,10 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - `RELEASES` dates beta.6 2026-12-01, the npm publish date in UTC. With no undated entry left, `date` is required again on every entry and the changelog heading always shows it. The changelog notes are unchanged.
 - The packed catalog of beta.6 has 90 items, the same names as `CLI_CATALOG`. `operate_page` is served: the stdio and packed tests list eight tools.
 - This entry says pending review until Joey merges the PR.
+
+## 2026-12-02: iOS 26 Liquid Glass in werewolfGlass (Joey asked; pending review)
+
+- Joey asked on 2026-12-02 to use the system Liquid Glass on iOS. `werewolfGlass` (the BottomNav capsule, the Carousel dots pill, and every Pro shell bar that calls it) now draws `glassEffect(.regular, in: shape)` from iOS 26. The system glass refracts, lights its own rim and keeps its content legible over any backdrop, so it takes neither the `fill` tint nor the `color-border-material-edge` stroke.
+- Below iOS 26 the recipe is unchanged: `fill` over `.ultraThinMaterial` with the edge stroke. The deployment target stays iOS 16.
+- Reduce Transparency still wins over both and draws the solid `color-background-surface`.
+- Android is unchanged (solid surface): Liquid Glass is Apple's material, and the blur spike stays deferred.
