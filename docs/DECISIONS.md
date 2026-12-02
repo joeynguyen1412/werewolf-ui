@@ -3347,6 +3347,13 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - The packed catalog of beta.6 has 90 items, the same names as `CLI_CATALOG`. `operate_page` is served: the stdio and packed tests list eight tools.
 - This entry says pending review until Joey merges the PR.
 
+## 2026-12-02: iOS 26 Liquid Glass in werewolfGlass (Joey asked; pending review)
+
+- Joey asked on 2026-12-02 to use the system Liquid Glass on iOS. `werewolfGlass` (the BottomNav capsule, the Carousel dots pill, and every Pro shell bar that calls it) now draws `glassEffect(.regular, in: shape)` from iOS 26. The system glass refracts, lights its own rim and keeps its content legible over any backdrop, so it takes neither the `fill` tint nor the `color-border-material-edge` stroke.
+- Below iOS 26 the recipe is unchanged: `fill` over `.ultraThinMaterial` with the edge stroke. The deployment target stays iOS 16.
+- Reduce Transparency still wins over both and draws the solid `color-background-surface`.
+- Android is unchanged (solid surface): Liquid Glass is an iOS material, and the blur spike stays deferred.
+
 ## 2026-12-02: homepage scroll and effects performance (Joey asked; merged in #524)
 
 - Joey reported the homepage stuttered ("ở trang chủ của tôi khá giật") and on 2026-12-02 asked to land all four fixes in one PR ("làm tất cả trong 1 PR luôn"). After review he asked to keep the header as it was ("giữ header như cũ đi, còn lại ok"). The two-layer header fade and mega-nav glass from 2026-10-31 are unchanged.
