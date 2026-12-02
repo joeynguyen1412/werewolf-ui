@@ -10,13 +10,21 @@ const tables = (lang: "en" | "vi") =>
 describe("References page", () => {
   test("names the sources the design follows, each with its repository link", () => {
     const md = docToMarkdown(referencesDoc("en"))
-    for (const repo of ["shadcn-ui/ui", "shadcn-ui/cn", "radix-ui/primitives", "vercel-labs/ui", "tabler/tabler-icons"]) {
+    for (const repo of ["shadcn-ui/ui", "shadcn-ui/cn", "radix-ui/primitives", "vercel-labs/ui", "tabler/tabler-icons", "0kzh/glisse"]) {
       expect(md).toContain(`[${repo}](https://github.com/${repo})`)
     }
   })
 
   test("links UI SDK to its site as well as its repository", () => {
     for (const lang of locales) expect(docToMarkdown(referencesDoc(lang))).toContain("[ui-sdk.dev](https://ui-sdk.dev)")
+  })
+
+  test("links Glisse to its site as well as its repository", () => {
+    for (const lang of locales) {
+      const md = docToMarkdown(referencesDoc(lang))
+      expect(md).toContain("[0kzh/glisse](https://github.com/0kzh/glisse)")
+      expect(md).toContain("[glisse.kelvinzhang.com](https://glisse.kelvinzhang.com)")
+    }
   })
 
   test.each(locales)("%s: every table row fills every column and has a link", (lang) => {
