@@ -110,6 +110,25 @@
       "default": "default",
       "description": "Which on-screen keyboard to open. The native twin of the web type prop, which also picks the keyboard there."
     },
+    "contentType": {
+      "type": "enum",
+      "values": ["none", "name", "email", "username", "password", "newPassword", "oneTimeCode", "phone", "url"],
+      "platforms": ["ios", "android"],
+      "default": "none",
+      "description": "Autofill and keyboard hint for the field content (UITextContentType on iOS; autofill/autocorrect policy on Android)."
+    },
+    "returnKey": {
+      "type": "enum",
+      "values": ["default", "next", "go", "done", "search", "send"],
+      "platforms": ["ios", "android"],
+      "default": "default",
+      "description": "Label of the keyboard return key (SubmitLabel on iOS, ImeAction on Android)."
+    },
+    "onSubmit": {
+      "type": "function",
+      "platforms": ["ios", "android"],
+      "description": "Called when the user presses the keyboard submit or return key."
+    },
     "secure": {
       "type": "boolean",
       "platforms": ["ios", "android"],

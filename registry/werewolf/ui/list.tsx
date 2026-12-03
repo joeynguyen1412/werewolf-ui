@@ -24,7 +24,7 @@ export const listItemClassName = cn(
   "outline-hidden transition-control duration-fast ease-standard",
   "data-selected:bg-accent-muted"
 )
-const listItemInteractiveClassName = "cursor-pointer hover:overlay-hover active:overlay-pressed focus-visible:focus-ring"
+const listItemInteractiveClassName = "cursor-pointer pointer-fine:hover:overlay-hover active:overlay-pressed focus-visible:focus-ring"
 export const listLeadingClassName = "flex shrink-0 items-center text-icon-secondary in-data-disabled:text-icon-disabled"
 export const listMainClassName = "flex min-w-0 flex-1 flex-col"
 export const listTitleClassName =
@@ -74,6 +74,13 @@ function List({ label, variant = "grouped", selectionMode = false, className, ch
   )
 }
 
+export type ListSwipeAction = {
+  label: string
+  icon?: React.ReactNode
+  tone?: "default" | "danger"
+  onPress: () => void
+}
+
 export type ListItemProps = Omit<React.ComponentPropsWithoutRef<"div">, "title" | "onClick"> & {
   /** An icon, an Avatar or another mark at the start. */
   leading?: React.ReactNode
@@ -94,9 +101,184 @@ export type ListItemProps = Omit<React.ComponentPropsWithoutRef<"div">, "title" 
   disabled?: boolean
   /** Shows the chevron at the end, for a row that opens something. */
   chevron?: boolean
-  /** Native only: swipe actions. Accepted so shared code type-checks, and not rendered on web. */
-  leadingActions?: unknown
-  trailingActions?: unknown
+  /** Swipe actions revealed by dragging toward the end. */
+  leadingActions?: ListSwipeAction[]
+  /** Swipe actions revealed by dragging toward the start. */
+  trailingActions?: ListSwipeAction[]
+}
+
+const SWIPE_ACTION_WIDTH = 76
+
+function SwipeActionRow({
+  leadingActions,
+  trailingActions,
+  disabled,
+  children,
+}: {
+  leadingActions?: ListSwipeAction[]
+  trailingActions?: ListSwipeAction[]
+  disabled: boolean
+  children: React.ReactNode
+}) {
+  const lead = leadingActions ?? []
+  const trail = trailingActions ?? []
+  const leadRef = React.useRef<HTMLDivElement | null>(null)
+  const trailRef = React.useRef<HTMLDivElement | null>(null)
+  const [offset, setOffset] = React.useState(0)
+  const offsetRef = React.useRef(0)
+  const [dragging, setDragging] = React.useState(false)
+  const suppressClickRef = React.useRef(false)
+  const drag = React.useRef<{ id: number; startX: number; startY: number; origin: number; locked: "h" | "v" | null } | null>(null)
+
+  const measureLead = () => (lead.length > 0 ? leadRef.current?.offsetWidth || lead.length * SWIPE_ACTION_WIDTH : 0)
+  const measureTrail = () => (trail.length > 0 ? trailRef.current?.offsetWidth || trail.length * SWIPE_ACTION_WIDTH : 0)
+
+  const updateOffset = (next: number) => {
+    offsetRef.current = next
+    setOffset(next)
+  }
+
+  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (disabled || event.button !== 0 || !event.isPrimary) return
+    drag.current = { id: event.pointerId, startX: event.clientX, startY: event.clientY, origin: offsetRef.current, locked: null }
+  }
+
+  const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+    const state = drag.current
+    if (!state || state.id !== event.pointerId) return
+    const dx = event.clientX - state.startX
+    const dy = event.clientY - state.startY
+    if (!state.locked) {
+      if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
+      const canMoveHorizontal =
+        Math.abs(dx) > Math.abs(dy) &&
+        ((dx > 0 && (lead.length > 0 || state.origin < 0)) || (dx < 0 && (trail.length > 0 || state.origin > 0)))
+      if (canMoveHorizontal) {
+        state.locked = "h"
+        suppressClickRef.current = true
+        event.currentTarget.setPointerCapture?.(event.pointerId)
+        setDragging(true)
+      } else {
+        state.locked = "v"
+        drag.current = null
+        return
+      }
+    }
+    const maxLead = measureLead()
+    const maxTrail = measureTrail()
+    const next = Math.max(-maxTrail, Math.min(maxLead, state.origin + dx))
+    updateOffset(next)
+  }
+
+  const finish = (event: React.PointerEvent<HTMLDivElement>) => {
+    const state = drag.current
+    if (!state || state.id !== event.pointerId) return
+    drag.current = null
+    if (state.locked !== "h") return
+    setDragging(false)
+    if (event.type === "pointercancel") {
+      updateOffset(0)
+      return
+    }
+    const maxLead = measureLead()
+    const maxTrail = measureTrail()
+    const current = offsetRef.current
+    if (current > maxLead * 0.45 && maxLead > 0) updateOffset(maxLead)
+    else if (current < -maxTrail * 0.45 && maxTrail > 0) updateOffset(-maxTrail)
+    else updateOffset(0)
+  }
+
+  const onClickCapture = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (suppressClickRef.current) {
+      suppressClickRef.current = false
+      event.preventDefault()
+      event.stopPropagation()
+      return
+    }
+    if (offsetRef.current !== 0) {
+      event.preventDefault()
+      event.stopPropagation()
+      updateOffset(0)
+    }
+  }
+
+  const onActionBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) updateOffset(0)
+  }
+
+  return (
+    <div data-slot="list-swipe-container" className="relative overflow-hidden rounded-[inherit]">
+      {lead.length > 0 && (
+        <div
+          ref={leadRef}
+          data-slot="list-leading-actions"
+          onFocus={() => updateOffset(measureLead())}
+          onBlur={onActionBlur}
+          className="absolute inset-y-0 start-0 flex items-stretch"
+        >
+          {lead.map((action) => (
+            <button
+              key={action.label}
+              type="button"
+              onClick={() => {
+                updateOffset(0)
+                action.onPress()
+              }}
+              className={cn(
+                "flex min-w-(--size-target-min) flex-col items-center justify-center gap-2xs px-md text-xs font-medium outline-hidden focus-visible:focus-ring",
+                action.tone === "danger" ? "bg-danger text-text-on-danger" : "bg-accent text-text-on-accent"
+              )}
+            >
+              {action.icon}
+              <span>{action.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {trail.length > 0 && (
+        <div
+          ref={trailRef}
+          data-slot="list-trailing-actions"
+          onFocus={() => updateOffset(-measureTrail())}
+          onBlur={onActionBlur}
+          className="absolute inset-y-0 end-0 flex items-stretch"
+        >
+          {trail.map((action) => (
+            <button
+              key={action.label}
+              type="button"
+              onClick={() => {
+                updateOffset(0)
+                action.onPress()
+              }}
+              className={cn(
+                "flex min-w-(--size-target-min) flex-col items-center justify-center gap-2xs px-md text-xs font-medium outline-hidden focus-visible:focus-ring",
+                action.tone === "danger" ? "bg-danger text-text-on-danger" : "bg-accent text-text-on-accent"
+              )}
+            >
+              {action.icon}
+              <span>{action.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div
+        data-slot="list-swipe-foreground"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={finish}
+        onPointerCancel={finish}
+        onClickCapture={onClickCapture}
+        style={offset !== 0 ? { transform: `translate3d(${offset}px, 0, 0)` } : undefined}
+        className={cn(
+          "relative bg-background-surface touch-pan-y",
+          !dragging && "transition-transform duration-fast ease-standard motion-reduce:transition-none"
+        )}
+      >
+        {children}
+      </div>
+    </div>
+  )
 }
 
 function ListItem({
@@ -110,14 +292,23 @@ function ListItem({
   onSelectedChange,
   disabled = false,
   chevron = false,
-  leadingActions: _leadingActions,
-  trailingActions: _trailingActions,
+  leadingActions,
+  trailingActions,
   className,
   ...props
 }: ListItemProps) {
   const { selectionMode } = React.useContext(ListContext)
   const titleId = React.useId()
   const interactive = !disabled && (selectionMode || href !== undefined || onPress !== undefined)
+  const hasSwipeActions = !selectionMode && ((leadingActions?.length ?? 0) > 0 || (trailingActions?.length ?? 0) > 0)
+  const wrapSwipe = (row: React.ReactNode) =>
+    hasSwipeActions ? (
+      <SwipeActionRow leadingActions={leadingActions} trailingActions={trailingActions} disabled={disabled}>
+        {row}
+      </SwipeActionRow>
+    ) : (
+      row
+    )
   const state = {
     "data-slot": "list-item",
     "data-selected": selected ? "" : undefined,
@@ -176,7 +367,7 @@ function ListItem({
   }
 
   if (href !== undefined && !disabled) {
-    return (
+    return wrapSwipe(
       <a {...(props as React.ComponentPropsWithoutRef<"a">)} {...state} href={href} className={classes}>
         {content}
       </a>
@@ -184,7 +375,7 @@ function ListItem({
   }
 
   if (onPress !== undefined && href === undefined) {
-    return (
+    return wrapSwipe(
       <button
         {...(props as React.ComponentPropsWithoutRef<"button">)}
         {...state}
@@ -198,7 +389,7 @@ function ListItem({
     )
   }
 
-  return (
+  return wrapSwipe(
     <div {...props} {...state} aria-disabled={disabled || undefined} className={classes}>
       {content}
     </div>

@@ -192,18 +192,20 @@
     },
     "leadingActions": {
       "type": "object",
-      "tsType": "{ label: string; icon: ReactNode; tone?: \"default\" | \"danger\"; onPress: () => void }[]",
-      "description": "Native only, on ListItem: actions revealed by swiping toward the end. Not rendered on web.",
+      "tsType": "{ label: string; icon?: ReactNode; tone?: \"default\" | \"danger\"; onPress: () => void }[]",
+      "description": "On ListItem: swipe actions revealed by swiping toward the end.",
       "platforms": [
+        "web",
         "ios",
         "android"
       ]
     },
     "trailingActions": {
       "type": "object",
-      "tsType": "{ label: string; icon: ReactNode; tone?: \"default\" | \"danger\"; onPress: () => void }[]",
-      "description": "Native only, on ListItem: actions revealed by swiping toward the start, such as Delete with tone danger. Not rendered on web.",
+      "tsType": "{ label: string; icon?: ReactNode; tone?: \"default\" | \"danger\"; onPress: () => void }[]",
+      "description": "On ListItem: swipe actions revealed by swiping toward the start, such as Delete with tone danger.",
       "platforms": [
+        "web",
         "ios",
         "android"
       ]

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -45,6 +46,7 @@ import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -67,12 +69,33 @@ import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
+enum class WerewolfContentType {
+    None,
+    Name,
+    Email,
+    Username,
+    Password,
+    NewPassword,
+    OneTimeCode,
+    Phone,
+    Url,
+}
+
 enum class WerewolfKeyboard {
     Default,
     Email,
     Number,
     Phone,
     Url,
+}
+
+enum class WerewolfReturnKey {
+    Default,
+    Next,
+    Go,
+    Done,
+    Search,
+    Send,
 }
 
 enum class WerewolfInputSize {
@@ -90,13 +113,16 @@ fun WerewolfInput(
     modifier: Modifier = Modifier,
     clearable: Boolean = false,
     clearLabel: String = "Clear",
+    contentType: WerewolfContentType = WerewolfContentType.None,
     enabled: Boolean = true,
     invalid: Boolean = false,
     keyboard: WerewolfKeyboard = WerewolfKeyboard.Default,
     loading: Boolean = false,
     loadingLabel: String = "Loading",
     onClear: () -> Unit = {},
+    onSubmit: () -> Unit = {},
     readOnly: Boolean = false,
+    returnKey: WerewolfReturnKey = WerewolfReturnKey.Default,
     secure: Boolean = false,
     showPasswordLabel: String = "Show password",
     showPasswordToggle: Boolean = false,
@@ -438,6 +464,15 @@ fun WerewolfInput(
                     WerewolfKeyboard.Phone -> KeyboardType.Phone
                     WerewolfKeyboard.Url -> KeyboardType.Uri
                 }
+                val imeAction = when (returnKey) {
+                    WerewolfReturnKey.Default -> ImeAction.Default
+                    WerewolfReturnKey.Next -> ImeAction.Next
+                    WerewolfReturnKey.Go -> ImeAction.Go
+                    WerewolfReturnKey.Done -> ImeAction.Done
+                    WerewolfReturnKey.Search -> ImeAction.Search
+                    WerewolfReturnKey.Send -> ImeAction.Send
+                }
+                val autoCorrect = contentType != WerewolfContentType.Password && contentType != WerewolfContentType.NewPassword && contentType != WerewolfContentType.Email && contentType != WerewolfContentType.Username && contentType != WerewolfContentType.OneTimeCode && contentType != WerewolfContentType.Url
                 val fieldStyle = TextStyle(
                     color = animatedRootColor,
                     fontSize = rootFontSize,
@@ -452,7 +487,8 @@ fun WerewolfInput(
                     enabled = enabled,
                     readOnly = readOnly,
                     textStyle = fieldStyle,
-                    keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                    keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction, autoCorrectEnabled = autoCorrect),
+                    keyboardActions = KeyboardActions(onDone = { if (!readOnly) onSubmit() }, onGo = { if (!readOnly) onSubmit() }, onNext = { if (!readOnly) onSubmit() }, onSearch = { if (!readOnly) onSubmit() }, onSend = { if (!readOnly) onSubmit() }),
                     singleLine = true,
                     visualTransformation = if (obscured) PasswordVisualTransformation() else VisualTransformation.None,
                     interactionSource = interactionSource,

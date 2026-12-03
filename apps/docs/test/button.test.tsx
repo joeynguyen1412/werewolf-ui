@@ -107,9 +107,9 @@ describe("Button", () => {
     expect(classes.has("border-transparent")).toBe(true)
     expect(classes.has("text-text-secondary")).toBe(true)
     expect(classes.has("[&_svg]:text-icon-secondary")).toBe(true)
-    expect(classes.has("hover:text-text-primary")).toBe(true)
-    expect(classes.has("hover:[&_svg]:text-icon-primary")).toBe(true)
-    expect(classes.has("hover:overlay-hover")).toBe(true)
+    expect(classes.has("pointer-fine:hover:text-text-primary")).toBe(true)
+    expect(classes.has("pointer-fine:hover:[&_svg]:text-icon-primary")).toBe(true)
+    expect(classes.has("pointer-fine:hover:overlay-hover")).toBe(true)
     expect(classes.has("active:overlay-pressed")).toBe(true)
     expect([...classes].some((c) => /overlay-(hover|pressed)-on-/.test(c))).toBe(false)
   })
@@ -144,7 +144,7 @@ describe("Button", () => {
   test("glossy variants: the solid's fill and on-colors under its own gloss, a med shadow that drops to low when pressed", () => {
     for (const [variant, solid] of [["glossy", "accent"], ["destructive-glossy", "danger"]] as const) {
       const classes = new Set(buttonVariants({ variant }).split(/\s+/))
-      for (const c of [`bg-${solid}`, `gloss-on-${solid}`, "shadow-med", "active:shadow-low", `hover:overlay-hover-on-${solid}`, `active:overlay-pressed-on-${solid}`]) {
+      for (const c of [`bg-${solid}`, `gloss-on-${solid}`, "shadow-med", "active:shadow-low", `pointer-fine:hover:overlay-hover-on-${solid}`, `active:overlay-pressed-on-${solid}`]) {
         expect(classes.has(c), `${variant}: ${c}`).toBe(true)
       }
       const other = solid === "accent" ? "danger" : "accent"
@@ -167,7 +167,7 @@ describe("Button matches components/button.spec.json", () => {
       test(`variant=${variant} size=${size} applies every bound token`, () => {
         const classes = new Set(buttonVariants({ variant, size }).split(/\s+/))
         const missing = bindingsFor(buttonSpec, { variant, size })
-          .filter((b) => !classes.has(b.className))
+          .filter((b) => !(classes.has(b.className) || (b.className.startsWith("hover:") && classes.has(`pointer-fine:${b.className}`))))
           .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
         expect(missing).toEqual([])
       })

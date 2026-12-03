@@ -40,6 +40,11 @@ test('swift: TextField and SecureField map keyboard and secure, with labeled cle
   assert.match(content, /\.emailAddress/);
   assert.match(content, /\.decimalPad/);
   assert.match(content, /public enum WerewolfKeyboard \{/);
+  assert.match(content, /public enum WerewolfContentType \{/);
+  assert.match(content, /public enum WerewolfReturnKey \{/);
+  assert.match(content, /\.textContentType\(fieldContentType\)/);
+  assert.match(content, /\.submitLabel\(fieldSubmitLabel\)/);
+  assert.match(content, /\.onSubmit \{ if !readOnly \{ onSubmit\(\) \} \}/);
   assert.match(content, /leadingIcon: LeadingIconSlot\? = nil as WerewolfAbsentSlot\?/);
   assert.match(content, /if readOnly \{\n\s+return \.constant\(value\)/);
   assert.match(content, /\.werewolfFocusRing\(groupRingColor, in: groupShape\)/);
@@ -71,8 +76,11 @@ test('kotlin: BasicTextField maps keyboard and secure, with labeled clear and re
   assert.deepEqual(file.warnings, []);
   const content = file.content;
   assert.match(content, /BasicTextField\(/);
-  assert.match(content, /KeyboardOptions\(keyboardType = keyboardType\)/);
+  assert.match(content, /KeyboardOptions\(keyboardType = keyboardType, imeAction = imeAction, autoCorrectEnabled = autoCorrect\)/);
   assert.match(content, /enum class WerewolfKeyboard \{/);
+  assert.match(content, /enum class WerewolfContentType \{/);
+  assert.match(content, /enum class WerewolfReturnKey \{/);
+  assert.match(content, /KeyboardActions\(/);
   assert.match(content, /WerewolfKeyboard\.Default -> KeyboardType\.Text/);
   assert.match(content, /WerewolfKeyboard\.Email -> KeyboardType\.Email/);
   assert.match(content, /WerewolfKeyboard\.Number -> KeyboardType\.Decimal/);

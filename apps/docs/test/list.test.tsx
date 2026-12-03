@@ -140,17 +140,45 @@ describe("List", () => {
     expect(out.indexOf(">S<")).toBeLessThan(out.indexOf(">R<"))
   })
 
-  test("native swipe actions are not rendered on web", () => {
+  test("swipe actions are supported on web, iOS, and Android and render action triggers", () => {
     for (const name of ["leadingActions", "trailingActions"]) {
-      expect(listSpec.props[name].platforms).toEqual(["ios", "android"])
+      expect(listSpec.props[name].platforms).toEqual(["web", "ios", "android"])
     }
-    const out = html(
+    let deleted = 0
+    const container = mount(
       <List label="x">
-        <ListItem title="Acme" {...({ trailingActions: [{ label: "Delete", tone: "danger" }] } as object)} />
+        <ListItem title="Acme" trailingActions={[{ label: "Delete", tone: "danger", onPress: () => deleted++ }]} />
       </List>
     )
-    expect(out).not.toContain("Delete")
-    expect(out).not.toContain("trailingActions")
+    const actionBtn = container.querySelector<HTMLButtonElement>('[data-slot="list-trailing-actions"] button')
+    const fg = container.querySelector<HTMLDivElement>('[data-slot="list-swipe-foreground"]')!
+    expect(actionBtn).not.toBeNull()
+    expect(actionBtn?.textContent).toBe("Delete")
+
+    // Keyboard focus reveals the hidden trailing action and blur collapses it.
+    act(() => actionBtn!.focus())
+    expect(fg.style.transform).toContain("translate3d(-")
+    act(() => actionBtn!.blur())
+    expect(fg.style.transform).toBe("")
+
+    // Dragging right on a trailing-only row does not capture the pointer (preserves left-edge swipe-back).
+    let captured = false
+    fg.setPointerCapture = () => {
+      captured = true
+    }
+    const ptr = (type: string, clientX: number) =>
+      new Event(type, { bubbles: true }) as unknown as PointerEvent
+    const down = Object.assign(ptr("pointerdown", 10), { pointerId: 1, button: 0, isPrimary: true, clientX: 10, clientY: 20 })
+    const move = Object.assign(ptr("pointermove", 50), { pointerId: 1, button: 0, isPrimary: true, clientX: 50, clientY: 20 })
+    act(() => {
+      fg.dispatchEvent(down)
+      fg.dispatchEvent(move)
+    })
+    expect(captured).toBe(false)
+    expect(fg.style.transform).toBe("")
+
+    act(() => actionBtn!.click())
+    expect(deleted).toBe(1)
   })
 
   test("a row has a minimum height from the touch target and never a fixed one", () => {
