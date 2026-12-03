@@ -3081,7 +3081,7 @@ Not verified: no Xcode, Android SDK or device here, so the generated Swift and K
 - Deferred to web: `labels` object prop, floating prev/next `step` buttons and `hitArea`, `track`/`item` parts, `hover`/`pressed`/`focus-visible`/`disabled` states, and desktop keyboard rows.
 - Status is `stable` on both platforms. Physical device, VoiceOver, and TalkBack checks remain open.
 
-## 2026-11-26: native MessageList generated for SwiftUI and Compose (pending review)
+## 2026-11-26: native MessageList generated for SwiftUI and Compose (merged in #499)
 
 - Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md). Generates `WerewolfMessageList` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+) from `components/message-list.spec.json`.
 - Runtime: adds `WerewolfMessageScroll`, `WerewolfMessageListLabels`, and `WerewolfMessageListTypingUser` to `WerewolfChatRuntime.swift` and `WerewolfChatRuntime.kt`, owning initial scroll-to-bottom, `stickToBottom` auto-following within the bottom threshold (`sizeElementMd`), and the animated `Jump to latest` secondary icon `WerewolfButton` (`arrowDown`) honoring `WerewolfMotion.reduced` / `rememberReduceMotion()`.
@@ -3184,7 +3184,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 
 **Not doing:** no ui-sdk dependency; no Vue, Svelte, Solid, or Web Components. React only. No speed or cost numbers on the site until we measure ourselves.
 
-## 2026-11-25: native MessageBubble for SwiftUI and Compose (pending review)
+## 2026-11-25: native MessageBubble for SwiftUI and Compose (merged in #494)
 
 - Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md) to generate `WerewolfMessageBubble` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+) from `components/message-bubble.spec.json`.
 - v1 surface: `value`, `side` (`start|end`), `variant` (`default|accent|plain`), `author`, `avatar`, `time`, `status` (`sending|sent|delivered|read|failed` using `clock`, `check`, `check-double`, `alert-triangle`), `onRetry`, `edited`, `pinned`, `forwarded` (text labels), `grouped` (hides `author` and `avatar` while keeping the `spacing-2xl` avatar column), `reactions` (`WerewolfMessageReaction`), `onReactionToggle` (wrapping `size-inline-md` pill chips with `werewolfHitArea()` and `color-accent-muted` / `color-text-on-muted` when `reacted`), and `labels` (`WerewolfMessageBubbleLabels`).
@@ -3192,7 +3192,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Accessibility: message summary combines into a single element reading `"author, message, time, status"` with decorative status/avatar elements hidden and reaction chips exposed as accessible toggles (`isButton`/`isSelected` on iOS, `Role.Checkbox` `toggleable` on Android).
 - Status is `stable` on both platforms; verified with `npm run build:cli`, `npm test`, `npm run typecheck -w @werewolf-ui/docs`, and `node scripts/native-gate.mjs`. Physical device, VoiceOver, and TalkBack checks remain open.
 
-## 2026-11-25: native AttachmentPreview for SwiftUI and Compose (pending review)
+## 2026-11-25: native AttachmentPreview for SwiftUI and Compose (merged in #495)
 
 - Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md) to generate `WerewolfAttachmentPreview` for SwiftUI and Jetpack Compose from `components/attachment-preview.spec.json`.
 - API & slots: static tile (`width` `spacing-4xl * 4`, 256pt/dp max) with `name`, `type`, native-only `sizeLabel` (preformatted string passed by the app), optional app-owned `thumbnail` slot (40x40 `spacing-2xl + spacing-sm` box on `color-background-sunken` with `radius-inner`), `progress` + `indeterminate` driving `WerewolfProgress(size: .sm, variant: .bar)` while uploading (with `opacity-pending` on `thumbnail`), `error` state (`color-border-danger` + `color-text-danger`), optional `onRemove` driving a `sm` `ghost` icon-only `WerewolfButton` (`WerewolfIcons.x`), and optional `onPress` (`action` / `onClick`).
@@ -3200,7 +3200,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Deferred to web: `src` (replaced by `thumbnail` slot), `href` (replaced by `onPress`), `fileSize`, `formatSize`, `labels` (replaced by `removeLabel` and `uploadingLabel` strings), and desktop keyboard rows (`Tab`, `Enter / Space`).
 - Status is `stable` on both platforms (`requires: ["progress", "button"]`).
 
-## 2026-11-25: native ConversationList generated for SwiftUI and Compose (pending review)
+## 2026-11-25: native ConversationList generated for SwiftUI and Compose (merged in #496)
 
 - Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md). Generates `WerewolfConversationList` and `WerewolfConversationListItem` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+) from `components/conversation-list.spec.json`.
 - Composition: wraps `WerewolfList(variant: .grouped)` / `WerewolfList(variant = WerewolfListVariant.Grouped)` and `WerewolfListItem`, forwarding `avatar` as `leading`, `title` (with `font-weight-semibold` when unread, `color-text-on-muted` when `active`), `preview` or `WerewolfTypingDots` + `typingLabel` as `supporting`, `time` + `unread` pill (`size-inline-sm`, `99+` cap) or `unreadDot` (`spacing-sm`) as `trailing`, and `leadingActions` / `trailingActions` swipe actions.
@@ -3208,7 +3208,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Deferred to web: `href`, `asChild`, `dateTime`, and `labels` object prop, plus `hover`, `focus-visible`, `Tab`, and `Enter`.
 - Status is `stable` on both platforms; compiled via `node scripts/native-gate.mjs` (`swiftc -typecheck`, `compileDebugKotlin`, `testDebugUnitTest`). Physical device, VoiceOver, and TalkBack checks remain open.
 
-## 2026-11-26: chart visual language and Chart docs page (pending review)
+## 2026-11-26: chart visual language and Chart docs page (merged in #497)
 
 - Implements the Design canvas redesign of Chart, Progress and DataTrend: hatched empty tracks, single-series emphasis in accent with neutral context marks, mono value pills, a benchmark line, dotted grids over a `color-border-strong` baseline, a hatched inspection band, solid-stop area fades, 2px stacked gaps, pill composition with leader labels, vertical funnel columns, state-by-fill timelines, banded cohorts, hatched no-data, a five-step ink activity ramp and an inverse tooltip.
 - New public tokens (design decision, raised in this PR): `color-background-chart-strong-1..8`, `color-chart-band-1..4`, `color-text-on-chart-1..8`. New Tailwind utility `hatch`. `aliasForChart` rebinds the strong tint and the on-text to the series order. Counts: 157 color tokens per mode.
@@ -3216,7 +3216,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - The Chart docs page shows one type at a time behind a switcher. The props panel and table show the essentials (`type`, `label`, `data`, `series`, `description`, `height`, `legend`, `table`), the props of the selected type, and a collapsed Advanced group. The groups live in `apps/docs/lib/chart-docs.ts`, and a test fails when a spec prop has no group.
 - Not done: the 8px composition meter, the segment meter for table rows, the dot texture, the raw count inside a pill (rows carry one number), and the on-inverse success and danger text tokens for tooltip deltas. Swift and Kotlin chart geometry keeps its constants (`ACTIVE_GROWTH` 4); the donut grows 6px on web only.
 
-## 2026-11-25: native EmojiPicker generated for SwiftUI and Compose (pending review)
+## 2026-11-25: native EmojiPicker generated for SwiftUI and Compose (merged in #498)
 
 - Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md) (Joey answer 6) to generate `WerewolfEmojiPicker` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+, foundation only) from `components/emoji-picker.spec.json`.
 - Built-in emoji table: `packages/core/scripts/build-emoji-data.mjs` deterministically ports `registry/werewolf/lib/emoji-data.ts` (8 categories, 536 emoji) into `WerewolfEmojiData.swift` and `WerewolfEmojiData.kt` (`--check` and `packages/core/test/native-emoji-picker.test.mjs` enforce sync).
@@ -3224,7 +3224,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Deferred to web: `showPreview` (and `preview` part) and desktop arrow-key/Tab grid navigation (`Arrow Down`, `Arrow keys`, `Home / End`, `Enter / Space`, `Tab`).
 - Status is `stable` on both platforms. Physical device, VoiceOver, and TalkBack checks remain open.
 
-## 2026-11-26: native MessageList generated for SwiftUI and Compose (pending review)
+## 2026-11-26: native MessageList generated for SwiftUI and Compose (merged in #499)
 
 - Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md). Generates `WerewolfMessageList` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+) from `components/message-list.spec.json`.
 - Runtime: adds `WerewolfMessageScroll`, `WerewolfMessageListLabels`, and `WerewolfMessageListTypingUser` to `WerewolfChatRuntime.swift` and `WerewolfChatRuntime.kt`, owning initial scroll-to-bottom, `stickToBottom` auto-following within the bottom threshold (`sizeElementMd`), and the animated `Jump to latest` secondary icon `WerewolfButton` (`arrowDown`) honoring `WerewolfMotion.reduced` / `rememberReduceMotion()`.
@@ -3232,7 +3232,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Deferred to v2/web: `selectionMode`, `onSelectionModeChange`, `selected`, `defaultSelected`, `onSelectedChange`, `focus-visible`, `animation-duration` binding, and desktop keyboard rows (`Tab`, `Arrow Up / Arrow Down`, `Page Up / Page Down, Home / End`, `Escape`).
 - Status is `stable` on both platforms (`requires: ["button", "avatar-stack"]`). Physical device, VoiceOver, and TalkBack checks remain open.
 
-## 2026-11-26: native MessageActions generated for SwiftUI and Compose (pending review)
+## 2026-11-26: native MessageActions generated for SwiftUI and Compose (merged in #501)
 
 - Follows [the 2026-11-25 native Chat addendum](specs/2026-11-25-native-chat-design.md) (Joey answers 3 and 6) to generate `WerewolfMessageActions` for SwiftUI (iOS 16+) and Jetpack Compose (Android API 24+, foundation only) from `components/message-actions.spec.json`.
 - Platform adaptation: adapts the web hover toolbar to long-press `ContextMenu` plus VoiceOver/TalkBack custom accessibility actions (`onReply`, `onForward`, `pinned` / `onPinnedChange`, `onSelect`, custom `sections`, and `React`). Android renders the horizontal `quickReactions` strip with a trailing `+` button inside `WerewolfLayer.Menu` (`WerewolfMenuContent` header slot); iOS exposes quick reactions and `+` (`More reactions`) in a `React` submenu inside `.contextMenu`. Tapping `+` opens `WerewolfEmojiPicker` inside a `WerewolfSheet`.
@@ -3256,7 +3256,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - The packed catalog of beta.4 (`data/manifest.json` in the npm tarball) has 85 items, the same names as `CLI_CATALOG`, and `data/native` carries the 69 generated components for iOS and Android. The README, `docs/cli.md` and `docs/mcp.md` already name beta.4 and its dist tags, so they do not change. `operate_page` stays out of the published server, as decided on 2026-11-25 and recorded in PR 503.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
-## 2026-11-29: MCP uses a werewolf.json registry only when the free site lists it (pending review)
+## 2026-11-29: MCP uses a werewolf.json registry only when the free site lists it (merged in #508)
 
 - Security audit finding: `list_components`, `search` and `get_component` read every registry in the app's `werewolf.json` and sent its `Authorization` header with the environment variables it names expanded. An app someone clones could map a namespace to its own host with `Bearer ${GITHUB_TOKEN}` (or any variable) and publish a valid registry description there; the first time an agent listed components, the MCP server sent that variable to the host without the user running anything.
 - `packages/mcp/src/remote-index.mjs` now uses a `werewolf.json` entry, and its environment variables, only when the registry's base is on the `related` list of the free site's own description. That list comes from the Werewolf site alone, so a cloned app cannot add a host to it. Any other `werewolf.json` registry is ignored by MCP and gets no request. Registries saved by `npx werewolf-ui login` work as before, only at the base they were saved for.
@@ -3264,7 +3264,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - `npx werewolf-ui add` is unchanged: it still expands `${...}` in `werewolf.json` headers, because the user runs it and names the namespace. `docs/cli.md` already tells users to review `registries` in an app they did not write. Open for Joey: whether `add` should also confirm a registry host it has not seen before.
 - Tests: `packages/mcp/test/remote-index.test.mjs` covers the attack (no request to the host and the variable never leaves), the CI flow through a related registry, and `keyStatus` for both.
 
-## 2026-11-29: audit follow-ups, dev dependencies and repository hygiene (pending review)
+## 2026-11-29: audit follow-ups, dev dependencies and repository hygiene (merged in #508)
 
 - Dev dependencies moved within their ranges for `npm audit`: `vite` 8.3.2 to 8.4.0 (high: launch-editor command injection on Windows; `rolldown` follows), `fast-uri` 3.1.8 to 3.1.9, `qs` 6.16.0 to 6.17.1. The published `werewolf-ui` package had no audit finding before or after.
 - `style-dictionary` stays at 5.6.0. `npm audit fix` also moves it to 5.8.0, which changes the token output bytes (5 tests in `packages/tokens/test` fail against the approved fixtures). Moving it is a separate change with a fixture review.
@@ -3272,7 +3272,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - `scripts/__pycache__/deslop_comments.cpython-313.pyc` was committed by mistake and is removed; `__pycache__/` is ignored. A machine-specific screenshot path in `docs/reviews/2026-10-14-component-doc-previews.md` is removed.
 - `docs/mcp.md` says what `AgentBridge` `expose` publishes and how to keep it out of a production build. The default stays `true`, because `operate_page` should keep working against `next start` and preview builds.
 
-## 2026-11-29: style-dictionary 5.8.0 and the shortest rgba alpha (pending review)
+## 2026-11-29: style-dictionary 5.8.0 and the shortest rgba alpha (merged in #509)
 
 - `packages/tokens` moves from `style-dictionary` 5.6.0 to 5.8.0 (follow-up to the audit entry above). 5.7.1 fixes a prototype pollution advisory in `convertTokenData`; this repository did not hit that path, but the build should not ship with it.
 - The only output change is the alpha of `rgba()` in `web/dark.css`, `web/light.css` and `web/werewolf.css`: the `color/css` transform now writes the shortest decimal that maps back to the same 8-bit alpha (`0.85` instead of `0.8509803921568627`, which is 217/255). Checked for both covered seeds: 102 alpha values for the default seed and 76 for violet changed, none maps to another 8-bit value, and no other line changed. JSON, SwiftUI and Compose output are byte-identical.
@@ -3299,7 +3299,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - The packed catalog of beta.5 (`data/manifest.json` in the npm tarball) has 85 items, the same names as `CLI_CATALOG`, and `data/native` carries the 69 generated components for iOS and Android. The README, `docs/cli.md` and `docs/mcp.md` already name beta.5 and its dist tags, so they do not change. `operate_page` stays out of the published server, as decided on 2026-11-25 and recorded in PR 510.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
-## 2026-11-29: Collapsible, CopyButton, PhoneInput, ToolCall, Citation, and AgentBridge controls (pending review)
+## 2026-11-29: Collapsible, CopyButton, PhoneInput, ToolCall, Citation, and AgentBridge controls (merged in #512)
 
 - Adds five MIT free-core primitives to the `@werewolf` registry (85 components, 90 total registry items; `CLI_CATALOG` stays unchanged until the next npm publish PR), each with a draft spec, EN/VI docs wiring, previews, and tests, with no new npm dependencies:
   - **Collapsible** (`Layout`): `Collapsible`, `CollapsibleTrigger`, and `CollapsibleContent` (`open`, `defaultOpen`, `onOpenChange`, `disabled`), built on `useControllableState` (`@werewolf/behaviors`) with `animate-exit-collapse` and `size-target-min` hit-area extension, pending review.
@@ -3313,18 +3313,18 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
   - **Combobox** (`useAgentCombobox`): exposes `value`, `placeholder`, `invalid`, and `options`, with `select` and `clear` actions respecting `readOnly`, pending review.
   - **DatePicker** (`useAgentDatePicker`): exposes `mode` (`single` or `range`), local ISO `YYYY-MM-DD` `value`, `placeholder`, and `invalid`, with `setValue` and `clear` actions validating `minDate`, `maxDate`, and `disabled`, pending review.
 
-## 2026-11-30: Chart keeps its data table out of the layout by default (Joey asked; pending review)
+## 2026-11-30: Chart keeps its data table out of the layout by default (Joey asked; merged in #513)
 
 - `Chart` now defaults `table` to `hidden` for every type, not only sparkline and compact bars. The semantic data table stays in the markup for screen readers; nothing is drawn. Joey: a table that opens inside the chart (the View data toggle) pushes every panel below it down, so dashboards must not do it by default.
 - `table="toggle"` keeps the in-place View data button for pages that want it, and `table="visible"` still draws the table. Show the values somewhere that does not move the layout, such as a data page with a Back action or a Sheet (the native plan already maps the table to a View data Sheet, 2026-11-19).
 - Existing pages that relied on the default toggle lose the button until they pass `table="toggle"`.
 
-## 2026-11-30: A web screen can ship its phone design below md (Joey decided; pending review)
+## 2026-11-30: A web screen can ship its phone design below md (Joey decided; merged in #515)
 
 - Screens that only reflow their desktop layout below md were unusable on a phone. A web screen can now name a `phone` view in its recipe: below md it replaces the whole interface with the screen's phone design instead of the small-screen rules (DESIGN.md 9.9).
 - The phone view matches the native phone design of the same screen (structure, copy, states, shell behavior), so a screen looks alike on mobile web, iOS and Android. It uses the mobile shell's web form: the web BottomNav, a stack per tab, a top bar per screen, bottom Sheets and lists.
 - Schema: `phone` has the shape of `entry`. A recipe with `phone` ships on web (no `platforms`, or `platforms` with `web`). A recipe with `shell: "mobile"` stays native only and cannot have `phone`. DESIGN.md 9.10 gains "On the web"; the layout table of the mobile shell still comes with its first screen.
-## 2026-11-30: BottomNav hover without an overlay (Joey asked; pending review)
+## 2026-11-30: BottomNav hover without an overlay (Joey asked; merged in #514)
 
 - A BottomNav item no longer draws `color-overlay-hover` or `color-overlay-pressed`. Joey: the overlay on the item flashed on every tap while the selection indicator slid under it.
 - Hover recolors the label to `color-text-primary` and the icon to `color-icon-primary` on an item that is not selected, and only with a fine pointer (`pointer-fine:`), so a tap never leaves a hover color behind. The selected item keeps `color-text-on-muted` and `color-icon-accent`. Press keeps `scale-pressed` under `motion-safe:`. This is an exception to "hover and pressed are overlays" (DESIGN.md 5.6), for BottomNav only.
@@ -3339,7 +3339,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - No CLI command, option or exit code changes.
 - `RELEASES` had no date for beta.6 until the publish record added it.
 
-## 2026-12-01: docs after the 0.1.0-beta.6 publish (Joey asked; pending review)
+## 2026-12-01: docs after the 0.1.0-beta.6 publish (Joey asked; merged in #517)
 
 - Joey published beta.6 (stage approved and `latest` moved by hand, 2026-12-01) and the PR records it.
 - Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-12-01: Release 0.1.0-beta.6 (PR 516) merged on 2026-12-01 at 06:27:07 UTC and published on 2026-12-01 at 07:15:44 UTC from `3e7e102`, the squash of PR 516, through Publish runs #26 (dry run, every job green including `native` and `platforms`) and #27 and stage `bc9af925-2414-48cd-8db2-1332d68a0baa`. No later commit landed before the publish. The npm integrity equals the integrity of run #27's pack. `latest` and `beta` point to `0.1.0-beta.6`, `alpha` stays on `0.1.0-alpha.4`.
@@ -3347,7 +3347,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - The packed catalog of beta.6 has 90 items, the same names as `CLI_CATALOG`. `operate_page` is served: the stdio and packed tests list eight tools.
 - This entry says pending review until Joey merges the PR.
 
-## 2026-12-02: iOS 26 Liquid Glass in werewolfGlass (Joey asked; pending review)
+## 2026-12-02: iOS 26 Liquid Glass in werewolfGlass (Joey asked; merged in #523)
 
 - Joey asked on 2026-12-02 to use the system Liquid Glass on iOS. `werewolfGlass` (the BottomNav capsule, the Carousel dots pill, and every Pro shell bar that calls it) now draws `glassEffect(.regular, in: shape)` from iOS 26. The system glass refracts, lights its own rim and keeps its content legible over any backdrop, so it takes neither the `fill` tint nor the `color-border-material-edge` stroke.
 - Below iOS 26 the recipe is unchanged: `fill` over `.ultraThinMaterial` with the edge stroke. The deployment target stays iOS 16.
@@ -3359,3 +3359,10 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Joey reported the homepage stuttered ("ở trang chủ của tôi khá giật") and on 2026-12-02 asked to land all four fixes in one PR ("làm tất cả trong 1 PR luôn"). After review he asked to keep the header as it was ("giữ header như cũ đi, còn lại ok"). The two-layer header fade and mega-nav glass from 2026-10-31 are unchanged.
 - Footer aurora and the Pro effects board, plus the component wall, pause their CSS animations while off screen (`data-offscreen` via an IntersectionObserver). The footer aurora blur is 14px (was the effect default of 36px) and the floor is paint-contained. On the effects board, aurora, grain and glow stay on a still frame until the tile is hovered or focused, so all six tiles are still visible without running the heavy loops at once.
 - The pinned homepage scene no longer keeps `will-change: transform` on its layers for the whole visit: it is set only while a layer is moving. The "before" comparison iframe mounts at the compare step (or with an 80px intersection root in the plain section), not during the hero. Below-the-fold sections (`SeedPlayground`, `ComponentWall`, `Platforms`, `ProScreens`, FAQ) use `content-visibility: auto` with `contain-intrinsic-size: auto 36rem`. That attribute is never on the pinned scene. The component wall loops two copies of each row (`translate: -50%`) and no longer transitions `box-shadow` on hover.
+
+## 2026-12-03: upgrade Next.js to 16.5.0 (Joey asked; pending review)
+
+- Joey asked on 2026-12-03 to upgrade Next.js to 16.5.0.
+- `next` moves from 16.4.6 to 16.5.0 in `apps/docs/package.json` (`^16.5.0`) and in the packed consumer fixture `packages/cli/consumers/fixtures/next/package.json` (`16.5.0`). The lockfile moves `next`, `@next/env`, and `@next/swc-*` to 16.5.0 (plus `@next/safe-image-optimization`). Same major version, no other direct dependency changes.
+- `docs/release.md` is updated from `16.3.8` to `16.5.0` so the documented consumer fixture pin matches `packages/cli/consumers/fixtures/next/package.json`.
+- `DEPENDENCY_CEILING` is unchanged; Next.js is not a registry item dependency.
