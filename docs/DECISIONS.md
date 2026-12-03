@@ -3339,7 +3339,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - No CLI command, option or exit code changes.
 - `RELEASES` had no date for beta.6 until the publish record added it.
 
-## 2026-12-01: docs after the 0.1.0-beta.6 publish (Joey asked; pending review)
+## 2026-12-01: docs after the 0.1.0-beta.6 publish (Joey asked; merged in #517)
 
 - Joey published beta.6 (stage approved and `latest` moved by hand, 2026-12-01) and the PR records it.
 - Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-12-01: Release 0.1.0-beta.6 (PR 516) merged on 2026-12-01 at 06:27:07 UTC and published on 2026-12-01 at 07:15:44 UTC from `3e7e102`, the squash of PR 516, through Publish runs #26 (dry run, every job green including `native` and `platforms`) and #27 and stage `bc9af925-2414-48cd-8db2-1332d68a0baa`. No later commit landed before the publish. The npm integrity equals the integrity of run #27's pack. `latest` and `beta` point to `0.1.0-beta.6`, `alpha` stays on `0.1.0-alpha.4`.
@@ -3347,7 +3347,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - The packed catalog of beta.6 has 90 items, the same names as `CLI_CATALOG`. `operate_page` is served: the stdio and packed tests list eight tools.
 - This entry says pending review until Joey merges the PR.
 
-## 2026-12-02: iOS 26 Liquid Glass in werewolfGlass (Joey asked; pending review)
+## 2026-12-02: iOS 26 Liquid Glass in werewolfGlass (Joey asked; merged in #523)
 
 - Joey asked on 2026-12-02 to use the system Liquid Glass on iOS. `werewolfGlass` (the BottomNav capsule, the Carousel dots pill, and every Pro shell bar that calls it) now draws `glassEffect(.regular, in: shape)` from iOS 26. The system glass refracts, lights its own rim and keeps its content legible over any backdrop, so it takes neither the `fill` tint nor the `color-border-material-edge` stroke.
 - Below iOS 26 the recipe is unchanged: `fill` over `.ultraThinMaterial` with the edge stroke. The deployment target stays iOS 16.
