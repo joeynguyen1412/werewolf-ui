@@ -113,10 +113,13 @@ type Wires = { width: number; source: number; targets: number[] }
  */
 export function Platforms({
   copy,
+  counts,
   variants,
   installs,
 }: {
   copy: HomeCopy["platforms"]
+  /** Components in all, and how many of them also generate for iOS and Android. */
+  counts: { components: number; native: number }
   /** The Button spec's variants; those the box turns through are picked out of them. */
   variants: readonly string[]
   installs: Record<Output, string>
@@ -194,7 +197,7 @@ export function Platforms({
           {copy.title}
         </h2>
         <p {...revealItem(1)} className="max-w-2xl text-md text-text-secondary text-pretty">
-          {copy.text}
+          {copy.text.replace("{n}", String(counts.components)).replace("{native}", String(counts.native))}
         </p>
       </Reveal>
 

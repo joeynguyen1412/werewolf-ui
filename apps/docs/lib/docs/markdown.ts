@@ -1,6 +1,7 @@
 import type { Block, Doc, DocSection } from "./types"
 
 const FENCE = "```"
+const ORDERED = /^\d+\. /
 
 /** Markdown of a block list, one blank line between blocks. */
 export function blocksToMarkdown(blocks: Block[]): string {
@@ -14,7 +15,7 @@ function blockToMarkdown(block: Block): string {
     case "code":
       return `${FENCE}${block.lang ?? ""}\n${block.code}\n${FENCE}`
     case "list":
-      return block.items.map((item) => `- ${item}`).join("\n")
+      return block.items.map((item, i) => `${block.ordered ? `${i + 1}.` : "-"} ${item}`).join("\n")
     case "steps":
       return block.items
         .map((step, i) => [`${i + 1}. **${step.title}**`, indent(blocksToMarkdown(step.blocks), "   ")].join("\n\n"))
@@ -55,7 +56,7 @@ export function docToMarkdown(doc: Doc): string {
 
 /**
  * Markdown to blocks, for text that already lives in a Markdown file (the design skill). Handles paragraphs, flat
- * bullet lists, fenced code and simple tables (no escaped pipes), which is all that file uses.
+ * bullet and numbered lists, fenced code and simple tables (no escaped pipes), which is all that file uses.
  */
 export function parseMarkdown(source: string): Block[] {
   const blocks: Block[] = []
@@ -81,9 +82,19 @@ export function parseMarkdown(source: string): Block[] {
       const items: string[] = []
       while (i < lines.length && /^[-*] /.test(lines[i])) items.push(lines[i++].slice(2))
       blocks.push({ type: "list", items })
+    } else if (ORDERED.test(line)) {
+      const items: string[] = []
+      while (i < lines.length && ORDERED.test(lines[i])) items.push(lines[i++].replace(ORDERED, ""))
+      blocks.push({ type: "list", items, ordered: true })
     } else {
       const text: string[] = []
-      while (i < lines.length && lines[i].trim() && !lines[i].startsWith(FENCE) && !/^[-*] /.test(lines[i]))
+      while (
+        i < lines.length &&
+        lines[i].trim() &&
+        !lines[i].startsWith(FENCE) &&
+        !/^[-*] /.test(lines[i]) &&
+        !ORDERED.test(lines[i])
+      )
         text.push(lines[i++])
       blocks.push({ type: "p", text: text.join(" ") })
     }

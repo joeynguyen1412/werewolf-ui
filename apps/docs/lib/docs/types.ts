@@ -8,7 +8,7 @@ import type { Lang } from "@/lib/i18n"
 export type Block =
   | { type: "p"; text: string }
   | { type: "code"; code: string; lang?: string }
-  | { type: "list"; items: string[] }
+  | { type: "list"; items: string[]; ordered?: boolean }
   | { type: "steps"; items: { title: string; blocks: Block[] }[] }
   | { type: "table"; head: string[]; rows: string[][] }
   // Something only the page can show (a live sample). The Markdown version prints `text` instead.

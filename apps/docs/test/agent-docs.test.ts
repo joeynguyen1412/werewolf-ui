@@ -227,6 +227,9 @@ describe("routes", () => {
       { source: "/.well-known/werewolf-registry.json", destination: "/api/registry-description" },
       { source: "/vi/:path+.md", destination: "/md/vi/:path+" },
       { source: "/:path+.md", destination: "/md/en/:path+" },
+      // The Pro License Agreement is a page of this site under /pro, so these come before the Pro zone rules.
+      { source: "/pro/license", destination: "/en/license" },
+      { source: "/vi/pro/license", destination: "/vi/license" },
     ])
   })
 

@@ -10,34 +10,11 @@ import { markdownPath, type Lang } from "@/lib/i18n"
 import { dependencyCountFor, dependencySummary } from "@/lib/dependency-counts"
 import { components, firstSentence } from "@/lib/nav"
 import { SITE_URL } from "@/lib/site-url.mjs"
-import { LICENSE_URL } from "@/lib/site-links"
+import { LEGAL_PATHS, legalDoc } from "@/lib/legal"
 import { proHref } from "@/lib/site-zone"
 import { nativeStatusText } from "@/lib/native-page"
 import { SPECS } from "@/lib/specs"
 import { readTokenValues } from "@/lib/token-values"
-
-function legalLink(lang: Lang, dict: ReturnType<typeof getDictionary>, id: string): string {
-  if (id === "mit") return ` [${dict.footer.license}](${LICENSE_URL})`
-  if (id === "price") return ` [${dict.legal.pricing}](${SITE_URL}${proHref(lang, "/pricing")})`
-  return ""
-}
-
-function legalDoc(lang: Lang, page: "terms" | "privacy"): Doc {
-  const dict = getDictionary(lang)
-  const title = page === "terms" ? dict.legal.termsTitle : dict.legal.privacyTitle
-  const sections = page === "terms" ? dict.legal.terms : dict.legal.privacy
-  return {
-    path: `/${page}`,
-    title,
-    description: sections[0]?.body ?? title,
-    intro: dict.legal.updated,
-    sections: sections.map((section) => ({
-      id: section.id,
-      title: section.title,
-      blocks: [{ type: "p" as const, text: section.body + legalLink(lang, dict, section.id) }],
-    })),
-  }
-}
 
 function comingSoon(lang: Lang, page: "features" | "pricing"): Doc {
   const dict = getDictionary(lang)
@@ -78,7 +55,7 @@ export function docFor(path: string, lang: Lang): Doc | null {
       getStarted: getDictionary(lang).header.getStarted,
     })
   if (clean === "/features" || clean === "/pricing") return comingSoon(lang, clean.slice(1) as "features" | "pricing")
-  if (clean === "/terms" || clean === "/privacy") return legalDoc(lang, clean.slice(1) as "terms" | "privacy")
+  for (const page of ["terms", "privacy", "license"] as const) if (clean === LEGAL_PATHS[page]) return legalDoc(page, lang)
   if (clean === "/components") return componentsIndexDoc(lang)
   if (clean === "/docs/foundations/colors") return colorsDoc(lang, readTokenValues("dark"), readTokenValues("light"))
   if (clean === "/docs/tokens") return tokensDoc(lang, readTokenValues("dark"), readTokenValues("light"))

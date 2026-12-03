@@ -17,7 +17,12 @@ const installs = {
   android: "npx werewolf-ui add button --platform android",
 }
 const element = (lang: "en" | "vi" = "en") => (
-  <Platforms copy={homeCopy(lang).platforms} variants={variants} installs={installs} />
+  <Platforms
+    copy={homeCopy(lang).platforms}
+    counts={{ components: Object.keys(SPECS).length, native: Object.values(SPECS).filter((spec) => spec.native).length }}
+    variants={variants}
+    installs={installs}
+  />
 )
 
 describe("platforms markup", () => {

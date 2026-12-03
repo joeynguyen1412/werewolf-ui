@@ -74,14 +74,21 @@ function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
       return <p className="text-body text-text-secondary">{inline(block.text)}</p>
     case "code":
       return <CodeBlock code={block.code} lang={block.lang} labels={{ copy: dict.copy, copied: dict.copied }} />
-    case "list":
+    case "list": {
+      const List = block.ordered ? "ol" : "ul"
       return (
-        <ul className="flex list-disc flex-col gap-sm ps-lg text-body text-text-secondary">
+        <List
+          className={cn(
+            "flex flex-col gap-sm ps-lg text-body text-text-secondary",
+            block.ordered ? "list-decimal" : "list-disc",
+          )}
+        >
           {block.items.map((item) => (
             <li key={item}>{inline(item)}</li>
           ))}
-        </ul>
+        </List>
       )
+    }
     case "steps":
       return (
         <ol className="flex list-decimal flex-col gap-lg ps-lg">

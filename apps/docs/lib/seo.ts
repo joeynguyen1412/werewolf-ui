@@ -29,6 +29,7 @@ export const sitePaths = (): string[] => [
   "/pricing",
   "/terms",
   "/privacy",
+  "/pro/license",
 ]
 
 /** Links to the same page in each language, and x-default pointing at English. */

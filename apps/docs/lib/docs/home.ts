@@ -62,7 +62,7 @@ export type HomeCopy = {
     terminal: string
   }
   /** The agents `init` writes rules for, in plain text under the hero actions. */
-  worksWith: { label: string; agents: string[] }
+  worksWith: { label: string; agents: string[]; /** Small print under the names: they belong to their owners. */ notice: string }
   /** The chat in the hero: what the person asks and what the agent answers. A picture, never read out. */
   chat: { you: string; agent: string; placeholder: string; send: string; prompt: string; reply: string }
   intro: {
@@ -258,10 +258,11 @@ const copy: Translated<HomeCopy> = {
     worksWith: {
       label: "Works with",
       agents: ["Cursor", "Claude Code", "Codex", "Copilot", "Windsurf", "Gemini CLI", "Cline"],
+      notice: "All product names and logos belong to their respective owners. Their use here does not mean affiliation or endorsement.",
     },
     intro: {
       title: "Same prompt. Different result.",
-      text: "One contacts screen from one prompt. Drag the handle: left is what your AI ships by default, right is the same prompt with Werewolf installed.",
+      text: "One contacts screen from one prompt. Drag the handle: left is what your AI ships by default, right is the same prompt with Werewolf installed. This is an illustrative example, not a measured result.",
       before: "Default AI",
       after: "With Werewolf",
       slider: "Compare the two screens",
@@ -445,7 +446,7 @@ const copy: Translated<HomeCopy> = {
     },
     platforms: {
       title: "One spec. Web, iOS and Android.",
-      text: "Every component is a JSON spec first. The same spec generates the React component, a SwiftUI view and a Compose function, and tokens export with the same role names.",
+      text: "Every component is a JSON spec first. The same spec generates the React component. {native} of the {n} components also generate a SwiftUI view and a Compose function, and tokens export with the same role names.",
       source: "Source",
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px with a mouse", native: "md, 36px on touch" },
@@ -512,7 +513,7 @@ const copy: Translated<HomeCopy> = {
         { q: "Do I need to know design?", a: "No. The design decisions are already in the tokens and rules." },
         {
           q: "How do I start, and what stack does it need?",
-          a: "Easiest way: copy the prompt above into your AI tool and let it run `init`. Components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite. Tokens also export to CSS, JSON, SwiftUI and Compose.",
+          a: "Easiest way: copy the prompt above into your AI tool and let it run `init`. Components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite. Tokens also export to CSS, JSON, SwiftUI and Compose, and components that have a native version generate as SwiftUI and Compose from the same specs.",
         },
         {
           q: "What's free and what's Pro?",
@@ -573,10 +574,11 @@ const copy: Translated<HomeCopy> = {
     worksWith: {
       label: "Dùng được với",
       agents: ["Cursor", "Claude Code", "Codex", "Copilot", "Windsurf", "Gemini CLI", "Cline"],
+      notice: "Mọi tên sản phẩm và logo thuộc về chủ sở hữu tương ứng. Việc nhắc đến ở đây không có nghĩa là liên kết hay được họ xác nhận.",
     },
     intro: {
       title: "Cùng một prompt, khác hẳn kết quả.",
-      text: "Một màn danh bạ từ cùng một prompt. Kéo thanh ở giữa: bên trái là UI AI tự làm, bên phải là cùng prompt đó có cài Werewolf.",
+      text: "Một màn danh bạ từ cùng một prompt. Kéo thanh ở giữa: bên trái là UI AI tự làm, bên phải là cùng prompt đó có cài Werewolf. Đây là ví dụ minh họa, không phải kết quả đo được.",
       before: "AI tự làm",
       after: "Có Werewolf",
       slider: "So sánh hai màn hình",
@@ -756,7 +758,7 @@ const copy: Translated<HomeCopy> = {
     },
     platforms: {
       title: "Một spec. Web, iOS và Android.",
-      text: "Mỗi component là một spec JSON trước tiên. Cùng spec đó sinh ra component React, một view SwiftUI và một hàm Compose, còn token xuất ra với cùng tên theo vai trò.",
+      text: "Mỗi component là một spec JSON trước tiên. Cùng spec đó sinh ra component React. {native} trong {n} component còn sinh ra một view SwiftUI và một hàm Compose, còn token xuất ra với cùng tên theo vai trò.",
       source: "Nguồn",
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px khi dùng chuột", native: "md, 36px khi chạm" },
@@ -819,7 +821,7 @@ const copy: Translated<HomeCopy> = {
         { q: "Có cần biết design không?", a: "Không. Phần quyết định design đã nằm sẵn trong token và luật." },
         {
           q: "Bắt đầu thế nào, cần stack gì?",
-          a: "Cách dễ nhất: copy prompt ở trên dán vào AI tool, để nó tự chạy `init`. Component cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite. Token còn xuất được ra CSS, JSON, SwiftUI và Compose.",
+          a: "Cách dễ nhất: copy prompt ở trên dán vào AI tool, để nó tự chạy `init`. Component cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite. Token còn xuất được ra CSS, JSON, SwiftUI và Compose, và component có bản native thì được sinh ra SwiftUI và Compose từ cùng spec.",
         },
         {
           q: "Cái gì miễn phí, cái gì là Pro?",

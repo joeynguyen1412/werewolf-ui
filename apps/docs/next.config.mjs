@@ -44,14 +44,22 @@ const securityHeaders = [
 // The root sets the same value here. Keep it equal to VARY_LANG in proxy.ts.
 export const ROOT_VARY = 'Cookie, Accept-Language, Accept, User-Agent';
 
+// Public URL of the Pro License Agreement, by language, and the internal route that renders it (app/[lang]/license).
+// proxy.ts leaves paths under /pro and /vi alone, so these rewrites are the only step between the URL and the page.
+export const LICENSE_REWRITES = [
+  { source: '/pro/license', destination: '/en/license' },
+  { source: '/vi/pro/license', destination: '/vi/license' },
+];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   turbopack: { root },
   outputFileTracingRoot: root,
   // Every path except /pro, which the Pro zone answers with its own headers. Two CSP headers would both apply.
+  // /pro/license is the exception: this site serves it, so it carries this site's headers.
   async headers() {
     return [
-      { source: '/((?!pro$|pro/).*)', headers: securityHeaders },
+      { source: '/((?!pro$|pro/(?!license$)).*)', headers: securityHeaders },
       { source: '/', headers: [{ key: 'Vary', value: ROOT_VARY }] },
     ];
   },
@@ -66,6 +74,10 @@ const nextConfig = {
       { source: '/.well-known/werewolf-registry.json', destination: '/api/registry-description' },
       { source: '/vi/:path+.md', destination: '/md/vi/:path+' },
       { source: '/:path+.md', destination: '/md/en/:path+' },
+      // The Pro License Agreement is a page of this site that lives under /pro. These two come before the /pro zone
+      // rules below, and the first matching rule wins, so the zone never receives them. The page folder is named
+      // license because the Pro guard reserves path segments named pro for the private Pro repository.
+      ...LICENSE_REWRITES,
       ...(proOrigin
         ? [
             { source: '/pro', destination: `${proOrigin}/pro` },

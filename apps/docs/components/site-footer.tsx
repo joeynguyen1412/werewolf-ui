@@ -5,7 +5,7 @@ import { LinkPending } from "@/components/nav-pending"
 import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
-import { LICENSE_URL, NPM_URL } from "@/lib/site-links"
+import { NPM_URL, mitLicensePath } from "@/lib/site-links"
 import { footerFloor } from "@/site-kit/chrome"
 import { LanguageSwitch } from "./language-switch"
 import { LogoMark } from "./logo-mark"
@@ -77,7 +77,7 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
       id: "footer-legal",
       title: f.legal,
       links: [
-        { label: f.license, href: LICENSE_URL },
+        { label: f.license, href: mitLicensePath(lang), internal: true },
         { label: f.proTerms, href: proHref(lang, "/pricing"), zone: true },
       ],
     },
