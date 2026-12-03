@@ -135,9 +135,16 @@ describe("SiteHeader markup", () => {
     expect(header("en", { proAccounts: true })).toMatch(/<span[^>]*data-slot="account-slot"/)
   })
 
-  test("the header has no pre-sale bar; from md search, account and Get started sit in the mega menu bar", () => {
+  test("the promo bar sits above the row and links to pricing; from md search, account and Get started sit in the mega menu bar", () => {
     const out = header()
-    expect(out).not.toContain('data-slot="presale-bar"')
+    const promo = out.indexOf('data-slot="presale-bar"')
+    expect(promo).toBeGreaterThan(-1)
+    expect(promo).toBeLessThan(out.indexOf('data-slot="site-header-row"'))
+    expect(out).toContain("Code WEREWOLFLAUNCH takes $40 off Solo ($59), 3 December 2026 through 31 January 2027.")
+    expect(out).toContain('href="/pro/pricing"')
+    const vi = header("vi")
+    expect(vi).toContain("Mã WEREWOLFLAUNCH giảm $40 cho Solo (còn $59), từ 03/12/2026 đến 31/01/2027.")
+    expect(vi).toContain('href="/pro/vi/pricing"')
     const bar = out.slice(out.indexOf('data-slot="mega-nav-bar"'), out.indexOf('role="region"'))
     const actions = bar.indexOf('data-slot="mega-nav-actions"')
     expect(actions).toBeGreaterThan(-1)

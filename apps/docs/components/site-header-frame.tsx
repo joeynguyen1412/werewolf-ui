@@ -13,7 +13,16 @@ function scrollsUnderHeader(path: string) {
   return true
 }
 
-export function SiteHeaderFrame({ children, center }: { children: React.ReactNode; center?: React.ReactNode }) {
+export function SiteHeaderFrame({
+  children,
+  center,
+  banner,
+}: {
+  children: React.ReactNode
+  center?: React.ReactNode
+  /** A notice above the header row. The measured header height includes it, and the centred nav stays on the row. */
+  banner?: React.ReactNode
+}) {
   const header = React.useRef<HTMLElement>(null)
   const overlay = scrollsUnderHeader(parsePathname(publicPath(usePathname() ?? "/")).path)
   const [scrolled, setScrolled] = React.useState(false)
@@ -78,17 +87,20 @@ export function SiteHeaderFrame({ children, center }: { children: React.ReactNod
           className="pointer-events-none absolute inset-0 material-thin border-0! inset-shadow-none!"
         />
       )}
-      <div data-slot="site-header-content" className="relative">
-        {children}
-      </div>
-      {center && (
-        <div
-          data-slot="site-header-center"
-          className="pointer-events-none absolute inset-x-0 top-0 hidden justify-center pt-[calc(var(--spacing-sm)+var(--spacing-safe-top))] md:flex"
-        >
-          <div className="pointer-events-auto">{center}</div>
+      {banner}
+      <div data-slot="site-header-body" className="relative">
+        <div data-slot="site-header-content" className="relative">
+          {children}
         </div>
-      )}
+        {center && (
+          <div
+            data-slot="site-header-center"
+            className="pointer-events-none absolute inset-x-0 top-0 hidden justify-center pt-[var(--spacing-sm)] md:flex"
+          >
+            <div className="pointer-events-auto">{center}</div>
+          </div>
+        )}
+      </div>
     </header>
   )
 }

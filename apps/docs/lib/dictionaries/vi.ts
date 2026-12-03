@@ -46,8 +46,8 @@ export const vi: Dictionary = {
     pricing: "Giá",
   },
   presale: {
-    text: "Pro đã mở bán.",
-    link: "Xem Pro",
+    text: "Mã WEREWOLFLAUNCH giảm $40 cho Solo (còn $59), từ 03/12/2026 đến 31/01/2027.",
+    link: "Xem giá",
     dismiss: "Đóng",
   },
   account: {
