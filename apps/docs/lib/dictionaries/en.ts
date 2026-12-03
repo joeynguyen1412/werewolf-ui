@@ -47,8 +47,8 @@ export const en = {
     pricing: "Pricing",
   },
   presale: {
-    text: "Pro is available.",
-    link: "See Pro",
+    text: "Code WEREWOLFLAUNCH takes $40 off Solo ($59), 3 December 2026 through 31 January 2027.",
+    link: "See pricing",
     dismiss: "Dismiss",
   },
   account: {
