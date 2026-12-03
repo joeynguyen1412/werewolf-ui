@@ -150,7 +150,10 @@ function SwipeActionRow({
     const dy = event.clientY - state.startY
     if (!state.locked) {
       if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return
-      if (Math.abs(dx) > Math.abs(dy)) {
+      const canMoveHorizontal =
+        Math.abs(dx) > Math.abs(dy) &&
+        ((dx > 0 && (lead.length > 0 || state.origin < 0)) || (dx < 0 && (trail.length > 0 || state.origin > 0)))
+      if (canMoveHorizontal) {
         state.locked = "h"
         suppressClickRef.current = true
         event.currentTarget.setPointerCapture?.(event.pointerId)
@@ -199,10 +202,20 @@ function SwipeActionRow({
     }
   }
 
+  const onActionBlur = (event: React.FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null)) updateOffset(0)
+  }
+
   return (
     <div data-slot="list-swipe-container" className="relative overflow-hidden rounded-[inherit]">
       {lead.length > 0 && (
-        <div ref={leadRef} data-slot="list-leading-actions" className="absolute inset-y-0 start-0 flex items-stretch">
+        <div
+          ref={leadRef}
+          data-slot="list-leading-actions"
+          onFocus={() => updateOffset(measureLead())}
+          onBlur={onActionBlur}
+          className="absolute inset-y-0 start-0 flex items-stretch"
+        >
           {lead.map((action) => (
             <button
               key={action.label}
@@ -223,7 +236,13 @@ function SwipeActionRow({
         </div>
       )}
       {trail.length > 0 && (
-        <div ref={trailRef} data-slot="list-trailing-actions" className="absolute inset-y-0 end-0 flex items-stretch">
+        <div
+          ref={trailRef}
+          data-slot="list-trailing-actions"
+          onFocus={() => updateOffset(-measureTrail())}
+          onBlur={onActionBlur}
+          className="absolute inset-y-0 end-0 flex items-stretch"
+        >
           {trail.map((action) => (
             <button
               key={action.label}

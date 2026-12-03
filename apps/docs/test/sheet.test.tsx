@@ -500,4 +500,25 @@ describe("a bottom Sheet stays above the on-screen keyboard", () => {
     await act(async () => panel.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })))
     expect(panel.style.getPropertyValue("--sheet-keyboard-inset")).toBe("")
   })
+
+  test("falsy conditional children do not mount an empty sheet-body wrapper", async () => {
+    await act(async () =>
+      root.render(
+        <Sheet defaultOpen>
+          <SheetContent side="bottom" size="sm">
+            <SheetHeader>
+              <SheetTitle>Confirm</SheetTitle>
+            </SheetHeader>
+            {false && <p>Hidden</p>}
+            {null}
+            <SheetFooter>
+              <button type="button">OK</button>
+            </SheetFooter>
+          </SheetContent>
+        </Sheet>
+      )
+    )
+    const panel = content()
+    expect(panel.querySelector('[data-slot="sheet-body"]')).toBeNull()
+  })
 })

@@ -346,6 +346,7 @@ function SheetContent({
   const bodyNodes: React.ReactNode[] = []
   const footerNodes: React.ReactNode[] = []
   React.Children.forEach(children, (child) => {
+    if (child == null || typeof child === "boolean" || (typeof child === "string" && child.trim() === "")) return
     if (React.isValidElement(child) && child.type === SheetHeader) headerNodes.push(child)
     else if (React.isValidElement(child) && child.type === SheetFooter) footerNodes.push(child)
     else bodyNodes.push(child)

@@ -151,8 +151,32 @@ describe("List", () => {
       </List>
     )
     const actionBtn = container.querySelector<HTMLButtonElement>('[data-slot="list-trailing-actions"] button')
+    const fg = container.querySelector<HTMLDivElement>('[data-slot="list-swipe-foreground"]')!
     expect(actionBtn).not.toBeNull()
     expect(actionBtn?.textContent).toBe("Delete")
+
+    // Keyboard focus reveals the hidden trailing action and blur collapses it.
+    act(() => actionBtn!.focus())
+    expect(fg.style.transform).toContain("translate3d(-")
+    act(() => actionBtn!.blur())
+    expect(fg.style.transform).toBe("")
+
+    // Dragging right on a trailing-only row does not capture the pointer (preserves left-edge swipe-back).
+    let captured = false
+    fg.setPointerCapture = () => {
+      captured = true
+    }
+    const ptr = (type: string, clientX: number) =>
+      new Event(type, { bubbles: true }) as unknown as PointerEvent
+    const down = Object.assign(ptr("pointerdown", 10), { pointerId: 1, button: 0, isPrimary: true, clientX: 10, clientY: 20 })
+    const move = Object.assign(ptr("pointermove", 50), { pointerId: 1, button: 0, isPrimary: true, clientX: 50, clientY: 20 })
+    act(() => {
+      fg.dispatchEvent(down)
+      fg.dispatchEvent(move)
+    })
+    expect(captured).toBe(false)
+    expect(fg.style.transform).toBe("")
+
     act(() => actionBtn!.click())
     expect(deleted).toBe(1)
   })
