@@ -39,7 +39,7 @@ is confined to the created fixture and follows the
 [pnpm build settings](https://pnpm.io/settings/build#allowbuilds), checked
 2026-10-13. Consumer projects manage their own dependency permissions.
 
-The fixtures pin React 19.3.0, the styling framework 4.3.3, Next.js 16.3.8 and
+The fixtures pin React 19.3.0, the styling framework 4.3.3, Next.js 16.5.0 and
 Vite 6.4.4. Other app/framework releases need their own validation. Installed
 direct dependency versions and the final lockfile are retained with each case.
 
