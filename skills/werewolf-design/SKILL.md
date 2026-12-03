@@ -16,13 +16,14 @@ If the project has no `.werewolf/managed.json`, Werewolf is not set up there yet
 
 **A screen reads as one real product: built only from the tokens and components that exist, with one thing in focus in each region, and every change of state in motion.**
 
-Five ways UI an agent builds goes wrong. Name the one you see when you review a screen, then fix it with the rules it points to.
+Six ways UI an agent builds goes wrong. Name the one you see when you review a screen, then fix it with the rules it points to.
 
 - **Crowded.** Every row carries metadata, a badge and an action; numbers everywhere; gaps shrunk until it fits. Nothing is left out, so nothing stands out. Cut before you add, and keep one primary action per region (rules 6 and 17).
 - **Boxed.** Every group in its own bordered Card, Cards inside Cards, a row of small Cards for related numbers. The borders do the grouping that spacing should do (rules 6, 11 and 22).
 - **Flat.** Every element at the same size, weight and gap, so the eye has nowhere to land; or the opposite, everything loud at once. One thing per region gets the weight: the title, the value, the action the screen exists for (rules 1, 4 and 6).
 - **Invented.** Something the system doesn't have, made up to fill a gap: a hex color, a token name, `tracking-wide`, a hand-drawn icon, a letter in a colored square as a logo, sparkles and purple to say "AI" (rules 3, 23 and 25). If the system lacks it, say so.
 - **Frozen.** State changes in one frame: a menu that pops, a dialog that vanishes, content blanked by a spinner while the next page loads (rules 14 and 18).
+- **Generic.** The screen uses valid tokens and passes lint, yet reads like a default AI template that could wear any product's name. See Four default AI looks and the swap test in Review with fresh eyes.
 
 The fix is usually subtraction: fewer surfaces, fewer words, one clear focus, then the motion that connects one state to the next.
 
@@ -97,6 +98,7 @@ Paths are relative to this folder.
 - No sparkles, wands, purple or gradients to say "AI" (rule 25).
 - No edges 1 to 3px apart: they line up or sit at least `gap-sm` apart (rule 26).
 - On iOS and Android, every interactive root calls the hit-area helper and press scale goes through the reduce-motion helper.
+- Passes the swap test and does not share three or more traits with any of the four default AI looks (Four default AI looks, Review with fresh eyes).
 
 ## Hand the work over
 

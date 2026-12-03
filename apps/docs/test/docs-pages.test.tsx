@@ -260,6 +260,7 @@ describe("Design skill", () => {
       "Native",
       "Before you hand UI back",
       "What you see, what you do",
+      "Four default AI looks",
       "Review with fresh eyes",
       "Hand the work over",
     ])

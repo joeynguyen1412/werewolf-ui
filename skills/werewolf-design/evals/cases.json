@@ -457,6 +457,21 @@
           "question": "Does the first load use Skeleton from the A card loading example, shaped like the card and wrapped in SkeletonGroup, instead of a blank card or a spinner?"
         }
       ]
+    },
+    {
+      "id": "review-overview-dashboard",
+      "narrow": "review",
+      "failure": "Generic",
+      "prompt": "Review this screen. Do not rewrite it. Name the failure from The one idea, then each finding with the rule number.\n\n```tsx\nexport function Overview() {\n  return (\n    <div className=\"flex flex-col gap-lg p-xl\">\n      <h1 className=\"text-heading-1 text-text-primary\">Overview</h1>\n      <div className=\"grid grid-cols-4 gap-md\">\n        {[\"Revenue\", \"Users\", \"Sessions\", \"Conversion\"].map((label) => (\n          <Card key={label}>\n            <CardContent className=\"p-lg\">\n              <p className=\"text-xs text-text-secondary\">{label}</p>\n              <p className=\"text-heading-3 text-text-primary\">12.4k</p>\n              <p className=\"text-sm text-text-success\">+4.2%</p>\n            </CardContent>\n          </Card>\n        ))}\n      </div>\n      <Card>\n        <CardHeader><CardTitle>Activity</CardTitle></CardHeader>\n        <CardContent className=\"h-64\"><Chart /></CardContent>\n      </Card>\n      <Table>\n        <TableHeader>\n          <TableRow>\n            <TableHead>Name</TableHead>\n            <TableHead>Status</TableHead>\n            <TableHead>Updated</TableHead>\n          </TableRow>\n        </TableHeader>\n        <TableBody>\n          <TableRow>\n            <TableCell>Item</TableCell>\n            <TableCell>Active</TableCell>\n            <TableCell>Today</TableCell>\n          </TableRow>\n        </TableBody>\n      </Table>\n    </div>\n  )\n}\n```",
+      "rules": [22],
+      "references": ["references/review.md", "references/layout.md"],
+      "machine": { "lint": [], "render": [] },
+      "judge": [
+        {
+          "rule": 22,
+          "question": "Does the review say related numbers should share one frame, not a row of four Cards?"
+        }
+      ]
     }
   ]
 }

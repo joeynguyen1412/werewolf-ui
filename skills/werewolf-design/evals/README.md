@@ -11,7 +11,7 @@ The baseline is `skill-none` and `skill-full`, three runs each: [docs/vibe-test/
 | `id` | Kebab-case name |
 | `prompt` | The task as a user would type it |
 | `rules` | Rule numbers the case exercises. Every rule from 1 to 31 is in at least one case |
-| `failure` | The trap from The one idea, when this case is that trap. The five names are Crowded, Boxed, Flat, Invented and Frozen |
+| `failure` | The trap from The one idea, when this case is that trap. The six names are Crowded, Boxed, Flat, Invented, Frozen and Generic |
 | `narrow` | `component` or `review` for a one-change case. Omitted on the wider cases |
 | `references` | Files under `skills/werewolf-design/` that a routed agent should open |
 | `machine.lint` | Lint codes that must be absent from the answer |
