@@ -3376,8 +3376,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Fonts: Geist, JetBrains Mono and Zalando Sans Expanded (all SIL OFL) are loaded with `next/font/google`, which self-hosts them at build time. No font file is tracked in the repository, so no OFL file sits beside one. Nothing was added.
 - `apps/docs/public/.well-known/security.txt` follows RFC 9116 and expires 2027-12-03. It must be renewed before then.
 
-## 2026-12-03: launch promo bar with WEREWOLFLAUNCH (Joey asked; pending review)
+## 2026-12-03: launch promo bar with WEREWOLFLAUNCH (Joey asked; merged in #530)
 
 - Joey asked on 2026-12-03 to put the top promo bar back and show the Solo launch offer: code WEREWOLFLAUNCH takes $40 off Solo ($99 to $59), from 3 December 2026 through 31 January 2027 (Vietnamese: từ 03/12/2026 đến 31/01/2027). The bar had left the header in #388; the component and the `werewolf-presale-dismissed` script had stayed in the repository.
 - The bar sits inside the sticky header again, above the header row, so `--site-header-height` includes it. The centred mega nav stays aligned with the row, not with the bar. Dismiss still writes `werewolf-presale-dismissed` (version `2026-12-03`, so a bar closed under the earlier notice shows again) and Privacy still documents that key. The link goes to `/pro/pricing` (and `/pro/vi/pricing`).
-- This entry says pending review until Joey merges the PR.
