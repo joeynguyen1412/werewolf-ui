@@ -44,6 +44,14 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308)
   }
 
+  // The Pro License Agreement is served at /pro/license and /vi/pro/license (next.config.mjs rewrites them to the
+  // license route). The route's own URL is not a second address for it.
+  if (pathname === "/license" || pathname === "/vi/license") {
+    const url = request.nextUrl.clone()
+    url.pathname = pathname === "/license" ? "/pro/license" : "/vi/pro/license"
+    return NextResponse.redirect(url, 308)
+  }
+
   if (pathname === "/vi" || pathname.startsWith("/vi/")) return NextResponse.next()
   // /pro belongs to the Pro library zone (next.config.mjs rewrites it there); it has no language prefix.
   if (pathname === "/pro" || pathname.startsWith("/pro/")) return NextResponse.next()

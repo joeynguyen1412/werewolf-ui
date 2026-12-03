@@ -182,8 +182,8 @@ function WallTile({ tile }: { tile: Tile }) {
 }
 
 /**
- * "77 components. One command each." (Joey, 2026-11-12). The rows slide in opposite directions, and stop while the
- * pointer is on a row or focus is anywhere in the section (the link). With reduced motion they stand still. The rows
+ * "{n} components. One command each." (Joey, 2026-11-12). {n} is the spec count. The rows slide in opposite directions,
+ * and stop while the pointer is on a row or focus is anywhere in the section (the link). With reduced motion they stand still. The rows
  * are decoration: hidden from the accessibility tree, with a real link to the components beside them.
  */
 export function ComponentWall({

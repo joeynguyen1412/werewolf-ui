@@ -50,6 +50,22 @@ describe("home copy", () => {
     }
   })
 
+  test("the comparison is labelled illustrative, and the logos row says the names belong to their owners", () => {
+    expect(homeCopy("en").intro.text).toContain("illustrative example")
+    expect(homeCopy("vi").intro.text).toContain("ví dụ minh họa")
+    expect(homeCopy("en").worksWith.notice).toContain("respective owners")
+    expect(homeCopy("en").worksWith.notice).toContain("affiliation or endorsement")
+    expect(homeCopy("vi").worksWith.notice).toContain("chủ sở hữu")
+  })
+
+  test("native scope is a count from the specs, not a promise for every component", () => {
+    for (const lang of locales) {
+      const { text } = homeCopy(lang).platforms
+      expect(text).toContain("{native}")
+      expect(text).toContain("{n}")
+    }
+  })
+
   test("the setup note lists every init requirement in both languages", () => {
     for (const lang of locales) {
       const { summary, items } = homeCopy(lang).requirements

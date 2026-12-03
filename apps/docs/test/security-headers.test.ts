@@ -11,9 +11,9 @@ describe("security headers", () => {
     const { source, headers } = rules.find((rule) => rule.headers.some((h) => h.key === "Content-Security-Policy"))!
     // The framework matches the source as a path-to-regexp pattern; the group here is a plain regular expression.
     const matches = (path: string) => new RegExp(`^${source}$`).test(path)
-    for (const path of ["/", "/vi", "/docs/installation", "/components/button", "/r/button.json", "/pricing", "/promo", "/demo/dashboard-before.html"])
+    for (const path of ["/", "/vi", "/docs/installation", "/components/button", "/r/button.json", "/pricing", "/promo", "/demo/dashboard-before.html", "/pro/license", "/vi/pro/license"])
       expect(matches(path), path).toBe(true)
-    for (const path of ["/pro", "/pro/", "/pro/vi", "/pro/api/access"]) expect(matches(path), path).toBe(false)
+    for (const path of ["/pro", "/pro/", "/pro/vi", "/pro/api/access", "/pro/pricing", "/pro/licenses", "/pro/license/extra"]) expect(matches(path), path).toBe(false)
 
     const byKey = Object.fromEntries(headers.map((h) => [h.key, h.value]))
     expect(byKey["Content-Security-Policy"]).toContain("frame-ancestors 'self'")

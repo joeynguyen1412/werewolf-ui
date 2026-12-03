@@ -35,6 +35,8 @@ describe("hero", () => {
     expect(block).toContain(`aria-label="${homeCopy("en").worksWith.label}"`)
     expect(block.match(/<li/g)).toHaveLength(homeCopy("en").worksWith.agents.length)
     expect(block).not.toContain("<img")
+    // The names belong to their owners: a short notice follows the list.
+    expect(html).toMatch(/data-slot="hero-works-with-notice"[^>]*>All product names and logos belong to their respective owners\./)
   })
 
   test("the selection box is a blue box with a square, decorative handle on each corner", () => {

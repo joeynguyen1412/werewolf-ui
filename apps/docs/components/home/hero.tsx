@@ -145,6 +145,9 @@ export function Hero({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                   </li>
                 ))}
               </ul>
+              <p data-slot="hero-works-with-notice" className="w-full text-center text-xs text-text-tertiary lg:text-start">
+                {copy.worksWith.notice}
+              </p>
             </div>
           </div>
           <HeroStage lang={lang} copy={copy} />

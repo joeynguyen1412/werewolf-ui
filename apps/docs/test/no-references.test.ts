@@ -9,8 +9,13 @@ import { describe, expect, it } from 'vitest';
 const ROOT = path.resolve(__dirname, '../../..');
 const SELF = 'apps/docs/test/no-references.test.ts';
 // The only files allowed to name the projects Werewolf builds on: the References page and its test (requested by the
-// repository owner, 2026-11-14). Everything else keeps the rule.
-const EXEMPT = new Set(['apps/docs/lib/docs/references.ts', 'apps/docs/test/references-page.test.ts']);
+// repository owner, 2026-11-14). The Pro License Agreement is also exempt: it is reviewed legal text, kept word for
+// word, and its section 6.4 names the third-party software whose own licenses still apply. Everything else keeps the rule.
+const EXEMPT = new Set([
+  'apps/docs/lib/docs/references.ts',
+  'apps/docs/test/references-page.test.ts',
+  'apps/docs/lib/legal/license.en.md',
+]);
 const SKIP = /(^|\/)(package-lock\.json|node_modules\/|dist\/|\.next\/)|\.(png|jpe?g|gif|webp|ico|woff2?|ttf|otf|pdf)$/;
 
 const sha = (w: string) => createHash('sha256').update(w).digest('hex');

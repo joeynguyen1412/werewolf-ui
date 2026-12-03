@@ -94,6 +94,7 @@ export function HomePage({
   const dict = getDictionary(lang)
   const c = homeCopy(lang)
   const count = Object.keys(SPECS).length
+  const nativeCount = Object.values(SPECS).filter((spec) => spec.native).length
   const facts = buttonFacts()
   const inline = (text: string) => <Inline text={text} lang={lang} tokenNames={tokenNames} />
   return (
@@ -125,6 +126,7 @@ export function HomePage({
 
       <Platforms
         copy={c.platforms}
+        counts={{ components: count, native: nativeCount }}
         variants={facts.variants}
         installs={{
           web: "npx werewolf-ui add button",

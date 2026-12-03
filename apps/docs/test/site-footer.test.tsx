@@ -26,11 +26,13 @@ describe("site footer", () => {
       "/docs/references",
       "/llms.txt",
       "https://www.npmjs.com/package/werewolf-ui",
-      "https://github.com/joeynguyen1412/werewolf-ui/blob/main/LICENSE",
+      "/terms#section-2",
       "/pro/pricing",
     ])
       expect(out, href).toContain(`href="${href}"`)
     expect(out).toContain('aria-label="Language"')
+    // The repository is private, so the MIT license link stays on this site.
+    expect(out).not.toContain("github.com")
     const mark = out.match(/<svg[^>]*data-slot="logo-mark"[^>]*>/)?.[0] ?? ""
     expect(mark).not.toContain("rounded-element")
     expect(out).toContain('rx="22"')
@@ -81,7 +83,7 @@ describe("site footer", () => {
 
   test("Vietnamese keeps the prefixes", () => {
     const out = renderToStaticMarkup(<SiteFooter lang="vi" />)
-    for (const href of ["/vi/docs/installation", "/vi/components", "/pro/vi", "/vi/features", "/pro/vi/pricing", "/vi/terms", "/vi/privacy"])
+    for (const href of ["/vi/docs/installation", "/vi/components", "/pro/vi", "/vi/features", "/pro/vi/pricing", "/vi/terms", "/vi/privacy", "/vi/terms#section-2"])
       expect(out, href).toContain(`href="${href}"`)
     expect(out).toContain("Điều khoản")
     expect(out).toContain("Quyền riêng tư")
