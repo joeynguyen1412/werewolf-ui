@@ -16,12 +16,24 @@
 | Sparkles, purple or a gradient on an AI action | A label that says what it does, and its work shown in place (rule 25) |
 | An accent ring around the featured plan | Its position, a `Badge` or its primary Button (rule 24) |
 | A lint finding you think is intentional | Look again on screen. If it still stands, say why in the hand-over note; never hide the element to clear it |
+| A screen that matches a default AI look, or that still works with a competitor's name | Stop and return to the product's idea. It fails the swap test |
+
+## Four default AI looks
+
+If a screen shares three or more traits with one of these, stop and return to the product's idea.
+
+1. **Paper edition.** Serif headline, one italic accent word, tiny mono labels everywhere.
+2. **Launch page.** Black background, purple or neon ambient glow, tilted product screenshot.
+3. **Generic dashboard.** Top row of four identical KPI cards with sparklines, a large chart below, and a table below that.
+4. **Dark dev tool.** Dark grid or dot background, glowing gradient-bordered cards, a generic terminal mockup that shows nothing specific.
+
+Telling yourself "don't be generic" often slides into the studio portfolio cliché: an off-white canvas, a giant headline, numbered mono labels like `01 / 02`, a live clock or city name in the header. Aim for specificity to the product, not minimalism for its own sake.
 
 ## Review with fresh eyes
 
 When you review UI, yours or another agent's, judge what is on screen, not the plan or the code comments. Take screenshots first: desktop width and 390px wide, dark and light, and once with reduced motion. With the app running, `npx werewolf-ui check <url>` (or the MCP `check_page` tool) takes the first four and names faults it can see; open the screenshots either way.
 
-- First ask: does this screen answer this product, or could it be any app in its category?
+- Swap test: replace the product's logo and name with a competitor's. If nothing on screen feels off, the screen fails: the product's real idea never made it into the layout or copy.
 - Name the failure you see from The one idea, then check in this order: layout, hierarchy and density, motion, polish. Rank findings by how much of the screen they spoil, not by how easy they are to fix.
 - Each finding: what you see, the screenshot that shows it, the fix in one line and the rule number.
 - Run `npx werewolf-ui lint` on the changed files. A clean lint is needed, not enough.

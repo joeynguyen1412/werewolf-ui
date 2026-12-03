@@ -23,7 +23,7 @@ const classVariant = {
 
 const answer = '```tsx\nexport function Save(){return <button className="h-element-md bg-accent text-text-on-accent">Save</button>}\n```';
 
-test('cases.json covers rules 1 to 31, the five failures, and both narrow cases', () => {
+test('cases.json covers rules 1 to 31, the six failures, and both narrow cases', () => {
   const cases = loadCases();
   assert.equal(validateCases({ cases }).length, 0);
   assert.ok(cases.length >= 10 && cases.length <= 20);

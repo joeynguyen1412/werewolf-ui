@@ -10,13 +10,14 @@ Nếu dự án chưa có `.werewolf/managed.json`, Werewolf chưa được cài 
 
 **Một màn hình trông như một sản phẩm thật: chỉ dựng từ token và component đang có, mỗi vùng có một thứ được chú ý, và mọi lần đổi trạng thái đều có chuyển động.**
 
-Năm kiểu UI do agent dựng hay hỏng. Khi review một màn hình, gọi tên kiểu bạn thấy, rồi sửa bằng các luật nó chỉ tới.
+Sáu kiểu UI do agent dựng hay hỏng. Khi review một màn hình, gọi tên kiểu bạn thấy, rồi sửa bằng các luật nó chỉ tới.
 
 - **Chật (Crowded).** Hàng nào cũng có metadata, badge và một nút; số ở khắp nơi; khoảng cách bị ép cho vừa. Không bỏ gì nên không gì nổi bật. Bớt trước khi thêm, và mỗi vùng chỉ một hành động chính (luật 6 và 17).
 - **Đóng hộp (Boxed).** Nhóm nào cũng nằm trong Card có viền, Card trong Card, một hàng Card nhỏ cho các con số liên quan. Viền làm việc gom nhóm mà khoảng cách lẽ ra phải làm (luật 6, 11 và 22).
 - **Phẳng (Flat).** Mọi phần tử cùng cỡ, cùng độ đậm, cùng khoảng cách, nên mắt không biết dừng ở đâu; hoặc ngược lại, mọi thứ cùng to. Mỗi vùng chỉ một thứ được nhấn: tiêu đề, con số, hay hành động mà màn hình tồn tại để làm (luật 1, 4 và 6).
 - **Tự chế (Invented).** Thứ hệ thống không có, bịa ra cho đủ: một mã hex, một tên token, `tracking-wide`, một icon tự vẽ, một chữ cái trong ô màu làm logo, lấp lánh và màu tím để nói "AI" (luật 3, 23 và 25). Nếu hệ thống thiếu, hãy nói ra.
 - **Đứng hình (Frozen).** Trạng thái đổi trong một khung hình: menu bật ra, dialog biến mất, nội dung bị spinner xoá trắng khi trang sau đang tải (luật 14 và 18).
+- **Sẵn khuôn (Generic).** Màn hình dùng đúng token và lint sạch, nhưng đọc như một mẫu AI mặc định, gắn tên sản phẩm nào cũng được. Xem Bốn vẻ AI mặc định và bài kiểm tra hoán đổi trong Review bằng mắt mới.
 
 Cách sửa thường là bớt đi: ít bề mặt hơn, ít chữ hơn, một điểm nhấn rõ, rồi chuyển động nối trạng thái này với trạng thái sau.
 
@@ -747,6 +748,7 @@ control.scaleEffect(pressed ? theme.scalePressed : 1)
 - Không lấp lánh, đũa phép, màu tím hay gradient để nói "AI" (luật 25).
 - Không có cạnh cách nhau 1 đến 3px: chúng thẳng hàng hoặc cách ít nhất `gap-sm` (luật 26).
 - Trên iOS và Android, mọi root tương tác gọi helper vùng chạm và press scale đi qua helper giảm chuyển động.
+- Vượt bài kiểm tra hoán đổi (swap test) và không trùng ba đặc điểm trở lên với bất kỳ trong bốn vẻ AI mặc định (Bốn vẻ AI mặc định, Review bằng mắt mới).
 
 ## Thấy gì, sửa gì
 
@@ -766,12 +768,24 @@ control.scaleEffect(pressed ? theme.scalePressed : 1)
 | Lấp lánh, màu tím hay gradient trên một hành động AI | Nhãn nói rõ nó làm gì, và việc nó làm hiện ra tại chỗ (luật 25) |
 | Viền accent quanh gói nổi bật | Vị trí, một `Badge` hoặc Button chính của nó (luật 24) |
 | Một lỗi lint mà bạn nghĩ là cố ý | Nhìn lại trên màn hình. Nếu vẫn đúng, ghi lý do trong ghi chú bàn giao; không bao giờ ẩn phần tử để xoá lỗi |
+| Màn hình khớp một vẻ AI mặc định, hoặc vẫn ổn khi gắn tên đối thủ | Dừng và quay về ý của sản phẩm. Nó trượt bài kiểm tra hoán đổi |
+
+## Bốn vẻ AI mặc định
+
+Nếu một màn hình trùng ba đặc điểm trở lên với một vẻ dưới đây, hãy dừng và quay về ý của sản phẩm.
+
+1. **Ấn bản giấy (Paper edition).** Tiêu đề serif, một từ nhấn in nghiêng, nhãn mono nhỏ ở khắp nơi.
+2. **Trang ra mắt (Launch page).** Nền đen, quầng sáng tím hoặc neon, ảnh chụp sản phẩm bị nghiêng.
+3. **Dashboard generic (Generic dashboard).** Một hàng bốn thẻ KPI giống nhau có sparkline, một biểu đồ lớn bên dưới, rồi một bảng bên dưới nữa.
+4. **Công cụ dev tối (Dark dev tool).** Nền lưới hoặc chấm tối, thẻ viền gradient phát sáng, một terminal giả không hiện gì cụ thể.
+
+Tự nhủ "đừng generic" thường trượt sang sáo studio portfolio: nền off-white, tiêu đề khổ lớn, nhãn mono đánh số như `01 / 02`, đồng hồ sống hoặc tên thành phố trên header. Hãy cụ thể với sản phẩm, đừng tối giản vì chính nó.
 
 ## Review bằng mắt mới
 
 Khi review UI, của bạn hay của agent khác, hãy đánh giá thứ trên màn hình, không phải kế hoạch hay comment trong code. Chụp màn hình trước: ở độ rộng desktop và rộng 390px, tối và sáng, và một lần với reduced motion. Khi app đang chạy, `npx werewolf-ui check <url>` (hoặc tool MCP `check_page`) chụp bốn ảnh đầu và gọi tên các lỗi nó thấy được; dù vậy vẫn mở ảnh ra xem.
 
-- Câu hỏi đầu tiên: màn hình này có đúng cho sản phẩm này không, hay có thể là bất kỳ app nào cùng loại?
+- Bài kiểm tra hoán đổi (swap test): thay logo và tên sản phẩm bằng của một đối thủ. Nếu không gì trên màn hình thấy lệch, màn hình trượt: ý thật của sản phẩm chưa vào bố cục hay lời.
 - Gọi tên kiểu hỏng bạn thấy trong phần Ý chính, rồi kiểm theo thứ tự: bố cục, phân cấp và mật độ, chuyển động, chi tiết. Xếp lỗi theo mức nó làm hỏng màn hình, không theo độ dễ sửa.
 - Mỗi lỗi gồm: bạn thấy gì, ảnh chụp nào cho thấy nó, cách sửa trong một dòng và số luật.
 - Chạy `npx werewolf-ui lint` trên các file đã đổi. Lint sạch là cần, chưa phải đủ.
