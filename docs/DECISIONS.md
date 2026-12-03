@@ -3367,7 +3367,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - `docs/release.md` is updated from `16.3.8` to `16.5.0` so the documented consumer fixture pin matches `packages/cli/consumers/fixtures/next/package.json`.
 - `DEPENDENCY_CEILING` is unchanged; Next.js is not a registry item dependency.
 
-## 2026-12-03: legal and compliance update, Wave 2 (Joey asked; pending review)
+## 2026-12-03: legal and compliance update, Wave 2 (Joey asked; merged in #529)
 
 - Joey asked on 2026-12-03 to ship Legal's reviewed Wave 2 package. Terms and Privacy (English and Vietnamese, updated 3 December 2026) and the Pro License Agreement (version 1.0, effective 3 December 2026) are stored as Markdown in `apps/docs/lib/legal/` and rendered from those files, so the page text is the reviewed text. The old per-section dictionary copy is removed. Section ids are `section-<number>` in both languages, so `/terms#section-2` works in both.
 - The Pro License Agreement is a page of this site at `/pro/license` (and `/vi/pro/license`), not of the Pro zone. `next.config.mjs` rewrites those two URLs to the `license` route before the `/pro/*` zone rewrite, and the first matching rewrite wins, with or without `WEREWOLF_PRO_ORIGIN`. The route folder is `license`, not `pro`, because the Pro guard reserves path segments named `pro`. The `/pro/license` URL also gets this site's security headers (the zone sets its own on the rest of `/pro`). `/license` and `/vi/license` redirect to the public URL. Only the English agreement exists: the Vietnamese page shows it with a Vietnamese note and points to section 14. The Pro license identifier is left out of the page.
@@ -3375,4 +3375,3 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Counts and scope: README said 80 components, the registry has 85 (the README list now names all 85). The homepage platforms text said every component generates SwiftUI and Compose; 69 of 85 do, so the text now states both numbers from the specs. The FAQ stack answer says native versions exist for the components that have one. The before and after comparison says it is an illustrative example, not a measured result. The "Works with" row carries a short non-affiliation notice.
 - Fonts: Geist, JetBrains Mono and Zalando Sans Expanded (all SIL OFL) are loaded with `next/font/google`, which self-hosts them at build time. No font file is tracked in the repository, so no OFL file sits beside one. Nothing was added.
 - `apps/docs/public/.well-known/security.txt` follows RFC 9116 and expires 2027-12-03. It must be renewed before then.
-- This entry says pending review until Joey merges the PR.
