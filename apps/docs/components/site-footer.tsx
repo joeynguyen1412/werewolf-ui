@@ -7,6 +7,7 @@ import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
 import { NPM_URL, mitLicensePath } from "@/lib/site-links"
 import { footerFloor } from "@/site-kit/chrome"
+import { CookieSettingsButton } from "./cookie-settings-button"
 import { LanguageSwitch } from "./language-switch"
 import { LogoMark } from "./logo-mark"
 import { PauseOffscreen } from "./home/pause-offscreen"
@@ -127,6 +128,7 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
                   {f.privacy}
                   <LinkPending href={localePath(lang, "/privacy")} />
                 </Link>
+                <CookieSettingsButton className={metaLinkClassName}>{f.cookieSettings}</CookieSettingsButton>
               </p>
             </div>
             <div className="grid grid-cols-2 gap-xl sm:grid-cols-3">

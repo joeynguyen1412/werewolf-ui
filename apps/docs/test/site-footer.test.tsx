@@ -53,6 +53,8 @@ describe("site footer", () => {
     expect(out).toContain('href="/privacy"')
     expect(out).toMatch(/>\s*Terms\s*</)
     expect(out).toMatch(/>\s*Privacy\s*</)
+    // The footer link reopens the cookie settings; it is a button because it opens a dialog.
+    expect(out).toMatch(/<button[^>]*type="button"[^>]*>Cookie settings<\/button>/)
     const cardAt = out.indexOf('data-slot="site-footer-card"')
     const mark = out.indexOf('data-slot="site-footer-mark"')
     expect(mark).toBeGreaterThan(cardAt)

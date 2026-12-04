@@ -47,9 +47,9 @@ describe("legal pages", () => {
 
   test("each page carries Legal's date", () => {
     expect(legalContent("terms", "en").updated).toBe("Updated December 3, 2026")
-    expect(legalContent("privacy", "en").updated).toBe("Updated December 3, 2026")
+    expect(legalContent("privacy", "en").updated).toBe("Updated December 4, 2026")
     expect(legalContent("terms", "vi").updated).toBe("Cập nhật 03/12/2026")
-    expect(legalContent("privacy", "vi").updated).toBe("Cập nhật 03/12/2026")
+    expect(legalContent("privacy", "vi").updated).toBe("Cập nhật 04/12/2026")
     expect(legalContent("license", "en").updated).toBe("Version: 1.0")
     expect(textOf(legalContent("license", "en").lead)).toContain("Effective date: December 3, 2026")
   })
@@ -73,7 +73,7 @@ describe("legal pages", () => {
   test("privacy names each provider, the retention and the 30-day deletion", () => {
     for (const lang of locales) {
       const text = allText("privacy", lang)
-      for (const fact of ["Cloudflare", "PostHog", "Neon", "Singapore", "Polar", "Resend", "werewolf-lang", "werewolf-docs-prefs", "HMAC-SHA256", "Do Not Track"])
+      for (const fact of ["Cloudflare", "PostHog", "Neon", "Singapore", "Polar", "Resend", "werewolf-lang", "werewolf-consent", "werewolf-docs-prefs", "HMAC-SHA256", "Do Not Track", "Global Privacy Control"])
         expect(text, `${lang}: ${fact}`).toContain(fact)
     }
     expect(allText("privacy", "en")).toContain("12 months")
@@ -82,11 +82,23 @@ describe("legal pages", () => {
     expect(allText("privacy", "vi")).toContain("30 ngày")
   })
 
+  test("analytics runs only after consent, and the policy says so in both languages", () => {
+    for (const lang of locales) {
+      const text = allText("privacy", lang)
+      expect(text, lang).toContain("Vercel Web Analytics")
+    }
+    expect(allText("privacy", "en")).toContain("Legal basis: your consent")
+    expect(allText("privacy", "en")).toContain("Cookie settings")
+    expect(allText("privacy", "vi")).toContain("Cơ sở pháp lý: sự đồng ý của bạn")
+    expect(allText("privacy", "vi")).toContain("Cài đặt cookie")
+  })
+
   test("no hosting provider other than Cloudflare, no placeholder, no em dash, no Pro license identifier", () => {
     const pages: [LegalPageId, "en" | "vi"][] = [["terms", "en"], ["terms", "vi"], ["privacy", "en"], ["privacy", "vi"], ["license", "en"], ["license", "vi"]]
     for (const [page, lang] of pages) {
       const text = allText(page, lang)
-      expect(text, `${page} ${lang}`).not.toMatch(/vercel/i)
+      // Vercel appears only as the page-view analytics tool (section 6 and 7), never as a host.
+      for (const line of text.split("\n").filter((l) => /vercel/i.test(l))) expect(line, `${page} ${lang}`).toMatch(/Web Analytics/)
       expect(text, `${page} ${lang}`).not.toContain("[...]")
       expect(text, `${page} ${lang}`).not.toContain("\u2014")
       expect(text, `${page} ${lang}`).not.toContain(PRO_LICENSE_MARKER)
