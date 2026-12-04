@@ -1,6 +1,6 @@
 # Quyền riêng tư
 
-Cập nhật 03/12/2026
+Cập nhật 04/12/2026
 
 ## 1. Ai chịu trách nhiệm về dữ liệu của bạn
 
@@ -14,8 +14,8 @@ Chính sách này áp dụng cho website Werewolf UI, ứng dụng Pro tại /pr
 
 Tôi thu thập càng ít càng tốt. Dưới đây là danh sách đầy đủ, kèm mục đích và cơ sở pháp lý của từng loại. Các cơ sở pháp lý được giải thích ở mục 3.
 
-- **Tùy chọn trên trình duyệt** (cookie ngôn ngữ, giao diện, mục yêu thích, trạng thái thông báo, gợi ý đăng nhập). Mục đích: ghi nhớ lựa chọn của bạn và hiển thị đúng ngôn ngữ, đúng phần đầu trang. Cơ sở pháp lý: lợi ích hợp pháp trong việc vận hành một website dùng được. Các mục này thuần chức năng và phần lớn chỉ nằm trên trình duyệt của bạn (mục 5).
-- **Lượt xem trang và phân tích sản phẩm** (PostHog EU). Mục đích: hiểu trang và bước nào hiệu quả, và cải thiện phễu bán hàng và cài đặt. Cơ sở pháp lý: lợi ích hợp pháp. Không dùng cho quảng cáo. Xem mục 6.
+- **Tùy chọn trên trình duyệt** (cookie ngôn ngữ, giao diện, mục yêu thích, trạng thái thông báo, gợi ý đăng nhập, lựa chọn cookie của bạn). Mục đích: ghi nhớ lựa chọn của bạn và hiển thị đúng ngôn ngữ, đúng phần đầu trang. Cơ sở pháp lý: lợi ích hợp pháp trong việc vận hành một website dùng được. Các mục này thuần chức năng và phần lớn chỉ nằm trên trình duyệt của bạn (mục 5).
+- **Lượt xem trang và phân tích sản phẩm** trên trình duyệt (PostHog EU và Vercel Web Analytics). Mục đích: hiểu trang và bước nào hiệu quả, và cải thiện phễu bán hàng và cài đặt. Cơ sở pháp lý: sự đồng ý của bạn. Các công cụ này tắt cho đến khi bạn chấp nhận. Không dùng cho quảng cáo. Xem mục 6.
 - **Tài khoản Pro**: email của bạn, mã đăng nhập đã băm và phiên đăng nhập. Mục đích: đăng nhập và hiển thị giấy phép của bạn. Cơ sở pháp lý: hợp đồng.
 - **Đơn hàng và giấy phép**: mã đơn hàng Polar, mã sản phẩm, email chủ sở hữu, gói, email thành viên nhóm, mã checkout, trạng thái hoàn tiền. Mục đích: giao giấy phép, quản lý seat, xử lý hoàn tiền và hỗ trợ, và lưu hồ sơ thuế và kế toán. Cơ sở pháp lý: hợp đồng và nghĩa vụ pháp lý.
 - **Khóa CLI và đăng nhập CLI**: khóa đã băm kèm email tài khoản, tên khóa, loại và thời điểm dùng gần nhất, mã thiết bị đã băm, và địa chỉ IP của bạn trong một dòng giới hạn tốc độ tồn tại ngắn. Mục đích: để CLI cài Pro cho bạn và ngăn lạm dụng. Cơ sở pháp lý: hợp đồng và lợi ích hợp pháp về bảo mật.
@@ -31,7 +31,7 @@ Tôi không thu thập số thẻ. Tôi không chạy quảng cáo, không xây 
 - **Hợp đồng**: xử lý cần thiết để giao cho bạn điều bạn đã mua hoặc yêu cầu.
 - **Lợi ích hợp pháp**: xử lý vì bảo mật, phòng chống lạm dụng, độ tin cậy, phân tích, hỗ trợ và bảo vệ trước khiếu kiện, khi việc đó không lấn át quyền của bạn. Bạn có thể phản đối (mục 14).
 - **Nghĩa vụ pháp lý**: ví dụ hồ sơ thuế và kế toán.
-- **Sự đồng ý**: chỉ khi pháp luật yêu cầu cho một tính năng tùy chọn. Bạn có thể rút lại sự đồng ý bất cứ lúc nào. Việc này không ảnh hưởng đến việc xử lý đã thực hiện trước đó. Với người dùng tại Việt Nam, xem thêm ghi chú về sự đồng ý ở mục 14.
+- **Sự đồng ý**: cho phân tích trên trình duyệt ở mọi nơi, và ở nơi khác khi pháp luật yêu cầu cho một tính năng tùy chọn. Bạn đồng ý bằng nút Chấp nhận trong thông báo cookie hoặc trong Cài đặt cookie, và có thể rút lại bất cứ lúc nào bằng liên kết Cài đặt cookie ở chân trang. Việc này không ảnh hưởng đến việc xử lý đã thực hiện trước đó. Với người dùng tại Việt Nam, xem thêm ghi chú về sự đồng ý ở mục 14.
 
 ## 4. Điều gì xảy ra khi bạn dùng Pro
 
@@ -44,24 +44,27 @@ Tôi không thu thập số thẻ. Tôi không chạy quảng cáo, không xây 
 
 ## 5. Cookie và bộ nhớ cục bộ
 
-Tôi chỉ dùng cookie và bộ nhớ cục bộ mang tính chức năng. Tôi không dùng cookie quảng cáo hay cookie theo dõi xuyên trang.
+Tôi chỉ dùng cookie và bộ nhớ cục bộ mang tính chức năng, cộng thêm một cookie ghi lại lựa chọn cookie của bạn. Tôi không dùng cookie quảng cáo hay cookie theo dõi xuyên trang. Phân tích trên trình duyệt tắt cho đến khi bạn chấp nhận trong thông báo cookie. Từ chối, Chấp nhận và Tùy chỉnh có vị trí và độ nổi bật như nhau, và liên kết Cài đặt cookie ở chân trang mở lại lựa chọn bất cứ lúc nào.
 
 - **Cookie ngôn ngữ.** Chọn ngôn ngữ sẽ lưu `werewolf-lang` trong cookie. Cookie tồn tại một năm, dùng đường dẫn `/` và được gửi với SameSite lax. Mở trang chủ khi chưa có cookie sẽ đưa người ở Việt Nam, hoặc trình duyệt yêu cầu tiếng Việt, đến bản tiếng Việt. Mọi người khác nhận bản tiếng Anh. Cookie đã lưu được ưu tiên hơn khu vực và ngôn ngữ trình duyệt. Liên kết đến một trang cụ thể giữ ngôn ngữ trong URL.
 - **Cookie phiên Pro.** Tên bắt đầu bằng `werewolf-pro`, đường dẫn là `/pro`, SameSite lax và tồn tại 30 ngày. Cookie này giữ bạn ở trạng thái đã đăng nhập. Nó thực sự cần thiết cho việc đăng nhập.
+- **Lựa chọn cookie.** `werewolf-consent` lưu việc bạn chấp nhận hay từ chối phân tích. Cookie tồn tại khoảng sáu tháng, dùng đường dẫn `/` (nên ứng dụng Pro đọc cùng một lựa chọn) và được gửi với SameSite lax. Sau thời gian đó, hoặc khi các nhóm thay đổi, tôi hỏi lại.
 - **Giao diện.** Lựa chọn giao diện nằm trong localStorage dưới khóa `werewolf-docs-prefs`: chế độ, màu nhấn, sắc xám, độ bo góc, và đoạn CSS do các lựa chọn đó tạo ra (chỉ giữ tối đa 16.384 ký tự). Không có gì trong mục đó được gửi đến máy chủ.
 - **Thanh thông báo.** Đóng thanh thông báo của website sẽ lưu `werewolf-presale-dismissed` trong localStorage để thanh luôn đóng.
 - **Mục yêu thích.** Các component và mục Pro đã lưu nằm trong localStorage dưới khóa `werewolf-favorites`. Mỗi mục giữ mã, loại, tiêu đề, mô tả, đường dẫn, danh mục nếu có và thời điểm lưu. Không được gửi đến máy chủ.
 - **Gợi ý đăng nhập.** localStorage giữ tài khoản gần nhất để phần đầu trang hiển thị nó trước khi kiểm tra phiên. `werewolf-account` chứa email, hoặc giá trị rỗng khi bạn đã đăng xuất. `werewolf-pro-access` được đặt là 1 khi tài khoản đó có quyền Pro, và bị xóa nếu không.
 
-Xóa dữ liệu trang web của site này sẽ xóa cookie ngôn ngữ và các mục localStorage. Đăng xuất Pro kết thúc phiên. PostHog không ghi cookie hay localStorage.
+Xóa dữ liệu trang web của site này sẽ xóa các cookie và các mục localStorage, và thông báo cookie sẽ hiện lại. Đăng xuất Pro kết thúc phiên. Cả hai công cụ phân tích đều không ghi cookie hay localStorage.
 
 ## 6. Phân tích
 
-- **PostHog, đặt tại EU**, đếm phễu bán hàng và cài đặt. PostHog được tải không dùng cookie: chỉ giữ trạng thái trong bộ nhớ, không ghi cookie hay localStorage, và trình duyệt gửi Do Not Track sẽ bị loại trừ. Tính năng phát lại phiên tắt.
+- **Đồng ý trước.** Hai công cụ dưới đây chỉ tải sau khi bạn chấp nhận phân tích. Nếu bạn từ chối, hoặc trình duyệt gửi Do Not Track hay Global Privacy Control, chúng không tải và thông báo không hỏi. Khi không có tín hiệu đó, bạn vẫn có thể bật phân tích trong Cài đặt cookie. Rút lại sự đồng ý sẽ dừng chúng ngay.
+- **PostHog, đặt tại EU**, đếm phễu bán hàng và cài đặt. PostHog được tải không dùng cookie: chỉ giữ trạng thái trong bộ nhớ, không ghi cookie hay localStorage. Tính năng phát lại phiên tắt.
+- **Vercel Web Analytics** đếm lượt xem trang và nguồn giới thiệu, không dùng cookie và không theo dõi bạn xuyên trang.
 - **Sự kiện**: lượt xem trang, `pro_cta_clicked`, `pricing_viewed`, `plan_selected`, `login_started`, `login_succeeded`, `checkout_started`, `thanks_viewed`, `pro_item_opened`, `pro_code_copied`, `order_paid`, `order_refunded`, `license_first_use` và `pro_item_installed_cli`.
 - **Mã định danh tài khoản.** Sau khi đăng nhập, các sự kiện về tài khoản của bạn dùng HMAC-SHA256 của email đã chuyển chữ thường, không dùng email. Đây là bút danh (pseudonym). Nó không phải dữ liệu ẩn danh, vì vẫn có thể liên kết các sự kiện với cùng một tài khoản. Tôi coi nó là dữ liệu cá nhân.
 - **Thời gian lưu.** Dữ liệu sự kiện PostHog được giữ trong 12 tháng.
-- **Phản đối.** Bạn có thể bật Do Not Track trong trình duyệt, chặn các yêu cầu phân tích, hoặc gửi email để được loại khỏi các sự kiện phía máy chủ.
+- **Phản đối.** Từ chối phân tích trong thông báo cookie, rút lại trong Cài đặt cookie, bật Do Not Track hoặc Global Privacy Control trong trình duyệt, chặn các yêu cầu phân tích, hoặc gửi email để được loại khỏi các sự kiện phía máy chủ. Các sự kiện phía máy chủ về đơn hàng và giấy phép (`order_paid`, `order_refunded`, `license_first_use`, `pro_item_installed_cli`) là một phần của việc thực hiện giao dịch của bạn và không do thông báo cookie điều khiển.
 
 ## 7. Ai nhận dữ liệu của bạn (bên xử lý phụ và các bên nhận khác)
 
@@ -70,14 +73,15 @@ Tôi không bán dữ liệu của bạn. Tôi chỉ chia sẻ với các nhà c
 - **Polar Software, Inc.** (Hoa Kỳ): Merchant of Record. Polar bán giấy phép cho bạn, nhận thanh toán, thu và nộp thuế bán hàng và VAT, xuất hóa đơn và biên nhận, và xử lý hỗ trợ đơn hàng tuyến đầu. Polar tự quyết định cách dùng dữ liệu thanh toán và đơn hàng theo Chính sách quyền riêng tư của chính họ: https://polar.sh/legal/privacy. Tôi không nhận số thẻ của bạn.
 - **Neon** (cơ sở dữ liệu Postgres), khu vực Singapore: lưu tài khoản Pro, giấy phép, khóa và các bản ghi kỹ thuật nêu trên.
 - **Resend** (gửi email, Hoa Kỳ): gửi email đăng nhập và email giấy phép.
-- **PostHog, EU** (phân tích, Liên minh châu Âu): phân tích sản phẩm không cookie (mục 6).
+- **PostHog, EU** (phân tích, Liên minh châu Âu): phân tích sản phẩm không cookie, chỉ sau khi bạn chấp nhận (mục 6).
+- **Vercel Inc.** (Web Analytics, Hoa Kỳ): đếm lượt xem trang không cookie, chỉ sau khi bạn chấp nhận (mục 6).
 - **Cloudflare, Inc.** (mạng toàn cầu và lưu trữ trên Cloudflare Workers, Hoa Kỳ): lưu trữ và phân phối website và ứng dụng Pro, chống lạm dụng và lưu nhật ký máy chủ.
 
 Tôi sẽ cập nhật danh sách này trước khi thêm hoặc đổi một nhà cung cấp có xử lý dữ liệu cá nhân. Cơ quan nhà nước và tòa án cũng có thể nhận dữ liệu khi pháp luật yêu cầu.
 
 ## 8. Chuyển dữ liệu ra nước ngoài
 
-Tôi sống và vận hành từ Việt Nam. Dữ liệu của bạn được xử lý tại Việt Nam, tại Singapore (Neon), tại Liên minh châu Âu (PostHog EU), tại Hoa Kỳ (Polar, Resend, Cloudflare) và trên mạng biên toàn cầu của Cloudflare. Khi dữ liệu rời khỏi nước của bạn, tôi dựa vào các biện pháp bảo vệ mà pháp luật quy định, như các điều khoản hợp đồng (gồm các điều khoản hợp đồng tiêu chuẩn khi áp dụng) do các nhà cung cấp này đưa ra, và các quy tắc chuyển dữ liệu áp dụng theo pháp luật Việt Nam và Liên minh châu Âu. Tôi thực hiện các bước đánh giá và hồ sơ về chuyển dữ liệu theo yêu cầu của pháp luật Việt Nam khi áp dụng.
+Tôi sống và vận hành từ Việt Nam. Dữ liệu của bạn được xử lý tại Việt Nam, tại Singapore (Neon), tại Liên minh châu Âu (PostHog EU), tại Hoa Kỳ (Polar, Resend, Vercel Web Analytics, Cloudflare) và trên mạng biên toàn cầu của Cloudflare. Khi dữ liệu rời khỏi nước của bạn, tôi dựa vào các biện pháp bảo vệ mà pháp luật quy định, như các điều khoản hợp đồng (gồm các điều khoản hợp đồng tiêu chuẩn khi áp dụng) do các nhà cung cấp này đưa ra, và các quy tắc chuyển dữ liệu áp dụng theo pháp luật Việt Nam và Liên minh châu Âu. Tôi thực hiện các bước đánh giá và hồ sơ về chuyển dữ liệu theo yêu cầu của pháp luật Việt Nam khi áp dụng.
 
 ## 9. Tôi lưu dữ liệu bao lâu
 
@@ -91,7 +95,7 @@ Tôi sống và vận hành từ Việt Nam. Dữ liệu của bạn được x�
 - Email hỗ trợ, khiếu nại và hoàn tiền: 24 tháng sau khi vụ việc đóng, lâu hơn nếu cần để xử lý một khiếu kiện.
 - Sự kiện phân tích: xem mục 6.
 - Nhật ký máy chủ: theo thiết lập của nhà cung cấp hosting, thường tối đa 30 ngày.
-- Dữ liệu trên trình duyệt (cookie và localStorage): đến khi bạn xóa. Cookie ngôn ngữ tồn tại một năm.
+- Dữ liệu trên trình duyệt (cookie và localStorage): đến khi bạn xóa. Cookie ngôn ngữ tồn tại một năm, cookie lựa chọn cookie khoảng sáu tháng.
 
 ## 10. Xóa tài khoản và dữ liệu của bạn
 
@@ -120,7 +124,7 @@ Werewolf UI là công cụ cho lập trình viên và không nhắm đến trẻ
 
 ## 13. Do Not Track và việc "bán" dữ liệu
 
-Tôi tôn trọng Do Not Track đối với phân tích trên trình duyệt (mục 6). Tôi không bán dữ liệu cá nhân và không chia sẻ dữ liệu đó cho quảng cáo hành vi xuyên ngữ cảnh. Tôi không dùng hay tiết lộ thông tin cá nhân nhạy cảm để suy đoán đặc điểm của bạn. Các quyền riêng tư bên dưới áp dụng cho mọi người, bất kể bạn sống ở nước nào, kể cả cư dân California.
+Tôi tôn trọng Do Not Track và Global Privacy Control đối với phân tích trên trình duyệt (mục 6). Tôi không bán dữ liệu cá nhân và không chia sẻ dữ liệu đó cho quảng cáo hành vi xuyên ngữ cảnh. Tôi không dùng hay tiết lộ thông tin cá nhân nhạy cảm để suy đoán đặc điểm của bạn. Các quyền riêng tư bên dưới áp dụng cho mọi người, bất kể bạn sống ở nước nào, kể cả cư dân California.
 
 ## 14. Quyền của bạn
 
@@ -142,7 +146,7 @@ Cách thực hiện: gửi email tới support@werewolf-ui.dev từ email tài k
 
 Khiếu nại: hãy viết cho tôi trước. Bạn cũng có thể khiếu nại với cơ quan bảo vệ dữ liệu nơi bạn sống hoặc làm việc. Tại Việt Nam, đó là cơ quan chuyên trách bảo vệ dữ liệu cá nhân thuộc Bộ Công an. Tại Liên minh châu Âu, đó là cơ quan bảo vệ dữ liệu quốc gia của bạn.
 
-Sự đồng ý tại Việt Nam: khi pháp luật Việt Nam yêu cầu sự đồng ý của bạn, tôi xin sự đồng ý đó khi bạn đăng nhập hoặc mua hàng, kèm liên kết tới chính sách này.
+Sự đồng ý tại Việt Nam: khi pháp luật Việt Nam yêu cầu sự đồng ý của bạn, tôi xin sự đồng ý đó trong thông báo cookie đối với phân tích và khi bạn đăng nhập hoặc mua hàng, kèm liên kết tới chính sách này. Thông báo nêu rõ mục đích, bạn có thể từ chối, và có thể rút lại bất cứ lúc nào.
 
 ## 15. Thay đổi
 

@@ -1,11 +1,10 @@
 import type { Metadata, Viewport } from "next"
 import { notFound } from "next/navigation"
 import { Geist, JetBrains_Mono, Zalando_Sans_Expanded } from "next/font/google"
-import { Suspense } from "react"
-import { Analytics } from "@vercel/analytics/next"
 
 import { DocsAnalytics } from "@/lib/analytics-client"
 
+import { CookieConsent } from "@/components/cookie-consent"
 import { ProEffects } from "@/components/home/zone-effects"
 import { ProEffectsPreload } from "@/components/home/zone-effects-preload"
 import { NavPendingProvider } from "@/components/nav-pending"
@@ -92,10 +91,8 @@ export default async function RootLayout({
             <SiteFooter lang={lang} effects={proZone} />
           </NavPendingProvider>
         </div>
-        <Analytics />
-        <Suspense fallback={null}>
-          <DocsAnalytics />
-        </Suspense>
+        <CookieConsent lang={lang} dict={dict.cookies} />
+        <DocsAnalytics />
       </body>
     </html>
   )

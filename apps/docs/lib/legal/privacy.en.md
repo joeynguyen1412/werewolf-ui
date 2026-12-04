@@ -1,6 +1,6 @@
 # Privacy
 
-Updated December 3, 2026
+Updated December 4, 2026
 
 ## 1. Who is responsible for your data
 
@@ -14,8 +14,8 @@ This policy covers the Werewolf UI website, the Pro app under /pro, the CLI (`we
 
 I collect as little as I can. Here is the full list, with the purpose and the legal basis for each. The legal bases are explained in section 3.
 
-- **Browser preferences** (language cookie, theme, favorites, notice state, sign-in hint). Purpose: remember your choices and show the right language and header. Legal basis: legitimate interest in running a usable site. These items are strictly functional and mostly stay on your browser (section 5).
-- **Page views and product analytics** (PostHog EU). Purpose: understand which pages and steps work and fix the sales and install funnel. Legal basis: legitimate interest. No advertising use. See section 6.
+- **Browser preferences** (language cookie, theme, favorites, notice state, sign-in hint, your cookie choice). Purpose: remember your choices and show the right language and header. Legal basis: legitimate interest in running a usable site. These items are strictly functional and mostly stay on your browser (section 5).
+- **Page views and product analytics** in your browser (PostHog EU and Vercel Web Analytics). Purpose: understand which pages and steps work and fix the sales and install funnel. Legal basis: your consent. They stay off until you accept. No advertising use. See section 6.
 - **Pro account**: your email, a hashed sign-in code, and a session. Purpose: sign you in and show your license. Legal basis: contract.
 - **Order and license**: Polar order id, product id, owner email, plan, team member emails, checkout id, refund state. Purpose: deliver your license, run seats, handle refunds and support, and keep tax and accounting records. Legal basis: contract and legal obligation.
 - **CLI keys and CLI sign-in**: hashed keys with the account email, key name, type and last-used time, hashed device codes, and your IP address in a short-lived rate-limit row. Purpose: let the CLI install Pro for you and stop abuse. Legal basis: contract and legitimate interest in security.
@@ -31,7 +31,7 @@ I do not collect card numbers. I do not run advertising, I do not build advertis
 - **Contract**: processing needed to give you what you bought or asked for.
 - **Legitimate interest**: processing for security, abuse prevention, reliability, analytics, support and defending claims, where it does not override your rights. You may object (section 14).
 - **Legal obligation**: for example tax and accounting records.
-- **Consent**: only where the law requires it for an optional feature. You may withdraw consent at any time. This does not affect the processing done before. For users in Vietnam, see the note on consent in section 14.
+- **Consent**: for analytics in your browser, everywhere, and wherever else the law requires it for an optional feature. You give it with Accept in the cookie notice or in Cookie settings, and you may withdraw it at any time from the Cookie settings link in the footer. This does not affect the processing done before. For users in Vietnam, see the note on consent in section 14.
 
 ## 4. What happens when you use Pro
 
@@ -44,24 +44,27 @@ I do not collect card numbers. I do not run advertising, I do not build advertis
 
 ## 5. Cookies and local storage
 
-I use only functional cookies and local storage. I do not use advertising or cross-site tracking cookies.
+I use only functional cookies and local storage, plus one cookie that records your cookie choice. I do not use advertising or cross-site tracking cookies. Analytics in your browser is off until you accept it in the cookie notice. Reject, Accept and Settings carry the same weight, and the Cookie settings link in the footer reopens the choice at any time.
 
 - **Language cookie.** Choosing a language stores `werewolf-lang` in a cookie. It lasts one year, uses path `/`, and is sent with SameSite lax. Opening the home page with no cookie sends a person in Vietnam, or a browser that asks for Vietnamese, to the Vietnamese site. Everyone else gets English. A saved cookie wins over the region and the browser language. A link to a specific page keeps the language in its URL.
 - **Pro session cookie.** Its name starts with `werewolf-pro`, its path is `/pro`, it is SameSite lax, and it lasts 30 days. It keeps you signed in. It is strictly necessary for sign-in.
+- **Cookie choice.** `werewolf-consent` stores whether you accepted or rejected analytics. It lasts about six months, uses path `/` (so the Pro app reads the same choice), and is sent with SameSite lax. After that, or after a change to the categories, I ask again.
 - **Theme.** Theme choices stay in localStorage under `werewolf-docs-prefs`: mode, accent color, gray tint, radius, and the CSS those choices produce (kept only up to 16,384 characters). Nothing in that entry is sent to a server.
 - **Site notice.** Dismissing the site notice bar stores `werewolf-presale-dismissed` in localStorage so the bar stays closed.
 - **Favorites.** Saved components and Pro items stay in localStorage under `werewolf-favorites`. Each entry keeps its id, kind, title, description, path, category when it has one, and the time it was saved. It is not sent to a server.
 - **Sign-in hint.** localStorage keeps the last known account so the header can show it before the session check. `werewolf-account` holds the email, or an empty value when you are signed out. `werewolf-pro-access` is set to 1 when that account has Pro access, and removed otherwise.
 
-Clearing site data for this site removes the language cookie and the localStorage entries. Signing out of Pro ends the session. PostHog does not write a cookie or localStorage.
+Clearing site data for this site removes the cookies and the localStorage entries, and the cookie notice shows again. Signing out of Pro ends the session. Neither analytics tool writes a cookie or localStorage.
 
 ## 6. Analytics
 
-- **PostHog, hosted in the EU**, counts the sales and install funnel. It is loaded without cookies: it keeps its state in memory only, it does not write a cookie or localStorage, and a browser that sends Do Not Track is left out. Session replay is off.
+- **Consent first.** Neither tool below loads until you accept analytics. If you reject, or your browser sends Do Not Track or Global Privacy Control, they do not load and the notice does not ask. You can still turn analytics on in Cookie settings if no such signal is sent. Withdrawing consent stops them at once.
+- **PostHog, hosted in the EU**, counts the sales and install funnel. It is loaded without cookies: it keeps its state in memory only and does not write a cookie or localStorage. Session replay is off.
+- **Vercel Web Analytics** counts page views and referrers without cookies and without following you across sites.
 - **Events**: page views, `pro_cta_clicked`, `pricing_viewed`, `plan_selected`, `login_started`, `login_succeeded`, `checkout_started`, `thanks_viewed`, `pro_item_opened`, `pro_code_copied`, `order_paid`, `order_refunded`, `license_first_use` and `pro_item_installed_cli`.
 - **Account identifier.** After sign-in, events about your account use an HMAC-SHA256 of your lowercased email, not the email. This is a pseudonym. It is not anonymous data, because it can still link events to the same account. I treat it as personal data.
 - **Retention.** PostHog event data is kept for 12 months.
-- **Objecting.** You can switch on Do Not Track in your browser, block the analytics requests, or email me to be left out of server-side events.
+- **Objecting.** Reject analytics in the cookie notice, withdraw in Cookie settings, switch on Do Not Track or Global Privacy Control in your browser, block the analytics requests, or email me to be left out of server-side events. The server-side events about orders and licenses (`order_paid`, `order_refunded`, `license_first_use`, `pro_item_installed_cli`) are part of running your purchase and are not controlled by the cookie notice.
 
 ## 7. Who receives your data (sub-processors and other recipients)
 
@@ -70,14 +73,15 @@ I do not sell your data. I share it with these providers only to run the service
 - **Polar Software, Inc.** (United States): Merchant of Record. It sells you the license, takes payment, collects and pays sales tax and VAT, issues invoices and receipts, and handles first-line order support. Polar decides how it uses your payment and order data under its own Privacy Policy: https://polar.sh/legal/privacy. I do not receive your card number.
 - **Neon** (Postgres database), region Singapore: stores the Pro account, license, key and technical records described above.
 - **Resend** (email delivery, United States): sends sign-in and license emails.
-- **PostHog, EU** (analytics, European Union): cookieless product analytics (section 6).
+- **PostHog, EU** (analytics, European Union): cookieless product analytics, only after you accept (section 6).
+- **Vercel Inc.** (Web Analytics, United States): cookieless page-view counts, only after you accept (section 6).
 - **Cloudflare, Inc.** (global network and Workers hosting, United States): hosts and delivers the website and the Pro app, protects against abuse, and keeps server logs.
 
 I will update this list before I add or change a provider that handles personal data. Authorities and courts may also receive data when the law requires it.
 
 ## 8. International transfers
 
-I live in Vietnam, and I operate from there. Your data is processed in Vietnam, in Singapore (Neon), in the European Union (PostHog EU), in the United States (Polar, Resend, Cloudflare), and across Cloudflare's global edge network. Where data leaves your country, I rely on the safeguards that the law provides, such as the contractual terms (including standard contractual clauses where they apply) offered by these providers, and on the transfer rules that apply under the laws of Vietnam and the European Union. I carry out the transfer assessments and filings that Vietnamese law requires, where they apply.
+I live in Vietnam, and I operate from there. Your data is processed in Vietnam, in Singapore (Neon), in the European Union (PostHog EU), in the United States (Polar, Resend, Vercel Web Analytics, Cloudflare), and across Cloudflare's global edge network. Where data leaves your country, I rely on the safeguards that the law provides, such as the contractual terms (including standard contractual clauses where they apply) offered by these providers, and on the transfer rules that apply under the laws of Vietnam and the European Union. I carry out the transfer assessments and filings that Vietnamese law requires, where they apply.
 
 ## 9. How long I keep data
 
@@ -91,7 +95,7 @@ I live in Vietnam, and I operate from there. Your data is processed in Vietnam, 
 - Support, complaint and refund emails: 24 months after the case is closed, longer if needed to handle a claim.
 - Analytics events: see section 6.
 - Server logs: as set by the hosting provider, typically up to 30 days.
-- Browser data (cookie and localStorage): until you clear it. The language cookie lasts one year.
+- Browser data (cookie and localStorage): until you clear it. The language cookie lasts one year and the cookie choice about six months.
 
 ## 10. Deleting your account and data
 
@@ -120,7 +124,7 @@ Werewolf UI is a tool for developers and is not aimed at children. I do not know
 
 ## 13. Do Not Track and "sale" of data
 
-I respect Do Not Track for browser analytics (section 6). I do not sell personal data, and I do not share it for cross-context behavioral advertising. I do not use or disclose sensitive personal information to infer characteristics about you. The privacy rights below apply to everyone, whatever country you live in, including residents of California.
+I respect Do Not Track and Global Privacy Control for browser analytics (section 6). I do not sell personal data, and I do not share it for cross-context behavioral advertising. I do not use or disclose sensitive personal information to infer characteristics about you. The privacy rights below apply to everyone, whatever country you live in, including residents of California.
 
 ## 14. Your rights
 
@@ -142,7 +146,7 @@ How to use them: email support@werewolf-ui.dev from your account email. I answer
 
 Complaints: write to me first. You may also complain to the data protection authority where you live or work. In Vietnam, that is the authority in charge of personal data protection under the Ministry of Public Security. In the European Union, it is your national data protection authority.
 
-Consent in Vietnam: where Vietnamese law requires your consent, I ask for it when you sign in or buy, with a link to this policy.
+Consent in Vietnam: where Vietnamese law requires your consent, I ask for it in the cookie notice for analytics and when you sign in or buy, with a link to this policy. The notice states the purpose, you can say no, and you can withdraw at any time.
 
 ## 15. Changes
 
