@@ -213,7 +213,7 @@ describe("BottomNav matches components/bottom-nav.spec.json", () => {
     const byPart: Record<string, Set<string>> = {
       dot: new Set(host.querySelector('[data-slot="bottom-nav-dot"]')!.classList),
       root: new Set(bottomNavClassName.split(/\s+/)),
-      list: new Set(bottomNavListClassName.split(/\s+/)),
+      list: new Set(host.querySelector('[data-slot="bottom-nav-list"]')!.classList),
       indicator: new Set(bottomNavIndicatorClassName.split(/\s+/)),
       badge: new Set(bottomNavBadgeClassName.split(/\s+/)),
       item: new Set(bottomNavItemClassName.split(/\s+/)),

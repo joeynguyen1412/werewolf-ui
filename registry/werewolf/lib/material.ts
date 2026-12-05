@@ -1,5 +1,4 @@
-// Liquid glass optics for material-chrome, material-refract and material-clear.
-// Adapted from Glisse (https://github.com/0kzh/glisse, MIT License, Copyright (c) 2026 Kelvin Zhang):
+// Liquid glass optics for material-chrome, material-refract and material-clear:
 //
 // 1. Top/bottom luminous rim lighting (alongRimMap -> --werewolf-material-rim + data-material-rim): works in every
 //    browser. Top and bottom edges catch white light (1.22px crisp lip + 7px soft exponential inner glow) fading smoothly
@@ -48,15 +47,15 @@ export type RefractMaterialOptions = {
   strength?: number
   /** Chromatic dispersion strength (0..1, default 0.6). 0 disables RGB splitting. */
   dispersion?: number
-  /** Paint the Glisse luminous glass rim on --werewolf-material-rim (default true). */
+  /** Paint the lit glass rim on --werewolf-material-rim (default true). */
   rim?: boolean
-  /** Rim lighting style: "along" (Glisse Button/TabBar top-and-bottom glow, default) or "diagonal" (45deg/225deg). */
+  /** Rim lighting style: "along" (top-and-bottom glow, default) or "diagonal" (45deg/225deg). */
   rimStyle?: "along" | "diagonal"
 }
 
 const SVG_NS = "http://www.w3.org/2000/svg"
-// Glisse (MIT) exact alongRimMap constants for liquid glass controls:
-// 1.22px crisp rim line + 7px soft exponential inner glow along top & bottom edges, fading out cleanly on vertical sides.
+// Rim of a liquid glass control: a 1.22px crisp line and a 7px soft exponential inner glow along the top and bottom
+// edges, fading out on the vertical sides.
 const RIM_WIDTH = 1.22
 const EDGE_WIDTH = 0.5
 const GLOW = 0.31
@@ -66,6 +65,7 @@ const CACHE_LIMIT = 64
 let refractCount = 0
 let sharedDefs: SVGDefsElement | null = null
 const rimCache = new Map<string, string>()
+const displacementCache = new Map<string, { xUrl: string; yUrl: string }>()
 
 const clamp = (v: number, min: number, max: number) => Math.min(max, Math.max(min, v))
 
@@ -238,6 +238,17 @@ const DEFAULT_HIGHLIGHT_COLOR: Rgba = [255, 255, 255, 0.22]
  * Display P3 conversion without cross-coupling X and Y axes and avoid premultiplied-alpha attenuation.
  */
 function displacementAxisMaps(w: number, h: number, radius: number, exponent: number, bezel: number): { xUrl: string; yUrl: string } | null {
+  const key = `${w}x${h}|${radius}|${exponent.toFixed(2)}|${bezel}`
+  const cached = displacementCache.get(key)
+  if (cached) return cached
+  const maps = drawDisplacementAxisMaps(w, h, radius, exponent, bezel)
+  if (!maps) return null
+  if (displacementCache.size >= CACHE_LIMIT) displacementCache.delete(displacementCache.keys().next().value!)
+  displacementCache.set(key, maps)
+  return maps
+}
+
+function drawDisplacementAxisMaps(w: number, h: number, radius: number, exponent: number, bezel: number): { xUrl: string; yUrl: string } | null {
   const cX = document.createElement("canvas")
   const cY = document.createElement("canvas")
   cX.width = cY.width = w
@@ -288,8 +299,8 @@ function displacementAxisMaps(w: number, h: number, radius: number, exponent: nu
 }
 
 /**
- * Generates the Glisse (MIT) luminous glass rim map:
- * - "along" (default, matching Glisse Button & TabBar): pure white 1.22px top/bottom lip + 7px exponential inner glow,
+ * Generates the lit glass rim map:
+ * - "along" (default): pure white 1.22px top/bottom lip + 7px exponential inner glow,
  *   fading out around corners to zero on upright vertical sides (no edge line inside; outside hairline sits in CSS).
  * - "diagonal": 45deg/225deg directional specular catchlight over a 0.5px edge hairline.
  */
@@ -450,7 +461,7 @@ function populateRefractionFilter(filter: SVGElement, w: number, h: number, xUrl
 
 /**
  * Liquid glass optics for one material-chrome, material-refract or material-clear element:
- * - Paints the directional 45deg/225deg specular glass rim (--werewolf-material-rim + data-material-rim) in all browsers.
+ * - Paints the lit glass rim (--werewolf-material-rim + data-material-rim) in all browsers.
  * - In Chromium, also builds a curved-bezel SVG refraction filter with chromatic dispersion on --werewolf-refract-filter.
  * Rebuilds automatically on resize and theme changes. Returns a cleanup function.
  */

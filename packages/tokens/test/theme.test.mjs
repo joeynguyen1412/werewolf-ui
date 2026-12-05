@@ -60,8 +60,8 @@ for (const accent of SAMPLES) {
         at(`color-text-${h}`, 'color-background-surface', 4.5);
         at(`color-text-${h}`, 'color-background-surface', 60, 'apca');
       }
-      // Hue chip edges keep 3:1 on every background; border-control stays subtle per v2 Cinder spec.
-      for (const b of HUES.map((h) => `color-border-${h}`))
+      // Edges that identify a control or a hue chip: 3:1 on every background (DECISIONS 2026-10-05).
+      for (const b of ['color-border-control', ...HUES.map((h) => `color-border-${h}`)])
         for (const bg of ['page', 'surface', 'raised', 'sunken']) at(b, `color-background-${bg}`, 3);
       for (const s of ['danger', 'success', 'warning', 'info']) {
         at(`color-text-${s}`, `color-background-${s}`, 4.5);
@@ -170,8 +170,9 @@ test('chroma just above 0.02 (#0e131c) does not invert', () => {
   assert.notEqual(theme.tokens.dark.accent.hex, theme.tokens.dark['text-primary'].hex);
 });
 
-// Chromatic seeds are untouched by the inversion rule. Values recorded from main before the rule existed.
-test('#0091ce unchanged in both modes', async () => {
+// Chromatic seeds are untouched by the inversion rule. Values recorded from main before the rule existed; the light
+// focus-ring moved to #008eca on 2026-12-04 because the v2 light page (#f6f3ee) is darker than white.
+test('#0091ce keeps its exact accent in both modes', async () => {
   const { light, dark } = strategyOf('#0091ce');
   assert.deepEqual([light, dark], ['exact', 'exact']);
   const out = await buildSeed('#0091ce');
@@ -185,7 +186,7 @@ test('#0091ce unchanged in both modes', async () => {
 const VISION = { normal: (c) => c, protan: filterDeficiencyProt(1), deutan: filterDeficiencyDeuter(1), tritan: filterDeficiencyTrit(1) };
 const de00 = differenceCiede2000();
 const CHART = JSON.parse(fs.readFileSync(path.join(ROOT, 'tokens/chart-palette.json'), 'utf8')).order;
-const FIRST4_FLOOR = 10; // required; achieved 10.13 on OKLCH / 10.18 on shipped hex with red last
+const FIRST4_FLOOR = 10; // required; achieved 10.52 on OKLCH and shipped hex with red last
 
 test('chart-palette.json matches the generator order (8 hues, no gray, red last, red/green apart)', () => {
   for (const accent of SAMPLES) assert.deepEqual(generateTheme({ accent }).chart.order, CHART, accent);
@@ -246,6 +247,13 @@ test('chart-palette.json $description states the generator floor for series 5-8,
   assert.deepEqual(steps.map((s) => s.series), [5, 6, 7, 8]);
   assert.equal(steps.at(-1).hue, 'red');
   assert.ok(desc.includes(`Series 5-8 drop to ${steps.map((s) => s.minWorstDE00ToPrevious.toFixed(2)).join(' / ')}`), desc);
+});
+
+test('chart series 5 and 6 keep a worst-case dE00 of at least 4.4 to the series before them', () => {
+  for (const accent of SAMPLES) {
+    const steps = generateTheme({ accent }).chart.orderingSteps.filter((s) => s.series === 5 || s.series === 6);
+    for (const s of steps) assert.ok(s.minWorstDE00ToPrevious >= 4.4, `${accent} series ${s.series} ${s.hue} ${s.minWorstDE00ToPrevious}`);
+  }
 });
 
 test(`first 4 chart series: min dE2000 >= ${FIRST4_FLOOR} under each CVD simulation, both modes`, async () => {
@@ -326,7 +334,8 @@ test('on-status: >= 4.5:1, higher of white / #0a0a0a, icon = text, for every sam
 
 test('on-status: violet fixture build, values pinned', async () => {
   const out = await buildSeed(FIXTURE.accent.$value, FIXTURE['gray-tint'].$value);
-  // success and warning: recorded from main before the on-status tokens existed (must not move). danger: #e72c35
+  // success and warning: recorded from main before the on-status tokens existed. Light warning moved from #bc8d00 to
+  // #b28600 on 2026-12-04: it still darkens only to reach 3:1, now on the darker v2 light page. danger: #e72c35
   // until 2026-10-09 (white 4.36:1, #0a0a0a 4.53:1), now darkened for white. info: new, from blue #127eee.
   const SOLIDS = { dark: { danger: '#e42732', success: '#17a750', warning: '#edb417', info: '#0075e2' },
                    light: { danger: '#e42732', success: '#06a24b', warning: '#b28600', info: '#0075e2' } };

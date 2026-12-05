@@ -104,8 +104,8 @@
   "tokens": {
     "base": {
       "group": {
-        "background-color": "color-background-surface",
-        "border-color": "color-border",
+        "background-color": "color-background-well",
+        "border-color": "color-border-strong",
         "border-radius": "radius-container",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -114,8 +114,7 @@
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
         "gap": "spacing-xs",
-        "padding-block": "spacing-xs",
-        "box-shadow": "shadow-panel"
+        "padding-block": "spacing-xs"
       },
       "placeholder": {
         "color": "color-text-secondary"

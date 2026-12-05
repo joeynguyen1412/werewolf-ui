@@ -381,7 +381,7 @@ describe("Typography", () => {
     const rules = doc.sections.find((s) => s.id === "rules")!.sections!
     expect(rules.map((r) => r.title)).toEqual([
       "Headings use sentence case",
-      "Never change letter spacing",
+      "Letter spacing comes from the role",
       "No bold",
       "Inline code is 0.9em",
     ])

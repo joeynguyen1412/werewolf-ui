@@ -148,13 +148,11 @@ describe("OtpInput", () => {
     expect([...group].some((cls) => cls.startsWith("gap-"))).toBe(false)
     for (const cls of [
       "rounded-element",
-      "shadow-panel",
       "[&>*:not(:first-child)]:rounded-s-none",
       "[&>*:not(:last-child)]:rounded-e-none",
       "[&>*:not(:last-child)]:border-e-0",
     ])
       expect(group.has(cls), cls).toBe(true)
-    // One shadow around the block: a shadow per cell would fall on its neighbour.
     for (const slot of slotsOf(container)) expect(classesOn(slot).has("shadow-panel")).toBe(false)
     expect(groups[0].getAttribute("aria-hidden")).toBe("true")
   })
@@ -163,7 +161,7 @@ describe("OtpInput", () => {
     const { container } = mount(<OtpInput />)
     const root = classesOn(container.querySelector('[data-slot="otp-input"]'))
     const active = "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:"
-    for (const cls of ["border-focus-ring", "bg-background-raised", "ring-2", "ring-accent", "glow-accent", "z-sticky", "border-e"]) expect(root.has(active + cls), cls).toBe(true)
+    for (const cls of ["border-focus-ring", "bg-background-raised", "ring-4", "ring-border", "glow-accent", "z-sticky", "border-e"]) expect(root.has(active + cls), cls).toBe(true)
     expect(root.has("isolate")).toBe(true)
     expect(classesOn(slotsOf(container)[0]).has("relative")).toBe(true)
   })
@@ -227,7 +225,8 @@ describe("OtpInput", () => {
     expect(inputOf(disabled.container).disabled).toBe(true)
     expect(disabled.container.querySelectorAll(".bg-background-disabled")).toHaveLength(0)
     expect(disabled.container.querySelectorAll(".border-dashed.border-border-strong.bg-transparent.text-text-disabled")).toHaveLength(6)
-    expect(disabled.container.querySelector('[data-slot="otp-input-group"]')?.classList.contains("shadow-none")).toBe(true)
+    const group = classesOn(disabled.container.querySelector('[data-slot="otp-input-group"]'))
+    expect([...group].some((cls) => cls.startsWith("shadow-"))).toBe(false)
   })
 
   test("controlled value drives the slots and typing reports through onValueChange", () => {

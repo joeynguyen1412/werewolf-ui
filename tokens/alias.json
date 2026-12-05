@@ -50,12 +50,12 @@
       "track": {
         "$type": "color",
         "$value": "{_derived.neutral.track}",
-        "$description": "Recessed neutral track fill for inactive tactile controls (Switch off, Slider rail)."
+        "$description": "Translucent rail of a tactile control (Switch off, Slider, Progress, segmented Tabs). Reads one step down from whatever it sits on, raised included. Pair with shadow-inset."
       },
       "knob": {
         "$type": "color",
         "$value": "{_derived.neutral.knob}",
-        "$description": "Active thumb or knob fill that keeps strong contrast over both chromatic and neutral active tracks."
+        "$description": "Knob of a Switch or Slider. Reaches 3:1 on color-accent, the fill it rides on."
       },
       "material": {
         "thin": {
@@ -159,12 +159,12 @@
         },
         "5": {
           "$type": "color",
-          "$value": "{color.background.teal}",
+          "$value": "{color.background.yellow}",
           "$description": "Soft area fill for chart series 5, following the chart palette."
         },
         "6": {
           "$type": "color",
-          "$value": "{color.background.yellow}",
+          "$value": "{color.background.teal}",
           "$description": "Soft area fill for chart series 6, following the chart palette."
         },
         "7": {
@@ -201,12 +201,12 @@
         },
         "5": {
           "$type": "color",
-          "$value": "{_derived.hue.teal.strong}",
+          "$value": "{_derived.hue.yellow.strong}",
           "$description": "Stronger tint of chart series 5, one step above color-background-chart-5. Top of an area fade; solid, no alpha."
         },
         "6": {
           "$type": "color",
-          "$value": "{_derived.hue.yellow.strong}",
+          "$value": "{_derived.hue.teal.strong}",
           "$description": "Stronger tint of chart series 6, one step above color-background-chart-6. Top of an area fade; solid, no alpha."
         },
         "7": {
@@ -407,12 +407,12 @@
         },
         "5": {
           "$type": "color",
-          "$value": "{_derived.hue.teal.on-solid}",
+          "$value": "{_derived.hue.yellow.on-solid}",
           "$description": "Text on color-chart-5. White or #0a0a0a, whichever is higher; meets 4.5:1."
         },
         "6": {
           "$type": "color",
-          "$value": "{_derived.hue.yellow.on-solid}",
+          "$value": "{_derived.hue.teal.on-solid}",
           "$description": "Text on color-chart-6. White or #0a0a0a, whichever is higher; meets 4.5:1."
         },
         "7": {
@@ -483,7 +483,7 @@
       "control": {
         "$type": "color",
         "$value": "{_derived.neutral.border-control}",
-        "$description": "Subtle hairline edge of unchecked controls and default inputs."
+        "$description": "Edge that identifies a control: Checkbox and Radio rings, the Slider thumb, Input on hover. Reaches 3:1 on page, surface, raised and sunken."
       },
       "material": {
         "edge": {
@@ -746,12 +746,12 @@
       },
       "5": {
         "$type": "color",
-        "$value": "{color.teal}",
+        "$value": "{color.yellow}",
         "$description": "Chart series 5. Follows the fifth hue in chart-palette.json; use chartPalette to keep this order."
       },
       "6": {
         "$type": "color",
-        "$value": "{color.yellow}",
+        "$value": "{color.teal}",
         "$description": "Chart series 6. Follows the sixth hue in chart-palette.json; use chartPalette to keep this order."
       },
       "7": {

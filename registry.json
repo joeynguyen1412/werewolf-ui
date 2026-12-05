@@ -30,7 +30,7 @@
       "name": "material",
       "type": "registry:lib",
       "title": "Liquid glass optics for material-chrome, material-refract and material-clear",
-      "description": "enableMaterialRefraction(): detects Chromium and sets data-material-refract on the root. refractMaterial(element): paints a Glisse-style specular glass lip and inner glow (matching CSS superellipse corners) in every browser and builds a Snell-law curved bezel SVG refraction filter with chromatic dispersion in Chromium. observeMaterialRefraction(): auto-mounts optics on glass elements. No framework dependency.",
+      "description": "enableMaterialRefraction(): detects Chromium and sets data-material-refract on the root. refractMaterial(element): paints a lit glass lip and inner glow (matching CSS superellipse corners) in every browser and builds a Snell-law curved bezel SVG refraction filter with chromatic dispersion in Chromium. observeMaterialRefraction(): auto-mounts optics on glass elements. No framework dependency.",
       "files": [
         {
           "path": "registry/werewolf/lib/material.ts",

@@ -38,7 +38,6 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
-import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -85,8 +84,6 @@ fun WerewolfOtpInput(
     }
     // werewolf:property=group.border-radius
     val groupBorderRadius = t.radiusElement
-    // werewolf:property=group.box-shadow
-    val groupBoxShadow = t.shadowPanel
     // werewolf:property=slot.background-color
     val slotBackgroundColor: Color = run {
         // werewolf:state=focus-visible
@@ -94,14 +91,10 @@ fun WerewolfOtpInput(
             return@run t.colorBackgroundRaised
         }
         // werewolf:state=default
-        t.colorBackgroundSurface
+        t.colorBackgroundWell
     }
     // werewolf:property=slot.border-color
     val slotBorderColor: Color = run {
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run t.colorBorderStrong
-        }
         // werewolf:state=invalid
         if (invalid) {
             return@run t.colorBorderDanger
@@ -111,7 +104,7 @@ fun WerewolfOtpInput(
             return@run t.colorFocusRing
         }
         // werewolf:state=default
-        t.colorBorder
+        t.colorBorderStrong
     }
     // werewolf:property=slot.border-radius
     val slotBorderRadius = t.radiusElement
@@ -152,7 +145,7 @@ fun WerewolfOtpInput(
     val slotRingColor: Color? = run {
         // werewolf:state=focus-visible
         if (focusVisible) {
-            return@run t.colorAccent
+            return@run t.colorBorder
         }
         // werewolf:state=default
         null
@@ -184,7 +177,6 @@ fun WerewolfOtpInput(
     val inputFontFamily = t.fontFamilySans
     // werewolf:property=input.font-size
     val inputFontSize = t.fontSizeInput
-    val groupShape = werewolfCornerShape(groupBorderRadius)
     val slotShape = werewolfCornerShape(slotBorderRadius)
     val caretShape = werewolfCornerShape(caretBorderRadius)
     fun filterCode(raw: String): String = (if (pattern == WerewolfOtpInputPattern.Numeric) raw.filter { it.isDigit() } else raw.filter { it.isLetterOrDigit() }).take(length.coerceAtLeast(0))
@@ -207,7 +199,7 @@ fun WerewolfOtpInput(
                 Row(
                     horizontalArrangement = Arrangement.spacedBy(-slotBorderWidth),
                     verticalAlignment = Alignment.CenterVertically,
-                    modifier = if (enabled) Modifier.werewolfShadow(groupBoxShadow, RoundedCornerShape(slotBorderRadius)) else Modifier,
+                    modifier = Modifier,
                 ) {
                     for (index in range) {
                         val isFirst = index == range.first

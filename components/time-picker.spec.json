@@ -131,14 +131,13 @@
       "root": {
         "gap": "spacing-sm",
         "border-radius": "radius-element",
-        "border-color": "color-border",
-        "background-color": "color-background-surface",
+        "border-color": "color-border-strong",
+        "background-color": "color-background-well",
         "color": "color-text-primary",
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-panel",
         "border-width": "border-width"
       },
       "icon": {
@@ -192,7 +191,7 @@
       "focus-visible": {
         "root": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-accent",
+          "ring-color": "color-border",
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         }

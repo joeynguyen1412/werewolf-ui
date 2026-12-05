@@ -127,8 +127,8 @@
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-surface",
-        "border-color": "color-border",
+        "background-color": "color-background-well",
+        "border-color": "color-border-strong",
         "border-radius": "radius-container",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -136,15 +136,14 @@
         "font-size": "font-size-input",
         "line-height": "body-leading",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-panel"
+        "transition-timing-function": "ease-standard"
       },
       "placeholder": {
         "color": "color-text-secondary"
       },
       "group": {
-        "background-color": "color-background-surface",
-        "border-color": "color-border",
+        "background-color": "color-background-well",
+        "border-color": "color-border-strong",
         "border-radius": "radius-container",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -152,8 +151,7 @@
         "font-size": "font-size-input",
         "line-height": "body-leading",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-panel"
+        "transition-timing-function": "ease-standard"
       },
       "count": {
         "font-family": "font-family-mono",
@@ -213,13 +211,13 @@
       "focus-visible": {
         "root": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-accent",
+          "ring-color": "color-border",
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         },
         "group": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-accent",
+          "ring-color": "color-border",
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         }

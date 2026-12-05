@@ -208,11 +208,10 @@
         "gap": "spacing-sm",
         "border-radius": "radius-container",
         "border-width": "border-width",
-        "border-color": "color-border",
-        "background-color": "color-background-surface",
+        "border-color": "color-border-strong",
+        "background-color": "color-background-well",
         "padding-inline": "spacing-md",
         "padding-block": "spacing-sm",
-        "box-shadow": "shadow-panel",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },

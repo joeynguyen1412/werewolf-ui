@@ -123,7 +123,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
         switch variant {
         // werewolf:variant=default
         case .default:
-            return t.colorBackgroundWell
+            return t.colorBackgroundGray
         // werewolf:variant=accent
         case .accent:
             return t.colorAccentMuted
@@ -235,7 +235,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
         switch variant {
         // werewolf:variant=default
         case .default:
-            return t.colorTextSecondary
+            return t.colorTextGray
         // werewolf:variant=accent
         case .accent:
             return t.colorTextOnMuted
@@ -447,7 +447,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
         switch variant {
         // werewolf:variant=default
         case .default:
-            return t.colorIconSecondary
+            return t.colorTextGray
         // werewolf:variant=accent
         case .accent:
             return t.colorIconAccent

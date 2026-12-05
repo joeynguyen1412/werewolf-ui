@@ -9,7 +9,7 @@ Body copy, input values, table cells and `md` (default) and `lg` controls use 14
 - 14px (`text-sm`) is for secondary text next to a primary line: descriptions, helper and error text, `sm` controls.
 - 12px (`text-xs`) is for badges, tokens, captions and timestamps.
 - 16px and up (`text-md`, `text-heading-*`) is for headings and `xl` controls only.
-- Hero metrics and countdown numerals use the `text-display` role (44px, 500, 48px leading, tight `letter-spacing-display` built in) paired with `tabular-nums`; never invent ad-hoc `tracking-*` classes.
+- Hero metrics and countdown numerals use the `text-display` role (40px, light 300, 44px leading) with `tracking-display` and `tabular-nums`.
 
 ```tsx
 // Do
@@ -32,11 +32,11 @@ Capitalize only the first word and proper nouns. Product and feature names keep 
 <h2 className="text-heading-3 uppercase">Billing history</h2>
 ```
 
-### 3. Never change letter spacing
+### 3. Letter spacing comes from the role
 
 Checked by: judgment
 
-No `tracking-*` classes and no `letter-spacing` in CSS. Geist and JetBrains Mono are already spaced for the sizes in the scale; tightening or loosening them is how generated UI starts to look generated.
+Never write `letter-spacing` in CSS, and add no `tracking-*` class of your own: components already set their tracking role. The one you write is `tracking-display` next to `text-display`. Geist and JetBrains Mono are spaced for the sizes in the scale; tightening or loosening them by hand is how generated UI starts to look generated.
 
 ```tsx
 // Do

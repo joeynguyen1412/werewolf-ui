@@ -209,8 +209,8 @@ describe("Composer", () => {
 
   test("the focus halo follows the text field only", () => {
     const box = slot(dom(<Composer label="Message" />), "composer")!
-    expect(box.className).toContain("has-[textarea:focus-visible]:ring-2")
-    expect(box.className).toContain("has-[textarea:focus-visible]:ring-accent")
+    expect(box.className).toContain("has-[textarea:focus-visible]:ring-4")
+    expect(box.className).toContain("has-[textarea:focus-visible]:ring-border")
     expect(box.className).not.toContain("has-focus-visible:")
   })
 

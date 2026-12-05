@@ -31,29 +31,28 @@ const radioGroupCva = cva("min-w-0", {
 
 const radioGroupVariants = (...args: Parameters<typeof radioGroupCva>) => cn(radioGroupCva(...args))
 
-// The circle shares Checkbox's states: raised with a light edge when off, the accent to the edge when picked.
-// The dot is the indicator's ::after in currentColor, so it takes the root's icon color: on-accent when picked,
-// disabled when disabled. A bg- class can't take an icon token.
+// A hollow ring (border-control, 3:1 on every background) with a lit dot when picked. Disabled rings and dots take the
+// disabled pair, the dot through currentColor.
 const radioGroupItemClassName = [
-  "relative inline-flex size-5 shrink-0 items-center justify-center",
-  "rounded-full border border-border-control bg-transparent text-icon-on-accent",
+  "relative inline-flex size-6 shrink-0 items-center justify-center",
+  "rounded-full border border-border-control bg-transparent",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
-  "transition-control duration-tactile ease-seat motion-safe:active:scale-pressed",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden focus-visible:focus-ring",
-  "hover:border-border-strong hover:overlay-hover active:overlay-pressed",
-  "aria-invalid:border-border-danger",
-  "aria-checked:border-border-control aria-checked:bg-background-sunken",
+  "hover:overlay-hover active:overlay-pressed",
+  "aria-invalid:border-border-danger aria-checked:border-border-control",
   "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:shadow-none disabled:text-icon-disabled",
-  "aria-checked:disabled:bg-background-disabled aria-checked:disabled:shadow-none",
+  "aria-checked:disabled:bg-background-disabled",
 ].join(" ")
 
-// Floating luminous pilot-light orb inside the hollow ring: scales in on the tactile curve, fades out when unchecked.
+// The dot scales in on the tactile curve and fades out when another item takes over.
 const radioGroupIndicatorClassName = [
-  "block size-2 rounded-full bg-accent-hot glow-accent",
+  "block size-2.5 rounded-full bg-accent-hot glow-accent",
   "transition-[opacity,scale] duration-tactile ease-tactile starting:opacity-0 motion-safe:starting:scale-50",
   "data-[state=unchecked]:animate-exit-fade",
+  "data-disabled:bg-current data-disabled:shadow-none",
 ].join(" ")
 
 // A group must be named, by the visible heading over it (aria-labelledby) or by its own text (aria-label).
@@ -67,8 +66,8 @@ type GroupName =
 
 // Unselected rows sit borderless and flush inside the grouped RadioGroup panel; only the active row lifts into the concentric metallic seat.
 const radioGroupCardClassName = [
-  "relative min-w-0 rounded-[calc(var(--radius-shell)-var(--spacing-sm))] border border-transparent bg-transparent p-md",
-  "transition-control duration-seat ease-seat hover:overlay-hover",
+  "relative min-w-0 rounded-[calc(var(--radius-shell)-var(--spacing-sm)-var(--border-width))] border border-transparent bg-transparent p-md",
+  "transition-control duration-fast ease-standard hover:overlay-hover",
   "[&_label]:cursor-pointer [&_label]:after:absolute [&_label]:after:inset-0",
   "has-aria-checked:surface-seat",
   "has-disabled:pointer-events-none",

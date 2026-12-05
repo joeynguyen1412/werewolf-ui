@@ -203,7 +203,8 @@ export function deriveScales(seed) {
     // image), two steps under pending so disabled never reads as loading. subtle: decorative imagery that should
     // recede, under disabled so decoration never outweighs a control.
     opacity: { disabled: 0.4, pending: 0.6, subtle: 0.3 },
-    // Glass levels have independent blur values, capped at 20px. Glisse-matched low blur keeps bezel refraction razor sharp.
+    // Glass levels have independent blur values, capped at 20px. The refracting levels keep a low blur so the bent
+    // backdrop stays sharp.
     blur: { sm: '4px', md: '12px', lg: '24px', 'material-thin': '8px', 'material-thick': '16px', 'material-refract': '3px', 'material-clear': '1px', 'material-chrome': '3px' },
     // Backdrop saturate() factor per material level: keeps the colors behind the glass alive under the tint.
     saturate: { 'material-thin': 1.6, 'material-thick': 1.8, 'material-refract': 1.8, 'material-clear': 2, 'material-chrome': 1.8 },

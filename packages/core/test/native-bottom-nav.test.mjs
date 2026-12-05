@@ -24,7 +24,7 @@ function emitted() {
 test('the BottomNav spec passes the native completeness checks and lists what is deferred', () => {
   checkNativeSpec(spec, options);
   assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
-  assert.deepEqual([...spec.native.deferred.props].sort(), ['active', 'asChild', 'href', 'onClick', 'value']);
+  assert.deepEqual([...spec.native.deferred.props].sort(), ['active', 'asChild', 'href', 'material', 'onClick', 'value']);
   assert.deepEqual(spec.native.deferred.effects, ['android:glass']);
   assert.deepEqual(spec.native.deferred.bindings, ['z-index', 'item.background-color']);
   assert.deepEqual(spec.behavior.select, { prop: 'selectedValue', itemProp: 'destination', event: 'onSelect', item: 'item', indicator: 'indicator' });

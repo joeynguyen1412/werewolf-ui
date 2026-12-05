@@ -149,16 +149,15 @@
   "tokens": {
     "base": {
       "group": {
-        "background-color": "color-background-surface",
-        "border-color": "color-border",
+        "background-color": "color-background-well",
+        "border-color": "color-border-strong",
         "border-radius": "radius-element",
         "border-width": "border-width",
         "color": "color-text-primary",
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-panel"
+        "transition-timing-function": "ease-standard"
       },
       "trigger": {
         "border-start-radius": "radius-element",
@@ -279,7 +278,7 @@
       "focus-visible": {
         "group": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-accent",
+          "ring-color": "color-border",
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         },

@@ -57,7 +57,7 @@ Checked by: judgment
 - 14px (`text-sm`) dùng cho chữ phụ cạnh một dòng chính: mô tả, chữ gợi ý và chữ lỗi, control `sm`.
 - 12px (`text-xs`) dùng cho badge, token, chú thích và mốc thời gian.
 - 16px trở lên (`text-md`, `text-heading-*`) chỉ dùng cho tiêu đề và control `xl`.
-- Số liệu nổi bật và đồng hồ đếm ngược dùng vai trò `text-display` (44px, 500, chiều cao dòng 48px, có sẵn `letter-spacing-display`) cùng `tabular-nums`; không tự bịa class `tracking-*`.
+- Số liệu nổi bật và đồng hồ đếm ngược dùng vai trò `text-display` (40px, nét mảnh 300, chiều cao dòng 44px) cùng `tracking-display` và `tabular-nums`.
 
 ```tsx
 // Do
@@ -80,11 +80,11 @@ Chỉ viết hoa từ đầu tiên và danh từ riêng. Tên sản phẩm và t
 <h2 className="text-heading-3 uppercase">Billing history</h2>
 ```
 
-### 3. Không đổi khoảng cách chữ
+### 3. Khoảng cách chữ đến từ vai trò
 
 Checked by: judgment
 
-Không dùng class `tracking-*` và không dùng `letter-spacing` trong CSS. Geist và JetBrains Mono đã được giãn đúng cho các cỡ trong thang; siết hoặc nới chúng là cách UI được sinh ra bắt đầu trông như do máy sinh.
+Không bao giờ viết `letter-spacing` trong CSS, và không tự thêm class `tracking-*`: các component đã đặt vai trò tracking của chúng. Class duy nhất bạn viết là `tracking-display` cạnh `text-display`. Geist và JetBrains Mono đã được giãn đúng cho các cỡ trong thang; tự siết hoặc nới chúng là cách UI được sinh ra bắt đầu trông như do máy sinh.
 
 ```tsx
 // Do
@@ -290,7 +290,7 @@ Header, toolbar hoặc footer sticky nhận `border-b border-border` (hoặc `bo
 
 Checked by: lint WW_TRANSITION, judgment
 
-Các thay đổi hover, nhấn và focus dùng `duration-fast` (160ms) với `ease-standard`. Các chốt bật/tắt rời rạc (nút Switch, dấu Checkbox, chấm RadioGroup) dùng `duration-tactile` (180ms) với `ease-tactile`; phần ngồi trượt và thanh tiến trình (chỉ báo Tabs, viên thuốc BottomNav, Progress bar, hàng đang chọn RadioGroup card) dùng `duration-seat` (280ms) với `ease-seat`. Trên bất kỳ thứ gì có overlay hover hoặc pressed, dùng `transition-control`: nó fade màu, bóng, tỉ lệ nhấn và overlay, vốn là một lớp gradient mà một `background-color` được liệt kê không fade được. Trên phần tử không có overlay, hãy liệt kê các thuộc tính màu của nó. Không bao giờ dùng `transition-colors` hoặc `transition-all`: chúng gồm `outline-color`, nên vòng focus sẽ fade vào thay vì hiện ngay. Bản thân vòng không bao giờ được animate.
+Các thay đổi hover, nhấn và focus dùng `duration-fast` (160ms) với `ease-standard`. Chỉ phần chốt lại (nút Switch, chấm RadioGroup) dùng `duration-tactile` (320ms) với `ease-tactile`, và chỉ phần trượt (chỉ báo Tabs, viên thuốc BottomNav, phần đầy của Progress) dùng `duration-seat` (380ms) với `ease-seat`. Control bao quanh chúng giữ `duration-fast` cho overlay hover và pressed. Trên bất kỳ thứ gì có overlay hover hoặc pressed, dùng `transition-control`: nó fade màu, bóng, tỉ lệ nhấn và overlay, vốn là một lớp gradient mà một `background-color` được liệt kê không fade được. Trên phần tử không có overlay, hãy liệt kê các thuộc tính màu của nó. Không bao giờ dùng `transition-colors` hoặc `transition-all`: chúng gồm `outline-color`, nên vòng focus sẽ fade vào thay vì hiện ngay. Bản thân vòng không bao giờ được animate.
 
 ```tsx
 // Do
@@ -465,11 +465,11 @@ Không dùng độ đục để làm chữ nhạt hơn. Chữ phụ dùng `text-
 
 Checked by: judgment
 
-Kính là một class cho mỗi mức: `material-thin` cho các thanh (header, thanh nav), `material-thick` cho sheet, popover, dialog và menu, `material-chrome` cho nút và thanh dạng kính lỏng (viên thuốc BottomNav, Button `variant="glass"`), `material-refract` cho bề mặt khúc xạ kích thước cố định, và `material-clear` cho kính trong suốt kiểu trưng bày trên nền màu của Werewolf (thanh tab nổi hay card hero trên một effect hoặc các nền hue). Class vẽ phần nền, độ mờ, viền hoặc mép sáng, cùng các nền đặc dự phòng; đừng tự dựng kính từ `bg-*`, `backdrop-blur-*` và một màu alpha. Nền của nó chỉ đủ đục để `text-text-primary` và `text-text-secondary` giữ 4.5:1 trên bất kỳ thứ gì phía sau, nên chỉ dùng hai token đó cho chữ trên kính. `material-clear` là ngoại lệ: nó chỉ được tính trên các màu của Werewolf, nên chỉ nhận `text-text-primary` và icon, và không bao giờ đặt trên ảnh, video hay nội dung người dùng.
+Kính là một class cho mỗi mức: `material-thin` cho các thanh (header, thanh nav), `material-thick` cho sheet, popover, dialog và menu, `material-chrome` cho nút và thanh dạng kính lỏng (viên thuốc BottomNav, Button `variant="glass"`), `material-refract` cho bề mặt khúc xạ kích thước cố định, và `material-clear` cho kính trong suốt kiểu trưng bày trên nền màu của Werewolf (thanh tab nổi hay card hero trên một effect hoặc các nền hue). Class vẽ phần nền, độ mờ, viền hoặc mép sáng, cùng các nền đặc dự phòng; đừng tự dựng kính từ `bg-*`, `backdrop-blur-*` và một màu alpha. Nền của nó chỉ đủ đục để `text-text-primary` và `text-text-secondary` giữ 4.5:1 trên bất kỳ thứ gì phía sau, nên chỉ dùng hai token đó cho chữ trên kính. Có hai mức ngoại lệ. `material-clear` chỉ được tính trên các màu của Werewolf, nên chỉ nhận `text-text-primary` và icon, và không bao giờ đặt trên ảnh, video hay nội dung người dùng. `material-chrome` là một lớp phủ cố định, chỉ giữ độ tương phản trên các bề mặt của chính hệ thống (page, surface, raised, sunken): khi ảnh, video hay nội dung người dùng cuộn dưới BottomNav, hãy đặt `material="thin"`.
 
 - Tối đa hai lớp kính hiện cùng lúc trên một màn hình. Không kính chồng kính quá mức đó, nên một menu trên một sheet kính là giới hạn.
-- Chỉ lớp nổi, overlay và chrome xúc giác. Không bao giờ nền trang, không bao giờ một Card, không bao giờ bên trong danh sách cuộn dài hoặc trên các dòng của danh sách.
-- Quang học của `material-chrome`, `material-refract` và `material-clear` được gắn qua `enableMaterialRefraction()`, `refractMaterial(element)` hoặc `observeMaterialRefraction()` từ mục registry `material`: mọi trình duyệt có viền sáng mép và ánh sáng trong khớp góc siêu elip, còn trình duyệt nền Chromium thêm khúc xạ mép cong theo định luật Snell kèm tán sắc màu. Chỉ giữ khúc xạ trên phần tử hiếm khi đổi kích thước; thứ nào reflow tự do thì dùng `material-thick`. Trước khi một component dùng nó, hãy kiểm tra cuộn và animation bằng tay trên một iPhone đời cũ và một điện thoại Android cấu hình thấp.
+- Chỉ lớp nổi, overlay và chrome xúc giác. Không bao giờ nền trang, không bao giờ một Card của trang (Card `variant="glass"` là card nổi trên một effect hoặc nền hue), không bao giờ bên trong danh sách cuộn dài hoặc trên các dòng của danh sách.
+- Quang học của `material-chrome`, `material-refract` và `material-clear` được gắn qua `enableMaterialRefraction()`, `refractMaterial(element)` hoặc `observeMaterialRefraction()` từ mục registry `material`: mọi trình duyệt có viền sáng mép và ánh sáng bên trong, khớp hình dạng góc, còn trình duyệt nền Chromium thêm khúc xạ mép cong kèm tán sắc màu. Thiếu các hàm đó, Button và Card `variant="glass"` chỉ là kính mờ phẳng. Với `prefers-contrast: more`, mọi mức kính chuyển thành nền đặc. Chỉ giữ khúc xạ trên phần tử hiếm khi đổi kích thước; thứ nào reflow tự do thì dùng `material-thick`. Trước khi một component dùng nó, hãy kiểm tra cuộn và animation bằng tay trên một iPhone đời cũ và một điện thoại Android cấu hình thấp.
 - Khi giảm chuyển động, không có viền sáng được animate: thứ nào làm viền sáng chuyển động thì đặt sau `motion-safe:`.
 
 ```tsx
@@ -741,7 +741,7 @@ control.scaleEffect(pressed ? theme.scalePressed : 1)
 ## Trước khi trả UI
 
 - Mọi giá trị là một class token; không hex, không px ngoài các giá trị arbitrary mà các luật trên chỉ.
-- Không `font-bold`, không `tracking-*`, không tiêu đề Title Case.
+- Không `font-bold`, không tự thêm `tracking-*` (chỉ `tracking-display` cùng `text-display`), không tiêu đề Title Case.
 - Không đặt `border` cùng một `shadow-*` trên cùng một phần tử.
 - Tối đa một Button glossy mỗi view, và không bao giờ cạnh một Button solid: `glossy` thay `solid`, không thêm một mức.
 - Khoảng cách trong nhỏ hơn khoảng cách ngoài.

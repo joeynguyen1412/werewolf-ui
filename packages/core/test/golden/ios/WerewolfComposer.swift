@@ -115,8 +115,8 @@ public struct WerewolfComposer: View {
     private var placeholderColor: Color { effectiveDisabled ? t.colorTextDisabled : t.colorTextSecondary }
     private var stateKey: [Bool] { [isHovered, isFocused, effectiveDisabled] }
     private var rootDash: [CGFloat] { effectiveDisabled ? [t.spacing2xs, t.spacing2xs] : [] }
-    private var rootShadows: [WerewolfShadowLayer]? { effectiveDisabled ? nil : t.shadowPanel }
-    private var rootFill: Color { effectiveDisabled ? .clear : t.colorBackgroundSurface }
+    private var rootShadows: [WerewolfShadowLayer]? { nil }
+    private var rootFill: Color { effectiveDisabled ? .clear : t.colorBackgroundWell }
 
     private func send() {
         guard sendable else { return }

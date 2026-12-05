@@ -168,9 +168,8 @@ fun WerewolfComposer(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (enabled) Modifier.werewolfShadow(t.shadowPanel, rootShape) else Modifier)
             .clip(rootShape)
-            .background(if (enabled) t.colorBackgroundSurface else Color.Transparent, rootShape)
+            .background(if (enabled) t.colorBackgroundWell else Color.Transparent, rootShape)
             .border(t.borderWidth, animatedBorderColor, rootShape)
             .werewolfFocusRing(focusRingColor, rootShape)
             .hoverable(interactionSource = interactionSource, enabled = enabled)

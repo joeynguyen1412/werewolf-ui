@@ -21,6 +21,7 @@ const sliderClassName = [
   "data-[orientation=horizontal]:h-5 data-[orientation=horizontal]:w-full",
   "data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-5 data-[orientation=vertical]:flex-col",
   "[--slider-half:calc(var(--spacing)_*_2.5)]",
+  "[--slider-inset:calc(var(--border-width)_+_var(--spacing-2xs))]",
   "[--slider-start:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-low,0))]",
   "[--slider-end:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-high,0))]",
   // A press or a key step glides the thumb to the new value; a drag follows the pointer with no lag. These sit on the
@@ -29,16 +30,18 @@ const sliderClassName = [
   "data-dragging:[&>span:has(>[role=slider])]:transition-none",
 ].join(" ")
 
-// Recessed sliding channel (12px slim rail matching Progress & Tabs segmented p-2xs inset); accent bar glides inside.
+// A 12px recessed channel, like Progress and segmented Tabs. The range is a sibling, not a child: it is placed in the
+// root's coordinates, the same ones the thumbs use, and inset by the channel's border and padding.
 const sliderTrackClassName = [
-  "pointer-events-none absolute rounded-full border border-transparent bg-background-track p-2xs shadow-inset",
+  "pointer-events-none absolute rounded-full border border-transparent bg-background-track shadow-inset",
   "group-data-[orientation=horizontal]/slider:inset-x-0 group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
   "group-data-[orientation=vertical]/slider:inset-y-0 group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:w-3 group-data-[orientation=vertical]/slider:-translate-x-1/2",
 ].join(" ")
 
 const sliderRangeClassName = [
   "pointer-events-none absolute rounded-full surface-heat-track",
-  "group-data-[orientation=horizontal]/slider:inset-y-0 group-data-[orientation=vertical]/slider:inset-x-0",
+  "group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:h-1.5 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
+  "group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:w-1.5 group-data-[orientation=vertical]/slider:-translate-x-1/2",
   "in-data-disabled:bg-none in-data-disabled:bg-current in-data-disabled:text-icon-disabled",
   "motion-safe:transition-[inset-inline-start,width,bottom,height] duration-medium ease-seat group-data-dragging/slider:transition-none",
 ].join(" ")
@@ -46,19 +49,20 @@ const sliderRangeClassName = [
 // The range from the track's start (or the first thumb) to the last thumb's center.
 const rangeClassName = {
   horizontal: {
-    single: "start-0 w-[var(--slider-end)]",
+    single: "start-(--slider-inset) w-[calc(var(--slider-end)_-_var(--slider-inset))]",
     range: "start-[var(--slider-start)] w-[calc(var(--slider-end)_-_var(--slider-start))]",
   },
   vertical: {
-    single: "bottom-0 h-[var(--slider-end)]",
+    single: "bottom-(--slider-inset) h-[calc(var(--slider-end)_-_var(--slider-inset))]",
     range: "bottom-[var(--slider-start)] h-[calc(var(--slider-end)_-_var(--slider-start))]",
   },
 } as const
 
-// The thumb is a sculpted circular knob (20px diameter) with a centered micro-pip that lights up on interaction.
+// The thumb is a 20px circular knob with a centered pip that lights up on interaction. Its border-control ring keeps
+// it 3:1 on every background, even where the knob fill matches the page (the default seed in dark).
 const sliderThumbClassName = [
   "group/thumb relative flex size-5 shrink-0 items-center justify-center rounded-full outline-hidden",
-  "border border-transparent bg-background-knob shadow-med",
+  "border border-border-control bg-background-knob shadow-med",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
@@ -339,18 +343,15 @@ function Slider(sliderProps: SliderProps) {
         data-slot="slider-track"
         aria-hidden="true"
         className={sliderTrackClassName}
-      >
-        <span className="relative block size-full">
-          <span
-            data-slot="slider-range"
-            aria-hidden="true"
-            className={cn(
-              sliderRangeClassName,
-              range ? rangeClass.range : rangeClass.single,
-            )}
-          />
-        </span>
-      </span>
+      />
+      <span
+        data-slot="slider-range"
+        aria-hidden="true"
+        className={cn(
+          sliderRangeClassName,
+          range ? rangeClass.range : rangeClass.single,
+        )}
+      />
       {ticks.map((tick) => (
         <span
           key={tick}

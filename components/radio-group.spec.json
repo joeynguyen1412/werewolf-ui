@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "radio-group",
   "title": "RadioGroup",
-  "description": "One choice out of a few options the user compares side by side. Each option is a 20px hollow ring with its label after it and an optional description under the label; the picked one illuminates a floating accent orb inside the ring.",
+  "description": "One choice out of a few options the user compares side by side. Each option is a 24px hollow ring with its label after it and an optional description under the label; the picked one lights a 10px accent dot inside the ring.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -31,8 +31,8 @@
   },
   "anatomy": {
     "root": "RadioGroup: the options in a column (gap-md), or in a row that wraps (gap-x-lg, gap-y-md).",
-    "item": "RadioGroupItem: a 20px hollow circle with a machined border-control rim. Picked, the well recesses slightly so the floating orb reads cleanly inside.",
-    "indicator": "The floating luminous orb in a picked circle: 8px, bg-accent-hot with glow-accent.",
+    "item": "RadioGroupItem: a 24px hollow circle with a border-control ring (3:1 on every background). Picked, a 10px accent dot lights inside it. Disabled, the dot takes the item's color-icon-disabled through currentColor.",
+    "indicator": "The lit dot in a picked circle: 10px, bg-accent-hot with glow-accent. Disabled, it takes color-icon-disabled and no glow.",
     "hitArea": "Transparent ::before centered on the circle, never smaller than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the circle, then the Label and the description, gap-sm. Shared with Checkbox and Switch.",
     "label": "With label: a Label after the circle, level with it on its first line.",
@@ -53,7 +53,7 @@
       "type": "enum",
       "values": ["default", "card"],
       "default": "default",
-      "description": "Set on RadioGroup. default is the plain circle with its label. card draws each option as a tile around its label and description, for a few choices that need a sentence each, such as plans. The picked tile rises and its edge thickens."
+      "description": "Set on RadioGroup. default is the plain circle with its label. card groups the options as rows inside one rounded-shell panel, for a few choices that need a sentence each, such as plans. Rows have no border; the picked row lifts into a surface-seat."
     },
     "defaultValue": {
       "type": "string",
@@ -110,14 +110,13 @@
   "tokens": {
     "base": {
       "item": {
-        "width": { "expr": "spacing-lg + spacing-xs" },
-        "height": { "expr": "spacing-lg + spacing-xs" },
+        "width": { "expr": "spacing-xl" },
+        "height": { "expr": "spacing-xl" },
         "border-radius": "radius-full",
         "border-width": "border-width",
         "border-color": "color-border-control",
-        "color": "color-icon-on-accent",
-        "transition-duration": "duration-tactile",
-        "transition-timing-function": "ease-seat"
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
       },
       "indicator": {
         "border-radius": "radius-full",
@@ -125,8 +124,8 @@
         "box-shadow": "shadow-glow-accent",
         "transition-duration": "duration-tactile",
         "transition-timing-function": "ease-tactile",
-        "width": { "expr": "spacing-sm" },
-        "height": { "expr": "spacing-sm" }
+        "width": { "expr": "spacing-sm + spacing-2xs" },
+        "height": { "expr": "spacing-sm + spacing-2xs" }
       },
       "label": {
         "font-family": "font-family-sans",
@@ -175,8 +174,8 @@
           "tile": {
             "border-width": "border-width",
             "padding": "spacing-md",
-            "transition-duration": "duration-seat",
-            "transition-timing-function": "ease-seat"
+            "transition-duration": "duration-fast",
+            "transition-timing-function": "ease-standard"
           }
         }
       }
@@ -184,8 +183,7 @@
     "states": {
       "hover": {
         "item": {
-          "overlay": "color-overlay-hover",
-          "border-color": "color-border-strong"
+          "overlay": "color-overlay-hover"
         }
       },
       "pressed": {
@@ -203,8 +201,7 @@
       },
       "checked": {
         "item": {
-          "border-color": "color-border-control",
-          "background-color": "color-background-sunken"
+          "border-color": "color-border-control"
         }
       },
       "disabled": {

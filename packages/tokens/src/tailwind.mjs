@@ -420,8 +420,8 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   // The solid fallback hides the material border, so it hands the edge back to shadow-* (initial: the mode's edge).
   const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, '--werewolf-material-rim: none;', 'border-color: transparent;', 'border-top-color: transparent;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--werewolf-shadow-edge: initial;'];
   const nest = (head, lines) => `  ${head} {\n${lines.map((l) => `    ${l}`).join('\n')}\n  }`;
-  // Glisse (MIT, Copyright (c) 2026 Kelvin Zhang) per-mode glass optics for material-chrome:
-  // top/bottom lit rim (alongRimMap in material.ts) + faint outside hairline + side shade + subtle brightness gain.
+  // Per-mode optics of material-chrome: the lit top and bottom rim (painted by material.ts), a faint outside hairline,
+  // a side shade and a small brightness gain in dark.
   const glassPhysics = (mode) => (mode === 'dark'
     ? [
       '--werewolf-glass-gain: 1.1;',
@@ -454,8 +454,8 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
           '  background-repeat: no-repeat;',
         ]
         : []),
-      // chrome follows Glisse's button/tab-bar glass: zero border, faint 0.5px outside hairline + side shade, and
-      // top/bottom luminous inner glow painted by alongRimMap on --werewolf-material-rim.
+      // chrome draws no border: a 0.5px outside hairline and side shade in box-shadow, and the lit rim that
+      // material.ts paints on --werewolf-material-rim.
       ...(isChrome
         ? ['  border: 0;']
         : [
@@ -477,13 +477,9 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
       `  ${boxShadow}`,
     ];
     if (refracts) {
-      // Once refractMaterial paints the rim on --werewolf-material-rim, drop the static CSS border on refract/clear.
-      if (!isChrome) {
-        out.push(nest('&[data-material-rim]', ['border-color: transparent;', 'border-top-color: transparent;']));
-      }
       // The displacement filter (an SVG filter sized to the element, set on --werewolf-refract-filter) is added only
       // when the runtime check has marked the root, the browser blurs backdrops, and no solid fallback applies.
-      out.push(nest('@media (forced-colors: none) and (prefers-reduced-transparency: no-preference)', [
+      out.push(nest('@media (forced-colors: none) and (prefers-reduced-transparency: no-preference) and (prefers-contrast: no-preference)', [
         '@supports (backdrop-filter: blur(1px)) {',
         '  :root[data-material-refract] & {',
         `    backdrop-filter: blur(var(--blur-material-${level})) var(--werewolf-refract-filter) ${finish};`,
@@ -494,6 +490,7 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
     out.push(
       nest('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))', solid(level)),
       nest('@media (prefers-reduced-transparency: reduce)', solid(level)),
+      nest('@media (prefers-contrast: more)', solid(level)),
       nest('@media (forced-colors: active)', ['background-color: Canvas;', '--werewolf-material-rim: none;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', 'border: var(--border-width) solid CanvasText;', 'border-color: CanvasText;', 'border-top-color: CanvasText;', 'box-shadow: none;']),
       '}',
     );

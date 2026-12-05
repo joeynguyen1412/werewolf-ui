@@ -40,7 +40,7 @@
   },
   "anatomy": {
     "root": "Slider: a row as wide as its parent (a column when vertical), 20px tall, that holds the track, the range, the ticks and the knobs. It holds the two knob centers as --slider-start and --slider-end. With marks it leaves room below (to the right when vertical) for the labels.",
-    "track": "The recessed sliding channel: a 12px, fully round channel (color-background-track, shadow-inset, padding spacing-2xs) matching Progress and Tabs segmented, the full length of the slider.",
+    "track": "The recessed sliding channel: a 12px, fully round channel (color-background-track, shadow-inset) matching Progress and Tabs segmented, the full length of the slider. The range sits inside it, inset by the border width plus spacing-2xs.",
     "range": "The luminous accent fill gliding inside the channel (surface-heat-track), from the start to the knob, or between the two knobs of a range. Fully round. It ends at the knob's center.",
     "thumb": "A sculpted circular knob: 20px diameter, rounded-full, color-background-knob and shadow-med. The focus ring goes around it, and it shrinks to scale-pressed while pressed.",
     "grip": "A 6px centered micro-pip (rounded-full) inside the knob. Tertiary text color at rest; lights up to color-accent-hot with glow-accent while hovered, focused or pressed. Decorative.",
@@ -178,7 +178,6 @@
         "border-radius": "radius-full",
         "border-width": "border-width",
         "background-color": "color-background-track",
-        "padding": "spacing-2xs",
         "inset-shadow": "shadow-inset",
         "height": { "expr": "spacing-md" }
       },
@@ -192,6 +191,7 @@
         "border-radius": "radius-full",
         "background-color": "color-background-knob",
         "border-width": "border-width",
+        "border-color": "color-border-control",
         "box-shadow": "shadow-med",
         "width": { "expr": "spacing-lg + spacing-xs" },
         "height": { "expr": "spacing-lg + spacing-xs" },

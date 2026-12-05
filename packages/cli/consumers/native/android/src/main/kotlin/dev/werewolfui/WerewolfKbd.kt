@@ -2,6 +2,7 @@
 package dev.werewolfui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
@@ -38,13 +39,15 @@ fun WerewolfKbd(
     // werewolf:property=group.gap
     val groupGap = t.spacingXs
     // werewolf:property=root.background-color
-    val rootBackgroundColor = t.colorBackgroundSeatTop
+    val rootBackgroundColor = t.colorBackgroundRaised
+    // werewolf:property=root.border-color
+    val rootBorderColor = t.colorBorder
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusInner
     // werewolf:property=root.border-width
     val rootBorderWidth = t.borderWidth
     // werewolf:property=root.box-shadow
-    val rootBoxShadow = t.shadowSeat
+    val rootBoxShadow = t.shadowLow
     // werewolf:property=root.color
     val rootColor = t.colorTextSecondary
     // werewolf:property=root.font-family
@@ -91,6 +94,7 @@ fun WerewolfKbd(
                     .widthIn(min = rootMinWidth)
                     .werewolfShadow(rootBoxShadow, rootShape)
                     .background(rootBackgroundColor, rootShape)
+                    .border(rootBorderWidth, rootBorderColor, rootShape)
                     .padding(start = rootPaddingInline, end = rootPaddingInline),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,

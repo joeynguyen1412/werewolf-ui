@@ -253,9 +253,11 @@ export const HUES = {
   pink:   { l: 0.66, c: 0.20, h: 350 }, // Designer 2026-10-05: in sRGB, between red and purple; UI hue for Token
   gray:   null, // neutral (seed hue, gray-tint chroma); reserved for "other / no data"
 };
-// Light mode only (Matte Ceramic Stone): solids lowered (OKLCH L, hue and chroma kept, chroma still clamped to sRGB)
-// to the smallest 0.0025 step that reaches WCAG 3:1 against background-page and background-surface. Dark mode keeps HUES.
-export const HUES_LIGHT_L = { orange: 0.6575, green: 0.6225, teal: 0.6275 };
+// Light mode only: solids lowered (OKLCH L, hue and chroma kept, chroma still clamped to sRGB) to the smallest 0.0025
+// step that reaches WCAG 3:1 against background-page and background-surface. Orange sits lower: on the warm light page
+// yellow darkens toward orange, and under deutan vision the two merged (dE00 1.94) until orange moved to 0.58.
+// Dark mode keeps HUES.
+export const HUES_LIGHT_L = { orange: 0.58, green: 0.6225, teal: 0.6275 };
 // Gray is not a series ("other / no data"). Red is reserved for the last position (Joey, 2026-10-16).
 // Pink participates in the greedy pool so the first four non-red series retain the required CVD floor.
 export const CHART_EXCLUDE = ['gray', 'red'];
@@ -331,7 +333,8 @@ export function generateTheme(seedIn) {
     t['background-seat-top']    = light ? nShell(0.952, 0.008) : nShell(0.294, 0.004); // selected row/capsule top stop
     t['background-seat-bottom'] = light ? nShell(0.916, 0.009) : nShell(0.253, 0.004); // selected row/capsule bottom stop
     t['background-well']        = light ? make(0, 0, 0, 0.05)  : make(1, 0, 0, 0.06);  // circular icon wells
-    t['background-track']       = light ? nShell(0.890, 0.009) : nShell(0.242, 0.004); // recessed switch/slider off rail
+    // A rail, like background-well: translucent so it reads one step down from whatever it sits on, raised included.
+    t['background-track']       = light ? make(0, 0, 0, 0.07) : make(1, 0, 0, 0.08);
     const surface = t['background-surface'], page = t['background-page'];
     const chromeOverRaised = composite(light ? make(1, 0, 0, 0.55) : make(1, 0, 0, 0.06), t['background-raised']);
     const textSurfaces = light ? [surface, page, t['background-sunken'], t['background-seat-bottom'], chromeOverRaised] : [surface, t['background-raised'], t['background-seat-top'], chromeOverRaised];
@@ -345,12 +348,14 @@ export function generateTheme(seedIn) {
     t['icon-primary']   = t['text-primary'];   refs[mode]['icon-primary'] = 'text-primary';
     t['icon-secondary'] = t['text-secondary']; refs[mode]['icon-secondary'] = 'text-secondary';
 
-    // borders: opaque pre-composited subtle hairlines matching the Cinder reference (no alpha so adjacent List dividers never band).
-    // border-control intentionally stays subtle for unchecked controls; borderless panels add border-transparent for forced-colors.
-    t['border']         = light ? nShell(0.942, 0.006) : nShell(0.252, 0.004); // ~6% on surface
-    t['border-strong']  = light ? nShell(0.902, 0.006) : nShell(0.302, 0.004); // ~11% on surface
-    t['border-control'] = light ? nShell(0.868, 0.006) : nShell(0.348, 0.004); // ~15-16% on surface
+    // border and border-strong are decorative hairlines (dividers, panel edges) with no minimum. Opaque, so stacked
+    // List dividers never band.
+    t['border']         = light ? nShell(0.942, 0.006) : nShell(0.252, 0.004);
+    t['border-strong']  = light ? nShell(0.902, 0.006) : nShell(0.302, 0.004);
+    // Edges that identify a control (WCAG 1.4.11) need 3:1 on every background they can sit on: checkbox and radio
+    // rings, the Slider thumb. Lightness only, walking from the subtle hairline until 3:1.
     const controlBgs = ['page', 'surface', 'raised', 'sunken'].map((k) => t[`background-${k}`]);
+    t['border-control'] = solveText({ H: shellH, C: grayC > 0 ? grayC : 0.006, bgs: controlBgs, wcagMin: 3, preferL: light ? 0.868 : 0.348, dir });
 
     // disabled controls: a neutral fill between surface and border, with the disabled text and icon on it.
     t['background-disabled'] = nShell(light ? 0.920 : 0.220, 0.004);
@@ -361,8 +366,8 @@ export function generateTheme(seedIn) {
     const materialTexts = MATERIAL_TEXTS.map(([k, min]) => [t[k], min]);
     t['background-material-thin'] = solveMaterial(t['background-surface'], materialTexts);
     t['background-material-thick'] = solveMaterial(t['background-raised'], materialTexts);
-    // Glisse (MIT) liquid glass for controls, buttons and tab bars: rgb(252 252 252 / 0.5) light, rgb(110 110 110 / 0.35) dark,
-    // with faint outside hairline (0.06 / 0.20) and top/bottom specular shine (0.50 / 0.27).
+    // material-chrome (liquid glass for floating controls and tab bars) is a fixed veil, not solved over any backdrop:
+    // its text contrast holds only over the system's own surfaces (checked below). Over photos or user content use thin.
     t['background-material-chrome'] = light ? make(0.991069, 0, 0, 0.5) : make(0.538237, 0, 0, 0.35);
     t['border-material-edge'] = light ? make(0, 0, 0, 0.06) : make(0, 0, 0, 0.2);
     t['overlay-highlight-on-material'] = light ? make(1, 0, 0, 0.5) : make(1, 0, 0, 0.27);
@@ -390,8 +395,10 @@ export function generateTheme(seedIn) {
       ratio: Math.round(wcag(acc.on, acc.color) * 100) / 100, accentVsPage: Math.round(wcag(acc.color, page) * 100) / 100 };
     t['accent'] = acc.color;
     t['on-accent'] = acc.on;
-    // Active switch/slider knob: pure porcelain white in light & dark chromatic themes; obsidian on inverted bright dark neutral.
-    t['background-knob'] = (!light && inverted) ? nShell(0.145, 0.003) : (light ? make(1, 0, 0) : nInk(0.974, 0.008));
+    // The knob rides on the accent (Switch on, Slider range), so it takes 3:1 there: porcelain when that passes,
+    // pure white next, obsidian otherwise (a near-white accent, such as the inverted default seed in dark).
+    const knobs = [light ? make(1, 0, 0) : nInk(0.974, 0.008), make(1, 0, 0), nShell(0.145, 0.003)];
+    t['background-knob'] = knobs.find((k) => wcag(k, acc.color) >= 3) ?? knobs.reduce((a, b) => (wcag(b, acc.color) > wcag(a, acc.color) ? b : a));
     // 3-step signal spectrum (pilot light in dark, deep ceramic pigment in light), hue-preserving.
     if (S.achromatic || C < ACHROMATIC_MAX_C) {
       t['accent-hot']  = light ? nInk(0.340, 0.005) : nInk(0.985, 0.008);
@@ -499,7 +506,8 @@ export function generateTheme(seedIn) {
     check(mode, 'text-on-muted', t['text-on-muted'], 'accent-muted', t['accent-muted'], 'wcag', 7);
     for (const hue of Object.keys(HUES)) check(mode, `text-${hue}`, t[`text-${hue}`], `background-${hue}`, t[`background-${hue}`], 'wcag', 4.5);
     for (const hue of Object.keys(HUES)) check(mode, `text-on-${hue}`, t[`text-on-${hue}`], hue, t[hue], 'wcag', 4.5);
-    for (const k of Object.keys(HUES).map((hue) => `border-${hue}`))
+    check(mode, 'background-knob', t['background-knob'], 'accent', t['accent'], 'wcag', 3);
+    for (const k of ['border-control', ...Object.keys(HUES).map((hue) => `border-${hue}`)])
       for (const bg of ['page', 'surface', 'raised', 'sunken']) check(mode, k, t[k], `background-${bg}`, t[`background-${bg}`], 'wcag', 3);
     for (const tk of ['text-accent', ...Object.keys(STATUS).map((s) => `text-${s}`)]) {
       const mutedName = tk === 'text-accent' ? 'accent-muted' : `${tk.slice(5)}-muted`;
@@ -640,12 +648,8 @@ export function chartAnalysis(tokens) {
   };
   const starts = hues
     .filter((h) => !CHART_NOT_FIRST.includes(h))
-    .sort((a, b) => (a === 'orange' ? -1 : b === 'orange' ? 1 : nearest(b, hues) - nearest(a, hues) || a.localeCompare(b)));
-  const { order, steps } = starts.map(greedy).reduce((best, c) => {
-    if (c.floor !== best.floor) return c.floor > best.floor ? c : best;
-    const s2 = c.steps[0].minWorstDE00ToPrevious, b2 = best.steps[0].minWorstDE00ToPrevious;
-    return s2 > b2 ? c : best;
-  });
+    .sort((a, b) => nearest(b, hues) - nearest(a, hues) || a.localeCompare(b));
+  const { order, steps } = starts.map(greedy).reduce((best, c) => (c.floor > best.floor ? c : best));
   // Series 1 must keep 3:1 on the surfaces. If the greedy start misses it, the first hue of the same first-4 set
   // that passes moves to the front: the set (and so its dE00 floor) is unchanged, only series 1 changes.
   const readsOnSurfaces = (h) => ['light', 'dark'].every((m) => CHART_FIRST_BACKGROUNDS.every((b) =>

@@ -77,27 +77,27 @@ Because `color-text-accent` equals `color-text-primary` in dark, links must be u
 
 ## 5. Color
 
-### 5.1 Core tokens (25 per mode)
+### 5.1 Core tokens (34 per mode)
 
 Example values: violet fixture, dark / light.
 
 | Token | Use for | Dark | Light |
 | --- | --- | --- | --- |
-| `color-background-page` | App canvas, the bottom layer | `#0a0a0c` | `#ffffff` |
-| `color-background-surface` | Cards, panels, table rows | `#111113` | `#fafafd` |
-| `color-background-raised` | Popovers, menus, dropdowns, toasts | `#18181b` | `#ffffff` |
-| `color-background-sunken` | Wells, code blocks, the segmented Tabs track | `#060607` | `#f4f4f7` |
-| `color-background-inverse` | Inverted surfaces such as tooltips | `#f5f5f8` | `#171719` |
-| `color-text-primary` | Body text and headings | `#f5f5f8` | `#171719` |
-| `color-text-secondary` | Supporting text, descriptions | `#a4a4a8` | `#5d5d60` |
-| `color-text-tertiary` | Hints, metadata, placeholders (see 13) | `#747477` | `#868689` |
-| `color-text-disabled` | Disabled labels only | `#47474a` | `#b7b7ba` |
-| `color-text-inverse` | Text on `color-background-inverse` | `#171719` | `#fafafd` |
-| `color-icon-primary` | Icons next to primary text | `#f5f5f8` | `#171719` |
-| `color-icon-secondary` | Icons next to secondary text | `#a4a4a8` | `#5d5d60` |
-| `color-border` | Dividers, card and input outlines | `#262629` | `#e5e5e8` |
-| `color-border-strong` | Emphasized outlines; the resting edge of form fields, checkboxes and radios (2026-10-20) | `#404043` | `#d4d4d7` |
-| `color-border-control` | Hover edge of form fields, checkboxes and radios (2026-10-20). 3:1 on page, surface, raised and sunken | `#646468` | `#8c8c90` |
+| `color-background-page` | App canvas, the bottom layer | `#09090b` | `#f3f3f7` |
+| `color-background-surface` | Cards, panels, table rows | `#141416` | `#fbfbff` |
+| `color-background-raised` | Popovers, menus, dropdowns, toasts | `#1f1f22` | `#fefeff` |
+| `color-background-sunken` | Wells, code blocks, the segmented Tabs track | `#050507` | `#e8e8ec` |
+| `color-background-inverse` | Inverted surfaces such as tooltips | `#f1f1f5` | `#111114` |
+| `color-text-primary` | Body text and headings | `#f1f1f5` | `#111114` |
+| `color-text-secondary` | Supporting text, descriptions | `#939397` | `#58585b` |
+| `color-text-tertiary` | Hints, metadata, placeholders (see 13) | `#707073` | `#7a7a7d` |
+| `color-text-disabled` | Disabled labels only | `#47474a` | `#aaaaae` |
+| `color-text-inverse` | Text on `color-background-inverse` | `#111114` | `#f1f1f5` |
+| `color-icon-primary` | Icons next to primary text | `#f1f1f5` | `#111114` |
+| `color-icon-secondary` | Icons next to secondary text | `#939397` | `#58585b` |
+| `color-border` | Dividers, card and input outlines | `#222224` | `#ebebef` |
+| `color-border-strong` | Emphasized outlines; the resting edge of form fields, checkboxes and radios (2026-10-20) | `#2e2e31` | `#dedee2` |
+| `color-border-control` | Edge that identifies a control: Checkbox and Radio rings, the Slider thumb, the hover edge of form fields. 3:1 on page, surface, raised and sunken | `#6a6a6d` | `#858588` |
 | `color-focus-ring` | Keyboard focus outline. Accent hue, adjusted in lightness if needed for 3:1 against every offset surface | `#7c5cff` | `#7c5cff` |
 | `color-accent` | Primary buttons, selected states, checked controls | `#7c5cff` | `#7c5cff` |
 | `color-accent-muted` | Subtle accent fill: selected row, active nav item | `#201d38` | `#edecff` |
@@ -110,11 +110,18 @@ Example values: violet fixture, dark / light.
 | `color-overlay-pressed` | Layer over any fill when pressed | `#ffffff1a` | `#00000014` |
 | `color-overlay-scrim` | Dimming behind dialogs and sheets | `#00000099` | `#00000066` |
 | `color-overlay-scrim-sheet` | Dimming behind a bottom Sheet, the lighter dim of the iOS system sheet. Web only | `#00000033` | `#00000033` |
+| `color-background-well` | Form field fill, circular icon wells. Translucent, so it reads on any parent | `#ffffff0f` | `#0000000d` |
+| `color-background-track` | Rail of Switch, Slider, Progress and segmented Tabs, with `shadow-inset`. Translucent, one step down from any parent | `#ffffff14` | `#00000012` |
+| `color-background-knob` | Knob of Switch and Slider. 3:1 on `color-accent`; the Slider thumb adds a `color-border-control` ring | `#f6f6fa` | `#ffffff` |
+| `color-background-seat-top` | Top stop of `surface-seat`, the lifted selected row or segment | `#2c2c2f` | `#efeff2` |
+| `color-background-seat-bottom` | Bottom stop of `surface-seat` | `#222225` | `#e3e3e6` |
+| `color-accent-hot` | Bright core of an accent signal: the RadioGroup dot, the Slider pip, the field caret | `#c5c3ff` | `#8670ff` |
+| `color-accent-deep` | Dark start of `surface-heat-track` (Switch on, Slider range, Progress fill) | `#2c1a6a` | `#3b2686` |
 
 Do:
-- Stack backgrounds in order: page, then surface, then raised for floating layers. Form fields are raised with `shadow-low`; use sunken for wells and code.
+- Stack backgrounds in order: page, then surface, then raised for floating layers. Form fields sit on `color-background-well` with a `color-border-strong` edge, so they read inside a Card too; use sunken for code blocks.
 - Stack layers with the z-index tokens only (Joey, 2026-10-15): `z-index-base` 0, `z-index-sticky` 10 (sticky headers, sidebar bars, BottomNav), `z-index-overlay` 20 (scrim and content of Dialog, AlertDialog, Sheet), `z-index-popover` 30 (Popover, DropdownMenu, Select, HoverCard, ContextMenu), `z-index-toast` 40, `z-index-tooltip` 50 (Tooltip and the focused skip link). Classes `z-sticky`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`; never `z-50`. A layer that opens from inside another sits above it. The Tabs indicator (`-z-1` under its label) is the one local exception. Web only, not in Swift or Kotlin.
-- Put a `color-border` on cards and inputs. In light mode `raised` and `page` are both white, so a floating layer needs its border (and `shadow-med` or `shadow-high`).
+- Cards are borderless `surface-panel`; inputs keep a `color-border-strong` edge. A floating layer keeps its border (and `shadow-med` or `shadow-high`): in light mode `raised` sits a hair above the page.
 - Use `color-text-on-accent` and `color-icon-on-accent` on accent buttons. Never assume white.
 - Use `color-focus-ring` for every keyboard focus outline.
 
@@ -331,8 +338,8 @@ Native: the overlays ship as alpha colors today. A blend helper for SwiftUI and 
 - Gray is not in the palette. It is reserved for "Other" and "No data".
 - Red and green are never adjacent.
 - Red is held last; pink joins the greedy pool. The remaining order is a greedy max-min of worst-case CIEDE2000 between solids under normal, protan, deutan and tritan simulation (Machado 2009, severity 1), both modes.
-- First 4 series: min dE2000 10.13 on the OKLCH values (10.18 on the shipped hex). The test requires at least 10.
-- Series 5, 6, 7, 8 drop to 4.57, 4.42, 1.45, 4.72. A chart with more than 4 series must use direct labels or patterns, not color alone.
+- First 4 series: min dE2000 10.52 on the OKLCH values and on the shipped hex. The test requires at least 10.
+- Series 5, 6, 7, 8 drop to 8.56, 4.42, 1.45, 6.35. Light orange sits at OKLCH L 0.58 so yellow, darkened for the warm light page, stays apart from it under deutan vision. A chart with more than 4 series must use direct labels or patterns, not color alone.
 - Don't reorder the palette or pick chart colors by hand. Don't put labels on top of series fills (text on a solid).
 
 ### 5.8 Disabled and material
@@ -379,9 +386,11 @@ Elevation names, not context names. Dark values approved 2026-10-14; light value
 | `shadow-low` | `0px 1px 2px 0px #0000000f, 0px 1px 3px 0px #0000001a` | `0px 1px 3px 0px #00000066, inset 0px 1px 0px 0px #ffffff1a` | Rarely needed. Small lift, for example a dragged item or the selected segment of segmented Tabs |
 | `shadow-med` | `0px 2px 4px 0px #0000000f, 0px 8px 16px 0px #0000001a` | `0px 4px 16px 0px #00000080, inset 0px 1px 0px 0px #ffffff1a` | Menus, popovers, dropdowns and toasts on `color-background-raised`, tooltips |
 | `shadow-high` | `0px 4px 8px 0px #00000014, 0px 24px 48px 0px #00000029` | `0px 16px 40px 0px #00000099, inset 0px 1px 0px 0px #ffffff1a` | Dialogs and sheets above `color-overlay-scrim` |
-| `shadow-panel` | Warm ceramic rim + subtle drop shadow | Sculpted obsidian 1px top sheen + outer depth | Cards, grouped Lists, RadioGroup card shells (`surface-panel`) |
-| `shadow-seat` | Warm honed-stone inner sheen + lift shadow | Brushed-graphite top sheen + seated shadow | Active segmented tab, picked RadioGroup card, selected List row, Kbd (`surface-seat`) |
-| `shadow-glow-accent` | Soft accent halo (derived from `seed.accent`) | Subtle luminous accent halo (derived from `seed.accent`) | Luminous switch/progress tracks, radio pilot-light orb, accent badge dot, input focus halo (`glow-accent`) |
+| `shadow-panel` | Contact shadow + soft spread | 1px top sheen + contact shadow | Cards, grouped Lists, RadioGroup card shells (`surface-panel`) |
+| `shadow-seat` | Inner top sheen + lift shadow | Top sheen + seated shadow | Active segmented tab, picked RadioGroup card, selected List row, on Toggle (`surface-seat`) |
+| `shadow-glow-accent` | Soft accent halo (derived from `seed.accent`) | Accent halo (derived from `seed.accent`) | Switch on track, Progress fill, the RadioGroup dot, the accent Badge dot, the field focus halo (`glow-accent`) |
+
+`shadow-panel`, `shadow-seat` and `shadow-glow-accent` are named for the surface they finish, not for an elevation step: they are the shadow half of `surface-panel`, `surface-seat` and `glow-accent`, never a level of their own (Joey, 2026-12-05, pending review). Use the utilities; the plain `shadow-panel` class exists for native parity and specs.
 
 Elevation in dark comes from three things together, because a black shadow can barely darken a near-black page:
 
@@ -424,15 +433,15 @@ Glass is three levels, one utility each, which draw the fill (5.8), the backdrop
 | `material-thin` | Header, nav bar, tab bar |
 | `material-thick` | Sheet, popover, dialog surfaces, menus. Add `ring-1 ring-border` and `shadow-med` (popovers, menus) or `shadow-high` (sheets, dialogs) |
 | `material-refract` | Fixed-size elements only: floating action button, nav bar |
-| `material-chrome` | Tactile liquid glass for floating chrome capsules and buttons (BottomNav, Button `variant="glass"`): 3px backdrop blur (`brightness(1.1)` dark gain), Glisse-style specular top/bottom lip and inner glow matching CSS `corner-shape`, plus Chromium Snell-law bezel refraction |
+| `material-chrome` | Liquid glass for floating controls (BottomNav by default, Button `variant="glass"`, Card `variant="glass"`): 3px backdrop blur (`brightness(1.1)` gain in dark), a lit top and bottom rim that follows `corner-shape`, plus bezel refraction in Chromium. A fixed veil, not solved over any backdrop: text keeps its contrast only over the system's own surfaces (page, surface, raised, sunken, checked in `theme.mjs`). Over photos, video or user content use `material-thin` (BottomNav `material="thin"`) |
 | `material-clear` | See-through showcase glass over Werewolf colors (effects, hue fills, the page): a floating tab bar, a hero card, a media control over a color backdrop. Primary text and icons only; never over photos, video or user content |
 
 - The material blur is capped at 20px.
-- Fallbacks, built into each utility: without backdrop blur (`@supports not`, with and without `-webkit-`) the fill turns into the solid `color-background-surface` (thin) or `color-background-raised` (thick, refract), with no highlights. `prefers-reduced-transparency: reduce` does the same, as an extra only, since some browsers never report it. Forced colors: `Canvas` fill, the utility's transparent 1px border painted `CanvasText`, no blur, no shadow. The border is always there (transparent) so forced colors have an edge to paint.
+- Fallbacks, built into each utility: without backdrop blur (`@supports not`, with and without `-webkit-`) the fill turns into the solid `color-background-surface` (thin) or `color-background-raised` (thick, refract), with no highlights. `prefers-reduced-transparency: reduce` does the same, as an extra only, since some browsers never report it, and so does `prefers-contrast: more` (it also turns refraction off). Forced colors: `Canvas` fill, the utility's transparent 1px border painted `CanvasText`, no blur, no shadow. The border is always there (transparent) so forced colors have an edge to paint.
 - The edge is a real 1px border around the element in `color-border-material-edge`, its top side in the lighter `color-overlay-highlight-on-material`, like light falling on glass (2026-10-26: replaces the inner edge and top highlights, Joey). It carries no text and never enters the contrast check; the solid fallbacks hide it and hand the edge back to `shadow-*`.
 - Refraction (glass that bends the background at its edges): `material-refract` and `material-clear` add an SVG displacement filter, sized to the element, to their backdrop filter. Only Chromium-based browsers draw it, and one other engine reports `@supports` for it and then draws a hole, so it is never switched on through `@supports`. `enableMaterialRefraction()` (registry item `material`, no framework dependency) checks for a Chromium engine at runtime and sets `data-material-refract` on the root; `refractMaterial(element)` then builds the map for one element (a curved lip along its rounded edge that pulls the backdrop inward, the flat middle still) and sets it on `--werewolf-refract-filter`, rebuilding it when the size or corner radius changes. Without both, the level keeps its own blur and saturation without displacement. Keep refraction on elements whose size rarely changes: each change rebuilds the map.
 - Before a component uses refraction, check scrolling and animation by hand on an older iPhone and on a low-end Android phone.
-- Usage (15, rule 20): at most 2 glass layers visible on a screen; never inside long scrolling lists or on list rows; only floating and overlay layers, never the page background or cards; no glass on glass beyond the 2-layer cap; reduced motion gets no animated highlight.
+- Usage (15, rule 20): at most 2 glass layers visible on a screen; never inside long scrolling lists or on list rows; only floating and overlay layers, never the page background or page cards (Card `variant="glass"` is a floating card over an effect or hue backdrop); no glass on glass beyond the 2-layer cap; reduced motion gets no animated highlight.
 
 ### 7.3 Opacity
 
@@ -466,12 +475,14 @@ Four presets from square to round: `sharp`, `default` (the default seed), `round
 | Token | Use for | sharp | default | round | pill | px value `N` |
 | --- | --- | --- | --- | --- | --- | --- |
 | `radius-none` | Tables, full-bleed blocks | 0 | 0 | 0 | 0 | 0 |
-| `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 6 | 6 | 6 | min(max(N - 6, 0), 6) |
-| `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 2 | 14 | 18 | 18 | max(container - 6, 0) |
+| `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 6 | 6 | 6 | min(max(N - 4, 0), 6) |
+| `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 2 | 14 | 18 | 18 | max(container - 6, inner) |
 | `radius-element` | Buttons, inputs, badges | 4 | 14 | 24 | 24 | N |
-| `radius-container` | Cards, menus, popovers, Textarea and Tokenizer boxes | 6 | 20 | 24 | 24 | N + 6 |
-| `radius-page` | Dialogs, sheets, large panels | 8 | 28 | 32 | 32 | N + 14 |
-| `radius-shell` | Outer tactile shells: Dialog/Sheet frames, Card shells, grouped RadioGroup panels | 12 | 36 | 44 | 44 | N + 22 |
+| `radius-container` | Cards, menus, popovers, Textarea and Tokenizer boxes | 6 | 20 | 24 | 24 | N + 4 |
+| `radius-page` | Dialogs, sheets, large panels | 8 | 28 | 32 | 32 | N + 12 |
+| `radius-shell` | Outer tactile shells: Dialog/Sheet frames, Card shells, grouped RadioGroup panels | 12 | 36 | 44 | 44 | N + 20 |
+
+The `default` preset is not the px formula at 14px (that gives 18/26/34 for container/page/shell): its steps are set by hand to the concentric ladder 14/20/28/36.
 | `radius-full` | Avatars, status dots, toggles | 9999 | 9999 | 9999 | 9999 | 9999 |
 
 Textarea and Tokenizer use `radius-container` for their multiline or wrapping boxes: 6/16/20/20px across sharp/default/round/pill. They keep the container corner when round and pill make every element fully round. Single-line Input and the Token pills keep their existing radius roles.
@@ -743,16 +754,17 @@ Marketing display face (Joey, 2026-10-22; pending review): the docs homepage H1,
 | `font-size-xs` / `-sm` / `-md` / `-lg` / `-xl` | 12 / 14 / 16 / 18 / 20 px |
 | `line-height-xs` / `-sm` / `-md` / `-lg` / `-xl` | 16 / 20 / 24 / 28 / 28 px |
 | `line-height-input` | 20px |
-| `font-weight-regular` / `-medium` / `-semibold` | 400 / 500 / 600 |
+| `font-weight-light` / `-regular` / `-medium` / `-semibold` | 300 / 400 / 500 / 600 |
+| `letter-spacing-display` / `-heading` / `-body` / `-normal` / `-wide` | -0.035em / -0.025em / -0.012em / 0em / 0.06em (web only; `tracking-*` classes) |
 
 Grouped type roles (each has `-size`, `-weight`, `-leading`):
 
 | Role | Size | Weight | Leading |
 | --- | --- | --- | --- |
-| `display` | 44px | 500 | 48px (with `letter-spacing-display` `-0.03em`) |
-| `heading-1` | 32px | 500 | 40px |
-| `heading-2` | 24px | 500 | 32px |
-| `heading-3` | 20px | 500 | 28px |
+| `display` | 40px | 300 | 44px (with `tracking-display`) |
+| `heading-1` | 32px | 300 | 38px |
+| `heading-2` | 24px | 400 | 30px |
+| `heading-3` | 18px | 500 | 24px |
 | `body` | 14px | 400 | 20px |
 
 Every size step has a dimension-valued line-height token. `text-xs/sm/md/lg/xl` sets its paired line height; `text-input` pairs with `line-height-input`. Body and sm are 14/20. All line heights are multiples of 4px. Existing 14px uses migrate to sm, 16px to md, and 18px to lg; the former small text step grows to 14px.
@@ -767,14 +779,14 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 | Token | Value | Use for |
 | --- | --- | --- |
 | `duration-fast` | 160ms | Hover, press, focus, small state changes, tooltips, a new tab panel; the exit of a dialog, popover or menu |
-| `duration-tactile` | 180ms | Discrete hardware latches: Switch thumb, Checkbox mark, RadioGroup orb |
+| `duration-tactile` | 320ms | A thumb or dot latching into place: Switch thumb, RadioGroup dot. Only the moving part; the control's hover and pressed overlays stay on `duration-fast` |
 | `duration-medium` | 250ms | Menus, popovers, expanding rows; the exit of a sheet, toast or panel |
-| `duration-seat` | 280ms | Sliding seats and track fills: Tabs indicator, BottomNav pill, Progress fill, RadioGroup card seat |
+| `duration-seat` | 380ms | Sliding seats and track fills: Tabs indicator, BottomNav pill, Progress fill |
 | `duration-slow` | 400ms | Dialogs, sheets, page-level transitions |
 | `duration-loop` | 2000ms | One cycle of a repeating animation: the Skeleton pulse and the indeterminate Progress. Not a transition: it has no `duration-*` class; `animate-pulse` reads it |
 | `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | State changes in place: hover, press, color |
-| `ease-tactile` | `cubic-bezier(0.32, 0.72, 0, 1)` | Tactile spring-like latch settle for Switch, Checkbox, and RadioGroup |
-| `ease-seat` | `cubic-bezier(0.22, 1, 0.36, 1)` | Smooth glide for sliding seats, track fills, and active cards |
+| `ease-tactile` | `cubic-bezier(0.3, 1.35, 0.5, 1)` | A small overshoot as a thumb or dot latches. Only with `duration-tactile` |
+| `ease-seat` | `cubic-bezier(0.2, 0.9, 0.25, 1)` | A weighted glide for sliding seats and track fills. Only with `duration-seat` |
 | `ease-enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Things arriving: decelerates into place |
 | `ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things leaving: accelerates away |
 | `duration-spring` | 650ms | The run time of `ease-spring`. Only with `ease-spring` |
@@ -884,13 +896,13 @@ Tokens set the values; these rules set how they combine. The full version, with 
 | --- | --- | --- |
 | 1 | Content text is 14px | `text-body` for copy, `text-sm` in `sm`, `md` and `lg` controls and for secondary text, 12px `text-xs` for badges, tokens, captions. 16px and up only for headings and `xl` controls |
 | 2 | Headings use sentence case | No Title Case, no `uppercase`. Names keep their owner's casing |
-| 3 | Never change letter spacing | No `tracking-*`, no `letter-spacing` |
+| 3 | Letter spacing comes from the type role | Only the `tracking-*` role classes (`tracking-display`, `-heading`, `-body`, `-normal`, `-wide`); never an arbitrary `letter-spacing` |
 | 4 | No bold | Heading weight comes from the role. Emphasis is `font-medium`; `font-semibold` only when medium can't separate two labels. 700 is not in the scale (10) |
 | 5 | Inline code is 0.9em | `code-inline` (mono family at `0.9em`) inside sans text |
 | 6 | Related things sit closer | Title to description `gap-xs`/`gap-sm`, field to field `gap-lg`, group to group `gap-xl`. Inner gap at least one step smaller than the outer gap |
 | 7 | Vertical padding around text is one step smaller | For blocks you pad yourself: `px-lg py-md`, not `p-lg`. `h-element-*` controls already handle it |
 | 8 | Icons line up with the first line | Icon in a `h-[1lh]` box, `items-center`; size matches the text (9.1) |
-| 9 | A shadowed layer gets a ring, not a border | `ring-1 ring-border` with `shadow-*`, glass layers too. Page cards keep `border border-border` and no shadow. In dark, `shadow-*` already draws a light top edge (7.1): add no highlight of your own |
+| 9 | A shadowed layer gets a ring, not a border | `ring-1 ring-border` with `shadow-*`, glass layers too. Page cards are borderless `surface-panel` (a transparent border kept for forced colors, `shadow-panel`). In dark, `shadow-*` already draws a light top edge (7.1): add no highlight of your own |
 | 10 | Nested corners are concentric | Outer = inner + gap when the gap is 8px or less (8) |
 | 11 | No Card inside a Card | Use spacing, `border-t border-border` or a `bg-background-sunken` block |
 | 12 | Sticky bars use a border | `border-b border-border` (or `material-thin`), never a shadow |

@@ -56,8 +56,9 @@ const dialogTitleClassName = "text-heading-3 font-medium tracking-heading text-t
 
 const dialogDescriptionClassName = "text-sm tracking-body text-text-secondary"
 
-// Scrolls on its own between the header and the footer with a soft vertical edge fade mask.
-const dialogBodyClassName = "-mx-xl min-h-0 flex-1 overflow-y-auto mask-scroll-y px-xl py-sm"
+// Scrolls on its own between the header and the footer. The edge fade shows only while the content overflows, so a
+// short body is never dimmed.
+const dialogBodyClassName = "-mx-xl min-h-0 flex-1 overflow-y-auto data-overflow:mask-scroll-y px-xl py-sm"
 
 const dialogCloseClassName = [
   "absolute top-md right-md inline-flex h-element-sm aspect-square items-center justify-center",
@@ -142,8 +143,41 @@ function DialogContent({
   )
 }
 
-function DialogBody({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialog-body" className={cn(dialogBodyClassName, className)} {...props} />
+function useOverflowing(ref: React.RefObject<HTMLDivElement | null>) {
+  const [overflowing, setOverflowing] = React.useState(false)
+  React.useLayoutEffect(() => {
+    const el = ref.current
+    if (!el || typeof ResizeObserver === "undefined") return
+    const update = () => setOverflowing(el.scrollHeight > el.clientHeight + 1)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    for (const child of el.children) observer.observe(child)
+    return () => observer.disconnect()
+  }, [ref])
+  return overflowing
+}
+
+function DialogBody({ className, ref, ...props }: React.ComponentProps<"div">) {
+  const bodyRef = React.useRef<HTMLDivElement | null>(null)
+  const overflowing = useOverflowing(bodyRef)
+  const setRefs = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      bodyRef.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref],
+  )
+  return (
+    <div
+      ref={setRefs}
+      data-slot="dialog-body"
+      data-overflow={overflowing ? "" : undefined}
+      className={cn(dialogBodyClassName, className)}
+      {...props}
+    />
+  )
 }
 
 function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {

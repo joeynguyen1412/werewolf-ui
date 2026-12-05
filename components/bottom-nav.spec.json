@@ -132,6 +132,15 @@
       "description": "On BottomNav: show destination labels below their icons. Set false to visually hide labels while keeping every link named for assistive technology.",
       "default": true
     },
+    "material": {
+      "type": "enum",
+      "values": [
+        "chrome",
+        "thin"
+      ],
+      "default": "chrome",
+      "description": "On BottomNav: the glass of the bar. chrome: liquid glass with a lit rim, text contrast solved only over the system's own surfaces (page, surface, raised, sunken). thin: frosted glass solved for 4.5:1 over any backdrop; use it when photos, video or user content scroll under the bar."
+    },
     "selectedValue": {
       "type": "string",
       "platforms": [
@@ -242,6 +251,21 @@
         },
         "width": {
           "expr": "spacing-2xs * 3"
+        }
+      }
+    },
+    "variants": {
+      "material": {
+        "chrome": {
+          "list": {
+            "background-color": "color-background-material-chrome"
+          }
+        },
+        "thin": {
+          "list": {
+            "background-color": "color-background-material-thin",
+            "box-shadow": "shadow-med"
+          }
         }
       }
     },
@@ -418,7 +442,8 @@
         "href",
         "active",
         "asChild",
-        "onClick"
+        "onClick",
+        "material"
       ],
       "bindings": [
         "z-index",

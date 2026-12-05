@@ -137,8 +137,8 @@
         "border-width": "border-width",
         "border-color": "color-border-control",
         "background-color": "color-background-sunken",
-        "transition-duration": "duration-tactile",
-        "transition-timing-function": "ease-seat",
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard",
         "inset-shadow": "shadow-inset"
       },
       "icon": {
