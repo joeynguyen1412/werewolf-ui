@@ -330,6 +330,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_FIX_INVALID` | 1 | Proposed fixes are invalid or cannot be fully reanalyzed. Nothing was written. |
 | `WW_FIX_OVERLAP` | 1 | Proposed fixes overlap. Nothing was written. |
 | `WW_FIX_PARSE` | 1 | A fix would introduce a parse failure. Nothing was written. |
+| `WW_GLASS` | lint warning | Hand-rolled glass (`backdrop-blur-*` without `material-*`), glass on a list row or page root (`<li>`, `<main>`, `<body>`), or a `bg-*` fill added on top of `material-*`. Use `material-thin`, `material-thick` or `material-chrome` on floating layers and bars. |
 | `WW_IMPORT` | 2 | Component source imports cannot be parsed or mapped to the app's aliases. |
 | `WW_INSTALL` | 1 | The package manager failed or its launcher cannot be resolved. No component files were committed. |
 | `WW_INTERNAL` | none | An MCP tool could not complete or produced an invalid result. |
@@ -364,9 +365,11 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_REMOTE_INDEX_STALE` | MCP warning | MCP only, in `data.warnings` (from 0.1.0-beta.2): a registry could not be reached, so its entries come from a cached copy older than an hour. |
 | `WW_RENDER` | 1 (check) | A render finding from `check`, or from the MCP `check_page` tool: `details.name` says which. A warning; `check` exits 1 when any fires. |
 | `WW_SEED` | 2 | The seed is malformed or a choice is out of range. |
+| `WW_SHADOW_BORDER` | lint warning | A visible all-sides `border` paired with an elevation shadow (`shadow-low`, `shadow-med`, `shadow-high`) on the same layer. Use `ring-1 ring-border` with the shadow instead. |
 | `WW_SIZE` | lint error | A control height outside the element size tokens, or a per-breakpoint size. |
 | `WW_SOLID_PAIR` | lint error | An on-solid text or icon token paired with a different fill. |
 | `WW_SPACING` | lint error | Numeric or arbitrary spacing where a spacing token is required. |
+| `WW_SURFACE` | lint warning | A v1 surface pattern where v2 uses tactile utilities: `border` + `bg-background-surface` instead of `surface-panel`, extra border/ring/shadow on `<Card>` or `surface-panel`, paused `bevel-raised`, `shadow-inset` on cards/fields/floating layers, or `ring-accent`/`glow-accent` on a `<Card>` or field focus. |
 | `WW_SYMLINK` | lint warning | A symbolic link was skipped during traversal. |
 | `WW_TOKEN_PROPERTY` | lint error | A real token used for a property it does not supply. |
 | `WW_TOKEN_UNKNOWN` | lint error | A token name that does not exist. |

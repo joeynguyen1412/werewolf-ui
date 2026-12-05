@@ -2,6 +2,7 @@
 // Machine counts come from class-score.mjs and, when WOLF_LINT is set, from that command.
 // Judges and run-to-run noise come from judge.mjs and compare.mjs.
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { execSync } from 'node:child_process';
 import { classDoc, classList, solidPairs, textColorClasses, themeCss } from './classes.mjs';
@@ -12,7 +13,7 @@ import { SKILL_VARIANTS, SKILL_DIR, CASES_FILE, REFERENCE_FILES } from './skill-
 
 export const RULES = Array.from({ length: 31 }, (_, i) => i + 1);
 export const FAILURES = ['Crowded', 'Boxed', 'Flat', 'Invented', 'Frozen', 'Generic'];
-export const LINT_CODES = ['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER', 'WW_TRANSITION', 'WW_Z_INDEX'];
+export const LINT_CODES = ['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER', 'WW_TRANSITION', 'WW_Z_INDEX', 'WW_SURFACE', 'WW_SHADOW_BORDER', 'WW_GLASS'];
 export const RENDER_FINDINGS = ['overflow', 'small-target', 'heading-in-picture', 'hidden-text', 'near-tangent', 'page-error'];
 
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -105,13 +106,32 @@ export function skillAgentMessages(list, evalCase, rules) {
   ];
 }
 
+export function extractTsxCode(markdown) {
+  const blocks = [...String(markdown).matchAll(/```(?:tsx|jsx|ts|js)\s*\n([\s\S]*?)```/gi)].map((m) => m[1]);
+  return blocks.length ? `${blocks.join('\n\n')}\n` : null;
+}
+
 export function runWolfLint(file, env = process.env) {
   if (!env.WOLF_LINT) return null;
+  let target = file;
+  let cwd;
+  let tmpDir;
+  if (/\.md$/i.test(file) && fs.existsSync(file)) {
+    const code = extractTsxCode(fs.readFileSync(file, 'utf8'));
+    if (!code) return { diagnostics: [] };
+    tmpDir = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'ww-vibe-lint-')));
+    target = 'answer.tsx';
+    cwd = tmpDir;
+    fs.writeFileSync(path.join(tmpDir, target), code);
+  }
+  const cmd = cwd ? `${env.WOLF_LINT} ${JSON.stringify(target)} --cwd ${JSON.stringify(cwd)}` : `${env.WOLF_LINT} ${JSON.stringify(target)}`;
   try {
-    return JSON.parse(execSync(`${env.WOLF_LINT} ${JSON.stringify(file)}`, { encoding: 'utf8' }));
+    return JSON.parse(execSync(cmd, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }));
   } catch (error) {
     const stdout = error.stdout?.toString?.() ?? '';
     try { return JSON.parse(stdout); } catch { return { error: String(error.message).slice(0, 200) }; }
+  } finally {
+    if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 }
 

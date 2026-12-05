@@ -352,3 +352,74 @@ test('placeholder copy points at the text and can be switched off with the rules
   assert.deepEqual((await run(content, 'src/App.tsx', { rules: ['WW_SPACING'] })).diagnostics, []);
   assert.deepEqual((await run('.x { content: "Lorem ipsum"; }', 'x.css')).diagnostics, []);
 });
+
+test('v2 rules warn on v1 surface, shadow+border and hand-rolled glass patterns without breaking valid v2 UI', async () => {
+  const v2Warnings = [
+    ['WW_SURFACE', jsx('rounded-container border border-border bg-background-surface p-lg')],
+    ['WW_SURFACE', '.card { border: 1px solid var(--color-border); background-color: var(--color-background-surface); }', 'x.css'],
+    ['WW_SURFACE', 'export const App = () => <Card className="border border-border" />;'],
+    ['WW_SURFACE', 'export const App = () => <Card className="shadow-med" />;'],
+    ['WW_SURFACE', 'export const App = () => <Card className="ring-1 ring-border" />;'],
+    ['WW_SURFACE', 'export const App = () => <Card className="ring-2 ring-accent" />;'],
+    ['WW_SURFACE', 'export const App = () => <Card className="glow-accent" />;'],
+    ['WW_SURFACE', 'export const App = () => <Input className="focus-visible:ring-accent" />;'],
+    ['WW_SURFACE', jsx('focus:ring-accent')],
+    ['WW_SURFACE', jsx('surface-panel border border-border')],
+    ['WW_SURFACE', jsx('surface-panel shadow-med')],
+    ['WW_SURFACE', jsx('bevel-raised')],
+    ['WW_SURFACE', 'export const App = () => <Card className="shadow-inset" />;'],
+    ['WW_SURFACE', 'export const App = () => <Input className="shadow-inset" />;'],
+    ['WW_SURFACE', jsx('bg-background-raised shadow-inset')],
+    ['WW_SHADOW_BORDER', jsx('rounded-container border border-border bg-background-raised shadow-high')],
+    ['WW_SHADOW_BORDER', jsx('border shadow-med')],
+    ['WW_SHADOW_BORDER', jsx('border border-border bg-background-surface shadow-low')],
+    ['WW_SHADOW_BORDER', '.panel { border: 1px solid var(--color-border); box-shadow: var(--shadow-high); }', 'x.css'],
+    ['WW_SHADOW_BORDER', 'import { cn } from "./utils"; export const App = ({ open }) => <div className={cn("border border-border", open && "shadow-high")} />;'],
+    ['WW_GLASS', jsx('bg-background-surface backdrop-blur-lg')],
+    ['WW_GLASS', jsx('backdrop-blur-md')],
+    ['WW_GLASS', '.glass { backdrop-filter: blur(var(--blur-lg)); }', 'x.css'],
+    ['WW_GLASS', 'export const App = () => <li className="material-thin">Row</li>;'],
+    ['WW_GLASS', 'export const App = () => <main className="material-thick" />;'],
+    ['WW_GLASS', jsx('material-thick bg-background-raised ring-1 ring-border shadow-high')],
+  ];
+  for (const [code, content, path] of v2Warnings) {
+    const result = await run(content, path);
+    const matching = result.diagnostics.filter(d => d.code === code);
+    assert.equal(matching.length, 1, `${code} on ${content}: ${JSON.stringify(result.diagnostics)}`);
+    assert.equal(matching[0].severity, 'warning');
+    assert.equal(matching[0].fix, null);
+    assert.deepEqual((await run(content, path, { rules: ['WW_SPACING'] })).diagnostics, []);
+  }
+
+  // Border + elevation shadow on Card reports WW_SURFACE only, never a contradictory ring-1 ring-border suggestion.
+  const cardShadowBorder = await run('export const App = () => <Card className="border border-border shadow-med" />;');
+  assert.ok(cardShadowBorder.diagnostics.every(d => d.code === 'WW_SURFACE'));
+  // Border + bg-background-surface + shadow-low reports WW_SHADOW_BORDER only.
+  const shadowedSurface = await run(jsx('border border-border bg-background-surface shadow-low'));
+  assert.deepEqual(shadowedSurface.diagnostics.map(d => d.code), ['WW_SHADOW_BORDER']);
+
+  const v2Valid = [
+    jsx('rounded-container surface-panel p-lg'),
+    jsx('rounded-container bg-background-raised ring-1 ring-border shadow-high'),
+    jsx('rounded-container border border-transparent bg-background-surface shadow-panel'),
+    jsx('border-0 bg-accent gloss-on-accent shadow-med'),
+    jsx('border border-transparent bg-background-inverse shadow-med'),
+    jsx('border border-border bg-background-sunken shadow-inset'),
+    jsx('border border-border bg-background-sunken rounded-container p-lg'),
+    jsx('border-b border-border bg-background-surface'),
+    jsx('border-t border-border shadow-high'),
+    jsx('rounded-full border border-transparent bg-background-track shadow-inset'),
+    jsx('surface-heat-track glow-accent'),
+    'export const App = () => <Input className="bg-background-well border border-border-strong focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border focus-visible:glow-accent" />;',
+    'export const App = () => <button className="aria-pressed:ring-2 aria-pressed:ring-accent" />;',
+    jsx('material-thick ring-1 ring-border shadow-high'),
+    'export const App = () => <header className="sticky top-0 material-thin" />;',
+    jsx('material-chrome shadow-med'),
+    'export const App = () => <div className="rounded-shell surface-panel p-sm"><div className="rounded-page surface-seat p-md" /></div>;',
+    jsx('rounded-[max(calc(var(--radius-shell)-var(--spacing-xs)),0px)] border border-border bg-background-sunken'),
+    jsx('rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] surface-seat'),
+  ];
+  for (const content of v2Valid) {
+    assert.deepEqual((await run(content)).diagnostics, [], `expected clean: ${content}`);
+  }
+});

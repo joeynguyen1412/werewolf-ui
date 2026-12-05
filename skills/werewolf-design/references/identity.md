@@ -19,7 +19,7 @@ A product's logo is its real mark. For another product (a sign-in provider, an i
 
 ### 24. Don't ring the thing you want noticed
 
-Checked by: judgment
+Checked by: lint WW_SURFACE, judgment
 
 An accent ring or a glow around a featured card reads as a focus or selected state that nobody gave it. A ring means keyboard focus (`focus-visible:focus-ring`; on a field `ring-4 ring-border` with `glow-accent`) or a picked color swatch (`ring-accent`, ColorPicker only), nothing else. A picked card or row lifts into `surface-seat` and takes no ring. `glow-accent` belongs to the lit parts of a control (Switch on, Slider range, Radio dot), never to a card. Lift what matters the way the system already does: its position (first, largest), its own surface (`bg-background-raised` beside sunken neighbours), a `Badge`, or the primary Button inside it.
 

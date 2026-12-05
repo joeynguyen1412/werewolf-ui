@@ -9,7 +9,7 @@ import { compareRuns, judgeNoise } from '../src/compare.mjs';
 import { chat as llmChat, skillFolderReader } from '../src/llm.mjs';
 import { SKILL_VARIANTS } from '../src/skill-variants.mjs';
 import {
-  FAILURES, RULES, executeSkillEval, judgeQuestions, lintAbsence, lintCodeList, loadCases, loadCheckedBy, skillAgentMessages, validateCases,
+  FAILURES, RULES, executeSkillEval, extractTsxCode, judgeQuestions, lintAbsence, lintCodeList, loadCases, loadCheckedBy, runWolfLint, skillAgentMessages, validateCases,
 } from '../src/skill-eval.mjs';
 
 const tmp = () => fs.mkdtempSync(path.join(os.tmpdir(), 'ww-skill-'));
@@ -119,6 +119,18 @@ test('lint codes come from either envelope, and expected codes that appear are h
   assert.deepEqual(lintCodeList({ data: { diagnostics: [{ code: 'WW_SIZE' }] } }), ['WW_SIZE']);
   assert.deepEqual(lintCodeList({ error: 'no' }), []);
   assert.deepEqual(lintAbsence(['WW_OPACITY'], ['WW_SIZE', 'WW_OPACITY']), { hit: ['WW_OPACITY'], clear: ['WW_SIZE'] });
+  assert.equal(extractTsxCode('```tsx\nconst A = () => <div />;\n```'), 'const A = () => <div />;\n\n');
+  const dir = tmp();
+  const md = path.join(dir, 'v1.md');
+  fs.writeFileSync(md, '```tsx\nexport const A = () => <div className="rounded-container border border-border bg-background-surface"><div className="border border-border bg-background-raised shadow-high" /><div className="backdrop-blur-lg" /></div>;\n```\n');
+  const cli = path.resolve(import.meta.dirname, '../../cli/dist/cli.mjs');
+  if (fs.existsSync(cli)) {
+    const report = runWolfLint(md, { WOLF_LINT: `node ${JSON.stringify(cli)} lint --json` });
+    const codes = lintCodeList(report);
+    assert.ok(codes.includes('WW_SURFACE'), JSON.stringify(report));
+    assert.ok(codes.includes('WW_SHADOW_BORDER'), JSON.stringify(report));
+    assert.ok(codes.includes('WW_GLASS'), JSON.stringify(report));
+  }
 });
 
 test('read_file stays inside the skill folder and does not log a refusal', () => {
