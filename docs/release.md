@@ -322,9 +322,23 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.1.0-beta.7
 
-`werewolf-ui@0.1.0-beta.7` is prepared in this PR and not published yet. Joey
-merges it, runs Publish and approves the stage; the publish record (time,
-commit, runs, integrity, tags) is added after that, as for beta.6.
+`werewolf-ui@0.1.0-beta.7` is published on 2026-12-05 at 13:02:36 UTC from
+`main` at `295b786` (PR 537), through Publish runs #28 (47506413202, dry run)
+and #29 (47509667402) and an approved stage with `--tag beta` (stage id
+`b296216b-6f4c-4070-85de-5c3aeb95e203`). Integrity
+`sha512-YN0akV6gXq1sv0nMfVkNP0rSRH/N4Hx8+xMgtxQKZgssLHjfhec2+T4mNZkXH979q37FEseNrENlwdyGxfp7Hw==`
+(shasum `2e03f729a9e40d7a4fcd4546223b30af90644be9`), the same in the run's
+gate, its independent pack and on npm. Dist tags `latest` and `beta` point to
+it; the workflow stages only `beta`, so `latest` was moved by hand, and `alpha`
+stays on `0.1.0-alpha.4`. The packed catalog (`data/manifest.json` in the npm
+tarball) has 90 items, equal to `CLI_CATALOG`, and `data/native` carries the 69
+generated components for iOS and Android; no component gained native status
+since beta.6.
+
+The release was prepared in PR 537 (`295b786`), the squash onto `main`. No
+later commit landed before the publish. The `RELEASES` entry went out undated
+at merge; the publish record adds 2026-12-05 (UTC) and `date` is required on
+every entry again.
 
 The version is bumped from `0.1.0-beta.6` to `0.1.0-beta.7` in the same places
 as beta.6: the package, the lockfile, the `version` fallback in `run.mjs`, the
@@ -338,8 +352,8 @@ Site updates rows in English and Vietnamese, `README.md`, `docs/cli.md`,
 `CLI_CATALOG` stays at 90 items (85 components, 69 native): no registry item
 was added or removed after beta.6.
 
-Changelog against `0.1.0-beta.6` (`git log 3e7e102..15cf07dc` on `main`, PR 517
-to PR 536):
+Changelog against `0.1.0-beta.6` (`git log 3e7e102..295b786` on `main`, PR 517
+to PR 537):
 
 - v2 tactile design language and liquid glass optics (PR 532, PR 533, PR 534,
   PR 536): Obsidian Dark and Matte Ceramic Stone Light surfaces, proportional
@@ -393,9 +407,11 @@ The native compile gate needs Xcode and an Android SDK; it runs in the
 
 1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
    `0.1.0-beta.7` and `dry_run` checked. Wait for green, the `native` and
-   `platforms` jobs included.
+   `platforms` jobs included. Done: run #28 (47506413202).
 2. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.7.tgz --tag beta`.
+   Done: run #29 (47509667402), stage id
+   `b296216b-6f4c-4070-85de-5c3aeb95e203`.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
@@ -404,10 +420,11 @@ The native compile gate needs Xcode and an Android SDK; it runs in the
    `0.1.0-beta.7`. Run the clean public install check: a fresh app, then
    `npx werewolf-ui@0.1.0-beta.7 --version`, init, add and the MCP tools
    (eight). The workflow stages only `beta`, so move `latest` by hand:
-   `npm dist-tag add werewolf-ui@0.1.0-beta.7 latest`.
+   `npm dist-tag add werewolf-ui@0.1.0-beta.7 latest`. Done on 2026-12-05:
+   `latest` and `beta` both point to `0.1.0-beta.7`.
 5. Record the publish here (time, commit, runs, integrity, tags), add the npm
    publish date (UTC) to the beta.7 entry in `RELEASES`, make `date` required
-   again, and mark the DECISIONS entry published.
+   again, and mark the DECISIONS entry published. Done on 2026-12-05.
 
 ## Release 0.1.0-beta.6
 
