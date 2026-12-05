@@ -5,7 +5,7 @@ import { readPackageData } from '../scripts/package-data.mjs';
 const dataUrl = new URL('../../core/data/manifest.json', import.meta.url);
 
 test('package builder rejects stale catalog data after a package version change', async () => {
-  const manifest = await readPackageData({ dataUrl, version: '0.1.0-beta.6' });
-  assert.equal(manifest.dataVersion, '0.1.0-beta.6');
-  await assert.rejects(readPackageData({ dataUrl, version: '0.1.0-beta.7' }), { code: 'WW_ASSETS' });
+  const manifest = await readPackageData({ dataUrl, version: '0.1.0-beta.7' });
+  assert.equal(manifest.dataVersion, '0.1.0-beta.7');
+  await assert.rejects(readPackageData({ dataUrl, version: '0.1.0-beta.8' }), { code: 'WW_ASSETS' });
 });

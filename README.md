@@ -2,7 +2,7 @@
 
 Werewolf UI is a design system for anyone in tech who builds apps with AI coding agents: designers, design engineers and engineers. It gives the agent a small set of role-based tokens, handwritten React components and written rules, so the screens it generates look designed and stay consistent.
 
-The CLI and MCP server are on npm as `werewolf-ui@0.1.0-beta.6` (dist tags `latest` and `beta`).
+The CLI and MCP server are on npm as `werewolf-ui@0.1.0-beta.7` (dist tags `latest` and `beta`).
 
 Docs: https://www.werewolf-ui.dev (English and Vietnamese).
 
@@ -18,7 +18,7 @@ Docs: https://www.werewolf-ui.dev (English and Vietnamese).
 - **Agent rules.** `init` writes a design skill (`.agents/skills/werewolf-design/SKILL.md`) and a managed block in `AGENTS.md`, plus files for your coding agent: `--agent claude,copilot,windsurf,gemini,cline,cursor,codex,jules,amp,other` or `all`. Without the flag it keeps `.cursor/rules/werewolf.mdc` and adds the agents it detects. The agent reads the rules before it writes UI. Ask your agent: "Run `npx werewolf-ui@latest init --agent <id> --yes --json` and report the written files."
 - **llms.txt.** The docs site serves `llms.txt` and a Markdown version of every page.
 - **Remote registries.** `add @<namespace>/<item>` installs from a registry in `werewolf.json`; `login` signs in to one in the browser and keeps the key outside the app.
-- **MCP server.** Seven read-only tools: `list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint` and `check_page`, which matches the `npx werewolf-ui check` command.
+- **MCP server.** Eight tools, seven of them read-only (`list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint` and `check_page`, which matches `npx werewolf-ui check`), plus `operate_page` for apps that mount `AgentBridge`.
 
 ## Install and usage
 
@@ -53,10 +53,10 @@ The registry also ships `tokens` (the token stylesheet, installed to `styles/wer
 Full rules in [DESIGN.md](DESIGN.md).
 
 - **Color:** core role tokens for text, surfaces, borders and accent, a hue palette, status tokens, overlays and a separate chart palette (`tokens/chart-palette.json`). Values are generated in OKLCH and checked against WCAG 2 and APCA.
-- **Radius:** four presets, `sharp`, `default`, `round` and `pill`, mapped to roles (`radius-inner`, `radius-item`, `radius-element`, `radius-container`, `radius-page`, plus `radius-none` and `radius-full`).
-- **Type:** Geist for UI and JetBrains Mono for code. Sizes `xs` to `xl` (12 to 20px), weights 400, 500 and 600, and roles `heading-1` to `heading-3` and `body`.
+- **Radius:** four presets, `sharp`, `default`, `round` and `pill`, mapped to roles (`radius-inner`, `radius-item`, `radius-element`, `radius-container`, `radius-shell`, `radius-page`, plus `radius-none` and `radius-full`).
+- **Type:** Geist for UI and JetBrains Mono for code. Sizes `xs` to `xl` (12 to 20px), weights 300, 400, 500 and 600, and roles `display`, `heading-1` to `heading-3` and `body`.
 - **Spacing:** T-shirt steps from `spacing-2xs` (2px) up, on a 4px grid.
-- **Motion:** `duration-fast`, `-medium`, `-slow` and `-loop`; `ease-standard`, `ease-enter`, `ease-exit`; `scale-pressed`. Movement respects `prefers-reduced-motion`.
+- **Motion:** `duration-fast`, `-tactile`, `-seat`, `-medium`, `-slow`, `-spring` and `-loop`; `ease-standard`, `ease-tactile`, `ease-seat`, `ease-enter`, `ease-exit`, `ease-spring`; `scale-pressed`. Movement respects `prefers-reduced-motion`.
 - **Also:** size, icon size, border width and focus ring, shadow, blur and opacity.
 
 Tokens are DTCG JSON in two layers (`tokens/seed.json` and `tokens/alias.json`), built to CSS variables, a Tailwind v4 theme, JSON, SwiftUI and Compose.
@@ -116,7 +116,7 @@ CI does not run automatically. `npm install` sets `git config core.hooksPath .gi
 
 The component backlog is in [docs/component-backlog.md](docs/component-backlog.md).
 
-Planned next: Sheet `swipeToDismiss` and ActionSheet, remaining checkout components (PhoneInput, PaymentMethod), and remaining travel and booking components (TimeSlotPicker, SeatMap).
+Planned next: Sheet `swipeToDismiss` and ActionSheet, remaining checkout components (PaymentMethod), and remaining travel and booking components (TimeSlotPicker, SeatMap).
 
 ## License
 

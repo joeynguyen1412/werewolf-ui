@@ -320,6 +320,95 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.1.0-beta.7
+
+`werewolf-ui@0.1.0-beta.7` is prepared in this PR and not published yet. Joey
+merges it, runs Publish and approves the stage; the publish record (time,
+commit, runs, integrity, tags) is added after that, as for beta.6.
+
+The version is bumped from `0.1.0-beta.6` to `0.1.0-beta.7` in the same places
+as beta.6: the package, the lockfile, the `version` fallback in `run.mjs`, the
+packed README tarball name, the release, catalog and native emit tests, and the
+native consumer fixtures (regenerated with `scripts/native-gate.mjs`, 69 iOS
+and 69 Android). The stale-data check in `package-data` now asks for
+`0.1.0-beta.8`. The private workspace packages keep `0.0.0`. The docs move in
+the same PR: `CLI_VERSION`, an undated `RELEASES` entry, the changelog note and
+Site updates rows in English and Vietnamese, `README.md`, `docs/cli.md`,
+`docs/mcp.md`, `docs/STATUS.md`, `docs/DECISIONS.md` and the CLI README.
+`CLI_CATALOG` stays at 90 items (85 components, 69 native): no registry item
+was added or removed after beta.6.
+
+Changelog against `0.1.0-beta.6` (`git log 3e7e102..15cf07dc` on `main`, PR 517
+to PR 536):
+
+- v2 tactile design language and liquid glass optics (PR 532, PR 533, PR 534,
+  PR 536): Obsidian Dark and Matte Ceramic Stone Light surfaces, proportional
+  concentric radii (`radius-shell`; `default` 6/14/14/20/28/36, `round`/`pill`
+  6/18/24/24/32/44), new public tokens (`color-background-track`,
+  `color-background-knob`, `color-background-well`, `color-background-seat-top`,
+  `color-background-seat-bottom`, `color-background-material-chrome`,
+  `color-accent-hot`, `color-accent-deep`, `radius-shell`, `shadow-panel`,
+  `shadow-seat`, `shadow-glow-accent`, `display-*`, `font-weight-light`,
+  `letter-spacing-*`, `duration-tactile`, `duration-seat`, `ease-tactile`,
+  `ease-seat`, `blur-material-chrome`, `saturate-material-chrome`) and Tailwind
+  utilities (`surface-panel`, `surface-seat`, `surface-well`,
+  `surface-heat-track`, `glow-accent`, `material-chrome`, `caret-accent-hot`,
+  `mask-scroll-y`, `text-display`, `tracking-*`).
+- Components and specs (PR 520, PR 521, PR 525, PR 532, PR 533, PR 536):
+  `Button` adds `variant="glass"` (web, iOS and Android), `BottomNav` defaults
+  to `material-chrome` and gains `material="thin"` for photos and video, every
+  material falls back to solid under `prefers-contrast: more`, `Progress`,
+  `Slider`, `Switch` and segmented `Tabs` share the recessed channel with
+  `surface-heat-track`, `Checkbox` uses a 24px frame with a 20px box to line up
+  with `RadioGroup`, `cn` resolves `surface-*`, `material-*` and `glow-accent`
+  conflicts, Chart light orange moves to OKLCH L 0.58 with pure greedy order,
+  `PhoneInput` portals its country dropdown to avoid mobile clipping and scroll
+  shift, `CopyButton` draws its check mark stroke with `icon-check-draw`,
+  `Sheet` keeps fixed chrome over a scrollable body, hover overlays guard on
+  fine pointers, and web `List` adds swipe actions.
+- Native (PR 523, PR 525, PR 532, PR 533, PR 536): `werewolfGlass` uses system
+  Liquid Glass (`glassEffect(.regular, in: shape)`) on iOS 26 while keeping
+  `.ultraThinMaterial` on iOS 16 to 25 and solid under Reduce Transparency;
+  native `Input` adds submit and autofill props; all 69 generated SwiftUI and
+  Compose components and handwritten native runtimes sync to v2.
+- Design skill, lint and render check (PR 526, PR 532, PR 533, PR 534): the
+  bundled skill adds Generic as the sixth named failure with the swap test and
+  teaches the v2 surface, well, rail, shell and tracking rules; lint accepts
+  `letter-spacing-*`, `display-*` and `color-accent*` in `background-image`;
+  `check` and `check_page` detect `near-tangent` alignment on borderless
+  sculpted panels (`surface-panel`) as well as bordered boxes.
+- Breaking: no CLI command, option, exit code or MCP tool changes (still eight
+  MCP tools, seven read-only plus `operate_page`). Rerunning `init` or `theme`
+  updates an existing app's surfaces and radii to the v2 palette and presets;
+  native apps get the v2 tokens, runtimes and components by running
+  `init --platform ios|android` and `add <name> --platform ios|android` again.
+- Not in the tarball: the beta.6 publish record (PR 517), docs previews and
+  maker copy (PR 518, PR 519), the References addition (PR 522), homepage
+  animation pausing (PR 524), DECISIONS merge sync (PR 527), Next.js 16.5.0
+  upgrade (PR 528), legal Wave 2 and `/pro/license` (PR 529), top promo bar
+  (PR 530), and the opt-in cookie notice (PR 531).
+
+The native compile gate needs Xcode and an Android SDK; it runs in the
+**Native** workflow and in Publish's `native` job.
+
+1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
+   `0.1.0-beta.7` and `dry_run` checked. Wait for green, the `native` and
+   `platforms` jobs included.
+2. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.7.tgz --tag beta`.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
+   `0.1.0-beta.7`. Run the clean public install check: a fresh app, then
+   `npx werewolf-ui@0.1.0-beta.7 --version`, init, add and the MCP tools
+   (eight). The workflow stages only `beta`, so move `latest` by hand:
+   `npm dist-tag add werewolf-ui@0.1.0-beta.7 latest`.
+5. Record the publish here (time, commit, runs, integrity, tags), add the npm
+   publish date (UTC) to the beta.7 entry in `RELEASES`, make `date` required
+   again, and mark the DECISIONS entry published.
+
 ## Release 0.1.0-beta.6
 
 `werewolf-ui@0.1.0-beta.6` is published on 2026-12-01 at 07:15:44 UTC from
