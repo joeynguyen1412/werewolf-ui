@@ -32,7 +32,7 @@ const en = {
   },
   focus: {
     title: "Visible focus",
-    text: "Every interactive component shows a 2px ring in `color-focus-ring`, 2px away from its edge, on keyboard focus only. For your own focusable elements use `focus-visible:focus-ring`, and never `transition-colors` or `transition-all`, which fade the ring in.",
+    text: "Every interactive component shows a 2px ring in `color-focus-ring`, 2px away from its edge, on keyboard focus only. Fields (Input, Textarea, Select, pickers) instead turn their edge `color-focus-ring` and add a `ring-4 ring-border` halo with `glow-accent`. For your own focusable elements use `focus-visible:focus-ring`, and never `transition-colors` or `transition-all`, which fade the ring in.",
   },
   targets: {
     title: "Touch targets",
@@ -88,7 +88,7 @@ const vi: typeof en = {
   },
   focus: {
     title: "Focus luôn nhìn thấy",
-    text: "Mọi component tương tác hiện vòng 2px màu `color-focus-ring`, cách mép 2px, chỉ khi focus bằng bàn phím. Với phần tử focus được của riêng bạn, dùng `focus-visible:focus-ring`, và không dùng `transition-colors` hay `transition-all` vì chúng làm vòng focus hiện dần.",
+    text: "Mọi component tương tác hiện vòng 2px màu `color-focus-ring`, cách mép 2px, chỉ khi focus bằng bàn phím. Field (Input, Textarea, Select, các picker) thì đổi cạnh sang `color-focus-ring` và thêm quầng `ring-4 ring-border` cùng `glow-accent`. Với phần tử focus được của riêng bạn, dùng `focus-visible:focus-ring`, và không dùng `transition-colors` hay `transition-all` vì chúng làm vòng focus hiện dần.",
   },
   targets: {
     title: "Vùng chạm",

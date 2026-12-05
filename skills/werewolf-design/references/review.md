@@ -2,14 +2,18 @@
 
 | You see | You do |
 | --- | --- |
-| A row of small Cards for related numbers | One bordered frame divided by `border-s` or `border-t` (rule 22) |
+| A row of small Cards for related numbers | One Card divided by `border-s` or `border-t` (rule 22) |
 | A Card inside a Card | Spacing, a `border-t border-border` divider or a sunken block (rule 11) |
 | Every gap the same size | Inner gaps one step smaller than the gap outside them (rule 6) |
 | A spinner where the content was | Keep the content on screen, mark it `pending` inside a transition (rule 18) |
 | A menu, sheet or dialog that appears or vanishes in one frame | An `ease-enter` arrival and a `data-[state=closed]:animate-exit-*` exit (rule 14) |
-| A hex value, `opacity-60`, a `/60` alpha or `tracking-*` | The token class. If no token fits, stop and name the missing token (rules 3 and 20) |
+| A hex value, `opacity-60`, a `/60` alpha or a `tracking-*` other than `tracking-display` with `text-display` | The token class. If no token fits, stop and name the missing token (rules 3 and 20) |
 | `font-bold` or Title Case | `font-medium` or the heading role, sentence case (rules 2 and 4) |
-| A `border` and a `shadow-*` on one layer | `ring-1 ring-border` with the shadow (rule 9) |
+| A `border` and a `shadow-*` on one floating layer | `ring-1 ring-border` with the shadow (rule 9) |
+| `border border-border` on a page Card, or a shadow class added to one | Remove it: a Card is a borderless `surface-panel` (rule 9) |
+| `ring-accent` on a field's focus | `border-focus-ring` with `ring-4 ring-border` and `glow-accent`, on `bg-background-well` with `border-border-strong` (rule 9) |
+| A hand-made toggle, slider or progress bar | The component: `bg-background-track shadow-inset` rail, `surface-heat-track` for the active part (rule 9) |
+| `material-chrome` over a photo, a video or user content | `material="thin"` on BottomNav; `material-thick` on other layers (rule 21) |
 | An `md` Input beside an `lg` Button | One size step for the whole row (rule 17) |
 | Edges 1 to 3px apart, or words touching their box | Line them up exactly, or part them by at least `gap-sm` (rule 26) |
 | A hand-drawn icon, or a letter in a colored square as a logo | An icon from the set, `Logo`, or the name in plain text (rule 23) |

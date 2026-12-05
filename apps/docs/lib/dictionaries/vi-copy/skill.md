@@ -13,7 +13,7 @@ Nếu dự án chưa có `.werewolf/managed.json`, Werewolf chưa được cài 
 Sáu kiểu UI do agent dựng hay hỏng. Khi review một màn hình, gọi tên kiểu bạn thấy, rồi sửa bằng các luật nó chỉ tới.
 
 - **Chật (Crowded).** Hàng nào cũng có metadata, badge và một nút; số ở khắp nơi; khoảng cách bị ép cho vừa. Không bỏ gì nên không gì nổi bật. Bớt trước khi thêm, và mỗi vùng chỉ một hành động chính (luật 6 và 17).
-- **Đóng hộp (Boxed).** Nhóm nào cũng nằm trong Card có viền, Card trong Card, một hàng Card nhỏ cho các con số liên quan. Viền làm việc gom nhóm mà khoảng cách lẽ ra phải làm (luật 6, 11 và 22).
+- **Đóng hộp (Boxed).** Nhóm nào cũng nằm trong một Card, Card trong Card, một hàng Card nhỏ cho các con số liên quan, thêm viền cho một Card vốn đã là panel. Các cạnh làm việc gom nhóm mà khoảng cách lẽ ra phải làm (luật 6, 9, 11 và 22).
 - **Phẳng (Flat).** Mọi phần tử cùng cỡ, cùng độ đậm, cùng khoảng cách, nên mắt không biết dừng ở đâu; hoặc ngược lại, mọi thứ cùng to. Mỗi vùng chỉ một thứ được nhấn: tiêu đề, con số, hay hành động mà màn hình tồn tại để làm (luật 1, 4 và 6).
 - **Tự chế (Invented).** Thứ hệ thống không có, bịa ra cho đủ: một mã hex, một tên token, `tracking-wide`, một icon tự vẽ, một chữ cái trong ô màu làm logo, lấp lánh và màu tím để nói "AI" (luật 3, 23 và 25). Nếu hệ thống thiếu, hãy nói ra.
 - **Đứng hình (Frozen).** Trạng thái đổi trong một khung hình: menu bật ra, dialog biến mất, nội dung bị spinner xoá trắng khi trang sau đang tải (luật 14 và 18).
@@ -194,7 +194,7 @@ Icon cạnh chữ có thể xuống dòng nằm trong một hộp cao đúng m�
 
 Checked by: judgment
 
-Lớp nổi (menu, popover, dialog, toast) dùng `ring-1 ring-border` cho cạnh. Ring được vẽ cùng bóng đổ, nằm ngoài layout, nên cạnh vẫn sắc và kích thước lớp không đổi. Card nằm trên trang không có bóng và giữ `border border-border`.
+Lớp nổi (menu, popover, dialog, toast) dùng `ring-1 ring-border` cho cạnh. Ring được vẽ cùng bóng đổ, nằm ngoài layout, nên cạnh vẫn sắc và kích thước lớp không đổi. Card nằm trên trang thì khác: Card là `surface-panel`, tự mang `shadow-panel` và chỉ giữ một viền trong suốt cho chế độ forced-colors. Đừng thêm `border border-border` hay ring cho Card trên trang, và đừng tự gán cho nó một class `shadow-*`.
 
 ```tsx
 // Do
@@ -209,10 +209,13 @@ Lớp kính theo cùng luật: `material-thick` với `ring-1 ring-border` và m
 
 Các biến thể Button glossy (`glossy`, `destructive-glossy`) tự vẽ lớp ánh sáng và viền trong, còn `glass` vẽ quang học `material-chrome`. Dùng biến thể đó; đừng dựng một control nổi từ các class `shadow-*` và gradient.
 
-Các utility bề mặt xúc giác được tạo từ public token:
+Các bề mặt và control xúc giác được tạo từ public token:
 
-- `surface-panel` (`color-background-surface` + `shadow-panel`): bề mặt khối obsidian lì (tối) hoặc gốm đá lì (sáng) cho Card, List gom nhóm và RadioGroup dạng card.
+- `surface-panel` (`color-background-surface` + `shadow-panel`): bề mặt khối obsidian lì (tối) hoặc gốm đá lì (sáng) cho Card, List gom nhóm và RadioGroup dạng card. Card trên trang là bề mặt này, không viền: chiều sâu đến từ bề mặt, không đến từ một cạnh.
 - `surface-seat` (`color-background-seat-top` -> `color-background-seat-bottom` + `shadow-seat`): mặt ngồi nâng đồng tâm cho mục đang chọn của segmented Tabs, card RadioGroup được chọn, dòng List đang chọn hoặc phím Kbd. Các dòng chưa chọn không có viền bên trong khung `rounded-shell` để chỉ mục đang chọn có chiều sâu.
+- Field (Input, Textarea, Select, OTP và các picker) nằm trên `bg-background-well` với `border-border-strong`, nên đọc rõ trên trang, trong Card và trong Dialog. Focus là `border-focus-ring` cùng `ring-4 ring-border` và `glow-accent`. Không bao giờ `ring-accent` trên field; một ring nói "đã chọn" không phải ring focus (luật 24).
+- Rãnh (Switch, Slider, Progress, segmented Tabs) là `bg-background-track shadow-inset`: một rãnh lõm, trong mờ. Chỉ phần đang hoạt động (Switch bật, dải Slider, thanh Progress) là `surface-heat-track`. Không bao giờ đặt `shadow-inset` trên card, field hay lớp nổi.
+- Checkbox là ô 20px trong khung 24px và Radio là vòng 24px với chấm 10px, nên hai thứ thẳng hàng trong một dòng. Dùng component; đừng vẽ lại.
 - `surface-heat-track` (`color-accent-deep` -> `color-accent-hot`) + `glow-accent` (`shadow-glow-accent`): dải màu accent phát sáng trượt trong rãnh lõm (`bg-background-track shadow-inset` trên Switch, Progress và Slider).
 
 ### 10. Góc lồng nhau đồng tâm
@@ -221,10 +224,11 @@ Checked by: judgment
 
 Khi một hình bo góc nằm trong hình khác và khe giữa các cạnh từ 8px trở xuống, bán kính ngoài bằng bán kính trong cộng khe đó. Nếu không, các góc bị bóp ở phía trong và trông không đều.
 
-Với preset bán kính `default`, các bậc của Werewolf nhảy đồng tâm theo tỉ lệ (`radius-inner` 6, `radius-item` 14, `radius-element` 14, `radius-container` 20, `radius-page` 28, `radius-shell` 36):
+Với preset bán kính `default`, các bậc của Werewolf nhảy đồng tâm theo tỉ lệ (`radius-inner` 6, `radius-item` 14, `radius-element` 14, `radius-container` 20, `radius-page` 28, `radius-shell` 36). Dialog, Sheet và khung RadioGroup gom nhóm là `rounded-shell`:
 
 - `radius-container` trong `radius-page` với khe 8px (`p-sm`).
 - `radius-page` trong `radius-shell` với khe 8px (`p-sm`, như khung nhóm RadioGroup quanh hàng đang chọn).
+- Một panel trong Dialog hay Sheet: `radius-shell` của dialog trừ khe (luật 27). Không bao giờ dùng `radius-page` trong khung `rounded-shell`.
 - `radius-item` trong `radius-container` với khe 6px (`p-xs` + viền 1px trên menu và select).
 - Segmented Tabs, Progress và Slider: rãnh lõm dùng `p-2xs` cộng viền 1px, và phần trượt bên trong tính từ `radius-element` trừ đi phần thụt đó để góc luôn đồng tâm ở mọi preset.
 
@@ -253,7 +257,7 @@ Với mọi khe khác tới 8px, tính bán kính trong từ bán kính ngoài. 
 
 Checked by: judgment
 
-Hai viền và hai lớp padding chồng vào nhau tốn chỗ và làm mờ cái nào được nhóm với cái nào. Trong Card, tách các phần bằng khoảng cách (luật 6), một đường chia (`border-t border-border`), hoặc một khối lõm (`bg-background-sunken rounded-element`). Nếu phần trong thực sự là một đối tượng riêng, phần ngoài có lẽ không nên là Card.
+Hai panel và hai lớp padding chồng vào nhau tốn chỗ và làm mờ cái nào được nhóm với cái nào. Trong Card, tách các phần bằng khoảng cách (luật 6), một đường chia (`border-t border-border`), hoặc một khối lõm (`bg-background-sunken rounded-element`). Nếu phần trong thực sự là một đối tượng riêng, phần ngoài có lẽ không nên là Card.
 
 ```tsx
 // Do
@@ -491,7 +495,7 @@ Một màn app có Sidebar đặt Sidebar trên canvas sunken và đặt nội d
 
 - SidebarInset giữ đệm của trang. Đừng đệm nội dung lần nữa và đừng bọc cả trang bằng một Card: nó đã là panel.
 - Tách các section bên trong bằng `gap-2xl`, bằng đúng đệm của nó.
-- Card trên đó giữ nền surface, `border border-border` và không có bóng. Các metric liên quan dùng chung một khung có viền, chia bằng `border-s` hoặc `border-t`, không phải một hàng Card nhỏ. Dưới md, khung bốn metric thành lưới 2 x 2 trong cùng khung (`grid-cols-2 md:grid-cols-4`); ba hoặc năm metric xếp một cột, chia bằng `border-t`.
+- Card trên đó là `surface-panel` không viền (mặc định của Card): nền surface và `shadow-panel`, không có `border border-border`. Các metric liên quan dùng chung một Card, chia bằng `border-s` hoặc `border-t`, không phải một hàng Card nhỏ. Dưới md, Card bốn metric thành lưới 2 x 2 trong cùng Card (`grid-cols-2 md:grid-cols-4`); ba hoặc năm metric xếp một cột, chia bằng `border-t`.
 - Mở một record trong Sheet bên phải khi người dùng xem nhanh rồi quay lại danh sách; cho nó một trang riêng khi có Tabs hoặc lịch sử, cần link để chia sẻ, hoặc người dùng ở lại lâu.
 - App có điều hướng là một hàng phẳng, không có nhóm hay mục con, dùng layout topbar thay thế (DESIGN.md 9.8): một header dính có `border-b` và nội dung nằm thẳng trên trang, không có panel inset.
 
@@ -502,7 +506,7 @@ Một màn app có Sidebar đặt Sidebar trên canvas sunken và đặt nội d
     <Sidebar inset>...</Sidebar>
     <SidebarInset className="gap-2xl">
       <h1 className="text-heading-2">Overview</h1>
-      <section className="grid grid-cols-2 rounded-container border border-border md:grid-cols-4">...</section>
+      <Card className="grid grid-cols-2 md:grid-cols-4">...</Card>
     </SidebarInset>
   </div>
 </SidebarProvider>
@@ -534,7 +538,7 @@ Logo của một sản phẩm là logo thật của nó. Với sản phẩm khá
 
 Checked by: judgment
 
-Một viền accent hay quầng sáng quanh card nổi bật trông như trạng thái focus hoặc đang chọn mà không ai bấm. Viền ring chỉ có nghĩa là focus (`focus-visible:focus-ring`) hoặc một ô được chọn (`ring-accent` trên card của RadioGroup), không gì khác. Làm nổi thứ quan trọng theo cách hệ thống đã có: vị trí (đầu tiên, to nhất), bề mặt riêng (`bg-background-raised` cạnh các khối sunken), một `Badge`, hoặc Button chính bên trong.
+Một viền accent hay quầng sáng quanh card nổi bật trông như trạng thái focus hoặc đang chọn mà không ai bấm. Viền ring chỉ có nghĩa là focus bàn phím (`focus-visible:focus-ring`; trên field là `ring-4 ring-border` cùng `glow-accent`) hoặc một mẫu màu được chọn (`ring-accent`, chỉ ColorPicker), không gì khác. Card hay hàng được chọn nổi lên thành `surface-seat` và không có ring. `glow-accent` thuộc về phần đang sáng của một control (Switch bật, dải Slider, chấm Radio), không bao giờ thuộc về card. Làm nổi thứ quan trọng theo cách hệ thống đã có: vị trí (đầu tiên, to nhất), bề mặt riêng (`bg-background-raised` cạnh các khối sunken), một `Badge`, hoặc Button chính bên trong.
 
 ```tsx
 // Do
@@ -547,6 +551,7 @@ Một viền accent hay quầng sáng quanh card nổi bật trông như trạng
 </Card>
 // Avoid
 <Card className="ring-2 ring-accent">...</Card>
+<Card className="glow-accent">...</Card>
 ```
 
 ### 25. Tính năng AI cho thấy AI làm gì
@@ -581,14 +586,14 @@ Hai cạnh cách nhau 1 đến 3px trông như lỗi: một card dừng hụt c�
 
 Checked by: judgment
 
-Dialog chứa bao nhiêu cũng được, tuỳ việc nó phục vụ. Khi nó có từ hai vùng tách biệt trở lên (một vùng xem trước và một danh sách, một bản tóm tắt và một form), mỗi vùng nằm trong một giếng: `bg-background-sunken` với `border border-border` và không có bóng, cách mép dialog 4px hoặc 8px, bán kính bằng bán kính dialog trừ khoảng hở đó (luật 10). Đừng đặt card raised hay surface trong dialog: không có lớp nào sáng hơn raised, nên ở dark mode một card nổi lên khỏi dialog không có chỗ để đi. Chữ ở header và footer thẳng mép với chữ trong các giếng (luật 26). Dialog chỉ có một vùng và AlertDialog giữ phẳng.
+Dialog chứa bao nhiêu cũng được, tuỳ việc nó phục vụ. Khi nó có từ hai vùng tách biệt trở lên (một vùng xem trước và một danh sách, một bản tóm tắt và một form), mỗi vùng nằm trong một giếng: `bg-background-sunken` với `border border-border` và không có bóng, cách mép dialog 4px hoặc 8px, bán kính bằng `radius-shell` của dialog trừ khoảng hở đó (luật 10). Đừng đặt card raised hay surface trong dialog: không có lớp nào sáng hơn raised, nên ở dark mode một card nổi lên khỏi dialog không có chỗ để đi. Chữ ở header và footer thẳng mép với chữ trong các giếng (luật 26). Dialog chỉ có một vùng và AlertDialog giữ phẳng.
 
 ```tsx
 // Do
 <DialogContent className="gap-xs p-xs">
   <DialogHeader className="px-lg pt-lg">...</DialogHeader>
-  <div className="rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)] border border-border bg-background-sunken p-lg">...</div>
-  <div className="rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)] border border-border bg-background-sunken p-xs">...</div>
+  <div className="rounded-[max(calc(var(--radius-shell)-var(--spacing-xs)),0px)] border border-border bg-background-sunken p-lg">...</div>
+  <div className="rounded-[max(calc(var(--radius-shell)-var(--spacing-xs)),0px)] border border-border bg-background-sunken p-xs">...</div>
   <DialogFooter className="px-lg pb-lg">...</DialogFooter>
 </DialogContent>
 // Avoid: light cards lifted off a gray dialog
@@ -696,6 +701,12 @@ Modifier.background(Color.Black)
 
 Tên token thành member camelCase: `color-accent` là `colorAccent`, `size-element-md` là `sizeElementMd`, `size-target-min` là `sizeTargetMin`. Member thời lượng là `durationFast` (`TimeInterval`) trên Swift và `durationFastMs` (`Int`, mili giây) trên Kotlin. Bóng và easing cũng là member (`shadowLow`, `easeStandard`). File native dùng kích thước touch, nên `sizeElementMd` là 36 và `sizeTargetMin` là 44. `z-index` và `spacing-safe-*` ở lại trên web và không có ở đây.
 
+#### Bề mặt và kính
+
+Các component được sinh đã vẽ vẻ v2 từ các member này: `colorBackgroundSurface` cùng `shadowPanel` cho một panel, `colorBackgroundSeatTop` và `colorBackgroundSeatBottom` cùng `shadowSeat` cho hàng được chọn, `colorBackgroundWell` cho field, `colorBackgroundTrack` cho rãnh Switch, Slider hay Progress, `radiusShell` cho Dialog và Sheet. Dùng component; đừng tự dựng lại panel, field hay rãnh từ các member này.
+
+Button `variant` `glass` được sinh cho cả hai nền tảng. BottomNav luôn là `material-chrome` trên iOS và Android (`colorBackgroundMaterialChrome`); prop `material` với `thin` hiện chỉ có trên web, nên BottomNav native không nằm trên ảnh, video hay nội dung người dùng. Số lớn dùng `displaySize`, `displayWeight` và `displayLeading`; không có member letter-spacing, nên đừng thêm.
+
 #### Vùng chạm
 
 Mọi root tương tác gọi helper vùng chạm. Control giữ kích thước nhìn thấy. Helper nới vùng chạm tới `sizeTargetMin`.
@@ -742,15 +753,16 @@ control.scaleEffect(pressed ? theme.scalePressed : 1)
 
 - Mọi giá trị là một class token; không hex, không px ngoài các giá trị arbitrary mà các luật trên chỉ.
 - Không `font-bold`, không tự thêm `tracking-*` (chỉ `tracking-display` cùng `text-display`), không tiêu đề Title Case.
-- Không đặt `border` cùng một `shadow-*` trên cùng một phần tử.
+- Không đặt `border` cùng một `shadow-*` trên cùng một lớp nổi: nó dùng `ring-1 ring-border`. Card trên trang là `surface-panel` không viền, không tự thêm border, ring hay class shadow (luật 9).
+- Field nằm trên `bg-background-well` với `border-border-strong` và focus bằng `border-focus-ring`, `ring-4 ring-border` và `glow-accent`, không bao giờ `ring-accent`. Rãnh là `bg-background-track shadow-inset` với `surface-heat-track` cho phần đang hoạt động. Card hay hàng được chọn là `surface-seat` (luật 9).
 - Tối đa một Button glossy mỗi view, và không bao giờ cạnh một Button solid: `glossy` thay `solid`, không thêm một mức.
 - Khoảng cách trong nhỏ hơn khoảng cách ngoài.
-- Bán kính lồng nhau theo luật 10.
-- Mọi đổi trạng thái nhìn thấy được đều có chuyển động: transition màu, vào bằng `ease-enter`, ra bằng `ease-exit`, chuyển động đặt sau `motion-safe:` (luật 14).
+- Bán kính lồng nhau theo luật 10: Dialog, Sheet và RadioGroup gom nhóm là `rounded-shell`, và thứ nằm trong chúng là bán kính shell trừ khoảng hở.
+- Mọi đổi trạng thái nhìn thấy được đều có chuyển động: lớp phủ của control dùng `duration-fast`, `duration-tactile` chỉ cho phần chốt vào vị trí và `duration-seat` chỉ cho phần trượt, vào bằng `ease-enter`, ra bằng `ease-exit`, chuyển động đặt sau `motion-safe:` (luật 13 và 14).
 - Kích thước phần tử lấy từ 12 class và prop `size`, một bậc mỗi vùng (luật 17).
 - Không gì trên màn hình bị trống khi nội dung tiếp theo đang tải; skeleton khớp bố cục mà nó đứng thay (luật 18).
 - Không class độ đục nào khác ngoài `opacity-pending`, `opacity-disabled`, `opacity-subtle` (và `opacity-0` / `opacity-100` cho một fade), không alpha màu như `/60`, và không làm chữ nhạt bằng độ đục (luật 20).
-- Tối đa hai lớp kính trên một màn hình, chỉ trên lớp nổi, `material-refract` chỉ trên phần tử có kích thước cố định (luật 21).
+- Tối đa hai lớp kính trên một màn hình, chỉ trên lớp nổi, `material-refract` chỉ trên phần tử có kích thước cố định. `material-chrome` (BottomNav, Button và Card `variant="glass"`) chỉ trên các bề mặt của chính hệ thống; BottomNav nằm trên ảnh, video hay nội dung người dùng thì dùng `material="thin"` (luật 21).
 - Một màn app có Sidebar đặt nội dung trong `SidebarInset` cạnh `<Sidebar inset>`, chỉ đệm một lần (luật 22).
 - Icon lấy từ một bộ, có `size` trên từng icon, không icon tự vẽ; logo là `Logo` hoặc chữ thường, không bao giờ là một chữ cái trong ô màu (luật 23).
 - Không viền ring hay quầng sáng để chỉ vào card nổi bật: ring nghĩa là focus hoặc ô được chọn (luật 24).
@@ -763,14 +775,18 @@ control.scaleEffect(pressed ? theme.scalePressed : 1)
 
 | Bạn thấy | Bạn làm |
 | --- | --- |
-| Một hàng Card nhỏ cho các con số liên quan | Một khung có viền, chia bằng `border-s` hoặc `border-t` (luật 22) |
+| Một hàng Card nhỏ cho các con số liên quan | Một Card, chia bằng `border-s` hoặc `border-t` (luật 22) |
 | Card nằm trong Card | Khoảng cách, một đường chia `border-t border-border` hoặc một khối sunken (luật 11) |
 | Mọi khoảng cách bằng nhau | Khoảng cách trong nhỏ hơn khoảng cách bao ngoài một bậc (luật 6) |
 | Spinner ở chỗ nội dung vừa có | Giữ nội dung trên màn hình, đánh dấu `pending` trong một transition (luật 18) |
 | Menu, sheet hay dialog hiện ra hoặc biến mất trong một khung hình | Vào bằng `ease-enter`, ra bằng `data-[state=closed]:animate-exit-*` (luật 14) |
-| Mã hex, `opacity-60`, alpha `/60` hoặc `tracking-*` | Class token. Nếu không token nào hợp, dừng lại và nêu tên token còn thiếu (luật 3 và 20) |
+| Mã hex, `opacity-60`, alpha `/60` hoặc một `tracking-*` khác ngoài `tracking-display` cùng `text-display` | Class token. Nếu không token nào hợp, dừng lại và nêu tên token còn thiếu (luật 3 và 20) |
 | `font-bold` hoặc Title Case | `font-medium` hoặc vai trò heading, viết hoa chữ đầu câu (luật 2 và 4) |
-| `border` và `shadow-*` trên cùng một lớp | `ring-1 ring-border` cùng shadow (luật 9) |
+| `border` và `shadow-*` trên cùng một lớp nổi | `ring-1 ring-border` cùng shadow (luật 9) |
+| `border border-border` trên Card ở trang, hoặc một class shadow thêm vào nó | Bỏ đi: Card là `surface-panel` không viền (luật 9) |
+| `ring-accent` trên focus của field | `border-focus-ring` cùng `ring-4 ring-border` và `glow-accent`, trên `bg-background-well` với `border-border-strong` (luật 9) |
+| Toggle, slider hay thanh tiến trình tự làm | Dùng component: rãnh `bg-background-track shadow-inset`, `surface-heat-track` cho phần đang hoạt động (luật 9) |
+| `material-chrome` trên ảnh, video hay nội dung người dùng | `material="thin"` trên BottomNav; `material-thick` trên các lớp khác (luật 21) |
 | Input `md` cạnh Button `lg` | Một bậc kích thước cho cả hàng (luật 17) |
 | Cạnh cách nhau 1 đến 3px, hoặc chữ chạm hộp chứa | Cho thẳng hàng tuyệt đối, hoặc tách ít nhất `gap-sm` (luật 26) |
 | Icon tự vẽ, hoặc chữ cái trong ô màu làm logo | Icon từ bộ icon, `Logo`, hoặc tên bằng chữ thường (luật 23) |

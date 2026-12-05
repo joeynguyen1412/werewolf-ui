@@ -23,8 +23,8 @@ const description = "text-sm text-text-secondary"
 const small = "text-xs text-text-secondary"
 const figure = "font-mono text-sm tabular-nums text-text-primary"
 
-// A sunken well inside a sheet or dialog: 4px in from its edge, so its radius is the page radius minus 4px (rule 27).
-const well = "rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)] border border-border bg-background-sunken"
+// A sunken well inside a sheet or dialog: 4px in from its edge, so its radius is the shell radius minus 4px (rule 27).
+const well = "rounded-[max(calc(var(--radius-shell)-var(--spacing-xs)),0px)] border border-border bg-background-sunken"
 
 // A phone-sized frame for the small screen pictures.
 const phone = "mx-auto flex h-72 w-full max-w-60 flex-col overflow-hidden rounded-page border border-border-strong bg-background-page"
@@ -55,14 +55,14 @@ function Rail({ edge }: { edge?: boolean }) {
 
 function MetricFrame({ count = 3 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-3 rounded-container border border-border">
+    <Card className="grid grid-cols-3">
       {METRICS.slice(0, count).map(([label, value], i) => (
         <div key={label} className={cn("flex flex-col gap-2xs px-md py-sm", i > 0 && "border-s border-border")}>
           <p className="text-xs text-text-secondary">{label}</p>
           <p className={figure}>{value}</p>
         </div>
       ))}
-    </div>
+    </Card>
   )
 }
 
@@ -119,7 +119,7 @@ function Topbar({ good }: { good: boolean }) {
           </div>
         ))}
       </div>
-      <div className={cn("flex flex-col gap-md p-md", !good && "m-sm rounded-container border border-border bg-background-surface")}>
+      <div className={cn("flex flex-col gap-md p-md", !good && "m-sm rounded-container surface-panel")}>
         <p className={title}>Overview</p>
         <MetricFrame />
       </div>
@@ -190,7 +190,7 @@ function MetricsPhone({ good }: { good: boolean }) {
       <div className={phone}>
         <PhoneHeader label="Overview" />
         <div className="p-md">
-          <div className="grid grid-cols-2 rounded-container border border-border">
+          <Card className="grid grid-cols-2">
             {METRICS.map(([label, value], i) => (
               <div
                 key={label}
@@ -200,7 +200,7 @@ function MetricsPhone({ good }: { good: boolean }) {
                 <p className={figure}>{value}</p>
               </div>
             ))}
-          </div>
+          </Card>
         </div>
       </div>
     )
@@ -227,17 +227,19 @@ function OverlayPhone({ good }: { good: boolean }) {
       <PhoneHeader label="Storage" />
       <div className="absolute inset-0 bg-overlay-scrim" />
       {good ? (
-        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-md rounded-t-page border-t border-border bg-background-raised p-md">
-          <p className={title}>Project storage</p>
+        <div className="absolute inset-x-0 bottom-0 flex flex-col gap-xs rounded-t-shell border-t border-border bg-background-raised p-xs">
+          <p className={cn(title, "px-md pt-md")}>Project storage</p>
           <div className={cn(well, "p-md")}>
             <p className={figure}>186 GB of 500 GB</p>
           </div>
-          <Button size="sm" className="w-full">
-            Add region
-          </Button>
+          <div className="px-md pb-md pt-xs">
+            <Button size="sm" className="w-full">
+              Add region
+            </Button>
+          </div>
         </div>
       ) : (
-        <div className="absolute inset-x-md top-1/4 flex flex-col gap-sm overflow-hidden rounded-page bg-background-raised p-md shadow-high ring-1 ring-border">
+        <div className="absolute inset-x-md top-1/4 flex flex-col gap-sm overflow-hidden rounded-shell bg-background-raised p-md shadow-high ring-1 ring-border">
           <p className={title}>Project storage</p>
           <div className="grid grid-cols-4 gap-2xs text-xs text-text-primary">
             <p className="truncate">Region</p>

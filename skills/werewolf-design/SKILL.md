@@ -19,7 +19,7 @@ If the project has no `.werewolf/managed.json`, Werewolf is not set up there yet
 Six ways UI an agent builds goes wrong. Name the one you see when you review a screen, then fix it with the rules it points to.
 
 - **Crowded.** Every row carries metadata, a badge and an action; numbers everywhere; gaps shrunk until it fits. Nothing is left out, so nothing stands out. Cut before you add, and keep one primary action per region (rules 6 and 17).
-- **Boxed.** Every group in its own bordered Card, Cards inside Cards, a row of small Cards for related numbers. The borders do the grouping that spacing should do (rules 6, 11 and 22).
+- **Boxed.** Every group in its own Card, Cards inside Cards, a row of small Cards for related numbers, a border added to a Card that is already a panel. The edges do the grouping that spacing should do (rules 6, 9, 11 and 22).
 - **Flat.** Every element at the same size, weight and gap, so the eye has nowhere to land; or the opposite, everything loud at once. One thing per region gets the weight: the title, the value, the action the screen exists for (rules 1, 4 and 6).
 - **Invented.** Something the system doesn't have, made up to fill a gap: a hex color, a token name, `tracking-wide`, a hand-drawn icon, a letter in a colored square as a logo, sparkles and purple to say "AI" (rules 3, 23 and 25). If the system lacks it, say so.
 - **Frozen.** State changes in one frame: a menu that pops, a dialog that vanishes, content blanked by a spinner while the next page loads (rules 14 and 18).
@@ -83,15 +83,16 @@ Paths are relative to this folder.
 
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show (rules 3, 17 and 20).
 - No `font-bold`, no `tracking-*` of your own (only `tracking-display` with `text-display`), no Title Case headings (rules 2, 3 and 4).
-- No `border` together with a `shadow-*` on the same element (rule 9).
+- No `border` together with a `shadow-*` on the same floating layer: it takes `ring-1 ring-border`. A page Card is a borderless `surface-panel` with no border, ring or shadow class of your own (rule 9).
+- Fields sit on `bg-background-well` with `border-border-strong` and focus with `border-focus-ring`, `ring-4 ring-border` and `glow-accent`, never `ring-accent`. Rails are `bg-background-track shadow-inset` with `surface-heat-track` for the active part. A picked card or row is `surface-seat` (rule 9).
 - At most one glossy Button per view, and never next to a solid one: `glossy` replaces `solid`, it doesn't add a level (rule 9).
 - Inner gaps are smaller than outer gaps (rule 6).
-- Nested radii follow rule 10.
-- Every visible state change is in motion: color transitions, `ease-enter` arrivals, `ease-exit` departures, movement behind `motion-safe:` (rule 14).
+- Nested radii follow rule 10: Dialog, Sheet and grouped RadioGroup are `rounded-shell`, and what sits inside them is the shell radius less the gap.
+- Every visible state change is in motion: control overlays on `duration-fast`, `duration-tactile` only for a part that latches and `duration-seat` only for a part that slides, `ease-enter` arrivals, `ease-exit` departures, movement behind `motion-safe:` (rules 13 and 14).
 - Element sizes come from the 12 classes and the `size` prop, one step per region (rule 17).
 - Nothing on screen goes blank while the next content loads; skeletons match the layout they stand in for (rule 18).
 - No opacity class but `opacity-pending`, `opacity-disabled`, `opacity-subtle` (and `opacity-0` / `opacity-100` for a fade), no color alpha like `/60`, and no text made lighter with opacity (rule 20).
-- At most two glass layers on a screen, only on floating layers, `material-refract` only on fixed-size elements (rule 21).
+- At most two glass layers on a screen, only on floating layers, `material-refract` only on fixed-size elements. `material-chrome` (BottomNav, Button and Card `variant="glass"`) only over the system's own surfaces; a BottomNav over photos, video or user content takes `material="thin"` (rule 21).
 - An app screen with a Sidebar has its content in `SidebarInset` beside `<Sidebar inset>`, padded once (rule 22).
 - Icons come from one set with `size` on each, none drawn by hand; logos are `Logo` or plain text, never a letter in a colored square (rule 23).
 - No ring or glow points at a featured card: a ring means focus or a picked tile (rule 24).
