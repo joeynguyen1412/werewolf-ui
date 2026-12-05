@@ -106,11 +106,15 @@ export function inspect({ touch }) {
     if (opacity < 0.05) findings.push({ name: 'hidden-text', where: label(el), note: 'transparent after the page settled' });
   }
 
-  // near-tangent: two framed boxes stacked in one column whose left or right edges are 1 to 3px apart.
+  // near-tangent: two framed or sculpted boxes stacked in one column whose left or right edges are 1 to 3px apart.
+  const pageBg = getComputedStyle(document.body).backgroundColor;
   const framed = [...document.querySelectorAll('body *')].filter(el => {
     if (!visible(el) || outOfReach(el)) return false;
     const s = getComputedStyle(el);
-    return parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderBottomWidth) > 0 && parseFloat(s.borderLeftWidth) > 0 && el.getBoundingClientRect().width > 120;
+    if (el.getBoundingClientRect().width <= 120) return false;
+    const bordered = parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderBottomWidth) > 0 && parseFloat(s.borderLeftWidth) > 0;
+    const sculpted = s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent' && s.backgroundColor !== pageBg && s.boxShadow !== 'none';
+    return bordered || sculpted;
   });
   const rects = framed.map(el => [el, el.getBoundingClientRect()]);
   const seen = new Set();

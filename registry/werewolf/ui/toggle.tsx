@@ -9,22 +9,22 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const toggleVariants = cva(
   [
     "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none",
-    "rounded-element border border-transparent font-sans font-medium text-text-primary [&_svg]:text-icon-primary",
+    "rounded-element border border-transparent font-sans font-medium tracking-body text-text-secondary [&_svg]:text-icon-secondary",
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
-    "transition-control duration-fast ease-standard",
+    "transition-control duration-tactile ease-seat",
     "motion-safe:active:scale-pressed outline-hidden focus-visible:focus-ring",
-    "hover:overlay-hover active:overlay-pressed",
-    "data-[state=on]:bg-accent-muted data-[state=on]:text-text-on-muted data-[state=on]:[&_svg]:text-icon-accent",
-    "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
+    "hover:overlay-hover hover:text-text-primary active:overlay-pressed",
+    "data-[state=on]:surface-seat data-[state=on]:text-text-primary data-[state=on]:[&_svg]:text-icon-accent",
+    "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:bg-none disabled:shadow-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
     // Selected styles are more specific than disabled alone, so selected disabled items bind the disabled pair too.
-    "data-[state=on]:disabled:bg-background-disabled data-[state=on]:disabled:text-text-disabled data-[state=on]:disabled:[&_svg]:text-icon-disabled",
+    "data-[state=on]:disabled:bg-background-disabled data-[state=on]:disabled:bg-none data-[state=on]:disabled:shadow-none data-[state=on]:disabled:text-text-disabled data-[state=on]:disabled:[&_svg]:text-icon-disabled",
     "[&_svg]:pointer-events-none [&_svg]:shrink-0",
   ],
   {
     variants: {
       variant: {
         default: "bg-transparent",
-        outline: "border-border bg-background-surface",
+        outline: "border-border bg-background-surface shadow-panel",
       },
       // Same steps as Button: text 14px in sm, md and lg, 16px in xl; icons 16px up to lg, 20px in xl.
       size: {

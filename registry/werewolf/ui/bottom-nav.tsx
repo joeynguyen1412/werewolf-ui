@@ -4,24 +4,25 @@ import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
+import { enableMaterialRefraction, refractMaterial } from "@/registry/werewolf/lib/material"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 const bottomNavClassName = "fixed inset-x-0 bottom-0 z-sticky pointer-events-none pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] pb-safe-bottom md:hidden"
 
 const bottomNavItemClassName = [
   "group/navitem relative flex min-h-(--size-element-xl) w-full flex-col items-center justify-center gap-2xs rounded-full px-xs py-xs",
-  "font-sans text-xs font-medium text-text-secondary outline-hidden transition-control duration-fast ease-standard",
+  "font-sans text-xs font-medium tracking-body text-text-secondary outline-hidden transition-control duration-fast ease-standard",
   "motion-safe:active:scale-pressed focus-visible:focus-ring",
-  "in-data-active:bg-accent-muted",
-  "in-data-indicator:bg-transparent",
+  "in-data-active:overlay-pressed",
+  "in-data-indicator:bg-transparent in-data-indicator:bg-none in-data-indicator:shadow-none",
 ].join(" ")
 
 // Hover recolors the label and icon of an item that is not selected, on a fine pointer only. No overlay: one under the
 // sliding indicator flashed on every tap (Joey, 2026-11-30).
-const bottomNavIconClassName = "relative inline-flex [&_svg]:shrink-0 [&_svg]:text-icon-secondary [&_svg]:transition-[color] [&_svg]:duration-fast [&_svg]:ease-standard pointer-fine:not-in-data-active:group-hover/navitem:[&_svg]:text-icon-primary data-active:[&_svg]:text-icon-accent"
-const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medium text-text-secondary transition-[color] duration-fast ease-standard pointer-fine:not-in-data-active:group-hover/navitem:text-text-primary in-data-active:text-text-on-muted"
-const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-sm items-stretch gap-xs rounded-full material-thin p-xs shadow-med"
-const bottomNavIndicatorClassName = "pointer-events-none absolute start-xs top-xs bottom-xs rounded-full bg-accent-muted [--bottom-nav-direction:1] rtl:[--bottom-nav-direction:-1] transition-none motion-safe:transition-[translate,width] duration-medium ease-standard"
+const bottomNavIconClassName = "relative inline-flex [&_svg]:shrink-0 [&_svg]:text-icon-secondary [&_svg]:transition-[color] [&_svg]:duration-fast [&_svg]:ease-standard pointer-fine:not-in-data-active:group-hover/navitem:[&_svg]:text-icon-primary data-active:[&_svg]:text-icon-primary"
+const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medium text-text-secondary transition-[color] duration-fast ease-standard pointer-fine:not-in-data-active:group-hover/navitem:text-text-primary in-data-active:text-text-primary"
+const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-sm items-stretch gap-xs rounded-full material-chrome p-xs"
+const bottomNavIndicatorClassName = "pointer-events-none absolute start-xs top-xs bottom-xs rounded-full overlay-pressed [--bottom-nav-direction:1] rtl:[--bottom-nav-direction:-1] transition-none motion-safe:transition-[translate,width] duration-seat ease-seat"
 const bottomNavBadgeClassName = "absolute -end-xs -top-xs h-4 min-w-4 rounded-full bg-danger px-xs text-text-on-danger leading-none"
 const bottomNavDotClassName = "absolute -end-2xs -top-2xs"
 
@@ -81,6 +82,12 @@ function BottomNav({
 }: BottomNavProps) {
   const listRef = React.useRef<HTMLUListElement | null>(null)
   const selection = useNavSelection(listRef)
+  React.useEffect(() => {
+    const el = listRef.current
+    if (!el) return
+    enableMaterialRefraction()
+    return refractMaterial(el)
+  }, [])
   const context = React.useMemo(() => ({ value, showLabels, countLabel, dotLabel }), [value, showLabels, countLabel, dotLabel])
   return (
     <BottomNavContext.Provider value={context}>

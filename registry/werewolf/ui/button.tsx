@@ -10,7 +10,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 const buttonVariants = cva(
   [
     "relative inline-flex shrink-0 items-center justify-center whitespace-nowrap select-none",
-    "rounded-element border border-transparent font-sans font-medium",
+    "rounded-element border border-transparent font-sans font-medium tracking-body",
     // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch),
     // so sm stays 28px tall but is still a 44px target for a finger.
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
@@ -31,12 +31,12 @@ const buttonVariants = cva(
       // Hover and pressed layer an overlay on the variant's own fill. Solids use the layer made for them:
       // the generic one barely shows on a near-white or near-black accent.
       variant: {
+        // Primary CTA: uses color-accent (warm alabaster/obsidian with neutral default seed, or user's chosen brand accent).
         solid: "bg-accent shadow-low text-text-on-accent [&_svg]:text-icon-on-accent pointer-fine:hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
-        // A raised key: the raised fill and low shadow inside a border-border edge. A ring outside the border would leave
-        // a 1px gap above the dark mode's lit top edge and read as a double line.
-        secondary: "border-border bg-background-raised shadow-low text-text-primary [&_svg]:text-icon-secondary pointer-fine:hover:overlay-hover active:overlay-pressed",
-        // Agents guess this name first. Label and icon use the danger solid's own on-tokens
-        // (4.53:1) and overlays, the only pairing allowed on color-danger.
+        // Sculpted metallic key: lifts cleanly off both page canvas and surface cards with a top specular rim.
+        secondary: "surface-seat text-text-primary [&_svg]:text-icon-secondary pointer-fine:hover:overlay-hover active:overlay-pressed",
+        // Glisse-matched Liquid Glass button: top/bottom luminous rim + 0.5px outside hairline + curved bezel refraction.
+        glass: "border-0 material-chrome text-text-primary [&_svg]:text-icon-primary pointer-fine:hover:overlay-hover active:overlay-pressed",
         // A strong action that is not the main one: the muted accent fill with its own on-muted text.
         soft: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted pointer-fine:hover:overlay-hover active:overlay-pressed",
         // A text-only action inside running text: always underlined (text-accent equals text-primary in dark), no
@@ -49,9 +49,7 @@ const buttonVariants = cva(
         // as secondary. Quieter than secondary at rest: the label rises to primary on hover.
         ghost: "bg-transparent text-text-secondary [&_svg]:text-icon-secondary pointer-fine:hover:overlay-hover pointer-fine:hover:text-text-primary pointer-fine:hover:[&_svg]:text-icon-primary active:overlay-pressed",
         // Raised versions of solid and destructive: the same fill and on-colors under a sheen lit from above, with
-        // inner edges and a med shadow that drops to low when pressed. The gloss layers are solved per theme so the
-        // label keeps 4.5:1 across the whole sheen, under hover and pressed too. border-0: the inner glows stop at the
-        // padding box, so a transparent border would leave an unlit 1px line round the edge.
+        // inner edges and a med shadow that drops to low when pressed.
         glossy: "border-0 bg-accent gloss-on-accent shadow-med text-text-on-accent [&_svg]:text-icon-on-accent pointer-fine:hover:overlay-hover-on-accent active:overlay-pressed-on-accent active:shadow-low",
         "destructive-glossy": "border-0 bg-danger gloss-on-danger shadow-med text-text-on-danger [&_svg]:text-icon-on-danger pointer-fine:hover:overlay-hover-on-danger active:overlay-pressed-on-danger active:shadow-low",
       },

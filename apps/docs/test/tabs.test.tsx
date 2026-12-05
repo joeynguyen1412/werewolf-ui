@@ -67,7 +67,7 @@ describe("Tabs markup", () => {
     const out = renderToStaticMarkup(<Sections variant="segmented" size="xl" />)
     const trigger = classesOf(out, "tabs-trigger")
     expect(trigger.has("rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]")).toBe(true)
-    expect(trigger.has("aria-selected:after:bg-background-raised")).toBe(true)
+    expect(trigger.has("aria-selected:after:surface-seat")).toBe(true)
     expect(trigger.has("text-md")).toBe(true)
     expect(trigger.has("aria-selected:after:bg-accent")).toBe(false)
   })
@@ -169,20 +169,20 @@ describe("Tabs markup", () => {
     expect(sizes.map((size) => split(tabsListVariants({ size })).filter((c) => c.startsWith("h-element-")))).toEqual([["h-element-sm"], ["h-element-md"], ["h-element-lg"], ["h-element-xl"]])
   })
 
-  test("only underline draws the bar, only segmented raises the selected tab, until the indicator takes over", () => {
+  test("only underline draws the bar, only segmented raises the selected tab into a seat, until the indicator takes over", () => {
     const underline = split(tabsTriggerVariants({ variant: "underline" }))
     const segmented = split(tabsTriggerVariants({ variant: "segmented" }))
     expect(underline.filter((c) => /^aria-selected:(after:)?bg-/.test(c))).toEqual(["aria-selected:after:bg-accent"])
-    expect(segmented.filter((c) => /^aria-selected:(after:)?bg-/.test(c))).toEqual(["aria-selected:after:bg-background-raised"])
+    expect(segmented).toContain("aria-selected:after:surface-seat")
     for (const classes of [underline, segmented]) expect(classes).toContain("in-data-indicator:after:hidden")
-    expect(split(tabsIndicatorVariants({ variant: "underline" }))).toContain("bg-accent")
-    expect(split(tabsIndicatorVariants({ variant: "segmented" }))).toEqual(expect.arrayContaining(["bg-background-raised", "shadow-low"]))
+    expect(split(tabsIndicatorVariants({ variant: "underline" }))).toEqual(expect.arrayContaining(["bg-accent", "glow-accent"]))
+    expect(split(tabsIndicatorVariants({ variant: "segmented" }))).toContain("surface-seat")
     expect(split(tabsListVariants({ variant: "segmented" }))).toContain("shadow-inset")
     expect(split(tabsListVariants({ variant: "underline" }))).not.toContain("shadow-inset")
   })
 
   test("the indicator slides only when the user allows motion; panels fade in, and not under reduced motion", () => {
-    expect(split(tabsIndicatorVariants())).toEqual(expect.arrayContaining(["motion-safe:transition-[translate,width,height]", "duration-medium", "ease-standard"]))
+    expect(split(tabsIndicatorVariants())).toEqual(expect.arrayContaining(["motion-safe:transition-[translate,width,height]", "duration-seat", "ease-seat"]))
     expect(split(tabsContentClassName)).toEqual(expect.arrayContaining(["starting:opacity-0", "duration-fast", "motion-reduce:transition-none"]))
   })
 
@@ -223,6 +223,7 @@ const PART_CLASSES: Record<string, (variant: Variant, size: Size) => string> = {
 
 const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/
 const UNBOUND_ON_PURPOSE: Record<string, string> = {
+  "border-transparent": "reserves the 1px border box on the recessed track without painting a second border alongside shadow-inset",
   "after:h-0.5": "no token sets the thickness of a selection bar; 2px from the numeric size scale",
   "h-0.5": "the indicator's bar, the same 2px as the mark",
   "rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]": "segmented corner: radius-element less the track's padding and border, concentric at every preset; no token holds it",

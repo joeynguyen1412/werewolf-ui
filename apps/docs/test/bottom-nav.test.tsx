@@ -112,8 +112,8 @@ describe("BottomNav markup", () => {
     expect(search.querySelector('[data-slot="bottom-nav-dot"]')).not.toBeNull()
   })
 
-  test("an item has no hover or pressed overlay; hover recolors the label and icon of an unselected item on a fine pointer", () => {
-    expect(bottomNavItemClassName).not.toMatch(/overlay-hover|overlay-pressed/)
+  test("an item has no hover or active-press overlay; hover recolors the label and icon of an unselected item on a fine pointer", () => {
+    expect(bottomNavItemClassName).not.toMatch(/(?:^|\s)(?:hover|active):overlay-/)
     expect(bottomNavItemClassName).toContain("motion-safe:active:scale-pressed")
     expect(bottomNavItemClassName).toContain("focus-visible:focus-ring")
     expect(bottomNavLabelClassName).toMatch(/pointer-fine:[^ ]*hover[^ ]*:text-text-primary/)

@@ -69,7 +69,7 @@ fun WerewolfAlertDialog(
         // werewolf:property=content.border-color
         val contentBorderColor = t.colorBorder
         // werewolf:property=content.border-radius
-        val contentBorderRadius = t.radiusPage
+        val contentBorderRadius = t.radiusShell
         // werewolf:property=content.border-width
         val contentBorderWidth = t.borderWidth
         // werewolf:property=content.box-shadow
@@ -87,9 +87,11 @@ fun WerewolfAlertDialog(
         // werewolf:property=title.color
         val titleColor = t.colorTextPrimary
         // werewolf:property=title.font-size
-        val titleFontSize = t.fontSizeMd
+        val titleFontSize = t.heading3Size
         // werewolf:property=title.font-weight
-        val titleFontWeight = t.fontWeightMedium
+        val titleFontWeight = t.heading3Weight
+        // werewolf:property=title.line-height
+        val titleLineHeight = t.heading3Leading
         // werewolf:property=description.color
         val descriptionColor = t.colorTextSecondary
         // werewolf:property=description.font-size
@@ -127,6 +129,7 @@ fun WerewolfAlertDialog(
                             color = titleColor,
                             fontSize = titleFontSize,
                             fontWeight = werewolfFontWeight(titleFontWeight),
+                            lineHeight = titleLineHeight,
                         ),
                     )
                     BasicText(

@@ -60,7 +60,12 @@
     },
     "onValueChange": {
       "type": "function",
-      "params": [{ "name": "value", "type": "string" }],
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ],
       "description": "Called with the national phone number string when the input changes."
     },
     "country": {
@@ -74,7 +79,12 @@
     },
     "onCountryChange": {
       "type": "function",
-      "params": [{ "name": "country", "type": "string" }],
+      "params": [
+        {
+          "name": "country",
+          "type": "string"
+        }
+      ],
       "description": "Called with the uppercase ISO country code when the user selects another country."
     },
     "countries": {
@@ -84,7 +94,12 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl"],
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
       "default": "md",
       "description": "Field height from size-element-*: sm 28px, md 32px (default), lg 36px, xl 44px on mouse."
     },
@@ -122,12 +137,20 @@
       "description": "Localized labels for the country selector button, search placeholder and empty search state."
     }
   },
-  "states": ["default", "hover", "focus-visible", "pressed", "highlighted", "disabled", "invalid"],
+  "states": [
+    "default",
+    "hover",
+    "focus-visible",
+    "pressed",
+    "highlighted",
+    "disabled",
+    "invalid"
+  ],
   "tokens": {
     "base": {
       "group": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
         "border-radius": "radius-element",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -135,7 +158,7 @@
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-panel"
       },
       "trigger": {
         "border-start-radius": "radius-element",
@@ -195,34 +218,71 @@
     "variants": {
       "size": {
         "sm": {
-          "group": { "height": "size-element-sm" },
-          "trigger": { "padding-inline": "spacing-sm", "gap": "spacing-xs" },
-          "input": { "padding-inline": "spacing-md" }
+          "group": {
+            "height": "size-element-sm"
+          },
+          "trigger": {
+            "padding-inline": "spacing-sm",
+            "gap": "spacing-xs"
+          },
+          "input": {
+            "padding-inline": "spacing-md"
+          }
         },
         "md": {
-          "group": { "height": "size-element-md" },
-          "trigger": { "padding-inline": "spacing-sm", "gap": "spacing-xs" },
-          "input": { "padding-inline": "spacing-md" }
+          "group": {
+            "height": "size-element-md"
+          },
+          "trigger": {
+            "padding-inline": "spacing-sm",
+            "gap": "spacing-xs"
+          },
+          "input": {
+            "padding-inline": "spacing-md"
+          }
         },
         "lg": {
-          "group": { "height": "size-element-lg" },
-          "trigger": { "padding-inline": "spacing-md", "gap": "spacing-xs" },
-          "input": { "padding-inline": "spacing-md" }
+          "group": {
+            "height": "size-element-lg"
+          },
+          "trigger": {
+            "padding-inline": "spacing-md",
+            "gap": "spacing-xs"
+          },
+          "input": {
+            "padding-inline": "spacing-md"
+          }
         },
         "xl": {
-          "group": { "height": "size-element-xl" },
-          "trigger": { "padding-inline": "spacing-lg", "gap": "spacing-sm" },
-          "input": { "padding-inline": "spacing-lg" }
+          "group": {
+            "height": "size-element-xl"
+          },
+          "trigger": {
+            "padding-inline": "spacing-lg",
+            "gap": "spacing-sm"
+          },
+          "input": {
+            "padding-inline": "spacing-lg"
+          }
         }
       }
     },
     "states": {
       "hover": {
-        "group": { "border-color": "color-border-control" },
-        "trigger": { "overlay": "color-overlay-hover" }
+        "group": {
+          "border-color": "color-border-control"
+        },
+        "trigger": {
+          "overlay": "color-overlay-hover"
+        }
       },
       "focus-visible": {
-        "group": { "border-color": "color-focus-ring", "ring-color": "color-border" },
+        "group": {
+          "border-color": "color-focus-ring",
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
+        },
         "trigger": {
           "outline-color": "color-focus-ring",
           "outline-width": "outline-width-focus-ring",
@@ -230,18 +290,31 @@
         }
       },
       "pressed": {
-        "trigger": { "overlay": "color-overlay-pressed" }
+        "trigger": {
+          "overlay": "color-overlay-pressed"
+        }
       },
       "highlighted": {
-        "item": { "overlay": "color-overlay-hover" }
+        "item": {
+          "overlay": "color-overlay-hover"
+        }
       },
       "disabled": {
-        "group": { "color": "color-text-disabled", "border-color": "color-border-strong" },
-        "trigger": { "color": "color-text-disabled" },
-        "input": { "color": "color-text-disabled" }
+        "group": {
+          "color": "color-text-disabled",
+          "border-color": "color-border-strong"
+        },
+        "trigger": {
+          "color": "color-text-disabled"
+        },
+        "input": {
+          "color": "color-text-disabled"
+        }
       },
       "invalid": {
-        "group": { "border-color": "color-border-danger" }
+        "group": {
+          "border-color": "color-border-danger"
+        }
       }
     }
   },

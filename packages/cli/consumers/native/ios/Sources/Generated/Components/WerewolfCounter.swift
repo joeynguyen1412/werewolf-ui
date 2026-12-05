@@ -150,16 +150,20 @@ private struct WerewolfCounterRendering: View {
 
     private var rootBackgroundColor: Color? {
         // werewolf:property=root.background-color
-        // werewolf:state=read-only
-        if readOnly {
-            return t.colorBackgroundSurface
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.colorBackgroundRaised
         }
         // werewolf:state=default
-        return t.colorBackgroundRaised
+        return t.colorBackgroundSurface
     }
 
     private var rootBorderColor: Color? {
         // werewolf:property=root.border-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorBorderStrong
+        }
         // werewolf:state=invalid
         if invalid {
             return t.colorBorderDanger
@@ -173,7 +177,7 @@ private struct WerewolfCounterRendering: View {
             return t.colorFocusRing
         }
         // werewolf:state=default
-        return t.colorBorderStrong
+        return t.colorBorder
     }
 
     private var rootBorderRadius: CGFloat? {
@@ -188,7 +192,12 @@ private struct WerewolfCounterRendering: View {
 
     private var rootBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=root.box-shadow
-        return t.shadowLow
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.shadowGlowAccent
+        }
+        // werewolf:state=default
+        return t.shadowPanel
     }
 
     private var rootColor: Color? {
@@ -233,7 +242,7 @@ private struct WerewolfCounterRendering: View {
         // werewolf:property=root.ring-color
         // werewolf:state=focus-visible
         if isFocused {
-            return t.colorBorder
+            return t.colorAccent
         }
         // werewolf:state=default
         return nil

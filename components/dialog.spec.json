@@ -142,7 +142,7 @@
         "background-color": "color-background-raised",
         "ring-offset-color": "color-background-raised",
         "border-color": "color-border",
-        "border-radius": "radius-page",
+        "border-radius": "radius-shell",
         "border-width": "border-width",
         "box-shadow": "shadow-high",
         "padding": "spacing-xl",
@@ -157,8 +157,9 @@
       },
       "title": {
         "color": "color-text-primary",
-        "font-size": "font-size-md",
-        "font-weight": "font-weight-medium"
+        "font-size": "heading-3-size",
+        "font-weight": "heading-3-weight",
+        "line-height": "heading-3-leading"
       },
       "description": {
         "color": "color-text-secondary",

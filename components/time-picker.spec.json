@@ -51,7 +51,12 @@
     },
     "minuteStep": {
       "type": "enum",
-      "values": ["1", "5", "15", "30"],
+      "values": [
+        "1",
+        "5",
+        "15",
+        "30"
+      ],
       "default": "5",
       "description": "Minutes between choices. 5 is every five minutes. 1 lists every minute."
     },
@@ -99,35 +104,51 @@
     "name": {
       "type": "string",
       "description": "Form name. The submitted value is HH:mm, on a hidden input.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
     },
     "sheetTitle": {
       "type": "string",
       "required": true,
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "The name of the Sheet that holds the time wheel. Shown as its title and read by assistive technology. Native only."
     }
   },
-  "states": ["default", "placeholder", "focus-visible", "disabled", "invalid", "hover"],
+  "states": [
+    "default",
+    "placeholder",
+    "focus-visible",
+    "disabled",
+    "invalid",
+    "hover"
+  ],
   "tokens": {
     "base": {
       "root": {
         "gap": "spacing-sm",
         "border-radius": "radius-element",
-        "border-color": "color-border-strong",
-        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "background-color": "color-background-surface",
         "color": "color-text-primary",
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low",
+        "box-shadow": "shadow-panel",
         "border-width": "border-width"
       },
       "icon": {
         "color": "color-icon-secondary",
-        "width": { "expr": "size-icon-md" },
-        "height": { "expr": "size-icon-md" }
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        }
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -171,7 +192,9 @@
       "focus-visible": {
         "root": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         }
       },
       "disabled": {
@@ -202,9 +225,19 @@
       "axis": "horizontal",
       "align": "center",
       "children": [
-        { "part": "icon", "kind": "icon", "glyph": "clock" },
-        { "part": "label", "kind": "text", "slot": "valueText" },
-        { "kind": "spacer" }
+        {
+          "part": "icon",
+          "kind": "icon",
+          "glyph": "clock"
+        },
+        {
+          "part": "label",
+          "kind": "text",
+          "slot": "valueText"
+        },
+        {
+          "kind": "spacer"
+        }
       ]
     },
     "item": {
@@ -213,11 +246,25 @@
     }
   },
   "native": {
-    "status": { "ios": "stable", "android": "stable" },
-    "requires": ["sheet", "button"],
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "sheet",
+      "button"
+    ],
     "deferred": {
-      "props": ["defaultValue", "modal", "name"],
-      "keyboard": ["Space, Enter", "ArrowUp / ArrowDown", "Escape"]
+      "props": [
+        "defaultValue",
+        "modal",
+        "name"
+      ],
+      "keyboard": [
+        "Space, Enter",
+        "ArrowUp / ArrowDown",
+        "Escape"
+      ]
     },
     "examples": [
       {

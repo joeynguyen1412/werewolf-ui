@@ -1,0 +1,17 @@
+{
+  "$description": "Cinder Ember showcase seed: incandescent ember pilot light (#ee6f2d), neutral obsidian/ceramic shells, round concentric radii.",
+  "seed": {
+    "accent": {
+      "$type": "color",
+      "$value": "#ee6f2d"
+    },
+    "gray-tint": {
+      "$type": "number",
+      "$value": 0
+    },
+    "radius-base": {
+      "$type": "string",
+      "$value": "round"
+    }
+  }
+}

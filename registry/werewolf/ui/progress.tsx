@@ -5,7 +5,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 
-// The bar is 12px at both steps. size only changes a circle or half circle.
+// The bar is a sleek 12px recessed channel (matching Tabs segmented inset: 1px border + 2px p-2xs = 6px inner accent bar).
+// size only changes a circle or half circle.
 const progressCva = cva("relative h-3 w-full shrink-0", {
   variants: {
     size: {
@@ -21,27 +22,19 @@ const progressCva = cva("relative h-3 w-full shrink-0", {
 const progressVariants = (...args: Parameters<typeof progressCva>) =>
   cn(progressCva(...args))
 
-// Two separate pills. The accent is the part that is done. The rest is the hatched empty track with a 1px border, and it starts spacing-xs (4px)
-// after the accent, so the tracks do not touch. Each end stays round because the pill is the segment, not a mask.
-const progressIndicatorClassName = [
-  "absolute inset-y-0 rounded-full bg-accent",
-  "motion-safe:transition-[width,inset-inline-start] duration-medium ease-standard",
-  "data-[state=indeterminate]:motion-safe:animate-pulse",
-].join(" ")
+// Recessed sliding channel (identical surface & inset to Tabs segmented); the accent pill glides inside it.
+const progressTrackClassName =
+  "relative size-full rounded-full border border-transparent bg-background-track p-2xs shadow-inset"
 
-const progressTrackClassName = [
-  "hatch absolute inset-y-0 rounded-full border border-border bg-background-raised",
-  "motion-safe:transition-[width,inset-inline-start] duration-medium ease-standard",
+const progressIndicatorClassName = [
+  "absolute inset-y-0 rounded-full surface-heat-track glow-accent",
+  "motion-safe:transition-[width,inset-inline-start] duration-seat ease-seat",
+  "data-[state=indeterminate]:motion-safe:animate-pulse",
 ].join(" ")
 
 const barFillClassName = "start-0 w-(--progress)"
 const barFullClassName = "start-0 w-full"
-const barRestClassName =
-  "start-[calc(var(--progress)_+_var(--spacing-xs))] w-[max(0px,calc(100%_-_var(--progress)_-_var(--spacing-xs)))]"
 const barIdleFillClassName = "start-[calc(100%_/_3)] w-[calc(100%_/_3)]"
-const barIdleStartClassName = "start-0 w-[calc(100%_/_3_-_var(--spacing-xs))]"
-const barIdleEndClassName =
-  "start-[calc(200%_/_3_+_var(--spacing-xs))] w-[calc(100%_/_3_-_var(--spacing-xs))]"
 
 // The arc. A circle or half circle has no box to split, so each stroke is its own dash.
 const progressArcMotionClassName =
@@ -355,49 +348,27 @@ function ProgressRing({
 }
 
 function BarTracks({ percent, state }: { percent?: number; state: string }) {
-  if (percent === undefined) {
-    return (
-      <>
-        <div
-          data-slot="progress-track"
-          className={[progressTrackClassName, barIdleStartClassName].join(" ")}
-        />
-        <div
-          data-slot="progress-indicator"
-          data-state={state}
-          className={[progressIndicatorClassName, barIdleFillClassName].join(
-            " ",
-          )}
-        />
-        <div
-          data-slot="progress-track"
-          className={[progressTrackClassName, barIdleEndClassName].join(" ")}
-        />
-      </>
-    )
-  }
   return (
-    <>
-      {percent > 0 && (
-        <div
-          data-slot="progress-indicator"
-          data-state={state}
-          className={[
-            progressIndicatorClassName,
-            percent === 100 ? barFullClassName : barFillClassName,
-          ].join(" ")}
-        />
-      )}
-      {percent < 100 && (
-        <div
-          data-slot="progress-track"
-          className={[
-            progressTrackClassName,
-            percent === 0 ? barFullClassName : barRestClassName,
-          ].join(" ")}
-        />
-      )}
-    </>
+    <div data-slot="progress-track" className={progressTrackClassName}>
+      <div className="relative size-full">
+        {percent === undefined ? (
+          <div
+            data-slot="progress-indicator"
+            data-state={state}
+            className={[progressIndicatorClassName, barIdleFillClassName].join(" ")}
+          />
+        ) : percent > 0 ? (
+          <div
+            data-slot="progress-indicator"
+            data-state={state}
+            className={[
+              progressIndicatorClassName,
+              percent === 100 ? barFullClassName : barFillClassName,
+            ].join(" ")}
+          />
+        ) : null}
+      </div>
+    </div>
   )
 }
 

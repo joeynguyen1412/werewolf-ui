@@ -5,14 +5,14 @@ import { cn } from "@/registry/werewolf/lib/utils"
 // Token bindings mirror components/card.spec.json. Compound parts each carry their own token classes.
 
 const cardClassName =
-  "group/card relative flex flex-col rounded-container border border-border bg-background-surface [--ring-offset-color:var(--color-background-surface)] font-sans text-text-primary"
+  "group/card relative flex flex-col rounded-container border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] font-sans text-text-primary shadow-panel"
 
-// outline is the default card on the page (border, no shadow). sunken is a well: background-sunken, the border kept,
-// because sunken against the page is close to 1:1 and the edge would disappear. No shadow variant: page cards never
-// take a shadow (DESIGN.md).
+// outline is the default sculpted panel (borderless obsidian/ceramic with top specular, border-transparent for forced-colors).
+// sunken is a recessed well; glass is translucent chrome over neutral UI surfaces.
 const cardVariantClassNames = {
   outline: "",
-  sunken: "bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]",
+  sunken: "border border-border bg-background-sunken shadow-inset [--ring-offset-color:var(--color-background-sunken)]",
+  glass: "material-chrome shadow-med",
 } as const
 
 type CardVariant = keyof typeof cardVariantClassNames
@@ -22,7 +22,7 @@ type CardSize = "sm" | "md"
 // One column; CardAction's col-start-2 adds an implicit auto column only when it is there.
 const cardHeaderClassName = "grid auto-rows-min grid-cols-1 items-start gap-sm p-xl group-data-dense/card:p-lg"
 
-const cardTitleClassName = "text-md font-medium text-text-primary"
+const cardTitleClassName = "text-md font-medium tracking-body text-text-primary"
 
 const cardDescriptionClassName = "text-sm text-text-secondary"
 

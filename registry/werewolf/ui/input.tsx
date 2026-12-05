@@ -24,7 +24,7 @@ const inputVariants = cva(
     // color on focus, with a soft ring-border halo (DECISIONS 2026-10-20). Invalid keeps border-danger while focused.
     "rounded-element",
     fieldSurfaceClassName,
-    "font-sans text-input text-text-primary",
+    "font-sans text-input tracking-body text-text-primary caret-accent-hot",
     // Not transition-colors: it includes outline-color, so the focus ring would fade in from the text color.
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
     "outline-hidden",
@@ -54,7 +54,8 @@ const inputVariants = cva(
 const inputGroupVariants = cva(
   [
     "flex w-full min-w-0 cursor-text items-center",
-    "rounded-element border border-border-strong bg-background-raised shadow-low font-sans text-input text-text-primary",
+    "rounded-element font-sans text-input tracking-body text-text-primary",
+    fieldSurfaceClassName,
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
     fieldHoverClassName,
     fieldHasFocusClassName,
@@ -83,7 +84,7 @@ const inputGroupVariants = cva(
 // The input inside a group fills it and draws no box of its own. Text classes stay on the input itself.
 const inputInGroupClassName = [
   "h-full w-full min-w-0 flex-1 bg-transparent p-0",
-  "font-sans text-input text-text-primary",
+  "font-sans text-input tracking-body text-text-primary caret-accent-hot",
   "outline-hidden",
   "placeholder:text-text-secondary",
   "disabled:pointer-events-none disabled:text-text-disabled",

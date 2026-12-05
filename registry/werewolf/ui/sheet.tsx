@@ -64,11 +64,11 @@ const sheetContentCva = cva(
       { side: ["top", "bottom"], size: "lg", className: "max-h-3/4" },
       { side: ["top", "bottom"], size: "full", className: "h-dvh" },
       { side: "bottom", size: "full", className: "data-[keyboard=open]:h-[var(--sheet-visible-height)]" },
-      // Page corners on the two corners that face the content. A full sheet covers the screen, so it has none.
-      { side: "top", size: ["sm", "md", "lg"], className: "rounded-b-page" },
-      { side: "right", size: ["sm", "md", "lg"], className: "rounded-s-page" },
-      { side: "bottom", size: ["sm", "md", "lg"], className: "rounded-t-page" },
-      { side: "left", size: ["sm", "md", "lg"], className: "rounded-e-page" },
+      // Deep shell corners on the two corners that face the content. A full sheet covers the screen, so it has none.
+      { side: "top", size: ["sm", "md", "lg"], className: "rounded-b-shell" },
+      { side: "right", size: ["sm", "md", "lg"], className: "rounded-s-shell" },
+      { side: "bottom", size: ["sm", "md", "lg"], className: "rounded-t-shell" },
+      { side: "left", size: ["sm", "md", "lg"], className: "rounded-e-shell" },
     ],
     defaultVariants: {
       side: "right",

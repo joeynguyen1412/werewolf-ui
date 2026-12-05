@@ -92,10 +92,10 @@ test('kotlin: toggle is controlled or remembered, and the thumb slides with redu
       evaluate(blocks.get('thumb.offset-inline-start'), { size }, 'checked'),
       `t.sizeElement${size[0].toUpperCase()}${size.slice(1)} / 2 - 2 * t.borderWidth + t.spacingXs / 2`,
     );
-    assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'checked'), 't.colorAccent');
+    assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'checked'), 't.colorAccentDeep');
     assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'disabled'), 't.colorBackgroundDisabled');
     assert.equal(evaluate(blocks.get('root.outline-color'), { size }, 'focus-visible'), 't.colorFocusRing');
-    assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'default'), 't.colorBackgroundGray');
+    assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'default'), 't.colorBackgroundTrack');
   }
 });
 

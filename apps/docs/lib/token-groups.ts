@@ -28,7 +28,7 @@ const RULES: [RegExp, TokenHome][] = [
   [/^size-/, "Size"],
   [/^(?:radius|corner)-/, "Radius"],
   [/^(?:border-width$|outline-)/, "Border and focus ring"],
-  [/^(?:font-|line-height-|heading-|body-)/, "Typography"],
+  [/^(?:font-|line-height-|letter-spacing-|display-|heading-|body-)/, "Typography"],
   [/^(?:duration-|ease-|scale-)/, "Motion"],
   [/^shadow-/, "Shadow"],
   [/^(?:blur|saturate)-/, "Blur and material"],

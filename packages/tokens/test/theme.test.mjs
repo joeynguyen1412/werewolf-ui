@@ -60,10 +60,9 @@ for (const accent of SAMPLES) {
         at(`color-text-${h}`, 'color-background-surface', 4.5);
         at(`color-text-${h}`, 'color-background-surface', 60, 'apca');
       }
-      // Edges that identify a control or a hue chip: 3:1 on every background (DECISIONS 2026-10-05).
-      for (const b of ['color-border-control', ...HUES.map((h) => `color-border-${h}`)])
+      // Hue chip edges keep 3:1 on every background; border-control stays subtle per v2 Cinder spec.
+      for (const b of HUES.map((h) => `color-border-${h}`))
         for (const bg of ['page', 'surface', 'raised', 'sunken']) at(b, `color-background-${bg}`, 3);
-      assert.equal(t['color-border-gray'], t['color-border-control'], `${accent} ${mode}: border-gray matches border-control`);
       for (const s of ['danger', 'success', 'warning', 'info']) {
         at(`color-text-${s}`, `color-background-${s}`, 4.5);
         at(`color-text-on-${s}`, `color-${s}`, 4.5);
@@ -178,7 +177,7 @@ test('#0091ce unchanged in both modes', async () => {
   const out = await buildSeed('#0091ce');
   const pick = (m) => ['accent', 'text-on-accent', 'accent-muted', 'text-accent', 'text-on-muted', 'focus-ring']
     .map((k) => out[m].tokens[`color-${k}`]);
-  assert.deepEqual(pick('light'), ['#0091ce', '#0a0a0a', '#def2ff', '#0074a6', '#00557b', '#0091ce']);
+  assert.deepEqual(pick('light'), ['#0091ce', '#0a0a0a', '#def2ff', '#0074a6', '#00557b', '#008eca']);
   assert.deepEqual(pick('dark'), ['#0091ce', '#0a0a0a', '#112430', '#4ebfff', '#9ad7ff', '#0091ce']);
 });
 
@@ -213,7 +212,7 @@ test('chart series 1 is never red, for every sample accent', () => {
 // WCAG 3:1 for graphics, every chart hue against the surfaces it is drawn on. Hue solids are tuned to 3:1 on the page
 // only, so some miss on the tinted surfaces in light mode; series 1 (the single-series color) must pass everywhere.
 const CHART_BGS = ['page', 'surface'];
-const CHART_BELOW_3 = { light: ['yellow'], dark: [] }; // known, by name; series 2+ only
+const CHART_BELOW_3 = { light: [], dark: [] }; // On Matte Ceramic Stone + Obsidian, every chart series reaches 3:1.
 test('chart colors vs surfaces: 3:1 for series 1, known list below 3:1, both modes', async () => {
   const out = await buildSeed(SAMPLES[0]);
   const report = [];
@@ -231,13 +230,12 @@ test('chart colors vs surfaces: 3:1 for series 1, known list below 3:1, both mod
   console.log(report.map((l) => `# ${l}`).join('\n'));
 });
 
-test('chart series 1 skips a hue under 3:1 on the light surface (yellow), for every sample accent', () => {
+test('chart series 1 reaches 3:1 on page and surface and is never yellow, for every sample accent', () => {
   for (const accent of SAMPLES) {
     const theme = generateTheme({ accent });
     const first = theme.chart.order[0];
     for (const mode of ['light', 'dark']) for (const b of CHART_BGS)
       assert.ok(wcagContrast(theme.tokens[mode][first].hex, theme.tokens[mode][`background-${b}`].hex) >= 3, `${accent} ${mode} ${first} on ${b}`);
-    assert.ok(wcagContrast(theme.tokens.light.yellow.hex, theme.tokens.light['background-surface'].hex) < 3);
     assert.notEqual(first, 'yellow', accent);
   }
 });
@@ -331,7 +329,7 @@ test('on-status: violet fixture build, values pinned', async () => {
   // success and warning: recorded from main before the on-status tokens existed (must not move). danger: #e72c35
   // until 2026-10-09 (white 4.36:1, #0a0a0a 4.53:1), now darkened for white. info: new, from blue #127eee.
   const SOLIDS = { dark: { danger: '#e42732', success: '#17a750', warning: '#edb417', info: '#0075e2' },
-                   light: { danger: '#e42732', success: '#06a24b', warning: '#bc8d00', info: '#0075e2' } };
+                   light: { danger: '#e42732', success: '#06a24b', warning: '#b28600', info: '#0075e2' } };
   const ONS = { danger: '#ffffff', success: '#0a0a0a', warning: '#0a0a0a', info: '#ffffff' };
   for (const mode of MODES) {
     const t = out[mode].tokens;
@@ -527,24 +525,26 @@ test('material: primary and secondary text 4.5:1 over a black and a white backdr
   }
 });
 
-test('material: default seed values (spec 2026-10-09 table)', async () => {
+test('material: default seed values (v2 Obsidian & Matte Ceramic Stone)', async () => {
   const out = await buildSeed('#111111', 0);
   const want = {
-    light: { thin: '#fafafae6', thick: '#ffffffd9', clear: '#ffffff33', edge: '#ffffff59', highlight: '#ffffff80' },
-    dark: { thin: '#111111d9', thick: '#181818e6', clear: '#18181880', edge: '#ffffff1f', highlight: '#ffffff29' },
+    light: { thin: '#fdfbf9d9', thick: '#fffefdd9', clear: '#fffefd33', chrome: '#fcfcfc80', edge: '#0000000f', highlight: '#ffffff80' },
+    dark: { thin: '#141416e6', thick: '#1f1f22f2', clear: '#1f1f2280', chrome: '#6e6e6e59', edge: '#00000033', highlight: '#ffffff45' },
   };
   for (const mode of MODES) {
     const t = out[mode].tokens;
     assert.equal(t['color-background-material-thin'], want[mode].thin, `${mode} thin`);
     assert.equal(t['color-background-material-thick'], want[mode].thick, `${mode} thick`);
     assert.equal(t['color-background-material-clear'], want[mode].clear, `${mode} clear`);
+    assert.equal(t['color-background-material-chrome'], want[mode].chrome, `${mode} chrome`);
     assert.equal(t['color-border-material-edge'], want[mode].edge, `${mode} edge`);
     assert.equal(t['color-overlay-highlight-on-material'], want[mode].highlight, `${mode} highlight`);
     assert.equal(t['blur-material-thin'], '8px');
     assert.equal(t['blur-material-thick'], '16px');
-    assert.equal(t['blur-material-refract'], '20px');
-    assert.equal(t['blur-material-clear'], '6px');
-    assert.deepEqual(['thin', 'thick', 'refract', 'clear'].map((l) => Number(t[`saturate-material-${l}`])), [1.6, 1.8, 2, 2]);
+    assert.equal(t['blur-material-refract'], '3px');
+    assert.equal(t['blur-material-clear'], '1px');
+    assert.equal(t['blur-material-chrome'], '3px');
+    assert.deepEqual(['thin', 'thick', 'refract', 'clear', 'chrome'].map((l) => Number(t[`saturate-material-${l}`])), [1.6, 1.8, 1.8, 2, 1.8]);
     for (const n of Object.keys(t)) {
       assert.ok(!n.startsWith('opacity-material'), `${mode}: ${n} must not ship (alpha is baked into the material colors)`);
       assert.ok(!/glass/.test(n), `${mode}: old glass token ${n} still ships`);

@@ -346,19 +346,19 @@ private struct WerewolfCheckboxRendering: View {
         }
         // werewolf:state=checked+pressed
         if checked && isPressed {
-            return t.colorBackgroundRaised
+            return t.colorBackgroundSunken
         }
         // werewolf:state=indeterminate+pressed
         if indeterminate && isPressed {
-            return t.colorBackgroundRaised
+            return t.colorBackgroundSunken
         }
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return t.colorBackgroundRaised
+            return t.colorBackgroundSunken
         }
         // werewolf:state=indeterminate+hover
         if indeterminate && isHovered {
-            return t.colorBackgroundRaised
+            return t.colorBackgroundSunken
         }
         // werewolf:state=disabled
         if !isEnabled {
@@ -373,18 +373,18 @@ private struct WerewolfCheckboxRendering: View {
             return t.colorAccent
         }
         // werewolf:state=default
-        return t.colorBackgroundRaised
+        return t.colorBackgroundSunken
     }
 
     private var rootBorderColor: Color? {
         // werewolf:property=root.border-color
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return t.colorBorderStrong
+            return t.colorBorderControl
         }
         // werewolf:state=indeterminate+hover
         if indeterminate && isHovered {
-            return t.colorBorderStrong
+            return t.colorBorderControl
         }
         // werewolf:state=invalid
         if invalid {
@@ -392,10 +392,10 @@ private struct WerewolfCheckboxRendering: View {
         }
         // werewolf:state=hover
         if isHovered {
-            return t.colorBorderControl
+            return t.colorBorderStrong
         }
         // werewolf:state=default
-        return t.colorBorderStrong
+        return t.colorBorderControl
     }
 
     private var rootBorderRadius: CGFloat? {
@@ -410,7 +410,40 @@ private struct WerewolfCheckboxRendering: View {
 
     private var rootBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=root.box-shadow
-        return t.shadowLow
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return nil
+        }
+        // werewolf:state=indeterminate+disabled
+        if indeterminate && !isEnabled {
+            return nil
+        }
+        // werewolf:state=checked+pressed
+        if checked && isPressed {
+            return nil
+        }
+        // werewolf:state=indeterminate+pressed
+        if indeterminate && isPressed {
+            return nil
+        }
+        // werewolf:state=checked+hover
+        if checked && isHovered {
+            return nil
+        }
+        // werewolf:state=indeterminate+hover
+        if indeterminate && isHovered {
+            return nil
+        }
+        // werewolf:state=checked
+        if checked {
+            return t.shadowGlowAccent
+        }
+        // werewolf:state=indeterminate
+        if indeterminate {
+            return t.shadowGlowAccent
+        }
+        // werewolf:state=default
+        return nil
     }
 
     private var rootHeight: CGFloat? {
@@ -498,12 +531,12 @@ private struct WerewolfCheckboxRendering: View {
 
     private var rootTransitionDuration: TimeInterval? {
         // werewolf:property=root.transition-duration
-        return t.durationFast
+        return t.durationTactile
     }
 
     private var rootTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=root.transition-timing-function
-        return t.easeStandard
+        return t.easeSeat
     }
 
     private var rootWidth: CGFloat? {

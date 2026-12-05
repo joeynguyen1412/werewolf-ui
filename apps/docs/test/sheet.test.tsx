@@ -56,11 +56,11 @@ describe("Sheet markup", () => {
   })
 
   test.each([
-    ["top", "border-b", "rounded-b-page"],
-    ["right", "border-s", "rounded-s-page"],
-    ["bottom", "border-t", "rounded-t-page"],
-    ["left", "border-e", "rounded-e-page"],
-  ] as const)("side=%s: the border and page corners only on the side that faces the content", (side, border, corner) => {
+    ["top", "border-b", "rounded-b-shell"],
+    ["right", "border-s", "rounded-s-shell"],
+    ["bottom", "border-t", "rounded-t-shell"],
+    ["left", "border-e", "rounded-e-shell"],
+  ] as const)("side=%s: the border and shell corners only on the side that faces the content", (side, border, corner) => {
     const classes = classesOf(side, "md")
     expect(classes).toEqual(expect.arrayContaining([border, corner]))
     expect(classes.filter((c) => c.startsWith("rounded-"))).toEqual([corner])

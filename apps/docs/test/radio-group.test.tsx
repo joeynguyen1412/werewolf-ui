@@ -62,13 +62,13 @@ describe("RadioGroup markup", () => {
     expect(html(<Plans />).match(/<label[^>]* data-disabled=""/g)).toHaveLength(1)
   })
 
-  test("the dot is the indicator's ::after in currentColor, so it takes the circle's icon color", () => {
-    expect(radioGroupIndicatorClassName.split(" ")).toEqual(expect.arrayContaining(["after:bg-current", "after:size-1.5", "after:rounded-full"]))
+  test("the indicator is a floating luminous accent orb inside the hollow ring", () => {
+    expect(radioGroupIndicatorClassName.split(" ")).toEqual(expect.arrayContaining(["size-2", "rounded-full", "bg-accent-hot", "glow-accent"]))
     for (const c of ["text-icon-on-accent", "disabled:text-icon-disabled"]) expect(itemClasses, c).toContain(c)
   })
 
-  test("a 16px circle with a size-target-min hit area", () => {
-    for (const c of ["size-4", "rounded-full", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]) expect(itemClasses, c).toContain(c)
+  test("a 20px circle with a size-target-min hit area", () => {
+    for (const c of ["size-5", "rounded-full", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]) expect(itemClasses, c).toContain(c)
   })
 })
 
@@ -145,7 +145,7 @@ describe("RadioGroup matches components/radio-group.spec.json", () => {
       root: new Set(radioGroupVariants({ orientation }).split(/\s+/)),
       item: itemClasses,
       hitArea: itemClasses,
-      indicator: itemClasses,
+      indicator: new Set(radioGroupIndicatorClassName.split(" ")),
       label: new Set(choiceLabelClassName.split(" ")),
       row: new Set(labelRowClassName.split(" ")),
       description: new Set(labelDescriptionClassName.split(" ")),
@@ -198,29 +198,29 @@ describe("RadioGroup variant card", () => {
     for (const row of rows(out)) expect(row.has("ring-1")).toBe(false)
   })
 
-  test("card wraps every labelled option in a tile that a press anywhere on picks", () => {
+  test("card wraps options in a sculpted shell panel with borderless unselected rows that lift into a seat when picked", () => {
     const out = cards("card")
     expect(out).toContain('data-variant="card"')
     const all = rows(out)
     expect(all).toHaveLength(2)
     for (const row of all) {
-      for (const c of ["relative", "rounded-container", "p-md", "ring-1", "ring-border", "[&_label]:after:absolute", "[&_label]:after:inset-0"]) {
+      for (const c of ["relative", "rounded-[calc(var(--radius-shell)-var(--spacing-sm))]", "border-transparent", "bg-transparent", "p-md", "[&_label]:after:absolute", "[&_label]:after:inset-0"]) {
         expect(row.has(c), c).toBe(true)
       }
     }
   })
 
-  test("the picked tile rises and its edge thickens, so it stands out by more than the filled circle", () => {
+  test("the picked tile lifts into a concentric metallic seat inside the grouped panel", () => {
     const tile = radioGroupCardClassName.split(" ")
-    for (const c of ["has-aria-checked:bg-background-raised", "has-aria-checked:shadow-low", "has-aria-checked:ring-2", "has-aria-checked:ring-accent", "hover:overlay-hover", "has-disabled:pointer-events-none"]) {
+    for (const c of ["has-aria-checked:surface-seat", "hover:overlay-hover", "has-disabled:pointer-events-none"]) {
       expect(tile, c).toContain(c)
     }
   })
 
-  test("tiles sit closer than plain options in both orientations", () => {
+  test("tiles sit tight inside the grouped shell panel in both orientations", () => {
     for (const orientation of ["vertical", "horizontal"] as const) {
       const classes = radioGroupVariants({ orientation, variant: "card" }).split(" ")
-      expect(classes, orientation).toContain("gap-sm")
+      expect(classes, orientation).toEqual(expect.arrayContaining(["gap-2xs", "rounded-shell", "bg-background-surface", "shadow-panel", "p-sm"]))
       expect(classes.filter((c) => /^gap-(?:x-|y-)?(?:md|lg)$/.test(c)), orientation).toEqual([])
     }
   })

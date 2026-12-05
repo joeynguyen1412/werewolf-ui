@@ -309,18 +309,15 @@ describe("Slider classes", () => {
     )
   })
 
-  test("the thumb is a raised knob: 16px by 24px, the low shadow, the pressed scale", () => {
+  test("the thumb is a sculpted circular knob: 20px, bg-background-knob, shadow-med, pressed scale", () => {
     expect(sliderThumbClassName.split(" ")).toEqual(
       expect.arrayContaining([
-        "rounded-inner",
+        "size-5",
+        "rounded-full",
         "border",
-        "border-border",
-        "bg-background-raised",
-        "shadow-low",
-        "data-[orientation=horizontal]:h-6",
-        "data-[orientation=horizontal]:w-4",
-        "data-[orientation=vertical]:h-4",
-        "data-[orientation=vertical]:w-6",
+        "border-transparent",
+        "bg-background-knob",
+        "shadow-med",
         "motion-safe:active:scale-pressed",
         "before:min-h-(--size-target-min)",
         "before:min-w-(--size-target-min)",
@@ -332,33 +329,32 @@ describe("Slider classes", () => {
   })
 
   test("the knob is as tall as the slider, so it sits centered on the rail", () => {
-    expect(sliderClassName.split(" ")).toContain("data-[orientation=horizontal]:h-6")
-    expect(sliderThumbClassName.split(" ")).toContain("data-[orientation=horizontal]:h-6")
+    expect(sliderClassName.split(" ")).toContain("data-[orientation=horizontal]:h-5")
+    expect(sliderThumbClassName.split(" ")).toContain("size-5")
     expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["group-data-[orientation=horizontal]/slider:top-1/2", "group-data-[orientation=horizontal]/slider:-translate-y-1/2"]))
   })
 
-  test("the rail and the range are flat fills, and the slider keeps no gap variable", () => {
-    expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-background-gray"]))
-    expect(sliderRangeClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-accent"]))
-    expect(sliderTrackClassName.split(" ")).not.toContain("shadow-inset")
+  test("the rail is a recessed 12px channel and the range glides inside it", () => {
+    expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-background-track", "p-2xs", "shadow-inset"]))
+    expect(sliderRangeClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "surface-heat-track"]))
     expect(sliderRangeClassName.split(" ")).not.toContain("shadow-inset")
     expect(sliderClassName).not.toContain("--slider-gap")
   })
 
-  test("the grip is one 2px line: tertiary text color, accent on hover, focus and while pressed", () => {
+  test("the grip is a centered micro-pip: tertiary at rest, glowing accent on hover, focus and while pressed", () => {
     const classes = sliderGripClassName.split(" ")
     expect(classes).toEqual(
       expect.arrayContaining([
+        "size-1.5",
         "rounded-full",
         "bg-current",
         "text-text-tertiary",
-        "group-data-[orientation=horizontal]/slider:h-3",
-        "group-data-[orientation=horizontal]/slider:w-0.5",
-        "group-data-[orientation=vertical]/slider:h-0.5",
-        "group-data-[orientation=vertical]/slider:w-3",
-        "group-hover/thumb:text-icon-accent",
-        "group-focus-visible/thumb:text-icon-accent",
-        "group-data-pressing/slider:text-icon-accent",
+        "group-hover/thumb:bg-accent-hot",
+        "group-hover/thumb:glow-accent",
+        "group-focus-visible/thumb:bg-accent-hot",
+        "group-focus-visible/thumb:glow-accent",
+        "group-data-pressing/slider:bg-accent-hot",
+        "group-data-pressing/slider:glow-accent",
       ])
     )
     expect(classes).not.toContain("transition-colors")
@@ -370,17 +366,17 @@ describe("Slider classes", () => {
       expect.arrayContaining([
         "[&>span:has(>[role=slider])]:motion-safe:transition-[left,right,bottom]",
         "data-dragging:[&>span:has(>[role=slider])]:transition-none",
-        "data-dragging:[&>[data-slot=slider-range]]:transition-none",
       ])
     )
+    expect(sliderRangeClassName.split(" ")).toContain("group-data-dragging/slider:transition-none")
   })
 
   test("the value tooltip is Tooltip's surface", () => {
     expect(sliderValueClassName.split(" ")).toEqual(expect.arrayContaining(tooltipContentClassName.split(" ")))
   })
 
-  test("the track is the soft gray fill, like Progress", () => {
-    expect(sliderTrackClassName.split(" ")).toContain("bg-background-gray")
+  test("the track is the recessed channel fill, like Progress", () => {
+    expect(sliderTrackClassName.split(" ")).toContain("bg-background-track")
   })
 })
 

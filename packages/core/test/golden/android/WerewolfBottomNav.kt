@@ -68,9 +68,7 @@ import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfPressScale
 import dev.werewolfui.runtime.werewolfReportBottomInset
 import dev.werewolfui.runtime.werewolfRequireBarItems
-import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
-import dev.werewolfui.tokens.WerewolfShadowLayer
 
 internal class WerewolfBottomNavSelection(
     val value: String?,
@@ -100,25 +98,23 @@ fun WerewolfBottomNav(
     val bounds = remember { mutableStateMapOf<String, IntRect>() }
     val destinations = remember { mutableSetOf<String>() }
     // werewolf:property=list.background-color
-    val listBackgroundColor = t.colorBackgroundMaterialThin
+    val listBackgroundColor = t.colorBackgroundMaterialChrome
     // werewolf:property=list.border-radius
     val listBorderRadius = t.radiusFull
-    // werewolf:property=list.box-shadow
-    val listBoxShadow = t.shadowMed
     // werewolf:property=list.gap
     val listGap = t.spacingXs
     // werewolf:property=list.margin-bottom
     val listMarginBottom = t.spacingSm
     // werewolf:property=list.padding
     val listPadding = t.spacingXs
-    // werewolf:property=indicator.background-color
-    val indicatorBackgroundColor = t.colorAccentMuted
     // werewolf:property=indicator.border-radius
     val indicatorBorderRadius = t.radiusFull
+    // werewolf:property=indicator.overlay
+    val indicatorOverlay = t.colorOverlayPressed
     // werewolf:property=indicator.transition-duration
-    val indicatorTransitionDuration = t.durationMediumMs
+    val indicatorTransitionDuration = t.durationSeatMs
     // werewolf:property=indicator.transition-timing-function
-    val indicatorTransitionTimingFunction = t.easeStandard
+    val indicatorTransitionTimingFunction = t.easeSeat
     val listShape = CircleShape
     val indicatorShape = CircleShape
     val indicatorBounds = selectedValue?.let { bounds[it] }
@@ -142,7 +138,6 @@ fun WerewolfBottomNav(
                     .padding(bottom = listMarginBottom)
                     .werewolfReportBottomInset(listMarginBottom)
                     .werewolfBarWidth()
-                    .werewolfShadow(listBoxShadow, listShape)
                     .werewolfGlass(listShape, listBackgroundColor)
                     .selectableGroup()
                     .semantics { contentDescription = label }
@@ -151,7 +146,7 @@ fun WerewolfBottomNav(
                         if (indicatorBounds != null) {
                             val outline = indicatorShape.createOutline(Size(indicatorWidth, indicatorBounds.height.toFloat()), layoutDirection, this)
                             translate(left = indicatorX, top = indicatorBounds.top.toFloat()) {
-                                drawOutline(outline, indicatorBackgroundColor)
+                                drawOutline(outline, indicatorOverlay)
                             }
                         }
                     },
@@ -215,6 +210,19 @@ fun RowScope.WerewolfBottomNavItem(
         // werewolf:state=default
         null
     }
+    // werewolf:property=item.overlay
+    val itemOverlay: Color? = run {
+        // werewolf:state=selected+hover
+        if (selected && hovered) {
+            return@run null
+        }
+        // werewolf:state=selected
+        if (selected) {
+            return@run t.colorOverlayPressed
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=item.padding-block
     val itemPaddingBlock = t.spacingXs
     // werewolf:property=item.padding-inline
@@ -236,7 +244,7 @@ fun RowScope.WerewolfBottomNavItem(
     val iconColor: Color = run {
         // werewolf:state=selected+hover
         if (selected && hovered) {
-            return@run t.colorIconAccent
+            return@run t.colorIconPrimary
         }
         // werewolf:state=hover
         if (hovered) {
@@ -244,7 +252,7 @@ fun RowScope.WerewolfBottomNavItem(
         }
         // werewolf:state=selected
         if (selected) {
-            return@run t.colorIconAccent
+            return@run t.colorIconPrimary
         }
         // werewolf:state=default
         t.colorIconSecondary
@@ -269,7 +277,7 @@ fun RowScope.WerewolfBottomNavItem(
     val labelColor: Color = run {
         // werewolf:state=selected+hover
         if (selected && hovered) {
-            return@run t.colorTextOnMuted
+            return@run t.colorTextPrimary
         }
         // werewolf:state=hover
         if (hovered) {
@@ -277,7 +285,7 @@ fun RowScope.WerewolfBottomNavItem(
         }
         // werewolf:state=selected
         if (selected) {
-            return@run t.colorTextOnMuted
+            return@run t.colorTextPrimary
         }
         // werewolf:state=default
         t.colorTextSecondary

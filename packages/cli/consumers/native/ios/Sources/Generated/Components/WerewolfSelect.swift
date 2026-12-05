@@ -212,11 +212,20 @@ private struct WerewolfSelectTriggerRendering: View {
 
     private var triggerBackgroundColor: Color? {
         // werewolf:property=trigger.background-color
-        return t.colorBackgroundRaised
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.colorBackgroundRaised
+        }
+        // werewolf:state=default
+        return t.colorBackgroundSurface
     }
 
     private var triggerBorderColor: Color? {
         // werewolf:property=trigger.border-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorBorderStrong
+        }
         // werewolf:state=invalid
         if invalid {
             return t.colorBorderDanger
@@ -230,7 +239,7 @@ private struct WerewolfSelectTriggerRendering: View {
             return t.colorFocusRing
         }
         // werewolf:state=default
-        return t.colorBorderStrong
+        return t.colorBorder
     }
 
     private var triggerBorderRadius: CGFloat? {
@@ -245,7 +254,12 @@ private struct WerewolfSelectTriggerRendering: View {
 
     private var triggerBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=trigger.box-shadow
-        return t.shadowLow
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.shadowGlowAccent
+        }
+        // werewolf:state=default
+        return t.shadowPanel
     }
 
     private var triggerColor: Color? {
@@ -317,7 +331,7 @@ private struct WerewolfSelectTriggerRendering: View {
         // werewolf:property=trigger.ring-color
         // werewolf:state=focus-visible
         if isFocused {
-            return t.colorBorder
+            return t.colorAccent
         }
         // werewolf:state=default
         return nil

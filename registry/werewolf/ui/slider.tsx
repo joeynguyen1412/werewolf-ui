@@ -18,33 +18,29 @@ import { tooltipContentClassName } from "@/registry/werewolf/ui/tooltip"
 // ticks size themselves from the same half.
 const sliderClassName = [
   "group/slider relative flex shrink-0 touch-none items-center select-none",
-  "data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-full",
-  "data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-6 data-[orientation=vertical]:flex-col",
-  "[--slider-half:calc(var(--spacing)_*_2)]",
+  "data-[orientation=horizontal]:h-5 data-[orientation=horizontal]:w-full",
+  "data-[orientation=vertical]:h-full data-[orientation=vertical]:min-h-40 data-[orientation=vertical]:w-5 data-[orientation=vertical]:flex-col",
+  "[--slider-half:calc(var(--spacing)_*_2.5)]",
   "[--slider-start:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-low,0))]",
   "[--slider-end:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-high,0))]",
   // A press or a key step glides the thumb to the new value; a drag follows the pointer with no lag. These sit on the
   // root so they outrank the parts' own transitions, and the range and the thumb move together.
   "[&>span:has(>[role=slider])]:motion-safe:transition-[left,right,bottom] [&>span:has(>[role=slider])]:duration-medium [&>span:has(>[role=slider])]:ease-standard",
-  "data-dragging:[&>span:has(>[role=slider])]:transition-none data-dragging:[&>[data-slot=slider-range]]:transition-none",
+  "data-dragging:[&>span:has(>[role=slider])]:transition-none",
 ].join(" ")
 
-const sliderRailClassName = [
-  "pointer-events-none absolute rounded-full",
-  "group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
-  "group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:w-3 group-data-[orientation=vertical]/slider:-translate-x-1/2",
-].join(" ")
-
+// Recessed sliding channel (12px slim rail matching Progress & Tabs segmented p-2xs inset); accent bar glides inside.
 const sliderTrackClassName = [
-  sliderRailClassName,
-  "group-data-[orientation=horizontal]/slider:inset-x-0 group-data-[orientation=vertical]/slider:inset-y-0",
-  "bg-background-gray",
+  "pointer-events-none absolute rounded-full border border-transparent bg-background-track p-2xs shadow-inset",
+  "group-data-[orientation=horizontal]/slider:inset-x-0 group-data-[orientation=horizontal]/slider:top-1/2 group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:-translate-y-1/2",
+  "group-data-[orientation=vertical]/slider:inset-y-0 group-data-[orientation=vertical]/slider:left-1/2 group-data-[orientation=vertical]/slider:w-3 group-data-[orientation=vertical]/slider:-translate-x-1/2",
 ].join(" ")
 
 const sliderRangeClassName = [
-  sliderRailClassName,
-  "bg-accent in-data-disabled:bg-current in-data-disabled:text-icon-disabled",
-  "motion-safe:transition-[inset-inline-start,width,bottom,height] duration-medium ease-standard",
+  "pointer-events-none absolute rounded-full surface-heat-track",
+  "group-data-[orientation=horizontal]/slider:inset-y-0 group-data-[orientation=vertical]/slider:inset-x-0",
+  "in-data-disabled:bg-none in-data-disabled:bg-current in-data-disabled:text-icon-disabled",
+  "motion-safe:transition-[inset-inline-start,width,bottom,height] duration-medium ease-seat group-data-dragging/slider:transition-none",
 ].join(" ")
 
 // The range from the track's start (or the first thumb) to the last thumb's center.
@@ -59,12 +55,10 @@ const rangeClassName = {
   },
 } as const
 
-// The thumb is a raised knob: 16px along the track and 24px across, centered on the track, with one 2px grip line.
+// The thumb is a sculpted circular knob (20px diameter) with a centered micro-pip that lights up on interaction.
 const sliderThumbClassName = [
-  "group/thumb relative flex shrink-0 items-center justify-center rounded-inner outline-hidden",
-  "border border-border bg-background-raised shadow-low",
-  "data-[orientation=horizontal]:h-6 data-[orientation=horizontal]:w-4",
-  "data-[orientation=vertical]:h-4 data-[orientation=vertical]:w-6",
+  "group/thumb relative flex size-5 shrink-0 items-center justify-center rounded-full outline-hidden",
+  "border border-transparent bg-background-knob shadow-med",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
@@ -73,12 +67,10 @@ const sliderThumbClassName = [
 ].join(" ")
 
 const sliderGripClassName = [
-  "pointer-events-none rounded-full bg-current text-text-tertiary",
-  "transition-[color] duration-fast ease-standard motion-reduce:transition-none",
-  "group-data-[orientation=horizontal]/slider:h-3 group-data-[orientation=horizontal]/slider:w-0.5",
-  "group-data-[orientation=vertical]/slider:h-0.5 group-data-[orientation=vertical]/slider:w-3",
-  "group-hover/thumb:text-icon-accent group-focus-visible/thumb:text-icon-accent group-data-pressing/slider:text-icon-accent",
-  "in-data-disabled:text-icon-disabled in-data-disabled:group-hover/thumb:text-icon-disabled",
+  "pointer-events-none size-1.5 rounded-full bg-current text-text-tertiary",
+  "transition-[color,box-shadow] duration-fast ease-standard motion-reduce:transition-none",
+  "group-hover/thumb:bg-accent-hot group-hover/thumb:glow-accent group-focus-visible/thumb:bg-accent-hot group-focus-visible/thumb:glow-accent group-data-pressing/slider:bg-accent-hot group-data-pressing/slider:glow-accent",
+  "in-data-disabled:text-icon-disabled in-data-disabled:shadow-none in-data-disabled:group-hover/thumb:text-icon-disabled",
 ].join(" ")
 
 // The value over a thumb while it is dragged or moved with the keyboard. It is Tooltip's surface (inverse fill, 14px
@@ -347,15 +339,18 @@ function Slider(sliderProps: SliderProps) {
         data-slot="slider-track"
         aria-hidden="true"
         className={sliderTrackClassName}
-      />
-      <span
-        data-slot="slider-range"
-        aria-hidden="true"
-        className={cn(
-          sliderRangeClassName,
-          range ? rangeClass.range : rangeClass.single,
-        )}
-      />
+      >
+        <span className="relative block size-full">
+          <span
+            data-slot="slider-range"
+            aria-hidden="true"
+            className={cn(
+              sliderRangeClassName,
+              range ? rangeClass.range : rangeClass.single,
+            )}
+          />
+        </span>
+      </span>
       {ticks.map((tick) => (
         <span
           key={tick}

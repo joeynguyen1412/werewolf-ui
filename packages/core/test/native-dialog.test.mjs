@@ -82,7 +82,7 @@ test('heights are minimums only and the panel draws its own surface from tokens'
   const { swift, kotlin } = emitted();
   assert.doesNotMatch(swift, /\.frame\(height:|\.frame\(width:/);
   assert.doesNotMatch(kotlin.content, /\.height\(|\.size\(|\.width\(/);
-  for (const token of ['colorBackgroundRaised', 'radiusPage', 'shadowHigh', 'spacingXl', 'spacingLg', 'colorBorder']) {
+  for (const token of ['colorBackgroundRaised', 'radiusShell', 'shadowHigh', 'spacingXl', 'spacingLg', 'colorBorder']) {
     assert.match(swift, new RegExp(`t\\.${token}\\b`), `swift ${token}`);
     assert.match(kotlin.content, new RegExp(`t\\.${token}\\b`), `kotlin ${token}`);
   }

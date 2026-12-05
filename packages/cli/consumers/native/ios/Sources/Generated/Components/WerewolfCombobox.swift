@@ -248,11 +248,20 @@ private struct WerewolfComboboxTriggerRendering: View {
 
     private var groupBackgroundColor: Color? {
         // werewolf:property=group.background-color
-        return t.colorBackgroundRaised
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.colorBackgroundRaised
+        }
+        // werewolf:state=default
+        return t.colorBackgroundSurface
     }
 
     private var groupBorderColor: Color? {
         // werewolf:property=group.border-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorBorderStrong
+        }
         // werewolf:state=invalid
         if invalid {
             return t.colorBorderDanger
@@ -266,7 +275,7 @@ private struct WerewolfComboboxTriggerRendering: View {
             return t.colorFocusRing
         }
         // werewolf:state=default
-        return t.colorBorderStrong
+        return t.colorBorder
     }
 
     private var groupBorderRadius: CGFloat? {
@@ -281,7 +290,12 @@ private struct WerewolfComboboxTriggerRendering: View {
 
     private var groupBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=group.box-shadow
-        return t.shadowLow
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.shadowGlowAccent
+        }
+        // werewolf:state=default
+        return t.shadowPanel
     }
 
     private var groupColor: Color? {
@@ -366,7 +380,7 @@ private struct WerewolfComboboxTriggerRendering: View {
         // werewolf:property=group.ring-color
         // werewolf:state=focus-visible
         if isFocused {
-            return t.colorBorder
+            return t.colorAccent
         }
         // werewolf:state=default
         return nil

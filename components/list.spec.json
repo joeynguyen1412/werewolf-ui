@@ -321,10 +321,8 @@
       },
       "selected": {
         "listItem": {
-          "background-color": "color-accent-muted"
-        },
-        "title": {
-          "color": "color-text-on-muted"
+          "background-color": "color-background-seat-top",
+          "box-shadow": "shadow-seat"
         }
       },
       "focus-visible": {

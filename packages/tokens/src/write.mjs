@@ -75,7 +75,7 @@ const f = (n) => Number(n.toFixed(4));
 // Web-only tokens (Joey, 2026-10-15): native platforms have their own safe area and stacking, so the safe area
 // insets and the z-index scale are left out of Swift and Kotlin. So is the bottom Sheet's iOS-like scrim and spring
 // (Joey, 2026-11-18): native sheets take their dim and motion from the platform.
-export const isWebOnly = (t) => t.path[0] === 'z-index' || (t.path[0] === 'spacing' && t.path[1] === 'safe') || t.path.at(-1) === 'scrim-sheet' || t.path.at(-1) === 'spring';
+export const isWebOnly = (t) => t.path[0] === 'z-index' || t.path[0] === 'letter-spacing' || (t.path[0] === 'spacing' && t.path[1] === 'safe') || t.path.at(-1) === 'scrim-sheet' || t.path.at(-1) === 'spring';
 
 function nativeLines(dictionary, lang, touch) {
   const out = [];

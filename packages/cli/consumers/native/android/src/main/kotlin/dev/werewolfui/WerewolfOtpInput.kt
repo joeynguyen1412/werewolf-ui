@@ -86,11 +86,22 @@ fun WerewolfOtpInput(
     // werewolf:property=group.border-radius
     val groupBorderRadius = t.radiusElement
     // werewolf:property=group.box-shadow
-    val groupBoxShadow = t.shadowLow
+    val groupBoxShadow = t.shadowPanel
     // werewolf:property=slot.background-color
-    val slotBackgroundColor = t.colorBackgroundRaised
+    val slotBackgroundColor: Color = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.colorBackgroundRaised
+        }
+        // werewolf:state=default
+        t.colorBackgroundSurface
+    }
     // werewolf:property=slot.border-color
     val slotBorderColor: Color = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorBorderStrong
+        }
         // werewolf:state=invalid
         if (invalid) {
             return@run t.colorBorderDanger
@@ -100,12 +111,21 @@ fun WerewolfOtpInput(
             return@run t.colorFocusRing
         }
         // werewolf:state=default
-        t.colorBorderStrong
+        t.colorBorder
     }
     // werewolf:property=slot.border-radius
     val slotBorderRadius = t.radiusElement
     // werewolf:property=slot.border-width
     val slotBorderWidth = t.borderWidth
+    // werewolf:property=slot.box-shadow
+    val slotBoxShadow: List<WerewolfShadowLayer>? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.shadowGlowAccent
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=slot.color
     val slotColor: Color = run {
         // werewolf:state=disabled
@@ -132,7 +152,7 @@ fun WerewolfOtpInput(
     val slotRingColor: Color? = run {
         // werewolf:state=focus-visible
         if (focusVisible) {
-            return@run t.colorBorder
+            return@run t.colorAccent
         }
         // werewolf:state=default
         null
@@ -151,9 +171,11 @@ fun WerewolfOtpInput(
         WerewolfOtpInputSize.Xl -> t.sizeElementXl
     }
     // werewolf:property=caret.background-color
-    val caretBackgroundColor = t.colorAccent
+    val caretBackgroundColor = t.colorAccentHot
     // werewolf:property=caret.border-radius
     val caretBorderRadius = t.radiusInner
+    // werewolf:property=caret.box-shadow
+    val caretBoxShadow = t.shadowGlowAccent
     // werewolf:property=separator.border-color
     val separatorBorderColor = t.colorBorderStrong
     // werewolf:property=separator.border-top-width

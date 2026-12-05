@@ -54,16 +54,31 @@
           "axis": "horizontal",
           "align": "center",
           "justify": "center",
-          "children": [{ "part": "decrementIcon", "kind": "icon", "glyph": "minus" }]
+          "children": [
+            {
+              "part": "decrementIcon",
+              "kind": "icon",
+              "glyph": "minus"
+            }
+          ]
         },
-        { "part": "input", "kind": "text" },
+        {
+          "part": "input",
+          "kind": "text"
+        },
         {
           "part": "increment",
           "kind": "box",
           "axis": "horizontal",
           "align": "center",
           "justify": "center",
-          "children": [{ "part": "incrementIcon", "kind": "icon", "glyph": "plus" }]
+          "children": [
+            {
+              "part": "incrementIcon",
+              "kind": "icon",
+              "glyph": "plus"
+            }
+          ]
         }
       ]
     }
@@ -112,7 +127,12 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl"],
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
       "default": "md",
       "description": "Control height from size-element-sm/md/lg/xl. Pick per region; md is the default."
     },
@@ -166,11 +186,11 @@
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-element",
-        "box-shadow": "shadow-low",
+        "box-shadow": "shadow-panel",
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "color": "color-text-primary",
@@ -206,34 +226,78 @@
     "variants": {
       "size": {
         "sm": {
-          "root": { "height": "size-element-sm" },
-          "decrement": { "height": "size-element-sm", "width": "size-element-sm" },
-          "increment": { "height": "size-element-sm", "width": "size-element-sm" }
+          "root": {
+            "height": "size-element-sm"
+          },
+          "decrement": {
+            "height": "size-element-sm",
+            "width": "size-element-sm"
+          },
+          "increment": {
+            "height": "size-element-sm",
+            "width": "size-element-sm"
+          }
         },
         "md": {
-          "root": { "height": "size-element-md" },
-          "decrement": { "height": "size-element-md", "width": "size-element-md" },
-          "increment": { "height": "size-element-md", "width": "size-element-md" }
+          "root": {
+            "height": "size-element-md"
+          },
+          "decrement": {
+            "height": "size-element-md",
+            "width": "size-element-md"
+          },
+          "increment": {
+            "height": "size-element-md",
+            "width": "size-element-md"
+          }
         },
         "lg": {
-          "root": { "height": "size-element-lg" },
-          "decrement": { "height": "size-element-lg", "width": "size-element-lg" },
-          "increment": { "height": "size-element-lg", "width": "size-element-lg" }
+          "root": {
+            "height": "size-element-lg"
+          },
+          "decrement": {
+            "height": "size-element-lg",
+            "width": "size-element-lg"
+          },
+          "increment": {
+            "height": "size-element-lg",
+            "width": "size-element-lg"
+          }
         },
         "xl": {
-          "root": { "height": "size-element-xl" },
-          "decrement": { "height": "size-element-xl", "width": "size-element-xl" },
-          "increment": { "height": "size-element-xl", "width": "size-element-xl" },
-          "decrementIcon": { "width": "size-icon-lg", "height": "size-icon-lg" },
-          "incrementIcon": { "width": "size-icon-lg", "height": "size-icon-lg" }
+          "root": {
+            "height": "size-element-xl"
+          },
+          "decrement": {
+            "height": "size-element-xl",
+            "width": "size-element-xl"
+          },
+          "increment": {
+            "height": "size-element-xl",
+            "width": "size-element-xl"
+          },
+          "decrementIcon": {
+            "width": "size-icon-lg",
+            "height": "size-icon-lg"
+          },
+          "incrementIcon": {
+            "width": "size-icon-lg",
+            "height": "size-icon-lg"
+          }
         }
       }
     },
     "states": {
       "hover": {
-        "root": { "border-color": "color-border-control" },
-        "decrement": { "overlay": "color-overlay-hover" },
-        "increment": { "overlay": "color-overlay-hover" }
+        "root": {
+          "border-color": "color-border-control"
+        },
+        "decrement": {
+          "overlay": "color-overlay-hover"
+        },
+        "increment": {
+          "overlay": "color-overlay-hover"
+        }
       },
       "pressed": {
         "decrement": {
@@ -248,7 +312,9 @@
       "focus-visible": {
         "root": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         },
         "decrement": {
           "outline-color": "color-focus-ring",
@@ -266,18 +332,34 @@
           "color": "color-text-disabled",
           "border-color": "color-border-strong"
         },
-        "input": { "color": "color-text-disabled" },
-        "decrement": { "color": "color-icon-disabled" },
-        "increment": { "color": "color-icon-disabled" },
-        "decrementIcon": { "color": "color-icon-disabled" },
-        "incrementIcon": { "color": "color-icon-disabled" }
+        "input": {
+          "color": "color-text-disabled"
+        },
+        "decrement": {
+          "color": "color-icon-disabled"
+        },
+        "increment": {
+          "color": "color-icon-disabled"
+        },
+        "decrementIcon": {
+          "color": "color-icon-disabled"
+        },
+        "incrementIcon": {
+          "color": "color-icon-disabled"
+        }
       },
       "invalid": {
-        "root": { "border-color": "color-border-danger" }
+        "root": {
+          "border-color": "color-border-danger"
+        }
       },
       "read-only": {
-        "root": { "background-color": "color-background-surface" },
-        "input": { "color": "color-text-secondary" }
+        "root": {
+          "background-color": "color-background-surface"
+        },
+        "input": {
+          "color": "color-text-secondary"
+        }
       }
     }
   },
@@ -310,10 +392,20 @@
     }
   ],
   "native": {
-    "status": { "ios": "stable", "android": "stable" },
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
     "deferred": {
-      "props": ["name", "required"],
-      "keyboard": ["ArrowUp / ArrowDown", "Home / End", "Enter"]
+      "props": [
+        "name",
+        "required"
+      ],
+      "keyboard": [
+        "ArrowUp / ArrowDown",
+        "Home / End",
+        "Enter"
+      ]
     },
     "examples": [
       {

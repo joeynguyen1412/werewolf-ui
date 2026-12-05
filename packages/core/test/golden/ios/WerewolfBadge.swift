@@ -99,6 +99,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
                         .fill(dotBackgroundColor ?? .clear)
                         .applying(dotWidth) { $0.frame(width: $1) }
                         .applying(dotHeight) { $0.frame(height: $1) }
+                        .applying(dotBoxShadow) { $0.applyingShadows($1) }
                 }
                 if let icon {
                     icon
@@ -122,7 +123,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
         switch variant {
         // werewolf:variant=default
         case .default:
-            return t.colorBackgroundGray
+            return t.colorBackgroundWell
         // werewolf:variant=accent
         case .accent:
             return t.colorAccentMuted
@@ -234,7 +235,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
         switch variant {
         // werewolf:variant=default
         case .default:
-            return t.colorTextGray
+            return t.colorTextSecondary
         // werewolf:variant=accent
         case .accent:
             return t.colorTextOnMuted
@@ -332,7 +333,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
             return t.colorGray
         // werewolf:variant=accent
         case .accent:
-            return t.colorAccent
+            return t.colorAccentHot
         // werewolf:variant=outline
         case .outline:
             return t.colorGray
@@ -380,6 +381,57 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
         return t.radiusFull
     }
 
+    private var dotBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=dot.box-shadow
+        switch variant {
+        // werewolf:variant=default
+        case .default:
+            return nil
+        // werewolf:variant=accent
+        case .accent:
+            return t.shadowGlowAccent
+        // werewolf:variant=outline
+        case .outline:
+            return nil
+        // werewolf:variant=destructive
+        case .destructive:
+            return nil
+        // werewolf:variant=success
+        case .success:
+            return nil
+        // werewolf:variant=warning
+        case .warning:
+            return nil
+        // werewolf:variant=info
+        case .info:
+            return nil
+        // werewolf:variant=red
+        case .red:
+            return nil
+        // werewolf:variant=orange
+        case .orange:
+            return nil
+        // werewolf:variant=yellow
+        case .yellow:
+            return nil
+        // werewolf:variant=green
+        case .green:
+            return nil
+        // werewolf:variant=teal
+        case .teal:
+            return nil
+        // werewolf:variant=blue
+        case .blue:
+            return nil
+        // werewolf:variant=purple
+        case .purple:
+            return nil
+        // werewolf:variant=pink
+        case .pink:
+            return nil
+        }
+    }
+
     private var dotHeight: CGFloat? {
         // werewolf:property=dot.height
         return t.spacing2xs * 3
@@ -395,7 +447,7 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
         switch variant {
         // werewolf:variant=default
         case .default:
-            return t.colorTextGray
+            return t.colorIconSecondary
         // werewolf:variant=accent
         case .accent:
             return t.colorIconAccent
@@ -486,6 +538,14 @@ private extension View {
             transform(self, value)
         } else {
             self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        let outer = layers.filter { !$0.inset }
+        guard !outer.isEmpty else { return AnyView(self) }
+        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 }

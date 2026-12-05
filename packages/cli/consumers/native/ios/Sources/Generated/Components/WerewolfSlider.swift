@@ -83,7 +83,7 @@ public struct WerewolfSlider: View {
             rangeColor: rangeColor ?? rangeBackgroundColor ?? .clear,
             trackHeight: trackHeight ?? 0,
             thumbColor: thumbBackgroundColor ?? .clear,
-            thumbBorderColor: thumbBorderColor ?? .clear,
+            thumbBorderColor: .clear,
             thumbBorderWidth: thumbBorderWidth ?? 0,
             thumbRadius: thumbBorderRadius ?? 0,
             thumbShadow: thumbBoxShadow ?? [],
@@ -114,7 +114,7 @@ public struct WerewolfSlider: View {
 
     private var trackBackgroundColor: Color? {
         // werewolf:property=track.background-color
-        return t.colorBackgroundGray
+        return t.colorBackgroundTrack
     }
 
     private var trackBorderRadius: CGFloat? {
@@ -122,14 +122,24 @@ public struct WerewolfSlider: View {
         return t.radiusFull
     }
 
+    private var trackBorderWidth: CGFloat? {
+        // werewolf:property=track.border-width
+        return t.borderWidth
+    }
+
     private var trackHeight: CGFloat? {
         // werewolf:property=track.height
         return t.spacingMd
     }
 
+    private var trackPadding: CGFloat? {
+        // werewolf:property=track.padding
+        return t.spacing2xs
+    }
+
     private var rangeBackgroundColor: Color? {
         // werewolf:property=range.background-color
-        return t.colorAccent
+        return t.colorAccentDeep
     }
 
     private var rangeBorderRadius: CGFloat? {
@@ -179,17 +189,12 @@ public struct WerewolfSlider: View {
             return t.colorBackgroundDisabled
         }
         // werewolf:state=default
-        return t.colorBackgroundRaised
-    }
-
-    private var thumbBorderColor: Color? {
-        // werewolf:property=thumb.border-color
-        return t.colorBorder
+        return t.colorBackgroundKnob
     }
 
     private var thumbBorderRadius: CGFloat? {
         // werewolf:property=thumb.border-radius
-        return t.radiusInner
+        return t.radiusFull
     }
 
     private var thumbBorderWidth: CGFloat? {
@@ -199,12 +204,12 @@ public struct WerewolfSlider: View {
 
     private var thumbBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=thumb.box-shadow
-        return t.shadowLow
+        return t.shadowMed
     }
 
     private var thumbHeight: CGFloat? {
         // werewolf:property=thumb.height
-        return t.spacingXl
+        return t.spacingLg + t.spacingXs
     }
 
     private var thumbOutlineColor: Color? {
@@ -239,7 +244,7 @@ public struct WerewolfSlider: View {
 
     private var thumbWidth: CGFloat? {
         // werewolf:property=thumb.width
-        return t.spacingLg
+        return t.spacingLg + t.spacingXs
     }
 
     private var gripBorderRadius: CGFloat? {
@@ -259,12 +264,12 @@ public struct WerewolfSlider: View {
 
     private var gripHeight: CGFloat? {
         // werewolf:property=grip.height
-        return t.spacingMd
+        return t.spacingXs + t.spacing2xs
     }
 
     private var gripWidth: CGFloat? {
         // werewolf:property=grip.width
-        return t.spacing2xs
+        return t.spacingXs + t.spacing2xs
     }
 
     private var valueBackgroundColor: Color? {

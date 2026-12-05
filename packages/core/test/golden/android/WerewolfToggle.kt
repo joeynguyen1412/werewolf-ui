@@ -47,7 +47,9 @@ import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfOverlay
+import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
+import dev.werewolfui.tokens.WerewolfShadowLayer
 
 enum class WerewolfToggleSize {
     Sm,
@@ -95,7 +97,7 @@ fun WerewolfToggle(
             }
             // werewolf:state=selected
             if (selected) {
-                return@run t.colorAccentMuted
+                return@run t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             null
@@ -112,7 +114,7 @@ fun WerewolfToggle(
             }
             // werewolf:state=selected
             if (selected) {
-                return@run t.colorAccentMuted
+                return@run t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             t.colorBackgroundSurface
@@ -129,6 +131,35 @@ fun WerewolfToggle(
     val rootBorderRadius = t.radiusElement
     // werewolf:property=root.border-width
     val rootBorderWidth = t.borderWidth
+    // werewolf:property=root.box-shadow
+    val rootBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
+        // werewolf:variant=default
+        WerewolfToggleVariant.Default -> run {
+            // werewolf:state=selected+disabled
+            if (selected && !enabled) {
+                return@run null
+            }
+            // werewolf:state=selected
+            if (selected) {
+                return@run t.shadowSeat
+            }
+            // werewolf:state=default
+            null
+        }
+        // werewolf:variant=outline
+        WerewolfToggleVariant.Outline -> run {
+            // werewolf:state=selected+disabled
+            if (selected && !enabled) {
+                return@run t.shadowPanel
+            }
+            // werewolf:state=selected
+            if (selected) {
+                return@run t.shadowSeat
+            }
+            // werewolf:state=default
+            t.shadowPanel
+        }
+    }
     // werewolf:property=root.color
     val rootColor: Color = run {
         // werewolf:state=selected+disabled
@@ -139,12 +170,16 @@ fun WerewolfToggle(
         if (!enabled) {
             return@run t.colorTextDisabled
         }
+        // werewolf:state=hover
+        if (hovered) {
+            return@run t.colorTextPrimary
+        }
         // werewolf:state=selected
         if (selected) {
-            return@run t.colorTextOnMuted
+            return@run t.colorTextPrimary
         }
         // werewolf:state=default
-        t.colorTextPrimary
+        t.colorTextSecondary
     }
     // werewolf:property=root.font-family
     val rootFontFamily = t.fontFamilySans
@@ -244,9 +279,9 @@ fun WerewolfToggle(
         null
     }
     // werewolf:property=root.transition-duration
-    val rootTransitionDuration = t.durationFastMs
+    val rootTransitionDuration = t.durationTactileMs
     // werewolf:property=root.transition-timing-function
-    val rootTransitionTimingFunction = t.easeStandard
+    val rootTransitionTimingFunction = t.easeSeat
     // werewolf:property=icon.color
     val iconColor: Color = run {
         // werewolf:state=selected+disabled
@@ -262,7 +297,7 @@ fun WerewolfToggle(
             return@run t.colorIconAccent
         }
         // werewolf:state=default
-        t.colorIconPrimary
+        t.colorIconSecondary
     }
     // werewolf:property=icon.height
     val iconHeight: Dp = when (size) {
@@ -340,6 +375,7 @@ fun WerewolfToggle(
                 }
                 .height(rootHeight)
                 .then(if (iconOnly) Modifier.width(rootHeight) else Modifier)
+                .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)

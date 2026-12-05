@@ -28,9 +28,9 @@ const glossSolid = (n) => !['color-overlay-highlight-on-material', 'color-overla
 // The material (glass) colors are only drawn through the material-* utilities, which carry the blur, the highlights and
 // every fallback. A bare bg-background-material-thin would be see-through with no blur and no solid fallback.
 const isMaterial = (n) => /(^|-)material(-|$)/.test(n);
-export const MATERIAL_LEVELS = { thin: 'background-surface', thick: 'background-raised', refract: 'background-raised', clear: 'background-raised' };
+export const MATERIAL_LEVELS = { thin: 'background-surface', thick: 'background-raised', refract: 'background-raised', clear: 'background-raised', chrome: 'background-surface' };
 // The levels that take the edge refraction (refractMaterial in the registry item `material`).
-const REFRACT_LEVELS = ['refract', 'clear'];
+const REFRACT_LEVELS = ['refract', 'clear', 'chrome'];
 // Tailwind namespaces that take the spacing tokens: p-md, m-sm, gap-lg, space-y-xs, top-md. Not --spacing-*:
 // Tailwind reads that one for widths too, and `max-w-md` would turn into 12px.
 const SPACING_NAMESPACES = ['padding', 'margin', 'gap', 'space', 'inset'];
@@ -43,7 +43,7 @@ const ICON_NAMESPACES = ['height', 'width'];
 // no `bg-red-500`, `text-white`, `rounded-lg`, `shadow-md`, `font-bold`, `blur-xl`.
 // Opacity is cleared too, so the only named steps are the three role tokens. Tailwind still accepts bare numbers
 // (opacity-60) without a theme; apps/docs/test/registry-classes.test.ts rejects them in components.
-const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'ease', 'blur', 'opacity'];
+const RESETS = ['color', 'font', 'font-weight', 'text', 'tracking', 'radius', 'shadow', 'inset-shadow', 'drop-shadow', 'text-shadow', 'ease', 'blur', 'opacity'];
 
 /**
  * Which color tokens (name without `color-`) each Tailwind color namespace may use.
@@ -51,7 +51,7 @@ const RESETS = ['color', 'font', 'font-weight', 'text', 'radius', 'shadow', 'ins
  */
 export function colorNamespaces(names) {
   const color = names.filter((n) => n.startsWith('color-') && !isMaterial(n)).map((n) => n.slice('color-'.length));
-  const solids = color.filter((n) => n === 'accent' || SOLIDS.includes(n));
+  const solids = color.filter((n) => n === 'accent' || n === 'accent-hot' || n === 'accent-deep' || SOLIDS.includes(n));
   const fill = color.filter((n) => n.startsWith('background-') || /^chart-band-[1-4]$/.test(n) || n === 'accent-muted' || n === 'overlay-scrim' || n === 'overlay-scrim-sheet' || solids.includes(n));
   const text = color.filter((n) => n.startsWith('text-'));
   const icon = color.filter((n) => n.startsWith('icon-'));
@@ -85,6 +85,7 @@ export function bridges(names) {
     if (has(`line-height-${step}`)) out.push([`--text-${step}--line-height`, `line-height-${step}`]);
   }
   for (const n of names.filter((n) => n.startsWith('line-height-'))) out.push([`--leading-${n.slice('line-height-'.length)}`, n]);
+  for (const n of names.filter((n) => n.startsWith('letter-spacing-'))) out.push([`--tracking-${n.slice('letter-spacing-'.length)}`, n]);
   // Type roles (heading-1, body): one class sets size, leading and weight.
   for (const n of names.filter((n) => /-size$/.test(n) && !n.startsWith('font-') && has(n.replace(/-size$/, '-leading')))) {
     const role = n.replace(/-size$/, '');
@@ -159,20 +160,22 @@ export function dropShadowFilter(value) {
   }).join(' ') || 'none';
 }
 
-// Per mode: --werewolf-shadow-<level> (drop layers only) and --werewolf-shadow-edge-default (the edge every level
-// shares). Internal variables of the Tailwind output, not tokens.
-// shadow-inset is a recessed rail, not a drop level: it has no drop layer and never takes the edge, so it is written
-// on its own below.
-const isDropShadow = (n) => /^shadow-[a-z]+$/.test(n) && n !== 'shadow-inset';
+// Per mode: --werewolf-shadow-<level> (drop layers only), --werewolf-shadow-edge-<level> (per-level inset edge),
+// and --werewolf-shadow-edge-default (the edge shared by the standard elevation steps low/med/high).
+// shadow-inset is a recessed rail, not a drop level: it has no drop layer and never takes an edge.
+const isElevationShadow = (n) => /^shadow-(low|med|high)$/.test(n);
+const isDropShadow = (n) => /^shadow-[a-z][a-z-]*$/.test(n) && n !== 'shadow-inset';
 export function shadowLayers(tokens) {
   const levels = Object.keys(tokens).filter(isDropShadow);
   const split = levels.map((n) => [n, splitShadow(tokens[n])]);
-  const edges = new Set(split.map(([, s]) => s.edge));
-  if (edges.size > 1) throw new Error(`shadow levels must share one edge, got ${[...edges].join(' | ')}`);
+  const elevationSplit = split.filter(([n]) => isElevationShadow(n));
+  const elevationEdges = new Set(elevationSplit.map(([, s]) => s.edge));
+  if (elevationEdges.size > 1) throw new Error(`elevation shadow levels must share one edge, got ${[...elevationEdges].join(' | ')}`);
   return [
     ...split.map(([n, s]) => `--werewolf-${n}: ${s.drop};`),
-    ...levels.map(n => `--werewolf-drop-${n}: ${dropShadowFilter(tokens[n])};`),
-    ...(levels.length ? [`--werewolf-shadow-edge-default: ${[...edges][0]};`] : []),
+    ...split.filter(([n]) => !isElevationShadow(n)).map(([n, s]) => `--werewolf-${n}-edge: ${s.edge};`),
+    ...elevationSplit.map(([n]) => `--werewolf-drop-${n}: ${dropShadowFilter(tokens[n])};`),
+    ...(elevationSplit.length ? [`--werewolf-shadow-edge-default: ${[...elevationEdges][0]};`] : []),
     ...('shadow-inset' in tokens ? [`--werewolf-shadow-inset: ${tokens['shadow-inset']};`] : []),
   ];
 }
@@ -232,12 +235,13 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   if (names.includes('duration-loop')) bridged.push('--animate-pulse: pulse var(--duration-loop) ease-in-out infinite;');
   const layers = names.filter((n) => n.startsWith('color-') && isLayer(n.slice('color-'.length))).map((n) => n.slice('color-'.length));
   // The overlay is drawn as a gradient layer, and a gradient can't fade, so its color sits in --werewolf-overlay, a
-  // registered <color> that can. It paints over the gloss when there is one (--werewolf-gloss, set by gloss-on-*), so
-  // hovering a glossy fill doesn't flatten it. Everywhere else the variable is unset and the second layer is none.
-  const overlayLayers = 'linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss, none)';
-  const overlay = (n) => `@utility ${n} {\n  --werewolf-overlay: var(--color-${n});\n  background-image: ${overlayLayers};\n}`;
+  // registered <color> that can. It paints over --werewolf-gloss (gloss-on-*) and --werewolf-surface-gradient
+  // (surface-seat, surface-heat-track), so hovering any gradient surface fades cleanly without flattening it.
+  const overlayLayers = 'linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-material-rim, none), var(--werewolf-gloss, none), var(--werewolf-surface-gradient, none)';
+  const overlay = (n) => `@utility ${n} {\n  --werewolf-overlay: var(--color-${n});\n  background-image: ${overlayLayers};\n  background-origin: border-box;\n  background-repeat: no-repeat;\n}`;
   // Transparent until an overlay-* class sets it. Not inherited, so a child doesn't pick up its parent's hover.
   const overlayProperty = `@property --werewolf-overlay {\n  syntax: "<color>";\n  inherits: false;\n  initial-value: transparent;\n}`;
+  const surfaceGradientProperty = `@property --werewolf-surface-gradient {\n  syntax: "*";\n  inherits: false;\n}`;
   // One class for the transition of an interactive element: its colors, its shadow, the press scale and the overlay.
   // Never outline-color, so the focus ring shows at once instead of fading in from the text color. It keeps the
   // overlay layer painted (transparent) at rest too: without it the layer would vanish in one step when the pointer
@@ -247,6 +251,8 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   transition-timing-function: var(--tw-ease, var(--ease-standard));
   transition-duration: var(--tw-duration, var(--duration-fast));
   background-image: ${overlayLayers};
+  background-origin: border-box;
+  background-repeat: no-repeat;
 }`;
   // Exits. A layer that unmounts on close (dialog, sheet, popover, menu, toast, accordion panel, check mark) stays in
   // the page only while a CSS animation runs, not a transition, so things that leave use these keyframes. They
@@ -335,10 +341,61 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   // (material). Not inherited, so a menu inside such a layer keeps its edge. The fallbacks keep box-shadow valid when
   // no Tailwind shadow or ring utility has registered the --tw-* properties.
   const shadowNames = names.filter(isDropShadow);
+  const elevationNames = shadowNames.filter(isElevationShadow);
   const shadowProperty = `@property --werewolf-shadow-edge {\n  syntax: "*";\n  inherits: false;\n}`;
-  const shadow = (n) => `@utility ${n} {
-  --tw-shadow: var(--werewolf-${n}), var(--werewolf-shadow-edge, var(--werewolf-shadow-edge-default));
+  const shadow = (n) => {
+    const edgeVar = isElevationShadow(n) ? 'var(--werewolf-shadow-edge-default)' : `var(--werewolf-${n}-edge)`;
+    return `@utility ${n} {
+  --tw-shadow: var(--werewolf-${n}), var(--werewolf-shadow-edge, ${edgeVar});
   box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow);
+}`;
+  };
+  const v2Surfaces = [];
+  if (names.includes('shadow-panel') && names.includes('color-background-surface')) {
+    v2Surfaces.push(`@utility surface-panel {
+  --ring-offset-color: var(--color-background-surface);
+  background-color: var(--color-background-surface);
+  border: var(--border-width) solid transparent;
+  --tw-shadow: var(--werewolf-shadow-panel), var(--werewolf-shadow-edge, var(--werewolf-shadow-panel-edge));
+  box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow);
+}`);
+  }
+  if (names.includes('shadow-seat') && names.includes('color-background-seat-top') && names.includes('color-background-seat-bottom')) {
+    v2Surfaces.push(`@utility surface-seat {
+  --werewolf-surface-gradient: linear-gradient(180deg, var(--color-background-seat-top), var(--color-background-seat-bottom));
+  background-image: ${overlayLayers};
+  background-origin: border-box;
+  background-repeat: no-repeat;
+  border: var(--border-width) solid transparent;
+  --tw-shadow: var(--werewolf-shadow-seat), var(--werewolf-shadow-edge, var(--werewolf-shadow-seat-edge));
+  box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow);
+}`);
+  }
+  if (names.includes('color-background-well')) {
+    v2Surfaces.push(`@utility surface-well {
+  background-color: var(--color-background-well);
+}`);
+  }
+  if (names.includes('color-accent-deep') && names.includes('color-accent') && names.includes('color-accent-hot')) {
+    v2Surfaces.push(`@utility surface-heat-track {
+  --werewolf-surface-gradient: linear-gradient(90deg, var(--color-accent-deep), var(--color-accent));
+  background-image: ${overlayLayers};
+  background-origin: border-box;
+  background-repeat: no-repeat;
+}`);
+    v2Surfaces.push(`@utility caret-accent-hot {
+  caret-color: var(--color-accent-hot);
+}`);
+  }
+  if (names.includes('shadow-glow-accent')) {
+    v2Surfaces.push(`@utility glow-accent {
+  --tw-shadow: var(--shadow-glow-accent);
+  box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow, ${NO_SHADOW}), var(--tw-inset-ring-shadow, ${NO_SHADOW}), var(--tw-ring-offset-shadow, ${NO_SHADOW}), var(--tw-ring-shadow, ${NO_SHADOW}), var(--tw-shadow);
+}`);
+  }
+  const maskScrollY = `@utility mask-scroll-y {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent);
+  mask-image: linear-gradient(to bottom, transparent, black 20px, black calc(100% - 20px), transparent);
 }`;
   // A raised knob, thumb or key: the solved highlight and shade as a face gradient and two inner edges, over the
   // element's own raised fill. The gradient sits in --werewolf-gloss so hover and pressed overlays still paint over it.
@@ -361,31 +418,75 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   // ring utilities on the same element still add up.
   const boxShadow = 'box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);';
   // The solid fallback hides the material border, so it hands the edge back to shadow-* (initial: the mode's edge).
-  const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, 'border-color: transparent;', 'border-top-color: transparent;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--werewolf-shadow-edge: initial;'];
+  const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, '--werewolf-material-rim: none;', 'border-color: transparent;', 'border-top-color: transparent;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--werewolf-shadow-edge: initial;'];
   const nest = (head, lines) => `  ${head} {\n${lines.map((l) => `    ${l}`).join('\n')}\n  }`;
+  // Glisse (MIT, Copyright (c) 2026 Kelvin Zhang) per-mode glass optics for material-chrome:
+  // top/bottom lit rim (alongRimMap in material.ts) + faint outside hairline + side shade + subtle brightness gain.
+  const glassPhysics = (mode) => (mode === 'dark'
+    ? [
+      '--werewolf-glass-gain: 1.1;',
+      '--werewolf-glass-inner: transparent;',
+      '--werewolf-glass-shade: rgb(0 0 0 / 0.2);',
+      '--werewolf-glass-drop: transparent;',
+    ]
+    : [
+      '--werewolf-glass-gain: 1;',
+      '--werewolf-glass-inner: rgb(0 0 0 / 0.018);',
+      '--werewolf-glass-shade: rgb(0 0 0 / 0.07);',
+      '--werewolf-glass-drop: rgb(0 0 0 / 0.06);',
+    ]);
   const material = (level) => {
-    const filter = `blur(var(--blur-material-${level})) saturate(var(--saturate-material-${level}))`;
+    const isChrome = level === 'chrome';
+    const finish = isChrome
+      ? `brightness(var(--werewolf-glass-gain, 1)) saturate(var(--saturate-material-${level}))`
+      : `saturate(var(--saturate-material-${level}))`;
+    const filter = `blur(var(--blur-material-${level})) ${finish}`;
+    const refracts = REFRACT_LEVELS.includes(level);
     const out = [
       `@utility material-${level} {`,
       `  --ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`,
       `  background-color: var(--color-background-material-${level});`,
-      // A real 1px border around the glass in the edge color. Forced colors paint it as a system-color outline.
-      '  border: var(--border-width) solid var(--color-border-material-edge);',
-      '  border-top-color: var(--color-overlay-highlight-on-material);',
+      ...(refracts
+        ? [
+          `  background-image: ${overlayLayers};`,
+          '  background-size: 100% 100%;',
+          '  background-origin: border-box;',
+          '  background-repeat: no-repeat;',
+        ]
+        : []),
+      // chrome follows Glisse's button/tab-bar glass: zero border, faint 0.5px outside hairline + side shade, and
+      // top/bottom luminous inner glow painted by alongRimMap on --werewolf-material-rim.
+      ...(isChrome
+        ? ['  border: 0;']
+        : [
+          '  border: var(--border-width) solid var(--color-border-material-edge);',
+          '  border-top-color: var(--color-overlay-highlight-on-material);',
+        ]),
       `  -webkit-backdrop-filter: ${filter};`,
       `  backdrop-filter: ${filter};`,
-      '  --tw-inset-shadow: 0 0 #0000;',
+      ...(isChrome
+        ? [
+          '  --tw-inset-shadow: inset 0 4px 10px var(--werewolf-glass-inner, transparent);',
+          '  --tw-shadow: 0 0 0 0.5px var(--color-border-material-edge), 1.5px 0 0 -0.5px var(--werewolf-glass-shade, transparent), -1.5px 0 0 -0.5px var(--werewolf-glass-shade, transparent), 0 1px 3px var(--werewolf-glass-drop, transparent);',
+        ]
+        : [
+          '  --tw-inset-shadow: 0 0 #0000;',
+        ]),
       // The level draws its own edge, so a shadow-* class on it drops the dark shadow edge instead of adding a second.
       `  --werewolf-shadow-edge: ${NO_SHADOW};`,
       `  ${boxShadow}`,
     ];
-    if (REFRACT_LEVELS.includes(level)) {
+    if (refracts) {
+      // Once refractMaterial paints the rim on --werewolf-material-rim, drop the static CSS border on refract/clear.
+      if (!isChrome) {
+        out.push(nest('&[data-material-rim]', ['border-color: transparent;', 'border-top-color: transparent;']));
+      }
       // The displacement filter (an SVG filter sized to the element, set on --werewolf-refract-filter) is added only
       // when the runtime check has marked the root, the browser blurs backdrops, and no solid fallback applies.
       out.push(nest('@media (forced-colors: none) and (prefers-reduced-transparency: no-preference)', [
         '@supports (backdrop-filter: blur(1px)) {',
         '  :root[data-material-refract] & {',
-        `    backdrop-filter: var(--werewolf-refract-filter) ${filter};`,
+        `    backdrop-filter: blur(var(--blur-material-${level})) var(--werewolf-refract-filter) ${finish};`,
         '  }',
         '}',
       ]));
@@ -393,13 +494,13 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
     out.push(
       nest('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))', solid(level)),
       nest('@media (prefers-reduced-transparency: reduce)', solid(level)),
-      nest('@media (forced-colors: active)', ['background-color: Canvas;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', 'border-color: CanvasText;', 'border-top-color: CanvasText;', 'box-shadow: none;']),
+      nest('@media (forced-colors: active)', ['background-color: Canvas;', '--werewolf-material-rim: none;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', 'border: var(--border-width) solid CanvasText;', 'border-color: CanvasText;', 'border-top-color: CanvasText;', 'box-shadow: none;']),
       '}',
     );
     return out.join('\n');
   };
   // Neutral until a component sets url(#its-filter), so material-refract never loses its blur when no map is present.
-  const materialProperty = `@property --werewolf-refract-filter {\n  syntax: "*";\n  inherits: false;\n  initial-value: blur(0px);\n}`;
+  const materialProperty = `@property --werewolf-refract-filter {\n  syntax: "*";\n  inherits: false;\n  initial-value: blur(0px);\n}\n@property --werewolf-material-rim {\n  syntax: "*";\n  inherits: false;\n}`;
 
   // One class for the whole focus ring, so nobody has to remember style + width + offset + color.
   const focusGapProperty = `@property --werewolf-focus-gap {\n  syntax: "*";\n  inherits: false;\n}`;
@@ -436,7 +537,7 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
     '',
     ...modeBlocks(colorMode, (selector, mode, indent) => {
       const tokens = mode === 'dark' ? dark : light;
-      return block(selector, [`color-scheme: ${mode};`, ...decls(byMode(tokens)), ...shadowLayers(tokens)]).replace(/^/gm, indent);
+      return block(selector, [`color-scheme: ${mode};`, ...decls(byMode(tokens)), ...shadowLayers(tokens), ...glassPhysics(mode)]).replace(/^/gm, indent);
     }).flatMap((css) => [css, '']),
     '/* Touch: bigger controls and input text for fingers, in every theme. */',
     `@media (pointer: coarse) {\n${block(':root', decls(touch)).replace(/^/gm, '  ')}\n}`,
@@ -449,7 +550,7 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
       '',
     ] : []),
     '/* Hover and pressed: layer the overlay on the element\'s own fill. On accent and status solids use the -on-<solid> one. */',
-    ...(layers.length ? [overlayProperty] : []),
+    ...(layers.length ? [overlayProperty, surfaceGradientProperty] : []),
     ...layers.map(overlay),
     '',
     ...(hasMotion ? [
@@ -474,9 +575,15 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
     '/* Shadows: drop layers per mode plus the dark edge. Set --werewolf-shadow-edge on an element to replace its edge. */',
     shadowProperty,
     ...shadowNames.map(shadow),
-    ...shadowNames.map(n => `@utility drop-${n} {\n  filter: var(--werewolf-drop-${n});\n}`),
+    ...elevationNames.map(n => `@utility drop-${n} {\n  filter: var(--werewolf-drop-${n});\n}`),
     ...(names.includes('shadow-inset') ? [insetShadow] : []),
     '',
+    ...(v2Surfaces.length ? [
+      '/* Tactile surfaces, glow and scroll mask (v2). */',
+      ...v2Surfaces,
+      maskScrollY,
+      '',
+    ] : []),
     '/* Hatch: the one drawing for remaining, empty and no data. 1px lines at 135 degrees every 6px; pair with border border-border on an empty track. */',
     '@utility hatch {\n  background-image: repeating-linear-gradient(135deg, var(--color-border) 0px, var(--color-border) 1px, transparent 1px, transparent 6px);\n}',
     '',

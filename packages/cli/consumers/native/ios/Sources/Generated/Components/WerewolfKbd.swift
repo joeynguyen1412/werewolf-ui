@@ -41,7 +41,8 @@ private struct WerewolfKbdRendering<ChildrenContent: View>: View {
             .applying(rootHeight) { $0.frame(height: $1) }
             .applying(rootMinWidth) { $0.frame(minWidth: $1) }
             .background(rootShape.fill(rootBackgroundColor ?? .clear))
-            .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
+            .overlay(rootShape.strokeBorder(.clear, lineWidth: rootBorderWidth ?? 0))
+            .applying(rootBoxShadow) { $0.applyingShadows($1) }
         }
     }
 
@@ -52,12 +53,7 @@ private struct WerewolfKbdRendering<ChildrenContent: View>: View {
 
     private var rootBackgroundColor: Color? {
         // werewolf:property=root.background-color
-        return t.colorBackgroundSurface
-    }
-
-    private var rootBorderColor: Color? {
-        // werewolf:property=root.border-color
-        return t.colorBorder
+        return t.colorBackgroundSeatTop
     }
 
     private var rootBorderRadius: CGFloat? {
@@ -68,6 +64,11 @@ private struct WerewolfKbdRendering<ChildrenContent: View>: View {
     private var rootBorderWidth: CGFloat? {
         // werewolf:property=root.border-width
         return t.borderWidth
+    }
+
+    private var rootBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.box-shadow
+        return t.shadowSeat
     }
 
     private var rootColor: Color? {
@@ -131,6 +132,14 @@ private extension View {
             transform(self, value)
         } else {
             self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        let outer = layers.filter { !$0.inset }
+        guard !outer.isEmpty else { return AnyView(self) }
+        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 }

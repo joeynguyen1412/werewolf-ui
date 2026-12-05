@@ -375,8 +375,10 @@ const glossUtility = (solid: string) => (solid === "raised" ? "bevel-raised" : `
 export function utilityFor(property: string, token: string): string {
   switch (property) {
     case "background-color": {
-      const material = token.match(/^color-background-(material-(?:thin|thick|refract))$/)
+      const material = token.match(/^color-background-(material-(?:thin|thick|refract|clear|chrome))$/)
       if (material) return material[1]
+      if (token === "color-background-seat-top" || token === "color-background-seat-bottom") return "surface-seat"
+      if (token === "color-accent-deep") return "surface-heat-track"
       // Border colors live in the border-color theme namespace, so a fill in one reads the variable (the Sheet handle).
       if (/^color-border(-|$)/.test(token)) return `bg-(--${token})`
       return `bg-${strip(token, "color-")}`
@@ -447,14 +449,14 @@ export function utilityFor(property: string, token: string): string {
     case "font-family":
       return `font-${strip(token, "font-family-")}`
     case "font-weight":
-      if (/^heading-[123]-weight$/.test(token)) return `text-${token.slice(0, -7)}`
+      if (/^(?:display|heading-[123])-weight$/.test(token)) return `text-${token.slice(0, -7)}`
       return `font-${strip(token, "font-weight-")}`
     case "font-size":
-      if (/^heading-[123]-size$/.test(token)) return `text-${token.slice(0, -5)}`
+      if (/^(?:display|heading-[123])-size$/.test(token)) return `text-${token.slice(0, -5)}`
       return `text-${strip(token, "font-size-")}`
     // Line heights are dimensions on the approved 4px grid.
     case "line-height":
-      if (/^heading-[123]-leading$/.test(token)) return `text-${token.slice(0, -8)}`
+      if (/^(?:display|heading-[123])-leading$/.test(token)) return `text-${token.slice(0, -8)}`
       return `leading-(--${token})`
     case "height":
       return `h-${strip(token, "size-")}`
@@ -492,7 +494,9 @@ export function utilityFor(property: string, token: string): string {
     case "opacity":
       return `opacity-${strip(token, "opacity-")}`
     case "box-shadow":
-      // shadow-* tokens already match the Tailwind class name.
+      if (token === "shadow-glow-accent") return "glow-accent"
+      if (token === "shadow-seat") return "surface-seat"
+      // Other shadow-* tokens (low/med/high/panel) already match the Tailwind class name.
       return token
     case "transition-duration":
       return `duration-${strip(token, "duration-")}`

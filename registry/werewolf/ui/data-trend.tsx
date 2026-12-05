@@ -21,7 +21,7 @@ type DataTrendProps = Omit<ComponentProps<"div">, "children"> & {
 const directionIcons = { up: IconArrowUp, down: IconArrowDown, flat: IconMinus }
 const directionLabels: DataTrendLabels = { up: "Increased by", down: "Decreased by", flat: "No change" }
 const trendTones = { up: "positive", down: "negative", flat: "neutral" } as const
-const valueSizes = { sm: "text-heading-3", md: "text-heading-2", lg: "text-heading-1" }
+const valueSizes = { sm: "text-heading-2 font-light tracking-heading", md: "text-heading-1 font-light tracking-display", lg: "text-display font-light tracking-display" }
 const toneClasses = {
   positive: "text-text-success",
   negative: "text-text-danger",
@@ -67,7 +67,7 @@ function DataTrend({
         {label}
       </div>
       <div className="flex min-w-0 items-end justify-between gap-md">
-        <div data-slot="data-trend-value" className={cn("min-w-0 font-mono text-text-primary tabular-nums wrap-anywhere", valueSizes[size])}>
+        <div data-slot="data-trend-value" className={cn("min-w-0 font-sans text-text-primary tabular-nums wrap-anywhere", valueSizes[size])}>
           {value}
         </div>
         {spark && <div data-slot="data-trend-spark" className="w-24 shrink-0">{spark}</div>}

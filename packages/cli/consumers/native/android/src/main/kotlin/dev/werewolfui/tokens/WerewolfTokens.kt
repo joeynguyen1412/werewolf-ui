@@ -25,12 +25,13 @@ enum class WerewolfRadius(
     internal val element: Dp,
     internal val container: Dp,
     internal val page: Dp,
+    internal val shell: Dp,
     internal val cornerSmoothing: Float,
 ) {
-    Sharp(2.dp, 1.dp, 4.dp, 6.dp, 8.dp, 0f),
-    Default(6.dp, 11.dp, 12.dp, 16.dp, 20.dp, 0.6f),
-    Round(6.dp, 15.dp, 24.dp, 20.dp, 28.dp, 0.6f),
-    Pill(6.dp, 15.dp, 24.dp, 20.dp, 28.dp, 0f);
+    Sharp(2.dp, 2.dp, 4.dp, 6.dp, 8.dp, 12.dp, 0f),
+    Default(6.dp, 14.dp, 14.dp, 20.dp, 28.dp, 36.dp, 0.6f),
+    Round(6.dp, 18.dp, 24.dp, 24.dp, 32.dp, 44.dp, 0.6f),
+    Pill(6.dp, 18.dp, 24.dp, 24.dp, 32.dp, 44.dp, 0f);
 }
 
 // Internal, not public: the runtime (WerewolfTheme) builds a preset theme; apps pick one through it.
@@ -41,10 +42,16 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
     val colorBackgroundSunken: Color = if (isDark) WerewolfDark.colorBackgroundSunken else WerewolfLight.colorBackgroundSunken
     val colorBackgroundInverse: Color = if (isDark) WerewolfDark.colorBackgroundInverse else WerewolfLight.colorBackgroundInverse
     val colorBackgroundDisabled: Color = if (isDark) WerewolfDark.colorBackgroundDisabled else WerewolfLight.colorBackgroundDisabled
+    val colorBackgroundSeatTop: Color = if (isDark) WerewolfDark.colorBackgroundSeatTop else WerewolfLight.colorBackgroundSeatTop
+    val colorBackgroundSeatBottom: Color = if (isDark) WerewolfDark.colorBackgroundSeatBottom else WerewolfLight.colorBackgroundSeatBottom
+    val colorBackgroundWell: Color = if (isDark) WerewolfDark.colorBackgroundWell else WerewolfLight.colorBackgroundWell
+    val colorBackgroundTrack: Color = if (isDark) WerewolfDark.colorBackgroundTrack else WerewolfLight.colorBackgroundTrack
+    val colorBackgroundKnob: Color = if (isDark) WerewolfDark.colorBackgroundKnob else WerewolfLight.colorBackgroundKnob
     val colorBackgroundMaterialThin: Color = if (isDark) WerewolfDark.colorBackgroundMaterialThin else WerewolfLight.colorBackgroundMaterialThin
     val colorBackgroundMaterialThick: Color = if (isDark) WerewolfDark.colorBackgroundMaterialThick else WerewolfLight.colorBackgroundMaterialThick
     val colorBackgroundMaterialRefract: Color = if (isDark) WerewolfDark.colorBackgroundMaterialRefract else WerewolfLight.colorBackgroundMaterialRefract
     val colorBackgroundMaterialClear: Color = if (isDark) WerewolfDark.colorBackgroundMaterialClear else WerewolfLight.colorBackgroundMaterialClear
+    val colorBackgroundMaterialChrome: Color = if (isDark) WerewolfDark.colorBackgroundMaterialChrome else WerewolfLight.colorBackgroundMaterialChrome
     val colorBackgroundGray: Color = if (isDark) WerewolfDark.colorBackgroundGray else WerewolfLight.colorBackgroundGray
     val colorBackgroundRed: Color = if (isDark) WerewolfDark.colorBackgroundRed else WerewolfLight.colorBackgroundRed
     val colorBackgroundOrange: Color = if (isDark) WerewolfDark.colorBackgroundOrange else WerewolfLight.colorBackgroundOrange
@@ -145,6 +152,8 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
     val colorBorderInfo: Color = if (isDark) WerewolfDark.colorBorderInfo else WerewolfLight.colorBorderInfo
     val colorFocusRing: Color = if (isDark) WerewolfDark.colorFocusRing else WerewolfLight.colorFocusRing
     val colorAccent: Color = if (isDark) WerewolfDark.colorAccent else WerewolfLight.colorAccent
+    val colorAccentHot: Color = if (isDark) WerewolfDark.colorAccentHot else WerewolfLight.colorAccentHot
+    val colorAccentDeep: Color = if (isDark) WerewolfDark.colorAccentDeep else WerewolfLight.colorAccentDeep
     val colorAccentMuted: Color = if (isDark) WerewolfDark.colorAccentMuted else WerewolfLight.colorAccentMuted
     val colorOverlayHover: Color = if (isDark) WerewolfDark.colorOverlayHover else WerewolfLight.colorOverlayHover
     val colorOverlayPressed: Color = if (isDark) WerewolfDark.colorOverlayPressed else WerewolfLight.colorOverlayPressed
@@ -200,6 +209,7 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
     val radiusElement: Dp = radius?.element ?: if (isDark) WerewolfDark.radiusElement else WerewolfLight.radiusElement
     val radiusContainer: Dp = radius?.container ?: if (isDark) WerewolfDark.radiusContainer else WerewolfLight.radiusContainer
     val radiusPage: Dp = radius?.page ?: if (isDark) WerewolfDark.radiusPage else WerewolfLight.radiusPage
+    val radiusShell: Dp = radius?.shell ?: if (isDark) WerewolfDark.radiusShell else WerewolfLight.radiusShell
     val radiusFull: Dp = if (isDark) WerewolfDark.radiusFull else WerewolfLight.radiusFull
     val cornerSmoothing: Float = radius?.cornerSmoothing ?: if (isDark) WerewolfDark.cornerSmoothing else WerewolfLight.cornerSmoothing
     val sizeElementSm: Dp = if (isDark) WerewolfDark.sizeElementSm else WerewolfLight.sizeElementSm
@@ -231,10 +241,14 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
     val durationFastMs: Int = if (isDark) WerewolfDark.durationFastMs else WerewolfLight.durationFastMs
     val durationMediumMs: Int = if (isDark) WerewolfDark.durationMediumMs else WerewolfLight.durationMediumMs
     val durationSlowMs: Int = if (isDark) WerewolfDark.durationSlowMs else WerewolfLight.durationSlowMs
+    val durationTactileMs: Int = if (isDark) WerewolfDark.durationTactileMs else WerewolfLight.durationTactileMs
+    val durationSeatMs: Int = if (isDark) WerewolfDark.durationSeatMs else WerewolfLight.durationSeatMs
     val durationLoopMs: Int = if (isDark) WerewolfDark.durationLoopMs else WerewolfLight.durationLoopMs
     val easeStandard: WerewolfEasing = WerewolfEasing(0.2f, 0f, 0f, 1f)
     val easeEnter: WerewolfEasing = WerewolfEasing(0.05f, 0.7f, 0.1f, 1f)
     val easeExit: WerewolfEasing = WerewolfEasing(0.3f, 0f, 0.8f, 0.15f)
+    val easeTactile: WerewolfEasing = WerewolfEasing(0.3f, 1.35f, 0.5f, 1f)
+    val easeSeat: WerewolfEasing = WerewolfEasing(0.2f, 0.9f, 0.25f, 1f)
     val scalePressed: Float = if (isDark) WerewolfDark.scalePressed else WerewolfLight.scalePressed
     val opacityDisabled: Float = if (isDark) WerewolfDark.opacityDisabled else WerewolfLight.opacityDisabled
     val opacityPending: Float = if (isDark) WerewolfDark.opacityPending else WerewolfLight.opacityPending
@@ -248,9 +262,18 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
     val shadowHigh: List<WerewolfShadowLayer> =
         if (isDark) listOf(WerewolfShadowLayer(Color(0x99000000), 0.dp, 16.dp, 40.dp, 0.dp, false), WerewolfShadowLayer(Color(0x1AFFFFFF), 0.dp, 1.dp, 0.dp, 0.dp, true))
         else listOf(WerewolfShadowLayer(Color(0x14000000), 0.dp, 4.dp, 8.dp, 0.dp, false), WerewolfShadowLayer(Color(0x29000000), 0.dp, 24.dp, 48.dp, 0.dp, false))
+    val shadowPanel: List<WerewolfShadowLayer> =
+        if (isDark) listOf(WerewolfShadowLayer(Color(0x40000000), 0.dp, 1.dp, 2.dp, 0.dp, false), WerewolfShadowLayer(Color(0x0CFFFFFF), 0.dp, 1.dp, 0.dp, 0.dp, true))
+        else listOf(WerewolfShadowLayer(Color(0x0A000000), 0.dp, 1.dp, 2.dp, 0.dp, false), WerewolfShadowLayer(Color(0x08000000), 0.dp, 4.dp, 12.dp, -2.dp, false))
+    val shadowSeat: List<WerewolfShadowLayer> =
+        if (isDark) listOf(WerewolfShadowLayer(Color(0x80000000), 0.dp, 8.dp, 20.dp, -8.dp, false), WerewolfShadowLayer(Color(0x1AFFFFFF), 0.dp, 1.dp, 0.dp, 0.dp, true))
+        else listOf(WerewolfShadowLayer(Color(0x14000000), 0.dp, 1.dp, 3.dp, 0.dp, false), WerewolfShadowLayer(Color(0x0F000000), 0.dp, 2.dp, 6.dp, -1.dp, false), WerewolfShadowLayer(Color(0xCCFFFFFF), 0.dp, 1.dp, 0.dp, 0.dp, true))
+    val shadowGlowAccent: List<WerewolfShadowLayer> =
+        if (isDark) listOf(WerewolfShadowLayer(Color(0x47F4F1EC), 0.dp, 0.dp, 7.dp, 0.dp, false), WerewolfShadowLayer(Color(0x21F4F1EC), 0.dp, 0.dp, 14.dp, -2.dp, false))
+        else listOf(WerewolfShadowLayer(Color(0x2E111111), 0.dp, 1.dp, 4.dp, 0.dp, false))
     val shadowInset: List<WerewolfShadowLayer> =
-        if (isDark) listOf(WerewolfShadowLayer(Color(0xB3000000), 0.dp, 1.dp, 3.dp, 0.dp, true))
-        else listOf(WerewolfShadowLayer(Color(0x33000000), 0.dp, 1.dp, 2.dp, 0.dp, true))
+        if (isDark) listOf(WerewolfShadowLayer(Color(0xCC000000), 0.dp, 1.dp, 3.dp, 0.dp, true))
+        else listOf(WerewolfShadowLayer(Color(0x24000000), 0.dp, 1.dp, 2.dp, 0.dp, true))
     val blurSm: Dp = if (isDark) WerewolfDark.blurSm else WerewolfLight.blurSm
     val blurMd: Dp = if (isDark) WerewolfDark.blurMd else WerewolfLight.blurMd
     val blurLg: Dp = if (isDark) WerewolfDark.blurLg else WerewolfLight.blurLg
@@ -258,10 +281,12 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
     val blurMaterialThick: Dp = if (isDark) WerewolfDark.blurMaterialThick else WerewolfLight.blurMaterialThick
     val blurMaterialRefract: Dp = if (isDark) WerewolfDark.blurMaterialRefract else WerewolfLight.blurMaterialRefract
     val blurMaterialClear: Dp = if (isDark) WerewolfDark.blurMaterialClear else WerewolfLight.blurMaterialClear
+    val blurMaterialChrome: Dp = if (isDark) WerewolfDark.blurMaterialChrome else WerewolfLight.blurMaterialChrome
     val saturateMaterialThin: Float = if (isDark) WerewolfDark.saturateMaterialThin else WerewolfLight.saturateMaterialThin
     val saturateMaterialThick: Float = if (isDark) WerewolfDark.saturateMaterialThick else WerewolfLight.saturateMaterialThick
     val saturateMaterialRefract: Float = if (isDark) WerewolfDark.saturateMaterialRefract else WerewolfLight.saturateMaterialRefract
     val saturateMaterialClear: Float = if (isDark) WerewolfDark.saturateMaterialClear else WerewolfLight.saturateMaterialClear
+    val saturateMaterialChrome: Float = if (isDark) WerewolfDark.saturateMaterialChrome else WerewolfLight.saturateMaterialChrome
     val fontFamilySans: String = if (isDark) WerewolfDark.fontFamilySans else WerewolfLight.fontFamilySans
     val fontFamilyMono: String = if (isDark) WerewolfDark.fontFamilyMono else WerewolfLight.fontFamilyMono
     val fontSizeXs: TextUnit = if (isDark) WerewolfDark.fontSizeXs else WerewolfLight.fontSizeXs
@@ -270,9 +295,13 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
     val fontSizeLg: TextUnit = if (isDark) WerewolfDark.fontSizeLg else WerewolfLight.fontSizeLg
     val fontSizeXl: TextUnit = if (isDark) WerewolfDark.fontSizeXl else WerewolfLight.fontSizeXl
     val fontSizeInput: TextUnit = if (isDark) WerewolfDark.fontSizeInput else WerewolfLight.fontSizeInput
+    val fontWeightLight: Float = if (isDark) WerewolfDark.fontWeightLight else WerewolfLight.fontWeightLight
     val fontWeightRegular: Float = if (isDark) WerewolfDark.fontWeightRegular else WerewolfLight.fontWeightRegular
     val fontWeightMedium: Float = if (isDark) WerewolfDark.fontWeightMedium else WerewolfLight.fontWeightMedium
     val fontWeightSemibold: Float = if (isDark) WerewolfDark.fontWeightSemibold else WerewolfLight.fontWeightSemibold
+    val displaySize: TextUnit = if (isDark) WerewolfDark.displaySize else WerewolfLight.displaySize
+    val displayWeight: Float = if (isDark) WerewolfDark.displayWeight else WerewolfLight.displayWeight
+    val displayLeading: TextUnit = if (isDark) WerewolfDark.displayLeading else WerewolfLight.displayLeading
     val heading1Size: TextUnit = if (isDark) WerewolfDark.heading1Size else WerewolfLight.heading1Size
     val heading1Weight: Float = if (isDark) WerewolfDark.heading1Weight else WerewolfLight.heading1Weight
     val heading1Leading: TextUnit = if (isDark) WerewolfDark.heading1Leading else WerewolfLight.heading1Leading

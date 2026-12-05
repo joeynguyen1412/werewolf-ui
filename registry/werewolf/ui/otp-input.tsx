@@ -16,7 +16,7 @@ const otpInputVariants = cva(
     // The input is transparent over the cells, so its focus ring would draw one big box over the whole field. Only
     // the active cell (the next one to fill, or the last one once the code is full) takes the ring, where typing
     // lands. It is lifted over its neighbours and gets its end border back, so the ring shows on all four sides.
-    "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:border-focus-ring has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:ring-4 has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:ring-border",
+    "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:border-focus-ring has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:bg-background-raised has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:ring-2 has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:ring-accent has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:glow-accent",
     "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:z-sticky has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:border-e",
   ],
   {
@@ -37,7 +37,7 @@ const otpInputVariants = cva(
 // A group of joined cells: one shadow and one outer radius around the block. Each cell drops its own shadow (a
 // shadow per cell would fall on its neighbour) and its inner corners, and neighbouring borders collapse into one line.
 const otpGroupClassName = cn(
-  "flex items-center rounded-element shadow-low",
+  "flex items-center rounded-element shadow-panel",
   "[&>*:not(:first-child)]:rounded-s-none [&>*:not(:last-child)]:rounded-e-none [&>*:not(:last-child)]:border-e-0",
 )
 
@@ -50,7 +50,7 @@ const otpSeparatorClassName = "w-3 shrink-0 border-t border-border-strong"
 // input hides.
 const otpSlotVariants = cva(
   [
-    "relative flex shrink-0 items-center justify-center rounded-element border border-border-strong bg-background-raised",
+    "relative flex shrink-0 items-center justify-center rounded-element border border-border bg-background-surface",
     "font-sans text-input text-text-primary tabular-nums",
     "transition-[border-color,background-color,color,box-shadow] duration-fast ease-standard",
   ],
@@ -69,7 +69,7 @@ const otpSlotVariants = cva(
 )
 
 const slotCharClassName = "text-text-primary"
-const slotCaretClassName = "h-4 w-0.5 rounded-inner bg-accent"
+const slotCaretClassName = "h-4 w-0.5 rounded-inner bg-accent-hot glow-accent"
 
 // The single input covers the whole field: transparent text and caret, so only the cells show. It carries the
 // name, the platform fill and every keyboard and IME behavior.

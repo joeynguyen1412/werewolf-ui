@@ -46,7 +46,10 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md"],
+      "values": [
+        "sm",
+        "md"
+      ],
       "default": "md",
       "description": "md is 24px tall. sm is 20px with tighter padding, like Token, for dense tables and counts inside a tab."
     },
@@ -62,7 +65,10 @@
     },
     "accessibilityLabel": {
       "type": "string",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "The name VoiceOver and TalkBack read for a dot-only badge, such as New messages. Required by the dot-only form, as aria-label is what names it on the web."
     }
   },
@@ -75,7 +81,9 @@
       "description": "Optional leading icon."
     }
   },
-  "states": ["default"],
+  "states": [
+    "default"
+  ],
   "tokens": {
     "base": {
       "root": {
@@ -88,8 +96,12 @@
       },
       "dot": {
         "border-radius": "radius-full",
-        "height": { "expr": "spacing-2xs * 3" },
-        "width": { "expr": "spacing-2xs * 3" }
+        "height": {
+          "expr": "spacing-2xs * 3"
+        },
+        "width": {
+          "expr": "spacing-2xs * 3"
+        }
       },
       "icon": {
         "height": "size-icon-sm",
@@ -119,11 +131,11 @@
       "variant": {
         "default": {
           "root": {
-            "background-color": "color-background-gray",
-            "color": "color-text-gray"
+            "background-color": "color-background-well",
+            "color": "color-text-secondary"
           },
           "icon": {
-            "color": "color-text-gray"
+            "color": "color-icon-secondary"
           },
           "dot": {
             "background-color": "color-gray"
@@ -138,7 +150,8 @@
             "color": "color-icon-accent"
           },
           "dot": {
-            "background-color": "color-accent"
+            "background-color": "color-accent-hot",
+            "box-shadow": "shadow-glow-accent"
           }
         },
         "outline": {
@@ -307,17 +320,37 @@
       "align": "center",
       "justify": "center",
       "children": [
-        { "part": "dot", "kind": "shape", "shape": "circle", "when": "dot" },
-        { "part": "icon", "kind": "slot", "slot": "icon" },
-        { "kind": "text", "slot": "label" }
+        {
+          "part": "dot",
+          "kind": "shape",
+          "shape": "circle",
+          "when": "dot"
+        },
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "icon"
+        },
+        {
+          "kind": "text",
+          "slot": "label"
+        }
       ]
     }
   },
   "behavior": {
-    "mark": { "part": "dot", "label": "accessibilityLabel", "ring": "ring", "ringPart": "ring" }
+    "mark": {
+      "part": "dot",
+      "label": "accessibilityLabel",
+      "ring": "ring",
+      "ringPart": "ring"
+    }
   },
   "native": {
-    "status": { "ios": "stable", "android": "stable" },
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
     "examples": [
       {
         "title": "Status",

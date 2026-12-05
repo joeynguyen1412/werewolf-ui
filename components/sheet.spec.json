@@ -189,8 +189,9 @@
       },
       "title": {
         "color": "color-text-primary",
-        "font-size": "font-size-md",
-        "font-weight": "font-weight-medium"
+        "font-size": "heading-3-size",
+        "font-weight": "heading-3-weight",
+        "line-height": "heading-3-leading"
       },
       "description": {
         "color": "color-text-secondary",
@@ -216,7 +217,9 @@
         "background-color": "color-border-strong",
         "border-radius": "radius-full",
         "width": "size-element-xl",
-        "height": { "expr": "spacing-xs" }
+        "height": {
+          "expr": "spacing-xs"
+        }
       }
     },
     "variants": {
@@ -276,7 +279,7 @@
         },
         "bindings": {
           "content": {
-            "border-bottom-radius": "radius-page"
+            "border-bottom-radius": "radius-shell"
           }
         }
       },
@@ -287,7 +290,7 @@
         },
         "bindings": {
           "content": {
-            "border-bottom-radius": "radius-page"
+            "border-bottom-radius": "radius-shell"
           }
         }
       },
@@ -298,7 +301,7 @@
         },
         "bindings": {
           "content": {
-            "border-bottom-radius": "radius-page"
+            "border-bottom-radius": "radius-shell"
           }
         }
       },
@@ -309,7 +312,7 @@
         },
         "bindings": {
           "content": {
-            "border-start-radius": "radius-page"
+            "border-start-radius": "radius-shell"
           }
         }
       },
@@ -320,7 +323,7 @@
         },
         "bindings": {
           "content": {
-            "border-start-radius": "radius-page"
+            "border-start-radius": "radius-shell"
           }
         }
       },
@@ -331,7 +334,7 @@
         },
         "bindings": {
           "content": {
-            "border-start-radius": "radius-page"
+            "border-start-radius": "radius-shell"
           }
         }
       },
@@ -342,7 +345,7 @@
         },
         "bindings": {
           "content": {
-            "border-top-radius": "radius-page"
+            "border-top-radius": "radius-shell"
           }
         }
       },
@@ -353,7 +356,7 @@
         },
         "bindings": {
           "content": {
-            "border-top-radius": "radius-page"
+            "border-top-radius": "radius-shell"
           }
         }
       },
@@ -364,7 +367,7 @@
         },
         "bindings": {
           "content": {
-            "border-top-radius": "radius-page"
+            "border-top-radius": "radius-shell"
           }
         }
       },
@@ -375,7 +378,7 @@
         },
         "bindings": {
           "content": {
-            "border-end-radius": "radius-page"
+            "border-end-radius": "radius-shell"
           }
         }
       },
@@ -386,7 +389,7 @@
         },
         "bindings": {
           "content": {
-            "border-end-radius": "radius-page"
+            "border-end-radius": "radius-shell"
           }
         }
       },
@@ -397,7 +400,7 @@
         },
         "bindings": {
           "content": {
-            "border-end-radius": "radius-page"
+            "border-end-radius": "radius-shell"
           }
         }
       }

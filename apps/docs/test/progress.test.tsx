@@ -44,14 +44,11 @@ describe("Progress markup", () => {
     expect(attr(tag, "data-state")).toBe("loading")
   })
 
-  test("the accent track is as wide as the share that is done, and the gray track starts 4px after it", () => {
+  test("the accent fill is as wide as the share that is done inside the recessed channel", () => {
     const out = html(<Progress aria-label="Import" value={3} max={12} />)
     expect(out).toContain('style="--progress:25%"')
     expect(out).toContain("w-(--progress)")
-    expect(out).toContain("start-[calc(var(--progress)_+_var(--spacing-xs))]")
-    expect(out).toContain(
-      "w-[max(0px,calc(100%_-_var(--progress)_-_var(--spacing-xs)))]",
-    )
+    expect(out.match(/data-slot="progress-track"/g)).toHaveLength(1)
     expect(out).not.toContain("progress-stop")
   })
 
@@ -69,7 +66,7 @@ describe("Progress markup", () => {
     ]).toEqual(["0", "0%"])
   })
 
-  test("no value, or null, is indeterminate: no value, a third in the middle, gray 4px away on both sides", () => {
+  test("no value, or null, is indeterminate: no value, a pulsing third inside the recessed channel", () => {
     for (const out of [
       html(<Progress aria-label="Export" />),
       html(<Progress aria-label="Export" value={null} />),
@@ -81,9 +78,7 @@ describe("Progress markup", () => {
       expect(out).not.toContain("--progress:")
       expect(out).toContain("start-[calc(100%_/_3)]")
       expect(out).toContain("w-[calc(100%_/_3)]")
-      expect(out).toContain("w-[calc(100%_/_3_-_var(--spacing-xs))]")
-      expect(out).toContain("start-[calc(200%_/_3_+_var(--spacing-xs))]")
-      expect(out.match(/data-slot="progress-track"/g)).toHaveLength(2)
+      expect(out.match(/data-slot="progress-track"/g)).toHaveLength(1)
     }
   })
 
@@ -130,20 +125,24 @@ describe("Progress markup", () => {
     ).toEqual([])
   })
 
-  test("the bar track and its fill are flat fills", () => {
-    expect(progressTrackClassName.split(" ")).not.toContain("shadow-inset")
-    expect(progressIndicatorClassName.split(" ")).not.toContain("shadow-inset")
-    expect(progressArcClassName.split(" ")).not.toContain("shadow-inset")
-  })
-
-  test("the remainder is its own hatched track with a 1px border, not the sunken fill", () => {
-    expect(progressTrackClassName.split(" ")).toContain("hatch")
-    expect(progressTrackClassName.split(" ")).toContain("border-border")
-    expect(progressTrackClassName.split(" ")).toContain("bg-background-raised")
-    expect(progressTrackClassName.split(" ")).toContain("rounded-full")
-    expect(progressTrackClassName.split(" ")).not.toContain(
-      "bg-background-sunken",
+  test("the bar track is a recessed sliding channel and its fill is a luminous accent pill", () => {
+    expect(progressTrackClassName.split(" ")).toEqual(
+      expect.arrayContaining([
+        "bg-background-track",
+        "shadow-inset",
+        "p-2xs",
+        "rounded-full",
+      ]),
     )
+    expect(progressIndicatorClassName.split(" ")).toEqual(
+      expect.arrayContaining([
+        "surface-heat-track",
+        "glow-accent",
+        "duration-seat",
+        "ease-seat",
+      ]),
+    )
+    expect(progressArcClassName.split(" ")).not.toContain("shadow-inset")
     expect(progressVariants().split(" ")).not.toContain("bg-background-gray")
   })
 
@@ -162,15 +161,14 @@ describe("Progress markup", () => {
     expect(out).toContain('data-slot="progress-indicator"')
   })
 
-  test("at 0% only the gray track shows, and at 100% only the accent", () => {
+  test("at 0% only the channel shows, and at 100% the accent spans full width inside the channel", () => {
     const empty = html(<Progress aria-label="Upload" value={0} />)
     expect(empty).not.toContain('data-slot="progress-indicator"')
     expect(empty).toContain('data-slot="progress-track"')
-    expect(empty).not.toContain("spacing-xs")
     const full = html(<Progress aria-label="Upload" value={100} />)
-    expect(full).not.toContain('data-slot="progress-track"')
+    expect(full).toContain('data-slot="progress-track"')
     expect(full).toContain('data-slot="progress-indicator"')
-    expect(full).not.toContain("spacing-xs")
+    expect(full).toContain("w-full")
   })
 
   test("a circle keeps the gray arc 4px from the accent, and draws no accent at 0%", () => {

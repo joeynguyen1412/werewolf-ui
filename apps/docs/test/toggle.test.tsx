@@ -37,10 +37,10 @@ describe("Toggle markup and styles", () => {
     expect(out).toContain("aspect-square px-0")
   })
 
-  test("selection uses the soft accent pair and disabled selection keeps disabled colors", () => {
+  test("selection lifts into a tactile seat and disabled selection keeps disabled colors", () => {
     const classes = toggleVariants().split(/\s+/)
     expect(classes).toEqual(expect.arrayContaining([
-      "data-[state=on]:bg-accent-muted", "data-[state=on]:text-text-on-muted", "data-[state=on]:[&_svg]:text-icon-accent",
+      "data-[state=on]:surface-seat", "data-[state=on]:text-text-primary", "data-[state=on]:[&_svg]:text-icon-accent",
       "disabled:bg-background-disabled", "disabled:text-text-disabled", "disabled:[&_svg]:text-icon-disabled",
       "data-[state=on]:disabled:bg-background-disabled", "data-[state=on]:disabled:text-text-disabled", "data-[state=on]:disabled:[&_svg]:text-icon-disabled",
       "hover:overlay-hover", "active:overlay-pressed", "focus-visible:focus-ring",

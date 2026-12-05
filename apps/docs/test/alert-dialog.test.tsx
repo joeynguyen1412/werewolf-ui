@@ -172,7 +172,7 @@ describe("AlertDialog structure", () => {
 
   test("Cancel is secondary and Action destructive by default", async () => {
     await open()
-    expect(q('[data-slot="alert-dialog-cancel"]')!.className).toContain("bg-background-raised")
+    expect(q('[data-slot="alert-dialog-cancel"]')!.className).toContain("surface-seat")
     expect(q('[data-slot="alert-dialog-action"]')!.className).toContain("bg-danger")
   })
 

@@ -21,6 +21,7 @@ public enum WerewolfButtonVariant {
     case link
     case destructive
     case destructiveSoft
+    case glass
 }
 
 public struct WerewolfButton<LabelContent: View>: View {
@@ -211,7 +212,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
                 return t.colorBackgroundDisabled
             }
             // werewolf:state=default
-            return t.colorBackgroundRaised
+            return t.colorBackgroundSeatTop
         // werewolf:variant=soft
         case .soft:
             // werewolf:state=disabled
@@ -252,6 +253,14 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
             }
             // werewolf:state=default
             return t.colorBackgroundDanger
+        // werewolf:variant=glass
+        case .glass:
+            // werewolf:state=disabled
+            if !isEnabled {
+                return t.colorBackgroundDisabled
+            }
+            // werewolf:state=default
+            return t.colorBackgroundMaterialChrome
         }
     }
 
@@ -263,7 +272,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
             return nil
         // werewolf:variant=secondary
         case .secondary:
-            return t.colorBorder
+            return nil
         // werewolf:variant=soft
         case .soft:
             return nil
@@ -279,6 +288,9 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
         // werewolf:variant=destructive-soft
         case .destructiveSoft:
             return t.colorBorderDanger
+        // werewolf:variant=glass
+        case .glass:
+            return nil
         }
     }
 
@@ -300,7 +312,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
             return t.shadowLow
         // werewolf:variant=secondary
         case .secondary:
-            return t.shadowLow
+            return t.shadowSeat
         // werewolf:variant=soft
         case .soft:
             return nil
@@ -315,6 +327,9 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
             return nil
         // werewolf:variant=destructive-soft
         case .destructiveSoft:
+            return nil
+        // werewolf:variant=glass
+        case .glass:
             return nil
         }
     }
@@ -382,6 +397,14 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
             }
             // werewolf:state=default
             return t.colorTextDanger
+        // werewolf:variant=glass
+        case .glass:
+            // werewolf:state=disabled
+            if !isEnabled {
+                return t.colorTextDisabled
+            }
+            // werewolf:state=default
+            return t.colorTextPrimary
         }
     }
 
@@ -557,6 +580,18 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
             }
             // werewolf:state=default
             return nil
+        // werewolf:variant=glass
+        case .glass:
+            // werewolf:state=pressed
+            if isPressed {
+                return t.colorOverlayPressed
+            }
+            // werewolf:state=hover
+            if isHovered {
+                return t.colorOverlayHover
+            }
+            // werewolf:state=default
+            return nil
         }
     }
 
@@ -661,6 +696,14 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
             }
             // werewolf:state=default
             return t.colorTextDanger
+        // werewolf:variant=glass
+        case .glass:
+            // werewolf:state=disabled
+            if !isEnabled {
+                return t.colorIconDisabled
+            }
+            // werewolf:state=default
+            return t.colorIconPrimary
         }
     }
 

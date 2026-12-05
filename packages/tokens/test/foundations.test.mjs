@@ -16,7 +16,7 @@ test('foundation type sizes and line heights stay on the approved grid in both m
       assert.equal(t[`line-height-${step}`], `${leading}px`);
       assert.ok(theme.tailwind.includes(`--text-${step}--line-height: var(--line-height-${step});`));
     }
-    for (const [role, size, leading] of [['body', 14, 20], ['heading-3', 20, 28], ['heading-2', 24, 32], ['heading-1', 32, 40]]) {
+    for (const [role, size, leading] of [['body', 14, 20], ['heading-3', 18, 24], ['heading-2', 24, 30], ['heading-1', 32, 38], ['display', 40, 44]]) {
       assert.equal(t[`${role}-size`], `${size}px`);
       assert.equal(t[`${role}-leading`], `${leading}px`);
     }
@@ -59,7 +59,7 @@ test('icon sizes are named by step and shared by both modes', () => {
 });
 
 test('material levels use distinct blur and saturation values', () => {
-  for (const [level, blur, saturation] of [['thin', 8, 1.6], ['thick', 16, 1.8], ['refract', 20, 2], ['clear', 6, 2]]) {
+  for (const [level, blur, saturation] of [['thin', 8, 1.6], ['thick', 16, 1.8], ['refract', 3, 1.8], ['clear', 1, 2], ['chrome', 3, 1.8]]) {
     assert.equal(theme.dark[`blur-material-${level}`], `${blur}px`);
     assert.equal(theme.dark[`saturate-material-${level}`], saturation);
   }

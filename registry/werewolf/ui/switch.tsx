@@ -14,18 +14,18 @@ import { LabelRow } from "@/registry/werewolf/ui/label"
 const switchCva = cva(
   [
     "relative inline-flex shrink-0 items-center",
-    "rounded-full border border-border-strong bg-background-gray shadow-inset",
+    "rounded-full border border-transparent bg-background-track shadow-inset",
     // Hit area: a transparent ::before, never shorter than size-target-min (24px on mouse, 44px on touch).
     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
     // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
-    "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
+    "transition-control duration-tactile ease-seat motion-safe:active:scale-pressed",
     "outline-hidden focus-visible:focus-ring",
-    "hover:border-border-control hover:overlay-hover active:overlay-pressed",
+    "hover:overlay-hover active:overlay-pressed",
     "aria-invalid:border-border-danger",
-    "aria-checked:border-transparent aria-checked:hover:border-transparent aria-checked:bg-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
+    "aria-checked:border-transparent aria-checked:hover:border-transparent aria-checked:surface-heat-track aria-checked:inset-shadow-none aria-checked:glow-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
     "aria-checked:aria-invalid:border-border-danger",
-    "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:text-icon-disabled",
-    "aria-checked:disabled:bg-background-disabled",
+    "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:bg-none disabled:shadow-none disabled:text-icon-disabled",
+    "aria-checked:disabled:bg-background-disabled aria-checked:disabled:bg-none aria-checked:disabled:shadow-none",
   ],
   {
     variants: {
@@ -51,7 +51,7 @@ const switchVariants = (...args: Parameters<typeof switchCva>) => cn(switchCva(.
 // not at all under prefers-reduced-motion. In a right-to-left page it starts at the right and travels left.
 const switchThumbCva = cva(
   [
-    "pointer-events-none block rounded-full bg-background-raised shadow-low data-disabled:bg-current data-disabled:shadow-none motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-standard",
+    "pointer-events-none block rounded-full bg-current text-text-tertiary shadow-low data-[state=checked]:bg-background-knob data-[state=checked]:shadow-med data-disabled:bg-current data-disabled:text-icon-disabled data-disabled:shadow-none motion-safe:transition-[transform,background-color] motion-safe:duration-tactile motion-safe:ease-tactile",
     "translate-x-[calc(var(--spacing-xs)/2)] rtl:-translate-x-[calc(var(--spacing-xs)/2)]",
   ],
   {

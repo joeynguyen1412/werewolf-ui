@@ -1,15 +1,14 @@
-// radius-base: a preset name or a px value. Four presets from square to round; `default` is the default seed. Preset steps
-// (inner / element / container / page, px): sharp 2/4/6/8, default 6/12/16/20, round and pill 6/24/20/28. round and pill
-// have the same radii: round eases its corners (corner-smoothing 0.6), pill keeps them circular (corner-smoothing 0), so
-// pill is the capsule. sharp is circular too. No imports: the docs header reads the names without loading the color math.
-// A pill element is half the tallest element (size-element-xl, 48px on touch), so every button, input and badge is fully
-// round, while a box taller than an element that uses radius-element by mistake keeps a finite 24px corner instead of
-// turning into a stadium. full is always 9999.
+// radius-base: a preset name or a px value. Four presets from square to round; `default` is the default seed.
+// Proportional concentric steps (inner / element / container / page / shell, px):
+//   sharp 2/4/6/8/12, default 6/14/20/28/36, round and pill 6/24/24/32/44.
+// `item` is derived concentrically from `container - ITEM_INSET` (clamped at `inner`), so rows inside a container
+// share the exact corner center. `round` eases its corners (corner-smoothing 0.6), `pill` keeps them circular (0).
+// No imports: the docs header reads the names without loading the color math.
 export const RADIUS_PRESETS = {
-  sharp: { inner: 2, element: 4, container: 6, page: 8 },
-  default: { inner: 6, element: 12, container: 16, page: 20 },
-  round: { inner: 6, element: 24, container: 20, page: 28 },
-  pill: { inner: 6, element: 24, container: 20, page: 28 },
+  sharp: { inner: 2, element: 4, container: 6, page: 8, shell: 12 },
+  default: { inner: 6, element: 14, container: 20, page: 28, shell: 36 },
+  round: { inner: 6, element: 24, container: 24, page: 32, shell: 44 },
+  pill: { inner: 6, element: 24, container: 24, page: 32, shell: 44 },
 };
 
 /**
@@ -28,9 +27,9 @@ export const RADIUS_PRESET_NAMES = Object.freeze(Object.keys(RADIUS_PRESETS));
 // radius-inner never passes 6px: at 8px the 16px Checkbox becomes a circle and reads as a radio button.
 export const INNER_MAX = 6;
 
-// radius-item: a row inside a container (menu item, select option). The row sits spacing-xs (4px) plus the 1px
-// border in from the container's outer edge, so a concentric corner is the container radius minus 5px.
-export const ITEM_INSET = 5;
+// radius-item: a row inside a container (menu item, select option, concentric list row). Inset 6px from container
+// radius (spacing-xs padding + optical alignment), clamped so it never drops below `inner`.
+export const ITEM_INSET = 6;
 
 export function radiusScale(value = 'default') {
   const px = (n) => `${n}px`;
@@ -40,8 +39,21 @@ export function radiusScale(value = 'default') {
     if (!Number.isFinite(base) || base < 0) {
       throw new Error(`seed.radius-base must be one of ${RADIUS_PRESET_NAMES.join(', ')} or a px value, got "${value}"`);
     }
-    steps = { inner: Math.min(Math.max(base - 4, 0), INNER_MAX), element: base, container: base + 4, page: base + 8 };
+    steps = {
+      inner: Math.min(Math.max(base - 4, 0), INNER_MAX),
+      element: base,
+      container: base + 4,
+      page: base + 12,
+      shell: base + 20,
+    };
   }
-  const { inner, element, container, page } = steps;
-  return { inner: px(inner), item: px(Math.max(container - ITEM_INSET, 0)), element: px(element), container: px(container), page: px(page) };
+  const { inner, element, container, page, shell } = steps;
+  return {
+    inner: px(inner),
+    item: px(Math.max(container - ITEM_INSET, inner)),
+    element: px(element),
+    container: px(container),
+    page: px(page),
+    shell: px(shell),
+  };
 }

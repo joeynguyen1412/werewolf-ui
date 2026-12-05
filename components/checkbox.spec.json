@@ -51,7 +51,11 @@
     },
     "checked": {
       "type": "enum",
-      "values": ["false", "true", "indeterminate"],
+      "values": [
+        "false",
+        "true",
+        "indeterminate"
+      ],
       "default": "false",
       "description": "Controlled state: true, false or \"indeterminate\" (partly on). Pair it with onCheckedChange."
     },
@@ -63,11 +67,19 @@
     "onCheckedChange": {
       "type": "function",
       "description": "Called with true or false when the user toggles the box.",
-      "params": [{ "name": "checked", "type": "boolean" }]
+      "params": [
+        {
+          "name": "checked",
+          "type": "boolean"
+        }
+      ]
     },
     "indeterminate": {
       "type": "boolean",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "default": false,
       "description": "Native only: shows the box partly on, with a minus. A press turns it on. On web, pass \"indeterminate\" to checked."
     },
@@ -115,20 +127,28 @@
   "tokens": {
     "base": {
       "root": {
-        "width": { "expr": "size-icon-md" },
-        "height": { "expr": "size-icon-md" },
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        },
         "border-radius": "radius-inner",
         "border-width": "border-width",
-        "border-color": "color-border-strong",
-        "background-color": "color-background-raised",
-        "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "border-color": "color-border-control",
+        "background-color": "color-background-sunken",
+        "transition-duration": "duration-tactile",
+        "transition-timing-function": "ease-seat",
+        "inset-shadow": "shadow-inset"
       },
       "icon": {
         "color": "color-icon-on-accent",
-        "width": { "expr": "size-icon-md" },
-        "height": { "expr": "size-icon-md" }
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        }
       },
       "label": {
         "font-family": "font-family-sans",
@@ -153,7 +173,7 @@
       "hover": {
         "root": {
           "overlay": "color-overlay-hover",
-          "border-color": "color-border-control"
+          "border-color": "color-border-strong"
         }
       },
       "pressed": {
@@ -171,12 +191,14 @@
       },
       "checked": {
         "root": {
-          "background-color": "color-accent"
+          "background-color": "color-accent",
+          "box-shadow": "shadow-glow-accent"
         }
       },
       "indeterminate": {
         "root": {
-          "background-color": "color-accent"
+          "background-color": "color-accent",
+          "box-shadow": "shadow-glow-accent"
         }
       },
       "checked+hover": {
@@ -236,8 +258,18 @@
           "kind": "box",
           "axis": "overlay",
           "children": [
-            { "part": "icon", "kind": "icon", "glyph": "check", "when": "checked" },
-            { "part": "icon", "kind": "icon", "glyph": "minus", "when": "indeterminate" }
+            {
+              "part": "icon",
+              "kind": "icon",
+              "glyph": "check",
+              "when": "checked"
+            },
+            {
+              "part": "icon",
+              "kind": "icon",
+              "glyph": "minus",
+              "when": "indeterminate"
+            }
           ]
         },
         {
@@ -246,22 +278,57 @@
           "align": "start",
           "when": "label",
           "children": [
-            { "part": "label", "kind": "text", "slot": "label" },
-            { "part": "description", "kind": "text", "slot": "description", "when": "description" }
+            {
+              "part": "label",
+              "kind": "text",
+              "slot": "label"
+            },
+            {
+              "part": "description",
+              "kind": "text",
+              "slot": "description",
+              "when": "description"
+            }
           ]
         }
       ]
     }
   },
   "behavior": {
-    "toggle": { "prop": "checked", "default": "defaultChecked", "event": "onCheckedChange", "on": "press" }
+    "toggle": {
+      "prop": "checked",
+      "default": "defaultChecked",
+      "event": "onCheckedChange",
+      "on": "press"
+    }
   },
   "native": {
-    "status": { "ios": "stable", "android": "stable" },
-    "deferred": { "props": ["name", "value", "requiredText"], "checked": ["indeterminate"] },
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "deferred": {
+      "props": [
+        "name",
+        "value",
+        "requiredText"
+      ],
+      "checked": [
+        "indeterminate"
+      ],
+      "bindings": [
+        "inset-shadow"
+      ]
+    },
     "a11y": {
-      "ios": { "traits": [], "label": "label", "hint": "description" },
-      "android": { "role": "Checkbox" }
+      "ios": {
+        "traits": [],
+        "label": "label",
+        "hint": "description"
+      },
+      "android": {
+        "role": "Checkbox"
+      }
     },
     "examples": [
       {

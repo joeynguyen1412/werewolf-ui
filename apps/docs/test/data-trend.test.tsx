@@ -86,11 +86,11 @@ describe("DataTrend", () => {
     expect(root?.classList.contains("gap-xs")).toBe(false)
   })
 
-  for (const [size, heading] of [["sm", 3], ["md", 2], ["lg", 1]] as const) {
+  for (const [size, roleClass] of [["sm", "text-heading-2"], ["md", "text-heading-1"], ["lg", "text-display"]] as const) {
     test(`${size} uses the grouped heading role without turning values into headings`, () => {
       const dom = render(<DataTrend label="Revenue" value="$24,800,000,000" trend="up" change="12.5%" size={size} />)
       const value = dom.querySelector('[data-slot="data-trend-value"]')
-      expect(value?.classList.contains(`text-heading-${heading}`)).toBe(true)
+      expect(value?.classList.contains(roleClass)).toBe(true)
       expect(value?.classList.contains("tabular-nums")).toBe(true)
       expect(value?.classList.contains("wrap-anywhere")).toBe(true)
       expect(dom.querySelector("h1,h2,h3")).toBeNull()

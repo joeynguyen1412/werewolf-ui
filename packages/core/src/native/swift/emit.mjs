@@ -1379,13 +1379,19 @@ function emitBarRendering(writer, model, select) {
     writer.line(`let ${select.prop}: String?`);
     writer.line(`let ${slot}: ${generic}`);
     writer.blank();
+    const hasListShadow = model.groups.some((group) => group.part === 'list' && group.property === 'box-shadow');
+    const indicatorFill = model.groups.some((group) => group.part === 'indicator' && group.property === 'background-color')
+      ? 'indicatorBackgroundColor'
+      : model.groups.some((group) => group.part === 'indicator' && group.property === 'overlay')
+        ? 'indicatorOverlay'
+        : null;
     writer.block('var body: some View {', () => {
       writer.block(`HStack(alignment: .center, spacing: listGap ?? 0) {`, () => writer.line(slot));
       writer.line('.applying(listPadding) { $0.padding($1) }');
-      writer.line(`.werewolfSelectionIndicator(selected: ${select.prop}, fill: indicatorBackgroundColor ?? .clear, in: indicatorShape, animation: indicatorAnimation)`);
+      writer.line(`.werewolfSelectionIndicator(selected: ${select.prop}, fill: ${indicatorFill ? `${indicatorFill} ?? .clear` : '.clear'}, in: indicatorShape, animation: indicatorAnimation)`);
       writer.line('.werewolfRequireBarItems()');
       writer.line('.werewolfGlass(in: listShape, fill: listBackgroundColor ?? .clear)');
-      writer.line('.applying(listBoxShadow) { $0.applyingShadows($1) }');
+      if (hasListShadow) writer.line('.applying(listBoxShadow) { $0.applyingShadows($1) }');
       writer.line('.werewolfBarWidth()');
       writer.line('.accessibilityElement(children: .contain)');
       writer.line('.accessibilityLabel(label)');
@@ -7288,8 +7294,8 @@ function emitComposer(ir, version) {
     writer.line('private var placeholderColor: Color { effectiveDisabled ? t.colorTextDisabled : t.colorTextSecondary }');
     writer.line('private var stateKey: [Bool] { [isHovered, isFocused, effectiveDisabled] }');
     writer.line('private var rootDash: [CGFloat] { effectiveDisabled ? [t.spacing2xs, t.spacing2xs] : [] }');
-    writer.line('private var rootShadows: [WerewolfShadowLayer]? { effectiveDisabled ? nil : t.shadowLow }');
-    writer.line('private var rootFill: Color { effectiveDisabled ? .clear : t.colorBackgroundRaised }');
+    writer.line('private var rootShadows: [WerewolfShadowLayer]? { effectiveDisabled ? nil : t.shadowPanel }');
+    writer.line('private var rootFill: Color { effectiveDisabled ? .clear : t.colorBackgroundSurface }');
     writer.blank();
     writer.block('private func send() {', () => {
       writer.line('guard sendable else { return }');

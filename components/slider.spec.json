@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "slider",
   "title": "Slider",
-  "description": "Picks a number, or a range of two, by dragging a raised knob along a flat rail: a volume, a price range, a zoom level. The accent range runs from the start to the knob over the soft gray track. variant steps draws a tick under the track at each step and the thumb lands on those ticks. marks puts a tick and a label under the track at each value you name. The arrow keys move it one step. A tooltip over the knob shows the value while it is dragged or moved with the keyboard. showValue prints the value beside the track.",
+  "description": "Picks a number, or a range of two, by dragging a sculpted circular knob along a 12px recessed sliding channel: a volume, a price range, a zoom level. The luminous accent bar glides inside the channel from the start to the knob. variant steps draws a tick under the track at each step and the thumb lands on those ticks. marks puts a tick and a label under the track at each value you name. The arrow keys move it one step. A tooltip over the knob shows the value while it is dragged or moved with the keyboard. showValue prints the value beside the track.",
   "status": "draft",
   "element": "span",
   "a11y": {
@@ -39,11 +39,11 @@
     ]
   },
   "anatomy": {
-    "root": "Slider: a row as wide as its parent (a column when vertical), 24px tall, that holds the track, the range, the ticks and the knobs. It holds the two knob centers as --slider-start and --slider-end. With marks it leaves room below (to the right when vertical) for the labels.",
-    "track": "The flat rail: a 12px, fully round bar in the soft gray fill, the full length of the slider.",
-    "range": "The accent fill over the track, from the start to the knob, or between the two knobs of a range. Fully round and flat. It ends at the knob's center.",
-    "thumb": "A knob: a raised key 16px along the track and 24px across, centered on the track. Border-border, background-raised and shadow-low. The focus ring goes around it, and it shrinks to scale-pressed while pressed.",
-    "grip": "One 2px line, 12px long, in the middle of the knob, turned to match the orientation. Tertiary text color at rest; accent while the pointer is over the knob, while it has keyboard focus and while it is pressed. Decorative.",
+    "root": "Slider: a row as wide as its parent (a column when vertical), 20px tall, that holds the track, the range, the ticks and the knobs. It holds the two knob centers as --slider-start and --slider-end. With marks it leaves room below (to the right when vertical) for the labels.",
+    "track": "The recessed sliding channel: a 12px, fully round channel (color-background-track, shadow-inset, padding spacing-2xs) matching Progress and Tabs segmented, the full length of the slider.",
+    "range": "The luminous accent fill gliding inside the channel (surface-heat-track), from the start to the knob, or between the two knobs of a range. Fully round. It ends at the knob's center.",
+    "thumb": "A sculpted circular knob: 20px diameter, rounded-full, color-background-knob and shadow-med. The focus ring goes around it, and it shrinks to scale-pressed while pressed.",
+    "grip": "A 6px centered micro-pip (rounded-full) inside the knob. Tertiary text color at rest; lights up to color-accent-hot with glow-accent while hovered, focused or pressed. Decorative.",
     "indicator": "A tick under the track (to the right when vertical): 1px by 6px, spacing-xs below the slider's bottom edge so the knob never covers it, one at each step with variant steps and at each mark. The tick at a current value is accent.",
     "label": "The text of a mark: 14px secondary text under its tick, primary and medium while its value is the current one. Decorative: aria-hidden.",
     "hitArea": "Transparent ::before centered on each knob, never smaller than size-target-min.",
@@ -176,31 +176,33 @@
     "base": {
       "track": {
         "border-radius": "radius-full",
-        "background-color": "color-background-gray",
+        "border-width": "border-width",
+        "background-color": "color-background-track",
+        "padding": "spacing-2xs",
+        "inset-shadow": "shadow-inset",
         "height": { "expr": "spacing-md" }
       },
       "range": {
         "border-radius": "radius-full",
-        "background-color": "color-accent",
+        "background-color": "color-accent-deep",
         "transition-duration": "duration-medium",
-        "transition-timing-function": "ease-standard"
+        "transition-timing-function": "ease-seat"
       },
       "thumb": {
-        "border-radius": "radius-inner",
-        "background-color": "color-background-raised",
-        "border-color": "color-border",
+        "border-radius": "radius-full",
+        "background-color": "color-background-knob",
         "border-width": "border-width",
-        "box-shadow": "shadow-low",
-        "width": { "expr": "spacing-lg" },
-        "height": { "expr": "spacing-xl" },
+        "box-shadow": "shadow-med",
+        "width": { "expr": "spacing-lg + spacing-xs" },
+        "height": { "expr": "spacing-lg + spacing-xs" },
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
       "grip": {
         "border-radius": "radius-full",
         "color": "color-text-tertiary",
-        "width": { "expr": "spacing-2xs" },
-        "height": { "expr": "spacing-md" },
+        "width": { "expr": "spacing-xs + spacing-2xs" },
+        "height": { "expr": "spacing-xs + spacing-2xs" },
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
@@ -266,6 +268,7 @@
     "deferred": {
       "props": ["marks", "name", "thumbLabels", "showValue", "formatValue", "orientation"],
       "parts": ["label"],
+      "bindings": ["inset-shadow"],
       "keyboard": ["ArrowRight, ArrowUp", "ArrowLeft, ArrowDown", "PageUp, PageDown", "Home, End", "Tab"]
     },
     "a11y": {

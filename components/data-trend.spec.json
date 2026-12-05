@@ -149,23 +149,23 @@
       "size": {
         "sm": {
           "value": {
-            "font-size": "heading-3-size",
-            "font-weight": "heading-3-weight",
-            "line-height": "heading-3-leading"
-          }
-        },
-        "md": {
-          "value": {
             "font-size": "heading-2-size",
             "font-weight": "heading-2-weight",
             "line-height": "heading-2-leading"
           }
         },
-        "lg": {
+        "md": {
           "value": {
             "font-size": "heading-1-size",
             "font-weight": "heading-1-weight",
             "line-height": "heading-1-leading"
+          }
+        },
+        "lg": {
+          "value": {
+            "font-size": "display-size",
+            "font-weight": "display-weight",
+            "line-height": "display-leading"
           }
         }
       },

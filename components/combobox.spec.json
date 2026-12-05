@@ -84,7 +84,12 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl"],
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
       "default": "md",
       "description": "Field height from size-element-*. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg or xl for the main field of a screen and on touch-first screens."
     },
@@ -95,7 +100,9 @@
     },
     "name": {
       "type": "string",
-      "platforms": ["web"],
+      "platforms": [
+        "web"
+      ],
       "description": "Form name. The picked value is submitted under it."
     },
     "invalid": {
@@ -105,37 +112,59 @@
     },
     "leadingIcon": {
       "type": "node",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Optional decorative icon before the value in the trigger, such as a globe or search icon: 16px in sm, md and lg, 20px in xl. Hidden from screen readers. Native only."
     },
     "options": {
       "type": "object",
       "tsType": "ComboboxOption[]",
       "required": true,
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "The options of the list, in order: each has a value, a label and optional disabled. They open in a bottom Sheet, filtered by the search input. Native only; the web builds them from ComboboxItem."
     },
     "sheetTitle": {
       "type": "string",
       "required": true,
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "The name of the Sheet that holds the search input and options. Shown as its title and read by assistive technology. Native only."
     },
     "sheetSize": {
       "type": "enum",
-      "values": ["sm", "md", "lg"],
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
       "default": "lg",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "How tall the Sheet may grow: lg by default so the soft keyboard and filtered list both fit comfortably. Native only."
     },
     "query": {
       "type": "string",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Controlled search query inside the Sheet. Omit for built-in local case-insensitive substring filtering; pair with onQueryChange for custom or API filtering. Native only."
     },
     "onQueryChange": {
       "type": "function",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Called with the search text as the user types in the Sheet. When provided, the app owns filtering of options. Native only."
     }
   },
@@ -145,12 +174,19 @@
       "required": true
     }
   },
-  "states": ["default", "focus-visible", "highlighted", "disabled", "invalid", "hover"],
+  "states": [
+    "default",
+    "focus-visible",
+    "highlighted",
+    "disabled",
+    "invalid",
+    "hover"
+  ],
   "tokens": {
     "base": {
       "group": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
         "border-radius": "radius-element",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -158,12 +194,16 @@
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-panel"
       },
       "groupIcon": {
         "color": "color-icon-secondary",
-        "width": { "expr": "size-icon-md" },
-        "height": { "expr": "size-icon-md" }
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        }
       },
       "placeholder": {
         "color": "color-text-secondary"
@@ -190,8 +230,12 @@
       },
       "indicator": {
         "color": "color-icon-primary",
-        "width": { "expr": "size-icon-md" },
-        "height": { "expr": "size-icon-md" }
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        }
       },
       "groupLabel": {
         "height": "size-element-sm",
@@ -243,7 +287,9 @@
       "focus-visible": {
         "group": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         }
       },
       "highlighted": {
@@ -279,26 +325,71 @@
       "axis": "horizontal",
       "align": "center",
       "children": [
-        { "kind": "slot", "slot": "leadingIcon", "when": "leadingIcon" },
-        { "part": "value", "kind": "text", "slot": "valueText" },
-        { "kind": "spacer" },
-        { "part": "groupIcon", "kind": "icon", "glyph": "chevron-down" }
+        {
+          "kind": "slot",
+          "slot": "leadingIcon",
+          "when": "leadingIcon"
+        },
+        {
+          "part": "value",
+          "kind": "text",
+          "slot": "valueText"
+        },
+        {
+          "kind": "spacer"
+        },
+        {
+          "part": "groupIcon",
+          "kind": "icon",
+          "glyph": "chevron-down"
+        }
       ]
     },
     "item": {
       "kind": "box",
       "axis": "overlay",
-      "children": [{ "part": "indicator", "kind": "icon", "glyph": "check" }]
+      "children": [
+        {
+          "part": "indicator",
+          "kind": "icon",
+          "glyph": "check"
+        }
+      ]
     }
   },
   "native": {
-    "status": { "ios": "stable", "android": "stable" },
-    "requires": ["sheet", "list", "input", "empty-state"],
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "sheet",
+      "list",
+      "input",
+      "empty-state"
+    ],
     "deferred": {
-      "props": ["name", "defaultValue"],
-      "keyboard": ["Type", "ArrowDown, ArrowUp", "Enter", "Escape", "Tab"],
-      "parts": ["content", "item", "groupLabel", "empty", "placeholder"],
-      "states": ["highlighted"]
+      "props": [
+        "name",
+        "defaultValue"
+      ],
+      "keyboard": [
+        "Type",
+        "ArrowDown, ArrowUp",
+        "Enter",
+        "Escape",
+        "Tab"
+      ],
+      "parts": [
+        "content",
+        "item",
+        "groupLabel",
+        "empty",
+        "placeholder"
+      ],
+      "states": [
+        "highlighted"
+      ]
     },
     "examples": [
       {

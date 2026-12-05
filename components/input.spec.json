@@ -45,7 +45,12 @@
   "props": {
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl"],
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
       "default": "md",
       "description": "Height from size-element-*: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse. On touch, md grows to 36px, lg to 44px and xl to 48px; sm does not, so don't use sm on touch-first screens."
     },
@@ -61,10 +66,20 @@
     },
     "type": {
       "type": "enum",
-      "values": ["text", "email", "password", "search", "tel", "url", "number"],
+      "values": [
+        "text",
+        "email",
+        "password",
+        "search",
+        "tel",
+        "url",
+        "number"
+      ],
       "default": "text",
       "description": "Native input type for single-line text-like fields.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
     },
     "leadingIcon": {
       "type": "node",
@@ -89,49 +104,101 @@
     },
     "value": {
       "type": "string",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "The text in the field. Pair it with onValueChange; the field keeps no state of its own."
     },
     "onValueChange": {
       "type": "function",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Called with the new text after every edit.",
-      "params": [{ "name": "value", "type": "string" }]
+      "params": [
+        {
+          "name": "value",
+          "type": "string"
+        }
+      ]
     },
     "placeholder": {
       "type": "string",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Hint text shown while the field is empty. On web it is the placeholder attribute."
     },
     "keyboard": {
       "type": "enum",
-      "values": ["default", "email", "number", "phone", "url"],
-      "platforms": ["ios", "android"],
+      "values": [
+        "default",
+        "email",
+        "number",
+        "phone",
+        "url"
+      ],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "default": "default",
       "description": "Which on-screen keyboard to open. The native twin of the web type prop, which also picks the keyboard there."
     },
     "contentType": {
       "type": "enum",
-      "values": ["none", "name", "email", "username", "password", "newPassword", "oneTimeCode", "phone", "url"],
-      "platforms": ["ios", "android"],
+      "values": [
+        "none",
+        "name",
+        "email",
+        "username",
+        "password",
+        "newPassword",
+        "oneTimeCode",
+        "phone",
+        "url"
+      ],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "default": "none",
       "description": "Autofill and keyboard hint for the field content (UITextContentType on iOS; autofill/autocorrect policy on Android)."
     },
     "returnKey": {
       "type": "enum",
-      "values": ["default", "next", "go", "done", "search", "send"],
-      "platforms": ["ios", "android"],
+      "values": [
+        "default",
+        "next",
+        "go",
+        "done",
+        "search",
+        "send"
+      ],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "default": "default",
       "description": "Label of the keyboard return key (SubmitLabel on iOS, ImeAction on Android)."
     },
     "onSubmit": {
       "type": "function",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Called when the user presses the keyboard submit or return key."
     },
     "secure": {
       "type": "boolean",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "default": false,
       "description": "Hides the text as dots, for a password. With showPasswordToggle the toggle switches it."
     },
@@ -175,12 +242,18 @@
       "description": "Controlled or uncontrolled text value."
     }
   },
-  "states": ["default", "focus-visible", "disabled", "invalid", "hover"],
+  "states": [
+    "default",
+    "focus-visible",
+    "disabled",
+    "invalid",
+    "hover"
+  ],
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
         "border-radius": "radius-element",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -188,14 +261,14 @@
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-panel"
       },
       "placeholder": {
         "color": "color-text-secondary"
       },
       "group": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
         "border-radius": "radius-element",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -203,7 +276,7 @@
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-panel"
       },
       "groupIcon": {
         "color": "color-icon-secondary"
@@ -302,11 +375,15 @@
       "focus-visible": {
         "root": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         },
         "group": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         }
       },
       "disabled": {
@@ -347,34 +424,94 @@
       "axis": "horizontal",
       "align": "center",
       "children": [
-        { "part": "addon", "kind": "text", "slot": "leadingText", "when": "leadingText" },
-        { "part": "groupIcon", "kind": "slot", "slot": "leadingIcon", "when": "leadingIcon" },
+        {
+          "part": "addon",
+          "kind": "text",
+          "slot": "leadingText",
+          "when": "leadingText"
+        },
+        {
+          "part": "groupIcon",
+          "kind": "slot",
+          "slot": "leadingIcon",
+          "when": "leadingIcon"
+        },
         {
           "part": "root",
           "kind": "field",
-          "children": [{ "part": "placeholder", "kind": "text", "slot": "placeholder", "when": "placeholder" }]
+          "children": [
+            {
+              "part": "placeholder",
+              "kind": "text",
+              "slot": "placeholder",
+              "when": "placeholder"
+            }
+          ]
         },
-        { "part": "groupIcon", "kind": "spinner", "when": "loading" },
-        { "part": "groupButton", "kind": "box", "when": "clearable" },
-        { "part": "groupButton", "kind": "box", "when": "showPasswordToggle" },
-        { "part": "groupIcon", "kind": "slot", "slot": "trailingIcon", "when": "trailingIcon" },
-        { "part": "addon", "kind": "text", "slot": "trailingText", "when": "trailingText" }
+        {
+          "part": "groupIcon",
+          "kind": "spinner",
+          "when": "loading"
+        },
+        {
+          "part": "groupButton",
+          "kind": "box",
+          "when": "clearable"
+        },
+        {
+          "part": "groupButton",
+          "kind": "box",
+          "when": "showPasswordToggle"
+        },
+        {
+          "part": "groupIcon",
+          "kind": "slot",
+          "slot": "trailingIcon",
+          "when": "trailingIcon"
+        },
+        {
+          "part": "addon",
+          "kind": "text",
+          "slot": "trailingText",
+          "when": "trailingText"
+        }
       ]
     }
   },
   "behavior": {
-    "busy": { "when": "loading" },
-    "clear": { "when": "clearable", "part": "groupButton" },
-    "reveal": { "when": "showPasswordToggle", "prop": "secure" }
+    "busy": {
+      "when": "loading"
+    },
+    "clear": {
+      "when": "clearable",
+      "part": "groupButton"
+    },
+    "reveal": {
+      "when": "showPasswordToggle",
+      "prop": "secure"
+    }
   },
   "native": {
-    "status": { "ios": "stable", "android": "stable" },
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
     "deferred": {
-      "props": ["type"],
-      "components": ["InputGroup", "InputGroupButton", "InputGroupAddon"]
+      "props": [
+        "type"
+      ],
+      "components": [
+        "InputGroup",
+        "InputGroupButton",
+        "InputGroupAddon"
+      ]
     },
     "a11y": {
-      "ios": { "traits": [], "label": null, "hint": null }
+      "ios": {
+        "traits": [],
+        "label": null,
+        "hint": null
+      }
     },
     "examples": [
       {

@@ -223,6 +223,7 @@ private struct WerewolfToggleGroupItemRendering: View {
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
+        .applying(rootBoxShadow) { $0.applyingShadows($1) }
         .werewolfPressScale(rootScale != nil)
         .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
         .onHover { isHovered = $0 }
@@ -252,7 +253,7 @@ private struct WerewolfToggleGroupItemRendering: View {
             }
             // werewolf:state=selected
             if selected {
-                return t.colorAccentMuted
+                return t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             return nil
@@ -268,7 +269,7 @@ private struct WerewolfToggleGroupItemRendering: View {
             }
             // werewolf:state=selected
             if selected {
-                return t.colorAccentMuted
+                return t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             return t.colorBackgroundSurface
@@ -297,6 +298,36 @@ private struct WerewolfToggleGroupItemRendering: View {
         return t.borderWidth
     }
 
+    private var rootBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.box-shadow
+        switch variant {
+        // werewolf:variant=default
+        case .default:
+            // werewolf:state=selected+disabled
+            if selected && !isEnabled {
+                return nil
+            }
+            // werewolf:state=selected
+            if selected {
+                return t.shadowSeat
+            }
+            // werewolf:state=default
+            return nil
+        // werewolf:variant=outline
+        case .outline:
+            // werewolf:state=selected+disabled
+            if selected && !isEnabled {
+                return t.shadowPanel
+            }
+            // werewolf:state=selected
+            if selected {
+                return t.shadowSeat
+            }
+            // werewolf:state=default
+            return t.shadowPanel
+        }
+    }
+
     private var rootColor: Color? {
         // werewolf:property=root.color
         // werewolf:state=selected+disabled
@@ -307,12 +338,16 @@ private struct WerewolfToggleGroupItemRendering: View {
         if !isEnabled {
             return t.colorTextDisabled
         }
+        // werewolf:state=hover
+        if isHovered {
+            return t.colorTextPrimary
+        }
         // werewolf:state=selected
         if selected {
-            return t.colorTextOnMuted
+            return t.colorTextPrimary
         }
         // werewolf:state=default
-        return t.colorTextPrimary
+        return t.colorTextSecondary
     }
 
     private var rootFontFamily: String? {
@@ -453,12 +488,12 @@ private struct WerewolfToggleGroupItemRendering: View {
 
     private var rootTransitionDuration: TimeInterval? {
         // werewolf:property=root.transition-duration
-        return t.durationFast
+        return t.durationTactile
     }
 
     private var rootTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=root.transition-timing-function
-        return t.easeStandard
+        return t.easeSeat
     }
 
     private var iconColor: Color? {
@@ -476,7 +511,7 @@ private struct WerewolfToggleGroupItemRendering: View {
             return t.colorIconAccent
         }
         // werewolf:state=default
-        return t.colorIconPrimary
+        return t.colorIconSecondary
     }
 
     private var rootShape: some InsettableShape {
@@ -497,6 +532,14 @@ private extension View {
             transform(self, value)
         } else {
             self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        let outer = layers.filter { !$0.inset }
+        guard !outer.isEmpty else { return AnyView(self) }
+        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 

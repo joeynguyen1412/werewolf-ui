@@ -136,11 +136,11 @@ describe("ButtonGroup markup", () => {
     expect(spaced.has("gap-sm")).toBe(true)
   })
 
-  test("spaced apart: each Button keeps its own shadow and the group draws none", () => {
+  test("spaced apart: each Button keeps its own sculpted surface and the group draws none", () => {
     const out = renderToStaticMarkup(<ButtonGroup aria-label="Pages" attached={false}><Button>Previous</Button><Button>Next</Button></ButtonGroup>)
     const root = classesOf(out, "button-group")
     expect([...root].some((c) => c.includes("shadow"))).toBe(false)
-    expect(out.match(/data-slot="button"[^>]*shadow-low/g)).toHaveLength(2)
+    expect(out.match(/data-slot="button"[^>]*surface-seat/g)).toHaveLength(2)
   })
 })
 
