@@ -5,7 +5,7 @@ import { rankSuggestions, uniqueTypo, colorSuggestions, parseColor } from './sug
 export const RULE_CODES = Object.freeze(['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER', 'WW_TRANSITION', 'WW_Z_INDEX']);
 const VIEWPORT_HEIGHT = /\d(?:\.\d+)?vh\b/;
 const HEIGHT_PROPERTY = /^(?:(?:min-|max-)?height|(?:min-|max-)?block-size)$/;
-const PUBLIC_PREFIX = /^(?:color-|radius-|size-|spacing-|line-height-|font-(?:size|weight|family)-|shadow-|blur-|saturate-|opacity-|duration-|ease-|scale-|border-width(?:$|-)|outline-(?:width|offset)-|heading-\d+-|body-|z-index-)/;
+const PUBLIC_PREFIX = /^(?:color-|radius-|size-|spacing-|line-height-|letter-spacing-|font-(?:size|weight|family)-|shadow-|blur-|saturate-|opacity-|duration-|ease-|scale-|border-width(?:$|-)|outline-(?:width|offset)-|display-|heading-\d+-|body-|z-index-)/;
 const OUTLINE_TRANSITION = /\b(?:all|colors|outline-color)\b/i;
 const Z_CLASS = /^(-?)z-(.+)$/;
 const Z_STEPS = ['sticky', 'overlay', 'popover'];
@@ -27,11 +27,11 @@ export function compatibleTokens(property, utilities) {
   const names = [...utilities.names];
   const colors = colorNamespaces(names);
   const colorFamily = family(property);
-  if (property === 'background-image') return names.filter(name => /^(?:color-background-|color-overlay-)/.test(name));
+  if (property === 'background-image') return names.filter(name => /^(?:color-background-|color-overlay-|color-accent)/.test(name));
   if (colorFamily) return (colors[colorFamily] ?? []).map(name => `color-${name}`);
   if (SPACING_PROPERTY.test(property) || /^(?:top|left|right|bottom|inset)(?:-|$)/.test(property)) return names.filter(name => name.startsWith('spacing-'));
   if (/^(?:min-|max-)?(?:width|height)$/.test(property)) return names.filter(name => name.startsWith('size-'));
-  const prefixes = { 'font-size': 'font-size-', 'font-weight': 'font-weight-', 'font-family': 'font-family-', 'line-height': 'line-height-', opacity: 'opacity-', 'border-radius': 'radius-', 'transition-duration': 'duration-', 'animation-duration': 'duration-', 'transition-timing-function': 'ease-', scale: 'scale-', 'outline-width': 'outline-width-', 'outline-offset': 'outline-offset-' };
+  const prefixes = { 'font-size': 'font-size-', 'font-weight': 'font-weight-', 'font-family': 'font-family-', 'line-height': 'line-height-', 'letter-spacing': 'letter-spacing-', opacity: 'opacity-', 'border-radius': 'radius-', 'transition-duration': 'duration-', 'animation-duration': 'duration-', 'transition-timing-function': 'ease-', scale: 'scale-', 'outline-width': 'outline-width-', 'outline-offset': 'outline-offset-' };
   if (Object.hasOwn(prefixes, property)) return names.filter(name => name.startsWith(prefixes[property]) ||
     (/^(?:font-size|font-weight|line-height)$/.test(property) && name.endsWith(property === 'font-size' ? '-size' : property === 'font-weight' ? '-weight' : '-leading')));
   if (/^border.*width$/.test(property)) return names.filter(name => name === 'border-width');

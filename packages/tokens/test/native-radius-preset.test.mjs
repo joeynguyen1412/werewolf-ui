@@ -5,14 +5,14 @@ import { RADIUS_PRESET_NAMES, cornerSmoothing, radiusScale } from '../src/radius
 
 // A minimal capture: the theme emitters only need the radius tokens to place the preset overrides.
 const captured = (() => {
-  const tokens = ['radius-none', 'radius-inner', 'radius-item', 'radius-element', 'radius-container', 'radius-page', 'radius-full']
+  const tokens = ['radius-none', 'radius-inner', 'radius-item', 'radius-element', 'radius-container', 'radius-page', 'radius-shell', 'radius-full']
     .map((name) => ({ name: name.replace(/-(\w)/g, (_, c) => c.toUpperCase()), type: 'dimension', fontSize: false, value: '0px' }));
   tokens.push({ name: 'cornerSmoothing', type: 'number', fontSize: false, value: 0.6 });
   return { dark: tokens, light: tokens };
 })();
 const swift = swiftTheme(captured);
 const kotlin = kotlinTheme(captured);
-const steps = ['inner', 'item', 'element', 'container', 'page'];
+const steps = ['inner', 'item', 'element', 'container', 'page', 'shell'];
 const px = (value) => Number.parseFloat(value);
 
 test('the preset names are the web radius-base presets, in order', () => {
@@ -37,10 +37,10 @@ test('every preset carries the web radius steps and corner smoothing, item inclu
   }
 });
 
-test('the values match DECISIONS 2026-11-21: sharp and pill are circular, default and round are smoothed', () => {
-  assert.deepEqual(radiusScale('sharp'), { inner: '2px', item: '1px', element: '4px', container: '6px', page: '8px' });
-  assert.deepEqual(radiusScale('default'), { inner: '6px', item: '11px', element: '12px', container: '16px', page: '20px' });
-  assert.deepEqual(radiusScale('round'), { inner: '6px', item: '15px', element: '24px', container: '20px', page: '28px' });
+test('the values match v2 proportional concentric radii: sharp and pill are circular, default and round are smoothed', () => {
+  assert.deepEqual(radiusScale('sharp'), { inner: '2px', item: '2px', element: '4px', container: '6px', page: '8px', shell: '12px' });
+  assert.deepEqual(radiusScale('default'), { inner: '6px', item: '14px', element: '14px', container: '20px', page: '28px', shell: '36px' });
+  assert.deepEqual(radiusScale('round'), { inner: '6px', item: '18px', element: '24px', container: '24px', page: '32px', shell: '44px' });
   assert.deepEqual(radiusScale('pill'), radiusScale('round'));
   assert.deepEqual(RADIUS_PRESET_NAMES.map(cornerSmoothing), [0, 0.6, 0.6, 0]);
 });

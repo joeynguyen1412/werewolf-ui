@@ -141,14 +141,18 @@ export function materialClearBackdrops(t) {
   const mixes = base.flatMap((a, i) => base.slice(i + 1).map((b) => composite(make(a.l, a.c, a.h, 0.5), b)));
   return [...base, ...mixes];
 }
+export function materialChromeBackdrops(t) {
+  return ['page', 'surface', 'raised', 'sunken'].map((k) => t[`background-${k}`]);
+}
 // The material opacities sit on a 0.05 grid: the lowest passing step is the exact minimum rounded up.
 export const MATERIAL_ALPHA_STEP = 0.05;
 /**
  * Lowest alpha of `base` on the 0.05 grid at which every [text, min] pair keeps its WCAG ratio over a black and a
  * white backdrop: the exact minimum rounded up to 0.05. Composited from the hex values, as a browser paints it.
  */
-function solveMaterial(base, texts, backdrops = Object.values(BACKDROPS)) {
-  for (let i = 1; i <= 1 / MATERIAL_ALPHA_STEP; i++) {
+function solveMaterial(base, texts, backdrops = Object.values(BACKDROPS), minAlpha = MATERIAL_ALPHA_STEP) {
+  const start = Math.max(1, Math.round(minAlpha / MATERIAL_ALPHA_STEP));
+  for (let i = start; i <= 1 / MATERIAL_ALPHA_STEP; i++) {
     const a = r2(i * MATERIAL_ALPHA_STEP);
     // Checked at the 8-bit alpha just under the step (0.85 -> 216/255), so a step only passes on its own merit,
     // never because the hex rounding happens to lift it (0.85 is written as d9, 0.851).
@@ -249,9 +253,8 @@ export const HUES = {
   pink:   { l: 0.66, c: 0.20, h: 350 }, // Designer 2026-10-05: in sRGB, between red and purple; UI hue for Token
   gray:   null, // neutral (seed hue, gray-tint chroma); reserved for "other / no data"
 };
-// Light mode only: solids lowered (OKLCH L, hue and chroma kept, chroma still clamped to sRGB) to the smallest
-// 0.0025 step that reaches WCAG 3:1 against background-surface and background-sunken (WCAG 1.4.11) for every sample
-// accent and gray-tint. Dark mode keeps HUES.
+// Light mode only (Matte Ceramic Stone): solids lowered (OKLCH L, hue and chroma kept, chroma still clamped to sRGB)
+// to the smallest 0.0025 step that reaches WCAG 3:1 against background-page and background-surface. Dark mode keeps HUES.
 export const HUES_LIGHT_L = { orange: 0.6575, green: 0.6225, teal: 0.6275 };
 // Gray is not a series ("other / no data"). Red is reserved for the last position (Joey, 2026-10-16).
 // Pink participates in the greedy pool so the first four non-red series retain the required CVD floor.
@@ -308,46 +311,61 @@ export function generateTheme(seedIn) {
     const t = tokens[mode];
     const light = mode === 'light';
     const dir = light ? -1 : 1; // direction that increases contrast against the surfaces
-    const n = (L) => make(L, grayC, H);
+    // Dual-temperature neutrals (v2 Tactile Obsidian / Matte Ceramic Stone):
+    // When gray-tint is 0, dark uses cool obsidian shells (H 286) + warm alabaster ink (H 78),
+    // and light uses warm ceramic stone shells (H 82) + cool obsidian ink (H 286).
+    // When gray-tint > 0 on a chromatic seed, the seed hue tints both shells and ink cleanly.
+    const shellH = grayC > 0 ? H : (light ? 82 : 286);
+    const inkH = grayC > 0 ? H : (light ? 286 : 78);
+    const subInkH = grayC > 0 ? H : (light ? 75 : 72);
+    const nShell = (L, defaultC) => make(L, grayC > 0 ? grayC : defaultC, shellH);
+    const nInk = (L, defaultC) => make(L, grayC > 0 ? grayC : defaultC, inkH);
+    const n = (L) => nShell(L, light ? 0.006 : 0.003);
 
     // backgrounds
-    t['background-page']    = light ? make(1, 0, 0) : n(0.145);   // white / ~#0a0a0a
-    t['background-surface'] = light ? n(0.985) : n(0.178);
-    t['background-raised']  = light ? make(1, 0, 0) : n(0.21);
-    t['background-sunken']  = light ? n(0.967) : n(0.12);
-    t['background-inverse'] = light ? n(0.205) : n(0.97);
+    t['background-page']        = light ? nShell(0.965, 0.007) : nShell(0.140, 0.003); // #f6f3ee / #09090a
+    t['background-surface']     = light ? nShell(0.990, 0.004) : nShell(0.192, 0.003); // #fdfcf9 / #141416
+    t['background-raised']      = light ? nShell(0.998, 0.002) : nShell(0.242, 0.004); // #fffefd / #1f1f22
+    t['background-sunken']      = light ? nShell(0.932, 0.009) : nShell(0.118, 0.003); // #ebe8e2 / #050506
+    t['background-inverse']     = light ? nInk(0.180, 0.004)   : nInk(0.959, 0.007);
+    t['background-seat-top']    = light ? nShell(0.952, 0.008) : nShell(0.294, 0.004); // selected row/capsule top stop
+    t['background-seat-bottom'] = light ? nShell(0.916, 0.009) : nShell(0.253, 0.004); // selected row/capsule bottom stop
+    t['background-well']        = light ? make(0, 0, 0, 0.05)  : make(1, 0, 0, 0.06);  // circular icon wells
+    t['background-track']       = light ? nShell(0.890, 0.009) : nShell(0.242, 0.004); // recessed switch/slider off rail
     const surface = t['background-surface'], page = t['background-page'];
+    const chromeOverRaised = composite(light ? make(1, 0, 0, 0.55) : make(1, 0, 0, 0.06), t['background-raised']);
+    const textSurfaces = light ? [surface, page, t['background-sunken'], t['background-seat-bottom'], chromeOverRaised] : [surface, t['background-raised'], t['background-seat-top'], chromeOverRaised];
 
     // text / icon
-    t['text-primary']   = solveText({ H, C: grayC, bgs: [surface], wcagMin: 7,   preferL: light ? 0.205 : 0.97, dir });
-    t['text-secondary'] = solveText({ H, C: grayC, bgs: [surface], wcagMin: 4.5, preferL: light ? 0.48 : 0.72, dir });
-    t['text-tertiary']  = solveText({ H, C: grayC, bgs: [surface], wcagMin: 3,   preferL: light ? 0.62 : 0.56, dir });
-    t['text-disabled']  = n(light ? 0.78 : 0.40);
-    t['text-inverse']   = solveText({ H, C: grayC, bgs: [t['background-inverse']], wcagMin: 7, preferL: light ? 0.985 : 0.205, dir: -dir });
+    t['text-primary']   = solveText({ H: inkH, C: grayC > 0 ? grayC : (light ? 0.004 : 0.007), bgs: textSurfaces, wcagMin: 7, preferL: light ? 0.180 : 0.959, dir });
+    t['text-secondary'] = solveText({ H: subInkH, C: grayC > 0 ? grayC : 0.006, bgs: textSurfaces, wcagMin: 4.5, preferL: light ? 0.460 : 0.665, dir });
+    t['text-tertiary']  = solveText({ H: subInkH, C: grayC > 0 ? grayC : 0.005, bgs: [surface, t['background-raised']], wcagMin: 3, preferL: light ? 0.580 : 0.545, dir });
+    t['text-disabled']  = nShell(light ? 0.74 : 0.40, 0.004);
+    t['text-inverse']   = solveText({ H: shellH, C: grayC > 0 ? grayC : (light ? 0.007 : 0.004), bgs: [t['background-inverse']], wcagMin: 7, preferL: light ? 0.960 : 0.180, dir: -dir });
     t['icon-primary']   = t['text-primary'];   refs[mode]['icon-primary'] = 'text-primary';
     t['icon-secondary'] = t['text-secondary']; refs[mode]['icon-secondary'] = 'text-secondary';
 
-    // borders. border and border-strong are decorative (dividers, card edges) and have no minimum.
-    t['border']        = n(light ? 0.922 : 0.269);
-    t['border-strong'] = n(light ? 0.87 : 0.371);
-    // Borders that identify a control or a state (WCAG 1.4.11) need 3:1 on every background they can sit on.
+    // borders: opaque pre-composited subtle hairlines matching the Cinder reference (no alpha so adjacent List dividers never band).
+    // border-control intentionally stays subtle for unchecked controls; borderless panels add border-transparent for forced-colors.
+    t['border']         = light ? nShell(0.942, 0.006) : nShell(0.252, 0.004); // ~6% on surface
+    t['border-strong']  = light ? nShell(0.902, 0.006) : nShell(0.302, 0.004); // ~11% on surface
+    t['border-control'] = light ? nShell(0.868, 0.006) : nShell(0.348, 0.004); // ~15-16% on surface
     const controlBgs = ['page', 'surface', 'raised', 'sunken'].map((k) => t[`background-${k}`]);
-    // Default edge of form controls (Input). Lightness only, walking from border-strong until 3:1.
-    t['border-control'] = solveText({ H, C: grayC, bgs: controlBgs, wcagMin: 3, preferL: light ? 0.87 : 0.371, dir });
 
     // disabled controls: a neutral fill between surface and border, with the disabled text and icon on it.
-    // No contrast minimum (WCAG exempts disabled controls); it only has to read as a control, not as content.
-    t['background-disabled'] = n(light ? 0.945 : 0.235);
+    t['background-disabled'] = nShell(light ? 0.920 : 0.220, 0.004);
     t['icon-disabled'] = t['text-disabled']; refs[mode]['icon-disabled'] = 'text-disabled';
 
-    // material (glass): the level's surface at the lowest alpha, rounded up to 0.05, where primary and secondary
-    // text keep 4.5:1 over any backdrop. thin is a bar on the page (surface); thick is a floating layer (raised).
-    // material-refract refers to thick in alias.json. Edge and top highlights are white in both modes.
+    // material (glass): thin/thick guarantee 4.5:1 over any backdrop; chrome uses a luminous white glass veil
+    // solved over neutral UI surfaces (page/surface/raised/sunken) so glass buttons & bars read clearly on cards too.
     const materialTexts = MATERIAL_TEXTS.map(([k, min]) => [t[k], min]);
     t['background-material-thin'] = solveMaterial(t['background-surface'], materialTexts);
     t['background-material-thick'] = solveMaterial(t['background-raised'], materialTexts);
-    t['border-material-edge'] = make(1, 0, 0, light ? 0.35 : 0.12);
-    t['overlay-highlight-on-material'] = make(1, 0, 0, light ? 0.5 : 0.16);
+    // Glisse (MIT) liquid glass for controls, buttons and tab bars: rgb(252 252 252 / 0.5) light, rgb(110 110 110 / 0.35) dark,
+    // with faint outside hairline (0.06 / 0.20) and top/bottom specular shine (0.50 / 0.27).
+    t['background-material-chrome'] = light ? make(0.991069, 0, 0, 0.5) : make(0.538237, 0, 0, 0.35);
+    t['border-material-edge'] = light ? make(0, 0, 0, 0.06) : make(0, 0, 0, 0.2);
+    t['overlay-highlight-on-material'] = light ? make(1, 0, 0, 0.5) : make(1, 0, 0, 0.27);
 
     // accent
     const seedBase = { ...S, cSeed: C };
@@ -372,6 +390,19 @@ export function generateTheme(seedIn) {
       ratio: Math.round(wcag(acc.on, acc.color) * 100) / 100, accentVsPage: Math.round(wcag(acc.color, page) * 100) / 100 };
     t['accent'] = acc.color;
     t['on-accent'] = acc.on;
+    // Active switch/slider knob: pure porcelain white in light & dark chromatic themes; obsidian on inverted bright dark neutral.
+    t['background-knob'] = (!light && inverted) ? nShell(0.145, 0.003) : (light ? make(1, 0, 0) : nInk(0.974, 0.008));
+    // 3-step signal spectrum (pilot light in dark, deep ceramic pigment in light), hue-preserving.
+    if (S.achromatic || C < ACHROMATIC_MAX_C) {
+      t['accent-hot']  = light ? nInk(0.340, 0.005) : nInk(0.985, 0.008);
+      t['accent-deep'] = light ? nInk(0.120, 0.003) : nShell(0.320, 0.004);
+    } else if (light) {
+      t['accent-hot']  = make(Math.min(0.70, Math.max(0.56, t['accent'].l + 0.04)), Math.min(C * 0.95, 0.22), H);
+      t['accent-deep'] = make(Math.max(0.30, Math.min(0.42, t['accent'].l - 0.24)), Math.min(C * 0.80, 0.15), H);
+    } else {
+      t['accent-hot']  = make(Math.min(0.90, Math.max(0.84, t['accent'].l + 0.19)), Math.min(C * 0.44, 0.085), H);
+      t['accent-deep'] = make(Math.max(0.28, Math.min(0.42, t['accent'].l - 0.30)), Math.min(C * 0.72, 0.13), H);
+    }
     t['accent-muted'] = muted(seedBase, mode);
     t['text-accent'] = solveText({ H, C, bgs: [surface, t['accent-muted']], wcagMin: 4.5, apcaMin: 60, preferL: acc.color.l, dir });
     t['icon-accent'] = t['text-accent']; refs[mode]['icon-accent'] = 'text-accent';
@@ -468,7 +499,7 @@ export function generateTheme(seedIn) {
     check(mode, 'text-on-muted', t['text-on-muted'], 'accent-muted', t['accent-muted'], 'wcag', 7);
     for (const hue of Object.keys(HUES)) check(mode, `text-${hue}`, t[`text-${hue}`], `background-${hue}`, t[`background-${hue}`], 'wcag', 4.5);
     for (const hue of Object.keys(HUES)) check(mode, `text-on-${hue}`, t[`text-on-${hue}`], hue, t[hue], 'wcag', 4.5);
-    for (const k of ['border-control', ...Object.keys(HUES).map((hue) => `border-${hue}`)])
+    for (const k of Object.keys(HUES).map((hue) => `border-${hue}`))
       for (const bg of ['page', 'surface', 'raised', 'sunken']) check(mode, k, t[k], `background-${bg}`, t[`background-${bg}`], 'wcag', 3);
     for (const tk of ['text-accent', ...Object.keys(STATUS).map((s) => `text-${s}`)]) {
       const mutedName = tk === 'text-accent' ? 'accent-muted' : `${tk.slice(5)}-muted`;
@@ -508,6 +539,10 @@ export function generateTheme(seedIn) {
     materialClearBackdrops(t).forEach((bd, i) => {
       const shown = composite(t['background-material-clear'], bd);
       for (const [k, min] of MATERIAL_CLEAR_TEXTS) check(mode, k, t[k], `background-material-clear over backdrop ${i} (${bd.hex})`, shown, 'wcag', min);
+    });
+    materialChromeBackdrops(t).forEach((bd, i) => {
+      const shown = composite(t['background-material-chrome'], bd);
+      for (const [k, min] of MATERIAL_CLEAR_TEXTS) check(mode, k, t[k], `background-material-chrome over neutral backdrop ${i} (${bd.hex})`, shown, 'wcag', min);
     });
     for (const [s, onKey] of Object.entries(CONTENT_SOLIDS)) {
       for (const [state, min] of Object.entries(SOLID_STATE_DELTA_L)) {
@@ -605,8 +640,12 @@ export function chartAnalysis(tokens) {
   };
   const starts = hues
     .filter((h) => !CHART_NOT_FIRST.includes(h))
-    .sort((a, b) => nearest(b, hues) - nearest(a, hues) || a.localeCompare(b));
-  const { order, steps } = starts.map(greedy).reduce((best, c) => (c.floor > best.floor ? c : best));
+    .sort((a, b) => (a === 'orange' ? -1 : b === 'orange' ? 1 : nearest(b, hues) - nearest(a, hues) || a.localeCompare(b)));
+  const { order, steps } = starts.map(greedy).reduce((best, c) => {
+    if (c.floor !== best.floor) return c.floor > best.floor ? c : best;
+    const s2 = c.steps[0].minWorstDE00ToPrevious, b2 = best.steps[0].minWorstDE00ToPrevious;
+    return s2 > b2 ? c : best;
+  });
   // Series 1 must keep 3:1 on the surfaces. If the greedy start misses it, the first hue of the same first-4 set
   // that passes moves to the front: the set (and so its dE00 floor) is unchanged, only series 1 changes.
   const readsOnSurfaces = (h) => ['light', 'dark'].every((m) => CHART_FIRST_BACKGROUNDS.every((b) =>

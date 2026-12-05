@@ -235,6 +235,7 @@ test('theme --radius-base round writes the round preset and its stylesheet', asy
   const css = await app.read('styles/werewolf.css');
   assert.match(css, /--radius-element: 24px;/);
   assert.match(css, /--radius-inner: 6px;/);
-  assert.match(css, /--radius-page: 28px;/);
+  assert.match(css, /--radius-page: 32px;/);
+  assert.match(css, /--radius-shell: 44px;/);
   assert.match(css, /--corner-smoothing: 0\.6;/);
 });

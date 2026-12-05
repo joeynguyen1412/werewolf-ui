@@ -14,7 +14,7 @@ const chart = (await read('../../../tokens/chart-palette.json')).order;
 const hashes = await read('./fixtures/build-sha256.json');
 const camel = (s) => s.replace(/-(\w)/g, (_, c) => c.toUpperCase());
 // The bottom Sheet's iOS-like scrim and spring are web only too (2026-11-18).
-const WEB_ONLY = /^(z-index-|spacing-safe-|color-overlay-scrim-sheet$|duration-spring$|ease-spring$)/;
+const WEB_ONLY = /^(z-index-|letter-spacing-|spacing-safe-|color-overlay-scrim-sheet$|duration-spring$|ease-spring$)/;
 
 const seeds = [['default', '../../../tokens/seed.json'], ['violet', '../../../tokens/fixtures/seed.violet.json']];
 
@@ -57,7 +57,7 @@ for (const [name, seedPath] of seeds) {
     assert.ok(swiftNames.includes('chartPalette') && kotlinNames.includes('chartPalette'));
 
     // The radius steps and corner smoothing can come from a runtime radius preset first (native-radius-preset.test.mjs).
-    const preset = /^(radius-(inner|item|element|container|page)|corner-smoothing)$/;
+    const preset = /^(radius-(inner|item|element|container|page|shell)|corner-smoothing)$/;
     for (const n of wanted.filter((x) => !/^(shadow|ease)-/.test(x))) {
       const prop = camel(n);
       const kProp = /^duration-/.test(n) ? `${prop}Ms` : prop;

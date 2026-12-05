@@ -32,6 +32,31 @@
         "$value": "{_derived.neutral.disabled}",
         "$description": "Fill of disabled controls. Pairs with color-text-disabled and color-icon-disabled."
       },
+      "seat-top": {
+        "$type": "color",
+        "$value": "{_derived.neutral.seat-top}",
+        "$description": "Top stop of the selected row or capsule metallic seat gradient."
+      },
+      "seat-bottom": {
+        "$type": "color",
+        "$value": "{_derived.neutral.seat-bottom}",
+        "$description": "Bottom stop of the selected row or capsule metallic seat gradient."
+      },
+      "well": {
+        "$type": "color",
+        "$value": "{_derived.neutral.well}",
+        "$description": "Subtle recessed circular icon well or pill container fill."
+      },
+      "track": {
+        "$type": "color",
+        "$value": "{_derived.neutral.track}",
+        "$description": "Recessed neutral track fill for inactive tactile controls (Switch off, Slider rail)."
+      },
+      "knob": {
+        "$type": "color",
+        "$value": "{_derived.neutral.knob}",
+        "$description": "Active thumb or knob fill that keeps strong contrast over both chromatic and neutral active tracks."
+      },
       "material": {
         "thin": {
           "$type": "color",
@@ -52,6 +77,11 @@
           "$type": "color",
           "$value": "{_derived.material.clear}",
           "$description": "Fill of material-clear (showcase glass over Werewolf colors): color-background-raised at the lowest alpha, rounded up to 0.05, where primary text keeps 4.5:1 over every page background and hue. Primary text and icons only; never over photos, video or user content. Only through the material-clear utility."
+        },
+        "chrome": {
+          "$type": "color",
+          "$value": "{_derived.material.chrome}",
+          "$description": "Fill of material-chrome (deep translucent glass over neutral UI surfaces): color-background-surface solved over page, surface, raised and sunken. Only through the material-chrome utility."
         }
       },
       "gray": {
@@ -129,12 +159,12 @@
         },
         "5": {
           "$type": "color",
-          "$value": "{color.background.yellow}",
+          "$value": "{color.background.teal}",
           "$description": "Soft area fill for chart series 5, following the chart palette."
         },
         "6": {
           "$type": "color",
-          "$value": "{color.background.teal}",
+          "$value": "{color.background.yellow}",
           "$description": "Soft area fill for chart series 6, following the chart palette."
         },
         "7": {
@@ -171,12 +201,12 @@
         },
         "5": {
           "$type": "color",
-          "$value": "{_derived.hue.yellow.strong}",
+          "$value": "{_derived.hue.teal.strong}",
           "$description": "Stronger tint of chart series 5, one step above color-background-chart-5. Top of an area fade; solid, no alpha."
         },
         "6": {
           "$type": "color",
-          "$value": "{_derived.hue.teal.strong}",
+          "$value": "{_derived.hue.yellow.strong}",
           "$description": "Stronger tint of chart series 6, one step above color-background-chart-6. Top of an area fade; solid, no alpha."
         },
         "7": {
@@ -377,12 +407,12 @@
         },
         "5": {
           "$type": "color",
-          "$value": "{_derived.hue.yellow.on-solid}",
+          "$value": "{_derived.hue.teal.on-solid}",
           "$description": "Text on color-chart-5. White or #0a0a0a, whichever is higher; meets 4.5:1."
         },
         "6": {
           "$type": "color",
-          "$value": "{_derived.hue.teal.on-solid}",
+          "$value": "{_derived.hue.yellow.on-solid}",
           "$description": "Text on color-chart-6. White or #0a0a0a, whichever is higher; meets 4.5:1."
         },
         "7": {
@@ -453,7 +483,7 @@
       "control": {
         "$type": "color",
         "$value": "{_derived.neutral.border-control}",
-        "$description": "Default edge of form controls (Input). Reaches 3:1 on page, surface, raised and sunken."
+        "$description": "Subtle hairline edge of unchecked controls and default inputs."
       },
       "material": {
         "edge": {
@@ -523,7 +553,17 @@
       "DEFAULT": {
         "$type": "color",
         "$value": "{_derived.accent.solid}",
-        "$description": "The chosen accent. Buttons, selected states."
+        "$description": "The chosen accent signal for active states, pilot lights and brand highlights."
+      },
+      "hot": {
+        "$type": "color",
+        "$value": "{_derived.accent.hot}",
+        "$description": "Luminous core of the 3-step signal spectrum (radio dot core, progress needle head, active LED pip, input caret)."
+      },
+      "deep": {
+        "$type": "color",
+        "$value": "{_derived.accent.deep}",
+        "$description": "Deep anchor stop of the 3-step signal spectrum (switch ON track gradient tail)."
       },
       "muted": {
         "$type": "color",
@@ -706,12 +746,12 @@
       },
       "5": {
         "$type": "color",
-        "$value": "{color.yellow}",
+        "$value": "{color.teal}",
         "$description": "Chart series 5. Follows the fifth hue in chart-palette.json; use chartPalette to keep this order."
       },
       "6": {
         "$type": "color",
-        "$value": "{color.teal}",
+        "$value": "{color.yellow}",
         "$description": "Chart series 6. Follows the sixth hue in chart-palette.json; use chartPalette to keep this order."
       },
       "7": {
@@ -811,6 +851,11 @@
     "page": {
       "$type": "dimension",
       "$value": "{_derived.radius.page}"
+    },
+    "shell": {
+      "$type": "dimension",
+      "$value": "{_derived.radius.shell}",
+      "$description": "Deep sculpted shell radius for cards, sheets and mobile panels."
     },
     "full": {
       "$type": "dimension",
@@ -1023,6 +1068,16 @@
       "$value": "{_derived.duration.slow}",
       "$description": "Dialogs, sheets, page-level transitions."
     },
+    "tactile": {
+      "$type": "duration",
+      "$value": "{_derived.duration.tactile}",
+      "$description": "Switch thumb travel and physical toggle activation."
+    },
+    "seat": {
+      "$type": "duration",
+      "$value": "{_derived.duration.seat}",
+      "$description": "Sliding metallic seat for RadioGroup, Tabs and BottomNav."
+    },
     "loop": {
       "$type": "duration",
       "$value": "{_derived.duration.loop}",
@@ -1049,6 +1104,16 @@
       "$type": "cubicBezier",
       "$value": "{_derived.ease.exit}",
       "$description": "Things leaving."
+    },
+    "tactile": {
+      "$type": "cubicBezier",
+      "$value": "{_derived.ease.tactile}",
+      "$description": "Controlled overshoot for switch thumbs and physical toggles."
+    },
+    "seat": {
+      "$type": "cubicBezier",
+      "$value": "{_derived.ease.seat}",
+      "$description": "Weighted deceleration for sliding metallic seats and active capsules."
     },
     "spring": {
       "$type": "easing",
@@ -1093,6 +1158,21 @@
       "$type": "shadow",
       "$value": "{_derived.shadow.high}"
     },
+    "panel": {
+      "$type": "shadow",
+      "$value": "{_derived.shadow.panel}",
+      "$description": "Subtle sculpted specular top edge and contact shadow for borderless panels."
+    },
+    "seat": {
+      "$type": "shadow",
+      "$value": "{_derived.shadow.seat}",
+      "$description": "Elevated specular top rim and deep shadow for selected rows and active capsules."
+    },
+    "glow-accent": {
+      "$type": "shadow",
+      "$value": "{_derived.shadow.glow-accent}",
+      "$description": "Restrained pilot-light glow for active indicators only (radio dot, switch ON track, progress needle head, LED pip)."
+    },
     "inset": {
       "$type": "shadow",
       "$value": "{_derived.shadow.inset}"
@@ -1132,6 +1212,11 @@
         "$type": "dimension",
         "$value": "{_derived.blur.material-clear}",
         "$description": "Backdrop blur of material-clear. Low, so the colors behind stay readable as shapes."
+      },
+      "chrome": {
+        "$type": "dimension",
+        "$value": "{_derived.blur.material-chrome}",
+        "$description": "Backdrop blur of material-chrome."
       }
     }
   },
@@ -1156,6 +1241,11 @@
         "$type": "number",
         "$value": "{_derived.saturate.material-clear}",
         "$description": "Backdrop saturate() factor of material-clear."
+      },
+      "chrome": {
+        "$type": "number",
+        "$value": "{_derived.saturate.material-chrome}",
+        "$description": "Backdrop saturate() factor of material-chrome."
       }
     }
   },
@@ -1197,6 +1287,10 @@
       }
     },
     "weight": {
+      "light": {
+        "$type": "fontWeight",
+        "$value": "{_derived.font.weight-light}"
+      },
       "regular": {
         "$type": "fontWeight",
         "$value": "{_derived.font.weight-regular}"
@@ -1209,6 +1303,42 @@
         "$type": "fontWeight",
         "$value": "{_derived.font.weight-semibold}"
       }
+    }
+  },
+  "letter-spacing": {
+    "display": {
+      "$type": "dimension",
+      "$value": "{_derived.letter-spacing.display}"
+    },
+    "heading": {
+      "$type": "dimension",
+      "$value": "{_derived.letter-spacing.heading}"
+    },
+    "body": {
+      "$type": "dimension",
+      "$value": "{_derived.letter-spacing.body}"
+    },
+    "normal": {
+      "$type": "dimension",
+      "$value": "{_derived.letter-spacing.normal}"
+    },
+    "wide": {
+      "$type": "dimension",
+      "$value": "{_derived.letter-spacing.wide}"
+    }
+  },
+  "display": {
+    "size": {
+      "$type": "dimension",
+      "$value": "{_derived.type.display.size}"
+    },
+    "weight": {
+      "$type": "fontWeight",
+      "$value": "{_derived.type.display.weight}"
+    },
+    "leading": {
+      "$type": "dimension",
+      "$value": "{_derived.type.display.leading}"
     }
   },
   "heading-1": {

@@ -6,7 +6,7 @@ import { generateTheme, HUES as HUE_SPEC, STATUS, CONTENT_SOLIDS, GLOSSY_SOLIDS 
 // Fixed OKLCH hues of the hue palette (gray uses the seed hue).
 export const HUES = Object.fromEntries(Object.entries(HUE_SPEC).filter(([, v]) => v).map(([k, v]) => [k, v.h]));
 
-const NEUTRAL_KEYS = ['page', 'surface', 'raised', 'sunken', 'inverse'];
+const NEUTRAL_KEYS = ['page', 'surface', 'raised', 'sunken', 'inverse', 'seat-top', 'seat-bottom', 'well', 'track', 'knob'];
 const TEXT_KEYS = ['text-primary', 'text-secondary', 'text-tertiary', 'text-disabled', 'text-inverse', 'border', 'border-strong', 'border-control'];
 const PALETTE = ['gray', ...Object.keys(HUES)];
 
@@ -48,11 +48,14 @@ export function deriveColors(seed, mode) {
       thin: h('background-material-thin'),
       thick: h('background-material-thick'),
       clear: h('background-material-clear'),
+      chrome: h('background-material-chrome'),
       edge: h('border-material-edge'),
       highlight: h('overlay-highlight-on-material'),
     },
     accent: {
       solid: h('accent'),
+      hot: h('accent-hot'),
+      deep: h('accent-deep'),
       'on-solid': h('on-accent'),
       muted: h('accent-muted'),
       text: h('text-accent'),
@@ -184,11 +187,13 @@ export function deriveScales(seed) {
     'z-index': { base: 0, sticky: 10, overlay: 20, popover: 30, toast: 40, tooltip: 50 },
     // loop stays apart from the transition steps because a repeating pulse (Skeleton) needs a far slower cycle.
     // spring is the run time of ease-spring, longer than the spring's 0.5s perceptual duration: SPRING below.
-    duration: { fast: '160ms', medium: '250ms', slow: '400ms', loop: '2000ms', spring: `${Math.round(SPRING.run * 1000)}ms` },
+    duration: { fast: '160ms', medium: '250ms', slow: '400ms', tactile: '320ms', seat: '380ms', loop: '2000ms', spring: `${Math.round(SPRING.run * 1000)}ms` },
     ease: {
       standard: [0.2, 0, 0, 1], // state changes in place: hover, press, color
       enter: [0.05, 0.7, 0.1, 1], // decelerate: things arriving (menus, dialogs)
       exit: [0.3, 0, 0.8, 0.15], // accelerate: things leaving
+      tactile: [0.3, 1.35, 0.5, 1], // physical toggle / switch thumb overshoot
+      seat: [0.2, 0.9, 0.25, 1], // weighted sliding active capsule / seat
       spring: springEasing(SPRING), // the iOS-like spring of a bottom Sheet: CSS linear(), web only
     },
     scale: { pressed: 0.96 },
@@ -198,21 +203,23 @@ export function deriveScales(seed) {
     // image), two steps under pending so disabled never reads as loading. subtle: decorative imagery that should
     // recede, under disabled so decoration never outweighs a control.
     opacity: { disabled: 0.4, pending: 0.6, subtle: 0.3 },
-    // Glass levels have independent blur values, capped at 20px.
-    blur: { sm: '4px', md: '12px', lg: '24px', 'material-thin': '8px', 'material-thick': '16px', 'material-refract': '20px', 'material-clear': '6px' },
+    // Glass levels have independent blur values, capped at 20px. Glisse-matched low blur keeps bezel refraction razor sharp.
+    blur: { sm: '4px', md: '12px', lg: '24px', 'material-thin': '8px', 'material-thick': '16px', 'material-refract': '3px', 'material-clear': '1px', 'material-chrome': '3px' },
     // Backdrop saturate() factor per material level: keeps the colors behind the glass alive under the tint.
-    saturate: { 'material-thin': 1.6, 'material-thick': 1.8, 'material-refract': 2, 'material-clear': 2 },
+    saturate: { 'material-thin': 1.6, 'material-thick': 1.8, 'material-refract': 1.8, 'material-clear': 2, 'material-chrome': 1.8 },
     font: {
       'family-sans': ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       'family-mono': ['JetBrains Mono', 'ui-monospace', 'monospace'],
       'size-xs': '12px', 'size-sm': '14px', 'size-md': '16px', 'size-lg': '18px', 'size-xl': '20px', 'size-input': '14px',
-      'weight-regular': 400, 'weight-medium': 500, 'weight-semibold': 600,
+      'weight-light': 300, 'weight-regular': 400, 'weight-medium': 500, 'weight-semibold': 600,
     },
+    'letter-spacing': { display: '-0.035em', heading: '-0.025em', body: '-0.012em', normal: '0em', wide: '0.06em' },
     'line-height': { xs: '16px', sm: '20px', md: '24px', lg: '28px', xl: '28px', input: '20px' },
     type: {
-      'heading-1': { size: '32px', weight: 500, leading: '40px' },
-      'heading-2': { size: '24px', weight: 500, leading: '32px' },
-      'heading-3': { size: '20px', weight: 500, leading: '28px' },
+      display: { size: '40px', weight: 300, leading: '44px' },
+      'heading-1': { size: '32px', weight: 300, leading: '38px' },
+      'heading-2': { size: '24px', weight: 400, leading: '30px' },
+      'heading-3': { size: '18px', weight: 500, leading: '24px' },
       body: { size: '14px', weight: 400, leading: '20px' },
     },
   };
@@ -221,29 +228,51 @@ export function deriveScales(seed) {
 // Shadows, per mode. Light uses contact and spread layers (Joey, 2026-10-15). On a near-black page a
 // 12 to 20% black shadow barely shows, so dark uses a darker, slightly wider shadow (40 / 50 / 60%) and adds
 // SHADOW_EDGE to every level.
-const drop = (alpha, y, blur) => ({ color: `#000000${alpha}`, offsetX: '0px', offsetY: `${y}px`, blur: `${blur}px`, spread: '0px' });
+const drop = (alpha, y, blur, spread = 0) => ({ color: `#000000${alpha}`, offsetX: '0px', offsetY: `${y}px`, blur: `${blur}px`, spread: `${spread}px` });
+const hexAlpha = (hex, alphaHex) => `${hex.slice(0, 7)}${alphaHex}`;
 export const SHADOW_DROP = {
   light: { low: [drop('0f', 1, 2), drop('1a', 1, 3)], med: [drop('0f', 2, 4), drop('1a', 8, 16)], high: [drop('14', 4, 8), drop('29', 24, 48)] },
   dark: { low: drop('66', 1, 3), med: drop('80', 4, 16), high: drop('99', 16, 40) },
 };
-// The edge of a raised layer in dark: a 1px light line along the inside of the top edge, as if lit from above. It is
-// an inset layer, so it sits inside the element's own border and never draws a second outline next to it. It is the
-// only inset layer of a shadow token; the Tailwind output relies on that to split it off (tailwind.mjs), so a layer
-// with its own edge (gloss, material) can turn it off. Light has no edge: raised and page are both white there, and
-// the border draws the outline.
+// The edge of a raised layer in dark: a 1px light line along the inside of the top edge, as if lit from above.
 export const SHADOW_EDGE = {
   light: [],
   dark: [{ inset: true, color: '#ffffff1a', offsetX: '0px', offsetY: '1px', blur: '0px', spread: '0px' }],
 };
+// Sculpted borderless panel & selected metallic seat shadows (v2).
+export const SHADOW_PANEL = {
+  light: [drop('0a', 1, 2), drop('08', 4, 12, -2)],
+  dark: [drop('40', 1, 2), { inset: true, color: '#ffffff0c', offsetX: '0px', offsetY: '1px', blur: '0px', spread: '0px' }],
+};
+export const SHADOW_SEAT = {
+  light: [
+    drop('14', 1, 3),
+    drop('0f', 2, 6, -1),
+    { inset: true, color: '#ffffffcc', offsetX: '0px', offsetY: '1px', blur: '0px', spread: '0px' },
+  ],
+  dark: [drop('80', 8, 20, -8), { inset: true, color: '#ffffff1a', offsetX: '0px', offsetY: '1px', blur: '0px', spread: '0px' }],
+};
 // A recessed rail or track (tactile controls): one inset layer, darker in dark where black on near-black barely shows.
-// Not a drop level, so it never receives SHADOW_EDGE.
 const inset = (alpha, y, blur) => ({ inset: true, color: `#000000${alpha}`, offsetX: '0px', offsetY: `${y}px`, blur: `${blur}px`, spread: '0px' });
-export const SHADOW_INSET = { light: [inset('33', 1, 2)], dark: [inset('b3', 1, 3)] };
-export function deriveShadows(mode) {
+export const SHADOW_INSET = { light: [inset('24', 1, 2)], dark: [inset('cc', 1, 3)] };
+export function deriveShadows(mode, colors) {
   if (mode !== 'dark' && mode !== 'light') throw new Error(`mode must be "dark" or "light", got "${mode}"`);
   const edge = SHADOW_EDGE[mode];
+  const accentHex = colors?.accent?.hex ?? (mode === 'dark' ? '#f4f1ec' : '#111113');
+  const hotHex = colors?.['accent-hot']?.hex ?? (mode === 'dark' ? '#fdfaf4' : '#38383a');
+  const glowAccent = mode === 'dark'
+    ? [
+      { color: hexAlpha(accentHex, '47'), offsetX: '0px', offsetY: '0px', blur: '7px', spread: '0px' },
+      { color: hexAlpha(accentHex, '21'), offsetX: '0px', offsetY: '0px', blur: '14px', spread: '-2px' },
+    ]
+    : [
+      { color: hexAlpha(accentHex, '2e'), offsetX: '0px', offsetY: '1px', blur: '4px', spread: '0px' },
+    ];
   return {
     ...Object.fromEntries(Object.entries(SHADOW_DROP[mode]).map(([level, d]) => [level, edge.length ? [d, ...edge] : d])),
+    panel: SHADOW_PANEL[mode],
+    seat: SHADOW_SEAT[mode],
+    'glow-accent': glowAccent,
     inset: SHADOW_INSET[mode],
   };
 }
@@ -266,5 +295,6 @@ export function derivedTokens(seed, mode) {
     }
     return Object.fromEntries(Object.entries(obj).map(([k, v]) => [k, wrap(v, [...path, k])]));
   };
-  return { _derived: { ...wrap(deriveColors(seed, mode)), ...wrap(deriveScales(seed)), ...wrap({ shadow: deriveShadows(mode) }) } };
+  const colors = deriveColors(seed, mode);
+  return { _derived: { ...wrap(colors), ...wrap(deriveScales(seed)), ...wrap({ shadow: deriveShadows(mode, themeFor(seed).tokens[mode]) }) } };
 }

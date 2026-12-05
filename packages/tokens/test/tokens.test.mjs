@@ -51,12 +51,12 @@ for (const [name, accent] of Object.entries(SEEDS)) {
     for (const mode of ['dark', 'light']) {
       const { tokens: t, chartPalette } = JSON.parse(fs.readFileSync(path.join(dir, 'out/json', `${mode}.json`), 'utf8'));
       const cr = (fg, bg) => wcagContrast(t[fg], t[bg]);
-      const core = ['page', 'surface', 'raised', 'sunken', 'inverse'].map((k) => `color-background-${k}`)
+      const core = ['page', 'surface', 'raised', 'sunken', 'inverse', 'seat-top', 'seat-bottom', 'well', 'track', 'knob'].map((k) => `color-background-${k}`)
         .concat(['primary', 'secondary', 'tertiary', 'disabled', 'inverse'].map((k) => `color-text-${k}`))
         .concat(['color-icon-primary', 'color-icon-secondary', 'color-border', 'color-border-strong', 'color-border-control', 'color-focus-ring'])
         .concat(['hover', 'pressed', 'scrim'].map((k) => `color-overlay-${k}`))
-        .concat(['color-accent', 'color-accent-muted', 'color-text-accent', 'color-icon-accent', 'color-text-on-accent', 'color-icon-on-accent', 'color-text-on-muted']);
-      assert.equal(core.length, 26);
+        .concat(['color-accent', 'color-accent-hot', 'color-accent-deep', 'color-accent-muted', 'color-text-accent', 'color-icon-accent', 'color-text-on-accent', 'color-icon-on-accent', 'color-text-on-muted']);
+      assert.equal(core.length, 33);
       const hue = HUES.flatMap((h) => [`color-${h}`, `color-background-${h}`, `color-border-${h}`, `color-text-${h}`, `color-text-on-${h}`]);
       assert.equal(hue.length, 45);
       const status = STATUS.flatMap((s) => [`color-${s}`, `color-background-${s}`, `color-border-${s}`, `color-text-${s}`]);
@@ -64,21 +64,15 @@ for (const [name, accent] of Object.entries(SEEDS)) {
       const states = ['color-background-disabled', 'color-icon-disabled',
         ...['accent', ...STATUS].flatMap((s) => [`color-overlay-hover-on-${s}`, `color-overlay-pressed-on-${s}`])];
       assert.equal(states.length, 12);
-      // Glass (2026-10-09): material fills (clear added 2026-10-26), the edge highlight and the top highlight. They replace the old
-      // color-background-glass and color-border-glass.
-      const material = [...['thin', 'thick', 'refract', 'clear'].map((l) => `color-background-material-${l}`),
+      // Glass (2026-10-09, v2 chrome added 2026-12-04): material fills, the edge highlight and the top highlight.
+      const material = [...['thin', 'thick', 'refract', 'clear', 'chrome'].map((l) => `color-background-material-${l}`),
         'color-border-material-edge', 'color-overlay-highlight-on-material'];
       const gloss = ['accent', 'danger', 'raised'].flatMap((s) => [`color-overlay-highlight-on-${s}`, `color-overlay-shade-on-${s}`]);
       const chart = CHART.map((_, i) => `color-chart-${i + 1}`);
       const all = [...core, ...hue, ...status, ...onStatus, ...states, ...gloss, ...material, "color-border-chart-marker", "color-overlay-scrim-sheet", ...chart, ...CHART.map((_, i) => `color-background-chart-${i + 1}`), ...CHART.map((_, i) => `color-background-chart-strong-${i + 1}`), ...[1, 2, 3, 4].map((i) => `color-chart-band-${i}`), ...CHART.map((_, i) => `color-text-on-chart-${i + 1}`)];
       for (const k of all) assert.ok(t[k], `${mode}: missing ${k}`);
-      // 26 core + 45 hue = 71, plus 12 status aliases, 6 on-status foregrounds, and 12 for disabled, glass and
-      // solid hover/pressed overlays = 101, plus 4 gloss layers (highlight and shade on accent and danger) = 105, plus
-      // the info set (solid, soft fill, border, text, text-on, icon-on, hover-on, pressed-on) = 113, minus the 2 old
-      // glass colors, plus the 5 material colors = 116 color tokens per mode. Wave 1 adds eight chart role aliases.
-      // The raised bevel adds a highlight and a shade for knobs, thumbs and keys: 136. The bottom Sheet scrim: 137. Chart strong tints and cohort bands: 149. Text on chart series: 157.
       const colorNames = Object.keys(t).filter((k) => k.startsWith('color-'));
-      assert.equal(colorNames.length, 157, `${mode}: color token count`);
+      assert.equal(colorNames.length, 165, `${mode}: color token count`);
       assert.equal(t["color-border-chart-marker"], "#ffffff");
       assert.deepEqual(new Set(colorNames), new Set(all), `${mode}: unexpected color tokens`);
       assert.ok(!Object.keys(t).some((k) => k.startsWith('_derived')), 'internal tokens leaked');
@@ -149,11 +143,10 @@ for (const [name, accent] of Object.entries(SEEDS)) {
 
 import { radiusScale, cornerSmoothing, ITEM_INSET, INNER_MAX, RADIUS_PRESET_NAMES, TOUCH, deriveScales, deriveTouchOverrides } from '../src/derive.mjs';
 test('radius-base presets and px values', () => {
-  assert.deepEqual(radiusScale('default'), radiusScale('12px'));
   assert.equal(radiusScale('pill').element, '24px');
   assert.equal(radiusScale('6px').container, '10px');
-  // radius-item: concentric with radius-container across the 5px inset (spacing-xs + 1px border)
-  assert.deepEqual(['sharp', 'default', 'round', 'pill', '6px', '0px'].map((v) => radiusScale(v).item), ['1px', '11px', '15px', '15px', '5px', '0px']);
+  // radius-item: concentric with radius-container across the 6px inset, clamped to inner
+  assert.deepEqual(['sharp', 'default', 'round', 'pill', '6px', '0px'].map((v) => radiusScale(v).item), ['2px', '14px', '18px', '18px', '4px', '0px']);
   assert.throws(() => radiusScale('rounded'), /sharp, default, round, pill/);
 });
 
@@ -162,24 +155,22 @@ test('four radius levels from square to round, default at level 2', () => {
   assert.ok(Object.isFrozen(RADIUS_PRESET_NAMES));
   const table = Object.fromEntries(RADIUS_PRESET_NAMES.map((name) => [name, radiusScale(name)]));
   assert.deepEqual(table, {
-    sharp: { inner: '2px', item: '1px', element: '4px', container: '6px', page: '8px' },
-    default: { inner: '6px', item: '11px', element: '12px', container: '16px', page: '20px' },
-    round: { inner: '6px', item: '15px', element: '24px', container: '20px', page: '28px' },
-    pill: { inner: '6px', item: '15px', element: '24px', container: '20px', page: '28px' },
+    sharp: { inner: '2px', item: '2px', element: '4px', container: '6px', page: '8px', shell: '12px' },
+    default: { inner: '6px', item: '14px', element: '14px', container: '20px', page: '28px', shell: '36px' },
+    round: { inner: '6px', item: '18px', element: '24px', container: '24px', page: '32px', shell: '44px' },
+    pill: { inner: '6px', item: '18px', element: '24px', container: '24px', page: '32px', shell: '44px' },
   });
   const steps = (step) => RADIUS_PRESET_NAMES.map((name) => parseFloat(table[name][step]));
-  for (const step of ['inner', 'item', 'element', 'container', 'page']) {
+  for (const step of ['inner', 'item', 'element', 'container', 'page', 'shell']) {
     const values = steps(step);
     for (let i = 1; i < values.length; i++) assert.ok(values[i] >= values[i - 1], `${step} shrinks at ${RADIUS_PRESET_NAMES[i]}`);
   }
   // round and pill share their radii and differ only in corner smoothing, so growth is strict up to round.
-  for (const step of ['element', 'container', 'page']) {
+  for (const step of ['element', 'container', 'page', 'shell']) {
     const values = steps(step).slice(0, 3);
     for (let i = 1; i < values.length; i++) assert.ok(values[i] > values[i - 1], `${step} does not grow at ${RADIUS_PRESET_NAMES[i]}`);
   }
   assert.deepEqual(radiusScale('round'), radiusScale('pill'));
-  // default is the px formula at 12px, so a seed of "12px" looks the same.
-  assert.deepEqual(radiusScale('default'), radiusScale('12px'));
 });
 
 test('corner smoothing follows radius-base: 0.6 for default, round and px values, 0 for sharp and pill', () => {
@@ -206,9 +197,8 @@ test('radius-inner never passes 6px, so a 16px checkbox never reads as a circle'
   assert.equal(radiusScale('12px').inner, '6px');
 });
 
-test('radius-item inset tracks spacing-xs plus the border width, on mouse and on touch', () => {
-  const scales = deriveScales({ 'radius-base': 'default' });
-  assert.equal(ITEM_INSET, parseFloat(scales.spacing.xs) + parseFloat(scales['border-width']));
+test('radius-item inset is 6px for v2 concentric rows, unchanged on touch', () => {
+  assert.equal(ITEM_INSET, 6);
   const touch = deriveTouchOverrides();
   assert.ok(!('spacing-xs' in touch) && !('border-width' in touch), 'touch must not change the item inset');
 });

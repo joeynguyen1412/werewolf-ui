@@ -39,7 +39,7 @@ test('every color token is reachable through a utility; hover and pressed overla
   const gloss = colors.filter((n) => /^color-overlay-(highlight|shade)-on-/.test(n) && !material.includes(n) && !bevel.includes(n)).sort();
   assert.equal(layers.length, 12); // generic hover and pressed, plus hover and pressed on accent, danger, success, warning, info
   assert.equal(gloss.length, 4); // highlight and shade on accent and danger
-  assert.equal(material.length, 6); // four fills, the edge and the top highlight
+  assert.equal(material.length, 7); // five fills (thin, thick, refract, clear, chrome), the edge and the top highlight
   for (const n of material) assert.ok(/@utility material-thin \{[^}]*/.test(css) && css.includes(`var(--${n})`), `${n} unused by material-*`);
   assert.deepEqual(unreachable, [...layers, ...gloss, ...bevel, ...material].sort());
   assert.deepEqual(names.filter((n) => /^color-chart-\d+$/.test(n)), Array.from({ length: 8 }, (_, i) => `color-chart-${i + 1}`));
@@ -47,10 +47,10 @@ test('every color token is reachable through a utility; hover and pressed overla
   for (const ns of ['background-color', 'fill', 'stroke']) {
     for (const name of chart) assert.ok(colorNamespaces(names)[ns].includes(name), `${ns} cannot use ${name}`);
   }
-  // Each overlay keeps a gloss under it, so hovering a glossy button doesn't flatten it.
+  // Each overlay keeps material-rim, gloss and surface-gradient under it, so hovering never flattens them.
   for (const n of layers) {
     const u = n.slice('color-'.length);
-    assert.ok(css.includes(`@utility ${u} {\n  --werewolf-overlay: var(--${n});\n  background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-gloss, none);\n}`), `missing @utility ${u}`);
+    assert.ok(css.includes(`@utility ${u} {\n  --werewolf-overlay: var(--${n});\n  background-image: linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)), var(--werewolf-material-rim, none), var(--werewolf-gloss, none), var(--werewolf-surface-gradient, none);\n  background-origin: border-box;\n  background-repeat: no-repeat;\n}`), `missing @utility ${u}`);
   }
   // Transparent until an overlay-* class sets it, and never inherited from a hovered parent.
   assert.ok(css.includes('@property --werewolf-overlay {\n  syntax: "<color>";\n  inherits: false;\n  initial-value: transparent;\n}'), 'missing @property --werewolf-overlay');
@@ -231,21 +231,24 @@ test('material utilities: fill, blur and saturation, highlights, and every fallb
     assert.ok(body.includes('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'), `${level}: @supports fallback`);
     assert.ok(body.includes('@media (prefers-reduced-transparency: reduce)'), `${level}: reduced transparency`);
     assert.equal(body.split(`background-color: var(--color-${solid});`).length - 1, 2, `${level}: solid ${solid} in both fallbacks`);
-    assert.equal(body.split('border-color: transparent;').length - 1, 2, `${level}: border hidden in both solid fallbacks`);
+    // thin/thick hide border in the 2 solid fallbacks; refract/clear also hide it when data-material-rim paints the SDF rim.
+    const expectedTransparentBorders = (level === 'refract' || level === 'clear') ? 3 : 2;
+    assert.equal(body.split('border-color: transparent;').length - 1, expectedTransparentBorders, `${level}: border hidden in fallbacks and data-material-rim`);
     // The level draws its own edge, so it drops the dark shadow edge; the solid fallbacks (no highlights) hand it back.
     assert.ok(body.includes('\n  --werewolf-shadow-edge: 0 0 #0000;'), `${level}: drops the shadow edge`);
     assert.equal(body.split('--werewolf-shadow-edge: initial;').length - 1, 2, `${level}: shadow edge back in both solid fallbacks`);
     assert.match(body, /@media \(forced-colors: active\) \{\n {4}background-color: Canvas;[\s\S]*border-color: CanvasText;/, `${level}: forced colors`);
     assert.ok(!/\/\d/.test(body.replace(/\/\*[\s\S]*?\*\//g, '')), `${level}: no slash alpha`);
-    // Refraction never comes from @supports url(): only material-refract and material-clear have it, only under the root attribute.
+    // Refraction never comes from @supports url(): only material-refract, material-clear and material-chrome have it, only under the root attribute.
     assert.equal(body.includes('--werewolf-refract-filter'), level === 'refract' || level === 'clear', `${level}: refraction filter`);
     assert.ok(!/@supports[^{]*url\(/.test(body), `${level}: refraction must not be gated on @supports url()`);
   }
-  for (const level of ['refract', 'clear']) {
+  for (const level of ['refract', 'clear', 'chrome']) {
     const body = css.slice(css.indexOf(`@utility material-${level} {`));
-    assert.match(body, /:root\[data-material-refract\] & \{\n\s*backdrop-filter: var\(--werewolf-refract-filter\) blur/);
+    assert.match(body, /:root\[data-material-refract\] & \{\n\s*backdrop-filter: blur\(var\(--blur-material-\w+\)\) var\(--werewolf-refract-filter\) (?:brightness\(var\(--werewolf-glass-gain, 1\)\) )?saturate/);
   }
   assert.ok(css.includes('@property --werewolf-refract-filter {'), 'refraction filter property');
+  assert.ok(css.includes('@property --werewolf-material-rim {'), 'material rim property');
   assert.ok(!/gloss-on-material/.test(css), 'material highlight must not make a gloss utility');
 });
 
@@ -281,7 +284,7 @@ test('transition-control fades colors, shadow, press scale and the overlay, neve
   assert.match(body, /transition-duration: var\(--tw-duration, var\(--duration-fast\)\);/);
   assert.match(body, /transition-timing-function: var\(--tw-ease, var\(--ease-standard\)\);/);
   // The overlay layer stays painted at rest, so leaving with the pointer fades it out instead of dropping it.
-  assert.match(body, /background-image: linear-gradient\(var\(--werewolf-overlay\), var\(--werewolf-overlay\)\), var\(--werewolf-gloss, none\);/);
+  assert.match(body, /background-image: linear-gradient\(var\(--werewolf-overlay\), var\(--werewolf-overlay\)\), var\(--werewolf-material-rim, none\), var\(--werewolf-gloss, none\), var\(--werewolf-surface-gradient, none\);/);
 });
 
 test('exits leave with ease-exit, one step faster than they came, and only fade under reduced motion', () => {
