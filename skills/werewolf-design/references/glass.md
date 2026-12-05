@@ -2,7 +2,7 @@
 
 ### 21. Glass only on floating layers, two at most
 
-Checked by: judgment
+Checked by: lint WW_GLASS, judgment
 
 Glass is one class per level: `material-thin` for bars (header, nav bar), `material-thick` for sheets, popovers, dialogs and menus, `material-chrome` for tactile liquid-glass pills and buttons (BottomNav capsule, Button `variant="glass"`), `material-refract` for fixed-size refractive surfaces, and `material-clear` for see-through showcase glass over Werewolf colors (a floating tab bar or hero card over an effect or hue fills). The class draws the fill, the blur, the border or rim, and the solid fallbacks; never build glass from `bg-*`, `backdrop-blur-*` and an alpha color yourself. Its fill is just opaque enough for `text-text-primary` and `text-text-secondary` to keep 4.5:1 over anything behind it, so use only those two for text on glass. Two levels are exceptions. `material-clear` is solved only over Werewolf colors, so it takes `text-text-primary` and icons only, and never sits on photos, video or user content. `material-chrome` is a fixed veil that keeps contrast only over the system's own surfaces (page, surface, raised, sunken): when photos, video or user content scroll under a BottomNav, set `material="thin"`.
 

@@ -2,7 +2,7 @@
 
 ### 9. A layer with a shadow gets a ring, not a border
 
-Checked by: judgment
+Checked by: lint WW_SURFACE, WW_SHADOW_BORDER, judgment
 
 Floating layers (menus, popovers, dialogs, toasts) use `ring-1 ring-border` for their edge. A ring is drawn with the shadow, outside the layout, so the edge stays sharp and the layer's size doesn't change. Page Cards are different: a Card is `surface-panel`, which carries its own `shadow-panel` and keeps only a transparent border for forced-colors mode. Never add `border border-border` or a ring to a page Card, and never give one a `shadow-*` class.
 

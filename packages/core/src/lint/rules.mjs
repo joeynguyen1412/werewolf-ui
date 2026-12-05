@@ -2,7 +2,7 @@ import { colorNamespaces } from '@werewolf-ui/tokens/tailwind';
 import { splitCandidate, compare } from './utilities.mjs';
 import { rankSuggestions, uniqueTypo, colorSuggestions, parseColor } from './suggest.mjs';
 
-export const RULE_CODES = Object.freeze(['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER', 'WW_TRANSITION', 'WW_Z_INDEX']);
+export const RULE_CODES = Object.freeze(['WW_COLOR_LITERAL', 'WW_TOKEN_UNKNOWN', 'WW_TOKEN_PROPERTY', 'WW_CLASS_REMOVED', 'WW_SPACING', 'WW_OPACITY', 'WW_DARK_VARIANT', 'WW_SIZE', 'WW_SOLID_PAIR', 'WW_VIEWPORT_HEIGHT', 'WW_PLACEHOLDER', 'WW_TRANSITION', 'WW_Z_INDEX', 'WW_SURFACE', 'WW_SHADOW_BORDER', 'WW_GLASS']);
 const VIEWPORT_HEIGHT = /\d(?:\.\d+)?vh\b/;
 const HEIGHT_PROPERTY = /^(?:(?:min-|max-)?height|(?:min-|max-)?block-size)$/;
 const PUBLIC_PREFIX = /^(?:color-|radius-|size-|spacing-|line-height-|letter-spacing-|font-(?:size|weight|family)-|shadow-|blur-|saturate-|opacity-|duration-|ease-|scale-|border-width(?:$|-)|outline-(?:width|offset)-|display-|heading-\d+-|body-|z-index-)/;
@@ -54,8 +54,8 @@ function replacementClass(original, base) {
   return `${prefix}${important && !suffix ? '!' : ''}${base}${suffix}`;
 }
 
-function report(site, file, code, message, suggestions = [], replacement = null) {
-  return { code, severity: 'error', file, range: site.range, offsets: site.offsets, message,
+function report(site, file, code, message, suggestions = [], replacement = null, severity = 'error') {
+  return { code, severity, file, range: site.range, offsets: site.offsets, message,
     suggestions: suggestions.slice(0, 3), fix: replacement !== null && site.editOffsets
       ? { ...site.editOffsets, replacement } : null };
 }
@@ -126,6 +126,7 @@ function declarationRules(site, file, utilities) {
   if (property.startsWith('--')) return diagnostics;
   let compatible = compatibleTokens(property, utilities);
   if (/^(?:min-|max-)?(?:width|height)$/.test(property) && /(?:calc|min|max|clamp)\(/.test(value)) compatible = [...compatible, ...utilities.names].filter(name => /^(?:size-|spacing-|border-width$)/.test(name));
+  if (property === 'border-radius' && /(?:calc|min|max|clamp)\(/.test(value)) compatible = [...compatible, ...utilities.names].filter(name => /^(?:radius-|spacing-|border-width$)/.test(name));
   if (/^background/.test(property) && /::-webkit-scrollbar-thumb(?:\b|:)/.test(site.context.selector ?? '')) compatible = [...compatible, ...utilities.names].filter(name => /^(?:color-background-|color-border)/.test(name));
   const variables = variableNames(value);
   for (const name of variables) {
@@ -295,6 +296,16 @@ function compatibleContext(a, b) {
   return !av.length || !bv.length || JSON.stringify(av) === JSON.stringify(bv);
 }
 
+const isTargetVariant = variant => variant.includes('&') || /^(?:before|after|placeholder|marker|first-letter|first-line|selection|file|backdrop)$/.test(variant);
+function candidateScope(variants) {
+  return { target: variants.filter(isTargetVariant).join(':'), state: variants.filter(v => !isTargetVariant(v)).join(':') };
+}
+
+function hasUnresolved(site, unresolved) {
+  const { siteId, siteEnd } = site.context;
+  return unresolved.some(d => d.offsets.start >= siteId && d.offsets.start <= (siteEnd ?? siteId));
+}
+
 function pairInfo(site) {
   if (site.kind === 'declaration') {
     const match = /^var\(--(color-[\w-]+)\)$/.exec(site.value.trim());
@@ -303,9 +314,7 @@ function pairInfo(site) {
   const { base, variants } = splitCandidate(site.value);
   const match = /^(bg|text)-(.*)$/.exec(base);
   if (!match) return null;
-  const isTarget = variant => variant.includes('&') || /^(?:before|after|placeholder|marker|first-letter|first-line|selection|file|backdrop)$/.test(variant);
-  const target = variants.filter(isTarget).join(':');
-  const state = variants.filter(v => !isTarget(v)).join(':');
+  const { target, state } = candidateScope(variants);
   return { token: `color-${match[2]}`, target, state, kind: match[1] === 'bg' ? 'fill' : 'foreground' };
 }
 
@@ -381,10 +390,138 @@ function pairingRules(sites, file, utilities, unresolved) {
   });
 }
 
+const FIELD_ELEMENT = /^(?:Input|Textarea|Select|input|textarea|select)$/;
+const FLOATING_ELEMENT = /^(?:DialogContent|SheetContent|PopoverContent|DropdownMenuContent|ContextMenuContent|HoverCardContent)$/;
+const GLASS_FORBIDDEN_ELEMENT = /^(?:li|main|body)$/;
+const ALL_SIDES_BORDER = /^border(?:-(?:[1-9]\d*|\[[^\]]+\]))?$/;
+const BORDER_COLOR = /^border-border(?:-(?:strong|control))?$|^border-focus-ring$/;
+const BORDER_CLEAR = /^border-(?:0|none|transparent)$/;
+const DIRECTIONAL_BORDER = /^border-[tblrsexy](?:-|$)/;
+const ELEVATION_SHADOW = /^shadow-(?:low|med|high)$/;
+const MATERIAL_CLASS = /^material-(?:thin|thick|refract|clear|chrome)$/;
+
+function classifySite(site, utilities) {
+  if (site.kind === 'declaration') {
+    const val = site.value.trim();
+    const { property } = site;
+    return {
+      site, target: '', state: '', variants: [], base: '',
+      allSidesBorder: (property === 'border' && !RESET.has(val) && !/\b(?:none|transparent|0(?:px|rem|em)?)\b/i.test(val)) ||
+        (property === 'border-width' && !RESET.has(val) && !/^(?:0(?:px|rem|em)?\s*)+$/.test(val)),
+      borderClear: (property === 'border-color' && val.toLowerCase() === 'transparent') ||
+        (property === 'border' && /\b(?:none|transparent|0(?:px|rem|em)?)\b/i.test(val)),
+      borderColor: false, directionalBorder: false,
+      elevationShadow: property === 'box-shadow' && /var\(\s*--shadow-(?:low|med|high)\s*\)/.test(val),
+      shadowNone: property === 'box-shadow' && val.toLowerCase() === 'none',
+      shadowInset: property === 'box-shadow' && /var\(\s*--shadow-inset\s*\)/.test(val),
+      surfaceFill: (property === 'background' || property === 'background-color') && /var\(\s*--color-background-surface\s*\)/.test(val),
+      raisedFill: (property === 'background' || property === 'background-color') && /var\(\s*--color-background-raised\s*\)/.test(val),
+      surfacePanel: false, material: false, fillClass: false,
+      backdropBlur: (property === 'backdrop-filter' || property === '-webkit-backdrop-filter') && /\bblur\(/i.test(val),
+    };
+  }
+  const { base, variants } = splitCandidate(site.value);
+  const { target, state } = candidateScope(variants);
+  const meta = utilities.metadata.get(base);
+  return {
+    site, target, state, variants, base,
+    allSidesBorder: ALL_SIDES_BORDER.test(base),
+    borderClear: BORDER_CLEAR.test(base),
+    borderColor: BORDER_COLOR.test(base),
+    directionalBorder: DIRECTIONAL_BORDER.test(base),
+    elevationShadow: ELEVATION_SHADOW.test(base),
+    shadowNone: base === 'shadow-none',
+    shadowInset: base === 'shadow-inset',
+    surfaceFill: base === 'bg-background-surface',
+    raisedFill: base === 'bg-background-raised',
+    surfacePanel: base === 'surface-panel',
+    material: MATERIAL_CLASS.test(base),
+    fillClass: base.startsWith('bg-') && base !== 'bg-transparent' && base !== 'bg-none' && Boolean(meta?.tokens.some(token => token.startsWith('color-'))),
+    backdropBlur: /^backdrop-blur(?:-(?!none$).+)?$/.test(base) && utilities.available(base),
+  };
+}
+
+function coexists(a, b) {
+  return compatibleContext(a.site, b.site) && a.target === b.target && a.state === b.state;
+}
+
+function v2Rules(sites, file, utilities, unresolved) {
+  const diagnostics = [];
+  const entries = sites.map(site => classifySite(site, utilities));
+  const bySite = new Map();
+  for (const entry of entries) {
+    const id = entry.site.context.siteId;
+    if (!bySite.has(id)) bySite.set(id, []);
+    bySite.get(id).push(entry);
+  }
+  for (const group of bySite.values()) {
+    const has = (entry, predicate) => group.some(other => other !== entry && coexists(entry, other) && predicate(other));
+    for (const entry of group) {
+      const { site, base, variants } = entry;
+      const element = site.context.element ?? '';
+      const resolvedScope = !hasUnresolved(site, unresolved);
+      const isCard = element === 'Card';
+
+      if (site.kind === 'class' && base === 'bevel-raised') {
+        diagnostics.push(report(site, file, 'WW_SURFACE', 'bevel-raised is paused in v2. Use surface-seat for a lifted seat or bg-background-raised with shadow-low.', ['surface-seat', 'bg-background-raised'], null, 'warning'));
+      }
+      if (site.kind === 'class' && isCard && (base === 'ring-accent' || base === 'glow-accent')) {
+        diagnostics.push(report(site, file, 'WW_SURFACE', 'Do not put ring-accent or glow-accent on a Card. Use surface-seat for a picked card, or position, a Badge or the primary Button for a featured one.', ['surface-seat'], null, 'warning'));
+      }
+      if (site.kind === 'class' && base === 'ring-accent' && !isCard && (FIELD_ELEMENT.test(element) || variants.some(v => /^focus(?:-visible|-within)?$/.test(v)))) {
+        diagnostics.push(report(site, file, 'WW_SURFACE', 'Do not use ring-accent for focus. Use focus-visible:focus-ring, or border-focus-ring with ring-4 ring-border and glow-accent on a field.', ['focus-visible:focus-ring', 'ring-border', 'glow-accent'], null, 'warning'));
+      }
+      if (entry.shadowInset && (isCard || FIELD_ELEMENT.test(element) || FLOATING_ELEMENT.test(element) ||
+        (resolvedScope && has(entry, other => other.surfacePanel || other.raisedFill || other.elevationShadow)))) {
+        diagnostics.push(report(site, file, 'WW_SURFACE', 'shadow-inset is only for recessed rails (bg-background-track shadow-inset), not cards, fields or floating layers.', site.kind === 'class' ? ['surface-panel', 'bg-background-well'] : [], null, 'warning'));
+      }
+      if (site.kind === 'class' && entry.material && GLASS_FORBIDDEN_ELEMENT.test(element)) {
+        diagnostics.push(report(site, file, 'WW_GLASS', 'Glass belongs only on floating layers, bars and tactile chrome controls, never on page backgrounds or list rows.', ['surface-panel', 'surface-seat'], null, 'warning'));
+      }
+      if (entry.backdropBlur && (!resolvedScope || !has(entry, other => other.material))) {
+        diagnostics.push(report(site, file, 'WW_GLASS', site.kind === 'class'
+          ? 'Use a material-* glass utility (material-thin, material-thick, material-chrome) instead of backdrop-blur-*; it includes the fill, rim and solid fallbacks.'
+          : 'Use a material-* glass utility instead of a raw backdrop-filter blur so solid fallbacks for reduced transparency and high contrast stay intact.',
+        site.kind === 'class' ? ['material-thin', 'material-thick', 'material-chrome'] : [], null, 'warning'));
+      }
+      if (!resolvedScope) continue;
+
+      if (site.kind === 'class' && entry.fillClass && has(entry, other => other.material)) {
+        diagnostics.push(report(site, file, 'WW_GLASS', 'material-* already supplies the translucent glass fill and solid fallbacks; remove the extra bg-* fill.', [], null, 'warning'));
+      }
+
+      const clearedBorder = has(entry, other => other.borderClear);
+      const hasElevation = has(entry, other => other.elevationShadow) && !has(entry, other => other.shadowNone);
+      if (entry.allSidesBorder && !clearedBorder && hasElevation && !isCard) {
+        diagnostics.push(report(site, file, 'WW_SHADOW_BORDER', 'A layer with a shadow takes ring-1 ring-border instead of a border so the edge stays sharp outside layout.', site.kind === 'class' ? ['ring-1', 'ring-border'] : [], null, 'warning'));
+      }
+      if (entry.surfaceFill && !isCard && !hasElevation && !has(entry, other => other.surfacePanel || other.material || other.base === 'hatch') &&
+        has(entry, other => other.allSidesBorder) && !clearedBorder) {
+        diagnostics.push(report(site, file, 'WW_SURFACE', 'Use surface-panel for matte containers instead of pairing bg-background-surface with a visible border.', site.kind === 'class' ? ['surface-panel'] : [], null, 'warning'));
+      }
+      if (site.kind === 'class' && !isCard && has(entry, other => other.surfacePanel) &&
+        ((entry.allSidesBorder && !clearedBorder && !hasElevation) || entry.elevationShadow)) {
+        diagnostics.push(report(site, file, 'WW_SURFACE', 'surface-panel already supplies its fill, transparent border and shadow-panel; remove the extra border or shadow.', [], null, 'warning'));
+      }
+      if (site.kind === 'class' && isCard) {
+        const cardBorder = (entry.allSidesBorder && !clearedBorder) ||
+          (entry.borderColor && !clearedBorder && !has(entry, other => other.allSidesBorder || other.directionalBorder));
+        const cardRing = /^(?:ring-1|ring-2|ring-border)$/.test(base) && !has(entry, other => other.base === 'ring-accent') &&
+          !(base === 'ring-border' && has(entry, other => other.base === 'ring-1' || other.base === 'ring-2'));
+        if (cardBorder || cardRing || entry.elevationShadow) {
+          diagnostics.push(report(site, file, 'WW_SURFACE', 'A page Card is already a borderless surface-panel; remove the extra border, ring or shadow.', ['surface-panel'], null, 'warning'));
+        }
+      }
+    }
+  }
+  return diagnostics;
+}
+
 export function evaluateRules({ sites, file, utilities, unresolved = [] }) {
   const resolved = sites.filter(site => !site.context.unresolved);
   const diagnostics = [...resolved.flatMap(site => site.kind === 'class' ? classRules(site, file, utilities) : declarationRules(site, file, utilities)),
-    ...pairingRules(resolved, file, utilities, unresolved)];
+    ...pairingRules(resolved, file, utilities, unresolved),
+    ...v2Rules(resolved, file, utilities, unresolved)];
   literalRepairs(resolved, diagnostics, utilities, unresolved);
   return diagnostics;
 }

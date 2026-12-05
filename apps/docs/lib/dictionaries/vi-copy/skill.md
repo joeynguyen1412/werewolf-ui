@@ -192,7 +192,7 @@ Icon cạnh chữ có thể xuống dòng nằm trong một hộp cao đúng m�
 
 ### 9. Lớp có bóng đổ dùng ring, không dùng viền
 
-Checked by: judgment
+Checked by: lint WW_SURFACE, WW_SHADOW_BORDER, judgment
 
 Lớp nổi (menu, popover, dialog, toast) dùng `ring-1 ring-border` cho cạnh. Ring được vẽ cùng bóng đổ, nằm ngoài layout, nên cạnh vẫn sắc và kích thước lớp không đổi. Card nằm trên trang thì khác: Card là `surface-panel`, tự mang `shadow-panel` và chỉ giữ một viền trong suốt cho chế độ forced-colors. Đừng thêm `border border-border` hay ring cho Card trên trang, và đừng tự gán cho nó một class `shadow-*`.
 
@@ -467,7 +467,7 @@ Không dùng độ đục để làm chữ nhạt hơn. Chữ phụ dùng `text-
 
 ### 21. Kính chỉ trên lớp nổi, tối đa hai
 
-Checked by: judgment
+Checked by: lint WW_GLASS, judgment
 
 Kính là một class cho mỗi mức: `material-thin` cho các thanh (header, thanh nav), `material-thick` cho sheet, popover, dialog và menu, `material-chrome` cho nút và thanh dạng kính lỏng (viên thuốc BottomNav, Button `variant="glass"`), `material-refract` cho bề mặt khúc xạ kích thước cố định, và `material-clear` cho kính trong suốt kiểu trưng bày trên nền màu của Werewolf (thanh tab nổi hay card hero trên một effect hoặc các nền hue). Class vẽ phần nền, độ mờ, viền hoặc mép sáng, cùng các nền đặc dự phòng; đừng tự dựng kính từ `bg-*`, `backdrop-blur-*` và một màu alpha. Nền của nó chỉ đủ đục để `text-text-primary` và `text-text-secondary` giữ 4.5:1 trên bất kỳ thứ gì phía sau, nên chỉ dùng hai token đó cho chữ trên kính. Có hai mức ngoại lệ. `material-clear` chỉ được tính trên các màu của Werewolf, nên chỉ nhận `text-text-primary` và icon, và không bao giờ đặt trên ảnh, video hay nội dung người dùng. `material-chrome` là một lớp phủ cố định, chỉ giữ độ tương phản trên các bề mặt của chính hệ thống (page, surface, raised, sunken): khi ảnh, video hay nội dung người dùng cuộn dưới BottomNav, hãy đặt `material="thin"`.
 
@@ -536,7 +536,7 @@ Logo của một sản phẩm là logo thật của nó. Với sản phẩm khá
 
 ### 24. Đừng khoanh viền thứ bạn muốn người ta chú ý
 
-Checked by: judgment
+Checked by: lint WW_SURFACE, judgment
 
 Một viền accent hay quầng sáng quanh card nổi bật trông như trạng thái focus hoặc đang chọn mà không ai bấm. Viền ring chỉ có nghĩa là focus bàn phím (`focus-visible:focus-ring`; trên field là `ring-4 ring-border` cùng `glow-accent`) hoặc một mẫu màu được chọn (`ring-accent`, chỉ ColorPicker), không gì khác. Card hay hàng được chọn nổi lên thành `surface-seat` và không có ring. `glow-accent` thuộc về phần đang sáng của một control (Switch bật, dải Slider, chấm Radio), không bao giờ thuộc về card. Làm nổi thứ quan trọng theo cách hệ thống đã có: vị trí (đầu tiên, to nhất), bề mặt riêng (`bg-background-raised` cạnh các khối sunken), một `Badge`, hoặc Button chính bên trong.
 
