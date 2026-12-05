@@ -282,7 +282,7 @@ function emitBadge() {
 }
 
 const HUES = {
-  default: 'Gray', accent: 'Accent', destructive: 'Danger', success: 'Success', warning: 'Warning', info: 'Info', outline: 'Gray',
+  default: 'Gray', accent: 'AccentHot', destructive: 'Danger', success: 'Success', warning: 'Warning', info: 'Info', outline: 'Gray',
   red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', teal: 'Teal', blue: 'Blue', purple: 'Purple', pink: 'Pink',
 };
 
@@ -319,7 +319,7 @@ test('badge: 15 variants by 2 sizes keep their fill, text, border and dot color 
   assert.equal(evaluate(blocks.get('root.border-width'), { variant: 'outline', size: 'sm' }, 'default'), 't.borderWidth');
 });
 
-const BUTTON_VARIANTS = ['solid', 'secondary', 'soft', 'ghost', 'link', 'destructive', 'destructive-soft'];
+const BUTTON_VARIANTS = ['solid', 'secondary', 'soft', 'ghost', 'link', 'destructive', 'destructive-soft', 'glass'];
 const BUTTON_SIZES = ['sm', 'md', 'lg', 'xl'];
 const buttonSpec = catalog.items.find((item) => item.name === 'button').spec;
 
@@ -328,7 +328,7 @@ function emitButton() {
   return { ir, file: emitKotlin(ir, { version: TEST_VERSION }) };
 }
 
-test('button: 7 variants by 4 sizes by 5 states resolve, and glossy stays deferred', () => {
+test('button: 8 variants by 4 sizes by 5 states resolve, and glossy stays deferred', () => {
   const { ir, file } = emitButton();
   assert.equal(ir.combinations.length, BUTTON_VARIANTS.length * BUTTON_SIZES.length * 5);
   assert.deepEqual(ir.deferred.variant, ['glossy', 'destructive-glossy']);
@@ -529,7 +529,7 @@ test('switch: every size and state resolves, and the thumb offset is right-to-le
 test('badge: the dot is a circle only when dot is set, and the label is the trailing content slot', () => {
   const { content } = emitBadge().file;
   assert.match(content, /dot: Boolean = false/);
-  assert.match(content, /if \(dot\) \{\n\s+Box\(\n\s+modifier = Modifier\n\s+\.width\(dotWidth\)\n\s+\.height\(dotHeight\)\n\s+\.background\(dotBackgroundColor, dotShape\),/);
+  assert.match(content, /if \(dot\) \{\n\s+Box\(\n\s+modifier = Modifier\n\s+\.width\(dotWidth\)\n\s+\.height\(dotHeight\)\n\s+\.werewolfShadow\(dotBoxShadow, dotShape\)\n\s+\.background\(dotBackgroundColor, dotShape\),/);
   assert.match(content, /val dotShape = CircleShape/);
   assert.match(content, /enum class WerewolfBadgeSize/);
   assert.ok(content.indexOf('enum class WerewolfBadgeSize') < content.indexOf('enum class WerewolfBadgeVariant'));

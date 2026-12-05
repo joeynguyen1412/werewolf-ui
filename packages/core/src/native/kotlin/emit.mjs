@@ -693,8 +693,14 @@ function barGroupLines(model, select, use, dot) {
     'dev.werewolfui.runtime.werewolfGlass',
     'dev.werewolfui.runtime.werewolfReportBottomInset',
     'dev.werewolfui.runtime.werewolfRequireBarItems',
-    'dev.werewolfui.runtime.werewolfShadow',
   ]) use(name);
+  const hasListShadow = model.groups.some((entry) => entry.part === 'list' && entry.property === 'box-shadow');
+  if (hasListShadow) use('dev.werewolfui.runtime.werewolfShadow');
+  const indicatorFill = model.groups.some((entry) => entry.part === 'indicator' && entry.property === 'background-color')
+    ? 'indicatorBackgroundColor'
+    : model.groups.some((entry) => entry.part === 'indicator' && entry.property === 'overlay')
+      ? 'indicatorOverlay'
+      : 'Color.Transparent';
   const body = ['val t = LocalWerewolf.current', 'val reduced = rememberReduceMotion()', 'val bounds = remember { mutableStateMapOf<String, IntRect>() }', 'val destinations = remember { mutableSetOf<String>() }'];
   for (const entry of model.groups) body.push(...propertyLines(model, entry, use));
   body.push(...shapeLines(model, use));
@@ -721,7 +727,7 @@ function barGroupLines(model, select, use, dot) {
     `${indent(4)}.padding(bottom = listMarginBottom)`,
     `${indent(4)}.werewolfReportBottomInset(listMarginBottom)`,
     `${indent(4)}.werewolfBarWidth()`,
-    `${indent(4)}.werewolfShadow(listBoxShadow, listShape)`,
+    ...(hasListShadow ? [`${indent(4)}.werewolfShadow(listBoxShadow, listShape)`] : []),
     `${indent(4)}.werewolfGlass(listShape, listBackgroundColor)`,
     `${indent(4)}.selectableGroup()`,
     `${indent(4)}.semantics { contentDescription = label }`,
@@ -730,7 +736,7 @@ function barGroupLines(model, select, use, dot) {
     `${indent(5)}if (indicatorBounds != null) {`,
     `${indent(6)}val outline = indicatorShape.createOutline(Size(indicatorWidth, indicatorBounds.height.toFloat()), layoutDirection, this)`,
     `${indent(6)}translate(left = indicatorX, top = indicatorBounds.top.toFloat()) {`,
-    `${indent(7)}drawOutline(outline, indicatorBackgroundColor)`,
+    `${indent(7)}drawOutline(outline, ${indicatorFill})`,
     `${indent(6)}}`,
     `${indent(5)}}`,
     `${indent(4)}},`,
@@ -7907,9 +7913,9 @@ function emitComposer(ir, version) {
     `${indent(1)}Column(`,
     `${indent(2)}modifier = modifier`,
     `${indent(3)}.fillMaxWidth()`,
-    `${indent(3)}.then(if (enabled) Modifier.werewolfShadow(t.shadowLow, rootShape) else Modifier)`,
+    `${indent(3)}.then(if (enabled) Modifier.werewolfShadow(t.shadowPanel, rootShape) else Modifier)`,
     `${indent(3)}.clip(rootShape)`,
-    `${indent(3)}.background(if (enabled) t.colorBackgroundRaised else Color.Transparent, rootShape)`,
+    `${indent(3)}.background(if (enabled) t.colorBackgroundSurface else Color.Transparent, rootShape)`,
     `${indent(3)}.border(t.borderWidth, animatedBorderColor, rootShape)`,
     `${indent(3)}.werewolfFocusRing(focusRingColor, rootShape)`,
     `${indent(3)}.hoverable(interactionSource = interactionSource, enabled = enabled)`,

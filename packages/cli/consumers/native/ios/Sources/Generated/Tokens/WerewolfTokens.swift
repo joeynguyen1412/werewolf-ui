@@ -37,16 +37,16 @@ extension WerewolfRadius {
     }
     var item: CGFloat {
         switch self {
-        case .sharp: return 1
-        case .default: return 11
-        case .round: return 15
-        case .pill: return 15
+        case .sharp: return 2
+        case .default: return 14
+        case .round: return 18
+        case .pill: return 18
         }
     }
     var element: CGFloat {
         switch self {
         case .sharp: return 4
-        case .default: return 12
+        case .default: return 14
         case .round: return 24
         case .pill: return 24
         }
@@ -54,17 +54,25 @@ extension WerewolfRadius {
     var container: CGFloat {
         switch self {
         case .sharp: return 6
-        case .default: return 16
-        case .round: return 20
-        case .pill: return 20
+        case .default: return 20
+        case .round: return 24
+        case .pill: return 24
         }
     }
     var page: CGFloat {
         switch self {
         case .sharp: return 8
-        case .default: return 20
-        case .round: return 28
-        case .pill: return 28
+        case .default: return 28
+        case .round: return 32
+        case .pill: return 32
+        }
+    }
+    var shell: CGFloat {
+        switch self {
+        case .sharp: return 12
+        case .default: return 36
+        case .round: return 44
+        case .pill: return 44
         }
     }
     var cornerSmoothing: Double {
@@ -84,10 +92,16 @@ public struct WerewolfTokens {
     public let colorBackgroundSunken: Color
     public let colorBackgroundInverse: Color
     public let colorBackgroundDisabled: Color
+    public let colorBackgroundSeatTop: Color
+    public let colorBackgroundSeatBottom: Color
+    public let colorBackgroundWell: Color
+    public let colorBackgroundTrack: Color
+    public let colorBackgroundKnob: Color
     public let colorBackgroundMaterialThin: Color
     public let colorBackgroundMaterialThick: Color
     public let colorBackgroundMaterialRefract: Color
     public let colorBackgroundMaterialClear: Color
+    public let colorBackgroundMaterialChrome: Color
     public let colorBackgroundGray: Color
     public let colorBackgroundRed: Color
     public let colorBackgroundOrange: Color
@@ -188,6 +202,8 @@ public struct WerewolfTokens {
     public let colorBorderInfo: Color
     public let colorFocusRing: Color
     public let colorAccent: Color
+    public let colorAccentHot: Color
+    public let colorAccentDeep: Color
     public let colorAccentMuted: Color
     public let colorOverlayHover: Color
     public let colorOverlayPressed: Color
@@ -243,6 +259,7 @@ public struct WerewolfTokens {
     public let radiusElement: CGFloat
     public let radiusContainer: CGFloat
     public let radiusPage: CGFloat
+    public let radiusShell: CGFloat
     public let radiusFull: CGFloat
     public let cornerSmoothing: Double
     public let sizeElementSm: CGFloat
@@ -274,10 +291,14 @@ public struct WerewolfTokens {
     public let durationFast: TimeInterval
     public let durationMedium: TimeInterval
     public let durationSlow: TimeInterval
+    public let durationTactile: TimeInterval
+    public let durationSeat: TimeInterval
     public let durationLoop: TimeInterval
     public let easeStandard: WerewolfEasing
     public let easeEnter: WerewolfEasing
     public let easeExit: WerewolfEasing
+    public let easeTactile: WerewolfEasing
+    public let easeSeat: WerewolfEasing
     public let scalePressed: Double
     public let opacityDisabled: Double
     public let opacityPending: Double
@@ -285,6 +306,9 @@ public struct WerewolfTokens {
     public let shadowLow: [WerewolfShadowLayer]
     public let shadowMed: [WerewolfShadowLayer]
     public let shadowHigh: [WerewolfShadowLayer]
+    public let shadowPanel: [WerewolfShadowLayer]
+    public let shadowSeat: [WerewolfShadowLayer]
+    public let shadowGlowAccent: [WerewolfShadowLayer]
     public let shadowInset: [WerewolfShadowLayer]
     public let blurSm: CGFloat
     public let blurMd: CGFloat
@@ -293,10 +317,12 @@ public struct WerewolfTokens {
     public let blurMaterialThick: CGFloat
     public let blurMaterialRefract: CGFloat
     public let blurMaterialClear: CGFloat
+    public let blurMaterialChrome: CGFloat
     public let saturateMaterialThin: Double
     public let saturateMaterialThick: Double
     public let saturateMaterialRefract: Double
     public let saturateMaterialClear: Double
+    public let saturateMaterialChrome: Double
     public let fontFamilySans: String
     public let fontFamilyMono: String
     public let fontSizeXs: CGFloat
@@ -305,9 +331,13 @@ public struct WerewolfTokens {
     public let fontSizeLg: CGFloat
     public let fontSizeXl: CGFloat
     public let fontSizeInput: CGFloat
+    public let fontWeightLight: Double
     public let fontWeightRegular: Double
     public let fontWeightMedium: Double
     public let fontWeightSemibold: Double
+    public let displaySize: CGFloat
+    public let displayWeight: Double
+    public let displayLeading: CGFloat
     public let heading1Size: CGFloat
     public let heading1Weight: Double
     public let heading1Leading: CGFloat
@@ -339,10 +369,16 @@ public struct WerewolfTokens {
         colorBackgroundSunken = isDark ? WerewolfDark.colorBackgroundSunken : WerewolfLight.colorBackgroundSunken
         colorBackgroundInverse = isDark ? WerewolfDark.colorBackgroundInverse : WerewolfLight.colorBackgroundInverse
         colorBackgroundDisabled = isDark ? WerewolfDark.colorBackgroundDisabled : WerewolfLight.colorBackgroundDisabled
+        colorBackgroundSeatTop = isDark ? WerewolfDark.colorBackgroundSeatTop : WerewolfLight.colorBackgroundSeatTop
+        colorBackgroundSeatBottom = isDark ? WerewolfDark.colorBackgroundSeatBottom : WerewolfLight.colorBackgroundSeatBottom
+        colorBackgroundWell = isDark ? WerewolfDark.colorBackgroundWell : WerewolfLight.colorBackgroundWell
+        colorBackgroundTrack = isDark ? WerewolfDark.colorBackgroundTrack : WerewolfLight.colorBackgroundTrack
+        colorBackgroundKnob = isDark ? WerewolfDark.colorBackgroundKnob : WerewolfLight.colorBackgroundKnob
         colorBackgroundMaterialThin = isDark ? WerewolfDark.colorBackgroundMaterialThin : WerewolfLight.colorBackgroundMaterialThin
         colorBackgroundMaterialThick = isDark ? WerewolfDark.colorBackgroundMaterialThick : WerewolfLight.colorBackgroundMaterialThick
         colorBackgroundMaterialRefract = isDark ? WerewolfDark.colorBackgroundMaterialRefract : WerewolfLight.colorBackgroundMaterialRefract
         colorBackgroundMaterialClear = isDark ? WerewolfDark.colorBackgroundMaterialClear : WerewolfLight.colorBackgroundMaterialClear
+        colorBackgroundMaterialChrome = isDark ? WerewolfDark.colorBackgroundMaterialChrome : WerewolfLight.colorBackgroundMaterialChrome
         colorBackgroundGray = isDark ? WerewolfDark.colorBackgroundGray : WerewolfLight.colorBackgroundGray
         colorBackgroundRed = isDark ? WerewolfDark.colorBackgroundRed : WerewolfLight.colorBackgroundRed
         colorBackgroundOrange = isDark ? WerewolfDark.colorBackgroundOrange : WerewolfLight.colorBackgroundOrange
@@ -443,6 +479,8 @@ public struct WerewolfTokens {
         colorBorderInfo = isDark ? WerewolfDark.colorBorderInfo : WerewolfLight.colorBorderInfo
         colorFocusRing = isDark ? WerewolfDark.colorFocusRing : WerewolfLight.colorFocusRing
         colorAccent = isDark ? WerewolfDark.colorAccent : WerewolfLight.colorAccent
+        colorAccentHot = isDark ? WerewolfDark.colorAccentHot : WerewolfLight.colorAccentHot
+        colorAccentDeep = isDark ? WerewolfDark.colorAccentDeep : WerewolfLight.colorAccentDeep
         colorAccentMuted = isDark ? WerewolfDark.colorAccentMuted : WerewolfLight.colorAccentMuted
         colorOverlayHover = isDark ? WerewolfDark.colorOverlayHover : WerewolfLight.colorOverlayHover
         colorOverlayPressed = isDark ? WerewolfDark.colorOverlayPressed : WerewolfLight.colorOverlayPressed
@@ -498,6 +536,7 @@ public struct WerewolfTokens {
         radiusElement = radius?.element ?? (isDark ? WerewolfDark.radiusElement : WerewolfLight.radiusElement)
         radiusContainer = radius?.container ?? (isDark ? WerewolfDark.radiusContainer : WerewolfLight.radiusContainer)
         radiusPage = radius?.page ?? (isDark ? WerewolfDark.radiusPage : WerewolfLight.radiusPage)
+        radiusShell = radius?.shell ?? (isDark ? WerewolfDark.radiusShell : WerewolfLight.radiusShell)
         radiusFull = isDark ? WerewolfDark.radiusFull : WerewolfLight.radiusFull
         cornerSmoothing = radius?.cornerSmoothing ?? (isDark ? WerewolfDark.cornerSmoothing : WerewolfLight.cornerSmoothing)
         sizeElementSm = isDark ? WerewolfDark.sizeElementSm : WerewolfLight.sizeElementSm
@@ -529,10 +568,14 @@ public struct WerewolfTokens {
         durationFast = isDark ? WerewolfDark.durationFast : WerewolfLight.durationFast
         durationMedium = isDark ? WerewolfDark.durationMedium : WerewolfLight.durationMedium
         durationSlow = isDark ? WerewolfDark.durationSlow : WerewolfLight.durationSlow
+        durationTactile = isDark ? WerewolfDark.durationTactile : WerewolfLight.durationTactile
+        durationSeat = isDark ? WerewolfDark.durationSeat : WerewolfLight.durationSeat
         durationLoop = isDark ? WerewolfDark.durationLoop : WerewolfLight.durationLoop
         easeStandard = WerewolfEasing(x1: 0.2, y1: 0, x2: 0, y2: 1)
         easeEnter = WerewolfEasing(x1: 0.05, y1: 0.7, x2: 0.1, y2: 1)
         easeExit = WerewolfEasing(x1: 0.3, y1: 0, x2: 0.8, y2: 0.15)
+        easeTactile = WerewolfEasing(x1: 0.3, y1: 1.35, x2: 0.5, y2: 1)
+        easeSeat = WerewolfEasing(x1: 0.2, y1: 0.9, x2: 0.25, y2: 1)
         scalePressed = isDark ? WerewolfDark.scalePressed : WerewolfLight.scalePressed
         opacityDisabled = isDark ? WerewolfDark.opacityDisabled : WerewolfLight.opacityDisabled
         opacityPending = isDark ? WerewolfDark.opacityPending : WerewolfLight.opacityPending
@@ -540,7 +583,10 @@ public struct WerewolfTokens {
         shadowLow = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.4), x: 0, y: 1, blur: 3, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0588), x: 0, y: 1, blur: 2, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.102), x: 0, y: 1, blur: 3, spread: 0, inset: false)]
         shadowMed = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.502), x: 0, y: 4, blur: 16, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0588), x: 0, y: 2, blur: 4, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.102), x: 0, y: 8, blur: 16, spread: 0, inset: false)]
         shadowHigh = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.6), x: 0, y: 16, blur: 40, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0784), x: 0, y: 4, blur: 8, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.1608), x: 0, y: 24, blur: 48, spread: 0, inset: false)]
-        shadowInset = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.702), x: 0, y: 1, blur: 3, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.2), x: 0, y: 1, blur: 2, spread: 0, inset: true)]
+        shadowPanel = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.251), x: 0, y: 1, blur: 2, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.0471), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0392), x: 0, y: 1, blur: 2, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0314), x: 0, y: 4, blur: 12, spread: -2, inset: false)]
+        shadowSeat = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.502), x: 0, y: 8, blur: 20, spread: -8, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.102), x: 0, y: 1, blur: 0, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0784), x: 0, y: 1, blur: 3, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.0588), x: 0, y: 2, blur: 6, spread: -1, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 1, green: 1, blue: 1, opacity: 0.8), x: 0, y: 1, blur: 0, spread: 0, inset: true)]
+        shadowGlowAccent = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0.9569, green: 0.9451, blue: 0.9255, opacity: 0.2784), x: 0, y: 0, blur: 7, spread: 0, inset: false), WerewolfShadowLayer(color: Color(.sRGB, red: 0.9569, green: 0.9451, blue: 0.9255, opacity: 0.1294), x: 0, y: 0, blur: 14, spread: -2, inset: false)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0.0667, green: 0.0667, blue: 0.0667, opacity: 0.1804), x: 0, y: 1, blur: 4, spread: 0, inset: false)]
+        shadowInset = isDark ? [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.8), x: 0, y: 1, blur: 3, spread: 0, inset: true)] : [WerewolfShadowLayer(color: Color(.sRGB, red: 0, green: 0, blue: 0, opacity: 0.1412), x: 0, y: 1, blur: 2, spread: 0, inset: true)]
         blurSm = isDark ? WerewolfDark.blurSm : WerewolfLight.blurSm
         blurMd = isDark ? WerewolfDark.blurMd : WerewolfLight.blurMd
         blurLg = isDark ? WerewolfDark.blurLg : WerewolfLight.blurLg
@@ -548,10 +594,12 @@ public struct WerewolfTokens {
         blurMaterialThick = isDark ? WerewolfDark.blurMaterialThick : WerewolfLight.blurMaterialThick
         blurMaterialRefract = isDark ? WerewolfDark.blurMaterialRefract : WerewolfLight.blurMaterialRefract
         blurMaterialClear = isDark ? WerewolfDark.blurMaterialClear : WerewolfLight.blurMaterialClear
+        blurMaterialChrome = isDark ? WerewolfDark.blurMaterialChrome : WerewolfLight.blurMaterialChrome
         saturateMaterialThin = isDark ? WerewolfDark.saturateMaterialThin : WerewolfLight.saturateMaterialThin
         saturateMaterialThick = isDark ? WerewolfDark.saturateMaterialThick : WerewolfLight.saturateMaterialThick
         saturateMaterialRefract = isDark ? WerewolfDark.saturateMaterialRefract : WerewolfLight.saturateMaterialRefract
         saturateMaterialClear = isDark ? WerewolfDark.saturateMaterialClear : WerewolfLight.saturateMaterialClear
+        saturateMaterialChrome = isDark ? WerewolfDark.saturateMaterialChrome : WerewolfLight.saturateMaterialChrome
         fontFamilySans = isDark ? WerewolfDark.fontFamilySans : WerewolfLight.fontFamilySans
         fontFamilyMono = isDark ? WerewolfDark.fontFamilyMono : WerewolfLight.fontFamilyMono
         fontSizeXs = isDark ? WerewolfDark.fontSizeXs : WerewolfLight.fontSizeXs
@@ -560,9 +608,13 @@ public struct WerewolfTokens {
         fontSizeLg = isDark ? WerewolfDark.fontSizeLg : WerewolfLight.fontSizeLg
         fontSizeXl = isDark ? WerewolfDark.fontSizeXl : WerewolfLight.fontSizeXl
         fontSizeInput = isDark ? WerewolfDark.fontSizeInput : WerewolfLight.fontSizeInput
+        fontWeightLight = isDark ? WerewolfDark.fontWeightLight : WerewolfLight.fontWeightLight
         fontWeightRegular = isDark ? WerewolfDark.fontWeightRegular : WerewolfLight.fontWeightRegular
         fontWeightMedium = isDark ? WerewolfDark.fontWeightMedium : WerewolfLight.fontWeightMedium
         fontWeightSemibold = isDark ? WerewolfDark.fontWeightSemibold : WerewolfLight.fontWeightSemibold
+        displaySize = isDark ? WerewolfDark.displaySize : WerewolfLight.displaySize
+        displayWeight = isDark ? WerewolfDark.displayWeight : WerewolfLight.displayWeight
+        displayLeading = isDark ? WerewolfDark.displayLeading : WerewolfLight.displayLeading
         heading1Size = isDark ? WerewolfDark.heading1Size : WerewolfLight.heading1Size
         heading1Weight = isDark ? WerewolfDark.heading1Weight : WerewolfLight.heading1Weight
         heading1Leading = isDark ? WerewolfDark.heading1Leading : WerewolfLight.heading1Leading

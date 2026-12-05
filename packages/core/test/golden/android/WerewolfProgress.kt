@@ -30,6 +30,7 @@ import dev.werewolfui.runtime.WerewolfMeterForm
 import dev.werewolfui.runtime.WerewolfMeterText
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.tokens.WerewolfEasing
+import dev.werewolfui.tokens.WerewolfShadowLayer
 
 enum class WerewolfProgressSize {
     Sm,
@@ -73,7 +74,14 @@ fun WerewolfProgress(
     // werewolf:property=value.font-size
     val valueFontSize = t.fontSizeSm
     // werewolf:property=track.background-color
-    val trackBackgroundColor = t.colorBackgroundGray
+    val trackBackgroundColor: Color = when (variant) {
+        // werewolf:variant=bar
+        WerewolfProgressVariant.Bar -> t.colorBackgroundTrack
+        // werewolf:variant=circle
+        WerewolfProgressVariant.Circle -> t.colorBackgroundGray
+        // werewolf:variant=semicircle
+        WerewolfProgressVariant.Semicircle -> t.colorBackgroundGray
+    }
     // werewolf:property=track.border-radius
     val trackBorderRadius: Dp? = when (variant) {
         // werewolf:variant=bar
@@ -83,10 +91,28 @@ fun WerewolfProgress(
         // werewolf:variant=semicircle
         WerewolfProgressVariant.Semicircle -> null
     }
+    // werewolf:property=track.border-width
+    val trackBorderWidth: Dp? = when (variant) {
+        // werewolf:variant=bar
+        WerewolfProgressVariant.Bar -> t.borderWidth
+        // werewolf:variant=circle
+        WerewolfProgressVariant.Circle -> null
+        // werewolf:variant=semicircle
+        WerewolfProgressVariant.Semicircle -> null
+    }
     // werewolf:property=track.gap
     val trackGap = t.spacingXs
     // werewolf:property=track.height
     val trackHeight = t.spacingMd
+    // werewolf:property=track.padding
+    val trackPadding: Dp? = when (variant) {
+        // werewolf:variant=bar
+        WerewolfProgressVariant.Bar -> t.spacing2xs
+        // werewolf:variant=circle
+        WerewolfProgressVariant.Circle -> null
+        // werewolf:variant=semicircle
+        WerewolfProgressVariant.Semicircle -> null
+    }
     // werewolf:property=track.width
     val trackWidth: Dp? = when (size) {
         // werewolf:size=sm
@@ -111,7 +137,7 @@ fun WerewolfProgress(
     // werewolf:property=indicator.background-color
     val indicatorBackgroundColor: Color? = when (variant) {
         // werewolf:variant=bar
-        WerewolfProgressVariant.Bar -> t.colorAccent
+        WerewolfProgressVariant.Bar -> t.colorAccentDeep
         // werewolf:variant=circle
         WerewolfProgressVariant.Circle -> null
         // werewolf:variant=semicircle
@@ -121,6 +147,15 @@ fun WerewolfProgress(
     val indicatorBorderRadius: Dp? = when (variant) {
         // werewolf:variant=bar
         WerewolfProgressVariant.Bar -> t.radiusFull
+        // werewolf:variant=circle
+        WerewolfProgressVariant.Circle -> null
+        // werewolf:variant=semicircle
+        WerewolfProgressVariant.Semicircle -> null
+    }
+    // werewolf:property=indicator.box-shadow
+    val indicatorBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
+        // werewolf:variant=bar
+        WerewolfProgressVariant.Bar -> t.shadowGlowAccent
         // werewolf:variant=circle
         WerewolfProgressVariant.Circle -> null
         // werewolf:variant=semicircle
@@ -136,9 +171,23 @@ fun WerewolfProgress(
         WerewolfProgressVariant.Semicircle -> t.colorAccent
     }
     // werewolf:property=indicator.transition-duration
-    val indicatorTransitionDuration = t.durationMediumMs
+    val indicatorTransitionDuration: Int = when (variant) {
+        // werewolf:variant=bar
+        WerewolfProgressVariant.Bar -> t.durationSeatMs
+        // werewolf:variant=circle
+        WerewolfProgressVariant.Circle -> t.durationMediumMs
+        // werewolf:variant=semicircle
+        WerewolfProgressVariant.Semicircle -> t.durationMediumMs
+    }
     // werewolf:property=indicator.transition-timing-function
-    val indicatorTransitionTimingFunction = t.easeStandard
+    val indicatorTransitionTimingFunction: WerewolfEasing = when (variant) {
+        // werewolf:variant=bar
+        WerewolfProgressVariant.Bar -> t.easeSeat
+        // werewolf:variant=circle
+        WerewolfProgressVariant.Circle -> t.easeStandard
+        // werewolf:variant=semicircle
+        WerewolfProgressVariant.Semicircle -> t.easeStandard
+    }
     val trackShape = CircleShape
     val indicatorShape = CircleShape
     Column(

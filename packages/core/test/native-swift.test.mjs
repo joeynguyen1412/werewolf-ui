@@ -237,7 +237,7 @@ test('the version is required', () => {
 });
 
 const HUES = {
-  default: 'Gray', accent: 'Accent', destructive: 'Danger', success: 'Success', warning: 'Warning', info: 'Info', outline: 'Gray',
+  default: 'Gray', accent: 'AccentHot', destructive: 'Danger', success: 'Success', warning: 'Warning', info: 'Info', outline: 'Gray',
   red: 'Red', orange: 'Orange', yellow: 'Yellow', green: 'Green', teal: 'Teal', blue: 'Blue', purple: 'Purple', pink: 'Pink',
 };
 
@@ -290,10 +290,10 @@ test('badge: a static label has a border of the control border width, transparen
   assert.equal(evaluate(blocks.get('root.border-width'), { variant: 'outline', size: 'sm' }, 'default'), 't.borderWidth');
 });
 
-const BUTTON_VARIANTS = ['solid', 'secondary', 'soft', 'ghost', 'link', 'destructive', 'destructive-soft'];
+const BUTTON_VARIANTS = ['solid', 'secondary', 'soft', 'ghost', 'link', 'destructive', 'destructive-soft', 'glass'];
 const BUTTON_SIZES = ['sm', 'md', 'lg', 'xl'];
 
-test('button: 7 variants by 4 sizes by 5 states resolve, glossy is left out and reported as deferred', () => {
+test('button: 8 variants by 4 sizes by 5 states resolve, glossy is left out and reported as deferred', () => {
   const ir = irFor(button);
   assert.equal(ir.combinations.length, BUTTON_VARIANTS.length * BUTTON_SIZES.length * 5);
   assert.deepEqual(ir.deferred.variant, ['glossy', 'destructive-glossy']);

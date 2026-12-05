@@ -72,7 +72,8 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
         }
         .applying(rootColor) { $0.foregroundStyle($1) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
-        .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
+        .overlay(rootShape.strokeBorder(.clear, lineWidth: rootBorderWidth ?? 0))
+        .applying(rootBoxShadow) { $0.applyingShadows($1) }
     }
 
     private var rootBackgroundColor: Color? {
@@ -87,11 +88,6 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
         }
     }
 
-    private var rootBorderColor: Color? {
-        // werewolf:property=root.border-color
-        return t.colorBorder
-    }
-
     private var rootBorderRadius: CGFloat? {
         // werewolf:property=root.border-radius
         return t.radiusContainer
@@ -100,6 +96,11 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
     private var rootBorderWidth: CGFloat? {
         // werewolf:property=root.border-width
         return t.borderWidth
+    }
+
+    private var rootBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.box-shadow
+        return t.shadowPanel
     }
 
     private var rootColor: Color? {
@@ -184,6 +185,14 @@ private extension View {
             transform(self, value)
         } else {
             self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        let outer = layers.filter { !$0.inset }
+        guard !outer.isEmpty else { return AnyView(self) }
+        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 }

@@ -293,7 +293,7 @@ private struct WerewolfSwitchRendering: View {
         HStack(alignment: .top, spacing: rowGap ?? 0) {
             ZStack(alignment: .leading) {
                 Circle()
-                    .fill(thumbBackgroundColor ?? .clear)
+                    .fill(thumbColor ?? .clear)
                     .applying(thumbWidth) { $0.frame(width: $1) }
                     .applying(thumbHeight) { $0.frame(height: $1) }
                     .applying(thumbBoxShadow) { $0.applyingShadows($1) }
@@ -305,6 +305,7 @@ private struct WerewolfSwitchRendering: View {
             .background(rootShape.fill(rootBackgroundColor ?? .clear))
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
+            .applying(rootBoxShadow) { $0.applyingShadows($1) }
             .werewolfPressScale(rootScale != nil)
             .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
             .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
@@ -343,11 +344,11 @@ private struct WerewolfSwitchRendering: View {
         }
         // werewolf:state=checked+pressed
         if checked && isPressed {
-            return t.colorBackgroundGray
+            return t.colorBackgroundTrack
         }
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return t.colorBackgroundGray
+            return t.colorBackgroundTrack
         }
         // werewolf:state=disabled
         if !isEnabled {
@@ -355,10 +356,10 @@ private struct WerewolfSwitchRendering: View {
         }
         // werewolf:state=checked
         if checked {
-            return t.colorAccent
+            return t.colorAccentDeep
         }
         // werewolf:state=default
-        return t.colorBackgroundGray
+        return t.colorBackgroundTrack
     }
 
     private var rootBorderColor: Color? {
@@ -379,6 +380,28 @@ private struct WerewolfSwitchRendering: View {
     private var rootBorderWidth: CGFloat? {
         // werewolf:property=root.border-width
         return t.borderWidth
+    }
+
+    private var rootBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.box-shadow
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return nil
+        }
+        // werewolf:state=checked+pressed
+        if checked && isPressed {
+            return nil
+        }
+        // werewolf:state=checked+hover
+        if checked && isHovered {
+            return nil
+        }
+        // werewolf:state=checked
+        if checked {
+            return t.shadowGlowAccent
+        }
+        // werewolf:state=default
+        return nil
     }
 
     private var rootColor: Color? {
@@ -478,12 +501,12 @@ private struct WerewolfSwitchRendering: View {
 
     private var rootTransitionDuration: TimeInterval? {
         // werewolf:property=root.transition-duration
-        return t.durationFast
+        return t.durationTactile
     }
 
     private var rootTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=root.transition-timing-function
-        return t.easeStandard
+        return t.easeSeat
     }
 
     private var rootWidth: CGFloat? {
@@ -501,14 +524,14 @@ private struct WerewolfSwitchRendering: View {
         }
     }
 
-    private var thumbBackgroundColor: Color? {
-        // werewolf:property=thumb.background-color
-        return t.colorBackgroundRaised
-    }
-
     private var thumbBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=thumb.box-shadow
         return t.shadowLow
+    }
+
+    private var thumbColor: Color? {
+        // werewolf:property=thumb.color
+        return t.colorTextTertiary
     }
 
     private var thumbHeight: CGFloat? {
@@ -629,10 +652,6 @@ private struct WerewolfSwitchRendering: View {
 
     private var rootShape: some InsettableShape {
         Capsule()
-    }
-
-    private var thumbShape: some InsettableShape {
-        RoundedRectangle(cornerRadius: 0)
     }
 }
 

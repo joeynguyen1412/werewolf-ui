@@ -85,7 +85,7 @@ private struct WerewolfSheetRendering<ContentContent: View>: View {
             }
             VStack(alignment: .leading, spacing: headerGap ?? 0) {
                 Text(title)
-                    .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+                    .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular, lineHeight: titleLineHeight) }
                     .applying(titleColor) { $0.foregroundStyle($1) }
                 if let description {
                     description
@@ -167,12 +167,17 @@ private struct WerewolfSheetRendering<ContentContent: View>: View {
 
     private var titleFontSize: CGFloat? {
         // werewolf:property=title.font-size
-        return t.fontSizeMd
+        return t.heading3Size
     }
 
     private var titleFontWeight: Double? {
         // werewolf:property=title.font-weight
-        return t.fontWeightMedium
+        return t.heading3Weight
+    }
+
+    private var titleLineHeight: CGFloat? {
+        // werewolf:property=title.line-height
+        return t.heading3Leading
     }
 
     private var descriptionColor: Color? {

@@ -25,6 +25,7 @@ const swiftVariants = {
   'destructive-soft': 'destructiveSoft',
   glossy: 'glossy',
   'destructive-glossy': 'destructiveGlossy',
+  glass: 'glass',
 };
 
 const kotlinVariants = {
@@ -37,6 +38,7 @@ const kotlinVariants = {
   'destructive-soft': 'DestructiveSoft',
   glossy: 'Glossy',
   'destructive-glossy': 'DestructiveGlossy',
+  glass: 'Glass',
 };
 
 test('every binding role has both platform emitters or an explicit skip or deferred', () => {
@@ -243,7 +245,7 @@ function tokenCatalog(tree) {
         tokens.set(parts.join('-'), {
           type: value.$type,
           // The bottom Sheet's iOS-like scrim and spring are web only too (2026-11-18).
-          webOnly: parts[0] === 'z-index' || (parts[0] === 'spacing' && parts[1] === 'safe') || ['color-overlay-scrim-sheet', 'duration-spring', 'ease-spring'].includes(parts.join('-')),
+          webOnly: parts[0] === 'z-index' || parts[0] === 'letter-spacing' || (parts[0] === 'spacing' && parts[1] === 'safe') || ['color-overlay-scrim-sheet', 'duration-spring', 'ease-spring'].includes(parts.join('-')),
         });
       } else if (value && typeof value === 'object') visit(value, next);
     }

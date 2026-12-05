@@ -26,6 +26,8 @@ import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
+import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.tokens.WerewolfShadowLayer
 
 enum class WerewolfBadgeSize {
     Sm,
@@ -63,7 +65,7 @@ fun WerewolfBadge(
     // werewolf:property=root.background-color
     val rootBackgroundColor: Color? = when (variant) {
         // werewolf:variant=default
-        WerewolfBadgeVariant.Default -> t.colorBackgroundGray
+        WerewolfBadgeVariant.Default -> t.colorBackgroundWell
         // werewolf:variant=accent
         WerewolfBadgeVariant.Accent -> t.colorAccentMuted
         // werewolf:variant=outline
@@ -133,7 +135,7 @@ fun WerewolfBadge(
     // werewolf:property=root.color
     val rootColor: Color = when (variant) {
         // werewolf:variant=default
-        WerewolfBadgeVariant.Default -> t.colorTextGray
+        WerewolfBadgeVariant.Default -> t.colorTextSecondary
         // werewolf:variant=accent
         WerewolfBadgeVariant.Accent -> t.colorTextOnMuted
         // werewolf:variant=outline
@@ -190,7 +192,7 @@ fun WerewolfBadge(
         // werewolf:variant=default
         WerewolfBadgeVariant.Default -> t.colorGray
         // werewolf:variant=accent
-        WerewolfBadgeVariant.Accent -> t.colorAccent
+        WerewolfBadgeVariant.Accent -> t.colorAccentHot
         // werewolf:variant=outline
         WerewolfBadgeVariant.Outline -> t.colorGray
         // werewolf:variant=destructive
@@ -220,6 +222,39 @@ fun WerewolfBadge(
     }
     // werewolf:property=dot.border-radius
     val dotBorderRadius = t.radiusFull
+    // werewolf:property=dot.box-shadow
+    val dotBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
+        // werewolf:variant=default
+        WerewolfBadgeVariant.Default -> null
+        // werewolf:variant=accent
+        WerewolfBadgeVariant.Accent -> t.shadowGlowAccent
+        // werewolf:variant=outline
+        WerewolfBadgeVariant.Outline -> null
+        // werewolf:variant=destructive
+        WerewolfBadgeVariant.Destructive -> null
+        // werewolf:variant=success
+        WerewolfBadgeVariant.Success -> null
+        // werewolf:variant=warning
+        WerewolfBadgeVariant.Warning -> null
+        // werewolf:variant=info
+        WerewolfBadgeVariant.Info -> null
+        // werewolf:variant=red
+        WerewolfBadgeVariant.Red -> null
+        // werewolf:variant=orange
+        WerewolfBadgeVariant.Orange -> null
+        // werewolf:variant=yellow
+        WerewolfBadgeVariant.Yellow -> null
+        // werewolf:variant=green
+        WerewolfBadgeVariant.Green -> null
+        // werewolf:variant=teal
+        WerewolfBadgeVariant.Teal -> null
+        // werewolf:variant=blue
+        WerewolfBadgeVariant.Blue -> null
+        // werewolf:variant=purple
+        WerewolfBadgeVariant.Purple -> null
+        // werewolf:variant=pink
+        WerewolfBadgeVariant.Pink -> null
+    }
     // werewolf:property=dot.height
     val dotHeight = t.spacing2xs * 3
     // werewolf:property=dot.width
@@ -227,7 +262,7 @@ fun WerewolfBadge(
     // werewolf:property=icon.color
     val iconColor: Color = when (variant) {
         // werewolf:variant=default
-        WerewolfBadgeVariant.Default -> t.colorTextGray
+        WerewolfBadgeVariant.Default -> t.colorIconSecondary
         // werewolf:variant=accent
         WerewolfBadgeVariant.Accent -> t.colorIconAccent
         // werewolf:variant=outline
@@ -290,6 +325,7 @@ fun WerewolfBadge(
                     modifier = Modifier
                         .width(dotWidth)
                         .height(dotHeight)
+                        .werewolfShadow(dotBoxShadow, dotShape)
                         .background(dotBackgroundColor, dotShape),
                 )
             }
@@ -322,7 +358,7 @@ fun WerewolfBadge(
         // werewolf:variant=default
         WerewolfBadgeVariant.Default -> t.colorGray
         // werewolf:variant=accent
-        WerewolfBadgeVariant.Accent -> t.colorAccent
+        WerewolfBadgeVariant.Accent -> t.colorAccentHot
         // werewolf:variant=outline
         WerewolfBadgeVariant.Outline -> t.colorGray
         // werewolf:variant=destructive
@@ -352,6 +388,39 @@ fun WerewolfBadge(
     }
     // werewolf:property=dot.border-radius
     val dotBorderRadius = t.radiusFull
+    // werewolf:property=dot.box-shadow
+    val dotBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
+        // werewolf:variant=default
+        WerewolfBadgeVariant.Default -> null
+        // werewolf:variant=accent
+        WerewolfBadgeVariant.Accent -> t.shadowGlowAccent
+        // werewolf:variant=outline
+        WerewolfBadgeVariant.Outline -> null
+        // werewolf:variant=destructive
+        WerewolfBadgeVariant.Destructive -> null
+        // werewolf:variant=success
+        WerewolfBadgeVariant.Success -> null
+        // werewolf:variant=warning
+        WerewolfBadgeVariant.Warning -> null
+        // werewolf:variant=info
+        WerewolfBadgeVariant.Info -> null
+        // werewolf:variant=red
+        WerewolfBadgeVariant.Red -> null
+        // werewolf:variant=orange
+        WerewolfBadgeVariant.Orange -> null
+        // werewolf:variant=yellow
+        WerewolfBadgeVariant.Yellow -> null
+        // werewolf:variant=green
+        WerewolfBadgeVariant.Green -> null
+        // werewolf:variant=teal
+        WerewolfBadgeVariant.Teal -> null
+        // werewolf:variant=blue
+        WerewolfBadgeVariant.Blue -> null
+        // werewolf:variant=purple
+        WerewolfBadgeVariant.Purple -> null
+        // werewolf:variant=pink
+        WerewolfBadgeVariant.Pink -> null
+    }
     // werewolf:property=dot.height
     val dotHeight = t.spacing2xs * 3
     // werewolf:property=dot.width

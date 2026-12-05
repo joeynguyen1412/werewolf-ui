@@ -2,7 +2,6 @@
 package dev.werewolfui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +19,8 @@ import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
+import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.tokens.WerewolfShadowLayer
 
 enum class WerewolfCardVariant {
     Outline,
@@ -43,12 +44,12 @@ fun WerewolfCard(
         // werewolf:variant=sunken
         WerewolfCardVariant.Sunken -> t.colorBackgroundSunken
     }
-    // werewolf:property=root.border-color
-    val rootBorderColor = t.colorBorder
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusContainer
     // werewolf:property=root.border-width
     val rootBorderWidth = t.borderWidth
+    // werewolf:property=root.box-shadow
+    val rootBoxShadow = t.shadowPanel
     // werewolf:property=root.color
     val rootColor = t.colorTextPrimary
     // werewolf:property=root.font-family
@@ -81,8 +82,8 @@ fun WerewolfCard(
     CompositionLocalProvider(LocalWerewolfContentColor provides rootColor) {
         Column(
             modifier = modifier
-                .background(rootBackgroundColor, rootShape)
-                .border(rootBorderWidth, rootBorderColor, rootShape),
+                .werewolfShadow(rootBoxShadow, rootShape)
+                .background(rootBackgroundColor, rootShape),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start,
         ) {

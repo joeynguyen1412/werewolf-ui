@@ -192,9 +192,11 @@ private struct WerewolfRadioGroupItemRendering: View {
             ZStack(alignment: .center) {
                 if checked {
                     Circle()
-                        .fill(indicatorColor ?? .clear)
+                        .fill(indicatorBackgroundColor ?? .clear)
                         .applying(indicatorWidth) { $0.frame(width: $1) }
                         .applying(indicatorHeight) { $0.frame(height: $1) }
+                        .applying(indicatorBoxShadow) { $0.applyingShadows($1) }
+                        .animation(indicatorTransitionTimingFunction.flatMap { easing in indicatorTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
                 }
             }
             .applying(itemColor) { $0.foregroundStyle($1) }
@@ -204,7 +206,6 @@ private struct WerewolfRadioGroupItemRendering: View {
             .background(itemShape.fill(itemBackgroundColor ?? .clear))
             .overlay(itemShape.strokeBorder(itemBorderColor ?? .clear, lineWidth: itemBorderWidth ?? 0))
             .werewolfOverlay(itemOverlay ?? .clear, in: itemShape, active: itemOverlay != nil)
-            .applying(itemBoxShadow) { $0.applyingShadows($1) }
             .werewolfPressScale(itemScale != nil)
             .werewolfFocusRing(itemOutlineColor != nil, in: itemShape)
             .animation(itemTransitionTimingFunction.flatMap { easing in itemTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
@@ -242,42 +243,30 @@ private struct WerewolfRadioGroupItemRendering: View {
         if checked && !isEnabled {
             return t.colorBackgroundDisabled
         }
-        // werewolf:state=checked+pressed
-        if checked && isPressed {
-            return t.colorBackgroundRaised
-        }
-        // werewolf:state=checked+hover
-        if checked && isHovered {
-            return t.colorBackgroundRaised
-        }
         // werewolf:state=disabled
         if !isEnabled {
             return t.colorBackgroundDisabled
         }
         // werewolf:state=checked
         if checked {
-            return t.colorAccent
+            return t.colorBackgroundSunken
         }
         // werewolf:state=default
-        return t.colorBackgroundRaised
+        return nil
     }
 
     private var itemBorderColor: Color? {
         // werewolf:property=item.border-color
-        // werewolf:state=checked+hover
-        if checked && isHovered {
-            return t.colorBorderStrong
-        }
         // werewolf:state=invalid
         if invalid {
             return t.colorBorderDanger
         }
         // werewolf:state=hover
         if isHovered {
-            return t.colorBorderControl
+            return t.colorBorderStrong
         }
         // werewolf:state=default
-        return t.colorBorderStrong
+        return t.colorBorderControl
     }
 
     private var itemBorderRadius: CGFloat? {
@@ -288,11 +277,6 @@ private struct WerewolfRadioGroupItemRendering: View {
     private var itemBorderWidth: CGFloat? {
         // werewolf:property=item.border-width
         return t.borderWidth
-    }
-
-    private var itemBoxShadow: [WerewolfShadowLayer]? {
-        // werewolf:property=item.box-shadow
-        return t.shadowLow
     }
 
     private var itemColor: Color? {
@@ -311,7 +295,7 @@ private struct WerewolfRadioGroupItemRendering: View {
 
     private var itemHeight: CGFloat? {
         // werewolf:property=item.height
-        return t.sizeIconMd
+        return t.spacingLg + t.spacingXs
     }
 
     private var itemOutlineColor: Color? {
@@ -346,14 +330,6 @@ private struct WerewolfRadioGroupItemRendering: View {
 
     private var itemOverlay: Color? {
         // werewolf:property=item.overlay
-        // werewolf:state=checked+pressed
-        if checked && isPressed {
-            return t.colorOverlayPressedOnAccent
-        }
-        // werewolf:state=checked+hover
-        if checked && isHovered {
-            return t.colorOverlayHoverOnAccent
-        }
         // werewolf:state=pressed
         if isPressed {
             return t.colorOverlayPressed
@@ -368,10 +344,6 @@ private struct WerewolfRadioGroupItemRendering: View {
 
     private var itemScale: Double? {
         // werewolf:property=item.scale
-        // werewolf:state=checked+pressed
-        if checked && isPressed {
-            return nil
-        }
         // werewolf:state=pressed
         if isPressed {
             return t.scalePressed
@@ -382,32 +354,52 @@ private struct WerewolfRadioGroupItemRendering: View {
 
     private var itemTransitionDuration: TimeInterval? {
         // werewolf:property=item.transition-duration
-        return t.durationFast
+        return t.durationTactile
     }
 
     private var itemTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=item.transition-timing-function
-        return t.easeStandard
+        return t.easeSeat
     }
 
     private var itemWidth: CGFloat? {
         // werewolf:property=item.width
-        return t.sizeIconMd
+        return t.spacingLg + t.spacingXs
     }
 
-    private var indicatorColor: Color? {
-        // werewolf:property=indicator.color
-        return t.colorIconOnAccent
+    private var indicatorBackgroundColor: Color? {
+        // werewolf:property=indicator.background-color
+        return t.colorAccentHot
+    }
+
+    private var indicatorBorderRadius: CGFloat? {
+        // werewolf:property=indicator.border-radius
+        return t.radiusFull
+    }
+
+    private var indicatorBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=indicator.box-shadow
+        return t.shadowGlowAccent
     }
 
     private var indicatorHeight: CGFloat? {
         // werewolf:property=indicator.height
-        return t.sizeIconMd * 3 / 8
+        return t.spacingSm
+    }
+
+    private var indicatorTransitionDuration: TimeInterval? {
+        // werewolf:property=indicator.transition-duration
+        return t.durationTactile
+    }
+
+    private var indicatorTransitionTimingFunction: WerewolfEasing? {
+        // werewolf:property=indicator.transition-timing-function
+        return t.easeTactile
     }
 
     private var indicatorWidth: CGFloat? {
         // werewolf:property=indicator.width
-        return t.sizeIconMd * 3 / 8
+        return t.spacingSm
     }
 
     private var labelColor: Color? {
@@ -446,6 +438,10 @@ private struct WerewolfRadioGroupItemRendering: View {
     }
 
     private var itemShape: some InsettableShape {
+        Capsule()
+    }
+
+    private var indicatorShape: some InsettableShape {
         Capsule()
     }
 }

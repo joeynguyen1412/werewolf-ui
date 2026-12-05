@@ -863,15 +863,15 @@
         "scope": "variant=secondary",
         "part": "root",
         "property": "background-color",
-        "token": "color-background-raised",
-        "className": "bg-background-raised"
+        "token": "color-background-seat-top",
+        "className": "surface-seat"
       },
       {
         "scope": "variant=secondary",
         "part": "root",
-        "property": "border-color",
-        "token": "color-border",
-        "className": "border-border"
+        "property": "box-shadow",
+        "token": "shadow-seat",
+        "className": "surface-seat"
       },
       {
         "scope": "variant=secondary",
@@ -879,13 +879,6 @@
         "property": "color",
         "token": "color-text-primary",
         "className": "text-text-primary"
-      },
-      {
-        "scope": "variant=secondary",
-        "part": "root",
-        "property": "box-shadow",
-        "token": "shadow-low",
-        "className": "shadow-low"
       },
       {
         "scope": "variant=secondary",
@@ -1070,15 +1063,15 @@
         "scope": "variant=secondary",
         "part": "root",
         "property": "background-color",
-        "token": "color-background-raised",
-        "className": "bg-background-raised"
+        "token": "color-background-seat-top",
+        "className": "surface-seat"
       },
       {
         "scope": "variant=secondary",
         "part": "root",
-        "property": "border-color",
-        "token": "color-border",
-        "className": "border-border"
+        "property": "box-shadow",
+        "token": "shadow-seat",
+        "className": "surface-seat"
       },
       {
         "scope": "variant=secondary",
@@ -1086,13 +1079,6 @@
         "property": "color",
         "token": "color-text-primary",
         "className": "text-text-primary"
-      },
-      {
-        "scope": "variant=secondary",
-        "part": "root",
-        "property": "box-shadow",
-        "token": "shadow-low",
-        "className": "shadow-low"
       },
       {
         "scope": "variant=secondary",
@@ -1277,15 +1263,15 @@
         "scope": "variant=secondary",
         "part": "root",
         "property": "background-color",
-        "token": "color-background-raised",
-        "className": "bg-background-raised"
+        "token": "color-background-seat-top",
+        "className": "surface-seat"
       },
       {
         "scope": "variant=secondary",
         "part": "root",
-        "property": "border-color",
-        "token": "color-border",
-        "className": "border-border"
+        "property": "box-shadow",
+        "token": "shadow-seat",
+        "className": "surface-seat"
       },
       {
         "scope": "variant=secondary",
@@ -1293,13 +1279,6 @@
         "property": "color",
         "token": "color-text-primary",
         "className": "text-text-primary"
-      },
-      {
-        "scope": "variant=secondary",
-        "part": "root",
-        "property": "box-shadow",
-        "token": "shadow-low",
-        "className": "shadow-low"
       },
       {
         "scope": "variant=secondary",
@@ -1484,15 +1463,15 @@
         "scope": "variant=secondary",
         "part": "root",
         "property": "background-color",
-        "token": "color-background-raised",
-        "className": "bg-background-raised"
+        "token": "color-background-seat-top",
+        "className": "surface-seat"
       },
       {
         "scope": "variant=secondary",
         "part": "root",
-        "property": "border-color",
-        "token": "color-border",
-        "className": "border-border"
+        "property": "box-shadow",
+        "token": "shadow-seat",
+        "className": "surface-seat"
       },
       {
         "scope": "variant=secondary",
@@ -1500,13 +1479,6 @@
         "property": "color",
         "token": "color-text-primary",
         "className": "text-text-primary"
-      },
-      {
-        "scope": "variant=secondary",
-        "part": "root",
-        "property": "box-shadow",
-        "token": "shadow-low",
-        "className": "shadow-low"
       },
       {
         "scope": "variant=secondary",
@@ -7250,6 +7222,780 @@
         "property": "box-shadow",
         "token": "shadow-low",
         "className": "active:shadow-low"
+      }
+    ]
+  },
+  "glass": {
+    "sm": [
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "border-radius",
+        "token": "radius-element",
+        "className": "rounded-element"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "border-width",
+        "token": "border-width",
+        "className": "border"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "font-family",
+        "token": "font-family-sans",
+        "className": "font-sans"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "font-weight",
+        "token": "font-weight-medium",
+        "className": "font-medium"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "transition-duration",
+        "token": "duration-fast",
+        "className": "duration-fast"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "transition-timing-function",
+        "token": "ease-standard",
+        "className": "ease-standard"
+      },
+      {
+        "scope": "base",
+        "part": "hitArea",
+        "property": "min-height",
+        "token": "size-target-min",
+        "className": "before:min-h-(--size-target-min)"
+      },
+      {
+        "scope": "base",
+        "part": "hitArea",
+        "property": "min-width",
+        "token": "size-target-min",
+        "className": "before:min-w-(--size-target-min)"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "root",
+        "property": "background-color",
+        "token": "color-background-material-chrome",
+        "className": "material-chrome"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "root",
+        "property": "color",
+        "token": "color-text-primary",
+        "className": "text-text-primary"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "icon",
+        "property": "color",
+        "token": "color-icon-primary",
+        "className": "[&_svg]:text-icon-primary"
+      },
+      {
+        "scope": "size=sm",
+        "part": "root",
+        "property": "height",
+        "token": "size-element-sm",
+        "className": "h-element-sm"
+      },
+      {
+        "scope": "size=sm",
+        "part": "root",
+        "property": "padding-inline",
+        "token": "spacing-md",
+        "className": "px-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "root",
+        "property": "gap",
+        "token": "spacing-xs",
+        "className": "gap-xs"
+      },
+      {
+        "scope": "size=sm",
+        "part": "root",
+        "property": "font-size",
+        "token": "font-size-sm",
+        "className": "text-sm"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=sm",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "pressed",
+        "state": "pressed",
+        "part": "root",
+        "property": "scale",
+        "token": "scale-pressed",
+        "className": "motion-safe:active:scale-pressed"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-color",
+        "token": "color-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-width",
+        "token": "outline-width-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-offset",
+        "token": "outline-offset-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "root",
+        "property": "background-color",
+        "token": "color-background-disabled",
+        "className": "disabled:bg-background-disabled"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "root",
+        "property": "color",
+        "token": "color-text-disabled",
+        "className": "disabled:text-text-disabled"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "icon",
+        "property": "color",
+        "token": "color-icon-disabled",
+        "className": "disabled:[&_svg]:text-icon-disabled"
+      },
+      {
+        "scope": "hover (variant=glass)",
+        "state": "hover",
+        "part": "root",
+        "property": "overlay",
+        "token": "color-overlay-hover",
+        "className": "hover:overlay-hover"
+      },
+      {
+        "scope": "pressed (variant=glass)",
+        "state": "pressed",
+        "part": "root",
+        "property": "overlay",
+        "token": "color-overlay-pressed",
+        "className": "active:overlay-pressed"
+      }
+    ],
+    "md": [
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "border-radius",
+        "token": "radius-element",
+        "className": "rounded-element"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "border-width",
+        "token": "border-width",
+        "className": "border"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "font-family",
+        "token": "font-family-sans",
+        "className": "font-sans"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "font-weight",
+        "token": "font-weight-medium",
+        "className": "font-medium"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "transition-duration",
+        "token": "duration-fast",
+        "className": "duration-fast"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "transition-timing-function",
+        "token": "ease-standard",
+        "className": "ease-standard"
+      },
+      {
+        "scope": "base",
+        "part": "hitArea",
+        "property": "min-height",
+        "token": "size-target-min",
+        "className": "before:min-h-(--size-target-min)"
+      },
+      {
+        "scope": "base",
+        "part": "hitArea",
+        "property": "min-width",
+        "token": "size-target-min",
+        "className": "before:min-w-(--size-target-min)"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "root",
+        "property": "background-color",
+        "token": "color-background-material-chrome",
+        "className": "material-chrome"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "root",
+        "property": "color",
+        "token": "color-text-primary",
+        "className": "text-text-primary"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "icon",
+        "property": "color",
+        "token": "color-icon-primary",
+        "className": "[&_svg]:text-icon-primary"
+      },
+      {
+        "scope": "size=md",
+        "part": "root",
+        "property": "height",
+        "token": "size-element-md",
+        "className": "h-element-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "root",
+        "property": "padding-inline",
+        "token": "spacing-md",
+        "className": "px-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "root",
+        "property": "gap",
+        "token": "spacing-sm",
+        "className": "gap-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "root",
+        "property": "font-size",
+        "token": "font-size-sm",
+        "className": "text-sm"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=md",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "pressed",
+        "state": "pressed",
+        "part": "root",
+        "property": "scale",
+        "token": "scale-pressed",
+        "className": "motion-safe:active:scale-pressed"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-color",
+        "token": "color-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-width",
+        "token": "outline-width-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-offset",
+        "token": "outline-offset-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "root",
+        "property": "background-color",
+        "token": "color-background-disabled",
+        "className": "disabled:bg-background-disabled"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "root",
+        "property": "color",
+        "token": "color-text-disabled",
+        "className": "disabled:text-text-disabled"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "icon",
+        "property": "color",
+        "token": "color-icon-disabled",
+        "className": "disabled:[&_svg]:text-icon-disabled"
+      },
+      {
+        "scope": "hover (variant=glass)",
+        "state": "hover",
+        "part": "root",
+        "property": "overlay",
+        "token": "color-overlay-hover",
+        "className": "hover:overlay-hover"
+      },
+      {
+        "scope": "pressed (variant=glass)",
+        "state": "pressed",
+        "part": "root",
+        "property": "overlay",
+        "token": "color-overlay-pressed",
+        "className": "active:overlay-pressed"
+      }
+    ],
+    "lg": [
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "border-radius",
+        "token": "radius-element",
+        "className": "rounded-element"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "border-width",
+        "token": "border-width",
+        "className": "border"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "font-family",
+        "token": "font-family-sans",
+        "className": "font-sans"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "font-weight",
+        "token": "font-weight-medium",
+        "className": "font-medium"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "transition-duration",
+        "token": "duration-fast",
+        "className": "duration-fast"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "transition-timing-function",
+        "token": "ease-standard",
+        "className": "ease-standard"
+      },
+      {
+        "scope": "base",
+        "part": "hitArea",
+        "property": "min-height",
+        "token": "size-target-min",
+        "className": "before:min-h-(--size-target-min)"
+      },
+      {
+        "scope": "base",
+        "part": "hitArea",
+        "property": "min-width",
+        "token": "size-target-min",
+        "className": "before:min-w-(--size-target-min)"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "root",
+        "property": "background-color",
+        "token": "color-background-material-chrome",
+        "className": "material-chrome"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "root",
+        "property": "color",
+        "token": "color-text-primary",
+        "className": "text-text-primary"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "icon",
+        "property": "color",
+        "token": "color-icon-primary",
+        "className": "[&_svg]:text-icon-primary"
+      },
+      {
+        "scope": "size=lg",
+        "part": "root",
+        "property": "height",
+        "token": "size-element-lg",
+        "className": "h-element-lg"
+      },
+      {
+        "scope": "size=lg",
+        "part": "root",
+        "property": "padding-inline",
+        "token": "spacing-lg",
+        "className": "px-lg"
+      },
+      {
+        "scope": "size=lg",
+        "part": "root",
+        "property": "gap",
+        "token": "spacing-sm",
+        "className": "gap-sm"
+      },
+      {
+        "scope": "size=lg",
+        "part": "root",
+        "property": "font-size",
+        "token": "font-size-sm",
+        "className": "text-sm"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "size=lg",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-md",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-md"
+      },
+      {
+        "scope": "pressed",
+        "state": "pressed",
+        "part": "root",
+        "property": "scale",
+        "token": "scale-pressed",
+        "className": "motion-safe:active:scale-pressed"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-color",
+        "token": "color-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-width",
+        "token": "outline-width-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-offset",
+        "token": "outline-offset-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "root",
+        "property": "background-color",
+        "token": "color-background-disabled",
+        "className": "disabled:bg-background-disabled"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "root",
+        "property": "color",
+        "token": "color-text-disabled",
+        "className": "disabled:text-text-disabled"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "icon",
+        "property": "color",
+        "token": "color-icon-disabled",
+        "className": "disabled:[&_svg]:text-icon-disabled"
+      },
+      {
+        "scope": "hover (variant=glass)",
+        "state": "hover",
+        "part": "root",
+        "property": "overlay",
+        "token": "color-overlay-hover",
+        "className": "hover:overlay-hover"
+      },
+      {
+        "scope": "pressed (variant=glass)",
+        "state": "pressed",
+        "part": "root",
+        "property": "overlay",
+        "token": "color-overlay-pressed",
+        "className": "active:overlay-pressed"
+      }
+    ],
+    "xl": [
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "border-radius",
+        "token": "radius-element",
+        "className": "rounded-element"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "border-width",
+        "token": "border-width",
+        "className": "border"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "font-family",
+        "token": "font-family-sans",
+        "className": "font-sans"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "font-weight",
+        "token": "font-weight-medium",
+        "className": "font-medium"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "transition-duration",
+        "token": "duration-fast",
+        "className": "duration-fast"
+      },
+      {
+        "scope": "base",
+        "part": "root",
+        "property": "transition-timing-function",
+        "token": "ease-standard",
+        "className": "ease-standard"
+      },
+      {
+        "scope": "base",
+        "part": "hitArea",
+        "property": "min-height",
+        "token": "size-target-min",
+        "className": "before:min-h-(--size-target-min)"
+      },
+      {
+        "scope": "base",
+        "part": "hitArea",
+        "property": "min-width",
+        "token": "size-target-min",
+        "className": "before:min-w-(--size-target-min)"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "root",
+        "property": "background-color",
+        "token": "color-background-material-chrome",
+        "className": "material-chrome"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "root",
+        "property": "color",
+        "token": "color-text-primary",
+        "className": "text-text-primary"
+      },
+      {
+        "scope": "variant=glass",
+        "part": "icon",
+        "property": "color",
+        "token": "color-icon-primary",
+        "className": "[&_svg]:text-icon-primary"
+      },
+      {
+        "scope": "size=xl",
+        "part": "root",
+        "property": "height",
+        "token": "size-element-xl",
+        "className": "h-element-xl"
+      },
+      {
+        "scope": "size=xl",
+        "part": "root",
+        "property": "padding-inline",
+        "token": "spacing-xl",
+        "className": "px-xl"
+      },
+      {
+        "scope": "size=xl",
+        "part": "root",
+        "property": "gap",
+        "token": "spacing-sm",
+        "className": "gap-sm"
+      },
+      {
+        "scope": "size=xl",
+        "part": "root",
+        "property": "font-size",
+        "token": "font-size-md",
+        "className": "text-md"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "height",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "size=xl",
+        "part": "icon",
+        "property": "width",
+        "token": "size-icon-lg",
+        "className": "[&_svg:not([class*='size-'])]:size-icon-lg"
+      },
+      {
+        "scope": "pressed",
+        "state": "pressed",
+        "part": "root",
+        "property": "scale",
+        "token": "scale-pressed",
+        "className": "motion-safe:active:scale-pressed"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-color",
+        "token": "color-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-width",
+        "token": "outline-width-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "focus-visible",
+        "state": "focus-visible",
+        "part": "root",
+        "property": "outline-offset",
+        "token": "outline-offset-focus-ring",
+        "className": "focus-visible:focus-ring"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "root",
+        "property": "background-color",
+        "token": "color-background-disabled",
+        "className": "disabled:bg-background-disabled"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "root",
+        "property": "color",
+        "token": "color-text-disabled",
+        "className": "disabled:text-text-disabled"
+      },
+      {
+        "scope": "disabled",
+        "state": "disabled",
+        "part": "icon",
+        "property": "color",
+        "token": "color-icon-disabled",
+        "className": "disabled:[&_svg]:text-icon-disabled"
+      },
+      {
+        "scope": "hover (variant=glass)",
+        "state": "hover",
+        "part": "root",
+        "property": "overlay",
+        "token": "color-overlay-hover",
+        "className": "hover:overlay-hover"
+      },
+      {
+        "scope": "pressed (variant=glass)",
+        "state": "pressed",
+        "part": "root",
+        "property": "overlay",
+        "token": "color-overlay-pressed",
+        "className": "active:overlay-pressed"
       }
     ]
   }

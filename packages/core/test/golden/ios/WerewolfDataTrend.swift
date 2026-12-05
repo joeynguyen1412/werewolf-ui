@@ -179,13 +179,13 @@ private struct WerewolfDataTrendRendering: View {
         switch size {
         // werewolf:size=sm
         case .sm:
-            return t.heading3Size
+            return t.heading2Size
         // werewolf:size=md
         case .md:
-            return t.heading2Size
+            return t.heading1Size
         // werewolf:size=lg
         case .lg:
-            return t.heading1Size
+            return t.displaySize
         }
     }
 
@@ -194,13 +194,13 @@ private struct WerewolfDataTrendRendering: View {
         switch size {
         // werewolf:size=sm
         case .sm:
-            return t.heading3Weight
+            return t.heading2Weight
         // werewolf:size=md
         case .md:
-            return t.heading2Weight
+            return t.heading1Weight
         // werewolf:size=lg
         case .lg:
-            return t.heading1Weight
+            return t.displayWeight
         }
     }
 
@@ -209,13 +209,13 @@ private struct WerewolfDataTrendRendering: View {
         switch size {
         // werewolf:size=sm
         case .sm:
-            return t.heading3Leading
+            return t.heading2Leading
         // werewolf:size=md
         case .md:
-            return t.heading2Leading
+            return t.heading1Leading
         // werewolf:size=lg
         case .lg:
-            return t.heading1Leading
+            return t.displayLeading
         }
     }
 

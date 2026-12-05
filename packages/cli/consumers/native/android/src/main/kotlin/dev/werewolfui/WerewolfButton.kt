@@ -76,6 +76,7 @@ enum class WerewolfButtonVariant {
     Link,
     Destructive,
     DestructiveSoft,
+    Glass,
 }
 
 @Composable
@@ -151,7 +152,7 @@ fun WerewolfButton(
                 return@run t.colorBackgroundDisabled
             }
             // werewolf:state=default
-            t.colorBackgroundRaised
+            t.colorBackgroundSeatTop
         }
         // werewolf:variant=soft
         WerewolfButtonVariant.Soft -> run {
@@ -198,13 +199,22 @@ fun WerewolfButton(
             // werewolf:state=default
             t.colorBackgroundDanger
         }
+        // werewolf:variant=glass
+        WerewolfButtonVariant.Glass -> run {
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run t.colorBackgroundDisabled
+            }
+            // werewolf:state=default
+            t.colorBackgroundMaterialChrome
+        }
     }
     // werewolf:property=root.border-color
     val rootBorderColor: Color? = when (variant) {
         // werewolf:variant=solid
         WerewolfButtonVariant.Solid -> null
         // werewolf:variant=secondary
-        WerewolfButtonVariant.Secondary -> t.colorBorder
+        WerewolfButtonVariant.Secondary -> null
         // werewolf:variant=soft
         WerewolfButtonVariant.Soft -> null
         // werewolf:variant=ghost
@@ -215,6 +225,8 @@ fun WerewolfButton(
         WerewolfButtonVariant.Destructive -> null
         // werewolf:variant=destructive-soft
         WerewolfButtonVariant.DestructiveSoft -> t.colorBorderDanger
+        // werewolf:variant=glass
+        WerewolfButtonVariant.Glass -> null
     }
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusElement
@@ -225,7 +237,7 @@ fun WerewolfButton(
         // werewolf:variant=solid
         WerewolfButtonVariant.Solid -> t.shadowLow
         // werewolf:variant=secondary
-        WerewolfButtonVariant.Secondary -> t.shadowLow
+        WerewolfButtonVariant.Secondary -> t.shadowSeat
         // werewolf:variant=soft
         WerewolfButtonVariant.Soft -> null
         // werewolf:variant=ghost
@@ -236,6 +248,8 @@ fun WerewolfButton(
         WerewolfButtonVariant.Destructive -> null
         // werewolf:variant=destructive-soft
         WerewolfButtonVariant.DestructiveSoft -> null
+        // werewolf:variant=glass
+        WerewolfButtonVariant.Glass -> null
     }
     // werewolf:property=root.color
     val rootColor: Color = when (variant) {
@@ -305,6 +319,15 @@ fun WerewolfButton(
             }
             // werewolf:state=default
             t.colorTextDanger
+        }
+        // werewolf:variant=glass
+        WerewolfButtonVariant.Glass -> run {
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run t.colorTextDisabled
+            }
+            // werewolf:state=default
+            t.colorTextPrimary
         }
     }
     // werewolf:property=root.font-family
@@ -453,6 +476,19 @@ fun WerewolfButton(
             // werewolf:state=default
             null
         }
+        // werewolf:variant=glass
+        WerewolfButtonVariant.Glass -> run {
+            // werewolf:state=pressed
+            if (pressed) {
+                return@run t.colorOverlayPressed
+            }
+            // werewolf:state=hover
+            if (hovered) {
+                return@run t.colorOverlayHover
+            }
+            // werewolf:state=default
+            null
+        }
     }
     // werewolf:property=root.padding-inline
     val rootPaddingInline: Dp = when (size) {
@@ -546,6 +582,15 @@ fun WerewolfButton(
             }
             // werewolf:state=default
             t.colorTextDanger
+        }
+        // werewolf:variant=glass
+        WerewolfButtonVariant.Glass -> run {
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run t.colorIconDisabled
+            }
+            // werewolf:state=default
+            t.colorIconPrimary
         }
     }
     // werewolf:property=icon.height

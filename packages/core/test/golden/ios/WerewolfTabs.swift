@@ -127,7 +127,7 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
             return nil
         // werewolf:variant=segmented
         case .segmented:
-            return t.colorBackgroundSunken
+            return t.colorBackgroundTrack
         }
     }
 
@@ -145,7 +145,14 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
 
     private var listBorderColor: Color? {
         // werewolf:property=list.border-color
-        return t.colorBorder
+        switch variant {
+        // werewolf:variant=underline
+        case .underline:
+            return t.colorBorder
+        // werewolf:variant=segmented
+        case .segmented:
+            return nil
+        }
     }
 
     private var listBorderRadius: CGFloat? {
@@ -282,7 +289,6 @@ private struct WerewolfTabsTriggerRendering: View {
                 markShape
                     .fill(markBackgroundColor ?? .clear)
                     .applying(markHeight) { $0.frame(height: $1) }
-                    .overlay(markShape.strokeBorder(markBorderColor ?? .clear, lineWidth: markBorderWidth ?? 0))
                     .applying(markBoxShadow) { $0.applyingShadows($1) }
             }
             HStack(alignment: .center, spacing: triggerGap ?? 0) {
@@ -335,24 +341,7 @@ private struct WerewolfTabsTriggerRendering: View {
         case .segmented:
             // werewolf:state=selected
             if selected {
-                return t.colorBackgroundRaised
-            }
-            // werewolf:state=default
-            return nil
-        }
-    }
-
-    private var markBorderColor: Color? {
-        // werewolf:property=mark.border-color
-        switch variant {
-        // werewolf:variant=underline
-        case .underline:
-            return nil
-        // werewolf:variant=segmented
-        case .segmented:
-            // werewolf:state=selected
-            if selected {
-                return t.colorBorder
+                return t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             return nil
@@ -371,23 +360,6 @@ private struct WerewolfTabsTriggerRendering: View {
         }
     }
 
-    private var markBorderWidth: CGFloat? {
-        // werewolf:property=mark.border-width
-        switch variant {
-        // werewolf:variant=underline
-        case .underline:
-            return nil
-        // werewolf:variant=segmented
-        case .segmented:
-            // werewolf:state=selected
-            if selected {
-                return t.borderWidth
-            }
-            // werewolf:state=default
-            return nil
-        }
-    }
-
     private var markBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=mark.box-shadow
         switch variant {
@@ -398,7 +370,7 @@ private struct WerewolfTabsTriggerRendering: View {
         case .segmented:
             // werewolf:state=selected
             if selected {
-                return t.shadowLow
+                return t.shadowSeat
             }
             // werewolf:state=default
             return nil

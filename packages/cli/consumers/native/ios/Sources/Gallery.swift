@@ -145,6 +145,7 @@ private struct ButtonGallery: View {
         WerewolfButtonVariant.link,
         WerewolfButtonVariant.destructive,
         WerewolfButtonVariant.destructiveSoft,
+        WerewolfButtonVariant.glass,
     ]
     private let sizes: [WerewolfButtonSize] = [
         WerewolfButtonSize.sm,

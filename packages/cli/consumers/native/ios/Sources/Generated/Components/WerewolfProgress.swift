@@ -193,7 +193,17 @@ private struct WerewolfProgressRendering: View {
 
     private var trackBackgroundColor: Color? {
         // werewolf:property=track.background-color
-        return t.colorBackgroundGray
+        switch variant {
+        // werewolf:variant=bar
+        case .bar:
+            return t.colorBackgroundTrack
+        // werewolf:variant=circle
+        case .circle:
+            return t.colorBackgroundGray
+        // werewolf:variant=semicircle
+        case .semicircle:
+            return t.colorBackgroundGray
+        }
     }
 
     private var trackBorderRadius: CGFloat? {
@@ -211,6 +221,21 @@ private struct WerewolfProgressRendering: View {
         }
     }
 
+    private var trackBorderWidth: CGFloat? {
+        // werewolf:property=track.border-width
+        switch variant {
+        // werewolf:variant=bar
+        case .bar:
+            return t.borderWidth
+        // werewolf:variant=circle
+        case .circle:
+            return nil
+        // werewolf:variant=semicircle
+        case .semicircle:
+            return nil
+        }
+    }
+
     private var trackGap: CGFloat? {
         // werewolf:property=track.gap
         return t.spacingXs
@@ -219,6 +244,21 @@ private struct WerewolfProgressRendering: View {
     private var trackHeight: CGFloat? {
         // werewolf:property=track.height
         return t.spacingMd
+    }
+
+    private var trackPadding: CGFloat? {
+        // werewolf:property=track.padding
+        switch variant {
+        // werewolf:variant=bar
+        case .bar:
+            return t.spacing2xs
+        // werewolf:variant=circle
+        case .circle:
+            return nil
+        // werewolf:variant=semicircle
+        case .semicircle:
+            return nil
+        }
     }
 
     private var trackWidth: CGFloat? {
@@ -258,7 +298,7 @@ private struct WerewolfProgressRendering: View {
         switch variant {
         // werewolf:variant=bar
         case .bar:
-            return t.colorAccent
+            return t.colorAccentDeep
         // werewolf:variant=circle
         case .circle:
             return nil
@@ -274,6 +314,21 @@ private struct WerewolfProgressRendering: View {
         // werewolf:variant=bar
         case .bar:
             return t.radiusFull
+        // werewolf:variant=circle
+        case .circle:
+            return nil
+        // werewolf:variant=semicircle
+        case .semicircle:
+            return nil
+        }
+    }
+
+    private var indicatorBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=indicator.box-shadow
+        switch variant {
+        // werewolf:variant=bar
+        case .bar:
+            return t.shadowGlowAccent
         // werewolf:variant=circle
         case .circle:
             return nil
@@ -300,12 +355,32 @@ private struct WerewolfProgressRendering: View {
 
     private var indicatorTransitionDuration: TimeInterval? {
         // werewolf:property=indicator.transition-duration
-        return t.durationMedium
+        switch variant {
+        // werewolf:variant=bar
+        case .bar:
+            return t.durationSeat
+        // werewolf:variant=circle
+        case .circle:
+            return t.durationMedium
+        // werewolf:variant=semicircle
+        case .semicircle:
+            return t.durationMedium
+        }
     }
 
     private var indicatorTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=indicator.transition-timing-function
-        return t.easeStandard
+        switch variant {
+        // werewolf:variant=bar
+        case .bar:
+            return t.easeSeat
+        // werewolf:variant=circle
+        case .circle:
+            return t.easeStandard
+        // werewolf:variant=semicircle
+        case .semicircle:
+            return t.easeStandard
+        }
     }
 
     private var progressFraction: Double? {

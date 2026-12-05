@@ -323,6 +323,7 @@ private fun ButtonGallery() {
         WerewolfButtonVariant.Link,
         WerewolfButtonVariant.Destructive,
         WerewolfButtonVariant.DestructiveSoft,
+        WerewolfButtonVariant.Glass,
     )
     val sizes = listOf(
         WerewolfButtonSize.Sm,

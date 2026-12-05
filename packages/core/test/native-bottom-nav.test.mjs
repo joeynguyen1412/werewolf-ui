@@ -46,7 +46,7 @@ test('the safe area belongs to the host and the selected fill belongs to the ind
   const bound = new Set(ir.combinations.flatMap(row => row.bindings.map(binding => `${binding.part}.${binding.property}`)));
   assert.ok(!bound.has('root.padding-bottom'));
   assert.ok(!bound.has('item.background-color'));
-  assert.ok(bound.has('indicator.background-color'));
+  assert.ok(bound.has('indicator.overlay'));
   assert.ok(bound.has('list.margin-bottom'));
 });
 
@@ -146,7 +146,7 @@ test('the capsule reports its height and the gap below it as the bottom inset', 
 test('ios: the capsule is glass over a system blur, and Reduce Transparency draws the solid surface', () => {
   const { swift } = emitted();
   assert.match(swift, /\.werewolfGlass\(in: listShape, fill: listBackgroundColor \?\? \.clear\)/);
-  assert.match(swift, /return t\.colorBackgroundMaterialThin/);
+  assert.match(swift, /return t\.colorBackgroundMaterialChrome/);
   assert.match(swiftModifiers, /accessibilityReduceTransparency/);
   assert.match(swiftModifiers, /\.ultraThinMaterial/);
   const solid = swiftModifiers.slice(swiftModifiers.indexOf('if reduceTransparency {'));
@@ -172,14 +172,14 @@ test('android: the capsule is the solid surface fill for now, and neither the bl
   assert.doesNotMatch(kotlinModifiers, /BackdropBlur|backdropBlur|RenderEffect/);
 });
 
-test('the indicator slides over durationMedium and is dropped under reduce motion', () => {
+test('the indicator slides over durationSeat and is dropped under reduce motion', () => {
   const { swift, kotlin } = emitted();
-  assert.match(swift, /\.werewolfSelectionIndicator\(selected: selectedValue, fill: indicatorBackgroundColor \?\? \.clear, in: indicatorShape, animation: indicatorAnimation\)/);
+  assert.match(swift, /\.werewolfSelectionIndicator\(selected: selectedValue, fill: indicatorOverlay \?\? \.clear, in: indicatorShape, animation: indicatorAnimation\)/);
   assert.match(swift, /indicatorTransitionDuration\.flatMap \{ motion\.animation\(easing, duration: \$0\) \}/);
-  assert.match(swift, /return t\.durationMedium/);
+  assert.match(swift, /return t\.durationSeat/);
   assert.match(swiftModifiers, /reduced \? nil : \.timingCurve/);
   assert.match(kotlin.content, /animationSpec = if \(reduced\) snap\(\) else tween\(durationMillis = indicatorTransitionDuration, easing = indicatorTransitionTimingFunction\.toCubicBezierEasing\(\)\)/);
-  assert.match(kotlin.content, /val indicatorTransitionDuration = t\.durationMediumMs/);
+  assert.match(kotlin.content, /val indicatorTransitionDuration = t\.durationSeatMs/);
 });
 
 test('the destinations are equal width and the labels can be hidden but stay in the accessible name', () => {
@@ -203,12 +203,12 @@ test('hover and press draw no overlay; hover recolors the label and icon unless 
   assert.deepEqual(spec.tokens.states.pressed.item, { scale: 'scale-pressed' });
   const { swift, kotlin } = emitted();
   for (const source of [swift, kotlin.content]) {
-    assert.doesNotMatch(source, /colorOverlayHover|colorOverlayPressed/);
+    assert.doesNotMatch(source, /colorOverlayHover/);
     // selected is checked before hover for the label color
     const label = source.slice(source.indexOf('werewolf:property=label.color'));
     assert.ok(label.indexOf('werewolf:state=selected') !== -1, 'selected recolors the label');
     assert.ok(label.indexOf('werewolf:state=selected') < label.indexOf('werewolf:state=hover'), 'selected wins over hover');
     const both = label.slice(label.indexOf('werewolf:state=selected+hover'), label.indexOf('werewolf:state=hover\n'));
-    assert.match(both, /colorTextOnMuted/, 'a hovered selected item keeps its selected label color');
+    assert.match(both, /colorTextPrimary/, 'a hovered selected item keeps its selected label color');
   }
 });

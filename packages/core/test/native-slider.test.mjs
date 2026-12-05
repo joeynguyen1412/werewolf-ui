@@ -17,13 +17,12 @@ function emitted() {
   return { ir, swift: emitSwift(ir, { version: VERSION }).content, kotlin: emitKotlin(ir, { version: VERSION }) };
 }
 
-test('the Slider spec is native ready, stable, flat and lists what v1 leaves out', () => {
+test('the Slider spec is native ready, stable, and lists what v1 leaves out', () => {
   checkNativeSpec(spec, options);
   assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
   assert.deepEqual([...spec.native.deferred.props].sort(), ['formatValue', 'marks', 'name', 'orientation', 'showValue', 'thumbLabels']);
   assert.deepEqual(spec.native.deferred.parts, ['label']);
-  assert.equal(spec.native.deferred.bindings, undefined, 'the rails carry no inset shadow, so no binding is deferred');
-  assert.doesNotMatch(JSON.stringify(spec.tokens), /inset-shadow/);
+  assert.deepEqual(spec.native.deferred.bindings, ['inset-shadow']);
   assert.deepEqual(spec.behavior.range.haptics, 'haptics');
   assert.equal(spec.props.haptics.default, true);
   assert.deepEqual(spec.props.haptics.platforms, ['ios', 'android']);
@@ -49,8 +48,8 @@ test('swift: WerewolfSlider takes the addendum signature and hands the drawing t
 test('swift: the tokens of the rail, the knob, the ticks and the value bubble come from the theme', () => {
   const { swift } = emitted();
   for (const token of [
-    'colorBackgroundGray', 'colorAccent', 'colorIconDisabled', 'radiusFull', 'spacingMd', 'colorBackgroundRaised', 'colorBorder', 'borderWidth', 'shadowLow',
-    'radiusInner', 'spacingLg', 'spacingXl', 'colorTextTertiary', 'spacing2xs', 'colorIconSecondary', 'colorBackgroundInverse', 'colorTextInverse', 'radiusElement',
+    'colorBackgroundTrack', 'colorAccentDeep', 'colorIconDisabled', 'radiusFull', 'spacingMd', 'colorBackgroundKnob', 'borderWidth',
+    'spacingLg', 'colorTextTertiary', 'spacing2xs', 'colorIconSecondary', 'colorBackgroundInverse', 'colorTextInverse', 'radiusElement',
     'shadowMed', 'fontSizeSm', 'fontFamilySans', 'spacingSm', 'spacingXs', 'colorFocusRing', 'colorBackgroundDisabled',
   ]) {
     assert.match(swift, new RegExp(`t\\.${token}\\b`), `swift ${token}`);
@@ -73,7 +72,7 @@ test('compose: WerewolfSlider takes the addendum signature and hands the drawing
   assert.match(code, /haptics = haptics/);
   assert.match(code, /enabled = enabled/);
   assert.doesNotMatch(code, /androidx\.compose\.material|shadowInset/);
-  for (const token of ['colorBackgroundGray', 'colorAccent', 'colorIconDisabled', 'radiusFull', 'spacingMd', 'colorBackgroundRaised', 'shadowLow', 'colorBackgroundInverse', 'colorTextInverse', 'shadowMed', 'colorFocusRing']) {
+  for (const token of ['colorBackgroundTrack', 'colorAccentDeep', 'colorIconDisabled', 'radiusFull', 'spacingMd', 'colorBackgroundKnob', 'colorBackgroundInverse', 'colorTextInverse', 'shadowMed', 'colorFocusRing']) {
     assert.match(code, new RegExp(`t\\.${token}\\b`), `kotlin ${token}`);
   }
 });

@@ -88,19 +88,19 @@ fun WerewolfCheckbox(
         }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
-            return@run t.colorBackgroundRaised
+            return@run t.colorBackgroundSunken
         }
         // werewolf:state=indeterminate+pressed
         if (indeterminate && pressed) {
-            return@run t.colorBackgroundRaised
+            return@run t.colorBackgroundSunken
         }
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run t.colorBackgroundRaised
+            return@run t.colorBackgroundSunken
         }
         // werewolf:state=indeterminate+hover
         if (indeterminate && hovered) {
-            return@run t.colorBackgroundRaised
+            return@run t.colorBackgroundSunken
         }
         // werewolf:state=disabled
         if (!enabled) {
@@ -115,17 +115,17 @@ fun WerewolfCheckbox(
             return@run t.colorAccent
         }
         // werewolf:state=default
-        t.colorBackgroundRaised
+        t.colorBackgroundSunken
     }
     // werewolf:property=root.border-color
     val rootBorderColor: Color = run {
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run t.colorBorderStrong
+            return@run t.colorBorderControl
         }
         // werewolf:state=indeterminate+hover
         if (indeterminate && hovered) {
-            return@run t.colorBorderStrong
+            return@run t.colorBorderControl
         }
         // werewolf:state=invalid
         if (invalid) {
@@ -133,17 +133,52 @@ fun WerewolfCheckbox(
         }
         // werewolf:state=hover
         if (hovered) {
-            return@run t.colorBorderControl
+            return@run t.colorBorderStrong
         }
         // werewolf:state=default
-        t.colorBorderStrong
+        t.colorBorderControl
     }
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusInner
     // werewolf:property=root.border-width
     val rootBorderWidth = t.borderWidth
     // werewolf:property=root.box-shadow
-    val rootBoxShadow = t.shadowLow
+    val rootBoxShadow: List<WerewolfShadowLayer>? = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run null
+        }
+        // werewolf:state=indeterminate+disabled
+        if (indeterminate && !enabled) {
+            return@run null
+        }
+        // werewolf:state=checked+pressed
+        if (checked && pressed) {
+            return@run null
+        }
+        // werewolf:state=indeterminate+pressed
+        if (indeterminate && pressed) {
+            return@run null
+        }
+        // werewolf:state=checked+hover
+        if (checked && hovered) {
+            return@run null
+        }
+        // werewolf:state=indeterminate+hover
+        if (indeterminate && hovered) {
+            return@run null
+        }
+        // werewolf:state=checked
+        if (checked) {
+            return@run t.shadowGlowAccent
+        }
+        // werewolf:state=indeterminate
+        if (indeterminate) {
+            return@run t.shadowGlowAccent
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=root.height
     val rootHeight = t.sizeIconMd
     // werewolf:property=root.outline-color
@@ -220,9 +255,9 @@ fun WerewolfCheckbox(
         null
     }
     // werewolf:property=root.transition-duration
-    val rootTransitionDuration = t.durationFastMs
+    val rootTransitionDuration = t.durationTactileMs
     // werewolf:property=root.transition-timing-function
-    val rootTransitionTimingFunction = t.easeStandard
+    val rootTransitionTimingFunction = t.easeSeat
     // werewolf:property=root.width
     val rootWidth = t.sizeIconMd
     // werewolf:property=icon.color

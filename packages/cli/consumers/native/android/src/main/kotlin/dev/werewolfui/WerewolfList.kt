@@ -68,7 +68,9 @@ import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfListClosesOnScroll
 import dev.werewolfui.runtime.werewolfOverlay
+import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
+import dev.werewolfui.tokens.WerewolfShadowLayer
 
 enum class WerewolfListVariant {
     Grouped,
@@ -229,7 +231,7 @@ fun WerewolfListItem(
         WerewolfListVariant.Grouped -> run {
             // werewolf:state=selected
             if (selected) {
-                return@run t.colorAccentMuted
+                return@run t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             null
@@ -238,7 +240,7 @@ fun WerewolfListItem(
         WerewolfListVariant.Cards -> run {
             // werewolf:state=selected
             if (selected) {
-                return@run t.colorAccentMuted
+                return@run t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             t.colorBackgroundSurface
@@ -264,6 +266,15 @@ fun WerewolfListItem(
         WerewolfListVariant.Grouped -> null
         // werewolf:variant=cards
         WerewolfListVariant.Cards -> t.borderWidth
+    }
+    // werewolf:property=listItem.box-shadow
+    val listItemBoxShadow: List<WerewolfShadowLayer>? = run {
+        // werewolf:state=selected
+        if (selected) {
+            return@run t.shadowSeat
+        }
+        // werewolf:state=default
+        null
     }
     // werewolf:property=listItem.gap
     val listItemGap = t.spacingMd
@@ -331,10 +342,6 @@ fun WerewolfListItem(
         // werewolf:state=disabled
         if (!enabled) {
             return@run t.colorTextDisabled
-        }
-        // werewolf:state=selected
-        if (selected) {
-            return@run t.colorTextOnMuted
         }
         // werewolf:state=default
         t.colorTextPrimary
@@ -441,6 +448,7 @@ fun WerewolfListItem(
                 Row(
                     modifier = Modifier
                         .heightIn(min = listItemMinHeight)
+                        .werewolfShadow(listItemBoxShadow, listItemShape)
                         .background(animatedListItemBackgroundColor, listItemShape)
                         .border(listItemBorderWidth ?: 0.dp, listItemBorderColor ?: Color.Transparent, listItemShape)
                         .padding(start = listItemPaddingInline, end = listItemPaddingInline)

@@ -305,6 +305,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
             .background(listItemShape.fill(listItemBackgroundColor ?? .clear))
             .overlay(listItemShape.strokeBorder(listItemBorderColor ?? .clear, lineWidth: listItemBorderWidth ?? 0))
             .werewolfOverlay(listItemOverlay ?? .clear, in: listItemShape, active: listItemOverlay != nil)
+            .applying(listItemBoxShadow) { $0.applyingShadows($1) }
             .werewolfFocusRing(listItemOutlineColor != nil, in: listItemShape, inside: variant == .grouped)
             .animation(listItemTransitionTimingFunction.flatMap { easing in listItemTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         }
@@ -348,7 +349,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
         case .grouped:
             // werewolf:state=selected
             if selected {
-                return t.colorAccentMuted
+                return t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             return nil
@@ -356,7 +357,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
         case .cards:
             // werewolf:state=selected
             if selected {
-                return t.colorAccentMuted
+                return t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             return t.colorBackgroundSurface
@@ -397,6 +398,16 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
         case .cards:
             return t.borderWidth
         }
+    }
+
+    private var listItemBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=listItem.box-shadow
+        // werewolf:state=selected
+        if selected {
+            return t.shadowSeat
+        }
+        // werewolf:state=default
+        return nil
     }
 
     private var listItemGap: CGFloat? {
@@ -488,10 +499,6 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
         // werewolf:state=disabled
         if !isEnabled {
             return t.colorTextDisabled
-        }
-        // werewolf:state=selected
-        if selected {
-            return t.colorTextOnMuted
         }
         // werewolf:state=default
         return t.colorTextPrimary
@@ -589,6 +596,14 @@ private extension View {
             transform(self, value)
         } else {
             self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        let outer = layers.filter { !$0.inset }
+        guard !outer.isEmpty else { return AnyView(self) }
+        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 

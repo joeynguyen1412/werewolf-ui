@@ -89,11 +89,11 @@ fun WerewolfSwitch(
         }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
-            return@run t.colorBackgroundGray
+            return@run t.colorBackgroundTrack
         }
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run t.colorBackgroundGray
+            return@run t.colorBackgroundTrack
         }
         // werewolf:state=disabled
         if (!enabled) {
@@ -101,10 +101,10 @@ fun WerewolfSwitch(
         }
         // werewolf:state=checked
         if (checked) {
-            return@run t.colorAccent
+            return@run t.colorAccentDeep
         }
         // werewolf:state=default
-        t.colorBackgroundGray
+        t.colorBackgroundTrack
     }
     // werewolf:property=root.border-color
     val rootBorderColor: Color? = run {
@@ -119,6 +119,27 @@ fun WerewolfSwitch(
     val rootBorderRadius = t.radiusFull
     // werewolf:property=root.border-width
     val rootBorderWidth = t.borderWidth
+    // werewolf:property=root.box-shadow
+    val rootBoxShadow: List<WerewolfShadowLayer>? = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run null
+        }
+        // werewolf:state=checked+pressed
+        if (checked && pressed) {
+            return@run null
+        }
+        // werewolf:state=checked+hover
+        if (checked && hovered) {
+            return@run null
+        }
+        // werewolf:state=checked
+        if (checked) {
+            return@run t.shadowGlowAccent
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=root.color
     val rootColor: Color? = run {
         // werewolf:state=checked+disabled
@@ -203,9 +224,9 @@ fun WerewolfSwitch(
         null
     }
     // werewolf:property=root.transition-duration
-    val rootTransitionDuration = t.durationFastMs
+    val rootTransitionDuration = t.durationTactileMs
     // werewolf:property=root.transition-timing-function
-    val rootTransitionTimingFunction = t.easeStandard
+    val rootTransitionTimingFunction = t.easeSeat
     // werewolf:property=root.width
     val rootWidth: Dp = when (size) {
         // werewolf:size=md
@@ -215,10 +236,10 @@ fun WerewolfSwitch(
         // werewolf:size=xl
         WerewolfSwitchSize.Xl -> t.sizeElementXl
     }
-    // werewolf:property=thumb.background-color
-    val thumbBackgroundColor = t.colorBackgroundRaised
     // werewolf:property=thumb.box-shadow
     val thumbBoxShadow = t.shadowLow
+    // werewolf:property=thumb.color
+    val thumbColor = t.colorTextTertiary
     // werewolf:property=thumb.height
     val thumbHeight: Dp = when (size) {
         // werewolf:size=md
@@ -323,10 +344,10 @@ fun WerewolfSwitch(
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "rootColor",
     )
-    val animatedThumbBackgroundColor by animateColorAsState(
-        targetValue = thumbBackgroundColor,
+    val animatedThumbColor by animateColorAsState(
+        targetValue = thumbColor,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
-        label = "thumbBackgroundColor",
+        label = "thumbColor",
     )
     val animatedDescriptionColor by animateColorAsState(
         targetValue = descriptionColor,
@@ -367,6 +388,7 @@ fun WerewolfSwitch(
                 }
                 .width(rootWidth)
                 .height(rootHeight)
+                .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
@@ -382,7 +404,7 @@ fun WerewolfSwitch(
                         .width(thumbWidth)
                         .height(thumbHeight)
                         .werewolfShadow(thumbBoxShadow, thumbShape)
-                        .background(thumbBackgroundColor, thumbShape)
+                        .background(thumbColor, thumbShape)
                         .offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -animatedThumbOffsetInlineStart else animatedThumbOffsetInlineStart),
                 )
             }

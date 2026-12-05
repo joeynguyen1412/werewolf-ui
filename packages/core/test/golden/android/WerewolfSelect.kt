@@ -145,9 +145,20 @@ private fun WerewolfSelectTrigger(
     val hovered by interactionSource.collectIsHoveredAsState()
     val focusVisible by interactionSource.collectIsFocusedAsState()
     // werewolf:property=trigger.background-color
-    val triggerBackgroundColor = t.colorBackgroundRaised
+    val triggerBackgroundColor: Color = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.colorBackgroundRaised
+        }
+        // werewolf:state=default
+        t.colorBackgroundSurface
+    }
     // werewolf:property=trigger.border-color
     val triggerBorderColor: Color = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorBorderStrong
+        }
         // werewolf:state=invalid
         if (invalid) {
             return@run t.colorBorderDanger
@@ -161,14 +172,21 @@ private fun WerewolfSelectTrigger(
             return@run t.colorFocusRing
         }
         // werewolf:state=default
-        t.colorBorderStrong
+        t.colorBorder
     }
     // werewolf:property=trigger.border-radius
     val triggerBorderRadius = t.radiusElement
     // werewolf:property=trigger.border-width
     val triggerBorderWidth = t.borderWidth
     // werewolf:property=trigger.box-shadow
-    val triggerBoxShadow = t.shadowLow
+    val triggerBoxShadow: List<WerewolfShadowLayer> = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.shadowGlowAccent
+        }
+        // werewolf:state=default
+        t.shadowPanel
+    }
     // werewolf:property=trigger.color
     val triggerColor: Color = run {
         // werewolf:state=disabled
@@ -214,7 +232,7 @@ private fun WerewolfSelectTrigger(
     val triggerRingColor: Color? = run {
         // werewolf:state=focus-visible
         if (focusVisible) {
-            return@run t.colorBorder
+            return@run t.colorAccent
         }
         // werewolf:state=default
         null

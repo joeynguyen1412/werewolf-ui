@@ -66,10 +66,9 @@ private struct WerewolfBottomNavRendering<ChildrenContent: View>: View {
             children
         }
         .applying(listPadding) { $0.padding($1) }
-        .werewolfSelectionIndicator(selected: selectedValue, fill: indicatorBackgroundColor ?? .clear, in: indicatorShape, animation: indicatorAnimation)
+        .werewolfSelectionIndicator(selected: selectedValue, fill: indicatorOverlay ?? .clear, in: indicatorShape, animation: indicatorAnimation)
         .werewolfRequireBarItems()
         .werewolfGlass(in: listShape, fill: listBackgroundColor ?? .clear)
-        .applying(listBoxShadow) { $0.applyingShadows($1) }
         .werewolfBarWidth()
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
@@ -83,17 +82,12 @@ private struct WerewolfBottomNavRendering<ChildrenContent: View>: View {
 
     private var listBackgroundColor: Color? {
         // werewolf:property=list.background-color
-        return t.colorBackgroundMaterialThin
+        return t.colorBackgroundMaterialChrome
     }
 
     private var listBorderRadius: CGFloat? {
         // werewolf:property=list.border-radius
         return t.radiusFull
-    }
-
-    private var listBoxShadow: [WerewolfShadowLayer]? {
-        // werewolf:property=list.box-shadow
-        return t.shadowMed
     }
 
     private var listGap: CGFloat? {
@@ -111,24 +105,24 @@ private struct WerewolfBottomNavRendering<ChildrenContent: View>: View {
         return t.spacingXs
     }
 
-    private var indicatorBackgroundColor: Color? {
-        // werewolf:property=indicator.background-color
-        return t.colorAccentMuted
-    }
-
     private var indicatorBorderRadius: CGFloat? {
         // werewolf:property=indicator.border-radius
         return t.radiusFull
     }
 
+    private var indicatorOverlay: Color? {
+        // werewolf:property=indicator.overlay
+        return t.colorOverlayPressed
+    }
+
     private var indicatorTransitionDuration: TimeInterval? {
         // werewolf:property=indicator.transition-duration
-        return t.durationMedium
+        return t.durationSeat
     }
 
     private var indicatorTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=indicator.transition-timing-function
-        return t.easeStandard
+        return t.easeSeat
     }
 
     private var listShape: some InsettableShape {
@@ -293,6 +287,20 @@ private struct WerewolfBottomNavItemRendering: View {
         return nil
     }
 
+    private var itemOverlay: Color? {
+        // werewolf:property=item.overlay
+        // werewolf:state=selected+hover
+        if selected && isHovered {
+            return nil
+        }
+        // werewolf:state=selected
+        if selected {
+            return t.colorOverlayPressed
+        }
+        // werewolf:state=default
+        return nil
+    }
+
     private var itemPaddingBlock: CGFloat? {
         // werewolf:property=item.padding-block
         return t.spacingXs
@@ -327,7 +335,7 @@ private struct WerewolfBottomNavItemRendering: View {
         // werewolf:property=icon.color
         // werewolf:state=selected+hover
         if selected && isHovered {
-            return t.colorIconAccent
+            return t.colorIconPrimary
         }
         // werewolf:state=hover
         if isHovered {
@@ -335,7 +343,7 @@ private struct WerewolfBottomNavItemRendering: View {
         }
         // werewolf:state=selected
         if selected {
-            return t.colorIconAccent
+            return t.colorIconPrimary
         }
         // werewolf:state=default
         return t.colorIconSecondary
@@ -385,7 +393,7 @@ private struct WerewolfBottomNavItemRendering: View {
         // werewolf:property=label.color
         // werewolf:state=selected+hover
         if selected && isHovered {
-            return t.colorTextOnMuted
+            return t.colorTextPrimary
         }
         // werewolf:state=hover
         if isHovered {
@@ -393,7 +401,7 @@ private struct WerewolfBottomNavItemRendering: View {
         }
         // werewolf:state=selected
         if selected {
-            return t.colorTextOnMuted
+            return t.colorTextPrimary
         }
         // werewolf:state=default
         return t.colorTextSecondary
@@ -451,14 +459,6 @@ private extension View {
             transform(self, value)
         } else {
             self
-        }
-    }
-
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 }

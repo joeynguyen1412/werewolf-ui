@@ -70,29 +70,29 @@ fun WerewolfDataTrend(
     // werewolf:property=value.font-size
     val valueFontSize: TextUnit = when (size) {
         // werewolf:size=sm
-        WerewolfDataTrendSize.Sm -> t.heading3Size
+        WerewolfDataTrendSize.Sm -> t.heading2Size
         // werewolf:size=md
-        WerewolfDataTrendSize.Md -> t.heading2Size
+        WerewolfDataTrendSize.Md -> t.heading1Size
         // werewolf:size=lg
-        WerewolfDataTrendSize.Lg -> t.heading1Size
+        WerewolfDataTrendSize.Lg -> t.displaySize
     }
     // werewolf:property=value.font-weight
     val valueFontWeight: Float = when (size) {
         // werewolf:size=sm
-        WerewolfDataTrendSize.Sm -> t.heading3Weight
+        WerewolfDataTrendSize.Sm -> t.heading2Weight
         // werewolf:size=md
-        WerewolfDataTrendSize.Md -> t.heading2Weight
+        WerewolfDataTrendSize.Md -> t.heading1Weight
         // werewolf:size=lg
-        WerewolfDataTrendSize.Lg -> t.heading1Weight
+        WerewolfDataTrendSize.Lg -> t.displayWeight
     }
     // werewolf:property=value.line-height
     val valueLineHeight: TextUnit = when (size) {
         // werewolf:size=sm
-        WerewolfDataTrendSize.Sm -> t.heading3Leading
+        WerewolfDataTrendSize.Sm -> t.heading2Leading
         // werewolf:size=md
-        WerewolfDataTrendSize.Md -> t.heading2Leading
+        WerewolfDataTrendSize.Md -> t.heading1Leading
         // werewolf:size=lg
-        WerewolfDataTrendSize.Lg -> t.heading1Leading
+        WerewolfDataTrendSize.Lg -> t.displayLeading
     }
     // werewolf:property=content.color
     val contentColor: Color = when (trend) {
