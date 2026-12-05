@@ -31,7 +31,7 @@ const NATIVE_RADIUS_KOTLIN = `WerewolfTheme(radius = WerewolfRadius.Round) {
 const radiusRows = () =>
   RADIUS_PRESET_NAMES.map((name) => {
     const r = radiusScale(name)
-    return [`\`${name}\``, r.inner, r.element, r.container, r.page]
+    return [`\`${name}\``, r.inner, r.element, r.container, r.page, r.shell]
   })
 
 const en = {
@@ -64,8 +64,8 @@ const en = {
   },
   radius: {
     title: "Radius presets",
-    text: "Each preset sets four steps. A px value `N` gives `N` for elements, `N + 4` for containers and `N + 8` for pages, with the inner step capped at 6px. `round` and `pill` have the same radii: `round` eases its corners (`corner-smoothing` 0.6, the iOS continuous corner) and `pill` keeps them circular (`corner-smoothing` 0), and so does `sharp`.",
-    head: ["Preset", "`radius-inner`", "`radius-element`", "`radius-container`", "`radius-page`"],
+    text: "Each preset sets five steps. A px value `N` gives `N` for elements, `N + 4` for containers, `N + 12` for pages and `N + 20` for shells (Dialog, Sheet and grouped RadioGroup panels), with the inner step `N - 4`, capped at 6px. `round` and `pill` have the same radii: `round` eases its corners (`corner-smoothing` 0.6, the iOS continuous corner) and `pill` keeps them circular (`corner-smoothing` 0), and so does `sharp`.",
+    head: ["Preset", "`radius-inner`", "`radius-element`", "`radius-container`", "`radius-page`", "`radius-shell`"],
     native: "On iOS and Android you can also pick a preset at run time, over the seed: `WerewolfRoot(radius:)` in SwiftUI and `WerewolfTheme(radius =)` in Compose take `sharp`, `default`, `round` or `pill`, with the same steps, `radius-item` and corner smoothing as the table. Leave it out to keep the generated tokens. `radius-none` and `radius-full` do not change.",
   },
   modes: {
@@ -116,8 +116,8 @@ const vi: typeof en = {
   },
   radius: {
     title: "Các mức bo góc",
-    text: "Mỗi mức đặt bốn bậc. Với giá trị px `N`, element bo `N`, container bo `N + 4` và page bo `N + 8`; bậc inner tối đa 6px. `round` và `pill` có cùng bán kính: `round` làm mượt góc (`corner-smoothing` 0.6, góc liên tục của iOS), còn `pill` giữ góc tròn (`corner-smoothing` 0); `sharp` cũng giữ góc tròn.",
-    head: ["Mức", "`radius-inner`", "`radius-element`", "`radius-container`", "`radius-page`"],
+    text: "Mỗi mức đặt năm bậc. Với giá trị px `N`, element bo `N`, container bo `N + 4`, page bo `N + 12` và shell bo `N + 20` (Dialog, Sheet và panel RadioGroup gom nhóm); bậc inner là `N - 4`, tối đa 6px. `round` và `pill` có cùng bán kính: `round` làm mượt góc (`corner-smoothing` 0.6, góc liên tục của iOS), còn `pill` giữ góc tròn (`corner-smoothing` 0); `sharp` cũng giữ góc tròn.",
+    head: ["Mức", "`radius-inner`", "`radius-element`", "`radius-container`", "`radius-page`", "`radius-shell`"],
     native: "Trên iOS và Android bạn cũng có thể chọn một mức lúc chạy, đè lên seed: `WerewolfRoot(radius:)` trong SwiftUI và `WerewolfTheme(radius =)` trong Compose nhận `sharp`, `default`, `round` hoặc `pill`, với cùng các bậc, `radius-item` và độ làm mượt góc như bảng. Bỏ trống để giữ token đã sinh. `radius-none` và `radius-full` không đổi.",
   },
   modes: {

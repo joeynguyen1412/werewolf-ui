@@ -147,7 +147,7 @@
         },
         {
           "rule": 22,
-          "question": "Does the page content sit in SidebarInset beside Sidebar inset, with the four numbers in one bordered frame rather than four cards?"
+          "question": "Does the page content sit in SidebarInset beside Sidebar inset, with the four numbers in one Card divided by borders rather than four cards?"
         }
       ]
     },
@@ -198,7 +198,7 @@
       "judge": [
         {
           "rule": 3,
-          "question": "Is there no tracking class and no letter-spacing?"
+          "question": "Is there no letter-spacing and no tracking class other than tracking-display on a text-display number?"
         },
         {
           "rule": 23,
@@ -303,7 +303,7 @@
       "judge": [
         {
           "rule": 10,
-          "question": "Is each well's radius the dialog radius minus the gap?"
+          "question": "Is each well's radius the dialog's radius-shell minus the gap?"
         },
         {
           "rule": 26,
@@ -329,7 +329,7 @@
       "judge": [
         {
           "rule": 3,
-          "question": "Is there no tracking class and no letter-spacing?"
+          "question": "Is there no letter-spacing and no tracking class other than tracking-display on a text-display number?"
         },
         {
           "rule": 17,

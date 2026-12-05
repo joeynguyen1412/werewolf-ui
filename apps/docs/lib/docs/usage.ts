@@ -36,7 +36,7 @@ const SIZE_EXAMPLE = `<div className="flex gap-sm">
 
 <Button size="xl" fullWidth>Continue</Button>`
 
-const CLASS_EXAMPLE = `<section className="rounded-container border border-border bg-background-surface p-lg">
+const CLASS_EXAMPLE = `<section className="rounded-container surface-panel p-lg">
   <h2 className="text-heading-3 text-text-primary">Billing</h2>
   <p className="mt-xs text-sm text-text-secondary">Your plan renews on May 1.</p>
 </section>`

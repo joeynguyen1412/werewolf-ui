@@ -50,12 +50,12 @@ const copy: Translated<Copy> = {
     },
     shell: {
       title: "App shell",
-      text: "The Sidebar sits on the sunken canvas. The page content sits in one panel filled with the page color, 8px from the canvas, with the page radius, a border and no shadow. Cards on it keep their surface fill and border.",
+      text: "The Sidebar sits on the sunken canvas. The page content sits in one panel filled with the page color, 8px from the canvas, with the page radius, a border and no shadow. Cards on it are borderless panels (`surface-panel`) that carry their own soft shadow.",
       head: ["Layer", "Fill", "Edge"],
       rows: [
         ["Canvas and `<Sidebar inset>`", "`color-background-sunken`", "None"],
         ["`<SidebarInset>`, the panel", "`color-background-page`", "`color-border`, `radius-page`"],
-        ["Card on the panel", "`color-background-surface`", "`color-border`, no shadow"],
+        ["Card on the panel", "`color-background-surface`", "None, `shadow-panel`"],
       ],
       pair: {
         do: "Do: the navigation on the sunken canvas, the page in one panel, metrics in one frame, a card on the panel.",
@@ -82,7 +82,7 @@ const copy: Translated<Copy> = {
       text: "A dialog holds as much as its task needs. When it shows two or more separate regions, each one sits in a sunken well.",
       items: [
         "A well is `color-background-sunken` with a border and no shadow, 4px or 8px in from the dialog edge.",
-        "Its radius is the dialog radius minus that gap, so the corners stay concentric.",
+        "Its radius is the dialog's `radius-shell` minus that gap, so the corners stay concentric.",
         "Header and footer text lines up with the text inside the wells.",
         "Never put a raised or surface card inside a dialog: no layer is lighter than raised, so a lifted card has nowhere to go in dark mode. A dialog with one region and AlertDialog stay flat.",
       ],
@@ -100,9 +100,9 @@ const copy: Translated<Copy> = {
       },
       metrics: {
         title: "Metrics",
-        text: "Four metrics become a 2 by 2 grid in the same frame (`grid-cols-2 md:grid-cols-4`). Three or five stack in one column divided by `border-t`. Charts go full width with the legend under them; the period toggle stays and the other filters go behind a Filters button.",
+        text: "Four metrics become a 2 by 2 grid in the same Card (`grid-cols-2 md:grid-cols-4`). Three or five stack in one column divided by `border-t`. Charts go full width with the legend under them; the period toggle stays and the other filters go behind a Filters button.",
         pair: {
-          do: "Do: one frame, four cells, dividers between them.",
+          do: "Do: one Card, four cells, dividers between them.",
           avoid: "Avoid: four separate cards stacked down the screen.",
         },
       },
@@ -185,12 +185,12 @@ const copy: Translated<Copy> = {
     },
     shell: {
       title: "App shell",
-      text: "Sidebar nằm trên canvas sunken. Nội dung trang nằm trong một panel nền page, cách canvas 8px, bán kính page, có viền và không có bóng. Card trên panel giữ nền surface và viền.",
+      text: "Sidebar nằm trên canvas sunken. Nội dung trang nằm trong một panel nền page, cách canvas 8px, bán kính page, có viền và không có bóng. Card trên panel là panel không viền (`surface-panel`), tự mang bóng mềm của nó.",
       head: ["Lớp", "Nền", "Cạnh"],
       rows: [
         ["Canvas và `<Sidebar inset>`", "`color-background-sunken`", "Không có"],
         ["`<SidebarInset>`, panel", "`color-background-page`", "`color-border`, `radius-page`"],
-        ["Card trên panel", "`color-background-surface`", "`color-border`, không bóng"],
+        ["Card trên panel", "`color-background-surface`", "Không viền, `shadow-panel`"],
       ],
       pair: {
         do: "Nên: điều hướng trên canvas sunken, trang trong một panel, chỉ số chung một khung, card trên panel.",
@@ -217,7 +217,7 @@ const copy: Translated<Copy> = {
       text: "Dialog chứa bao nhiêu cũng được, tuỳ việc nó phục vụ. Khi nó có từ hai vùng tách biệt trở lên, mỗi vùng nằm trong một giếng sunken.",
       items: [
         "Giếng là `color-background-sunken` có viền và không có bóng, cách mép dialog 4px hoặc 8px.",
-        "Bán kính của giếng bằng bán kính dialog trừ khoảng hở đó, để các góc đồng tâm.",
+        "Bán kính của giếng bằng `radius-shell` của dialog trừ khoảng hở đó, để các góc đồng tâm.",
         "Chữ ở header và footer thẳng mép với chữ trong các giếng.",
         "Đừng đặt card raised hay surface trong dialog: không có lớp nào sáng hơn raised, nên ở dark mode một card nổi lên không có chỗ để đi. Dialog chỉ có một vùng và AlertDialog giữ phẳng.",
       ],
@@ -235,9 +235,9 @@ const copy: Translated<Copy> = {
       },
       metrics: {
         title: "Chỉ số",
-        text: "Bốn chỉ số thành lưới 2 x 2 trong cùng khung (`grid-cols-2 md:grid-cols-4`). Ba hoặc năm chỉ số xếp một cột, chia bằng `border-t`. Biểu đồ rộng hết, chú thích nằm dưới; nút chọn kỳ giữ lại, các bộ lọc khác vào sau nút Lọc.",
+        text: "Bốn chỉ số thành lưới 2 x 2 trong cùng một Card (`grid-cols-2 md:grid-cols-4`). Ba hoặc năm chỉ số xếp một cột, chia bằng `border-t`. Biểu đồ rộng hết, chú thích nằm dưới; nút chọn kỳ giữ lại, các bộ lọc khác vào sau nút Lọc.",
         pair: {
-          do: "Nên: một khung, bốn ô, có đường chia giữa các ô.",
+          do: "Nên: một Card, bốn ô, có đường chia giữa các ô.",
           avoid: "Tránh: bốn card riêng xếp dọc màn hình.",
         },
       },

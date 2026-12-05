@@ -8,7 +8,7 @@ An app screen with a Sidebar puts the Sidebar on the sunken canvas and the page 
 
 - SidebarInset owns the page padding. Don't pad the content again and don't wrap the page in a Card: it already is the panel.
 - Separate sections inside it with `gap-2xl`, the same as its padding.
-- Cards on it keep their surface fill, `border border-border` and no shadow. Related metrics share one bordered frame divided by `border-s` or `border-t`, not a row of small Cards. Below md a frame of four metrics becomes a 2 by 2 grid in the same frame (`grid-cols-2 md:grid-cols-4`); three or five stack in one column divided by `border-t`.
+- Cards on it are borderless `surface-panel` (the Card default): the surface fill and `shadow-panel`, with no `border border-border`. Related metrics share one Card divided by `border-s` or `border-t`, not a row of small Cards. Below md a frame of four metrics becomes a 2 by 2 grid in the same frame (`grid-cols-2 md:grid-cols-4`); three or five stack in one column divided by `border-t`.
 - Open a record in a right Sheet when people check it and go back to the list; give it its own page when it has Tabs or history, needs a link to share, or people stay on it.
 - An app whose navigation is one flat row, with no groups or nested items, uses the topbar layout instead (DESIGN.md 9.8): a sticky header with a `border-b` and the content straight on the page, with no inset panel.
 
@@ -19,7 +19,7 @@ An app screen with a Sidebar puts the Sidebar on the sunken canvas and the page 
     <Sidebar inset>...</Sidebar>
     <SidebarInset className="gap-2xl">
       <h1 className="text-heading-2">Overview</h1>
-      <section className="grid grid-cols-2 rounded-container border border-border md:grid-cols-4">...</section>
+      <Card className="grid grid-cols-2 md:grid-cols-4">...</Card>
     </SidebarInset>
   </div>
 </SidebarProvider>
@@ -34,14 +34,14 @@ An app screen with a Sidebar puts the Sidebar on the sunken canvas and the page 
 
 Checked by: judgment
 
-A dialog holds as much as its task needs. When it shows two or more separate regions (a preview and a list, a summary and a form), each region sits in a well: `bg-background-sunken` with `border border-border` and no shadow, 4px or 8px in from the dialog edge, its radius the dialog radius minus that gap (rule 10). Never put a raised or surface card inside a dialog: no layer is lighter than raised, so a card that lifts off the dialog has nowhere to go in dark mode. The header and footer text lines up with the text inside the wells (rule 26). A dialog with one region and AlertDialog stay flat.
+A dialog holds as much as its task needs. When it shows two or more separate regions (a preview and a list, a summary and a form), each region sits in a well: `bg-background-sunken` with `border border-border` and no shadow, 4px or 8px in from the dialog edge, its radius the dialog's `radius-shell` minus that gap (rule 10). Never put a raised or surface card inside a dialog: no layer is lighter than raised, so a card that lifts off the dialog has nowhere to go in dark mode. The header and footer text lines up with the text inside the wells (rule 26). A dialog with one region and AlertDialog stay flat.
 
 ```tsx
 // Do
 <DialogContent className="gap-xs p-xs">
   <DialogHeader className="px-lg pt-lg">...</DialogHeader>
-  <div className="rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)] border border-border bg-background-sunken p-lg">...</div>
-  <div className="rounded-[max(calc(var(--radius-page)-var(--spacing-xs)),0px)] border border-border bg-background-sunken p-xs">...</div>
+  <div className="rounded-[max(calc(var(--radius-shell)-var(--spacing-xs)),0px)] border border-border bg-background-sunken p-lg">...</div>
+  <div className="rounded-[max(calc(var(--radius-shell)-var(--spacing-xs)),0px)] border border-border bg-background-sunken p-xs">...</div>
   <DialogFooter className="px-lg pb-lg">...</DialogFooter>
 </DialogContent>
 // Avoid: light cards lifted off a gray dialog

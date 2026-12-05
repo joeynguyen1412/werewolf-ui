@@ -63,14 +63,14 @@ const METRICS = [
 function Metrics({ good }: { good: boolean }) {
   if (good)
     return (
-      <div className="grid grid-cols-3 rounded-container border border-border">
+      <Card className="grid grid-cols-3">
         {METRICS.map(([label, value], i) => (
           <div key={label} className={cn("flex flex-col gap-xs px-md py-sm", i > 0 && "border-s border-border")}>
             <p className="text-xs text-text-secondary">{label}</p>
             <p className={title}>{value}</p>
           </div>
         ))}
-      </div>
+      </Card>
     )
   return (
     <div className="grid grid-cols-3 gap-sm">

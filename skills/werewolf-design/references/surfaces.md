@@ -4,7 +4,7 @@
 
 Checked by: judgment
 
-Floating layers (menus, popovers, dialogs, toasts) use `ring-1 ring-border` for their edge. A ring is drawn with the shadow, outside the layout, so the edge stays sharp and the layer's size doesn't change. Cards that sit on the page have no shadow and keep `border border-border`.
+Floating layers (menus, popovers, dialogs, toasts) use `ring-1 ring-border` for their edge. A ring is drawn with the shadow, outside the layout, so the edge stays sharp and the layer's size doesn't change. Page Cards are different: a Card is `surface-panel`, which carries its own `shadow-panel` and keeps only a transparent border for forced-colors mode. Never add `border border-border` or a ring to a page Card, and never give one a `shadow-*` class.
 
 ```tsx
 // Do
@@ -19,10 +19,13 @@ In dark mode the `shadow-*` tokens already carry the layer's edge: a darker shad
 
 The glossy Button variants (`glossy`, `destructive-glossy`) draw their own sheen and inner edges, and `glass` draws the `material-chrome` optics. Use the variant; don't build a raised control out of `shadow-*` classes and gradients.
 
-Tactile surface utilities built from the public tokens:
+Tactile surfaces and controls built from the public tokens:
 
-- `surface-panel` (`color-background-surface` + `shadow-panel`): sculpted matte-obsidian (dark) or matte-ceramic-stone (light) container surface for Cards, grouped Lists and card RadioGroups.
+- `surface-panel` (`color-background-surface` + `shadow-panel`): sculpted matte-obsidian (dark) or matte-ceramic-stone (light) container surface for Cards, grouped Lists and card RadioGroups. A page card is this surface with no border: depth comes from the surface, not from an edge.
 - `surface-seat` (`color-background-seat-top` -> `color-background-seat-bottom` + `shadow-seat`): concentric lifted seat for the active segment of segmented Tabs, a picked RadioGroup card, a selected List row, or a pressed Kbd key. Unselected sibling rows stay borderless inside the outer `rounded-shell` panel so only the active seat carries depth.
+- Fields (Input, Textarea, Select, OTP and pickers) sit on `bg-background-well` with `border-border-strong`, so they read on a page, inside a Card and in a Dialog alike. Focus is `border-focus-ring` with `ring-4 ring-border` and `glow-accent`. Never `ring-accent` on a field; a ring that says "picked" is not a focus ring (rule 24).
+- Rails (Switch, Slider, Progress, segmented Tabs) are `bg-background-track shadow-inset`: a recessed, translucent channel. Only the active part (Switch on, Slider range, Progress fill) is `surface-heat-track`. Never put `shadow-inset` on a card, a field or a floating layer.
+- Checkbox is a 20px box in a 24px frame and Radio is a 24px ring with a 10px dot, so the two line up in a row. Use the components; don't redraw either.
 - `surface-heat-track` (`color-accent-deep` -> `color-accent-hot`) + `glow-accent` (`shadow-glow-accent`): luminous accent fill gliding inside recessed channels (`bg-background-track shadow-inset` on Switch, Progress and Slider).
 
 ### 10. Nested corners are concentric
@@ -31,10 +34,11 @@ Checked by: judgment
 
 When one rounded shape sits inside another and the gap between their edges is 8px or less, the outer radius equals the inner radius plus the gap. Otherwise the corners pinch at the inside and look wobbly.
 
-With the `default` radius preset, Werewolf's steps follow proportional concentric jumps (`radius-inner` 6, `radius-item` 14, `radius-element` 14, `radius-container` 20, `radius-page` 28, `radius-shell` 36):
+With the `default` radius preset, Werewolf's steps follow proportional concentric jumps (`radius-inner` 6, `radius-item` 14, `radius-element` 14, `radius-container` 20, `radius-page` 28, `radius-shell` 36). Dialog, Sheet and grouped RadioGroup panels are `rounded-shell`:
 
 - `radius-container` inside `radius-page` with an 8px gap (`p-sm`).
-- `radius-page` inside `radius-shell` with an 8px gap (`p-sm`, such as a grouped RadioGroup shell around its active seat).
+- `radius-page` inside `radius-shell` with an 8px gap (`p-sm`, such as a grouped RadioGroup shell around its picked row).
+- A panel inside a Dialog or a Sheet: the dialog's `radius-shell` less the gap (rule 27). Never `radius-page` against a `rounded-shell` frame.
 - `radius-item` inside `radius-container` with a 6px inset (`p-xs` + 1px border on menus and selects).
 - Segmented Tabs, Progress and Slider: the recessed track uses `p-2xs` plus a 1px border, and the inner segment computes `radius-element` less that inset so corners stay concentric at every preset.
 
@@ -63,7 +67,7 @@ For any other gap up to 8px, compute the inner radius from the outer one. For ga
 
 Checked by: judgment
 
-Two borders and two paddings stacked inside each other waste space and blur what is grouped with what. Inside a Card, separate parts with spacing (rule 6), a divider (`border-t border-border`), or a sunken block (`bg-background-sunken rounded-element`). If the inner part really is its own object, the outer one probably shouldn't be a Card.
+Two panels and two paddings stacked inside each other waste space and blur what is grouped with what. Inside a Card, separate parts with spacing (rule 6), a divider (`border-t border-border`), or a sunken block (`bg-background-sunken rounded-element`). If the inner part really is its own object, the outer one probably shouldn't be a Card.
 
 ```tsx
 // Do

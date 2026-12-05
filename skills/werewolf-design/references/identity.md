@@ -21,7 +21,7 @@ A product's logo is its real mark. For another product (a sign-in provider, an i
 
 Checked by: judgment
 
-An accent ring or a glow around a featured card reads as a focus or selected state that nobody gave it. A ring means focus (`focus-visible:focus-ring`) or a picked tile (`ring-accent` on a RadioGroup card), nothing else. Lift what matters the way the system already does: its position (first, largest), its own surface (`bg-background-raised` beside sunken neighbours), a `Badge`, or the primary Button inside it.
+An accent ring or a glow around a featured card reads as a focus or selected state that nobody gave it. A ring means keyboard focus (`focus-visible:focus-ring`; on a field `ring-4 ring-border` with `glow-accent`) or a picked color swatch (`ring-accent`, ColorPicker only), nothing else. A picked card or row lifts into `surface-seat` and takes no ring. `glow-accent` belongs to the lit parts of a control (Switch on, Slider range, Radio dot), never to a card. Lift what matters the way the system already does: its position (first, largest), its own surface (`bg-background-raised` beside sunken neighbours), a `Badge`, or the primary Button inside it.
 
 ```tsx
 // Do
@@ -34,6 +34,7 @@ An accent ring or a glow around a featured card reads as a focus or selected sta
 </Card>
 // Avoid
 <Card className="ring-2 ring-accent">...</Card>
+<Card className="glow-accent">...</Card>
 ```
 
 ### 25. AI features show what the AI does

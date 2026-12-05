@@ -35,6 +35,12 @@ Modifier.background(Color.Black)
 
 A token name becomes a camelCase member: `color-accent` is `colorAccent`, `size-element-md` is `sizeElementMd`, `size-target-min` is `sizeTargetMin`. Duration members are `durationFast` (`TimeInterval`) on Swift and `durationFastMs` (`Int`, milliseconds) on Kotlin. Shadows and easing are members too (`shadowLow`, `easeStandard`). Native files use the touch sizes, so `sizeElementMd` is 36 and `sizeTargetMin` is 44. `z-index` and `spacing-safe-*` stay on the web and are absent here.
 
+#### Surfaces and glass
+
+The generated components already draw the v2 look from these members: `colorBackgroundSurface` with `shadowPanel` for a panel, `colorBackgroundSeatTop` and `colorBackgroundSeatBottom` with `shadowSeat` for a picked or selected row, `colorBackgroundWell` for a field, `colorBackgroundTrack` for a Switch, Slider or Progress rail, `radiusShell` for Dialog and Sheet. Use the component; don't rebuild a panel, field or rail from these members by hand.
+
+Button `variant` `glass` is generated for both platforms. BottomNav is always `material-chrome` on iOS and Android (`colorBackgroundMaterialChrome`); its `material` prop with `thin` is web only for now, so a native BottomNav does not sit over photos, video or user content. Hero numbers use `displaySize`, `displayWeight` and `displayLeading`; there is no letter-spacing member, so add none.
+
 #### Hit area
 
 Every interactive root calls the hit-area helper. The control keeps its visual size. The helper grows the target to `sizeTargetMin`.
