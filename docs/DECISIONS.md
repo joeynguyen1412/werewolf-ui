@@ -3417,10 +3417,18 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - Naming exception (pending review): `shadow-panel`, `shadow-seat` and `shadow-glow-accent` are named for the surface they finish, not an elevation step. They are the shadow half of `surface-panel`, `surface-seat` and `glow-accent`.
 - Letter spacing: DESIGN.md rule 3 now says letter spacing comes from the type role. Components set `tracking-*` roles; screens add only `tracking-display` with `text-display`.
 
-## 2026-12-05: Release 0.1.0-beta.7 (Joey asked; pending review)
+## 2026-12-05: Release 0.1.0-beta.7 (Joey asked; merged in #537, published 2026-12-05)
 
 - Joey asked on 2026-12-05 to prepare release `0.1.0-beta.7` (dist tag `beta`) and bring all docs, `DECISIONS.md` and related status records up to date. The PR bumps `werewolf-ui` from `0.1.0-beta.6` in the same places as beta.6 (package, lockfile, `run.mjs` fallback, packed README tarball name, release/catalog/native-emit tests, and the 69 iOS and 69 Android native consumer fixtures); the stale-data check in `package-data` now asks for `0.1.0-beta.8`, and private workspace packages stay `0.0.0`. Joey merges, runs Publish, approves the stage and moves `latest`. Steps and changelog: [release.md](release.md#release-010-beta7).
 - In this release (`3e7e102..15cf07dc`, PR 517 to PR 536): the v2 tactile design language and liquid glass optics across tokens, utilities, web components, specs, SwiftUI/Compose codegen, native runtimes, lint, render-check and the design skill (PR 532, PR 533, PR 534, PR 536); iOS 26 system Liquid Glass in `werewolfGlass` (PR 523); mobile HCI improvements including native Input submit/autofill props, fixed-chrome Sheet, pointer-fine hover guards and web List swipe actions (PR 525); the sixth design skill failure Generic with the swap test (PR 526); PhoneInput portaled country dropdown (PR 520) and CopyButton stroke-drawn check mark (PR 521).
 - `CLI_CATALOG` stays at 90 items (85 components, 69 native), and MCP stays at eight tools (seven read-only plus `operate_page`). No CLI command, option or exit code changes. Rerunning `init` or `theme` updates an existing app to the v2 surfaces and radii; native apps rerun `init` and `add` with `--platform ios|android`.
 - Merged PRs #528, #531, #532 and #533 are marked merged in their headings above; `docs/STATUS.md`, `README.md`, `docs/cli.md`, `docs/mcp.md`, `apps/docs/lib/docs/release.ts` and `apps/docs/lib/docs/changelog.ts` (EN and VI) move in the same PR.
-- `RELEASES` has no date for beta.7 until the publish record adds it. No publish date is set here.
+- `RELEASES` had no date for beta.7 until the publish record added it.
+
+## 2026-12-05: docs after the 0.1.0-beta.7 publish (Joey asked; pending review)
+
+- Joey published beta.7 (stage approved and `latest` moved by hand, 2026-12-05) and this PR records it.
+- Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-12-05: Release 0.1.0-beta.7 (PR 537) merged on 2026-12-05 at 09:51:17 UTC and published on 2026-12-05 at 13:02:36 UTC from `295b786`, the squash of PR 537, through Publish runs #28 (dry run, every job green including `native` and `platforms`) and #29 and stage `b296216b-6f4c-4070-85de-5c3aeb95e203`. No later commit landed before the publish. The npm integrity equals the integrity of run #29's gate and pack. `latest` and `beta` point to `0.1.0-beta.7`, `alpha` stays on `0.1.0-alpha.4`.
+- `RELEASES` dates beta.7 2026-12-05, the npm publish date in UTC. With no undated entry left, `date` is required again on every entry and the changelog heading always shows it. The changelog notes are unchanged.
+- The packed catalog of beta.7 has 90 items, the same names as `CLI_CATALOG`, and `data/native` carries the 69 generated components for iOS and Android. `docs/STATUS.md` marks the v2 tactile design language row as published in `0.1.0-beta.7`.
+- This entry says pending review until Joey merges the PR.
