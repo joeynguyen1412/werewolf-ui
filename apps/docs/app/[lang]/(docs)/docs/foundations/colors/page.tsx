@@ -164,7 +164,11 @@ export default async function ColorsPage({ params }: { params: Promise<{ lang: s
         </p>
         <nav aria-label={copy.groupsLabel} className="flex flex-wrap gap-sm text-sm">
           {groups.map(({ group }) => (
-            <a key={group} href={`#${slug(group)}`} className="rounded-element px-sm py-xs text-text-secondary outline-hidden hover:overlay-hover focus-visible:focus-ring">
+            <a
+              key={group}
+              href={`#${slug(group)}`}
+              className="relative inline-flex items-center rounded-element px-sm py-xs text-text-secondary outline-hidden transition-control duration-fast ease-standard before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2 hover:overlay-hover focus-visible:focus-ring"
+            >
               {copy.groups[group]}
             </a>
           ))}

@@ -581,7 +581,10 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               ref={head}
               aria-hidden={titleShown ? undefined : "true"}
               inert={!titleShown || undefined}
-              className="absolute inset-x-0 top-0 flex flex-col items-center gap-sm px-xl pt-2xl text-center opacity-0"
+              className={cn(
+                "absolute inset-x-0 top-0 flex flex-col items-center gap-sm px-xl pt-2xl text-center opacity-0",
+                !titleShown && "invisible",
+              )}
             >
               <h2 id="compare-scene" className="max-w-4xl font-display text-display-2 text-pretty">
                 {copy.intro.title}

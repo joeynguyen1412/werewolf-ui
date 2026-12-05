@@ -45,7 +45,8 @@ export const navbarRootClassName =
   "@container flex min-w-0 items-center gap-lg border-b border-border bg-background-page px-lg py-sm font-sans";
 export const navbarStickyClassName = "sticky top-0 z-sticky material-thin";
 export const navbarBrandClassName = [
-  "flex shrink-0 items-center @max-sm:me-auto gap-sm rounded-element text-md font-medium text-text-primary [&_svg]:text-icon-primary",
+  "relative flex shrink-0 items-center @max-sm:me-auto gap-sm rounded-element text-md font-medium text-text-primary [&_svg]:text-icon-primary",
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "outline-hidden transition-control duration-fast ease-standard focus-visible:focus-ring",
 ].join(" ");
 export const navbarListClassName =

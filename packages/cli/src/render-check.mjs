@@ -200,12 +200,15 @@ export async function renderCheck({ urls, projectRoot, env = process.env, signal
             await page.evaluate(mode => document.documentElement.setAttribute('data-theme', mode), theme);
             await page.evaluate(() => document.fonts.ready);
             // Let the page hydrate, then scroll through once so content that reveals on scroll gets its chance.
+            // Re-read scrollHeight each step because content-visibility: auto expands below-the-fold sections as they enter view.
             await page.waitForTimeout(SETTLE_MS);
-            const height = await page.evaluate(() => document.documentElement.scrollHeight);
-            for (let top = 0; top < height; top += view.viewport.height / 2) {
+            const MAX_SCROLL = 60000;
+            for (let top = 0; top < Math.min(await page.evaluate(() => document.documentElement.scrollHeight), MAX_SCROLL); top += view.viewport.height / 2) {
               await page.evaluate(y => window.scrollTo(0, y), top);
               await page.waitForTimeout(150);
             }
+            await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+            await page.waitForTimeout(200);
             await page.evaluate(() => window.scrollTo(0, 0));
             await page.waitForTimeout(800);
             const findings = await page.evaluate(inspect, { touch: view.touch });

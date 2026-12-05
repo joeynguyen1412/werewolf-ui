@@ -213,10 +213,10 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
 
       <Section title={section.Shadow} note={c.shadowNote}>
         <Modes dark={t.modeDark} light={t.modeLight}>
-          <div className="grid grid-cols-3 gap-lg">
+          <div className="grid grid-cols-2 gap-lg sm:grid-cols-3">
             {groups.Shadow.map((token) => (
-              <div key={token} className="flex h-24 flex-col items-start justify-end gap-xs rounded-container border border-border bg-background-raised p-md" style={{ boxShadow: cssVar(token) }}>
-                <Token className="font-mono">{token}</Token>
+              <div key={token} className="flex h-24 min-w-0 flex-col items-start justify-end gap-xs rounded-container border border-border bg-background-raised p-sm sm:p-md" style={{ boxShadow: cssVar(token) }}>
+                <Token className="max-w-full truncate font-mono">{token}</Token>
               </div>
             ))}
           </div>

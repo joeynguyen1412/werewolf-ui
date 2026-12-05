@@ -398,7 +398,7 @@ function ControlsPanel({
     const dirty = current !== c.default
     const disabled = inactive.has(c.name)
     return (
-      <li key={c.name} className="flex items-center justify-between gap-md">
+      <li key={c.name} className="flex min-w-0 flex-wrap items-center justify-between gap-x-md gap-y-xs">
         <span className="flex min-w-0 items-center gap-sm text-sm text-text-secondary">
           {dirty && <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-accent" />}
           <span className="truncate font-sans">{c.name}</span>
@@ -465,8 +465,8 @@ function ControlInput({
     const label = (option: string) =>
       control.labels?.[option] === undefined ? undefined : previewLabel(component, control.name, option)
     return (
-      <Tabs value={String(value)} onValueChange={onChange}>
-        <TabsList variant="segmented" size="sm" aria-label={control.name} data-slot="control-segmented">
+      <Tabs value={String(value)} onValueChange={onChange} className="max-w-full">
+        <TabsList variant="segmented" size="sm" aria-label={control.name} data-slot="control-segmented" className="max-w-full overflow-x-auto">
           {control.options.map((option) => (
             <TabsTrigger key={option} value={option} disabled={disabled}>
               {label(option) ?? option}
@@ -591,7 +591,7 @@ function AnatomySection({ spec }: { spec: ComponentSpec }) {
             {parts.map(([part, description]) => (
               <tr key={part} className="border-b border-border">
                 <td className="py-sm pr-lg font-mono text-text-primary">{part}</td>
-                <td className="py-sm text-text-secondary">{description}</td>
+                <td className="min-w-56 py-sm text-text-secondary">{description}</td>
               </tr>
             ))}
           </tbody>
@@ -632,7 +632,7 @@ function PropsTable({ spec, rows }: { spec: ComponentSpec; rows: PropRow[] }) {
               <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
                 {prop.default === undefined ? "-" : String(prop.default)}
               </td>
-              <td className="py-sm text-text-secondary">
+              <td className="min-w-56 py-sm text-text-secondary">
                 {prop.description}
                 {propNotes(spec, name, prop, lang).map((note) => (
                   <span key={note} className="text-text-tertiary">
@@ -707,7 +707,7 @@ function PropsSection({ spec }: { spec: ComponentSpec }) {
                     <td className="py-sm pr-lg font-mono text-xs text-text-secondary">
                       {slot.required ? t.yes : t.no}
                     </td>
-                    <td className="py-sm text-text-secondary">{slot.description}</td>
+                    <td className="min-w-56 py-sm text-text-secondary">{slot.description}</td>
                   </tr>
                 ))}
               </tbody>
@@ -746,7 +746,7 @@ function A11ySection({ spec }: { spec: ComponentSpec }) {
               {keyboard.map((row) => (
                 <tr key={row.keys} className="border-b border-border">
                   <td className="py-sm pr-lg font-mono text-text-primary">{row.keys}</td>
-                  <td className="py-sm text-text-secondary">{row.action}</td>
+                  <td className="min-w-56 py-sm text-text-secondary">{row.action}</td>
                 </tr>
               ))}
             </tbody>
@@ -1058,11 +1058,11 @@ function SupportSection({ spec }: { spec: ComponentSpec }) {
                   )}
                 </td>
                 {columns.map((id) => (
-                  <td key={id} data-platform={id} className={cn("px-md py-sm text-text-secondary", selected(id) && "bg-accent-muted text-text-on-muted")}>
+                  <td key={id} data-platform={id} className={cn("px-md py-sm whitespace-nowrap text-text-secondary", selected(id) && "bg-accent-muted text-text-on-muted")}>
                     {word[row[id]]}
                   </td>
                 ))}
-                <td className="py-sm pl-md text-text-secondary">{row.notes.join(" ")}</td>
+                <td className="min-w-44 py-sm pl-md text-text-secondary">{row.notes.join(" ")}</td>
               </tr>
             ))}
           </tbody>
