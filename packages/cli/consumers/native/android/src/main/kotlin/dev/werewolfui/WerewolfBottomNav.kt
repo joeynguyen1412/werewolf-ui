@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/bottom-nav.spec.json (werewolf-ui 0.1.0-beta.6).
+// Generated file, must not be edited by hand. Source: components/bottom-nav.spec.json (werewolf-ui 0.1.0-beta.7).
 package dev.werewolfui
 
 import androidx.compose.animation.core.animateFloatAsState

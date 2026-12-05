@@ -3360,7 +3360,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Footer aurora and the Pro effects board, plus the component wall, pause their CSS animations while off screen (`data-offscreen` via an IntersectionObserver). The footer aurora blur is 14px (was the effect default of 36px) and the floor is paint-contained. On the effects board, aurora, grain and glow stay on a still frame until the tile is hovered or focused, so all six tiles are still visible without running the heavy loops at once.
 - The pinned homepage scene no longer keeps `will-change: transform` on its layers for the whole visit: it is set only while a layer is moving. The "before" comparison iframe mounts at the compare step (or with an 80px intersection root in the plain section), not during the hero. Below-the-fold sections (`SeedPlayground`, `ComponentWall`, `Platforms`, `ProScreens`, FAQ) use `content-visibility: auto` with `contain-intrinsic-size: auto 36rem`. That attribute is never on the pinned scene. The component wall loops two copies of each row (`translate: -50%`) and no longer transitions `box-shadow` on hover.
 
-## 2026-12-03: upgrade Next.js to 16.5.0 (Joey asked; pending review)
+## 2026-12-03: upgrade Next.js to 16.5.0 (Joey asked; merged in #528)
 
 - Joey asked on 2026-12-03 to upgrade Next.js to 16.5.0.
 - `next` moves from 16.4.6 to 16.5.0 in `apps/docs/package.json` (`^16.5.0`) and in the packed consumer fixture `packages/cli/consumers/fixtures/next/package.json` (`16.5.0`). The lockfile moves `next`, `@next/env`, and `@next/swc-*` to 16.5.0 (plus `@next/safe-image-optimization`). Same major version, no other direct dependency changes.
@@ -3381,7 +3381,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Joey asked on 2026-12-03 to put the top promo bar back and show the Solo launch offer: code WEREWOLFLAUNCH takes $40 off Solo ($99 to $59), from 3 December 2026 through 31 January 2027 (Vietnamese: từ 03/12/2026 đến 31/01/2027). The bar had left the header in #388; the component and the `werewolf-presale-dismissed` script had stayed in the repository.
 - The bar sits inside the sticky header again, above the header row, so `--site-header-height` includes it. The centred mega nav stays aligned with the row, not with the bar. Dismiss still writes `werewolf-presale-dismissed` (version `2026-12-03`, so a bar closed under the earlier notice shows again) and Privacy still documents that key. The link goes to `/pro/pricing` (and `/pro/vi/pricing`).
 
-## 2026-12-04: cookie notice with Accept, Reject and Settings (Joey asked; pending review)
+## 2026-12-04: cookie notice with Accept, Reject and Settings (Joey asked; merged in #531)
 
 - Joey asked on 2026-12-04 for a cookie popup with three choices (opt in, opt out, settings) and a footer link to change the choice, valid for Vietnam, the United States and the European Union.
 - One flow for everyone, no region detection: analytics is opt-in. The banner shows until a choice is stored. Accept and Reject use the same variant, so refusing is as easy as agreeing. Settings opens a Dialog with a locked "Necessary" switch and an "Analytics" switch, off by default. The footer link "Cookie settings" reopens it. This is the strictest of the three regimes (GDPR and ePrivacy, Vietnam Law 91/2025/QH15), and the United States rules (CCPA/CPRA, where nothing is sold or shared) are met by the same flow.
@@ -3391,7 +3391,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - Conflict raised: the legal test said no text may mention Vercel (Cloudflare is the host). Vercel Web Analytics is loaded by the docs layout, so the policy now names it. The test now allows the name only on lines that say "Web Analytics". Joey to confirm that the Vercel analytics tool stays, and whether the host statement still holds.
 - Open: `PrefsSync` writes the language cookie `werewolf-lang` on every visit, not only after the visitor picks a language. The policy lists it as functional. A stricter reading of ePrivacy would write it only after an explicit choice. Not changed here, because `proxy.ts` and the Pro link depend on it.
 
-## 2026-12-04: v2 tactile design language and liquid glass optics (Joey approved specimen; pending PR review)
+## 2026-12-04: v2 tactile design language and liquid glass optics (Joey approved specimen; merged in #532)
 
 - Joey commissioned a full v2 visual redesign across tokens, Tailwind utilities, web registry components, component specs, native SwiftUI/Compose codegen, linter, render-check, and the design skill, approved interactively on `/v2-specimen` on 2026-12-04 (`docs/specs/2026-12-04-cinder-v2-design-language-design.md`).
 - **Dual-mode palette:** Dark is matte obsidian (default seed: `#09090a` page, `#141416` surface, `#1f1f22` raised, `#2c2c2e` -> `#222224` seat). Light is warm ceramic stone (`#f6f3ee` page, `#fdfbf9` surface, `#fffefd` raised, `#f2efe9` -> `#e6e3dd` seat). Rails (`color-background-track`) and field fills (`color-background-well`) are translucent. Default `tokens/seed.json` stays `#111111`; `tokens/fixtures/seed.ember.json` (`#ee6f2d`) is a showcase and test fixture.
@@ -3402,7 +3402,7 @@ Joey approved the plan in the Werewolf Product room on 2026-11-26 at 00:27 (UTC+
 - **Tactile controls:** Progress and Slider share the 12px recessed channel of segmented Tabs (`bg-background-track shadow-inset`) with `surface-heat-track` inside; the Slider knob is a 20px circle (`bg-background-knob` with a `border-control` ring) and a 6px pip. Switch goes from `bg-background-track shadow-inset` to `surface-heat-track glow-accent`. RadioGroup is a 24px hollow ring with a 10px lit dot, and `variant="card"` groups borderless rows in a `rounded-shell` panel where only the picked row lifts into `surface-seat`. Form fields sit on `bg-background-well` with a `border-strong` edge and a `border-focus-ring` + `glow-accent` focus.
 - **Native parity:** the SwiftUI and Compose goldens regenerate from the updated specs (`Button` gains `.glass` / `Glass`, `BottomNav` reads `colorBackgroundMaterialChrome` and `indicatorOverlay`). The **Native** workflow still has to run on the branch before merge.
 
-## 2026-12-05: v2 review fixes (Joey answered the PR #532 review)
+## 2026-12-05: v2 review fixes (Joey answered the PR #532 review; merged in #533)
 
 Checked against the reference screens Joey linked (dark only). Joey's answers, then what changed:
 
@@ -3416,3 +3416,11 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - Checkbox takes a 24px frame, the size of the RadioGroup ring, so both choice controls line up (Joey, 2026-12-05): the box draws 20px with `spacing-2xs` around it (web), the check and minus stay 16px, and `::before` keeps the hit area at size-target-min. RadioGroup is unchanged.
 - Naming exception (pending review): `shadow-panel`, `shadow-seat` and `shadow-glow-accent` are named for the surface they finish, not an elevation step. They are the shadow half of `surface-panel`, `surface-seat` and `glow-accent`.
 - Letter spacing: DESIGN.md rule 3 now says letter spacing comes from the type role. Components set `tracking-*` roles; screens add only `tracking-display` with `text-display`.
+
+## 2026-12-05: Release 0.1.0-beta.7 (Joey asked; pending review)
+
+- Joey asked on 2026-12-05 to prepare release `0.1.0-beta.7` (dist tag `beta`) and bring all docs, `DECISIONS.md` and related status records up to date. The PR bumps `werewolf-ui` from `0.1.0-beta.6` in the same places as beta.6 (package, lockfile, `run.mjs` fallback, packed README tarball name, release/catalog/native-emit tests, and the 69 iOS and 69 Android native consumer fixtures); the stale-data check in `package-data` now asks for `0.1.0-beta.8`, and private workspace packages stay `0.0.0`. Joey merges, runs Publish, approves the stage and moves `latest`. Steps and changelog: [release.md](release.md#release-010-beta7).
+- In this release (`3e7e102..15cf07dc`, PR 517 to PR 536): the v2 tactile design language and liquid glass optics across tokens, utilities, web components, specs, SwiftUI/Compose codegen, native runtimes, lint, render-check and the design skill (PR 532, PR 533, PR 534, PR 536); iOS 26 system Liquid Glass in `werewolfGlass` (PR 523); mobile HCI improvements including native Input submit/autofill props, fixed-chrome Sheet, pointer-fine hover guards and web List swipe actions (PR 525); the sixth design skill failure Generic with the swap test (PR 526); PhoneInput portaled country dropdown (PR 520) and CopyButton stroke-drawn check mark (PR 521).
+- `CLI_CATALOG` stays at 90 items (85 components, 69 native), and MCP stays at eight tools (seven read-only plus `operate_page`). No CLI command, option or exit code changes. Rerunning `init` or `theme` updates an existing app to the v2 surfaces and radii; native apps rerun `init` and `add` with `--platform ios|android`.
+- Merged PRs #528, #531, #532 and #533 are marked merged in their headings above; `docs/STATUS.md`, `README.md`, `docs/cli.md`, `docs/mcp.md`, `apps/docs/lib/docs/release.ts` and `apps/docs/lib/docs/changelog.ts` (EN and VI) move in the same PR.
+- `RELEASES` has no date for beta.7 until the publish record adds it. No publish date is set here.

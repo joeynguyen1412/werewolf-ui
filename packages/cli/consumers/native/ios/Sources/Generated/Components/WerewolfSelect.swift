@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/select.spec.json (werewolf-ui 0.1.0-beta.6).
+// Generated file, must not be edited by hand. Source: components/select.spec.json (werewolf-ui 0.1.0-beta.7).
 import SwiftUI
 
 public enum WerewolfSelectSize {

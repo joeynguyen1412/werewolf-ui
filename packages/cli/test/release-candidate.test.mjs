@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { verifyCandidate } from '../scripts/release-candidate.mjs';
 
-const VERSION = '0.1.0-beta.6';
+const VERSION = '0.1.0-beta.7';
 const BYTES = Buffer.from('tested candidate bytes');
 
 async function evidence(t, { bytes = BYTES, cases, version = VERSION } = {}) {
@@ -39,7 +39,7 @@ test('a fully passed npm gate yields its exact tarball and integrity', async t =
 test('the requested version must match the package and the tested report', async t => {
   const root = await evidence(t);
   await assert.rejects(verifyCandidate({ evidence: root, version: '0.1.0', metadata: { name: 'werewolf-ui', version: VERSION } }),
-    /Requested version 0\.1\.0 does not match package version 0\.1\.0-beta\.6/);
+    /Requested version 0\.1\.0 does not match package version 0\.1\.0-beta\.7/);
   const stale = await evidence(t, { version: '0.0.9' });
   await assert.rejects(verifyCandidate({ evidence: stale, version: VERSION, metadata: { name: 'werewolf-ui', version: VERSION } }),
     /Tested report is for werewolf-ui@0\.0\.9/);
@@ -84,7 +84,7 @@ test('incomplete evidence is refused', async t => {
 test('a report for another package or with another integrity is refused', async t => {
   const root = await evidence(t);
   await assert.rejects(verifyCandidate({ evidence: root, version: VERSION, metadata: { name: 'other-package', version: VERSION } }),
-    /Tested report is for werewolf-ui@0\.1\.0-beta\.6, not other-package/);
+    /Tested report is for werewolf-ui@0\.1\.0-beta\.7, not other-package/);
   const report = JSON.parse(await fs.readFile(path.join(root, 'report.json'), 'utf8'));
   report.package.integrity = 'sha512-different';
   await fs.writeFile(path.join(root, 'report.json'), JSON.stringify(report));
