@@ -44,7 +44,6 @@ const radioGroupItemClassName = [
   "outline-hidden focus-visible:focus-ring",
   "hover:border-border-strong hover:overlay-hover active:overlay-pressed",
   "aria-invalid:border-border-danger",
-  // Checked keeps the dark hollow machined rim so the luminous pilot-light orb floats cleanly inside it.
   "aria-checked:border-border-control aria-checked:bg-background-sunken",
   "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:shadow-none disabled:text-icon-disabled",
   "aria-checked:disabled:bg-background-disabled aria-checked:disabled:shadow-none",
