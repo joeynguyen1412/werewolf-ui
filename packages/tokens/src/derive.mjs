@@ -97,8 +97,8 @@ import { radiusScale, cornerSmoothing } from './radius.mjs';
 // system sheet. The platform vendor does not publish the sheet's own spring. This is SwiftUI's documented default spring,
 // Animation.smooth: perceptual duration 0.5s, bounce 0, which is critically damped. WWDC23 "Animate with springs"
 // gives the model: mass 1, stiffness (2π / duration)², so x(t) = 1 - (1 + ωt)·e^(-ωt) with ω = 2π / duration.
-// A spring has no end, so CSS runs it for `run` seconds (duration-spring), where 0.26% of the distance is left, and
-// then snaps to 1. CSS cannot carry the release velocity of a swipe into the curve the way UIKit does.
+// A spring has no end, so CSS runs it for `run` seconds (duration-spring), where 0.26% of the distance is left, and the
+// last frame jumps to 1. CSS cannot carry the release velocity of a swipe into the curve the way UIKit does.
 export const SPRING = { duration: 0.5, bounce: 0, run: 0.65 };
 
 /** A critically damped spring as CSS linear(): sampled over the run time, then reduced to the points that matter. */

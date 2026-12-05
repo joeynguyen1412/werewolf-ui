@@ -129,7 +129,7 @@ type ButtonProps = React.ComponentProps<"button"> &
     /** Label while loading, such as "Saving". It is also the accessible name. Without it the label and name stay. */
     loadingText?: string
   } & (
-    // shape="circle" exists only on the icon-only branch, so a labelled circle does not type-check.
+    // The circle shape exists only on the icon-only branch, so a labelled circle does not type-check.
     | { iconOnly?: false; shape?: "default" }
     | {
         iconOnly: true

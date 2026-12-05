@@ -28,9 +28,9 @@ const cardDescriptionClassName = "text-sm text-text-secondary"
 
 const cardActionClassName = "col-start-2 row-span-2 row-start-1 self-start justify-self-end"
 
-// No top padding after the header (it already has spacing-xl; two paddings would make a 48px gap).
-// first:pt-xl covers a card without a header, so content never touches the top border.
-// size="sm" (dense dashboards) swaps spacing-xl for spacing-lg on every part, read from the Card's data-dense.
+// The header already pads spacing-xl, so content has no top padding of its own (two would make a 48px gap). In a card
+// without a header the first part gets spacing-xl back, so content never touches the top edge.
+// The small size (dense dashboards) swaps spacing-xl for spacing-lg on every part, read from the Card's data-dense.
 const cardContentClassName =
   "px-xl pb-xl first:pt-xl group-data-dense/card:px-lg group-data-dense/card:pb-lg group-data-dense/card:first:pt-lg"
 

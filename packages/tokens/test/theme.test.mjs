@@ -501,7 +501,7 @@ const exactMinAlpha = (tint, texts) => {
   return 1;
 };
 // The 0.05 step a fill must sit on: the exact minimum rounded up. The generator checks each step at the 8-bit alpha
-// just under it (0.85 -> 216/255), so a minimum within one 8-bit step under a 0.05 mark may take the next step.
+// below it (0.85 -> 216/255), so a minimum within one 8-bit step of a 0.05 mark may take the next step.
 const stepsFor = (a) => {
   const up = Math.min(1, Math.ceil(a * 20 - 1e-9) / 20);
   return Math.floor(up * 255) / 255 - a < 1.5 / 255 ? [up, Math.min(1, Math.round((up + 0.05) * 100) / 100)] : [up];

@@ -96,7 +96,6 @@ export type ListItemProps = Omit<React.ComponentPropsWithoutRef<"div">, "title" 
   onPress?: (event: React.MouseEvent<HTMLButtonElement>) => void
   /** In selection mode the checkbox is on. Otherwise the row is the current one. */
   selected?: boolean
-  /** Called with the next value when the row is pressed in selection mode. */
   onSelectedChange?: (selected: boolean) => void
   disabled?: boolean
   /** Shows the chevron at the end, for a row that opens something. */

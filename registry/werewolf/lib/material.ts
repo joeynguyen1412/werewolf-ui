@@ -199,7 +199,6 @@ function roundedRectEdge(
   }
 }
 
-/** Parse CSS hex or functional color strings into [r, g, b, alpha]. */
 function parseCssColor(raw: string, fallback: Rgba): Rgba {
   const s = raw.trim().toLowerCase()
   if (!s) return fallback
