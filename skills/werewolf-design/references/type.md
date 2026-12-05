@@ -9,6 +9,7 @@ Body copy, input values, table cells and `md` (default) and `lg` controls use 14
 - 14px (`text-sm`) is for secondary text next to a primary line: descriptions, helper and error text, `sm` controls.
 - 12px (`text-xs`) is for badges, tokens, captions and timestamps.
 - 16px and up (`text-md`, `text-heading-*`) is for headings and `xl` controls only.
+- Hero metrics and countdown numerals use the `text-display` role (44px, 500, 48px leading, tight `letter-spacing-display` built in) paired with `tabular-nums`; never invent ad-hoc `tracking-*` classes.
 
 ```tsx
 // Do

@@ -17,7 +17,13 @@ Glass layers follow the same rule: `material-thick` with `ring-1 ring-border` an
 
 In dark mode the `shadow-*` tokens already carry the layer's edge: a darker shadow plus a 1px light line inside the top edge. Put the layer on `bg-background-raised` and use the shadow class; don't add a highlight of your own (no light `border-t`, no `inset-shadow-*`, no extra ring), or the edge shows twice. A layer that draws its own edge highlight sets `--werewolf-shadow-edge: 0 0 #0000` to drop the built-in one; the `material-*` classes already do.
 
-The glossy Button variants (`glossy`, `destructive-glossy`) are the one control with a shadow, and they draw their own edges. Use the variant; don't build a raised control out of `shadow-*` classes and gradients.
+The glossy Button variants (`glossy`, `destructive-glossy`) draw their own sheen and inner edges, and `glass` draws the `material-chrome` optics. Use the variant; don't build a raised control out of `shadow-*` classes and gradients.
+
+Tactile surface utilities built from the public tokens:
+
+- `surface-panel` (`color-background-surface` + `shadow-panel`): sculpted matte-obsidian (dark) or matte-ceramic-stone (light) container surface for Cards, grouped Lists and card RadioGroups.
+- `surface-seat` (`color-background-seat-top` -> `color-background-seat-bottom` + `shadow-seat`): concentric lifted seat for the active segment of segmented Tabs, a picked RadioGroup card, a selected List row, or a pressed Kbd key. Unselected sibling rows stay borderless inside the outer `rounded-shell` panel so only the active seat carries depth.
+- `surface-heat-track` (`color-accent-deep` -> `color-accent-hot`) + `glow-accent` (`shadow-glow-accent`): luminous accent fill gliding inside recessed channels (`bg-background-track shadow-inset` on Switch, Progress and Slider).
 
 ### 10. Nested corners are concentric
 
@@ -25,11 +31,12 @@ Checked by: judgment
 
 When one rounded shape sits inside another and the gap between their edges is 8px or less, the outer radius equals the inner radius plus the gap. Otherwise the corners pinch at the inside and look wobbly.
 
-With the `default` radius, Werewolf's element, container and page steps are 4px apart (`radius-element`, `radius-container`, `radius-page`), so those steps are concentric exactly when the gap is 4px (`p-xs`):
+With the `default` radius preset, Werewolf's steps follow proportional concentric jumps (`radius-inner` 6, `radius-item` 14, `radius-element` 14, `radius-container` 20, `radius-page` 28, `radius-shell` 36):
 
-- `radius-container` inside `radius-page` with a 4px gap (a well in a dialog).
-- `radius-element` inside `radius-container` with a 4px gap (a menu item in a menu).
-- Segmented Tabs: the track keeps a 2px gap so the segment fits a 28px `sm` track, and the segment's corner is `radius-element` less that gap and the border, so it stays concentric at every preset.
+- `radius-container` inside `radius-page` with an 8px gap (`p-sm`).
+- `radius-page` inside `radius-shell` with an 8px gap (`p-sm`, such as a grouped RadioGroup shell around its active seat).
+- `radius-item` inside `radius-container` with a 6px inset (`p-xs` + 1px border on menus and selects).
+- Segmented Tabs, Progress and Slider: the recessed track uses `p-2xs` plus a 1px border, and the inner segment computes `radius-element` less that inset so corners stay concentric at every preset.
 
 `radius-inner` never goes above 6px. So with the `default`, `round` or `pill` radius, or a px radius above 10px, `radius-inner` inside `radius-element` is not concentric. That is a known exception, and it's accepted. Where the corners must line up exactly, compute the inner radius: `max(outer - gap, 0)`.
 

@@ -379,6 +379,9 @@ Elevation names, not context names. Dark values approved 2026-10-14; light value
 | `shadow-low` | `0px 1px 2px 0px #0000000f, 0px 1px 3px 0px #0000001a` | `0px 1px 3px 0px #00000066, inset 0px 1px 0px 0px #ffffff1a` | Rarely needed. Small lift, for example a dragged item or the selected segment of segmented Tabs |
 | `shadow-med` | `0px 2px 4px 0px #0000000f, 0px 8px 16px 0px #0000001a` | `0px 4px 16px 0px #00000080, inset 0px 1px 0px 0px #ffffff1a` | Menus, popovers, dropdowns and toasts on `color-background-raised`, tooltips |
 | `shadow-high` | `0px 4px 8px 0px #00000014, 0px 24px 48px 0px #00000029` | `0px 16px 40px 0px #00000099, inset 0px 1px 0px 0px #ffffff1a` | Dialogs and sheets above `color-overlay-scrim` |
+| `shadow-panel` | Warm ceramic rim + subtle drop shadow | Sculpted obsidian 1px top sheen + outer depth | Cards, grouped Lists, RadioGroup card shells (`surface-panel`) |
+| `shadow-seat` | Warm honed-stone inner sheen + lift shadow | Brushed-graphite top sheen + seated shadow | Active segmented tab, picked RadioGroup card, selected List row, Kbd (`surface-seat`) |
+| `shadow-glow-accent` | Soft accent halo (derived from `seed.accent`) | Subtle luminous accent halo (derived from `seed.accent`) | Luminous switch/progress tracks, radio pilot-light orb, accent badge dot, input focus halo (`glow-accent`) |
 
 Elevation in dark comes from three things together, because a black shadow can barely darken a near-black page:
 
@@ -388,7 +391,7 @@ Elevation in dark comes from three things together, because a black shadow can b
 
 Light uses two layers at every level: tight contact and soft spread. Dark values are unchanged.
 
-`shadow-inset` is not an elevation level: it is the recessed rail or track of a tactile control (the Switch track and the segmented Tabs track; the Slider and Progress rails are flat fills since Joey, 2026-11-22, pending review). One inset layer, `inset 0px 1px 2px 0px #00000033` in light and `inset 0px 1px 3px 0px #000000b3` in dark (Joey, 2026-11-15, pending review; black on a near-black page needs more alpha). It never receives the dark edge, has no `drop-shadow-*` twin, and is never used on cards, fields or floating layers. The utility sets `--tw-inset-shadow`, so a ring or the focus gap on the same element still adds up.
+`shadow-inset` is not an elevation level: it is the recessed rail or track of a tactile control (Switch, segmented Tabs, Progress bar, and Slider channels, updated 2026-12-04). One inset layer paired with `color-background-track`. It never receives the dark edge, has no `drop-shadow-*` twin, and is never used on cards, fields or floating layers. The utility sets `--tw-inset-shadow`, so a ring or the focus gap on the same element still adds up.
 
 The `drop-shadow-low/med/high` utilities apply the same role's outer shadow layers to an SVG silhouette. They omit inset edges and derive their filters from the existing shadow tokens; they add no public shadow roles.
 
@@ -420,7 +423,8 @@ Glass is three levels, one utility each, which draw the fill (5.8), the backdrop
 | --- | --- |
 | `material-thin` | Header, nav bar, tab bar |
 | `material-thick` | Sheet, popover, dialog surfaces, menus. Add `ring-1 ring-border` and `shadow-med` (popovers, menus) or `shadow-high` (sheets, dialogs) |
-| `material-refract` | Fixed-size elements only: tab bar, floating action button, nav bar |
+| `material-refract` | Fixed-size elements only: floating action button, nav bar |
+| `material-chrome` | Tactile liquid glass for floating chrome capsules and buttons (BottomNav, Button `variant="glass"`): 3px backdrop blur (`brightness(1.1)` dark gain), Glisse-style specular top/bottom lip and inner glow matching CSS `corner-shape`, plus Chromium Snell-law bezel refraction |
 | `material-clear` | See-through showcase glass over Werewolf colors (effects, hue fills, the page): a floating tab bar, a hero card, a media control over a color backdrop. Primary text and icons only; never over photos, video or user content |
 
 - The material blur is capped at 20px.
@@ -462,11 +466,12 @@ Four presets from square to round: `sharp`, `default` (the default seed), `round
 | Token | Use for | sharp | default | round | pill | px value `N` |
 | --- | --- | --- | --- | --- | --- | --- |
 | `radius-none` | Tables, full-bleed blocks | 0 | 0 | 0 | 0 | 0 |
-| `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 6 | 6 | 6 | min(max(N - 4, 0), 6) |
-| `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 1 | 11 | 15 | 15 | max(container - 5, 0) |
-| `radius-element` | Buttons, inputs, badges | 4 | 12 | 24 | 24 | N |
-| `radius-container` | Cards, menus, popovers, Textarea and Tokenizer boxes | 6 | 16 | 20 | 20 | N + 4 |
-| `radius-page` | Dialogs, sheets, large panels | 8 | 20 | 28 | 28 | N + 8 |
+| `radius-inner` | Elements inside an element: checkbox, tag inside an input | 2 | 6 | 6 | 6 | min(max(N - 6, 0), 6) |
+| `radius-item` | Rows inside a container with `p-xs` and a 1px border: menu item, select and combobox option | 2 | 14 | 18 | 18 | max(container - 6, 0) |
+| `radius-element` | Buttons, inputs, badges | 4 | 14 | 24 | 24 | N |
+| `radius-container` | Cards, menus, popovers, Textarea and Tokenizer boxes | 6 | 20 | 24 | 24 | N + 6 |
+| `radius-page` | Dialogs, sheets, large panels | 8 | 28 | 32 | 32 | N + 14 |
+| `radius-shell` | Outer tactile shells: Dialog/Sheet frames, Card shells, grouped RadioGroup panels | 12 | 36 | 44 | 44 | N + 22 |
 | `radius-full` | Avatars, status dots, toggles | 9999 | 9999 | 9999 | 9999 | 9999 |
 
 Textarea and Tokenizer use `radius-container` for their multiline or wrapping boxes: 6/16/20/20px across sharp/default/round/pill. They keep the container corner when round and pill make every element fully round. Single-line Input and the Token pills keep their existing radius roles.
@@ -744,6 +749,7 @@ Grouped type roles (each has `-size`, `-weight`, `-leading`):
 
 | Role | Size | Weight | Leading |
 | --- | --- | --- | --- |
+| `display` | 44px | 500 | 48px (with `letter-spacing-display` `-0.03em`) |
 | `heading-1` | 32px | 500 | 40px |
 | `heading-2` | 24px | 500 | 32px |
 | `heading-3` | 20px | 500 | 28px |
@@ -761,10 +767,14 @@ Don't: mix a role's size with another role's weight; don't use bold (700) since 
 | Token | Value | Use for |
 | --- | --- | --- |
 | `duration-fast` | 160ms | Hover, press, focus, small state changes, tooltips, a new tab panel; the exit of a dialog, popover or menu |
-| `duration-medium` | 250ms | Menus, popovers, expanding rows, a moving selection (Tabs); the exit of a sheet, toast or panel |
+| `duration-tactile` | 180ms | Discrete hardware latches: Switch thumb, Checkbox mark, RadioGroup orb |
+| `duration-medium` | 250ms | Menus, popovers, expanding rows; the exit of a sheet, toast or panel |
+| `duration-seat` | 280ms | Sliding seats and track fills: Tabs indicator, BottomNav pill, Progress fill, RadioGroup card seat |
 | `duration-slow` | 400ms | Dialogs, sheets, page-level transitions |
 | `duration-loop` | 2000ms | One cycle of a repeating animation: the Skeleton pulse and the indeterminate Progress. Not a transition: it has no `duration-*` class; `animate-pulse` reads it |
 | `ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | State changes in place: hover, press, color |
+| `ease-tactile` | `cubic-bezier(0.32, 0.72, 0, 1)` | Tactile spring-like latch settle for Switch, Checkbox, and RadioGroup |
+| `ease-seat` | `cubic-bezier(0.22, 1, 0.36, 1)` | Smooth glide for sliding seats, track fills, and active cards |
 | `ease-enter` | `cubic-bezier(0.05, 0.7, 0.1, 1)` | Things arriving: decelerates into place |
 | `ease-exit` | `cubic-bezier(0.3, 0, 0.8, 0.15)` | Things leaving: accelerates away |
 | `duration-spring` | 650ms | The run time of `ease-spring`. Only with `ease-spring` |

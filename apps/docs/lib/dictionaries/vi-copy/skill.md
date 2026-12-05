@@ -57,6 +57,7 @@ Checked by: judgment
 - 14px (`text-sm`) dùng cho chữ phụ cạnh một dòng chính: mô tả, chữ gợi ý và chữ lỗi, control `sm`.
 - 12px (`text-xs`) dùng cho badge, token, chú thích và mốc thời gian.
 - 16px trở lên (`text-md`, `text-heading-*`) chỉ dùng cho tiêu đề và control `xl`.
+- Số liệu nổi bật và đồng hồ đếm ngược dùng vai trò `text-display` (44px, 500, chiều cao dòng 48px, có sẵn `letter-spacing-display`) cùng `tabular-nums`; không tự bịa class `tracking-*`.
 
 ```tsx
 // Do
@@ -206,7 +207,13 @@ Lớp kính theo cùng luật: `material-thick` với `ring-1 ring-border` và m
 
 Ở dark mode, các token `shadow-*` đã mang cạnh của lớp: một bóng tối hơn cộng một đường sáng 1px ở mặt trong cạnh trên. Đặt lớp trên `bg-background-raised` và dùng class bóng; đừng tự thêm viền sáng (không `border-t` sáng, không `inset-shadow-*`, không ring thêm), nếu không cạnh hiện hai lần. Lớp nào tự vẽ viền sáng cạnh thì đặt `--werewolf-shadow-edge: 0 0 #0000` để bỏ viền có sẵn; các class `material-*` đã làm vậy.
 
-Các biến thể Button glossy (`glossy`, `destructive-glossy`) là control duy nhất có bóng đổ, và chúng tự vẽ cạnh. Dùng biến thể đó; đừng dựng một control nổi từ các class `shadow-*` và gradient.
+Các biến thể Button glossy (`glossy`, `destructive-glossy`) tự vẽ lớp ánh sáng và viền trong, còn `glass` vẽ quang học `material-chrome`. Dùng biến thể đó; đừng dựng một control nổi từ các class `shadow-*` và gradient.
+
+Các utility bề mặt xúc giác được tạo từ public token:
+
+- `surface-panel` (`color-background-surface` + `shadow-panel`): bề mặt khối obsidian lì (tối) hoặc gốm đá lì (sáng) cho Card, List gom nhóm và RadioGroup dạng card.
+- `surface-seat` (`color-background-seat-top` -> `color-background-seat-bottom` + `shadow-seat`): mặt ngồi nâng đồng tâm cho mục đang chọn của segmented Tabs, card RadioGroup được chọn, dòng List đang chọn hoặc phím Kbd. Các dòng chưa chọn không có viền bên trong khung `rounded-shell` để chỉ mục đang chọn có chiều sâu.
+- `surface-heat-track` (`color-accent-deep` -> `color-accent-hot`) + `glow-accent` (`shadow-glow-accent`): dải màu accent phát sáng trượt trong rãnh lõm (`bg-background-track shadow-inset` trên Switch, Progress và Slider).
 
 ### 10. Góc lồng nhau đồng tâm
 
@@ -214,10 +221,12 @@ Checked by: judgment
 
 Khi một hình bo góc nằm trong hình khác và khe giữa các cạnh từ 8px trở xuống, bán kính ngoài bằng bán kính trong cộng khe đó. Nếu không, các góc bị bóp ở phía trong và trông không đều.
 
-Với bán kính `default`, các bậc bán kính của Werewolf cách nhau 4px (`radius-inner`, `radius-element`, `radius-container`, `radius-page`), nên các bậc đồng tâm đúng khi khe là 4px (`p-xs`):
+Với preset bán kính `default`, các bậc của Werewolf nhảy đồng tâm theo tỉ lệ (`radius-inner` 6, `radius-item` 14, `radius-element` 14, `radius-container` 20, `radius-page` 28, `radius-shell` 36):
 
-- `radius-inner` trong `radius-element` với khe 4px (một Token trong Input, một đoạn trong segmented control).
-- `radius-element` trong `radius-container` với khe 4px (một mục menu trong menu).
+- `radius-container` trong `radius-page` với khe 8px (`p-sm`).
+- `radius-page` trong `radius-shell` với khe 8px (`p-sm`, như khung nhóm RadioGroup quanh hàng đang chọn).
+- `radius-item` trong `radius-container` với khe 6px (`p-xs` + viền 1px trên menu và select).
+- Segmented Tabs, Progress và Slider: rãnh lõm dùng `p-2xs` cộng viền 1px, và phần trượt bên trong tính từ `radius-element` trừ đi phần thụt đó để góc luôn đồng tâm ở mọi preset.
 
 `radius-inner` không bao giờ vượt 6px. Nên với bán kính `round` hoặc `pill`, hoặc bán kính px trên 10px, `radius-inner` trong `radius-element` không đồng tâm. Đó là ngoại lệ đã biết, và được chấp nhận. Chỗ các góc phải thẳng hàng đúng, hãy tính bán kính trong: `max(outer - gap, 0)`.
 
@@ -281,7 +290,7 @@ Header, toolbar hoặc footer sticky nhận `border-b border-border` (hoặc `bo
 
 Checked by: lint WW_TRANSITION, judgment
 
-Các thay đổi hover, nhấn và focus dùng `duration-fast` (160ms) với `ease-standard`. Trên bất kỳ thứ gì có overlay hover hoặc pressed, dùng `transition-control`: nó fade màu, bóng, tỉ lệ nhấn và overlay, vốn là một lớp gradient mà một `background-color` được liệt kê không fade được. Trên phần tử không có overlay, hãy liệt kê các thuộc tính màu của nó. Không bao giờ dùng `transition-colors` hoặc `transition-all`: chúng gồm `outline-color`, nên vòng focus sẽ fade vào thay vì hiện ngay. Bản thân vòng không bao giờ được animate.
+Các thay đổi hover, nhấn và focus dùng `duration-fast` (160ms) với `ease-standard`. Các chốt bật/tắt rời rạc (nút Switch, dấu Checkbox, chấm RadioGroup) dùng `duration-tactile` (180ms) với `ease-tactile`; phần ngồi trượt và thanh tiến trình (chỉ báo Tabs, viên thuốc BottomNav, Progress bar, hàng đang chọn RadioGroup card) dùng `duration-seat` (280ms) với `ease-seat`. Trên bất kỳ thứ gì có overlay hover hoặc pressed, dùng `transition-control`: nó fade màu, bóng, tỉ lệ nhấn và overlay, vốn là một lớp gradient mà một `background-color` được liệt kê không fade được. Trên phần tử không có overlay, hãy liệt kê các thuộc tính màu của nó. Không bao giờ dùng `transition-colors` hoặc `transition-all`: chúng gồm `outline-color`, nên vòng focus sẽ fade vào thay vì hiện ngay. Bản thân vòng không bao giờ được animate.
 
 ```tsx
 // Do
@@ -456,11 +465,11 @@ Không dùng độ đục để làm chữ nhạt hơn. Chữ phụ dùng `text-
 
 Checked by: judgment
 
-Kính là một class cho mỗi mức: `material-thin` cho các thanh (header, thanh nav, thanh tab), `material-thick` cho sheet, popover, dialog và menu, `material-refract` chỉ cho phần tử có kích thước cố định (thanh tab, nút hành động nổi, thanh nav), `material-clear` cho kính trong suốt kiểu trưng bày trên nền màu của Werewolf (thanh tab nổi hay card hero trên một effect hoặc các nền hue). Class vẽ phần nền, độ mờ, viền 1px bao quanh, cùng các nền đặc dự phòng; đừng tự dựng kính từ `bg-*`, `backdrop-blur-*` và một màu alpha. Nền của nó chỉ đủ đục để `text-text-primary` và `text-text-secondary` giữ 4.5:1 trên bất kỳ thứ gì phía sau, nên chỉ dùng hai token đó cho chữ trên kính. `material-clear` là ngoại lệ: nó chỉ được tính trên các màu của Werewolf, nên chỉ nhận `text-text-primary` và icon, và không bao giờ đặt trên ảnh, video hay nội dung người dùng.
+Kính là một class cho mỗi mức: `material-thin` cho các thanh (header, thanh nav), `material-thick` cho sheet, popover, dialog và menu, `material-chrome` cho nút và thanh dạng kính lỏng (viên thuốc BottomNav, Button `variant="glass"`), `material-refract` cho bề mặt khúc xạ kích thước cố định, và `material-clear` cho kính trong suốt kiểu trưng bày trên nền màu của Werewolf (thanh tab nổi hay card hero trên một effect hoặc các nền hue). Class vẽ phần nền, độ mờ, viền hoặc mép sáng, cùng các nền đặc dự phòng; đừng tự dựng kính từ `bg-*`, `backdrop-blur-*` và một màu alpha. Nền của nó chỉ đủ đục để `text-text-primary` và `text-text-secondary` giữ 4.5:1 trên bất kỳ thứ gì phía sau, nên chỉ dùng hai token đó cho chữ trên kính. `material-clear` là ngoại lệ: nó chỉ được tính trên các màu của Werewolf, nên chỉ nhận `text-text-primary` và icon, và không bao giờ đặt trên ảnh, video hay nội dung người dùng.
 
 - Tối đa hai lớp kính hiện cùng lúc trên một màn hình. Không kính chồng kính quá mức đó, nên một menu trên một sheet kính là giới hạn.
-- Chỉ lớp nổi và lớp overlay. Không bao giờ nền trang, không bao giờ một Card, không bao giờ bên trong danh sách cuộn dài hoặc trên các dòng của danh sách.
-- `material-refract` chỉ trên phần tử có kích thước và bán kính góc không bao giờ đổi. Thứ nào đổi kích thước, reflow theo nội dung hoặc animate kích thước thì dùng `material-thick`. Khúc xạ chỉ vẽ trên trình duyệt nền Chromium, sau khi `enableMaterialRefraction()` từ mục registry `material` đánh dấu root và `refractMaterial(element)` dựng map cho phần tử (gọi trong một effect và trả về hàm dọn dẹp); mọi nơi khác mức kính giữ blur mà không có khúc xạ. Trước khi một component dùng nó, hãy kiểm tra cuộn và animation bằng tay trên một iPhone đời cũ và một điện thoại Android cấu hình thấp.
+- Chỉ lớp nổi, overlay và chrome xúc giác. Không bao giờ nền trang, không bao giờ một Card, không bao giờ bên trong danh sách cuộn dài hoặc trên các dòng của danh sách.
+- Quang học của `material-chrome`, `material-refract` và `material-clear` được gắn qua `enableMaterialRefraction()`, `refractMaterial(element)` hoặc `observeMaterialRefraction()` từ mục registry `material`: mọi trình duyệt có viền sáng mép và ánh sáng trong khớp góc siêu elip, còn trình duyệt nền Chromium thêm khúc xạ mép cong theo định luật Snell kèm tán sắc màu. Chỉ giữ khúc xạ trên phần tử hiếm khi đổi kích thước; thứ nào reflow tự do thì dùng `material-thick`. Trước khi một component dùng nó, hãy kiểm tra cuộn và animation bằng tay trên một iPhone đời cũ và một điện thoại Android cấu hình thấp.
 - Khi giảm chuyển động, không có viền sáng được animate: thứ nào làm viền sáng chuyển động thì đặt sau `motion-safe:`.
 
 ```tsx
