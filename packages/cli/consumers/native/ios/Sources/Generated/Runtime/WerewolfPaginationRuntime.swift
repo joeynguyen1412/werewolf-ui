@@ -107,14 +107,10 @@ struct WerewolfPaginationControl: View {
                             .frame(minWidth: t.sizeElementSm)
                 .frame(height: t.sizeElementSm)
                             .background(
-                                isCurrent ? t.colorBackgroundRaised : Color.clear,
+                                isCurrent ? t.colorBackgroundSeatTop : Color.clear,
                                 in: RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous)
                             )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous)
-                                    .stroke(t.colorBorder, lineWidth: isCurrent ? t.borderWidth : 0)
-                            )
-                            .werewolfPaginationShadow(isCurrent ? t.shadowLow : [])
+                            .werewolfPaginationShadow(isCurrent ? t.shadowSeat : [])
                     }
                     .buttonStyle(.plain)
                     .werewolfHitArea()

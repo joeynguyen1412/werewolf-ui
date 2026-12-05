@@ -56,16 +56,6 @@ enum WerewolfTokenizerSizeStep {
     case xl
 }
 
-private extension View {
-    func werewolfTokenizerShadow(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-}
-
 struct WerewolfTokenizerControl<TokenView: View>: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
@@ -159,9 +149,8 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
         .padding(.leading, t.spacingSm)
         .padding(.trailing, t.spacingMd)
         .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
-        .background(shape.fill(effectiveDisabled ? t.colorBackgroundDisabled : t.colorBackgroundRaised))
+        .background(shape.fill(effectiveDisabled ? t.colorBackgroundDisabled : t.colorBackgroundWell))
         .overlay(shape.strokeBorder(borderColor, lineWidth: t.borderWidth))
-        .werewolfTokenizerShadow(effectiveDisabled ? [] : t.shadowLow)
         .contentShape(Rectangle())
         .onTapGesture {
             if !effectiveDisabled { isFocused = true }

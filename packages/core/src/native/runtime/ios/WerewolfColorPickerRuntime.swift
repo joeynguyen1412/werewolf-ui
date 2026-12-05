@@ -272,9 +272,8 @@ struct WerewolfColorPickerControl: View {
             }
             .padding(.horizontal, mode == .swatch ? t.spacingSm : t.spacingMd)
             .frame(minWidth: mode == .swatch ? triggerHeight : nil, minHeight: triggerHeight)
-            .background(shape.fill(effectiveDisabled ? t.colorBackgroundDisabled : t.colorBackgroundRaised))
+            .background(shape.fill(effectiveDisabled ? t.colorBackgroundDisabled : t.colorBackgroundWell))
             .overlay(shape.strokeBorder(invalid ? t.colorBorderDanger : t.colorBorderStrong, lineWidth: t.borderWidth))
-            .werewolfColorShadow(effectiveDisabled ? [] : t.shadowLow)
             .werewolfHitArea()
         }
         .buttonStyle(.plain)
@@ -308,10 +307,10 @@ struct WerewolfColorPickerControl: View {
                         LinearGradient(colors: [.white, pure], startPoint: .leading, endPoint: .trailing)
                         LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
                         Circle()
-                            .fill(t.colorBackgroundRaised)
-                            .overlay(Circle().strokeBorder(t.colorBorderStrong, lineWidth: t.borderWidth))
+                            .fill(t.colorBackgroundKnob)
+                            .overlay(Circle().strokeBorder(t.colorBorderControl, lineWidth: t.borderWidth))
                             .frame(width: t.spacingLg, height: t.spacingLg)
-                            .werewolfColorShadow(t.shadowLow)
+                            .werewolfColorShadow(t.shadowMed)
                             .werewolfPressScale(draggingArea)
                             .position(x: CGFloat(hsv.s / 100.0) * w, y: CGFloat((100.0 - hsv.v) / 100.0) * h)
                     }
@@ -342,37 +341,36 @@ struct WerewolfColorPickerControl: View {
         let hueColors: [Color] = [0, 60, 120, 180, 240, 300, 360].map {
             WerewolfColorMath.color(fromHex: WerewolfColorMath.hsvToHex(WerewolfHsv(h: Double($0 % 360), s: 100, v: 100)))
         }
-        let thumbWidth = t.spacingLg
-        let thumbHeight = t.spacingXl
-        let thumbShape = RoundedRectangle(cornerRadius: t.radiusInner, theme: t)
+        let thumbSize = t.spacingLg + t.spacingXs
+        let pipSize = t.spacingXs + t.spacing2xs
         return GeometryReader { proxy in
             let w = max(proxy.size.width, 1)
-            let travel = max(w - thumbWidth, 0)
-            let thumbCenter = thumbWidth / 2 + CGFloat(hsv.h / 359.0) * travel
+            let travel = max(w - thumbSize, 0)
+            let thumbCenter = thumbSize / 2 + CGFloat(hsv.h / 359.0) * travel
             ZStack(alignment: .leading) {
                 Capsule()
                     .fill(LinearGradient(colors: hueColors, startPoint: .leading, endPoint: .trailing))
                     .frame(height: t.spacingMd)
-                thumbShape
-                    .fill(t.colorBackgroundRaised)
-                    .overlay(thumbShape.strokeBorder(t.colorBorder, lineWidth: t.borderWidth))
+                Circle()
+                    .fill(t.colorBackgroundKnob)
+                    .overlay(Circle().strokeBorder(t.colorBorderControl, lineWidth: t.borderWidth))
                     .overlay(
-                        Capsule()
-                            .fill(draggingHue ? t.colorIconAccent : t.colorTextTertiary)
-                            .frame(width: t.spacing2xs, height: t.spacingMd)
+                        Circle()
+                            .fill(draggingHue ? t.colorAccentHot : t.colorTextTertiary)
+                            .frame(width: pipSize, height: pipSize)
                     )
-                    .frame(width: thumbWidth, height: thumbHeight)
-                    .werewolfColorShadow(t.shadowLow)
+                    .frame(width: thumbSize, height: thumbSize)
+                    .werewolfColorShadow(t.shadowMed)
                     .werewolfPressScale(draggingHue)
-                    .padding(.leading, thumbCenter - thumbWidth / 2)
+                    .padding(.leading, thumbCenter - thumbSize / 2)
             }
-            .frame(width: w, height: max(thumbHeight, t.sizeTargetMin), alignment: .leading)
+            .frame(width: w, height: max(thumbSize, t.sizeTargetMin), alignment: .leading)
             .contentShape(Rectangle())
             .gesture(
                 DragGesture(minimumDistance: 0, coordinateSpace: .local)
                     .onChanged { gesture in
                         draggingHue = true
-                        let f = travel > 0 ? min(max((gesture.location.x - thumbWidth / 2) / travel, 0), 1) : 0
+                        let f = travel > 0 ? min(max((gesture.location.x - thumbSize / 2) / travel, 0), 1) : 0
                         apply(WerewolfHsv(h: Double(f) * 359.0, s: hsv.s, v: hsv.v))
                     }
                     .onEnded { _ in
@@ -418,7 +416,7 @@ struct WerewolfColorPickerControl: View {
             }
             .padding(.horizontal, t.spacingMd)
             .frame(height: t.sizeElementMd)
-            .background(shape.fill(t.colorBackgroundRaised))
+            .background(shape.fill(t.colorBackgroundWell))
             .overlay(shape.strokeBorder(hexInvalid ? t.colorBorderDanger : t.colorBorderStrong, lineWidth: t.borderWidth))
             if hexInvalid, let hexError, !hexError.isEmpty {
                 Text(hexError)

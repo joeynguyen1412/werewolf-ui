@@ -241,8 +241,7 @@ internal fun WerewolfColorPickerControl(
                 minWidth = if (mode == WerewolfColorPickerMode.Swatch) triggerHeight else 0.dp,
                 minHeight = triggerHeight,
             )
-            .werewolfShadow(if (enabled) t.shadowLow else emptyList(), triggerShape)
-            .background(if (enabled) t.colorBackgroundRaised else t.colorBackgroundDisabled, triggerShape)
+            .background(if (enabled) t.colorBackgroundWell else t.colorBackgroundDisabled, triggerShape)
             .border(t.borderWidth, if (invalid) t.colorBorderDanger else t.colorBorderStrong, triggerShape)
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
@@ -403,9 +402,9 @@ private fun WerewolfColorPickerPanel(
                     .offset(x = xDp - t.spacingLg / 2, y = yDp - t.spacingLg / 2)
                     .werewolfPressScale(draggingArea)
                     .size(t.spacingLg)
-                    .werewolfShadow(t.shadowLow, CircleShape)
-                    .background(t.colorBackgroundRaised, CircleShape)
-                    .border(t.borderWidth, t.colorBorderStrong, CircleShape),
+                    .werewolfShadow(t.shadowMed, CircleShape)
+                    .background(t.colorBackgroundKnob, CircleShape)
+                    .border(t.borderWidth, t.colorBorderControl, CircleShape),
             )
         }
 
@@ -414,10 +413,9 @@ private fun WerewolfColorPickerPanel(
                 WerewolfColorMath.colorFromHex(WerewolfColorMath.hsvToHex(WerewolfHsv((it % 360).toFloat(), 100f, 100f)))
             }
         }
-        val thumbWidth = t.spacingLg
-        val thumbHeight = t.spacingXl
-        val rowHeight = if (thumbHeight > t.sizeTargetMin) thumbHeight else t.sizeTargetMin
-        val thumbShape = werewolfCornerShape(t.radiusInner)
+        val thumbSize = t.spacingLg + t.spacingXs
+        val pipSize = t.spacingXs + t.spacing2xs
+        val rowHeight = if (thumbSize > t.sizeTargetMin) thumbSize else t.sizeTargetMin
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
@@ -425,10 +423,10 @@ private fun WerewolfColorPickerPanel(
                 .semantics { contentDescription = "$hueLabel, ${hsv.h.roundToInt()}°" },
         ) {
             val widthPx = constraints.maxWidth.toFloat()
-            val thumbPx = with(density) { thumbWidth.toPx() }
+            val thumbPx = with(density) { thumbSize.toPx() }
             val travelPx = (widthPx - thumbPx).coerceAtLeast(0f)
-            val travelDp = (maxWidth - thumbWidth).coerceAtLeast(0.dp)
-            val centerDp = thumbWidth / 2 + travelDp * (hsv.h / 359f)
+            val travelDp = (maxWidth - thumbSize).coerceAtLeast(0.dp)
+            val centerDp = thumbSize / 2 + travelDp * (hsv.h / 359f)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
@@ -467,18 +465,18 @@ private fun WerewolfColorPickerPanel(
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterStart)
-                        .offset(x = centerDp - thumbWidth / 2)
+                        .offset(x = centerDp - thumbSize / 2)
                         .werewolfPressScale(draggingHue)
-                        .size(thumbWidth, thumbHeight)
-                        .werewolfShadow(t.shadowLow, thumbShape)
-                        .background(t.colorBackgroundRaised, thumbShape)
-                        .border(t.borderWidth, t.colorBorder, thumbShape),
+                        .size(thumbSize)
+                        .werewolfShadow(t.shadowMed, CircleShape)
+                        .background(t.colorBackgroundKnob, CircleShape)
+                        .border(t.borderWidth, t.colorBorderControl, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(
                         modifier = Modifier
-                            .size(t.spacing2xs, t.spacingMd)
-                            .background(if (draggingHue) t.colorIconAccent else t.colorTextTertiary, CircleShape),
+                            .size(pipSize)
+                            .background(if (draggingHue) t.colorAccentHot else t.colorTextTertiary, CircleShape),
                     )
                 }
             }
@@ -500,7 +498,7 @@ private fun WerewolfColorPickerPanel(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(t.sizeElementMd)
-                        .background(t.colorBackgroundRaised, fieldShape)
+                        .background(t.colorBackgroundWell, fieldShape)
                         .border(t.borderWidth, if (hexInvalid) t.colorBorderDanger else t.colorBorderStrong, fieldShape)
                         .padding(horizontal = t.spacingMd),
                     verticalAlignment = Alignment.CenterVertically,
