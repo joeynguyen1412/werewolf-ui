@@ -136,7 +136,10 @@
     "sheetTitle": {
       "type": "string",
       "required": true,
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "The name of the Sheet that holds the Calendar. Shown as its title and read by assistive technology. Native only."
     }
   },
@@ -148,9 +151,19 @@
       "axis": "horizontal",
       "align": "center",
       "children": [
-        { "part": "icon", "kind": "icon", "glyph": "calendar" },
-        { "part": "label", "kind": "text", "slot": "valueText" },
-        { "kind": "spacer" }
+        {
+          "part": "icon",
+          "kind": "icon",
+          "glyph": "calendar"
+        },
+        {
+          "part": "label",
+          "kind": "text",
+          "slot": "valueText"
+        },
+        {
+          "kind": "spacer"
+        }
       ]
     },
     "item": {
@@ -172,19 +185,23 @@
         "gap": "spacing-sm",
         "border-width": "border-width",
         "border-radius": "radius-element",
-        "border-color": "color-border-strong",
-        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "background-color": "color-background-surface",
         "color": "color-text-primary",
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-panel"
       },
       "icon": {
         "color": "color-icon-secondary",
-        "width": { "expr": "size-icon-md" },
-        "height": { "expr": "size-icon-md" }
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        }
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -228,7 +245,9 @@
       "focus-visible": {
         "root": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         }
       },
       "disabled": {
@@ -257,11 +276,27 @@
       "ios": "stable",
       "android": "stable"
     },
-    "requires": ["calendar", "sheet", "button"],
+    "requires": [
+      "calendar",
+      "sheet",
+      "button"
+    ],
     "deferred": {
-      "props": ["defaultValue", "locale", "modal", "numberOfMonths"],
-      "captionLayout": ["dropdown", "dropdown-months", "dropdown-years"],
-      "keyboard": ["Space, Enter", "Escape"]
+      "props": [
+        "defaultValue",
+        "locale",
+        "modal",
+        "numberOfMonths"
+      ],
+      "captionLayout": [
+        "dropdown",
+        "dropdown-months",
+        "dropdown-years"
+      ],
+      "keyboard": [
+        "Space, Enter",
+        "Escape"
+      ]
     },
     "examples": [
       {

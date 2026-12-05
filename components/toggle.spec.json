@@ -121,12 +121,12 @@
         "border-width": "border-width",
         "font-family": "font-family-sans",
         "font-weight": "font-weight-medium",
-        "color": "color-text-primary",
-        "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard"
+        "color": "color-text-secondary",
+        "transition-duration": "duration-tactile",
+        "transition-timing-function": "ease-seat"
       },
       "icon": {
-        "color": "color-icon-primary"
+        "color": "color-icon-secondary"
       },
       "hitArea": {
         "min-height": "size-target-min",
@@ -139,7 +139,8 @@
         "outline": {
           "root": {
             "background-color": "color-background-surface",
-            "border-color": "color-border"
+            "border-color": "color-border",
+            "box-shadow": "shadow-panel"
           }
         }
       },
@@ -197,7 +198,8 @@
     "states": {
       "hover": {
         "root": {
-          "overlay": "color-overlay-hover"
+          "overlay": "color-overlay-hover",
+          "color": "color-text-primary"
         }
       },
       "pressed": {
@@ -215,8 +217,9 @@
       },
       "selected": {
         "root": {
-          "background-color": "color-accent-muted",
-          "color": "color-text-on-muted"
+          "background-color": "color-background-seat-top",
+          "color": "color-text-primary",
+          "box-shadow": "shadow-seat"
         },
         "icon": {
           "color": "color-icon-accent"

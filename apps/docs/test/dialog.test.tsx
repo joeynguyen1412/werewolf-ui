@@ -50,10 +50,10 @@ describe("Dialog", () => {
     expect(out).toContain(">Open</button>")
   })
 
-  test("content uses shadow-high and radius-page", () => {
+  test("content uses shadow-high and radius-shell", () => {
     const classes = new Set(dialogContentClassName.split(/\s+/))
     expect(classes.has("shadow-high")).toBe(true)
-    expect(classes.has("rounded-page")).toBe(true)
+    expect(classes.has("rounded-shell")).toBe(true)
     expect(classes.has("bg-background-raised")).toBe(true)
     // Open animation on the Sheet pattern: fades in, scales in only when the user allows motion. It closes at once.
     expect(classes.has("duration-slow")).toBe(true)

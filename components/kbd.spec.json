@@ -39,8 +39,8 @@
         "font-size": "font-size-xs",
         "font-weight": "font-weight-medium",
         "color": "color-text-secondary",
-        "background-color": "color-background-surface",
-        "border-color": "color-border",
+        "background-color": "color-background-seat-top",
+        "box-shadow": "shadow-seat",
         "border-width": "border-width",
         "border-radius": "radius-inner",
         "padding-inline": "spacing-xs"

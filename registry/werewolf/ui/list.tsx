@@ -12,23 +12,23 @@ import { Separator } from "@/registry/werewolf/ui/separator"
 // with its second line, so it never has a fixed height.
 export const listRootClassName = "flex min-w-0 list-none flex-col p-0 font-sans"
 const listVariantClassNames = {
-  grouped: "rounded-container border border-border bg-background-surface",
+  grouped: "rounded-container border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] shadow-panel",
   cards: "gap-sm",
 } as const
-const listCardRowClassName = "rounded-container border border-border bg-background-surface"
-// In a grouped list the first and last rows follow the card's corners, one border width inside them.
+const listCardRowClassName = "rounded-container border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] shadow-panel"
+// In a grouped list the first and last rows follow the panel's concentric corners.
 const listGroupedEdgeClassName =
   "first:rounded-t-[calc(var(--radius-container)-1px)] last:rounded-b-[calc(var(--radius-container)-1px)]"
 export const listItemClassName = cn(
-  "relative flex w-full min-w-0 min-h-(--size-target-min) items-center gap-md rounded-[inherit] px-lg py-sm text-start font-sans",
+  "relative flex w-full min-w-0 min-h-(--size-target-min) items-center gap-md rounded-[inherit] px-lg py-sm text-start font-sans tracking-body",
   "outline-hidden transition-control duration-fast ease-standard",
-  "data-selected:bg-accent-muted"
+  "data-selected:surface-seat"
 )
 const listItemInteractiveClassName = "cursor-pointer pointer-fine:hover:overlay-hover active:overlay-pressed focus-visible:focus-ring"
 export const listLeadingClassName = "flex shrink-0 items-center text-icon-secondary in-data-disabled:text-icon-disabled"
 export const listMainClassName = "flex min-w-0 flex-1 flex-col"
 export const listTitleClassName =
-  "truncate text-sm font-medium text-text-primary in-data-selected:text-text-on-muted in-data-disabled:text-text-disabled"
+  "truncate text-sm font-medium text-text-primary in-data-disabled:text-text-disabled"
 export const listSupportingClassName = "truncate text-xs text-text-secondary in-data-disabled:text-text-disabled"
 export const listTrailingClassName =
   "flex shrink-0 items-center gap-sm text-sm text-text-secondary in-data-disabled:text-text-disabled"

@@ -29,8 +29,8 @@
     {
       "name": "material",
       "type": "registry:lib",
-      "title": "Refraction for material-refract and material-clear",
-      "description": "enableMaterialRefraction(): a runtime check that turns on edge refraction in Chromium-based browsers by setting data-material-refract on the root. refractMaterial(element): builds the displacement map for one material-refract or material-clear element and keeps it sized. Everywhere else the glass keeps its blur without displacement. No framework dependency.",
+      "title": "Liquid glass optics for material-chrome, material-refract and material-clear",
+      "description": "enableMaterialRefraction(): detects Chromium and sets data-material-refract on the root. refractMaterial(element): paints a Glisse-style specular glass lip and inner glow (matching CSS superellipse corners) in every browser and builds a Snell-law curved bezel SVG refraction filter with chromatic dispersion in Chromium. observeMaterialRefraction(): auto-mounts optics on glass elements. No framework dependency.",
       "files": [
         {
           "path": "registry/werewolf/lib/material.ts",
@@ -110,7 +110,7 @@
       "name": "button",
       "type": "registry:ui",
       "title": "Button",
-      "description": "Triggers an action. Variants: solid, secondary, soft, ghost, link, destructive, destructive-soft, glossy, destructive-glossy. Sizes: sm, md, lg, xl. iconOnly for a square icon button with a required aria-label. fullWidth, leadingIcon, trailingIcon, loading and loadingText.",
+      "description": "Triggers an action. Variants: solid, secondary, soft, ghost, link, destructive, destructive-soft, glossy, destructive-glossy, glass. Sizes: sm, md, lg, xl. iconOnly for a square icon button with a required aria-label. fullWidth, leadingIcon, trailingIcon, loading and loadingText.",
       "categories": [
         "Actions"
       ],
@@ -1579,7 +1579,8 @@
       "registryDependencies": [
         "@werewolf/utils",
         "@werewolf/tokens",
-        "@werewolf/badge"
+        "@werewolf/badge",
+        "@werewolf/material"
       ],
       "files": [
         {

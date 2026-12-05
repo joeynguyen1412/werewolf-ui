@@ -53,7 +53,7 @@ describe("Button", () => {
     expect(out).toMatch(/^<a /)
     expect(out).toContain('href="/docs"')
     expect(out).not.toContain("type=")
-    expect(classesOf(out).has("bg-background-raised")).toBe(true)
+    expect(classesOf(out).has("surface-seat")).toBe(true)
   })
 
   test("className overrides the conflicting class instead of stacking", () => {
@@ -177,7 +177,7 @@ describe("Button matches components/button.spec.json", () => {
   test("no variant leaks another variant's fill", () => {
     for (const variant of variants) {
       const classes = buttonVariants({ variant }).split(/\s+/)
-      const fills = classes.filter((c) => /^bg-(?!none)/.test(c))
+      const fills = classes.filter((c) => /^(?:bg-(?!none)|surface-seat$|material-chrome$)/.test(c))
       expect(fills, variant).toHaveLength(1)
     }
   })

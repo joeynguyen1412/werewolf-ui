@@ -153,8 +153,8 @@
         "transition-timing-function": "ease-standard"
       },
       "indicator": {
-        "transition-duration": "duration-medium",
-        "transition-timing-function": "ease-standard"
+        "transition-duration": "duration-seat",
+        "transition-timing-function": "ease-seat"
       }
     },
     "variants": {
@@ -173,14 +173,14 @@
             "height": { "expr": "spacing-2xs" }
           },
           "indicator": {
-            "background-color": "color-accent"
+            "background-color": "color-accent",
+            "box-shadow": "shadow-glow-accent"
           }
         },
         "segmented": {
           "list": {
-            "background-color": "color-background-sunken",
+            "background-color": "color-background-track",
             "border-width": "border-width",
-            "border-color": "color-border",
             "border-radius": "radius-element",
             "padding": "spacing-2xs",
             "gap": "spacing-2xs",
@@ -193,10 +193,8 @@
             "border-radius": { "expr": "radius-element - spacing-2xs" }
           },
           "indicator": {
-            "background-color": "color-background-raised",
-            "border-width": "border-width",
-            "border-color": "color-border",
-            "box-shadow": "shadow-low"
+            "background-color": "color-background-seat-top",
+            "box-shadow": "shadow-seat"
           }
         }
       },
@@ -324,10 +322,8 @@
           },
           "selected": {
             "mark": {
-              "background-color": "color-background-raised",
-              "border-width": "border-width",
-              "border-color": "color-border",
-              "box-shadow": "shadow-low"
+              "background-color": "color-background-seat-top",
+              "box-shadow": "shadow-seat"
             }
           }
         }

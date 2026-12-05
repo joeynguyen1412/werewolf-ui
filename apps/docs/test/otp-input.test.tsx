@@ -116,12 +116,12 @@ describe("OtpInput", () => {
   test("the focused next slot shows the accent caret bar, only while focused", () => {
     const { container } = mount(<OtpInput length={4} defaultValue="12" />)
     const input = inputOf(container)
-    expect(container.querySelector(".bg-accent")).toBeNull()
+    expect(container.querySelector(".bg-accent-hot")).toBeNull()
     act(() => input.focus())
-    expect(slotsOf(container)[2].querySelector(".bg-accent")).not.toBeNull()
-    expect(slotsOf(container)[0].querySelector(".bg-accent")).toBeNull()
+    expect(slotsOf(container)[2].querySelector(".bg-accent-hot")).not.toBeNull()
+    expect(slotsOf(container)[0].querySelector(".bg-accent-hot")).toBeNull()
     act(() => input.blur())
-    expect(container.querySelector(".bg-accent")).toBeNull()
+    expect(container.querySelector(".bg-accent-hot")).toBeNull()
   })
 
   test("only the active slot is marked for the focus ring, and it stays on the last slot once full", () => {
@@ -148,14 +148,14 @@ describe("OtpInput", () => {
     expect([...group].some((cls) => cls.startsWith("gap-"))).toBe(false)
     for (const cls of [
       "rounded-element",
-      "shadow-low",
+      "shadow-panel",
       "[&>*:not(:first-child)]:rounded-s-none",
       "[&>*:not(:last-child)]:rounded-e-none",
       "[&>*:not(:last-child)]:border-e-0",
     ])
       expect(group.has(cls), cls).toBe(true)
     // One shadow around the block: a shadow per cell would fall on its neighbour.
-    for (const slot of slotsOf(container)) expect(classesOn(slot).has("shadow-low")).toBe(false)
+    for (const slot of slotsOf(container)) expect(classesOn(slot).has("shadow-panel")).toBe(false)
     expect(groups[0].getAttribute("aria-hidden")).toBe("true")
   })
 
@@ -163,7 +163,7 @@ describe("OtpInput", () => {
     const { container } = mount(<OtpInput />)
     const root = classesOn(container.querySelector('[data-slot="otp-input"]'))
     const active = "has-[input:focus-visible]:[&_[data-slot=otp-input-slot][data-active]]:"
-    for (const cls of ["border-focus-ring", "ring-4", "ring-border", "z-sticky", "border-e"]) expect(root.has(active + cls), cls).toBe(true)
+    for (const cls of ["border-focus-ring", "bg-background-raised", "ring-2", "ring-accent", "glow-accent", "z-sticky", "border-e"]) expect(root.has(active + cls), cls).toBe(true)
     expect(root.has("isolate")).toBe(true)
     expect(classesOn(slotsOf(container)[0]).has("relative")).toBe(true)
   })
@@ -206,7 +206,7 @@ describe("OtpInput", () => {
     act(() => input.focus())
     const slots = slotsOf(container)
     expect(slots.findIndex((slot) => slot.hasAttribute("data-active"))).toBe(4)
-    expect(slots[4].querySelector(".bg-accent")).not.toBeNull()
+    expect(slots[4].querySelector(".bg-accent-hot")).not.toBeNull()
   })
 
   test("defaults to size lg and has no sm", () => {
@@ -271,7 +271,7 @@ describe("OtpInput matches components/otp-input.spec.json", () => {
         return classesOn(c.querySelector('[data-slot="otp-input"]'))
       if (binding.part === "slot") return classesOn(c.querySelector('[data-slot="otp-input-slot"]'))
       if (binding.part === "input") return classesOn(c.querySelector('input[data-slot="otp-input-input"]'))
-      if (binding.part === "caret") return classesOn(focused.container.querySelector('[data-slot="otp-input"] .bg-accent'))
+      if (binding.part === "caret") return classesOn(focused.container.querySelector('[data-slot="otp-input"] .bg-accent-hot'))
       return new Set<string>()
     }
     const missing = bindingsFor(otpSpec, { size: "md" })

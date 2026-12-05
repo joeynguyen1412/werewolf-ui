@@ -19,8 +19,8 @@ const radioGroupCva = cva("min-w-0", {
     },
     variant: {
       default: "",
-      // Tiles sit closer than plain options: each tile carries its own padding.
-      card: "gap-sm",
+      // Grouped sculpted obsidian/ceramic container: unselected rows stay open with no border; only the checked row lifts into a concentric seat.
+      card: "gap-2xs rounded-shell border border-transparent bg-background-surface [--ring-offset-color:var(--color-background-surface)] p-sm shadow-panel",
     },
   },
   defaultVariants: {
@@ -35,25 +35,25 @@ const radioGroupVariants = (...args: Parameters<typeof radioGroupCva>) => cn(rad
 // The dot is the indicator's ::after in currentColor, so it takes the root's icon color: on-accent when picked,
 // disabled when disabled. A bg- class can't take an icon token.
 const radioGroupItemClassName = [
-  "relative inline-flex size-4 shrink-0 items-center justify-center",
-  "rounded-full border border-border-strong bg-background-raised shadow-low text-icon-on-accent",
+  "relative inline-flex size-5 shrink-0 items-center justify-center",
+  "rounded-full border border-border-control bg-transparent text-icon-on-accent",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
-  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
+  "transition-control duration-tactile ease-seat motion-safe:active:scale-pressed",
   "outline-hidden focus-visible:focus-ring",
-  "hover:border-border-control hover:overlay-hover active:overlay-pressed",
+  "hover:border-border-strong hover:overlay-hover active:overlay-pressed",
   "aria-invalid:border-border-danger",
-  "aria-checked:border-transparent aria-checked:bg-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
+  // Checked keeps the dark hollow machined rim so the luminous pilot-light orb floats cleanly inside it.
+  "aria-checked:border-border-control aria-checked:bg-background-sunken",
   "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:shadow-none disabled:text-icon-disabled",
-  "aria-checked:disabled:bg-background-disabled",
+  "aria-checked:disabled:bg-background-disabled aria-checked:disabled:shadow-none",
 ].join(" ")
 
-// The dot grows in from half size as the item is picked (fades in only, under reduced motion) and fades out when
-// another item takes over.
+// Floating luminous pilot-light orb inside the hollow ring: scales in on the tactile curve, fades out when unchecked.
 const radioGroupIndicatorClassName = [
-  "flex items-center justify-center after:block after:size-1.5 after:rounded-full after:bg-current",
-  "transition-[opacity,scale] duration-fast ease-standard starting:opacity-0 motion-safe:starting:scale-50",
+  "block size-2 rounded-full bg-accent-hot glow-accent",
+  "transition-[opacity,scale] duration-tactile ease-tactile starting:opacity-0 motion-safe:starting:scale-50",
   "data-[state=unchecked]:animate-exit-fade",
 ].join(" ")
 
@@ -66,14 +66,12 @@ type GroupName =
       "aria-label": string
     }
 
-// A card option is a tile around the circle, label and description. The label's ::after covers the tile, so a press
-// anywhere on it picks the option. The picked tile rises (raised fill, low shadow) and its edge becomes a 2px accent
-// ring, so it stands out by more than the filled circle.
+// Unselected rows sit borderless and flush inside the grouped RadioGroup panel; only the active row lifts into the concentric metallic seat.
 const radioGroupCardClassName = [
-  "relative min-w-0 rounded-container p-md ring-1 ring-border",
-  "transition-control duration-fast ease-standard hover:overlay-hover",
+  "relative min-w-0 rounded-[calc(var(--radius-shell)-var(--spacing-sm))] border border-transparent bg-transparent p-md",
+  "transition-control duration-seat ease-seat hover:overlay-hover",
   "[&_label]:cursor-pointer [&_label]:after:absolute [&_label]:after:inset-0",
-  "has-aria-checked:bg-background-raised has-aria-checked:shadow-low has-aria-checked:ring-2 has-aria-checked:ring-accent",
+  "has-aria-checked:surface-seat",
   "has-disabled:pointer-events-none",
   "in-data-[orientation=horizontal]:flex-1",
 ].join(" ")

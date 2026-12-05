@@ -21,7 +21,7 @@ const dialogContentVariants = cva(
     "max-h-[calc(100dvh-2*var(--spacing-lg))] overflow-y-auto",
     // With a DialogBody the panel stops scrolling and becomes a column: header and footer stay put, the body scrolls.
     "has-[>[data-slot=dialog-body]]:flex has-[>[data-slot=dialog-body]]:flex-col has-[>[data-slot=dialog-body]]:overflow-hidden",
-    "gap-lg rounded-page border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xl font-sans text-text-primary shadow-high",
+    "gap-lg rounded-shell border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] p-xl font-sans text-text-primary shadow-high",
     "outline-hidden focus-visible:focus-ring",
     // Fades and scales in on open, only when the user allows motion; otherwise it fades in. On close it does the same
     // in reverse, faster (duration-fast, ease-exit). Centered in the viewport, so it scales from its center.
@@ -52,13 +52,12 @@ const dialogHeaderClassName = "flex flex-col gap-sm text-left"
 
 const dialogFooterClassName = "flex flex-col-reverse gap-sm sm:flex-row sm:justify-end"
 
-const dialogTitleClassName = "text-md font-medium text-text-primary"
+const dialogTitleClassName = "text-heading-3 font-medium tracking-heading text-text-primary"
 
-const dialogDescriptionClassName = "text-sm text-text-secondary"
+const dialogDescriptionClassName = "text-sm tracking-body text-text-secondary"
 
-// Scrolls on its own between the header and the footer. It runs to the panel's side edges (so the scrollbar sits at
-// the edge) and pads its content back in; the vertical padding keeps the children's focus rings unclipped.
-const dialogBodyClassName = "-mx-xl min-h-0 flex-1 overflow-y-auto px-xl py-xs"
+// Scrolls on its own between the header and the footer with a soft vertical edge fade mask.
+const dialogBodyClassName = "-mx-xl min-h-0 flex-1 overflow-y-auto mask-scroll-y px-xl py-sm"
 
 const dialogCloseClassName = [
   "absolute top-md right-md inline-flex h-element-sm aspect-square items-center justify-center",

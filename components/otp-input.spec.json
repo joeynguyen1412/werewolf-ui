@@ -139,15 +139,15 @@
       },
       "group": {
         "border-radius": "radius-element",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-panel"
       },
       "separator": {
         "border-color": "color-border-strong",
         "border-top-width": "border-width"
       },
       "slot": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-element",
         "color": "color-text-primary",
@@ -157,8 +157,9 @@
         "transition-timing-function": "ease-standard"
       },
       "caret": {
-        "background-color": "color-accent",
-        "border-radius": "radius-inner"
+        "background-color": "color-accent-hot",
+        "border-radius": "radius-inner",
+        "box-shadow": "shadow-glow-accent"
       },
       "input": {
         "font-family": "font-family-sans",
@@ -200,7 +201,9 @@
       "focus-visible": {
         "slot": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         }
       },
       "disabled": {

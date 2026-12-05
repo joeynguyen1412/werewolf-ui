@@ -227,8 +227,8 @@
   "tokens": {
     "base": {
       "trigger": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-element",
         "color": "color-text-primary",
@@ -237,7 +237,7 @@
         "gap": "spacing-sm",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-panel"
       },
       "swatch": {
         "border-color": "color-border-strong",
@@ -347,7 +347,9 @@
       "focus-visible": {
         "trigger": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         },
         "areaThumb": {
           "outline-color": "color-focus-ring",

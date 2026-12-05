@@ -216,18 +216,17 @@
         "font-weight": "font-weight-medium"
       },
       "list": {
-        "background-color": "color-background-material-thin",
+        "background-color": "color-background-material-chrome",
         "border-radius": "radius-full",
         "padding": "spacing-xs",
         "gap": "spacing-xs",
-        "margin-bottom": "spacing-sm",
-        "box-shadow": "shadow-med"
+        "margin-bottom": "spacing-sm"
       },
       "indicator": {
-        "background-color": "color-accent-muted",
         "border-radius": "radius-full",
-        "transition-duration": "duration-medium",
-        "transition-timing-function": "ease-standard"
+        "transition-duration": "duration-seat",
+        "transition-timing-function": "ease-seat",
+        "overlay": "color-overlay-pressed"
       },
       "badge": {
         "background-color": "color-danger",
@@ -238,8 +237,12 @@
       "dot": {
         "background-color": "color-danger",
         "border-radius": "radius-full",
-        "height": { "expr": "spacing-2xs * 3" },
-        "width": { "expr": "spacing-2xs * 3" }
+        "height": {
+          "expr": "spacing-2xs * 3"
+        },
+        "width": {
+          "expr": "spacing-2xs * 3"
+        }
       }
     },
     "states": {
@@ -257,13 +260,13 @@
       },
       "selected": {
         "item": {
-          "background-color": "color-accent-muted"
+          "overlay": "color-overlay-pressed"
         },
         "icon": {
-          "color": "color-icon-accent"
+          "color": "color-icon-primary"
         },
         "label": {
-          "color": "color-text-on-muted"
+          "color": "color-text-primary"
         }
       },
       "hover": {
@@ -276,10 +279,10 @@
       },
       "selected+hover": {
         "icon": {
-          "color": "color-icon-accent"
+          "color": "color-icon-primary"
         },
         "label": {
-          "color": "color-text-on-muted"
+          "color": "color-text-primary"
         }
       }
     }

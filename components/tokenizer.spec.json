@@ -54,7 +54,12 @@
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl"],
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
       "default": "md",
       "description": "Least height of the box from size-element-*: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. It grows as tokens wrap. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg or xl for the main field of a screen."
     },
@@ -90,12 +95,17 @@
       "description": "Native only: accessible name of the tokenizer field."
     }
   },
-  "states": ["default", "disabled", "invalid", "hover"],
+  "states": [
+    "default",
+    "disabled",
+    "invalid",
+    "hover"
+  ],
   "tokens": {
     "base": {
       "group": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
         "border-radius": "radius-container",
         "border-width": "border-width",
         "color": "color-text-primary",
@@ -105,7 +115,7 @@
         "transition-timing-function": "ease-standard",
         "gap": "spacing-xs",
         "padding-block": "spacing-xs",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-panel"
       },
       "placeholder": {
         "color": "color-text-secondary"

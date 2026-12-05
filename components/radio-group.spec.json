@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "radio-group",
   "title": "RadioGroup",
-  "description": "One choice out of a few options the user compares side by side. Each option is a 16px circle with its label after it and an optional description under the label; the picked one fills with the accent and shows an on-accent dot.",
+  "description": "One choice out of a few options the user compares side by side. Each option is a 20px hollow ring with its label after it and an optional description under the label; the picked one illuminates a floating accent orb inside the ring.",
   "status": "draft",
   "element": "div",
   "a11y": {
@@ -31,13 +31,13 @@
   },
   "anatomy": {
     "root": "RadioGroup: the options in a column (gap-md), or in a row that wraps (gap-x-lg, gap-y-md).",
-    "item": "RadioGroupItem: a 16px circle, a light edge on the raised fill with a low shadow. Picked, the accent fills it to the edge.",
-    "indicator": "The dot in a picked circle: 6px, in the on-accent icon color (the indicator's ::after in currentColor).",
+    "item": "RadioGroupItem: a 20px hollow circle with a machined border-control rim. Picked, the well recesses slightly so the floating orb reads cleanly inside.",
+    "indicator": "The floating luminous orb in a picked circle: 8px, bg-accent-hot with glow-accent.",
     "hitArea": "Transparent ::before centered on the circle, never smaller than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the circle, then the Label and the description, gap-sm. Shared with Checkbox and Switch.",
     "label": "With label: a Label after the circle, level with it on its first line.",
     "description": "With description: 14px secondary text under the label, gap-xs.",
-    "tile": "With variant card: the tile around the row, radius-container (finite under pill, like Textarea), spacing-md padding and a ring-border edge. A press anywhere on it picks the option. Picked: raised fill, shadow-low and a 2px accent ring."
+    "tile": "With variant card: grouped inside a radius-shell panel (bg-background-surface, shadow-panel, p-sm). Unselected rows stay borderless and flush; only the picked row lifts into a concentric surface-seat."
   },
   "props": {
     "orientation": {
@@ -103,8 +103,6 @@
     "pressed",
     "focus-visible",
     "checked",
-    "checked+hover",
-    "checked+pressed",
     "disabled",
     "checked+disabled",
     "invalid"
@@ -112,21 +110,23 @@
   "tokens": {
     "base": {
       "item": {
-        "width": { "expr": "size-icon-md" },
-        "height": { "expr": "size-icon-md" },
+        "width": { "expr": "spacing-lg + spacing-xs" },
+        "height": { "expr": "spacing-lg + spacing-xs" },
         "border-radius": "radius-full",
         "border-width": "border-width",
-        "border-color": "color-border-strong",
-        "background-color": "color-background-raised",
+        "border-color": "color-border-control",
         "color": "color-icon-on-accent",
-        "transition-duration": "duration-fast",
-        "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "transition-duration": "duration-tactile",
+        "transition-timing-function": "ease-seat"
       },
       "indicator": {
-        "color": "color-icon-on-accent",
-        "width": { "expr": "size-icon-md * 3 / 8" },
-        "height": { "expr": "size-icon-md * 3 / 8" }
+        "border-radius": "radius-full",
+        "background-color": "color-accent-hot",
+        "box-shadow": "shadow-glow-accent",
+        "transition-duration": "duration-tactile",
+        "transition-timing-function": "ease-tactile",
+        "width": { "expr": "spacing-sm" },
+        "height": { "expr": "spacing-sm" }
       },
       "label": {
         "font-family": "font-family-sans",
@@ -165,14 +165,18 @@
         "default": {},
         "card": {
           "root": {
-            "gap": "spacing-sm"
+            "gap": "spacing-2xs",
+            "border-radius": "radius-shell",
+            "border-width": "border-width",
+            "background-color": "color-background-surface",
+            "padding": "spacing-sm",
+            "box-shadow": "shadow-panel"
           },
           "tile": {
-            "border-radius": "radius-container",
+            "border-width": "border-width",
             "padding": "spacing-md",
-            "ring-color": "color-border",
-            "transition-duration": "duration-fast",
-            "transition-timing-function": "ease-standard"
+            "transition-duration": "duration-seat",
+            "transition-timing-function": "ease-seat"
           }
         }
       }
@@ -181,7 +185,7 @@
       "hover": {
         "item": {
           "overlay": "color-overlay-hover",
-          "border-color": "color-border-control"
+          "border-color": "color-border-strong"
         }
       },
       "pressed": {
@@ -199,17 +203,8 @@
       },
       "checked": {
         "item": {
-          "background-color": "color-accent"
-        }
-      },
-      "checked+hover": {
-        "item": {
-          "overlay": "color-overlay-hover-on-accent"
-        }
-      },
-      "checked+pressed": {
-        "item": {
-          "overlay": "color-overlay-pressed-on-accent"
+          "border-color": "color-border-control",
+          "background-color": "color-background-sunken"
         }
       },
       "disabled": {

@@ -97,11 +97,11 @@ describe("Card", () => {
     expect(classes.has("rounded-container")).toBe(false)
   })
 
-  test("uses a border, not a shadow", () => {
+  test("uses a sculpted panel shadow and border-transparent for forced-colors", () => {
     const classes = allTokenClasses()
     expect(classes.has("border")).toBe(true)
-    expect(classes.has("border-border")).toBe(true)
-    expect([...classes].some((c) => c.startsWith("shadow-"))).toBe(false)
+    expect(classes.has("border-transparent")).toBe(true)
+    expect(classes.has("shadow-panel")).toBe(true)
   })
 })
 

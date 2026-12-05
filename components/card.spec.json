@@ -89,11 +89,11 @@
       "root": {
         "background-color": "color-background-surface",
         "ring-offset-color": "color-background-surface",
-        "border-color": "color-border",
         "border-radius": "radius-container",
         "border-width": "border-width",
         "font-family": "font-family-sans",
-        "color": "color-text-primary"
+        "color": "color-text-primary",
+        "box-shadow": "shadow-panel"
       },
       "header": {
         "padding": "spacing-xl",

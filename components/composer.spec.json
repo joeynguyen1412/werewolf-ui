@@ -97,7 +97,9 @@
     "submitOnEnter": {
       "type": "boolean",
       "default": true,
-      "platforms": ["web"],
+      "platforms": [
+        "web"
+      ],
       "description": "Enter sends and Shift+Enter starts a new line. With false, Enter starts a new line and only the button sends."
     },
     "actions": {
@@ -121,18 +123,24 @@
     "onTypingChange": {
       "type": "function",
       "tsType": "(typing: boolean) => void",
-      "platforms": ["web"],
+      "platforms": [
+        "web"
+      ],
       "description": "Called with true when the reader starts typing and false once they stop: after typingTimeout without a key, when the text is cleared or sent, when the field loses focus, and on unmount. Send it to the others, who show it with MessageList typingUsers."
     },
     "typingTimeout": {
       "type": "number",
       "default": 3000,
-      "platforms": ["web"],
+      "platforms": [
+        "web"
+      ],
       "description": "How long without typing, in ms, before onTypingChange(false)."
     },
     "name": {
       "type": "string",
-      "platforms": ["web"],
+      "platforms": [
+        "web"
+      ],
       "description": "The name of the text field in a submitted form."
     },
     "autoFocus": {
@@ -143,31 +151,45 @@
     "labels": {
       "type": "object",
       "tsType": "{ send?: string; stop?: string; replyingTo?: string; cancelReply?: string }",
-      "platforms": ["web"],
+      "platforms": [
+        "web"
+      ],
       "description": "Button names and the words before a reply. Defaults: Send, Stop, Replying to, Cancel reply. Vietnamese: Gửi, Dừng, Đang trả lời, Hủy trả lời."
     },
     "sendLabel": {
       "type": "string",
       "default": "Send",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Native only: accessibility label for the send button."
     },
     "stopLabel": {
       "type": "string",
       "default": "Stop",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Native only: accessibility label for the stop button while pending."
     },
     "replyingToLabel": {
       "type": "string",
       "default": "Replying to",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Native only: prefix read before the reply author."
     },
     "cancelReplyLabel": {
       "type": "string",
       "default": "Cancel reply",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Native only: accessibility label for the cancel reply button."
     }
   },
@@ -186,11 +208,11 @@
         "gap": "spacing-sm",
         "border-radius": "radius-container",
         "border-width": "border-width",
-        "border-color": "color-border-strong",
-        "background-color": "color-background-raised",
+        "border-color": "color-border",
+        "background-color": "color-background-surface",
         "padding-inline": "spacing-md",
         "padding-block": "spacing-sm",
-        "box-shadow": "shadow-low",
+        "box-shadow": "shadow-panel",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },

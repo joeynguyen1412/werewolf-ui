@@ -47,9 +47,9 @@ describe("Input", () => {
     expect(classes.has("rounded-element")).toBe(false)
   })
 
-  test("focus steps the edge to the focus-ring color with a ring-border halo", () => {
+  test("focus steps the edge to the focus-ring color with a crisp accent ring", () => {
     const classes = classesOf(html(<Input />))
-    for (const c of ["focus-visible:border-focus-ring", "focus-visible:ring-4", "focus-visible:ring-border", "outline-hidden"]) {
+    for (const c of ["focus-visible:border-focus-ring", "focus-visible:ring-2", "focus-visible:ring-accent", "focus-visible:glow-accent", "outline-hidden"]) {
       expect(classes.has(c), c).toBe(true)
     }
     expect(classes.has("outline-none")).toBe(false)
@@ -141,7 +141,7 @@ describe("Input with icons", () => {
 
   test("the group shows the input's states: focus ring, disabled look, danger border", () => {
     const group = inputGroupVariants().split(/\s+/)
-    for (const c of ["has-focus-visible:border-focus-ring", "has-focus-visible:ring-border", "has-disabled:border-dashed", "has-disabled:[&_svg]:text-icon-disabled", "has-aria-invalid:border-border-danger"]) {
+    for (const c of ["has-focus-visible:border-focus-ring", "has-focus-visible:ring-accent", "has-disabled:border-dashed", "has-disabled:[&_svg]:text-icon-disabled", "has-aria-invalid:border-border-danger"]) {
       expect(group, c).toContain(c)
     }
     expect(group).not.toContain("transition-colors")

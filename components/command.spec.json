@@ -160,14 +160,14 @@
       },
       "control": {
         "height": "size-element-md",
-        "background-color": "color-background-raised",
+        "background-color": "color-background-surface",
         "color": "color-text-primary",
-        "border-color": "color-border-strong",
+        "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-element",
         "padding-inline": "spacing-md",
         "font-size": "font-size-input",
-        "box-shadow": "shadow-low",
+        "box-shadow": "shadow-panel",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
@@ -198,12 +198,12 @@
         "font-family": "font-family-sans",
         "font-size": "font-size-xs",
         "border-radius": "radius-inner",
-        "background-color": "color-background-surface",
+        "background-color": "color-background-seat-top",
         "border-width": "border-width",
-        "border-color": "color-border",
         "color": "color-text-secondary",
         "padding-inline": "spacing-xs",
-        "font-weight": "font-weight-medium"
+        "font-weight": "font-weight-medium",
+        "box-shadow": "shadow-seat"
       },
       "content": {
         "background-color": "color-background-raised",
@@ -234,7 +234,9 @@
       "focus-visible": {
         "control": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         }
       },
       "hover": {

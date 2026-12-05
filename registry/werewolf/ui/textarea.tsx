@@ -60,7 +60,8 @@ const textareaVariants = (...args: Parameters<typeof textareaCva>) =>
 const textareaGroupCva = cva(
   [
     "flex w-full min-w-0 cursor-text flex-col gap-xs",
-    "rounded-container border border-border-strong bg-background-raised shadow-low",
+    "rounded-container",
+    fieldSurfaceClassName,
     "font-sans text-input leading-(--body-leading) text-text-primary",
     "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
     fieldHoverClassName,

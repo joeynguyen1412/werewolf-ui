@@ -4,7 +4,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/registry/werewolf/lib/utils"
 
 const kbdVariants = cva(
-  "inline-flex shrink-0 items-center justify-center whitespace-nowrap align-middle rounded-inner border border-border bg-background-surface px-xs font-sans text-xs font-medium leading-none text-text-secondary",
+  "inline-flex shrink-0 items-center justify-center whitespace-nowrap align-middle rounded-inner border surface-seat px-xs font-sans text-xs font-medium leading-none text-text-secondary",
   {
     variants: {
       size: {

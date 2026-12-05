@@ -69,10 +69,19 @@
           "part": "input",
           "kind": "field",
           "children": [
-            { "part": "placeholder", "kind": "text", "slot": "placeholder", "when": "placeholder" }
+            {
+              "part": "placeholder",
+              "kind": "text",
+              "slot": "placeholder",
+              "when": "placeholder"
+            }
           ]
         },
-        { "part": "stepDivider", "kind": "divider", "when": "showStepButtons" },
+        {
+          "part": "stepDivider",
+          "kind": "divider",
+          "when": "showStepButtons"
+        },
         {
           "part": "stepButtons",
           "kind": "box",
@@ -86,16 +95,31 @@
               "axis": "horizontal",
               "align": "center",
               "justify": "center",
-              "children": [{ "part": "incrementIcon", "kind": "icon", "glyph": "chevron-up" }]
+              "children": [
+                {
+                  "part": "incrementIcon",
+                  "kind": "icon",
+                  "glyph": "chevron-up"
+                }
+              ]
             },
-            { "part": "stepRule", "kind": "divider" },
+            {
+              "part": "stepRule",
+              "kind": "divider"
+            },
             {
               "part": "decrement",
               "kind": "box",
               "axis": "horizontal",
               "align": "center",
               "justify": "center",
-              "children": [{ "part": "decrementIcon", "kind": "icon", "glyph": "chevron-down" }]
+              "children": [
+                {
+                  "part": "decrementIcon",
+                  "kind": "icon",
+                  "glyph": "chevron-down"
+                }
+              ]
             }
           ]
         }
@@ -223,7 +247,10 @@
     "placeholder": {
       "type": "string",
       "default": "",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Hint text shown while the field is empty. On web it is the placeholder attribute."
     }
   },
@@ -248,13 +275,13 @@
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-element",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-panel"
       },
       "input": {
         "font-family": "font-family-sans",
@@ -352,7 +379,9 @@
       "focus-visible": {
         "root": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         },
         "decrement": {
           "outline-color": "color-focus-ring",
@@ -467,12 +496,31 @@
     "dragging": "data-dragging"
   },
   "native": {
-    "status": { "ios": "stable", "android": "stable" },
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
     "deferred": {
-      "props": ["formatOptions", "largeStep", "locale", "name", "required", "scrub"],
-      "parts": ["scrubber"],
-      "states": ["dragging"],
-      "keyboard": ["ArrowUp / ArrowDown", "PageUp / PageDown", "Home / End", "Escape"]
+      "props": [
+        "formatOptions",
+        "largeStep",
+        "locale",
+        "name",
+        "required",
+        "scrub"
+      ],
+      "parts": [
+        "scrubber"
+      ],
+      "states": [
+        "dragging"
+      ],
+      "keyboard": [
+        "ArrowUp / ArrowDown",
+        "PageUp / PageDown",
+        "Home / End",
+        "Escape"
+      ]
     },
     "examples": [
       {

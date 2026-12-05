@@ -96,7 +96,7 @@ describe("Select markup", () => {
   test("a visible focus ring, never faded in through transition-colors", () => {
     const classes = split(selectTriggerVariants())
     expect(classes).toContain("focus-visible:border-focus-ring")
-    expect(classes).toContain("focus-visible:ring-border")
+    expect(classes).toContain("focus-visible:ring-accent")
     expect(classes).not.toContain("transition-colors")
     expect(classes).not.toContain("outline-none")
   })

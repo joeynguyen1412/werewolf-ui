@@ -13,20 +13,20 @@ import { LabelRow } from "@/registry/werewolf/ui/label"
 // the accent's own pair, so its states are joined with aria-checked (aria-checked:hover:) and outrank the plain ones.
 const checkboxClassName = [
   "relative inline-flex size-4 shrink-0 items-center justify-center",
-  "rounded-inner border border-border-strong bg-background-raised shadow-low",
+  "rounded-inner border border-border-control bg-background-sunken shadow-inset",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
-  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
+  "transition-control duration-tactile ease-seat motion-safe:active:scale-pressed",
   "outline-hidden focus-visible:focus-ring",
-  "hover:border-border-control hover:overlay-hover active:overlay-pressed",
+  "hover:border-border-strong hover:overlay-hover active:overlay-pressed",
   "aria-invalid:border-border-danger",
-  // On and partly on: the accent fill reaches the edge.
-  "aria-checked:border-transparent aria-checked:bg-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
-  "aria-[checked=mixed]:border-transparent aria-[checked=mixed]:bg-accent aria-[checked=mixed]:hover:overlay-hover-on-accent aria-[checked=mixed]:active:overlay-pressed-on-accent",
+  // On and partly on: the accent fill reaches the edge with a subtle ambient glow.
+  "aria-checked:border-transparent aria-checked:bg-accent aria-checked:inset-shadow-none aria-checked:glow-accent aria-checked:hover:overlay-hover-on-accent aria-checked:active:overlay-pressed-on-accent",
+  "aria-[checked=mixed]:border-transparent aria-[checked=mixed]:bg-accent aria-[checked=mixed]:inset-shadow-none aria-[checked=mixed]:glow-accent aria-[checked=mixed]:hover:overlay-hover-on-accent aria-[checked=mixed]:active:overlay-pressed-on-accent",
   "[&_svg]:pointer-events-none [&_svg]:text-icon-on-accent",
-  "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:shadow-none disabled:[&_svg]:text-icon-disabled",
-  "aria-checked:disabled:bg-background-disabled aria-[checked=mixed]:disabled:bg-background-disabled",
+  "disabled:pointer-events-none disabled:border-transparent disabled:bg-background-disabled disabled:shadow-none disabled:inset-shadow-none disabled:[&_svg]:text-icon-disabled",
+  "aria-checked:disabled:bg-background-disabled aria-checked:disabled:shadow-none aria-[checked=mixed]:disabled:bg-background-disabled aria-[checked=mixed]:disabled:shadow-none",
 ].join(" ")
 
 // The mark moves with the fill, so checking reads as one change: half size to full on, a fade off.

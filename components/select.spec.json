@@ -65,7 +65,12 @@
   "props": {
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl"],
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
       "default": "md",
       "description": "Trigger height from size-element-*, set on SelectTrigger: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse; on touch md is 36px, lg 44px and xl 48px. Match the Input or Button next to it: md in forms, sm only in dense mouse-first UI, lg or xl for the main field of a screen."
     },
@@ -93,13 +98,17 @@
     "name": {
       "type": "string",
       "description": "Set on Select. Submits the value with a form under this name.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
     },
     "required": {
       "type": "boolean",
       "default": false,
       "description": "Set on Select. A form can't be submitted until a value is picked. Say it in the label too, not only with this prop.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
     },
     "open": {
       "type": "boolean",
@@ -116,9 +125,14 @@
     },
     "dir": {
       "type": "enum",
-      "values": ["ltr", "rtl"],
+      "values": [
+        "ltr",
+        "rtl"
+      ],
       "description": "Set on Select. Reading direction of the list and its keyboard. Leave it out to follow the page.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
     },
     "leadingIcon": {
       "type": "node",
@@ -131,46 +145,76 @@
     },
     "position": {
       "type": "enum",
-      "values": ["item-aligned", "popper"],
+      "values": [
+        "item-aligned",
+        "popper"
+      ],
       "default": "item-aligned",
-      "platforms": ["web"],
+      "platforms": [
+        "web"
+      ],
       "description": "Set on SelectContent. item-aligned opens the list over the trigger with the current option on it. popper opens it below or above the trigger like a menu; then side, align and sideOffset apply."
     },
     "side": {
       "type": "enum",
-      "values": ["top", "right", "bottom", "left"],
+      "values": [
+        "top",
+        "right",
+        "bottom",
+        "left"
+      ],
       "default": "bottom",
-      "platforms": ["web"],
+      "platforms": [
+        "web"
+      ],
       "description": "Set on SelectContent, with position=\"popper\" only. The preferred side; the list flips when there is no room."
     },
     "align": {
       "type": "enum",
-      "values": ["start", "center", "end"],
+      "values": [
+        "start",
+        "center",
+        "end"
+      ],
       "default": "start",
-      "platforms": ["web"],
+      "platforms": [
+        "web"
+      ],
       "description": "Set on SelectContent, with position=\"popper\" only. How the list lines up with the trigger along that side."
     },
     "options": {
       "type": "object",
       "tsType": "SelectOption[]",
       "required": true,
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "The options of the list, in order: each has a value and a label. They open in a bottom Sheet, as rows of a grouped List, with the picked one marked. Native only; the web builds them from SelectItem."
     },
     "sheetTitle": {
       "type": "string",
       "required": true,
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "The name of the Sheet that holds the options. Shown as its title and read by assistive technology. Native only."
     },
     "sheetSize": {
       "type": "enum",
-      "values": ["sm", "md", "lg"],
+      "values": [
+        "sm",
+        "md",
+        "lg"
+      ],
       "default": "sm",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "How tall the Sheet may grow: sm for a short choice, lg for a long list, which then scrolls inside it. Native only."
     }
-
   },
   "slots": {
     "trigger": {
@@ -182,12 +226,20 @@
       "required": true
     }
   },
-  "states": ["default", "placeholder", "focus-visible", "highlighted", "disabled", "invalid", "hover"],
+  "states": [
+    "default",
+    "placeholder",
+    "focus-visible",
+    "highlighted",
+    "disabled",
+    "invalid",
+    "hover"
+  ],
   "tokens": {
     "base": {
       "trigger": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-surface",
+        "border-color": "color-border",
         "border-width": "border-width",
         "border-radius": "radius-element",
         "color": "color-text-primary",
@@ -196,12 +248,16 @@
         "gap": "spacing-sm",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard",
-        "box-shadow": "shadow-low"
+        "box-shadow": "shadow-panel"
       },
       "icon": {
         "color": "color-icon-secondary",
-        "width": { "expr": "size-icon-md" },
-        "height": { "expr": "size-icon-md" }
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        }
       },
       "content": {
         "background-color": "color-background-raised",
@@ -226,8 +282,12 @@
       },
       "indicator": {
         "color": "color-icon-primary",
-        "width": { "expr": "size-icon-md" },
-        "height": { "expr": "size-icon-md" }
+        "width": {
+          "expr": "size-icon-md"
+        },
+        "height": {
+          "expr": "size-icon-md"
+        }
       },
       "groupLabel": {
         "height": "size-element-sm",
@@ -286,7 +346,9 @@
       "focus-visible": {
         "trigger": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-border"
+          "ring-color": "color-accent",
+          "background-color": "color-background-raised",
+          "box-shadow": "shadow-glow-accent"
         }
       },
       "highlighted": {
@@ -322,27 +384,76 @@
       "axis": "horizontal",
       "align": "center",
       "children": [
-        { "kind": "slot", "slot": "leadingIcon", "when": "leadingIcon" },
-        { "part": "value", "kind": "text", "slot": "valueText" },
-        { "kind": "spacer" },
-        { "part": "icon", "kind": "icon", "glyph": "chevron-down" }
+        {
+          "kind": "slot",
+          "slot": "leadingIcon",
+          "when": "leadingIcon"
+        },
+        {
+          "part": "value",
+          "kind": "text",
+          "slot": "valueText"
+        },
+        {
+          "kind": "spacer"
+        },
+        {
+          "part": "icon",
+          "kind": "icon",
+          "glyph": "chevron-down"
+        }
       ]
     },
     "item": {
       "kind": "box",
       "axis": "overlay",
-      "children": [{ "part": "indicator", "kind": "icon", "glyph": "check" }]
+      "children": [
+        {
+          "part": "indicator",
+          "kind": "icon",
+          "glyph": "check"
+        }
+      ]
     }
   },
   "native": {
-    "status": { "ios": "stable", "android": "stable" },
-    "requires": ["sheet", "list"],
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
+    "requires": [
+      "sheet",
+      "list"
+    ],
     "deferred": {
-      "props": ["position", "side", "align", "name", "required", "dir", "defaultValue"],
-      "keyboard": ["ArrowDown, ArrowUp", "Home, End", "A to Z"],
-      "parts": ["content", "item", "optionGroup", "groupLabel", "separator", "scrollButton"],
-      "states": ["highlighted"],
-      "bindings": ["ring-offset-color"]
+      "props": [
+        "position",
+        "side",
+        "align",
+        "name",
+        "required",
+        "dir",
+        "defaultValue"
+      ],
+      "keyboard": [
+        "ArrowDown, ArrowUp",
+        "Home, End",
+        "A to Z"
+      ],
+      "parts": [
+        "content",
+        "item",
+        "optionGroup",
+        "groupLabel",
+        "separator",
+        "scrollButton"
+      ],
+      "states": [
+        "highlighted"
+      ],
+      "bindings": [
+        "ring-offset-color"
+      ]
     },
     "examples": [
       {

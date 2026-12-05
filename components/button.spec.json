@@ -48,14 +48,20 @@
         "destructive",
         "destructive-soft",
         "glossy",
-        "destructive-glossy"
+        "destructive-glossy",
+        "glass"
       ],
       "default": "solid",
       "description": "solid: the main action, on the accent. secondary: neutral actions. ghost: neutral actions with no fill or border until hover, for toolbars, icon buttons and actions inside rows. destructive: destructive actions such as Delete, on the red solid with color-text-on-danger (4.53:1). destructive-soft: lighter destructive actions on the soft red fill. glossy: the main action, raised: the accent fill under a sheen lit from above, with inner edges and a med shadow. destructive-glossy: the same raised look on the red solid. soft: a strong action that is not the main one, on color-accent-muted with color-text-on-muted. link: a text-only action in running text, color-text-accent and always underlined, with no height or padding of its own."
     },
     "size": {
       "type": "enum",
-      "values": ["sm", "md", "lg", "xl"],
+      "values": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
       "default": "md",
       "description": "Height from size-element-*: sm 28px, md 32px (the default), lg 36px, xl 44px with a mouse. On touch md grows to 36px, lg to 44px and xl to 48px; sm keeps its look and a 44px hit area. Use lg or xl for bigger targets, such as the main action of a mobile screen. Text is 14px in sm, 14px in md and lg, 16px in xl."
     },
@@ -66,7 +72,10 @@
     },
     "shape": {
       "type": "enum",
-      "values": ["default", "circle"],
+      "values": [
+        "default",
+        "circle"
+      ],
       "default": "default",
       "description": "default keeps the radius-element corner. circle draws an icon-only button as a true circle, as phones draw Back, More or Send in a bar: fill, border, pressed overlay and focus ring all take radius-full, with no corner smoothing, and the diameter is the element height. Only with iconOnly: a labelled Button keeps its radius-element corner, the web type and the native signatures reject circle without iconOnly, and development builds on the web log an error."
     },
@@ -79,14 +88,22 @@
       "type": "boolean",
       "default": false,
       "description": "Render the child element (for example a link) with the button styles instead of a button.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
     },
     "type": {
       "type": "enum",
-      "values": ["button", "submit", "reset"],
+      "values": [
+        "button",
+        "submit",
+        "reset"
+      ],
       "default": "button",
       "description": "Native button type.",
-      "platforms": ["web"]
+      "platforms": [
+        "web"
+      ]
     },
     "fullWidth": {
       "type": "boolean",
@@ -108,12 +125,18 @@
     },
     "onPress": {
       "type": "function",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "Called when the button is pressed. Not called while loading or disabled."
     },
     "accessibilityLabel": {
       "type": "string",
-      "platforms": ["ios", "android"],
+      "platforms": [
+        "ios",
+        "android"
+      ],
       "description": "The name read by VoiceOver and TalkBack when the button shows only an icon. Required with iconOnly, as aria-label is on web: a Swift String, a Kotlin contentDescription. Without iconOnly the label slot is the name."
     },
     "loadingText": {
@@ -130,7 +153,13 @@
       "description": "Optional icon before or after the label."
     }
   },
-  "states": ["default", "hover", "pressed", "focus-visible", "disabled"],
+  "states": [
+    "default",
+    "hover",
+    "pressed",
+    "focus-visible",
+    "disabled"
+  ],
   "tokens": {
     "base": {
       "root": {
@@ -160,10 +189,9 @@
         },
         "secondary": {
           "root": {
-            "background-color": "color-background-raised",
-            "border-color": "color-border",
-            "color": "color-text-primary",
-            "box-shadow": "shadow-low"
+            "background-color": "color-background-seat-top",
+            "box-shadow": "shadow-seat",
+            "color": "color-text-primary"
           },
           "icon": {
             "color": "color-icon-secondary"
@@ -239,6 +267,15 @@
           },
           "icon": {
             "color": "color-icon-accent"
+          }
+        },
+        "glass": {
+          "root": {
+            "background-color": "color-background-material-chrome",
+            "color": "color-text-primary"
+          },
+          "icon": {
+            "color": "color-icon-primary"
           }
         }
       },
@@ -420,7 +457,19 @@
             }
           }
         },
-        "link": {}
+        "link": {},
+        "glass": {
+          "hover": {
+            "root": {
+              "overlay": "color-overlay-hover"
+            }
+          },
+          "pressed": {
+            "root": {
+              "overlay": "color-overlay-pressed"
+            }
+          }
+        }
       }
     }
   },
@@ -431,25 +480,64 @@
       "align": "center",
       "justify": "center",
       "children": [
-        { "part": "icon", "kind": "spinner", "when": "loading" },
-        { "part": "icon", "kind": "slot", "slot": "leadingIcon", "when": "leadingIcon" },
-        { "part": "labels", "kind": "text", "slot": "label" },
-        { "part": "icon", "kind": "slot", "slot": "trailingIcon", "when": "trailingIcon" }
+        {
+          "part": "icon",
+          "kind": "spinner",
+          "when": "loading"
+        },
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "leadingIcon",
+          "when": "leadingIcon"
+        },
+        {
+          "part": "labels",
+          "kind": "text",
+          "slot": "label"
+        },
+        {
+          "part": "icon",
+          "kind": "slot",
+          "slot": "trailingIcon",
+          "when": "trailingIcon"
+        }
       ]
     }
   },
   "behavior": {
-    "busy": { "when": "loading", "blocksPress": true, "keepsFocus": true }
+    "busy": {
+      "when": "loading",
+      "blocksPress": true,
+      "keepsFocus": true
+    }
   },
   "native": {
-    "status": { "ios": "stable", "android": "stable" },
+    "status": {
+      "ios": "stable",
+      "android": "stable"
+    },
     "deferred": {
-      "variant": ["glossy", "destructive-glossy"],
-      "props": ["asChild", "type"]
+      "variant": [
+        "glossy",
+        "destructive-glossy"
+      ],
+      "props": [
+        "asChild",
+        "type"
+      ]
     },
     "a11y": {
-      "ios": { "traits": ["isButton"], "label": "label", "hint": null },
-      "android": { "role": "Button" }
+      "ios": {
+        "traits": [
+          "isButton"
+        ],
+        "label": "label",
+        "hint": null
+      },
+      "android": {
+        "role": "Button"
+      }
     },
     "examples": [
       {

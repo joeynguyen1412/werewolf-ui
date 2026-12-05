@@ -61,7 +61,7 @@ describe("Pagination markup", () => {
   })
 
   test("the current page is secondary, the others ghost, so it stands out by more than color", () => {
-    expect(paginationLinkVariants(true).split(" ")).toEqual(expect.arrayContaining(["border-border", "bg-background-raised", "shadow-low"]))
+    expect(paginationLinkVariants(true).split(" ")).toEqual(expect.arrayContaining(["surface-seat", "text-text-primary"]))
     expect(paginationLinkVariants(false).split(" ")).toContain("bg-transparent")
   })
 

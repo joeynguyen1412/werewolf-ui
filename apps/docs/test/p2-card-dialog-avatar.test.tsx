@@ -19,11 +19,10 @@ describe("Card P2 and P3 props", () => {
     const out = html(<Card variant="sunken">x</Card>)
     expect(out).toContain('data-variant="sunken"')
     expect(out).toContain("bg-background-sunken")
-    // Page cards never take a shadow, and sunken keeps the border so its edge shows on the page.
-    expect(out).not.toMatch(/shadow-/)
+    expect(out).toContain("shadow-inset")
     expect(out).not.toContain("border-transparent")
     expect(out).toContain("border-border")
-    expect(Object.keys(cardVariantClassNames)).toEqual(["outline", "sunken"])
+    expect(Object.keys(cardVariantClassNames)).toEqual(["outline", "sunken", "glass"])
     expect(html(<Card>x</Card>)).toContain('data-variant="outline"')
   })
 
@@ -51,8 +50,9 @@ describe("Dialog P2 and P3 props", () => {
     expect(html(<DialogBody>b</DialogBody>)).toContain('data-slot="dialog-body"')
     expect(dialogBodyClassName).toContain("overflow-y-auto")
     expect(dialogBodyClassName).toContain("min-h-0")
-    // 4px top and bottom: the focus ring (2px offset + 2px width) of the first and last control is not clipped.
-    expect(dialogBodyClassName).toContain("py-xs")
+    // 8px top and bottom with scroll mask fade.
+    expect(dialogBodyClassName).toContain("py-sm")
+    expect(dialogBodyClassName).toContain("mask-scroll-y")
     expect(dialogContentClassName).toContain("has-[>[data-slot=dialog-body]]:overflow-hidden")
   })
 
