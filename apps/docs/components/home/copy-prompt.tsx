@@ -16,7 +16,7 @@ import { localePath, type Lang } from "@/lib/i18n"
 type CopyStatus = "idle" | "copied" | "failed"
 
 const CARD =
-  "relative flex w-full flex-col gap-md rounded-container border border-border bg-background-surface p-lg text-start shadow-med"
+  "relative flex w-full flex-col gap-md rounded-container surface-panel p-lg text-start"
 
 export function CopyPrompt({
   copy,
