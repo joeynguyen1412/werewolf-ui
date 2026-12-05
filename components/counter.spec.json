@@ -186,11 +186,10 @@
   "tokens": {
     "base": {
       "root": {
-        "background-color": "color-background-surface",
-        "border-color": "color-border",
+        "background-color": "color-background-well",
+        "border-color": "color-border-strong",
         "border-width": "border-width",
         "border-radius": "radius-element",
-        "box-shadow": "shadow-panel",
         "font-family": "font-family-sans",
         "font-size": "font-size-input",
         "color": "color-text-primary",
@@ -312,7 +311,7 @@
       "focus-visible": {
         "root": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-accent",
+          "ring-color": "color-border",
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         },

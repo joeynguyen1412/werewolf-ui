@@ -113,8 +113,8 @@
         "background-color": "color-background-track",
         "inset-shadow": "shadow-inset",
         "height": { "expr": "size-element-${size} / 2 + 2 * border-width" },
-        "transition-duration": "duration-tactile",
-        "transition-timing-function": "ease-seat"
+        "transition-duration": "duration-fast",
+        "transition-timing-function": "ease-standard"
       },
       "thumb": {
         "color": "color-text-tertiary",

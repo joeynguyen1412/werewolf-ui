@@ -1,10 +1,10 @@
 {
   "name": "radio-group",
   "card": "Một lựa chọn trong số vài phương án. RadioGroup với RadioGroupItem, mỗi item có label và description tùy chọn. orientation: vertical, horizontal. Nhóm cần aria-labelledby hoặc aria-label.",
-  "description": "Một lựa chọn trong số vài phương án mà người dùng so sánh cạnh nhau. Mỗi phương án là vòng tròn 16px, label đứng sau và description tùy chọn nằm dưới label; phương án đã chọn tô bằng accent và hiện một chấm on-accent.",
+  "description": "Một lựa chọn trong số vài phương án mà người dùng so sánh cạnh nhau. Mỗi phương án là vòng tròn rỗng 24px, label đứng sau và description tùy chọn nằm dưới label; phương án đã chọn sáng một chấm accent 10px bên trong vòng.",
   "props": {
     "orientation": "Đặt trên RadioGroup. vertical cho phương án có description hoặc label dài; horizontal cho hai hoặc ba phương án ngắn. Phím mũi tên đi theo hướng này.",
-    "variant": "Đặt trên RadioGroup. default là vòng tròn thường kèm label. card vẽ mỗi lựa chọn thành một thẻ bao label và mô tả, cho vài lựa chọn cần một câu giải thích, chẳng hạn các gói. Thẻ được chọn nổi lên và viền dày hơn.",
+    "variant": "Đặt trên RadioGroup. default là vòng tròn thường kèm label. card gom các lựa chọn thành các hàng trong một panel rounded-shell, cho vài lựa chọn cần một câu giải thích, chẳng hạn các gói. Các hàng không có viền; hàng được chọn nổi lên thành một surface-seat.",
     "defaultValue": "Đặt trên RadioGroup. Giá trị được chọn ở lần render đầu, khi bạn không kiểm soát nó. Chọn một mặc định hợp lý khi đã có.",
     "value": "Đặt trên RadioGroup. Giá trị đã chọn, khi bạn kiểm soát nó. Đi cùng onValueChange.",
     "onValueChange": "Đặt trên RadioGroup. Được gọi với value của phương án vừa chọn.",
@@ -19,8 +19,8 @@
   },
   "anatomy": {
     "root": "RadioGroup: các phương án trong một cột (gap-md), hoặc trong một hàng xuống dòng (gap-x-lg, gap-y-md).",
-    "item": "RadioGroupItem: vòng tròn 16px, viền nhạt trên nền nổi với bóng nhẹ. Khi được chọn, accent tô kín tới mép.",
-    "indicator": "Chấm trong vòng tròn đã chọn: 6px, màu icon on-accent (::after của indicator ở currentColor).",
+    "item": "RadioGroupItem: vòng tròn rỗng 24px với viền border-control (3:1 trên mọi nền). Khi được chọn, một chấm accent 10px sáng bên trong. Khi tắt, chấm nhận color-icon-disabled của item qua currentColor.",
+    "indicator": "Chấm sáng trong vòng tròn đã chọn: 10px, bg-accent-hot với glow-accent. Khi tắt, nó nhận màu disabled và không có glow.",
     "hitArea": "::before trong suốt, căn giữa vòng tròn, không nhỏ hơn size-target-min (24px với chuột, 44px với cảm ứng).",
     "row": "Khi có label: hàng giữ vòng tròn, rồi Label và description, gap-sm. Dùng chung với Checkbox và Switch.",
     "label": "Khi có label: một Label sau vòng tròn, thẳng hàng với vòng tròn ở dòng đầu.",

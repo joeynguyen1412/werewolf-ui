@@ -35,7 +35,7 @@ const glosses = [...["accent", "danger"].map((s) => `gloss-on-${s}`), "bevel-rai
 // Glass layers: fill, backdrop blur and saturation, the 1px border, and the solid fallbacks in one class.
 const materials = ["thin", "thick", "refract", "clear", "chrome"].map((l) => `material-${l}`)
 // Tactile surfaces and utility treatments (v2).
-const surfaces = ["surface-panel", "surface-seat", "surface-well", "surface-heat-track"]
+const surfaces = ["surface-panel", "surface-seat"]
 const heights = ["element-sm", "element-md", "element-lg", "element-xl"]
 // Inline sizes for badges, keys, tokens and counts: h-inline-sm, min-w-inline-md, size-inline-xs. The same on touch.
 const inlines = ["inline-xs", "inline-sm", "inline-md"]
@@ -90,11 +90,22 @@ export const werewolfClasses = {
     gloss: glosses,
     material: materials,
     surface: surfaces,
+    "surface-fill": ["surface-well"],
+    "surface-track": ["surface-heat-track"],
     glow: ["glow-accent"],
     "mask-scroll": ["mask-scroll-y"],
     "caret-accent": ["caret-accent-hot"],
     "focus-ring": ["focus-ring"],
     "code-inline": ["code-inline"],
+  },
+  // surface-*, material-* and glow-accent set a fill, an edge or a shadow in one class, so a later one replaces those
+  // classes: a Card variant="glass" must drop the Card's own bg-background-surface, or the glass turns solid.
+  conflictingClassGroups: {
+    surface: ["bg-color", "bg-image", "border-color", "shadow"],
+    "surface-fill": ["bg-color"],
+    "surface-track": ["bg-image"],
+    material: ["bg-color", "border-color", "border-w"],
+    glow: ["shadow"],
   },
 }
 

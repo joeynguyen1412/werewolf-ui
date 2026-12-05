@@ -82,7 +82,7 @@ Paths are relative to this folder.
 ## Before you hand UI back
 
 - Every value is a token class; no hex, no px outside arbitrary values the rules above show (rules 3, 17 and 20).
-- No `font-bold`, no `tracking-*`, no Title Case headings (rules 2, 3 and 4).
+- No `font-bold`, no `tracking-*` of your own (only `tracking-display` with `text-display`), no Title Case headings (rules 2, 3 and 4).
 - No `border` together with a `shadow-*` on the same element (rule 9).
 - At most one glossy Button per view, and never next to a solid one: `glossy` replaces `solid`, it doesn't add a level (rule 9).
 - Inner gaps are smaller than outer gaps (rule 6).

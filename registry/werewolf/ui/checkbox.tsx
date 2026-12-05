@@ -12,12 +12,13 @@ import { LabelRow } from "@/registry/werewolf/ui/label"
 // accent with an on-accent check when on, a minus when partly on. Overlays layer on the fill, and a checked box takes
 // the accent's own pair, so its states are joined with aria-checked (aria-checked:hover:) and outrank the plain ones.
 const checkboxClassName = [
-  "relative inline-flex size-4 shrink-0 items-center justify-center",
+  // A 20px box in a 24px frame (m-2xs), so it lines up with the 24px RadioGroup ring.
+  "relative inline-flex size-5 m-2xs shrink-0 items-center justify-center",
   "rounded-inner border border-border-control bg-background-sunken shadow-inset",
   // Hit area: a transparent ::before, never smaller than size-target-min (24px on mouse, 44px on touch).
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
-  "transition-control duration-tactile ease-seat motion-safe:active:scale-pressed",
+  "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden focus-visible:focus-ring",
   "hover:border-border-strong hover:overlay-hover active:overlay-pressed",
   "aria-invalid:border-border-danger",

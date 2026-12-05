@@ -247,10 +247,6 @@ private struct WerewolfRadioGroupItemRendering: View {
         if !isEnabled {
             return t.colorBackgroundDisabled
         }
-        // werewolf:state=checked
-        if checked {
-            return t.colorBackgroundSunken
-        }
         // werewolf:state=default
         return nil
     }
@@ -260,10 +256,6 @@ private struct WerewolfRadioGroupItemRendering: View {
         // werewolf:state=invalid
         if invalid {
             return t.colorBorderDanger
-        }
-        // werewolf:state=hover
-        if isHovered {
-            return t.colorBorderStrong
         }
         // werewolf:state=default
         return t.colorBorderControl
@@ -283,19 +275,19 @@ private struct WerewolfRadioGroupItemRendering: View {
         // werewolf:property=item.color
         // werewolf:state=checked+disabled
         if checked && !isEnabled {
-            return t.colorIconOnAccent
+            return nil
         }
         // werewolf:state=disabled
         if !isEnabled {
             return t.colorIconDisabled
         }
         // werewolf:state=default
-        return t.colorIconOnAccent
+        return nil
     }
 
     private var itemHeight: CGFloat? {
         // werewolf:property=item.height
-        return t.spacingLg + t.spacingXs
+        return t.spacingXl
     }
 
     private var itemOutlineColor: Color? {
@@ -354,17 +346,17 @@ private struct WerewolfRadioGroupItemRendering: View {
 
     private var itemTransitionDuration: TimeInterval? {
         // werewolf:property=item.transition-duration
-        return t.durationTactile
+        return t.durationFast
     }
 
     private var itemTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=item.transition-timing-function
-        return t.easeSeat
+        return t.easeStandard
     }
 
     private var itemWidth: CGFloat? {
         // werewolf:property=item.width
-        return t.spacingLg + t.spacingXs
+        return t.spacingXl
     }
 
     private var indicatorBackgroundColor: Color? {
@@ -384,7 +376,7 @@ private struct WerewolfRadioGroupItemRendering: View {
 
     private var indicatorHeight: CGFloat? {
         // werewolf:property=indicator.height
-        return t.spacingSm
+        return t.spacingSm + t.spacing2xs
     }
 
     private var indicatorTransitionDuration: TimeInterval? {
@@ -399,7 +391,7 @@ private struct WerewolfRadioGroupItemRendering: View {
 
     private var indicatorWidth: CGFloat? {
         // werewolf:property=indicator.width
-        return t.spacingSm
+        return t.spacingSm + t.spacing2xs
     }
 
     private var labelColor: Color? {

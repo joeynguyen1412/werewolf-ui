@@ -16,6 +16,7 @@
     "asChild": "Trên BottomNavItem: render hành vi link đích lên child duy nhất của nó.",
     "onClick": "Trên BottomNavItem: handler click của link native. Dùng điều hướng của ứng dụng hoặc preventDefault() cho bản demo tại chỗ.",
     "showLabels": "Trên BottomNav: hiện nhãn đích dưới icon. Đặt false để ẩn nhãn khỏi mắt nhưng vẫn giữ tên cho mọi link với công nghệ hỗ trợ.",
+    "material": "Trên BottomNav: lớp kính của thanh. chrome: kính lỏng có viền sáng, độ tương phản chữ chỉ được tính trên các bề mặt của chính hệ thống (page, surface, raised, sunken). thin: kính mờ được tính cho 4.5:1 trên mọi nền; dùng khi ảnh, video hay nội dung người dùng cuộn dưới thanh.",
     "selectedValue": "Chỉ có trên native. Trên BottomNav: giá trị đích của item đang được chọn, hoặc nil khi chưa chọn item nào. BottomNav không tự đổi nó: nó gọi onSelect và ứng dụng cập nhật giá trị (và điều hướng). Thay cho value do router cung cấp trên web.",
     "onSelect": "Chỉ có trên native. Trên BottomNav: được gọi với đích của item người dùng vừa kích hoạt, kể cả item đang được chọn.",
     "destination": "Chỉ có trên native. Trên BottomNavItem: giá trị định danh đích, được so với selectedValue. Thay cho href làm id để chọn."

@@ -224,9 +224,9 @@ fun WerewolfSwitch(
         null
     }
     // werewolf:property=root.transition-duration
-    val rootTransitionDuration = t.durationTactileMs
+    val rootTransitionDuration = t.durationFastMs
     // werewolf:property=root.transition-timing-function
-    val rootTransitionTimingFunction = t.easeSeat
+    val rootTransitionTimingFunction = t.easeStandard
     // werewolf:property=root.width
     val rootWidth: Dp = when (size) {
         // werewolf:size=md

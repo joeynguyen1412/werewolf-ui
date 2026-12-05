@@ -41,7 +41,7 @@ private struct WerewolfKbdRendering<ChildrenContent: View>: View {
             .applying(rootHeight) { $0.frame(height: $1) }
             .applying(rootMinWidth) { $0.frame(minWidth: $1) }
             .background(rootShape.fill(rootBackgroundColor ?? .clear))
-            .overlay(rootShape.strokeBorder(.clear, lineWidth: rootBorderWidth ?? 0))
+            .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .applying(rootBoxShadow) { $0.applyingShadows($1) }
         }
     }
@@ -53,7 +53,12 @@ private struct WerewolfKbdRendering<ChildrenContent: View>: View {
 
     private var rootBackgroundColor: Color? {
         // werewolf:property=root.background-color
-        return t.colorBackgroundSeatTop
+        return t.colorBackgroundRaised
+    }
+
+    private var rootBorderColor: Color? {
+        // werewolf:property=root.border-color
+        return t.colorBorder
     }
 
     private var rootBorderRadius: CGFloat? {
@@ -68,7 +73,7 @@ private struct WerewolfKbdRendering<ChildrenContent: View>: View {
 
     private var rootBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=root.box-shadow
-        return t.shadowSeat
+        return t.shadowLow
     }
 
     private var rootColor: Color? {

@@ -123,12 +123,12 @@ test('focus, invalid, disabled, and read-only resolve for every size, and text u
     for (const size of SIZES) {
       const border = (state) => evaluate(blocks.get('group.border-color'), { size }, state);
       const font = platform === 'kotlin' ? 't.fontSizeInput' : 't.fontSizeInput';
-      assert.equal(border('default'), 't.colorBorder', size);
+      assert.equal(border('default'), 't.colorBorderStrong', size);
       assert.equal(border('hover'), 't.colorBorderControl', size);
       assert.equal(border('focus-visible'), 't.colorFocusRing', size);
       assert.equal(border('invalid'), 't.colorBorderDanger', size);
       assert.equal(border('disabled'), 't.colorBorderStrong', size);
-      assert.equal(evaluate(blocks.get('group.ring-color'), { size }, 'focus-visible'), 't.colorAccent');
+      assert.equal(evaluate(blocks.get('group.ring-color'), { size }, 'focus-visible'), 't.colorBorder');
       assert.equal(evaluate(blocks.get('root.font-size'), { size }, 'default'), font);
       assert.equal(evaluate(blocks.get('group.font-size'), { size }, 'default'), font);
       assert.equal(evaluate(blocks.get('placeholder.color'), { size }, 'default'), 't.colorTextSecondary');

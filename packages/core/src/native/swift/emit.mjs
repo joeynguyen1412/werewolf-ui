@@ -7294,8 +7294,8 @@ function emitComposer(ir, version) {
     writer.line('private var placeholderColor: Color { effectiveDisabled ? t.colorTextDisabled : t.colorTextSecondary }');
     writer.line('private var stateKey: [Bool] { [isHovered, isFocused, effectiveDisabled] }');
     writer.line('private var rootDash: [CGFloat] { effectiveDisabled ? [t.spacing2xs, t.spacing2xs] : [] }');
-    writer.line('private var rootShadows: [WerewolfShadowLayer]? { effectiveDisabled ? nil : t.shadowPanel }');
-    writer.line('private var rootFill: Color { effectiveDisabled ? .clear : t.colorBackgroundSurface }');
+    writer.line('private var rootShadows: [WerewolfShadowLayer]? { nil }');
+    writer.line('private var rootFill: Color { effectiveDisabled ? .clear : t.colorBackgroundWell }');
     writer.blank();
     writer.block('private func send() {', () => {
       writer.line('guard sendable else { return }');

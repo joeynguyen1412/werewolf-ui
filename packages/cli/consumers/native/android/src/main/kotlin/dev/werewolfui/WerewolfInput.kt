@@ -146,14 +146,10 @@ fun WerewolfInput(
             return@run t.colorBackgroundRaised
         }
         // werewolf:state=default
-        t.colorBackgroundSurface
+        t.colorBackgroundWell
     }
     // werewolf:property=group.border-color
     val groupBorderColor: Color = run {
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run t.colorBorderStrong
-        }
         // werewolf:state=invalid
         if (invalid) {
             return@run t.colorBorderDanger
@@ -167,20 +163,20 @@ fun WerewolfInput(
             return@run t.colorFocusRing
         }
         // werewolf:state=default
-        t.colorBorder
+        t.colorBorderStrong
     }
     // werewolf:property=group.border-radius
     val groupBorderRadius = t.radiusElement
     // werewolf:property=group.border-width
     val groupBorderWidth = t.borderWidth
     // werewolf:property=group.box-shadow
-    val groupBoxShadow: List<WerewolfShadowLayer> = run {
+    val groupBoxShadow: List<WerewolfShadowLayer>? = run {
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.shadowGlowAccent
         }
         // werewolf:state=default
-        t.shadowPanel
+        null
     }
     // werewolf:property=group.color
     val groupColor: Color = run {
@@ -232,7 +228,7 @@ fun WerewolfInput(
     val groupRingColor: Color? = run {
         // werewolf:state=focus-visible
         if (focusVisible) {
-            return@run t.colorAccent
+            return@run t.colorBorder
         }
         // werewolf:state=default
         null
@@ -304,14 +300,10 @@ fun WerewolfInput(
             return@run t.colorBackgroundRaised
         }
         // werewolf:state=default
-        t.colorBackgroundSurface
+        t.colorBackgroundWell
     }
     // werewolf:property=root.border-color
     val rootBorderColor: Color = run {
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run t.colorBorderStrong
-        }
         // werewolf:state=invalid
         if (invalid) {
             return@run t.colorBorderDanger
@@ -325,20 +317,20 @@ fun WerewolfInput(
             return@run t.colorFocusRing
         }
         // werewolf:state=default
-        t.colorBorder
+        t.colorBorderStrong
     }
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusElement
     // werewolf:property=root.border-width
     val rootBorderWidth = t.borderWidth
     // werewolf:property=root.box-shadow
-    val rootBoxShadow: List<WerewolfShadowLayer> = run {
+    val rootBoxShadow: List<WerewolfShadowLayer>? = run {
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.shadowGlowAccent
         }
         // werewolf:state=default
-        t.shadowPanel
+        null
     }
     // werewolf:property=root.color
     val rootColor: Color = run {
@@ -379,7 +371,7 @@ fun WerewolfInput(
     val rootRingColor: Color? = run {
         // werewolf:state=focus-visible
         if (focusVisible) {
-            return@run t.colorAccent
+            return@run t.colorBorder
         }
         // werewolf:state=default
         null

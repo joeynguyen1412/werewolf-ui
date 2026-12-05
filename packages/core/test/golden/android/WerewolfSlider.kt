@@ -51,8 +51,6 @@ fun WerewolfSlider(
     val trackBorderWidth = t.borderWidth
     // werewolf:property=track.height
     val trackHeight = t.spacingMd
-    // werewolf:property=track.padding
-    val trackPadding = t.spacing2xs
     // werewolf:property=range.background-color
     val rangeBackgroundColor = t.colorAccentDeep
     // werewolf:property=range.border-radius
@@ -90,6 +88,8 @@ fun WerewolfSlider(
         // werewolf:state=default
         t.colorBackgroundKnob
     }
+    // werewolf:property=thumb.border-color
+    val thumbBorderColor = t.colorBorderControl
     // werewolf:property=thumb.border-radius
     val thumbBorderRadius = t.radiusFull
     // werewolf:property=thumb.border-width
@@ -178,7 +178,7 @@ fun WerewolfSlider(
         rangeColor = rangeColor ?: rangeBackgroundColor,
         trackHeight = trackHeight,
         thumbColor = thumbBackgroundColor,
-        thumbBorderColor = Color.Transparent,
+        thumbBorderColor = thumbBorderColor,
         thumbBorderWidth = thumbBorderWidth,
         thumbRadius = thumbBorderRadius,
         thumbShadow = thumbBoxShadow,

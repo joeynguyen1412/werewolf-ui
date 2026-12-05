@@ -65,7 +65,7 @@ fun WerewolfBadge(
     // werewolf:property=root.background-color
     val rootBackgroundColor: Color? = when (variant) {
         // werewolf:variant=default
-        WerewolfBadgeVariant.Default -> t.colorBackgroundWell
+        WerewolfBadgeVariant.Default -> t.colorBackgroundGray
         // werewolf:variant=accent
         WerewolfBadgeVariant.Accent -> t.colorAccentMuted
         // werewolf:variant=outline
@@ -135,7 +135,7 @@ fun WerewolfBadge(
     // werewolf:property=root.color
     val rootColor: Color = when (variant) {
         // werewolf:variant=default
-        WerewolfBadgeVariant.Default -> t.colorTextSecondary
+        WerewolfBadgeVariant.Default -> t.colorTextGray
         // werewolf:variant=accent
         WerewolfBadgeVariant.Accent -> t.colorTextOnMuted
         // werewolf:variant=outline
@@ -262,7 +262,7 @@ fun WerewolfBadge(
     // werewolf:property=icon.color
     val iconColor: Color = when (variant) {
         // werewolf:variant=default
-        WerewolfBadgeVariant.Default -> t.colorIconSecondary
+        WerewolfBadgeVariant.Default -> t.colorTextGray
         // werewolf:variant=accent
         WerewolfBadgeVariant.Accent -> t.colorIconAccent
         // werewolf:variant=outline

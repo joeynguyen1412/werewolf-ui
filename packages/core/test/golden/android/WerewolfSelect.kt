@@ -151,14 +151,10 @@ private fun WerewolfSelectTrigger(
             return@run t.colorBackgroundRaised
         }
         // werewolf:state=default
-        t.colorBackgroundSurface
+        t.colorBackgroundWell
     }
     // werewolf:property=trigger.border-color
     val triggerBorderColor: Color = run {
-        // werewolf:state=disabled
-        if (!enabled) {
-            return@run t.colorBorderStrong
-        }
         // werewolf:state=invalid
         if (invalid) {
             return@run t.colorBorderDanger
@@ -172,20 +168,20 @@ private fun WerewolfSelectTrigger(
             return@run t.colorFocusRing
         }
         // werewolf:state=default
-        t.colorBorder
+        t.colorBorderStrong
     }
     // werewolf:property=trigger.border-radius
     val triggerBorderRadius = t.radiusElement
     // werewolf:property=trigger.border-width
     val triggerBorderWidth = t.borderWidth
     // werewolf:property=trigger.box-shadow
-    val triggerBoxShadow: List<WerewolfShadowLayer> = run {
+    val triggerBoxShadow: List<WerewolfShadowLayer>? = run {
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.shadowGlowAccent
         }
         // werewolf:state=default
-        t.shadowPanel
+        null
     }
     // werewolf:property=trigger.color
     val triggerColor: Color = run {
@@ -232,7 +228,7 @@ private fun WerewolfSelectTrigger(
     val triggerRingColor: Color? = run {
         // werewolf:state=focus-visible
         if (focusVisible) {
-            return@run t.colorAccent
+            return@run t.colorBorder
         }
         // werewolf:state=default
         null

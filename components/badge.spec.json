@@ -131,11 +131,11 @@
       "variant": {
         "default": {
           "root": {
-            "background-color": "color-background-well",
-            "color": "color-text-secondary"
+            "background-color": "color-background-gray",
+            "color": "color-text-gray"
           },
           "icon": {
-            "color": "color-icon-secondary"
+            "color": "color-text-gray"
           },
           "dot": {
             "background-color": "color-gray"

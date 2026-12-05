@@ -501,12 +501,12 @@ private struct WerewolfSwitchRendering: View {
 
     private var rootTransitionDuration: TimeInterval? {
         // werewolf:property=root.transition-duration
-        return t.durationTactile
+        return t.durationFast
     }
 
     private var rootTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=root.transition-timing-function
-        return t.easeSeat
+        return t.easeStandard
     }
 
     private var rootWidth: CGFloat? {

@@ -260,7 +260,7 @@ describe("Slider in the browser", () => {
     await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
     const { track, range } = parts()
     expect(track).toHaveLength(1)
-    expect(range.className).toContain("start-0")
+    expect(range.className).toContain("start-(--slider-inset)")
     expect(container.querySelector('[data-slot="slider-stop"]')).toBeNull()
     expect(container.querySelector<HTMLElement>('[data-slot="slider"]')!.style.getPropertyValue("--slider-high")).toBe("0.6")
   })
@@ -315,7 +315,7 @@ describe("Slider classes", () => {
         "size-5",
         "rounded-full",
         "border",
-        "border-transparent",
+        "border-border-control",
         "bg-background-knob",
         "shadow-med",
         "motion-safe:active:scale-pressed",
@@ -335,8 +335,11 @@ describe("Slider classes", () => {
   })
 
   test("the rail is a recessed 12px channel and the range glides inside it", () => {
-    expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-background-track", "p-2xs", "shadow-inset"]))
-    expect(sliderRangeClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "surface-heat-track"]))
+    expect(sliderTrackClassName.split(" ")).toEqual(expect.arrayContaining(["rounded-full", "bg-background-track", "shadow-inset"]))
+    expect(sliderRangeClassName.split(" ")).toEqual(
+      expect.arrayContaining(["rounded-full", "surface-heat-track", "group-data-[orientation=horizontal]/slider:h-1.5"])
+    )
+    expect(sliderClassName).toContain("[--slider-inset:calc(var(--border-width)_+_var(--spacing-2xs))]")
     expect(sliderRangeClassName.split(" ")).not.toContain("shadow-inset")
     expect(sliderClassName).not.toContain("--slider-gap")
   })

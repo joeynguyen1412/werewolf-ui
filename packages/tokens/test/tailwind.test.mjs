@@ -230,13 +230,12 @@ test('material utilities: fill, blur and saturation, highlights, and every fallb
     const solid = level === 'thin' ? 'background-surface' : 'background-raised';
     assert.ok(body.includes('@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)))'), `${level}: @supports fallback`);
     assert.ok(body.includes('@media (prefers-reduced-transparency: reduce)'), `${level}: reduced transparency`);
-    assert.equal(body.split(`background-color: var(--color-${solid});`).length - 1, 2, `${level}: solid ${solid} in both fallbacks`);
-    // thin/thick hide border in the 2 solid fallbacks; refract/clear also hide it when data-material-rim paints the SDF rim.
-    const expectedTransparentBorders = (level === 'refract' || level === 'clear') ? 3 : 2;
-    assert.equal(body.split('border-color: transparent;').length - 1, expectedTransparentBorders, `${level}: border hidden in fallbacks and data-material-rim`);
+    assert.ok(body.includes('@media (prefers-contrast: more)'), `${level}: more contrast`);
+    assert.equal(body.split(`background-color: var(--color-${solid});`).length - 1, 3, `${level}: solid ${solid} in all three fallbacks`);
+    assert.equal(body.split('border-color: transparent;').length - 1, 3, `${level}: border hidden only in the solid fallbacks`);
     // The level draws its own edge, so it drops the dark shadow edge; the solid fallbacks (no highlights) hand it back.
     assert.ok(body.includes('\n  --werewolf-shadow-edge: 0 0 #0000;'), `${level}: drops the shadow edge`);
-    assert.equal(body.split('--werewolf-shadow-edge: initial;').length - 1, 2, `${level}: shadow edge back in both solid fallbacks`);
+    assert.equal(body.split('--werewolf-shadow-edge: initial;').length - 1, 3, `${level}: shadow edge back in all three solid fallbacks`);
     assert.match(body, /@media \(forced-colors: active\) \{\n {4}background-color: Canvas;[\s\S]*border-color: CanvasText;/, `${level}: forced colors`);
     assert.ok(!/\/\d/.test(body.replace(/\/\*[\s\S]*?\*\//g, '')), `${level}: no slash alpha`);
     // Refraction never comes from @supports url(): only material-refract, material-clear and material-chrome have it, only under the root attribute.

@@ -116,7 +116,8 @@ test("every BottomNav example changes selection independently with a filled icon
   await act(async () => root.render(<ComponentDoc spec={SPECS["bottom-nav"]} />))
   const examples = [...(container.querySelector('#examples')?.closest("section")?.querySelectorAll('[data-slot="bottom-nav"]') ?? [])]
   expect(examples).toHaveLength(SPECS["bottom-nav"].examples.length)
-  expect(container.querySelectorAll('[data-slot="bottom-nav-preview"]')).toHaveLength(examples.length + 1)
+  const materials = (SPECS["bottom-nav"].props.material as { values: string[] }).values.length
+  expect(container.querySelectorAll('[data-slot="bottom-nav-preview"]')).toHaveLength(examples.length + 1 + materials)
   for (const nav of examples) {
     const links = [...nav.querySelectorAll<HTMLAnchorElement>('a[data-slot="bottom-nav-item"]')]
     for (const link of links) {

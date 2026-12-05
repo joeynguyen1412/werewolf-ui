@@ -62,13 +62,16 @@ describe("RadioGroup markup", () => {
     expect(html(<Plans />).match(/<label[^>]* data-disabled=""/g)).toHaveLength(1)
   })
 
-  test("the indicator is a floating luminous accent orb inside the hollow ring", () => {
-    expect(radioGroupIndicatorClassName.split(" ")).toEqual(expect.arrayContaining(["size-2", "rounded-full", "bg-accent-hot", "glow-accent"]))
-    for (const c of ["text-icon-on-accent", "disabled:text-icon-disabled"]) expect(itemClasses, c).toContain(c)
+  test("the indicator is a 10px lit accent dot inside the hollow ring, and takes the disabled color when disabled", () => {
+    const dot = radioGroupIndicatorClassName.split(" ")
+    expect(dot).toEqual(expect.arrayContaining(["size-2.5", "rounded-full", "bg-accent-hot", "glow-accent"]))
+    for (const c of ["data-disabled:bg-current", "data-disabled:shadow-none"]) expect(dot, c).toContain(c)
+    expect(itemClasses).toContain("disabled:text-icon-disabled")
+    expect(itemClasses).not.toContain("text-icon-on-accent")
   })
 
-  test("a 20px circle with a size-target-min hit area", () => {
-    for (const c of ["size-5", "rounded-full", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]) expect(itemClasses, c).toContain(c)
+  test("a 24px circle with a border-control ring and a size-target-min hit area", () => {
+    for (const c of ["size-6", "border-border-control", "rounded-full", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]) expect(itemClasses, c).toContain(c)
   })
 })
 
@@ -204,7 +207,7 @@ describe("RadioGroup variant card", () => {
     const all = rows(out)
     expect(all).toHaveLength(2)
     for (const row of all) {
-      for (const c of ["relative", "rounded-[calc(var(--radius-shell)-var(--spacing-sm))]", "border-transparent", "bg-transparent", "p-md", "[&_label]:after:absolute", "[&_label]:after:inset-0"]) {
+      for (const c of ["relative", "rounded-[calc(var(--radius-shell)-var(--spacing-sm)-var(--border-width))]", "border-transparent", "bg-transparent", "p-md", "[&_label]:after:absolute", "[&_label]:after:inset-0"]) {
         expect(row.has(c), c).toBe(true)
       }
     }

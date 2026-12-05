@@ -218,15 +218,11 @@ private struct WerewolfDatePickerTriggerRendering: View {
             return t.colorBackgroundRaised
         }
         // werewolf:state=default
-        return t.colorBackgroundSurface
+        return t.colorBackgroundWell
     }
 
     private var rootBorderColor: Color? {
         // werewolf:property=root.border-color
-        // werewolf:state=disabled
-        if !isEnabled {
-            return t.colorBorderStrong
-        }
         // werewolf:state=invalid
         if invalid {
             return t.colorBorderDanger
@@ -240,7 +236,7 @@ private struct WerewolfDatePickerTriggerRendering: View {
             return t.colorFocusRing
         }
         // werewolf:state=default
-        return t.colorBorder
+        return t.colorBorderStrong
     }
 
     private var rootBorderRadius: CGFloat? {
@@ -260,7 +256,7 @@ private struct WerewolfDatePickerTriggerRendering: View {
             return t.shadowGlowAccent
         }
         // werewolf:state=default
-        return t.shadowPanel
+        return nil
     }
 
     private var rootColor: Color? {
@@ -332,7 +328,7 @@ private struct WerewolfDatePickerTriggerRendering: View {
         // werewolf:property=root.ring-color
         // werewolf:state=focus-visible
         if isFocused {
-            return t.colorAccent
+            return t.colorBorder
         }
         // werewolf:state=default
         return nil

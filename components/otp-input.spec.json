@@ -138,16 +138,15 @@
         "gap": "spacing-sm"
       },
       "group": {
-        "border-radius": "radius-element",
-        "box-shadow": "shadow-panel"
+        "border-radius": "radius-element"
       },
       "separator": {
         "border-color": "color-border-strong",
         "border-top-width": "border-width"
       },
       "slot": {
-        "background-color": "color-background-surface",
-        "border-color": "color-border",
+        "background-color": "color-background-well",
+        "border-color": "color-border-strong",
         "border-width": "border-width",
         "border-radius": "radius-element",
         "color": "color-text-primary",
@@ -201,7 +200,7 @@
       "focus-visible": {
         "slot": {
           "border-color": "color-focus-ring",
-          "ring-color": "color-accent",
+          "ring-color": "color-border",
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         }

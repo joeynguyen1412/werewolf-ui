@@ -113,7 +113,6 @@ private struct WerewolfOtpInputRendering: View {
                         }
                     }
                         .background(Color.clear, in: RoundedRectangle(cornerRadius: groupBorderRadius ?? 0))
-                        .applying(isEnabled ? groupBoxShadow : nil) { $0.applyingShadows($1) }
                 }
             }
                 .accessibilityHidden(true)
@@ -163,11 +162,6 @@ private struct WerewolfOtpInputRendering: View {
         return t.radiusElement
     }
 
-    private var groupBoxShadow: [WerewolfShadowLayer]? {
-        // werewolf:property=group.box-shadow
-        return t.shadowPanel
-    }
-
     private var slotBackgroundColor: Color? {
         // werewolf:property=slot.background-color
         // werewolf:state=focus-visible
@@ -175,15 +169,11 @@ private struct WerewolfOtpInputRendering: View {
             return t.colorBackgroundRaised
         }
         // werewolf:state=default
-        return t.colorBackgroundSurface
+        return t.colorBackgroundWell
     }
 
     private var slotBorderColor: Color? {
         // werewolf:property=slot.border-color
-        // werewolf:state=disabled
-        if !isEnabled {
-            return t.colorBorderStrong
-        }
         // werewolf:state=invalid
         if invalid {
             return t.colorBorderDanger
@@ -193,7 +183,7 @@ private struct WerewolfOtpInputRendering: View {
             return t.colorFocusRing
         }
         // werewolf:state=default
-        return t.colorBorder
+        return t.colorBorderStrong
     }
 
     private var slotBorderRadius: CGFloat? {
@@ -255,7 +245,7 @@ private struct WerewolfOtpInputRendering: View {
         // werewolf:property=slot.ring-color
         // werewolf:state=focus-visible
         if isFocused {
-            return t.colorAccent
+            return t.colorBorder
         }
         // werewolf:state=default
         return nil
@@ -337,14 +327,6 @@ private extension View {
             transform(self, value)
         } else {
             self
-        }
-    }
-
-    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
-        let outer = layers.filter { !$0.inset }
-        guard !outer.isEmpty else { return AnyView(self) }
-        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 }

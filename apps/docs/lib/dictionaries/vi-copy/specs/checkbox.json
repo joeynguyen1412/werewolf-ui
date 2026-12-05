@@ -1,7 +1,7 @@
 {
   "name": "checkbox",
-  "card": "Ô 16px bật hoặc tắt một lựa chọn, hoặc hiện bật một phần (indeterminate). label đặt tên sau ô, description là dòng thứ hai dưới tên.",
-  "description": "Ô 16px bật hoặc tắt một lựa chọn, hoặc cho thấy một nhóm đang bật một phần. Lõm với viền control khi tắt; accent với dấu check khi bật, hoặc dấu trừ khi bật một phần. label đặt tên sau ô, và description là dòng thứ hai dưới tên.",
+  "card": "Ô 20px trong khung 24px (bằng vòng RadioGroup) bật hoặc tắt một lựa chọn, hoặc hiện bật một phần (indeterminate). label đặt tên sau ô, description là dòng thứ hai dưới tên.",
+  "description": "Ô 20px trong khung 24px (bằng vòng RadioGroup) bật hoặc tắt một lựa chọn, hoặc cho thấy một nhóm đang bật một phần. Lõm với viền control khi tắt; accent với dấu check khi bật, hoặc dấu trừ khi bật một phần. label đặt tên sau ô, và description là dòng thứ hai dưới tên.",
   "props": {
     "label": "Tên nhìn thấy, sau ô. Nhấn vào đó thì bật tắt ô. Ngắn, viết hoa chữ cái đầu câu: Email me product updates.",
     "description": "Dòng thứ hai dưới label: việc bật nó làm gì. Cần label.",
@@ -18,7 +18,7 @@
   },
   "slots": {},
   "anatomy": {
-    "root": "Ô: 16px, radius-inner, viền control trên nền lõm. Khi bật và khi bật một phần, accent tô đến mép.",
+    "root": "Ô: 20px, trên web có spacing-2xs bao quanh để lấp khung 24px của vòng RadioGroup; radius-inner, viền control trên nền lõm. Khi bật và khi bật một phần, accent tô đến mép.",
     "icon": "Dấu check (bật) hoặc dấu trừ (bật một phần): Tabler, 16px, màu icon on-accent.",
     "hitArea": "::before trong suốt, căn giữa trên ô, không bao giờ nhỏ hơn size-target-min (24px với chuột, 44px với cảm ứng).",
     "label": "Khi có label: một Label sau ô, ngang hàng với ô ở dòng đầu. Nó theo required và disabled.",
@@ -53,7 +53,7 @@
       "description được nối bằng aria-describedby và nằm ngoài phần tử label, nên trình đọc màn hình đọc nó sau tên thay vì như một phần của tên.",
       "Bật một phần là aria-checked=\"mixed\", cho ô chọn một danh sách mà chỉ một số mục đang bật.",
       "Enter không bật tắt checkbox, giống checkbox native: nó gửi form.",
-      "Ô là 16px nhưng vùng nhấn là size-target-min (24px với chuột, 44px với cảm ứng).",
+      "Ô là 20px trong khung 24px; vùng nhấn là size-target-min (24px với chuột, 44px với cảm ứng).",
       "Trong form, một input ẩn mang name và value, nên form gửi nó như checkbox native.",
       "Bật và tắt khác nhau bằng dấu check hoặc dấu trừ, và cả phần tô, nên trạng thái không chỉ dựa vào màu."
     ]

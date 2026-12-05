@@ -21,7 +21,14 @@ const bottomNavItemClassName = [
 // sliding indicator flashed on every tap (Joey, 2026-11-30).
 const bottomNavIconClassName = "relative inline-flex [&_svg]:shrink-0 [&_svg]:text-icon-secondary [&_svg]:transition-[color] [&_svg]:duration-fast [&_svg]:ease-standard pointer-fine:not-in-data-active:group-hover/navitem:[&_svg]:text-icon-primary data-active:[&_svg]:text-icon-primary"
 const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medium text-text-secondary transition-[color] duration-fast ease-standard pointer-fine:not-in-data-active:group-hover/navitem:text-text-primary in-data-active:text-text-primary"
-const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-sm items-stretch gap-xs rounded-full material-chrome p-xs"
+const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-sm items-stretch gap-xs rounded-full p-xs"
+// chrome keeps text contrast only over the system's own surfaces. thin is solved for 4.5:1 over any backdrop, so it is
+// the one to use over photos, video or a feed of user content.
+const bottomNavMaterialClassNames = {
+  chrome: "material-chrome",
+  thin: "material-thin shadow-med",
+} as const
+type BottomNavMaterial = keyof typeof bottomNavMaterialClassNames
 const bottomNavIndicatorClassName = "pointer-events-none absolute start-xs top-xs bottom-xs rounded-full overlay-pressed [--bottom-nav-direction:1] rtl:[--bottom-nav-direction:-1] transition-none motion-safe:transition-[translate,width] duration-seat ease-seat"
 const bottomNavBadgeClassName = "absolute -end-xs -top-xs h-4 min-w-4 rounded-full bg-danger px-xs text-text-on-danger leading-none"
 const bottomNavDotClassName = "absolute -end-2xs -top-2xs"
@@ -68,6 +75,7 @@ type BottomNavProps = React.ComponentProps<"nav"> & {
   showLabels?: boolean
   countLabel?: (label: string, count: number) => string
   dotLabel?: (label: string) => string
+  material?: BottomNavMaterial
 }
 
 function BottomNav({
@@ -78,16 +86,17 @@ function BottomNav({
   showLabels = true,
   countLabel = (itemLabel, count) => `${itemLabel}, ${count} new`,
   dotLabel = (itemLabel) => `${itemLabel}, new`,
+  material = "chrome",
   ...props
 }: BottomNavProps) {
   const listRef = React.useRef<HTMLUListElement | null>(null)
   const selection = useNavSelection(listRef)
   React.useEffect(() => {
     const el = listRef.current
-    if (!el) return
+    if (!el || material !== "chrome") return
     enableMaterialRefraction()
     return refractMaterial(el)
-  }, [])
+  }, [material])
   const context = React.useMemo(() => ({ value, showLabels, countLabel, dotLabel }), [value, showLabels, countLabel, dotLabel])
   return (
     <BottomNavContext.Provider value={context}>
@@ -97,7 +106,13 @@ function BottomNav({
         aria-label={label}
         className={cn(bottomNavClassName, className)}
       >
-        <ul ref={listRef} data-slot="bottom-nav-list" data-indicator={selection ? "" : undefined} className={bottomNavListClassName}>
+        <ul
+          ref={listRef}
+          data-slot="bottom-nav-list"
+          data-material={material}
+          data-indicator={selection ? "" : undefined}
+          className={cn(bottomNavListClassName, bottomNavMaterialClassNames[material])}
+        >
           {selection && (
             <li
               data-slot="bottom-nav-indicator"

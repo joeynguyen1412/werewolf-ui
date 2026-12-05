@@ -4,7 +4,7 @@
 
 Checked by: lint WW_TRANSITION, judgment
 
-Hover, press and focus changes use `duration-fast` (160ms) with `ease-standard`. Discrete tactile latches (Switch thumb, Checkbox mark, RadioGroup orb) use `duration-tactile` (180ms) with `ease-tactile`; sliding seats and track fills (Tabs indicator, BottomNav pill, Progress bar, RadioGroup card seat) use `duration-seat` (280ms) with `ease-seat`. On anything with a hover or pressed overlay, use `transition-control`: it fades the colors, the shadow, the press scale and the overlay, which is a gradient layer that a listed `background-color` can't fade. On an element with no overlay, list its color properties. Never `transition-colors` or `transition-all`: they include `outline-color`, so the focus ring would fade in instead of appearing at once. The ring itself is never animated.
+Hover, press and focus changes use `duration-fast` (160ms) with `ease-standard`. Only the part that latches (the Switch thumb, the RadioGroup dot) uses `duration-tactile` (320ms) with `ease-tactile`, and only the part that slides (the Tabs indicator, the BottomNav pill, the Progress fill) uses `duration-seat` (380ms) with `ease-seat`. The control around them keeps `duration-fast` for its hover and pressed overlays. On anything with a hover or pressed overlay, use `transition-control`: it fades the colors, the shadow, the press scale and the overlay, which is a gradient layer that a listed `background-color` can't fade. On an element with no overlay, list its color properties. Never `transition-colors` or `transition-all`: they include `outline-color`, so the focus ring would fade in instead of appearing at once. The ring itself is never animated.
 
 ```tsx
 // Do

@@ -47,7 +47,7 @@ describe("Tokenizer markup", () => {
   test("only the text field draws the ring on the box; a remove button has its own", () => {
     const classes = tokenizerVariants().split(" ")
     expect(classes).toContain("has-[input:focus-visible]:border-focus-ring")
-    expect(classes).toContain("has-[input:focus-visible]:ring-accent")
+    expect(classes).toContain("has-[input:focus-visible]:ring-border")
     expect(classes).not.toContain("has-focus-visible:border-focus-ring")
   })
 

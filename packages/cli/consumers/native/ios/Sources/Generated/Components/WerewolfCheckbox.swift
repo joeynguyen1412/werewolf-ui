@@ -448,7 +448,7 @@ private struct WerewolfCheckboxRendering: View {
 
     private var rootHeight: CGFloat? {
         // werewolf:property=root.height
-        return t.sizeIconMd
+        return t.spacingLg + t.spacingXs
     }
 
     private var rootOutlineColor: Color? {
@@ -531,17 +531,17 @@ private struct WerewolfCheckboxRendering: View {
 
     private var rootTransitionDuration: TimeInterval? {
         // werewolf:property=root.transition-duration
-        return t.durationTactile
+        return t.durationFast
     }
 
     private var rootTransitionTimingFunction: WerewolfEasing? {
         // werewolf:property=root.transition-timing-function
-        return t.easeSeat
+        return t.easeStandard
     }
 
     private var rootWidth: CGFloat? {
         // werewolf:property=root.width
-        return t.sizeIconMd
+        return t.spacingLg + t.spacingXs
     }
 
     private var iconColor: Color? {

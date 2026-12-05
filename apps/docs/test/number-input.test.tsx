@@ -279,7 +279,7 @@ describe("NumberInput", () => {
     const root = container.querySelector('[data-slot="number-input"]')!
     const group = container.querySelector('[data-slot="number-input-buttons"]')!
     expect(root.classList.contains("rounded-element")).toBe(true)
-    expect(root.classList.contains("border-border")).toBe(true)
+    expect(root.classList.contains("border-border-strong")).toBe(true)
     expect(root.classList.contains("gap-xs")).toBe(true)
     expect(root.classList.contains("overflow-hidden")).toBe(true)
     expect(root.classList.contains("pe-0")).toBe(false)

@@ -46,7 +46,7 @@ const rootClassName = [
   "transition-[color,background-color,border-color,box-shadow] duration-fast ease-standard",
   fieldHoverClassName,
   // data-focused is set while the editable text has focus, not while a toolbar button has it.
-  "data-focused:border-focus-ring data-focused:bg-background-raised data-focused:ring-2 data-focused:ring-accent data-focused:glow-accent",
+  "data-focused:border-focus-ring data-focused:bg-background-raised data-focused:ring-4 data-focused:ring-border data-focused:glow-accent",
   "data-invalid:border-border-danger",
   "data-disabled:cursor-not-allowed data-disabled:border-dashed data-disabled:border-border-strong data-disabled:bg-transparent data-disabled:shadow-none data-disabled:text-text-disabled",
 ].join(" ")

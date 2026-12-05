@@ -166,10 +166,6 @@ fun WerewolfRadioGroupItem(
         if (!isEnabled) {
             return@run t.colorBackgroundDisabled
         }
-        // werewolf:state=checked
-        if (checked) {
-            return@run t.colorBackgroundSunken
-        }
         // werewolf:state=default
         null
     }
@@ -179,10 +175,6 @@ fun WerewolfRadioGroupItem(
         if (invalid) {
             return@run t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if (hovered) {
-            return@run t.colorBorderStrong
-        }
         // werewolf:state=default
         t.colorBorderControl
     }
@@ -191,20 +183,20 @@ fun WerewolfRadioGroupItem(
     // werewolf:property=item.border-width
     val itemBorderWidth = t.borderWidth
     // werewolf:property=item.color
-    val itemColor: Color = run {
+    val itemColor: Color? = run {
         // werewolf:state=checked+disabled
         if (checked && !isEnabled) {
-            return@run t.colorIconOnAccent
+            return@run null
         }
         // werewolf:state=disabled
         if (!isEnabled) {
             return@run t.colorIconDisabled
         }
         // werewolf:state=default
-        t.colorIconOnAccent
+        null
     }
     // werewolf:property=item.height
-    val itemHeight = t.spacingLg + t.spacingXs
+    val itemHeight = t.spacingXl
     // werewolf:property=item.outline-color
     val itemOutlineColor: Color? = run {
         // werewolf:state=focus-visible
@@ -255,11 +247,11 @@ fun WerewolfRadioGroupItem(
         null
     }
     // werewolf:property=item.transition-duration
-    val itemTransitionDuration = t.durationTactileMs
+    val itemTransitionDuration = t.durationFastMs
     // werewolf:property=item.transition-timing-function
-    val itemTransitionTimingFunction = t.easeSeat
+    val itemTransitionTimingFunction = t.easeStandard
     // werewolf:property=item.width
-    val itemWidth = t.spacingLg + t.spacingXs
+    val itemWidth = t.spacingXl
     // werewolf:property=indicator.background-color
     val indicatorBackgroundColor = t.colorAccentHot
     // werewolf:property=indicator.border-radius
@@ -267,13 +259,13 @@ fun WerewolfRadioGroupItem(
     // werewolf:property=indicator.box-shadow
     val indicatorBoxShadow = t.shadowGlowAccent
     // werewolf:property=indicator.height
-    val indicatorHeight = t.spacingSm
+    val indicatorHeight = t.spacingSm + t.spacing2xs
     // werewolf:property=indicator.transition-duration
     val indicatorTransitionDuration = t.durationTactileMs
     // werewolf:property=indicator.transition-timing-function
     val indicatorTransitionTimingFunction = t.easeTactile
     // werewolf:property=indicator.width
-    val indicatorWidth = t.spacingSm
+    val indicatorWidth = t.spacingSm + t.spacing2xs
     // werewolf:property=label.color
     val labelColor = t.colorTextPrimary
     // werewolf:property=label.font-family
@@ -329,7 +321,7 @@ fun WerewolfRadioGroupItem(
                 ),
             contentAlignment = Alignment.Center,
         ) {
-            CompositionLocalProvider(LocalWerewolfContentColor provides itemColor) {
+            CompositionLocalProvider(LocalWerewolfContentColor provides (itemColor ?: Color.Transparent)) {
                 if (checked) {
                     Box(
                         modifier = Modifier

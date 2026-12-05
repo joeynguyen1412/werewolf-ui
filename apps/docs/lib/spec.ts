@@ -285,8 +285,6 @@ const PART_VARIANT: Record<string, string> = {
   // SortableList: one row that moves, and the grip button at its start.
   sortableItem: "",
   handle: "",
-  // Tree: one row, which carries its own data-selected and data-disabled, its open and close chevron, and the drawn
-  // check box of a row in checkbox mode.
   treeItem: "",
   toggle: "",
   checkbox: "",
