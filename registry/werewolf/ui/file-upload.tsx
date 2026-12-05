@@ -128,7 +128,7 @@ const fileUploadDropzoneVariants = cva(
 // The icon circle is a fixed 32, 40 or 48px on purpose: it is an illustration, not a control, so it stays outside the
 // density-driven size-element-* scale. The icon inside is 16px at every size.
 const fileUploadIconVariants = cva(
-  "flex shrink-0 items-center justify-center rounded-full bg-background-raised text-icon-secondary shadow-low",
+  "flex shrink-0 items-center justify-center rounded-full bg-background-well text-icon-secondary",
   { variants: { size: { sm: "size-8", md: "size-10", lg: "size-12" } }, defaultVariants: { size: "md" } }
 )
 const BUTTON_SIZES = { sm: "sm", md: "sm", lg: "md" } as const

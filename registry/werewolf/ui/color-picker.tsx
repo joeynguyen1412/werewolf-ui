@@ -138,16 +138,16 @@ const colorPickerAreaClassName = "relative aspect-8/5 w-full shrink-0 cursor-cro
 const colorPickerHueClassName = "relative h-3 w-full shrink-0 cursor-pointer touch-none rounded-full"
 
 const colorPickerThumbClassName = [
-  "absolute block size-4 -translate-1/2 rounded-full border border-border-strong bg-background-raised shadow-low",
+  "absolute block size-4 -translate-1/2 rounded-full border border-border-control bg-background-knob shadow-med",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
 ].join(" ")
 
-// Matches Slider's horizontal thumb: a 16x24px raised knob with a 2px grip line, centered on the 12px hue bar.
+// Matches Slider's circular 20px knob with a centered micro-pip, centered on the 12px hue bar.
 const colorPickerHueThumbClassName = [
-  "group/thumb absolute flex h-6 w-4 -translate-1/2 items-center justify-center rounded-inner outline-hidden",
-  "border border-border bg-background-raised shadow-low",
+  "group/thumb absolute flex size-5 -translate-1/2 items-center justify-center rounded-full outline-hidden",
+  "border border-border-control bg-background-knob shadow-med",
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "transition-control duration-fast ease-standard motion-safe:active:scale-pressed",
   "focus-visible:focus-ring",
@@ -155,10 +155,10 @@ const colorPickerHueThumbClassName = [
 ].join(" ")
 
 const colorPickerHueGripClassName = [
-  "pointer-events-none h-3 w-0.5 rounded-full bg-current text-text-tertiary",
-  "transition-[color] duration-fast ease-standard motion-reduce:transition-none",
-  "group-hover/thumb:text-icon-accent group-focus-visible/thumb:text-icon-accent",
-  "in-data-disabled:text-icon-disabled in-data-disabled:group-hover/thumb:text-icon-disabled",
+  "pointer-events-none size-1.5 rounded-full bg-current text-text-tertiary",
+  "transition-[color,box-shadow] duration-fast ease-standard motion-reduce:transition-none",
+  "group-hover/thumb:bg-accent-hot group-hover/thumb:glow-accent group-focus-visible/thumb:bg-accent-hot group-focus-visible/thumb:glow-accent",
+  "in-data-disabled:text-icon-disabled in-data-disabled:shadow-none in-data-disabled:group-hover/thumb:text-icon-disabled",
 ].join(" ")
 
 const colorPickerHexFieldClassName = "rounded-element font-mono in-data-invalid:border-border-danger"

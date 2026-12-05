@@ -28,13 +28,12 @@ export type AttachmentPreviewLabels = {
 // It fades in when it is added; a failed upload turns its edge to danger and says why under the name.
 export const attachmentPreviewRootClassName = cn(
   "relative flex w-64 max-w-full min-w-0 items-center gap-sm font-sans",
-  "rounded-container border border-border bg-background-surface p-sm",
+  "rounded-container border border-transparent bg-background-surface shadow-panel p-sm",
   "transition-[opacity,border-color] duration-medium ease-enter starting:opacity-0",
   "data-invalid:border-border-danger"
 )
-// The thumbnail box nests in the tile's corners: container radius minus the padding.
 export const attachmentPreviewThumbnailClassName =
-  "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-inner bg-background-sunken text-icon-secondary"
+  "flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-inner bg-background-well text-icon-secondary"
 export const attachmentPreviewImageClassName =
   "size-full object-cover transition-opacity duration-medium ease-standard starting:opacity-0 motion-reduce:transition-none in-data-uploading:opacity-pending"
 export const attachmentPreviewBodyClassName = "flex min-w-0 flex-1 flex-col gap-xs"

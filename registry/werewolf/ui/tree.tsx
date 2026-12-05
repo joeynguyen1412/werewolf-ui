@@ -70,10 +70,10 @@ export const treeItemSizeClassNames: Record<TreeSize, string> = {
 export const treeToggleClassName =
   "inline-flex size-4 shrink-0 items-center justify-center text-icon-secondary motion-safe:transition-transform duration-medium ease-standard rtl:-scale-x-100 data-expanded:rotate-90 rtl:data-expanded:-rotate-90"
 export const treeCheckboxClassName = [
-  "inline-flex size-4 shrink-0 items-center justify-center rounded-inner border border-border-strong bg-background-raised shadow-low",
+  "inline-flex size-4 shrink-0 items-center justify-center rounded-inner border border-border-control bg-background-sunken shadow-inset",
   "transition-control duration-fast ease-standard [&_svg]:text-icon-on-accent",
-  "data-[checked=true]:border-transparent data-[checked=true]:bg-accent data-[checked=mixed]:border-transparent data-[checked=mixed]:bg-accent",
-  "in-data-disabled:border-transparent in-data-disabled:bg-background-disabled in-data-disabled:shadow-none",
+  "data-[checked=true]:border-transparent data-[checked=true]:bg-accent data-[checked=true]:inset-shadow-none data-[checked=true]:glow-accent data-[checked=mixed]:border-transparent data-[checked=mixed]:bg-accent data-[checked=mixed]:inset-shadow-none data-[checked=mixed]:glow-accent",
+  "in-data-disabled:border-transparent in-data-disabled:bg-background-disabled in-data-disabled:shadow-none in-data-disabled:inset-shadow-none",
 ].join(" ")
 // The row's contents fade in when a branch opens; the row keeps transition-control for its overlays.
 export const treeContentClassName =

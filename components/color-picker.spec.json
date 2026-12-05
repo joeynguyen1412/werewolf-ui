@@ -260,11 +260,11 @@
         "border-radius": "radius-inner"
       },
       "areaThumb": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border-strong",
+        "background-color": "color-background-knob",
+        "border-color": "color-border-control",
         "border-width": "border-width",
         "border-radius": "radius-full",
-        "box-shadow": "shadow-low",
+        "box-shadow": "shadow-med",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },
@@ -272,11 +272,11 @@
         "border-radius": "radius-full"
       },
       "hueThumb": {
-        "background-color": "color-background-raised",
-        "border-color": "color-border",
+        "background-color": "color-background-knob",
+        "border-color": "color-border-control",
         "border-width": "border-width",
-        "border-radius": "radius-inner",
-        "box-shadow": "shadow-low",
+        "border-radius": "radius-full",
+        "box-shadow": "shadow-med",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
       },

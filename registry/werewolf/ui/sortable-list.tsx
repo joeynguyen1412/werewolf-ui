@@ -44,7 +44,7 @@ export type SortableListItemProps = Omit<React.ComponentPropsWithoutRef<"li">, "
 export const sortableListRootClassName = "flex min-w-0 flex-col font-sans"
 export const sortableListListClassName = "isolate flex list-none flex-col gap-xs p-0"
 export const sortableListItemClassName = [
-  "relative flex items-center rounded-container border border-border bg-background-surface text-sm text-text-primary",
+  "relative flex items-center rounded-container border border-transparent bg-background-surface shadow-panel text-sm text-text-primary",
   "transition-control duration-fast ease-standard",
   // While a pointer drags, the other rows slide by the dragged row's height. Off at rest, so a drop that reorders the
   // rows never animates them back from where they slid.

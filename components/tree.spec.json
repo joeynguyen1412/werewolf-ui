@@ -171,9 +171,9 @@
       },
       "checkbox": {
         "border-radius": "radius-inner",
-        "border-color": "color-border-strong",
-        "background-color": "color-background-raised",
-        "box-shadow": "shadow-low"
+        "border-color": "color-border-control",
+        "background-color": "color-background-sunken",
+        "inset-shadow": "shadow-inset"
       },
       "icon": {
         "color": "color-icon-secondary"

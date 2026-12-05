@@ -111,10 +111,9 @@
         },
         "secondary": {
           "root": {
-            "background-color": "color-background-raised",
-            "border-color": "color-border",
+            "background-color": "color-background-seat-top",
             "color": "color-text-primary",
-            "box-shadow": "shadow-low"
+            "box-shadow": "shadow-seat"
           },
           "icon": {
             "color": "color-icon-secondary"
