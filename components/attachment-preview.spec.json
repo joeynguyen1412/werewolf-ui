@@ -155,8 +155,8 @@
         "gap": "spacing-sm",
         "border-radius": "radius-container",
         "border-width": "border-width",
-        "border-color": "color-border",
         "background-color": "color-background-surface",
+        "box-shadow": "shadow-panel",
         "padding": "spacing-sm",
         "width": {
           "expr": "spacing-4xl * 4"
@@ -172,7 +172,7 @@
           "expr": "spacing-2xl + spacing-sm"
         },
         "border-radius": "radius-inner",
-        "background-color": "color-background-sunken",
+        "background-color": "color-background-well",
         "color": "color-icon-secondary"
       },
       "icon": {

@@ -3110,6 +3110,7 @@ function attachmentPreviewLines(model, use) {
   use('androidx.compose.ui.Modifier');
   use('androidx.compose.ui.draw.alpha');
   use('androidx.compose.ui.draw.clip');
+  use('androidx.compose.ui.graphics.Color');
   use('androidx.compose.ui.graphics.ColorFilter');
   use('androidx.compose.ui.graphics.vector.ImageVector');
   use('androidx.compose.ui.semantics.Role');
@@ -3126,6 +3127,7 @@ function attachmentPreviewLines(model, use) {
   use('dev.werewolfui.runtime.toCubicBezierEasing');
   use('dev.werewolfui.runtime.werewolfFontWeight');
   use('dev.werewolfui.runtime.werewolfHitArea');
+  use('dev.werewolfui.runtime.werewolfShadow');
 
   const removeDefault = String(model.ir.props?.removeLabel?.default ?? 'Remove {name}');
   const uploadingDefault = String(model.ir.props?.uploadingLabel?.default ?? 'Uploading {name}');
@@ -3151,7 +3153,7 @@ function attachmentPreviewLines(model, use) {
     `${indent(1)}label = "attachment-preview-enter",`,
     ')',
     'val animatedBorderColor by animateColorAsState(',
-    `${indent(1)}targetValue = ${value('root', 'border-color')} ?: t.colorBorder,`,
+    `${indent(1)}targetValue = ${value('root', 'border-color')} ?: Color.Transparent,`,
     `${indent(1)}animationSpec = if (reduced) snap() else tween(durationMillis = enterDuration, easing = enterEasing),`,
     `${indent(1)}label = "attachment-preview-border",`,
     ')',
@@ -3188,6 +3190,7 @@ function attachmentPreviewLines(model, use) {
     `${indent(1)}.widthIn(max = ${value('root', 'width')} ?: (t.spacing4xl * (1 + 1 + 1 + 1)))`,
     `${indent(1)}.fillMaxWidth()`,
     `${indent(1)}.alpha(tileAlpha)`,
+    `${indent(1)}.werewolfShadow(${value('root', 'box-shadow')} ?: t.shadowPanel, rootShape)`,
     `${indent(1)}.clip(rootShape)`,
     `${indent(1)}.background(${value('root', 'background-color')} ?: t.colorBackgroundSurface, rootShape)`,
     `${indent(1)}.border(${value('root', 'border-width')} ?: t.borderWidth, animatedBorderColor, rootShape)`,
@@ -3202,7 +3205,7 @@ function attachmentPreviewLines(model, use) {
     `${indent(2)}modifier = Modifier`,
     `${indent(3)}.size(${value('thumbnail', 'width')} ?: (t.spacing2xl + t.spacingSm), ${value('thumbnail', 'height')} ?: (t.spacing2xl + t.spacingSm))`,
     `${indent(3)}.clip(thumbnailShape)`,
-    `${indent(3)}.background(${value('thumbnail', 'background-color')} ?: t.colorBackgroundSunken),`,
+    `${indent(3)}.background(${value('thumbnail', 'background-color')} ?: t.colorBackgroundWell),`,
     `${indent(2)}contentAlignment = Alignment.Center,`,
     `${indent(1)}) {`,
     `${indent(2)}if (thumbnail != null) {`,

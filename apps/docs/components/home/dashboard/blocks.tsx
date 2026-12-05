@@ -98,9 +98,7 @@ function Block({
       data-slot="dashboard-block"
       data-block={id}
       className={cn(
-        // A card on the page surface: a border and no shadow, padded one step less above and below (DESIGN.md 9.4,
-        // rules 7 and 9).
-        "@container flex size-full min-h-0 min-w-0 flex-col gap-md overflow-clip rounded-container border border-border bg-background-page px-lg py-md",
+        "@container flex size-full min-h-0 min-w-0 flex-col gap-md overflow-clip rounded-container surface-panel px-lg py-md",
         className,
       )}
     >
@@ -126,7 +124,7 @@ function StatsBlock({ lang, copy }: BlockProps) {
     <div
       data-slot="dashboard-block"
       data-block="stats"
-      className="@container size-full min-h-0 min-w-0 overflow-clip rounded-container border border-border bg-background-page"
+      className="@container size-full min-h-0 min-w-0 overflow-clip rounded-container surface-panel"
     >
       <div className="grid h-full grid-cols-1 @min-[22rem]:grid-cols-2 @min-[40rem]:grid-cols-4">
         {CRM_STATS.map((stat, index) => {

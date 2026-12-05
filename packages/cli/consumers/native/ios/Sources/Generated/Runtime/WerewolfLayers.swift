@@ -497,7 +497,7 @@ private struct WerewolfSystemSheet<Surface: View>: ViewModifier {
                     surface()
                         .accessibilityLabel(title)
                 }
-                .modifier(WerewolfSheetPresentation(detent: detent, swipeToDismiss: swipeToDismiss, background: theme.colorBackgroundRaised, cornerRadius: theme.radiusPage))
+                .modifier(WerewolfSheetPresentation(detent: detent, swipeToDismiss: swipeToDismiss, background: theme.colorBackgroundRaised, cornerRadius: theme.radiusShell))
             }
     }
 }

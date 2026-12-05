@@ -123,7 +123,7 @@ export function Session({
         </Line>
         <Line
           at={9}
-          className="mt-md flex flex-col gap-md rounded-container border border-border bg-background-surface p-lg font-sans text-sm"
+          className="mt-md flex flex-col gap-md rounded-container surface-panel p-lg font-sans text-sm"
         >
           <div className="flex items-center justify-between gap-md">
             <span className="font-medium">Button</span>
@@ -157,10 +157,10 @@ export function Session({
       <>
         <Line at={0} className="text-text-secondary">
           {'<section className="'}
-          <Hint>rounded-container border border-border</Hint>
+          <Hint>rounded-container surface-panel</Hint>
         </Line>
         <Line at={1} className="ps-lg text-text-secondary">
-          <Hint>bg-background-surface p-lg</Hint>
+          <Hint>p-lg</Hint>
           {'">'}
         </Line>
         <Line at={3} className="ps-lg text-text-secondary">
@@ -324,9 +324,9 @@ export function AgentLoop({
                     aria-controls={panelId}
                     onClick={() => pick(index)}
                     className={cn(
-                      "relative flex w-full items-start gap-lg rounded-container border p-lg text-start outline-hidden",
+                      "relative flex w-full items-start gap-lg rounded-container p-lg text-start outline-hidden",
                       "transition-control duration-fast ease-standard focus-visible:focus-ring",
-                      active ? "border-border bg-background-surface" : "border-transparent hover:overlay-hover",
+                      active ? "surface-panel" : "hover:overlay-hover",
                     )}
                   >
                     <span aria-hidden="true" className="pt-2xs font-mono text-xs text-text-tertiary">
@@ -365,7 +365,7 @@ export function AgentLoop({
           role="region"
           aria-label={current.tab}
           data-slot="loop-panel"
-          className="flex min-w-0 flex-col overflow-clip rounded-container border border-border bg-background-surface shadow-high"
+          className="flex min-w-0 flex-col overflow-clip rounded-shell bg-background-surface ring-1 ring-border shadow-high"
         >
           <div className="flex items-center justify-between gap-md border-b border-border px-lg py-md">
             <span className="font-mono text-sm text-text-secondary">{current.tab}</span>

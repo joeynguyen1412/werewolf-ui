@@ -48,7 +48,9 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
+import dev.werewolfui.tokens.WerewolfShadowLayer
 
 
 @Composable
@@ -75,18 +77,20 @@ fun WerewolfAttachmentPreview(
     // werewolf:property=root.background-color
     val rootBackgroundColor = t.colorBackgroundSurface
     // werewolf:property=root.border-color
-    val rootBorderColor: Color = run {
+    val rootBorderColor: Color? = run {
         // werewolf:state=invalid
         if (invalid) {
             return@run t.colorBorderDanger
         }
         // werewolf:state=default
-        t.colorBorder
+        null
     }
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusContainer
     // werewolf:property=root.border-width
     val rootBorderWidth = t.borderWidth
+    // werewolf:property=root.box-shadow
+    val rootBoxShadow = t.shadowPanel
     // werewolf:property=root.font-family
     val rootFontFamily = t.fontFamilySans
     // werewolf:property=root.gap
@@ -100,7 +104,7 @@ fun WerewolfAttachmentPreview(
     // werewolf:property=root.width
     val rootWidth = t.spacing4xl * 4
     // werewolf:property=thumbnail.background-color
-    val thumbnailBackgroundColor = t.colorBackgroundSunken
+    val thumbnailBackgroundColor = t.colorBackgroundWell
     // werewolf:property=thumbnail.border-radius
     val thumbnailBorderRadius = t.radiusInner
     // werewolf:property=thumbnail.color
@@ -156,7 +160,7 @@ fun WerewolfAttachmentPreview(
         label = "attachment-preview-enter",
     )
     val animatedBorderColor by animateColorAsState(
-        targetValue = rootBorderColor ?: t.colorBorder,
+        targetValue = rootBorderColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = enterDuration, easing = enterEasing),
         label = "attachment-preview-border",
     )
@@ -193,6 +197,7 @@ fun WerewolfAttachmentPreview(
         .widthIn(max = rootWidth ?: (t.spacing4xl * (1 + 1 + 1 + 1)))
         .fillMaxWidth()
         .alpha(tileAlpha)
+        .werewolfShadow(rootBoxShadow ?: t.shadowPanel, rootShape)
         .clip(rootShape)
         .background(rootBackgroundColor ?: t.colorBackgroundSurface, rootShape)
         .border(rootBorderWidth ?: t.borderWidth, animatedBorderColor, rootShape)
@@ -207,7 +212,7 @@ fun WerewolfAttachmentPreview(
             modifier = Modifier
                 .size(thumbnailWidth ?: (t.spacing2xl + t.spacingSm), thumbnailHeight ?: (t.spacing2xl + t.spacingSm))
                 .clip(thumbnailShape)
-                .background(thumbnailBackgroundColor ?: t.colorBackgroundSunken),
+                .background(thumbnailBackgroundColor ?: t.colorBackgroundWell),
             contentAlignment = Alignment.Center,
         ) {
             if (thumbnail != null) {

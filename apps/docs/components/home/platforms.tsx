@@ -205,7 +205,7 @@ export function Platforms({
         <div
           ref={specBox}
           data-slot="platform-spec"
-          className="flex w-full max-w-xl flex-col rounded-container border border-border bg-background-surface shadow-high"
+          className="flex w-full max-w-xl flex-col rounded-shell bg-background-surface ring-1 ring-border shadow-high"
         >
           <div className="flex items-center justify-between gap-md border-b border-border px-lg py-sm">
             <span className="font-mono text-sm text-text-secondary">{copy.specFile.replace("{name}", "button")}</span>
@@ -229,13 +229,13 @@ export function Platforms({
                 setAuto(false)
                 setIndex(order.indexOf(value as (typeof order)[number]))
               }}
-              className="flex-wrap justify-self-start gap-2xs rounded-element border border-border bg-background-sunken p-2xs"
+              className="flex-wrap justify-self-start gap-2xs rounded-element bg-background-track p-2xs shadow-inset"
             >
               {order.map((value) => (
                 <ToggleGroupItem
                   key={value}
                   value={value}
-                  className="rounded-item font-mono text-text-secondary data-[state=on]:bg-background-raised data-[state=on]:text-text-primary data-[state=on]:shadow-low"
+                  className="rounded-item font-mono text-text-secondary data-[state=on]:surface-seat data-[state=on]:text-text-primary"
                 >
                   {value}
                 </ToggleGroupItem>
@@ -275,7 +275,7 @@ export function Platforms({
               key={id}
               data-slot="platform-output"
               data-platform={id}
-              className="flex min-w-0 flex-col overflow-clip rounded-container border border-border bg-background-surface"
+              className="flex min-w-0 flex-col overflow-clip rounded-container surface-panel"
             >
               <div className="flex items-center justify-between gap-md border-b border-border px-lg py-md">
                 <span className="text-md font-medium text-text-primary">{name}</span>

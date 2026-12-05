@@ -28,7 +28,7 @@ const copyButtonVariants = cva(
         ghost:
           "bg-transparent text-text-secondary [&_svg]:text-icon-secondary hover:overlay-hover hover:text-text-primary hover:[&_svg]:text-icon-primary active:overlay-pressed",
         secondary:
-          "border-border bg-background-raised shadow-low text-text-primary [&_svg]:text-icon-secondary hover:overlay-hover active:overlay-pressed",
+          "surface-seat text-text-primary [&_svg]:text-icon-secondary hover:overlay-hover active:overlay-pressed",
         soft: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted hover:overlay-hover active:overlay-pressed",
       },
       size: {

@@ -187,7 +187,7 @@ export function SeedPlayground({
       <div
         onPointerDownCapture={remember}
         onKeyDownCapture={remember}
-        className="flex min-w-0 flex-col gap-xl rounded-container border border-border bg-background-surface p-xl"
+        className="flex min-w-0 flex-col gap-xl rounded-container surface-panel p-xl"
       >
         <div className="flex flex-col gap-sm">
           <span className={rowLabel}>{t.mode}</span>

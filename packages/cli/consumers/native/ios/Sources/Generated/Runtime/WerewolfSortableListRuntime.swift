@@ -174,8 +174,8 @@ struct WerewolfSortableListControl: View {
                 .padding(.vertical, rowVerticalPadding)
                 .frame(minHeight: rowMinHeight)
                 .background(isDragging ? t.colorBackgroundRaised : t.colorBackgroundSurface, in: shape)
-                .overlay(shape.stroke(t.colorBorder, lineWidth: t.borderWidth))
-                .werewolfSortableShadow(isDragging ? t.shadowMed : [])
+                .overlay(shape.stroke(isDragging ? t.colorBorder : Color.clear, lineWidth: t.borderWidth))
+                .werewolfSortableShadow(isDragging ? t.shadowMed : t.shadowPanel)
                 .offset(y: isDragging ? dragOffset : 0)
                 .zIndex(isDragging ? 1 : 0)
             }

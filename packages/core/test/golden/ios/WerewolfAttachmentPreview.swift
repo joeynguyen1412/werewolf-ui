@@ -78,7 +78,7 @@ public struct WerewolfAttachmentPreview: View {
             }
         }
         .frame(width: thumbnailWidth ?? (t.spacing2xl + t.spacingSm), height: thumbnailHeight ?? (t.spacing2xl + t.spacingSm))
-        .background(thumbnailBackgroundColor ?? t.colorBackgroundSunken)
+        .background(thumbnailBackgroundColor ?? t.colorBackgroundWell)
         .clipShape(thumbnailShape)
         .accessibilityHidden(true)
     }
@@ -127,7 +127,8 @@ public struct WerewolfAttachmentPreview: View {
         .padding(rootPadding ?? t.spacingSm)
         .frame(maxWidth: rootWidth ?? (t.spacing4xl * (1 + 1 + 1 + 1)), alignment: .leading)
         .background(rootBackgroundColor ?? t.colorBackgroundSurface, in: rootShape)
-        .overlay(rootShape.strokeBorder(rootBorderColor ?? t.colorBorder, lineWidth: rootBorderWidth ?? t.borderWidth))
+        .overlay(rootShape.strokeBorder(rootBorderColor ?? Color.clear, lineWidth: rootBorderWidth ?? t.borderWidth))
+        .applying(rootBoxShadow) { $0.applyingShadows($1) }
         .opacity(appeared ? 1 : 0)
         .animation(motion.animation(rootTransitionTimingFunction ?? t.easeEnter, duration: rootTransitionDuration ?? t.durationMedium), value: appeared)
         .animation(motion.animation(rootTransitionTimingFunction ?? t.easeEnter, duration: rootTransitionDuration ?? t.durationMedium), value: invalid)
@@ -159,7 +160,7 @@ public struct WerewolfAttachmentPreview: View {
             return t.colorBorderDanger
         }
         // werewolf:state=default
-        return t.colorBorder
+        return nil
     }
 
     private var rootBorderRadius: CGFloat? {
@@ -170,6 +171,11 @@ public struct WerewolfAttachmentPreview: View {
     private var rootBorderWidth: CGFloat? {
         // werewolf:property=root.border-width
         return t.borderWidth
+    }
+
+    private var rootBoxShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.box-shadow
+        return t.shadowPanel
     }
 
     private var rootFontFamily: String? {
@@ -204,7 +210,7 @@ public struct WerewolfAttachmentPreview: View {
 
     private var thumbnailBackgroundColor: Color? {
         // werewolf:property=thumbnail.background-color
-        return t.colorBackgroundSunken
+        return t.colorBackgroundWell
     }
 
     private var thumbnailBorderRadius: CGFloat? {
@@ -318,6 +324,14 @@ private extension View {
             transform(self, value)
         } else {
             self
+        }
+    }
+
+    func applyingShadows(_ layers: [WerewolfShadowLayer]) -> some View {
+        let outer = layers.filter { !$0.inset }
+        guard !outer.isEmpty else { return AnyView(self) }
+        return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 }

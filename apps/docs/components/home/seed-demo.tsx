@@ -30,7 +30,7 @@ export function SeedDemo({ copy, dashboard }: { copy: HomeCopy["seed"]["demo"]; 
   return (
     <div
       data-slot="seed-demo"
-      className="flex min-w-0 flex-col gap-lg rounded-page border border-border bg-background-page p-xl shadow-high"
+      className="flex min-w-0 flex-col gap-lg rounded-shell bg-background-page p-xl ring-1 ring-border shadow-high"
     >
       <div className="flex flex-wrap items-center justify-between gap-md">
         <p className="text-heading-2">{dashboard.contacts.title}</p>
@@ -56,12 +56,12 @@ export function SeedDemo({ copy, dashboard }: { copy: HomeCopy["seed"]["demo"]; 
 
       <div className="grid gap-md sm:grid-cols-3">
         {stats.map((stat) => (
-          <div key={stat.id} className="flex flex-col gap-xs rounded-container border border-border bg-background-surface p-lg">
+          <div key={stat.id} className="flex flex-col gap-xs rounded-container surface-panel p-lg">
             <span className="text-sm text-text-secondary">{dashboard.stats.labels[stat.id]}</span>
             <span className="text-heading-1 tabular-nums">{stat.value}</span>
           </div>
         ))}
-        <div className="flex flex-col justify-center gap-sm rounded-container border border-border bg-background-surface p-lg">
+        <div className="flex flex-col justify-center gap-sm rounded-container surface-panel p-lg">
           <Progress
             label={copy.importing.replace("{done}", String(done)).replace("{total}", String(CRM_TOTAL))}
             value={(done / CRM_TOTAL) * 100}
@@ -82,7 +82,7 @@ export function SeedDemo({ copy, dashboard }: { copy: HomeCopy["seed"]["demo"]; 
         <Checkbox label={copy.mine} defaultChecked />
       </div>
 
-      <div className="overflow-clip rounded-container border border-border bg-background-surface">
+      <div className="overflow-clip rounded-container surface-panel">
         <Table aria-label={dashboard.contacts.title}>
           <TableHeader>
             <TableRow>
@@ -107,7 +107,7 @@ export function SeedDemo({ copy, dashboard }: { copy: HomeCopy["seed"]["demo"]; 
         </Table>
       </div>
 
-      <div className="flex flex-col gap-md rounded-container border border-border bg-background-surface p-lg">
+      <div className="flex flex-col gap-md rounded-container surface-panel p-lg">
         <span className="font-medium">{dashboard.followups.title}</span>
         <ul className="flex flex-col gap-sm">
           {CRM_FOLLOWUPS.slice(0, 2).map((item) => (
@@ -124,7 +124,7 @@ export function SeedDemo({ copy, dashboard }: { copy: HomeCopy["seed"]["demo"]; 
         </ul>
       </div>
 
-      <div className="mt-auto flex flex-wrap items-center justify-between gap-md rounded-container border border-border bg-background-surface p-lg">
+      <div className="mt-auto flex flex-wrap items-center justify-between gap-md rounded-container surface-panel p-lg">
         <div className="flex flex-col gap-2xs">
           <span className="font-medium">{copy.storageTitle}</span>
           <span className="text-sm text-text-secondary">{copy.storageText}</span>

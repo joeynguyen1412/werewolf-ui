@@ -99,7 +99,7 @@ function EffectsBoard({ copy, enabled }: { copy: HomeCopy["pro"]; enabled: boole
           <li
             key={effect}
             data-effect={effect}
-            className="relative isolate flex min-h-0 flex-col overflow-clip rounded-container border border-border bg-background-surface"
+            className="relative isolate flex min-h-0 flex-col overflow-clip rounded-container surface-panel"
           >
             <div aria-hidden="true" className="@container relative flex min-h-0 flex-1 items-center justify-center">
               <EffectSample effect={effect} label={copy.effects[effect].name} />
@@ -212,7 +212,7 @@ export function ProScreens({
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false)
       }}
-      className="relative isolate overflow-clip rounded-page border border-border bg-background-page p-lg text-text-primary shadow-high [--ring-offset-color:var(--color-background-page)] md:p-2xl"
+      className="relative isolate overflow-clip rounded-shell bg-background-page p-lg text-text-primary ring-1 ring-border shadow-high [--ring-offset-color:var(--color-background-page)] md:p-2xl"
     >
       <div data-slot="pro-spotlight" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" />
       <div className="flex flex-col gap-2xl">
@@ -254,11 +254,11 @@ export function ProScreens({
                   className={cn(
                     // A box of two lines: radius-container keeps finite corners when the pill preset makes radius-element round
                     // (DESIGN.md 8).
-                    "relative flex min-w-0 flex-col items-start gap-2xs rounded-container border border-border px-md pt-md pb-sm text-start outline-hidden",
+                    "relative flex min-w-0 flex-col items-start gap-2xs rounded-container border px-md pt-md pb-sm text-start outline-hidden",
                     // 40px tall on a phone: the ::before reaches size-target-min (44px on touch) without changing the look.
                     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
                     "transition-control duration-fast ease-standard focus-visible:focus-ring",
-                    current ? "border-border-strong bg-background-raised shadow-low" : "hover:overlay-hover",
+                    current ? "border-transparent surface-seat" : "border-border hover:overlay-hover",
                   )}
                 >
                   <span className={cn("text-md font-medium", current ? "text-text-primary" : "text-text-secondary")}>
@@ -297,7 +297,7 @@ export function ProScreens({
               aria-labelledby={`${id}-tab-${screen}`}
               data-slot="pro-screens-frame"
               className={cn(
-                "relative w-full overflow-clip rounded-container border border-border bg-background-surface shadow-high",
+                "relative w-full overflow-clip rounded-container bg-background-surface ring-1 ring-border shadow-high",
                 // Six effect tiles need more height than a desktop screen's ratio gives on a phone.
                 screen === "effects" && "max-sm:aspect-[4/5]!",
               )}

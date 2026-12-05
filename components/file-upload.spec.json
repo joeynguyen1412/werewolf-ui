@@ -175,9 +175,8 @@
         "transition-timing-function": "ease-standard"
       },
       "icon": {
-        "background-color": "color-background-raised",
-        "color": "color-icon-secondary",
-        "box-shadow": "shadow-low"
+        "background-color": "color-background-well",
+        "color": "color-icon-secondary"
       },
       "prompt": {
         "gap": "spacing-xs"
@@ -198,13 +197,13 @@
         "gap": "spacing-sm",
         "border-radius": "radius-container",
         "border-width": "border-width",
-        "border-color": "color-border",
         "background-color": "color-background-surface",
+        "box-shadow": "shadow-panel",
         "padding": "spacing-sm"
       },
       "thumbnail": {
         "border-radius": "radius-inner",
-        "background-color": "color-background-sunken",
+        "background-color": "color-background-well",
         "color": "color-icon-secondary"
       },
       "body": {

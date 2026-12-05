@@ -2929,7 +2929,7 @@ function emitAttachmentPreview(source, version) {
         writer.line('}');
       });
       writer.line(`.frame(width: ${value('thumbnail', 'width')} ?? (t.spacing2xl + t.spacingSm), height: ${value('thumbnail', 'height')} ?? (t.spacing2xl + t.spacingSm))`);
-      writer.line(`.background(${value('thumbnail', 'background-color')} ?? t.colorBackgroundSunken)`);
+      writer.line(`.background(${value('thumbnail', 'background-color')} ?? t.colorBackgroundWell)`);
       writer.line('.clipShape(thumbnailShape)');
       writer.line('.accessibilityHidden(true)');
     });
@@ -2989,7 +2989,8 @@ function emitAttachmentPreview(source, version) {
       writer.line(`.padding(${value('root', 'padding')} ?? t.spacingSm)`);
       writer.line(`.frame(maxWidth: ${value('root', 'width')} ?? (t.spacing4xl * (1 + 1 + 1 + 1)), alignment: .leading)`);
       writer.line(`.background(${value('root', 'background-color')} ?? t.colorBackgroundSurface, in: rootShape)`);
-      writer.line(`.overlay(rootShape.strokeBorder(${value('root', 'border-color')} ?? t.colorBorder, lineWidth: ${value('root', 'border-width')} ?? t.borderWidth))`);
+      writer.line(`.overlay(rootShape.strokeBorder(${value('root', 'border-color')} ?? Color.clear, lineWidth: ${value('root', 'border-width')} ?? t.borderWidth))`);
+      writer.line(`.applying(${value('root', 'box-shadow')}) { $0.applyingShadows($1) }`);
       writer.line('.opacity(appeared ? 1 : 0)');
       writer.line(`.animation(motion.animation(${value('root', 'transition-timing-function')} ?? t.easeEnter, duration: ${value('root', 'transition-duration')} ?? t.durationMedium), value: appeared)`);
       writer.line(`.animation(motion.animation(${value('root', 'transition-timing-function')} ?? t.easeEnter, duration: ${value('root', 'transition-duration')} ?? t.durationMedium), value: invalid)`);
