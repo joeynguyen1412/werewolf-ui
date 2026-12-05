@@ -194,18 +194,20 @@ html[data-theme-dragging] *::after {
 }
 
 /* Marketing display face (docs/DECISIONS.md 2026-10-22): the homepage H1 and section titles, and since 2026-10-26
-   the single H1 of every docs page. Registry components and every other heading keep font-family-sans, so this is
-   a docs site class, not a token. */
+   the single H1 of every docs page. Since 2026-12-05 it is Werewolf Dot (packages/font), drawn on the logo's dot
+   grid. Registry components and every other heading keep font-family-sans, so this is a docs site class, not a
+   token. */
 @theme inline {
   --font-display: var(--next-font-display), var(--font-family-sans);
 }
 
-/* Homepage title sizes. The expanded face is wide, so the steps are a little tighter than the heading scale and
-   the tracking is pulled in. Line height leaves room for stacked Vietnamese marks (Ẩ, Ổ). */
+/* Homepage title sizes. Every glyph of the dot face is whole grid columns wide, so tracking stays 0: any other
+   value breaks the dot grid between letters. Line height is 1.2, twelve grid rows: descenders, ascenders and stacked
+   Vietnamese marks (Ẩ, Ổ) clear the next line, and the lines of a wrapped title stay on one vertical dot grid. */
 @utility text-display-1 {
   font-size: clamp(2.25rem, 1.4rem + 2.8vw, 4rem);
-  line-height: 1.08;
-  letter-spacing: -0.035em;
+  line-height: 1.2;
+  letter-spacing: 0;
   font-weight: var(--font-weight-semibold);
   overflow-wrap: break-word;
   min-width: 0;
@@ -213,8 +215,8 @@ html[data-theme-dragging] *::after {
 
 @utility text-display-2 {
   font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
+  line-height: 1.2;
+  letter-spacing: 0;
   font-weight: var(--font-weight-semibold);
   overflow-wrap: break-word;
   min-width: 0;
@@ -223,20 +225,20 @@ html[data-theme-dragging] *::after {
 /* The bridge sentence between the comparison and the agent loop: the largest title on the page. */
 @utility text-display-statement {
   font-size: clamp(2.5rem, 1.2rem + 5vw, 6rem);
-  line-height: 1.04;
-  letter-spacing: -0.04em;
+  line-height: 1.2;
+  letter-spacing: 0;
   font-weight: var(--font-weight-semibold);
   overflow-wrap: break-word;
   min-width: 0;
 }
 
-/* Footer wordmark. The card is a container, so one line of the expanded face fills its width. */
+/* Footer wordmark. The card is a container, so one line of the dot face fills its width. */
 @utility text-footer-mark {
   font-family: var(--font-display);
   color: var(--color-border);
   font-size: clamp(1.75rem, 15.2cqi, 18rem);
   line-height: 0.8;
-  letter-spacing: -0.045em;
+  letter-spacing: 0;
   font-weight: var(--font-weight-semibold);
   text-align: center;
   white-space: nowrap;

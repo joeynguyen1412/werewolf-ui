@@ -1,0 +1,11 @@
+{
+  "source": "5bb37adc4cf3fbeb0d540affb9ceea5fadcae7dae8a2cb191d372484beaa624f",
+  "builder": "a51f84876bb87273b1b057e682e260500faaa5ae1c467863cd845f246808eb96",
+  "fonttools": "4.60.1",
+  "glyphs": 310,
+  "codepoints": 289,
+  "files": {
+    "WerewolfDot[GRID,ROND,wght].ttf": 190168,
+    "WerewolfDot.woff2": 11748
+  }
+}

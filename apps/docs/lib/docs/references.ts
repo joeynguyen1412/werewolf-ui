@@ -254,6 +254,15 @@ const TOOLING: Source[] = [
     license: "Apache-2.0",
     used: { en: "Browser checks: the render check and the packed consumer gate.", vi: "Kiểm tra trên trình duyệt: render check và cổng kiểm tra consumer đã đóng gói." },
   },
+  {
+    name: "fontTools",
+    repo: "fonttools/fonttools",
+    license: "MIT",
+    used: {
+      en: "Builds the Werewolf Dot display face from its JSON glyph grid in `packages/font`: the variable glyphs, the COLRv1 grid layer and the OpenType features.",
+      vi: "Build font display Werewolf Dot từ lưới glyph JSON trong `packages/font`: glyph biến thiên, lớp lưới COLRv1 và các tính năng OpenType.",
+    },
+  },
 ]
 
 const FONTS: Source[] = [
