@@ -180,7 +180,7 @@ fun WerewolfCheckbox(
         null
     }
     // werewolf:property=root.height
-    val rootHeight = t.sizeIconMd
+    val rootHeight = t.spacingLg + t.spacingXs
     // werewolf:property=root.outline-color
     val rootOutlineColor: Color? = run {
         // werewolf:state=focus-visible
@@ -259,7 +259,7 @@ fun WerewolfCheckbox(
     // werewolf:property=root.transition-timing-function
     val rootTransitionTimingFunction = t.easeStandard
     // werewolf:property=root.width
-    val rootWidth = t.sizeIconMd
+    val rootWidth = t.spacingLg + t.spacingXs
     // werewolf:property=icon.color
     val iconColor: Color = run {
         // werewolf:state=checked+disabled

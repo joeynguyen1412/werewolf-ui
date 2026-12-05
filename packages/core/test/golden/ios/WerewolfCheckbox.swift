@@ -448,7 +448,7 @@ private struct WerewolfCheckboxRendering: View {
 
     private var rootHeight: CGFloat? {
         // werewolf:property=root.height
-        return t.sizeIconMd
+        return t.spacingLg + t.spacingXs
     }
 
     private var rootOutlineColor: Color? {
@@ -541,7 +541,7 @@ private struct WerewolfCheckboxRendering: View {
 
     private var rootWidth: CGFloat? {
         // werewolf:property=root.width
-        return t.sizeIconMd
+        return t.spacingLg + t.spacingXs
     }
 
     private var iconColor: Color? {

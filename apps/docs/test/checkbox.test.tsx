@@ -41,8 +41,8 @@ describe("Checkbox markup", () => {
     expect(out.match(/<svg[^>]*width="16"[^>]*height="16"/g)).toHaveLength(2)
   })
 
-  test("a 16px box with a size-target-min hit area", () => {
-    for (const c of ["size-4", "relative", "before:absolute", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]) {
+  test("a 20px box in a 24px frame, the RadioGroup ring size, with a size-target-min hit area", () => {
+    for (const c of ["size-5", "m-2xs", "relative", "before:absolute", "before:min-h-(--size-target-min)", "before:min-w-(--size-target-min)"]) {
       expect(classes, c).toContain(c)
     }
   })

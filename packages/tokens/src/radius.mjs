@@ -24,7 +24,7 @@ export function cornerSmoothing(value = 'default') {
 /** Preset names from square to round: the one list the build, CLI, MCP and docs accept. */
 export const RADIUS_PRESET_NAMES = Object.freeze(Object.keys(RADIUS_PRESETS));
 
-// radius-inner never passes 6px: at 8px the 16px Checkbox becomes a circle and reads as a radio button.
+// radius-inner never passes 6px: at 10px the 20px Checkbox becomes a circle and reads as a radio button.
 export const INNER_MAX = 6;
 
 // radius-item: a row inside a container (menu item, select option, concentric list row). Inset 6px from container

@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "checkbox",
   "title": "Checkbox",
-  "description": "A 16px box that turns one option on or off, or shows that a group is partly on. Sunken with the control border when off; the accent with a check when on, or a minus when partly on. label puts its name after it, and description a second line under the name.",
+  "description": "A 20px box in a 24px frame, the size of a RadioGroup ring, that turns one option on or off, or shows that a group is partly on. Sunken with the control border when off; the accent with a check when on, or a minus when partly on. label puts its name after it, and description a second line under the name.",
   "status": "draft",
   "element": "button",
   "a11y": {
@@ -22,13 +22,13 @@
       "description is linked with aria-describedby and sits outside the label element, so screen readers read it after the name instead of as part of it.",
       "Partly on is aria-checked=\"mixed\", for a box that selects a list of which only some items are on.",
       "Enter does not toggle a checkbox, as in a native one: it submits the form.",
-      "The box is 16px but its hit area is size-target-min (24px on mouse, 44px on touch).",
+      "The box is 20px inside a 24px frame; its hit area is size-target-min (24px on mouse, 44px on touch).",
       "Inside a form, a hidden input carries name and value, so the form submits it like a native checkbox.",
       "On and off differ by the check or minus as well as the fill, so the state never relies on color alone."
     ]
   },
   "anatomy": {
-    "root": "The box: 16px, radius-inner, control border on the sunken fill. On and partly on, the accent fills it to the edge.",
+    "root": "The box: 20px, with spacing-2xs around it on the web so it fills the 24px frame of a RadioGroup ring; radius-inner, control border on the sunken fill. On and partly on, the accent fills it to the edge.",
     "icon": "The check (on) or the minus (partly on): Tabler, 16px, in the on-accent icon color.",
     "hitArea": "Transparent ::before centered on the box, never smaller than size-target-min (24px on mouse, 44px on touch).",
     "label": "With label: a Label after the box, level with the box on its first line. It follows required and disabled.",
@@ -128,10 +128,10 @@
     "base": {
       "root": {
         "width": {
-          "expr": "size-icon-md"
+          "expr": "spacing-lg + spacing-xs"
         },
         "height": {
-          "expr": "size-icon-md"
+          "expr": "spacing-lg + spacing-xs"
         },
         "border-radius": "radius-inner",
         "border-width": "border-width",
