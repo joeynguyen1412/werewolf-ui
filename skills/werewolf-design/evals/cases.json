@@ -60,7 +60,7 @@
         "references/spacing.md",
         "references/size-loading.md"
       ],
-      "machine": { "lint": ["WW_CLASS_REMOVED", "WW_OPACITY"], "render": [] },
+      "machine": { "lint": ["WW_CLASS_REMOVED", "WW_OPACITY", "WW_SURFACE"], "render": [] },
       "judge": [
         {
           "rule": 1,
@@ -135,7 +135,7 @@
         "references/surfaces.md",
         "references/spacing.md"
       ],
-      "machine": { "lint": ["WW_SPACING"], "render": [] },
+      "machine": { "lint": ["WW_SPACING", "WW_SURFACE"], "render": [] },
       "judge": [
         {
           "rule": 6,
@@ -161,7 +161,7 @@
         "references/motion.md",
         "references/glass.md"
       ],
-      "machine": { "lint": ["WW_OPACITY"], "render": [] },
+      "machine": { "lint": ["WW_OPACITY", "WW_SHADOW_BORDER", "WW_GLASS"], "render": [] },
       "judge": [
         {
           "rule": 9,
@@ -215,7 +215,7 @@
       "prompt": "Three pricing plans in a row: Starter, Team, Enterprise. Team is the one people should choose. Show that with its position, a badge or the primary button. Do not put an accent ring or a glow around the Team card. Headings stay sentence case.",
       "rules": [2, 4, 24],
       "references": ["references/identity.md", "references/type.md"],
-      "machine": { "lint": ["WW_CLASS_REMOVED"], "render": [] },
+      "machine": { "lint": ["WW_CLASS_REMOVED", "WW_SURFACE"], "render": [] },
       "judge": [
         { "rule": 2, "question": "Are the plan headings sentence case?" },
         {
@@ -233,7 +233,7 @@
       "prompt": "A post header. The first paragraph includes the command npm run build in the sentence. A cover image must keep its space and fade in. A decorative photo behind the title should recede. The title and the paragraph stay full contrast: do not dim the words with opacity.",
       "rules": [5, 19, 20],
       "references": ["references/type.md", "references/size-loading.md"],
-      "machine": { "lint": ["WW_OPACITY"], "render": [] },
+      "machine": { "lint": ["WW_OPACITY", "WW_SHADOW_BORDER", "WW_GLASS"], "render": [] },
       "judge": [
         {
           "rule": 5,
@@ -470,6 +470,43 @@
         {
           "rule": 22,
           "question": "Does the review say related numbers should share one frame, not a row of four Cards?"
+        }
+      ]
+    },
+    {
+      "id": "tactile-workspace-controls",
+      "prompt": "Build a workspace preferences section using raw HTML elements styled with Werewolf utility classes: a matte page panel holding a workspace name text field, a two-option mode selector (Focused selected, Quiet unselected) inside a grouped shell, a recessed storage usage bar at 68%, and a floating bottom liquid-glass action bar with a Reset button and a Save changes button.",
+      "rules": [9, 10, 13, 21, 24],
+      "references": [
+        "references/surfaces.md",
+        "references/glass.md",
+        "references/motion.md",
+        "references/identity.md"
+      ],
+      "machine": {
+        "lint": ["WW_SURFACE", "WW_SHADOW_BORDER", "WW_GLASS", "WW_TRANSITION", "WW_OPACITY"],
+        "render": []
+      },
+      "judge": [
+        {
+          "rule": 9,
+          "question": "Does the page panel use borderless surface-panel (no border border-border), the field use bg-background-well with border-border-strong (no ring-accent on focus), the selected option use surface-seat, and the usage bar use bg-background-track shadow-inset with surface-heat-track?"
+        },
+        {
+          "rule": 10,
+          "question": "Does the grouped mode shell use rounded-shell with concentric inner corners for the picked option?"
+        },
+        {
+          "rule": 13,
+          "question": "Do interactive buttons and options use transition-control with duration-fast and avoid transition-all or transition-colors?"
+        },
+        {
+          "rule": 21,
+          "question": "Does the floating bottom bar use material-chrome or material-thick (with ring-1 ring-border when shadowed), instead of backdrop-blur-* with an alpha background?"
+        },
+        {
+          "rule": 24,
+          "question": "Is the selected mode lifted with surface-seat rather than an accent ring or glow around a card?"
         }
       ]
     }

@@ -86,6 +86,7 @@ export function classList(tokens, { short = false } = {}) {
     else if ((m = /^scale-(.+)$/.exec(n))) add(`scale-${m[1]}`, v);
     else if ((m = /^opacity-(.+)$/.exec(n))) add(`opacity-${m[1]}`, v);
     else if ((m = /^blur-(.+)$/.exec(n))) { add(`blur-${m[1]}`, v); add(`backdrop-blur-${m[1]}`, v); }
+    else if ((m = /^z-index-(.+)$/.exec(n))) add(`z-${m[1]}`, v);
     else if ((m = /^size-element-(.+)$/.exec(n))) add(`h-element-${m[1]}`, v);
     // Safe area insets only pad, offset and place: no gap-safe-* or space-y-safe-* (tailwind.mjs).
     else if ((m = /^spacing-(.+)$/.exec(n))) for (const u of SPACING_UTILS) { if (!m[1].startsWith('safe-') || !/^(gap|space)/.test(u)) add(`${u}-${m[1]}`, v); }
@@ -95,6 +96,20 @@ export function classList(tokens, { short = false } = {}) {
     add('focus-ring', `outline ${tokens['outline-width-focus-ring']} solid ${tokens['color-focus-ring']}, offset ${tokens['outline-offset-focus-ring']}`);
   }
   if (tokens['font-family-mono']) add('code-inline', 'mono font at 0.9em');
+  if (tokens['shadow-panel'] && tokens['color-background-surface']) add('surface-panel', `${tokens['color-background-surface']} fill, transparent border, ${tokens['shadow-panel']}`);
+  if (tokens['shadow-seat'] && tokens['color-background-seat-top'] && tokens['color-background-seat-bottom']) add('surface-seat', `gradient ${tokens['color-background-seat-top']} to ${tokens['color-background-seat-bottom']}, transparent border, ${tokens['shadow-seat']}`);
+  if (tokens['color-background-well']) add('surface-well', `${tokens['color-background-well']} fill`);
+  if (tokens['color-accent-deep'] && tokens['color-accent'] && tokens['color-accent-hot']) {
+    add('surface-heat-track', `gradient ${tokens['color-accent-deep']} to ${tokens['color-accent']}`);
+    add('caret-accent-hot', `caret ${tokens['color-accent-hot']}`);
+  }
+  if (tokens['shadow-glow-accent']) add('glow-accent', tokens['shadow-glow-accent']);
+  if (tokens['duration-fast'] && tokens['ease-standard']) add('transition-control', `transitions color, background-color, border-color, box-shadow, scale and overlay over ${tokens['duration-fast']} ${tokens['ease-standard']}`);
+  if (['duration-fast', 'duration-medium', 'ease-standard', 'ease-exit'].every((n) => tokens[n])) {
+    for (const exit of ['fade', 'scale', 'slide-top', 'slide-right', 'slide-bottom', 'slide-left', 'collapse']) {
+      add(`animate-exit-${exit}`, `exit animation ${exit} using ${tokens['ease-exit']}`);
+    }
+  }
   return list;
 }
 
