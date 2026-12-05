@@ -12,9 +12,9 @@ const charts = Array.from({ length: 8 }, (_, i) => `chart-${i + 1}`)
 const chartStrong = charts.map((n) => `chart-strong-${n.slice("chart-".length)}`)
 const chartBands = [1, 2, 3, 4].map((n) => `chart-band-${n}`)
 const statuses = ["danger", "success", "warning", "info"]
-const solids = ["accent", ...hues, ...charts, ...statuses]
+const solids = ["accent", "accent-hot", "accent-deep", ...hues, ...charts, ...statuses]
 const fills = [
-  ...["page", "surface", "raised", "sunken", "inverse", "disabled", ...hues, ...charts, ...chartStrong, ...statuses].map((n) => `background-${n}`),
+  ...["page", "surface", "raised", "sunken", "inverse", "disabled", "seat-top", "seat-bottom", "well", "track", "knob", ...hues, ...charts, ...chartStrong, ...statuses].map((n) => `background-${n}`),
   ...chartBands,
   "accent-muted",
   "overlay-scrim",
@@ -33,7 +33,9 @@ const overlays = ["hover", "pressed"].flatMap((s) => [`overlay-${s}`, ...["accen
 // Sheen and inner edges on a solid with a glossy Button, and the bevel of a raised knob, thumb or key.
 const glosses = [...["accent", "danger"].map((s) => `gloss-on-${s}`), "bevel-raised"]
 // Glass layers: fill, backdrop blur and saturation, the 1px border, and the solid fallbacks in one class.
-const materials = ["thin", "thick", "refract", "clear"].map((l) => `material-${l}`)
+const materials = ["thin", "thick", "refract", "clear", "chrome"].map((l) => `material-${l}`)
+// Tactile surfaces and utility treatments (v2).
+const surfaces = ["surface-panel", "surface-seat", "surface-well", "surface-heat-track"]
 const heights = ["element-sm", "element-md", "element-lg", "element-xl"]
 // Inline sizes for badges, keys, tokens and counts: h-inline-sm, min-w-inline-md, size-inline-xs. The same on touch.
 const inlines = ["inline-xs", "inline-sm", "inline-md"]
@@ -48,16 +50,17 @@ const exits = ["fade", "scale", "slide-top", "slide-right", "slide-bottom", "sli
 
 export const werewolfClasses = {
   theme: {
-    text: ["xs", "sm", "md", "lg", "xl", "input", "heading-1", "heading-2", "heading-3", "body"],
+    text: ["xs", "sm", "md", "lg", "xl", "input", "display", "heading-1", "heading-2", "heading-3", "body"],
     font: ["sans", "mono"],
     leading: ["xs", "sm", "md", "lg", "xl", "input"],
-    "font-weight": ["regular", "medium", "semibold"],
-    radius: ["none", "inner", "item", "element", "container", "page", "full"],
-    shadow: ["low", "med", "high", "inset"],
+    tracking: ["display", "heading", "body", "normal", "wide"],
+    "font-weight": ["light", "regular", "medium", "semibold"],
+    radius: ["none", "inner", "item", "element", "container", "page", "shell", "full"],
+    shadow: ["low", "med", "high", "panel", "seat", "glow-accent", "inset"],
     "drop-shadow": ["low", "med", "high"],
-    ease: ["standard", "enter", "exit", "spring"],
+    ease: ["standard", "enter", "exit", "tactile", "seat", "spring"],
     spacing: ["2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "safe-top", "safe-right", "safe-bottom", "safe-left"], // p-md, gap-sm, m-lg, space-y-xs, top-md, pb-safe-bottom
-    blur: ["sm", "md", "lg", "material-thin", "material-thick", "material-refract", "material-clear"], // blur-md, backdrop-blur-lg
+    blur: ["sm", "md", "lg", "material-thin", "material-thick", "material-refract", "material-clear", "material-chrome"], // blur-md, backdrop-blur-lg
     animate: exits, // animate-exit-fade, next to animate-pulse
   },
   classGroups: {
@@ -77,7 +80,7 @@ export const werewolfClasses = {
     z: [{ z: layers }],
     size: [{ size: [...heights, ...inlines, ...iconSizes] }], // size-element-md, size-inline-sm
     "min-h": [{ "min-h": [...heights, ...inlines] }],
-    duration: [{ duration: ["fast", "medium", "slow", "spring"] }],
+    duration: [{ duration: ["fast", "medium", "slow", "tactile", "seat", "spring"] }],
     // transition-control: colors, shadow, press scale and the hover/pressed overlay of an interactive element.
     transition: [{ transition: ["control"] }],
     scale: [{ scale: ["pressed"] }],
@@ -86,6 +89,10 @@ export const werewolfClasses = {
     overlay: overlays,
     gloss: glosses,
     material: materials,
+    surface: surfaces,
+    glow: ["glow-accent"],
+    "mask-scroll": ["mask-scroll-y"],
+    "caret-accent": ["caret-accent-hot"],
     "focus-ring": ["focus-ring"],
     "code-inline": ["code-inline"],
   },

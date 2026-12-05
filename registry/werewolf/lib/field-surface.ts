@@ -1,16 +1,18 @@
-export const fieldSurfaceClassName = "border border-border-strong bg-background-raised shadow-low"
+export const fieldSurfaceClassName = "border border-border bg-background-surface shadow-panel"
 
 export const fieldHoverClassName = "hover:border-border-control"
 
-export const fieldFocusClassName = "focus-visible:border-focus-ring focus-visible:ring-4 focus-visible:ring-border"
+export const fieldFocusClassName =
+  "focus-visible:border-focus-ring focus-visible:bg-background-raised focus-visible:ring-2 focus-visible:ring-accent focus-visible:glow-accent"
 
-export const fieldHasFocusClassName = "has-focus-visible:border-focus-ring has-focus-visible:ring-4 has-focus-visible:ring-border"
+export const fieldHasFocusClassName =
+  "has-focus-visible:border-focus-ring has-focus-visible:bg-background-raised has-focus-visible:ring-2 has-focus-visible:ring-accent has-focus-visible:glow-accent"
 
 export const fieldHasInputFocusClassName =
-  "has-[input:focus-visible]:border-focus-ring has-[input:focus-visible]:ring-4 has-[input:focus-visible]:ring-border"
+  "has-[input:focus-visible]:border-focus-ring has-[input:focus-visible]:bg-background-raised has-[input:focus-visible]:ring-2 has-[input:focus-visible]:ring-accent has-[input:focus-visible]:glow-accent"
 
 export const fieldHasTextareaFocusClassName =
-  "has-[textarea:focus-visible]:border-focus-ring has-[textarea:focus-visible]:ring-4 has-[textarea:focus-visible]:ring-border"
+  "has-[textarea:focus-visible]:border-focus-ring has-[textarea:focus-visible]:bg-background-raised has-[textarea:focus-visible]:ring-2 has-[textarea:focus-visible]:ring-accent has-[textarea:focus-visible]:glow-accent"
 
 export const fieldDisabledClassName =
   "disabled:pointer-events-none disabled:border-dashed disabled:border-border-strong disabled:bg-transparent disabled:shadow-none disabled:text-text-disabled"

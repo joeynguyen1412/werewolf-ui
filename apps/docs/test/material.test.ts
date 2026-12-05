@@ -1,9 +1,17 @@
 // @vitest-environment jsdom
-// material-refract adds its edge refraction only under data-material-refract on the root, and only a runtime check
-// for a Chromium engine sets it. @supports is never trusted for it: one engine reports support and then draws a hole.
+// Liquid glass optics:
+// - Edge refraction (--werewolf-refract-filter) runs only in Chromium under data-material-refract on the root.
+// - Directional 45deg/225deg specular rim (--werewolf-material-rim + data-material-rim) runs in every browser.
 import { afterEach, expect, test, vi } from "vitest"
 
-import { enableMaterialRefraction, MATERIAL_REFRACT_ATTRIBUTE, refractMaterial, supportsMaterialRefraction } from "@/registry/werewolf/lib/material"
+import {
+  enableMaterialRefraction,
+  MATERIAL_REFRACT_ATTRIBUTE,
+  MATERIAL_RIM_ATTRIBUTE,
+  observeMaterialRefraction,
+  refractMaterial,
+  supportsMaterialRefraction,
+} from "@/registry/werewolf/lib/material"
 
 const setBrands = (brands: string[] | null) => {
   Object.defineProperty(navigator, "userAgentData", {
@@ -67,7 +75,7 @@ function sizedGlass(width: number, height: number) {
   return { el, images }
 }
 
-test("refractMaterial: a displacement filter sized to the element, set on --werewolf-refract-filter, removed on cleanup", () => {
+test("refractMaterial in Chromium: builds shared-defs chromatic dispersion filter and directional specular rim, cleans up", () => {
   setBrands(["Chromium"])
   setSupports(true)
   const { el, images } = sizedGlass(120, 48)
@@ -78,30 +86,83 @@ test("refractMaterial: a displacement filter sized to the element, set on --were
   const filter = document.getElementById(id!)!
   expect(filter.getAttribute("width")).toBe("120")
   expect(filter.getAttribute("height")).toBe("48")
-  expect(filter.querySelector("feImage")?.getAttribute("href")).toBe("data:image/png;base64,map")
-  // Bezel: a third of the shorter side (16px); strength two bezels, and the scale is twice the strength.
-  expect(filter.querySelector("feDisplacementMap")?.getAttribute("scale")).toBe("64")
-  // The map: no offset in the flat middle, an inward pull at the edge (red above 128 at the left edge).
-  const map = images[0]
-  const at = (x: number, y: number) => map.data[(y * map.width + x) * 4]
-  expect(at(60, 24)).toBe(128)
-  expect(at(0, 24)).toBeGreaterThan(200)
-  expect(at(119, 24)).toBeLessThan(56)
+  // Two wide-gamut-safe grayscale axis maps (X and Y).
+  expect(filter.querySelectorAll("feImage").length).toBe(2)
+  // Default chromatic dispersion splits into 3 displacement channels (R, G, B) recombined with screen blend.
+  expect(filter.querySelectorAll("feDisplacementMap").length).toBe(3)
+  expect(filter.querySelectorAll("feBlend").length).toBe(2)
+  // Directional 45deg/225deg rim is painted and data-material-rim suppresses static double borders.
+  expect(el.style.getPropertyValue("--werewolf-material-rim")).toContain("data:image/png;base64,map")
+  expect(el.hasAttribute(MATERIAL_RIM_ATTRIBUTE)).toBe(true)
+  // Axis map X (images[1], after rim images[0]): neutral 128 in flat middle, inward pull at edges, grayscale opaque.
+  const mapX = images[1]
+  const at = (img: ImageData, x: number, y: number, c = 0) => img.data[(y * img.width + x) * 4 + c]
+  expect(at(mapX, 60, 24)).toBe(128)
+  expect(at(mapX, 1, 24)).toBeGreaterThan(190)
+  expect(at(mapX, 118, 24)).toBeLessThan(66)
+  expect(at(mapX, 1, 24, 0)).toBe(at(mapX, 1, 24, 1))
+  expect(at(mapX, 1, 24, 3)).toBe(255)
   cleanup()
   expect(el.style.getPropertyValue("--werewolf-refract-filter")).toBe("")
+  expect(el.style.getPropertyValue("--werewolf-material-rim")).toBe("")
+  expect(el.hasAttribute(MATERIAL_RIM_ATTRIBUTE)).toBe(false)
   expect(document.getElementById(id!)).toBeNull()
   el.remove()
 })
 
-test("refractMaterial does nothing where refraction is off", () => {
+test("refractMaterial with dispersion=0 uses a single displacement pass", () => {
+  setBrands(["Chromium"])
+  setSupports(true)
+  const { el } = sizedGlass(120, 48)
+  const cleanup = refractMaterial(el, { bezel: 16, strength: 32, dispersion: 0, rim: false })
+  const id = el.style.getPropertyValue("--werewolf-refract-filter").match(/^url\(#(.+)\)$/)?.[1]
+  const filter = document.getElementById(id!)!
+  expect(filter.querySelectorAll("feDisplacementMap").length).toBe(1)
+  expect(filter.querySelector("feDisplacementMap")?.getAttribute("scale")).toBe("64")
+  expect(el.hasAttribute(MATERIAL_RIM_ATTRIBUTE)).toBe(false)
+  cleanup()
+  el.remove()
+})
+
+test("refractMaterial outside Chromium skips SVG filter but still paints directional specular rim", () => {
   setBrands(null)
   setSupports(true)
   const { el } = sizedGlass(120, 48)
-  const before = document.body.querySelectorAll("svg").length
-  refractMaterial(el)()
+  const before = document.body.querySelectorAll("filter").length
+  const cleanup = refractMaterial(el)
   expect(el.style.getPropertyValue("--werewolf-refract-filter")).toBe("")
-  expect(document.body.querySelectorAll("svg").length).toBe(before)
+  expect(document.body.querySelectorAll("filter").length).toBe(before)
+  expect(el.hasAttribute(MATERIAL_RIM_ATTRIBUTE)).toBe(true)
+  expect(el.style.getPropertyValue("--werewolf-material-rim")).toContain("data:image/png;base64,map")
+  cleanup()
+  expect(el.hasAttribute(MATERIAL_RIM_ATTRIBUTE)).toBe(false)
   el.remove()
+})
+
+test("observeMaterialRefraction auto-mounts on material-chrome elements and cleans up", () => {
+  setBrands(["Chromium"])
+  setSupports(true)
+  const root = document.createElement("div")
+  const btn = document.createElement("button")
+  btn.className = "material-chrome"
+  btn.style.borderRadius = "14px"
+  Object.defineProperty(btn, "offsetWidth", { configurable: true, value: 100 })
+  Object.defineProperty(btn, "offsetHeight", { configurable: true, value: 36 })
+  root.append(btn)
+  document.body.append(root)
+  vi.spyOn(HTMLCanvasElement.prototype, "getContext").mockImplementation(() => ({
+    createImageData: (w: number, h: number) => ({ width: w, height: h, data: new Uint8ClampedArray(w * h * 4) }),
+    putImageData: () => {},
+  }) as unknown as CanvasRenderingContext2D)
+  vi.spyOn(HTMLCanvasElement.prototype, "toDataURL").mockReturnValue("data:image/png;base64,obs")
+
+  const stop = observeMaterialRefraction(root)
+  expect(btn.hasAttribute(MATERIAL_RIM_ATTRIBUTE)).toBe(true)
+  expect(btn.style.getPropertyValue("--werewolf-refract-filter")).toMatch(/^url\(#werewolf-refract-\d+\)$/)
+  stop()
+  expect(btn.hasAttribute(MATERIAL_RIM_ATTRIBUTE)).toBe(false)
+  expect(btn.style.getPropertyValue("--werewolf-refract-filter")).toBe("")
+  root.remove()
 })
 
 test("no framework import: the helper runs anywhere", async () => {

@@ -91,7 +91,7 @@ describe("cn declares every class the token build generates", () => {
 describe("material", () => {
   test("material utilities match the material fill tokens", () => {
     const levels = names.flatMap((n) => n.match(/^color-background-material-([a-z]+)$/)?.[1] ?? [])
-    expect(new Set(levels)).toEqual(new Set(["thin", "thick", "refract", "clear"]))
+    expect(new Set(levels)).toEqual(new Set(["thin", "thick", "refract", "clear", "chrome"]))
     expect(new Set(werewolfClasses.classGroups.material)).toEqual(new Set(levels.map((l) => `material-${l}`)))
   })
 
@@ -143,7 +143,7 @@ describe("font size and text color never merge", () => {
   })
 
   test("every font size with every text and icon color keeps both", () => {
-    expect(fontSizes.length).toBe(10)
+    expect(fontSizes.length).toBe(11)
     expect(textColors.length).toBeGreaterThan(25)
     for (const size of fontSizes) {
       for (const color of textColors) {
