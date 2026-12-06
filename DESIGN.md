@@ -29,7 +29,7 @@ Minimal and modern.
 - **1px borders** (`border-width`) define structure. Prefer a border over a shadow.
 - **No or minimal shadows.** Shadows are only for floating layers (menus, popovers, dialogs). Cards on the page use a border.
 - **Moderate radius by default** (`radius-element` 12px, eased corners). Pill is an opt-in preset, not the default look.
-- **Type:** Geist for UI text and Kbd shortcut hints, JetBrains Mono for code, technical labels and numbers in tables. The docs homepage titles alone use Zalando Sans Expanded as a display face (2026-10-22, docs site only, not a token; see 10). Both are SIL OFL 1.1. Kbd uses compact 12px UI text, 16px (`sm`) or 20px (`md`) height and minimum width, horizontal `spacing-xs` padding and no block padding. These static hints use the numeric size scale, like Badge, rather than control heights.
+- **Type:** Geist for UI text and Kbd shortcut hints, JetBrains Mono for code, technical labels and numbers in tables. The docs site display titles use Werewolf Dot, the system's own dot-matrix face drawn on the logo grid (2026-12-05, replacing the 2026-10-22 face; docs site only, not a token; see 10). Geist and JetBrains Mono are SIL OFL 1.1; Werewolf Dot is MIT. Kbd uses compact 12px UI text, 16px (`sm`) or 20px (`md`) height and minimum width, horizontal `spacing-xs` padding and no block padding. These static hints use the numeric size scale, like Badge, rather than control heights.
 - **Icons:** Tabler Icons (MIT) in the docs and registry. The system does not depend on any one icon set: consumers can use any icon set or icon font.
 - **4px grid** for sizes and spacing.
 
@@ -745,7 +745,7 @@ Joey decided 2026-11-16 (pending review). The `mobile` shell of a screen recipe:
 
 Foundation values approved by Joey, 2026-10-15. Fonts: Geist (UI) and JetBrains Mono (code, labels), with system fallbacks. Fonts are referenced by name; the repo does not bundle font files.
 
-Marketing display face (Joey, 2026-10-22; pending review): the docs homepage H1, section titles and closing banner use Zalando Sans Expanded (SIL OFL 1.1, with Vietnamese) through the docs site classes `font-display`, `text-display-1` and `text-display-2`. It is not a token: components, docs pages and every generated theme keep the two families below.
+Marketing display face (Joey, 2026-10-22; face replaced 2026-12-05, pending review): the docs homepage titles and the H1 of every page use Werewolf Dot through the docs site classes `font-display`, `text-display-1`, `text-display-2` and `text-display-statement`. It is the first piece of the Werewolf visual language: every glyph is drawn on the dot grid of the logo mark, doubled (capitals 14 rows with strokes two dots wide, x-height 10, descenders 4), lives as a bitmap in `packages/font/src/werewolf-dot.json` and is built into one variable font with three axes: `wght` (dot size; the titles use 400, where each stroke reads as two rows of dots), `ROND` (square to round dot) and `GRID` (the unlit dots, drawn in the text color through COLRv1). Letter spacing stays 0 and display line height is 1.2 (24 rows), so letters and lines stay on one dot grid. It covers Basic Latin, full Vietnamese (precomposed and decomposed) and common Latin-1. It is not a token: components, docs page bodies and every generated theme keep the two families below.
 
 | Token | Value |
 | --- | --- |

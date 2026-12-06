@@ -1,0 +1,15 @@
+{
+  "name": "@werewolf-ui/font",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Werewolf Dot: the dot-matrix display face, built from a JSON glyph grid into a variable COLRv1 font.",
+  "scripts": {
+    "build": "python3 scripts/build.py",
+    "test": "node --test test/*.test.mjs"
+  },
+  "files": [
+    "fonts",
+    "src"
+  ]
+}
