@@ -3499,7 +3499,7 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The adapters already passed `config.model` to `--model`, so no adapter changed. The config tests check that every agent and judge in every profile has a model (the offline `fake` agent is exempt) and that each judge runs the model of its CLI's agent.
 - Not verified by a paid call: that each CLI accepts these ids at run time. The first real run confirms it. This entry is pending review.
 
-## 2026-12-07: root robots lists the Pro sitemap, sitemap uses /pro/pricing (Joey decided; pending review)
+## 2026-12-07: root robots lists the Pro sitemap, sitemap uses /pro/pricing (Joey decided; merged in #549)
 
 - Joey decided on 2026-12-07 that the Pro pages become indexable. Google reads `robots.txt` at the root of the domain, so this PR points crawlers at the Pro sitemap and stops listing the redirecting pricing URLs.
 - `apps/docs/app/robots.ts` keeps `Allow: /` and the root `Sitemap: https://www.werewolf-ui.dev/sitemap.xml`, adds `Sitemap: https://www.werewolf-ui.dev/pro/sitemap.xml`, and disallows the private Pro routes `/pro/account`, `/pro/login`, `/pro/checkout`, `/pro/device`, `/pro/thanks` and their `/pro/vi/...` counterparts, plus `/pro/api/`, `/pro/render/`, `/pro/r/`. `/pro`, `/pro/pricing` and the item pages stay allowed.
