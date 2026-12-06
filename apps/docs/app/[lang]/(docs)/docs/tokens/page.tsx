@@ -7,9 +7,11 @@ import { Token } from "@/registry/werewolf/ui/token"
 import { readTokenValues } from "@/lib/token-values"
 import { groupTokens } from "@/lib/token-groups"
 import { LiveTokenValue } from "@/components/live-token-value"
+import { JsonLd } from "@/components/json-ld"
 import { getDictionary } from "@/lib/dictionaries"
 import { tokenCopy, tokenSectionLabel } from "@/lib/dictionaries/foundations"
 import { localePath, type Lang } from "@/lib/i18n"
+import { breadcrumbList, docsBreadcrumbs } from "@/lib/json-ld"
 import { pageMetadata } from "@/lib/seo"
 import { MotionDemo } from "./motion-demo"
 import { GlassDemo } from "./glass-demo"
@@ -91,7 +93,10 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
   // Type roles are the tokens named <role>-size, such as heading-1-size or body-size.
   const roles = groups.Typography.filter((t) => t.endsWith("-size") && !t.startsWith("font-")).map((t) => t.slice(0, -"-size".length))
 
+  const title = getDictionary(lang).nav.tokens
   return (
+    <>
+    <JsonLd data={breadcrumbList(lang, docsBreadcrumbs(lang, "/docs/tokens", title))} />
     <main className="mx-auto flex max-w-6xl flex-col gap-3xl px-xl py-2xl">
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
         <h1 className="font-display text-heading-1">{getDictionary(lang).nav.tokens}</h1>
@@ -332,6 +337,7 @@ export default async function TokensPage({ params }: { params: Promise<{ lang: s
         <TokenTable labels={columns} tokens={groups["Hover, pressed and disabled"]} values={values} />
       </Section>
     </main>
+    </>
   )
 }
 

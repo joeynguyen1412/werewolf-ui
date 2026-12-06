@@ -4,9 +4,11 @@ import { IconCheck } from "@tabler/icons-react"
 import { Token } from "@/registry/werewolf/ui/token"
 import { readChartHues, readTokenValues } from "@/lib/token-values"
 import { LiveTokenValue } from "@/components/live-token-value"
+import { JsonLd } from "@/components/json-ld"
 import { getDictionary } from "@/lib/dictionaries"
 import { colorCopy } from "@/lib/dictionaries/foundations"
 import { type Lang } from "@/lib/i18n"
+import { breadcrumbList, docsBreadcrumbs } from "@/lib/json-ld"
 import { pageMetadata } from "@/lib/seo"
 import {
   HUE_COLUMNS,
@@ -149,7 +151,10 @@ export default async function ColorsPage({ params }: { params: Promise<{ lang: s
   const values: Values = { light: readTokenValues("light"), dark: readTokenValues("dark") }
   const groups = groupColorTokens(Object.keys(values.dark))
   const hues = hueRows(readChartHues())
+  const title = getDictionary(lang).nav.colors
   return (
+    <>
+    <JsonLd data={breadcrumbList(lang, docsBreadcrumbs(lang, "/docs/foundations/colors", title))} />
     <main className="mx-auto flex max-w-5xl flex-col gap-3xl px-xl py-2xl">
       <header className="flex flex-col gap-md border-b border-border pb-2xl">
         <h1 className="font-display text-heading-1">{getDictionary(lang).nav.colors}</h1>
@@ -193,5 +198,6 @@ export default async function ColorsPage({ params }: { params: Promise<{ lang: s
         </section>
       ))}
     </main>
+    </>
   )
 }

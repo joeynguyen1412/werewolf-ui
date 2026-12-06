@@ -3463,3 +3463,10 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - Vercel Web Analytics is removed (`@vercel/analytics` is gone): it needs Vercel's own route, so it cannot run on Cloudflare. PostHog EU stays, after consent. No replacement tool is added. Privacy (English and Vietnamese, updated 6 December 2026) no longer lists Vercel Inc. or Vercel Web Analytics; the legal test now bans the word Vercel from Terms, Privacy and the Pro license. This closes the 2026-12-04 open question about the Vercel analytics tool. Terms and the Pro license name no host, so they did not change.
 - `trigger-pro-rebuild.yml` is deleted: Cloudflare does not send GitHub `deployment_status` events. The deploy script (`npm run deploy -w @werewolf-ui/docs`) posts to `PRO_DEPLOY_HOOK_URL` after a successful deploy. Cloudflare Workers Builds runs that command, so no GitHub Actions minutes are used.
 - Not done by this change, because it needs the Cloudflare dashboard: create the Worker project, connect the repository, set build variables, add the custom domain and the apex redirect, point DNS, and rebuild the Pro app on Workers. Steps in `docs/cloudflare-hosting.md`.
+
+## 2026-12-07: JSON-LD structured data for the docs site (Joey decided; pending review)
+
+- Joey decided on 2026-12-07 that the Pro pages become indexable and the `werewolf-ui` repository goes public (Joey changes the visibility himself). This PR adds JSON-LD on the free docs site so search engines can read the organization, the site, the product, breadcrumbs and the troubleshooting FAQ.
+- The home page emits Organization, WebSite and SoftwareApplication. Titles and descriptions come from the existing docs SEO helpers (`titles.homeDescription`); this PR does not add marketing copy. Docs pages and component pages emit BreadcrumbList. `/docs/troubleshooting` also emits FAQPage, from the same questions and answers the page already shows, as plain text.
+- The free repo has no price and no offers in the JSON-LD: no Offer, no AggregateOffer, no price.
+- This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
