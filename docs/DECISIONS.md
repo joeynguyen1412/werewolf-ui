@@ -3470,9 +3470,18 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The home page emits Organization, WebSite and SoftwareApplication. Titles and descriptions come from the existing docs SEO helpers (`titles.homeDescription`); this PR does not add marketing copy. Docs pages and component pages emit BreadcrumbList. `/docs/troubleshooting` also emits FAQPage, from the same questions and answers the page already shows, as plain text.
 - The free repo has no price and no offers in the JSON-LD: no Offer, no AggregateOffer, no price.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+
 ## 2026-12-07: npm package metadata for search (Joey decided; merged in #548)
 
 - Joey decided on 2026-12-07 that the Pro pages become indexable, the `werewolf-ui` repository goes public (Joey changes the visibility himself) and the npm package keeps its repository link. This PR is the package part of that SEO work.
 - `packages/cli/package.json` gets `homepage` set to `https://www.werewolf-ui.dev`, `keywords` (design system, ai agents, cursor, claude code, mcp, design tokens, react, swiftui, jetpack compose, tailwind) and a plain `description` that names what the CLI does for those searches. `repository` stays as it is.
 - No version bump, no publish, no tag. The change ships with the next beta after 0.1.0-beta.7, which Joey releases.
 - No test asserts these fields, so no test changed.
+
+## 2026-12-07: Open Graph images and large image card for the docs site (Joey asked; pending review)
+
+- Joey asked on 2026-12-07 to add a default 1200x630 share image for werewolf-ui.dev, and a Vietnamese image for `/vi`. The repository stays as it is on visibility until Joey changes it.
+- Images live at `apps/docs/public/og/og-default.png` and `apps/docs/public/og/og-vi.png` (RGB PNG, 1200x630). Copy comes from the homepage headline: "The design system built for Agent Experience." and "Design system xây cho Agent Experience."
+- `pageMetadata` in `apps/docs/lib/seo.ts` sets `openGraph.images` from `lang` (`vi` uses `/og/og-vi.png`, every other language uses `/og/og-default.png`) with width, height and that headline as `alt`, and a `twitter` card of `summary_large_image` with the same image URL. There is no static `opengraph-image` file, so English and Vietnamese stay on separate images. `metadataBase` remains `https://www.werewolf-ui.dev` in the language layout.
+- The `proxy.ts` matcher already skips paths with a file extension, so `/og/*.png` is not rewritten. No page replaces `openGraph` without spreading `pageMetadata`, so the images are not dropped.
+- This entry says pending review until the last commit of its own PR sets the heading to merged, because Joey merges it himself.
