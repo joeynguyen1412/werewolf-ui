@@ -101,26 +101,25 @@ const plainText = (text: string): string =>
     .replace(/\*\*([^*]+)\*\*/g, "$1")
     .replace(/`([^`]+)`/g, "$1")
 
-const blockText = (block: Block): string => {
-  switch (block.type) {
-    case "p":
-    case "demo":
-      return plainText(block.text)
-    case "code":
-      return block.code
-    case "list":
-      return block.items.map(plainText).join(" ")
-    case "steps":
-      return block.items
-        .map((step) => [step.title, ...step.blocks.map(blockText)].filter(Boolean).join(" "))
-        .join(" ")
-    case "table":
-      return [block.head.map(plainText).join(" "), ...block.rows.map((row) => row.map(plainText).join(" "))].join(" ")
-  }
+const proseOrCommand = (block: Block): string => {
+  if (block.type === "p") return plainText(block.text)
+  if (block.type === "code") return block.code
+  return ""
 }
 
+const blocksAnswer = (blocks: Block[]): string =>
+  blocks
+    .map((block, i) => {
+      // A paragraph right before a list is the list intro or empty state, so it is omitted
+      // because otherwise a dynamic catalog line can contradict the answer.
+      if (block.type === "p" && blocks[i + 1]?.type === "list") return ""
+      return proseOrCommand(block)
+    })
+    .filter(Boolean)
+    .join(" ")
+
 const sectionAnswer = (section: DocSection): string =>
-  [...section.blocks.map(blockText), ...(section.sections ?? []).map(sectionAnswer)].filter(Boolean).join(" ")
+  [blocksAnswer(section.blocks), ...(section.sections ?? []).map(sectionAnswer)].filter(Boolean).join(" ")
 
 export const faqQuestions = (sections: DocSection[]): { name: string; text: string }[] =>
   sections.flatMap((section) => {

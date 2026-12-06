@@ -13,6 +13,7 @@ vi.mock("next/navigation", async (actual) => ({
 import { JsonLd } from "@/components/json-ld"
 import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, loadDoc } from "@/lib/docs"
+import type { Block, DocSection } from "@/lib/docs/types"
 import { CLI_VERSION } from "@/lib/docs/release"
 import { locales } from "@/lib/i18n"
 import {
@@ -25,7 +26,7 @@ import {
   homeJsonLd,
 } from "@/lib/json-ld"
 import { componentPath, components } from "@/lib/nav"
-import { SITE_URL } from "@/lib/site-url.mjs"
+import { SITE_URL, registryItemUrl } from "@/lib/site-url.mjs"
 import { repoRoot } from "./helpers/tokens"
 
 // Pages read built token JSON. CI runs tests before build:tokens, so build it when missing.
@@ -146,6 +147,58 @@ describe("FAQPage JSON-LD", () => {
     expect(question!.acceptedAnswer.text).toContain("Pro page")
     expect(question!.acceptedAnswer.text).not.toContain("https://www.werewolf-ui.dev/pro")
     expect(question!.acceptedAnswer.text).toContain("support@werewolf-ui.dev")
+  })
+
+  test("the WW_COMPONENT answer includes the install command and omits the catalog list", () => {
+    for (const lang of locales) {
+      const question = faqPageJsonLd(lang).mainEntity.find((item: { name: string }) => item.name.includes("WW_COMPONENT"))
+      expect(question).toBeDefined()
+      expect(question!.acceptedAnswer.text).toContain("npx werewolf-ui add")
+      expect(question!.acceptedAnswer.text).toContain(registryItemUrl("button"))
+      expect(question!.acceptedAnswer.text).not.toContain("None right now")
+      expect(question!.acceptedAnswer.text).not.toContain("Hiện chưa có")
+      expect(question!.acceptedAnswer.text).not.toContain("newer than the published CLI")
+      expect(question!.acceptedAnswer.text).not.toContain("mới hơn bản CLI đã phát hành")
+    }
+  })
+
+  test("every other FAQ answer is the section's prose and command", () => {
+    const leaves = (sections: DocSection[]): DocSection[] =>
+      sections.flatMap((section) => (section.sections?.length ? leaves(section.sections) : [section]))
+    const strip = (text: string) =>
+      text
+        .replace(/\[([^\]]+)\](\([^)]+\))/g, "$1")
+        .replace(/\*\*([^*]+)\*\*/g, "$1")
+        .replace(/`([^`]+)`/g, "$1")
+    const expectedAnswer = (blocks: Block[]) =>
+      blocks
+        .flatMap((block) => {
+          if (block.type === "p") return [strip(block.text)]
+          if (block.type === "code") return [block.code]
+          return []
+        })
+        .join(" ")
+
+    for (const lang of locales) {
+      const questions = faqPageJsonLd(lang).mainEntity
+      for (const section of leaves(loadDoc("troubleshooting", lang).sections)) {
+        const name = strip(section.title)
+        if (name.includes("WW_COMPONENT")) continue
+        const question = questions.find((item: { name: string }) => item.name === name)
+        expect(question, name).toBeDefined()
+        expect(question!.acceptedAnswer.text).toBe(expectedAnswer(section.blocks))
+        expect(question!.acceptedAnswer.text.length).toBeGreaterThan(0)
+        const prose = section.blocks.find((block) => block.type === "p")
+        if (prose && prose.type === "p") expect(question!.acceptedAnswer.text).toContain(strip(prose.text))
+        const command = section.blocks.find((block) => block.type === "code")
+        if (command && command.type === "code") expect(question!.acceptedAnswer.text).toContain(command.code)
+        for (const block of section.blocks) {
+          if (block.type === "list") {
+            for (const item of block.items) expect(question!.acceptedAnswer.text).not.toContain(strip(item))
+          }
+        }
+      }
+    }
   })
 })
 
