@@ -3485,6 +3485,7 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `pageMetadata` in `apps/docs/lib/seo.ts` sets `openGraph.images` from `lang` (`vi` uses `https://www.werewolf-ui.dev/og/og-vi.png`, every other language uses `https://www.werewolf-ui.dev/og/og-default.png`) with width, height and that headline as `alt`, and a `twitter` card of `summary_large_image` with the same absolute image URL. The URL includes the site origin because a page outside the language layout has no `metadataBase` and must not emit a relative `og:image`. There is no static `opengraph-image` file, so English and Vietnamese stay on separate images. The language layout still sets `metadataBase` to `https://www.werewolf-ui.dev`.
 - The `proxy.ts` matcher already skips paths with a file extension, so `/og/*.png` is not rewritten. No page replaces `openGraph` without spreading `pageMetadata`, so the images are not dropped.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+
 ## 2026-12-07: AXIS judge wrapper for Claude Code (Joey asked; pending review)
 
 - `axis/adapters/claude-code-judge.mjs` runs the Claude Code judge with a clean environment: `ANTHROPIC_MODEL` and the `ANTHROPIC_DEFAULT_*_MODEL` variables are removed, and `CLAUDE_CONFIG_DIR` points into the judge's temporary home. Before, AXIS passed the machine's own environment, so a model variable that names a model that does not exist made every judge reply a CLI error and the score was withheld.
@@ -3497,3 +3498,10 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - Every `judging.agents` entry is an object that names the model of the agent on the same CLI. A string entry has no model, so its judge ran on the CLI default. Judge choice does not change: AXIS still picks the first entry whose adapter name differs from the run's agent.
 - The adapters already passed `config.model` to `--model`, so no adapter changed. The config tests check that every agent and judge in every profile has a model (the offline `fake` agent is exempt) and that each judge runs the model of its CLI's agent.
 - Not verified by a paid call: that each CLI accepts these ids at run time. The first real run confirms it. This entry is pending review.
+
+## 2026-12-07: root robots lists the Pro sitemap, sitemap uses /pro/pricing (Joey decided; pending review)
+
+- Joey decided on 2026-12-07 that the Pro pages become indexable. Google reads `robots.txt` at the root of the domain, so this PR points crawlers at the Pro sitemap and stops listing the redirecting pricing URLs.
+- `apps/docs/app/robots.ts` keeps `Allow: /` and the root `Sitemap: https://www.werewolf-ui.dev/sitemap.xml`, adds `Sitemap: https://www.werewolf-ui.dev/pro/sitemap.xml`, and disallows the private Pro routes `/pro/account`, `/pro/login`, `/pro/checkout`, `/pro/device`, `/pro/thanks` and their `/pro/vi/...` counterparts, plus `/pro/api/`, `/pro/render/`, `/pro/r/`. `/pro`, `/pro/pricing` and the item pages stay allowed.
+- `apps/docs/app/sitemap.ts` lists `/pro/pricing` and `/pro/vi/pricing` (both return 200) instead of `/pricing` and `/vi/pricing` (both 307). `sitePaths()` is unchanged, so docs routes and Markdown tests stay as they are.
+- This entry says pending review until the last commit of this PR; Joey merges it himself.
