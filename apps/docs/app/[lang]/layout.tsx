@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next"
 import { notFound } from "next/navigation"
-import { Geist, JetBrains_Mono, Zalando_Sans_Expanded } from "next/font/google"
+import { Geist, JetBrains_Mono } from "next/font/google"
+import localFont from "next/font/local"
 
 import { DocsAnalytics } from "@/lib/analytics-client"
 
@@ -26,8 +27,14 @@ import "../globals.css"
 const geist = Geist({ subsets: ["latin", "vietnamese"], variable: "--next-font-geist" })
 const mono = JetBrains_Mono({ subsets: ["latin", "vietnamese"], variable: "--next-font-jetbrains-mono" })
 // Display face for the homepage H1 and section titles (docs/DECISIONS.md 2026-10-22) and the one H1 of every other
-// page (2026-10-26). It is not a token: registry components and all other headings keep font-family-sans.
-const display = Zalando_Sans_Expanded({ subsets: ["latin", "vietnamese"], variable: "--next-font-display" })
+// page (2026-10-26): Werewolf Dot, built from packages/font (2026-12-05). It is not a token: registry components
+// and all other headings keep font-family-sans. weight is a range because the font is variable: wght sets the dot size.
+const display = localFont({
+  src: "../../../../packages/font/fonts/WerewolfDot.woff2",
+  weight: "100 900",
+  variable: "--next-font-display",
+  display: "swap",
+})
 
 export const dynamicParams = false
 export const generateStaticParams = () => locales.map((lang) => ({ lang }))
