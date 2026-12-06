@@ -10,7 +10,6 @@ import { LogoMark } from "./logo-mark"
 import { MobileMenu } from "./mobile-menu"
 import { BreakpointSlot } from "./breakpoint-slot"
 import type { SearchPaletteGroup } from "./search-palette"
-import { PresaleBar } from "./presale-bar"
 import { SiteHeaderFrame } from "./site-header-frame"
 import { MegaNav } from "./mega-nav"
 import { groupSlug } from "@/lib/group-icons"
@@ -71,7 +70,7 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, proMenu = 
     />
   )
   return (
-    <SiteHeaderFrame center={nav} banner={<PresaleBar lang={lang} dict={dict.presale} />}>
+    <SiteHeaderFrame center={nav}>
       <div
         data-slot="site-header-row"
         className="flex min-h-14 min-w-0 flex-wrap items-center gap-x-md gap-y-sm px-md py-sm"

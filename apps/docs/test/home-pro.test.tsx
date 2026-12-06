@@ -141,7 +141,7 @@ describe("Pro showcase", () => {
 })
 
 describe("Pro tabs across the top", () => {
-  test("the tab list comes before the panel, in a grid of two columns on a phone and four from lg, progress on the top edge", () => {
+  test("the tab list comes before the panel, in a grid of two columns on a phone and four from lg, progress on the bottom edge", () => {
     const html = renderToStaticMarkup(pro("en", false))
     const list = html.indexOf('role="tablist"')
     expect(list).toBeGreaterThan(-1)
@@ -151,8 +151,30 @@ describe("Pro tabs across the top", () => {
     expect(open).toContain("lg:grid-cols-4")
     expect(open).not.toContain("overflow-x-auto")
     expect(html).toMatch(/data-slot="pro-progress"/)
-    expect(html).toContain("inset-x-md top-0")
-    expect(html).not.toContain("bottom-2xs h-0.5")
+    expect(html).toContain("inset-x-md bottom-0")
+    expect(html).not.toContain("inset-x-md top-0")
+  })
+
+  test("clicking a tab stops auto-advance, while hovering does not pause it", async () => {
+    const container = document.createElement("div")
+    document.body.append(container)
+    const root = createRoot(container)
+    try {
+      await act(async () => root.render(pro("en", false)))
+      const panel = container.querySelector('[data-slot="pro-screens"]')!
+      const bar = () => container.querySelector<HTMLElement>('[data-slot="pro-progress"]')!
+      expect(bar().className).toContain("animate-[pro-progress_linear_forwards]")
+      await act(async () => {
+        panel.dispatchEvent(new Event("pointerenter", { bubbles: true }))
+      })
+      expect(bar().className).toContain("animate-[pro-progress_linear_forwards]")
+      const tabs = [...container.querySelectorAll<HTMLButtonElement>('[role="tab"]')]
+      await act(async () => tabs[1].click())
+      expect(bar().className).not.toContain("animate-[pro-progress_linear_forwards]")
+      await act(async () => root.unmount())
+    } finally {
+      container.remove()
+    }
   })
 
   test("Right, Left, Home and End move between the tabs and wrap", async () => {

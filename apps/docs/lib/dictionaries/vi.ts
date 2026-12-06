@@ -31,7 +31,7 @@ export const vi: Dictionary = {
     vietnamese: "Tiếng Việt",
   },
   footer: {
-    tagline: "Token, component và rule cho AI coding agent.",
+    tagline: "Agent-ready design system xây cho Agent Experience.",
     product: "Sản phẩm",
     resources: "Tài nguyên",
     legal: "Pháp lý",
@@ -316,8 +316,8 @@ export const vi: Dictionary = {
     terms: "Điều khoản · Werewolf",
     privacy: "Quyền riêng tư · Werewolf",
     license: "Thỏa thuận Giấy phép Pro · Werewolf",
-    home: "Werewolf: design token và component cho AI coding agent",
+    home: "Werewolf: design system xây cho Agent Experience (AX)",
     homeDescription:
-      "Design token, theme và component React mà AI coding agent đọc được, để sản phẩm agent dựng ra trông chuẩn ngay từ màn hình đầu.",
+      "Agent-ready design system với semantic token, spec component JSON, MCP tools và kiểm tra tự động giúp AI coding agent ship giao diện chỉn chu ngay từ prompt đầu tiên.",
   },
 }

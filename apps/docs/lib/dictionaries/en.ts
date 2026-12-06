@@ -32,7 +32,7 @@ export const en = {
     vietnamese: "Tiếng Việt",
   },
   footer: {
-    tagline: "Design tokens, components and rules for AI coding agents.",
+    tagline: "The agent-ready design system built for Agent Experience.",
     product: "Product",
     resources: "Resources",
     legal: "Legal",
@@ -317,9 +317,9 @@ export const en = {
     terms: "Terms · Werewolf",
     privacy: "Privacy · Werewolf",
     license: "Pro License Agreement · Werewolf",
-    home: "Werewolf: design tokens and components for AI coding agents",
+    home: "Werewolf: the design system built for Agent Experience (AX)",
     homeDescription:
-      "Design tokens, themes and React components your AI coding agent can read, so what your agent builds looks designed from the first screen.",
+      "An agent-ready design system with semantic tokens, JSON component specs, MCP tools and deterministic checks so AI coding agents ship designed UI from the first prompt.",
   },
 }
 

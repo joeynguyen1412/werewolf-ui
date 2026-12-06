@@ -92,7 +92,7 @@ fun WerewolfTabs(
         // werewolf:variant=underline
         WerewolfTabsVariant.Underline -> null
         // werewolf:variant=segmented
-        WerewolfTabsVariant.Segmented -> t.colorBackgroundTrack
+        WerewolfTabsVariant.Segmented -> t.colorBackgroundSunken
     }
     // werewolf:property=list.border-bottom-width
     val listBorderBottomWidth: Dp? = when (variant) {
@@ -102,12 +102,7 @@ fun WerewolfTabs(
         WerewolfTabsVariant.Segmented -> null
     }
     // werewolf:property=list.border-color
-    val listBorderColor: Color? = when (variant) {
-        // werewolf:variant=underline
-        WerewolfTabsVariant.Underline -> t.colorBorder
-        // werewolf:variant=segmented
-        WerewolfTabsVariant.Segmented -> null
-    }
+    val listBorderColor = t.colorBorder
     // werewolf:property=list.border-radius
     val listBorderRadius: Dp? = when (variant) {
         // werewolf:variant=underline
@@ -168,9 +163,9 @@ fun WerewolfTabs(
                     .background(listBackgroundColor ?: Color.Transparent, listShape)
                     .drawBehind {
                         val edge = (listBorderBottomWidth ?: 0.dp).toPx()
-                        drawRect(color = listBorderColor ?: Color.Transparent, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
+                        drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
                     }
-                    .border(listBorderWidth ?: 0.dp, listBorderColor ?: Color.Transparent, listShape)
+                    .border(listBorderWidth ?: 0.dp, listBorderColor, listShape)
                     .padding(listPadding ?: 0.dp)
                     .padding(bottom = listPaddingBottom ?: 0.dp),
                 horizontalArrangement = Arrangement.spacedBy(listGap, Alignment.CenterHorizontally),

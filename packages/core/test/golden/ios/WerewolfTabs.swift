@@ -127,7 +127,7 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
             return nil
         // werewolf:variant=segmented
         case .segmented:
-            return t.colorBackgroundTrack
+            return t.colorBackgroundSunken
         }
     }
 
@@ -145,14 +145,7 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
 
     private var listBorderColor: Color? {
         // werewolf:property=list.border-color
-        switch variant {
-        // werewolf:variant=underline
-        case .underline:
-            return t.colorBorder
-        // werewolf:variant=segmented
-        case .segmented:
-            return nil
-        }
+        return t.colorBorder
     }
 
     private var listBorderRadius: CGFloat? {

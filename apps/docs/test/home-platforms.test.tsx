@@ -33,6 +33,8 @@ describe("platforms markup", () => {
     expect(html).toContain('data-slot="platform-spec"')
     expect(html).toContain("components/button.spec.json")
     const group = html.slice(html.indexOf('role="radiogroup"'))
+    expect(group).toContain("flex-nowrap")
+    expect(group).toContain("max-sm:col-span-2")
     for (const value of PLATFORM_VARIANTS) expect(group).toContain(`>${value}</button>`)
     expect(html.match(/data-state="on"/g)).toHaveLength(1)
     expect(html).toContain("ios: stable")

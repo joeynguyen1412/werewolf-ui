@@ -163,13 +163,13 @@ export function ProScreens({
   const mounted = useMounted()
   const still = useReducedMotion()
   const [index, setIndex] = React.useState(0)
-  const [held, setHeld] = React.useState(false)
+  const [stopped, setStopped] = React.useState(false)
   const [visible, setVisible] = React.useState(false)
   const root = React.useRef<HTMLDivElement>(null)
   const tabs = React.useRef<(HTMLButtonElement | null)[]>([])
   const id = React.useId()
   const screen = PRO_SCREENS[index]
-  const running = mounted && !still && !held && visible
+  const running = mounted && !still && !stopped && visible
 
   React.useEffect(() => {
     const node = root.current
@@ -179,8 +179,9 @@ export function ProScreens({
     return () => observer.disconnect()
   }, [])
 
-  const select = (next: number, focus = false) => {
+  const select = (next: number, focus = false, manual = false) => {
     const wrapped = (next + PRO_SCREENS.length) % PRO_SCREENS.length
+    if (manual) setStopped(true)
     setIndex(wrapped)
     if (focus) tabs.current[wrapped]?.focus()
   }
@@ -192,9 +193,9 @@ export function ProScreens({
       ArrowUp: -1,
       ArrowLeft: -1,
     }
-    if (event.key in step) select(index + step[event.key], true)
-    else if (event.key === "Home") select(0, true)
-    else if (event.key === "End") select(PRO_SCREENS.length - 1, true)
+    if (event.key in step) select(index + step[event.key], true, true)
+    else if (event.key === "Home") select(0, true, true)
+    else if (event.key === "End") select(PRO_SCREENS.length - 1, true, true)
     else return
     event.preventDefault()
   }
@@ -206,12 +207,6 @@ export function ProScreens({
       ref={root}
       data-slot="pro-screens"
       data-theme="dark"
-      onPointerEnter={() => setHeld(true)}
-      onPointerLeave={() => setHeld(false)}
-      onFocus={() => setHeld(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setHeld(false)
-      }}
       className="relative isolate overflow-clip rounded-shell bg-background-page p-lg text-text-primary ring-1 ring-border shadow-high [--ring-offset-color:var(--color-background-page)] md:p-2xl"
     >
       <div data-slot="pro-spotlight" aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10" />
@@ -250,11 +245,11 @@ export function ProScreens({
                   aria-selected={current}
                   aria-controls={`${id}-panel`}
                   tabIndex={current ? 0 : -1}
-                  onClick={() => select(i)}
+                  onClick={() => select(i, false, true)}
                   className={cn(
                     // A box of two lines: radius-container keeps finite corners when the pill preset makes radius-element round
                     // (DESIGN.md 8).
-                    "relative flex min-w-0 flex-col items-start gap-2xs rounded-container border px-md pt-md pb-sm text-start outline-hidden",
+                    "relative flex min-w-0 flex-col items-start gap-2xs rounded-container border px-md pt-sm pb-md text-start outline-hidden",
                     // 40px tall on a phone: the ::before reaches size-target-min (44px on touch) without changing the look.
                     "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
                     "transition-control duration-fast ease-standard focus-visible:focus-ring",
@@ -268,14 +263,14 @@ export function ProScreens({
                   {current ? (
                     <span
                       aria-hidden="true"
-                      className="absolute inset-x-md top-0 h-0.5 overflow-clip rounded-full bg-background-gray"
+                      className="absolute inset-x-md bottom-0 h-0.5 overflow-clip rounded-full bg-background-gray"
                     >
                       <span
                         key={`${item}-${index}`}
                         data-slot="pro-progress"
                         className={cn(
                           "block h-full origin-left bg-accent",
-                          still ? "" : "animate-[pro-progress_linear_forwards]",
+                          still || stopped ? "" : "animate-[pro-progress_linear_forwards]",
                         )}
                         style={{
                           animationDuration: `${SHOWCASE_STEP}ms`,

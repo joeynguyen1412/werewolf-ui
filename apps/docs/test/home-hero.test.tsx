@@ -16,9 +16,11 @@ describe("hero", () => {
   test("one h1 with the shimmer phrase in a selection box, the subhead and both calls to action", () => {
     expect(html.match(/<h1/g)).toHaveLength(1)
     const h1 = html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)![1]
-    expect(h1.replace(/<[^>]+>/g, "")).toBe("Ship apps that look designed from the first prompt.")
-    expect(h1).toMatch(/<span data-slot="hero-selection"[^>]*><span data-shimmer="">designed<\/span>/)
-    expect(html).toContain("Your AI agent writes the code. Werewolf keeps every screen consistent.")
+    expect(h1.replace(/<[^>]+>/g, "")).toBe("The design system built for Agent Experience.")
+    expect(h1).toMatch(/<span data-slot="hero-selection"[^>]*><span data-shimmer="">Agent Experience<\/span>/)
+    expect(html).toContain(
+      "Context, MCP tools, role tokens and deterministic checks for AI coding agents. Every screen ships designed from the first prompt.",
+    )
     expect(html).toMatch(/<a[^>]*href="\/docs\/installation"[^>]*>Get Started<\/a>/)
     // No glow behind the calls to action (Joey, 2026-10-31); the glow lives only on the Pro effects board.
     expect(html).not.toContain('data-glow=""')
@@ -132,10 +134,10 @@ describe("hero", () => {
     expect(stage).not.toMatch(/starting:/)
   })
 
-  test("Vietnamese hero keeps the comma after the phrase on the phrase's line", () => {
+  test("Vietnamese hero keeps the period after the phrase on the phrase's line", () => {
     const vi_ = renderToStaticMarkup(<Hero lang="vi" copy={homeCopy("vi")} />)
     expect(vi_).toContain('href="/vi/docs/installation"')
-    expect(vi_).toMatch(/<span class="whitespace-nowrap"><span data-slot="hero-selection"[\s\S]*?có designer[\s\S]*?<\/span><\/span>,<\/span>/)
+    expect(vi_).toMatch(/<span class="whitespace-nowrap"><span data-slot="hero-selection"[\s\S]*?Agent Experience[\s\S]*?<\/span><\/span>\.<\/span>/)
     expect(vi_.match(/data-seq="word"/g)).toHaveLength(homeCopy("vi").chat.reply.split(" ").length)
     expect(vi_).toContain("Nhắn cho agent")
     expect(vi_).toContain("Xong")

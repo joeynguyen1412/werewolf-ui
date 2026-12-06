@@ -7,7 +7,7 @@ const en = (count: number) => ({
   title: "Introduction",
   description: "What Werewolf is, what is in it, and how these docs are organized.",
   intro:
-    "Werewolf is a design system for building UI with AI coding agents. It gives your agent tokens, components and written rules, so screen 10 follows the same design as screen 1.",
+    "Werewolf is an agent-ready design system built for Agent Experience (AX). It gives AI coding agents structured context, semantic tokens, machine-readable component specs, an offline MCP server and deterministic checks, so screen 10 follows the same design as screen 1.",
   get: {
     title: "What you get",
     items: [
@@ -69,7 +69,7 @@ const vi = (count: number): ReturnType<typeof en> => ({
   title: "Giới thiệu",
   description: "Werewolf là gì, gồm những gì, và tài liệu này được sắp xếp ra sao.",
   intro:
-    "Werewolf là design system để dựng UI cùng agent code AI. Nó đưa cho agent token, component và luật viết sẵn, nên màn hình thứ 10 vẫn theo đúng thiết kế của màn hình đầu tiên.",
+    "Werewolf là agent-ready design system xây cho Agent Experience (AX). Hệ thống cung cấp cho AI coding agent ngữ cảnh có cấu trúc, semantic token, spec component máy đọc được, MCP server offline và bộ kiểm tra tự động, để màn hình thứ 10 vẫn theo đúng thiết kế của màn hình đầu tiên.",
   get: {
     title: "Bạn nhận được gì",
     items: [

@@ -42,7 +42,7 @@ export const generateStaticParams = () => locales.map((lang) => ({ lang }))
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Werewolf docs",
-  description: "Werewolf components in dark and light.",
+  description: "The agent-ready design system built for Agent Experience (AX), in dark and light.",
 }
 
 // viewport-fit=cover lets the page draw under the notch and the home indicator, so env(safe-area-inset-*) and the

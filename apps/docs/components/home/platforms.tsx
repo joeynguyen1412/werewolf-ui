@@ -216,7 +216,7 @@ export function Platforms({
           <div className="grid grid-cols-[auto_1fr] items-center gap-x-xl gap-y-md p-lg">
             <span className="font-mono text-sm text-text-tertiary">{copy.fields.name}</span>
             <span className="font-mono text-sm">button</span>
-            <span id={label} className="font-mono text-sm text-text-tertiary">
+            <span id={label} className="font-mono text-sm text-text-tertiary max-sm:col-span-2">
               {copy.fields.variant}
             </span>
             <ToggleGroup
@@ -229,13 +229,13 @@ export function Platforms({
                 setAuto(false)
                 setIndex(order.indexOf(value as (typeof order)[number]))
               }}
-              className="flex-wrap justify-self-start gap-2xs rounded-element bg-background-track p-2xs shadow-inset"
+              className="max-w-full flex-nowrap justify-self-start overflow-x-auto gap-2xs rounded-element border border-border bg-background-sunken p-2xs shadow-inset max-sm:col-span-2"
             >
               {order.map((value) => (
                 <ToggleGroupItem
                   key={value}
                   value={value}
-                  className="rounded-item font-mono text-text-secondary data-[state=on]:surface-seat data-[state=on]:text-text-primary"
+                  className="shrink-0 rounded-item font-mono text-text-secondary max-sm:px-sm max-sm:text-xs data-[state=on]:surface-seat data-[state=on]:text-text-primary"
                 >
                   {value}
                 </ToggleGroupItem>

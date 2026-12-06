@@ -223,7 +223,6 @@ const PART_CLASSES: Record<string, (variant: Variant, size: Size) => string> = {
 
 const TOKEN_UTILITY = /^(?:[^\s:]+:)*(?:bg|text|border|rounded|h|p|px|py|pb|gap|font|duration|ease|shadow|backdrop-blur|scale|overlay)-|^(?:[^\s:]+:)*min-[hw]-\(--|^(?:[^\s:]+:)*(?:border|focus-ring)$/
 const UNBOUND_ON_PURPOSE: Record<string, string> = {
-  "border-transparent": "reserves the 1px border box on the recessed track without painting a second border alongside shadow-inset",
   "after:h-0.5": "no token sets the thickness of a selection bar; 2px from the numeric size scale",
   "h-0.5": "the indicator's bar, the same 2px as the mark",
   "rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]": "segmented corner: radius-element less the track's padding and border, concentric at every preset; no token holds it",

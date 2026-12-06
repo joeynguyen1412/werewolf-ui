@@ -8,7 +8,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
 import type { HomeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
-import { ALL_LIT, ComparePair, ComparePins, CompareNotes, litNotes, placePins, useHandleNudge, type PinXs } from "./compare-pair"
+import { ALL_LIT, ComparePair, ComparePins, CompareNotes, litNotes, placePins, type PinXs } from "./compare-pair"
 import { CopyPrompt } from "./copy-prompt"
 import { DashboardBeforeScreen } from "./dashboard/before"
 import { DashboardBlock } from "./dashboard/blocks"
@@ -169,13 +169,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const litKey = React.useRef("")
   const pinsStale = React.useRef(true)
   const pinXs = React.useRef<PinXs | undefined>(undefined)
-  // The arrival hint moves the handle through the same path as a drag, so it needs the scene's own draw.
-  const drawRef = React.useRef<() => void>(() => {})
-  const nudge = useHandleNudge((value) => {
-    splitRef.current = value
-    setSplit(value)
-    drawRef.current()
-  })
   // The size each block is laid out at, so a frame only resizes a block when it has to.
   const blockSizes = React.useRef<string[]>([])
   /** How far into the scene the page is scrolled, on the scale above. */
@@ -266,10 +259,9 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       interactiveRef.current = done
       setInteractive(done)
       if (!done) {
-        nudge.cancel()
         splitRef.current = 50
         setSplit(50)
-      } else nudge.arm()
+      }
     }
     const shown = done ? splitRef.current : 50 * reveal
     before.current!.style.visibility = shrink === 1 ? "visible" : "hidden"
@@ -305,11 +297,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       litKey.current = key
       setLit(next)
     }
-  }, [position, nudge])
-
-  React.useEffect(() => {
-    drawRef.current = render
-  }, [render])
+  }, [position])
 
   const measure = React.useCallback(() => {
     const stageEl = stage.current
@@ -456,7 +444,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   }
 
   const moveTo = (clientX: number) => {
-    nudge.interrupt()
     const g = geometry.current
     const box = stage.current?.getBoundingClientRect()
     if (!g || !box) return
@@ -472,7 +459,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       event.key in keys ? split + keys[event.key] : event.key === "Home" ? 0 : event.key === "End" ? 100 : null
     if (next === null) return
     event.preventDefault()
-    nudge.interrupt()
     splitRef.current = clamp(next, 0, 100)
     setSplit(splitRef.current)
     render()
@@ -643,7 +629,6 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               style={{ zIndex: 3 }}
               onPointerDown={(event) => {
                 if (event.button !== 0) return
-                nudge.interrupt()
                 event.currentTarget.setPointerCapture(event.pointerId)
                 setDragging(true)
               }}

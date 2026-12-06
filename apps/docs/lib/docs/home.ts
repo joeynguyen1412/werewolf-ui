@@ -154,13 +154,21 @@ export type HomeCopy = {
       fail: string
     }
     demo: {
-      notifications: string
-      mine: string
-      storageTitle: string
-      storageText: string
-      manage: string
-      /** "{done}" of "{total}". */
-      importing: string
+      title: string
+      status: string
+      publish: string
+      requests: string
+      quota: string
+      preview: string
+      production: string
+      autoDeploy: string
+      strictChecks: string
+      webhookLabel: string
+      notifyFailure: string
+      reset: string
+      save: string
+      checksTitle: string
+      checks: { name: string; meta: string; status: string; variant: "success" | "info" | "warning" | "purple" }[]
     }
   }
   /** `title` holds "{n}", the number of components. */
@@ -208,8 +216,8 @@ export type HomeCopy = {
 
 const copy: Translated<HomeCopy> = {
   en: {
-    h1: { before: "Ship apps that look ", shimmer: "designed", after: " from the first prompt." },
-    subhead: "Your AI agent writes the code. Werewolf keeps every screen consistent.",
+    h1: { before: "The design system built for ", shimmer: "Agent Experience", after: "." },
+    subhead: "Context, MCP tools, role tokens and deterministic checks for AI coding agents. Every screen ships designed from the first prompt.",
     primary: "Get Started",
     secondary: "Browse components",
     setup: { title: "Set it up from your agent" },
@@ -348,7 +356,7 @@ const copy: Translated<HomeCopy> = {
     },
     bridge: {
       title: "Screen 10 matches screen 1.",
-      text: "A prompt alone gives a different look every time. Werewolf gives your agent the same rules every time.",
+      text: "A prompt alone gives a different look every time. Werewolf gives your agent the same context, tools and checks every time.",
     },
     loop: {
       title: "What your agent does differently",
@@ -408,17 +416,31 @@ const copy: Translated<HomeCopy> = {
         fail: "Fail",
       },
       demo: {
-        notifications: "Email notifications",
-        mine: "Only my contacts",
-        storageTitle: "Storage is nearly full",
-        storageText: "Remove unused files before your next upload.",
-        manage: "Manage files",
-        importing: "Import, {done} of {total}",
+        title: "Deployments",
+        status: "Live",
+        publish: "Publish",
+        requests: "API requests",
+        quota: "Monthly quota, 68%",
+        preview: "Preview",
+        production: "Production",
+        autoDeploy: "Auto-deploy",
+        strictChecks: "Strict checks",
+        webhookLabel: "Webhook URL",
+        notifyFailure: "Notify team when a check fails",
+        reset: "Reset",
+        save: "Save",
+        checksTitle: "Recent checks",
+        checks: [
+          { name: "Release v2.4.0", meta: "main, 2m ago", status: "Passed", variant: "success" },
+          { name: "Token contrast", meta: "dark and light", status: "Verified", variant: "info" },
+          { name: "MCP catalog", meta: "offline specs", status: "Synced", variant: "purple" },
+          { name: "Native specs", meta: "iOS and Android", status: "Queued", variant: "warning" },
+        ],
       },
     },
     wall: {
       title: "{n} components. One command each.",
-      text: "Handwritten React, styled only with tokens. Each one ships with a spec your agent can read.",
+      text: "Handwritten React styled only with semantic tokens. Each one ships with a machine-readable JSON spec your agent can query.",
       samples: {
         cancel: "Cancel",
         getStarted: "Get started",
@@ -446,7 +468,7 @@ const copy: Translated<HomeCopy> = {
     },
     platforms: {
       title: "One spec. Web, iOS and Android.",
-      text: "Every component is a JSON spec first. The same spec generates the React component. {native} of the {n} components also generate a SwiftUI view and a Compose function, and tokens export with the same role names.",
+      text: "Every component starts as a machine-readable JSON spec. The same spec generates the React component. {native} of the {n} components also generate a SwiftUI view and a Compose function, and tokens export with the same role names.",
       source: "Source",
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px with a mouse", native: "md, 36px on touch" },
@@ -500,7 +522,11 @@ const copy: Translated<HomeCopy> = {
       items: [
         {
           q: "What is Werewolf?",
-          a: "A design system made for building with AI. Tokens, components and rules your coding agent follows.",
+          a: "An agent-ready design system. It gives AI coding agents machine-readable tokens, component specs, design rules, an offline MCP server and deterministic checks so UI stays consistent from screen 1 to screen 100.",
+        },
+        {
+          q: "What is Agent Experience (AX)?",
+          a: "Just as UX shapes how people use software and DX shapes how developers build it, AX shapes how AI agents read, reason about and verify your codebase. For UI, good AX means your agent has clear context, structured tools and automated checks instead of guessing styles from prose.",
         },
         {
           q: "Which AI tools does it work with?",
@@ -508,7 +534,7 @@ const copy: Translated<HomeCopy> = {
         },
         {
           q: 'Why not just prompt "make it look nice"?',
-          a: "That prompt gives a different look every time. Werewolf gives your agent the same rules every time, so screen 10 matches screen 1.",
+          a: "Prose prompts produce a different layout and palette every run. An agent-ready design system replaces guesswork with shared rules, role tokens, MCP lookups and lint checks so screen 10 matches screen 1.",
         },
         { q: "Do I need to know design?", a: "No. The design decisions are already in the tokens and rules." },
         {
@@ -521,11 +547,11 @@ const copy: Translated<HomeCopy> = {
         },
       ],
     },
-    banner: { free: "Tokens, components, the CLI and the MCP server are free under MIT." },
+    banner: { free: "Tokens, specs, components, CLI and the MCP server are free under MIT." },
   },
   vi: {
-    h1: { before: "Ship app nhìn như ", shimmer: "có designer", after: ", ngay từ prompt đầu tiên." },
-    subhead: "AI agent viết code, Werewolf giữ mọi màn hình nhất quán.",
+    h1: { before: "Design system xây cho ", shimmer: "Agent Experience", after: "." },
+    subhead: "Ngữ cảnh, MCP tools, role token và kiểm tra tự động cho AI coding agent. Mọi màn hình đều chỉn chu ngay từ prompt đầu tiên.",
     primary: "Bắt đầu",
     secondary: "Xem các component",
     setup: { title: "Cài đặt ngay trong agent của bạn" },
@@ -660,7 +686,7 @@ const copy: Translated<HomeCopy> = {
     },
     bridge: {
       title: "Màn 10 khớp màn 1.",
-      text: "Chỉ một prompt thì mỗi lần ra một kiểu. Werewolf đưa agent cùng một bộ luật, lần nào cũng vậy.",
+      text: "Chỉ một prompt thì mỗi lần ra một kiểu. Werewolf đưa agent cùng một bộ ngữ cảnh, công cụ và kiểm tra, lần nào cũng vậy.",
     },
     loop: {
       title: "Agent của bạn làm khác đi thế nào",
@@ -720,17 +746,31 @@ const copy: Translated<HomeCopy> = {
         fail: "Không đạt",
       },
       demo: {
-        notifications: "Thông báo qua email",
-        mine: "Chỉ liên hệ của tôi",
-        storageTitle: "Dung lượng gần đầy",
-        storageText: "Hãy xóa các file không dùng trước lần tải lên tiếp theo.",
-        manage: "Quản lý file",
-        importing: "Nhập, {done}/{total}",
+        title: "Triển khai",
+        status: "Đang chạy",
+        publish: "Xuất bản",
+        requests: "Lượt gọi API",
+        quota: "Hạn mức tháng, 68%",
+        preview: "Xem trước",
+        production: "Production",
+        autoDeploy: "Tự động triển khai",
+        strictChecks: "Kiểm tra nghiêm ngặt",
+        webhookLabel: "Webhook URL",
+        notifyFailure: "Báo nhóm khi có lỗi kiểm tra",
+        reset: "Đặt lại",
+        save: "Lưu",
+        checksTitle: "Kiểm tra gần đây",
+        checks: [
+          { name: "Bản phát hành v2.4.0", meta: "main, 2 phút trước", status: "Đạt", variant: "success" },
+          { name: "Tương phản token", meta: "tối và sáng", status: "Đã xác minh", variant: "info" },
+          { name: "Catalog MCP", meta: "spec offline", status: "Đã đồng bộ", variant: "purple" },
+          { name: "Spec native", meta: "iOS và Android", status: "Đang chờ", variant: "warning" },
+        ],
       },
     },
     wall: {
       title: "{n} component. Mỗi cái một lệnh.",
-      text: "React viết tay, chỉ dùng token để tạo style. Mỗi component kèm một spec mà agent đọc được.",
+      text: "React viết tay, chỉ dùng semantic token để tạo style. Mỗi component đi kèm một spec JSON máy đọc được để agent tra cứu.",
       samples: {
         cancel: "Hủy",
         getStarted: "Bắt đầu",
@@ -758,7 +798,7 @@ const copy: Translated<HomeCopy> = {
     },
     platforms: {
       title: "Một spec. Web, iOS và Android.",
-      text: "Mỗi component là một spec JSON trước tiên. Cùng spec đó sinh ra component React. {native} trong {n} component còn sinh ra một view SwiftUI và một hàm Compose, còn token xuất ra với cùng tên theo vai trò.",
+      text: "Mỗi component bắt đầu từ một spec JSON máy đọc được. Cùng spec đó sinh ra component React. {native} trong {n} component còn sinh ra một view SwiftUI và một hàm Compose, còn token xuất ra với cùng tên theo vai trò.",
       source: "Nguồn",
       specFile: "components/{name}.spec.json",
       sizes: { web: "md, 32px khi dùng chuột", native: "md, 36px khi chạm" },
@@ -808,7 +848,11 @@ const copy: Translated<HomeCopy> = {
       items: [
         {
           q: "Werewolf là gì?",
-          a: "Một design system làm cho việc build bằng AI. Có token, component và luật để agent làm theo.",
+          a: "Một agent-ready design system. Werewolf cung cấp cho AI coding agent hệ token, spec component, luật thiết kế, MCP server offline và bộ kiểm tra tự động để giao diện nhất quán từ màn hình đầu tiên đến màn hình thứ 100.",
+        },
+        {
+          q: "Agent Experience (AX) là gì?",
+          a: "Nếu UX là trải nghiệm cho người dùng và DX là trải nghiệm cho lập trình viên, thì AX là trải nghiệm cho AI agent khi đọc, hiểu và kiểm chứng codebase của bạn. Với UI, AX tốt nghĩa là agent có đủ ngữ cảnh, công cụ có cấu trúc và bước kiểm tra tự động thay vì tự đoán style từ lời nhắc.",
         },
         {
           q: "Dùng với AI tool nào?",
@@ -816,7 +860,7 @@ const copy: Translated<HomeCopy> = {
         },
         {
           q: 'Sao không prompt "làm đẹp vào" là xong?',
-          a: "Prompt đó mỗi lần ra một kiểu. Werewolf đưa agent cùng một bộ luật, nên màn thứ 10 vẫn khớp màn đầu tiên.",
+          a: "Prompt bằng văn xuôi mỗi lần lại ra một bố cục và bảng màu khác nhau. Một agent-ready design system thay việc đoán mò bằng bộ luật chung, role token, tra cứu MCP và kiểm tra lint để màn thứ 10 vẫn khớp màn đầu tiên.",
         },
         { q: "Có cần biết design không?", a: "Không. Phần quyết định design đã nằm sẵn trong token và luật." },
         {
@@ -829,7 +873,7 @@ const copy: Translated<HomeCopy> = {
         },
       ],
     },
-    banner: { free: "Token, component, CLI và MCP server miễn phí theo MIT." },
+    banner: { free: "Token, spec, component, CLI và MCP server miễn phí theo MIT." },
   },
 }
 

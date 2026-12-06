@@ -1,6 +1,6 @@
 # Werewolf UI
 
-Werewolf UI is a design system for anyone in tech who builds apps with AI coding agents: designers, design engineers and engineers. It gives the agent a small set of role-based tokens, handwritten React components and written rules, so the screens it generates look designed and stay consistent.
+Werewolf UI is an agent-ready design system built for Agent Experience (AX), for designers, design engineers and engineers who build apps with AI coding agents. It gives the agent role-based tokens, machine-readable component specs, handwritten React (plus generated SwiftUI and Compose) components, written rules, an offline MCP server and deterministic checks, so every screen looks designed and stays consistent.
 
 The CLI and MCP server are on npm as `werewolf-ui@0.1.0-beta.7` (dist tags `latest` and `beta`).
 
