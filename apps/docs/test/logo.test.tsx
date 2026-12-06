@@ -101,6 +101,18 @@ describe("Logo", () => {
     expect(circles(BRAND_LOGOS.werewolf.svg)).toEqual(circles(mark));
   });
 
+  test("app/favicon.ico is an ICO of the same brand mark, with 16, 32 and 48 sizes", () => {
+    const bytes = fs.readFileSync(path.join(repoRoot, "apps/docs/app/favicon.ico"));
+    expect([...bytes.subarray(0, 6)]).toEqual([0, 0, 1, 0, 3, 0]);
+    const sizes = new Set(
+      [0, 1, 2].map((i) => {
+        const at = 6 + i * 16;
+        return `${bytes[at] || 256}x${bytes[at + 1] || 256}`;
+      }),
+    );
+    expect(sizes).toEqual(new Set(["16x16", "32x32", "48x48"]));
+  });
+
   test("with label it is one named image; without it, hidden from screen readers", () => {
     const named = dom(<Logo name="claude" label="Claude" />);
     expect(named.getAttribute("role")).toBe("img");

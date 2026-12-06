@@ -1,5 +1,6 @@
-import fs from "node:fs"
-import path from "node:path"
+import { existsSync } from "node:fs"
+import { join } from "node:path"
+
 import { describe, expect, test } from "vitest"
 import { NextRequest } from "next/server"
 
@@ -8,15 +9,17 @@ import { format, getDictionary } from "@/lib/dictionaries"
 import { en } from "@/lib/dictionaries/en"
 import { vi } from "@/lib/dictionaries/vi"
 import { docFor } from "@/lib/docs/all"
-import { LANG_COOKIE, localePath, otherLang, parsePathname } from "@/lib/i18n"
 import { components } from "@/lib/nav"
-import { config, proxy } from "../proxy"
 import { ogShareImage, languageAlternates, pageMetadata, sitePaths } from "@/lib/seo"
 import { SITE_URL } from "@/lib/site-url.mjs"
 import robots from "../app/robots"
 import { generateMetadata as componentMetadata } from "../app/[lang]/(library)/components/[name]/page"
 import { generateMetadata as licenseMetadata } from "../app/[lang]/license/page"
+import { LANG_COOKIE, localePath, locales, otherLang, parsePathname } from "@/lib/i18n"
+import { config, proxy } from "../proxy"
+import { lastModifiedFor, sourcesFor } from "@/lib/sitemap-lastmod"
 import sitemap from "../app/sitemap"
+import { repoRoot } from "./helpers/tokens"
 
 const keys = (value: unknown, prefix = ""): string[] =>
   Array.isArray(value)
@@ -273,8 +276,8 @@ describe("SEO", () => {
     expect(vi.twitter).toMatchObject({ card: "summary_large_image", images: [ogShareImage("vi").url] })
     expect(ogShareImage("en").url.startsWith(`${SITE_URL}/`)).toBe(true)
     expect(ogShareImage("vi").url.startsWith(`${SITE_URL}/`)).toBe(true)
-    expect(fs.existsSync(path.join(process.cwd(), "public", "og", "og-default.png"))).toBe(true)
-    expect(fs.existsSync(path.join(process.cwd(), "public", "og", "og-vi.png"))).toBe(true)
+    expect(existsSync(join(process.cwd(), "public", "og", "og-default.png"))).toBe(true)
+    expect(existsSync(join(process.cwd(), "public", "og", "og-vi.png"))).toBe(true)
   })
 
   test("pageMetadata picks the share image by language and sets a large image card", () => {
@@ -380,5 +383,30 @@ describe("SEO", () => {
       "https://www.werewolf-ui.dev/sitemap.xml",
       "https://www.werewolf-ui.dev/pro/sitemap.xml",
     ])
+  })
+
+  test("every sitemap source file exists, and every entry has lastModified from those files", () => {
+    const entries = sitemap()
+    for (const page of sitePaths()) {
+      for (const lang of locales) {
+        const files = sourcesFor(page, lang)
+        expect(files.length, page).toBeGreaterThan(0)
+        for (const file of files) {
+          expect(existsSync(join(repoRoot, file)), file).toBe(true)
+        }
+        const expected = lastModifiedFor(page, lang)
+        const url =
+          page === "/pricing"
+            ? lang === "en"
+              ? "https://www.werewolf-ui.dev/pro/pricing"
+              : "https://www.werewolf-ui.dev/pro/vi/pricing"
+            : lang === "en"
+              ? `https://www.werewolf-ui.dev${page === "/" ? "" : page}`
+              : `https://www.werewolf-ui.dev/vi${page === "/" ? "" : page}`
+        const entry = entries.find((item) => item.url === url)
+        expect(entry?.lastModified, url).toEqual(expected)
+        expect(expected.getTime()).toBeLessThanOrEqual(Date.now() + 1000)
+      }
+    }
   })
 })

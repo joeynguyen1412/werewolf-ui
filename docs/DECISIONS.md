@@ -3505,3 +3505,10 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `apps/docs/app/robots.ts` keeps `Allow: /` and the root `Sitemap: https://www.werewolf-ui.dev/sitemap.xml`, adds `Sitemap: https://www.werewolf-ui.dev/pro/sitemap.xml` (HTTP 200 on 2026-12-07, so the line stays), and disallows the private Pro routes `/pro/account`, `/pro/login`, `/pro/checkout`, `/pro/device`, `/pro/thanks` and their `/pro/vi/...` counterparts, plus `/pro/api/`, `/pro/render/`, `/pro/r/`. The disallow list is hardcoded, so a new private Pro route must be added there. `/pro`, `/pro/pricing` and the item pages stay allowed.
 - `apps/docs/app/sitemap.ts` lists `/pro/pricing` and `/pro/vi/pricing` (both return 200) instead of `/pricing` and `/vi/pricing` (both 307). `sitePaths()` is unchanged, so docs routes and Markdown tests stay as they are.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+
+## 2026-12-07: sitemap lastmod and docs favicon.ico (Joey asked; pending review)
+
+- Joey asked on 2026-12-07 for `lastmod` in the docs sitemap and for `app/favicon.ico` on the docs app, as part of the site SEO work.
+- `apps/docs/app/sitemap.ts` sets `lastModified` on every URL from the latest git date of that page's source files (file mtime if git is not available). English and Vietnamese legal pages, and Vietnamese component and design-skill translations, are dated on their own files. `changeFrequency` and `priority` are not added. `/pro/sitemap.xml` is not added to root robots.txt.
+- `apps/docs/app/favicon.ico` is the existing wolf-head mark from `apps/docs/app/icon.svg`, as a multi-size ICO (16, 32 and 48), so browsers that request `/favicon.ico` get the same brand icon. The SVG icon stays. No new mark.
+- This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
