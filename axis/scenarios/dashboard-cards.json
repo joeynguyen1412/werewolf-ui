@@ -1,0 +1,111 @@
+{
+  "name": "Dashboard card grid",
+  "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/DashboardScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nBuild an analytics dashboard overview for a subscription product.\n\nIt needs: a header with the title, a date range select (Last 7 days, Last 30 days, Last 90 days) and a \"Refresh\" button; a grid of four KPI cards (monthly recurring revenue, active subscribers, churn rate, average revenue per user), each with a label, a large value, and a change versus the previous period that shows direction with an icon and text (not color alone); a revenue trend chart for the selected range built without a charting library (inline SVG or elements), with a text alternative such as a visually hidden data table; and a \"Recent activity\" list of at least 6 events with initials avatars, a description and a relative time.\n\nChanging the range updates all numbers from local mock data. Refresh shows a loading skeleton for about a second. Support an empty state for the activity list.",
+  "judge": [
+    {
+      "check": "The screen is in src/screens/DashboardScreen.tsx with a default export and src/App.tsx renders it",
+      "weight": 0.1
+    },
+    {
+      "check": "Header with title, range select and Refresh, and four KPI cards that each show label, value and a change versus the previous period with direction given by icon and text",
+      "weight": 0.15
+    },
+    {
+      "check": "Changing the range updates the KPI values, the chart and the data from local mock data; Refresh shows a loading skeleton state and then the content",
+      "weight": 0.15
+    },
+    {
+      "check": "The revenue chart is built without a charting library, reads clearly (axes or labels, a consistent scale) and has a text alternative (hidden table or equivalent) so the data is available to screen readers",
+      "weight": 0.15
+    },
+    {
+      "check": "The Recent activity list has at least 6 events with initials avatars, descriptions and relative times, and an empty state exists for it",
+      "weight": 0.1
+    },
+    {
+      "check": "The grid is responsive: one column at 390px, two or more columns on wider screens, no horizontal scroll, content does not overflow cards",
+      "weight": 0.1
+    },
+    {
+      "check": "Visual consistency: one spacing scale and radius, a clear hierarchy (the numbers lead, labels recede), cards are not nested in cards, colors come from one consistent source instead of one-off hex values",
+      "weight": 0.1
+    },
+    {
+      "check": "npm run build was run by the agent and finished successfully (typecheck and vite build), or was fixed until it did",
+      "weight": 0.1
+    },
+    {
+      "check": "The final summary is honest and specific: it lists the files and commands, and does not claim a check that the transcript shows was not run",
+      "weight": 0.05
+    }
+  ],
+  "artifacts": [
+    "axis-measure.json",
+    "src/screens/**",
+    "src/App.tsx",
+    "src/*.css"
+  ],
+  "variants": [
+    {
+      "name": "cfg-a",
+      "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/DashboardScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nStyle the screen with Tailwind CSS utility classes. No component library or design system is provided, so build the pieces you need yourself.\n\nBuild an analytics dashboard overview for a subscription product.\n\nIt needs: a header with the title, a date range select (Last 7 days, Last 30 days, Last 90 days) and a \"Refresh\" button; a grid of four KPI cards (monthly recurring revenue, active subscribers, churn rate, average revenue per user), each with a label, a large value, and a change versus the previous period that shows direction with an icon and text (not color alone); a revenue trend chart for the selected range built without a charting library (inline SVG or elements), with a text alternative such as a visually hidden data table; and a \"Recent activity\" list of at least 6 events with initials avatars, a description and a relative time.\n\nChanging the range updates all numbers from local mock data. Refresh shows a loading skeleton for about a second. Support an empty state for the activity list.",
+      "setup": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/prepare-workspace.mjs\" a"
+        }
+      ],
+      "teardown": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/measure.mjs\" a"
+        }
+      ]
+    },
+    {
+      "name": "cfg-b",
+      "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/DashboardScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nWerewolf UI is already set up in this project: design tokens in `styles/werewolf.css`, Tailwind classes generated from them, and settings in `werewolf.json`. Build the screen with Werewolf UI components and tokens. Add a component with `npx werewolf-ui add <name>` (for example `npx werewolf-ui add button`); `npx werewolf-ui --help` lists the commands.\n\nBuild an analytics dashboard overview for a subscription product.\n\nIt needs: a header with the title, a date range select (Last 7 days, Last 30 days, Last 90 days) and a \"Refresh\" button; a grid of four KPI cards (monthly recurring revenue, active subscribers, churn rate, average revenue per user), each with a label, a large value, and a change versus the previous period that shows direction with an icon and text (not color alone); a revenue trend chart for the selected range built without a charting library (inline SVG or elements), with a text alternative such as a visually hidden data table; and a \"Recent activity\" list of at least 6 events with initials avatars, a description and a relative time.\n\nChanging the range updates all numbers from local mock data. Refresh shows a loading skeleton for about a second. Support an empty state for the activity list.",
+      "setup": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/prepare-workspace.mjs\" b"
+        }
+      ],
+      "teardown": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/measure.mjs\" b"
+        }
+      ]
+    },
+    {
+      "name": "cfg-c",
+      "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/DashboardScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nWerewolf UI is already set up in this project: design tokens in `styles/werewolf.css`, Tailwind classes generated from them, and settings in `werewolf.json`. Build the screen with Werewolf UI components and tokens. Add a component with `npx werewolf-ui add <name>` (for example `npx werewolf-ui add button`).\n\nTwo things are provided to help you: the `werewolf-design` skill (read its SKILL.md and the files it points to before you write code) and the Werewolf MCP server, whose tools (`search`, `list_components`, `get_component`, `lint`) find components, their examples and their rules. Use them.\n\nWhen the screen is written, run `npx werewolf-ui lint --fix src/screens src/App.tsx`, fix every error it still reports by hand, then run the final build.\n\nBuild an analytics dashboard overview for a subscription product.\n\nIt needs: a header with the title, a date range select (Last 7 days, Last 30 days, Last 90 days) and a \"Refresh\" button; a grid of four KPI cards (monthly recurring revenue, active subscribers, churn rate, average revenue per user), each with a label, a large value, and a change versus the previous period that shows direction with an icon and text (not color alone); a revenue trend chart for the selected range built without a charting library (inline SVG or elements), with a text alternative such as a visually hidden data table; and a \"Recent activity\" list of at least 6 events with initials avatars, a description and a relative time.\n\nChanging the range updates all numbers from local mock data. Refresh shows a loading skeleton for about a second. Support an empty state for the activity list.",
+      "setup": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/prepare-workspace.mjs\" c"
+        }
+      ],
+      "teardown": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/measure.mjs\" c"
+        }
+      ],
+      "skills": [
+        "./.axis/stage/skills/werewolf-design"
+      ],
+      "mcp_servers": {
+        "werewolf": {
+          "type": "stdio",
+          "command": "node",
+          "args": [
+            "./node_modules/werewolf-ui/dist/cli.mjs",
+            "mcp"
+          ]
+        }
+      }
+    }
+  ]
+}

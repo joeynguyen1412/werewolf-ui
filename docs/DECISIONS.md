@@ -3445,3 +3445,12 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - License: MIT, like the rest of the repository.
 - Docs site: loaded with `next/font/local` as `--next-font-display`; every `font-display` use keeps its class. Not a token; registry components keep `font-family-sans`. AGENTS.md, DESIGN.md 2 and 10, the References page (fontTools row) and STATUS updated.
 - Open: whether Werewolf Dot becomes a token or ships to user projects, and how agents learn when to use it; whether the titles use `GRID` or `ROND` anywhere; a native (SwiftUI, Compose) build.
+
+## 2026-12-06: AXIS benchmark kit for Werewolf UI screens (Joey asked, roadmap M1.1; merged)
+
+- `axis/` holds a benchmark that measures how well Claude Code, Antigravity (`agy`) and a third coding agent build four real screens (sign-in, filterable table, settings, dashboard cards) under three configs: A plain Tailwind, B Werewolf UI without skill or MCP, C tokens, the `werewolf-design` skill, the MCP server and `npx werewolf-ui lint --fix`. It uses `@netlify/axis` 1.21.0 with `--runs 3`.
+- Antigravity and the third agent have no built-in AXIS adapter, so `axis/adapters/` has custom ones around the documented headless modes. The deprecated Gemini CLI is not measured. Antigravity runs in API key mode because AXIS gives every run its own HOME; the third agent uses its API key or a copy of its login session.
+- The same judge rubric applies to all three configs of a screen, and each agent is judged by a different agent. Typecheck, build, hard-coded color counts and `werewolf-ui lint` errors are measured with plain tools after each run.
+- It measures the published `werewolf-ui@0.1.0-beta.7`, pinned in `axis/scripts/lib.mjs`. Nothing in `axis/` ships in the npm package or touches `main` code. The first measurement (baseline) is M1.2.
+- `axis/` is exempt from `apps/docs/test/no-references.test.ts` (path-scoped, Joey approved 2026-12-06) because the benchmark must name the real agents it measures. `AGENTS.md` is not exempt and does not name them.
+- This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.

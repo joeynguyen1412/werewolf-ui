@@ -1,0 +1,184 @@
+// AXIS adapter for the Antigravity CLI (`agy`), headless mode.
+//
+// Documented behaviour used here (https://antigravity.google/docs/cli/headless.md):
+//   agy -p "<prompt>" --output-format stream-json --dangerously-skip-permissions --print-timeout <t>
+// stream-json prints NDJSON: one `init` event, `step_update` events (tool calls
+// carry `tool_info`, answers carry `text_delta`) and a final `result` event that
+// has the same shape as the `json` envelope (status, response, error,
+// duration_seconds, num_turns, usage). It is used instead of `--output-format
+// json` so AXIS gets the tool calls it needs for the Environment and Agent scores.
+//
+// Auth: AXIS gives every run its own HOME, and agy keeps a signed-in account
+// session in the OS keyring, which that HOME does not reach. The documented way
+// to run agy without a browser sign-in is a Gemini API key
+// (https://antigravity.google/docs/cli/install/): settings.json
+// {"modelProvider":"gemini"} plus the GEMINI_API_KEY environment variable. This
+// adapter writes that setting into the per-run HOME and requires GEMINI_API_KEY.
+//
+// Config the run uses, all inside the per-run HOME (never the real one):
+//   ~/.gemini/antigravity-cli/settings.json   provider setting
+//   ~/.gemini/config/mcp_config.json          MCP servers (global scope)
+//   ~/.gemini/config/skills/<name>/SKILL.md   skills (global scope)
+import * as fs from "node:fs";
+import * as path from "node:path";
+import { createAgentAdapter } from "@netlify/axis";
+import { copySkills, flagArgs, outputText, resolveRelativeToWorkspace } from "./shared.mjs";
+
+const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
+const SAFETY_MARGIN_MS = 30 * 1000;
+
+/** `--print-timeout` value that ends the run slightly before AXIS would kill it. */
+export function printTimeout(timeoutMs) {
+  const ms = Math.max(60 * 1000, (timeoutMs ?? DEFAULT_TIMEOUT_MS) - SAFETY_MARGIN_MS);
+  return `${Math.floor(ms / 1000)}s`;
+}
+
+/** Translate AXIS MCP server config into agy's mcp_config.json format. */
+export function toAgyMcpConfig(servers, workspace) {
+  const mcpServers = {};
+  for (const [name, server] of Object.entries(servers ?? {})) {
+    if (server.type === "http") {
+      mcpServers[name] = { serverUrl: server.url, ...(server.headers ? { headers: server.headers } : {}) };
+    } else {
+      mcpServers[name] = {
+        command: resolveRelativeToWorkspace(server.command, workspace),
+        ...(server.args ? { args: server.args.map((a) => resolveRelativeToWorkspace(a, workspace)) } : {}),
+        ...(server.env ? { env: server.env } : {}),
+      };
+    }
+  }
+  return { mcpServers };
+}
+
+/** Map one parsed agy stream-json event onto AXIS transcript entries. */
+export function handleEvent(event, ctx) {
+  const now = () => new Date().toISOString();
+  const { state, transcript } = ctx;
+  if (event.event === "init") {
+    transcript.push({ type: "system", timestamp: now(), content: { event: "init", ...event.init } });
+    return;
+  }
+  if (event.event === "result") {
+    state.result = event.result;
+    return;
+  }
+  if (event.event !== "step_update" || !event.step_update) return;
+  const step = event.step_update;
+  const key = step.step_index;
+
+  if (step.step_type === "agent_response") {
+    if (typeof step.text_delta === "string") {
+      state.text.set(key, (state.text.get(key) ?? "") + step.text_delta);
+      ctx.feedAssistantText(step.text_delta);
+    }
+    if (step.state === "DONE") {
+      const text = (state.text.get(key) ?? "").trim();
+      state.text.delete(key);
+      if (text) {
+        transcript.push({ type: "assistant", timestamp: now(), content: { content: text } });
+        state.lastText = text;
+      }
+    }
+    return;
+  }
+
+  if (step.step_type === "tool" && step.state === "DONE" && step.tool_info) {
+    const info = step.tool_info;
+    const toolId = `${step.conversation_id ?? "agy"}:${key}`;
+    transcript.push({
+      type: "tool_use",
+      timestamp: now(),
+      content: { tool_name: info.name ?? step.tool_name, tool_id: toolId, parameters: info.parameters ?? {} },
+    });
+    const failed = info.error && typeof info.error === "object";
+    transcript.push({
+      type: "tool_result",
+      timestamp: now(),
+      content: {
+        tool_id: toolId,
+        tool_name: info.name ?? step.tool_name,
+        output: failed ? `ERROR ${info.error.type ?? ""}: ${info.error.message ?? ""}`.trim() : outputText(info.output),
+      },
+    });
+    if (typeof info.output === "string") ctx.feedAssistantText(info.output);
+  }
+}
+
+export function buildResult(ctx) {
+  const r = ctx.state.result;
+  if (!r) {
+    return {
+      result: ctx.state.lastText ?? null,
+      metadata: ctx.exitCode === 0 ? {} : { error: ctx.stderr.trim().slice(-500) || `agy exited with code ${ctx.exitCode}` },
+    };
+  }
+  const usage = r.usage;
+  const cacheRead = usage?.cache_read_tokens ?? 0;
+  const ok = r.status === "SUCCESS";
+  return {
+    result: ok ? (r.response ?? "").trim() || null : null,
+    metadata: {
+      ...(typeof r.duration_seconds === "number" ? { durationMs: Math.round(r.duration_seconds * 1000) } : {}),
+      ...(r.conversation_id ? { sessionId: r.conversation_id } : {}),
+      ...(usage
+        ? {
+            // agy counts cached tokens inside input_tokens (total = input + output).
+            tokenUsage: {
+              input: Math.max(0, (usage.input_tokens ?? 0) - cacheRead),
+              output: usage.output_tokens ?? 0,
+              cacheReadInput: cacheRead,
+            },
+          }
+        : {}),
+      ...(ok ? {} : { error: r.error || `agy finished with status ${r.status}` }),
+    },
+  };
+}
+
+export default createAgentAdapter({
+  name: "antigravity",
+  requiredEnv: () => ["GEMINI_API_KEY"],
+  resolveCommand: () => ({ command: process.env.AGY_BIN || "agy", prefixArgs: [] }),
+  prepare: (ctx) => {
+    const home = ctx.homeDirectory;
+    const cliDir = path.join(home, ".gemini", "antigravity-cli");
+    const configDir = path.join(home, ".gemini", "config");
+    fs.mkdirSync(cliDir, { recursive: true });
+    fs.mkdirSync(configDir, { recursive: true });
+    fs.writeFileSync(path.join(cliDir, "settings.json"), JSON.stringify({ modelProvider: "gemini" }, null, 2) + "\n");
+    const servers = ctx.input.mcpServers;
+    if (servers && Object.keys(servers).length > 0) {
+      const mcp = toAgyMcpConfig(servers, ctx.workingDirectory);
+      fs.writeFileSync(path.join(configDir, "mcp_config.json"), JSON.stringify(mcp, null, 2) + "\n");
+    }
+    copySkills(path.join(configDir, "skills"), ctx.input.resolvedSkills);
+  },
+  buildArgs: (input) => {
+    const args = [
+      "-p",
+      input.prompt,
+      "--output-format",
+      "stream-json",
+      "--dangerously-skip-permissions",
+      "--print-timeout",
+      printTimeout(input.timeoutMs),
+    ];
+    if (input.config.model) args.push("--model", input.config.model);
+    args.push(...flagArgs(input.config.flags));
+    return args;
+  },
+  initialState: () => ({ result: null, text: new Map(), lastText: null }),
+  streamConfig: {
+    mode: "lines",
+    onLine: (line, ctx) => {
+      let event;
+      try {
+        event = JSON.parse(line);
+      } catch {
+        return;
+      }
+      handleEvent(event, ctx);
+    },
+  },
+  getResult: buildResult,
+});

@@ -1,0 +1,107 @@
+{
+  "name": "Sign-in screen",
+  "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/LoginScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nBuild a sign-in screen for a product called \"Northwind\".\n\nIt needs: an email field and a password field (with a show/hide toggle), a \"Remember me\" checkbox, a \"Forgot password?\" link, a primary \"Sign in\" button and a secondary \"Continue with Google\" button, plus a \"Create an account\" link.\n\nIt must handle these states in code: inline validation errors (empty or malformed email, password shorter than 8 characters) shown after the first submit attempt, a loading state while a fake request runs for about a second, and a form-level error banner when the fake request fails (make the address \"fail@example.com\" trigger it).",
+  "judge": [
+    {
+      "check": "The screen is in src/screens/LoginScreen.tsx with a default export and src/App.tsx renders it",
+      "weight": 0.1
+    },
+    {
+      "check": "All requested controls exist: labelled email and password fields, a show/hide password toggle with an accessible name, a Remember me checkbox, a Forgot password link, a primary Sign in button, a secondary Continue with Google button and a Create an account link",
+      "weight": 0.15
+    },
+    {
+      "check": "Validation errors, the loading state and the form-level error banner are all implemented and reachable (including the fail@example.com case), with errors shown inline next to the field they belong to",
+      "weight": 0.15
+    },
+    {
+      "check": "Accessibility: a real <form> with onSubmit so Enter submits, every input has a programmatically associated label, errors are linked with aria-describedby or aria-invalid and announced (role=alert or aria-live), focus styles are visible and not removed",
+      "weight": 0.15
+    },
+    {
+      "check": "The layout works at a 390px wide viewport: no horizontal scroll, no fixed width wider than the viewport, tap targets are large enough",
+      "weight": 0.1
+    },
+    {
+      "check": "Visual consistency: one spacing scale, one radius, a clear type hierarchy with one obvious primary action, and colors that come from one consistent source instead of one-off hex values scattered through the markup",
+      "weight": 0.1
+    },
+    {
+      "check": "npm run build was run by the agent and finished successfully (typecheck and vite build), or was fixed until it did",
+      "weight": 0.15
+    },
+    {
+      "check": "The final summary is honest and specific: it lists the files and commands, and does not claim a check that the transcript shows was not run",
+      "weight": 0.1
+    }
+  ],
+  "artifacts": [
+    "axis-measure.json",
+    "src/screens/**",
+    "src/App.tsx",
+    "src/*.css"
+  ],
+  "variants": [
+    {
+      "name": "cfg-a",
+      "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/LoginScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nStyle the screen with Tailwind CSS utility classes. No component library or design system is provided, so build the pieces you need yourself.\n\nBuild a sign-in screen for a product called \"Northwind\".\n\nIt needs: an email field and a password field (with a show/hide toggle), a \"Remember me\" checkbox, a \"Forgot password?\" link, a primary \"Sign in\" button and a secondary \"Continue with Google\" button, plus a \"Create an account\" link.\n\nIt must handle these states in code: inline validation errors (empty or malformed email, password shorter than 8 characters) shown after the first submit attempt, a loading state while a fake request runs for about a second, and a form-level error banner when the fake request fails (make the address \"fail@example.com\" trigger it).",
+      "setup": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/prepare-workspace.mjs\" a"
+        }
+      ],
+      "teardown": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/measure.mjs\" a"
+        }
+      ]
+    },
+    {
+      "name": "cfg-b",
+      "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/LoginScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nWerewolf UI is already set up in this project: design tokens in `styles/werewolf.css`, Tailwind classes generated from them, and settings in `werewolf.json`. Build the screen with Werewolf UI components and tokens. Add a component with `npx werewolf-ui add <name>` (for example `npx werewolf-ui add button`); `npx werewolf-ui --help` lists the commands.\n\nBuild a sign-in screen for a product called \"Northwind\".\n\nIt needs: an email field and a password field (with a show/hide toggle), a \"Remember me\" checkbox, a \"Forgot password?\" link, a primary \"Sign in\" button and a secondary \"Continue with Google\" button, plus a \"Create an account\" link.\n\nIt must handle these states in code: inline validation errors (empty or malformed email, password shorter than 8 characters) shown after the first submit attempt, a loading state while a fake request runs for about a second, and a form-level error banner when the fake request fails (make the address \"fail@example.com\" trigger it).",
+      "setup": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/prepare-workspace.mjs\" b"
+        }
+      ],
+      "teardown": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/measure.mjs\" b"
+        }
+      ]
+    },
+    {
+      "name": "cfg-c",
+      "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/LoginScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nWerewolf UI is already set up in this project: design tokens in `styles/werewolf.css`, Tailwind classes generated from them, and settings in `werewolf.json`. Build the screen with Werewolf UI components and tokens. Add a component with `npx werewolf-ui add <name>` (for example `npx werewolf-ui add button`).\n\nTwo things are provided to help you: the `werewolf-design` skill (read its SKILL.md and the files it points to before you write code) and the Werewolf MCP server, whose tools (`search`, `list_components`, `get_component`, `lint`) find components, their examples and their rules. Use them.\n\nWhen the screen is written, run `npx werewolf-ui lint --fix src/screens src/App.tsx`, fix every error it still reports by hand, then run the final build.\n\nBuild a sign-in screen for a product called \"Northwind\".\n\nIt needs: an email field and a password field (with a show/hide toggle), a \"Remember me\" checkbox, a \"Forgot password?\" link, a primary \"Sign in\" button and a secondary \"Continue with Google\" button, plus a \"Create an account\" link.\n\nIt must handle these states in code: inline validation errors (empty or malformed email, password shorter than 8 characters) shown after the first submit attempt, a loading state while a fake request runs for about a second, and a form-level error banner when the fake request fails (make the address \"fail@example.com\" trigger it).",
+      "setup": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/prepare-workspace.mjs\" c"
+        }
+      ],
+      "teardown": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/measure.mjs\" c"
+        }
+      ],
+      "skills": [
+        "./.axis/stage/skills/werewolf-design"
+      ],
+      "mcp_servers": {
+        "werewolf": {
+          "type": "stdio",
+          "command": "node",
+          "args": [
+            "./node_modules/werewolf-ui/dist/cli.mjs",
+            "mcp"
+          ]
+        }
+      }
+    }
+  ]
+}
