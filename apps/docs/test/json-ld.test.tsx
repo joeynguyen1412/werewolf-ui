@@ -142,9 +142,10 @@ describe("FAQPage JSON-LD", () => {
 
   test("strips markdown links in the Pro question", () => {
     const question = faqPageJsonLd("en").mainEntity.find((item: { name: string }) => item.name === "What is free and what is Pro?")
-    expect(question.acceptedAnswer.text).toContain("Pro page")
-    expect(question.acceptedAnswer.text).not.toContain("https://www.werewolf-ui.dev/pro")
-    expect(question.acceptedAnswer.text).toContain("support@werewolf-ui.dev")
+    expect(question).toBeDefined()
+    expect(question!.acceptedAnswer.text).toContain("Pro page")
+    expect(question!.acceptedAnswer.text).not.toContain("https://www.werewolf-ui.dev/pro")
+    expect(question!.acceptedAnswer.text).toContain("support@werewolf-ui.dev")
   })
 })
 
