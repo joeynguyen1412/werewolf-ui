@@ -27,8 +27,8 @@ const tabsListVariants = cva(tabsListBaseClassName, {
         "flex border-b border-border pb-xs",
         "data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-e data-[orientation=vertical]:pb-0 data-[orientation=vertical]:pe-xs",
       ],
-      // A sunken recessed track; the selected tab lifts into a concentric seat inside it with no double border.
-      segmented: "inline-flex w-fit gap-2xs rounded-element border border-transparent bg-background-track p-2xs shadow-inset",
+      // A sunken recessed track; the selected tab lifts into a concentric seat inside it.
+      segmented: "inline-flex w-fit gap-2xs rounded-element border border-border bg-background-sunken p-2xs shadow-inset",
     },
     size: {
       sm: "h-element-sm",

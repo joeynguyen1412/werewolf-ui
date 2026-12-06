@@ -179,7 +179,8 @@
         },
         "segmented": {
           "list": {
-            "background-color": "color-background-track",
+            "background-color": "color-background-sunken",
+            "border-color": "color-border",
             "border-width": "border-width",
             "border-radius": "radius-element",
             "padding": "spacing-2xs",
