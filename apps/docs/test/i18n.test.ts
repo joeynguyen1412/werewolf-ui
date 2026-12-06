@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
 import { describe, expect, test } from "vitest"
@@ -17,7 +17,9 @@ import { generateMetadata as componentMetadata } from "../app/[lang]/(library)/c
 import { generateMetadata as licenseMetadata } from "../app/[lang]/license/page"
 import { LANG_COOKIE, localePath, locales, otherLang, parsePathname } from "@/lib/i18n"
 import { config, proxy } from "../proxy"
-import { lastModifiedFor, sourcesFor } from "@/lib/sitemap-lastmod"
+import { lastModifiedFromMap, sourcesFor } from "@/lib/sitemap-lastmod"
+import { buildLastmodMap, isShallowRepository, serializeLastmod } from "@/lib/sitemap-lastmod-generate"
+import lastmod from "@/lib/sitemap-lastmod.json"
 import sitemap from "../app/sitemap"
 import { repoRoot } from "./helpers/tokens"
 
@@ -343,7 +345,6 @@ describe("SEO", () => {
       }
     }
   })
-
   test("the sitemap lists the live Pro pricing URLs, not the ones that redirect", () => {
     const urls = sitemap().map((e) => e.url)
     expect(urls).toContain("https://www.werewolf-ui.dev/pro/pricing")
@@ -385,7 +386,7 @@ describe("SEO", () => {
     ])
   })
 
-  test("every sitemap source file exists, and every entry has lastModified from those files", () => {
+  test("every sitemap source file exists, and lastModified comes only from the committed JSON", () => {
     const entries = sitemap()
     for (const page of sitePaths()) {
       for (const lang of locales) {
@@ -394,7 +395,7 @@ describe("SEO", () => {
         for (const file of files) {
           expect(existsSync(join(repoRoot, file)), file).toBe(true)
         }
-        const expected = lastModifiedFor(page, lang)
+        const expected = lastModifiedFromMap(lastmod, page, lang)
         const url =
           page === "/pricing"
             ? lang === "en"
@@ -405,8 +406,12 @@ describe("SEO", () => {
               : `https://www.werewolf-ui.dev/vi${page === "/" ? "" : page}`
         const entry = entries.find((item) => item.url === url)
         expect(entry?.lastModified, url).toEqual(expected)
-        expect(expected.getTime()).toBeLessThanOrEqual(Date.now() + 1000)
+        if (expected) expect(expected.getTime()).toBeLessThanOrEqual(Date.now() + 1000)
       }
     }
+  })
+  test.skipIf(isShallowRepository())("the committed lastmod JSON matches full git history", () => {
+    const committed = readFileSync(join(repoRoot, "apps/docs/lib/sitemap-lastmod.json"), "utf8")
+    expect(committed).toBe(serializeLastmod(buildLastmodMap()))
   })
 })

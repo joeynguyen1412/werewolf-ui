@@ -1,11 +1,12 @@
-import { execFileSync } from "node:child_process"
-import { existsSync, statSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { dirname, join } from "node:path"
 
-import { isDocSlug } from "@/lib/docs"
 import type { Lang } from "@/lib/i18n"
+import { localePath } from "@/lib/i18n"
 import { LEGAL_PATHS } from "@/lib/legal"
 import { componentPath, components } from "@/lib/nav"
+
+export const SITEMAP_LASTMOD_JSON = "apps/docs/lib/sitemap-lastmod.json"
 
 export function repoRootFromCwd(cwd = process.cwd()): string {
   const candidates = [cwd, join(cwd, ".."), join(cwd, "../..")]
@@ -45,7 +46,7 @@ export function sourcesFor(path: string, lang: Lang): string[] {
   if (path === LEGAL_PATHS.license) return ["apps/docs/lib/legal/license.en.md"]
 
   const docs = /^\/docs\/([^/]+)$/.exec(path)
-  if (docs && isDocSlug(docs[1])) {
+  if (docs) {
     const slug = docs[1]
     const files = [docSource(slug)]
     if (slug === "changelog") files.push("apps/docs/lib/docs/release.ts")
@@ -66,37 +67,7 @@ export function sourcesFor(path: string, lang: Lang): string[] {
   throw new Error(`No sitemap source mapping for ${path}`)
 }
 
-function latestGitDate(root: string, files: string[]): Date | null {
-  const existing = files.filter((file) => existsSync(join(root, file)))
-  if (!existing.length) return null
-  try {
-    const out = execFileSync("git", ["log", "-1", "--format=%cI", "--", ...existing], {
-      cwd: root,
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
-      timeout: 5000,
-    }).trim()
-    if (!out) return null
-    const date = new Date(out)
-    return Number.isNaN(date.getTime()) ? null : date
-  } catch {
-    return null
-  }
-}
-
-function latestFsDate(root: string, files: string[]): Date | null {
-  let max = 0
-  for (const file of files) {
-    const full = join(root, file)
-    if (existsSync(full)) max = Math.max(max, statSync(full).mtimeMs)
-  }
-  return max > 0 ? new Date(max) : null
-}
-
-export function lastModifiedFor(path: string, lang: Lang, cwd = process.cwd()): Date {
-  const root = repoRootFromCwd(cwd)
-  const files = sourcesFor(path, lang)
-  const date = latestGitDate(root, files) ?? latestFsDate(root, files)
-  if (!date) throw new Error(`No lastmod source for ${path}`)
-  return date
+export function lastModifiedFromMap(map: Record<string, string>, path: string, lang: Lang): Date | undefined {
+  const iso = map[localePath(lang, path)]
+  return iso ? new Date(iso) : undefined
 }

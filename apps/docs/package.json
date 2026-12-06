@@ -17,6 +17,7 @@
     "check:render": "node scripts/render-check.mjs",
     "capture:pro-shots": "node scripts/capture-pro-shots.mjs",
     "test": "vitest run",
+    "sitemap-lastmod": "node --experimental-strip-types --import ./scripts/register-docs-ts.mjs scripts/generate-sitemap-lastmod.mjs",
     "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
     "deploy": "node scripts/deploy.mjs",
     "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
