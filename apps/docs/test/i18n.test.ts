@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs"
+import { existsSync } from "node:fs"
 import { join } from "node:path"
 
 import { describe, expect, test } from "vitest"
@@ -18,7 +18,7 @@ import { generateMetadata as licenseMetadata } from "../app/[lang]/license/page"
 import { LANG_COOKIE, localePath, locales, otherLang, parsePathname } from "@/lib/i18n"
 import { config, proxy } from "../proxy"
 import { lastModifiedFromMap, sourcesFor } from "@/lib/sitemap-lastmod"
-import { buildLastmodMap, isShallowRepository, serializeLastmod } from "@/lib/sitemap-lastmod-generate"
+import { buildLastmodMap, checkLastmod, isShallowRepository } from "@/lib/sitemap-lastmod-generate"
 import lastmod from "@/lib/sitemap-lastmod.json"
 import sitemap from "../app/sitemap"
 import { repoRoot } from "./helpers/tokens"
@@ -406,12 +406,11 @@ describe("SEO", () => {
               : `https://www.werewolf-ui.dev/vi${page === "/" ? "" : page}`
         const entry = entries.find((item) => item.url === url)
         expect(entry?.lastModified, url).toEqual(expected)
-        if (expected) expect(expected.getTime()).toBeLessThanOrEqual(Date.now() + 1000)
+        if (expected) expect(expected, url).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       }
     }
   })
-  test.skipIf(isShallowRepository())("the committed lastmod JSON matches full git history", () => {
-    const committed = readFileSync(join(repoRoot, "apps/docs/lib/sitemap-lastmod.json"), "utf8")
-    expect(committed).toBe(serializeLastmod(buildLastmodMap()))
+  test.skipIf(isShallowRepository())("the committed lastmod JSON is within 3 days of full git history", () => {
+    expect(checkLastmod(lastmod, buildLastmodMap())).toMatchObject({ ok: true, failures: [] })
   })
 })

@@ -67,7 +67,7 @@ export function sourcesFor(path: string, lang: Lang): string[] {
   throw new Error(`No sitemap source mapping for ${path}`)
 }
 
-export function lastModifiedFromMap(map: Record<string, string>, path: string, lang: Lang): Date | undefined {
-  const iso = map[localePath(lang, path)]
-  return iso ? new Date(iso) : undefined
+export function lastModifiedFromMap(map: Record<string, string>, path: string, lang: Lang): string | undefined {
+  const value = map[localePath(lang, path)]
+  return value || undefined
 }
