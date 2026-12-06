@@ -34,7 +34,7 @@ const en = {
   title: "AI agents and MCP",
   description: "Give your coding agent the rules, let it look things up through MCP, and review what it writes.",
   intro:
-    "Werewolf is built to be used through a coding agent. Your agent gets three things: rules it reads before it writes UI, an MCP server to look up components and tokens, and a linter to check its own work.",
+    "Werewolf is engineered around Agent Experience (AX). Your coding agent gets structured rules it reads before writing UI, an offline MCP server to query components and tokens, and deterministic checks (`lint`, `check_page` and `operate_page`) to verify its own work.",
   rules: {
     title: "Rules your agent reads",
     text: "`npx werewolf-ui init` always writes `AGENTS.md` (a managed block between `<!-- werewolf:start -->` and `<!-- werewolf:end -->`) and the [design skill](/docs/design-skill) folder `.agents/skills/werewolf-design/`, starting at `SKILL.md`. It adds each selected agent's own file. Without `--agent`, it keeps the Cursor rule and adds every agent it detects from the environment or project files.",
@@ -83,7 +83,7 @@ const vi: typeof en = {
   title: "AI agent và MCP",
   description: "Đưa luật cho agent code, cho agent tra cứu qua MCP, và kiểm tra những gì nó viết.",
   intro:
-    "Werewolf được làm để dùng qua agent code. Agent của bạn có ba thứ: luật để đọc trước khi viết UI, MCP server để tra component và token, và linter để tự kiểm tra code.",
+    "Werewolf được xây xoay quanh Agent Experience (AX). Agent code của bạn có bộ luật có cấu trúc để đọc trước khi viết UI, MCP server chạy offline để tra cứu component và token, và các công cụ kiểm chứng tự động (`lint`, `check_page` và `operate_page`) để tự kiểm tra thành quả.",
   rules: {
     title: "Luật agent đọc",
     text: "`npx werewolf-ui init` luôn ghi `AGENTS.md` (một phần do CLI quản lý, giữa `<!-- werewolf:start -->` và `<!-- werewolf:end -->`) và thư mục [design skill](/docs/design-skill) `.agents/skills/werewolf-design/`, bắt đầu từ `SKILL.md`. Lệnh thêm file riêng của từng agent được chọn. Không có `--agent`, init giữ luật của Cursor và thêm mọi agent nó nhận ra từ môi trường hoặc file trong dự án.",

@@ -589,10 +589,10 @@ describe("home page", () => {
     expect(html).not.toMatch(/ · /)
   })
 
-  test("six FAQ questions, the last about free and Pro", () => {
+  test("seven FAQ questions, the last about free and Pro", () => {
     const t = text(page("en"))
     const questions = homeCopy("en").faq.items.map((item) => item.q)
-    expect(questions).toHaveLength(6)
+    expect(questions).toHaveLength(7)
     for (const q of questions) expect(t, q).toContain(q)
     expect(questions.at(-1)).toBe("What's free and what's Pro?")
   })

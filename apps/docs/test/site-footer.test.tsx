@@ -45,7 +45,7 @@ describe("site footer", () => {
     const out = renderToStaticMarkup(<SiteFooter lang="en" />)
     const card = out.match(/<div data-slot="site-footer-card" class="([^"]*)"/)?.[1] ?? ""
     for (const name of ["rounded-page", "bg-background-surface", "border-border", "overflow-hidden", "@container"]) expect(card, name).toContain(name)
-    expect(out).toContain("Design tokens, components and rules for AI coding agents.")
+    expect(out).toContain("The agent-ready design system built for Agent Experience.")
     expect(out).toContain("text-balance")
     expect(out).not.toContain("text-heading-2")
     expect(out).toContain("© 2026 werewolf-ui")
@@ -62,7 +62,7 @@ describe("site footer", () => {
     expect(out).toMatch(/data-slot="site-footer-mark"[^>]*class="[^"]*text-footer-mark/)
     expect(out).toMatch(/<a[^>]*href="\/"[^>]*>.*werewolf-ui<\/a>/s)
     // The logo sits above the tagline, and the footer has no GitHub link (Joey, 2026-10-31).
-    expect(out.indexOf('href="/"')).toBeLessThan(out.indexOf("Design tokens, components and rules"))
+    expect(out.indexOf('href="/"')).toBeLessThan(out.indexOf("The agent-ready design system built for Agent Experience."))
     expect(out).not.toContain('href="https://github.com/joeynguyen1412/werewolf-ui"')
   })
 

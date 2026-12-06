@@ -41,7 +41,7 @@ describe("/llms.txt", () => {
     expect(lines[0]).toBe("# Werewolf")
     expect(lines[2]).toBe(`> ${LLMS_OPENING}`)
     expect(LLMS_OPENING).toBe(
-      "Werewolf: design tokens and React components for AI coding agents. Each link below is a Markdown version of a docs page."
+      "Werewolf: an agent-ready design system built for Agent Experience (AX). Semantic tokens, JSON component specs, React/SwiftUI/Compose components, design rules and an offline MCP server. Each link below is a Markdown version of a docs page."
     )
     expect(lines.indexOf("## Docs")).toBeGreaterThan(0)
     expect(lines.indexOf("## Components")).toBeGreaterThan(lines.indexOf("## Docs"))
@@ -178,7 +178,7 @@ describe("a .md for every page, in both languages", () => {
   })
 
   test("the home page Markdown has the H1", () => {
-    expect(markdownFor("/", "en")).toContain("# Ship apps that look designed from the first prompt.")
+    expect(markdownFor("/", "en")).toContain("# The design system built for Agent Experience.")
     for (const lang of locales) {
       const md = markdownFor("/", lang)!
       expect(md).toContain("npx werewolf-ui init")

@@ -14,9 +14,9 @@ import { locales } from "@/lib/i18n"
 
 describe("home copy", () => {
   test("the H1 is the plan's, with the shimmer phrase inside it", () => {
-    expect(h1Text(homeCopy("en"))).toBe("Ship apps that look designed from the first prompt.")
-    expect(homeCopy("en").h1.shimmer).toBe("designed")
-    expect(h1Text(homeCopy("vi"))).toBe("Ship app nhìn như có designer, ngay từ prompt đầu tiên.")
+    expect(h1Text(homeCopy("en"))).toBe("The design system built for Agent Experience.")
+    expect(homeCopy("en").h1.shimmer).toBe("Agent Experience")
+    expect(h1Text(homeCopy("vi"))).toBe("Design system xây cho Agent Experience.")
   })
 
   test("the prompt names the picked agent and keeps the plan's instructions", () => {
@@ -35,7 +35,7 @@ describe("home copy", () => {
     )
   })
 
-  test("agent rules, MCP lines, three guides and six questions in both languages", () => {
+  test("agent rules, MCP lines, three guides and seven questions in both languages", () => {
     for (const lang of locales) {
       const c = homeCopy(lang)
       expect(c.inside.rules).toHaveLength(3)
@@ -45,7 +45,7 @@ describe("home copy", () => {
         "/docs/foundations/colors",
         "/components",
       ])
-      expect(c.faq.items).toHaveLength(6)
+      expect(c.faq.items).toHaveLength(7)
       expect(Object.keys(c.pro.screens)).toEqual([...PRO_SCREENS])
     }
   })

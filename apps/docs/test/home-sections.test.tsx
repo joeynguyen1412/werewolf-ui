@@ -73,13 +73,14 @@ describe("seed", () => {
     expect(html).toContain('data-slot="seed-radius"')
   })
 
-  test("the sample screen is as tall as the controls: four contacts, the follow-ups card and the storage row", () => {
+  test("the sample screen is as tall as the controls: deployments header, quota, controls, webhook form and recent checks", () => {
     const c = homeCopy("en")
     const html = renderToStaticMarkup(<SeedPlayground dict={getDictionary("en")} copy={c.seed} dashboard={c.dashboard} />)
     const demo = html.slice(html.indexOf('data-slot="seed-demo"'))
-    expect(demo.match(/<tr[^>]*data-slot="table-row"/g)).toHaveLength(5)
-    expect(demo).toContain(c.dashboard.followups.title)
-    expect(demo).toContain(c.seed.demo.storageTitle)
+    expect(demo).toContain(c.seed.demo.title)
+    expect(demo).toContain(c.seed.demo.webhookLabel)
+    expect(demo).toContain(c.seed.demo.checksTitle)
+    for (const item of c.seed.demo.checks) expect(demo).toContain(item.name)
     expect(html).toMatch(/data-slot="seed"[^>]*class="[^"]*items-stretch/)
   })
 

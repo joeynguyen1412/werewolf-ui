@@ -198,72 +198,6 @@ export function CompareNotes({
   )
 }
 
-/** How long the arrival hint takes, and how far (in percent of the frame) the handle swings each way. */
-const NUDGE_MS = 2600
-const NUDGE_REACH = 16
-/** The hint waits this long after the frame arrives, so the reader sees the screens first. */
-const NUDGE_DELAY = 900
-
-/**
- * Moves the handle once, out and back, as a hint that it drags (Joey, 2026-11-12). `arm` starts it a moment later,
- * `interrupt` ends it for good on the first input, `cancel` only stops it (the frame left the screen before it ran).
- * Reduced motion never plays it.
- */
-export function useHandleNudge(apply: (value: number) => void) {
-  const latest = React.useRef(apply)
-  React.useEffect(() => {
-    latest.current = apply
-  })
-  const state = React.useRef({ timer: 0 as ReturnType<typeof setTimeout> | 0, frame: 0, played: false, touched: false })
-
-  const stop = React.useCallback(() => {
-    clearTimeout(state.current.timer || undefined)
-    cancelAnimationFrame(state.current.frame)
-    state.current.timer = 0
-    state.current.frame = 0
-  }, [])
-
-  const arm = React.useCallback(() => {
-    const current = state.current
-    if (current.played || current.touched || current.timer) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
-    current.timer = setTimeout(() => {
-      current.timer = 0
-      current.played = true
-      const start = performance.now()
-      const tick = (now: number) => {
-        const t = (now - start) / NUDGE_MS
-        if (t >= 1) {
-          latest.current(50)
-          current.frame = 0
-          return
-        }
-        latest.current(50 + NUDGE_REACH * Math.sin(t * Math.PI * 2) * (1 - t * 0.3))
-        current.frame = requestAnimationFrame(tick)
-      }
-      current.frame = requestAnimationFrame(tick)
-    }, NUDGE_DELAY)
-  }, [])
-
-  const cancel = React.useCallback(() => {
-    // Stopped halfway, the handle is wherever it was: put it back so the hint can play again from the middle.
-    const running = state.current.frame !== 0
-    stop()
-    if (running) {
-      latest.current(50)
-      state.current.played = false
-    }
-  }, [stop])
-
-  const interrupt = React.useCallback(() => {
-    state.current.touched = true
-    stop()
-  }, [stop])
-
-  React.useEffect(() => stop, [stop])
-  return React.useMemo(() => ({ arm, cancel, interrupt }), [arm, cancel, interrupt])
-}
-
 /**
  * The same screen twice in one frame: the default AI version under, the Werewolf version over it, cut at a handle the
  * reader drags (or moves with the arrow keys). The screens are decorative; the two lists under the frame carry the
@@ -281,22 +215,6 @@ export function ComparePair({
   const [split, setSplit] = React.useState(50)
   const [dragging, setDragging] = React.useState(false)
   const areaRef = React.useRef<HTMLDivElement>(null)
-  const nudge = useHandleNudge(setSplit)
-
-  // The handle nudges once when the frame comes into view, unless the reader has already touched it.
-  React.useEffect(() => {
-    const node = areaRef.current
-    if (!node || typeof IntersectionObserver === "undefined") return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) nudge.arm()
-        else nudge.cancel()
-      },
-      { threshold: 0.6 },
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [nudge])
 
   const [xs, setXs] = React.useState<PinXs>(DEFAULT_XS)
   const lit = React.useMemo(() => litNotes(split, xs), [split, xs])
@@ -338,7 +256,6 @@ export function ComparePair({
               : null
     if (next === null) return
     event.preventDefault()
-    nudge.interrupt()
     setSplit(Math.min(100, Math.max(0, next)))
   }
 
@@ -355,7 +272,6 @@ export function ComparePair({
         className="relative cursor-ew-resize touch-pan-y select-none"
         onPointerDown={(event) => {
           if (event.button !== 0) return
-          nudge.interrupt()
           event.currentTarget.setPointerCapture(event.pointerId)
           setDragging(true)
           moveTo(event.clientX)

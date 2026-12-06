@@ -414,7 +414,7 @@ export function MegaNav({
         data-slot="mega-nav-shell"
         data-open={open ? "" : undefined}
         className={cn(
-          "absolute top-0 left-1/2 flex -translate-x-1/2 flex-col overflow-clip material-thick shadow-low",
+          "absolute top-0 left-1/2 flex -translate-x-1/2 flex-col overflow-clip border border-border bg-background-raised [--ring-offset-color:var(--color-background-raised)] shadow-med",
           "max-w-[calc(100vw-2*(max(var(--spacing-safe-left),var(--spacing-safe-right))+var(--spacing-md)))]",
           "box-content",
           menuShellRadiusClassName,

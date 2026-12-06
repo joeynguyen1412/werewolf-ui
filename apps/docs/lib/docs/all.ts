@@ -106,7 +106,7 @@ export const LLMS_DOCS = [
 ] as const
 
 export const LLMS_OPENING =
-  "Werewolf: design tokens and React components for AI coding agents. Each link below is a Markdown version of a docs page."
+  "Werewolf: an agent-ready design system built for Agent Experience (AX). Semantic tokens, JSON component specs, React/SwiftUI/Compose components, design rules and an offline MCP server. Each link below is a Markdown version of a docs page."
 
 /** /llms.txt: English only. Docs, then components, each a title, the .md URL and the first sentence; components add their dependency counts. */
 export function llmsTxt(): string {
