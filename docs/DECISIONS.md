@@ -3464,7 +3464,7 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `trigger-pro-rebuild.yml` is deleted: Cloudflare does not send GitHub `deployment_status` events. The deploy script (`npm run deploy -w @werewolf-ui/docs`) posts to `PRO_DEPLOY_HOOK_URL` after a successful deploy. Cloudflare Workers Builds runs that command, so no GitHub Actions minutes are used.
 - Not done by this change, because it needs the Cloudflare dashboard: create the Worker project, connect the repository, set build variables, add the custom domain and the apex redirect, point DNS, and rebuild the Pro app on Workers. Steps in `docs/cloudflare-hosting.md`.
 
-## 2026-12-07: JSON-LD structured data for the docs site (Joey decided; pending review)
+## 2026-12-07: JSON-LD structured data for the docs site (Joey decided; merged in #551)
 
 - Joey decided on 2026-12-07 that the Pro pages become indexable and the `werewolf-ui` repository goes public (Joey changes the visibility himself). This PR adds JSON-LD on the free docs site so search engines can read the organization, the site, the product, breadcrumbs and the troubleshooting FAQ.
 - The home page emits Organization, WebSite and SoftwareApplication. Titles and descriptions come from the existing docs SEO helpers (`titles.homeDescription`); this PR does not add marketing copy. Docs pages and component pages emit BreadcrumbList. `/docs/troubleshooting` also emits FAQPage, from the same questions and answers the page already shows, as plain text.
