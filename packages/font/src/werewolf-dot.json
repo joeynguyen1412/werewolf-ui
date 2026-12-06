@@ -18,10 +18,7 @@
         "min": 100,
         "default": 400,
         "max": 900,
-        "dotDiameter": {
-          "100": 45,
-          "900": 96
-        }
+        "dotDiameter": { "100": 30, "900": 96 }
       },
       "ROND": {
         "name": "Roundness",

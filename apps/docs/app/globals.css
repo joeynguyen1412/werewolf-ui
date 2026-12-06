@@ -201,14 +201,21 @@ html[data-theme-dragging] *::after {
   --font-display: var(--next-font-display), var(--font-family-sans);
 }
 
+/* The face's wght axis is the dot size. At 400 each stroke reads as two rows of separate dots; heavier weights merge
+   them into a solid line, so every display title uses 400 whatever weight its size class sets (text-heading-1 sets
+   semibold). Unlayered, so it wins over those utilities. */
+.font-display {
+  font-weight: var(--font-weight-regular);
+}
+
 /* Homepage title sizes. Every glyph of the dot face is whole grid columns wide, so tracking stays 0: any other
-   value breaks the dot grid between letters. Line height is 1.2, twelve grid rows: descenders, ascenders and stacked
+   value breaks the dot grid between letters. Line height is 1.2, 24 grid rows: descenders, ascenders and stacked
    Vietnamese marks (Ẩ, Ổ) clear the next line, and the lines of a wrapped title stay on one vertical dot grid. */
 @utility text-display-1 {
   font-size: clamp(2.25rem, 1.4rem + 2.8vw, 4rem);
   line-height: 1.2;
   letter-spacing: 0;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-regular);
   overflow-wrap: break-word;
   min-width: 0;
 }
@@ -217,7 +224,7 @@ html[data-theme-dragging] *::after {
   font-size: clamp(1.75rem, 1.2rem + 2vw, 3rem);
   line-height: 1.2;
   letter-spacing: 0;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-regular);
   overflow-wrap: break-word;
   min-width: 0;
 }
@@ -227,7 +234,7 @@ html[data-theme-dragging] *::after {
   font-size: clamp(2.5rem, 1.2rem + 5vw, 6rem);
   line-height: 1.2;
   letter-spacing: 0;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-regular);
   overflow-wrap: break-word;
   min-width: 0;
 }
@@ -239,7 +246,7 @@ html[data-theme-dragging] *::after {
   font-size: clamp(1.75rem, 15.2cqi, 18rem);
   line-height: 0.8;
   letter-spacing: 0;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-regular);
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
