@@ -3432,3 +3432,10 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `RELEASES` dates beta.7 2026-12-05, the npm publish date in UTC. With no undated entry left, `date` is required again on every entry and the changelog heading always shows it. The changelog notes are unchanged.
 - The packed catalog of beta.7 has 90 items, the same names as `CLI_CATALOG`, and `data/native` carries the 69 generated components for iOS and Android. `docs/STATUS.md` marks the v2 tactile design language row as published in `0.1.0-beta.7`.
 - This entry says pending review until Joey merges the PR.
+
+## 2026-12-06: AXIS benchmark kit for Werewolf UI screens (Joey asked, roadmap M1.1; pending review, branch, chưa mở PR)
+
+- `axis/` holds a benchmark that measures how well Claude Code, Antigravity (`agy`) and Grok (Grok Build `grok`) build four real screens (sign-in, filterable table, settings, dashboard cards) under three configs: A plain Tailwind, B Werewolf UI without skill or MCP, C tokens, the `werewolf-design` skill, the MCP server and `npx werewolf-ui lint --fix`. It uses `@netlify/axis` 1.21.0 with `--runs 3`.
+- Antigravity and Grok have no built-in AXIS adapter, so `axis/adapters/` has custom ones around the documented headless modes. The deprecated Gemini CLI is not measured. Antigravity runs in API key mode because AXIS gives every run its own HOME; Grok uses `XAI_API_KEY` or a copy of the `grok login` session.
+- The same judge rubric applies to all three configs of a screen, and each agent is judged by a different agent. Typecheck, build, hard-coded color counts and `werewolf-ui lint` errors are measured with plain tools after each run.
+- It measures the published `werewolf-ui@0.1.0-beta.7`, pinned in `axis/scripts/lib.mjs`. Nothing in `axis/` ships in the npm package or touches `main` code. The first measurement (baseline) is M1.2.

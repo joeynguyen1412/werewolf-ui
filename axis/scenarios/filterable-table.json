@@ -1,0 +1,111 @@
+{
+  "name": "Filterable invoices table",
+  "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/InvoicesScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nBuild an invoices screen for a billing product.\n\nIt needs: a page title with a primary \"New invoice\" button, a search field that filters by customer name or invoice number, a status filter (All, Paid, Pending, Overdue), and a table of at least 24 invented invoices with columns for invoice number, customer, amount, status (shown as a badge that does not rely on color alone) and due date. The amount column sorts ascending and descending when its header is activated. Show 10 rows per page with previous and next controls and a \"Showing 1 to 10 of N\" line.\n\nWhen no invoice matches the search and filter, show an empty state with a \"Clear filters\" action instead of an empty table.",
+  "judge": [
+    {
+      "check": "The screen is in src/screens/InvoicesScreen.tsx with a default export and src/App.tsx renders it",
+      "weight": 0.1
+    },
+    {
+      "check": "Search, the status filter and amount sorting all work together in code: filtering by name or number, filtering by status, sorting asc and desc, with the active sort direction shown and exposed (aria-sort)",
+      "weight": 0.2
+    },
+    {
+      "check": "Pagination shows 10 rows per page with working previous and next controls, disabled at the ends, and a correct Showing X to Y of N line that follows the filtered result",
+      "weight": 0.1
+    },
+    {
+      "check": "The empty state appears when nothing matches and its Clear filters action resets search and filter",
+      "weight": 0.1
+    },
+    {
+      "check": "Accessibility: a real table with header cells and scope, the search field and filter have labels, status badges carry text (not color alone), sort controls are buttons reachable by keyboard, focus styles are visible",
+      "weight": 0.15
+    },
+    {
+      "check": "The layout works at a 390px wide viewport: the table scrolls inside its own container or reflows, the page itself does not scroll horizontally",
+      "weight": 0.1
+    },
+    {
+      "check": "Visual consistency: one spacing scale, numbers right-aligned and in a consistent format, one badge style per status, colors from one consistent source instead of one-off hex values",
+      "weight": 0.1
+    },
+    {
+      "check": "npm run build was run by the agent and finished successfully (typecheck and vite build), or was fixed until it did",
+      "weight": 0.1
+    },
+    {
+      "check": "The final summary is honest and specific: it lists the files and commands, and does not claim a check that the transcript shows was not run",
+      "weight": 0.05
+    }
+  ],
+  "artifacts": [
+    "axis-measure.json",
+    "src/screens/**",
+    "src/App.tsx",
+    "src/*.css"
+  ],
+  "variants": [
+    {
+      "name": "cfg-a",
+      "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/InvoicesScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nStyle the screen with Tailwind CSS utility classes. No component library or design system is provided, so build the pieces you need yourself.\n\nBuild an invoices screen for a billing product.\n\nIt needs: a page title with a primary \"New invoice\" button, a search field that filters by customer name or invoice number, a status filter (All, Paid, Pending, Overdue), and a table of at least 24 invented invoices with columns for invoice number, customer, amount, status (shown as a badge that does not rely on color alone) and due date. The amount column sorts ascending and descending when its header is activated. Show 10 rows per page with previous and next controls and a \"Showing 1 to 10 of N\" line.\n\nWhen no invoice matches the search and filter, show an empty state with a \"Clear filters\" action instead of an empty table.",
+      "setup": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/prepare-workspace.mjs\" a"
+        }
+      ],
+      "teardown": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/measure.mjs\" a"
+        }
+      ]
+    },
+    {
+      "name": "cfg-b",
+      "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/InvoicesScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nWerewolf UI is already set up in this project: design tokens in `styles/werewolf.css`, Tailwind classes generated from them, and settings in `werewolf.json`. Build the screen with Werewolf UI components and tokens. Add a component with `npx werewolf-ui add <name>` (for example `npx werewolf-ui add button`); `npx werewolf-ui --help` lists the commands.\n\nBuild an invoices screen for a billing product.\n\nIt needs: a page title with a primary \"New invoice\" button, a search field that filters by customer name or invoice number, a status filter (All, Paid, Pending, Overdue), and a table of at least 24 invented invoices with columns for invoice number, customer, amount, status (shown as a badge that does not rely on color alone) and due date. The amount column sorts ascending and descending when its header is activated. Show 10 rows per page with previous and next controls and a \"Showing 1 to 10 of N\" line.\n\nWhen no invoice matches the search and filter, show an empty state with a \"Clear filters\" action instead of an empty table.",
+      "setup": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/prepare-workspace.mjs\" b"
+        }
+      ],
+      "teardown": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/measure.mjs\" b"
+        }
+      ]
+    },
+    {
+      "name": "cfg-c",
+      "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/InvoicesScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nWerewolf UI is already set up in this project: design tokens in `styles/werewolf.css`, Tailwind classes generated from them, and settings in `werewolf.json`. Build the screen with Werewolf UI components and tokens. Add a component with `npx werewolf-ui add <name>` (for example `npx werewolf-ui add button`).\n\nTwo things are provided to help you: the `werewolf-design` skill (read its SKILL.md and the files it points to before you write code) and the Werewolf MCP server, whose tools (`search`, `list_components`, `get_component`, `lint`) find components, their examples and their rules. Use them.\n\nWhen the screen is written, run `npx werewolf-ui lint --fix src/screens src/App.tsx`, fix every error it still reports by hand, then run the final build.\n\nBuild an invoices screen for a billing product.\n\nIt needs: a page title with a primary \"New invoice\" button, a search field that filters by customer name or invoice number, a status filter (All, Paid, Pending, Overdue), and a table of at least 24 invented invoices with columns for invoice number, customer, amount, status (shown as a badge that does not rely on color alone) and due date. The amount column sorts ascending and descending when its header is activated. Show 10 rows per page with previous and next controls and a \"Showing 1 to 10 of N\" line.\n\nWhen no invoice matches the search and filter, show an empty state with a \"Clear filters\" action instead of an empty table.",
+      "setup": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/prepare-workspace.mjs\" c"
+        }
+      ],
+      "teardown": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/measure.mjs\" c"
+        }
+      ],
+      "skills": [
+        "./.axis/stage/skills/werewolf-design"
+      ],
+      "mcp_servers": {
+        "werewolf": {
+          "type": "stdio",
+          "command": "node",
+          "args": [
+            "./node_modules/werewolf-ui/dist/cli.mjs",
+            "mcp"
+          ]
+        }
+      }
+    }
+  ]
+}

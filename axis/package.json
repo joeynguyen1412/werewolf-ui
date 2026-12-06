@@ -1,0 +1,13 @@
+{
+  "name": "werewolf-ui-axis",
+  "private": true,
+  "type": "module",
+  "description": "AXIS benchmark kit: Werewolf UI screen-building scenarios under three configs, for Claude Code, Antigravity and Grok.",
+  "scripts": {
+    "test": "node --test",
+    "axis": "axis"
+  },
+  "devDependencies": {
+    "@netlify/axis": "1.21.0"
+  }
+}

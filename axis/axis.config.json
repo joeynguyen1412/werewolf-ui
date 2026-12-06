@@ -1,0 +1,106 @@
+{
+  "name": "Werewolf UI benchmark",
+  "scenarios": "./scenarios",
+  "agents": [
+    {
+      "agent": "claude-code",
+      "name": "claude-code"
+    },
+    {
+      "agent": "antigravity",
+      "name": "antigravity"
+    },
+    {
+      "agent": "grok",
+      "name": "grok"
+    }
+  ],
+  "adapters": {
+    "antigravity": "./adapters/antigravity.mjs",
+    "grok": "./adapters/grok.mjs",
+    "fake": "./adapters/fake.mjs"
+  },
+  "judging": {
+    "agents": [
+      "claude-code",
+      "antigravity",
+      "grok"
+    ]
+  },
+  "env": [
+    "ANTHROPIC_API_KEY",
+    "GEMINI_API_KEY",
+    "XAI_API_KEY"
+  ],
+  "settings": {
+    "runs": 3,
+    "concurrency": 4,
+    "limits": {
+      "scenario": {
+        "time_minutes": 25,
+        "tokens": 3000000
+      }
+    }
+  },
+  "artifacts": [
+    "axis-measure.json"
+  ],
+  "beforeAll": [
+    {
+      "action": "run_script",
+      "command": "node scripts/stage.mjs"
+    }
+  ],
+  "profiles": {
+    "config-a": {
+      "include": [
+        "*@cfg-a"
+      ]
+    },
+    "config-b": {
+      "include": [
+        "*@cfg-b"
+      ]
+    },
+    "config-c": {
+      "include": [
+        "*@cfg-c"
+      ]
+    },
+    "smoke": {
+      "include": [
+        "login-form@cfg-a"
+      ],
+      "agents": [
+        {
+          "agent": "claude-code",
+          "name": "claude-code"
+        }
+      ],
+      "judging": {
+        "agents": [
+          "claude-code"
+        ]
+      },
+      "settings": {
+        "runs": 1
+      }
+    },
+    "selftest": {
+      "agents": [
+        {
+          "agent": "fake",
+          "name": "fake"
+        }
+      ],
+      "settings": {
+        "runs": 1
+      },
+      "judging": {
+        "agents": [
+          "fake"
+        ]
+      }
+    }
+  }
+}

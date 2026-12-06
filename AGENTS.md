@@ -32,6 +32,7 @@ Shipped, pending and planned state lives in [docs/STATUS.md](docs/STATUS.md). If
 | `packages/tokens/src/write.mjs` | Writer using supplied seed, alias and chart data, with selected platforms |
 | `packages/tokens/src/tailwind.mjs` | Tailwind v4 output: `@theme` utilities that point at the token variables |
 | `packages/vibe-test/` | Token and class naming vibe test harness (agents, blind judges, linter numbers, Tailwind class mode) |
+| `axis/` | AXIS benchmark kit (`@netlify/axis`): Claude Code, Antigravity and Grok build four screens under three configs. Own `package.json`, not a workspace and not published. See `axis/README.md` |
 | `docs/cli.md` | CLI reference: commands, options, exit codes, every `WW_*` diagnostic code, compatibility, limitations (a CLI test fails if a code is missing) |
 | `docs/release.md`, `packages/cli/consumers/` | Packed consumer/browser gate, CI matrix and publication handoff |
 | `.github/workflows/publish.yml`, `packages/cli/scripts/release-candidate.mjs` | Manual staged npm publication: reruns the gate and consumer layouts, verifies the tarball, waits for Joey's two-factor approval |
