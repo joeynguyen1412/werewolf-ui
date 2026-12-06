@@ -74,7 +74,7 @@ node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out
 npm run dev                              # docs at http://localhost:3100 (builds tokens, registry and theme variants first)
 ```
 
-Only **Pro guard** runs on its own (every pull request and push to `main`, no install). **CI** runs by hand from Actions. **Consumers** (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) runs from Publish or by hand; run it after a change to CLI runtime, path or process code. Deploys run on Cloudflare Workers Builds, not in GitHub Actions (`docs/cloudflare-hosting.md`).
+Only **Pro guard** runs on its own (every pull request and push to `main`, no install). **CI** runs by hand from Actions. **Consumers** (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) runs from Publish or by hand; run it after a change to CLI runtime, path or process code. A merge to `main` deploys the docs site through Cloudflare Workers Builds, not GitHub Actions; other branches build a preview only if the Previews Base tab is set up (`docs/cloudflare-hosting.md`).
 
 Build output goes to `dist/tokens/` (git-ignored, never commit it): CSS (`web/werewolf.css`, `dark.css`, `light.css`, `tailwind.css`), JSON, SwiftUI and Compose. The file list is in [packages/tokens/README.md](packages/tokens/README.md).
 
