@@ -3506,7 +3506,7 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `apps/docs/app/sitemap.ts` lists `/pro/pricing` and `/pro/vi/pricing` (both return 200) instead of `/pricing` and `/vi/pricing` (both 307). `sitePaths()` is unchanged, so docs routes and Markdown tests stay as they are.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
-## 2026-12-07: sitemap lastmod and docs favicon.ico (Joey asked; pending review)
+## 2026-12-07: sitemap lastmod and docs favicon.ico (Joey asked; merged in #550)
 
 - Joey asked on 2026-12-07 for `lastmod` in the docs sitemap and for `app/favicon.ico` on the docs app, as part of the site SEO work.
 - `apps/docs/app/sitemap.ts` sets `lastModified` on every URL from the latest git date of that page's source files (file mtime if git is not available). English and Vietnamese legal pages, and Vietnamese component and design-skill translations, are dated on their own files. `changeFrequency` and `priority` are not added. `/pro/sitemap.xml` is not added to root robots.txt.
