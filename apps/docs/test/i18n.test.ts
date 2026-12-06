@@ -167,7 +167,7 @@ describe("proxy", () => {
   })
 
   test("a first visit from Vietnam opens the Vietnamese home page", () => {
-    const res = visit("/", { "x-vercel-ip-country": "VN", "accept-language": "en-US,en;q=0.9" })
+    const res = visit("/", { "cf-ipcountry": "VN", "accept-language": "en-US,en;q=0.9" })
     expect(res.status).toBe(307)
     expect(res.headers.get("location")).toBe("http://localhost:3100/vi")
     expect(res.headers.get("vary")).toBe("Cookie, Accept-Language, Accept, User-Agent")
@@ -175,14 +175,14 @@ describe("proxy", () => {
 
   test("a browser that asks for Vietnamese first opens Vietnamese from anywhere", () => {
     for (const value of ["vi", "vi-VN,vi;q=0.9,en;q=0.8", "VI-vn"]) {
-      const res = visit("/", { "x-vercel-ip-country": "DE", "accept-language": value })
+      const res = visit("/", { "cf-ipcountry": "DE", "accept-language": value })
       expect(res.headers.get("location"), value).toBe("http://localhost:3100/vi")
     }
   })
 
   test("everyone else gets English at the root, with the same Vary", () => {
     const visitors: Record<string, string>[] = [
-      { "x-vercel-ip-country": "US", "accept-language": "en-US" },
+      { "cf-ipcountry": "US", "accept-language": "en-US" },
       {},
       { "accept-language": "fr-FR,vi;q=0.5" },
     ]
@@ -194,12 +194,12 @@ describe("proxy", () => {
   })
 
   test("a saved choice beats the region and the browser", () => {
-    const res = visit("/", { cookie: `${LANG_COOKIE}=en`, "x-vercel-ip-country": "VN", "accept-language": "vi" })
+    const res = visit("/", { cookie: `${LANG_COOKIE}=en`, "cf-ipcountry": "VN", "accept-language": "vi" })
     expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost:3100/en")
   })
 
   test("an agent gets English at the root wherever it runs, and the response varies on Accept", () => {
-    const vietnam = { "x-vercel-ip-country": "VN", "accept-language": "vi-VN,vi;q=0.9", cookie: `${LANG_COOKIE}=vi` }
+    const vietnam = { "cf-ipcountry": "VN", "accept-language": "vi-VN,vi;q=0.9", cookie: `${LANG_COOKIE}=vi` }
     const agents: Record<string, string>[] = [
       { accept: "text/markdown" },
       { accept: "text/markdown, text/html;q=0.9" },
@@ -230,7 +230,7 @@ describe("proxy", () => {
       const res = visit("/", {
         "user-agent": ua,
         accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "x-vercel-ip-country": "VN",
+        "cf-ipcountry": "VN",
       })
       expect(res.status, ua).toBe(307)
       expect(res.headers.get("location"), ua).toBe("http://localhost:3100/vi")
@@ -239,7 +239,7 @@ describe("proxy", () => {
   })
 
   test("deeper paths never switch language by region", () => {
-    const res = visit("/docs/tokens", { "x-vercel-ip-country": "VN", "accept-language": "vi" })
+    const res = visit("/docs/tokens", { "cf-ipcountry": "VN", "accept-language": "vi" })
     expect(res.headers.get("x-middleware-rewrite")).toBe("http://localhost:3100/en/docs/tokens")
     expect(res.headers.get("location")).toBeNull()
   })

@@ -1,6 +1,6 @@
 # Quyền riêng tư
 
-Cập nhật 04/12/2026
+Cập nhật 06/12/2026
 
 ## 1. Ai chịu trách nhiệm về dữ liệu của bạn
 
@@ -15,7 +15,7 @@ Chính sách này áp dụng cho website Werewolf UI, ứng dụng Pro tại /pr
 Tôi thu thập càng ít càng tốt. Dưới đây là danh sách đầy đủ, kèm mục đích và cơ sở pháp lý của từng loại. Các cơ sở pháp lý được giải thích ở mục 3.
 
 - **Tùy chọn trên trình duyệt** (cookie ngôn ngữ, giao diện, mục yêu thích, trạng thái thông báo, gợi ý đăng nhập, lựa chọn cookie của bạn). Mục đích: ghi nhớ lựa chọn của bạn và hiển thị đúng ngôn ngữ, đúng phần đầu trang. Cơ sở pháp lý: lợi ích hợp pháp trong việc vận hành một website dùng được. Các mục này thuần chức năng và phần lớn chỉ nằm trên trình duyệt của bạn (mục 5).
-- **Lượt xem trang và phân tích sản phẩm** trên trình duyệt (PostHog EU và Vercel Web Analytics). Mục đích: hiểu trang và bước nào hiệu quả, và cải thiện phễu bán hàng và cài đặt. Cơ sở pháp lý: sự đồng ý của bạn. Các công cụ này tắt cho đến khi bạn chấp nhận. Không dùng cho quảng cáo. Xem mục 6.
+- **Lượt xem trang và phân tích sản phẩm** trên trình duyệt (PostHog EU). Mục đích: hiểu trang và bước nào hiệu quả, và cải thiện phễu bán hàng và cài đặt. Cơ sở pháp lý: sự đồng ý của bạn. Công cụ này tắt cho đến khi bạn chấp nhận. Không dùng cho quảng cáo. Xem mục 6.
 - **Tài khoản Pro**: email của bạn, mã đăng nhập đã băm và phiên đăng nhập. Mục đích: đăng nhập và hiển thị giấy phép của bạn. Cơ sở pháp lý: hợp đồng.
 - **Đơn hàng và giấy phép**: mã đơn hàng Polar, mã sản phẩm, email chủ sở hữu, gói, email thành viên nhóm, mã checkout, trạng thái hoàn tiền. Mục đích: giao giấy phép, quản lý seat, xử lý hoàn tiền và hỗ trợ, và lưu hồ sơ thuế và kế toán. Cơ sở pháp lý: hợp đồng và nghĩa vụ pháp lý.
 - **Khóa CLI và đăng nhập CLI**: khóa đã băm kèm email tài khoản, tên khóa, loại và thời điểm dùng gần nhất, mã thiết bị đã băm, và địa chỉ IP của bạn trong một dòng giới hạn tốc độ tồn tại ngắn. Mục đích: để CLI cài Pro cho bạn và ngăn lạm dụng. Cơ sở pháp lý: hợp đồng và lợi ích hợp pháp về bảo mật.
@@ -54,13 +54,12 @@ Tôi chỉ dùng cookie và bộ nhớ cục bộ mang tính chức năng, cộn
 - **Mục yêu thích.** Các component và mục Pro đã lưu nằm trong localStorage dưới khóa `werewolf-favorites`. Mỗi mục giữ mã, loại, tiêu đề, mô tả, đường dẫn, danh mục nếu có và thời điểm lưu. Không được gửi đến máy chủ.
 - **Gợi ý đăng nhập.** localStorage giữ tài khoản gần nhất để phần đầu trang hiển thị nó trước khi kiểm tra phiên. `werewolf-account` chứa email, hoặc giá trị rỗng khi bạn đã đăng xuất. `werewolf-pro-access` được đặt là 1 khi tài khoản đó có quyền Pro, và bị xóa nếu không.
 
-Xóa dữ liệu trang web của site này sẽ xóa các cookie và các mục localStorage, và thông báo cookie sẽ hiện lại. Đăng xuất Pro kết thúc phiên. Cả hai công cụ phân tích đều không ghi cookie hay localStorage.
+Xóa dữ liệu trang web của site này sẽ xóa các cookie và các mục localStorage, và thông báo cookie sẽ hiện lại. Đăng xuất Pro kết thúc phiên. Công cụ phân tích không ghi cookie hay localStorage.
 
 ## 6. Phân tích
 
-- **Đồng ý trước.** Hai công cụ dưới đây chỉ tải sau khi bạn chấp nhận phân tích. Nếu bạn từ chối, hoặc trình duyệt gửi Do Not Track hay Global Privacy Control, chúng không tải và thông báo không hỏi. Khi không có tín hiệu đó, bạn vẫn có thể bật phân tích trong Cài đặt cookie. Rút lại sự đồng ý sẽ dừng chúng ngay.
+- **Đồng ý trước.** Công cụ phân tích dưới đây chỉ tải sau khi bạn chấp nhận phân tích. Nếu bạn từ chối, hoặc trình duyệt gửi Do Not Track hay Global Privacy Control, nó không tải và thông báo không hỏi. Khi không có tín hiệu đó, bạn vẫn có thể bật phân tích trong Cài đặt cookie. Rút lại sự đồng ý sẽ dừng nó ngay.
 - **PostHog, đặt tại EU**, đếm phễu bán hàng và cài đặt. PostHog được tải không dùng cookie: chỉ giữ trạng thái trong bộ nhớ, không ghi cookie hay localStorage. Tính năng phát lại phiên tắt.
-- **Vercel Web Analytics** đếm lượt xem trang và nguồn giới thiệu, không dùng cookie và không theo dõi bạn xuyên trang.
 - **Sự kiện**: lượt xem trang, `pro_cta_clicked`, `pricing_viewed`, `plan_selected`, `login_started`, `login_succeeded`, `checkout_started`, `thanks_viewed`, `pro_item_opened`, `pro_code_copied`, `order_paid`, `order_refunded`, `license_first_use` và `pro_item_installed_cli`.
 - **Mã định danh tài khoản.** Sau khi đăng nhập, các sự kiện về tài khoản của bạn dùng HMAC-SHA256 của email đã chuyển chữ thường, không dùng email. Đây là bút danh (pseudonym). Nó không phải dữ liệu ẩn danh, vì vẫn có thể liên kết các sự kiện với cùng một tài khoản. Tôi coi nó là dữ liệu cá nhân.
 - **Thời gian lưu.** Dữ liệu sự kiện PostHog được giữ trong 12 tháng.
@@ -74,14 +73,13 @@ Tôi không bán dữ liệu của bạn. Tôi chỉ chia sẻ với các nhà c
 - **Neon** (cơ sở dữ liệu Postgres), khu vực Singapore: lưu tài khoản Pro, giấy phép, khóa và các bản ghi kỹ thuật nêu trên.
 - **Resend** (gửi email, Hoa Kỳ): gửi email đăng nhập và email giấy phép.
 - **PostHog, EU** (phân tích, Liên minh châu Âu): phân tích sản phẩm không cookie, chỉ sau khi bạn chấp nhận (mục 6).
-- **Vercel Inc.** (Web Analytics, Hoa Kỳ): đếm lượt xem trang không cookie, chỉ sau khi bạn chấp nhận (mục 6).
 - **Cloudflare, Inc.** (mạng toàn cầu và lưu trữ trên Cloudflare Workers, Hoa Kỳ): lưu trữ và phân phối website và ứng dụng Pro, chống lạm dụng và lưu nhật ký máy chủ.
 
 Tôi sẽ cập nhật danh sách này trước khi thêm hoặc đổi một nhà cung cấp có xử lý dữ liệu cá nhân. Cơ quan nhà nước và tòa án cũng có thể nhận dữ liệu khi pháp luật yêu cầu.
 
 ## 8. Chuyển dữ liệu ra nước ngoài
 
-Tôi sống và vận hành từ Việt Nam. Dữ liệu của bạn được xử lý tại Việt Nam, tại Singapore (Neon), tại Liên minh châu Âu (PostHog EU), tại Hoa Kỳ (Polar, Resend, Vercel Web Analytics, Cloudflare) và trên mạng biên toàn cầu của Cloudflare. Khi dữ liệu rời khỏi nước của bạn, tôi dựa vào các biện pháp bảo vệ mà pháp luật quy định, như các điều khoản hợp đồng (gồm các điều khoản hợp đồng tiêu chuẩn khi áp dụng) do các nhà cung cấp này đưa ra, và các quy tắc chuyển dữ liệu áp dụng theo pháp luật Việt Nam và Liên minh châu Âu. Tôi thực hiện các bước đánh giá và hồ sơ về chuyển dữ liệu theo yêu cầu của pháp luật Việt Nam khi áp dụng.
+Tôi sống và vận hành từ Việt Nam. Dữ liệu của bạn được xử lý tại Việt Nam, tại Singapore (Neon), tại Liên minh châu Âu (PostHog EU), tại Hoa Kỳ (Polar, Resend, Cloudflare) và trên mạng biên toàn cầu của Cloudflare. Khi dữ liệu rời khỏi nước của bạn, tôi dựa vào các biện pháp bảo vệ mà pháp luật quy định, như các điều khoản hợp đồng (gồm các điều khoản hợp đồng tiêu chuẩn khi áp dụng) do các nhà cung cấp này đưa ra, và các quy tắc chuyển dữ liệu áp dụng theo pháp luật Việt Nam và Liên minh châu Âu. Tôi thực hiện các bước đánh giá và hồ sơ về chuyển dữ liệu theo yêu cầu của pháp luật Việt Nam khi áp dụng.
 
 ## 9. Tôi lưu dữ liệu bao lâu
 

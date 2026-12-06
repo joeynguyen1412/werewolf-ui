@@ -1,6 +1,6 @@
 # Privacy
 
-Updated December 4, 2026
+Updated December 6, 2026
 
 ## 1. Who is responsible for your data
 
@@ -15,7 +15,7 @@ This policy covers the Werewolf UI website, the Pro app under /pro, the CLI (`we
 I collect as little as I can. Here is the full list, with the purpose and the legal basis for each. The legal bases are explained in section 3.
 
 - **Browser preferences** (language cookie, theme, favorites, notice state, sign-in hint, your cookie choice). Purpose: remember your choices and show the right language and header. Legal basis: legitimate interest in running a usable site. These items are strictly functional and mostly stay on your browser (section 5).
-- **Page views and product analytics** in your browser (PostHog EU and Vercel Web Analytics). Purpose: understand which pages and steps work and fix the sales and install funnel. Legal basis: your consent. They stay off until you accept. No advertising use. See section 6.
+- **Page views and product analytics** in your browser (PostHog EU). Purpose: understand which pages and steps work and fix the sales and install funnel. Legal basis: your consent. They stay off until you accept. No advertising use. See section 6.
 - **Pro account**: your email, a hashed sign-in code, and a session. Purpose: sign you in and show your license. Legal basis: contract.
 - **Order and license**: Polar order id, product id, owner email, plan, team member emails, checkout id, refund state. Purpose: deliver your license, run seats, handle refunds and support, and keep tax and accounting records. Legal basis: contract and legal obligation.
 - **CLI keys and CLI sign-in**: hashed keys with the account email, key name, type and last-used time, hashed device codes, and your IP address in a short-lived rate-limit row. Purpose: let the CLI install Pro for you and stop abuse. Legal basis: contract and legitimate interest in security.
@@ -54,13 +54,12 @@ I use only functional cookies and local storage, plus one cookie that records yo
 - **Favorites.** Saved components and Pro items stay in localStorage under `werewolf-favorites`. Each entry keeps its id, kind, title, description, path, category when it has one, and the time it was saved. It is not sent to a server.
 - **Sign-in hint.** localStorage keeps the last known account so the header can show it before the session check. `werewolf-account` holds the email, or an empty value when you are signed out. `werewolf-pro-access` is set to 1 when that account has Pro access, and removed otherwise.
 
-Clearing site data for this site removes the cookies and the localStorage entries, and the cookie notice shows again. Signing out of Pro ends the session. Neither analytics tool writes a cookie or localStorage.
+Clearing site data for this site removes the cookies and the localStorage entries, and the cookie notice shows again. Signing out of Pro ends the session. The analytics tool writes no cookie or localStorage.
 
 ## 6. Analytics
 
-- **Consent first.** Neither tool below loads until you accept analytics. If you reject, or your browser sends Do Not Track or Global Privacy Control, they do not load and the notice does not ask. You can still turn analytics on in Cookie settings if no such signal is sent. Withdrawing consent stops them at once.
+- **Consent first.** The analytics tool below does not load until you accept analytics. If you reject, or your browser sends Do Not Track or Global Privacy Control, it does not load and the notice does not ask. You can still turn analytics on in Cookie settings if no such signal is sent. Withdrawing consent stops it at once.
 - **PostHog, hosted in the EU**, counts the sales and install funnel. It is loaded without cookies: it keeps its state in memory only and does not write a cookie or localStorage. Session replay is off.
-- **Vercel Web Analytics** counts page views and referrers without cookies and without following you across sites.
 - **Events**: page views, `pro_cta_clicked`, `pricing_viewed`, `plan_selected`, `login_started`, `login_succeeded`, `checkout_started`, `thanks_viewed`, `pro_item_opened`, `pro_code_copied`, `order_paid`, `order_refunded`, `license_first_use` and `pro_item_installed_cli`.
 - **Account identifier.** After sign-in, events about your account use an HMAC-SHA256 of your lowercased email, not the email. This is a pseudonym. It is not anonymous data, because it can still link events to the same account. I treat it as personal data.
 - **Retention.** PostHog event data is kept for 12 months.
@@ -74,14 +73,13 @@ I do not sell your data. I share it with these providers only to run the service
 - **Neon** (Postgres database), region Singapore: stores the Pro account, license, key and technical records described above.
 - **Resend** (email delivery, United States): sends sign-in and license emails.
 - **PostHog, EU** (analytics, European Union): cookieless product analytics, only after you accept (section 6).
-- **Vercel Inc.** (Web Analytics, United States): cookieless page-view counts, only after you accept (section 6).
 - **Cloudflare, Inc.** (global network and Workers hosting, United States): hosts and delivers the website and the Pro app, protects against abuse, and keeps server logs.
 
 I will update this list before I add or change a provider that handles personal data. Authorities and courts may also receive data when the law requires it.
 
 ## 8. International transfers
 
-I live in Vietnam, and I operate from there. Your data is processed in Vietnam, in Singapore (Neon), in the European Union (PostHog EU), in the United States (Polar, Resend, Vercel Web Analytics, Cloudflare), and across Cloudflare's global edge network. Where data leaves your country, I rely on the safeguards that the law provides, such as the contractual terms (including standard contractual clauses where they apply) offered by these providers, and on the transfer rules that apply under the laws of Vietnam and the European Union. I carry out the transfer assessments and filings that Vietnamese law requires, where they apply.
+I live in Vietnam, and I operate from there. Your data is processed in Vietnam, in Singapore (Neon), in the European Union (PostHog EU), in the United States (Polar, Resend, Cloudflare), and across Cloudflare's global edge network. Where data leaves your country, I rely on the safeguards that the law provides, such as the contractual terms (including standard contractual clauses where they apply) offered by these providers, and on the transfer rules that apply under the laws of Vietnam and the European Union. I carry out the transfer assessments and filings that Vietnamese law requires, where they apply.
 
 ## 9. How long I keep data
 

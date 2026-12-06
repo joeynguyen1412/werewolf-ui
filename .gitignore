@@ -13,3 +13,7 @@ apps/docs/public/tokens.css
 apps/docs/public/site-kit.json
 *.tsbuildinfo
 __pycache__/
+
+apps/docs/.open-next/
+apps/docs/.wrangler/
+apps/docs/.dev.vars

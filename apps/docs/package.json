@@ -16,7 +16,11 @@
     "typecheck": "tsc --noEmit",
     "check:render": "node scripts/render-check.mjs",
     "capture:pro-shots": "node scripts/capture-pro-shots.mjs",
-    "test": "vitest run"
+    "test": "vitest run",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
+    "deploy": "node scripts/deploy.mjs",
+    "upload": "opennextjs-cloudflare build && opennextjs-cloudflare upload",
+    "cf-typegen": "wrangler types --env-interface CloudflareEnv cloudflare-env.d.ts"
   },
   "devDependencies": {
     "@tailwindcss/node": "4.3.3",
@@ -32,9 +36,11 @@
     "simple-icons": "16.36.0",
     "tailwindcss": "4.3.3",
     "typescript": "~5.9.3",
-    "vitest": "^5.0.3"
+    "vitest": "^5.0.3",
+    "wrangler": "^4.171.0"
   },
   "dependencies": {
+    "@opennextjs/cloudflare": "^1.20.20",
     "@radix-ui/react-accordion": "^1.2.21",
     "@radix-ui/react-alert-dialog": "^1.1.23",
     "@radix-ui/react-avatar": "^1.2.7",
@@ -55,7 +61,6 @@
     "@tiptap/pm": "3.32.0",
     "@tiptap/react": "3.32.0",
     "@tiptap/starter-kit": "3.32.0",
-    "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
     "cn": "0.4.0",
     "date-fns": "^4.4.0",

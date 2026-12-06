@@ -38,7 +38,7 @@ Shipped, pending and planned state lives in [docs/STATUS.md](docs/STATUS.md). If
 | `docs/release.md`, `packages/cli/consumers/` | Packed consumer/browser gate, CI matrix and publication handoff |
 | `.github/workflows/publish.yml`, `packages/cli/scripts/release-candidate.mjs` | Manual staged npm publication: reruns the gate and consumer layouts, verifies the tarball, waits for Joey's two-factor approval |
 | `.github/workflows/ci.yml`, `.github/workflows/consumers.yml` | CI (`npm test`, Node 20 and 24) and the seven consumer layouts; see Commands for when each runs |
-| `.github/workflows/trigger-pro-rebuild.yml` | After a Vercel Production deployment, calls the Pro project's deploy hook (secret `PRO_DEPLOY_HOOK_URL`) |
+| `apps/docs/wrangler.jsonc`, `apps/docs/open-next.config.ts`, `apps/docs/scripts/deploy.mjs`, `docs/cloudflare-hosting.md` | Cloudflare Workers hosting for the docs site (OpenNext adapter). `npm run deploy -w @werewolf-ui/docs` builds, deploys, then calls the Pro deploy hook (`PRO_DEPLOY_HOOK_URL`). Runbook and cutover steps in the doc |
 | `docs/component-backlog.md` | Build order for new components, props with priorities (P1, P2, P3), gaps in shipped components, shared prop names |
 | `packages/core/` | Private catalog workspace, shared registry builder and versioned package data |
 | `packages/cli/` | CLI `werewolf-ui` |
@@ -74,7 +74,7 @@ node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out
 npm run dev                              # docs at http://localhost:3100 (builds tokens, registry and theme variants first)
 ```
 
-Only **Pro guard** runs on its own (every pull request and push to `main`, no install). **CI** runs by hand from Actions. **Consumers** (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) runs from Publish or by hand; run it after a change to CLI runtime, path or process code. **Trigger Pro rebuild** runs after each Vercel Production deployment (secret `PRO_DEPLOY_HOOK_URL`; passes with a notice while it is missing).
+Only **Pro guard** runs on its own (every pull request and push to `main`, no install). **CI** runs by hand from Actions. **Consumers** (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) runs from Publish or by hand; run it after a change to CLI runtime, path or process code. Deploys run on Cloudflare Workers Builds, not in GitHub Actions (`docs/cloudflare-hosting.md`).
 
 Build output goes to `dist/tokens/` (git-ignored, never commit it): CSS (`web/werewolf.css`, `dark.css`, `light.css`, `tailwind.css`), JSON, SwiftUI and Compose. The file list is in [packages/tokens/README.md](packages/tokens/README.md).
 

@@ -47,9 +47,9 @@ describe("legal pages", () => {
 
   test("each page carries Legal's date", () => {
     expect(legalContent("terms", "en").updated).toBe("Updated December 3, 2026")
-    expect(legalContent("privacy", "en").updated).toBe("Updated December 4, 2026")
+    expect(legalContent("privacy", "en").updated).toBe("Updated December 6, 2026")
     expect(legalContent("terms", "vi").updated).toBe("Cập nhật 03/12/2026")
-    expect(legalContent("privacy", "vi").updated).toBe("Cập nhật 04/12/2026")
+    expect(legalContent("privacy", "vi").updated).toBe("Cập nhật 06/12/2026")
     expect(legalContent("license", "en").updated).toBe("Version: 1.0")
     expect(textOf(legalContent("license", "en").lead)).toContain("Effective date: December 3, 2026")
   })
@@ -85,7 +85,7 @@ describe("legal pages", () => {
   test("analytics runs only after consent, and the policy says so in both languages", () => {
     for (const lang of locales) {
       const text = allText("privacy", lang)
-      expect(text, lang).toContain("Vercel Web Analytics")
+      expect(text, lang).toContain("PostHog")
     }
     expect(allText("privacy", "en")).toContain("Legal basis: your consent")
     expect(allText("privacy", "en")).toContain("Cookie settings")
@@ -97,8 +97,7 @@ describe("legal pages", () => {
     const pages: [LegalPageId, "en" | "vi"][] = [["terms", "en"], ["terms", "vi"], ["privacy", "en"], ["privacy", "vi"], ["license", "en"], ["license", "vi"]]
     for (const [page, lang] of pages) {
       const text = allText(page, lang)
-      // Vercel appears only as the page-view analytics tool (section 6 and 7), never as a host.
-      for (const line of text.split("\n").filter((l) => /vercel/i.test(l))) expect(line, `${page} ${lang}`).toMatch(/Web Analytics/)
+      expect(text, `${page} ${lang}`).not.toMatch(/vercel/i)
       expect(text, `${page} ${lang}`).not.toContain("[...]")
       expect(text, `${page} ${lang}`).not.toContain("\u2014")
       expect(text, `${page} ${lang}`).not.toContain(PRO_LICENSE_MARKER)

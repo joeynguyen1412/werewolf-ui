@@ -3454,3 +3454,12 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - It measures the published `werewolf-ui@0.1.0-beta.7`, pinned in `axis/scripts/lib.mjs`. Nothing in `axis/` ships in the npm package or touches `main` code. The first measurement (baseline) is M1.2.
 - `axis/` is exempt from `apps/docs/test/no-references.test.ts` (path-scoped, Joey approved 2026-12-06) because the benchmark must name the real agents it measures. `AGENTS.md` is not exempt and does not name them.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+
+## 2026-12-06: docs site and Pro app move from Vercel to Cloudflare Workers (Joey decided; pending review)
+
+- Joey decided on 2026-12-06 to host the docs site (`apps/docs`) and the Pro app on Cloudflare. The privacy policy already named Cloudflare Workers as the host; the code and the workflow still assumed Vercel.
+- Adapter: `@opennextjs/cloudflare` (MIT) with `wrangler` (MIT or Apache-2.0), config in `apps/docs/wrangler.jsonc` and `apps/docs/open-next.config.ts`. The site is prerendered, so the incremental cache is the static-assets one and no R2 bucket is needed. `proxy.ts` runs through the adapter's Node middleware support, which the adapter marks experimental; the render check and `npm run preview -w @werewolf-ui/docs` must pass before cutover.
+- Region detection reads `cf-ipcountry` instead of `x-vercel-ip-country`.
+- Vercel Web Analytics is removed (`@vercel/analytics` is gone): it needs Vercel's own route, so it cannot run on Cloudflare. PostHog EU stays, after consent. No replacement tool is added. Privacy (English and Vietnamese, updated 6 December 2026) no longer lists Vercel Inc. or Vercel Web Analytics; the legal test now bans the word Vercel from Terms, Privacy and the Pro license. This closes the 2026-12-04 open question about the Vercel analytics tool. Terms and the Pro license name no host, so they did not change.
+- `trigger-pro-rebuild.yml` is deleted: Cloudflare does not send GitHub `deployment_status` events. The deploy script (`npm run deploy -w @werewolf-ui/docs`) posts to `PRO_DEPLOY_HOOK_URL` after a successful deploy. Cloudflare Workers Builds runs that command, so no GitHub Actions minutes are used.
+- Not done by this change, because it needs the Cloudflare dashboard: create the Worker project, connect the repository, set build variables, add the custom domain and the apex redirect, point DNS, and rebuild the Pro app on Workers. Steps in `docs/cloudflare-hosting.md`.
