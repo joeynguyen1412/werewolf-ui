@@ -156,10 +156,10 @@ const WEB: Source[] = [
     used: { en: "Smooth scrolling on the docs homepage only.", vi: "Cuộn mượt, chỉ trên trang chủ của docs." },
   },
   {
-    name: "Vercel Web Analytics",
-    repo: "vercel/analytics",
+    name: "OpenNext for Cloudflare",
+    repo: "opennextjs/opennextjs-cloudflare",
     license: "MIT",
-    used: { en: "Page analytics on the docs site.", vi: "Thống kê truy cập của site docs." },
+    used: { en: "Builds the docs site for Cloudflare Workers.", vi: "Build site docs để chạy trên Cloudflare Workers." },
   },
   {
     name: "Flag Icons",
@@ -440,11 +440,11 @@ const SERVICES: Service[] = [
     what: { en: "Publishes the `werewolf-ui` CLI package.", vi: "Phát hành package CLI `werewolf-ui`." },
   },
   {
-    name: "Vercel",
-    url: "https://vercel.com",
+    name: "Cloudflare",
+    url: "https://www.cloudflare.com",
     what: {
-      en: "Hosts the docs site and the registry at `werewolf-ui.dev`.",
-      vi: "Host site docs và registry tại `werewolf-ui.dev`.",
+      en: "Hosts the docs site, the registry and the Pro app at `werewolf-ui.dev` on Workers.",
+      vi: "Host site docs, registry và ứng dụng Pro tại `werewolf-ui.dev` trên Workers.",
     },
   },
   {

@@ -29,7 +29,7 @@ export function firstVisitLang(request: NextRequest): Lang {
   if (isAgentRequest(request)) return defaultLang
   const saved = request.cookies.get(LANG_COOKIE)?.value
   if (saved === "vi" || saved === "en") return saved
-  if (request.headers.get("x-vercel-ip-country")?.toUpperCase() === "VN") return "vi"
+  if (request.headers.get("cf-ipcountry")?.toUpperCase() === "VN") return "vi"
   const primary = request.headers.get("accept-language")?.split(",")[0]?.split(";")[0]?.trim().toLowerCase() ?? ""
   return primary === "vi" || primary.startsWith("vi-") ? "vi" : defaultLang
 }

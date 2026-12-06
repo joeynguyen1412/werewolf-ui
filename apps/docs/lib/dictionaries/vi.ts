@@ -59,7 +59,7 @@ export const vi: Dictionary = {
     necessaryLabel: "Cần thiết",
     necessaryText: "Cookie ngôn ngữ, giao diện, mục yêu thích, gợi ý đăng nhập và lựa chọn này. Trang cần các mục này để hoạt động nên luôn bật.",
     analyticsLabel: "Phân tích",
-    analyticsText: "Lượt xem trang và sự kiện phễu qua PostHog (EU) và Vercel Web Analytics. Không quảng cáo, không theo dõi chéo trang. Mặc định tắt.",
+    analyticsText: "Lượt xem trang và sự kiện phễu qua PostHog (EU). Không quảng cáo, không theo dõi chéo trang. Mặc định tắt.",
     signalNote: "Trình duyệt của bạn gửi tín hiệu Do Not Track hoặc Global Privacy Control nên phân tích luôn tắt.",
     save: "Lưu lựa chọn",
     cancel: "Hủy",

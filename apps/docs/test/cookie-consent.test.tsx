@@ -10,8 +10,7 @@ import { getDictionary } from "@/lib/dictionaries"
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/", useSearchParams: () => new URLSearchParams() }))
-// The analytics tools are not under test here; they must only be mounted by DocsAnalytics after consent.
-vi.mock("@vercel/analytics/next", () => ({ Analytics: () => null }))
+// The analytics tool is not under test here; it must only be mounted by DocsAnalytics after consent.
 vi.mock("posthog-js", () => ({ default: { init() {}, capture() {}, opt_out_capturing() {}, opt_in_capturing() {}, has_opted_out_capturing: () => false } }))
 
 let root: Root

@@ -60,7 +60,7 @@ export const en = {
     necessaryLabel: "Necessary",
     necessaryText: "Language cookie, theme, favorites, sign-in hint and this choice. The site needs these to work, so they are always on.",
     analyticsLabel: "Analytics",
-    analyticsText: "Page views and funnel events through PostHog (EU) and Vercel Web Analytics. No advertising, no cross-site tracking. Off by default.",
+    analyticsText: "Page views and funnel events through PostHog (EU). No advertising, no cross-site tracking. Off by default.",
     signalNote: "Your browser sends a Do Not Track or Global Privacy Control signal, so analytics stays off.",
     save: "Save choices",
     cancel: "Cancel",

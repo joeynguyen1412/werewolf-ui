@@ -2,7 +2,6 @@
 
 import { Suspense, useEffect, useSyncExternalStore } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Analytics } from "@vercel/analytics/next";
 import posthog from "posthog-js";
 
 import { readConsent, subscribeConsent, type ConsentStatus } from "@/lib/consent";
@@ -48,8 +47,8 @@ function PageViews() {
 }
 
 /**
- * Both analytics tools run only after the visitor opted in. Withdrawing consent unmounts them and stops PostHog, which
- * keeps nothing in the browser, so there is nothing to clear.
+ * Analytics runs only after the visitor opted in. Withdrawing consent unmounts it and stops PostHog, which keeps
+ * nothing in the browser, so there is nothing to clear.
  */
 export function DocsAnalytics() {
   const status = useConsentStatus();
@@ -58,11 +57,8 @@ export function DocsAnalytics() {
   }, [status]);
   if (status !== "granted") return null;
   return (
-    <>
-      <Analytics />
-      <Suspense fallback={null}>
-        <PageViews />
-      </Suspense>
-    </>
+    <Suspense fallback={null}>
+      <PageViews />
+    </Suspense>
   );
 }
