@@ -317,48 +317,48 @@ export function generateTheme(seedIn) {
     // When gray-tint is 0, dark uses cool obsidian shells (H 286) + warm alabaster ink (H 78),
     // and light uses warm ceramic stone shells (H 82) + cool obsidian ink (H 286).
     // When gray-tint > 0 on a chromatic seed, the seed hue tints both shells and ink cleanly.
-    const shellH = grayC > 0 ? H : (light ? 82 : 286);
-    const inkH = grayC > 0 ? H : (light ? 286 : 78);
-    const subInkH = grayC > 0 ? H : (light ? 75 : 72);
+    const shellH = grayC > 0 ? H : (light ? 0 : 286);
+    const inkH = grayC > 0 ? H : (light ? 0 : 78);
+    const subInkH = grayC > 0 ? H : (light ? 0 : 72);
     const nShell = (L, defaultC) => make(L, grayC > 0 ? grayC : defaultC, shellH);
     const nInk = (L, defaultC) => make(L, grayC > 0 ? grayC : defaultC, inkH);
-    const n = (L) => nShell(L, light ? 0.006 : 0.003);
+    const n = (L) => nShell(L, light ? 0 : 0.003);
 
     // backgrounds
-    t['background-page']        = light ? nShell(0.965, 0.007) : nShell(0.140, 0.003); // #f6f3ee / #09090a
-    t['background-surface']     = light ? nShell(0.990, 0.004) : nShell(0.192, 0.003); // #fdfcf9 / #141416
-    t['background-raised']      = light ? nShell(0.998, 0.002) : nShell(0.242, 0.004); // #fffefd / #1f1f22
-    t['background-sunken']      = light ? nShell(0.932, 0.009) : nShell(0.118, 0.003); // #ebe8e2 / #050506
-    t['background-inverse']     = light ? nInk(0.180, 0.004)   : nInk(0.959, 0.007);
-    t['background-seat-top']    = light ? nShell(0.952, 0.008) : nShell(0.294, 0.004); // selected row/capsule top stop
-    t['background-seat-bottom'] = light ? nShell(0.916, 0.009) : nShell(0.253, 0.004); // selected row/capsule bottom stop
-    t['background-well']        = light ? make(0, 0, 0, 0.05)  : make(1, 0, 0, 0.06);  // circular icon wells
+    t['background-page']        = light ? nShell(0.978, 0)    : nShell(0.140, 0.003); // #f7f7f7 / #09090a
+    t['background-surface']     = light ? make(1, 0, 0)       : nShell(0.192, 0.003); // #ffffff / #141416
+    t['background-raised']      = light ? make(1, 0, 0)       : nShell(0.242, 0.004); // #ffffff / #1f1f22
+    t['background-sunken']      = light ? nShell(0.955, 0)    : nShell(0.118, 0.003); // #f0f0f0 / #050506
+    t['background-inverse']     = light ? nInk(0.180, 0)      : nInk(0.959, 0.007);
+    t['background-seat-top']    = light ? nShell(0.968, 0)    : nShell(0.294, 0.004); // selected row/capsule top stop
+    t['background-seat-bottom'] = light ? nShell(0.938, 0)    : nShell(0.253, 0.004); // selected row/capsule bottom stop
+    t['background-well']        = light ? make(0, 0, 0, 0.04) : make(1, 0, 0, 0.06);  // circular icon wells
     // A rail, like background-well: translucent so it reads one step down from whatever it sits on, raised included.
-    t['background-track']       = light ? make(0, 0, 0, 0.07) : make(1, 0, 0, 0.08);
+    t['background-track']       = light ? make(0, 0, 0, 0.06) : make(1, 0, 0, 0.08);
     const surface = t['background-surface'], page = t['background-page'];
     const chromeOverRaised = composite(light ? make(1, 0, 0, 0.55) : make(1, 0, 0, 0.06), t['background-raised']);
     const textSurfaces = light ? [surface, page, t['background-sunken'], t['background-seat-bottom'], chromeOverRaised] : [surface, t['background-raised'], t['background-seat-top'], chromeOverRaised];
 
     // text / icon
-    t['text-primary']   = solveText({ H: inkH, C: grayC > 0 ? grayC : (light ? 0.004 : 0.007), bgs: textSurfaces, wcagMin: 7, preferL: light ? 0.180 : 0.959, dir });
-    t['text-secondary'] = solveText({ H: subInkH, C: grayC > 0 ? grayC : 0.006, bgs: textSurfaces, wcagMin: 4.5, preferL: light ? 0.460 : 0.665, dir });
-    t['text-tertiary']  = solveText({ H: subInkH, C: grayC > 0 ? grayC : 0.005, bgs: [surface, t['background-raised']], wcagMin: 3, preferL: light ? 0.580 : 0.545, dir });
-    t['text-disabled']  = nShell(light ? 0.74 : 0.40, 0.004);
-    t['text-inverse']   = solveText({ H: shellH, C: grayC > 0 ? grayC : (light ? 0.007 : 0.004), bgs: [t['background-inverse']], wcagMin: 7, preferL: light ? 0.960 : 0.180, dir: -dir });
+    t['text-primary']   = solveText({ H: inkH, C: grayC > 0 ? grayC : (light ? 0 : 0.007), bgs: textSurfaces, wcagMin: 7, preferL: light ? 0.180 : 0.959, dir });
+    t['text-secondary'] = solveText({ H: subInkH, C: grayC > 0 ? grayC : (light ? 0 : 0.006), bgs: textSurfaces, wcagMin: 4.5, preferL: light ? 0.460 : 0.665, dir });
+    t['text-tertiary']  = solveText({ H: subInkH, C: grayC > 0 ? grayC : (light ? 0 : 0.005), bgs: [surface, t['background-raised']], wcagMin: 3, preferL: light ? 0.580 : 0.545, dir });
+    t['text-disabled']  = nShell(light ? 0.74 : 0.40, light ? 0 : 0.004);
+    t['text-inverse']   = solveText({ H: shellH, C: grayC > 0 ? grayC : (light ? 0 : 0.004), bgs: [t['background-inverse']], wcagMin: 7, preferL: light ? 0.985 : 0.180, dir: -dir });
     t['icon-primary']   = t['text-primary'];   refs[mode]['icon-primary'] = 'text-primary';
     t['icon-secondary'] = t['text-secondary']; refs[mode]['icon-secondary'] = 'text-secondary';
 
     // border and border-strong are decorative hairlines (dividers, panel edges) with no minimum. Opaque, so stacked
     // List dividers never band.
-    t['border']         = light ? nShell(0.942, 0.006) : nShell(0.252, 0.004);
-    t['border-strong']  = light ? nShell(0.902, 0.006) : nShell(0.302, 0.004);
+    t['border']         = light ? nShell(0.900, 0) : nShell(0.252, 0.004);
+    t['border-strong']  = light ? nShell(0.840, 0) : nShell(0.302, 0.004);
     // Edges that identify a control (WCAG 1.4.11) need 3:1 on every background they can sit on: checkbox and radio
     // rings, the Slider thumb. Lightness only, walking from the subtle hairline until 3:1.
     const controlBgs = ['page', 'surface', 'raised', 'sunken'].map((k) => t[`background-${k}`]);
-    t['border-control'] = solveText({ H: shellH, C: grayC > 0 ? grayC : 0.006, bgs: controlBgs, wcagMin: 3, preferL: light ? 0.868 : 0.348, dir });
+    t['border-control'] = solveText({ H: shellH, C: grayC > 0 ? grayC : (light ? 0 : 0.006), bgs: controlBgs, wcagMin: 3, preferL: light ? 0.840 : 0.348, dir });
 
     // disabled controls: a neutral fill between surface and border, with the disabled text and icon on it.
-    t['background-disabled'] = nShell(light ? 0.920 : 0.220, 0.004);
+    t['background-disabled'] = nShell(light ? 0.945 : 0.220, light ? 0 : 0.004);
     t['icon-disabled'] = t['text-disabled']; refs[mode]['icon-disabled'] = 'text-disabled';
 
     // material (glass): thin/thick guarantee 4.5:1 over any backdrop; chrome uses a luminous white glass veil
@@ -410,7 +410,8 @@ export function generateTheme(seedIn) {
       t['accent-hot']  = make(Math.min(0.90, Math.max(0.84, t['accent'].l + 0.19)), Math.min(C * 0.44, 0.085), H);
       t['accent-deep'] = make(Math.max(0.28, Math.min(0.42, t['accent'].l - 0.30)), Math.min(C * 0.72, 0.13), H);
     }
-    t['accent-muted'] = muted(seedBase, mode);
+    // accent-muted sits on both page (L 0.978) and sunken sidebars (L 0.955) in light mode, so L 0.895 keeps clear contrast on both.
+    t['accent-muted'] = light ? make(0.895, Math.min((seedBase.cSeed ?? seedBase.c) * 0.25, 0.05), seedBase.h) : muted(seedBase, mode);
     t['text-accent'] = solveText({ H, C, bgs: [surface, t['accent-muted']], wcagMin: 4.5, apcaMin: 60, preferL: acc.color.l, dir });
     t['icon-accent'] = t['text-accent']; refs[mode]['icon-accent'] = 'text-accent';
     // repo token: strong text on accent-muted (7:1, starting from text-accent)
