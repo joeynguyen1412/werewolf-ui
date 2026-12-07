@@ -1,17 +1,30 @@
 import type { InternalResult } from "@opennextjs/aws/types/open-next.js"
 import type { ProxyExternalRequest } from "@opennextjs/aws/types/overrides.js";
 
+export const PROXY_SECRET_HEADER = "x-werewolf-proxy-secret";
+
 const DROPPED_REQUEST_HEADERS = new Set([
   "cf-connecting-ip",
   "x-forwarded-host",
+  "x-forwarded-for",
+  "x-real-ip",
+  PROXY_SECRET_HEADER,
 ]);
 
-function requestHeaders(headers: Record<string, string>): Headers {
+export function requestHeaders(
+  headers: Record<string, string>,
+  proxySecret = process.env.WEREWOLF_PRO_PROXY_SECRET,
+): Headers {
   const sent = new Headers();
   for (const [name, value] of Object.entries(headers)) {
     if (!DROPPED_REQUEST_HEADERS.has(name.toLowerCase())) sent.set(name, value);
   }
   if (headers.host) sent.set("x-forwarded-host", headers.host);
+  const visitor = headers["cf-connecting-ip"];
+  if (visitor && proxySecret) {
+    sent.set("x-forwarded-for", visitor);
+    sent.set(PROXY_SECRET_HEADER, proxySecret);
+  }
   return sent;
 }
 
