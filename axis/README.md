@@ -82,7 +82,15 @@ Narrow a run with `-s <screen>` or `-a <agent>`, for example `npx axis run --pro
 
 `npx axis reports <id> <scenario>` shows one scenario with its four scores (Goal Achievement 40, Environment 20, Service 20, Agent 20). With 3 runs the headline is the median run, with the spread and a reliability fraction beside it. The measured numbers from step 4 are under each run's teardown output.
 
-For M1.2: once a report is the baseline you accept, `npx axis baseline set`, then later `npx axis run ... --compare-baseline`. Pin `model` on each agent entry in `axis.config.json` first, otherwise a vendor's default model change looks like a score change.
+For M1.2: once a report is the baseline you accept, `npx axis baseline set`, then later `npx axis run ... --compare-baseline`.
+
+The models are pinned in `axis.config.json`, so a vendor's default model change does not look like a score change:
+
+- Claude Code: `claude-sonnet-5-5`.
+- Antigravity: `gemini-4-hydrogen-medium`. It runs in Gemini key mode (`modelProvider: gemini`, `GEMINI_API_KEY`), not in the signed-in Antigravity session.
+- Grok: `grok-4.7`, the Grok CLI default.
+
+Each judge entry in `judging.agents` names the same model as the agent on its CLI. AXIS picks a judge by the `agent` field, so a judge object still never judges its own runs. To change a model, change the agent entry and its judge entry together.
 
 ## Not verified yet
 
