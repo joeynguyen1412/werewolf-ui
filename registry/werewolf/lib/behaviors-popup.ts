@@ -210,14 +210,16 @@ export function useHideOthers({ enabled, inside }: HideOthersOptions) {
   }, [enabled])
 }
 
-type ScrollLock = { count: number; overflow: string; paddingRight: string; rootOverflow: string }
+type ScrollLock = { count: number; paddingRight: string; rootOverflow: string }
 
 let scrollLock: ScrollLock | null = null
 
 /**
- * Locks page scroll while a modal layer is open. The body's overflow is hidden and the scrollbar's width is added to
- * its padding-right so the layout does not shift; both, and the root's overflow, go back to their previous inline
- * values when the last lock is released.
+ * Locks page scroll while a modal layer is open. Only the root element (`<html>`) gets `overflow: hidden` — setting it
+ * on `<body>` too turns `<body>` into its own scroll container (`scrollTop: 0`), which unsticks `position: sticky`
+ * headers and shifts their menus off-screen when the page is scrolled. The scrollbar's width is added to `<body>`'s
+ * padding-right so the layout does not shift; both go back to their previous inline values when the last lock is
+ * released.
  */
 export function useScrollLock(enabled: boolean) {
   React.useLayoutEffect(() => {
@@ -229,11 +231,9 @@ export function useScrollLock(enabled: boolean) {
       const padding = parseFloat(getComputedStyle(body).paddingRight) || 0
       scrollLock = {
         count: 0,
-        overflow: body.style.overflow,
         paddingRight: body.style.paddingRight,
         rootOverflow: root.style.overflow,
       }
-      body.style.overflow = "hidden"
       root.style.overflow = "hidden"
       if (scrollbar > 0) body.style.paddingRight = `${padding + scrollbar}px`
     }
@@ -242,7 +242,6 @@ export function useScrollLock(enabled: boolean) {
       if (!scrollLock) return
       scrollLock.count -= 1
       if (scrollLock.count > 0) return
-      body.style.overflow = scrollLock.overflow
       body.style.paddingRight = scrollLock.paddingRight
       root.style.overflow = scrollLock.rootOverflow
       scrollLock = null

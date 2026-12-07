@@ -419,7 +419,7 @@ describe("popup", () => {
     expect(hiddenFromTree(page)).toBe(false)
   })
 
-  test("useScrollLock locks page scroll and restores previous inline styles after the last lock", () => {
+  test("useScrollLock locks page scroll on html without changing body overflow (preserving sticky headers) and restores previous inline styles after the last lock", () => {
     const html = document.documentElement
     const body = document.body
     body.style.overflow = "auto"
@@ -436,15 +436,17 @@ describe("popup", () => {
     }
     try {
       act(() => root.render(<Locks first second={false} />))
-      expect(body.style.overflow).toBe("hidden")
       expect(html.style.overflow).toBe("hidden")
+      expect(body.style.overflow).toBe("auto")
       // 10px existing padding plus a 16px scrollbar.
       expect(body.style.paddingRight).toBe("26px")
       act(() => root.render(<Locks first second />))
-      expect(body.style.overflow).toBe("hidden")
+      expect(html.style.overflow).toBe("hidden")
+      expect(body.style.overflow).toBe("auto")
       expect(body.style.paddingRight).toBe("26px")
       act(() => root.render(<Locks first={false} second />))
-      expect(body.style.overflow).toBe("hidden")
+      expect(html.style.overflow).toBe("hidden")
+      expect(body.style.overflow).toBe("auto")
       expect(body.style.paddingRight).toBe("26px")
       act(() => root.render(<Locks first={false} second={false} />))
       expect(body.style.overflow).toBe("auto")
