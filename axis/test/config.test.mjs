@@ -96,6 +96,28 @@ test("no agent is judged by the Claude Code CLI it runs on, in the main list and
     for (const agent of config.agents) {
       const judge = resolveJudgeAgent({ agentConfig: agent }, config.judging?.agents);
       assert.notEqual(cliOf(judge.agent), cliOf(agent.agent), `${profile ?? "default"}: ${agent.agent} judged by ${judge.agent}`);
+      assert.ok(judge.model, `${profile ?? "default"}: ${agent.agent} is judged by ${judge.agent} with no model pin`);
+    }
+  }
+});
+
+test("every agent and every judge in every profile pins a model; the offline fake agent is the only exception", async () => {
+  for (const profile of [undefined, ...profileNames]) {
+    const { config } = await load(profile);
+    for (const entry of [...config.agents, ...config.judging.agents]) {
+      if (entry.agent === "fake") continue;
+      assert.ok(typeof entry.model === "string" && entry.model.trim() !== "", `${profile ?? "default"}: ${entry.agent} has no model`);
+    }
+  }
+});
+
+test("a judge runs the model of the agent on the same CLI, so judging does not change the model under test", async () => {
+  for (const profile of [undefined, ...profileNames]) {
+    const { config } = await load(profile);
+    const modelByCli = new Map(config.agents.map((agent) => [cliOf(agent.agent), agent.model]));
+    for (const judge of config.judging.agents) {
+      if (judge.agent === "fake") continue;
+      assert.equal(judge.model, modelByCli.get(cliOf(judge.agent)), `${profile ?? "default"}: judge ${judge.agent}`);
     }
   }
 });

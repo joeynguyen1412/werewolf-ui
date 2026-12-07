@@ -3482,3 +3482,10 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `axis/adapters/claude-code-judge.mjs` runs the Claude Code judge with a clean environment: `ANTHROPIC_MODEL` and the `ANTHROPIC_DEFAULT_*_MODEL` variables are removed, and `CLAUDE_CONFIG_DIR` points into the judge's temporary home. Before, AXIS passed the machine's own environment, so a model variable that names a model that does not exist made every judge reply a CLI error and the score was withheld.
 - The wrapper saves each raw judge reply under `axis/.axis/judge-raw/` (git-ignored) and surfaces `is_error` as a failed judge run with the CLI's reason.
 - The smoke profile uses the wrapper. The main `judging.agents` list is unchanged. AXIS compares adapter names, so naming the wrapper first would make the Claude Code agent judge its own runs. Moving the wrapper behind the second agent keeps every agent judged by another agent, but then the second agent judges the third agent's runs instead of Claude Code. That is a change of benchmark method and needs Joey's decision.
+
+## 2026-12-07: AXIS model pins (Joey asked; pending review)
+
+- Joey chose Claude Sonnet for the Claude Code agent. The AXIS kit now pins a model on every agent in `axis/axis.config.json`: Claude Code's Sonnet 5.5, Antigravity in Gemini key mode, and the third agent at its CLI default, now pinned so it cannot drift. The ids are in the config.
+- Every `judging.agents` entry is an object that names the model of the agent on the same CLI. A string entry has no model, so its judge ran on the CLI default. Judge choice does not change: AXIS still picks the first entry whose adapter name differs from the run's agent.
+- The adapters already passed `config.model` to `--model`, so no adapter changed. The config tests check that every agent and judge in every profile has a model (the offline `fake` agent is exempt) and that each judge runs the model of its CLI's agent.
+- Not verified by a paid call: that each CLI accepts these ids at run time. The first real run confirms it. This entry is pending review.
