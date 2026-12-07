@@ -171,14 +171,14 @@ test('chroma just above 0.02 (#0e131c) does not invert', () => {
 });
 
 // Chromatic seeds are untouched by the inversion rule. Values recorded from main before the rule existed; the light
-// focus-ring moved to #008eca on 2026-12-04 because the v2 light page (#f6f3ee) is darker than white.
+// focus-ring moved to #008dc8 because the neutral v2 light page (#f4f3f2) is darker than white.
 test('#0091ce keeps its exact accent in both modes', async () => {
   const { light, dark } = strategyOf('#0091ce');
   assert.deepEqual([light, dark], ['exact', 'exact']);
   const out = await buildSeed('#0091ce');
   const pick = (m) => ['accent', 'text-on-accent', 'accent-muted', 'text-accent', 'text-on-muted', 'focus-ring']
     .map((k) => out[m].tokens[`color-${k}`]);
-  assert.deepEqual(pick('light'), ['#0091ce', '#0a0a0a', '#def2ff', '#0074a6', '#00557b', '#008eca']);
+  assert.deepEqual(pick('light'), ['#0091ce', '#0a0a0a', '#c8e0f1', '#006794', '#003f5d', '#0091ce']);
   assert.deepEqual(pick('dark'), ['#0091ce', '#0a0a0a', '#112430', '#4ebfff', '#9ad7ff', '#0091ce']);
 });
 
@@ -213,7 +213,7 @@ test('chart series 1 is never red, for every sample accent', () => {
 // WCAG 3:1 for graphics, every chart hue against the surfaces it is drawn on. Hue solids are tuned to 3:1 on the page
 // only, so some miss on the tinted surfaces in light mode; series 1 (the single-series color) must pass everywhere.
 const CHART_BGS = ['page', 'surface'];
-const CHART_BELOW_3 = { light: [], dark: [] }; // On Matte Ceramic Stone + Obsidian, every chart series reaches 3:1.
+const CHART_BELOW_3 = { light: [], dark: [] }; // Every chart series reaches 3:1 on page and surface in both modes.
 test('chart colors vs surfaces: 3:1 for series 1, known list below 3:1, both modes', async () => {
   const out = await buildSeed(SAMPLES[0]);
   const report = [];
@@ -338,7 +338,7 @@ test('on-status: violet fixture build, values pinned', async () => {
   // #b28600 on 2026-12-04: it still darkens only to reach 3:1, now on the darker v2 light page. danger: #e72c35
   // until 2026-10-09 (white 4.36:1, #0a0a0a 4.53:1), now darkened for white. info: new, from blue #127eee.
   const SOLIDS = { dark: { danger: '#e42732', success: '#17a750', warning: '#edb417', info: '#0075e2' },
-                   light: { danger: '#e42732', success: '#06a24b', warning: '#b28600', info: '#0075e2' } };
+                   light: { danger: '#e42732', success: '#06a24b', warning: '#b58800', info: '#0075e2' } };
   const ONS = { danger: '#ffffff', success: '#0a0a0a', warning: '#0a0a0a', info: '#ffffff' };
   for (const mode of MODES) {
     const t = out[mode].tokens;
@@ -537,7 +537,7 @@ test('material: primary and secondary text 4.5:1 over a black and a white backdr
 test('material: default seed values (v2 Obsidian & Matte Ceramic Stone)', async () => {
   const out = await buildSeed('#111111', 0);
   const want = {
-    light: { thin: '#fdfbf9d9', thick: '#fffefdd9', clear: '#fffefd33', chrome: '#fcfcfc80', edge: '#0000000f', highlight: '#ffffff80' },
+    light: { thin: '#ffffffd9', thick: '#ffffffd9', clear: '#ffffff33', chrome: '#fcfcfc80', edge: '#0000000f', highlight: '#ffffff80' },
     dark: { thin: '#141416e6', thick: '#1f1f22f2', clear: '#1f1f2280', chrome: '#6e6e6e59', edge: '#00000033', highlight: '#ffffff45' },
   };
   for (const mode of MODES) {

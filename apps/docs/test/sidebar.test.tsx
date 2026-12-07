@@ -198,7 +198,7 @@ describe("Installation", () => {
     const outline = markup.indexOf('aria-label="On this page"')
     expect(main).toBeGreaterThan(-1)
     expect(outline).toBeGreaterThan(main)
-    expect(markup).toContain("xl:grid-cols-[minmax(0,1fr)_14rem]")
+    expect(markup).toContain("xl:grid-cols-[minmax(0,1fr)_calc(14rem+var(--spacing-lg))]")
     expect(markup).toContain("max-w-[720px]")
     expect(markup).not.toContain("lg:ms-auto")
   })
