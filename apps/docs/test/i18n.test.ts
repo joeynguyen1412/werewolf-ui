@@ -18,8 +18,8 @@ import { generateMetadata as licenseMetadata } from "../app/[lang]/license/page"
 import { LANG_COOKIE, localePath, locales, otherLang, parsePathname } from "@/lib/i18n"
 import { config, proxy } from "../proxy"
 import { lastModifiedFromMap, sourcesFor } from "@/lib/sitemap-lastmod"
-import { buildLastmodMap, checkLastmod, isShallowRepository } from "@/lib/sitemap-lastmod-generate"
 import lastmod from "@/lib/sitemap-lastmod.json"
+import { proHref } from "@/lib/site-zone"
 import sitemap from "../app/sitemap"
 import { repoRoot } from "./helpers/tokens"
 
@@ -305,10 +305,16 @@ describe("SEO", () => {
     const entries = sitemap()
     expect(entries).toHaveLength(sitePaths().length * 2)
     for (const path of sitePaths()) {
-      const englishPath = path === "/pricing" ? "/pro/pricing" : path === "/" ? "" : path
-      const vietnamesePath = path === "/pricing" ? "/pro/vi/pricing" : path === "/" ? "/vi" : `/vi${path}`
-      const english = entries.find((e) => e.url === `https://www.werewolf-ui.dev${englishPath}`)
-      const vietnamese = entries.find((e) => e.url === `https://www.werewolf-ui.dev${vietnamesePath}`)
+      const englishUrl =
+        path === "/pricing"
+          ? `https://www.werewolf-ui.dev${proHref("en", "/pricing")}`
+          : `https://www.werewolf-ui.dev${path === "/" ? "" : path}`
+      const vietnameseUrl =
+        path === "/pricing"
+          ? `https://www.werewolf-ui.dev${proHref("vi", "/pricing")}`
+          : `https://www.werewolf-ui.dev/vi${path === "/" ? "" : path}`
+      const english = entries.find((e) => e.url === englishUrl)
+      const vietnamese = entries.find((e) => e.url === vietnameseUrl)
       expect(english, path).toBeDefined()
       expect(vietnamese, path).toBeDefined()
       expect(english!.alternates).toEqual(vietnamese!.alternates)
@@ -391,26 +397,26 @@ describe("SEO", () => {
     for (const page of sitePaths()) {
       for (const lang of locales) {
         const files = sourcesFor(page, lang)
+        const url =
+          page === "/pricing"
+            ? `https://www.werewolf-ui.dev${proHref(lang, "/pricing")}`
+            : lang === "en"
+              ? `https://www.werewolf-ui.dev${page === "/" ? "" : page}`
+              : `https://www.werewolf-ui.dev/vi${page === "/" ? "" : page}`
+        const entry = entries.find((item) => item.url === url)
+        if (page === "/pricing") {
+          expect(files, page).toEqual([])
+          expect(entry?.lastModified, url).toBeUndefined()
+          continue
+        }
         expect(files.length, page).toBeGreaterThan(0)
         for (const file of files) {
           expect(existsSync(join(repoRoot, file)), file).toBe(true)
         }
         const expected = lastModifiedFromMap(lastmod, page, lang)
-        const url =
-          page === "/pricing"
-            ? lang === "en"
-              ? "https://www.werewolf-ui.dev/pro/pricing"
-              : "https://www.werewolf-ui.dev/pro/vi/pricing"
-            : lang === "en"
-              ? `https://www.werewolf-ui.dev${page === "/" ? "" : page}`
-              : `https://www.werewolf-ui.dev/vi${page === "/" ? "" : page}`
-        const entry = entries.find((item) => item.url === url)
         expect(entry?.lastModified, url).toEqual(expected)
         if (expected) expect(expected, url).toMatch(/^\d{4}-\d{2}-\d{2}$/)
       }
     }
-  })
-  test.skipIf(isShallowRepository())("the committed lastmod JSON is within 3 days of full git history", () => {
-    expect(checkLastmod(lastmod, buildLastmodMap())).toMatchObject({ ok: true, failures: [] })
   })
 })

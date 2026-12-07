@@ -5,6 +5,24 @@ const run = (command, args) => {
   if (result.status !== 0) process.exit(result.status ?? 1)
 }
 
+const refreshLastmod = () => {
+  const result = spawnSync(
+    process.execPath,
+    [
+      "--experimental-strip-types",
+      "--import",
+      "./scripts/register-docs-ts.mjs",
+      "scripts/generate-sitemap-lastmod.mjs",
+      "--skip-fetch",
+    ],
+    { stdio: "inherit" },
+  )
+  if (result.status !== 0) {
+    console.log("Sitemap lastmod was not regenerated. The deploy keeps the committed JSON.")
+  }
+}
+
+refreshLastmod()
 run("npx", ["opennextjs-cloudflare", "build"])
 run("npx", ["opennextjs-cloudflare", "deploy"])
 

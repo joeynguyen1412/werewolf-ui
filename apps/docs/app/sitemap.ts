@@ -9,18 +9,17 @@ import { proHref } from "@/lib/site-zone"
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const absolute = (path: string) => `${SITE_URL}${path === "/" ? "" : path}`
-  return sitePaths().flatMap((path) => {
-    // /pricing and /vi/pricing 307 to /pro. List the live Pro URLs instead.
-    const localized = (lang: (typeof locales)[number]) =>
-      path === "/pricing" ? proHref(lang, "/pricing") : localePath(lang, path)
-    const alternates =
-      path === "/pricing"
-        ? { en: proHref("en", "/pricing"), vi: proHref("vi", "/pricing"), "x-default": proHref("en", "/pricing") }
-        : languageAlternates(path)
-    return locales.map((lang) => {
-      const lastModified = lastModifiedFromMap(lastmod, path, lang)
+  return sitePaths().flatMap((path) =>
+    locales.map((lang) => {
+      // The docs pricing route only redirects. The Pro pricing page is not in this repo, so omit lastmod.
+      const listed = path === "/pricing" ? proHref(lang, "/pricing") : localePath(lang, path)
+      const lastModified = path === "/pricing" ? undefined : lastModifiedFromMap(lastmod, path, lang)
+      const alternates =
+        path === "/pricing"
+          ? { en: proHref("en", "/pricing"), vi: proHref("vi", "/pricing"), "x-default": proHref("en", "/pricing") }
+          : languageAlternates(path)
       return {
-        url: absolute(localized(lang)) || SITE_URL,
+        url: absolute(listed) || SITE_URL,
         ...(lastModified ? { lastModified } : {}),
         alternates: {
           languages: Object.fromEntries(
@@ -29,5 +28,5 @@ export default function sitemap(): MetadataRoute.Sitemap {
         },
       }
     })
-  })
+  )
 }

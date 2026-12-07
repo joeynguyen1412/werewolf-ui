@@ -30,8 +30,7 @@ function docSource(slug: string): string {
 
 export function sourcesFor(path: string, lang: Lang): string[] {
   if (path === "/") return ["apps/docs/lib/docs/home.ts"]
-  if (path === "/features") return ["apps/docs/app/[lang]/features/page.tsx"]
-  if (path === "/pricing") return ["apps/docs/app/[lang]/pricing/page.tsx"]
+  if (path === "/pricing") return []
   if (path === "/docs/foundations/colors") {
     return ["apps/docs/lib/docs/reference.ts", "apps/docs/app/[lang]/(docs)/docs/foundations/colors/page.tsx"]
   }
