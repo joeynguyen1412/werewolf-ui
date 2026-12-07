@@ -18,6 +18,7 @@ import { isLang, locales } from "@/lib/i18n"
 import { proZoneEnabled } from "@/lib/site-zone"
 import { searchGroups } from "@/lib/search-groups"
 import { prefsScript } from "@/lib/site-prefs"
+import { OG_IMAGE } from "@/lib/seo"
 import { SITE_URL } from "@/lib/site-url.mjs"
 import { fetchZoneMenu } from "@/lib/zone-menu"
 import "../globals.css"
@@ -43,6 +44,8 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: "Werewolf docs",
   description: "The agent-ready design system built for Agent Experience (AX), in dark and light.",
+  openGraph: { images: [OG_IMAGE] },
+  twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },
 }
 
 // viewport-fit=cover lets the page draw under the notch and the home indicator, so env(safe-area-inset-*) and the

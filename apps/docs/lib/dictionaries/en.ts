@@ -18,7 +18,6 @@ export const en = {
   header: {
     docs: "Docs",
     components: "Components",
-    features: "Features",
     pro: "Pro",
     getPro: "Get Pro",
     soon: "Soon",
@@ -198,17 +197,6 @@ export const en = {
   },
   comingSoon: {
     badge: "Coming soon",
-    browseComponents: "Browse components",
-    features: {
-      title: "Features",
-      intro: "Coming to this page:",
-      items: [
-        "Ready-made blocks for common use cases, built from the same components and tokens.",
-        "Charts with series colors from chartPalette.",
-        "Components for mobile screens.",
-      ],
-      closing: "More will follow after these.",
-    },
     pricing: {
       title: "Pricing",
       body: "Pro prices are on the Pro pricing page. This site does not list them.",
@@ -312,11 +300,12 @@ export const en = {
   },
   titles: {
     suffix: "Werewolf docs",
-    features: "Features · Werewolf",
     pricing: "Pricing · Werewolf",
     terms: "Terms · Werewolf",
     privacy: "Privacy · Werewolf",
     license: "Pro License Agreement · Werewolf",
+    licenseDescription:
+      "The Werewolf UI Pro License Agreement covers Solo and Team seats, perpetual use of installed copies, and a 14-day refund. The free core stays MIT.",
     home: "Werewolf: the design system built for Agent Experience (AX)",
     homeDescription:
       "An agent-ready design system with semantic tokens, JSON component specs, MCP tools and deterministic checks so AI coding agents ship designed UI from the first prompt.",
