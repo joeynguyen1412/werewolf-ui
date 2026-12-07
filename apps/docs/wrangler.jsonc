@@ -9,6 +9,7 @@
     "binding": "ASSETS"
   },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "werewolf-ui-docs" }],
+  "routes": [{ "pattern": "www.werewolf-ui.dev", "custom_domain": true }],
   "images": { "binding": "IMAGES" },
   "observability": { "enabled": true }
 }
