@@ -128,7 +128,15 @@ export function useReading(ids: string[]) {
   return state
 }
 
-export function OnThisPage({ sections, label = "On this page" }: { sections: Outline; label?: string }) {
+export function OnThisPage({
+  sections,
+  label = "On this page",
+  className,
+}: {
+  sections: Outline
+  label?: string
+  className?: string
+}) {
   const entries = React.useMemo<Entry[]>(
     () =>
       sections.flatMap((s) => [
@@ -195,7 +203,12 @@ export function OnThisPage({ sections, label = "On this page" }: { sections: Out
   }
 
   return (
-    <aside className="sticky top-[calc(var(--site-header-height,8rem)+var(--spacing-lg))] hidden max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-2xl))] w-[calc(14rem+var(--spacing-lg))] shrink-0 self-start overflow-y-auto -ml-lg pl-lg xl:block">
+    <aside
+      className={cn(
+        "sticky top-[calc(var(--site-header-height,8rem)+var(--spacing-lg))] hidden max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-2xl))] w-[calc(14rem+var(--spacing-lg))] shrink-0 self-start overflow-y-auto -ml-lg pl-lg xl:block",
+        className,
+      )}
+    >
       <nav aria-label={label} className="flex flex-col gap-sm">
         <p className="text-xs font-medium text-text-secondary">{label}</p>
         <ul ref={listRef} className="relative">
