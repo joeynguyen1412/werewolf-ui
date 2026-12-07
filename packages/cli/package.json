@@ -2,7 +2,20 @@
   "name": "werewolf-ui",
   "version": "0.1.0-beta.7",
   "type": "module",
-  "description": "Werewolf CLI, token export and offline MCP tools.",
+  "description": "Design system CLI and offline MCP server for AI agents like Cursor and Claude Code. Exports design tokens to React, SwiftUI, Jetpack Compose and Tailwind.",
+  "keywords": [
+    "design system",
+    "ai agents",
+    "cursor",
+    "claude code",
+    "mcp",
+    "design tokens",
+    "react",
+    "swiftui",
+    "jetpack compose",
+    "tailwind"
+  ],
+  "homepage": "https://www.werewolf-ui.dev",
   "license": "MIT",
   "repository": {
     "type": "git",

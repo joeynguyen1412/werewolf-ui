@@ -3463,3 +3463,10 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - Vercel Web Analytics is removed (`@vercel/analytics` is gone): it needs Vercel's own route, so it cannot run on Cloudflare. PostHog EU stays, after consent. No replacement tool is added. Privacy (English and Vietnamese, updated 6 December 2026) no longer lists Vercel Inc. or Vercel Web Analytics; the legal test now bans the word Vercel from Terms, Privacy and the Pro license. This closes the 2026-12-04 open question about the Vercel analytics tool. Terms and the Pro license name no host, so they did not change.
 - `trigger-pro-rebuild.yml` is deleted: Cloudflare does not send GitHub `deployment_status` events. The deploy script (`npm run deploy -w @werewolf-ui/docs`) posts to `PRO_DEPLOY_HOOK_URL` after a successful deploy. Cloudflare Workers Builds runs that command, so no GitHub Actions minutes are used.
 - Not done by this change, because it needs the Cloudflare dashboard: create the Worker project, connect the repository, set build variables, add the custom domain and the apex redirect, point DNS, and rebuild the Pro app on Workers. Steps in `docs/cloudflare-hosting.md`.
+
+## 2026-12-07: npm package metadata for search (Joey decided; merged in #548)
+
+- Joey decided on 2026-12-07 that the Pro pages become indexable, the `werewolf-ui` repository goes public (Joey changes the visibility himself) and the npm package keeps its repository link. This PR is the package part of that SEO work.
+- `packages/cli/package.json` gets `homepage` set to `https://www.werewolf-ui.dev`, `keywords` (design system, ai agents, cursor, claude code, mcp, design tokens, react, swiftui, jetpack compose, tailwind) and a plain `description` that names what the CLI does for those searches. `repository` stays as it is.
+- No version bump, no publish, no tag. The change ships with the next beta after 0.1.0-beta.7, which Joey releases.
+- No test asserts these fields, so no test changed.
