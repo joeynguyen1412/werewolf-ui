@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { zoneProxy } from "@/lib/zone-proxy";
+import { PROXY_SECRET_HEADER, requestHeaders, zoneProxy } from "@/lib/zone-proxy";
 
 type ProxyEvent = Parameters<typeof zoneProxy.proxy>[0];
 
@@ -56,6 +56,26 @@ describe("zone proxy", () => {
     const sent = new Headers(fetchMock.mock.calls[0][1].headers);
     expect(sent.get("x-forwarded-host")).toBe("www.werewolf-ui.dev");
     expect(sent.has("cf-connecting-ip")).toBe(false);
+  });
+
+  it("passes the visitor's address to the zone only with the shared secret", () => {
+    const incoming = {
+      host: "www.werewolf-ui.dev",
+      "cf-connecting-ip": "203.0.113.9",
+      "x-forwarded-for": "198.51.100.1",
+      "x-real-ip": "198.51.100.2",
+      [PROXY_SECRET_HEADER]: "client-guess",
+    };
+
+    const withSecret = requestHeaders(incoming, "zone-secret");
+    expect(withSecret.get("x-forwarded-for")).toBe("203.0.113.9");
+    expect(withSecret.get(PROXY_SECRET_HEADER)).toBe("zone-secret");
+    expect(withSecret.has("x-real-ip")).toBe(false);
+
+    const withoutSecret = requestHeaders(incoming, undefined);
+    expect(withoutSecret.has("x-forwarded-for")).toBe(false);
+    expect(withoutSecret.has(PROXY_SECRET_HEADER)).toBe(false);
+    expect(withoutSecret.has("cf-connecting-ip")).toBe(false);
   });
 
   it("keeps every set-cookie header as its own value", async () => {
