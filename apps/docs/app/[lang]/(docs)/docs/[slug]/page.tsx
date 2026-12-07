@@ -2,9 +2,11 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { DocView } from "@/components/doc-view"
+import { JsonLd } from "@/components/json-ld"
 import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, isDocSlug, loadDoc, tokenNames } from "@/lib/docs"
 import type { Lang } from "@/lib/i18n"
+import { breadcrumbList, docsBreadcrumbs, faqPageJsonLd } from "@/lib/json-ld"
 import { pageMetadata } from "@/lib/seo"
 
 export const dynamicParams = false
@@ -27,5 +29,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function DocPage({ params }: Props) {
   const { lang, slug } = await params
   if (!isDocSlug(slug)) notFound()
-  return <DocView doc={loadDoc(slug, lang as Lang)} lang={lang as Lang} tokenNames={tokenNames()} />
+  const typedLang = lang as Lang
+  const doc = loadDoc(slug, typedLang)
+  return (
+    <>
+      <JsonLd data={breadcrumbList(typedLang, docsBreadcrumbs(typedLang, doc.path, doc.title))} />
+      {doc.path === "/docs/troubleshooting" ? <JsonLd data={faqPageJsonLd(typedLang)} /> : null}
+      <DocView doc={doc} lang={typedLang} tokenNames={tokenNames()} />
+    </>
+  )
 }

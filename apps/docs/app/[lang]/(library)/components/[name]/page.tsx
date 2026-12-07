@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
 import { CopyPageButton } from "@/components/copy-page-button"
+import { JsonLd } from "@/components/json-ld"
 import { LibraryPage } from "@/components/library/library-page"
 import { PagePager } from "@/components/library/page-pager"
 import { format, getDictionary } from "@/lib/dictionaries"
@@ -9,6 +10,7 @@ import { componentBlurb, localizeSpec, usageFor } from "@/lib/dictionaries/local
 import type { Lang } from "@/lib/i18n"
 import { componentMetaDescription } from "@/lib/component-meta"
 import { COMPONENT_GROUPS, cardSummary, componentHref, componentPath, components, componentsIn, firstSentence } from "@/lib/nav"
+import { breadcrumbList, componentBreadcrumbs } from "@/lib/json-ld"
 import { pageMetadata } from "@/lib/seo"
 import { nativeShotsFor } from "@/lib/native-shots"
 import { SPECS } from "@/lib/specs"
@@ -53,7 +55,9 @@ export default async function ComponentPage({ params }: Props) {
   const summary = cardSummary(componentBlurb(name, lang, component.description))
 
   return (
-    <LibraryPage
+    <>
+      <JsonLd data={breadcrumbList(lang, componentBreadcrumbs(lang, componentPath(name), component.title))} />
+      <LibraryPage
       title={component.title}
       actions={<CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />}
       favorite={{ id: `component:${name}`, kind: "component", title: component.title, description: summary, path: componentPath(name) }}
@@ -69,5 +73,6 @@ export default async function ComponentPage({ params }: Props) {
         nextWord={dict.library.nextWord}
       />
     </LibraryPage>
+    </>
   )
 }
