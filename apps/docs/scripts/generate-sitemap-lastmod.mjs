@@ -1,8 +1,5 @@
 #!/usr/bin/env node
-// Writes apps/docs/lib/sitemap-lastmod.json from full git history, or checks it.
-// Usage: npm run sitemap-lastmod -w @werewolf-ui/docs
-//        SITEMAP_LASTMOD_SKIP_FETCH=1 or --skip-fetch skips git fetch (CI, after a full checkout).
-//        --check fails only when a committed date lags git by more than 3 days.
+// Usage: npm run sitemap-lastmod -w @werewolf-ui/docs [--skip-fetch] [--check]
 import { execFileSync } from "node:child_process"
 
 const { repoRootFromCwd } = await import("../lib/sitemap-lastmod.ts")
