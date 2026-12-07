@@ -1,12 +1,19 @@
+import fs from "node:fs"
+import path from "node:path"
 import { describe, expect, test } from "vitest"
 import { NextRequest } from "next/server"
 
+import { COMPONENT_META_DESCRIPTIONS } from "@/lib/component-meta"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { en } from "@/lib/dictionaries/en"
 import { vi } from "@/lib/dictionaries/vi"
+import { docFor } from "@/lib/docs/all"
 import { LANG_COOKIE, localePath, otherLang, parsePathname } from "@/lib/i18n"
+import { components } from "@/lib/nav"
 import { config, proxy } from "../proxy"
-import { languageAlternates, pageMetadata, sitePaths } from "@/lib/seo"
+import { OG_IMAGE, languageAlternates, pageMetadata, sitePaths } from "@/lib/seo"
+import { generateMetadata as componentMetadata } from "../app/[lang]/(library)/components/[name]/page"
+import { generateMetadata as licenseMetadata } from "../app/[lang]/license/page"
 import sitemap from "../app/sitemap"
 
 const keys = (value: unknown, prefix = ""): string[] =>
@@ -138,7 +145,7 @@ describe("proxy", () => {
 
   test("the matcher skips _next, /api and every path with a file extension", () => {
     const re = new RegExp(`^${config.matcher[0]}$`)
-    for (const path of ["/", "/docs/tokens", "/vi/components/button", "/features", "/pricing"])
+    for (const path of ["/", "/docs/tokens", "/vi/components/button", "/pricing"])
       expect(re.test(path), path).toBe(true)
     for (const path of [
       "/_next/static/chunk.js",
@@ -255,10 +262,12 @@ describe("SEO", () => {
   })
 
   test("each version's canonical is itself, never the English page", () => {
-    const vi = pageMetadata({ lang: "vi", path: "/features", title: "t" })
-    expect(vi.alternates?.canonical).toBe("/vi/features")
-    expect(pageMetadata({ lang: "en", path: "/features", title: "t" }).alternates?.canonical).toBe("/features")
-    expect(vi.openGraph).toMatchObject({ locale: "vi_VN" })
+    const vi = pageMetadata({ lang: "vi", path: "/pricing", title: "t" })
+    expect(vi.alternates?.canonical).toBe("/vi/pricing")
+    expect(pageMetadata({ lang: "en", path: "/pricing", title: "t" }).alternates?.canonical).toBe("/pricing")
+    expect(vi.openGraph).toMatchObject({ locale: "vi_VN", images: [OG_IMAGE] })
+    expect(vi.twitter).toMatchObject({ card: "summary_large_image", images: [OG_IMAGE.url] })
+    expect(fs.existsSync(path.join(process.cwd(), "public", "og.png"))).toBe(true)
   })
 
   test("the sitemap has both versions of every page, each with the same alternates", () => {
@@ -271,6 +280,36 @@ describe("SEO", () => {
       expect(vietnamese, path).toBeDefined()
       expect(english!.alternates).toEqual(vietnamese!.alternates)
       expect(Object.keys(english!.alternates!.languages!)).toEqual(["en", "vi", "x-default"])
+    }
+  })
+
+  test("/features is removed from the sitemap and markdown routes", () => {
+    expect(sitePaths()).not.toContain("/features")
+    expect(docFor("/features", "en")).toBeNull()
+    expect(docFor("/features", "vi")).toBeNull()
+  })
+
+  test("/pro/license has EN and VI meta descriptions within 140-160 characters", async () => {
+    for (const lang of ["en", "vi"] as const) {
+      const meta = await licenseMetadata({ params: Promise.resolve({ lang }) })
+      const desc = meta.description?.normalize("NFC") ?? ""
+      expect(desc.length, `/pro/license ${lang}`).toBeGreaterThanOrEqual(140)
+      expect(desc.length, `/pro/license ${lang}`).toBeLessThanOrEqual(160)
+      expect(meta.openGraph?.description).toBe(meta.description)
+    }
+  })
+
+  test("every component has EN and VI SEO meta descriptions within 140-160 characters", async () => {
+    expect(Object.keys(COMPONENT_META_DESCRIPTIONS).sort()).toEqual(components.map((c) => c.name).sort())
+    for (const component of components) {
+      for (const lang of ["en", "vi"] as const) {
+        const meta = await componentMetadata({ params: Promise.resolve({ lang, name: component.name }) })
+        const desc = meta.description?.normalize("NFC") ?? ""
+        expect(desc, `${component.name} ${lang}`).toBe(COMPONENT_META_DESCRIPTIONS[component.name][lang])
+        expect(desc.length, `${component.name} ${lang} (${desc.length})`).toBeGreaterThanOrEqual(140)
+        expect(desc.length, `${component.name} ${lang} (${desc.length})`).toBeLessThanOrEqual(160)
+        expect(meta.openGraph?.description).toBe(meta.description)
+      }
     }
   })
 })

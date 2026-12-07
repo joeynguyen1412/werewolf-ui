@@ -49,11 +49,6 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
           internal: true,
         },
         { label: dict.header.pro, href: proPath(lang), zone: true },
-        {
-          label: dict.header.features,
-          href: localePath(lang, "/features"),
-          internal: true,
-        },
       ],
     },
     {

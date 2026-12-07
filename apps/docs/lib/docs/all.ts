@@ -16,32 +16,21 @@ import { nativeStatusText } from "@/lib/native-page"
 import { SPECS } from "@/lib/specs"
 import { readTokenValues } from "@/lib/token-values"
 
-function comingSoon(lang: Lang, page: "features" | "pricing"): Doc {
+function comingSoonPricing(lang: Lang): Doc {
   const dict = getDictionary(lang)
   const text = dict.comingSoon
-  const content = page === "features" ? text.features : text.pricing
-  const blocks =
-    "items" in content
-      ? [
-          { type: "p" as const, text: content.intro },
-          { type: "list" as const, items: content.items },
-          { type: "p" as const, text: content.closing },
-          {
-            type: "p" as const,
-            text: `[${text.browseComponents}](/components)`,
-          },
-        ]
-      : [
-          { type: "p" as const, text: content.body },
-          {
-            type: "p" as const,
-            text: `[${dict.legal.pricing}](${SITE_URL}${proHref(lang, "/pricing")})`,
-          },
-        ]
+  const content = text.pricing
+  const blocks = [
+    { type: "p" as const, text: content.body },
+    {
+      type: "p" as const,
+      text: `[${dict.legal.pricing}](${SITE_URL}${proHref(lang, "/pricing")})`,
+    },
+  ]
   return {
-    path: `/${page}`,
+    path: "/pricing",
     title: content.title,
-    description: "intro" in content ? content.intro : content.body,
+    description: content.body,
     intro: text.badge,
     sections: [{ id: "coming-soon", title: content.title, blocks }],
   }
@@ -54,7 +43,7 @@ export function docFor(path: string, lang: Lang): Doc | null {
     return homeDoc(lang, {
       getStarted: getDictionary(lang).header.getStarted,
     })
-  if (clean === "/features" || clean === "/pricing") return comingSoon(lang, clean.slice(1) as "features" | "pricing")
+  if (clean === "/pricing") return comingSoonPricing(lang)
   for (const page of ["terms", "privacy", "license"] as const) if (clean === LEGAL_PATHS[page]) return legalDoc(page, lang)
   if (clean === "/components") return componentsIndexDoc(lang)
   if (clean === "/docs/foundations/colors") return colorsDoc(lang, readTokenValues("dark"), readTokenValues("light"))

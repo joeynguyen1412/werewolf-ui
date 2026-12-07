@@ -7,6 +7,7 @@ import { PagePager } from "@/components/library/page-pager"
 import { format, getDictionary } from "@/lib/dictionaries"
 import { componentBlurb, localizeSpec, usageFor } from "@/lib/dictionaries/localize-spec"
 import type { Lang } from "@/lib/i18n"
+import { componentMetaDescription } from "@/lib/component-meta"
 import { COMPONENT_GROUPS, cardSummary, componentHref, componentPath, components, componentsIn, firstSentence } from "@/lib/nav"
 import { pageMetadata } from "@/lib/seo"
 import { nativeShotsFor } from "@/lib/native-shots"
@@ -29,7 +30,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     lang: lang as Lang,
     path: componentPath(name),
     title: `${component.title} · ${getDictionary(lang as Lang).titles.suffix}`,
-    description: firstSentence(componentBlurb(name, lang as Lang, component.description)),
+    description: componentMetaDescription(name, lang as Lang, firstSentence(componentBlurb(name, lang as Lang, component.description))),
   })
 }
 
