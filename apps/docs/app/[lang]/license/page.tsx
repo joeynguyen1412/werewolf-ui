@@ -13,7 +13,13 @@ type Props = { params: Promise<{ lang: string }> }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const lang = (await params).lang as Lang
-  return pageMetadata({ lang, path: LEGAL_PATHS.license, title: getDictionary(lang).titles.license })
+  const { titles } = getDictionary(lang)
+  return pageMetadata({
+    lang,
+    path: LEGAL_PATHS.license,
+    title: titles.license,
+    description: titles.licenseDescription,
+  })
 }
 
 export default async function LicensePage({ params }: Props) {

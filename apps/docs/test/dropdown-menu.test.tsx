@@ -515,22 +515,26 @@ describe("DropdownMenu without a menu primitive", () => {
     }
   })
 
-  test("a modal menu locks page scroll and compensates the scrollbar, then restores the body's styles", async () => {
+  test("a modal menu locks page scroll on html without changing body overflow and compensates the scrollbar, then restores styles", async () => {
     const html = document.documentElement
     const body = document.body
     body.style.overflow = "auto"
     body.style.paddingRight = "8px"
+    html.style.overflow = ""
     const inner = vi.spyOn(window, "innerWidth", "get").mockReturnValue(1024)
     const previous = Object.getOwnPropertyDescriptor(html, "clientWidth")
     Object.defineProperty(html, "clientWidth", { configurable: true, get: () => 1008 })
     try {
       await act(async () => root.render(<Actions />))
+      expect(html.style.overflow).toBe("")
       expect(body.style.overflow).toBe("auto")
       expect(body.style.paddingRight).toBe("8px")
       await key(trigger(), "Enter")
-      expect(body.style.overflow).toBe("hidden")
+      expect(html.style.overflow).toBe("hidden")
+      expect(body.style.overflow).toBe("auto")
       expect(body.style.paddingRight).toBe("24px")
       await key(document.activeElement!, "Escape")
+      expect(html.style.overflow).toBe("")
       expect(body.style.overflow).toBe("auto")
       expect(body.style.paddingRight).toBe("8px")
     } finally {

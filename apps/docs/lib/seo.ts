@@ -25,7 +25,6 @@ export const sitePaths = (): string[] => [
   "/docs/references",
   "/components",
   ...components.map((c) => componentPath(c.name)),
-  "/features",
   "/pricing",
   "/terms",
   "/privacy",
@@ -38,6 +37,14 @@ export const languageAlternates = (path: string) => ({
   vi: localePath("vi", path),
   "x-default": localePath("en", path),
 })
+
+/** Default Open Graph and Twitter card image served from apps/docs/public/og.png. */
+export const OG_IMAGE = {
+  url: "/og.png",
+  width: 1200,
+  height: 630,
+  alt: "Werewolf UI: the design system built for agents.",
+} as const
 
 /**
  * Title, description and the alternate links for one page. The canonical URL is the page's own, so the Vietnamese
@@ -56,6 +63,7 @@ export function pageMetadata({
   description?: string
   ogTitle?: string
 }): Metadata {
+  const socialTitle = ogTitle ?? title
   return {
     title,
     description,
@@ -64,6 +72,18 @@ export function pageMetadata({
       languages: languageAlternates(path),
       types: { "text/markdown": markdownPath(path, lang) },
     },
-    openGraph: { title: ogTitle ?? title, description, locale: lang === "vi" ? "vi_VN" : "en_US", type: "website" },
+    openGraph: {
+      title: socialTitle,
+      description,
+      locale: lang === "vi" ? "vi_VN" : "en_US",
+      type: "website",
+      images: [OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: socialTitle,
+      description,
+      images: [OG_IMAGE.url],
+    },
   }
 }

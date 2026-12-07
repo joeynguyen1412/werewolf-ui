@@ -22,7 +22,6 @@ describe("site footer", () => {
       "/docs/installation",
       "/components",
       "/pro",
-      "/features",
       "/docs/references",
       "/llms.txt",
       "https://www.npmjs.com/package/werewolf-ui",
@@ -30,6 +29,7 @@ describe("site footer", () => {
       "/pro/pricing",
     ])
       expect(out, href).toContain(`href="${href}"`)
+    expect(out).not.toContain('href="/features"')
     expect(out).toContain('aria-label="Language"')
     // The repository is private, so the MIT license link stays on this site.
     expect(out).not.toContain("github.com")
@@ -85,8 +85,9 @@ describe("site footer", () => {
 
   test("Vietnamese keeps the prefixes", () => {
     const out = renderToStaticMarkup(<SiteFooter lang="vi" />)
-    for (const href of ["/vi/docs/installation", "/vi/components", "/pro/vi", "/vi/features", "/pro/vi/pricing", "/vi/terms", "/vi/privacy", "/vi/terms#section-2"])
+    for (const href of ["/vi/docs/installation", "/vi/components", "/pro/vi", "/pro/vi/pricing", "/vi/terms", "/vi/privacy", "/vi/terms#section-2"])
       expect(out, href).toContain(`href="${href}"`)
+    expect(out).not.toContain('href="/vi/features"')
     expect(out).toContain("Điều khoản")
     expect(out).toContain("Quyền riêng tư")
     expect(out).toContain('aria-label="Ngôn ngữ"')

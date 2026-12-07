@@ -341,7 +341,7 @@ describe("header controls in the browser", () => {
   })
 
   test("a list scrolls under the header fade, and a cropped panel keeps the solid bar", async () => {
-    for (const path of ["/", "/components", "/components/button", "/vi/components", "/vi/components/button", "/features", "/pricing", "/terms", "/privacy"]) {
+    for (const path of ["/", "/components", "/components/button", "/vi/components", "/vi/components/button", "/pricing", "/terms", "/privacy"]) {
       pathname = path
       await act(async () => root.render(<SiteHeaderFrame><p>row</p></SiteHeaderFrame>))
       expect(container.querySelector('[data-slot="site-header-fade"]'), path).not.toBeNull()

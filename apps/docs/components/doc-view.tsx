@@ -7,7 +7,7 @@ import { ScreenPair } from "@/components/screen-pairs"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Token } from "@/registry/werewolf/ui/token"
-import { ArticleOutline } from "@/components/article-outline"
+import { OnThisPage } from "@/components/on-this-page"
 import { CopyPageButton } from "@/components/copy-page-button"
 import { getDictionary } from "@/lib/dictionaries"
 import type { Block, DemoId, Doc, DocSection } from "@/lib/docs/types"
@@ -240,7 +240,7 @@ export function DocView({ doc, lang, tokenNames }: { doc: Doc; lang: Lang; token
     children: s.sections?.map((c) => ({ id: c.id, title: c.title })),
   }))
   return (
-    <div className="mx-auto w-full xl:grid xl:grid-cols-[minmax(0,1fr)_14rem] xl:items-start">
+    <div className="mx-auto w-full xl:grid xl:grid-cols-[minmax(0,1fr)_calc(14rem+var(--spacing-lg))] xl:items-start">
       <div className="mx-auto flex w-full min-w-0 max-w-[720px] flex-col px-md pb-5xl md:px-xl">
         <header className="flex flex-col gap-lg pt-3xl pb-3xl md:pt-5xl md:pb-4xl">
           <h1 className="font-display text-display-1">{doc.title}</h1>
@@ -262,9 +262,7 @@ export function DocView({ doc, lang, tokenNames }: { doc: Doc; lang: Lang; token
           )}
         </main>
       </div>
-      <aside className="sticky top-[calc(var(--site-header-height,8rem)+var(--spacing-xl))] hidden max-h-[calc(100dvh-var(--site-header-height,8rem)-var(--spacing-3xl))] w-56 self-start overflow-y-auto pe-md pt-3xl md:pt-5xl xl:block">
-        <ArticleOutline sections={outline} label={dict.nav.onThisPage} />
-      </aside>
+      <OnThisPage sections={outline} label={dict.nav.onThisPage} className="ml-0 pe-md pt-3xl md:pt-5xl" />
     </div>
   )
 }

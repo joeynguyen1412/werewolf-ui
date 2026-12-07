@@ -3470,3 +3470,9 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The home page emits Organization, WebSite and SoftwareApplication. Titles and descriptions come from the existing docs SEO helpers (`titles.homeDescription`); this PR does not add marketing copy. Docs pages and component pages emit BreadcrumbList. `/docs/troubleshooting` also emits FAQPage, from the same questions and answers the page already shows, as plain text.
 - The free repo has no price and no offers in the JSON-LD: no Offer, no AggregateOffer, no price.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+## 2026-12-07: npm package metadata for search (Joey decided; merged in #548)
+
+- Joey decided on 2026-12-07 that the Pro pages become indexable, the `werewolf-ui` repository goes public (Joey changes the visibility himself) and the npm package keeps its repository link. This PR is the package part of that SEO work.
+- `packages/cli/package.json` gets `homepage` set to `https://www.werewolf-ui.dev`, `keywords` (design system, ai agents, cursor, claude code, mcp, design tokens, react, swiftui, jetpack compose, tailwind) and a plain `description` that names what the CLI does for those searches. `repository` stays as it is.
+- No version bump, no publish, no tag. The change ships with the next beta after 0.1.0-beta.7, which Joey releases.
+- No test asserts these fields, so no test changed.

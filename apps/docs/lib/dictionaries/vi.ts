@@ -17,7 +17,6 @@ export const vi: Dictionary = {
   header: {
     docs: "Tài liệu",
     components: "Component",
-    features: "Tính năng",
     pro: "Pro",
     getPro: "Mua Pro",
     soon: "Sắp có",
@@ -197,17 +196,6 @@ export const vi: Dictionary = {
   },
   comingSoon: {
     badge: "Sắp có",
-    browseComponents: "Xem các component",
-    features: {
-      title: "Tính năng",
-      intro: "Trang này sẽ có:",
-      items: [
-        "Block dựng sẵn cho các trường hợp dùng phổ biến, ghép từ chính các component và token của Werewolf.",
-        "Chart lấy màu chuỗi từ chartPalette.",
-        "Component cho màn hình mobile.",
-      ],
-      closing: "Sau các mục này sẽ còn thêm.",
-    },
     pricing: {
       title: "Bảng giá",
       body: "Giá Pro nằm trên trang giá Pro. Site này không ghi giá.",
@@ -311,11 +299,12 @@ export const vi: Dictionary = {
   },
   titles: {
     suffix: "Tài liệu Werewolf",
-    features: "Tính năng · Werewolf",
     pricing: "Bảng giá · Werewolf",
     terms: "Điều khoản · Werewolf",
     privacy: "Quyền riêng tư · Werewolf",
     license: "Thỏa thuận Giấy phép Pro · Werewolf",
+    licenseDescription:
+      "Thỏa thuận giấy phép Werewolf UI Pro: ghế Solo và Team, quyền dùng bản đã cài vô thời hạn, hoàn tiền trong 14 ngày. Phần lõi miễn phí vẫn dùng giấy phép MIT.",
     home: "Werewolf: design system xây cho Agent Experience (AX)",
     homeDescription:
       "Agent-ready design system với semantic token, spec component JSON, MCP tools và kiểm tra tự động giúp AI coding agent ship giao diện chỉn chu ngay từ prompt đầu tiên.",
