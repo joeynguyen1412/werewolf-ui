@@ -3476,3 +3476,9 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `packages/cli/package.json` gets `homepage` set to `https://www.werewolf-ui.dev`, `keywords` (design system, ai agents, cursor, claude code, mcp, design tokens, react, swiftui, jetpack compose, tailwind) and a plain `description` that names what the CLI does for those searches. `repository` stays as it is.
 - No version bump, no publish, no tag. The change ships with the next beta after 0.1.0-beta.7, which Joey releases.
 - No test asserts these fields, so no test changed.
+
+## 2026-12-07: AXIS judge wrapper for Claude Code (Joey asked; pending review)
+
+- `axis/adapters/claude-code-judge.mjs` runs the Claude Code judge with a clean environment: `ANTHROPIC_MODEL` and the `ANTHROPIC_DEFAULT_*_MODEL` variables are removed, and `CLAUDE_CONFIG_DIR` points into the judge's temporary home. Before, AXIS passed the machine's own environment, so a model variable that names a model that does not exist made every judge reply a CLI error and the score was withheld.
+- The wrapper saves each raw judge reply under `axis/.axis/judge-raw/` (git-ignored) and surfaces `is_error` as a failed judge run with the CLI's reason.
+- The smoke profile uses the wrapper. The main `judging.agents` list is unchanged. AXIS compares adapter names, so naming the wrapper first would make the Claude Code agent judge its own runs. Moving the wrapper behind the second agent keeps every agent judged by another agent, but then the second agent judges the third agent's runs instead of Claude Code. That is a change of benchmark method and needs Joey's decision.
