@@ -20,7 +20,7 @@ A scenario file is one screen. Its three variants (`@cfg-a`, `@cfg-b`, `@cfg-c`)
 1. `beforeAll` runs `scripts/stage.mjs`: installs `werewolf-ui@0.1.0-beta.7` into `.axis/stage/cli` and stages the design skill exactly as `npx werewolf-ui init` installs it for that version (`.axis/stage/skills/werewolf-design`, without the repo's `evals/`).
 2. `setup` runs `scripts/prepare-workspace.mjs <a|b|c>`: copies `starter/` (Vite 6, React 19.3, Tailwind 4.3, TypeScript 5.9, the versions the repo's consumer gate uses), runs `npm ci`, for B and C installs `werewolf-ui@0.1.0-beta.7` and runs `init` (then removes the `AGENTS.md` and skill files it writes, so B and C differ exactly there), and commits a `baseline` in a fresh git repo.
 3. The agent gets the prompt. C also gets the skill and the `werewolf` MCP server (`node ./node_modules/werewolf-ui/dist/cli.mjs mcp`) through AXIS.
-4. `teardown` runs `scripts/measure.mjs`: typecheck, build, and counts over the files the agent wrote (hard-coded colors, Tailwind palette classes, arbitrary values, inline styles, Werewolf components used) plus `werewolf-ui lint` errors on those files. It is printed in the report and saved as the artifact `axis-measure.json`. The lint count is a reference in A, which has no Werewolf tokens by design.
+4. `teardown` runs `scripts/measure.mjs`: typecheck, build, and counts over the files the agent wrote (hard-coded colors, Tailwind palette classes, arbitrary values, inline styles, Werewolf components used) plus `werewolf-ui lint` errors on those files. It is printed in the report and saved as the artifact `axis-measure.json`. The lint count is a reference in A, which has no Werewolf tokens by design. Every scenario also saves `src/**` as artifacts, so the report and the judge see every file under `src/`, also files the agent puts outside `src/screens/` (such as mock data in `src/data/`). AXIS matches the globs against paths relative to the workspace root, so `node_modules/` and `dist/` at the root are not saved. In B and C the files that `init` and `add` write (`src/components/ui/`, `src/lib/`) are saved too.
 5. AXIS scores the transcript. `judging.agents` lists all three agents in order, so an agent is never judged by itself (AXIS picks the first agent in the list whose adapter name differs from the one under test: Claude Code is judged by Antigravity, Antigravity and Grok by Claude Code). AXIS compares adapter names, not CLIs, so `claude-code-judge` counts as a different agent from `claude-code` while running the same Claude Code CLI. See the judge wrapper below.
 
 ## Judge wrapper
@@ -115,6 +115,16 @@ The models are pinned in `axis.config.json`, so a vendor's default model change 
 - Grok: `grok-4.7`, the Grok CLI default.
 
 Each judge entry in `judging.agents` names the same model as the agent on its CLI. AXIS picks a judge by the `agent` field, so a judge object still never judges its own runs. To change a model, change the agent entry and its judge entry together.
+
+### Reasoning effort
+
+The three agents do not run at the same reasoning effort, and the CLIs do not use the same scale, so the efforts are close but not identical:
+
+- Antigravity runs at medium through its model id, `gemini-4-hydrogen-medium`.
+- Grok runs at medium through `flags` in its agent entry, `"reasoning-effort": "medium"`, which the adapter passes as `--reasoning-effort medium`. `grok --help` lists `--reasoning-effort <EFFORT>` (alias `--effort`). The levels `grok-4.7` offers are `low`, `medium`, `high` (its default) and `xhigh`. In the third pilot Grok at its default effort reasoned for about 9 minutes and hit the 10 minute limit before it wrote a file, so it runs at medium and the limit stays the same for every agent.
+- Claude Code runs at its default effort for `claude-sonnet-5-5`. The kit passes no `--effort` flag (`claude --help` lists `low`, `medium`, `high`, `xhigh` and `max`, and names no default), and the run's config folder has no `settings.json`, so a personal `effortLevel` does not apply. The CLI takes the default from its model data; no free command prints it. AXIS passes the agent only an allowlist of environment variables (`env` in `axis.config.json` plus its own list), so `CLAUDE_CODE_EFFORT_LEVEL` in the shell does not reach the run either.
+
+The judge entries set no effort. With three different agents the Grok judge entry is never picked (step 5).
 
 ## Not verified yet
 
