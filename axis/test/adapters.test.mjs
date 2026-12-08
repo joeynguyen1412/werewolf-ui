@@ -1,6 +1,3 @@
-// Runs each custom adapter against a fake CLI that prints the output formats the vendors document
-// (Antigravity headless stream-json, Grok Build streaming-json) and checks what AXIS gets back.
-// The fake CLIs also assert the arguments, the per-run config files and the environment they receive.
 import assert from "node:assert/strict";
 import * as fs from "node:fs";
 import * as os from "node:os";
@@ -12,7 +9,7 @@ import grok, { toGrokMcpToml } from "../adapters/grok.mjs";
 const mcpServers = { werewolf: { type: "stdio", command: "node", args: ["./node_modules/werewolf-ui/dist/cli.mjs", "mcp"] } };
 
 function setup(prefix) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), `${prefix}-`));
+  const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), `${prefix}-`)));
   const workspace = path.join(root, "work");
   const home = path.join(root, "home");
   const skill = path.join(root, "skills", "werewolf-design");

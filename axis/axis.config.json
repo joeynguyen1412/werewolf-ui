@@ -4,27 +4,40 @@
   "agents": [
     {
       "agent": "claude-code",
-      "name": "claude-code"
+      "name": "claude-code",
+      "model": "claude-sonnet-5-5"
     },
     {
       "agent": "antigravity",
-      "name": "antigravity"
+      "name": "antigravity",
+      "model": "gemini-4-hydrogen-medium"
     },
     {
       "agent": "grok",
-      "name": "grok"
+      "name": "grok",
+      "model": "grok-4.7"
     }
   ],
   "adapters": {
     "antigravity": "./adapters/antigravity.mjs",
     "grok": "./adapters/grok.mjs",
+    "claude-code-judge": "./adapters/claude-code-judge.mjs",
     "fake": "./adapters/fake.mjs"
   },
   "judging": {
     "agents": [
-      "claude-code",
-      "antigravity",
-      "grok"
+      {
+        "agent": "claude-code",
+        "model": "claude-sonnet-5-5"
+      },
+      {
+        "agent": "antigravity",
+        "model": "gemini-4-hydrogen-medium"
+      },
+      {
+        "agent": "grok",
+        "model": "grok-4.7"
+      }
     ]
   },
   "env": [
@@ -74,12 +87,16 @@
       "agents": [
         {
           "agent": "claude-code",
-          "name": "claude-code"
+          "name": "claude-code",
+          "model": "claude-sonnet-5-5"
         }
       ],
       "judging": {
         "agents": [
-          "claude-code"
+          {
+            "agent": "claude-code-judge",
+            "model": "claude-sonnet-5-5"
+          }
         ]
       },
       "settings": {

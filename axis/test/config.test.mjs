@@ -4,11 +4,15 @@ import * as path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { discoverScenarios, loadConfig, applySuiteSelector } from "@netlify/axis";
+import { resolveJudgeAgent } from "@netlify/axis/dist/scoring/judge.js";
+import { getBuiltinAdapterNames } from "@netlify/axis/dist/adapters/registry.js";
 
 const axisDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const configPath = path.join(axisDir, "axis.config.json");
 const tasks = ["dashboard-cards", "filterable-table", "login-form", "settings-page"];
 const agentNames = ["claude-code", "antigravity", "grok"];
+const profileNames = Object.keys(JSON.parse(fs.readFileSync(configPath, "utf8")).profiles);
+const cliOf = (adapterName) => (adapterName === "claude-code-judge" ? "claude-code" : adapterName);
 
 async function load(profile) {
   const { config, configDir } = await loadConfig(configPath, profile ? { profile } : {});
@@ -84,4 +88,52 @@ test("the smoke profile is one cheap scenario with one agent", async () => {
 test("applySuiteSelector keeps its documented meaning for the globs used here", () => {
   const keys = ["x@cfg-a", "x@cfg-b"].map((key) => ({ key }));
   assert.deepEqual(applySuiteSelector(keys, ["*@cfg-b"]).map((s) => s.key), ["x@cfg-b"]);
+});
+
+test("no agent is judged by the Claude Code CLI it runs on, in the main list and in configs a, b and c", async () => {
+  for (const profile of [undefined, "config-a", "config-b", "config-c"]) {
+    const { config } = await load(profile);
+    for (const agent of config.agents) {
+      const judge = resolveJudgeAgent({ agentConfig: agent }, config.judging?.agents);
+      assert.notEqual(cliOf(judge.agent), cliOf(agent.agent), `${profile ?? "default"}: ${agent.agent} judged by ${judge.agent}`);
+      assert.ok(judge.model, `${profile ?? "default"}: ${agent.agent} is judged by ${judge.agent} with no model pin`);
+    }
+  }
+});
+
+test("every agent and every judge in every profile pins a model; the offline fake agent is the only exception", async () => {
+  for (const profile of [undefined, ...profileNames]) {
+    const { config } = await load(profile);
+    for (const entry of [...config.agents, ...config.judging.agents]) {
+      if (entry.agent === "fake") continue;
+      assert.ok(typeof entry.model === "string" && entry.model.trim() !== "", `${profile ?? "default"}: ${entry.agent} has no model`);
+    }
+  }
+});
+
+test("a judge runs the model of the agent on the same CLI, so judging does not change the model under test", async () => {
+  for (const profile of [undefined, ...profileNames]) {
+    const { config } = await load(profile);
+    const modelByCli = new Map(config.agents.map((agent) => [cliOf(agent.agent), agent.model]));
+    for (const judge of config.judging.agents) {
+      if (judge.agent === "fake") continue;
+      assert.equal(judge.model, modelByCli.get(cliOf(judge.agent)), `${profile ?? "default"}: judge ${judge.agent}`);
+    }
+  }
+});
+
+test("smoke has one agent, so its judge is Claude Code as well; the wrapper only changes the adapter name", async () => {
+  const { config } = await load("smoke");
+  assert.equal(config.agents.length, 1);
+  assert.equal(cliOf(resolveJudgeAgent({ agentConfig: config.agents[0] }, config.judging.agents).agent), "claude-code");
+});
+
+test("every profile's agents and judges resolve to a registered adapter", async () => {
+  for (const profile of profileNames) {
+    const { config } = await load(profile);
+    const registered = new Set([...getBuiltinAdapterNames(), ...Object.keys(config.adapters ?? {})]);
+    for (const entry of [...config.agents, ...(config.judging?.agents ?? [])]) {
+      assert.ok(registered.has(entry.agent), `${profile}: ${entry.agent} is not a registered adapter`);
+    }
+  }
 });
