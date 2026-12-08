@@ -1,5 +1,6 @@
-import fs from "node:fs"
-import path from "node:path"
+import { existsSync } from "node:fs"
+import { join } from "node:path"
+
 import { describe, expect, test } from "vitest"
 import { NextRequest } from "next/server"
 
@@ -8,15 +9,19 @@ import { format, getDictionary } from "@/lib/dictionaries"
 import { en } from "@/lib/dictionaries/en"
 import { vi } from "@/lib/dictionaries/vi"
 import { docFor } from "@/lib/docs/all"
-import { LANG_COOKIE, localePath, otherLang, parsePathname } from "@/lib/i18n"
 import { components } from "@/lib/nav"
-import { config, proxy } from "../proxy"
 import { ogShareImage, languageAlternates, pageMetadata, sitePaths } from "@/lib/seo"
 import { SITE_URL } from "@/lib/site-url.mjs"
 import robots from "../app/robots"
 import { generateMetadata as componentMetadata } from "../app/[lang]/(library)/components/[name]/page"
 import { generateMetadata as licenseMetadata } from "../app/[lang]/license/page"
+import { LANG_COOKIE, localePath, locales, otherLang, parsePathname } from "@/lib/i18n"
+import { config, proxy } from "../proxy"
+import { lastModifiedFromMap, sourcesFor } from "@/lib/sitemap-lastmod"
+import lastmod from "@/lib/sitemap-lastmod.json"
+import { proHref } from "@/lib/site-zone"
 import sitemap from "../app/sitemap"
+import { repoRoot } from "./helpers/tokens"
 
 const keys = (value: unknown, prefix = ""): string[] =>
   Array.isArray(value)
@@ -273,8 +278,8 @@ describe("SEO", () => {
     expect(vi.twitter).toMatchObject({ card: "summary_large_image", images: [ogShareImage("vi").url] })
     expect(ogShareImage("en").url.startsWith(`${SITE_URL}/`)).toBe(true)
     expect(ogShareImage("vi").url.startsWith(`${SITE_URL}/`)).toBe(true)
-    expect(fs.existsSync(path.join(process.cwd(), "public", "og", "og-default.png"))).toBe(true)
-    expect(fs.existsSync(path.join(process.cwd(), "public", "og", "og-vi.png"))).toBe(true)
+    expect(existsSync(join(process.cwd(), "public", "og", "og-default.png"))).toBe(true)
+    expect(existsSync(join(process.cwd(), "public", "og", "og-vi.png"))).toBe(true)
   })
 
   test("pageMetadata picks the share image by language and sets a large image card", () => {
@@ -300,10 +305,16 @@ describe("SEO", () => {
     const entries = sitemap()
     expect(entries).toHaveLength(sitePaths().length * 2)
     for (const path of sitePaths()) {
-      const englishPath = path === "/pricing" ? "/pro/pricing" : path === "/" ? "" : path
-      const vietnamesePath = path === "/pricing" ? "/pro/vi/pricing" : path === "/" ? "/vi" : `/vi${path}`
-      const english = entries.find((e) => e.url === `https://www.werewolf-ui.dev${englishPath}`)
-      const vietnamese = entries.find((e) => e.url === `https://www.werewolf-ui.dev${vietnamesePath}`)
+      const englishUrl =
+        path === "/pricing"
+          ? `https://www.werewolf-ui.dev${proHref("en", "/pricing")}`
+          : `https://www.werewolf-ui.dev${path === "/" ? "" : path}`
+      const vietnameseUrl =
+        path === "/pricing"
+          ? `https://www.werewolf-ui.dev${proHref("vi", "/pricing")}`
+          : `https://www.werewolf-ui.dev/vi${path === "/" ? "" : path}`
+      const english = entries.find((e) => e.url === englishUrl)
+      const vietnamese = entries.find((e) => e.url === vietnameseUrl)
       expect(english, path).toBeDefined()
       expect(vietnamese, path).toBeDefined()
       expect(english!.alternates).toEqual(vietnamese!.alternates)
@@ -340,7 +351,6 @@ describe("SEO", () => {
       }
     }
   })
-
   test("the sitemap lists the live Pro pricing URLs, not the ones that redirect", () => {
     const urls = sitemap().map((e) => e.url)
     expect(urls).toContain("https://www.werewolf-ui.dev/pro/pricing")
@@ -380,5 +390,33 @@ describe("SEO", () => {
       "https://www.werewolf-ui.dev/sitemap.xml",
       "https://www.werewolf-ui.dev/pro/sitemap.xml",
     ])
+  })
+
+  test("every sitemap source file exists, and lastModified comes only from the committed JSON", () => {
+    const entries = sitemap()
+    for (const page of sitePaths()) {
+      for (const lang of locales) {
+        const files = sourcesFor(page, lang)
+        const url =
+          page === "/pricing"
+            ? `https://www.werewolf-ui.dev${proHref(lang, "/pricing")}`
+            : lang === "en"
+              ? `https://www.werewolf-ui.dev${page === "/" ? "" : page}`
+              : `https://www.werewolf-ui.dev/vi${page === "/" ? "" : page}`
+        const entry = entries.find((item) => item.url === url)
+        if (page === "/pricing") {
+          expect(files, page).toEqual([])
+          expect(entry?.lastModified, url).toBeUndefined()
+          continue
+        }
+        expect(files.length, page).toBeGreaterThan(0)
+        for (const file of files) {
+          expect(existsSync(join(repoRoot, file)), file).toBe(true)
+        }
+        const expected = lastModifiedFromMap(lastmod, page, lang)
+        expect(entry?.lastModified, url).toEqual(expected)
+        if (expected) expect(expected, url).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+      }
+    }
   })
 })
