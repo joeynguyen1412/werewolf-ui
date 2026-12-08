@@ -11,7 +11,7 @@ import { flagArgs } from "../adapters/shared.mjs";
 const axisDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const configPath = path.join(axisDir, "axis.config.json");
 const tasks = ["dashboard-cards", "filterable-table", "login-form", "settings-page"];
-const agentNames = ["claude-code", "antigravity", "grok"];
+const agentNames = ["claude-code", "antigravity", "gpt"];
 const profileNames = Object.keys(JSON.parse(fs.readFileSync(configPath, "utf8")).profiles);
 const cliOf = (adapterName) => (adapterName === "claude-code-judge" ? "claude-code" : adapterName);
 
@@ -27,7 +27,7 @@ test("the suite is exactly the three agents, with an odd run count and no gemini
   assert.equal(config.settings.runs, 3);
   assert.equal(config.settings.runs % 2, 1);
   assert.ok(!JSON.stringify(config).includes('"gemini"'), "the deprecated Gemini CLI adapter must not be used");
-  for (const name of ["antigravity", "grok"]) assert.ok(fs.existsSync(path.join(axisDir, config.adapters[name])), `${name} adapter file`);
+  for (const name of ["antigravity", "gpt", "grok"]) assert.ok(fs.existsSync(path.join(axisDir, config.adapters[name])), `${name} adapter file`);
 });
 
 test("every task has the three configs, and a profile selects one config of every task", async () => {
@@ -113,9 +113,10 @@ test("every agent and every judge in every profile pins a model; the offline fak
 });
 
 test("a judge runs the model of the agent on the same CLI, so judging does not change the model under test", async () => {
+  const { config: main } = await load();
   for (const profile of [undefined, ...profileNames]) {
     const { config } = await load(profile);
-    const modelByCli = new Map(config.agents.map((agent) => [cliOf(agent.agent), agent.model]));
+    const modelByCli = new Map([...main.agents, ...config.agents].map((agent) => [cliOf(agent.agent), agent.model]));
     for (const judge of config.judging.agents) {
       if (judge.agent === "fake") continue;
       assert.equal(judge.model, modelByCli.get(cliOf(judge.agent)), `${profile ?? "default"}: judge ${judge.agent}`);
@@ -152,20 +153,60 @@ test("one shared 10 minute limit applies to every agent and scenario, so no agen
 const grokHelpEffortLine = "--reasoning-effort <EFFORT>  Reasoning effort for reasoning models [aliases: --effort]";
 const grokHelpEffortFlags = ["reasoning-effort", "effort"];
 const grok47EffortLevels = ["low", "medium", "high", "xhigh"];
+const codexHelpConfigLine = "-c, --config <key=value>";
+const gpt62SolEffortLevels = ["low", "medium", "high", "xhigh", "max", "ultra"];
 
-test("grok runs at medium reasoning effort through a flag that grok --help documents; the other agents set no effort", async () => {
+test("gpt runs gpt-6.2-sol at medium reasoning effort through the --config flag that codex exec --help documents", async () => {
   for (const profile of [undefined, "config-a", "config-b", "config-c"]) {
     const { config } = await load(profile);
-    const grok = config.agents.find((agent) => agent.agent === "grok");
-    const effortKeys = Object.keys(grok.flags ?? {}).filter((key) => grokHelpEffortFlags.includes(key));
-    assert.deepEqual(effortKeys, ["reasoning-effort"], `${profile ?? "default"}: grok has exactly one effort flag`);
-    assert.ok(grokHelpEffortLine.startsWith(`--${effortKeys[0]} <EFFORT>`));
-    assert.equal(grok.flags["reasoning-effort"], "medium");
-    assert.ok(grok47EffortLevels.includes(grok.flags["reasoning-effort"]));
-    assert.deepEqual(flagArgs(grok.flags, ["always-approve", "output-format"]), ["--reasoning-effort", "medium"]);
-    for (const agent of config.agents.filter((entry) => entry.agent !== "grok")) {
+    const gpt = config.agents.find((agent) => agent.agent === "gpt");
+    assert.equal(gpt.model, "gpt-6.2-sol", `${profile ?? "default"}: gpt model`);
+    assert.deepEqual(Object.keys(gpt.flags), ["config"], `${profile ?? "default"}: gpt has exactly one flag`);
+    assert.ok(codexHelpConfigLine.endsWith(`--${Object.keys(gpt.flags)[0]} <key=value>`));
+    assert.equal(gpt.flags.config, 'model_reasoning_effort="medium"');
+    assert.ok(gpt62SolEffortLevels.includes("medium"));
+    assert.deepEqual(flagArgs(gpt.flags), ["--config", 'model_reasoning_effort="medium"']);
+  }
+});
+
+test("grok runs on its own profile, one run at a time, at medium reasoning effort through a flag that grok --help documents", async () => {
+  const { config } = await load("grok");
+  const [grok] = config.agents;
+  assert.deepEqual(config.agents.map((agent) => agent.agent), ["grok"]);
+  assert.equal(config.settings.concurrency, 1);
+  const effortKeys = Object.keys(grok.flags ?? {}).filter((key) => grokHelpEffortFlags.includes(key));
+  assert.deepEqual(effortKeys, ["reasoning-effort"]);
+  assert.ok(grokHelpEffortLine.startsWith(`--${effortKeys[0]} <EFFORT>`));
+  assert.equal(grok.flags["reasoning-effort"], "medium");
+  assert.ok(grok47EffortLevels.includes(grok.flags["reasoning-effort"]));
+  assert.deepEqual(flagArgs(grok.flags, ["always-approve", "output-format"]), ["--reasoning-effort", "medium"]);
+  assert.equal(cliOf(resolveJudgeAgent({ agentConfig: grok }, config.judging.agents).agent), "claude-code");
+});
+
+test("grok is out of configs a, b and c, and only gpt sets flags there", async () => {
+  for (const profile of [undefined, "config-a", "config-b", "config-c"]) {
+    const { config } = await load(profile);
+    assert.ok(!config.agents.some((agent) => agent.agent === "grok"), `${profile ?? "default"}: grok is an agent`);
+    assert.ok(!config.judging.agents.some((judge) => judge.agent === "grok"), `${profile ?? "default"}: grok is a judge`);
+    for (const agent of config.agents.filter((entry) => entry.agent !== "gpt")) {
       assert.equal(agent.flags, undefined, `${profile ?? "default"}: ${agent.agent} has flags`);
     }
+  }
+});
+
+test("Claude Code is judged by Antigravity, Antigravity and GPT by Claude Code", async () => {
+  for (const profile of [undefined, "config-a", "config-b", "config-c"]) {
+    const { config } = await load(profile);
+    const judgeOf = (name) => resolveJudgeAgent({ agentConfig: config.agents.find((agent) => agent.agent === name) }, config.judging.agents).agent;
+    assert.deepEqual(
+      agentNames.map((name) => [name, judgeOf(name)]),
+      [
+        ["claude-code", "antigravity"],
+        ["antigravity", "claude-code"],
+        ["gpt", "claude-code"],
+      ],
+      profile ?? "default",
+    );
   }
 });
 
