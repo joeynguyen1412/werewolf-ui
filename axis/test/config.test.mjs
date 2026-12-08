@@ -137,3 +137,13 @@ test("every profile's agents and judges resolve to a registered adapter", async 
     }
   }
 });
+
+test("one shared 10 minute limit applies to every agent and scenario, so no agent gets more time", async () => {
+  const { config, scenarios } = await load();
+  assert.equal(config.settings.limits.scenario.time_minutes, 10);
+  for (const s of scenarios) assert.equal(s.limits, undefined, `${s.key} overrides the shared limit`);
+  for (const profile of profileNames) {
+    const loaded = await load(profile);
+    assert.deepEqual(loaded.config.settings.limits, config.settings.limits, `${profile} changes the limits`);
+  }
+});

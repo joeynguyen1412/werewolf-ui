@@ -50,7 +50,7 @@
     "concurrency": 4,
     "limits": {
       "scenario": {
-        "time_minutes": 25,
+        "time_minutes": 10,
         "tokens": 3000000
       }
     }

@@ -19,6 +19,7 @@
 // Config the run uses, all inside the per-run HOME (never the real one):
 //   ~/.gemini/antigravity-cli/settings.json   provider setting (key mode)
 //   ~/Library/Keychains                       link to the real folder (account mode)
+//   ~/.zshenv                                 puts the node and npm running AXIS on PATH
 //   ~/.gemini/config/mcp_config.json          MCP servers (global scope)
 //   ~/.gemini/config/skills/<name>/SKILL.md   skills (global scope)
 import * as fs from "node:fs";
@@ -47,6 +48,27 @@ export function linkLoginKeychain(home, sourceHome = realHome()) {
   if (existing) throw new Error(`${dest} already exists and is not a link to ${target}.`);
   fs.mkdirSync(path.dirname(dest), { recursive: true });
   fs.symlinkSync(target, dest);
+}
+
+function isRunnable(file) {
+  try {
+    if (!fs.statSync(file).isFile()) return false;
+    fs.accessSync(file, fs.constants.X_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function toolchainDirs(execPath = process.execPath, searchPath = process.env.PATH ?? "") {
+  const npmDir = searchPath.split(path.delimiter).find((dir) => path.isAbsolute(dir) && isRunnable(path.join(dir, "npm")));
+  return [...new Set([path.dirname(execPath), ...(npmDir ? [npmDir] : [])])];
+}
+
+const shellQuote = (value) => `'${value.replaceAll("'", `'\\''`)}'`;
+
+export function zshenvForToolchain(dirs) {
+  return `export PATH=${[...dirs.map(shellQuote), '"$PATH"'].join(":")}\n`;
 }
 
 /** `--print-timeout` value that ends the run slightly before AXIS would kill it. */
@@ -178,6 +200,8 @@ export default createAgentAdapter({
       fs.writeFileSync(path.join(configDir, "mcp_config.json"), JSON.stringify(mcp, null, 2) + "\n");
     }
     copySkills(path.join(configDir, "skills"), ctx.input.resolvedSkills);
+    fs.writeFileSync(path.join(home, ".zshenv"), zshenvForToolchain(toolchainDirs()));
+    if (ctx.env) delete ctx.env.ZDOTDIR;
   },
   buildArgs: (input) => {
     const args = [
