@@ -37,9 +37,7 @@
   ],
   "artifacts": [
     "axis-measure.json",
-    "src/screens/**",
-    "src/App.tsx",
-    "src/*.css"
+    "src/**"
   ],
   "variants": [
     {

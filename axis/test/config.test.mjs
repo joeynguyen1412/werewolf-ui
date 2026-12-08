@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { discoverScenarios, loadConfig, applySuiteSelector } from "@netlify/axis";
 import { resolveJudgeAgent } from "@netlify/axis/dist/scoring/judge.js";
 import { getBuiltinAdapterNames } from "@netlify/axis/dist/adapters/registry.js";
+import { flagArgs } from "../adapters/shared.mjs";
 
 const axisDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const configPath = path.join(axisDir, "axis.config.json");
@@ -145,5 +146,37 @@ test("one shared 10 minute limit applies to every agent and scenario, so no agen
   for (const profile of profileNames) {
     const loaded = await load(profile);
     assert.deepEqual(loaded.config.settings.limits, config.settings.limits, `${profile} changes the limits`);
+  }
+});
+
+const grokHelpEffortLine = "--reasoning-effort <EFFORT>  Reasoning effort for reasoning models [aliases: --effort]";
+const grokHelpEffortFlags = ["reasoning-effort", "effort"];
+const grok47EffortLevels = ["low", "medium", "high", "xhigh"];
+
+test("grok runs at medium reasoning effort through a flag that grok --help documents; the other agents set no effort", async () => {
+  for (const profile of [undefined, "config-a", "config-b", "config-c"]) {
+    const { config } = await load(profile);
+    const grok = config.agents.find((agent) => agent.agent === "grok");
+    const effortKeys = Object.keys(grok.flags ?? {}).filter((key) => grokHelpEffortFlags.includes(key));
+    assert.deepEqual(effortKeys, ["reasoning-effort"], `${profile ?? "default"}: grok has exactly one effort flag`);
+    assert.ok(grokHelpEffortLine.startsWith(`--${effortKeys[0]} <EFFORT>`));
+    assert.equal(grok.flags["reasoning-effort"], "medium");
+    assert.ok(grok47EffortLevels.includes(grok.flags["reasoning-effort"]));
+    assert.deepEqual(flagArgs(grok.flags, ["always-approve", "output-format"]), ["--reasoning-effort", "medium"]);
+    for (const agent of config.agents.filter((entry) => entry.agent !== "grok")) {
+      assert.equal(agent.flags, undefined, `${profile ?? "default"}: ${agent.agent} has flags`);
+    }
+  }
+});
+
+test("every scenario captures all of src and the measure file, so the judge sees every authored file", async () => {
+  const { scenarios } = await load();
+  for (const s of scenarios) {
+    assert.ok(s.artifacts.includes("src/**"), `${s.key} artifacts miss src/**`);
+    assert.ok(s.artifacts.includes("axis-measure.json"), `${s.key} artifacts miss axis-measure.json`);
+  }
+  for (const task of tasks) {
+    const file = JSON.parse(fs.readFileSync(path.join(axisDir, "scenarios", `${task}.json`), "utf8"));
+    assert.deepEqual(file.artifacts, ["axis-measure.json", "src/**"], task);
   }
 });

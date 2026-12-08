@@ -15,7 +15,10 @@
     {
       "agent": "grok",
       "name": "grok",
-      "model": "grok-4.7"
+      "model": "grok-4.7",
+      "flags": {
+        "reasoning-effort": "medium"
+      }
     }
   ],
   "adapters": {
