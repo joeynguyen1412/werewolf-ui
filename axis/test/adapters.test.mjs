@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { test } from "node:test";
-import antigravity, { printTimeout, toAgyMcpConfig } from "../adapters/antigravity.mjs";
+import antigravity, { linkLoginKeychain, printTimeout, toAgyMcpConfig } from "../adapters/antigravity.mjs";
 import grok, { toGrokMcpToml } from "../adapters/grok.mjs";
 
 const mcpServers = { werewolf: { type: "stdio", command: "node", args: ["./node_modules/werewolf-ui/dist/cli.mjs", "mcp"] } };
@@ -106,6 +106,50 @@ test("antigravity: an ERROR status is a failed run with the CLI's message", asyn
   } finally {
     delete process.env.AGY_BIN;
   }
+});
+
+test("antigravity: account mode skips the provider setting and the key, and links the login keychain", async () => {
+  const dirs = setup("agy-account");
+  const realHome = path.join(dirs.root, "real-home");
+  fs.mkdirSync(path.join(realHome, "Library", "Keychains"), { recursive: true });
+  const bin = fakeBin(
+    dirs.root,
+    "agy",
+    `
+const fs = require("node:fs"), path = require("node:path");
+const fail = (m) => { console.error(m); process.exit(9); };
+if (fs.existsSync(path.join(process.env.HOME, ".gemini/antigravity-cli/settings.json"))) fail("settings");
+if (!fs.lstatSync(path.join(process.env.HOME, "Library/Keychains")).isSymbolicLink()) fail("keychain");
+if (process.env.GEMINI_API_KEY !== undefined) fail("key forwarded");
+console.log(JSON.stringify({ event: "result", result: { conversation_id: "conv-2", status: "SUCCESS", response: "Done.", duration_seconds: 1, num_turns: 1, usage: { input_tokens: 0, output_tokens: 0, thinking_tokens: 0, cache_read_tokens: 0, total_tokens: 0 } } }));
+`,
+  );
+  const savedHome = process.env.HOME;
+  process.env.HOME = realHome;
+  process.env.AGY_BIN = bin;
+  process.env.AGY_AUTH = "account";
+  try {
+    assert.deepEqual(antigravity.requiredEnv(), []);
+    const out = await antigravity.run(input(antigravity, dirs, { GEMINI_API_KEY: "stray" }));
+    assert.equal(out.metadata.exitCode, 0, out.metadata.error);
+    assert.equal(out.result, "Done.");
+    assert.equal(fs.readlinkSync(path.join(dirs.home, "Library", "Keychains")), path.join(realHome, "Library", "Keychains"));
+  } finally {
+    process.env.HOME = savedHome;
+    delete process.env.AGY_BIN;
+    delete process.env.AGY_AUTH;
+  }
+});
+
+test("antigravity: the keychain link is idempotent and refuses a missing keychain folder", () => {
+  const dirs = setup("agy-keychain");
+  const realHome = path.join(dirs.root, "real-home");
+  assert.throws(() => linkLoginKeychain(dirs.home, realHome), /AGY_AUTH=account needs the macOS login keychain folder/);
+  assert.equal(fs.existsSync(path.join(dirs.home, "Library")), false);
+  fs.mkdirSync(path.join(realHome, "Library", "Keychains"), { recursive: true });
+  linkLoginKeychain(dirs.home, realHome);
+  linkLoginKeychain(dirs.home, realHome);
+  assert.equal(fs.readlinkSync(path.join(dirs.home, "Library", "Keychains")), path.join(realHome, "Library", "Keychains"));
 });
 
 test("antigravity: the print timeout ends before AXIS would kill the run, never below one minute", () => {

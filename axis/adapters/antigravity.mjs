@@ -8,24 +8,46 @@
 // duration_seconds, num_turns, usage). It is used instead of `--output-format
 // json` so AXIS gets the tool calls it needs for the Environment and Agent scores.
 //
-// Auth: AXIS gives every run its own HOME, and agy keeps a signed-in account
-// session in the OS keyring, which that HOME does not reach. The documented way
-// to run agy without a browser sign-in is a Gemini API key
-// (https://antigravity.google/docs/cli/install/): settings.json
-// {"modelProvider":"gemini"} plus the GEMINI_API_KEY environment variable. This
-// adapter writes that setting into the per-run HOME and requires GEMINI_API_KEY.
+// Auth, two modes chosen by AGY_AUTH in the environment that runs `npx axis`:
+//   key (default): settings.json {"modelProvider":"gemini"} plus GEMINI_API_KEY
+//     (https://antigravity.google/docs/cli/install/).
+//   account (AGY_AUTH=account): the signed-in agy session, a macOS login keychain
+//     item. Security.framework resolves the login keychain under $HOME, so the
+//     per-run HOME gets a Library/Keychains link to the real folder. No provider
+//     setting, and GEMINI_API_KEY is neither required nor passed to agy.
 //
 // Config the run uses, all inside the per-run HOME (never the real one):
-//   ~/.gemini/antigravity-cli/settings.json   provider setting
+//   ~/.gemini/antigravity-cli/settings.json   provider setting (key mode)
+//   ~/Library/Keychains                       link to the real folder (account mode)
 //   ~/.gemini/config/mcp_config.json          MCP servers (global scope)
 //   ~/.gemini/config/skills/<name>/SKILL.md   skills (global scope)
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { createAgentAdapter } from "@netlify/axis";
-import { copySkills, flagArgs, outputText, resolveRelativeToWorkspace } from "./shared.mjs";
+import { copySkills, flagArgs, outputText, realHome, resolveRelativeToWorkspace } from "./shared.mjs";
 
 const DEFAULT_TIMEOUT_MS = 10 * 60 * 1000;
 const SAFETY_MARGIN_MS = 30 * 1000;
+const LOGIN_KEYCHAIN = path.join("Library", "Keychains");
+const accountAuth = () => process.env.AGY_AUTH === "account";
+
+export function linkLoginKeychain(home, sourceHome = realHome()) {
+  const target = path.join(sourceHome, LOGIN_KEYCHAIN);
+  if (!fs.existsSync(target)) {
+    throw new Error(
+      `AGY_AUTH=account needs the macOS login keychain folder ${target}, which does not exist. Sign in once with \`agy\` on this Mac, or unset AGY_AUTH to use GEMINI_API_KEY.`,
+    );
+  }
+  const dest = path.join(home, LOGIN_KEYCHAIN);
+  let existing = null;
+  try {
+    existing = fs.lstatSync(dest);
+  } catch {}
+  if (existing?.isSymbolicLink() && fs.readlinkSync(dest) === target) return;
+  if (existing) throw new Error(`${dest} already exists and is not a link to ${target}.`);
+  fs.mkdirSync(path.dirname(dest), { recursive: true });
+  fs.symlinkSync(target, dest);
+}
 
 /** `--print-timeout` value that ends the run slightly before AXIS would kill it. */
 export function printTimeout(timeoutMs) {
@@ -50,7 +72,6 @@ export function toAgyMcpConfig(servers, workspace) {
   return { mcpServers };
 }
 
-/** Map one parsed agy stream-json event onto AXIS transcript entries. */
 export function handleEvent(event, ctx) {
   const now = () => new Date().toISOString();
   const { state, transcript } = ctx;
@@ -137,7 +158,7 @@ export function buildResult(ctx) {
 
 export default createAgentAdapter({
   name: "antigravity",
-  requiredEnv: () => ["GEMINI_API_KEY"],
+  requiredEnv: () => (accountAuth() ? [] : ["GEMINI_API_KEY"]),
   resolveCommand: () => ({ command: process.env.AGY_BIN || "agy", prefixArgs: [] }),
   prepare: (ctx) => {
     const home = ctx.homeDirectory;
@@ -145,7 +166,12 @@ export default createAgentAdapter({
     const configDir = path.join(home, ".gemini", "config");
     fs.mkdirSync(cliDir, { recursive: true });
     fs.mkdirSync(configDir, { recursive: true });
-    fs.writeFileSync(path.join(cliDir, "settings.json"), JSON.stringify({ modelProvider: "gemini" }, null, 2) + "\n");
+    if (accountAuth()) {
+      linkLoginKeychain(home);
+      if (ctx.env) delete ctx.env.GEMINI_API_KEY;
+    } else {
+      fs.writeFileSync(path.join(cliDir, "settings.json"), JSON.stringify({ modelProvider: "gemini" }, null, 2) + "\n");
+    }
     const servers = ctx.input.mcpServers;
     if (servers && Object.keys(servers).length > 0) {
       const mcp = toAgyMcpConfig(servers, ctx.workingDirectory);
