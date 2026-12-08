@@ -13,16 +13,17 @@
       "model": "gemini-4-hydrogen-medium"
     },
     {
-      "agent": "grok",
-      "name": "grok",
-      "model": "grok-4.7",
+      "agent": "gpt",
+      "name": "gpt",
+      "model": "gpt-6.2-sol",
       "flags": {
-        "reasoning-effort": "medium"
+        "config": "model_reasoning_effort=\"medium\""
       }
     }
   ],
   "adapters": {
     "antigravity": "./adapters/antigravity.mjs",
+    "gpt": "./adapters/codex.mjs",
     "grok": "./adapters/grok.mjs",
     "claude-code-judge": "./adapters/claude-code-judge.mjs",
     "fake": "./adapters/fake.mjs"
@@ -38,8 +39,8 @@
         "model": "gemini-4-hydrogen-medium"
       },
       {
-        "agent": "grok",
-        "model": "grok-4.7"
+        "agent": "gpt",
+        "model": "gpt-6.2-sol"
       }
     ]
   },
@@ -82,6 +83,33 @@
       "include": [
         "*@cfg-c"
       ]
+    },
+    "grok": {
+      "agents": [
+        {
+          "agent": "grok",
+          "name": "grok",
+          "model": "grok-4.7",
+          "flags": {
+            "reasoning-effort": "medium"
+          }
+        }
+      ],
+      "judging": {
+        "agents": [
+          {
+            "agent": "claude-code",
+            "model": "claude-sonnet-5-5"
+          },
+          {
+            "agent": "antigravity",
+            "model": "gemini-4-hydrogen-medium"
+          }
+        ]
+      },
+      "settings": {
+        "concurrency": 1
+      }
     },
     "smoke": {
       "include": [

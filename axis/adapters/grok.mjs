@@ -23,39 +23,13 @@ import {
   copySkills,
   flagArgs,
   hasRealHomeFile,
+  mcpServersToml,
   outputText,
-  resolveRelativeToWorkspace,
 } from "./shared.mjs";
 
-const tomlString = (value) => JSON.stringify(String(value));
-const tomlKey = (key) => (/^[A-Za-z0-9_-]+$/.test(key) ? key : tomlString(key));
-const tomlTable = (obj) =>
-  `{ ${Object.entries(obj)
-    .map(([k, v]) => `${tomlKey(k)} = ${tomlString(v)}`)
-    .join(", ")} }`;
-
 /** Translate AXIS MCP server config into Grok's config.toml `[mcp_servers.<name>]` tables. */
-export function toGrokMcpToml(servers, workspace) {
-  const blocks = [];
-  for (const [name, server] of Object.entries(servers ?? {})) {
-    if (!/^[A-Za-z0-9_-]+$/.test(name)) throw new Error(`Grok MCP server names allow letters, numbers, hyphens and underscores: "${name}"`);
-    const lines = [`[mcp_servers.${name}]`];
-    if (server.type === "http") {
-      lines.push(`url = ${tomlString(server.url)}`);
-      if (server.headers) lines.push(`headers = ${tomlTable(server.headers)}`);
-    } else {
-      lines.push(`command = ${tomlString(resolveRelativeToWorkspace(server.command, workspace))}`);
-      if (server.args) {
-        lines.push(`args = [${server.args.map((a) => tomlString(resolveRelativeToWorkspace(a, workspace))).join(", ")}]`);
-      }
-      if (server.env) lines.push(`env = ${tomlTable(server.env)}`);
-    }
-    blocks.push(lines.join("\n"));
-  }
-  return blocks.join("\n\n") + (blocks.length ? "\n" : "");
-}
+export const toGrokMcpToml = (servers, workspace) => mcpServersToml(servers, workspace, { agent: "Grok", headersKey: "headers" });
 
-/** Map one parsed Grok streaming-json event onto AXIS transcript entries. */
 export function handleEvent(event, ctx) {
   const now = () => new Date().toISOString();
   const { state, transcript } = ctx;

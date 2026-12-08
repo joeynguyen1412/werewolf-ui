@@ -4,6 +4,7 @@ import * as os from "node:os";
 import * as path from "node:path";
 import { test } from "node:test";
 import antigravity, { linkLoginKeychain, printTimeout, toAgyMcpConfig, toolchainDirs, zshenvForToolchain } from "../adapters/antigravity.mjs";
+import gpt, { toCodexMcpToml } from "../adapters/codex.mjs";
 import grok, { toGrokMcpToml } from "../adapters/grok.mjs";
 
 const mcpServers = { werewolf: { type: "stdio", command: "node", args: ["./node_modules/werewolf-ui/dist/cli.mjs", "mcp"] } };
@@ -296,4 +297,156 @@ test("grok: MCP servers become config.toml tables, remote ones with url and head
     '[mcp_servers.local]\ncommand = "node"\nargs = ["/w/a.mjs"]\nenv = { K = "v" }\n\n[mcp_servers.remote]\nurl = "https://example.com/mcp"\nheaders = { Authorization = "Bearer t" }\n',
   );
   assert.throws(() => toGrokMcpToml({ "bad name": { type: "stdio", command: "x" } }, "/w"), /hyphens/);
+});
+
+function withRealHome(dirs, auth) {
+  const realHome = path.join(dirs.root, "real-home");
+  fs.mkdirSync(path.join(realHome, ".codex"), { recursive: true });
+  if (auth) fs.writeFileSync(path.join(realHome, ".codex", "auth.json"), auth);
+  return realHome;
+}
+
+async function runGpt(dirs, body, { auth = '{"auth_mode":"chatgpt"}', env = {}, overrides = {} } = {}) {
+  const realHome = withRealHome(dirs, auth);
+  const savedHome = process.env.HOME;
+  process.env.HOME = realHome;
+  process.env.CODEX_BIN = fakeBin(dirs.root, "codex", body);
+  try {
+    return await gpt.run(input(gpt, dirs, env, { config: { agent: "gpt", model: "gpt-6.2-sol", flags: { config: 'model_reasoning_effort="medium"' } }, ...overrides }));
+  } finally {
+    process.env.HOME = savedHome;
+    delete process.env.CODEX_BIN;
+  }
+}
+
+test("gpt: codex exec argv, prompt on stdin, CODEX_HOME login copy, config and skills, transcript, result and usage", async () => {
+  const dirs = setup("codex");
+  const out = await runGpt(
+    dirs,
+    `
+const fs = require("node:fs"), path = require("node:path");
+const a = process.argv.slice(2);
+const fail = (m) => { console.error(m); process.exit(9); };
+const expected = ["exec", "--json", "--dangerously-bypass-approvals-and-sandbox", "--skip-git-repo-check", "--model", "gpt-6.2-sol", "--config", 'model_reasoning_effort="medium"'];
+if (JSON.stringify(a) !== JSON.stringify(expected)) fail("argv " + JSON.stringify(a));
+if (fs.readFileSync(0, "utf8") !== "Build the screen.") fail("stdin");
+if (process.env.CODEX_API_KEY !== undefined) fail("key");
+const home = process.env.CODEX_HOME;
+if (!home || home !== path.join(process.env.HOME, ".codex")) fail("CODEX_HOME " + home);
+const auth = path.join(home, "auth.json");
+if (fs.readFileSync(auth, "utf8") !== '{"auth_mode":"chatgpt"}' || (fs.statSync(auth).mode & 0o777) !== 0o600) fail("auth");
+const toml = fs.readFileSync(path.join(home, "config.toml"), "utf8");
+if (!toml.includes("[mcp_servers.werewolf]") || !toml.includes(path.join(process.cwd(), "node_modules/werewolf-ui/dist/cli.mjs"))) fail("toml " + toml);
+if (!fs.existsSync(path.join(home, "skills/werewolf-design/SKILL.md"))) fail("skill");
+if (fs.existsSync(path.join(process.cwd(), ".agents"))) fail("skills in workspace");
+if (!fs.readFileSync(path.join(process.env.HOME, ".zshenv"), "utf8").includes(path.dirname(process.execPath))) fail("zshenv");
+if (process.env.ZDOTDIR !== undefined) fail("ZDOTDIR");
+const out = (o) => console.log(JSON.stringify(o));
+out({ type: "thread.started", thread_id: "t-1" });
+out({ type: "turn.started" });
+out({ type: "item.completed", item: { id: "item_0", type: "reasoning", text: "plan" } });
+out({ type: "item.started", item: { id: "item_1", type: "command_execution", command: "bash -lc 'npm run build'", aggregated_output: "", exit_code: null, status: "in_progress" } });
+out({ type: "item.completed", item: { id: "item_1", type: "command_execution", command: "bash -lc 'npm run build'", aggregated_output: "built", exit_code: 0, status: "completed" } });
+out({ type: "item.completed", item: { id: "item_2", type: "file_change", changes: [{ path: "src/screens/login.tsx", kind: "add" }], status: "completed" } });
+out({ type: "item.started", item: { id: "item_3", type: "mcp_tool_call", server: "werewolf", tool: "list_components", arguments: {}, status: "in_progress" } });
+out({ type: "item.completed", item: { id: "item_3", type: "mcp_tool_call", server: "werewolf", tool: "list_components", arguments: {}, result: { content: [] }, status: "completed" } });
+out({ type: "item.completed", item: { id: "item_4", type: "command_execution", command: "npm run lint", aggregated_output: "1 error", exit_code: 1, status: "failed" } });
+out({ type: "item.completed", item: { id: "item_5", type: "agent_message", text: "Done: built." } });
+out({ type: "turn.completed", usage: { input_tokens: 48210, cached_input_tokens: 41000, output_tokens: 1893, reasoning_output_tokens: 412 } });
+`,
+  );
+  assert.equal(out.metadata.exitCode, 0, out.metadata.error);
+  assert.equal(out.result, "Done: built.");
+  assert.equal(out.metadata.sessionId, "t-1");
+  assert.equal(out.metadata.error, undefined);
+  assert.equal(out.metadata.totalCostUsd, undefined);
+  assert.deepEqual(out.metadata.tokenUsage, { input: 7210, output: 1893, cacheReadInput: 41000 });
+  assert.deepEqual(
+    out.transcript.map((e) => [e.type, e.content.tool_name ?? null]),
+    [
+      ["tool_use", "command_execution"],
+      ["tool_result", "command_execution"],
+      ["tool_use", "file_change"],
+      ["tool_result", "file_change"],
+      ["tool_use", "werewolf.list_components"],
+      ["tool_result", "werewolf.list_components"],
+      ["tool_use", "command_execution"],
+      ["tool_result", "command_execution"],
+      ["assistant", null],
+    ],
+  );
+  assert.deepEqual(out.transcript[0].content.parameters, { command: "bash -lc 'npm run build'" });
+  assert.equal(out.transcript[1].content.output, "built");
+  assert.equal(out.transcript[3].content.output, "add src/screens/login.tsx");
+  assert.equal(out.transcript[7].content.output, "FAILED: 1 error");
+  assert.equal(out.transcript[8].content.content, "Done: built.");
+});
+
+test("gpt: a failed turn is a failed run with the CLI's message", async () => {
+  const dirs = setup("codex-fail");
+  const out = await runGpt(
+    dirs,
+    `
+require("node:fs").readFileSync(0);
+const out = (o) => console.log(JSON.stringify(o));
+out({ type: "thread.started", thread_id: "t-2" });
+out({ type: "turn.started" });
+out({ type: "error", message: "stream disconnected before completion" });
+out({ type: "turn.failed", error: { message: "You've hit your usage limit." } });
+process.exit(1);
+`,
+    { overrides: { mcpServers: undefined, resolvedSkills: [] } },
+  );
+  assert.equal(out.result, null);
+  assert.match(out.metadata.error, /usage limit/);
+  assert.deepEqual(out.transcript.map((e) => e.type), ["error"]);
+});
+
+test("gpt: the stream codex-cli 0.174.0 printed for a run with no login is one failed run, retries left out of the transcript", async () => {
+  const dirs = setup("codex-401");
+  const fixture = path.join(path.dirname(new URL(import.meta.url).pathname), "fixtures", "codex-exec-401.jsonl");
+  const out = await runGpt(dirs, `require("node:fs").readFileSync(0); process.stdout.write(require("node:fs").readFileSync(${JSON.stringify(fixture)})); process.exit(1);`, {
+    overrides: { mcpServers: undefined, resolvedSkills: [] },
+  });
+  assert.equal(out.result, null);
+  assert.equal(out.metadata.sessionId, "thread-x");
+  assert.match(out.metadata.error, /^unexpected status 401 Unauthorized/);
+  assert.equal(out.metadata.tokenUsage, undefined);
+  assert.deepEqual(out.transcript.map((e) => e.type), ["error"]);
+});
+
+test("gpt: a run that ends before the turn completes is failed, with stderr as the reason", async () => {
+  const dirs = setup("codex-exit");
+  const out = await runGpt(dirs, `require("node:fs").readFileSync(0); console.error("Not logged in"); process.exit(1);`, {
+    overrides: { mcpServers: undefined, resolvedSkills: [] },
+  });
+  assert.equal(out.result, null);
+  assert.match(out.metadata.error, /Not logged in/);
+});
+
+test("gpt: the login is detected and copied from the real ~/.codex/auth.json only", async () => {
+  const dirs = setup("codex-auth");
+  const realHome = withRealHome(dirs, null);
+  const savedHome = process.env.HOME;
+  process.env.HOME = realHome;
+  try {
+    assert.deepEqual(gpt.requiredEnv(), ["CODEX_API_KEY"]);
+    assert.equal(await gpt.hasLocalSession(), false);
+    fs.writeFileSync(path.join(realHome, ".codex", "auth.json"), "{}");
+    assert.equal(await gpt.hasLocalSession(), true);
+  } finally {
+    process.env.HOME = savedHome;
+  }
+});
+
+test("gpt: MCP servers become config.toml tables, remote ones with url and http_headers", () => {
+  const toml = toCodexMcpToml(
+    { local: { type: "stdio", command: "node", args: ["./a.mjs"], env: { K: "v" } }, remote: { type: "http", url: "https://example.com/mcp", headers: { Authorization: "Bearer t" } } },
+    "/w",
+  );
+  assert.equal(
+    toml,
+    '[mcp_servers.local]\ncommand = "node"\nargs = ["/w/a.mjs"]\nenv = { K = "v" }\n\n[mcp_servers.remote]\nurl = "https://example.com/mcp"\nhttp_headers = { Authorization = "Bearer t" }\n',
+  );
+  assert.throws(() => toCodexMcpToml({ "bad name": { type: "stdio", command: "x" } }, "/w"), /Codex MCP server names/);
 });
