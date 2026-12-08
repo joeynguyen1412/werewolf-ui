@@ -13,6 +13,7 @@ import { components } from "@/lib/nav"
 import { config, proxy } from "../proxy"
 import { ogShareImage, languageAlternates, pageMetadata, sitePaths } from "@/lib/seo"
 import { SITE_URL } from "@/lib/site-url.mjs"
+import robots from "../app/robots"
 import { generateMetadata as componentMetadata } from "../app/[lang]/(library)/components/[name]/page"
 import { generateMetadata as licenseMetadata } from "../app/[lang]/license/page"
 import sitemap from "../app/sitemap"
@@ -299,8 +300,10 @@ describe("SEO", () => {
     const entries = sitemap()
     expect(entries).toHaveLength(sitePaths().length * 2)
     for (const path of sitePaths()) {
-      const english = entries.find((e) => e.url === `https://www.werewolf-ui.dev${path === "/" ? "" : path}`)
-      const vietnamese = entries.find((e) => e.url === `https://www.werewolf-ui.dev/vi${path === "/" ? "" : path}`)
+      const englishPath = path === "/pricing" ? "/pro/pricing" : path === "/" ? "" : path
+      const vietnamesePath = path === "/pricing" ? "/pro/vi/pricing" : path === "/" ? "/vi" : `/vi${path}`
+      const english = entries.find((e) => e.url === `https://www.werewolf-ui.dev${englishPath}`)
+      const vietnamese = entries.find((e) => e.url === `https://www.werewolf-ui.dev${vietnamesePath}`)
       expect(english, path).toBeDefined()
       expect(vietnamese, path).toBeDefined()
       expect(english!.alternates).toEqual(vietnamese!.alternates)
@@ -336,5 +339,46 @@ describe("SEO", () => {
         expect(meta.openGraph?.description).toBe(meta.description)
       }
     }
+  })
+
+  test("the sitemap lists the live Pro pricing URLs, not the ones that redirect", () => {
+    const urls = sitemap().map((e) => e.url)
+    expect(urls).toContain("https://www.werewolf-ui.dev/pro/pricing")
+    expect(urls).toContain("https://www.werewolf-ui.dev/pro/vi/pricing")
+    expect(urls).not.toContain("https://www.werewolf-ui.dev/pricing")
+    expect(urls).not.toContain("https://www.werewolf-ui.dev/vi/pricing")
+    const pricing = sitemap().find((e) => e.url === "https://www.werewolf-ui.dev/pro/pricing")
+    expect(pricing!.alternates!.languages).toEqual({
+      en: "https://www.werewolf-ui.dev/pro/pricing",
+      vi: "https://www.werewolf-ui.dev/pro/vi/pricing",
+      "x-default": "https://www.werewolf-ui.dev/pro/pricing",
+    })
+  })
+
+  test("robots.txt allows the public site, lists both sitemaps, and blocks private Pro routes", () => {
+    const file = robots()
+    expect(file.rules).toEqual({
+      userAgent: "*",
+      allow: "/",
+      disallow: [
+        "/pro/account",
+        "/pro/login",
+        "/pro/checkout",
+        "/pro/device",
+        "/pro/thanks",
+        "/pro/vi/account",
+        "/pro/vi/login",
+        "/pro/vi/checkout",
+        "/pro/vi/device",
+        "/pro/vi/thanks",
+        "/pro/api/",
+        "/pro/render/",
+        "/pro/r/",
+      ],
+    })
+    expect(file.sitemap).toEqual([
+      "https://www.werewolf-ui.dev/sitemap.xml",
+      "https://www.werewolf-ui.dev/pro/sitemap.xml",
+    ])
   })
 })
