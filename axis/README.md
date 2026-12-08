@@ -45,10 +45,25 @@ Sign in to each agent once on the machine that runs the benchmark:
 | Agent | Sign-in |
 | --- | --- |
 | Claude Code | `claude login`, or set `ANTHROPIC_API_KEY`. |
-| Antigravity | Run `agy` interactively once to confirm it works. AXIS gives every run its own HOME, and `agy` keeps a signed-in session in the OS keyring, which that HOME does not reach. The adapter therefore uses the documented API key mode (`modelProvider: gemini` in the run's `settings.json`) and requires `GEMINI_API_KEY` ([install and auth](https://antigravity.google/docs/cli/install/)). |
+| Antigravity | Key mode (default): set `GEMINI_API_KEY`. Account mode: run `agy` once and sign in, then set `AGY_AUTH=account`. See Antigravity sign-in modes below. |
 | Grok | `grok login` once (the adapter copies `~/.grok/auth.json` into the run's `GROK_HOME`), or set `XAI_API_KEY`. |
 
 Binaries come from `PATH`. Override with `AGY_BIN` or `GROK_BIN`.
+
+### Antigravity sign-in modes
+
+AXIS gives every run its own HOME. The adapter has two ways to sign `agy` in from that HOME. Pick one with `AGY_AUTH` in the environment that runs `npx axis`.
+
+- Key mode (default, `AGY_AUTH` unset). The adapter writes `modelProvider: gemini` into the run's `settings.json` and requires `GEMINI_API_KEY` ([install and auth](https://antigravity.google/docs/cli/install/)). The free tier allows 20 requests per day per model, so this mode is only good for smoke tests.
+- Account mode (`AGY_AUTH=account`). `agy` uses the account you signed in with, like Claude Code and Grok do. Sign in once by running `agy` in a terminal and following the prompt; `agy models` then lists the models of your plan. On macOS, `agy` keeps that session in the login keychain, and the system looks for the login keychain under `$HOME`. So the adapter links `Library/Keychains` in the run's HOME to your real `~/Library/Keychains`. It writes no provider setting, does not require `GEMINI_API_KEY`, and removes it from the environment `agy` gets. If `~/Library/Keychains` does not exist, the run fails with a message that says so. Model ids keep the effort suffix, for example `gemini-4-hydrogen-medium`.
+
+```bash
+AGY_AUTH=account npx axis run --profile config-a -a antigravity
+```
+
+Caveat for account mode: the link gives the agent in a run read access to your login keychain through the macOS Security tools. Agents already run as your user, but run the benchmark in this mode only on a machine where you accept that.
+
+`agy` shows the plan quota only as percentages left (`agy usage`), not as request or token counts. Check it before and after a pilot run to see what a run costs.
 
 ## Run
 
@@ -87,7 +102,7 @@ For M1.2: once a report is the baseline you accept, `npx axis baseline set`, the
 The models are pinned in `axis.config.json`, so a vendor's default model change does not look like a score change:
 
 - Claude Code: `claude-sonnet-5-5`.
-- Antigravity: `gemini-4-hydrogen-medium`. It runs in Gemini key mode (`modelProvider: gemini`, `GEMINI_API_KEY`), not in the signed-in Antigravity session.
+- Antigravity: `gemini-4-hydrogen-medium`, the same id in key mode and account mode.
 - Grok: `grok-4.7`, the Grok CLI default.
 
 Each judge entry in `judging.agents` names the same model as the agent on its CLI. AXIS picks a judge by the `agent` field, so a judge object still never judges its own runs. To change a model, change the agent entry and its judge entry together.
@@ -96,7 +111,7 @@ Each judge entry in `judging.agents` names the same model as the agent on its CL
 
 Nothing here has been run against the real agents (that costs money and needs the sign-ins above). Verified: the AXIS config and profiles load, the full pipeline passes with the fake agent, and the two adapters parse the output formats the vendors document (tests use fake CLIs that print those formats and check the arguments and per-run config). To confirm on the first real run:
 
-- Antigravity: that `GEMINI_API_KEY` mode behaves like the signed-in account for your plan, and that `agy` starts the MCP server from the run's workspace (the adapter writes absolute paths to the workspace for MCP and skills, in `~/.gemini/config/` of the run's HOME).
+- Antigravity: that a run in account mode generates from the per-run HOME (listing models and usage through the keychain link works; no generation call has been made), that key mode behaves like the account for your plan, and that `agy` starts the MCP server from the run's workspace (the adapter writes absolute paths to the workspace for MCP and skills, in `~/.gemini/config/` of the run's HOME).
 - Grok: that `grok -p ... --output-format streaming-json` and `--always-approve` behave as documented in headless mode on your installed version.
 - Claude Code: that its MCP server starts in the workspace (the built-in adapter writes the relative path as is).
 - Judging: that AXIS drives the custom adapters as judges the same way it drives them as agents (the judge for most runs is Antigravity or Claude Code, so both need working sign-ins for any scored run).
