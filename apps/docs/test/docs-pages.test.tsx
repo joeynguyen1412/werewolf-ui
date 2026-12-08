@@ -28,7 +28,7 @@ import type { Block, Doc, DocSection } from "@/lib/docs/types"
 import { locales } from "@/lib/i18n"
 import { SPECS } from "@/lib/specs"
 import { components, navFor } from "@/lib/nav"
-import { sitePaths } from "@/lib/seo"
+import { ogShareImage, sitePaths } from "@/lib/seo"
 import { repoRoot } from "./helpers/tokens"
 
 // Pages read built token JSON. CI runs tests before build:tokens, so build it when missing.
@@ -706,6 +706,14 @@ describe("home page", () => {
       expect(meta.title).toBe(getDictionary(lang).titles.home)
       expect(meta.description).toBe(getDictionary(lang).titles.homeDescription)
       expect(meta.openGraph?.title).toBe(h1Text(homeCopy(lang)))
+      const image = ogShareImage(lang)
+      expect(meta.openGraph?.images).toEqual([image])
+      expect(meta.twitter).toEqual({
+        card: "summary_large_image",
+        title: h1Text(homeCopy(lang)),
+        description: getDictionary(lang).titles.homeDescription,
+        images: [image.url],
+      })
     }
   })
 })

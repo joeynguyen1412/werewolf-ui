@@ -11,7 +11,8 @@ import { docFor } from "@/lib/docs/all"
 import { LANG_COOKIE, localePath, otherLang, parsePathname } from "@/lib/i18n"
 import { components } from "@/lib/nav"
 import { config, proxy } from "../proxy"
-import { OG_IMAGE, languageAlternates, pageMetadata, sitePaths } from "@/lib/seo"
+import { ogShareImage, languageAlternates, pageMetadata, sitePaths } from "@/lib/seo"
+import { SITE_URL } from "@/lib/site-url.mjs"
 import { generateMetadata as componentMetadata } from "../app/[lang]/(library)/components/[name]/page"
 import { generateMetadata as licenseMetadata } from "../app/[lang]/license/page"
 import sitemap from "../app/sitemap"
@@ -159,6 +160,8 @@ describe("proxy", () => {
       "/sitemap.xml",
       "/robots.txt",
       "/favicon.ico",
+      "/og/og-default.png",
+      "/og/og-vi.png",
     ]) {
       expect(re.test(path), path).toBe(false)
     }
@@ -265,9 +268,31 @@ describe("SEO", () => {
     const vi = pageMetadata({ lang: "vi", path: "/pricing", title: "t" })
     expect(vi.alternates?.canonical).toBe("/vi/pricing")
     expect(pageMetadata({ lang: "en", path: "/pricing", title: "t" }).alternates?.canonical).toBe("/pricing")
-    expect(vi.openGraph).toMatchObject({ locale: "vi_VN", images: [OG_IMAGE] })
-    expect(vi.twitter).toMatchObject({ card: "summary_large_image", images: [OG_IMAGE.url] })
-    expect(fs.existsSync(path.join(process.cwd(), "public", "og.png"))).toBe(true)
+    expect(vi.openGraph).toMatchObject({ locale: "vi_VN", images: [ogShareImage("vi")] })
+    expect(vi.twitter).toMatchObject({ card: "summary_large_image", images: [ogShareImage("vi").url] })
+    expect(ogShareImage("en").url.startsWith(`${SITE_URL}/`)).toBe(true)
+    expect(ogShareImage("vi").url.startsWith(`${SITE_URL}/`)).toBe(true)
+    expect(fs.existsSync(path.join(process.cwd(), "public", "og", "og-default.png"))).toBe(true)
+    expect(fs.existsSync(path.join(process.cwd(), "public", "og", "og-vi.png"))).toBe(true)
+  })
+
+  test("pageMetadata picks the share image by language and sets a large image card", () => {
+    const en = pageMetadata({ lang: "en", path: "/", title: "Home", description: "Desc", ogTitle: "The design system built for Agent Experience." })
+    const vi = pageMetadata({ lang: "vi", path: "/", title: "Trang chủ", description: "Mô tả" })
+    expect(en.openGraph?.images).toEqual([ogShareImage("en")])
+    expect(vi.openGraph?.images).toEqual([ogShareImage("vi")])
+    expect(en.twitter).toEqual({
+      card: "summary_large_image",
+      title: "The design system built for Agent Experience.",
+      description: "Desc",
+      images: [ogShareImage("en").url],
+    })
+    expect(vi.twitter).toEqual({
+      card: "summary_large_image",
+      title: "Trang chủ",
+      description: "Mô tả",
+      images: [ogShareImage("vi").url],
+    })
   })
 
   test("the sitemap has both versions of every page, each with the same alternates", () => {

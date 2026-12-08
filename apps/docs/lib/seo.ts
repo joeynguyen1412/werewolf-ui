@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 
 import { localePath, markdownPath, type Lang } from "@/lib/i18n"
 import { components, componentPath } from "@/lib/nav"
+import { SITE_URL } from "@/lib/site-url.mjs"
 
 /** Every public page, without a language prefix. The sitemap lists each one in both languages. */
 export const sitePaths = (): string[] => [
@@ -38,13 +39,24 @@ export const languageAlternates = (path: string) => ({
   "x-default": localePath("en", path),
 })
 
-/** Default Open Graph and Twitter card image served from apps/docs/public/og.png. */
-export const OG_IMAGE = {
-  url: "/og.png",
-  width: 1200,
-  height: 630,
-  alt: "Werewolf UI: the design system built for agents.",
+const OG_ALT = {
+  en: "The design system built for Agent Experience.",
+  vi: "Design system xây cho Agent Experience.",
 } as const
+
+/** Share image for one language. Absolute URL because a page outside the language layout has no metadataBase. */
+export function ogShareImage(lang: Lang) {
+  const vi = lang === "vi"
+  const path = vi ? "/og/og-vi.png" : "/og/og-default.png"
+  return {
+    url: `${SITE_URL}${path}`,
+    width: 1200,
+    height: 630,
+    alt: vi ? OG_ALT.vi : OG_ALT.en,
+  }
+}
+
+export const OG_IMAGE = ogShareImage("en")
 
 /**
  * Title, description and the alternate links for one page. The canonical URL is the page's own, so the Vietnamese
@@ -63,7 +75,8 @@ export function pageMetadata({
   description?: string
   ogTitle?: string
 }): Metadata {
-  const socialTitle = ogTitle ?? title
+  const shareTitle = ogTitle ?? title
+  const image = ogShareImage(lang)
   return {
     title,
     description,
@@ -73,17 +86,17 @@ export function pageMetadata({
       types: { "text/markdown": markdownPath(path, lang) },
     },
     openGraph: {
-      title: socialTitle,
+      title: shareTitle,
       description,
       locale: lang === "vi" ? "vi_VN" : "en_US",
       type: "website",
-      images: [OG_IMAGE],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
-      title: socialTitle,
+      title: shareTitle,
       description,
-      images: [OG_IMAGE.url],
+      images: [image.url],
     },
   }
 }
