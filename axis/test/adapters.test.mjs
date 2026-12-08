@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { test } from "node:test";
-import antigravity, { linkLoginKeychain, printTimeout, toAgyMcpConfig } from "../adapters/antigravity.mjs";
+import antigravity, { linkLoginKeychain, printTimeout, toAgyMcpConfig, toolchainDirs, zshenvForToolchain } from "../adapters/antigravity.mjs";
 import grok, { toGrokMcpToml } from "../adapters/grok.mjs";
 
 const mcpServers = { werewolf: { type: "stdio", command: "node", args: ["./node_modules/werewolf-ui/dist/cli.mjs", "mcp"] } };
@@ -163,6 +163,66 @@ test("antigravity: MCP config uses serverUrl for remote servers", () => {
   assert.deepEqual(cfg, { mcpServers: { remote: { serverUrl: "https://example.com/mcp", headers: { A: "b" } } } });
 });
 
+test("antigravity: toolchain dirs are the running node's folder and the first npm on PATH that resolves", () => {
+  const dirs = setup("agy-toolchain");
+  const broken = path.join(dirs.root, "broken");
+  const working = path.join(dirs.root, "working");
+  fs.mkdirSync(broken);
+  fs.mkdirSync(working);
+  fs.symlinkSync(path.join(dirs.root, "missing", "npm-cli.js"), path.join(broken, "npm"));
+  fakeBin(working, "npm", "");
+  const nodeBin = path.join(dirs.root, "node-bin", "node");
+  const searchPath = ["relative", broken, working].join(path.delimiter);
+  assert.deepEqual(toolchainDirs(nodeBin, searchPath), [path.dirname(nodeBin), working]);
+  assert.deepEqual(toolchainDirs(path.join(working, "node"), searchPath), [working]);
+  assert.deepEqual(toolchainDirs(nodeBin, broken), [path.dirname(nodeBin)]);
+});
+
+test("antigravity: the .zshenv prepends quoted folders, and a zsh with a reset PATH reads it", { skip: !fs.existsSync("/bin/zsh") }, async () => {
+  const dirs = setup("agy-zshenv");
+  const odd = path.join(dirs.root, "it's a dir");
+  assert.equal(zshenvForToolchain(["/a", odd]), `export PATH='/a':'${odd.replace("'", "'\\''")}':"$PATH"\n`);
+  fs.writeFileSync(path.join(dirs.home, ".zshenv"), zshenvForToolchain(["/a", odd]));
+  const { execFileSync } = await import("node:child_process");
+  const printed = execFileSync("/bin/zsh", ["-c", 'print -r -- "$PATH"'], { env: { HOME: dirs.home, PATH: "/usr/bin:/bin" }, encoding: "utf8" });
+  assert.ok(printed.startsWith(`/a:${odd}:`), printed);
+});
+
+test("antigravity: in both auth modes, npm resolves in a zsh agy starts with a PATH that lost the AXIS toolchain", { skip: !fs.existsSync("/bin/zsh") }, async () => {
+  const expected = toolchainDirs();
+  for (const mode of ["key", "account"]) {
+    const dirs = setup(`agy-path-${mode}`);
+    const realHome = path.join(dirs.root, "real-home");
+    fs.mkdirSync(path.join(realHome, "Library", "Keychains"), { recursive: true });
+    const bin = fakeBin(
+      dirs.root,
+      "agy",
+      `
+const { execFileSync } = require("node:child_process");
+const env = { ...process.env, PATH: "/usr/bin:/bin" };
+const npm = execFileSync("/bin/zsh", ["-c", "command -v npm"], { env, encoding: "utf8" }).trim();
+const node = execFileSync("/bin/zsh", ["-c", "command -v node"], { env, encoding: "utf8" }).trim();
+console.log(JSON.stringify({ event: "result", result: { conversation_id: "c", status: "SUCCESS", response: JSON.stringify({ npm, node }), duration_seconds: 1, num_turns: 1 } }));
+`,
+    );
+    const savedHome = process.env.HOME;
+    process.env.HOME = realHome;
+    process.env.AGY_BIN = bin;
+    if (mode === "account") process.env.AGY_AUTH = "account";
+    try {
+      const out = await antigravity.run(input(antigravity, dirs, { GEMINI_API_KEY: "k", ZDOTDIR: dirs.root }));
+      assert.equal(out.metadata.exitCode, 0, out.metadata.error);
+      const { npm, node } = JSON.parse(out.result);
+      assert.ok(expected.includes(path.dirname(npm)), `${mode}: npm ${npm} not in ${expected}`);
+      assert.equal(node, process.execPath, mode);
+    } finally {
+      process.env.HOME = savedHome;
+      delete process.env.AGY_BIN;
+      delete process.env.AGY_AUTH;
+    }
+  }
+});
+
 test("grok: documented argv, GROK_HOME config and skills, transcript, result and usage", async () => {
   const dirs = setup("grok");
   const bin = fakeBin(
@@ -183,6 +243,7 @@ if (!home || !home.startsWith(process.env.HOME)) fail("GROK_HOME " + home);
 const toml = fs.readFileSync(path.join(home, "config.toml"), "utf8");
 if (!toml.includes("[mcp_servers.werewolf]") || !toml.includes('command = "node"') || !toml.includes(path.join(process.cwd(), "node_modules/werewolf-ui/dist/cli.mjs"))) fail("toml " + toml);
 if (!fs.existsSync(path.join(home, "skills/werewolf-design/SKILL.md"))) fail("skill");
+if (fs.existsSync(path.join(process.env.HOME, ".zshenv"))) fail("zshenv");
 const out = (o) => console.log(JSON.stringify(o));
 out({ type: "thought", data: "plan" });
 out({ type: "text", data: "I will add a button. " });

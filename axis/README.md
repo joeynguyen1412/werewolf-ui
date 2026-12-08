@@ -63,6 +63,12 @@ AGY_AUTH=account npx axis run --profile config-a -a antigravity
 
 Caveat for account mode: the link gives the agent in a run read access to your login keychain through the macOS Security tools. Agents already run as your user, but run the benchmark in this mode only on a machine where you accept that.
 
+### Antigravity shell PATH
+
+`agy` runs the agent's commands in a new zsh. That zsh reads `/etc/zshenv` first, and on some machines (nix-darwin, for example) that file sets a fresh PATH. The PATH that AXIS started with is lost, and the user's own `~/.zshenv` is not read either, because HOME is the run's HOME. In the second pilot this left `npm` missing (`zsh:1: command not found: npm`), so the judge marked Antigravity down for an environment fault that Claude Code and Grok did not have.
+
+So in both sign-in modes the adapter writes a `.zshenv` into the run's HOME. zsh reads that file for every shell, after `/etc/zshenv`. It puts two folders at the front of PATH: the folder of the `node` that runs AXIS, and the folder of the first `npm` on the AXIS PATH that resolves (a broken link is skipped). The adapter also removes `ZDOTDIR` from the environment `agy` gets, so zsh looks for the file in HOME. Claude Code and Grok keep the PATH they inherit and get no such file.
+
 `agy` shows the plan quota only as percentages left (`agy usage`), not as request or token counts. Check it before and after a pilot run to see what a run costs.
 
 ## Run
@@ -81,17 +87,20 @@ npx axis reports latest
 npx axis reports latest --html
 ```
 
-One config for all three agents, three runs each (4 screens x 3 agents x 3 runs = 36 agent runs, plus 4 judge calls per run):
+One config, three runs per screen and agent (4 screens x 3 agents x 3 runs = 36 agent runs, plus 4 judge calls per run). Run Claude Code and Antigravity together, then Grok on its own with concurrency 1:
 
 ```bash
-npx axis run --profile config-a
-npx axis run --profile config-b
-npx axis run --profile config-c
+npx axis run --profile config-a -a claude-code,antigravity
+npx axis run --profile config-a -a grok --concurrency 1
 ```
 
-Limits live in `axis.config.json`: 25 minutes and 3,000,000 tokens per run, concurrency 4. Raise the tokens limit if reports show runs cut off by it. Even the smallest real profile spends money on three vendors' tokens, so run `smoke` first.
+Do the same for `config-b` and `config-c`. Each command writes its own report. The judge of a run does not change when the agents are split: AXIS picks it from `judging.agents` by the agent under test only.
 
-Narrow a run with `-s <screen>` or `-a <agent>`, for example `npx axis run --profile config-c -a grok -s login-form`.
+Grok runs alone because in the second pilot it ran a machine-wide `pkill -f "Google Chrome for Testing"` several times while it checked its screen in a headless browser. At concurrency 4 that can kill the browser of another agent's run. `--concurrency 1` on the command line overrides `settings.concurrency` (4). The same pilot run took 17.6 minutes and cost $1.39, most of it spent writing that browser check, so 12 Grok runs per config can cost about $17 if that repeats.
+
+Limits live in `axis.config.json`: 10 minutes and 3,000,000 tokens per run, the same for every agent (AXIS 1.21.0 has no limit per agent), concurrency 4. In the second pilot, on `login-form`, Claude Code took 43 seconds, Antigravity 72 seconds, and Grok about 4 minutes to write and build the screen. Ten minutes gives the larger screens room for about twice Grok's time on the smallest one, and it stops a run that spends 12 more minutes on extra checks. A run that reaches the limit is stopped and reported as failed with "Scenario time limit reached (10m)" (Antigravity stops itself 30 seconds earlier through `--print-timeout`, so its error names the `agy` status instead). A failed run gets no judge call and a score of 0, counts against the reliability fraction, and is left out of the median. Its teardown still measures the workspace. `npx axis run --profile config-a --failed <reportId>` reruns every run of the pairs that failed in that report (it cannot be combined with `-a`; add `--concurrency 1` when the report is a Grok report). If a report shows runs of an agent that do the task but hit the limit, raise the limit for every agent, not for one. Raise the tokens limit if reports show runs cut off by it. Even the smallest real profile spends money on three vendors' tokens, so run `smoke` first.
+
+Narrow a run with `-s <screen>` or `-a <agent>`, for example `npx axis run --profile config-c -a grok -s login-form --concurrency 1`.
 
 ## Reading the result
 
