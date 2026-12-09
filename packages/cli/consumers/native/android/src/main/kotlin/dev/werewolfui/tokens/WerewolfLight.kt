@@ -6,7 +6,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 object WerewolfLight {
-    val colorBackgroundPage = Color(0xFFF8F8F8)
+    val colorBackgroundPage = Color(0xFFF8F8F9)
     val colorBackgroundSurface = Color(0xFFFFFFFF)
     val colorBackgroundRaised = Color(0xFFFFFFFF)
     val colorBackgroundSunken = Color(0xFFF0F0F0)
