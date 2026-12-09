@@ -161,6 +161,7 @@ describe("proxy", () => {
       "/r/registry.json",
       "/tokens.css",
       "/llms.txt",
+      "/llms-full.txt",
       "/components/button.md",
       "/vi/components/button.md",
       "/sitemap.xml",

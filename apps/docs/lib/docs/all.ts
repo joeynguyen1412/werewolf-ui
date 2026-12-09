@@ -127,4 +127,18 @@ export function llmsTxt(): string {
   ].join("\n")
 }
 
+/**
+ * /llms-full.txt: English only. The Markdown of every page /llms.txt lists, docs first and then components, in the same
+ * order, each preceded by its source URL and separated by a rule. It reads the same Markdown the .md routes serve, so
+ * the two never drift. Home, pricing, legal and every Vietnamese page stay out.
+ */
+export const LLMS_FULL_OPENING =
+  "Werewolf: an agent-ready design system built for Agent Experience (AX). Semantic tokens, JSON component specs, React/SwiftUI/Compose components, design rules and an offline MCP server. Below is the full text of every docs page and component page, each as Markdown."
+
+export function llmsFullTxt(): string {
+  const paths = [...LLMS_DOCS, ...components.map((c) => `/components/${c.name}`)]
+  const pages = paths.map((path) => `Source: ${SITE_URL}${markdownPath(path, "en")}\n\n${markdownFor(path, "en")!.trim()}`)
+  return ["# Werewolf", "", `> ${LLMS_FULL_OPENING}`, "", pages.join("\n\n---\n\n"), ""].join("\n")
+}
+
 export { DOC_SLUGS, markdownPath }
