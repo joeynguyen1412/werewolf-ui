@@ -3544,6 +3544,15 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The third agent's adapter and registration stay. It is out of the main `agents` and `judging.agents` lists and runs only through a new profile named after it in `axis/axis.config.json` (its agent entry and effort unchanged, concurrency 1, judged by Claude Code); `axis/README.md` shows how. The MCP `config.toml` writer it used moved to `axis/adapters/shared.mjs` so both adapters share it.
 - Free checks only, no model call: `codex exec --help`, `codex login status`, `codex debug models` and `--bundled`, `codex mcp list` and `codex debug prompt-input` against a temporary `CODEX_HOME`, and one `codex exec` with the adapter's exact arguments and no login, which the server refused with 401 before any model call; that stream is a test fixture. Not verified until a paid pilot: that the paid account lists and runs `gpt-6.2-sol` at medium, that the copied login works from the run's `CODEX_HOME`, the fields of the success events, and that MCP, skill and `npm` work inside a run.
 
+## 2026-12-09: /llms-full.txt (Chief of Staff assigned, Joey approved; merged in #565)
+
+- `/llms-full.txt` returned 404 while `/llms.txt` returned 200. It now returns the full English text of the docs as one plain-text Markdown file (`text/plain; charset=utf-8`, a static route like `/llms.txt`, from `apps/docs/app/llms-full.txt/route.ts`).
+- It reads the same source as `/llms.txt` and the `.md` pages: `llmsFullTxt()` in `apps/docs/lib/docs/all.ts` takes `markdownFor(path, "en")` for each page `/llms.txt` links (the docs pages in `LLMS_DOCS` order, then every component), each preceded by a `Source:` line with its `.md` URL and separated by a rule. The file and `/llms.txt` therefore cover the same pages and the `.md` pages and this file cannot drift.
+- English only. Home, pricing, terms, privacy and the Pro License pages are not in it, and no Vietnamese page. It adds no price, no `offers` field and no date. The proxy matcher already skips paths with a file extension, so no proxy change was needed.
+- `apps/docs/test/llms-full.test.ts` checks the route (200, plain text), that every page's Markdown is in it in order, that its `Source:` list equals the `.md` links of `/llms.txt`, that no Vietnamese page is in it, and that there is no pricing page, price, `offers` or launch date. `i18n.test.ts` adds `/llms-full.txt` to the paths the proxy matcher skips.
+- Not done here: a link to `/llms-full.txt` from `/llms.txt` (a separate P1 item), a mention in the docs pages and a footer link.
+- This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+
 ## 2026-12-09: Link header to llms.txt and the registry index (Joey approved; merged in #567)
 
 - Joey approved on 2026-12-09 (through Marketer) the SEO P1 work for agents. This PR is the `Link` header part: docs responses carry an HTTP `Link` header (RFC 8288) that points to `/llms.txt` and to the component registry index.
