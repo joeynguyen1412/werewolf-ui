@@ -1,5 +1,7 @@
 import path from 'node:path';
 
+import { SITE_URL } from './lib/site-url.mjs';
+
 // The app imports the registry source and component specs from the monorepo root.
 const root = path.resolve(import.meta.dirname, '../..');
 // The Pro library is a separate Next.js app (a multi-zone) deployed from the private repository with basePath /pro.
@@ -44,6 +46,18 @@ const securityHeaders = [
 // The root sets the same value here. Keep it equal to VARY_LANG in proxy.ts.
 export const ROOT_VARY = 'Cookie, Accept-Language, Accept, User-Agent';
 
+// Agent discovery (RFC 8288). Every docs response points agents at llms.txt and the shadcn-style registry index, so an
+// agent that enters on any page finds both without reading the HTML. "describedby" is the registered relation for a
+// machine-readable description of the site and is what llms.txt guides recommend. "service-desc" (RFC 8631) is the
+// registered relation for a machine-readable description of a service: the registry index lists every installable item.
+// Both URLs are absolute on the production origin, like the sitemap and llms.txt links.
+// Same paths as the security headers: /pro belongs to the Pro zone, /pro/license is served here.
+export const LINK_HEADER = [
+  `<${SITE_URL}/llms.txt>; rel="describedby"; type="text/plain"`,
+  `<${SITE_URL}/r/registry.json>; rel="service-desc"; type="application/json"`,
+].join(', ');
+export const DOCS_HEADERS_SOURCE = '/((?!pro$|pro/(?!license$)).*)';
+
 // Public URL of the Pro License Agreement, by language, and the internal route that renders it (app/[lang]/license).
 // proxy.ts leaves paths under /pro and /vi alone, so these rewrites are the only step between the URL and the page.
 export const LICENSE_REWRITES = [
@@ -59,7 +73,8 @@ const nextConfig = {
   // /pro/license is the exception: this site serves it, so it carries this site's headers.
   async headers() {
     return [
-      { source: '/((?!pro$|pro/(?!license$)).*)', headers: securityHeaders },
+      { source: DOCS_HEADERS_SOURCE, headers: securityHeaders },
+      { source: DOCS_HEADERS_SOURCE, headers: [{ key: 'Link', value: LINK_HEADER }] },
       { source: '/', headers: [{ key: 'Vary', value: ROOT_VARY }] },
     ];
   },
