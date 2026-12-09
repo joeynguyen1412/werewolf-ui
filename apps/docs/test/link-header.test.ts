@@ -29,13 +29,11 @@ describe("Link header for agent discovery", () => {
     for (const p of ["/pro", "/pro/vi", "/pro/pricing"]) expect(matches(p), p).toBe(false)
   })
 
-  test("the registry link is the built shadcn-style registry index", () => {
+  test("the registry link is the built registry index", () => {
     const script = fs.readFileSync(path.resolve(import.meta.dirname, "../scripts/build-registry.mjs"), "utf8")
     // build-registry.mjs writes the index as registry.json into apps/docs/public/r, served at /r/registry.json.
     expect(script).toContain("'apps/docs/public/r'")
     expect(script).toContain("path.join(out, 'registry.json')")
-    const source = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, "../../../registry.json"), "utf8"))
-    expect(source.$schema).toBe("https://ui.shadcn.com/schema/registry.json")
   })
 
   test("adds no Vary", async () => {

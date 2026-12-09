@@ -46,7 +46,7 @@ const securityHeaders = [
 // The root sets the same value here. Keep it equal to VARY_LANG in proxy.ts.
 export const ROOT_VARY = 'Cookie, Accept-Language, Accept, User-Agent';
 
-// Agent discovery (RFC 8288). Every docs response points agents at llms.txt and the shadcn-style registry index, so an
+// Agent discovery (RFC 8288). Every docs response points agents at llms.txt and the registry index, so an
 // agent that enters on any page finds both without reading the HTML. "describedby" is the registered relation for a
 // machine-readable description of the site and is what llms.txt guides recommend. "service-desc" (RFC 8631) is the
 // registered relation for a machine-readable description of a service: the registry index lists every installable item.
