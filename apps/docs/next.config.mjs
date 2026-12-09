@@ -39,10 +39,16 @@ const securityHeaders = [
   ...(dev ? [] : [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' }]),
 ];
 
+// OpenNext applies the headers from next.config after the response is built, and a header set here replaces the one Next
+// already set, it does not add to it (checked on opennextjs-cloudflare preview: a docs page answered "Vary: Accept" alone).
+// Next sets these four names on pages, so a browser or CDN does not hand an RSC payload to a document request. Every Vary
+// configured here repeats them.
+export const NEXT_VARY = 'rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch';
+
 // The root answers by language: proxy.ts rewrites agents and English readers to /en and redirects Vietnamese readers
 // to /vi. A Vary set on a rewrite in proxy.ts does not reach the client, because the page response replaces it.
-// The root sets the same value here. Keep it equal to VARY_LANG in proxy.ts.
-export const ROOT_VARY = 'Cookie, Accept-Language, Accept, User-Agent';
+// The root sets it here: Next's four names, then what proxy.ts reads (VARY_LANG in proxy.ts).
+export const ROOT_VARY = NEXT_VARY + ', Cookie, Accept-Language, Accept, User-Agent';
 
 // A docs page answers HTML or Markdown at one URL: proxy.ts rewrites a request that asks for text/markdown to the page's
 // Markdown route. A shared cache must key on Accept, and a Vary set on that rewrite does not reach the client, so both
@@ -50,11 +56,6 @@ export const ROOT_VARY = 'Cookie, Accept-Language, Accept, User-Agent';
 // Agreement keep their own answers), /ingest, /api, /_next and every path with a file extension.
 export const ACCEPT_VARY_SOURCE = '/((?!pro$|pro/|vi/pro$|vi/pro/|ingest$|ingest/|api$|api/|_next/|.*\\..*).+)';
 
-// OpenNext applies the headers from next.config after the response is built, and a header set here replaces the one Next
-// already set, it does not add to it (checked on opennextjs-cloudflare preview: a docs page answered "Vary: Accept" alone).
-// Next sets "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch" on pages, so a browser or CDN
-// does not hand an RSC payload to a document request. The configured value therefore repeats Next's four names and adds Accept.
-export const NEXT_VARY = 'rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch';
 export const DOCS_VARY = NEXT_VARY + ', Accept';
 
 // Public URL of the Pro License Agreement, by language, and the internal route that renders it (app/[lang]/license).

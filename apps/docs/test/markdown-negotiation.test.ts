@@ -94,7 +94,17 @@ describe("Markdown content negotiation", () => {
       "/ingest/e", "/api/registry-description", "/_next/static/a", "/llms.txt", "/r/button.json", "/docs/installation.md", "/sitemap.xml", "/og/og-vi.png",
     ])
       expect(matches(path), path).toBe(false)
-    // The root keeps ROOT_VARY, which already names Accept.
+    // The root keeps ROOT_VARY: Next's four names plus what proxy.ts reads to pick the language.
     expect(rules.filter((r) => r.source === "/").flatMap((r) => r.headers)).toContainEqual({ key: "Vary", value: ROOT_VARY })
+  })
+
+  test("the root Vary repeats Next's four names and keeps the old root values", async () => {
+    // OpenNext replaces Next's Vary with the one from next.config, so the root would otherwise lose the RSC names.
+    type Rule = { source: string; headers: { key: string; value: string }[] }
+    const rules = (await nextConfig.headers!()) as Rule[]
+    const full = "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Cookie, Accept-Language, Accept, User-Agent"
+    expect(rules.filter((r) => r.source === "/").flatMap((r) => r.headers)).toEqual([{ key: "Vary", value: full }])
+    expect(ROOT_VARY).toBe(full)
+    expect(DOCS_VARY).toBe("rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept")
   })
 })
