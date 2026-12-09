@@ -13,7 +13,7 @@ const androidRoot = path.join(repoRoot, 'packages/cli/consumers/native/android')
 test('the native gate skips a missing toolchain and the fixtures list every native component', async () => {
   const result = spawnSync(process.execPath, ['scripts/native-gate.mjs'], {
     cwd: repoRoot,
-    env: { ...process.env, WW_NATIVE_SKIP: '1' },
+    env: { ...process.env, WW_NATIVE_SKIP: '1', WW_NATIVE_REGENERATE: '0' },
     encoding: 'utf8',
   });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
@@ -85,7 +85,7 @@ test('the native gate skips a missing toolchain and the fixtures list every nati
 test('a required native platform without its toolchain fails instead of skipping', () => {
   const result = spawnSync(process.execPath, ['scripts/native-gate.mjs'], {
     cwd: repoRoot,
-    env: { ...process.env, WW_NATIVE_SKIP: '1', WW_NATIVE_REQUIRE: 'ios' },
+    env: { ...process.env, WW_NATIVE_SKIP: '1', WW_NATIVE_REGENERATE: '0', WW_NATIVE_REQUIRE: 'ios' },
     encoding: 'utf8',
   });
   assert.equal(result.status, 1, `${result.stdout}\n${result.stderr}`);
