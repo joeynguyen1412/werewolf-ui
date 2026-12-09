@@ -16,6 +16,27 @@ export const VARY_LANG = "Cookie, Accept-Language, Accept, User-Agent"
 const AGENT_UA =
   /bot\b|bot\/|crawl|spider|scraper|agent\b|-user\b|anthropic|claude|openai|chatgpt|gptbot|perplexity|cohere|mistral|gemini|google-extended|bytespider|ccbot|diffbot|youbot|duckassist|meta-external|curl\/|wget\/|httpie|python-requests|python-urllib|aiohttp|httpx|axios|node-fetch|undici|got \(|go-http-client|okhttp|java\/|ruby|libwww|deno\//i
 
+// A docs page answers HTML or Markdown at one URL, chosen by Accept, so a shared cache must key on Accept.
+export const VARY_ACCEPT = "Accept"
+
+/**
+ * The request prefers Markdown: Accept lists text/markdown with a weight above zero that is at least the weight of
+ * text/html, or of the wildcards when text/html is not listed. "text/markdown, text/html" and "text/markdown" qualify;
+ * a browser's Accept (text/html first, a wildcard at q=0.8) and a plain wildcard do not.
+ */
+export function wantsMarkdown(request: NextRequest): boolean {
+  const weights = new Map<string, number>()
+  for (const part of (request.headers.get("accept") ?? "").split(",")) {
+    const [type, ...params] = part.trim().toLowerCase().split(";")
+    const q = params.map((p) => p.trim()).find((p) => p.startsWith("q="))
+    const weight = q === undefined ? 1 : Number(q.slice(2))
+    if (type && Number.isFinite(weight)) weights.set(type, weight)
+  }
+  const markdown = weights.get("text/markdown") ?? 0
+  const html = weights.get("text/html") ?? weights.get("text/*") ?? weights.get("*/*") ?? 0
+  return markdown > 0 && markdown >= html
+}
+
 /** A request from an agent rather than a person: it asks for Markdown, or its User-Agent names a bot or AI tool. */
 export function isAgentRequest(request: NextRequest): boolean {
   if (/\btext\/markdown\b/i.test(request.headers.get("accept") ?? "")) return true
@@ -52,11 +73,26 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 308)
   }
 
-  if (pathname === "/vi" || pathname.startsWith("/vi/")) return NextResponse.next()
   // /pro belongs to the Pro library zone (next.config.mjs rewrites it there); it has no language prefix.
   if (pathname === "/pro" || pathname.startsWith("/pro/")) return NextResponse.next()
   // /ingest is the PostHog proxy. It sits beside /pro, so the zone rewrite does not take it, and it must not gain a language prefix.
   if (pathname === "/ingest" || pathname.startsWith("/ingest/")) return NextResponse.next()
+
+  const vietnamese = pathname === "/vi" || pathname.startsWith("/vi/")
+
+  // Accept: text/markdown asks for the Markdown version of the page, the one app/md serves at the page's path plus .md.
+  // The Pro License Agreement (/vi/pro/license) keeps answering HTML, like /pro/license above. A page with no Markdown
+  // version gets the route's 404.
+  if (wantsMarkdown(request) && pathname !== "/vi/pro" && !pathname.startsWith("/vi/pro/")) {
+    const page = (vietnamese ? pathname.slice("/vi".length) : pathname).replace(/\/$/, "") || "/index"
+    const url = request.nextUrl.clone()
+    url.pathname = `/md/${vietnamese ? "vi" : defaultLang}${page}`
+    const res = NextResponse.rewrite(url)
+    res.headers.set("Vary", pathname === "/" ? VARY_LANG : VARY_ACCEPT)
+    return res
+  }
+
+  if (vietnamese) return NextResponse.next()
 
   // The saved language only applies on the root. Any deeper path keeps the language in its URL, so an English link
   // someone shares never sends the reader to /vi.
