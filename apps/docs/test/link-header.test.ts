@@ -36,6 +36,15 @@ describe("Link header for agent discovery", () => {
     expect(script).toContain("path.join(out, 'registry.json')")
   })
 
+  test("public/_headers sets the same Link value for static files, which the Worker never sees", () => {
+    const text = fs.readFileSync(path.resolve(import.meta.dirname, "../public/_headers"), "utf8")
+    const blocks = text.split(/\n\s*\n/).map((block) => block.trim().split("\n").map((line) => line.trim()))
+    const block = blocks.find(([pattern]) => pattern === "/*")!
+    expect(block).toEqual(["/*", `Link: ${LINK_HEADER}`])
+    expect(text.match(/^\s+Link:/gm)).toHaveLength(1)
+    expect(text).toContain("/_next/static/*")
+  })
+
   test("adds no Vary", async () => {
     const rules = (await nextConfig.headers!()) as Rule[]
     const linkRules = rules.filter((rule) => rule.headers.some((h) => h.key === "Link"))
