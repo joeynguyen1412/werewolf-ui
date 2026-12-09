@@ -352,7 +352,7 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 - An agent test found most invalid classes were guessed element sizes (`h-element-xs`, `w-element-md`, bare t-shirt shorthand). The Tailwind output now has `w-element-sm/md/lg` with the same values as `h-element-*`, and `size-element-sm/md/lg` as a class (before, only the token existed). All read `--size-element-*`, so they follow density and the touch raise. No `xs` step: `sm` is the smallest control.
 - The 9 classes are listed in DESIGN.md 9 and skill rule 16. `apps/docs/test/element-sizes.test.ts` fails on any other element-size-like class in registry components, spec examples, the skill and DESIGN.md.
 
-## 2026-10-09: Switch sizes from the element scale (Joey asked; pending review)
+## 2026-10-09: Switch sizes from the element scale (Joey asked; merged in #568)
 
 - Switch `size` is `sm`, `md` (default) or `lg`, the same prop name, values and default as Button, Input and Toggle, with `data-size` on the track. Checkbox and RadioGroup keep no size prop; this change touches Switch, the shared `LabelRow` (an optional size), the spec mapping and the site's Switch uses.
 - Track and thumb read tokens, not numeric steps: the track is as wide as `size-element-*` (`w-element-*`) and as tall as half of it plus the two borders, so its inside is 2:1. The thumb is the inside height minus `spacing-xs`, half of `spacing-xs` from the edge, and travels the track's width minus its height when on. At default density on mouse: sm 28 by 16px (thumb 10px), md 36 by 20px (14px), lg 44 by 24px (18px). sm and md are unchanged from before.
@@ -363,7 +363,7 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 - Docs site: the props panel booleans stay `sm` (a dense toolbar next to `sm` Selects and Inputs); the home page settings card keeps `md`, now written out, next to its `md` Input. No other site page uses Switch.
 - Open for review: 12px labels at sm (a step below Button sm's 13px, to keep md at the 13px every form label uses).
 
-## 2026-10-09: danger takes white text; info status tokens (Joey asked; pending review)
+## 2026-10-09: danger takes white text; info status tokens (Joey asked; merged in #568)
 
 - Joey asked for the error/destructive red to be darkened just enough that text and icons on it are white with enough contrast, and for info tokens from blue.
 - `color-danger` is now generated instead of aliasing `color-red`: red's OKLCH L is stepped down in the generator's 0.0025 steps (hue 25 and chroma 0.22 kept) to the lightest value where white reaches 4.5:1. `color-red` itself does not change, so charts, avatars and tags keep their red. The build fails if one step lighter would still pass, so the solid cannot overshoot.
@@ -434,7 +434,7 @@ Findings only; no token or class names changed. Full report: `docs/vibe-test/202
 
 - Badge and Toast (Designer call): both gain an `info` variant using the info tokens from #104, for parity with Alert. Badge `info` is the soft pair like the other status variants: `bg-background-info`, `text-text-info`, and the icon in `text-text-info`. Like `destructive`, `success` and `warning`, it is a named status alias (it matches `blue` today). Toast `info` adds Phosphor's Info icon in `color-text-info`; the surface stays neutral. Specs, tests and examples updated. No props removed.
 
-## 2026-10-09: no flash while loading (Joey asked; pending review)
+## 2026-10-09: no flash while loading (Joey asked; merged in #568)
 
 Joey asked that changing page, tab or page of results never flashes an empty or loading state, on the docs site and in the components users install, and that images show a blurred version first and fade to the full image once it loads.
 
@@ -493,7 +493,7 @@ Spec: [docs/specs/2026-10-09-material-design.md](specs/2026-10-09-material-desig
 
 - ColorPicker: when disabled, the trigger swatch takes `opacity-disabled` (non-text content in a disabled control, the case the role token is for), and so does the whole panel when a disabled picker is opened from code (`open` or `defaultOpen`). Before, both showed the color at full strength. The panel is portaled, so it carries `data-disabled` itself; the spec mapping reads a state on a portaled `content` part without `in-`. Spec (`disabled` state: `swatch.opacity`, `content.opacity`) and tests updated. No props changed.
 
-## 2026-10-09: dark elevation (Joey asked; pending review)
+## 2026-10-09: dark elevation (Joey asked; merged in #568)
 
 Joey: shadows are hard to see in dark mode. `shadow-low/med/high` were one set of values for both modes, black at 12%, 16% and 20%, which barely darkens the near-black page, so raised layers (popovers, menus, dialogs, sheets, toasts, tooltips) did not stand off it.
 
@@ -611,7 +611,7 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - runCli test mode returns {exitCode,result} without real stream writes. Injected streams serialize once; the production bin owns its single serialization. No dependency is added or upgraded. Review is inline as Joey requested; no reviewer or subagent is dispatched. Agents do not merge this PR.
 - Evidence: focused B2 tests 48 passed. `npm test` reports 3,243 passed and 45 skipped (CLI 122, core 48, tokens 93, vibe-test 42, docs 2,938). Node 20.20.2 CLI build and 170 core/CLI tests pass. The engine-strict tarball test runs init twice outside the repository and refuses edited output. Docs typecheck/build, deslop, legibility, whitespace and em-dash checks pass. Red tests cover idempotency, failed second rename, stage/rollback failures, bytes changing before and during commit, symlink confinement, custom seeds, missing styling imports and non-TTY conflicts.
 
-## 2026-10-11: docs site fits a phone; props panel controls take md (Joey asked; pending review)
+## 2026-10-11: docs site fits a phone; props panel controls take md (Joey asked; merged in #568)
 
 - Component pages scrolled sideways on a 375px screen, up to 1,942px wide. Each demo stacks its Preview and Code panels in one grid cell, and the cell's implicit `auto` column grew to the longest code line of the hidden Code panel. The demo grid and the Preview grid now set `grid-cols-[minmax(0,1fr)]`, so they never grow past the page; long code scrolls inside its own `pre`.
 - The toast demo caps the unstyled wrapper the toast primitive puts around its viewport at `max-w-full`, so the stack narrows to the cell. The tokens page wraps the Motion and Hover, pressed and disabled tables in `overflow-x-auto` (the Motion table keeps a minimum width so the dots have room to travel), and the light and dark panels use a `minmax(0,1fr)` column.
@@ -661,7 +661,7 @@ Joey decided to remove density and use one size ladder with four steps. Control 
 - Risk is M. Review remains inline as Joey requested; the composition no-army override documents that authorization and no Review Army is claimed. Format/lint remain not applicable because this repo has no scripts or formatter configuration. Stop before C2 for review. Public core lint, token rules, scanning/fixing, MCP and publication remain later tasks. Default seed, public tokens, color math, thresholds, native sizes and component APIs do not change. Agents do not merge or publish.
 - Before CI can start, main advances through PR #125 to `99845e7bd80870f4620dd161b901714856556a7e`. C1 integrates that main in its owned branch, retains the upstream icon migration and decision entry, and reruns verification. The C1 diff remains extraction-only; no upstream component or icon policy is reverted.
 
-## 2026-10-12: Motion made visible; overlays animate on open (Joey asked; pending review)
+## 2026-10-12: Motion made visible; overlays animate on open (Joey asked; merged in #568)
 
 - Motion tokens are retuned so state changes read clearly: `duration-fast` 120ms to 160ms, `duration-medium` 200ms to 250ms, `duration-slow` 320ms to 400ms, `scale-pressed` 0.97 to 0.96. `duration-loop`, the easing curves and every other token are unchanged. Easings stay as signed off; only the time each one gets is longer.
 - New rule (DESIGN.md 11 and 15 rule 21, skill rule 14, AGENTS.md): a component that changes visible state is not done without motion. Static containers (Card, Separator, Badge, Kbd, EmptyState, Metadata, Field) are exempt; components whose interactive children are other components (Pagination, ToggleGroup, TableSelection) inherit their motion.
@@ -3425,7 +3425,7 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - Merged PRs #528, #531, #532 and #533 are marked merged in their headings above; `docs/STATUS.md`, `README.md`, `docs/cli.md`, `docs/mcp.md`, `apps/docs/lib/docs/release.ts` and `apps/docs/lib/docs/changelog.ts` (EN and VI) move in the same PR.
 - `RELEASES` had no date for beta.7 until the publish record added it.
 
-## 2026-12-05: docs after the 0.1.0-beta.7 publish (Joey asked; pending review)
+## 2026-12-05: docs after the 0.1.0-beta.7 publish (Joey asked; merged in #568)
 
 - Joey published beta.7 (stage approved and `latest` moved by hand, 2026-12-05) and this PR records it.
 - Status labels, checked with `gh pr view`, `gh run view` and `npm view werewolf-ui` on 2026-12-05: Release 0.1.0-beta.7 (PR 537) merged on 2026-12-05 at 09:51:17 UTC and published on 2026-12-05 at 13:02:36 UTC from `295b786`, the squash of PR 537, through Publish runs #28 (dry run, every job green including `native` and `platforms`) and #29 and stage `b296216b-6f4c-4070-85de-5c3aeb95e203`. No later commit landed before the publish. The npm integrity equals the integrity of run #29's gate and pack. `latest` and `beta` point to `0.1.0-beta.7`, `alpha` stays on `0.1.0-alpha.4`.
@@ -3433,7 +3433,7 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The packed catalog of beta.7 has 90 items, the same names as `CLI_CATALOG`, and `data/native` carries the 69 generated components for iOS and Android. `docs/STATUS.md` marks the v2 tactile design language row as published in `0.1.0-beta.7`.
 - This entry says pending review until Joey merges the PR.
 
-## 2026-12-05: Werewolf Dot replaces the docs display face (Joey asked; pending review)
+## 2026-12-05: Werewolf Dot replaces the docs display face (Joey asked; merged in #568)
 
 - Joey asked for a visual language of Werewolf's own, starting from the dot-matrix logo, and for a display face to replace the docs display face of 2026-10-22: the same wide, geometric letters, built from dots, using current font technology. How agents use it is left for later (Joey, 2026-12-05).
 - Werewolf Dot is drawn here, not traced: AGENTS.md forbids copying another font, so no outline of the previous face was used. Every glyph is a bitmap in `packages/font/src/werewolf-dot.json`; accented letters are composed from base glyphs and mark bitmaps, with a few letters drawn by hand (`ơ ư Ơ Ư`, `ỵ`, `Đ đ`).
@@ -3486,13 +3486,13 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The `proxy.ts` matcher already skips paths with a file extension, so `/og/*.png` is not rewritten. No page replaces `openGraph` without spreading `pageMetadata`, so the images are not dropped.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
-## 2026-12-07: AXIS judge wrapper for Claude Code (Joey asked; pending review)
+## 2026-12-07: AXIS judge wrapper for Claude Code (Joey asked; merged in #568)
 
 - `axis/adapters/claude-code-judge.mjs` runs the Claude Code judge with a clean environment: `ANTHROPIC_MODEL` and the `ANTHROPIC_DEFAULT_*_MODEL` variables are removed, and `CLAUDE_CONFIG_DIR` points into the judge's temporary home. Before, AXIS passed the machine's own environment, so a model variable that names a model that does not exist made every judge reply a CLI error and the score was withheld.
 - The wrapper saves each raw judge reply under `axis/.axis/judge-raw/` (git-ignored) and surfaces `is_error` as a failed judge run with the CLI's reason.
 - The smoke profile uses the wrapper. The main `judging.agents` list is unchanged. AXIS compares adapter names, so naming the wrapper first would make the Claude Code agent judge its own runs. Moving the wrapper behind the second agent keeps every agent judged by another agent, but then the second agent judges the third agent's runs instead of Claude Code. That is a change of benchmark method and needs Joey's decision.
 
-## 2026-12-07: AXIS model pins (Joey asked; pending review)
+## 2026-12-07: AXIS model pins (Joey asked; merged in #568)
 
 - Joey chose Claude Sonnet for the Claude Code agent. The AXIS kit now pins a model on every agent in `axis/axis.config.json`: Claude Code's Sonnet 5.5, Antigravity in Gemini key mode, and the third agent at its CLI default, now pinned so it cannot drift. The ids are in the config.
 - Every `judging.agents` entry is an object that names the model of the agent on the same CLI. A string entry has no model, so its judge ran on the CLI default. Judge choice does not change: AXIS still picks the first entry whose adapter name differs from the run's agent.
@@ -3536,7 +3536,7 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - Not verified by a paid call: that the third agent finishes inside 10 minutes at medium effort. One more `login-form` run of that agent confirms it.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
-## 2026-12-08: AXIS GPT agent replaces the third agent in configs a, b and c (Joey asked; pending review)
+## 2026-12-08: AXIS GPT agent replaces the third agent in configs a, b and c (Joey asked; merged in #568)
 
 - Joey asked on 2026-12-08 for a GPT agent in the AXIS benchmark, run through the OpenAI Codex CLI on a signed-in ChatGPT account with no API key, in place of the third agent. A new custom adapter, `axis/adapters/codex.mjs`, registered as agent `gpt`, runs `codex exec --json --dangerously-bypass-approvals-and-sandbox --skip-git-repo-check --model <id>` with the prompt on stdin. Each run gets its own `CODEX_HOME` with a copy of `~/.codex/auth.json`, the MCP servers in `config.toml`, the skills in `skills/`, and the same `.zshenv` PATH fix the Antigravity adapter writes. `CODEX_API_KEY` is not in the config's `env` list, so a key in the shell never reaches a run.
 - The model is pinned to `gpt-6.2-sol`, the first model in the catalog codex-cli 0.174.0 ships, described there as the go-to model for coding, the same tier as the Sonnet model Claude Code runs. Its reasoning effort is medium through `flags: { "config": "model_reasoning_effort=\"medium\"" }`, passed as `--config model_reasoning_effort="medium"`, the config override `codex exec --help` documents (levels `low`, the model's default, to `ultra`). Antigravity runs at medium through its model id and Claude Code at its own default, so the three efforts stay close but not identical. The 10 minute limit is unchanged.
@@ -3552,7 +3552,7 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `apps/docs/test/llms-full.test.ts` checks the route (200, plain text), that every page's Markdown is in it in order, that its `Source:` list equals the `.md` links of `/llms.txt`, that no Vietnamese page is in it, and that there is no pricing page, price, `offers` or launch date. `i18n.test.ts` adds `/llms-full.txt` to the paths the proxy matcher skips.
 - Not done here: a link to `/llms-full.txt` from `/llms.txt` (a separate P1 item), a mention in the docs pages and a footer link.
 
-## 2026-12-09: native fixtures regenerate in place under npm test, so a fresh-generation check now runs on every pull request (Joey asked; pending review)
+## 2026-12-09: native fixtures regenerate in place under npm test, so a fresh-generation check now runs on every pull request (Joey asked; merged in #568)
 
 - `packages/cli/test/native-gate.test.mjs` ran `scripts/native-gate.mjs` with only `WW_NATIVE_SKIP=1`. The gate regenerates the native fixtures in place unless `WW_NATIVE_REGENERATE=0`, so `npm test` and the pre-push hook rewrote `WerewolfLight.kt` and `WerewolfLight.swift` on every run and left them as stray changes in the working tree. Both spawns in that test now pass `WW_NATIVE_REGENERATE: '0'`, as `native-consumers.test.mjs` already did.
 - The committed copies were stale: #554 changed the light theme to neutral grays (page `#F8F8F8`), but the two files still held the warm theme from #533 (page `#F6F3EE`). They are regenerated with the repo's own generator; 46 color values change per platform and nothing else in `packages/cli/consumers/native/` changes, so iOS and Android now ship the same light theme as the web.
