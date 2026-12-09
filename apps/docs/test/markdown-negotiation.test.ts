@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server"
 import { describe, expect, test } from "vitest"
 
-import nextConfig, { ACCEPT_VARY_SOURCE, ROOT_VARY } from "../next.config.mjs"
+import nextConfig, { ACCEPT_VARY_SOURCE, DOCS_VARY, NEXT_VARY, ROOT_VARY } from "../next.config.mjs"
 import { VARY_ACCEPT, VARY_LANG, proxy, wantsMarkdown } from "../proxy"
 
 const visit = (path: string, accept?: string, extra: Record<string, string> = {}) =>
@@ -80,7 +80,12 @@ describe("Markdown content negotiation", () => {
     type Rule = { source: string; headers: { key: string; value: string }[] }
     const rules = (await nextConfig.headers!()) as Rule[]
     const rule = rules.find((r) => r.source === ACCEPT_VARY_SOURCE)!
-    expect(rule.headers).toEqual([{ key: "Vary", value: "Accept" }])
+    // OpenNext replaces Next's Vary with the one from next.config, so the configured value repeats Next's four names.
+    expect(NEXT_VARY).toBe("rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch")
+    expect(rule.headers).toEqual([
+      { key: "Vary", value: "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept" },
+    ])
+    expect(DOCS_VARY).toBe("rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept")
     const matches = (path: string) => new RegExp("^" + ACCEPT_VARY_SOURCE + "$").test(path)
     for (const path of ["/docs/installation", "/components/button", "/pricing", "/vi", "/vi/docs/installation", "/promo", "/vi/promo"])
       expect(matches(path), path).toBe(true)

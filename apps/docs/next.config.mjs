@@ -50,6 +50,13 @@ export const ROOT_VARY = 'Cookie, Accept-Language, Accept, User-Agent';
 // Agreement keep their own answers), /ingest, /api, /_next and every path with a file extension.
 export const ACCEPT_VARY_SOURCE = '/((?!pro$|pro/|vi/pro$|vi/pro/|ingest$|ingest/|api$|api/|_next/|.*\\..*).+)';
 
+// OpenNext applies the headers from next.config after the response is built, and a header set here replaces the one Next
+// already set, it does not add to it (checked on opennextjs-cloudflare preview: a docs page answered "Vary: Accept" alone).
+// Next sets "rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch" on pages, so a browser or CDN
+// does not hand an RSC payload to a document request. The configured value therefore repeats Next's four names and adds Accept.
+export const NEXT_VARY = 'rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch';
+export const DOCS_VARY = NEXT_VARY + ', Accept';
+
 // Public URL of the Pro License Agreement, by language, and the internal route that renders it (app/[lang]/license).
 // proxy.ts leaves paths under /pro and /vi alone, so these rewrites are the only step between the URL and the page.
 export const LICENSE_REWRITES = [
@@ -67,7 +74,7 @@ const nextConfig = {
     return [
       { source: '/((?!pro$|pro/(?!license$)).*)', headers: securityHeaders },
       { source: '/', headers: [{ key: 'Vary', value: ROOT_VARY }] },
-      { source: ACCEPT_VARY_SOURCE, headers: [{ key: 'Vary', value: 'Accept' }] },
+      { source: ACCEPT_VARY_SOURCE, headers: [{ key: 'Vary', value: DOCS_VARY }] },
     ];
   },
   // /docs/installation.md and /vi/docs/installation.md are the Markdown routes under app/md.
