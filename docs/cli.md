@@ -383,7 +383,7 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 
 ## Limitations
 
-- Alpha release. `0.1.0-alpha.0` has no provenance attestation because the repository is private; see the [publication record](release.md#publication-record).
+- Alpha release. `0.1.0-alpha.0` has no provenance attestation because the repository was private when it was published; see the [publication record](release.md#publication-record). The repository is public since 2026-12-10, and `0.1.0-beta.8` has a provenance attestation.
 - Component APIs are draft and follow each spec's status.
 - Native components are generated for Accordion, Alert, AlertDialog, AttachmentPreview, Avatar, AvatarStack, Badge, BottomNav, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Checkbox, Checklist, CodeBlock, ColorPicker, Combobox, Composer, ContextMenu, ConversationList, Counter, DataTrend, DatePicker, Dialog, DropdownMenu, EmojiPicker, EmptyState, Field, GroupAvatar, Image, Input, Kbd, Label, Link, List (with ListItem), MessageActions, MessageBubble, MessageList, Metadata, NumberInput, OtpInput, Pagination, Popover, Progress, RadioGroup, Rating, Select, Separator, Sheet, Skeleton, Slider, SortableList, Spinner, Stepper, Switch, Table, Tabs, Textarea, Timeline, TimePicker, Toast, Toggle, ToggleGroup, Token, Tokenizer and Tooltip. Other components return `WW_NATIVE_UNSUPPORTED` with `--platform ios` or `android`, and a remote item installs for a platform only if it ships files for it.
 - MCP lint uses the packaged default seed; CLI lint reads the consumer seed for color suggestions, so suggestions can differ.
