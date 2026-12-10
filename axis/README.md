@@ -140,7 +140,7 @@ The models are pinned in `axis.config.json`, so a vendor's default model change 
 
 - Claude Code: `claude-sonnet-5-5`.
 - Antigravity: `gemini-4-hydrogen-medium`, the same id in key mode and account mode.
-- GPT: `gpt-6.2-sol`, the first model in the catalog that codex-cli 0.174.0 ships (`codex debug models --bundled`, described as the go-to model for coding). The free account on the build machine lists only `gpt-6-luna` and `gpt-5.6-luna`, so `codex debug models` on the paid account must list `gpt-6.2-sol` before the first run; if it does not, pick the paid plan's coding model and change the agent and judge entries together.
+- GPT: `gpt-6.2-sol`, the first model in the catalog that codex-cli 0.175.0 ships (`codex debug models --bundled`, described as the go-to model for coding). The free account on the build machine lists only `gpt-6-luna` and `gpt-5.6-luna`, so `codex debug models` on the paid account must list `gpt-6.2-sol` before the first run; if it does not, pick the paid plan's coding model and change the agent and judge entries together.
 - Grok (`grok` profile only): `grok-4.7`, the Grok CLI default.
 
 Each judge entry in `judging.agents` names the same model as the agent on its CLI. AXIS picks a judge by the `agent` field, so a judge object still never judges its own runs. To change a model, change the agent entry and its judge entry together.
@@ -155,6 +155,10 @@ The three agents do not run at the same reasoning effort, and the CLIs do not us
 - Claude Code runs at its default effort for `claude-sonnet-5-5`. The kit passes no `--effort` flag (`claude --help` lists `low`, `medium`, `high`, `xhigh` and `max`, and names no default), and the run's config folder has no `settings.json`, so a personal `effortLevel` does not apply. The CLI takes the default from its model data; no free command prints it. AXIS passes the agent only an allowlist of environment variables (`env` in `axis.config.json` plus its own list), so `CLAUDE_CODE_EFFORT_LEVEL` in the shell does not reach the run either.
 
 The judge entries set no effort. With three different agents the GPT judge entry is never picked (step 5).
+
+### Image generation
+
+GPT runs with image generation off. Claude Code and Antigravity have no image model, and codex-cli 0.175.0 turns `image_generation` on by default (`codex features list`), so in the GPT pilot the agent spent about 90 seconds generating a hero photo the prompt did not ask for. The agent entry sets `"disable": "image_generation"` in `flags`, which the adapter passes as `--disable image_generation`; `codex exec --help` lists `--disable <FEATURE>`, and with the flag `codex features list` shows `image_generation` as `false`.
 
 ## Not verified yet
 

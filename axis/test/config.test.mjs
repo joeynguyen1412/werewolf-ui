@@ -155,17 +155,22 @@ const grokHelpEffortFlags = ["reasoning-effort", "effort"];
 const grok47EffortLevels = ["low", "medium", "high", "xhigh"];
 const codexHelpConfigLine = "-c, --config <key=value>";
 const gpt62SolEffortLevels = ["low", "medium", "high", "xhigh", "max", "ultra"];
+const codexHelpDisableLine = "--disable <FEATURE>";
+const codex0175FeaturesListImageLine = "image_generation                         stable             true";
 
-test("gpt runs gpt-6.2-sol at medium reasoning effort through the --config flag that codex exec --help documents", async () => {
+test("gpt runs gpt-6.2-sol at medium reasoning effort, with image generation off, through flags that codex exec --help documents", async () => {
   for (const profile of [undefined, "config-a", "config-b", "config-c"]) {
     const { config } = await load(profile);
     const gpt = config.agents.find((agent) => agent.agent === "gpt");
     assert.equal(gpt.model, "gpt-6.2-sol", `${profile ?? "default"}: gpt model`);
-    assert.deepEqual(Object.keys(gpt.flags), ["config"], `${profile ?? "default"}: gpt has exactly one flag`);
+    assert.deepEqual(Object.keys(gpt.flags), ["config", "disable"], `${profile ?? "default"}: gpt flags`);
     assert.ok(codexHelpConfigLine.endsWith(`--${Object.keys(gpt.flags)[0]} <key=value>`));
     assert.equal(gpt.flags.config, 'model_reasoning_effort="medium"');
     assert.ok(gpt62SolEffortLevels.includes("medium"));
-    assert.deepEqual(flagArgs(gpt.flags), ["--config", 'model_reasoning_effort="medium"']);
+    assert.ok(codexHelpDisableLine.startsWith(`--${Object.keys(gpt.flags)[1]} `));
+    assert.equal(gpt.flags.disable, "image_generation");
+    assert.equal(codex0175FeaturesListImageLine.split(/\s+/)[0], gpt.flags.disable);
+    assert.deepEqual(flagArgs(gpt.flags), ["--config", 'model_reasoning_effort="medium"', "--disable", "image_generation"]);
   }
 });
 
