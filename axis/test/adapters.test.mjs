@@ -312,7 +312,7 @@ async function runGpt(dirs, body, { auth = '{"auth_mode":"chatgpt"}', env = {}, 
   process.env.HOME = realHome;
   process.env.CODEX_BIN = fakeBin(dirs.root, "codex", body);
   try {
-    return await gpt.run(input(gpt, dirs, env, { config: { agent: "gpt", model: "gpt-6.2-sol", flags: { config: 'model_reasoning_effort="medium"' } }, ...overrides }));
+    return await gpt.run(input(gpt, dirs, env, { config: { agent: "gpt", model: "gpt-6.2-sol", flags: { config: 'model_reasoning_effort="medium"', disable: "image_generation" } }, ...overrides }));
   } finally {
     process.env.HOME = savedHome;
     delete process.env.CODEX_BIN;
@@ -327,7 +327,7 @@ test("gpt: codex exec argv, prompt on stdin, CODEX_HOME login copy, config and s
 const fs = require("node:fs"), path = require("node:path");
 const a = process.argv.slice(2);
 const fail = (m) => { console.error(m); process.exit(9); };
-const expected = ["exec", "--json", "--dangerously-bypass-approvals-and-sandbox", "--skip-git-repo-check", "--model", "gpt-6.2-sol", "--config", 'model_reasoning_effort="medium"'];
+const expected = ["exec", "--json", "--dangerously-bypass-approvals-and-sandbox", "--skip-git-repo-check", "--model", "gpt-6.2-sol", "--config", 'model_reasoning_effort="medium"', "--disable", "image_generation"];
 if (JSON.stringify(a) !== JSON.stringify(expected)) fail("argv " + JSON.stringify(a));
 if (fs.readFileSync(0, "utf8") !== "Build the screen.") fail("stdin");
 if (process.env.CODEX_API_KEY !== undefined) fail("key");

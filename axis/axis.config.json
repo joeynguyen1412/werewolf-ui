@@ -17,7 +17,8 @@
       "name": "gpt",
       "model": "gpt-6.2-sol",
       "flags": {
-        "config": "model_reasoning_effort=\"medium\""
+        "config": "model_reasoning_effort=\"medium\"",
+        "disable": "image_generation"
       }
     }
   ],
