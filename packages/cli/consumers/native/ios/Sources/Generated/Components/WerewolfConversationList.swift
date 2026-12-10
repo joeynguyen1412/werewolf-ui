@@ -22,6 +22,7 @@ public struct WerewolfConversationList<ContentContent: View>: View {
 
 public struct WerewolfConversationListItem<TitleContent: View>: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.werewolfLargeText) private var largeText
     private let active: Bool
     private let avatar: AnyView?
@@ -69,14 +70,14 @@ public struct WerewolfConversationListItem<TitleContent: View>: View {
     }
     private var isUnread: Bool { count != nil || unreadDot }
     private var isTyping: Bool { typing || typingLabel != nil }
-    private var unreadText: String? { count.map { $0 == 1 ? "1 unread message" : "\($0) unread messages" } ?? (unreadDot ? "Unread" : nil) }
+    private var unreadText: String? { count.map { $0 == 1 ? strings.unreadMessageSingular : strings.format(strings.unreadMessagesPlural, ["count": "\($0)"]) } ?? (unreadDot ? strings.unread : nil) }
 
     private var supportingView: AnyView? {
         if isTyping {
             return AnyView(
                 HStack(spacing: t.spacingXs) {
                     WerewolfTypingDots()
-                    Text(typingLabel ?? "Typing")
+                    Text(typingLabel ?? strings.typing)
                     .lineLimit(largeText ? nil : 1)
                 }
                 .werewolfFont(.sans, size: t.fontSizeSm, weight: .regular)

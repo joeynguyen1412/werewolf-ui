@@ -120,6 +120,8 @@ private struct WerewolfRadioGroupRendering<ItemsContent: View>: View {
 
 public struct WerewolfRadioGroupItem: View {
     @Environment(\.werewolfRadioGroup) private var selection
+    @Environment(\.werewolfStrings) private var strings
+    @FocusState private var isFocused: Bool
     private let value: String
     private let description: AnyView?
     private let invalid: Bool
@@ -165,11 +167,12 @@ public struct WerewolfRadioGroupItem: View {
 
     public var body: some View {
         Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(value) })) {
-            WerewolfRadioGroupItemRendering(checked: checked, description: description, invalid: invalid, label: label, onToggle: { selection.select(value) })
+            WerewolfRadioGroupItemRendering(checked: checked, description: description, invalid: invalid, label: label, isFocused: isFocused, onToggle: { selection.select(value) })
         }
         .toggleStyle(WerewolfRadioGroupItemToggleStyle())
+        .focused($isFocused)
         .accessibilityAddTraits(checked ? .isSelected : [])
-        .accessibilityValue(Text(checked ? "selected" : "not selected"))
+        .accessibilityValue(Text(checked ? strings.selected : strings.notSelected))
     }
 }
 
@@ -178,13 +181,13 @@ private struct WerewolfRadioGroupItemRendering: View {
     @Environment(\.isEnabled) private var isEnabled
     @State private var isPressed = false
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let checked: Bool
     let description: AnyView?
     let invalid: Bool
     let label: AnyView?
+    let isFocused: Bool
     let onToggle: () -> Void
 
     var body: some View {
@@ -223,7 +226,6 @@ private struct WerewolfRadioGroupItemRendering: View {
             }
         }
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .werewolfHitArea()
         .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
     }
@@ -459,15 +461,6 @@ private extension View {
         guard !outer.isEmpty else { return AnyView(self) }
         return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
             AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
-        } else {
-            self
         }
     }
 }

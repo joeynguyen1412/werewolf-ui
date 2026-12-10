@@ -194,6 +194,8 @@ internal fun WerewolfTokenizerChipContent(
 ) {
     val t = LocalWerewolf.current
     val icons = LocalWerewolfIcons.current
+    val strings = LocalWerewolfStrings.current
+    val removeDescription = strings.removeItem.replace("{label}", label)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(t.spacing2xs),
@@ -202,7 +204,7 @@ internal fun WerewolfTokenizerChipContent(
         if (canRemove) {
             Image(
                 imageVector = icons.x,
-                contentDescription = "Remove $label",
+                contentDescription = removeDescription,
                 colorFilter = ColorFilter.tint(LocalWerewolfContentColor.current),
                 modifier = Modifier
                     .werewolfHitArea()
@@ -213,7 +215,7 @@ internal fun WerewolfTokenizerChipContent(
                         role = Role.Button,
                         onClick = onRemove,
                     )
-                    .semantics { contentDescription = "Remove $label" },
+                    .semantics { contentDescription = removeDescription },
             )
         }
     }

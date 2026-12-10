@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfDetent
 import dev.werewolfui.runtime.WerewolfFontRole
@@ -57,7 +58,7 @@ fun WerewolfSheet(
     onOpenChange: (Boolean) -> Unit,
     title: String,
     modifier: Modifier = Modifier,
-    handleLabel: String = "Close",
+    handleLabel: String = LocalWerewolfStrings.current.close,
     size: WerewolfSheetSize = WerewolfSheetSize.Md,
     swipeToDismiss: Boolean = true,
     description: (@Composable () -> Unit)? = null,

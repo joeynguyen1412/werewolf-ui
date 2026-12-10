@@ -46,6 +46,7 @@ private func moveSortableValue(_ order: [String], from: Int, to: Int) -> [String
 struct WerewolfSortableListControl: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
 
     let items: [WerewolfSortableItem]
     let value: [String]?
@@ -153,14 +154,14 @@ struct WerewolfSortableListControl: View {
                                 }
                         )
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Move \(item.label)")
+                        .accessibilityLabel(strings.format(strings.moveItem, ["label": item.label]))
                         .accessibilityAddTraits(.isButton)
-                        .accessibilityValue("Position \(index + 1) of \(orderedItems.count)")
-                        .accessibilityAction(named: "Move up") {
+                        .accessibilityValue(strings.format(strings.positionOf, ["index": "\(index + 1)", "total": "\(orderedItems.count)"]))
+                        .accessibilityAction(named: strings.moveUp) {
                             guard !itemDisabled, index > 0 else { return }
                             moveItem(from: index, to: index - 1)
                         }
-                        .accessibilityAction(named: "Move down") {
+                        .accessibilityAction(named: strings.moveDown) {
                             guard !itemDisabled, index < orderedItems.count - 1 else { return }
                             moveItem(from: index, to: index + 1)
                         }

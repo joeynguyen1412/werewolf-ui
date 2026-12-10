@@ -32,7 +32,8 @@ test('swift: emits WerewolfBreadcrumb delegating to WerewolfBreadcrumbControl wi
   const { swift } = emitted();
   assert.match(swift, /public struct WerewolfBreadcrumb: View \{/);
   assert.match(swift, /items: \[WerewolfBreadcrumbItem\]/);
-  assert.match(swift, /label: String = "Breadcrumb"/);
+  assert.match(swift, /label: String\? = nil,/);
+  assert.match(swift, /label: label \?\? strings\.breadcrumb/);
   assert.match(swift, /maxItems: Int\? = nil/);
   assert.match(swift, /WerewolfBreadcrumbControl\(/);
   assert.match(iosRuntime, /WerewolfFlowLayout\(/);
@@ -46,7 +47,7 @@ test('compose: emits WerewolfBreadcrumb delegating to WerewolfBreadcrumbControl 
   const code = kotlin.content;
   assert.match(code, /fun WerewolfBreadcrumb\(/);
   assert.match(code, /items: List<WerewolfBreadcrumbItem>/);
-  assert.match(code, /label: String = "Breadcrumb"/);
+  assert.match(code, /label: String = LocalWerewolfStrings\.current\.breadcrumb/);
   assert.match(code, /maxItems: Int\? = null/);
   assert.match(code, /WerewolfBreadcrumbControl\(/);
   assert.match(androidRuntime, /FlowRow\(/);

@@ -14,6 +14,8 @@ public enum WerewolfToggleVariant {
 }
 
 public struct WerewolfToggle: View {
+    @Environment(\.werewolfStrings) private var strings
+    @FocusState private var isFocused: Bool
     @State private var storedChecked: Bool
     private let isOn: Binding<Bool>?
     private let pressed: Bool
@@ -269,11 +271,12 @@ public struct WerewolfToggle: View {
 
     public var body: some View {
         Toggle(isOn: toggleBinding) {
-            WerewolfToggleRendering(accessibilityLabel: accessibilityLabel, icon: icon, iconOnly: iconOnly, label: label, selected: resolvedChecked, size: size, variant: variant, onToggle: { toggleBinding.wrappedValue.toggle() })
+            WerewolfToggleRendering(accessibilityLabel: accessibilityLabel, icon: icon, iconOnly: iconOnly, label: label, selected: resolvedChecked, size: size, variant: variant, isFocused: isFocused, onToggle: { toggleBinding.wrappedValue.toggle() })
         }
         .toggleStyle(WerewolfToggleToggleStyle())
+        .focused($isFocused)
         .werewolfToggleTrait()
-        .accessibilityValue(Text(resolvedChecked ? "On" : "Off"))
+        .accessibilityValue(Text(resolvedChecked ? strings.on : strings.off))
     }
 }
 
@@ -282,7 +285,6 @@ private struct WerewolfToggleRendering: View {
     @Environment(\.isEnabled) private var isEnabled
     @State private var isPressed = false
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let accessibilityLabel: String
@@ -292,6 +294,7 @@ private struct WerewolfToggleRendering: View {
     let selected: Bool
     let size: WerewolfToggleSize
     let variant: WerewolfToggleVariant
+    let isFocused: Bool
     let onToggle: () -> Void
 
     var body: some View {
@@ -309,7 +312,8 @@ private struct WerewolfToggleRendering: View {
         .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: rootFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
         .applying(rootColor) { $0.foregroundStyle($1) }
         .applying(iconOnly ? nil : rootPaddingInline) { $0.padding(.horizontal, $1) }
-        .applying(rootHeight) { $0.frame(height: $1) }
+        .werewolfDynamicVerticalPadding(!iconOnly)
+        .applying(rootHeight) { $0.frame(minHeight: $1) }
         .applying(iconOnly ? rootHeight : nil) { $0.frame(width: $1) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
@@ -318,7 +322,6 @@ private struct WerewolfToggleRendering: View {
         .werewolfPressScale(rootScale != nil)
         .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
         .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
@@ -667,15 +670,6 @@ private extension View {
         guard !outer.isEmpty else { return AnyView(self) }
         return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
             AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
-        } else {
-            self
         }
     }
 

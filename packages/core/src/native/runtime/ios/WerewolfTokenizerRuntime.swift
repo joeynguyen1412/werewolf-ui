@@ -179,6 +179,7 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
 struct WerewolfTokenizerChipContent: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
 
     let label: String
     let canRemove: Bool
@@ -196,7 +197,7 @@ struct WerewolfTokenizerChipContent: View {
                 }
                 .buttonStyle(.plain)
                 .werewolfHitArea()
-                .accessibilityLabel("Remove \(label)")
+                .accessibilityLabel(strings.format(strings.removeItem, ["label": label]))
             }
         }
     }

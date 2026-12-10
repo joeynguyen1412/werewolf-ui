@@ -8,7 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -16,7 +15,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
@@ -42,6 +41,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.WerewolfTimeColumns
@@ -53,6 +53,7 @@ import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -84,10 +85,10 @@ fun WerewolfTimePicker(
     value: String? = null,
     onValueChange: ((String) -> Unit)? = null,
     minuteStep: WerewolfTimePickerMinuteStep = WerewolfTimePickerMinuteStep.Five,
-    placeholder: String = "Pick a time",
+    placeholder: String = LocalWerewolfStrings.current.pickTime,
     size: WerewolfTimePickerSize = WerewolfTimePickerSize.Md,
-    hourLabel: String = "Hours",
-    minuteLabel: String = "Minutes",
+    hourLabel: String = LocalWerewolfStrings.current.hours,
+    minuteLabel: String = LocalWerewolfStrings.current.minutes,
     invalid: Boolean = false,
     enabled: Boolean = true,
 ) {
@@ -128,7 +129,7 @@ fun WerewolfTimePicker(
                 },
                 fullWidth = true,
             ) {
-                WerewolfText("Done")
+                WerewolfText(LocalWerewolfStrings.current.done)
             }
         },
     ) {
@@ -295,12 +296,12 @@ private fun WerewolfTimePickerTrigger(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
-                .focusable(interactionSource = interactionSource)
-                .height(rootHeight)
+                .heightIn(min = rootHeight)
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
                 .padding(start = rootPaddingInline, end = rootPaddingInline)
+                .werewolfVerticalControlPadding()
                 .werewolfFocusRing(
                     rootRingColor,
                     rootShape,

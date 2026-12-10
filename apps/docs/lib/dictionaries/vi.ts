@@ -254,9 +254,9 @@ export const vi: Dictionary = {
     deferredValues: "Chưa tạo trên {platforms}: {values}.",
     deferredComponents: "Chưa tạo: {components}.",
     installNoteNative:
-      "Chạy `npx werewolf-ui init --platform {platform}` một lần trong app trước khi thêm component. Xem [Cài đặt](/docs/installation).",
+      "Chạy `npx werewolf-ui init --platform {platform}` một lần trong app trước khi thêm component. File native được sinh từ spec và đánh dấu không sửa tay; hãy tùy biến qua token, prop, theme runtime và `WerewolfStrings`, hoặc bọc chúng trong view của bạn. Xem [Cài đặt](/docs/installation).",
     installNoteNativeBoth:
-      "Với iOS và Android, chạy `npx werewolf-ui init --platform ios` hoặc `npx werewolf-ui init --platform android` một lần, rồi thêm bằng `--platform`. Xem [Cài đặt](/docs/installation).",
+      "Với iOS và Android, chạy `npx werewolf-ui init --platform ios` hoặc `npx werewolf-ui init --platform android` một lần, rồi thêm bằng `--platform`. File native được sinh từ spec và đánh dấu không sửa tay; hãy tùy biến qua token, prop, theme runtime và `WerewolfStrings`, hoặc bọc chúng trong view của bạn. Xem [Cài đặt](/docs/installation).",
     nativeShot: "{title} trên {platform}, {theme}.",
     themeName: { dark: "tối", light: "sáng" },
     nativeExamplesTitle: "Native",

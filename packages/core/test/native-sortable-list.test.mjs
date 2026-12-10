@@ -36,8 +36,8 @@ test('swift: emits WerewolfSortableList delegating to WerewolfSortableListContro
   assert.match(swift, /WerewolfSortableListControl\(/);
   assert.match(iosRuntime, /werewolfIcons\.gripVertical/);
   assert.match(iosRuntime, /DragGesture\(/);
-  assert.match(iosRuntime, /\.accessibilityAction\(named: "Move up"\)/);
-  assert.match(iosRuntime, /\.accessibilityAction\(named: "Move down"\)/);
+  assert.match(iosRuntime, /\.accessibilityAction\(named: strings\.moveUp\)/);
+  assert.match(iosRuntime, /\.accessibilityAction\(named: strings\.moveDown\)/);
   assert.match(iosRuntime, /\.werewolfHitArea\(\)/);
 });
 
@@ -51,8 +51,8 @@ test('compose: emits WerewolfSortableList delegating to WerewolfSortableListCont
   assert.match(code, /WerewolfSortableListControl\(/);
   assert.match(androidRuntime, /icons\.gripVertical/);
   assert.match(androidRuntime, /detectDragGestures/);
-  assert.match(androidRuntime, /CustomAccessibilityAction\("Move up"\)/);
-  assert.match(androidRuntime, /CustomAccessibilityAction\("Move down"\)/);
+  assert.match(androidRuntime, /CustomAccessibilityAction\(strings\.moveUp\)/);
+  assert.match(androidRuntime, /CustomAccessibilityAction\(strings\.moveDown\)/);
   assert.match(androidRuntime, /\.werewolfHitArea\(\)/);
   assert.doesNotMatch(code, /androidx\.compose\.material/);
 });

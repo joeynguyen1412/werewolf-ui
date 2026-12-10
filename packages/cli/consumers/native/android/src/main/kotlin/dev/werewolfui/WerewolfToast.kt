@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
@@ -54,7 +55,7 @@ enum class WerewolfToastVariant {
 fun WerewolfToast(
     modifier: Modifier = Modifier,
     dismissible: Boolean = true,
-    dismissLabel: String = "Dismiss",
+    dismissLabel: String = LocalWerewolfStrings.current.dismiss,
     onDismiss: () -> Unit = {},
     variant: WerewolfToastVariant = WerewolfToastVariant.Default,
     action: (@Composable () -> Unit)? = null,

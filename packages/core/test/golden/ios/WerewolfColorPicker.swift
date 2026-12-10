@@ -15,6 +15,8 @@ public enum WerewolfColorPickerSize {
 }
 
 public struct WerewolfColorPicker: View {
+    @Environment(\.werewolfStrings) private var strings
+
     private let label: String
     private let value: String?
     private let defaultValue: String
@@ -28,9 +30,9 @@ public struct WerewolfColorPicker: View {
     private let triggerLabel: String?
     private let swatches: [String]
     private let showHexField: Bool
-    private let areaLabel: String
-    private let hueLabel: String
-    private let hexLabel: String
+    private let areaLabel: String?
+    private let hueLabel: String?
+    private let hexLabel: String?
     private let hexPlaceholder: String?
     private let hexError: String?
     private let title: String?
@@ -51,9 +53,9 @@ public struct WerewolfColorPicker: View {
         triggerLabel: String? = nil,
         swatches: [String] = [],
         showHexField: Bool = true,
-        areaLabel: String = "Saturation and brightness",
-        hueLabel: String = "Hue",
-        hexLabel: String = "Hex",
+        areaLabel: String? = nil,
+        hueLabel: String? = nil,
+        hexLabel: String? = nil,
         hexPlaceholder: String? = nil,
         hexError: String? = nil,
         title: String? = nil,
@@ -98,9 +100,9 @@ public struct WerewolfColorPicker: View {
             triggerLabel: triggerLabel,
             swatches: swatches,
             showHexField: showHexField,
-            areaLabel: areaLabel,
-            hueLabel: hueLabel,
-            hexLabel: hexLabel,
+            areaLabel: areaLabel ?? strings.colorArea,
+            hueLabel: hueLabel ?? strings.colorHue,
+            hexLabel: hexLabel ?? strings.colorHex,
             hexPlaceholder: hexPlaceholder,
             hexError: hexError,
             title: title,

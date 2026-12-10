@@ -130,9 +130,9 @@ test('the status is read after the title, from a default word or the override, a
   assert.match(swift, /\.accessibilityElement\(children: \.combine\)/);
   assert.match(swift, /\.accessibilityValue\(statusWord\)/);
   assert.match(swift, /if !statusLabel\.isEmpty \{ return statusLabel \}/);
-  for (const [status, word] of [['success', 'done'], ['warning', 'needs attention'], ['danger', 'failed'], ['info', 'in progress']]) {
-    assert.match(swift, new RegExp(`case \\.${status}: return "${word}"`));
-    assert.match(kotlin, new RegExp(`WerewolfTimelineItemStatus\\.${status[0].toUpperCase()}${status.slice(1)} -> "${word}"`));
+  for (const [status, key] of [['success', 'timelineSuccess'], ['warning', 'timelineWarning'], ['danger', 'timelineDanger'], ['info', 'timelineInfo']]) {
+    assert.match(swift, new RegExp(`case \\.${status}: return strings\\.${key}`));
+    assert.match(kotlin, new RegExp(`WerewolfTimelineItemStatus\\.${status[0].toUpperCase()}${status.slice(1)} -> LocalWerewolfStrings\\.current\\.${key}`));
   }
   assert.match(kotlin, /semantics\(mergeDescendants = true\) \{/);
   assert.match(kotlin, /if \(statusWord\.isNotEmpty\(\)\) stateDescription = statusWord/);

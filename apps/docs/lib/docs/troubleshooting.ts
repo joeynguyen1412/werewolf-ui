@@ -91,7 +91,12 @@ const en = {
     {
       id: "faq-stack",
       title: "Can I use the tokens without React or Tailwind?",
-      text: "Yes. `tokens build` exports plain CSS variables, JSON, SwiftUI and Compose. The components need React 19 and Tailwind CSS v4.",
+      text: "Yes. `tokens build` exports plain CSS variables, JSON, SwiftUI and Compose. Web components need React 19 and Tailwind CSS v4; native SwiftUI and Compose components install with `init --platform` and `add --platform`.",
+    },
+    {
+      id: "faq-native-edit",
+      title: "Can I edit generated SwiftUI or Compose files by hand?",
+      text: "No. Unlike React web components (which are copied into your repository for you to edit freely), native SwiftUI and Compose files are generated from specs and marked not to edit by hand, because rerunning `init` or `add` regenerates them when tokens or specs update. Customize them through `tokens/seed.json`, component props, the theme runtime (`WerewolfRoot` or `WerewolfTheme`) and `WerewolfStrings`. When you need custom layout or behavior, wrap the generated component in your own view or composable instead.",
     },
     {
       id: "faq-icons",
@@ -206,7 +211,12 @@ const vi: typeof en = {
     {
       id: "faq-stack",
       title: "Dùng token mà không có React hay Tailwind được không?",
-      text: "Được. `tokens build` xuất biến CSS thuần, JSON, SwiftUI và Compose. Component thì cần React 19 và Tailwind CSS v4.",
+      text: "Được. `tokens build` xuất biến CSS thuần, JSON, SwiftUI và Compose. Component web cần React 19 và Tailwind CSS v4; component native SwiftUI và Compose cài bằng `init --platform` và `add --platform`.",
+    },
+    {
+      id: "faq-native-edit",
+      title: "Tôi có thể sửa tay file SwiftUI hoặc Compose đã sinh không?",
+      text: "Không. Khác với component React trên web (được copy vào repository để bạn tự do chỉnh sửa), file SwiftUI và Compose được sinh từ spec và đánh dấu không sửa tay, vì chạy lại `init` hoặc `add` sẽ sinh lại chúng khi token hoặc spec cập nhật. Hãy tùy biến qua `tokens/seed.json`, prop của component, theme runtime (`WerewolfRoot` hoặc `WerewolfTheme`) và `WerewolfStrings`. Khi cần bố cục hay hành vi riêng, hãy bọc component đã sinh trong view hoặc composable của riêng bạn.",
     },
     {
       id: "faq-icons",

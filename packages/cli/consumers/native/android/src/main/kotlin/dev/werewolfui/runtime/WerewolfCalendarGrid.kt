@@ -103,6 +103,7 @@ internal fun WerewolfCalendarGrid(
     val t = LocalWerewolf.current
     val icons = LocalWerewolfIcons.current
     val fonts = LocalWerewolfFonts.current
+    val strings = LocalWerewolfStrings.current
     val reduced = rememberReduceMotion()
     val todayIso = remember { WerewolfCalendarMath.todayIsoDate() }
     val resolvedWeekStart = weekStartsOn ?: remember { WerewolfCalendarMath.defaultWeekStartsOn() }
@@ -137,7 +138,7 @@ internal fun WerewolfCalendarGrid(
                 pressedOverlay = style.itemPressedOverlay,
                 radius = style.itemRadius,
                 reduced = reduced,
-                contentDescription = "Go to the Previous Month",
+                contentDescription = strings.previousMonth,
                 onClick = {
                     displayedMonth = WerewolfCalendarMath.shiftMonth(displayedMonth.year, displayedMonth.month, -1)
                 },
@@ -167,7 +168,7 @@ internal fun WerewolfCalendarGrid(
                 pressedOverlay = style.itemPressedOverlay,
                 radius = style.itemRadius,
                 reduced = reduced,
-                contentDescription = "Go to the Next Month",
+                contentDescription = strings.nextMonth,
                 onClick = {
                     displayedMonth = WerewolfCalendarMath.shiftMonth(displayedMonth.year, displayedMonth.month, 1)
                 },
@@ -238,6 +239,7 @@ internal fun WerewolfCalendarGrid(
                                 isRangeEnd = state.isEnd,
                                 rangeStartLabel = rangeStartLabel,
                                 rangeEndLabel = rangeEndLabel,
+                                selectedLabel = strings.selected,
                             )
 
                             Box(

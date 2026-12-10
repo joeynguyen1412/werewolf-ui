@@ -77,6 +77,7 @@ func werewolfLineLayout(
 public struct WerewolfPlot: View {
     @Environment(\.werewolfTheme) private var theme
     @Environment(\.werewolfFonts) private var fonts
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.layoutDirection) private var direction
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
 
@@ -131,7 +132,7 @@ public struct WerewolfPlot: View {
             .modifier(WerewolfScrubModifier(positions: layout.positions, width: proxy.size.width, enabled: interactive, haptics: haptics, inspected: $inspected))
             .modifier(WerewolfChartAccessibilityModifier(
                 label: label,
-                summary: WerewolfChartModel.summary(label: label, type: .line, seriesCount: layout.visible.count, rowCount: rows.count),
+                summary: WerewolfChartModel.summary(label: label, type: .line, seriesCount: layout.visible.count, rowCount: rows.count, strings: strings),
                 readout: readoutText,
                 rowCount: rows.count,
                 descriptor: descriptor(layout),
@@ -143,7 +144,7 @@ public struct WerewolfPlot: View {
 
     private var readoutText: String? {
         guard let index = inspected, rows.indices.contains(index) else { return nil }
-        return WerewolfChartModel.readout(row: rows[index], series: series, hidden: hidden, labels: WerewolfChartLabels()) { value, _ in
+        return WerewolfChartModel.readout(row: rows[index], series: series, hidden: hidden, labels: WerewolfChartLabels(strings: strings)) { value, _ in
             WerewolfChartFormat.value(value)
         }.spoken()
     }
@@ -151,7 +152,7 @@ public struct WerewolfPlot: View {
     private func descriptor(_ layout: WerewolfLineLayout) -> WerewolfChartDescriptor {
         WerewolfChartDescriptor(
             title: label,
-            summary: WerewolfChartModel.summary(label: label, type: .line, seriesCount: layout.visible.count, rowCount: rows.count),
+            summary: WerewolfChartModel.summary(label: label, type: .line, seriesCount: layout.visible.count, rowCount: rows.count, strings: strings),
             categories: rows.map { $0.label },
             series: layout.visible.map { index -> (name: String, values: [Double?]) in
                 (name: series[index].label, values: rows.map { $0.value(series[index].id) })
@@ -511,7 +512,7 @@ public enum WerewolfChartFormatting {
                 title: item.label,
                 entries: [
                     WerewolfChartReadoutEntry(id: item.id, label: labels.value, value: formatNumber(item.value, id: item.id, formatValue: formatValue, locale: locale)),
-                    WerewolfChartReadoutEntry(id: "\(item.id)-share", label: labels.share, value: formatPercent(share, locale: locale)),
+                    WerewolfChartReadoutEntry(id: "\(item.id)-share", label: labels.share, value: formatPercent(share / 100.0, locale: locale)),
                 ]
             )
         }
@@ -528,6 +529,7 @@ public enum WerewolfChartFormatting {
 public struct WerewolfChartPlotView: View {
     @Environment(\.werewolfTheme) private var theme
     @Environment(\.werewolfFonts) private var fonts
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.layoutDirection) private var direction
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
@@ -637,13 +639,13 @@ public struct WerewolfChartPlotView: View {
             })
             .modifier(WerewolfChartAccessibilityModifier(
                 label: label,
-                summary: WerewolfChartModel.summary(label: label, type: type, seriesCount: plan.visibleIndices.count, rowCount: rows.count),
+                summary: WerewolfChartModel.summary(label: label, type: type, seriesCount: plan.visibleIndices.count, rowCount: rows.count, strings: strings),
                 readout: cartesianReadoutText(rows: rows, series: series),
                 rowCount: rows.count,
                 descriptor: cartesianDescriptor(rows: rows, series: series, plan: plan),
                 inspected: $inspected
             ))
-            .accessibilityValue(pending ? labels.loading : (cartesianReadoutText(rows: rows, series: series) ?? WerewolfChartModel.summary(label: label, type: type, seriesCount: plan.visibleIndices.count, rowCount: rows.count)))
+            .accessibilityValue(pending ? labels.loading : (cartesianReadoutText(rows: rows, series: series) ?? WerewolfChartModel.summary(label: label, type: type, seriesCount: plan.visibleIndices.count, rowCount: rows.count, strings: strings)))
         }
         .frame(height: resolvedHeight())
     }
@@ -1129,7 +1131,7 @@ public struct WerewolfChartPlotView: View {
     private func cartesianDescriptor(rows: [WerewolfChartRow], series: [WerewolfChartSeries], plan: CartesianPlan) -> WerewolfChartDescriptor {
         WerewolfChartDescriptor(
             title: label,
-            summary: WerewolfChartModel.summary(label: label, type: type, seriesCount: plan.visibleIndices.count, rowCount: rows.count),
+            summary: WerewolfChartModel.summary(label: label, type: type, seriesCount: plan.visibleIndices.count, rowCount: rows.count, strings: strings),
             categories: rows.map { $0.label },
             series: plan.visibleIndices.map { index -> (name: String, values: [Double?]) in
                 (name: series[index].label, values: rows.map { $0.value(series[index].id) })

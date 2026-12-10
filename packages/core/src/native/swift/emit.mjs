@@ -12,6 +12,88 @@ import { hideOf, plotOf } from '../mapping/plot.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { camel, pascal, SwiftWriter } from './format.mjs';
 
+const STRING_KEY_BY_ENGLISH = {
+  Busy: 'busy',
+  Loading: 'loading',
+  Close: 'close',
+  Dismiss: 'dismiss',
+  Clear: 'clear',
+  Done: 'done',
+  'Not done': 'notDone',
+  Required: 'required',
+  Optional: 'optional',
+  Previous: 'previous',
+  Next: 'next',
+  Retry: 'retry',
+  Send: 'send',
+  Stop: 'stop',
+  Decrease: 'decrease',
+  Increase: 'increase',
+  'Show password': 'showPassword',
+  'Copy code': 'copyCode',
+  'Remove {name}': 'removeAttachment',
+  'Uploading {name}': 'uploadingItem',
+  'Pick a date': 'pickDate',
+  'start of range': 'rangeStart',
+  'end of range': 'rangeEnd',
+  'Pick a time': 'pickTime',
+  Hours: 'hours',
+  Minutes: 'minutes',
+  'Saturation and brightness': 'colorArea',
+  Hue: 'colorHue',
+  Hex: 'colorHex',
+  'Increased by': 'trendUp',
+  'Decreased by': 'trendDown',
+  'No change': 'trendFlat',
+  'Not reached': 'stepUpcoming',
+  'Current step': 'stepCurrent',
+  Completed: 'stepCompleted',
+  'Has an error': 'stepError',
+  'Go back to this step': 'stepGoBack',
+  done: 'timelineSuccess',
+  'needs attention': 'timelineWarning',
+  failed: 'timelineDanger',
+  'in progress': 'timelineInfo',
+  'Replying to': 'replyingTo',
+  'Cancel reply': 'cancelReply',
+  Breadcrumb: 'breadcrumb',
+  Pagination: 'pagination',
+  Main: 'bottomNav',
+};
+
+function stringKeyFor(text) {
+  return typeof text === 'string' && Object.prototype.hasOwnProperty.call(STRING_KEY_BY_ENGLISH, text)
+    ? STRING_KEY_BY_ENGLISH[text]
+    : null;
+}
+
+function memberStoredType(member) {
+  return member.stringKey ? 'String?' : member.type;
+}
+
+function memberResolvedExpr(member) {
+  return member.stringKey ? `${member.name} ?? strings.${member.stringKey}` : member.name;
+}
+
+function externalFocus(model) {
+  return model.tracked.has('focus-visible') && (model.pressable || Boolean(model.toggle) || model.ir.itemsRole === 'item');
+}
+
+function hasFallbackStringKey(node, ir) {
+  if (!node) return false;
+  if (node.slot) {
+    const prop = ir.props?.[node.slot];
+    if (prop?.type === 'node' && typeof prop.default === 'string' && stringKeyFor(prop.default)) return true;
+  }
+  return (node.children ?? []).some(child => hasFallbackStringKey(child, ir));
+}
+
+function renderingNeedsStrings(model) {
+  if (model.busy && model.ir.props?.loadingLabel?.type !== 'string') return true;
+  if (model.reveal) return true;
+  return hasFallbackStringKey(model.ir.structure?.root, model.ir);
+}
+
 const PROPERTIES = {
   'background-color': 'Color',
   'border-color': 'Color',
@@ -153,7 +235,7 @@ function emitRecords(source, version) {
   const emptySlot = records.slots.empty;
   const barSlot = records.slots.bar;
   const generic = name => (name === 'content' ? 'Content' : `${pascal(name)}Content`);
-  const defaultOf = (name, fallback) => JSON.stringify(String(source.props[name]?.default ?? fallback));
+  const pendingLabelKey = stringKeyFor(String(source.props[records.pendingLabel]?.default ?? 'Loading')) ?? 'loading';
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
   writer.line('import SwiftUI');
@@ -161,7 +243,7 @@ function emitRecords(source, version) {
   const params = (withBar) => [
     `${records.label}: String`,
     `${records.pending}: Bool = ${source.props[records.pending]?.default === true}`,
-    `${records.pendingLabel}: String = ${defaultOf(records.pendingLabel, 'Loading')}`,
+    `${records.pendingLabel}: String? = nil`,
     `${records.empty}: Bool = ${source.props[records.empty]?.default === true}`,
     `${records.selecting}: Bool = ${source.props[records.selecting]?.default === true}`,
     `@ViewBuilder ${emptySlot}: () -> ${generic(emptySlot)}`,
@@ -171,12 +253,13 @@ function emitRecords(source, version) {
   const generics = [bodySlot, emptySlot, barSlot].map(name => `${generic(name)}: View`);
   writer.block(`public struct ${type}<${generics.join(', ')}>: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.werewolfBottomInset) private var bottomInset');
     writer.line('@State private var barSize: CGSize = .zero');
     writer.blank();
     writer.line(`private let ${records.label}: String`);
     writer.line(`private let ${records.pending}: Bool`);
-    writer.line(`private let ${records.pendingLabel}: String`);
+    writer.line(`private let ${records.pendingLabel}: String?`);
     writer.line(`private let ${records.empty}: Bool`);
     writer.line(`private let ${records.selecting}: Bool`);
     writer.line(`private let ${emptySlot}: ${generic(emptySlot)}`);
@@ -213,7 +296,7 @@ function emitRecords(source, version) {
           });
           writer.indent(() => {
             writer.line(`.padding(.bottom, showsBar ? barSize.height + bottomInset + ${margin} + ${margin} : 0)`);
-            writer.line(`.werewolfPending(${records.pending}, label: ${records.pendingLabel})`);
+            writer.line(`.werewolfPending(${records.pending}, label: ${records.pendingLabel} ?? strings.${pendingLabelKey})`);
           });
         });
         writer.block(`if ${records.selecting}, let ${barSlot} {`, () => {
@@ -326,13 +409,15 @@ function emitNavigate(ir, version) {
   writer.line('import SwiftUI');
   writer.blank();
   writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
+    writer.blank();
     writer.line(`private let ${nav.items}: [WerewolfBreadcrumbItem]`);
-    writer.line(`private let ${nav.label}: String`);
+    writer.line(`private let ${nav.label}: String?`);
     writer.line(`private let ${nav.maxItems}: Int?`);
     writer.blank();
     writer.block('public init(', () => {
       writer.line(`${nav.items}: [WerewolfBreadcrumbItem],`);
-      writer.line(`${nav.label}: String = "Breadcrumb",`);
+      writer.line(`${nav.label}: String? = nil,`);
       writer.line(`${nav.maxItems}: Int? = nil`);
     }, ') {');
     writer.indent(() => {
@@ -343,7 +428,7 @@ function emitNavigate(ir, version) {
     writer.line('}');
     writer.blank();
     writer.block('public var body: some View {', () => {
-      writer.line(`WerewolfBreadcrumbControl(items: ${nav.items}, label: ${nav.label}, maxItems: ${nav.maxItems})`);
+      writer.line(`WerewolfBreadcrumbControl(items: ${nav.items}, label: ${nav.label} ?? strings.breadcrumb, maxItems: ${nav.maxItems})`);
     });
   });
   writer.blank();
@@ -358,21 +443,23 @@ function emitPaginate(ir, version) {
   writer.line('import SwiftUI');
   writer.blank();
   writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
+    writer.blank();
     writer.line(`private let ${pag.page}: Int`);
     writer.line(`private let ${pag.pageCount}: Int`);
     writer.line(`private let ${pag.siblingCount}: Int`);
-    writer.line(`private let ${pag.label}: String`);
-    writer.line(`private let ${pag.previousLabel}: String`);
-    writer.line(`private let ${pag.nextLabel}: String`);
+    writer.line(`private let ${pag.label}: String?`);
+    writer.line(`private let ${pag.previousLabel}: String?`);
+    writer.line(`private let ${pag.nextLabel}: String?`);
     writer.line(`private let ${pag.event}: ((Int) -> Void)?`);
     writer.blank();
     writer.block('public init(', () => {
       writer.line(`${pag.page}: Int,`);
       writer.line(`${pag.pageCount}: Int,`);
       writer.line(`${pag.siblingCount}: Int = 1,`);
-      writer.line(`${pag.label}: String = "Pagination",`);
-      writer.line(`${pag.previousLabel}: String = "Previous",`);
-      writer.line(`${pag.nextLabel}: String = "Next",`);
+      writer.line(`${pag.label}: String? = nil,`);
+      writer.line(`${pag.previousLabel}: String? = nil,`);
+      writer.line(`${pag.nextLabel}: String? = nil,`);
       writer.line(`${pag.event}: ((Int) -> Void)? = nil`);
     }, ') {');
     writer.indent(() => {
@@ -387,7 +474,7 @@ function emitPaginate(ir, version) {
     writer.line('}');
     writer.blank();
     writer.block('public var body: some View {', () => {
-      writer.line(`WerewolfPaginationControl(page: ${pag.page}, pageCount: ${pag.pageCount}, siblingCount: ${pag.siblingCount}, label: ${pag.label}, previousLabel: ${pag.previousLabel}, nextLabel: ${pag.nextLabel}, onPageChange: ${pag.event})`);
+      writer.line(`WerewolfPaginationControl(page: ${pag.page}, pageCount: ${pag.pageCount}, siblingCount: ${pag.siblingCount}, label: ${pag.label} ?? strings.pagination, previousLabel: ${pag.previousLabel} ?? strings.previous, nextLabel: ${pag.nextLabel} ?? strings.next, onPageChange: ${pag.event})`);
     });
   });
   writer.blank();
@@ -550,6 +637,8 @@ function emitColor(ir, version) {
   });
   writer.blank();
   writer.block(`public struct ${typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
+    writer.blank();
     writer.line(`private let ${color.label}: String`);
     writer.line(`private let ${color.prop}: String?`);
     writer.line(`private let ${color.default}: String`);
@@ -563,9 +652,9 @@ function emitColor(ir, version) {
     writer.line(`private let ${color.triggerLabel}: String?`);
     writer.line(`private let ${color.swatches}: [String]`);
     writer.line(`private let ${color.showHexField}: Bool`);
-    writer.line(`private let ${color.areaLabel}: String`);
-    writer.line(`private let ${color.hueLabel}: String`);
-    writer.line(`private let ${color.hexLabel}: String`);
+    writer.line(`private let ${color.areaLabel}: String?`);
+    writer.line(`private let ${color.hueLabel}: String?`);
+    writer.line(`private let ${color.hexLabel}: String?`);
     writer.line(`private let ${color.hexPlaceholder}: String?`);
     writer.line(`private let ${color.hexError}: String?`);
     writer.line(`private let ${color.title}: String?`);
@@ -586,9 +675,9 @@ function emitColor(ir, version) {
       writer.line(`${color.triggerLabel}: String? = nil,`);
       writer.line(`${color.swatches}: [String] = [],`);
       writer.line(`${color.showHexField}: Bool = true,`);
-      writer.line(`${color.areaLabel}: String = "Saturation and brightness",`);
-      writer.line(`${color.hueLabel}: String = "Hue",`);
-      writer.line(`${color.hexLabel}: String = "Hex",`);
+      writer.line(`${color.areaLabel}: String? = nil,`);
+      writer.line(`${color.hueLabel}: String? = nil,`);
+      writer.line(`${color.hexLabel}: String? = nil,`);
       writer.line(`${color.hexPlaceholder}: String? = nil,`);
       writer.line(`${color.hexError}: String? = nil,`);
       writer.line(`${color.title}: String? = nil,`);
@@ -622,9 +711,9 @@ function emitColor(ir, version) {
         writer.line(`triggerLabel: ${color.triggerLabel},`);
         writer.line(`swatches: ${color.swatches},`);
         writer.line(`showHexField: ${color.showHexField},`);
-        writer.line(`areaLabel: ${color.areaLabel},`);
-        writer.line(`hueLabel: ${color.hueLabel},`);
-        writer.line(`hexLabel: ${color.hexLabel},`);
+        writer.line(`areaLabel: ${color.areaLabel} ?? strings.colorArea,`);
+        writer.line(`hueLabel: ${color.hueLabel} ?? strings.colorHue,`);
+        writer.line(`hexLabel: ${color.hexLabel} ?? strings.colorHex,`);
         writer.line(`hexPlaceholder: ${color.hexPlaceholder},`);
         writer.line(`hexError: ${color.hexError},`);
         writer.line(`title: ${color.title},`);
@@ -829,8 +918,6 @@ function emitCalendar(source, version) {
   const model = buildModel(source);
   const modeEnum = enumTypeName(model, 'mode');
   const modeDefault = `.${swiftEnumCase(String(source.props.mode?.default ?? 'single'))}`;
-  const startLabelDefault = JSON.stringify(String(source.props.rangeStartLabel?.default ?? 'start of range'));
-  const endLabelDefault = JSON.stringify(String(source.props.rangeEndLabel?.default ?? 'end of range'));
   const writer = new SwiftWriter();
   writer.line(`// Generated file, must not be edited by hand. Source: components/${source.name}.spec.json (werewolf-ui ${version}).`);
   writer.line('import SwiftUI');
@@ -843,6 +930,7 @@ function emitCalendar(source, version) {
   writer.blank();
   writer.block(`public struct ${model.typeName}: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.isEnabled) private var isEnabled');
     writer.line('@State private var current: WerewolfDatePickerValue?');
     writer.blank();
@@ -852,8 +940,8 @@ function emitCalendar(source, version) {
     writer.line('private let minDate: String?');
     writer.line('private let maxDate: String?');
     writer.line('private let weekStartsOn: Int?');
-    writer.line('private let rangeStartLabel: String');
-    writer.line('private let rangeEndLabel: String');
+    writer.line('private let rangeStartLabel: String?');
+    writer.line('private let rangeEndLabel: String?');
     writer.blank();
     writer.block('public init(', () => {
       writer.line(`mode: ${modeEnum} = ${modeDefault},`);
@@ -863,8 +951,8 @@ function emitCalendar(source, version) {
       writer.line('minDate: String? = nil,');
       writer.line('maxDate: String? = nil,');
       writer.line('weekStartsOn: Int? = nil,');
-      writer.line(`rangeStartLabel: String = ${startLabelDefault},`);
-      writer.line(`rangeEndLabel: String = ${endLabelDefault}`);
+      writer.line('rangeStartLabel: String? = nil,');
+      writer.line('rangeEndLabel: String? = nil');
     }, ') {');
     writer.indent(() => {
       writer.line('self.mode = mode');
@@ -887,8 +975,8 @@ function emitCalendar(source, version) {
         writer.line('minDate: minDate,');
         writer.line('maxDate: maxDate,');
         writer.line('weekStartsOn: weekStartsOn,');
-        writer.line('rangeStartLabel: rangeStartLabel,');
-        writer.line('rangeEndLabel: rangeEndLabel,');
+        writer.line('rangeStartLabel: rangeStartLabel ?? strings.rangeStart,');
+        writer.line('rangeEndLabel: rangeEndLabel ?? strings.rangeEnd,');
         writer.line('style: style,');
         writer.line('onChange: change');
       });
@@ -957,6 +1045,7 @@ function emitMessageActions(source, version) {
   writer.blank();
   writer.block(`public struct ${model.typeName}<Content: View>: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.blank();
     writer.line('private let onReact: ((String) -> Void)?');
     writer.line('private let quickReactions: [String]');
@@ -968,7 +1057,7 @@ function emitMessageActions(source, version) {
     writer.line('private let onSelect: (() -> Void)?');
     writer.line('private let sections: [WerewolfMenuSection]');
     writer.line('private let disabled: Bool');
-    writer.line('private let labels: WerewolfMessageActionsLabels');
+    writer.line('private let labels: WerewolfMessageActionsLabels?');
     writer.line('private let content: Content');
     writer.blank();
     writer.block('public init(', () => {
@@ -982,7 +1071,7 @@ function emitMessageActions(source, version) {
       writer.line('onSelect: (() -> Void)? = nil,');
       writer.line('sections: [WerewolfMenuSection] = [],');
       writer.line('disabled: Bool = false,');
-      writer.line('labels: WerewolfMessageActionsLabels = WerewolfMessageActionsLabels(),');
+      writer.line('labels: WerewolfMessageActionsLabels? = nil,');
       writer.line('@ViewBuilder content: () -> Content');
     }, ') {');
     writer.indent(() => {
@@ -1002,6 +1091,7 @@ function emitMessageActions(source, version) {
     writer.line('}');
     writer.blank();
     writer.block('public var body: some View {', () => {
+      writer.line('let resolvedLabels = labels ?? WerewolfMessageActionsLabels(strings: strings)');
       writer.line('WerewolfMessageActionsView(');
       writer.indent(() => {
         writer.line('onReact: onReact,');
@@ -1014,18 +1104,18 @@ function emitMessageActions(source, version) {
         writer.line('onSelect: onSelect,');
         writer.line('sections: sections,');
         writer.line('disabled: disabled,');
-        writer.line('labels: labels,');
+        writer.line('labels: resolvedLabels,');
         writer.line('style: style,');
         writer.line('pickerSheet: { isPresented, onPick in');
         writer.indent(() => {
-          writer.line('WerewolfSheet(isPresented: isPresented, title: labels.emojiPicker.picker) {');
+          writer.line('WerewolfSheet(isPresented: isPresented, title: resolvedLabels.emojiPicker.picker) {');
           writer.indent(() => {
             writer.line('WerewolfEmojiPicker(');
             writer.indent(() => {
               writer.line('onEmojiSelect: onPick,');
               writer.line('frequent: frequentEmoji ?? quickReactions,');
               writer.line('autoFocus: true,');
-              writer.line('labels: labels.emojiPicker');
+              writer.line('labels: resolvedLabels.emojiPicker');
             });
             writer.line(')');
           });
@@ -1077,13 +1167,14 @@ function emitEmojiPicker(source, version) {
   writer.blank();
   writer.block(`public struct ${model.typeName}: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.blank();
     writer.line('private let onEmojiSelect: ((String) -> Void)?');
     writer.line('private let frequent: [String]');
     writer.line('private let categories: [WerewolfEmojiCategory]');
     writer.line('private let columns: Int');
     writer.line('private let autoFocus: Bool');
-    writer.line('private let labels: WerewolfEmojiPickerLabels');
+    writer.line('private let labels: WerewolfEmojiPickerLabels?');
     writer.blank();
     writer.block('public init(', () => {
       writer.line('onEmojiSelect: ((String) -> Void)? = nil,');
@@ -1091,7 +1182,7 @@ function emitEmojiPicker(source, version) {
       writer.line('categories: [WerewolfEmojiCategory] = WerewolfEmojiData.categories,');
       writer.line(`columns: Int = ${columnsDefault},`);
       writer.line(`autoFocus: Bool = ${autoFocusDefault},`);
-      writer.line('labels: WerewolfEmojiPickerLabels = WerewolfEmojiPickerLabels()');
+      writer.line('labels: WerewolfEmojiPickerLabels? = nil');
     }, ') {');
     writer.indent(() => {
       writer.line('self.onEmojiSelect = onEmojiSelect');
@@ -1110,7 +1201,7 @@ function emitEmojiPicker(source, version) {
         writer.line('categories: categories,');
         writer.line('columns: columns,');
         writer.line('autoFocus: autoFocus,');
-        writer.line('labels: labels,');
+        writer.line('labels: labels ?? WerewolfEmojiPickerLabels(strings: strings),');
         writer.line('style: style,');
         writer.line('onEmojiSelect: onEmojiSelect');
       });
@@ -1330,21 +1421,23 @@ function emitBarGroup(writer, model, select, dot) {
   const generic = `${pascal(slot)}Content`;
   const count = '(String, Int) -> String';
   writer.block(`public struct ${model.typeName}<${generic}: View>: View {`, () => {
-    writer.line('private let label: String');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
+    writer.blank();
+    writer.line('private let label: String?');
     writer.line(`private let ${select.prop}: String?`);
     writer.line(`private let ${select.event}: (String) -> Void`);
     writer.line('private let showLabels: Bool');
-    writer.line(`private let countLabel: ${count}`);
-    if (dot) writer.line('private let dotLabel: (String) -> String');
+    writer.line(`private let countLabel: (${count})?`);
+    if (dot) writer.line('private let dotLabel: ((String) -> String)?');
     writer.line(`private let ${slot}: ${generic}`);
     writer.blank();
     writer.block('public init(', () => {
-      writer.line('label: String = "Main",');
+      writer.line('label: String? = nil,');
       writer.line(`${select.prop}: String?,`);
       writer.line(`${select.event}: @escaping (String) -> Void,`);
       writer.line('showLabels: Bool = true,');
-      writer.line(`countLabel: @escaping ${count} = { label, count in "\\(label), \\(count) new" },`);
-      if (dot) writer.line('dotLabel: @escaping (String) -> String = { label in "\\(label), new" },');
+      writer.line(`countLabel: (${count})? = nil,`);
+      if (dot) writer.line('dotLabel: ((String) -> String)? = nil,');
       writer.line(`@ViewBuilder ${slot}: () -> ${generic}`);
     }, ') {');
     writer.indent(() => {
@@ -1359,9 +1452,11 @@ function emitBarGroup(writer, model, select, dot) {
     writer.line('}');
     writer.blank();
     writer.block('public var body: some View {', () => {
-      writer.line(`${model.typeName}Rendering(label: label, ${select.prop}: ${select.prop}, ${slot}: ${slot})`);
+      writer.line('let resolvedCountLabel = countLabel ?? { itemLabel, count in strings.format(strings.bottomNavCount, ["label": itemLabel, "count": "\\(count)"]) }');
+      if (dot) writer.line('let resolvedDotLabel = dotLabel ?? { itemLabel in strings.format(strings.bottomNavDot, ["label": itemLabel]) }');
+      writer.line(`${model.typeName}Rendering(label: label ?? strings.bottomNav, ${select.prop}: ${select.prop}, ${slot}: ${slot})`);
       writer.indent(() => {
-        writer.line(`.environment(\\.${selectEnvironment(model)}, ${model.typeName}Selection(value: ${select.prop}, select: ${select.event}, showLabels: showLabels, countLabel: countLabel${dot ? ', dotLabel: dotLabel' : ''}))`);
+        writer.line(`.environment(\\.${selectEnvironment(model)}, ${model.typeName}Selection(value: ${select.prop}, select: ${select.event}, showLabels: showLabels, countLabel: resolvedCountLabel${dot ? ', dotLabel: resolvedDotLabel' : ''}))`);
       });
     });
   });
@@ -1737,6 +1832,7 @@ function emitDiscloseItemRendering(writer, model, disclose) {
   writer.block(`private struct ${model.typeName}Rendering<ContentContent: View>: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
     writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.isEnabled) private var isEnabled');
     writer.line('@FocusState private var isFocused: Bool');
     writer.line('private let motion = WerewolfMotion()');
@@ -1784,9 +1880,9 @@ function emitDiscloseItemRendering(writer, model, disclose) {
         });
         writer.line('}');
         writer.line('.buttonStyle(.plain)');
-        writer.line('.keyboardFocus($isFocused)');
+        writer.line('.focused($isFocused)');
         writer.line('.werewolfHitArea()');
-        writer.line('.accessibilityValue(Text(open ? "expanded" : "collapsed"))');
+        writer.line('.accessibilityValue(Text(open ? strings.expanded : strings.collapsed))');
         writer.block('if open {', () => {
           writer.block('VStack(alignment: .leading, spacing: 0) {', () => {
             writer.line('content');
@@ -1852,11 +1948,9 @@ function emitDatePickerView(writer, triggerModel, source) {
   const type = publicType(source.name);
   const sizeDefault = swiftEnumCase(String(source.props.size.default ?? source.props.size.values[0]));
   const modeDefault = `.${swiftEnumCase(String(source.props.mode?.default ?? 'single'))}`;
-  const placeholderDefault = JSON.stringify(String(source.props.placeholder?.default ?? 'Pick a date'));
-  const startLabelDefault = JSON.stringify(String(source.props.rangeStartLabel?.default ?? 'start of range'));
-  const endLabelDefault = JSON.stringify(String(source.props.rangeEndLabel?.default ?? 'end of range'));
   writer.block(`public struct ${type}: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.isEnabled) private var isEnabled');
     writer.line('@State private var isOpen = false');
     writer.line('@State private var draftValue: WerewolfDatePickerValue?');
@@ -1867,9 +1961,9 @@ function emitDatePickerView(writer, triggerModel, source) {
       'minDate: String?',
       'mode: WerewolfCalendarMode',
       'onValueChange: ((WerewolfDatePickerValue?) -> Void)?',
-      'placeholder: String',
-      'rangeEndLabel: String',
-      'rangeStartLabel: String',
+      'placeholder: String?',
+      'rangeEndLabel: String?',
+      'rangeStartLabel: String?',
       'sheetTitle: String',
       `size: ${type}Size`,
       'value: WerewolfDatePickerValue?',
@@ -1885,10 +1979,10 @@ function emitDatePickerView(writer, triggerModel, source) {
         'minDate: String? = nil',
         'maxDate: String? = nil',
         'weekStartsOn: Int? = nil',
-        `placeholder: String = ${placeholderDefault}`,
+        'placeholder: String? = nil',
         `size: ${type}Size = .${sizeDefault}`,
-        `rangeStartLabel: String = ${startLabelDefault}`,
-        `rangeEndLabel: String = ${endLabelDefault}`,
+        'rangeStartLabel: String? = nil',
+        'rangeEndLabel: String? = nil',
         'invalid: Bool = false',
       ];
       params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
@@ -1923,12 +2017,13 @@ function emitDatePickerView(writer, triggerModel, source) {
     });
     writer.blank();
     writer.block('public var body: some View {', () => {
-      writer.line(`${triggerModel.typeName}(valueText: displayValue ?? placeholder, invalid: invalid, placeholder: displayValue == nil, size: size, action: { openBinding.wrappedValue = true })`);
+      writer.line('let resolvedPlaceholder = placeholder ?? strings.pickDate');
+      writer.line(`${triggerModel.typeName}(valueText: displayValue ?? resolvedPlaceholder, invalid: invalid, placeholder: displayValue == nil, size: size, action: { openBinding.wrappedValue = true })`);
       writer.indent(() => {
         writer.block('.background {', () => {
           writer.block('WerewolfSheet(', () => {
             writer.line('isPresented: openBinding,');
-            writer.line('title: sheetTitle.isEmpty ? placeholder : sheetTitle,');
+            writer.line('title: sheetTitle.isEmpty ? resolvedPlaceholder : sheetTitle,');
             writer.line('footer: mode == .range ? AnyView(');
             writer.indent(() => {
               writer.block('HStack(spacing: t.spacingSm) {', () => {
@@ -1937,7 +2032,7 @@ function emitDatePickerView(writer, triggerModel, source) {
                   writer.line('onValueChange?(nil)');
                   writer.line('isOpen = false');
                 }, '}) {');
-                writer.indent(() => writer.line('Text("Clear")'));
+                writer.indent(() => writer.line('Text(strings.clear)'));
                 writer.line('}');
                 writer.block('WerewolfButton(fullWidth: true, action: {', () => {
                   writer.block('if isCompleteRange {', () => {
@@ -1945,7 +2040,7 @@ function emitDatePickerView(writer, triggerModel, source) {
                     writer.line('isOpen = false');
                   });
                 }, '}) {');
-                writer.indent(() => writer.line('Text("Done")'));
+                writer.indent(() => writer.line('Text(strings.done)'));
                 writer.line('}');
                 writer.line('.disabled(!isCompleteRange)');
               });
@@ -2005,9 +2100,6 @@ function emitTimePicker(source, version) {
 function emitTimePickerView(writer, triggerModel, source) {
   const type = publicType(source.name);
   const sizeDefault = swiftEnumCase(String(source.props.size.default ?? source.props.size.values[0]));
-  const placeholderDefault = JSON.stringify(String(source.props.placeholder?.default ?? 'Pick a time'));
-  const hourLabelDefault = JSON.stringify(String(source.props.hourLabel?.default ?? 'Hours'));
-  const minuteLabelDefault = JSON.stringify(String(source.props.minuteLabel?.default ?? 'Minutes'));
   writer.block(`public enum ${type}MinuteStep {`, () => {
     for (const name of ['one', 'five', 'fifteen', 'thirty']) writer.line(`case ${name}`);
     writer.blank();
@@ -2019,17 +2111,18 @@ function emitTimePickerView(writer, triggerModel, source) {
   });
   writer.blank();
   writer.block(`public struct ${type}: View {`, () => {
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.isEnabled) private var isEnabled');
     writer.line('@State private var isOpen = false');
     writer.line('@State private var draftDate = Date()');
     writer.blank();
     for (const line of [
-      'hourLabel: String',
+      'hourLabel: String?',
       'invalid: Bool',
-      'minuteLabel: String',
+      'minuteLabel: String?',
       `minuteStep: ${type}MinuteStep`,
       'onValueChange: ((String) -> Void)?',
-      'placeholder: String',
+      'placeholder: String?',
       'sheetTitle: String',
       `size: ${type}Size`,
       'value: String?',
@@ -2041,10 +2134,10 @@ function emitTimePickerView(writer, triggerModel, source) {
         'value: String? = nil',
         'onValueChange: ((String) -> Void)? = nil',
         `minuteStep: ${type}MinuteStep = .five`,
-        `placeholder: String = ${placeholderDefault}`,
+        'placeholder: String? = nil',
         `size: ${type}Size = .${sizeDefault}`,
-        `hourLabel: String = ${hourLabelDefault}`,
-        `minuteLabel: String = ${minuteLabelDefault}`,
+        'hourLabel: String? = nil',
+        'minuteLabel: String? = nil',
         'invalid: Bool = false',
       ];
       params.forEach((param, index) => writer.line(`${param}${index < params.length - 1 ? ',' : ''}`));
@@ -2074,18 +2167,21 @@ function emitTimePickerView(writer, triggerModel, source) {
     });
     writer.blank();
     writer.block('public var body: some View {', () => {
-      writer.line(`${triggerModel.typeName}(valueText: displayValue ?? placeholder, invalid: invalid, placeholder: displayValue == nil, size: size, action: { openBinding.wrappedValue = true })`);
+      writer.line('let resolvedPlaceholder = placeholder ?? strings.pickTime');
+      writer.line('let resolvedHourLabel = hourLabel ?? strings.hours');
+      writer.line('let resolvedMinuteLabel = minuteLabel ?? strings.minutes');
+      writer.line(`${triggerModel.typeName}(valueText: displayValue ?? resolvedPlaceholder, invalid: invalid, placeholder: displayValue == nil, size: size, action: { openBinding.wrappedValue = true })`);
       writer.indent(() => {
         writer.block('.background {', () => {
           writer.block('WerewolfSheet(', () => {
             writer.line('isPresented: openBinding,');
-            writer.line('title: sheetTitle.isEmpty ? placeholder : sheetTitle,');
+            writer.line('title: sheetTitle.isEmpty ? resolvedPlaceholder : sheetTitle,');
             writer.block('footer: AnyView(', () => {
               writer.block('WerewolfButton(fullWidth: true, action: {', () => {
                 writer.line('onValueChange?(WerewolfTimeMath.formatted24Hour(from: draftDate, step: minuteStep.stepValue))');
                 writer.line('isOpen = false');
               }, '}) {');
-              writer.indent(() => writer.line('Text("Done")'));
+              writer.indent(() => writer.line('Text(strings.done)'));
               writer.line('}');
             }, '),');
             writer.line('size: .sm');
@@ -2095,7 +2191,7 @@ function emitTimePickerView(writer, triggerModel, source) {
             writer.indent(() => {
               writer.line('selection: $draftDate,');
               writer.line('minuteStep: minuteStep.stepValue,');
-              writer.line('accessibilityLabel: "\\(hourLabel), \\(minuteLabel)"');
+              writer.line('accessibilityLabel: "\\(resolvedHourLabel), \\(resolvedMinuteLabel)"');
             });
             writer.line(')');
             writer.line('.frame(maxWidth: .infinity)');
@@ -2421,6 +2517,7 @@ function emitPage(source, version) {
   writer.blank();
   writer.block(`private struct ${model.typeName}Dot: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('let current: Bool');
     writer.line('let count: Int');
     writer.line('let dotIndex: Int');
@@ -2438,7 +2535,7 @@ function emitPage(source, version) {
         });
       });
       writer.line('.buttonStyle(.plain)');
-      writer.line('.accessibilityLabel("Slide \\(dotIndex + 1) of \\(count)")');
+      writer.line('.accessibilityLabel(strings.format(strings.slideOf, ["current": "\\(dotIndex + 1)", "total": "\\(count)"]))');
       writer.line('.accessibilityAddTraits(current ? [.isSelected] : [])');
     });
     emitGroups(writer, iconModel);
@@ -2766,7 +2863,8 @@ function emitCells(source, version) {
                 });
                 writer.indent(() => {
                   if (hasGroup(cell, 'width') && hasGroup(cell, 'height')) {
-                    writer.line(`.frame(width: ${propVar(cell, 'width')}, height: ${propVar(cell, 'height')})`);
+                    writer.line('.werewolfDynamicVerticalPadding()');
+                    writer.line(`.frame(minWidth: ${propVar(cell, 'width')}, minHeight: ${propVar(cell, 'height')})`);
                   }
                   const cellBg = hasGroup(cell, 'background-color') ? `${propVar(cell, 'background-color')} ?? .clear` : 't.colorBackgroundRaised';
                   writer.line(`.background(isEnabled ? (${cellBg}) : .clear, in: cellShape)`);
@@ -2864,14 +2962,15 @@ function emitAttachmentPreview(source, version) {
     { name: 'progress', type: 'Double?', default: 'nil' },
     { name: 'indeterminate', type: 'Bool', default: 'false' },
     { name: 'error', type: 'String?', default: 'nil' },
-    { name: 'removeLabel', type: 'String', default: JSON.stringify(String(source.props?.removeLabel?.default ?? 'Remove {name}')) },
-    { name: 'uploadingLabel', type: 'String', default: JSON.stringify(String(source.props?.uploadingLabel?.default ?? 'Uploading {name}')) },
+    { name: 'removeLabel', type: 'String?', default: 'nil' },
+    { name: 'uploadingLabel', type: 'String?', default: 'nil' },
     { name: 'onRemove', type: '(() -> Void)?', default: 'nil' },
     { name: 'action', type: '(() -> Void)?', default: 'nil' },
   ];
   writer.block(`public struct ${model.typeName}: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
     writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('private let motion = WerewolfMotion()');
     writer.line('@State private var appeared = false');
     writer.blank();
@@ -2892,8 +2991,8 @@ function emitAttachmentPreview(source, version) {
     writer.blank();
     writer.line('private var invalid: Bool { !(error?.isEmpty ?? true) }');
     writer.line('private var loading: Bool { (progress != nil || indeterminate) && !invalid }');
-    writer.line('private var resolvedRemoveLabel: String { removeLabel.replacingOccurrences(of: "{name}", with: name) }');
-    writer.line('private var resolvedUploadingLabel: String { uploadingLabel.replacingOccurrences(of: "{name}", with: name) }');
+    writer.line('private var resolvedRemoveLabel: String { (removeLabel ?? strings.removeAttachment).replacingOccurrences(of: "{name}", with: name) }');
+    writer.line('private var resolvedUploadingLabel: String { (uploadingLabel ?? strings.uploadingItem).replacingOccurrences(of: "{name}", with: name) }');
     writer.blank();
     writer.block('private var fileTypeIcon: Image {', () => {
       writer.line('let mime = (type ?? "").lowercased()');
@@ -3046,12 +3145,13 @@ function emitCode(source, version) {
     ...(codeBehavior.lineNumbers ? [{ name: codeBehavior.lineNumbers, type: 'Bool', default: 'false' }] : []),
     ...(codeBehavior.startLine ? [{ name: codeBehavior.startLine, type: 'Int', default: String(source.props?.[codeBehavior.startLine]?.default ?? 1) }] : []),
     { name: 'showCopyButton', type: 'Bool', default: 'true' },
-    { name: copyButton?.label ?? 'copyLabel', type: 'String', default: JSON.stringify(String(source.props?.[copyButton?.label ?? 'copyLabel']?.default ?? 'Copy code')) },
+    { name: copyButton?.label ?? 'copyLabel', type: 'String?', default: 'nil' },
     { name: copyButton?.press ?? 'onCopy', type: '() -> Void', default: '{}', escaping: true },
   ];
   writer.block(`public struct ${model.typeName}: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
     if (copyIcon) writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.blank();
     for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
     writer.blank();
@@ -3075,7 +3175,7 @@ function emitCode(source, version) {
       const linePart = codeBehavior.line;
       const lineNumPart = codeBehavior.lineNumber ?? 'lineNumber';
       const copyPress = copyButton?.press ?? 'onCopy';
-      const copyLabel = copyButton?.label ?? 'copyLabel';
+      const copyLabel = `(${copyButton?.label ?? 'copyLabel'} ?? strings.copyCode)`;
       writer.line(`let trimmed = ${prop}.hasSuffix("\\n") ? String(${prop}.dropLast(1)) : ${prop}`);
       writer.line('let lines = trimmed.components(separatedBy: "\\n")');
       writer.line('let hasHeader = !filename.isEmpty || !language.isEmpty');
@@ -3194,12 +3294,14 @@ function emitStepView(writer, model, step) {
   const valueType = step.nullable ? 'Double?' : 'Double';
   const defaultLiteral = step.nullable ? 'nil' : String(model.ir.props[fallback ?? 'defaultValue']?.default ?? 0);
   const minOptional = model.ir.props[step.min]?.default === undefined;
+  const needsStrings = members.some(member => member.stringKey);
   writer.block(`public struct ${model.typeName}: View {`, () => {
+    if (needsStrings) writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line(`@State private var stored${pascal(prop)}: ${valueType}`);
     writer.line('private let isControlled: Bool');
     writer.line(`private let ${prop}: ${valueType}`);
     writer.line(`private let ${event}: ((${valueType}) -> Void)?`);
-    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    for (const member of members) writer.line(`private let ${member.name}: ${memberStoredType(member)}`);
     writer.blank();
     const forms = [
       { required: [`${prop}: ${valueType}`, `${event}: @escaping (${valueType}) -> Void`], controlled: true },
@@ -3208,7 +3310,7 @@ function emitStepView(writer, model, step) {
     forms.forEach((form, index) => {
       if (index > 0) writer.blank();
       const params = [...form.required];
-      for (const member of members) params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.type} = ${member.default}`);
+      for (const member of members) params.push(`${member.name}: ${member.escaping ? '@escaping ' : ''}${member.initType ?? member.type} = ${member.default}`);
       writer.block('public init(', () => {
         params.forEach((param, position) => writer.line(`${param}${position < params.length - 1 ? ',' : ''}`));
       }, ') {');
@@ -3268,7 +3370,7 @@ function emitStepView(writer, model, step) {
     }
     writer.blank();
     writer.block('public var body: some View {', () => {
-      const args = renderingMembers(model).map(member => `${member.name}: ${member.name}`);
+      const args = renderingMembers(model).map(member => `${member.name}: ${memberResolvedExpr(member)}`);
       args.push(`current: resolved${pascal(prop)}`);
       if (step.nullable || minOptional) {
         args.push(`atMin: resolved${pascal(prop)}.flatMap { current in ${minOptional ? `${step.min}.map { current <= $0 }` : `current <= ${step.min}`} } ?? false`);
@@ -3405,10 +3507,13 @@ function emitSelectItemView(writer, model, select) {
   const members = storedMembers(model).filter(member => !skip.has(member.name) && !inherited.has(member.name) && member.name !== 'checked' && member.name !== model.toggleAtom);
   const slots = structureNodeSlots(model);
   const environment = selectEnvironment(model);
+  const hasExternalFocus = externalFocus(model);
   writer.block(`public struct ${model.typeName}: View {`, () => {
     writer.line(`@Environment(\\.${environment}) private var selection`);
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
+    if (hasExternalFocus) writer.line('@FocusState private var isFocused: Bool');
     writer.line(`private let ${select.prop}: String`);
-    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    for (const member of members) writer.line(`private let ${member.name}: ${memberStoredType(member)}`);
     writer.blank();
     nodeForms(slots).forEach((form, index) => {
       if (index > 0) writer.blank();
@@ -3419,12 +3524,12 @@ function emitSelectItemView(writer, model, select) {
       const slotNames = new Set([...form.generic, ...form.plain]);
       for (const member of members) {
         if (slotNames.has(member.name)) continue;
-        params.push(`${member.name}: ${member.type} = ${member.default}`);
+        params.push(`${member.name}: ${member.initType ?? member.type} = ${member.default}`);
       }
       if (form.generic.length > 0) {
         for (const name of form.plain) {
           const member = members.find(item => item.name === name);
-          params.push(`${name}: ${member.type} = ${member.default}`);
+          params.push(`${name}: ${member.initType ?? member.type} = ${member.default}`);
         }
       }
       writer.block(header, () => {
@@ -3444,14 +3549,16 @@ function emitSelectItemView(writer, model, select) {
     writer.block('private var checked: Bool {', () => writer.line(`selection.${select.prop} == ${select.prop}`));
     writer.blank();
     writer.block('public var body: some View {', () => {
-      const args = renderingMembers(model).map(member => inherited.has(member.name) ? `${member.name}: selection.${member.name}` : member.name === model.toggleAtom ? `${member.name}: checked` : `${member.name}: ${member.name}`);
+      const args = renderingMembers(model).map(member => inherited.has(member.name) ? `${member.name}: selection.${member.name}` : member.name === model.toggleAtom ? `${member.name}: checked` : `${member.name}: ${memberResolvedExpr(member)}`);
+      if (hasExternalFocus) args.push('isFocused: isFocused');
       args.push(`onToggle: { selection.select(${select.prop}) }`);
       writer.line(`Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(${select.prop}) })) {`);
       writer.indent(() => writer.line(`${model.typeName}Rendering(${args.join(', ')})`));
       writer.line('}');
       writer.line(`.toggleStyle(${model.typeName}ToggleStyle())`);
+      if (hasExternalFocus) writer.line('.focused($isFocused)');
       writer.line('.accessibilityAddTraits(checked ? .isSelected : [])');
-      writer.line('.accessibilityValue(Text(checked ? "selected" : "not selected"))');
+      writer.line('.accessibilityValue(Text(checked ? strings.selected : strings.notSelected))');
     });
   });
   writer.blank();
@@ -3847,7 +3954,12 @@ function storedMembers(model) {
     } else if (prop.type === 'boolean') {
       members.push({ name, type: 'Bool', default: prop.default === true ? 'true' : 'false', state: true });
     } else if (prop.type === 'string') {
-      members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: true, required: prop.required === true });
+      const stringKey = prop.required === true ? null : stringKeyFor(String(prop.default ?? ''));
+      if (stringKey) {
+        members.push({ name, type: 'String', initType: 'String?', default: 'nil', stringKey, state: true, required: false });
+      } else {
+        members.push({ name, type: 'String', default: `"${String(prop.default ?? '')}"`, state: true, required: prop.required === true });
+      }
     } else if (prop.type === 'number') {
       const stepField = Boolean(model.step && model.field);
       if (model.progress?.value === name) members.push({ name, type: 'Double?', default: 'nil', state: true });
@@ -3986,10 +4098,12 @@ function emitPresentView(writer, model) {
   const viewSlots = isPopover ? ['trigger', ...model.slots] : model.slots;
   const generics = viewSlots.map(slot => `${pascal(slot)}Content: View`);
   const header = generics.length ? `public struct ${model.typeName}<${generics.join(', ')}>: View {` : `public struct ${model.typeName}: View {`;
+  const needsStrings = members.some(member => member.stringKey);
   writer.block(header, () => {
+    if (needsStrings) writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('private let isPresented: Binding<Bool>');
     if (!ownsTitle) writer.line('private let title: String');
-    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    for (const member of members) writer.line(`private let ${member.name}: ${memberStoredType(member)}`);
     for (const slot of viewSlots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
     writer.blank();
     emitInit(writer, model, members, {
@@ -4040,8 +4154,12 @@ function emitView(writer, model) {
   const generics = model.slots.map(slot => `${pascal(slot)}Content: View`);
   const access = model.ir.stepRole === 'button' || model.ir.pickerRole ? 'private' : 'public';
   const header = generics.length ? `${access} struct ${model.typeName}<${generics.join(', ')}>: View {` : `${access} struct ${model.typeName}: View {`;
+  const hasExternalFocus = externalFocus(model);
+  const needsStrings = members.some(member => member.stringKey);
   writer.block(header, () => {
-    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    if (needsStrings) writer.line('@Environment(\\.werewolfStrings) private var strings');
+    if (hasExternalFocus) writer.line('@FocusState private var isFocused: Bool');
+    for (const member of members) writer.line(`private let ${member.name}: ${memberStoredType(member)}`);
     if (model.pressable) writer.line(`private let ${swiftProp('onPress')}: () -> Void`);
     for (const slot of model.slots) writer.line(`private let ${slot}: ${pascal(slot)}Content`);
     writer.blank();
@@ -4073,8 +4191,10 @@ function emitView(writer, model) {
         writer.block(`Button(action: ${action}) {`, () => {
           writer.line(model.slots[0] ?? 'EmptyView()');
         });
-        const styleArgs = members.filter(member => member.state).map(member => `${member.name}: ${member.name}`).join(', ');
-        writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${styleArgs}))`);
+        const styleArgs = members.filter(member => member.state).map(member => `${member.name}: ${memberResolvedExpr(member)}`);
+        if (hasExternalFocus) styleArgs.push('isFocused: isFocused');
+        writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${styleArgs.join(', ')}))`);
+        if (hasExternalFocus) writer.line('.focused($isFocused)');
       } else {
         writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
       }
@@ -4202,7 +4322,7 @@ function emitInit(writer, model, members, form) {
 }
 
 function renderingArguments(model, members) {
-  const args = members.filter(member => member.state).map(member => `${member.name}: ${member.name}`);
+  const args = members.filter(member => member.state).map(member => `${member.name}: ${memberResolvedExpr(member)}`);
   args.push('isPressed: false');
   for (const slot of model.slots) args.push(`${slot}: ${slot}`);
   return args;
@@ -4210,11 +4330,14 @@ function renderingArguments(model, members) {
 
 function emitButtonStyle(writer, model) {
   const members = storedMembers(model).filter(member => member.state);
+  const hasExternalFocus = externalFocus(model);
   writer.block(`private struct ${model.typeName}ButtonStyle: ButtonStyle {`, () => {
     for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
+    if (hasExternalFocus) writer.line('let isFocused: Bool');
     writer.blank();
     writer.block('func makeBody(configuration: Configuration) -> some View {', () => {
       const args = members.map(member => `${member.name}: ${member.name}`);
+      if (hasExternalFocus) args.push('isFocused: isFocused');
       args.push('isPressed: configuration.isPressed');
       if (model.slots.length > 0) {
         const [first, ...others] = model.slots;
@@ -4244,6 +4367,7 @@ function emitRendering(writer, model) {
     if (flags.motion) writer.line('private let motion = WerewolfMotion()');
     writer.blank();
     for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
+    if (externalFocus(model)) writer.line('let isFocused: Bool');
     if (model.toggle) writer.line('let onToggle: () -> Void');
     else if (model.step) {
       writer.line(`let current: ${model.step.nullable ? 'Double?' : 'Double'}`);
@@ -4294,9 +4418,10 @@ function renderingFlags(model) {
     state.push('@State private var rangeInvalid = false');
   }
   if (states.has('hover')) state.push('@State private var isHovered = false');
-  if (states.has('focus-visible')) state.push('@FocusState private var isFocused: Bool');
+  if (states.has('focus-visible') && !externalFocus(model)) state.push('@FocusState private var isFocused: Bool');
   if (hasInitialFocus(model.ir.structure?.root)) state.push('@AccessibilityFocusState private var initialFocus: Bool');
   if (model.clear || model.reveal || model.icons) environment.push('@Environment(\\.werewolfIcons) private var werewolfIcons');
+  if (renderingNeedsStrings(model)) environment.push('@Environment(\\.werewolfStrings) private var strings');
   if (hasHandleLabel(model)) environment.push('@Environment(\\.dismiss) private var dismiss');
   return { environment, state, motion };
 }
@@ -4414,7 +4539,10 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   }
   if (has(model, part, 'color') && !(isShape && !has(model, part, 'background-color'))) apply('color', '$0.foregroundStyle($1)');
   if (textOnly) return out;
-  if (part === 'addon') out.push('.frame(maxHeight: .infinity)');
+  if (part === 'addon') {
+    out.push('.werewolfDynamicVerticalPadding()');
+    out.push('.frame(maxHeight: .infinity)');
+  }
   if (has(model, part, 'padding')) apply('padding', '$0.padding($1)');
   if (has(model, part, 'padding-inline')) {
     const squared = part === 'root' && model.ir.props?.iconOnly?.type === 'boolean';
@@ -4424,7 +4552,20 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'padding-block')) apply('padding-block', '$0.padding(.vertical, $1)');
   if (has(model, part, 'padding-bottom')) apply('padding-bottom', '$0.padding(.bottom, $1)');
   if (has(model, part, 'width')) apply('width', '$0.frame(width: $1)');
-  if (has(model, part, 'height')) apply('height', '$0.frame(height: $1)');
+  const flexibleHeight = has(model, part, 'height') && !isShape && !model.pulse && !has(model, part, 'width');
+  if (flexibleHeight) {
+    if (!has(model, part, 'padding') && !has(model, part, 'padding-block') && model.ir.selectRole !== 'group' && !model.step) {
+      if (part === 'root' && model.ir.props?.iconOnly?.type === 'boolean') {
+        out.push('.werewolfDynamicVerticalPadding(!iconOnly)');
+      } else {
+        out.push('.werewolfDynamicVerticalPadding()');
+      }
+    }
+    apply('height', '$0.frame(minHeight: $1)');
+    if (model.addons || (model.step && model.field)) out.push('.fixedSize(horizontal: false, vertical: true)');
+  } else if (has(model, part, 'height')) {
+    apply('height', '$0.frame(height: $1)');
+  }
   if (filled && has(model, part, 'background-color')) {
     out.push(has(model, part, 'width') ? `.frame(maxWidth: ${value(part, 'width')} == nil ? .infinity : nil)` : '.frame(maxWidth: .infinity)');
   }
@@ -4475,7 +4616,7 @@ function animationExpression(part) {
 function rootModifiers(model, part) {
   const out = [];
   if (model.tracked.has('hover')) out.push('.onHover { isHovered = $0 }');
-  if (model.tracked.has('focus-visible') && !model.field) out.push('.keyboardFocus($isFocused)');
+  if (model.tracked.has('focus-visible') && !model.field && !externalFocus(model)) out.push('.keyboardFocus($isFocused)');
   if (has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
     out.push(`.animation(${animationExpression(part)}, value: stateKey)`);
   }
@@ -4497,7 +4638,7 @@ function rootModifiers(model, part) {
     out.push('.applying(accessibilityLabel.isEmpty ? nil : accessibilityLabel) { $0.accessibilityLabel($1) }');
   }
   if (model.busy) {
-    const busyValue = model.ir.props?.loadingLabel?.type === 'string' ? 'loadingLabel' : '"Busy"';
+    const busyValue = model.ir.props?.loadingLabel?.type === 'string' ? 'loadingLabel' : 'strings.busy';
     out.push(`.accessibilityValue(${model.busy} ? ${busyValue} : "")`);
   }
   if (model.ir.a11y?.role === 'img' && model.ir.props?.alt?.type === 'string') {
@@ -4647,7 +4788,9 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
         const fallback = typeof prop.default === 'string' ? prop.default : null;
         writer.block(`if let ${node.slot} {`, () => emitContent(writer, node.slot, modifiers), fallback === null ? '}' : '} else {');
         if (fallback !== null) {
-          writer.indent(() => emitContent(writer, `Text(${JSON.stringify(fallback)})`, modifiers));
+          const fallbackKey = stringKeyFor(fallback);
+          const fallbackExpr = fallbackKey ? `strings.${fallbackKey}` : JSON.stringify(fallback);
+          writer.indent(() => emitContent(writer, `Text(${fallbackExpr})`, modifiers));
           writer.line('}');
         }
         return;
@@ -4909,7 +5052,7 @@ function emitBehaviorButton(writer, model, part, behavior) {
       });
       writer.line('.buttonStyle(.plain)');
       writer.line('.accessibilityLabel(showPasswordLabel)');
-      writer.line('.accessibilityValue(Text(passwordShown ? "Pressed" : ""))');
+      writer.line('.accessibilityValue(Text(passwordShown ? strings.pressed : ""))');
     }
     writer.line(`.frame(height: ${height})`);
     writer.line(`.frame(minWidth: ${minWidth})`);
@@ -4978,6 +5121,7 @@ function emitTextField(writer, model) {
     if (model.ir.props?.returnKey?.type === 'enum') writer.line('.submitLabel(fieldSubmitLabel)');
     if (model.ir.props?.onSubmit?.type === 'function') writer.line('.onSubmit { if !readOnly { onSubmit() } }');
   }
+  if (stepField) writer.line('.werewolfDynamicVerticalPadding()');
   writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
   if (stepField) {
     writer.line('.onAppear { draftText = formatNumber(current) }');
@@ -5187,7 +5331,8 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
 
 function emitAddonRow(writer, model, node, part, modifiers, unwrapped, split) {
   model.segment = { node, part, modifiers, unwrapped, split };
-  const rest = modifiers.filter(line => !line.includes('.padding(.horizontal'));
+  const isSegmentPadding = line => line.includes('.padding(.horizontal') || line.includes('.padding(.vertical') || line.includes('.werewolfDynamicVerticalPadding(');
+  const rest = modifiers.filter(line => !isSegmentPadding(line));
   writer.block('HStack(spacing: 0) {', () => {
     writer.line('leadingSegment');
     writer.line('middleSegment');
@@ -5198,7 +5343,7 @@ function emitAddonRow(writer, model, node, part, modifiers, unwrapped, split) {
 
 function emitSegments(writer, model) {
   const { node, part, modifiers, unwrapped, split } = model.segment;
-  const padding = modifiers.filter(line => line.includes('.padding(.horizontal'));
+  const padding = modifiers.filter(line => line.includes('.padding(.horizontal') || line.includes('.padding(.vertical') || line.includes('.werewolfDynamicVerticalPadding('));
   const align = node.align ?? 'center';
   const segment = (name, body) => {
     writer.blank();
@@ -5270,7 +5415,10 @@ function emitToggleView(writer, model) {
   const slots = structureNodeSlots(model);
   const prop = model.toggle.prop;
   const event = model.toggle.event;
+  const hasExternalFocus = externalFocus(model);
   writer.block(`public struct ${model.typeName}: View {`, () => {
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
+    if (hasExternalFocus) writer.line('@FocusState private var isFocused: Bool');
     writer.line('@State private var storedChecked: Bool');
     if (model.triState) writer.line('@State private var storedIndeterminate: Bool');
     writer.line('private let isOn: Binding<Bool>?');
@@ -5278,7 +5426,7 @@ function emitToggleView(writer, model) {
     writer.line(`private let ${event}: ((Bool) -> Void)?`);
     for (const member of members) {
       if (member.name === prop) continue;
-      writer.line(`private let ${member.name}: ${member.type}`);
+      writer.line(`private let ${member.name}: ${memberStoredType(member)}`);
     }
     writer.blank();
     const modes = [
@@ -5325,8 +5473,9 @@ function emitToggleView(writer, model) {
       for (const member of renderingMembers(model)) {
         if (member.name === prop || member.name === toggleAlias(model)) args.push(model.triState ? `${member.name}: resolvedChecked && !resolvedIndeterminate` : `${member.name}: resolvedChecked`);
         else if (model.triState && member.name === 'indeterminate') args.push('indeterminate: resolvedIndeterminate');
-        else args.push(`${member.name}: ${member.name}`);
+        else args.push(`${member.name}: ${memberResolvedExpr(member)}`);
       }
+      if (hasExternalFocus) args.push('isFocused: isFocused');
       args.push(model.triState
         ? 'onToggle: { toggleBinding.wrappedValue = resolvedIndeterminate ? true : !toggleBinding.wrappedValue }'
         : 'onToggle: { toggleBinding.wrappedValue.toggle() }');
@@ -5334,12 +5483,13 @@ function emitToggleView(writer, model) {
         writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
       });
       writer.line(`.toggleStyle(${model.typeName}ToggleStyle())`);
+      if (hasExternalFocus) writer.line('.focused($isFocused)');
       writer.line('.werewolfToggleTrait()');
       if (model.ir.a11y?.role === 'checkbox') {
-        const mixed = model.triState ? 'resolvedIndeterminate ? "mixed" : ' : '';
-        writer.line(`.accessibilityValue(Text(${mixed}resolvedChecked ? "checked" : "unchecked"))`);
+        const mixed = model.triState ? 'resolvedIndeterminate ? strings.mixed : ' : '';
+        writer.line(`.accessibilityValue(Text(${mixed}resolvedChecked ? strings.checked : strings.unchecked))`);
       } else {
-        writer.line('.accessibilityValue(Text(resolvedChecked ? "On" : "Off"))');
+        writer.line('.accessibilityValue(Text(resolvedChecked ? strings.on : strings.off))');
       }
     });
   });
@@ -5358,12 +5508,12 @@ function emitToggleInit(writer, model, members, mode, form, defaultFirst = false
   const slotNames = new Set([...form.generic, ...form.plain]);
   for (const member of members) {
     if (member.name === prop || slotNames.has(member.name)) continue;
-    params.push(`${member.name}: ${member.type} = ${member.default}`);
+    params.push(`${member.name}: ${member.initType ?? member.type} = ${member.default}`);
   }
   if (form.generic.length > 0) {
     for (const name of form.plain) {
       const member = members.find(item => item.name === name);
-      params.push(`${name}: ${member.type} = ${member.default}`);
+      params.push(`${name}: ${member.initType ?? member.type} = ${member.default}`);
     }
   }
   writer.block(header, () => {
@@ -5545,14 +5695,18 @@ function emitStaticItemView(writer, model) {
   const slot = model.slots[0];
   const generic = `${pascal(slot)}Content`;
   const words = statusWords(model);
+  const needsStrings = Boolean(words) || members.some(member => member.stringKey);
+  const actionLabelMember = action?.label ? members.find(member => member.name === action.label) : null;
+  const actionLabelExpr = actionLabelMember ? memberResolvedExpr(actionLabelMember) : action?.label;
   writer.block(`public struct ${model.typeName}<${generic}: View>: View {`, () => {
     writer.line(`@Environment(\\.${itemsEnvironment(model)}) private var inherited`);
-    for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
+    if (needsStrings) writer.line('@Environment(\\.werewolfStrings) private var strings');
+    for (const member of members) writer.line(`private let ${member.name}: ${memberStoredType(member)}`);
     if (action) writer.line(`private let ${eventName}: (() -> Void)?`);
     writer.line(`private let ${slot}: ${generic}`);
     writer.blank();
     writer.block('public init(', () => {
-      const params = members.map(member => `${member.name}: ${member.type} = ${member.default}`);
+      const params = members.map(member => `${member.name}: ${member.initType ?? member.type} = ${member.default}`);
       if (action) params.push(`${eventName}: (() -> Void)? = nil`);
       params.push(`@ViewBuilder ${slot}: () -> ${generic}`);
       params.forEach((param, position) => writer.line(`${param}${position < params.length - 1 ? ',' : ''}`));
@@ -5568,7 +5722,10 @@ function emitStaticItemView(writer, model) {
       writer.block('private var statusWord: String {', () => {
         if (words.override) writer.line(`if !${words.override}.isEmpty { return ${words.override} }`);
         writer.line(`switch ${words.prop} {`);
-        for (const [value, word] of orderedWords(model, words)) writer.line(`case .${swiftEnumCase(value)}: return "${word}"`);
+        for (const [value, word] of orderedWords(model, words)) {
+          const wordKey = stringKeyFor(word);
+          writer.line(`case .${swiftEnumCase(value)}: return ${wordKey ? `strings.${wordKey}` : JSON.stringify(word)}`);
+        }
         writer.line('default: return ""');
         writer.line('}');
       });
@@ -5576,18 +5733,19 @@ function emitStaticItemView(writer, model) {
     }
     if (action?.label) {
       writer.block('private var accessibleStatus: String {', () => {
+        writer.line(`let resolvedActionLabel = ${actionLabelExpr}`);
         if (words) {
-          writer.line(`if ${action.label}.isEmpty { return statusWord }`);
-          writer.line(`if statusWord.isEmpty { return ${action.label} }`);
-          writer.line(`return "\\(statusWord), \\(${action.label})"`);
+          writer.line('if resolvedActionLabel.isEmpty { return statusWord }');
+          writer.line('if statusWord.isEmpty { return resolvedActionLabel }');
+          writer.line('return "\\(statusWord), \\(resolvedActionLabel)"');
         } else {
-          writer.line(action.label);
+          writer.line('resolvedActionLabel');
         }
       });
       writer.blank();
     }
     writer.block('public var body: some View {', () => {
-      const args = renderingMembers(model).map(member => inherited.includes(member.name) ? `${member.name}: inherited.${member.name}` : `${member.name}: ${member.name}`);
+      const args = renderingMembers(model).map(member => inherited.includes(member.name) ? `${member.name}: inherited.${member.name}` : `${member.name}: ${memberResolvedExpr(member)}`);
       args.push('isPressed: false', `${slot}: ${slot}`);
       const rendering = `${model.typeName}Rendering(${args.join(', ')})`;
       if (action) {
@@ -5700,11 +5858,13 @@ function emitItemsRowView(writer, model) {
   const slot = model.slots[0];
   const inherited = model.ir.itemsInherited ?? [];
   const generic = `${pascal(slot)}Content`;
+  const hasExternalFocus = externalFocus(model);
   writer.block(`private struct ${model.typeName}Row<${generic}: View>: View {`, () => {
     writer.line('@Environment(\\.werewolfList) private var list');
     writer.line(`@Environment(\\.${itemsEnvironment(model)}) private var inherited`);
     writer.line('@Environment(\\.werewolfRowPress) private var rowPress');
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    if (hasExternalFocus) writer.line('@FocusState private var isFocused: Bool');
     writer.blank();
     writer.line('let action: (() -> Void)?');
     writer.line('let onSelectedChange: ((Bool) -> Void)?');
@@ -5723,12 +5883,13 @@ function emitItemsRowView(writer, model) {
       }, '})');
     });
     writer.blank();
-    const styleArgs = [...members.map(member => member.name === 'leading' ? 'leading: markedLeading' : member.name === 'chevron' ? 'chevron: chevron' : `${member.name}: ${member.name}`), ...inherited.map(prop => `${prop}: inherited.${prop}`)];
+    const styleArgs = [...members.map(member => member.name === 'leading' ? 'leading: markedLeading' : member.name === 'chevron' ? 'chevron: chevron' : `${member.name}: ${member.name}`), ...inherited.map(prop => `${prop}: inherited.${prop}`), ...(hasExternalFocus ? ['isFocused: isFocused'] : [])];
     writer.line('@ViewBuilder');
     writer.block('var body: some View {', () => {
       writer.block('if list.selectionMode {', () => {
         writer.block('Button(action: { rowPress { onSelectedChange?(!selected) } }) {', () => writer.line(slot));
         writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${styleArgs.map(arg => arg.startsWith('chevron:') ? 'chevron: false' : arg).join(', ')}))`);
+        if (hasExternalFocus) writer.line('.focused($isFocused)');
         writer.line('.werewolfHitArea()');
         writer.line('.accessibilityElement(children: .combine)');
         writer.line('.accessibilityAddTraits(selected ? .isSelected : [])');
@@ -5736,12 +5897,13 @@ function emitItemsRowView(writer, model) {
       writer.indent(() => {
         writer.block('Button(action: { rowPress(action) }) {', () => writer.line(slot));
         writer.line(`.buttonStyle(${model.typeName}ButtonStyle(${styleArgs.join(', ')}))`);
+        if (hasExternalFocus) writer.line('.focused($isFocused)');
         writer.line('.werewolfHitArea()');
         writer.line('.accessibilityElement(children: .combine)');
         writer.line('.accessibilityAddTraits(selected ? .isSelected : [])');
       });
       writer.block('} else {', () => {
-        const args = [...members.map(member => member.name === 'leading' ? 'leading: markedLeading' : `${member.name}: ${member.name}`), ...inherited.map(prop => `${prop}: inherited.${prop}`), 'isPressed: false', `${slot}: ${slot}`];
+        const args = [...members.map(member => member.name === 'leading' ? 'leading: markedLeading' : `${member.name}: ${member.name}`), ...inherited.map(prop => `${prop}: inherited.${prop}`), ...(hasExternalFocus ? ['isFocused: false'] : []), 'isPressed: false', `${slot}: ${slot}`];
         writer.line(`${model.typeName}Rendering(${args.join(', ')})`);
         writer.indent(() => {
           writer.line('.accessibilityElement(children: .combine)');
@@ -5957,6 +6119,7 @@ function emitChecklist(ir, version) {
   writer.block('public struct WerewolfChecklistItem<LabelContent: View>: View {', () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
     writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.werewolfChecklistInherited) private var inherited');
     writer.line('private let motion = WerewolfMotion()');
     writer.line('private let first: Bool');
@@ -5992,7 +6155,7 @@ function emitChecklist(ir, version) {
     writer.blank();
     writer.block('private var statusWord: String {', () => {
       writer.line('if !statusLabel.isEmpty { return statusLabel }');
-      writer.line('return checked ? "Done" : "Not done"');
+      writer.line('return checked ? strings.done : strings.notDone');
     });
     writer.blank();
     writer.block('private var itemGap: CGFloat {', () => {
@@ -6149,6 +6312,7 @@ function emitChart(ir, version) {
 
   writer.block(`public struct ${typeName}: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('private var motion = WerewolfMotion()');
     writer.line('@Environment(\\.dynamicTypeSize) private var dynamicTypeSize');
     writer.line('@Environment(\\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor');
@@ -6164,7 +6328,7 @@ function emitChart(ir, version) {
     writer.line('private let hiddenSeries: [String]?');
     writer.line('private let defaultHiddenSeries: [String]');
     writer.line('private let onHiddenSeriesChange: (([String]) -> Void)?');
-    writer.line('private let labels: WerewolfChartLabels');
+    writer.line('private let labels: WerewolfChartLabels?');
     writer.line('private let locale: Locale');
     writer.line('private let formatValue: ((Double, String) -> String)?');
     writer.line('private let xScale: WerewolfChartXScale');
@@ -6191,7 +6355,7 @@ function emitChart(ir, version) {
       writer.line('hiddenSeries: [String]? = nil,');
       writer.line('defaultHiddenSeries: [String] = [],');
       writer.line('onHiddenSeriesChange: (([String]) -> Void)? = nil,');
-      writer.line('labels: WerewolfChartLabels = WerewolfChartLabels(),');
+      writer.line('labels: WerewolfChartLabels? = nil,');
       writer.line('locale: Locale = .current,');
       writer.line('formatValue: ((Double, String) -> String)? = nil,');
       writer.line('xScale: WerewolfChartXScale = .category,');
@@ -6243,15 +6407,17 @@ function emitChart(ir, version) {
       writer.line(')');
     });
     writer.blank();
+    writer.line('private var resolvedLabels: WerewolfChartLabels { labels ?? WerewolfChartLabels(strings: strings) }');
+    writer.blank();
     writer.block('private var currentReadout: WerewolfChartReadout? {', () => {
       writer.block('if case let .rows(rows, series) = data {', () => {
         writer.line('guard let index = inspected, rows.indices.contains(index) else { return nil }');
-        writer.line('return WerewolfChartModel.readout(row: rows[index], series: series, hidden: hiddenSet, labels: labels) { value, id in');
+        writer.line('return WerewolfChartModel.readout(row: rows[index], series: series, hidden: hiddenSet, labels: resolvedLabels) { value, id in');
         writer.line('    WerewolfChartFormatting.formatNumber(value, id: id, formatValue: formatValue, locale: locale)');
         writer.line('}');
       });
       writer.block('if case let .parts(items) = data {', () => {
-        writer.line('return WerewolfChartFormatting.partReadout(items: items, inspected: inspected, labels: labels, locale: locale, formatValue: formatValue)');
+        writer.line('return WerewolfChartFormatting.partReadout(items: items, inspected: inspected, labels: resolvedLabels, locale: locale, formatValue: formatValue)');
       });
       writer.line('return nil');
     });
@@ -6298,11 +6464,11 @@ function emitChart(ir, version) {
           writer.line('.animation(motion.animation(s.readoutEasing, duration: s.readoutDuration), value: inspected)');
         });
         writer.block('Group {', () => {
-          writer.block('if let message = WerewolfChartModel.emptyMessage(state, labels: labels) {', () => {
+          writer.block('if let message = WerewolfChartModel.emptyMessage(state, labels: resolvedLabels) {', () => {
             writer.line('Text(message).werewolfFont(.sans, size: s.rootFontSize, weight: .regular).foregroundStyle(s.plotAxisColor).frame(maxWidth: .infinity, minHeight: resolvedHeight)');
           });
           writer.block('else {', () => {
-            writer.line('WerewolfChartPlotView(type: type, label: label, data: data, hidden: hiddenSet, height: resolvedHeight, interactive: resolvedInteractive, haptics: haptics, pending: pending, locale: locale, labels: labels, formatValue: formatValue, xScale: xScale, formatX: formatX, domain: domain, axes: axes, grid: grid, stack: stack, orientation: orientation, layout: layout, style: s, inspected: $inspected)');
+            writer.line('WerewolfChartPlotView(type: type, label: label, data: data, hidden: hiddenSet, height: resolvedHeight, interactive: resolvedInteractive, haptics: haptics, pending: pending, locale: locale, labels: resolvedLabels, formatValue: formatValue, xScale: xScale, formatX: formatX, domain: domain, axes: axes, grid: grid, stack: stack, orientation: orientation, layout: layout, style: s, inspected: $inspected)');
           });
         });
         writer.line('.opacity(pending ? s.plotPendingOpacity : 1)');
@@ -6333,7 +6499,7 @@ function emitChart(ir, version) {
               writer.block('ForEach(Array(items.enumerated()), id: \\.element.id) { index, item in', () => {
                 writer.line('let pIndex = item.role == .other ? -1 : items.prefix(index).filter { $0.role != .other }.count');
                 writer.line('let valueStr = WerewolfChartFormatting.formatNumber(item.value, id: item.id, formatValue: formatValue, locale: locale)');
-                writer.line('let shareStr = WerewolfChartFormatting.formatPercent(shares[index] ?? 0, locale: locale)');
+                writer.line('let shareStr = WerewolfChartFormatting.formatPercent((shares[index] ?? 0) / 100.0, locale: locale)');
                 writer.line('WerewolfChartLegendItem(type: type, label: item.label, valueText: valueStr, shareText: shareStr, paletteIndex: max(0, pIndex), distinguish: distinguish, isOther: item.role == .other, style: s)');
               });
             });
@@ -6440,15 +6606,15 @@ function emitMessageBubble(ir, version) {
     writer.line('public var forwarded: String');
     writer.blank();
     writer.block('public init(', () => {
-      writer.line('sending: String = "Sending",');
-      writer.line('sent: String = "Sent",');
-      writer.line('delivered: String = "Delivered",');
-      writer.line('read: String = "Seen",');
-      writer.line('failed: String = "Not sent",');
-      writer.line('retry: String = "Retry",');
-      writer.line('edited: String = "Edited",');
-      writer.line('pinned: String = "Pinned",');
-      writer.line('forwarded: String = "Forwarded"');
+      writer.line('sending: String = WerewolfStrings.default.messageSending,');
+      writer.line('sent: String = WerewolfStrings.default.messageSent,');
+      writer.line('delivered: String = WerewolfStrings.default.messageDelivered,');
+      writer.line('read: String = WerewolfStrings.default.messageRead,');
+      writer.line('failed: String = WerewolfStrings.default.messageFailed,');
+      writer.line('retry: String = WerewolfStrings.default.retry,');
+      writer.line('edited: String = WerewolfStrings.default.messageEdited,');
+      writer.line('pinned: String = WerewolfStrings.default.messagePinned,');
+      writer.line('forwarded: String = WerewolfStrings.default.messageForwarded');
     }, ') {');
     writer.indent(() => {
       writer.line('self.sending = sending');
@@ -6462,10 +6628,28 @@ function emitMessageBubble(ir, version) {
       writer.line('self.forwarded = forwarded');
     });
     writer.line('}');
+    writer.blank();
+    writer.block('public init(strings: WerewolfStrings) {', () => {
+      writer.line('self.init(');
+      writer.indent(() => {
+        writer.line('sending: strings.messageSending,');
+        writer.line('sent: strings.messageSent,');
+        writer.line('delivered: strings.messageDelivered,');
+        writer.line('read: strings.messageRead,');
+        writer.line('failed: strings.messageFailed,');
+        writer.line('retry: strings.retry,');
+        writer.line('edited: strings.messageEdited,');
+        writer.line('pinned: strings.messagePinned,');
+        writer.line('forwarded: strings.messageForwarded');
+      });
+      writer.line(')');
+    });
   });
   writer.blank();
 
   writer.block(`public struct ${typeName}<Content: View>: View {`, () => {
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
+    writer.blank();
     writer.line('private let value: String?');
     writer.line('private let side: WerewolfMessageBubbleSide');
     writer.line('private let variant: WerewolfMessageBubbleVariant');
@@ -6480,7 +6664,7 @@ function emitMessageBubble(ir, version) {
     writer.line('private let grouped: Bool');
     writer.line('private let reactions: [WerewolfMessageReaction]');
     writer.line('private let onReactionToggle: ((String) -> Void)?');
-    writer.line('private let labels: WerewolfMessageBubbleLabels');
+    writer.line('private let labels: WerewolfMessageBubbleLabels?');
     writer.line('private let content: Content');
     writer.blank();
     writer.block('public init(', () => {
@@ -6498,7 +6682,7 @@ function emitMessageBubble(ir, version) {
       writer.line('grouped: Bool = false,');
       writer.line('reactions: [WerewolfMessageReaction] = [],');
       writer.line('onReactionToggle: ((String) -> Void)? = nil,');
-      writer.line('labels: WerewolfMessageBubbleLabels = WerewolfMessageBubbleLabels(),');
+      writer.line('labels: WerewolfMessageBubbleLabels? = nil,');
       writer.line('@ViewBuilder content: () -> Content');
     }, ') {');
     writer.indent(() => {
@@ -6526,7 +6710,7 @@ function emitMessageBubble(ir, version) {
       writer.indent(() => {
         writer.line('value: value, side: side, variant: variant, author: author, avatar: avatar, time: time,');
         writer.line('status: status, onRetry: onRetry, edited: edited, pinned: pinned, forwarded: forwarded,');
-        writer.line('grouped: grouped, reactions: reactions, onReactionToggle: onReactionToggle, labels: labels, content: content');
+        writer.line('grouped: grouped, reactions: reactions, onReactionToggle: onReactionToggle, labels: labels ?? WerewolfMessageBubbleLabels(strings: strings), content: content');
       });
       writer.line(')');
     });
@@ -6655,7 +6839,8 @@ function emitMessageBubble(ir, version) {
       writer.line('.monospacedDigit()');
       writer.line(`.foregroundStyle(reaction.reacted ? t.colorTextOnMuted : ${reactionColor})`);
       writer.line(`.padding(.horizontal, ${reactionPaddingInline})`);
-      writer.line(`.frame(height: ${reactionHeight})`);
+      writer.line('.werewolfDynamicVerticalPadding()');
+      writer.line(`.frame(minHeight: ${reactionHeight})`);
       writer.line(`.background(shape.fill(reaction.reacted ? t.colorAccentMuted : ${reactionBg}))`);
       writer.line(`.overlay(shape.strokeBorder(reaction.reacted ? Color.clear : ${reactionBorderColor}, lineWidth: ${reactionBorderWidth}))`);
       writer.block('if let onReactionToggle {', () => {
@@ -6863,6 +7048,7 @@ function emitConversationList(ir, version) {
 
   writer.block('public struct WerewolfConversationListItem<TitleContent: View>: View {', () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.werewolfLargeText) private var largeText');
     writer.line('private let active: Bool');
     writer.line('private let avatar: AnyView?');
@@ -6912,7 +7098,7 @@ function emitConversationList(ir, version) {
     });
     writer.line('private var isUnread: Bool { count != nil || unreadDot }');
     writer.line('private var isTyping: Bool { typing || typingLabel != nil }');
-    writer.line('private var unreadText: String? { count.map { $0 == 1 ? "1 unread message" : "\\($0) unread messages" } ?? (unreadDot ? "Unread" : nil) }');
+    writer.line('private var unreadText: String? { count.map { $0 == 1 ? strings.unreadMessageSingular : strings.format(strings.unreadMessagesPlural, ["count": "\\($0)"]) } ?? (unreadDot ? strings.unread : nil) }');
     writer.blank();
     writer.block('private var supportingView: AnyView? {', () => {
       writer.block('if isTyping {', () => {
@@ -6920,7 +7106,7 @@ function emitConversationList(ir, version) {
         writer.indent(() => {
           writer.block(`HStack(spacing: ${typingGap}) {`, () => {
             writer.line('WerewolfTypingDots()');
-            writer.line('Text(typingLabel ?? "Typing")');
+            writer.line('Text(typingLabel ?? strings.typing)');
             writer.line('.lineLimit(largeText ? nil : 1)');
           });
           writer.line(`.werewolfFont(.sans, size: ${typingFontSize}, weight: .regular)`);
@@ -7039,6 +7225,7 @@ function emitMessageList(ir, version) {
   writer.block('public struct WerewolfMessageList<ContentContent: View>: View {', () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
     writer.line('@Environment(\\.werewolfIcons) private var icons');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('private let motion = WerewolfMotion()');
     writer.line('private let label: String');
     writer.line('private let typing: Bool');
@@ -7047,7 +7234,7 @@ function emitMessageList(ir, version) {
     writer.line('private let typingAvatar: AnyView?');
     writer.line('private let typingVariant: WerewolfMessageListTypingVariant');
     writer.line('private let stickToBottom: Bool');
-    writer.line('private let labels: WerewolfMessageListLabels');
+    writer.line('private let labels: WerewolfMessageListLabels?');
     writer.line('private let content: ContentContent');
     writer.blank();
     writer.block('public init(', () => {
@@ -7058,7 +7245,7 @@ function emitMessageList(ir, version) {
       writer.line('typingAvatar: AnyView? = nil,');
       writer.line('typingVariant: WerewolfMessageListTypingVariant = .default,');
       writer.line('stickToBottom: Bool = true,');
-      writer.line('labels: WerewolfMessageListLabels = WerewolfMessageListLabels(),');
+      writer.line('labels: WerewolfMessageListLabels? = nil,');
       writer.line('@ViewBuilder content: () -> ContentContent');
     }, ') {');
     writer.indent(() => {
@@ -7074,9 +7261,10 @@ function emitMessageList(ir, version) {
     });
     writer.line('}');
     writer.blank();
+    writer.line('private var resolvedLabels: WerewolfMessageListLabels { labels ?? WerewolfMessageListLabels(strings: strings) }');
     writer.line('private var isTyping: Bool { typing || !typingUsers.isEmpty }');
     writer.line('private var typingNames: [String] { typingUsers.map(\\.name) }');
-    writer.line('private var typingWords: String { typingLabel ?? labels.typing(typingNames) }');
+    writer.line('private var typingWords: String { typingLabel ?? resolvedLabels.typing(typingNames) }');
     writer.blank();
     writer.block('@ViewBuilder private var resolvedTypingAvatar: some View {', () => {
       writer.block('if let typingAvatar {', () => {
@@ -7148,7 +7336,7 @@ function emitMessageList(ir, version) {
         writer.block('jumpButton: { jump in', () => {
           writer.block('WerewolfButton(', () => {
             writer.line('iconOnly: true,');
-            writer.line('accessibilityLabel: labels.jumpToLatest,');
+            writer.line('accessibilityLabel: resolvedLabels.jumpToLatest,');
             writer.line('size: .sm,');
             writer.line('variant: .secondary,');
             writer.line('action: jump');
@@ -7171,10 +7359,6 @@ function emitComposer(ir, version) {
   const autoFocusDefault = ir.props?.autoFocus?.default === true;
   const pendingDefault = ir.props?.pending?.default === true;
   const disabledDefault = ir.props?.disabled?.default === true;
-  const sendLabelDefault = JSON.stringify(String(ir.props?.sendLabel?.default ?? 'Send'));
-  const stopLabelDefault = JSON.stringify(String(ir.props?.stopLabel?.default ?? 'Stop'));
-  const replyingToLabelDefault = JSON.stringify(String(ir.props?.replyingToLabel?.default ?? 'Replying to'));
-  const cancelReplyLabelDefault = JSON.stringify(String(ir.props?.cancelReplyLabel?.default ?? 'Cancel reply'));
 
   writer.line(`// Generated file, must not be edited by hand. Source: components/${ir.name}.spec.json (werewolf-ui ${version}).`);
   writer.line('import SwiftUI');
@@ -7192,6 +7376,7 @@ function emitComposer(ir, version) {
   writer.block('public struct WerewolfComposer: View {', () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
     writer.line('@Environment(\\.werewolfIcons) private var werewolfIcons');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.isEnabled) private var isEnabled');
     writer.line('@State private var internalText: String');
     writer.line('@State private var isHovered = false');
@@ -7214,10 +7399,10 @@ function emitComposer(ir, version) {
     writer.line('private let attachments: AnyView?');
     writer.line('private let replyTo: WerewolfComposerReply?');
     writer.line('private let onCancelReply: (() -> Void)?');
-    writer.line('private let sendLabel: String');
-    writer.line('private let stopLabel: String');
-    writer.line('private let replyingToLabel: String');
-    writer.line('private let cancelReplyLabel: String');
+    writer.line('private let sendLabel: String?');
+    writer.line('private let stopLabel: String?');
+    writer.line('private let replyingToLabel: String?');
+    writer.line('private let cancelReplyLabel: String?');
     writer.blank();
     writer.block('public init(', () => {
       writer.line('label: String,');
@@ -7236,10 +7421,10 @@ function emitComposer(ir, version) {
       writer.line('attachments: AnyView? = nil,');
       writer.line('replyTo: WerewolfComposerReply? = nil,');
       writer.line('onCancelReply: (() -> Void)? = nil,');
-      writer.line(`sendLabel: String = ${sendLabelDefault},`);
-      writer.line(`stopLabel: String = ${stopLabelDefault},`);
-      writer.line(`replyingToLabel: String = ${replyingToLabelDefault},`);
-      writer.line(`cancelReplyLabel: String = ${cancelReplyLabelDefault}`);
+      writer.line('sendLabel: String? = nil,');
+      writer.line('stopLabel: String? = nil,');
+      writer.line('replyingToLabel: String? = nil,');
+      writer.line('cancelReplyLabel: String? = nil');
     }, ') {');
     writer.indent(() => {
       writer.line('self.label = label');
@@ -7333,7 +7518,7 @@ function emitComposer(ir, version) {
         });
         writer.line('Spacer(minLength: 0)');
         writer.block('if let onCancelReply {', () => {
-          writer.block('WerewolfButton(iconOnly: true, accessibilityLabel: cancelReplyLabel, size: .sm, variant: .ghost, action: onCancelReply) {', () => {
+          writer.block('WerewolfButton(iconOnly: true, accessibilityLabel: cancelReplyLabel ?? strings.cancelReply, size: .sm, variant: .ghost, action: onCancelReply) {', () => {
             writer.line('werewolfIcons.x');
             writer.indent(() => {
               writer.line('.resizable()');
@@ -7370,7 +7555,7 @@ function emitComposer(ir, version) {
           writer.line('.werewolfFont(.sans, size: t.fontSizeInput, weight: .regular, lineHeight: t.bodyLeading)');
           writer.line('.foregroundStyle(inputColor)');
           writer.line('.accessibilityLabel(label)');
-          writer.line('.accessibilityHint(replyTo.map { "\\(replyingToLabel) \\($0.author): \\($0.text)" } ?? "")');
+          writer.line('.accessibilityHint(replyTo.map { "\\(replyingToLabel ?? strings.replyingTo) \\($0.author): \\($0.text)" } ?? "")');
         });
       });
     });
@@ -7383,7 +7568,7 @@ function emitComposer(ir, version) {
         });
         writer.line('Spacer(minLength: 0)');
         writer.block('if stoppable, let onStop {', () => {
-          writer.block('WerewolfButton(iconOnly: true, accessibilityLabel: stopLabel, size: .sm, variant: .secondary, action: onStop) {', () => {
+          writer.block('WerewolfButton(iconOnly: true, accessibilityLabel: stopLabel ?? strings.stop, size: .sm, variant: .secondary, action: onStop) {', () => {
             writer.line('werewolfIcons.stop');
             writer.indent(() => {
               writer.line('.resizable()');
@@ -7393,7 +7578,7 @@ function emitComposer(ir, version) {
           });
         }, '} else {');
         writer.indent(() => {
-          writer.block('WerewolfButton(iconOnly: true, accessibilityLabel: sendLabel, size: .sm, variant: .solid, action: send) {', () => {
+          writer.block('WerewolfButton(iconOnly: true, accessibilityLabel: sendLabel ?? strings.send, size: .sm, variant: .solid, action: send) {', () => {
             writer.line('werewolfIcons.send');
             writer.indent(() => {
               writer.line('.resizable()');

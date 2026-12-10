@@ -71,13 +71,13 @@ test('delivery statuses use clock, check, checkDouble, and alertTriangle with ac
 
 test('reactions wrap in 24pt/dp pill chips with 44pt/dp hit areas and accent-muted when reacted', () => {
   assert.match(swift, /WerewolfFlowLayout\(spacing: t\.spacingXs\)/);
-  assert.match(swift, /\.frame\(height: t\.sizeInlineMd\)/);
+  assert.match(swift, /\.frame\(minHeight: t\.sizeInlineMd\)/);
   assert.match(swift, /\.werewolfHitArea\(\)/);
   assert.match(swift, /t\.colorAccentMuted/);
   assert.match(swift, /t\.colorTextOnMuted/);
 
   assert.match(kotlin, /FlowRow\(/);
-  assert.match(kotlin, /\.height\(t\.sizeInlineMd\)/);
+  assert.match(kotlin, /\.heightIn\(min = t\.sizeInlineMd\)/);
   assert.match(kotlin, /\.werewolfHitArea\(\)/);
   assert.match(kotlin, /t\.colorAccentMuted/);
   assert.match(kotlin, /t\.colorTextOnMuted/);

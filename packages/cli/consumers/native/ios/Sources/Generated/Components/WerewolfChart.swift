@@ -3,6 +3,7 @@ import SwiftUI
 
 public struct WerewolfChart: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfStrings) private var strings
     private var motion = WerewolfMotion()
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
@@ -18,7 +19,7 @@ public struct WerewolfChart: View {
     private let hiddenSeries: [String]?
     private let defaultHiddenSeries: [String]
     private let onHiddenSeriesChange: (([String]) -> Void)?
-    private let labels: WerewolfChartLabels
+    private let labels: WerewolfChartLabels?
     private let locale: Locale
     private let formatValue: ((Double, String) -> String)?
     private let xScale: WerewolfChartXScale
@@ -45,7 +46,7 @@ public struct WerewolfChart: View {
         hiddenSeries: [String]? = nil,
         defaultHiddenSeries: [String] = [],
         onHiddenSeriesChange: (([String]) -> Void)? = nil,
-        labels: WerewolfChartLabels = WerewolfChartLabels(),
+        labels: WerewolfChartLabels? = nil,
         locale: Locale = .current,
         formatValue: ((Double, String) -> String)? = nil,
         xScale: WerewolfChartXScale = .category,
@@ -112,15 +113,17 @@ public struct WerewolfChart: View {
         )
     }
 
+    private var resolvedLabels: WerewolfChartLabels { labels ?? WerewolfChartLabels(strings: strings) }
+
     private var currentReadout: WerewolfChartReadout? {
         if case let .rows(rows, series) = data {
             guard let index = inspected, rows.indices.contains(index) else { return nil }
-            return WerewolfChartModel.readout(row: rows[index], series: series, hidden: hiddenSet, labels: labels) { value, id in
+            return WerewolfChartModel.readout(row: rows[index], series: series, hidden: hiddenSet, labels: resolvedLabels) { value, id in
                 WerewolfChartFormatting.formatNumber(value, id: id, formatValue: formatValue, locale: locale)
             }
         }
         if case let .parts(items) = data {
-            return WerewolfChartFormatting.partReadout(items: items, inspected: inspected, labels: labels, locale: locale, formatValue: formatValue)
+            return WerewolfChartFormatting.partReadout(items: items, inspected: inspected, labels: resolvedLabels, locale: locale, formatValue: formatValue)
         }
         return nil
     }
@@ -159,11 +162,11 @@ public struct WerewolfChart: View {
                 .animation(motion.animation(s.readoutEasing, duration: s.readoutDuration), value: inspected)
             }
             Group {
-                if let message = WerewolfChartModel.emptyMessage(state, labels: labels) {
+                if let message = WerewolfChartModel.emptyMessage(state, labels: resolvedLabels) {
                     Text(message).werewolfFont(.sans, size: s.rootFontSize, weight: .regular).foregroundStyle(s.plotAxisColor).frame(maxWidth: .infinity, minHeight: resolvedHeight)
                 }
                 else {
-                    WerewolfChartPlotView(type: type, label: label, data: data, hidden: hiddenSet, height: resolvedHeight, interactive: resolvedInteractive, haptics: haptics, pending: pending, locale: locale, labels: labels, formatValue: formatValue, xScale: xScale, formatX: formatX, domain: domain, axes: axes, grid: grid, stack: stack, orientation: orientation, layout: layout, style: s, inspected: $inspected)
+                    WerewolfChartPlotView(type: type, label: label, data: data, hidden: hiddenSet, height: resolvedHeight, interactive: resolvedInteractive, haptics: haptics, pending: pending, locale: locale, labels: resolvedLabels, formatValue: formatValue, xScale: xScale, formatX: formatX, domain: domain, axes: axes, grid: grid, stack: stack, orientation: orientation, layout: layout, style: s, inspected: $inspected)
                 }
             }
             .opacity(pending ? s.plotPendingOpacity : 1)
@@ -194,7 +197,7 @@ public struct WerewolfChart: View {
                         ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                             let pIndex = item.role == .other ? -1 : items.prefix(index).filter { $0.role != .other }.count
                             let valueStr = WerewolfChartFormatting.formatNumber(item.value, id: item.id, formatValue: formatValue, locale: locale)
-                            let shareStr = WerewolfChartFormatting.formatPercent(shares[index] ?? 0, locale: locale)
+                            let shareStr = WerewolfChartFormatting.formatPercent((shares[index] ?? 0) / 100.0, locale: locale)
                             WerewolfChartLegendItem(type: type, label: item.label, valueText: valueStr, shareText: shareStr, paletteIndex: max(0, pIndex), distinguish: distinguish, isOther: item.role == .other, style: s)
                         }
                     }

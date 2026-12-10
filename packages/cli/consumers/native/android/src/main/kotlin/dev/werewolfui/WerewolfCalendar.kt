@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfCalendarGrid
 import dev.werewolfui.runtime.WerewolfCalendarStyle
 import dev.werewolfui.runtime.WerewolfDatePickerValue
@@ -30,8 +31,8 @@ fun WerewolfCalendar(
     maxDate: String? = null,
     weekStartsOn: Int? = null,
     enabled: Boolean = true,
-    rangeStartLabel: String = "start of range",
-    rangeEndLabel: String = "end of range",
+    rangeStartLabel: String = LocalWerewolfStrings.current.rangeStart,
+    rangeEndLabel: String = LocalWerewolfStrings.current.rangeEnd,
 ) {
     val t = LocalWerewolf.current
     val reduced = rememberReduceMotion()

@@ -79,6 +79,7 @@ internal fun WerewolfSortableListControl(
     val t = LocalWerewolf.current
     val fonts = LocalWerewolfFonts.current
     val icons = LocalWerewolfIcons.current
+    val strings = LocalWerewolfStrings.current
     val density = LocalDensity.current
 
     val present = remember(items) { items.map { it.value } }
@@ -174,13 +175,15 @@ internal fun WerewolfSortableListControl(
                             )
                         }
                         .semantics {
-                            contentDescription = "Move ${item.label}"
-                            stateDescription = "Position ${index + 1} of ${orderedItems.size}"
+                            contentDescription = strings.moveItem.replace("{label}", item.label)
+                            stateDescription = strings.positionOf
+                                .replace("{index}", (index + 1).toString())
+                                .replace("{total}", orderedItems.size.toString())
                             if (!itemDisabled) {
                                 customActions = buildList {
                                     if (index > 0) {
                                         add(
-                                            CustomAccessibilityAction("Move up") {
+                                            CustomAccessibilityAction(strings.moveUp) {
                                                 val next = moveSortableValue(currentOrder, index, index - 1)
                                                 if (value == null) internalOrder = next
                                                 onValueChange?.invoke(next)
@@ -190,7 +193,7 @@ internal fun WerewolfSortableListControl(
                                     }
                                     if (index < orderedItems.lastIndex) {
                                         add(
-                                            CustomAccessibilityAction("Move down") {
+                                            CustomAccessibilityAction(strings.moveDown) {
                                                 val next = moveSortableValue(currentOrder, index, index + 1)
                                                 if (value == null) internalOrder = next
                                                 onValueChange?.invoke(next)

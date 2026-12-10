@@ -456,13 +456,14 @@ public struct WerewolfLayerHost<Content: View>: View {
 }
 
 private struct WerewolfPresentModifier<Surface: View>: ViewModifier {
+    @Environment(\.werewolfStrings) private var strings
     let isPresented: Binding<Bool>
     let layer: WerewolfLayer
     let title: String
     let detent: WerewolfDetent
     let dismissOnScrim: Bool
     let swipeToDismiss: Bool
-    let dismissLabel: String
+    let dismissLabel: String?
     let onDismiss: (() -> Void)?
     let surface: () -> Surface
 
@@ -476,7 +477,7 @@ private struct WerewolfPresentModifier<Surface: View>: ViewModifier {
         case .sheet:
             content.modifier(WerewolfSystemSheet(isPresented: isPresented, title: title, detent: detent, swipeToDismiss: swipeToDismiss, onDismiss: onDismiss, surface: surface))
         case .dialog:
-            content.modifier(WerewolfRuntimeDialog(isPresented: isPresented, title: title, dismissOnScrim: dismissOnScrim, dismissLabel: dismissLabel, onDismiss: onDismiss, surface: surface))
+            content.modifier(WerewolfRuntimeDialog(isPresented: isPresented, title: title, dismissOnScrim: dismissOnScrim, dismissLabel: dismissLabel ?? strings.close, onDismiss: onDismiss, surface: surface))
         }
     }
 }
@@ -616,7 +617,7 @@ extension View {
         detent: WerewolfDetent = .md,
         dismissOnScrim: Bool = true,
         swipeToDismiss: Bool = true,
-        dismissLabel: String = "Close",
+        dismissLabel: String? = nil,
         onDismiss: (() -> Void)? = nil,
         @ViewBuilder content: @escaping () -> Surface
     ) -> some View {

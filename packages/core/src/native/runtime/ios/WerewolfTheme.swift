@@ -39,6 +39,7 @@ public struct WerewolfRoot<Content: View>: View {
     private let dark: WerewolfTokens
     private let fonts: WerewolfFonts
     private let icons: WerewolfIcons
+    private let strings: WerewolfStrings
     private let content: Content
 
     /// `radius` picks one of the web radius presets at run time, over the seed's `radius-base`: the five radius steps and
@@ -48,6 +49,7 @@ public struct WerewolfRoot<Content: View>: View {
         radius: WerewolfRadius? = nil,
         fonts: WerewolfFonts = WerewolfFonts(),
         icons: WerewolfIcons = WerewolfIcons(),
+        strings: WerewolfStrings = WerewolfStrings(),
         @ViewBuilder content: () -> Content
     ) {
         self.colorMode = colorMode
@@ -56,6 +58,7 @@ public struct WerewolfRoot<Content: View>: View {
         self.dark = radius.map { WerewolfTokens(isDark: true, radius: $0) } ?? .dark
         self.fonts = fonts
         self.icons = icons
+        self.strings = strings
         self.content = content()
     }
 
@@ -72,6 +75,7 @@ public struct WerewolfRoot<Content: View>: View {
             .environment(\.werewolfTheme, isDark ? dark : light)
             .environment(\.werewolfFonts, fonts)
             .environment(\.werewolfIcons, icons)
+            .environment(\.werewolfStrings, strings)
             .environment(\.colorScheme, isDark ? .dark : .light)
     }
 }

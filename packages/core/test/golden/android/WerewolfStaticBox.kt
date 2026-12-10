@@ -4,7 +4,7 @@ package dev.werewolfui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
@@ -22,6 +22,7 @@ import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
+import dev.werewolfui.runtime.werewolfVerticalControlPadding
 
 enum class WerewolfStaticBoxVariant {
     Neutral,
@@ -67,10 +68,11 @@ fun WerewolfStaticBox(
     CompositionLocalProvider(LocalWerewolfContentColor provides labelColor) {
         Row(
             modifier = modifier
-                .height(rootHeight)
+                .heightIn(min = rootHeight)
                 .widthIn(min = rootMinWidth)
                 .background(rootBackgroundColor, rootShape)
-                .padding(start = rootPaddingInline, end = rootPaddingInline),
+                .padding(start = rootPaddingInline, end = rootPaddingInline)
+                .werewolfVerticalControlPadding(),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {

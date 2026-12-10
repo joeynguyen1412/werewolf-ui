@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +28,7 @@ import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
 
 enum class WerewolfTokenColor {
@@ -214,9 +216,10 @@ fun WerewolfToken(
     ) {
         Row(
             modifier = modifier
-                .height(rootHeight)
+                .heightIn(min = rootHeight)
                 .background(rootBackgroundColor, rootShape)
-                .padding(start = rootPaddingInline, end = rootPaddingInline),
+                .padding(start = rootPaddingInline, end = rootPaddingInline)
+                .werewolfVerticalControlPadding(),
             horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {

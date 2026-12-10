@@ -124,12 +124,7 @@ fun WerewolfMetadata(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     CompositionLocalProvider(LocalWerewolfContentColor provides valueColor) {
-                        Box(
-                        ) {
-                            CompositionLocalProvider(LocalWerewolfContentColor provides valueColor) {
-                                value()
-                            }
-                        }
+                        value()
                     }
                 }
             }
@@ -165,12 +160,7 @@ fun WerewolfMetadata(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         CompositionLocalProvider(LocalWerewolfContentColor provides valueColor) {
-                            Box(
-                            ) {
-                                CompositionLocalProvider(LocalWerewolfContentColor provides valueColor) {
-                                    value()
-                                }
-                            }
+                            value()
                         }
                     }
                 }

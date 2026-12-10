@@ -127,6 +127,7 @@ public struct WerewolfCarousel<SlideContent: View>: View {
 
 private struct WerewolfCarouselDot: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfStrings) private var strings
     let current: Bool
     let count: Int
     let dotIndex: Int
@@ -142,7 +143,7 @@ private struct WerewolfCarouselDot: View {
                 .contentShape(RoundedRectangle(cornerRadius: dotRadius, theme: t))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("Slide \(dotIndex + 1) of \(count)")
+        .accessibilityLabel(strings.format(strings.slideOf, ["current": "\(dotIndex + 1)", "total": "\(count)"]))
         .accessibilityAddTraits(current ? [.isSelected] : [])
     }
 

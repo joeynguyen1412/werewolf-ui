@@ -30,6 +30,7 @@ import androidx.compose.ui.text.TextStyle
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
@@ -196,7 +197,8 @@ fun WerewolfChecklistItem(
             fontSize = itemDescriptionFontSize,
         )
     )
-    val statusWord = if (statusLabel.isNotEmpty()) statusLabel else if (checked) "Done" else "Not done"
+    val strings = LocalWerewolfStrings.current
+    val statusWord = if (statusLabel.isNotEmpty()) statusLabel else if (checked) strings.done else strings.notDone
     Column(modifier = modifier.fillMaxWidth()) {
         if (!first) {
             Box(

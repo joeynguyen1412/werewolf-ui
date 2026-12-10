@@ -43,8 +43,8 @@ test('swift: emits WerewolfComposer with growing multiline field, autoFocus, rep
   assert.match(swift, /\.lineLimit\(1\.\.\.max\(1, maxRows\)\)/);
   assert.match(swift, /\.submitLabel\(\.send\)/);
   assert.match(swift, /if autoFocus && !effectiveDisabled \{ isFocused = true \}/);
-  assert.match(swift, /WerewolfButton\(iconOnly: true, accessibilityLabel: stopLabel, size: \.sm, variant: \.secondary, action: onStop\)/);
-  assert.match(swift, /WerewolfButton\(iconOnly: true, accessibilityLabel: sendLabel, size: \.sm, variant: \.solid, action: send\)/);
+  assert.match(swift, /WerewolfButton\(iconOnly: true, accessibilityLabel: stopLabel \?\? strings\.stop, size: \.sm, variant: \.secondary, action: onStop\)/);
+  assert.match(swift, /WerewolfButton\(iconOnly: true, accessibilityLabel: sendLabel \?\? strings\.send, size: \.sm, variant: \.solid, action: send\)/);
   assert.match(swift, /werewolfIcons\.arrowBackUp/);
   assert.match(swift, /werewolfIcons\.send/);
   assert.match(swift, /werewolfIcons\.stop/);

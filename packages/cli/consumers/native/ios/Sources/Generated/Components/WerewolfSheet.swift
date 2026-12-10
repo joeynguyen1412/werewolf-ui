@@ -9,10 +9,11 @@ public enum WerewolfSheetSize {
 }
 
 public struct WerewolfSheet<ContentContent: View>: View {
+    @Environment(\.werewolfStrings) private var strings
     private let isPresented: Binding<Bool>
     private let description: AnyView?
     private let footer: AnyView?
-    private let handleLabel: String
+    private let handleLabel: String?
     private let size: WerewolfSheetSize
     private let swipeToDismiss: Bool
     private let title: String
@@ -23,7 +24,7 @@ public struct WerewolfSheet<ContentContent: View>: View {
         title: String,
         description: AnyView? = nil,
         footer: AnyView? = nil,
-        handleLabel: String = "Close",
+        handleLabel: String? = nil,
         size: WerewolfSheetSize = .md,
         swipeToDismiss: Bool = true,
         @ViewBuilder content: () -> ContentContent
@@ -50,7 +51,7 @@ public struct WerewolfSheet<ContentContent: View>: View {
     public var body: some View {
         EmptyView()
             .werewolfPresent(isPresented, layer: .sheet, title: title, detent: detent, dismissOnScrim: true, swipeToDismiss: swipeToDismiss, dismissLabel: handleLabel) {
-                WerewolfSheetRendering(description: description, footer: footer, handleLabel: handleLabel, size: size, swipeToDismiss: swipeToDismiss, title: title, isPressed: false, content: content)
+                WerewolfSheetRendering(description: description, footer: footer, handleLabel: handleLabel ?? strings.close, size: size, swipeToDismiss: swipeToDismiss, title: title, isPressed: false, content: content)
             }
     }
 }

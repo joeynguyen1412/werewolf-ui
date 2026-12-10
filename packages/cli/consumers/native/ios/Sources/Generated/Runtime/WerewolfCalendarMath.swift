@@ -268,6 +268,7 @@ public enum WerewolfCalendarMath {
         isRangeEnd: Bool,
         rangeStartLabel: String,
         rangeEndLabel: String,
+        selectedLabel: String = WerewolfStrings.default.selected,
         locale: Locale = .current
     ) -> String {
         var cal = Calendar(identifier: .gregorian)
@@ -284,7 +285,7 @@ public enum WerewolfCalendarMath {
             dateText = formatIsoDate(year: year, month: month, day: day)
         }
         var parts = [dateText]
-        if isSelected { parts.append("selected") }
+        if isSelected { parts.append(selectedLabel) }
         if isRangeStart { parts.append(rangeStartLabel) }
         if isRangeEnd { parts.append(rangeEndLabel) }
         return parts.joined(separator: ", ")

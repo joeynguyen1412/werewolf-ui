@@ -3,6 +3,7 @@ import SwiftUI
 
 public struct WerewolfMessageActions<Content: View>: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfStrings) private var strings
 
     private let onReact: ((String) -> Void)?
     private let quickReactions: [String]
@@ -14,7 +15,7 @@ public struct WerewolfMessageActions<Content: View>: View {
     private let onSelect: (() -> Void)?
     private let sections: [WerewolfMenuSection]
     private let disabled: Bool
-    private let labels: WerewolfMessageActionsLabels
+    private let labels: WerewolfMessageActionsLabels?
     private let content: Content
 
     public init(
@@ -28,7 +29,7 @@ public struct WerewolfMessageActions<Content: View>: View {
         onSelect: (() -> Void)? = nil,
         sections: [WerewolfMenuSection] = [],
         disabled: Bool = false,
-        labels: WerewolfMessageActionsLabels = WerewolfMessageActionsLabels(),
+        labels: WerewolfMessageActionsLabels? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.onReact = onReact
@@ -46,6 +47,7 @@ public struct WerewolfMessageActions<Content: View>: View {
     }
 
     public var body: some View {
+        let resolvedLabels = labels ?? WerewolfMessageActionsLabels(strings: strings)
         WerewolfMessageActionsView(
             onReact: onReact,
             quickReactions: quickReactions,
@@ -57,15 +59,15 @@ public struct WerewolfMessageActions<Content: View>: View {
             onSelect: onSelect,
             sections: sections,
             disabled: disabled,
-            labels: labels,
+            labels: resolvedLabels,
             style: style,
             pickerSheet: { isPresented, onPick in
-                WerewolfSheet(isPresented: isPresented, title: labels.emojiPicker.picker) {
+                WerewolfSheet(isPresented: isPresented, title: resolvedLabels.emojiPicker.picker) {
                     WerewolfEmojiPicker(
                         onEmojiSelect: onPick,
                         frequent: frequentEmoji ?? quickReactions,
                         autoFocus: true,
-                        labels: labels.emojiPicker
+                        labels: resolvedLabels.emojiPicker
                     )
                 }
             },

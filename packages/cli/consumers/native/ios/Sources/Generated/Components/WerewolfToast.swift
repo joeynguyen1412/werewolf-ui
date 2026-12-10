@@ -10,9 +10,10 @@ public enum WerewolfToastVariant {
 }
 
 public struct WerewolfToast: View {
+    @Environment(\.werewolfStrings) private var strings
     private let action: AnyView?
     private let description: AnyView?
-    private let dismissLabel: String
+    private let dismissLabel: String?
     private let dismissible: Bool
     private let icon: AnyView?
     private let onDismiss: () -> Void
@@ -22,7 +23,7 @@ public struct WerewolfToast: View {
     public init(
         action: AnyView? = nil,
         description: AnyView? = nil,
-        dismissLabel: String = "Dismiss",
+        dismissLabel: String? = nil,
         dismissible: Bool = true,
         icon: AnyView? = nil,
         onDismiss: @escaping () -> Void = {},
@@ -40,7 +41,7 @@ public struct WerewolfToast: View {
     }
 
     public var body: some View {
-        WerewolfToastRendering(action: action, description: description, dismissLabel: dismissLabel, dismissible: dismissible, icon: icon, onDismiss: onDismiss, title: title, variant: variant, isPressed: false)
+        WerewolfToastRendering(action: action, description: description, dismissLabel: dismissLabel ?? strings.dismiss, dismissible: dismissible, icon: icon, onDismiss: onDismiss, title: title, variant: variant, isPressed: false)
     }
 }
 

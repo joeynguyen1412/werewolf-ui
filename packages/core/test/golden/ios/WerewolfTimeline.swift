@@ -75,6 +75,7 @@ private struct WerewolfTimelineRendering<EventsContent: View>: View {
 
 public struct WerewolfTimelineItem<TitleContent: View>: View {
     @Environment(\.werewolfTimelineInherited) private var inherited
+    @Environment(\.werewolfStrings) private var strings
     private let avatar: AnyView?
     private let content: AnyView?
     private let description: AnyView?
@@ -110,10 +111,10 @@ public struct WerewolfTimelineItem<TitleContent: View>: View {
     private var statusWord: String {
         if !statusLabel.isEmpty { return statusLabel }
         switch status {
-        case .success: return "done"
-        case .warning: return "needs attention"
-        case .danger: return "failed"
-        case .info: return "in progress"
+        case .success: return strings.timelineSuccess
+        case .warning: return strings.timelineWarning
+        case .danger: return strings.timelineDanger
+        case .info: return strings.timelineInfo
         default: return ""
         }
     }

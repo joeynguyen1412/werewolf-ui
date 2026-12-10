@@ -6,7 +6,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
@@ -48,6 +48,7 @@ import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -159,7 +160,7 @@ fun WerewolfTabs(
         ) {
             Row(
                 modifier = Modifier
-                    .height(listHeight)
+                    .heightIn(min = listHeight)
                     .background(listBackgroundColor ?: Color.Transparent, listShape)
                     .drawBehind {
                         val edge = (listBorderBottomWidth ?: 0.dp).toPx()
@@ -171,12 +172,7 @@ fun WerewolfTabs(
                 horizontalArrangement = Arrangement.spacedBy(listGap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .height(listHeight),
-                ) {
-                    list()
-                }
+                list()
             }
             content()
         }
@@ -517,8 +513,7 @@ fun WerewolfTabsTrigger(
                     role = Role.Tab,
                     onClick = { group.onValueChange(value) },
                 )
-                .hoverable(interactionSource = interactionSource)
-                .focusable(interactionSource = interactionSource),
+                .hoverable(interactionSource = interactionSource),
             contentAlignment = Alignment.BottomCenter,
         ) {
             if (selected) {
@@ -535,8 +530,9 @@ fun WerewolfTabsTrigger(
                         scaleX = scale
                         scaleY = scale
                     }
-                    .height(triggerHeight)
+                    .heightIn(min = triggerHeight)
                     .padding(start = triggerPaddingInline, end = triggerPaddingInline)
+                    .werewolfVerticalControlPadding()
                     .werewolfOverlay(triggerOverlay ?: Color.Transparent, triggerShape, triggerOverlay != null)
                     .werewolfFocusRing(
                         triggerOutlineColor != null,

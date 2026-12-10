@@ -14,12 +14,13 @@ public enum WerewolfSpinnerTone {
 }
 
 public struct WerewolfSpinner: View {
-    private let label: String
+    @Environment(\.werewolfStrings) private var strings
+    private let label: String?
     private let size: WerewolfSpinnerSize
     private let tone: WerewolfSpinnerTone
 
     public init(
-        label: String = "Loading",
+        label: String? = nil,
         size: WerewolfSpinnerSize = .md,
         tone: WerewolfSpinnerTone = .secondary
     ) {
@@ -29,7 +30,7 @@ public struct WerewolfSpinner: View {
     }
 
     public var body: some View {
-        WerewolfSpinnerRendering(label: label, size: size, tone: tone, isPressed: false)
+        WerewolfSpinnerRendering(label: label ?? strings.loading, size: size, tone: tone, isPressed: false)
     }
 }
 

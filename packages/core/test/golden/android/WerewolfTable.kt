@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfBottomInset
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfBarArrival
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfPending
@@ -45,7 +46,7 @@ fun WerewolfTable(
     label: String,
     modifier: Modifier = Modifier,
     pending: Boolean = false,
-    pendingLabel: String = "Loading",
+    pendingLabel: String = LocalWerewolfStrings.current.loading,
     isEmpty: Boolean = false,
     selectionMode: Boolean = false,
     selectionBar: (@Composable RowScope.() -> Unit)? = null,

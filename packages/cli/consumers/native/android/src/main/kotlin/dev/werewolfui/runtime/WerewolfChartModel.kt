@@ -25,18 +25,34 @@ sealed class WerewolfChartData {
 }
 
 data class WerewolfChartLabels(
-    val empty: String = "No data",
-    val missing: String = "Missing value",
-    val unobserved: String = "Not yet observed",
-    val invalid: String = "Invalid chart data",
-    val noSeries: String = "No visible series",
-    val zeroTotal: String = "Total is zero",
-    val value: String = "Value",
-    val total: String = "Total",
-    val share: String = "Share",
-    val point: String = "Point",
-    val loading: String = "Updating data",
-)
+    val empty: String = WerewolfStrings().chartEmpty,
+    val missing: String = WerewolfStrings().chartMissing,
+    val unobserved: String = WerewolfStrings().chartUnobserved,
+    val invalid: String = WerewolfStrings().chartInvalid,
+    val noSeries: String = WerewolfStrings().chartNoSeries,
+    val zeroTotal: String = WerewolfStrings().chartZeroTotal,
+    val value: String = WerewolfStrings().chartValue,
+    val total: String = WerewolfStrings().chartTotal,
+    val share: String = WerewolfStrings().chartShare,
+    val point: String = WerewolfStrings().chartPoint,
+    val loading: String = WerewolfStrings().chartLoading,
+) {
+    companion object {
+        fun from(strings: WerewolfStrings): WerewolfChartLabels = WerewolfChartLabels(
+            empty = strings.chartEmpty,
+            missing = strings.chartMissing,
+            unobserved = strings.chartUnobserved,
+            invalid = strings.chartInvalid,
+            noSeries = strings.chartNoSeries,
+            zeroTotal = strings.chartZeroTotal,
+            value = strings.chartValue,
+            total = strings.chartTotal,
+            share = strings.chartShare,
+            point = strings.chartPoint,
+            loading = strings.chartLoading,
+        )
+    }
+}
 
 /** The state a chart is in before anything is drawn. Never thrown: invalid data is a state, not a crash. */
 sealed class WerewolfChartState {
@@ -222,17 +238,23 @@ object WerewolfChartModel {
     )
 
     /** "Weekly activity, line chart, 3 series, 7 rows": the one-line summary a screen reader speaks for the plot. */
-    fun summary(label: String, type: WerewolfChartType, seriesCount: Int, rowCount: Int): String {
+    fun summary(
+        label: String,
+        type: WerewolfChartType,
+        seriesCount: Int,
+        rowCount: Int,
+        strings: WerewolfStrings = WerewolfStrings(),
+    ): String {
         val form = when (type) {
-            WerewolfChartType.Line -> "line chart"
-            WerewolfChartType.Area -> "area chart"
-            WerewolfChartType.Bar -> "bar chart"
-            WerewolfChartType.Sparkline -> "sparkline"
-            WerewolfChartType.Composition -> "composition chart"
-            WerewolfChartType.Donut -> "donut chart"
+            WerewolfChartType.Line -> strings.chartTypeLine
+            WerewolfChartType.Area -> strings.chartTypeArea
+            WerewolfChartType.Bar -> strings.chartTypeBar
+            WerewolfChartType.Sparkline -> strings.chartTypeSparkline
+            WerewolfChartType.Composition -> strings.chartTypeComposition
+            WerewolfChartType.Donut -> strings.chartTypeDonut
         }
-        val series = if (seriesCount == 1) "1 series" else "$seriesCount series"
-        val rows = if (rowCount == 1) "1 row" else "$rowCount rows"
+        val series = if (seriesCount == 1) strings.chartSeriesSingular else strings.chartSeriesPlural.replace("{count}", seriesCount.toString())
+        val rows = if (rowCount == 1) strings.chartRowSingular else strings.chartRowPlural.replace("{count}", rowCount.toString())
         return "$label, $form, $series, $rows"
     }
 }

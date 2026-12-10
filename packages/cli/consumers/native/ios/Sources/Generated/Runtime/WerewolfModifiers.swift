@@ -56,6 +56,19 @@ private struct WerewolfHitAreaModifier: ViewModifier {
     }
 }
 
+private struct WerewolfDynamicVerticalPaddingModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled {
+            content.padding(.vertical, theme.spacing2xs)
+        } else {
+            content
+        }
+    }
+}
+
 private struct WerewolfPressScaleModifier: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
     private let motion = WerewolfMotion()
@@ -87,6 +100,10 @@ extension View {
 
     public func werewolfHitArea() -> some View {
         modifier(WerewolfHitAreaModifier())
+    }
+
+    public func werewolfDynamicVerticalPadding(_ enabled: Bool = true) -> some View {
+        modifier(WerewolfDynamicVerticalPaddingModifier(enabled: enabled))
     }
 
     public func werewolfPressScale(_ pressed: Bool) -> some View {

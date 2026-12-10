@@ -25,16 +25,17 @@ public enum WerewolfTimePickerMinuteStep {
 }
 
 public struct WerewolfTimePicker: View {
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.isEnabled) private var isEnabled
     @State private var isOpen = false
     @State private var draftDate = Date()
 
-    private let hourLabel: String
+    private let hourLabel: String?
     private let invalid: Bool
-    private let minuteLabel: String
+    private let minuteLabel: String?
     private let minuteStep: WerewolfTimePickerMinuteStep
     private let onValueChange: ((String) -> Void)?
-    private let placeholder: String
+    private let placeholder: String?
     private let sheetTitle: String
     private let size: WerewolfTimePickerSize
     private let value: String?
@@ -44,10 +45,10 @@ public struct WerewolfTimePicker: View {
         value: String? = nil,
         onValueChange: ((String) -> Void)? = nil,
         minuteStep: WerewolfTimePickerMinuteStep = .five,
-        placeholder: String = "Pick a time",
+        placeholder: String? = nil,
         size: WerewolfTimePickerSize = .md,
-        hourLabel: String = "Hours",
-        minuteLabel: String = "Minutes",
+        hourLabel: String? = nil,
+        minuteLabel: String? = nil,
         invalid: Bool = false
     ) {
         self.hourLabel = hourLabel
@@ -79,17 +80,20 @@ public struct WerewolfTimePicker: View {
     }
 
     public var body: some View {
-        WerewolfTimePickerTrigger(valueText: displayValue ?? placeholder, invalid: invalid, placeholder: displayValue == nil, size: size, action: { openBinding.wrappedValue = true })
+        let resolvedPlaceholder = placeholder ?? strings.pickTime
+        let resolvedHourLabel = hourLabel ?? strings.hours
+        let resolvedMinuteLabel = minuteLabel ?? strings.minutes
+        WerewolfTimePickerTrigger(valueText: displayValue ?? resolvedPlaceholder, invalid: invalid, placeholder: displayValue == nil, size: size, action: { openBinding.wrappedValue = true })
             .background {
                 WerewolfSheet(
                     isPresented: openBinding,
-                    title: sheetTitle.isEmpty ? placeholder : sheetTitle,
+                    title: sheetTitle.isEmpty ? resolvedPlaceholder : sheetTitle,
                     footer: AnyView(
                         WerewolfButton(fullWidth: true, action: {
                             onValueChange?(WerewolfTimeMath.formatted24Hour(from: draftDate, step: minuteStep.stepValue))
                             isOpen = false
                         }) {
-                            Text("Done")
+                            Text(strings.done)
                         }
                     ),
                     size: .sm
@@ -97,7 +101,7 @@ public struct WerewolfTimePicker: View {
                     WerewolfTimeWheel(
                         selection: $draftDate,
                         minuteStep: minuteStep.stepValue,
-                        accessibilityLabel: "\(hourLabel), \(minuteLabel)"
+                        accessibilityLabel: "\(resolvedHourLabel), \(resolvedMinuteLabel)"
                     )
                     .frame(maxWidth: .infinity)
                 }
@@ -106,6 +110,7 @@ public struct WerewolfTimePicker: View {
 }
 
 private struct WerewolfTimePickerTrigger: View {
+    @FocusState private var isFocused: Bool
     private let invalid: Bool
     private let placeholder: Bool
     private let size: WerewolfTimePickerSize
@@ -130,7 +135,8 @@ private struct WerewolfTimePickerTrigger: View {
         Button(action: action) {
             EmptyView()
         }
-        .buttonStyle(WerewolfTimePickerTriggerButtonStyle(invalid: invalid, placeholder: placeholder, size: size, valueText: valueText))
+        .buttonStyle(WerewolfTimePickerTriggerButtonStyle(invalid: invalid, placeholder: placeholder, size: size, valueText: valueText, isFocused: isFocused))
+        .focused($isFocused)
     }
 }
 
@@ -139,9 +145,10 @@ private struct WerewolfTimePickerTriggerButtonStyle: ButtonStyle {
     let placeholder: Bool
     let size: WerewolfTimePickerSize
     let valueText: String
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfTimePickerTriggerRendering(invalid: invalid, placeholder: placeholder, size: size, valueText: valueText, isPressed: configuration.isPressed)
+        WerewolfTimePickerTriggerRendering(invalid: invalid, placeholder: placeholder, size: size, valueText: valueText, isFocused: isFocused, isPressed: configuration.isPressed)
     }
 }
 
@@ -150,13 +157,13 @@ private struct WerewolfTimePickerTriggerRendering: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let invalid: Bool
     let placeholder: Bool
     let size: WerewolfTimePickerSize
     let valueText: String
+    let isFocused: Bool
     let isPressed: Bool
 
     var body: some View {
@@ -173,13 +180,13 @@ private struct WerewolfTimePickerTriggerRendering: View {
         .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
         .applying(rootColor) { $0.foregroundStyle($1) }
         .applying(rootPaddingInline) { $0.padding(.horizontal, $1) }
-        .applying(rootHeight) { $0.frame(height: $1) }
+        .werewolfDynamicVerticalPadding()
+        .applying(rootHeight) { $0.frame(minHeight: $1) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
         .werewolfFocusRing(rootRingColor, in: rootShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
     }
@@ -361,15 +368,6 @@ private extension View {
         guard !outer.isEmpty else { return AnyView(self) }
         return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
             AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
-        } else {
-            self
         }
     }
 }

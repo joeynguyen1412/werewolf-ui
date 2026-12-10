@@ -255,9 +255,9 @@ export const en = {
     deferredValues: "Deferred on {platforms}: {values}.",
     deferredComponents: "Not generated: {components}.",
     installNoteNative:
-      "Run `npx werewolf-ui init --platform {platform}` once in the app before adding components. See [Installation](/docs/installation).",
+      "Run `npx werewolf-ui init --platform {platform}` once in the app before adding components. Native files are generated from specs and marked not to edit by hand; customize them through tokens, props, theme runtime and `WerewolfStrings`, or wrap them in your own view. See [Installation](/docs/installation).",
     installNoteNativeBoth:
-      "For iOS and Android, run `npx werewolf-ui init --platform ios` or `npx werewolf-ui init --platform android` once, then add with `--platform`. See [Installation](/docs/installation).",
+      "For iOS and Android, run `npx werewolf-ui init --platform ios` or `npx werewolf-ui init --platform android` once, then add with `--platform`. Native files are generated from specs and marked not to edit by hand; customize them through tokens, props, theme runtime and `WerewolfStrings`, or wrap them in your own view. See [Installation](/docs/installation).",
     nativeShot: "{title} on {platform}, {theme}.",
     themeName: { dark: "dark", light: "light" },
     nativeExamplesTitle: "Native",

@@ -62,7 +62,7 @@ test('swift: toggle has a binding form, a checked form and an uncontrolled form'
   assert.match(content, /Toggle\(isOn: toggleBinding\)/);
   assert.match(content, /\.accessibilityAddTraits\(\.isToggle\)/);
   assert.match(content, /if #available\(iOS 17\.0, \*\)/);
-  assert.match(content, /\.accessibilityValue\(Text\(resolvedChecked \? "On" : "Off"\)\)/);
+  assert.match(content, /\.accessibilityValue\(Text\(resolvedChecked \? strings\.on : strings\.off\)\)/);
   assert.match(content, /\.werewolfHitArea\(\)/);
   assert.match(content, /layoutDirection == \.rightToLeft \? -\$1 : \$1/);
   assert.match(content, /motion\.animation\(easing, duration: \$0\)/);

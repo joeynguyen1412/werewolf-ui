@@ -64,16 +64,30 @@ object WerewolfMessageActionsDefaults {
 
 @Immutable
 data class WerewolfMessageActionsLabels(
-    val toolbar: String = "Message actions",
-    val react: String = "React",
-    val reply: String = "Reply",
-    val forward: String = "Forward",
-    val pin: String = "Pin",
-    val select: String = "Select",
-    val moreReactions: String = "More reactions",
-    val quickReactions: String = "Quick reactions",
+    val toolbar: String = WerewolfStrings().messageActions,
+    val react: String = WerewolfStrings().react,
+    val reply: String = WerewolfStrings().reply,
+    val forward: String = WerewolfStrings().forward,
+    val pin: String = WerewolfStrings().pin,
+    val select: String = WerewolfStrings().select,
+    val moreReactions: String = WerewolfStrings().moreReactions,
+    val quickReactions: String = WerewolfStrings().quickReactions,
     val emojiPicker: WerewolfEmojiPickerLabels = WerewolfEmojiPickerLabels(),
-)
+) {
+    companion object {
+        fun from(strings: WerewolfStrings): WerewolfMessageActionsLabels = WerewolfMessageActionsLabels(
+            toolbar = strings.messageActions,
+            react = strings.react,
+            reply = strings.reply,
+            forward = strings.forward,
+            pin = strings.pin,
+            select = strings.select,
+            moreReactions = strings.moreReactions,
+            quickReactions = strings.quickReactions,
+            emojiPicker = WerewolfEmojiPickerLabels.from(strings),
+        )
+    }
+}
 
 internal class WerewolfMessageActionsStyle(
     val rootFontFamily: String,

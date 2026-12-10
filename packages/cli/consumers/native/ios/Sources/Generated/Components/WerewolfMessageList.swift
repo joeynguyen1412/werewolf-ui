@@ -9,6 +9,7 @@ public enum WerewolfMessageListTypingVariant {
 public struct WerewolfMessageList<ContentContent: View>: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var icons
+    @Environment(\.werewolfStrings) private var strings
     private let motion = WerewolfMotion()
     private let label: String
     private let typing: Bool
@@ -17,7 +18,7 @@ public struct WerewolfMessageList<ContentContent: View>: View {
     private let typingAvatar: AnyView?
     private let typingVariant: WerewolfMessageListTypingVariant
     private let stickToBottom: Bool
-    private let labels: WerewolfMessageListLabels
+    private let labels: WerewolfMessageListLabels?
     private let content: ContentContent
 
     public init(
@@ -28,7 +29,7 @@ public struct WerewolfMessageList<ContentContent: View>: View {
         typingAvatar: AnyView? = nil,
         typingVariant: WerewolfMessageListTypingVariant = .default,
         stickToBottom: Bool = true,
-        labels: WerewolfMessageListLabels = WerewolfMessageListLabels(),
+        labels: WerewolfMessageListLabels? = nil,
         @ViewBuilder content: () -> ContentContent
     ) {
         self.label = label
@@ -42,9 +43,10 @@ public struct WerewolfMessageList<ContentContent: View>: View {
         self.content = content()
     }
 
+    private var resolvedLabels: WerewolfMessageListLabels { labels ?? WerewolfMessageListLabels(strings: strings) }
     private var isTyping: Bool { typing || !typingUsers.isEmpty }
     private var typingNames: [String] { typingUsers.map(\.name) }
-    private var typingWords: String { typingLabel ?? labels.typing(typingNames) }
+    private var typingWords: String { typingLabel ?? resolvedLabels.typing(typingNames) }
 
     @ViewBuilder private var resolvedTypingAvatar: some View {
         if let typingAvatar {
@@ -110,7 +112,7 @@ public struct WerewolfMessageList<ContentContent: View>: View {
             jumpButton: { jump in
                 WerewolfButton(
                     iconOnly: true,
-                    accessibilityLabel: labels.jumpToLatest,
+                    accessibilityLabel: resolvedLabels.jumpToLatest,
                     size: .sm,
                     variant: .secondary,
                     action: jump

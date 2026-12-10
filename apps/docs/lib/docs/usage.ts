@@ -60,7 +60,9 @@ const en = {
   },
   own: {
     title: "The code is yours",
-    text: "Change a component file when you need to. Running `add` again skips identical files and reports a conflict for any file that differs, so your change is never lost. To take the new version, review the difference, then pass that exact path to `--overwrite`.",
+    text: "Web React components are copied into your repository as source files you own and edit freely. Running `add` again skips identical files and reports a conflict for any file that differs, so your change is never lost. To take the new version, review the difference, then pass that exact path to `--overwrite`.",
+    native:
+      "Native SwiftUI and Compose files follow a different trade-off: they are generated from component specs and carry a header marking them not to edit by hand, because future `init` or `add` runs regenerate them when tokens or specs update. Instead of editing generated native files, customize them through `tokens/seed.json` (`npx werewolf-ui theme`), component props, the theme runtime (`WerewolfRoot` on iOS, `WerewolfTheme` on Android) and `WerewolfStrings` for localized UI and accessibility copy. When you need product-specific layout, extra state or a different composition, wrap the generated component in your own SwiftUI `View` or Compose `@Composable` function.",
   },
   sizes: {
     title: "Pick one size per region",
@@ -121,7 +123,9 @@ const vi: typeof en = {
   },
   own: {
     title: "Code là của bạn",
-    text: "Cứ sửa file component khi cần. Chạy lại `add` sẽ bỏ qua file giống hệt và báo xung đột với mọi file khác nội dung, nên chỉnh sửa của bạn không bao giờ mất. Muốn lấy bản mới, xem phần khác biệt rồi truyền đúng đường dẫn đó vào `--overwrite`.",
+    text: "Component React trên web được copy vào repository dưới dạng mã nguồn của bạn để tự do chỉnh sửa. Chạy lại `add` sẽ bỏ qua file giống hệt và báo xung đột với mọi file khác nội dung, nên chỉnh sửa của bạn không bao giờ mất. Muốn lấy bản mới, xem phần khác biệt rồi truyền đúng đường dẫn đó vào `--overwrite`.",
+    native:
+      "File native SwiftUI và Compose có đánh đổi khác: chúng được sinh từ spec component và có dòng chú thích đánh dấu không sửa tay, vì các lần chạy `init` hoặc `add` sau sẽ sinh lại chúng khi token hoặc spec cập nhật. Thay vì sửa trực tiếp file native đã sinh, hãy tùy biến chúng qua `tokens/seed.json` (`npx werewolf-ui theme`), prop của component, theme runtime (`WerewolfRoot` trên iOS, `WerewolfTheme` trên Android) và `WerewolfStrings` cho chữ UI và nhãn trợ năng theo ngôn ngữ. Khi cần bố cục riêng của sản phẩm, thêm trạng thái hoặc cách ghép khác, hãy bọc component đã sinh trong SwiftUI `View` hoặc hàm `@Composable` của riêng bạn.",
   },
   sizes: {
     title: "Mỗi vùng một kích thước",
@@ -188,6 +192,7 @@ export function usageDoc(lang: Lang): Doc {
       { id: "own-the-code", title: c.own.title, blocks: [
         { type: "p", text: c.own.text },
         { type: "code", lang: "bash", code: "npx werewolf-ui add button --overwrite src/components/ui/button.tsx" },
+        { type: "p", text: c.own.native },
       ] },
       { id: "sizes", title: c.sizes.title, blocks: [
         { type: "p", text: c.sizes.text },

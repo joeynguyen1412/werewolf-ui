@@ -3,6 +3,7 @@ package dev.werewolfui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfPaginationControl
 
 @Composable
@@ -12,9 +13,9 @@ fun WerewolfPagination(
     modifier: Modifier = Modifier,
     onPageChange: ((Int) -> Unit)? = null,
     siblingCount: Int = 1,
-    label: String = "Pagination",
-    previousLabel: String = "Previous",
-    nextLabel: String = "Next",
+    label: String = LocalWerewolfStrings.current.pagination,
+    previousLabel: String = LocalWerewolfStrings.current.previous,
+    nextLabel: String = LocalWerewolfStrings.current.next,
 ) {
     WerewolfPaginationControl(
         page = page,

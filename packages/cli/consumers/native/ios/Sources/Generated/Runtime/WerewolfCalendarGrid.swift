@@ -36,6 +36,7 @@ struct WerewolfCalendarStyle {
 struct WerewolfCalendarGrid: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var icons
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.isEnabled) private var isEnabled
     private let motion = WerewolfMotion()
 
@@ -133,7 +134,7 @@ struct WerewolfCalendarGrid: View {
     private var captionRow: some View {
         let title = WerewolfCalendarMath.monthYearTitle(year: displayedMonth.year, month: displayedMonth.month)
         return HStack(spacing: t.spacingXs) {
-            navButton(isNext: false, enabled: canPrev, label: "Go to the Previous Month") {
+            navButton(isNext: false, enabled: canPrev, label: strings.previousMonth) {
                 stepMonth(-1)
             }
             Spacer(minLength: t.spacingXs)
@@ -143,7 +144,7 @@ struct WerewolfCalendarGrid: View {
                 .multilineTextAlignment(.center)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: t.spacingXs)
-            navButton(isNext: true, enabled: canNext, label: "Go to the Next Month") {
+            navButton(isNext: true, enabled: canNext, label: strings.nextMonth) {
                 stepMonth(1)
             }
         }
@@ -207,7 +208,8 @@ struct WerewolfCalendarGrid: View {
                 isRangeStart: state.isStart,
                 isRangeEnd: state.isEnd,
                 rangeStartLabel: rangeStartLabel,
-                rangeEndLabel: rangeEndLabel
+                rangeEndLabel: rangeEndLabel,
+                selectedLabel: strings.selected
             )
 
             Button {

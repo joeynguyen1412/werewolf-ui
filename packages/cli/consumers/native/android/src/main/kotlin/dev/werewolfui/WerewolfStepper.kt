@@ -45,6 +45,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfEqualRow
 import dev.werewolfui.runtime.WerewolfFontRole
@@ -128,7 +129,7 @@ fun WerewolfStepper(
 @Composable
 fun WerewolfStepperItem(
     modifier: Modifier = Modifier,
-    goBackLabel: String = "Go back to this step",
+    goBackLabel: String = LocalWerewolfStrings.current.stepGoBack,
     last: Boolean = false,
     number: String = "",
     onClick: (() -> Unit)? = null,
@@ -143,10 +144,10 @@ fun WerewolfStepperItem(
     val orientation = LocalWerewolfStepperInherited.current.orientation
     val size = LocalWerewolfStepperInherited.current.size
     val statusWord = if (statusLabel.isNotEmpty()) statusLabel else when (status) {
-        WerewolfStepperItemStatus.Upcoming -> "Not reached"
-        WerewolfStepperItemStatus.Current -> "Current step"
-        WerewolfStepperItemStatus.Completed -> "Completed"
-        WerewolfStepperItemStatus.Error -> "Has an error"
+        WerewolfStepperItemStatus.Upcoming -> LocalWerewolfStrings.current.stepUpcoming
+        WerewolfStepperItemStatus.Current -> LocalWerewolfStrings.current.stepCurrent
+        WerewolfStepperItemStatus.Completed -> LocalWerewolfStrings.current.stepCompleted
+        WerewolfStepperItemStatus.Error -> LocalWerewolfStrings.current.stepError
         else -> ""
     }
     val clickable = onClick != null && status == WerewolfStepperItemStatus.Completed

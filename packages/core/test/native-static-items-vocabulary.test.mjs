@@ -288,7 +288,8 @@ test('native.a11y.action wraps static items as buttons only when condition holds
   const swift = emitSwift(ir, { version: VERSION }).content;
   assert.match(swift, /action: \(\(\) -> Void\)\? = nil/);
   assert.match(swift, /private var accessibleStatus: String \{/);
-  assert.match(swift, /return "\\\(statusWord\), \\\(goBackLabel\)"/);
+  assert.match(swift, /let resolvedActionLabel = goBackLabel/);
+  assert.match(swift, /return "\\\(statusWord\), \\\(resolvedActionLabel\)"/);
   assert.match(swift, /if let action, flag == \.bad \{\n\s+Button\(action: action\) \{/);
   assert.match(swift, /\.buttonStyle\(WerewolfTallyItemButtonStyle\(\)\)/);
   assert.match(swift, /\.werewolfHitArea\(\)/);

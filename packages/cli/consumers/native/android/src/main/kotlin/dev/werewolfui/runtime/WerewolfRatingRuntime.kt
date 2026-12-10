@@ -45,6 +45,7 @@ internal fun WerewolfRatingControl(
 ) {
     val t = LocalWerewolf.current
     val icons = LocalWerewolfIcons.current
+    val strings = LocalWerewolfStrings.current
     val reduced = rememberReduceMotion()
     var internalValue by remember { mutableIntStateOf(defaultValue) }
     val clampedMax = max.coerceAtLeast(1)
@@ -59,7 +60,13 @@ internal fun WerewolfRatingControl(
         modifier = modifier.semantics {
             if (readOnly) {
                 role = Role.Image
-                contentDescription = if (current == 0) "No rating yet" else "Rated $current of $clampedMax stars"
+                contentDescription = if (current == 0) {
+                    strings.ratingEmpty
+                } else {
+                    strings.ratingValue
+                        .replace("{current}", current.toString())
+                        .replace("{max}", clampedMax.toString())
+                }
             } else if (label.isNotEmpty()) {
                 contentDescription = label
             }
@@ -82,7 +89,9 @@ internal fun WerewolfRatingControl(
                     if (readOnly) base
                     else base
                         .semantics {
-                            contentDescription = "$star of $clampedMax stars"
+                            contentDescription = strings.ratingStarOfMax
+                                .replace("{star}", star.toString())
+                                .replace("{max}", clampedMax.toString())
                             selected = star == current
                         }
                         .clickable(

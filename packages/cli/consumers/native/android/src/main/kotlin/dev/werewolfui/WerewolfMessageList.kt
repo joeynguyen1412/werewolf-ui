@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfMessageListLabels
 import dev.werewolfui.runtime.WerewolfMessageListTypingUser
 import dev.werewolfui.runtime.WerewolfMessageScroll
@@ -51,7 +52,7 @@ fun WerewolfMessageList(
     typingAvatar: (@Composable () -> Unit)? = null,
     typingVariant: WerewolfMessageListTypingVariant = WerewolfMessageListTypingVariant.Default,
     stickToBottom: Boolean = true,
-    labels: WerewolfMessageListLabels = WerewolfMessageListLabels(),
+    labels: WerewolfMessageListLabels = WerewolfMessageListLabels.from(LocalWerewolfStrings.current),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val t = LocalWerewolf.current

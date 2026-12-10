@@ -88,19 +88,31 @@ public enum WerewolfChartData {
 }
 
 public struct WerewolfChartLabels {
-    public var empty = "No data"
-    public var missing = "Missing value"
-    public var unobserved = "Not yet observed"
-    public var invalid = "Invalid chart data"
-    public var noSeries = "No visible series"
-    public var zeroTotal = "Total is zero"
-    public var value = "Value"
-    public var total = "Total"
-    public var share = "Share"
-    public var point = "Point"
-    public var loading = "Updating data"
+    public var empty: String
+    public var missing: String
+    public var unobserved: String
+    public var invalid: String
+    public var noSeries: String
+    public var zeroTotal: String
+    public var value: String
+    public var total: String
+    public var share: String
+    public var point: String
+    public var loading: String
 
-    public init() {}
+    public init(strings: WerewolfStrings = WerewolfStrings.default) {
+        self.empty = strings.chartEmpty
+        self.missing = strings.chartMissing
+        self.unobserved = strings.chartUnobserved
+        self.invalid = strings.chartInvalid
+        self.noSeries = strings.chartNoSeries
+        self.zeroTotal = strings.chartZeroTotal
+        self.value = strings.chartValue
+        self.total = strings.chartTotal
+        self.share = strings.chartShare
+        self.point = strings.chartPoint
+        self.loading = strings.chartLoading
+    }
 }
 
 /// The state a chart is in before anything is drawn. Invalid data is a state, never a crash.
@@ -319,19 +331,19 @@ public enum WerewolfChartModel {
         return WerewolfChartReadout(title: row.label, entries: entries)
     }
 
-    /// "Weekly activity, line chart, 3 series, 7 rows": the one-line summary a screen reader speaks for the plot.
-    public static func summary(label: String, type: WerewolfChartType, seriesCount: Int, rowCount: Int) -> String {
+    /// One-line summary a screen reader speaks for the plot.
+    public static func summary(label: String, type: WerewolfChartType, seriesCount: Int, rowCount: Int, strings: WerewolfStrings = WerewolfStrings.default) -> String {
         let form: String
         switch type {
-        case .line: form = "line chart"
-        case .area: form = "area chart"
-        case .bar: form = "bar chart"
-        case .sparkline: form = "sparkline"
-        case .composition: form = "composition chart"
-        case .donut: form = "donut chart"
+        case .line: form = strings.chartTypeLine
+        case .area: form = strings.chartTypeArea
+        case .bar: form = strings.chartTypeBar
+        case .sparkline: form = strings.chartTypeSparkline
+        case .composition: form = strings.chartTypeComposition
+        case .donut: form = strings.chartTypeDonut
         }
-        let series = seriesCount == 1 ? "1 series" : "\(seriesCount) series"
-        let rows = rowCount == 1 ? "1 row" : "\(rowCount) rows"
+        let series = seriesCount == 1 ? strings.chartSeriesSingular : strings.format(strings.chartSeriesPlural, ["count": "\(seriesCount)"])
+        let rows = rowCount == 1 ? strings.chartRowSingular : strings.format(strings.chartRowPlural, ["count": "\(rowCount)"])
         return "\(label), \(form), \(series), \(rows)"
     }
 }

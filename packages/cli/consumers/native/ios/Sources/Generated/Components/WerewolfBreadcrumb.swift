@@ -2,13 +2,15 @@
 import SwiftUI
 
 public struct WerewolfBreadcrumb: View {
+    @Environment(\.werewolfStrings) private var strings
+
     private let items: [WerewolfBreadcrumbItem]
-    private let label: String
+    private let label: String?
     private let maxItems: Int?
 
     public init(
         items: [WerewolfBreadcrumbItem],
-        label: String = "Breadcrumb",
+        label: String? = nil,
         maxItems: Int? = nil
     ) {
         self.items = items
@@ -17,6 +19,6 @@ public struct WerewolfBreadcrumb: View {
     }
 
     public var body: some View {
-        WerewolfBreadcrumbControl(items: items, label: label, maxItems: maxItems)
+        WerewolfBreadcrumbControl(items: items, label: label ?? strings.breadcrumb, maxItems: maxItems)
     }
 }

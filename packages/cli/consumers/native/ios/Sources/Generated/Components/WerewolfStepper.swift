@@ -100,8 +100,9 @@ private struct WerewolfStepperRendering<ItemsContent: View>: View {
 
 public struct WerewolfStepperItem<TitleContent: View>: View {
     @Environment(\.werewolfStepperInherited) private var inherited
+    @Environment(\.werewolfStrings) private var strings
     private let description: AnyView?
-    private let goBackLabel: String
+    private let goBackLabel: String?
     private let icon: AnyView?
     private let last: Bool
     private let number: String
@@ -113,7 +114,7 @@ public struct WerewolfStepperItem<TitleContent: View>: View {
 
     public init(
         description: AnyView? = nil,
-        goBackLabel: String = "Go back to this step",
+        goBackLabel: String? = nil,
         icon: AnyView? = nil,
         last: Bool = false,
         number: String = "",
@@ -138,18 +139,19 @@ public struct WerewolfStepperItem<TitleContent: View>: View {
     private var statusWord: String {
         if !statusLabel.isEmpty { return statusLabel }
         switch status {
-        case .upcoming: return "Not reached"
-        case .current: return "Current step"
-        case .completed: return "Completed"
-        case .error: return "Has an error"
+        case .upcoming: return strings.stepUpcoming
+        case .current: return strings.stepCurrent
+        case .completed: return strings.stepCompleted
+        case .error: return strings.stepError
         default: return ""
         }
     }
 
     private var accessibleStatus: String {
-        if goBackLabel.isEmpty { return statusWord }
-        if statusWord.isEmpty { return goBackLabel }
-        return "\(statusWord), \(goBackLabel)"
+        let resolvedActionLabel = goBackLabel ?? strings.stepGoBack
+        if resolvedActionLabel.isEmpty { return statusWord }
+        if statusWord.isEmpty { return resolvedActionLabel }
+        return "\(statusWord), \(resolvedActionLabel)"
     }
 
     public var body: some View {

@@ -23,6 +23,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfFontWeight
 
@@ -45,11 +46,11 @@ fun WerewolfDataTrend(
     value: String,
     modifier: Modifier = Modifier,
     comparison: String = "",
-    downLabel: String = "Decreased by",
-    flatLabel: String = "No change",
+    downLabel: String = LocalWerewolfStrings.current.trendDown,
+    flatLabel: String = LocalWerewolfStrings.current.trendFlat,
     size: WerewolfDataTrendSize = WerewolfDataTrendSize.Md,
     trend: WerewolfDataTrendTrend = WerewolfDataTrendTrend.Up,
-    upLabel: String = "Increased by",
+    upLabel: String = LocalWerewolfStrings.current.trendUp,
     leadingIcon: (@Composable () -> Unit)? = null,
 ) {
     val t = LocalWerewolf.current

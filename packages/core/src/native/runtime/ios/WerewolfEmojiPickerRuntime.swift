@@ -11,13 +11,13 @@ public struct WerewolfEmojiPickerLabels: Hashable, Sendable {
     public var empty: String
 
     public init(
-        picker: String = "Emoji",
-        search: String = "Search emoji",
-        searchPlaceholder: String = "Search",
-        categories: String = "Emoji categories",
-        frequent: String = "Frequently used",
-        results: String = "Results",
-        empty: String = "No emoji found"
+        picker: String = WerewolfStrings.default.emojiPicker,
+        search: String = WerewolfStrings.default.emojiSearch,
+        searchPlaceholder: String = WerewolfStrings.default.emojiSearchPlaceholder,
+        categories: String = WerewolfStrings.default.emojiCategories,
+        frequent: String = WerewolfStrings.default.emojiFrequent,
+        results: String = WerewolfStrings.default.emojiResults,
+        empty: String = WerewolfStrings.default.emojiEmpty
     ) {
         self.picker = picker
         self.search = search
@@ -26,6 +26,18 @@ public struct WerewolfEmojiPickerLabels: Hashable, Sendable {
         self.frequent = frequent
         self.results = results
         self.empty = empty
+    }
+
+    public init(strings: WerewolfStrings) {
+        self.init(
+            picker: strings.emojiPicker,
+            search: strings.emojiSearch,
+            searchPlaceholder: strings.emojiSearchPlaceholder,
+            categories: strings.emojiCategories,
+            frequent: strings.emojiFrequent,
+            results: strings.emojiResults,
+            empty: strings.emojiEmpty
+        )
     }
 }
 
@@ -62,6 +74,7 @@ struct WerewolfEmojiPickerStyle {
 struct WerewolfEmojiPickerView: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var icons
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.isEnabled) private var isEnabled
     @State private var query: String = ""
@@ -193,11 +206,12 @@ struct WerewolfEmojiPickerView: View {
                 }
                 .buttonStyle(.plain)
                 .werewolfHitArea()
-                .accessibilityLabel("Clear")
+                .accessibilityLabel(strings.clear)
             }
         }
         .padding(.horizontal, t.spacingMd)
-        .frame(height: t.sizeElementSm)
+        .padding(.vertical, t.spacing2xs)
+        .frame(minHeight: t.sizeElementSm)
         .background(
             RoundedRectangle(cornerRadius: t.radiusElement)
                 .fill(t.colorBackgroundSunken)
@@ -276,7 +290,7 @@ struct WerewolfEmojiPickerView: View {
                         Text(item.emoji)
                             .font(.system(size: style.itemFontSize))
                             .frame(maxWidth: .infinity)
-                            .frame(height: t.sizeElementMd)
+                            .frame(minHeight: t.sizeElementMd)
                     }
                     .buttonStyle(WerewolfEmojiButtonStyle(
                         radius: style.itemRadius,

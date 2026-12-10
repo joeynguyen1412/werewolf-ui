@@ -8,7 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -17,10 +16,12 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,6 +59,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
@@ -66,6 +68,7 @@ import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -82,9 +85,9 @@ fun WerewolfNumberInput(
     onValueChange: (Float?) -> Unit,
     modifier: Modifier = Modifier,
     clampOnBlur: Boolean = true,
-    decrementLabel: String = "Decrease",
+    decrementLabel: String = LocalWerewolfStrings.current.decrease,
     enabled: Boolean = true,
-    incrementLabel: String = "Increase",
+    incrementLabel: String = LocalWerewolfStrings.current.increase,
     invalid: Boolean = false,
     max: Float? = null,
     min: Float? = null,
@@ -304,7 +307,8 @@ fun WerewolfNumberInput(
                 .werewolfHitArea()
                 .fillMaxWidth()
                 .hoverable(interactionSource = interactionSource)
-                .height(rootHeight)
+                .heightIn(min = rootHeight)
+                .height(IntrinsicSize.Min)
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .clip(rootShape)
@@ -327,6 +331,7 @@ fun WerewolfNumberInput(
                 onValueChange = { next -> if (!readOnly) { draftText = next; if (next.isBlank()) { parseInvalid = false; rangeInvalid = false; if (value != null) onValueChange(null) } } },
                 modifier = Modifier
                     .weight(1f)
+                    .werewolfVerticalControlPadding()
                     .focusRequester(fieldFocus)
                     .onFocusChanged { state -> if (wasFocused && !state.isFocused && !readOnly) commitDraft(); wasFocused = state.isFocused },
                 enabled = enabled,
@@ -397,9 +402,9 @@ fun WerewolfNumberInput(
     modifier: Modifier = Modifier,
     onValueChange: (Float?) -> Unit = {},
     clampOnBlur: Boolean = true,
-    decrementLabel: String = "Decrease",
+    decrementLabel: String = LocalWerewolfStrings.current.decrease,
     enabled: Boolean = true,
-    incrementLabel: String = "Increase",
+    incrementLabel: String = LocalWerewolfStrings.current.increase,
     invalid: Boolean = false,
     max: Float? = null,
     min: Float? = null,
@@ -533,7 +538,6 @@ private fun WerewolfNumberInputDecrement(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
-                .focusable(interactionSource = interactionSource)
                 .werewolfOverlay(decrementOverlay ?: Color.Transparent, decrementShape, decrementOverlay != null)
                 .werewolfFocusRing(
                     decrementOutlineColor != null,
@@ -656,7 +660,6 @@ private fun WerewolfNumberInputIncrement(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
-                .focusable(interactionSource = interactionSource)
                 .werewolfOverlay(incrementOverlay ?: Color.Transparent, incrementShape, incrementOverlay != null)
                 .werewolfFocusRing(
                     incrementOutlineColor != null,

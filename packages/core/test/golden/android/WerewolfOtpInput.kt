@@ -8,8 +8,8 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -210,7 +210,7 @@ fun WerewolfOtpInput(
                         Box(
                             modifier = Modifier
                                 .zIndex(if (isActive) 1f else 0f)
-                                .size(width = slotWidth, height = slotHeight)
+                                .defaultMinSize(minWidth = slotWidth, minHeight = slotHeight)
                                 .werewolfFocusRing(if (isActive) slotRingColor else null, cellShape)
                                 .background(if (enabled) slotBackgroundColor else Color.Transparent, cellShape)
                                 .border(slotBorderWidth, borderPaint, cellShape),

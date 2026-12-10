@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -81,6 +80,7 @@ internal fun WerewolfPaginationControl(
     val t = LocalWerewolf.current
     val fonts = LocalWerewolfFonts.current
     val icons = LocalWerewolfIcons.current
+    val strings = LocalWerewolfStrings.current
     val shape = RoundedCornerShape(t.radiusElement)
     val items = remember(page, pageCount, siblingCount) {
         paginationRange(page, pageCount, siblingCount)
@@ -107,9 +107,8 @@ internal fun WerewolfPaginationControl(
                     role = Role.Button,
                     onClick = { onPageChange?.invoke(page - 1) },
                 )
-                .defaultMinSize(minWidth = t.sizeElementSm)
-                .height(t.sizeElementSm)
-                .padding(horizontal = t.spacingSm)
+                .defaultMinSize(minWidth = t.sizeElementSm, minHeight = t.sizeElementSm)
+                .padding(horizontal = t.spacingSm, vertical = t.spacing2xs)
                 .semantics { contentDescription = previousLabel },
             contentAlignment = Alignment.Center,
         ) {
@@ -158,11 +157,10 @@ internal fun WerewolfPaginationControl(
                             role = Role.Button,
                             onClick = { onPageChange?.invoke(segment.number) },
                         )
-                        .defaultMinSize(minWidth = t.sizeElementSm)
-                        .height(t.sizeElementSm)
-                        .padding(horizontal = t.spacingSm)
+                        .defaultMinSize(minWidth = t.sizeElementSm, minHeight = t.sizeElementSm)
+                        .padding(horizontal = t.spacingSm, vertical = t.spacing2xs)
                         .semantics {
-                            contentDescription = "Page ${segment.number}"
+                            contentDescription = strings.page.replace("{page}", segment.number.toString())
                             selected = isCurrent
                         }
                     Box(
@@ -184,8 +182,7 @@ internal fun WerewolfPaginationControl(
                 is PaginationSegment.Ellipsis -> {
                     Box(
                         modifier = Modifier
-                            .defaultMinSize(minWidth = t.sizeElementSm)
-                            .height(t.sizeElementSm)
+                            .defaultMinSize(minWidth = t.sizeElementSm, minHeight = t.sizeElementSm)
                             .clearAndSetSemantics {},
                         contentAlignment = Alignment.Center,
                     ) {
@@ -212,9 +209,8 @@ internal fun WerewolfPaginationControl(
                     role = Role.Button,
                     onClick = { onPageChange?.invoke(page + 1) },
                 )
-                .defaultMinSize(minWidth = t.sizeElementSm)
-                .height(t.sizeElementSm)
-                .padding(horizontal = t.spacingSm)
+                .defaultMinSize(minWidth = t.sizeElementSm, minHeight = t.sizeElementSm)
+                .padding(horizontal = t.spacingSm, vertical = t.spacing2xs)
                 .semantics { contentDescription = nextLabel },
             contentAlignment = Alignment.Center,
         ) {

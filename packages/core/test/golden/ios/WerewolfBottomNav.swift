@@ -21,21 +21,23 @@ private extension EnvironmentValues {
 }
 
 public struct WerewolfBottomNav<ChildrenContent: View>: View {
-    private let label: String
+    @Environment(\.werewolfStrings) private var strings
+
+    private let label: String?
     private let selectedValue: String?
     private let onSelect: (String) -> Void
     private let showLabels: Bool
-    private let countLabel: (String, Int) -> String
-    private let dotLabel: (String) -> String
+    private let countLabel: ((String, Int) -> String)?
+    private let dotLabel: ((String) -> String)?
     private let children: ChildrenContent
 
     public init(
-        label: String = "Main",
+        label: String? = nil,
         selectedValue: String?,
         onSelect: @escaping (String) -> Void,
         showLabels: Bool = true,
-        countLabel: @escaping (String, Int) -> String = { label, count in "\(label), \(count) new" },
-        dotLabel: @escaping (String) -> String = { label in "\(label), new" },
+        countLabel: ((String, Int) -> String)? = nil,
+        dotLabel: ((String) -> String)? = nil,
         @ViewBuilder children: () -> ChildrenContent
     ) {
         self.label = label
@@ -48,8 +50,10 @@ public struct WerewolfBottomNav<ChildrenContent: View>: View {
     }
 
     public var body: some View {
-        WerewolfBottomNavRendering(label: label, selectedValue: selectedValue, children: children)
-            .environment(\.werewolfBottomNav, WerewolfBottomNavSelection(value: selectedValue, select: onSelect, showLabels: showLabels, countLabel: countLabel, dotLabel: dotLabel))
+        let resolvedCountLabel = countLabel ?? { itemLabel, count in strings.format(strings.bottomNavCount, ["label": itemLabel, "count": "\(count)"]) }
+        let resolvedDotLabel = dotLabel ?? { itemLabel in strings.format(strings.bottomNavDot, ["label": itemLabel]) }
+        WerewolfBottomNavRendering(label: label ?? strings.bottomNav, selectedValue: selectedValue, children: children)
+            .environment(\.werewolfBottomNav, WerewolfBottomNavSelection(value: selectedValue, select: onSelect, showLabels: showLabels, countLabel: resolvedCountLabel, dotLabel: resolvedDotLabel))
     }
 }
 

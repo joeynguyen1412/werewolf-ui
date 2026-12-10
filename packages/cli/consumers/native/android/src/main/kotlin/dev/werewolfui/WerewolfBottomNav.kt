@@ -5,7 +5,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -54,6 +53,7 @@ import androidx.compose.ui.unit.round
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
@@ -87,10 +87,10 @@ fun WerewolfBottomNav(
     selectedValue: String?,
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "Main",
+    label: String = LocalWerewolfStrings.current.bottomNav,
     showLabels: Boolean = true,
-    countLabel: (String, Int) -> String = { itemLabel, count -> "$itemLabel, $count new" },
-    dotLabel: (String) -> String = { itemLabel -> "$itemLabel, new" },
+    countLabel: (String, Int) -> String = LocalWerewolfStrings.current.let { strings -> { itemLabel, count -> strings.bottomNavCount.replace("{label}", itemLabel).replace("{count}", count.toString()) } },
+    dotLabel: (String) -> String = LocalWerewolfStrings.current.let { strings -> { itemLabel -> strings.bottomNavDot.replace("{label}", itemLabel) } },
     children: @Composable RowScope.() -> Unit,
 ) {
     val t = LocalWerewolf.current
@@ -318,7 +318,6 @@ fun RowScope.WerewolfBottomNavItem(
                 onClick = { navigation.onSelect(destination) },
             )
             .hoverable(interactionSource = interactionSource)
-            .focusable(interactionSource = interactionSource)
             .semantics { contentDescription = accessibleName }
             .werewolfPressScale(itemScale != null)
             .werewolfFocusRing(itemOutlineColor != null, itemShape)

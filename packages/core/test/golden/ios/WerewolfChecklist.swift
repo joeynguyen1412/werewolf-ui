@@ -117,6 +117,7 @@ public struct WerewolfChecklist<TitleContent: View, ItemsContent: View>: View {
 public struct WerewolfChecklistItem<LabelContent: View>: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.werewolfChecklistInherited) private var inherited
     private let motion = WerewolfMotion()
     private let first: Bool
@@ -150,7 +151,7 @@ public struct WerewolfChecklistItem<LabelContent: View>: View {
 
     private var statusWord: String {
         if !statusLabel.isEmpty { return statusLabel }
-        return checked ? "Done" : "Not done"
+        return checked ? strings.done : strings.notDone
     }
 
     private var itemGap: CGFloat {

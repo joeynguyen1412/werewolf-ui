@@ -53,7 +53,7 @@ test('swift: an option is selected when its value is the picked one, and reads s
   assert.match(swift, /private var checked: Bool \{\n\s+selection\.value == value\n\s+\}/);
   assert.match(swift, /Toggle\(isOn: Binding\(get: \{ checked \}, set: \{ _ in selection\.select\(value\) \}\)\)/);
   assert.match(swift, /\.accessibilityAddTraits\(checked \? \.isSelected : \[\]\)/);
-  assert.match(swift, /\.accessibilityValue\(Text\(checked \? "selected" : "not selected"\)\)/);
+  assert.match(swift, /\.accessibilityValue\(Text\(checked \? strings\.selected : strings\.notSelected\)\)/);
   assert.match(swift, /\.werewolfHitArea\(\)/);
   assert.match(swift, /\.werewolfPressScale\(/);
   assert.match(swift, /werewolfIcons|Circle\(\)/);

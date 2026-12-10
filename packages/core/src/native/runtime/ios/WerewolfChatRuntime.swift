@@ -73,20 +73,29 @@ public struct WerewolfMessageListLabels {
     public var typing: ([String]) -> String
 
     public init(
-        jumpToLatest: String = "Jump to latest",
+        jumpToLatest: String = WerewolfStrings.default.jumpToLatest,
         typing: @escaping ([String]) -> String = WerewolfMessageListLabels.defaultTyping
     ) {
         self.jumpToLatest = jumpToLatest
         self.typing = typing
     }
 
+    public init(strings: WerewolfStrings) {
+        self.jumpToLatest = strings.jumpToLatest
+        self.typing = { names in WerewolfMessageListLabels.defaultTyping(names, strings: strings) }
+    }
+
     public static func defaultTyping(_ names: [String]) -> String {
+        defaultTyping(names, strings: WerewolfStrings.default)
+    }
+
+    public static func defaultTyping(_ names: [String], strings: WerewolfStrings) -> String {
         switch names.count {
-        case 0: return "Typing"
-        case 1: return "\(names[0]) is typing"
-        case 2: return "\(names[0]) and \(names[1]) are typing"
-        case 3: return "\(names[0]), \(names[1]) and \(names[2]) are typing"
-        default: return "\(names[0]), \(names[1]) and \(names.count - 2) others are typing"
+        case 0: return strings.typing
+        case 1: return strings.format(strings.typingOne, ["name": names[0]])
+        case 2: return strings.format(strings.typingTwo, ["first": names[0], "second": names[1]])
+        case 3: return strings.format(strings.typingThree, ["first": names[0], "second": names[1], "third": names[2]])
+        default: return strings.format(strings.typingMany, ["first": names[0], "second": names[1], "count": "\(names.count - 2)"])
         }
     }
 }
