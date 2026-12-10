@@ -31,7 +31,7 @@ test('WerewolfTimePicker SwiftUI output uses clock glyph, WerewolfSheet(size: .s
   assert.match(content, /WerewolfSheet\(/);
   assert.match(content, /size: \.sm/);
   assert.match(content, /WerewolfButton\(fullWidth: true/);
-  assert.match(content, /Text\("Done"\)/);
+  assert.match(content, /Text\(strings\.done\)/);
   assert.match(content, /WerewolfTimeWheel\(/);
   assert.match(content, /WerewolfTimeMath\.formatted24Hour/);
   assert.match(content, /\.werewolfHitArea\(\)/);
@@ -49,7 +49,7 @@ test('WerewolfTimePicker Compose output uses clock glyph, WerewolfSheet(Sm), Don
   assert.match(content, /WerewolfSheet\(/);
   assert.match(content, /WerewolfSheetSize\.Sm/);
   assert.match(content, /WerewolfButton\(/);
-  assert.match(content, /WerewolfText\("Done"\)/);
+  assert.match(content, /WerewolfText\(LocalWerewolfStrings\.current\.done\)/);
   assert.match(content, /WerewolfTimeColumns\(/);
   assert.match(content, /WerewolfTimeMath\.format\(/);
   assert.match(content, /\.werewolfHitArea\(/);

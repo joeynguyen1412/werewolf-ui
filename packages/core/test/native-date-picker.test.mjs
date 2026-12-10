@@ -35,8 +35,8 @@ test('WerewolfDatePicker SwiftUI output uses calendar glyph, WerewolfSheet(size:
   assert.match(content, /size: \.lg/);
   assert.match(content, /WerewolfCalendar\(/);
   assert.match(content, /WerewolfCalendarMath\.displayText/);
-  assert.match(content, /Text\("Clear"\)/);
-  assert.match(content, /Text\("Done"\)/);
+  assert.match(content, /Text\(strings\.clear\)/);
+  assert.match(content, /Text\(strings\.done\)/);
   assert.match(content, /\.werewolfHitArea\(\)/);
   assert.deepEqual(checkOutputRules(content, ir, 'swift'), []);
 });
@@ -53,8 +53,8 @@ test('WerewolfDatePicker Compose output uses calendar glyph, WerewolfSheet(Lg), 
   assert.match(content, /WerewolfSheetSize\.Lg/);
   assert.match(content, /WerewolfCalendar\(/);
   assert.match(content, /WerewolfCalendarMath\.displayText/);
-  assert.match(content, /WerewolfText\("Clear"\)/);
-  assert.match(content, /WerewolfText\("Done"\)/);
+  assert.match(content, /WerewolfText\(LocalWerewolfStrings\.current\.clear\)/);
+  assert.match(content, /WerewolfText\(LocalWerewolfStrings\.current\.done\)/);
   assert.match(content, /\.werewolfHitArea\(/);
   assert.doesNotMatch(content, /androidx\.compose\.material|java\.time/);
   assert.deepEqual(checkOutputRules(content, ir, 'kotlin'), []);

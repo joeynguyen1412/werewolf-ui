@@ -127,14 +127,15 @@ test('connectors follow previousStep and last on both platforms', () => {
 });
 
 test('status words, override, and completed-step back action follow accessibility rules', () => {
-  const words = { completed: 'Completed', current: 'Current step', upcoming: 'Not reached', error: 'Has an error' };
-  for (const [status, word] of Object.entries(words)) {
-    assert.match(swift, new RegExp(`case \\.${status}: return "${word}"`));
-    assert.match(kotlin, new RegExp(`WerewolfStepperItemStatus\\.${status[0].toUpperCase()}${status.slice(1)} -> "${word}"`));
+  const keys = { completed: 'stepCompleted', current: 'stepCurrent', upcoming: 'stepUpcoming', error: 'stepError' };
+  for (const [status, key] of Object.entries(keys)) {
+    assert.match(swift, new RegExp(`case \\.${status}: return strings\\.${key}`));
+    assert.match(kotlin, new RegExp(`WerewolfStepperItemStatus\\.${status[0].toUpperCase()}${status.slice(1)} -> LocalWerewolfStrings\\.current\\.${key}`));
   }
   assert.match(swift, /if !statusLabel\.isEmpty \{ return statusLabel \}/);
   assert.match(swift, /private var accessibleStatus: String \{/);
-  assert.match(swift, /return "\\\(statusWord\), \\\(goBackLabel\)"/);
+  assert.match(swift, /let resolvedActionLabel = goBackLabel \?\? strings\.stepGoBack/);
+  assert.match(swift, /return "\\\(statusWord\), \\\(resolvedActionLabel\)"/);
   assert.match(swift, /if let action, status == \.completed \{\n\s+Button\(action: action\) \{/);
   assert.match(swift, /\.buttonStyle\(WerewolfStepperItemButtonStyle\(\)\)/);
   assert.match(swift, /\.werewolfHitArea\(\)/);

@@ -44,7 +44,7 @@ test('swift: emits controlled and uncontrolled WerewolfAccordion and WerewolfAcc
   assert.match(swift, /\.werewolfHalfTurn\(open, animation: iconAnimation\)/);
   assert.match(swift, /withAnimation\(contentAnimation\)/);
   assert.match(swift, /\.transition\(motion\.reduced \? \.opacity : \.opacity\.combined\(with: \.move\(edge: \.top\)\)\)/);
-  assert.match(swift, /\.accessibilityValue\(Text\(open \? "expanded" : "collapsed"\)\)/);
+  assert.match(swift, /\.accessibilityValue\(Text\(open \? strings\.expanded : strings\.collapsed\)\)/);
   assert.match(swift, /\.werewolfHitArea\(\)/);
   assert.doesNotMatch(swift, /WerewolfAccordionType/);
 });
@@ -59,7 +59,7 @@ test('compose: emits controlled and uncontrolled WerewolfAccordion and WerewolfA
   assert.match(code, /rememberReduceMotion\(\)/);
   assert.match(code, /AnimatedVisibility\(/);
   assert.match(code, /\.werewolfHalfTurn\(open, iconTransitionDuration, iconTransitionTimingFunction\)/);
-  assert.match(code, /stateDescription = if \(open\) "Expanded" else "Collapsed"/);
+  assert.match(code, /stateDescription = if \(open\) strings\.expanded else strings\.collapsed/);
   assert.match(code, /\.werewolfHitArea\(\)/);
   assert.doesNotMatch(code, /androidx\.compose\.material/);
 });

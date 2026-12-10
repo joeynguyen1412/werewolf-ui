@@ -47,7 +47,8 @@ test('swift: tabular value, one spoken label per direction, and minimum heights 
   assert.match(swift, /werewolfIcons\.arrowUp/);
   assert.match(swift, /werewolfIcons\.arrowDown/);
   assert.match(swift, /werewolfIcons\.minus/);
-  assert.match(swift, /upLabel: String = "Increased by"/);
+  assert.match(swift, /upLabel: String\? = nil/);
+  assert.match(swift, /upLabel: upLabel \?\? strings\.trendUp/);
   assert.doesNotMatch(swift, /\.frame\(height:/);
   assert.doesNotMatch(swift, /\.lineLimit\(/);
 });

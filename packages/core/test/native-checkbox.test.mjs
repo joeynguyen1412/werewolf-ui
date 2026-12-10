@@ -40,7 +40,7 @@ test('swift: a button with the toggle trait whose value is checked, unchecked or
   assert.match(swift, /werewolfIcons\.minus/);
   assert.match(swift, /indeterminate: Bool = false/);
   assert.match(swift, /\.werewolfToggleTrait\(\)/);
-  assert.match(swift, /\.accessibilityValue\(Text\(resolvedIndeterminate \? "mixed" : resolvedChecked \? "checked" : "unchecked"\)\)/);
+  assert.match(swift, /\.accessibilityValue\(Text\(resolvedIndeterminate \? strings\.mixed : resolvedChecked \? strings\.checked : strings\.unchecked\)\)/);
   assert.doesNotMatch(swift, /"On" : "Off"/);
   assert.match(swift, /\.werewolfHitArea\(\)/);
   assert.match(swift, /\.werewolfPressScale\(/);

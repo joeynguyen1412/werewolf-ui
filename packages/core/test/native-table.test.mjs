@@ -51,19 +51,19 @@ test('no new vocabulary beyond the records behavior: no new kind, glyph or bindi
 test('swift: WerewolfTable has the addendum signature and a second init without a selection bar', () => {
   const { swift } = emitted();
   assert.match(swift, /public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarContent: View>: View \{/);
-  assert.match(swift, /public init\(\s+label: String,\s+pending: Bool = false,\s+pendingLabel: String = "Loading",\s+isEmpty: Bool = false,\s+selectionMode: Bool = false,\s+@ViewBuilder empty: \(\) -> EmptyContent,\s+@ViewBuilder selectionBar: \(\) -> SelectionBarContent,\s+@ViewBuilder content: \(\) -> Content\s+\)/);
-  assert.match(swift, /extension WerewolfTable where SelectionBarContent == EmptyView \{\s+public init\(\s+label: String,\s+pending: Bool = false,\s+pendingLabel: String = "Loading",\s+isEmpty: Bool = false,\s+selectionMode: Bool = false,\s+@ViewBuilder empty: \(\) -> EmptyContent,\s+@ViewBuilder content: \(\) -> Content\s+\)/);
+  assert.match(swift, /public init\(\s+label: String,\s+pending: Bool = false,\s+pendingLabel: String\? = nil,\s+isEmpty: Bool = false,\s+selectionMode: Bool = false,\s+@ViewBuilder empty: \(\) -> EmptyContent,\s+@ViewBuilder selectionBar: \(\) -> SelectionBarContent,\s+@ViewBuilder content: \(\) -> Content\s+\)/);
+  assert.match(swift, /extension WerewolfTable where SelectionBarContent == EmptyView \{\s+public init\(\s+label: String,\s+pending: Bool = false,\s+pendingLabel: String\? = nil,\s+isEmpty: Bool = false,\s+selectionMode: Bool = false,\s+@ViewBuilder empty: \(\) -> EmptyContent,\s+@ViewBuilder content: \(\) -> Content\s+\)/);
 });
 
 test('compose: WerewolfTable has the addendum signature with content as the trailing ColumnScope lambda', () => {
   const { kotlin } = emitted();
   assert.deepEqual(kotlin.warnings, []);
-  assert.match(kotlin.content, /fun WerewolfTable\(\s+label: String,\s+modifier: Modifier = Modifier,\s+pending: Boolean = false,\s+pendingLabel: String = "Loading",\s+isEmpty: Boolean = false,\s+selectionMode: Boolean = false,\s+selectionBar: \(@Composable RowScope\.\(\) -> Unit\)\? = null,\s+empty: @Composable \(\) -> Unit,\s+content: @Composable ColumnScope\.\(\) -> Unit,\s+\) \{/);
+  assert.match(kotlin.content, /fun WerewolfTable\(\s+label: String,\s+modifier: Modifier = Modifier,\s+pending: Boolean = false,\s+pendingLabel: String = LocalWerewolfStrings\.current\.loading,\s+isEmpty: Boolean = false,\s+selectionMode: Boolean = false,\s+selectionBar: \(@Composable RowScope\.\(\) -> Unit\)\? = null,\s+empty: @Composable \(\) -> Unit,\s+content: @Composable ColumnScope\.\(\) -> Unit,\s+\) \{/);
 });
 
 test('pending keeps the rows on screen, dims and marks busy through the runtime, which follows reduce motion', () => {
   const { swift, kotlin } = emitted();
-  assert.match(swift, /\.werewolfPending\(pending, label: pendingLabel\)/);
+  assert.match(swift, /\.werewolfPending\(pending, label: pendingLabel \?\? strings\.loading\)/);
   assert.match(kotlin.content, /\.werewolfPending\(pending, pendingLabel\)/);
   for (const source of [swift, kotlin.content]) {
     assert.doesNotMatch(source, /Spinner|Skeleton|opacityPending/);

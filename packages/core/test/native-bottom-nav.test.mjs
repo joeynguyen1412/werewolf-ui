@@ -82,7 +82,8 @@ test('swift: a count above zero shows the danger badge with its own text color, 
   assert.match(swift, /return t\.colorTextOnDanger/);
   assert.match(swift, /count > 0 \? navigation\.countLabel\(label, count\) : dot \? navigation\.dotLabel\(label\) : label/);
   assert.match(swift, /\.accessibilityLabel\(accessibleName\)/);
-  assert.match(swift, /countLabel: @escaping \(String, Int\) -> String = \{ label, count in "\\\(label\), \\\(count\) new" \}/);
+  assert.match(swift, /countLabel: \(\(String, Int\) -> String\)\? = nil,/);
+  assert.match(swift, /strings\.format\(strings\.bottomNavCount, \["label": itemLabel, "count": "\\\(count\)"\]\)/);
 });
 
 test('compose: a count above zero shows the danger badge with its own text color, zero hides it, and the name is read through countLabel', () => {
@@ -99,7 +100,8 @@ test('swift: a count beats the dot, both in what is drawn and in the name that i
   const { swift } = emitted();
   assert.match(swift, /if count > 0 \{[\s\S]*?\} else if dot \{\n\s+Circle\(\)/);
   assert.match(swift, /dot: Bool = false/);
-  assert.match(swift, /dotLabel: @escaping \(String\) -> String = \{ label in "\\\(label\), new" \}/);
+  assert.match(swift, /dotLabel: \(\(String\) -> String\)\? = nil,/);
+  assert.match(swift, /strings\.format\(strings\.bottomNavDot, \["label": itemLabel\]\)/);
   assert.match(swift, /return t\.colorDanger/);
 });
 
@@ -108,7 +110,7 @@ test('compose: a count beats the dot, both in what is drawn and in the name that
   const code = kotlin.content;
   assert.match(code, /if \(count > 0\) \{[\s\S]*?\} else if \(dot\) \{/);
   assert.match(code, /dot: Boolean = false/);
-  assert.match(code, /dotLabel: \(String\) -> String = \{ itemLabel -> "\$itemLabel, new" \}/);
+  assert.match(code, /dotLabel: \(String\) -> String = LocalWerewolfStrings\.current\.let \{ strings -> \{ itemLabel -> strings\.bottomNavDot\.replace\("\{label\}", itemLabel\) \} \}/);
   assert.match(code, /val dotBackgroundColor = t\.colorDanger/);
 });
 

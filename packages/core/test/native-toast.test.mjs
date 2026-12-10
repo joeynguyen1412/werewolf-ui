@@ -62,12 +62,13 @@ test('Dismiss is a pressed box with the x glyph, a label prop and the hit area',
   assert.match(swift, /werewolfIcons\.x/);
   assert.match(swift, /\.accessibilityLabel\(dismissLabel\)/);
   assert.match(swift, /\.werewolfHitArea\(\)/);
-  assert.match(swift, /dismissLabel: String = "Dismiss"/);
+  assert.match(swift, /dismissLabel: String\? = nil/);
+  assert.match(swift, /dismissLabel: dismissLabel \?\? strings\.dismiss/);
   assert.match(kotlin.content, /LocalWerewolfIcons\.current\.x/);
   assert.match(kotlin.content, /contentDescription = dismissLabel|contentDescription = dismissLabel/);
   assert.match(kotlin.content, /\.werewolfHitArea\(\)/);
   assert.match(kotlin.content, /onClick = onDismiss/);
-  assert.match(kotlin.content, /dismissLabel: String = "Dismiss"/);
+  assert.match(kotlin.content, /dismissLabel: String = LocalWerewolfStrings\.current\.dismiss/);
 });
 
 test('the x glyph is in the icon runtime on both platforms', () => {

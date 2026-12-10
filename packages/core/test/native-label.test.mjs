@@ -32,9 +32,9 @@ test('native Label pushes the note with a spacer and keeps the default string', 
   assert.match(swift, /Spacer\(\)\n/);
   assert.doesNotMatch(swift, /Spacer\(minLength: 0\)/);
   assert.match(swift, /if required \{/);
-  assert.match(swift, /if let requiredText \{[\s\S]*\} else \{\s*Text\("Required"\)/);
+  assert.match(swift, /if let requiredText \{[\s\S]*\} else \{\s*Text\(strings\.required\)/);
   assert.match(swift, /if optional \{/);
-  assert.match(swift, /Text\("Optional"\)/);
+  assert.match(swift, /Text\(strings\.optional\)/);
   assert.match(swift, /\.accessibilityHidden\(true\)/);
   assert.doesNotMatch(swift, /\.werewolfHitArea\(\)/);
   assert.doesNotMatch(swift, /\.onHover /);
@@ -47,8 +47,8 @@ test('native Label pushes the note with a spacer and keeps the default string', 
   const kotlinSource = kotlin.content;
   assert.match(kotlinSource, /Spacer\(Modifier\.weight\(1f\)\)/);
   assert.match(kotlinSource, /if \(required\) \{/);
-  assert.match(kotlinSource, /if \(requiredText != null\) \{[\s\S]*\} else \{\s*BasicText\(\s*text = "Required"/);
-  assert.match(kotlinSource, /text = "Optional"/);
+  assert.match(kotlinSource, /if \(requiredText != null\) \{[\s\S]*\} else \{\s*BasicText\(\s*text = LocalWerewolfStrings\.current\.required/);
+  assert.match(kotlinSource, /text = LocalWerewolfStrings\.current\.optional/);
   assert.match(kotlinSource, /clearAndSetSemantics \{\}/);
   assert.doesNotMatch(kotlinSource, /werewolfHitArea/);
   assert.doesNotMatch(kotlinSource, /hoverable\(/);
@@ -59,7 +59,7 @@ test('native Label pushes the note with a spacer and keeps the default string', 
   assert.match(kotlinSource, /infoScale/);
   assert.match(swift, /if let leadingIcon \{[\s\S]*\.accessibilityHidden\(true\)/);
   assert.match(kotlinSource, /leadingIcon != null[\s\S]*clearAndSetSemantics \{\}/);
-  assert.doesNotMatch(swift, /Text\("Optional"\)[\s\S]{0,200}accessibilityHidden\(true\)/);
+  assert.doesNotMatch(swift, /Text\(strings\.optional\)[\s\S]{0,200}accessibilityHidden\(true\)/);
 
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlinSource, ir, 'kotlin'), []);

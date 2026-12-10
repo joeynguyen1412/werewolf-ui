@@ -41,7 +41,7 @@ test('swift: horizontal scroll, line numbers with startLine, header and copy but
   assert.match(code, /werewolfIcons\.copy/);
   assert.match(code, /\.werewolfHitArea\(\)/);
   assert.match(code, /\.monospacedDigit\(\)/);
-  assert.match(code, /\.accessibilityLabel\(copyLabel\)/);
+  assert.match(code, /\.accessibilityLabel\(\(copyLabel \?\? strings\.copyCode\)\)/);
   assert.match(code, /\.accessibilityHidden\(true\)/);
   assert.match(code, /t\.colorBackgroundSunken/);
   assert.match(code, /t\.colorBackgroundSurface/);
