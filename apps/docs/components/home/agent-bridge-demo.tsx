@@ -10,10 +10,8 @@ import { localePath, type Lang } from "@/lib/i18n"
 const BUILD_TOOLS = ["list_components", "search", "get_component", "generate_theme", "lint", "get_skill_file"] as const
 const BROWSER_TOOLS = ["check_page", "operate_page"] as const
 
-// Concentric corner radii with explicit calc spaces (`_`), so every nested surface follows all `radius-base` presets.
+// Concentric corner radius for the illustration well inside the outer card across every `radius-base` preset.
 const WELL_RADIUS = "rounded-[max(calc(var(--radius-container)_-_var(--spacing-sm)_-_var(--border-width)),0px)]"
-const MINI_CARD_RADIUS =
-  "rounded-[max(calc(var(--radius-container)_-_var(--spacing-sm)_-_var(--spacing-xs)),var(--radius-inner))]"
 
 type VisualCopy = HomeCopy["agentBridge"]["visual"]
 
@@ -21,14 +19,14 @@ type VisualCopy = HomeCopy["agentBridge"]["visual"]
 function SnapshotVisual({ copy }: { copy: VisualCopy }) {
   return (
     <div aria-hidden="true" className="flex w-full flex-col items-center gap-xs">
-      <div className={cn("flex w-full items-center justify-between gap-sm border border-border bg-background-surface px-md py-sm shadow-low", MINI_CARD_RADIUS)}>
+      <div className="flex w-full items-center justify-between gap-sm rounded-container border border-border bg-background-surface px-md py-sm shadow-low">
         <span className="truncate text-xs font-medium text-text-primary">{copy.controlName}</span>
         <span className="flex h-4 w-7 shrink-0 items-center justify-end rounded-full surface-heat-track p-2xs">
           <span className="size-3 rounded-full bg-background-raised shadow-low" />
         </span>
       </div>
       <IconArrowDown size={14} className="text-icon-tertiary" />
-      <div className={cn("w-full border border-border bg-background-page px-md py-sm font-mono text-xs leading-relaxed shadow-low", MINI_CARD_RADIUS)}>
+      <div className="w-full rounded-container border border-border bg-background-page px-md py-sm font-mono text-xs leading-relaxed shadow-low">
         <div className="text-text-tertiary">{"{"}</div>
         <div className="ps-sm">
           <span className="text-text-secondary">kind:</span> <span className="text-text-blue">&quot;switch&quot;</span>,
@@ -51,7 +49,7 @@ function SnapshotVisual({ copy }: { copy: VisualCopy }) {
 function SafetyVisual({ copy }: { copy: VisualCopy }) {
   return (
     <div aria-hidden="true" className="flex w-full flex-col gap-sm">
-      <div className={cn("flex flex-col gap-xs border border-border bg-background-surface px-md py-sm shadow-low", MINI_CARD_RADIUS)}>
+      <div className="flex flex-col gap-xs rounded-container border border-border bg-background-surface px-md py-sm shadow-low">
         <div className="flex items-center justify-between gap-sm">
           <span className="text-xs font-medium text-text-primary">{copy.secretLabel}</span>
           <Badge size="sm" variant="warning">
@@ -59,13 +57,13 @@ function SafetyVisual({ copy }: { copy: VisualCopy }) {
             {copy.omitted}
           </Badge>
         </div>
-        <div className="flex items-center gap-xs rounded-inner border border-border bg-background-sunken px-sm py-xs text-xs text-text-tertiary">
+        <div className="flex items-center gap-xs rounded-element border border-border bg-background-sunken px-sm py-xs text-xs text-text-tertiary">
           <IconLock size={12} className="shrink-0 text-icon-tertiary" />
           <span className="font-mono tracking-widest">••••••••••••</span>
         </div>
       </div>
 
-      <div className={cn("flex items-center justify-between gap-sm border border-border bg-background-page px-md py-sm shadow-low", MINI_CARD_RADIUS)}>
+      <div className="flex items-center justify-between gap-sm rounded-container border border-border bg-background-page px-md py-sm shadow-low">
         <Badge size="sm" variant="default">
           {copy.readOnly}
         </Badge>
@@ -84,7 +82,7 @@ function McpVisual({ copy }: { copy: VisualCopy }) {
   const sampleTools = ["get_component", "generate_theme", "lint", "check_page", "operate_page"] as const
   return (
     <div aria-hidden="true" className="flex w-full flex-col items-center gap-sm">
-      <div className={cn("flex w-full items-center justify-between gap-sm border border-border bg-background-surface px-md py-sm shadow-low", MINI_CARD_RADIUS)}>
+      <div className="flex w-full items-center justify-between gap-sm rounded-container border border-border bg-background-surface px-md py-sm shadow-low">
         <span className="flex items-center gap-xs font-mono text-xs font-medium text-text-primary">
           <IconTerminal2 size={14} className="text-icon-secondary" />
           werewolf-ui mcp
@@ -96,7 +94,7 @@ function McpVisual({ copy }: { copy: VisualCopy }) {
           <span
             key={tool}
             className={cn(
-              "rounded-inner border px-sm py-2xs font-mono text-xs",
+              "rounded-element border px-sm py-2xs font-mono text-xs",
               tool === "operate_page"
                 ? "border-border-blue bg-background-blue text-text-blue"
                 : "border-border bg-background-page text-text-secondary",
@@ -105,7 +103,7 @@ function McpVisual({ copy }: { copy: VisualCopy }) {
             {tool}
           </span>
         ))}
-        <span className="rounded-inner border border-border bg-background-page px-sm py-2xs font-mono text-xs text-text-tertiary">
+        <span className="rounded-element border border-border bg-background-page px-sm py-2xs font-mono text-xs text-text-tertiary">
           +3
         </span>
       </div>
