@@ -39,6 +39,7 @@ const en = {
     dirs: "iOS files go in `Sources/Generated`, or `native.ios.directory` when that is set. Tokens go in `Tokens` and the runtime in `Runtime`. Android uses `native.android.package` when that is set, otherwise the app module namespace, otherwise `package` in `src/main/AndroidManifest.xml`, otherwise `dev.werewolfui`. The folder is `src/main/kotlin/<package>`, with `tokens` and `runtime` under it. Kotlin packages are `<package>.tokens` and `<package>.runtime`.",
     fonts: "Init checks Geist and JetBrains Mono by font file name and names only the families that are missing, with the SIL Open Font License, Version 1.1. It never adds font files.",
     list: "Native components today: {components}. `add <name> --platform ios` writes the Swift file beside `Tokens`. `add <name> --platform android` writes the Kotlin file beside `tokens` and rewrites the package. A component with no native status returns `WW_NATIVE_UNSUPPORTED`. A remote name or an item URL with `--platform` is rejected. [CLI](/docs/cli) lists every code.",
+    tradeoff: "Unlike React web components (which are copied into your repository as source files you own and edit freely), native SwiftUI and Compose files are generated from component specs and marked not to edit by hand (`// Generated file, must not be edited by hand.`). Rerunning `init` or `add` regenerates them when tokens or specs update, and any hand edit triggers `WW_CONFLICT` until you review it and pass `--overwrite`. Customize native components through `tokens/seed.json` (`npx werewolf-ui theme`), component props, the theme runtime (`WerewolfRoot` on iOS, `WerewolfTheme` on Android) and `WerewolfStrings` for localized UI and accessibility labels. When you need product-specific layout, extra behavior or a different composition, wrap the generated component in your own SwiftUI `View` or Compose `@Composable` function rather than editing the generated file. See [Accessibility](/docs/accessibility) for Dynamic Type, font scaling and `WerewolfStrings` examples.",
   },
   theme: {
     title: "4. Customize your theme",
@@ -106,6 +107,7 @@ const vi: typeof en = {
     dirs: "File iOS nằm trong `Sources/Generated`, hoặc `native.ios.directory` nếu đã đặt. Token nằm trong `Tokens` và runtime trong `Runtime`. Android dùng `native.android.package` nếu đã có, nếu không thì namespace của module app, nếu không thì `package` trong `src/main/AndroidManifest.xml`, còn lại là `dev.werewolfui`. Thư mục là `src/main/kotlin/<package>`, với `tokens` và `runtime` bên trong. Package Kotlin là `<package>.tokens` và `<package>.runtime`.",
     fonts: "Init kiểm tra Geist và JetBrains Mono theo tên file font và chỉ nêu họ font còn thiếu, kèm SIL Open Font License, Version 1.1. Lệnh không thêm file font.",
     list: "Component native hiện có: {components}. `add <name> --platform ios` ghi file Swift cạnh `Tokens`. `add <name> --platform android` ghi file Kotlin cạnh `tokens` và đổi package. Component không có trạng thái native trả về `WW_NATIVE_UNSUPPORTED`. Tên registry từ xa hoặc URL item kèm `--platform` bị từ chối. [CLI](/docs/cli) liệt kê mọi mã.",
+    tradeoff: "Khác với component React trên web (được copy vào repository dưới dạng mã nguồn của bạn để tự do chỉnh sửa), file native SwiftUI và Compose được sinh từ spec component và đánh dấu không sửa tay (`// Generated file, must not be edited by hand.`). Chạy lại `init` hoặc `add` sẽ sinh lại chúng khi token hoặc spec cập nhật, và mọi sửa tay sẽ báo `WW_CONFLICT` cho đến khi bạn xem lại và truyền `--overwrite`. Hãy tùy biến component native qua `tokens/seed.json` (`npx werewolf-ui theme`), prop của component, theme runtime (`WerewolfRoot` trên iOS, `WerewolfTheme` trên Android) và `WerewolfStrings` cho chữ UI cùng nhãn trợ năng theo ngôn ngữ. Khi cần bố cục riêng của sản phẩm, thêm hành vi hoặc cách ghép khác, hãy bọc component đã sinh trong SwiftUI `View` hoặc hàm `@Composable` của riêng bạn thay vì sửa trực tiếp file đã sinh. Xem [Khả năng tiếp cận](/docs/accessibility) để biết cách dùng Dynamic Type, cỡ chữ và ví dụ `WerewolfStrings`.",
   },
   theme: {
     title: "4. Đổi theme",
@@ -178,6 +180,7 @@ export function installationDoc(lang: Lang): Doc {
         { type: "p", text: c.native.dirs },
         { type: "p", text: c.native.fonts },
         { type: "p", text: format(c.native.list, { components: nativeComponentTitles(SPECS) }) },
+        { type: "p", text: c.native.tradeoff },
       ] },
       { id: "accent", title: c.theme.title, blocks: [
         { type: "p", text: c.theme.text },

@@ -165,7 +165,7 @@ const en = {
     title: "Native apps",
     lead: "`--platform ios` or `--platform android` on `init` writes `werewolf.json`, the seed when it is absent, the token files and the runtime. It does not run a package manager. `--project` selects one Xcode project. `--module` selects one Gradle module. `add <name> --platform ios` writes the Swift file. `add <name> --platform android` writes the Kotlin file and rewrites the package.",
     code: "npx werewolf-ui init --platform ios\nnpx werewolf-ui init --platform android --module app\nnpx werewolf-ui init --platform ios --project App.xcodeproj\nnpx werewolf-ui add button --platform ios\nnpx werewolf-ui add button --platform android",
-    note: "A component with no native status returns `WW_NATIVE_UNSUPPORTED`. A remote name or an item URL with `--platform` is rejected. iOS files go in `Sources/Generated`. Android files go in `src/main/kotlin/<package>`. [Installation](/docs/installation) lists the directories, the package and the font notice.",
+    note: "A component with no native status returns `WW_NATIVE_UNSUPPORTED`. A remote name or an item URL with `--platform` is rejected. iOS files go in `Sources/Generated`. Android files go in `src/main/kotlin/<package>`. Unlike React web files that you own and edit freely, generated Swift and Kotlin files are marked not to edit by hand because rerunning `init` or `add` regenerates them when tokens or specs update (any local edit triggers `WW_CONFLICT` until you pass `--overwrite`). Customize native components through tokens, props, the theme runtime and `WerewolfStrings`, or wrap them in your own views. [Installation](/docs/installation) lists the directories, the package and the font notice.",
   },
 }
 
@@ -309,7 +309,7 @@ const vi: typeof en = {
     title: "App iOS và Android",
     lead: "`--platform ios` hoặc `--platform android` trên `init` ghi `werewolf.json`, seed khi chưa có, file token và runtime. Lệnh không chạy package manager. `--project` chọn một project Xcode. `--module` chọn một module Gradle. `add <name> --platform ios` ghi file Swift. `add <name> --platform android` ghi file Kotlin và đổi package.",
     code: "npx werewolf-ui init --platform ios\nnpx werewolf-ui init --platform android --module app\nnpx werewolf-ui init --platform ios --project App.xcodeproj\nnpx werewolf-ui add button --platform ios\nnpx werewolf-ui add button --platform android",
-    note: "Component không có trạng thái native trả về `WW_NATIVE_UNSUPPORTED`. Tên registry từ xa hoặc URL item kèm `--platform` bị từ chối. File iOS nằm trong `Sources/Generated`. File Android nằm trong `src/main/kotlin/<package>`. [Cài đặt](/docs/installation) liệt kê thư mục, package và thông báo font.",
+    note: "Component không có trạng thái native trả về `WW_NATIVE_UNSUPPORTED`. Tên registry từ xa hoặc URL item kèm `--platform` bị từ chối. File iOS nằm trong `Sources/Generated`. File Android nằm trong `src/main/kotlin/<package>`. Khác với file React trên web để bạn tự do chỉnh sửa, file Swift và Kotlin được sinh từ spec và đánh dấu không sửa tay vì chạy lại `init` hoặc `add` sẽ sinh lại chúng khi token hoặc spec cập nhật (mọi sửa tay đều báo `WW_CONFLICT` cho đến khi bạn truyền `--overwrite`). Tùy biến component native qua token, prop, theme runtime và `WerewolfStrings`, hoặc bọc chúng trong view của bạn. [Cài đặt](/docs/installation) liệt kê thư mục, package và thông báo font.",
   },
 }
 

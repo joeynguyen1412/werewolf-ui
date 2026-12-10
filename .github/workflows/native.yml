@@ -1,8 +1,8 @@
 name: Native
 
-# Typechecks the iOS fixture and compiles the Android fixture. Runs automatically on
-# pull requests and pushes to main when native codegen, specs, tokens or fixtures change,
-# and unconditionally when called by Publish or dispatched by hand.
+# Typechecks the iOS fixture, compiles the Android fixture, and runs native snapshot tests.
+# Runs automatically on pull requests and pushes to main when native codegen, specs, tokens
+# or fixtures change, and unconditionally when called by Publish or dispatched by hand.
 # Each runner requires its own toolchain, so a missing SDK fails the run instead of skipping.
 on:
   push:
@@ -73,3 +73,16 @@ jobs:
         run: node scripts/native-gate.mjs
         env:
           WW_NATIVE_REQUIRE: ${{ matrix.require }}
+      - name: Verify iOS snapshots
+        if: matrix.require == 'ios'
+        working-directory: packages/cli/consumers/native/ios
+        run: |
+          SIM_ID="$(xcrun simctl list devices available iPhone -j | node -e "const d=JSON.parse(require('fs').readFileSync(0,'utf8')).devices; const list=Object.values(d).flat().filter(x=>x.isAvailable && /iPhone/.test(x.name)); const pick=list.find(x=>/iPhone (16|17|18)/.test(x.name))||list[0]; if(!pick){process.exit(1);} console.log(pick.udid);")"
+          xcodebuild test \
+            -scheme WerewolfNative \
+            -destination "id=${SIM_ID}" \
+            -testLanguage en -testRegion US
+      - name: Verify Android snapshots
+        if: matrix.require == 'android'
+        working-directory: packages/cli/consumers/native/android
+        run: ./gradlew verifyPaparazziDebug --no-daemon

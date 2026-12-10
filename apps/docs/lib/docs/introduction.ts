@@ -38,7 +38,7 @@ const en = (count: number) => ({
   },
   platforms: {
     title: "Platforms",
-    text: "Components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite. Tokens also export to CSS, JSON, SwiftUI and Compose. Native components (SwiftUI and Compose) are generated from the same JSON specs as the React components: run `init --platform ios` or `--platform android`, then install one with `add <name> --platform ios` or `--platform android`.",
+    text: "Web components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite, and are copied into your repository as source files you own and edit freely. Tokens also export to CSS, JSON, SwiftUI and Compose. Native components (SwiftUI and Compose) are generated from the same JSON specs as the web components (`init --platform ios` or `--platform android`, then `add <name> --platform ios` or `--platform android`) and are marked not to edit by hand, because rerunning the CLI regenerates them when tokens or specs update. Customize native components through design tokens, props, the theme runtime and `WerewolfStrings`, or wrap them in your own views when you need custom behavior.",
   },
   status: {
     title: "Beta status",
@@ -100,7 +100,7 @@ const vi = (count: number): ReturnType<typeof en> => ({
   },
   platforms: {
     title: "Nền tảng",
-    text: "Component cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite. Token còn xuất được ra CSS, JSON, SwiftUI và Compose. Component native (SwiftUI và Compose) được sinh từ cùng spec JSON với component React: chạy `init --platform ios` hoặc `--platform android`, rồi cài bằng `add <name> --platform ios` hoặc `--platform android`.",
+    text: "Component web cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite, và được copy vào repository dưới dạng mã nguồn của bạn để tự do chỉnh sửa. Token còn xuất được ra CSS, JSON, SwiftUI và Compose. Component native (SwiftUI và Compose) được sinh từ cùng spec JSON với component web (`init --platform ios` hoặc `--platform android`, rồi `add <name> --platform ios` hoặc `--platform android`) và được đánh dấu không sửa tay, vì chạy lại CLI sẽ sinh lại chúng khi token hoặc spec cập nhật. Hãy tùy biến component native qua design token, prop, theme runtime và `WerewolfStrings`, hoặc bọc chúng trong view của bạn khi cần hành vi riêng.",
   },
   status: {
     title: "Trạng thái beta",

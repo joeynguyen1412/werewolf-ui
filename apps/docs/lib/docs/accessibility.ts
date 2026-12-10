@@ -11,6 +11,39 @@ const ICON_BUTTON_EXAMPLE = `<Button iconOnly aria-label="Close" variant="ghost"
 
 const MOTION_EXAMPLE = `<button className="transition-control duration-fast ease-standard motion-safe:active:scale-pressed">`
 
+const SWIFT_STRINGS_EXAMPLE = `WerewolfRoot(
+    strings: WerewolfStrings(
+        busy: "Đang xử lý",
+        loading: "Đang tải",
+        close: "Đóng",
+        dismiss: "Bỏ qua"
+    )
+) {
+    ContentView()
+}
+
+// Or override a subtree through the environment:
+SectionView()
+    .werewolfStrings(WerewolfStrings(busy: "Đang xử lý", close: "Đóng"))`
+
+const KOTLIN_STRINGS_EXAMPLE = `WerewolfTheme(
+    strings = WerewolfStrings(
+        busy = "Đang xử lý",
+        loading = "Đang tải",
+        close = "Đóng",
+        dismiss = "Bỏ qua",
+    ),
+) {
+    AppContent()
+}
+
+// Or override a subtree through CompositionLocalProvider:
+CompositionLocalProvider(
+    LocalWerewolfStrings provides WerewolfStrings(busy = "Đang xử lý", close = "Đóng"),
+) {
+    SectionContent()
+}`
+
 const en = {
   title: "Accessibility",
   description: "What the tokens and components guarantee, and what is left for you to do.",
@@ -54,6 +87,13 @@ const en = {
   keyboard: {
     title: "Keyboard and screen readers",
     text: "Overlays, menus, selects, tabs and the other interactive components follow the expected keyboard patterns. Dialogs and sheets move focus inside when they open and return it when they close. Each component spec lists its role and accessibility notes on the component page.",
+  },
+  native: {
+    title: "Dynamic Type, font scaling and localization on native",
+    scaling:
+      "On iOS (Dynamic Type up to accessibility sizes) and Android (system `fontScale` up to `2.0f`), generated text-bearing controls use minimum heights (`minHeight` in SwiftUI, `heightIn(min = ...)` in Compose) with vertical padding so labels scale and wrap without clipping while keeping at least the touch target size. Pure geometric shapes (separators, switch tracks, checkboxes, radio indicators, spinners and avatars) keep their fixed geometry.",
+    localization:
+      "Built-in UI labels and screen-reader announcements (`busy`, `loading`, `close`, `dismiss`, formatted templates such as `removeItem` and `removeAttachment`, and chart or chat summaries) come from `WerewolfStrings`, with an identical key set and English defaults on both platforms. Override strings at the root (`WerewolfRoot(strings:)` in SwiftUI, `WerewolfTheme(strings =)` in Compose) or for any subtree (`.werewolfStrings(...)` backed by `@Environment(\\.werewolfStrings)`, or `LocalWerewolfStrings` via `CompositionLocalProvider`) without editing generated files.",
   },
   yours: {
     title: "Your part",
@@ -111,6 +151,13 @@ const vi: typeof en = {
     title: "Bàn phím và trình đọc màn hình",
     text: "Lớp phủ, menu, select, tab và các component tương tác khác theo đúng cách dùng bàn phím quen thuộc. Dialog và sheet đưa focus vào trong khi mở và trả lại khi đóng. Spec của mỗi component ghi vai trò và lưu ý tiếp cận trên trang component.",
   },
+  native: {
+    title: "Dynamic Type, cỡ chữ và bản địa hóa trên native",
+    scaling:
+      "Trên iOS (Dynamic Type đến các cỡ trợ năng lớn nhất) và Android (`fontScale` hệ thống đến `2.0f`), các control chứa chữ đã sinh dùng chiều cao tối thiểu (`minHeight` trong SwiftUI, `heightIn(min = ...)` trong Compose) kèm padding dọc để nhãn chữ tự giãn và xuống dòng không bị cắt trong khi vẫn giữ ít nhất kích thước vùng chạm. Các hình thuần hình học (đường ngăn cách, rãnh công tắc, ô chọn, dấu chọn radio, spinner và avatar) giữ nguyên kích thước cố định.",
+    localization:
+      "Nhãn UI dựng sẵn và thông báo cho trình đọc màn hình (`busy`, `loading`, `close`, `dismiss`, các mẫu chuỗi như `removeItem` và `removeAttachment`, cùng tóm tắt biểu đồ và chat) đến từ `WerewolfStrings`, với bộ khóa và giá trị mặc định tiếng Anh giống hệt nhau trên cả hai nền tảng. Ghi đè chuỗi ở gốc app (`WerewolfRoot(strings:)` trong SwiftUI, `WerewolfTheme(strings =)` trong Compose) hoặc cho một nhánh giao diện (`.werewolfStrings(...)` dùng `@Environment(\\.werewolfStrings)`, hoặc `LocalWerewolfStrings` qua `CompositionLocalProvider`) mà không cần sửa file đã sinh.",
+  },
   yours: {
     title: "Phần của bạn",
     items: [
@@ -149,6 +196,12 @@ export function accessibilityDoc(lang: Lang): Doc {
         { type: "code", lang: "tsx", code: MOTION_EXAMPLE },
       ] },
       { id: "keyboard", title: c.keyboard.title, blocks: [{ type: "p", text: c.keyboard.text }] },
+      { id: "native-accessibility", title: c.native.title, blocks: [
+        { type: "p", text: c.native.scaling },
+        { type: "p", text: c.native.localization },
+        { type: "code", lang: "text", code: SWIFT_STRINGS_EXAMPLE },
+        { type: "code", lang: "text", code: KOTLIN_STRINGS_EXAMPLE },
+      ] },
       { id: "your-part", title: c.yours.title, blocks: [
         { type: "list", items: c.yours.items },
         { type: "code", lang: "tsx", code: ICON_BUTTON_EXAMPLE },
