@@ -73,7 +73,7 @@ v1 overloaded `color-accent` for both Primary CTA buttons and active indicators.
 | `color-overlay-pressed-on-action` | Solved via `solidOverlays` | Solved via `solidOverlays` | `ΔL >= 0.10`, text `>= 4.5:1` |
 
 - `Button` `variant="solid"` (default primary CTA) uses `bg-action text-text-on-action`.
-- Adding `action: 'text-on-action'` to `CONTENT_SOLIDS` in [theme.mjs](file:///Users/nguyen/Documents/GitHub/werewolf-ui/packages/tokens/src/theme.mjs#L189) automatically enables `WW_SOLID_PAIR` lint enforcement with zero special-case rules.
+- Adding `action: 'text-on-action'` to `CONTENT_SOLIDS` in [theme.mjs](../../packages/tokens/src/theme.mjs#L189) automatically enables `WW_SOLID_PAIR` lint enforcement with zero special-case rules.
 
 #### B. 3-Step Signal Spectrum (`color-accent-hot`, `color-accent`, `color-accent-deep`)
 Derived automatically from `seed.accent` in `theme.mjs`, preserving the exact hue `H` (zero hue drift):
@@ -105,7 +105,7 @@ Derived automatically from `seed.accent` in `theme.mjs`, preserving the exact hu
 
 ### 3.1 Shadows & Specular Edges (Web + Native Unified)
 
-Every sculpted edge and pilot-light glow is expressed as a standard DTCG `$type: "shadow"` token so **all 69 stable SwiftUI/Compose components inherit them automatically** via `WerewolfShadowLayer` (`spread` + `inset` already supported in [native-theme.mjs](file:///Users/nguyen/Documents/GitHub/werewolf-ui/packages/tokens/src/native-theme.mjs#L55-L56)):
+Every sculpted edge and pilot-light glow is expressed as a standard DTCG `$type: "shadow"` token so **all 69 stable SwiftUI/Compose components inherit them automatically** via `WerewolfShadowLayer` (`spread` + `inset` already supported in [native-theme.mjs](../../packages/tokens/src/native-theme.mjs#L55-L56)):
 
 | Shadow Token | Dark Layers | Light Layers | Usage |
 | --- | --- | --- | --- |
@@ -117,9 +117,9 @@ Every sculpted edge and pilot-light glow is expressed as a standard DTCG `$type:
 
 ### 3.2 Three `tailwind.mjs` Generator Upgrades Required
 
-1. **`dropShadowFilter()`** ([tailwind.mjs](file:///Users/nguyen/Documents/GitHub/werewolf-ui/packages/tokens/src/tailwind.mjs#L154-L160)): Only apply SVG `drop-shadow(...)` to elevation tokens without spread (`low`, `med`, `high`), or ignore the spread component when generating `--werewolf-drop-*` so negative/positive spread in `shadow-seat` and `shadow-glow-accent` builds cleanly.
-2. **`shadowLayers()`** ([tailwind.mjs](file:///Users/nguyen/Documents/GitHub/werewolf-ui/packages/tokens/src/tailwind.mjs#L167-L178)): Relax the "single shared edge across all shadow levels" assertion so `shadow-panel` (`0.045` specular) and `shadow-seat` (`0.10` specular) each emit their own `--werewolf-shadow-edge-<level>` variable while keeping `shadow-low/med/high` backward-compatible.
-3. **Composable `background-image` stack** ([tailwind.mjs](file:///Users/nguyen/Documents/GitHub/werewolf-ui/packages/tokens/src/tailwind.mjs#L237-L250)): Extend `overlayLayers` to:
+1. **`dropShadowFilter()`** ([tailwind.mjs](../../packages/tokens/src/tailwind.mjs#L154-L160)): Only apply SVG `drop-shadow(...)` to elevation tokens without spread (`low`, `med`, `high`), or ignore the spread component when generating `--werewolf-drop-*` so negative/positive spread in `shadow-seat` and `shadow-glow-accent` builds cleanly.
+2. **`shadowLayers()`** ([tailwind.mjs](../../packages/tokens/src/tailwind.mjs#L167-L178)): Relax the "single shared edge across all shadow levels" assertion so `shadow-panel` (`0.045` specular) and `shadow-seat` (`0.10` specular) each emit their own `--werewolf-shadow-edge-<level>` variable while keeping `shadow-low/med/high` backward-compatible.
+3. **Composable `background-image` stack** ([tailwind.mjs](../../packages/tokens/src/tailwind.mjs#L237-L250)): Extend `overlayLayers` to:
    ```css
    linear-gradient(var(--werewolf-overlay), var(--werewolf-overlay)),
    var(--werewolf-gloss, none),
@@ -131,7 +131,7 @@ Every sculpted edge and pilot-light glow is expressed as a standard DTCG `$type:
 
 - **`material-thin` / `material-thick`**: Retain any-backdrop WCAG contrast guarantees (safe over arbitrary photography/video).
 - **`material-clear` (recalibrated) / `material-chrome` *(new)***: Solved exclusively against Werewolf neutral UI surfaces (`page`, `surface`, `raised`, `sunken`) instead of pure white/all vivid hues. This unlocks deep translucent dark glass (**`~12–20%` veil** + `blur(20px)` + `saturate(1.8)` + dual specular inner rim) that passes `theme.mjs` contrast checks automatically.
-- **Cross-browser architecture:** CSS High-Craft Glass renders consistently on Safari, Firefox, and Chromium; [material.ts](file:///Users/nguyen/Documents/GitHub/werewolf-ui/registry/werewolf/lib/material.ts) adds Snell's-Law SVG displacement refraction (`ior`, `bezel`, `depth`, `curve`) as progressive enhancement on Chromium. Full fallbacks for `prefers-reduced-transparency` and `forced-colors` remain mandatory.
+- **Cross-browser architecture:** CSS High-Craft Glass renders consistently on Safari, Firefox, and Chromium; [material.ts](../../registry/werewolf/lib/material.ts) adds Snell's-Law SVG displacement refraction (`ior`, `bezel`, `depth`, `curve`) as progressive enhancement on Chromium. Full fallbacks for `prefers-reduced-transparency` and `forced-colors` remain mandatory.
 
 ### 3.4 New Composed Utilities
 
@@ -204,13 +204,13 @@ Keep all existing durations & easings (`fast: 160ms`, `medium: 250ms`, `slow: 40
 
 ## 7. Guard, Linter & Tooling Updates (Phase 2 Checklist)
 
-- [registry/werewolf/lib/utils.ts](file:///Users/nguyen/Documents/GitHub/werewolf-ui/registry/werewolf/lib/utils.ts): Register `surface-*`, `glow-*`, `mask-scroll-y`, `tracking-*`, `bg-action`, `text-text-on-action`, `bg-accent-hot/deep`, `rounded-shell`, `duration-tactile/seat`, `ease-tactile/seat` in `cn`.
-- [packages/core/src/lint/rules.mjs](file:///Users/nguyen/Documents/GitHub/werewolf-ui/packages/core/src/lint/rules.mjs):
+- [registry/werewolf/lib/utils.ts](../../registry/werewolf/lib/utils.ts): Register `surface-*`, `glow-*`, `mask-scroll-y`, `tracking-*`, `bg-action`, `text-text-on-action`, `bg-accent-hot/deep`, `rounded-shell`, `duration-tactile/seat`, `ease-tactile/seat` in `cn`.
+- [packages/core/src/lint/rules.mjs](../../packages/core/src/lint/rules.mjs):
   - Extend `PUBLIC_PREFIX` with `letter-spacing-` and `display-`.
   - Allow `color-accent-*` in `compatibleTokens('background-image')` for `surface-heat-track`.
   - Keep `WW_SOLID_PAIR` protecting `action` + `on-action` automatically.
-- [packages/cli/src/render-check.mjs](file:///Users/nguyen/Documents/GitHub/werewolf-ui/packages/cli/src/render-check.mjs): Update `near-tangent` heuristic so borderless sculpted panels (`background-color !== page` or `box-shadow !== none`) are checked alongside bordered boxes.
-- [packages/tokens/test/foundations.test.mjs](file:///Users/nguyen/Documents/GitHub/werewolf-ui/packages/tokens/test/foundations.test.mjs): Add assertions for Dual-Temperature Dark/Light, `color-action` contrast, 3-step `accent-{hot,DEFAULT,deep}` across neutral + Ember + Violet + Blue seeds, `material-chrome` contrast over neutral surfaces, and `shadow-panel`/`shadow-seat`/`shadow-glow-accent` generation.
+- [packages/cli/src/render-check.mjs](../../packages/cli/src/render-check.mjs): Update `near-tangent` heuristic so borderless sculpted panels (`background-color !== page` or `box-shadow !== none`) are checked alongside bordered boxes.
+- [packages/tokens/test/foundations.test.mjs](../../packages/tokens/test/foundations.test.mjs): Add assertions for Dual-Temperature Dark/Light, `color-action` contrast, 3-step `accent-{hot,DEFAULT,deep}` across neutral + Ember + Violet + Blue seeds, `material-chrome` contrast over neutral surfaces, and `shadow-panel`/`shadow-seat`/`shadow-glow-accent` generation.
 - Add `tokens/fixtures/seed.ember.json` (`#ee6f2d`, `gray-tint: 0`, `radius-base: "round"`) alongside `seed.violet.json` so Cinder Ember is a first-class tested theme variant while `tokens/seed.json` stays neutral `#111111`.
 
 ---
@@ -219,7 +219,7 @@ Keep all existing durations & easings (`fast: 160ms`, `medium: 250ms`, `slow: 40
 
 Before migrating the remaining 76 web components and 69 native components, we build and visually verify:
 
-1. **Shared surface leverage:** Update [registry/werewolf/lib/field-surface.ts](file:///Users/nguyen/Documents/GitHub/werewolf-ui/registry/werewolf/lib/field-surface.ts) (immediately updates 13 form components to sculpted dark/ceramic wells with subtle `border-border-control` and crisp focus halo).
+1. **Shared surface leverage:** Update [registry/werewolf/lib/field-surface.ts](../../registry/werewolf/lib/field-surface.ts) (immediately updates 13 form components to sculpted dark/ceramic wells with subtle `border-border-control` and crisp focus halo).
 2. **Golden 10 components:**
    - `Button`: Porcelain/Obsidian `solid` (`bg-action`), sculpted `secondary` (`surface-panel`), `glass` (`material-chrome`), `signal` (`bg-accent`), `ghost`, `destructive`, `shape="circle"`.
    - `Card` + `List` / `ListItem`: `surface-panel` + `rounded-container`/`rounded-shell`, concentric `rounded-item` rows, circular `surface-well` icons, inset `border-border` dividers.
