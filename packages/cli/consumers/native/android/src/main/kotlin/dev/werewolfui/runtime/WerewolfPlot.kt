@@ -126,12 +126,13 @@ fun WerewolfPlot(
 ) {
     val tokens = Werewolf.tokens
     val fonts = LocalWerewolfFonts.current
+    val strings = LocalWerewolfStrings.current
     val measurer = rememberTextMeasurer()
     val scale = LocalDensity.current.density
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val summary = WerewolfChartModel.summary(label, WerewolfChartType.Line, series.size - hidden.size, rows.size)
+    val summary = WerewolfChartModel.summary(label, WerewolfChartType.Line, series.size - hidden.size, rows.size, strings)
     val readout = inspected?.let { rows.getOrNull(it) }?.let { row ->
-        WerewolfChartModel.readout(row, series, hidden, WerewolfChartLabels()) { value, _ -> WerewolfChartFormat.value(value) }.spoken()
+        WerewolfChartModel.readout(row, series, hidden, WerewolfChartLabels.from(strings)) { value, _ -> WerewolfChartFormat.value(value) }.spoken()
     }
     BoxWithConstraints(modifier.fillMaxWidth().height(height)) {
         val widthDp = maxWidth.value.toDouble()
@@ -151,7 +152,19 @@ fun WerewolfPlot(
                 .fillMaxWidth()
                 .height(height)
                 .werewolfScrub(positionsPx, interactive, haptics, inspected, onInspect)
-                .werewolfChartSemantics(label, summary, readout, rows.size, inspected, onInspect),
+                .werewolfChartSemantics(
+                    label = label,
+                    summary = summary,
+                    readout = readout,
+                    rowCount = rows.size,
+                    inspected = inspected,
+                    onInspect = onInspect,
+                    nextLabel = strings.chartNextRow,
+                    previousLabel = strings.chartPreviousRow,
+                    firstLabel = strings.chartFirstRow,
+                    lastLabel = strings.chartLastRow,
+                    clearLabel = strings.clear,
+                ),
         ) {
             val started = System.nanoTime()
             fun px(value: Double): Float = (value * scale).toFloat()
@@ -650,8 +663,9 @@ private fun CartesianPlotCanvas(
             WerewolfCartesianPlan(frame, axesOn, !isSparkline && showGrid, horizontal, resolvedDomain, ticks, tickLabels, positions, visible, stacks)
         }
 
+        val strings = LocalWerewolfStrings.current
         val positionsPx = plan.positions.map { (it * scale).toFloat() }
-        val summary = WerewolfChartModel.summary(label, type, plan.visibleIndices.size, rows.size)
+        val summary = WerewolfChartModel.summary(label, type, plan.visibleIndices.size, rows.size, strings)
         val readout = inspected?.let { rows.getOrNull(it) }?.let { row ->
             WerewolfChartModel.readout(row, series, hidden, labels) { value, id ->
                 WerewolfChartFormatting.formatNumber(value, id, formatValue, locale)
@@ -681,7 +695,19 @@ private fun CartesianPlotCanvas(
                 .height(height)
                 .werewolfScrub(if (horizontal) emptyList() else positionsPx, effectiveInteractive && !horizontal, haptics, inspected, onInspect)
                 .then(tapModifier)
-                .werewolfChartSemantics(label, summary, if (pending) labels.loading else readout, rows.size, inspected, onInspect),
+                .werewolfChartSemantics(
+                    label = label,
+                    summary = summary,
+                    readout = if (pending) labels.loading else readout,
+                    rowCount = rows.size,
+                    inspected = inspected,
+                    onInspect = onInspect,
+                    nextLabel = strings.chartNextRow,
+                    previousLabel = strings.chartPreviousRow,
+                    firstLabel = strings.chartFirstRow,
+                    lastLabel = strings.chartLastRow,
+                    clearLabel = strings.clear,
+                ),
         ) {
             fun px(value: Double): Float = (value * scale).toFloat()
             fun mirrored(x: Double): Float = px(if (rtl) widthDp - x else x)

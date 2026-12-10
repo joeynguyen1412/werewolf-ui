@@ -8,7 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -433,8 +432,7 @@ fun WerewolfListItem(
                 modifier = modifier.then(swipe)
                     .then(if (pressable) Modifier.werewolfHitArea() else Modifier)
                     .then(rowInteraction)
-                    .then(if (pressable) Modifier.hoverable(interactionSource = interactionSource) else Modifier)
-                    .then(if (pressable) Modifier.focusable(interactionSource = interactionSource) else Modifier),
+                    .then(if (pressable) Modifier.hoverable(interactionSource = interactionSource) else Modifier),
                 verticalArrangement = Arrangement.Top,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {

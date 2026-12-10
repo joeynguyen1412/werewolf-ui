@@ -4,6 +4,7 @@ package dev.werewolfui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfMenuSection
 import dev.werewolfui.runtime.WerewolfMessageActionsDefaults
 import dev.werewolfui.runtime.WerewolfMessageActionsHost
@@ -27,7 +28,7 @@ fun WerewolfMessageActions(
     disabled: Boolean = false,
     haptics: Boolean = true,
     onOpenChange: ((Boolean) -> Unit)? = null,
-    labels: WerewolfMessageActionsLabels = WerewolfMessageActionsLabels(),
+    labels: WerewolfMessageActionsLabels = WerewolfMessageActionsLabels.from(LocalWerewolfStrings.current),
     content: @Composable () -> Unit,
 ) {
     val t = LocalWerewolf.current

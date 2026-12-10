@@ -4,6 +4,7 @@ import SwiftUI
 public struct WerewolfAttachmentPreview: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
     private let motion = WerewolfMotion()
     @State private var appeared = false
 
@@ -14,8 +15,8 @@ public struct WerewolfAttachmentPreview: View {
     private let progress: Double?
     private let indeterminate: Bool
     private let error: String?
-    private let removeLabel: String
-    private let uploadingLabel: String
+    private let removeLabel: String?
+    private let uploadingLabel: String?
     private let onRemove: (() -> Void)?
     private let action: (() -> Void)?
 
@@ -27,8 +28,8 @@ public struct WerewolfAttachmentPreview: View {
         progress: Double? = nil,
         indeterminate: Bool = false,
         error: String? = nil,
-        removeLabel: String = "Remove {name}",
-        uploadingLabel: String = "Uploading {name}",
+        removeLabel: String? = nil,
+        uploadingLabel: String? = nil,
         onRemove: (() -> Void)? = nil,
         action: (() -> Void)? = nil
     ) {
@@ -47,8 +48,8 @@ public struct WerewolfAttachmentPreview: View {
 
     private var invalid: Bool { !(error?.isEmpty ?? true) }
     private var loading: Bool { (progress != nil || indeterminate) && !invalid }
-    private var resolvedRemoveLabel: String { removeLabel.replacingOccurrences(of: "{name}", with: name) }
-    private var resolvedUploadingLabel: String { uploadingLabel.replacingOccurrences(of: "{name}", with: name) }
+    private var resolvedRemoveLabel: String { (removeLabel ?? strings.removeAttachment).replacingOccurrences(of: "{name}", with: name) }
+    private var resolvedUploadingLabel: String { (uploadingLabel ?? strings.uploadingItem).replacingOccurrences(of: "{name}", with: name) }
 
     private var fileTypeIcon: Image {
         let mime = (type ?? "").lowercased()

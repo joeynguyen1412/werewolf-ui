@@ -415,7 +415,8 @@ struct WerewolfColorPickerControl: View {
                     }
             }
             .padding(.horizontal, t.spacingMd)
-            .frame(height: t.sizeElementMd)
+            .padding(.vertical, t.spacing2xs)
+            .frame(minHeight: t.sizeElementMd)
             .background(shape.fill(t.colorBackgroundWell))
             .overlay(shape.strokeBorder(hexInvalid ? t.colorBorderDanger : t.colorBorderStrong, lineWidth: t.borderWidth))
             if hexInvalid, let hexError, !hexError.isEmpty {

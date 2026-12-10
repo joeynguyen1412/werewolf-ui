@@ -4,6 +4,7 @@ package dev.werewolfui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfEmojiCategory
 import dev.werewolfui.runtime.WerewolfEmojiData
 import dev.werewolfui.runtime.WerewolfEmojiPickerLabels
@@ -20,7 +21,7 @@ fun WerewolfEmojiPicker(
     columns: Int = 8,
     autoFocus: Boolean = false,
     enabled: Boolean = true,
-    labels: WerewolfEmojiPickerLabels = WerewolfEmojiPickerLabels(),
+    labels: WerewolfEmojiPickerLabels = WerewolfEmojiPickerLabels.from(LocalWerewolfStrings.current),
 ) {
     val t = LocalWerewolf.current
     val reduced = rememberReduceMotion()

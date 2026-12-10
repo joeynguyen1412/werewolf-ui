@@ -25,6 +25,7 @@ public enum WerewolfButtonVariant {
 }
 
 public struct WerewolfButton<LabelContent: View>: View {
+    @FocusState private var isFocused: Bool
     private let accessibilityLabel: String
     private let fullWidth: Bool
     private let iconOnly: Bool
@@ -95,7 +96,8 @@ public struct WerewolfButton<LabelContent: View>: View {
         Button(action: loading ? {} : action) {
             label
         }
-        .buttonStyle(WerewolfButtonButtonStyle(accessibilityLabel: accessibilityLabel, fullWidth: fullWidth, iconOnly: iconOnly, leadingIcon: leadingIcon, loading: loading, loadingText: loadingText, shape: shape, size: size, trailingIcon: trailingIcon, variant: variant))
+        .buttonStyle(WerewolfButtonButtonStyle(accessibilityLabel: accessibilityLabel, fullWidth: fullWidth, iconOnly: iconOnly, leadingIcon: leadingIcon, loading: loading, loadingText: loadingText, shape: shape, size: size, trailingIcon: trailingIcon, variant: variant, isFocused: isFocused))
+        .focused($isFocused)
     }
 }
 
@@ -110,17 +112,18 @@ private struct WerewolfButtonButtonStyle: ButtonStyle {
     let size: WerewolfButtonSize
     let trailingIcon: AnyView?
     let variant: WerewolfButtonVariant
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfButtonRendering(accessibilityLabel: accessibilityLabel, fullWidth: fullWidth, iconOnly: iconOnly, leadingIcon: leadingIcon, loading: loading, loadingText: loadingText, shape: shape, size: size, trailingIcon: trailingIcon, variant: variant, isPressed: configuration.isPressed, label: configuration.label)
+        WerewolfButtonRendering(accessibilityLabel: accessibilityLabel, fullWidth: fullWidth, iconOnly: iconOnly, leadingIcon: leadingIcon, loading: loading, loadingText: loadingText, shape: shape, size: size, trailingIcon: trailingIcon, variant: variant, isFocused: isFocused, isPressed: configuration.isPressed, label: configuration.label)
     }
 }
 
 private struct WerewolfButtonRendering<LabelContent: View>: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.werewolfStrings) private var strings
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let accessibilityLabel: String
@@ -133,6 +136,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
     let size: WerewolfButtonSize
     let trailingIcon: AnyView?
     let variant: WerewolfButtonVariant
+    let isFocused: Bool
     let isPressed: Bool
     let label: LabelContent
 
@@ -173,7 +177,8 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
         .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: rootFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
         .applying(rootColor) { $0.foregroundStyle($1) }
         .applying(iconOnly ? nil : rootPaddingInline) { $0.padding(.horizontal, $1) }
-        .applying(rootHeight) { $0.frame(height: $1) }
+        .werewolfDynamicVerticalPadding(!iconOnly)
+        .applying(rootHeight) { $0.frame(minHeight: $1) }
         .applying(iconOnly ? rootHeight : nil) { $0.frame(width: $1) }
         .frame(maxWidth: fullWidth ? .infinity : nil)
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
@@ -183,11 +188,10 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
         .werewolfPressScale(rootScale != nil)
         .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
         .applying(accessibilityLabel.isEmpty ? nil : accessibilityLabel) { $0.accessibilityLabel($1) }
-        .accessibilityValue(loading ? "Busy" : "")
+        .accessibilityValue(loading ? strings.busy : "")
     }
 
     private var stateKey: [Bool] {
@@ -767,15 +771,6 @@ private extension View {
         guard !outer.isEmpty else { return AnyView(self) }
         return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
             AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
-        } else {
-            self
         }
     }
 }

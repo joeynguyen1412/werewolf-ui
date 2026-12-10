@@ -115,6 +115,7 @@ public struct WerewolfAccordionItem<ContentContent: View>: View {
 private struct WerewolfAccordionItemRendering<ContentContent: View>: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.isEnabled) private var isEnabled
     @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
@@ -149,9 +150,9 @@ private struct WerewolfAccordionItemRendering<ContentContent: View>: View {
                 .werewolfFocusRing(triggerOutlineColor != nil, in: triggerShape)
             }
             .buttonStyle(.plain)
-            .keyboardFocus($isFocused)
+            .focused($isFocused)
             .werewolfHitArea()
-            .accessibilityValue(Text(open ? "expanded" : "collapsed"))
+            .accessibilityValue(Text(open ? strings.expanded : strings.collapsed))
             if open {
                 VStack(alignment: .leading, spacing: 0) {
                     content
@@ -324,15 +325,6 @@ private extension View {
     func applying<Value, Result: View>(_ value: Value?, _ transform: (Self, Value) -> Result) -> some View {
         if let value {
             transform(self, value)
-        } else {
-            self
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
         } else {
             self
         }

@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
@@ -63,8 +64,8 @@ fun WerewolfAttachmentPreview(
     progress: Float? = null,
     indeterminate: Boolean = false,
     error: String? = null,
-    removeLabel: String = "Remove {name}",
-    uploadingLabel: String = "Uploading {name}",
+    removeLabel: String = LocalWerewolfStrings.current.removeAttachment,
+    uploadingLabel: String = LocalWerewolfStrings.current.uploadingItem,
     onRemove: (() -> Unit)? = null,
     onClick: (() -> Unit)? = null,
 ) {

@@ -100,7 +100,7 @@ fun WerewolfContextMenuHost(
     WerewolfPresent(
         open = open && !disabled,
         layer = WerewolfLayer.Menu,
-        title = "Context menu",
+        title = LocalWerewolfStrings.current.contextMenu,
         onDismissRequest = dismiss,
         dismissOnScrim = true,
         modal = false,

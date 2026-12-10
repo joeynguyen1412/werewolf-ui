@@ -9,6 +9,7 @@ public enum WerewolfNumberInputSize {
 }
 
 public struct WerewolfNumberInput: View {
+    @Environment(\.werewolfStrings) private var strings
     @State private var storedValue: Double?
     private let isControlled: Bool
     private let value: Double?
@@ -17,8 +18,8 @@ public struct WerewolfNumberInput: View {
     private let max: Double?
     private let step: Double
     private let clampOnBlur: Bool
-    private let decrementLabel: String
-    private let incrementLabel: String
+    private let decrementLabel: String?
+    private let incrementLabel: String?
     private let invalid: Bool
     private let placeholder: String
     private let readOnly: Bool
@@ -32,8 +33,8 @@ public struct WerewolfNumberInput: View {
         max: Double? = nil,
         step: Double = 1,
         clampOnBlur: Bool = true,
-        decrementLabel: String = "Decrease",
-        incrementLabel: String = "Increase",
+        decrementLabel: String? = nil,
+        incrementLabel: String? = nil,
         invalid: Bool = false,
         placeholder: String = "",
         readOnly: Bool = false,
@@ -64,8 +65,8 @@ public struct WerewolfNumberInput: View {
         max: Double? = nil,
         step: Double = 1,
         clampOnBlur: Bool = true,
-        decrementLabel: String = "Decrease",
-        incrementLabel: String = "Increase",
+        decrementLabel: String? = nil,
+        incrementLabel: String? = nil,
         invalid: Bool = false,
         placeholder: String = "",
         readOnly: Bool = false,
@@ -115,7 +116,7 @@ public struct WerewolfNumberInput: View {
     }
 
     public var body: some View {
-        WerewolfNumberInputRendering(clampOnBlur: clampOnBlur, decrementLabel: decrementLabel, incrementLabel: incrementLabel, invalid: invalid, max: max, min: min, placeholder: placeholder, readOnly: readOnly, showStepButtons: showStepButtons, size: size, step: step, current: resolvedValue, atMin: resolvedValue.flatMap { current in min.map { current <= $0 } } ?? false, atMax: resolvedValue.flatMap { current in max.map { current >= $0 } } ?? false, onStep: { commit($0) }, onCommitValue: { commitValue($0) })
+        WerewolfNumberInputRendering(clampOnBlur: clampOnBlur, decrementLabel: decrementLabel ?? strings.decrease, incrementLabel: incrementLabel ?? strings.increase, invalid: invalid, max: max, min: min, placeholder: placeholder, readOnly: readOnly, showStepButtons: showStepButtons, size: size, step: step, current: resolvedValue, atMin: resolvedValue.flatMap { current in min.map { current <= $0 } } ?? false, atMax: resolvedValue.flatMap { current in max.map { current >= $0 } } ?? false, onStep: { commit($0) }, onCommitValue: { commitValue($0) })
     }
 }
 
@@ -175,7 +176,8 @@ private struct WerewolfNumberInputRendering: View {
         }
         .applying(rootColor) { $0.foregroundStyle($1) }
         .applying(rootPaddingInline) { $0.padding(.horizontal, $1) }
-        .applying(rootHeight) { $0.frame(height: $1) }
+        .applying(rootHeight) { $0.frame(minHeight: $1) }
+        .fixedSize(horizontal: false, vertical: true)
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
@@ -411,6 +413,7 @@ private struct WerewolfNumberInputRendering: View {
         }
         .focused($isFocused)
         .keyboardType(.decimalPad)
+        .werewolfDynamicVerticalPadding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { draftText = formatNumber(current) }
         .onChange(of: current) { next in if !isFocused { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }
@@ -479,6 +482,7 @@ private struct WerewolfNumberInputRendering: View {
 }
 
 private struct WerewolfNumberInputDecrement: View {
+    @FocusState private var isFocused: Bool
     private let size: WerewolfNumberInputSize
     private let action: () -> Void
 
@@ -494,15 +498,17 @@ private struct WerewolfNumberInputDecrement: View {
         Button(action: action) {
             EmptyView()
         }
-        .buttonStyle(WerewolfNumberInputDecrementButtonStyle(size: size))
+        .buttonStyle(WerewolfNumberInputDecrementButtonStyle(size: size, isFocused: isFocused))
+        .focused($isFocused)
     }
 }
 
 private struct WerewolfNumberInputDecrementButtonStyle: ButtonStyle {
     let size: WerewolfNumberInputSize
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfNumberInputDecrementRendering(size: size, isPressed: configuration.isPressed)
+        WerewolfNumberInputDecrementRendering(size: size, isFocused: isFocused, isPressed: configuration.isPressed)
     }
 }
 
@@ -511,10 +517,10 @@ private struct WerewolfNumberInputDecrementRendering: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let size: WerewolfNumberInputSize
+    let isFocused: Bool
     let isPressed: Bool
 
     var body: some View {
@@ -530,7 +536,6 @@ private struct WerewolfNumberInputDecrementRendering: View {
         .werewolfOverlay(decrementOverlay ?? .clear, in: decrementShape, active: decrementOverlay != nil)
         .werewolfFocusRing(decrementOutlineColor != nil, in: decrementShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(decrementTransitionTimingFunction.flatMap { easing in decrementTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
     }
@@ -634,6 +639,7 @@ private struct WerewolfNumberInputDecrementRendering: View {
 }
 
 private struct WerewolfNumberInputIncrement: View {
+    @FocusState private var isFocused: Bool
     private let size: WerewolfNumberInputSize
     private let action: () -> Void
 
@@ -649,15 +655,17 @@ private struct WerewolfNumberInputIncrement: View {
         Button(action: action) {
             EmptyView()
         }
-        .buttonStyle(WerewolfNumberInputIncrementButtonStyle(size: size))
+        .buttonStyle(WerewolfNumberInputIncrementButtonStyle(size: size, isFocused: isFocused))
+        .focused($isFocused)
     }
 }
 
 private struct WerewolfNumberInputIncrementButtonStyle: ButtonStyle {
     let size: WerewolfNumberInputSize
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfNumberInputIncrementRendering(size: size, isPressed: configuration.isPressed)
+        WerewolfNumberInputIncrementRendering(size: size, isFocused: isFocused, isPressed: configuration.isPressed)
     }
 }
 
@@ -666,10 +674,10 @@ private struct WerewolfNumberInputIncrementRendering: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let size: WerewolfNumberInputSize
+    let isFocused: Bool
     let isPressed: Bool
 
     var body: some View {
@@ -685,7 +693,6 @@ private struct WerewolfNumberInputIncrementRendering: View {
         .werewolfOverlay(incrementOverlay ?? .clear, in: incrementShape, active: incrementOverlay != nil)
         .werewolfFocusRing(incrementOutlineColor != nil, in: incrementShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(incrementTransitionTimingFunction.flatMap { easing in incrementTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
     }
@@ -803,15 +810,6 @@ private extension View {
         guard !outer.isEmpty else { return AnyView(self) }
         return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
             AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
-        } else {
-            self
         }
     }
 }

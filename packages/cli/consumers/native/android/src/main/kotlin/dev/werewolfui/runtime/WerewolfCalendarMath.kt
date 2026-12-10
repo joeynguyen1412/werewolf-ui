@@ -213,12 +213,13 @@ object WerewolfCalendarMath {
         rangeStartLabel: String,
         rangeEndLabel: String,
         locale: Locale = Locale.getDefault(),
+        selectedLabel: String = WerewolfStrings().selected,
     ): String {
         val cal = Calendar.getInstance(locale)
         cal.set(year, month - 1, day, 12, 0, 0)
         val dateText = java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL, locale).format(cal.time)
         val parts = mutableListOf(dateText)
-        if (isSelected) parts.add("selected")
+        if (isSelected) parts.add(selectedLabel)
         if (isRangeStart) parts.add(rangeStartLabel)
         if (isRangeEnd) parts.add(rangeEndLabel)
         return parts.joinToString(", ")

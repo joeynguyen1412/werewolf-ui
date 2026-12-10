@@ -3,13 +3,14 @@ import SwiftUI
 
 public struct WerewolfEmojiPicker: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfStrings) private var strings
 
     private let onEmojiSelect: ((String) -> Void)?
     private let frequent: [String]
     private let categories: [WerewolfEmojiCategory]
     private let columns: Int
     private let autoFocus: Bool
-    private let labels: WerewolfEmojiPickerLabels
+    private let labels: WerewolfEmojiPickerLabels?
 
     public init(
         onEmojiSelect: ((String) -> Void)? = nil,
@@ -17,7 +18,7 @@ public struct WerewolfEmojiPicker: View {
         categories: [WerewolfEmojiCategory] = WerewolfEmojiData.categories,
         columns: Int = 8,
         autoFocus: Bool = false,
-        labels: WerewolfEmojiPickerLabels = WerewolfEmojiPickerLabels()
+        labels: WerewolfEmojiPickerLabels? = nil
     ) {
         self.onEmojiSelect = onEmojiSelect
         self.frequent = frequent
@@ -33,7 +34,7 @@ public struct WerewolfEmojiPicker: View {
             categories: categories,
             columns: columns,
             autoFocus: autoFocus,
-            labels: labels,
+            labels: labels ?? WerewolfEmojiPickerLabels(strings: strings),
             style: style,
             onEmojiSelect: onEmojiSelect
         )

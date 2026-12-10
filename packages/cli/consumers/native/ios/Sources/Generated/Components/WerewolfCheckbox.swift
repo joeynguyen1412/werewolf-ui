@@ -2,6 +2,8 @@
 import SwiftUI
 
 public struct WerewolfCheckbox: View {
+    @Environment(\.werewolfStrings) private var strings
+    @FocusState private var isFocused: Bool
     @State private var storedChecked: Bool
     @State private var storedIndeterminate: Bool
     private let isOn: Binding<Bool>?
@@ -251,11 +253,12 @@ public struct WerewolfCheckbox: View {
 
     public var body: some View {
         Toggle(isOn: toggleBinding) {
-            WerewolfCheckboxRendering(checked: resolvedChecked && !resolvedIndeterminate, description: description, indeterminate: resolvedIndeterminate, invalid: invalid, label: label, required: required, onToggle: { toggleBinding.wrappedValue = resolvedIndeterminate ? true : !toggleBinding.wrappedValue })
+            WerewolfCheckboxRendering(checked: resolvedChecked && !resolvedIndeterminate, description: description, indeterminate: resolvedIndeterminate, invalid: invalid, label: label, required: required, isFocused: isFocused, onToggle: { toggleBinding.wrappedValue = resolvedIndeterminate ? true : !toggleBinding.wrappedValue })
         }
         .toggleStyle(WerewolfCheckboxToggleStyle())
+        .focused($isFocused)
         .werewolfToggleTrait()
-        .accessibilityValue(Text(resolvedIndeterminate ? "mixed" : resolvedChecked ? "checked" : "unchecked"))
+        .accessibilityValue(Text(resolvedIndeterminate ? strings.mixed : resolvedChecked ? strings.checked : strings.unchecked))
     }
 }
 
@@ -265,7 +268,6 @@ private struct WerewolfCheckboxRendering: View {
     @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isPressed = false
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let checked: Bool
@@ -274,6 +276,7 @@ private struct WerewolfCheckboxRendering: View {
     let invalid: Bool
     let label: AnyView?
     let required: Bool
+    let isFocused: Bool
     let onToggle: () -> Void
 
     var body: some View {
@@ -320,7 +323,6 @@ private struct WerewolfCheckboxRendering: View {
             }
         }
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .werewolfHitArea()
         .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
     }
@@ -633,15 +635,6 @@ private extension View {
         guard !outer.isEmpty else { return AnyView(self) }
         return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
             AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
-        } else {
-            self
         }
     }
 

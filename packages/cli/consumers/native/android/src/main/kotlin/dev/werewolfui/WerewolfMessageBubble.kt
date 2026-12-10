@@ -20,7 +20,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -47,8 +47,10 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.WerewolfStrings
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
@@ -85,16 +87,30 @@ data class WerewolfMessageReaction(
 )
 
 data class WerewolfMessageBubbleLabels(
-    val sending: String = "Sending",
-    val sent: String = "Sent",
-    val delivered: String = "Delivered",
-    val read: String = "Seen",
-    val failed: String = "Not sent",
-    val retry: String = "Retry",
-    val edited: String = "Edited",
-    val pinned: String = "Pinned",
-    val forwarded: String = "Forwarded",
-)
+    val sending: String = WerewolfStrings().messageSending,
+    val sent: String = WerewolfStrings().messageSent,
+    val delivered: String = WerewolfStrings().messageDelivered,
+    val read: String = WerewolfStrings().messageRead,
+    val failed: String = WerewolfStrings().messageFailed,
+    val retry: String = WerewolfStrings().retry,
+    val edited: String = WerewolfStrings().messageEdited,
+    val pinned: String = WerewolfStrings().messagePinned,
+    val forwarded: String = WerewolfStrings().messageForwarded,
+) {
+    companion object {
+        fun from(strings: WerewolfStrings): WerewolfMessageBubbleLabels = WerewolfMessageBubbleLabels(
+            sending = strings.messageSending,
+            sent = strings.messageSent,
+            delivered = strings.messageDelivered,
+            read = strings.messageRead,
+            failed = strings.messageFailed,
+            retry = strings.retry,
+            edited = strings.messageEdited,
+            pinned = strings.messagePinned,
+            forwarded = strings.messageForwarded,
+        )
+    }
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -114,7 +130,7 @@ fun WerewolfMessageBubble(
     grouped: Boolean = false,
     reactions: List<WerewolfMessageReaction> = emptyList(),
     onReactionToggle: ((String) -> Unit)? = null,
-    labels: WerewolfMessageBubbleLabels = WerewolfMessageBubbleLabels(),
+    labels: WerewolfMessageBubbleLabels = WerewolfMessageBubbleLabels.from(LocalWerewolfStrings.current),
     content: @Composable () -> Unit,
 ) {
     val t = LocalWerewolf.current
@@ -276,7 +292,7 @@ fun WerewolfMessageBubble(
                         }
                         Box(modifier = chipModifier, contentAlignment = Alignment.Center) {
                             var pillModifier = Modifier
-                                .height(t.sizeInlineMd)
+                                .heightIn(min = t.sizeInlineMd)
                                 .background(chipBg, chipShape)
                             if (!reaction.reacted) {
                                 pillModifier = pillModifier.border(t.borderWidth, t.colorBorder, chipShape)
@@ -287,7 +303,7 @@ fun WerewolfMessageBubble(
                                     .werewolfOverlay(t.colorOverlayPressed, chipShape, active = pressed)
                             }
                             Box(
-                                modifier = pillModifier.padding(horizontal = t.spacingSm),
+                                modifier = pillModifier.padding(horizontal = t.spacingSm, vertical = t.spacing2xs),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 CompositionLocalProvider(

@@ -3,12 +3,13 @@ import SwiftUI
 
 public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarContent: View>: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.werewolfBottomInset) private var bottomInset
     @State private var barSize: CGSize = .zero
 
     private let label: String
     private let pending: Bool
-    private let pendingLabel: String
+    private let pendingLabel: String?
     private let isEmpty: Bool
     private let selectionMode: Bool
     private let empty: EmptyContent
@@ -18,7 +19,7 @@ public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarConte
     public init(
         label: String,
         pending: Bool = false,
-        pendingLabel: String = "Loading",
+        pendingLabel: String? = nil,
         isEmpty: Bool = false,
         selectionMode: Bool = false,
         @ViewBuilder empty: () -> EmptyContent,
@@ -53,7 +54,7 @@ public struct WerewolfTable<Content: View, EmptyContent: View, SelectionBarConte
                     }
                 }
                     .padding(.bottom, showsBar ? barSize.height + bottomInset + (selectionBarGap ?? 0) + (selectionBarGap ?? 0) : 0)
-                    .werewolfPending(pending, label: pendingLabel)
+                    .werewolfPending(pending, label: pendingLabel ?? strings.loading)
             }
             if selectionMode, let selectionBar {
                 HStack(alignment: .center, spacing: selectionBarGap ?? 0) {
@@ -156,7 +157,7 @@ extension WerewolfTable where SelectionBarContent == EmptyView {
     public init(
         label: String,
         pending: Bool = false,
-        pendingLabel: String = "Loading",
+        pendingLabel: String? = nil,
         isEmpty: Bool = false,
         selectionMode: Bool = false,
         @ViewBuilder empty: () -> EmptyContent,

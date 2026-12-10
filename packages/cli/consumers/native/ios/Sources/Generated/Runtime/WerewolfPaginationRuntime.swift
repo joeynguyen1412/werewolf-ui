@@ -12,6 +12,7 @@ private extension View {
 struct WerewolfPaginationControl: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
 
     let page: Int
     let pageCount: Int
@@ -80,8 +81,8 @@ struct WerewolfPaginationControl: View {
                 }
                 .foregroundStyle(canGoPrevious ? t.colorTextSecondary : t.colorTextDisabled)
                 .padding(.horizontal, t.spacingSm)
-                .frame(minWidth: t.sizeElementSm)
-                .frame(height: t.sizeElementSm)
+                .padding(.vertical, t.spacing2xs)
+                .frame(minWidth: t.sizeElementSm, minHeight: t.sizeElementSm)
                 .background(
                     canGoPrevious ? Color.clear : t.colorBackgroundDisabled,
                     in: RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous)
@@ -104,8 +105,8 @@ struct WerewolfPaginationControl: View {
                             .werewolfFont(.sans, size: t.fontSizeSm, weight: WerewolfFonts.weight(forToken: t.fontWeightMedium))
                             .foregroundStyle(isCurrent ? t.colorTextPrimary : t.colorTextSecondary)
                             .padding(.horizontal, t.spacingSm)
-                            .frame(minWidth: t.sizeElementSm)
-                .frame(height: t.sizeElementSm)
+                            .padding(.vertical, t.spacing2xs)
+                            .frame(minWidth: t.sizeElementSm, minHeight: t.sizeElementSm)
                             .background(
                                 isCurrent ? t.colorBackgroundSeatTop : Color.clear,
                                 in: RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous)
@@ -114,7 +115,7 @@ struct WerewolfPaginationControl: View {
                     }
                     .buttonStyle(.plain)
                     .werewolfHitArea()
-                    .accessibilityLabel("Page \(number)")
+                    .accessibilityLabel(strings.format(strings.page, ["page": "\(number)"]))
                     .accessibilityAddTraits(isCurrent ? [.isSelected] : [])
                 case .ellipsis:
                     werewolfIcons.ellipsis
@@ -122,8 +123,7 @@ struct WerewolfPaginationControl: View {
                         .scaledToFit()
                         .frame(width: t.sizeIconMd, height: t.sizeIconMd)
                         .foregroundStyle(t.colorIconSecondary)
-                        .frame(minWidth: t.sizeElementSm)
-                .frame(height: t.sizeElementSm)
+                        .frame(minWidth: t.sizeElementSm, minHeight: t.sizeElementSm)
                         .accessibilityHidden(true)
                 }
             }
@@ -143,8 +143,8 @@ struct WerewolfPaginationControl: View {
                 }
                 .foregroundStyle(canGoNext ? t.colorTextSecondary : t.colorTextDisabled)
                 .padding(.horizontal, t.spacingSm)
-                .frame(minWidth: t.sizeElementSm)
-                .frame(height: t.sizeElementSm)
+                .padding(.vertical, t.spacing2xs)
+                .frame(minWidth: t.sizeElementSm, minHeight: t.sizeElementSm)
                 .background(
                     canGoNext ? Color.clear : t.colorBackgroundDisabled,
                     in: RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous)

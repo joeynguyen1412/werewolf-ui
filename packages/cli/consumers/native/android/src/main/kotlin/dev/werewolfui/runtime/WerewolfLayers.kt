@@ -360,7 +360,7 @@ fun WerewolfPresent(
     detent: WerewolfDetent = WerewolfDetent.Md,
     dismissOnScrim: Boolean = true,
     swipeToDismiss: Boolean = true,
-    dismissLabel: String = "Close",
+    dismissLabel: String = LocalWerewolfStrings.current.close,
     modal: Boolean = true,
     side: WerewolfOverlaySide = WerewolfOverlaySide.Bottom,
     align: WerewolfOverlayAlign = WerewolfOverlayAlign.Center,
@@ -1072,7 +1072,7 @@ fun WerewolfMenuTrigger(
     WerewolfPresent(
         open = isOpen,
         layer = WerewolfLayer.Menu,
-        title = "Menu",
+        title = LocalWerewolfStrings.current.menu,
         onDismissRequest = { setOpen(false) },
         dismissOnScrim = true,
         modal = false,

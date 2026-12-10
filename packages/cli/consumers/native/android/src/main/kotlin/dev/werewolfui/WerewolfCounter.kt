@@ -18,6 +18,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.BasicText
@@ -45,6 +46,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
@@ -68,9 +70,9 @@ fun WerewolfCounter(
     value: Float,
     onValueChange: (Float) -> Unit,
     modifier: Modifier = Modifier,
-    decrementLabel: String = "Decrease",
+    decrementLabel: String = LocalWerewolfStrings.current.decrease,
     enabled: Boolean = true,
-    incrementLabel: String = "Increase",
+    incrementLabel: String = LocalWerewolfStrings.current.increase,
     invalid: Boolean = false,
     max: Float? = null,
     min: Float = 0f,
@@ -210,7 +212,7 @@ fun WerewolfCounter(
                 .werewolfHitArea()
                 .hoverable(interactionSource = interactionSource)
                 .focusable(interactionSource = interactionSource)
-                .height(rootHeight)
+                .heightIn(min = rootHeight)
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .clip(rootShape)
@@ -261,9 +263,9 @@ fun WerewolfCounter(
     defaultValue: Float = 0f,
     modifier: Modifier = Modifier,
     onValueChange: (Float) -> Unit = {},
-    decrementLabel: String = "Decrease",
+    decrementLabel: String = LocalWerewolfStrings.current.decrease,
     enabled: Boolean = true,
-    incrementLabel: String = "Increase",
+    incrementLabel: String = LocalWerewolfStrings.current.increase,
     invalid: Boolean = false,
     max: Float? = null,
     min: Float = 0f,
@@ -444,7 +446,6 @@ private fun WerewolfCounterDecrement(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
-                .focusable(interactionSource = interactionSource)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
@@ -625,7 +626,6 @@ private fun WerewolfCounterIncrement(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
-                .focusable(interactionSource = interactionSource)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale

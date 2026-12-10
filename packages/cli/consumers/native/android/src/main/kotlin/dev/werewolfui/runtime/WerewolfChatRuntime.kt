@@ -128,16 +128,32 @@ fun werewolfConversationTextStyle(
 }
 
 data class WerewolfMessageListLabels(
-    val jumpToLatest: String = "Jump to latest",
-    val typing: (List<String>) -> String = ::defaultMessageListTyping,
+    val jumpToLatest: String = WerewolfStrings().jumpToLatest,
+    val typing: (List<String>) -> String = { names -> defaultMessageListTyping(names) },
 ) {
     companion object {
-        fun defaultMessageListTyping(names: List<String>): String = when (names.size) {
-            0 -> "Typing"
-            1 -> "${names[0]} is typing"
-            2 -> "${names[0]} and ${names[1]} are typing"
-            3 -> "${names[0]}, ${names[1]} and ${names[2]} are typing"
-            else -> "${names[0]}, ${names[1]} and ${names.size - 2} others are typing"
+        fun from(strings: WerewolfStrings): WerewolfMessageListLabels = WerewolfMessageListLabels(
+            jumpToLatest = strings.jumpToLatest,
+            typing = { names -> defaultMessageListTyping(names, strings) },
+        )
+
+        fun defaultMessageListTyping(
+            names: List<String>,
+            strings: WerewolfStrings = WerewolfStrings(),
+        ): String = when (names.size) {
+            0 -> strings.typing
+            1 -> strings.typingOne.replace("{name}", names[0])
+            2 -> strings.typingTwo
+                .replace("{first}", names[0])
+                .replace("{second}", names[1])
+            3 -> strings.typingThree
+                .replace("{first}", names[0])
+                .replace("{second}", names[1])
+                .replace("{third}", names[2])
+            else -> strings.typingMany
+                .replace("{first}", names[0])
+                .replace("{second}", names[1])
+                .replace("{count}", (names.size - 2).toString())
         }
     }
 }

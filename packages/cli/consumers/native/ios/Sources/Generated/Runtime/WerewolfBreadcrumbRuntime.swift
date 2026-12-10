@@ -14,6 +14,7 @@ public struct WerewolfBreadcrumbItem {
 struct WerewolfBreadcrumbControl: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
 
     let items: [WerewolfBreadcrumbItem]
     let label: String
@@ -86,7 +87,7 @@ struct WerewolfBreadcrumbControl: View {
                             .foregroundStyle(t.colorIconSecondary)
                             .werewolfHitArea()
                     }
-                    .accessibilityLabel("Show the full path")
+                    .accessibilityLabel(strings.showFullPath)
                 }
             }
         }

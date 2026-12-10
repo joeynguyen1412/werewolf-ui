@@ -268,7 +268,7 @@ private fun WerewolfToastCard(
                 if (item.dismissible) {
                     Image(
                         imageVector = icons.x,
-                        contentDescription = "Dismiss",
+                        contentDescription = LocalWerewolfStrings.current.dismiss,
                         modifier = Modifier
                             .size(theme.sizeTargetMin)
                             .clickable { toaster.dismiss(item.id) },

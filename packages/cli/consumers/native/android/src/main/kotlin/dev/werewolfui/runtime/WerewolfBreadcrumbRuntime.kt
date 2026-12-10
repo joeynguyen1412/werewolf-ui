@@ -140,6 +140,7 @@ internal fun WerewolfBreadcrumbControl(
                             ),
                         )
                     }
+                    val strings = LocalWerewolfStrings.current
                     WerewolfMenuTrigger(
                         sections = sections,
                         open = menuOpen,
@@ -156,7 +157,7 @@ internal fun WerewolfBreadcrumbControl(
                                         role = Role.Button,
                                         onClick = { menuOpen = true },
                                     )
-                                    .semantics { contentDescription = "Show the full path" },
+                                    .semantics { contentDescription = strings.showFullPath },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 BasicText(

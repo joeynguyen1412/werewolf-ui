@@ -7,6 +7,7 @@ public enum WerewolfLinkVariant {
 }
 
 public struct WerewolfLink<ChildrenContent: View>: View {
+    @FocusState private var isFocused: Bool
     private let icon: AnyView?
     private let variant: WerewolfLinkVariant
     private let action: () -> Void
@@ -28,27 +29,29 @@ public struct WerewolfLink<ChildrenContent: View>: View {
         Button(action: action) {
             children
         }
-        .buttonStyle(WerewolfLinkButtonStyle(icon: icon, variant: variant))
+        .buttonStyle(WerewolfLinkButtonStyle(icon: icon, variant: variant, isFocused: isFocused))
+        .focused($isFocused)
     }
 }
 
 private struct WerewolfLinkButtonStyle: ButtonStyle {
     let icon: AnyView?
     let variant: WerewolfLinkVariant
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfLinkRendering(icon: icon, variant: variant, isPressed: configuration.isPressed, children: configuration.label)
+        WerewolfLinkRendering(icon: icon, variant: variant, isFocused: isFocused, isPressed: configuration.isPressed, children: configuration.label)
     }
 }
 
 private struct WerewolfLinkRendering<ChildrenContent: View>: View {
     @Environment(\.werewolfTheme) private var t
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let icon: AnyView?
     let variant: WerewolfLinkVariant
+    let isFocused: Bool
     let isPressed: Bool
     let children: ChildrenContent
 
@@ -64,7 +67,6 @@ private struct WerewolfLinkRendering<ChildrenContent: View>: View {
         .applying(rootColor) { $0.foregroundStyle($1) }
         .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
     }
@@ -172,15 +174,6 @@ private extension View {
     func applying<Value, Result: View>(_ value: Value?, _ transform: (Self, Value) -> Result) -> some View {
         if let value {
             transform(self, value)
-        } else {
-            self
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
         } else {
             self
         }

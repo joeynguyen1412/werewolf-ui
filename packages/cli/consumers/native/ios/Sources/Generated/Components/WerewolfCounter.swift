@@ -9,6 +9,7 @@ public enum WerewolfCounterSize {
 }
 
 public struct WerewolfCounter: View {
+    @Environment(\.werewolfStrings) private var strings
     @State private var storedValue: Double
     private let isControlled: Bool
     private let value: Double
@@ -16,8 +17,8 @@ public struct WerewolfCounter: View {
     private let min: Double
     private let max: Double?
     private let step: Double
-    private let decrementLabel: String
-    private let incrementLabel: String
+    private let decrementLabel: String?
+    private let incrementLabel: String?
     private let invalid: Bool
     private let readOnly: Bool
     private let size: WerewolfCounterSize
@@ -28,8 +29,8 @@ public struct WerewolfCounter: View {
         min: Double = 0,
         max: Double? = nil,
         step: Double = 1,
-        decrementLabel: String = "Decrease",
-        incrementLabel: String = "Increase",
+        decrementLabel: String? = nil,
+        incrementLabel: String? = nil,
         invalid: Bool = false,
         readOnly: Bool = false,
         size: WerewolfCounterSize = .md
@@ -54,8 +55,8 @@ public struct WerewolfCounter: View {
         min: Double = 0,
         max: Double? = nil,
         step: Double = 1,
-        decrementLabel: String = "Decrease",
-        incrementLabel: String = "Increase",
+        decrementLabel: String? = nil,
+        incrementLabel: String? = nil,
         invalid: Bool = false,
         readOnly: Bool = false,
         size: WerewolfCounterSize = .md
@@ -88,7 +89,7 @@ public struct WerewolfCounter: View {
     }
 
     public var body: some View {
-        WerewolfCounterRendering(decrementLabel: decrementLabel, incrementLabel: incrementLabel, invalid: invalid, readOnly: readOnly, size: size, current: resolvedValue, atMin: resolvedValue <= min, atMax: max.map { resolvedValue >= $0 } ?? false, onStep: { commit($0) })
+        WerewolfCounterRendering(decrementLabel: decrementLabel ?? strings.decrease, incrementLabel: incrementLabel ?? strings.increase, invalid: invalid, readOnly: readOnly, size: size, current: resolvedValue, atMin: resolvedValue <= min, atMax: max.map { resolvedValue >= $0 } ?? false, onStep: { commit($0) })
     }
 }
 
@@ -130,7 +131,7 @@ private struct WerewolfCounterRendering: View {
         }
         .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
         .applying(rootColor) { $0.foregroundStyle($1) }
-        .applying(rootHeight) { $0.frame(height: $1) }
+        .applying(rootHeight) { $0.frame(minHeight: $1) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
@@ -301,6 +302,7 @@ private struct WerewolfCounterRendering: View {
 }
 
 private struct WerewolfCounterDecrement: View {
+    @FocusState private var isFocused: Bool
     private let size: WerewolfCounterSize
     private let action: () -> Void
 
@@ -316,15 +318,17 @@ private struct WerewolfCounterDecrement: View {
         Button(action: action) {
             EmptyView()
         }
-        .buttonStyle(WerewolfCounterDecrementButtonStyle(size: size))
+        .buttonStyle(WerewolfCounterDecrementButtonStyle(size: size, isFocused: isFocused))
+        .focused($isFocused)
     }
 }
 
 private struct WerewolfCounterDecrementButtonStyle: ButtonStyle {
     let size: WerewolfCounterSize
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfCounterDecrementRendering(size: size, isPressed: configuration.isPressed)
+        WerewolfCounterDecrementRendering(size: size, isFocused: isFocused, isPressed: configuration.isPressed)
     }
 }
 
@@ -333,10 +337,10 @@ private struct WerewolfCounterDecrementRendering: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let size: WerewolfCounterSize
+    let isFocused: Bool
     let isPressed: Bool
 
     var body: some View {
@@ -355,7 +359,6 @@ private struct WerewolfCounterDecrementRendering: View {
         .werewolfPressScale(decrementScale != nil)
         .werewolfFocusRing(decrementOutlineColor != nil, in: decrementShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(decrementTransitionTimingFunction.flatMap { easing in decrementTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
     }
@@ -526,6 +529,7 @@ private struct WerewolfCounterDecrementRendering: View {
 }
 
 private struct WerewolfCounterIncrement: View {
+    @FocusState private var isFocused: Bool
     private let size: WerewolfCounterSize
     private let action: () -> Void
 
@@ -541,15 +545,17 @@ private struct WerewolfCounterIncrement: View {
         Button(action: action) {
             EmptyView()
         }
-        .buttonStyle(WerewolfCounterIncrementButtonStyle(size: size))
+        .buttonStyle(WerewolfCounterIncrementButtonStyle(size: size, isFocused: isFocused))
+        .focused($isFocused)
     }
 }
 
 private struct WerewolfCounterIncrementButtonStyle: ButtonStyle {
     let size: WerewolfCounterSize
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfCounterIncrementRendering(size: size, isPressed: configuration.isPressed)
+        WerewolfCounterIncrementRendering(size: size, isFocused: isFocused, isPressed: configuration.isPressed)
     }
 }
 
@@ -558,10 +564,10 @@ private struct WerewolfCounterIncrementRendering: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let size: WerewolfCounterSize
+    let isFocused: Bool
     let isPressed: Bool
 
     var body: some View {
@@ -580,7 +586,6 @@ private struct WerewolfCounterIncrementRendering: View {
         .werewolfPressScale(incrementScale != nil)
         .werewolfFocusRing(incrementOutlineColor != nil, in: incrementShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(incrementTransitionTimingFunction.flatMap { easing in incrementTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
     }

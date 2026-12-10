@@ -14,15 +14,16 @@ public enum WerewolfDataTrendTrend {
 }
 
 public struct WerewolfDataTrend: View {
+    @Environment(\.werewolfStrings) private var strings
     private let change: String
     private let comparison: String
-    private let downLabel: String
-    private let flatLabel: String
+    private let downLabel: String?
+    private let flatLabel: String?
     private let label: String
     private let leadingIcon: AnyView?
     private let size: WerewolfDataTrendSize
     private let trend: WerewolfDataTrendTrend
-    private let upLabel: String
+    private let upLabel: String?
     private let value: String
 
     public init(
@@ -30,12 +31,12 @@ public struct WerewolfDataTrend: View {
         label: String,
         value: String,
         comparison: String = "",
-        downLabel: String = "Decreased by",
-        flatLabel: String = "No change",
+        downLabel: String? = nil,
+        flatLabel: String? = nil,
         leadingIcon: AnyView? = nil,
         size: WerewolfDataTrendSize = .md,
         trend: WerewolfDataTrendTrend = .up,
-        upLabel: String = "Increased by"
+        upLabel: String? = nil
     ) {
         self.change = change
         self.comparison = comparison
@@ -50,7 +51,7 @@ public struct WerewolfDataTrend: View {
     }
 
     public var body: some View {
-        WerewolfDataTrendRendering(change: change, comparison: comparison, downLabel: downLabel, flatLabel: flatLabel, label: label, leadingIcon: leadingIcon, size: size, trend: trend, upLabel: upLabel, value: value, isPressed: false)
+        WerewolfDataTrendRendering(change: change, comparison: comparison, downLabel: downLabel ?? strings.trendDown, flatLabel: flatLabel ?? strings.trendFlat, label: label, leadingIcon: leadingIcon, size: size, trend: trend, upLabel: upLabel ?? strings.trendUp, value: value, isPressed: false)
     }
 }
 

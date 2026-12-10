@@ -32,6 +32,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.werewolfFontWeight
 
@@ -97,10 +98,10 @@ fun WerewolfTimelineItem(
     val t = LocalWerewolf.current
     val size = LocalWerewolfTimelineInherited.current.size
     val statusWord = if (statusLabel.isNotEmpty()) statusLabel else when (status) {
-        WerewolfTimelineItemStatus.Success -> "done"
-        WerewolfTimelineItemStatus.Warning -> "needs attention"
-        WerewolfTimelineItemStatus.Danger -> "failed"
-        WerewolfTimelineItemStatus.Info -> "in progress"
+        WerewolfTimelineItemStatus.Success -> LocalWerewolfStrings.current.timelineSuccess
+        WerewolfTimelineItemStatus.Warning -> LocalWerewolfStrings.current.timelineWarning
+        WerewolfTimelineItemStatus.Danger -> LocalWerewolfStrings.current.timelineDanger
+        WerewolfTimelineItemStatus.Info -> LocalWerewolfStrings.current.timelineInfo
         else -> ""
     }
     // werewolf:property=item.gap

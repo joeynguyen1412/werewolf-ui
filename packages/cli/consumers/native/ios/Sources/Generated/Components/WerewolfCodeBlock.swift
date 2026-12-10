@@ -16,6 +16,7 @@ public enum WerewolfCodeBlockVariant {
 public struct WerewolfCodeBlock: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
 
     private let code: String
     private let language: String
@@ -25,7 +26,7 @@ public struct WerewolfCodeBlock: View {
     private let showLineNumbers: Bool
     private let startLine: Int
     private let showCopyButton: Bool
-    private let copyLabel: String
+    private let copyLabel: String?
     private let onCopy: () -> Void
 
     public init(
@@ -37,7 +38,7 @@ public struct WerewolfCodeBlock: View {
         showLineNumbers: Bool = false,
         startLine: Int = 1,
         showCopyButton: Bool = true,
-        copyLabel: String = "Copy code",
+        copyLabel: String? = nil,
         onCopy: @escaping () -> Void = {}
     ) {
         self.code = code
@@ -85,7 +86,7 @@ public struct WerewolfCodeBlock: View {
                                 .accessibilityHidden(true)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityLabel(copyLabel)
+                        .accessibilityLabel((copyLabel ?? strings.copyCode))
                         .werewolfHitArea()
                     }
                 }
@@ -135,7 +136,7 @@ public struct WerewolfCodeBlock: View {
                             .accessibilityHidden(true)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(copyLabel)
+                    .accessibilityLabel((copyLabel ?? strings.copyCode))
                     .werewolfHitArea()
                     .padding(t.spacingXs)
                 }

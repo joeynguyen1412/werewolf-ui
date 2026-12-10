@@ -112,7 +112,8 @@ private struct WerewolfBadgeRendering<LabelContent: View>: View {
             .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: rootFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
             .applying(rootColor) { $0.foregroundStyle($1) }
             .applying(rootPaddingInline) { $0.padding(.horizontal, $1) }
-            .applying(rootHeight) { $0.frame(height: $1) }
+            .werewolfDynamicVerticalPadding()
+            .applying(rootHeight) { $0.frame(minHeight: $1) }
             .background(rootShape.fill(rootBackgroundColor ?? .clear))
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         }

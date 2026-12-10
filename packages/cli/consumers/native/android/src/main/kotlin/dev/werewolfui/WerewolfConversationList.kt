@@ -23,6 +23,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfLineLimit
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfConversationTrailing
 import dev.werewolfui.runtime.WerewolfFontRole
@@ -67,14 +68,15 @@ fun WerewolfConversationListItem(
 ) {
     val t = LocalWerewolf.current
     val fonts = LocalWerewolfFonts.current
+    val strings = LocalWerewolfStrings.current
     val lineLimit = LocalWerewolfLineLimit.current
     val count = unread?.takeIf { it > 0 }
     val isUnread = count != null || unreadDot
     val isTyping = typing || typingLabel != null
     val unreadText = when {
-        count == 1 -> "1 unread message"
-        count != null -> "$count unread messages"
-        unreadDot -> "Unread"
+        count == 1 -> strings.unreadMessageSingular
+        count != null -> strings.unreadMessagesPlural.replace("{count}", count.toString())
+        unreadDot -> strings.unread
         else -> null
     }
     val hitModifier = if (onClick != null) modifier.werewolfHitArea() else modifier
@@ -106,7 +108,7 @@ fun WerewolfConversationListItem(
                     ) {
                         WerewolfTypingDots()
                         BasicText(
-                            text = typingLabel ?: "Typing",
+                            text = typingLabel ?: strings.typing,
                             style = typingStyle,
                             maxLines = lineLimit,
                             overflow = TextOverflow.Ellipsis,

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolfDifferentiateWithoutColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.Werewolf
 import dev.werewolfui.runtime.WerewolfChartData
 import dev.werewolfui.runtime.WerewolfChartFormatting
@@ -68,7 +69,7 @@ fun WerewolfChart(
     hiddenSeries: List<String>? = null,
     defaultHiddenSeries: List<String> = emptyList(),
     onHiddenSeriesChange: ((List<String>) -> Unit)? = null,
-    labels: WerewolfChartLabels = WerewolfChartLabels(),
+    labels: WerewolfChartLabels = WerewolfChartLabels.from(LocalWerewolfStrings.current),
     locale: java.util.Locale = java.util.Locale.getDefault(),
     formatValue: ((Double, String) -> String)? = null,
     xScale: WerewolfChartXScale = WerewolfChartXScale.Category,

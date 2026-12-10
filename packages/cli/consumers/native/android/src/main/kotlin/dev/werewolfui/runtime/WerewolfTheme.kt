@@ -30,6 +30,7 @@ fun WerewolfTheme(
     radius: WerewolfRadius? = null,
     fonts: WerewolfFonts = WerewolfFonts(),
     icons: WerewolfIcons = WerewolfIcons(),
+    strings: WerewolfStrings = LocalWerewolfStrings.current,
     content: @Composable () -> Unit,
 ) {
     val theme = remember(darkTheme, radius) {
@@ -43,6 +44,7 @@ fun WerewolfTheme(
         LocalWerewolf provides theme,
         LocalWerewolfFonts provides fonts,
         LocalWerewolfIcons provides icons,
+        LocalWerewolfStrings provides strings,
         LocalWerewolfContentColor provides theme.colorTextPrimary,
     ) {
         WerewolfLayerHost(content)

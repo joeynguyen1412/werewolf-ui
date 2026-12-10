@@ -44,15 +44,15 @@ public struct WerewolfMessageBubbleLabels: Equatable {
     public var forwarded: String
 
     public init(
-        sending: String = "Sending",
-        sent: String = "Sent",
-        delivered: String = "Delivered",
-        read: String = "Seen",
-        failed: String = "Not sent",
-        retry: String = "Retry",
-        edited: String = "Edited",
-        pinned: String = "Pinned",
-        forwarded: String = "Forwarded"
+        sending: String = WerewolfStrings.default.messageSending,
+        sent: String = WerewolfStrings.default.messageSent,
+        delivered: String = WerewolfStrings.default.messageDelivered,
+        read: String = WerewolfStrings.default.messageRead,
+        failed: String = WerewolfStrings.default.messageFailed,
+        retry: String = WerewolfStrings.default.retry,
+        edited: String = WerewolfStrings.default.messageEdited,
+        pinned: String = WerewolfStrings.default.messagePinned,
+        forwarded: String = WerewolfStrings.default.messageForwarded
     ) {
         self.sending = sending
         self.sent = sent
@@ -64,9 +64,25 @@ public struct WerewolfMessageBubbleLabels: Equatable {
         self.pinned = pinned
         self.forwarded = forwarded
     }
+
+    public init(strings: WerewolfStrings) {
+        self.init(
+            sending: strings.messageSending,
+            sent: strings.messageSent,
+            delivered: strings.messageDelivered,
+            read: strings.messageRead,
+            failed: strings.messageFailed,
+            retry: strings.retry,
+            edited: strings.messageEdited,
+            pinned: strings.messagePinned,
+            forwarded: strings.messageForwarded
+        )
+    }
 }
 
 public struct WerewolfMessageBubble<Content: View>: View {
+    @Environment(\.werewolfStrings) private var strings
+
     private let value: String?
     private let side: WerewolfMessageBubbleSide
     private let variant: WerewolfMessageBubbleVariant
@@ -81,7 +97,7 @@ public struct WerewolfMessageBubble<Content: View>: View {
     private let grouped: Bool
     private let reactions: [WerewolfMessageReaction]
     private let onReactionToggle: ((String) -> Void)?
-    private let labels: WerewolfMessageBubbleLabels
+    private let labels: WerewolfMessageBubbleLabels?
     private let content: Content
 
     public init(
@@ -99,7 +115,7 @@ public struct WerewolfMessageBubble<Content: View>: View {
         grouped: Bool = false,
         reactions: [WerewolfMessageReaction] = [],
         onReactionToggle: ((String) -> Void)? = nil,
-        labels: WerewolfMessageBubbleLabels = WerewolfMessageBubbleLabels(),
+        labels: WerewolfMessageBubbleLabels? = nil,
         @ViewBuilder content: () -> Content
     ) {
         self.value = value
@@ -124,7 +140,7 @@ public struct WerewolfMessageBubble<Content: View>: View {
         WerewolfMessageBubbleRendering(
             value: value, side: side, variant: variant, author: author, avatar: avatar, time: time,
             status: status, onRetry: onRetry, edited: edited, pinned: pinned, forwarded: forwarded,
-            grouped: grouped, reactions: reactions, onReactionToggle: onReactionToggle, labels: labels, content: content
+            grouped: grouped, reactions: reactions, onReactionToggle: onReactionToggle, labels: labels ?? WerewolfMessageBubbleLabels(strings: strings), content: content
         )
     }
 }
@@ -246,7 +262,8 @@ private struct WerewolfMessageBubbleRendering<Content: View>: View {
         .monospacedDigit()
         .foregroundStyle(reaction.reacted ? t.colorTextOnMuted : t.colorTextSecondary)
         .padding(.horizontal, t.spacingSm)
-        .frame(height: t.sizeInlineMd)
+        .werewolfDynamicVerticalPadding()
+        .frame(minHeight: t.sizeInlineMd)
         .background(shape.fill(reaction.reacted ? t.colorAccentMuted : t.colorBackgroundSurface))
         .overlay(shape.strokeBorder(reaction.reacted ? Color.clear : t.colorBorder, lineWidth: t.borderWidth))
         if let onReactionToggle {
