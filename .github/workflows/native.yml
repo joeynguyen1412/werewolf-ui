@@ -1,14 +1,42 @@
 name: Native
 
-# Typechecks the iOS fixture and compiles the Android fixture. Publish calls it before staging;
-# run it by hand to check a change early. Pull requests and pushes do not run it.
+# Typechecks the iOS fixture and compiles the Android fixture. Runs automatically on
+# pull requests and pushes to main when native codegen, specs, tokens or fixtures change,
+# and unconditionally when called by Publish or dispatched by hand.
 # Each runner requires its own toolchain, so a missing SDK fails the run instead of skipping.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/core/src/native/**'
+      - 'packages/cli/consumers/native/**'
+      - 'packages/tokens/**'
+      - 'tokens/**'
+      - 'components/*.spec.json'
+      - 'components/binding-properties.json'
+      - 'scripts/native-gate.mjs'
+      - 'scripts/native-components.mjs'
+      - '.github/workflows/native.yml'
+  pull_request:
+    paths:
+      - 'packages/core/src/native/**'
+      - 'packages/cli/consumers/native/**'
+      - 'packages/tokens/**'
+      - 'tokens/**'
+      - 'components/*.spec.json'
+      - 'components/binding-properties.json'
+      - 'scripts/native-gate.mjs'
+      - 'scripts/native-components.mjs'
+      - '.github/workflows/native.yml'
   workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: native-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   native:

@@ -37,7 +37,7 @@ Shipped, pending and planned state lives in [docs/STATUS.md](docs/STATUS.md). If
 | `docs/cli.md` | CLI reference: commands, options, exit codes, every `WW_*` diagnostic code, compatibility, limitations (a CLI test fails if a code is missing) |
 | `docs/release.md`, `packages/cli/consumers/` | Packed consumer/browser gate, CI matrix and publication handoff |
 | `.github/workflows/publish.yml`, `packages/cli/scripts/release-candidate.mjs` | Manual staged npm publication: reruns the gate and consumer layouts, verifies the tarball, waits for Joey's two-factor approval |
-| `.github/workflows/ci.yml`, `.github/workflows/consumers.yml` | CI (`npm test`, Node 20 and 24) and the seven consumer layouts; see Commands for when each runs |
+| `.github/workflows/ci.yml`, `.github/workflows/consumers.yml`, `.github/workflows/native.yml` | Automated CI (`deslop`, `npm test` on Node 20 and 24, docs typecheck/build, tokens), path-filtered consumer layouts and native compiles; see Commands for triggers |
 | `apps/docs/wrangler.jsonc`, `apps/docs/open-next.config.ts`, `apps/docs/scripts/deploy.mjs`, `docs/cloudflare-hosting.md` | Cloudflare Workers hosting for the docs site (OpenNext adapter). `npm run deploy -w @werewolf-ui/docs` builds, deploys, then calls the Pro deploy hook (`PRO_DEPLOY_HOOK_URL`). Runbook and cutover steps in the doc |
 | `docs/component-backlog.md` | Build order for new components, props with priorities (P1, P2, P3), gaps in shipped components, shared prop names |
 | `packages/core/` | Private catalog workspace, shared registry builder and versioned package data |
@@ -74,7 +74,7 @@ node packages/tokens/src/build.mjs --seed tokens/fixtures/seed.violet.json --out
 npm run dev                              # docs at http://localhost:3100 (builds tokens, registry and theme variants first)
 ```
 
-Only **Pro guard** (no install) and **Native fixtures** (regenerates the native fixtures and fails when a committed one differs) run on their own, on every pull request and push to `main`. **CI** runs by hand from Actions. **Consumers** (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) runs from Publish or by hand; run it after a change to CLI runtime, path or process code. A merge to `main` deploys the docs site through Cloudflare Workers Builds, not GitHub Actions; other branches build a preview only if the Previews Base tab is set up (`docs/cloudflare-hosting.md`).
+**CI** (comment hygiene via `deslop-comments.mjs`, CLI build, `npm test` on Node 20 and 24, docs typecheck and build, token build), **Pro guard**, **Native fixtures** and **Gitleaks** run automatically on every pull request and push to `main`. **Native** (iOS `swiftc` on `macos-latest` and Android `compileDebugKotlin` on `ubuntu-latest`) runs automatically when native codegen, specs, tokens or fixtures change, and from Publish or by hand. **Consumers** runs one Ubuntu/Node 24/npm (`next,vite`) smoke check on pull requests and all seven layouts (Linux and Windows, Node 20 and 24, npm, pnpm, yarn, bun) on `main`, Publish and manual runs when CLI, core, MCP, tokens, registry or skills change. A merge to `main` deploys the docs site through Cloudflare Workers Builds, not GitHub Actions; other branches build a preview only if the Previews Base tab is set up (`docs/cloudflare-hosting.md`).
 
 Build output goes to `dist/tokens/` (git-ignored, never commit it): CSS (`web/werewolf.css`, `dark.css`, `light.css`, `tailwind.css`), JSON, SwiftUI and Compose. The file list is in [packages/tokens/README.md](packages/tokens/README.md).
 
@@ -186,7 +186,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
    Do not touch other agents' worktrees.
 3. Branch names are `<type>/<topic>` only. The type is `feat`, `fix`, `docs` or `chore` (the commit type of the main change). The topic is a few kebab-case words that say what changes: `feat/theme-generator`, `docs/color-rules`, `feat/button-loading-crossfade`. Never use a tool prefix, a random two-word name, a session id or a hash. `claude/relaxed-dirac-h4h3ng`, `claude/tabs-component-segmented-underline-463070`, `codex/05bd` and `feat/upbeat-ramanujan` are all wrong. If your tool created the branch, rename it with `git branch -m <type>/<topic>` before the first commit (Joey, 2026-11-02, restated 2026-11-14).
 4. Commit messages: Conventional Commits with a scope where it helps, for example `feat(tokens): ...`, `docs(color): ...`, `chore(tokens): ...`.
-5. Joey approves before every push (Joey, 2026-11-01: a push runs the pre-push hook and takes a long time). Work and commit locally, then show Joey the result (screenshots for UI) and wait. Push and open or update the PR only after he says it is final. This holds for follow-up commits on an open PR too.
+5. Joey approves before every push. Work and commit locally, then show Joey the result (screenshots for UI) and wait. Push and open or update the PR only after he says it is final. This holds for follow-up commits on an open PR too.
    Open a draft PR. In the body say what changed, which tests ran with the pass count, what is still open, and "Do not merge before Chief of Staff review". Say if the PR is stacked on another branch.
 6. Chief of Staff reviews. Joey merges. Agents do not merge their own PRs.
 7. When the PR is merged (`gh pr view <number> --json state,mergedAt`), delete the worktree and the local branch in the same step. Do the same if the PR is closed with no further work. Do not leave merged worktrees or their branches on disk.
@@ -197,11 +197,9 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
    git worktree prune
    ```
    If the tool worktree is under `.claude/worktrees/` or `.codex/worktrees/`, pass that path to `git worktree remove` instead. Leave a worktree in place only while the PR is still open, or while it has uncommitted changes or commits that are not on `origin/main`.
-8. CI does not run automatically on pull requests or pushes (only **Pro guard** and **Native fixtures** do). Before merge, every PR description must paste local results: tests passed count (`npm test`), docs typecheck (`npm run typecheck -w @werewolf-ui/docs`) and build (`npm run build:cli`, plus `npm run build:tokens` when tokens change).
-   A PR that changes native generation (`packages/core/src/native/`, a spec's `native` block, `components/binding-properties.json`) or the native fixtures (`packages/cli/consumers/native/`) also runs **Native** on its own branch (Actions, **Native**, Run workflow, pick the branch) and pastes the run link with both lines, `ios: swiftc -typecheck passed` and `android: compileDebugKotlin passed`. Local machines rarely have Xcode and an Android SDK, so a skip line is not a pass (Joey, 2026-11-19).
-9. Install the pre-push hook once per clone or worktree: `git config core.hooksPath .githooks` (`npm ci` and `npm install` also set it through the `prepare` script). The hook first runs `node scripts/deslop-comments.mjs --diff origin/main --check` (fails on narrative comments in changed files; write why, not what; never `--strict`), then `npm run build:cli`, `npm test` and the docs typecheck before every push.
-10. Never use `--no-verify` (or any other way to skip the hook). If the hook fails, fix the failure.
-11. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
+8. **CI**, **Pro guard**, **Native fixtures** and **Gitleaks** run automatically on every pull request and push to `main`. **Native** and **Consumers** also run automatically on pull requests and `main` when their relevant paths change (and can still be triggered by hand from Actions). Wait for all required checks to go green before merge.
+9. All checks formerly in `.githooks/pre-push` now run in `.github/workflows/ci.yml` (`deslop-comments.mjs --check`, `npm run build:cli`, `npm test`, docs typecheck and build, and token build). To run them locally before pushing, use `npm run check:comments` (never `--strict`; write why, not what) and `npm run verify`.
+10. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
 
 ## Where to read next
 

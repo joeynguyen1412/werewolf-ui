@@ -12,7 +12,7 @@
     "build:tokens": "npm run build -w @werewolf-ui/tokens",
     "dev": "npm run dev -w @werewolf-ui/docs",
     "test": "npm test --workspaces --if-present",
-    "prepare": "git config core.hooksPath .githooks || true",
+    "check:comments": "node scripts/deslop-comments.mjs --diff origin/main --check",
     "verify": "npm run build:cli && npm test && npm run typecheck -w @werewolf-ui/docs"
   },
   "engines": {

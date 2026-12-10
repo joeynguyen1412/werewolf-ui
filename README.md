@@ -1,122 +1,206 @@
-# Werewolf UI
+<div align="center">
+  <a href="https://www.werewolf-ui.dev">
+    <img src="apps/docs/public/og.png" alt="Werewolf UI: The design system built for agents" width="760" />
+  </a>
 
-Werewolf UI is an agent-ready design system built for Agent Experience (AX), for designers, design engineers and engineers who build apps with AI coding agents. It gives the agent role-based tokens, machine-readable component specs, handwritten React (plus generated SwiftUI and Compose) components, written rules, an offline MCP server and deterministic checks, so every screen looks designed and stays consistent.
+  <h1>Werewolf UI</h1>
 
-The CLI and MCP server are on npm as `werewolf-ui@0.1.0-beta.8` (dist tags `latest` and `beta`).
+  <p>
+    An agent-ready design system built for Agent Experience (AX). Role-based tokens, JSON component specs, React, SwiftUI and Jetpack Compose components, written rules, an offline MCP server and deterministic checks.
+  </p>
 
-Docs: https://www.werewolf-ui.dev (English and Vietnamese).
+  <p>
+    <a href="https://github.com/joeynguyen1412/werewolf-ui/actions/workflows/ci.yml"><img src="https://github.com/joeynguyen1412/werewolf-ui/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+    <a href="https://github.com/joeynguyen1412/werewolf-ui/actions/workflows/pro-guard.yml"><img src="https://github.com/joeynguyen1412/werewolf-ui/actions/workflows/pro-guard.yml/badge.svg" alt="Pro guard" /></a>
+    <a href="https://github.com/joeynguyen1412/werewolf-ui/actions/workflows/native-fixtures.yml"><img src="https://github.com/joeynguyen1412/werewolf-ui/actions/workflows/native-fixtures.yml/badge.svg" alt="Native fixtures" /></a>
+    <a href="https://github.com/joeynguyen1412/werewolf-ui/actions/workflows/gitleaks.yml"><img src="https://github.com/joeynguyen1412/werewolf-ui/actions/workflows/gitleaks.yml/badge.svg" alt="Gitleaks" /></a>
+    <a href="https://www.npmjs.com/package/werewolf-ui"><img src="https://img.shields.io/npm/v/werewolf-ui?label=npm" alt="npm version" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
+  </p>
 
-## Who it is for
+  <p>
+    <a href="https://www.werewolf-ui.dev">Docs (EN &amp; VI)</a>
+    &middot;
+    <a href="https://www.werewolf-ui.dev/components">Components</a>
+    &middot;
+    <a href="docs/cli.md">CLI Reference</a>
+    &middot;
+    <a href="docs/mcp.md">MCP Server</a>
+    &middot;
+    <a href="DESIGN.md">Design Rules</a>
+    &middot;
+    <a href="https://www.werewolf-ui.dev/llms.txt">llms.txt</a>
+  </p>
+</div>
 
-- Designers, design engineers and engineers who build UI with agents such as Cursor, Claude Code or Codex.
-- Anyone who wants an agent to pick tokens by role instead of hardcoding colors and sizes.
+---
 
-## How it works
+Werewolf UI is made for designers, design engineers and engineers who build apps with coding agents such as Cursor, Claude Code or Codex. Instead of letting an agent hardcode colors, spacing and sizes, Werewolf gives it semantic tokens, machine-readable specs, written rules and checks it can run itself.
 
-- **Role-based tokens.** Tokens are named for what they do (`color-text-secondary`), not how they look. There are no public numeric ramps.
-- **One seed, full theme.** Three choices in `tokens/seed.json` (accent, gray tint, radius) generate every value for dark and light mode. Both modes ship. Each app sets one on `:root`: light for a new app, or the app's own mode when Werewolf joins an existing one. The generator checks contrast and refuses to build a theme that fails.
-- **Agent rules.** `init` writes a design skill (`.agents/skills/werewolf-design/SKILL.md`) and a managed block in `AGENTS.md`, plus files for your coding agent: `--agent claude,copilot,windsurf,gemini,cline,cursor,codex,jules,amp,other` or `all`. Without the flag it keeps `.cursor/rules/werewolf.mdc` and adds the agents it detects. The agent reads the rules before it writes UI. Ask your agent: "Run `npx werewolf-ui@latest init --agent <id> --yes --json` and report the written files."
-- **llms.txt.** The docs site serves `llms.txt` and a Markdown version of every page.
-- **Remote registries.** `add @<namespace>/<item>` installs from a registry in `werewolf.json`; `login` signs in to one in the browser and keeps the key outside the app.
-- **MCP server.** Eight tools, seven of them read-only (`list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint` and `check_page`, which matches `npx werewolf-ui check`), plus `operate_page` for apps that mount `AgentBridge`.
+The CLI and offline MCP server are published on npm as `werewolf-ui@0.1.0-beta.8` (dist tags `latest` and `beta`).
 
-## Install and usage
+## Quick start
 
-Run from your app directory (Node 20+):
+### Web (React 19, Tailwind CSS v4, Node 20+)
 
 ```bash
 npx werewolf-ui init
 npx werewolf-ui add button input dialog
-npx werewolf-ui theme --accent "<hex>"
-npx werewolf-ui lint src --fix --yes --json
-npx werewolf-ui tokens build --platform ios --out exported-tokens
-npx werewolf-ui docs button
-npx werewolf-ui mcp
-npx werewolf-ui login <registry-url>
-npx werewolf-ui add @<namespace>/<item>
 ```
+
+### Native (SwiftUI and Jetpack Compose)
+
+Targets iOS 16 (Xcode 15) and Android Jetpack Compose (minSdk 24):
+
+```bash
+# iOS (SwiftUI)
+npx werewolf-ui init --platform ios
+npx werewolf-ui add button --platform ios
+
+# Android (Jetpack Compose)
+npx werewolf-ui init --platform android --module app
+npx werewolf-ui add button --platform android
+```
+
+### Let your coding agent set it up
+
+Ask your agent:
+
+> Run `npx werewolf-ui@latest init --agent <id> --yes --json` and report the written files.
+
+Supported `--agent` values: `claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other`, or `all`. Without `--agent`, `init` keeps `.cursor/rules/werewolf.mdc` and adds any coding agents it detects in the project.
+
+## How it works
+
+| Pillar | What it does |
+| --- | --- |
+| **Role-based tokens** | Tokens are named for what they do (`color-text-secondary`, `radius-element`), never raw numeric ramps. Stored as two DTCG JSON layers (`tokens/seed.json` and `tokens/alias.json`). |
+| **One seed, full theme** | Three choices in `tokens/seed.json` (accent, gray tint, radius) derive dark and light modes in OKLCH. The generator checks WCAG 2 and APCA contrast and refuses to build a theme that fails. |
+| **Agent rules and skill** | `init` writes `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md`, and per-agent rule files so the agent reads the rules before writing UI. |
+| **Offline MCP server** | Ships eight tools: seven read-only (`list_components`, `search`, `get_component`, `get_skill_file`, `generate_theme`, `lint`, `check_page`) plus `operate_page` for apps that mount `AgentBridge`. |
+| **Deterministic checks** | Static source lint (`npx werewolf-ui lint`) catches hardcoded colors, invalid tokens and styling violations; render check (`npx werewolf-ui check`) inspects live desktop and mobile views in both themes. |
+| **Remote registries & `llms.txt`** | `add @<namespace>/<item>` installs from configured registries in `werewolf.json` (`login` authenticates in the browser). The docs site serves `/llms.txt`, `/llms-full.txt`, and Markdown via content negotiation. |
+
+## CLI and MCP
+
+Run from your app directory (Node 20+):
+
+| Command | Purpose |
+| --- | --- |
+| `npx werewolf-ui init` | Initialize config, seed, tokens and agent rules (`--platform web\|ios\|android`) |
+| `npx werewolf-ui add <components...>` | Install components from the offline catalog, a URL, or `@<namespace>/<item>` |
+| `npx werewolf-ui theme --accent "<hex>"` | Regenerate tokens from a new accent, gray tint or radius preset |
+| `npx werewolf-ui lint src --fix --yes --json` | Lint UI source files and apply proven fixes |
+| `npx werewolf-ui check <url...>` | Run headless browser render checks at desktop and phone sizes in both themes |
+| `npx werewolf-ui tokens build --platform ios --out exported-tokens` | Export DTCG tokens to CSS, Tailwind v4, JSON, SwiftUI or Compose |
+| `npx werewolf-ui docs button` | Read component documentation in the terminal |
+| `npx werewolf-ui mcp` | Start the local stdio MCP server |
+| `npx werewolf-ui login <registry-url>` | Authenticate with a remote registry (`logout` clears stored credentials) |
 
 Every command accepts `--yes`, `--json` and `--help`. Full reference: [docs/cli.md](docs/cli.md), [packages/cli/README.md](packages/cli/README.md) and [docs/mcp.md](docs/mcp.md).
 
-Components are also published as a registry under the `@werewolf` namespace (`https://www.werewolf-ui.dev/r/{name}.json`, see `components.json`), for tools that read registry items.
+Components are also served as a registry under the `@werewolf` namespace (`https://www.werewolf-ui.dev/r/{name}.json`, declared in [components.json](components.json)).
 
 ## Components
 
-85 components ship in the registry (`registry/werewolf/ui/`), each with a spec in `components/<name>.spec.json`:
+**85 React components** ship in `registry/werewolf/ui/`, each paired with a JSON spec in `components/<name>.spec.json`, alongside 5 support registry items (`tokens`, `utils`, `material`, `behaviors`, `agent-bridge`).
 
-`button`, `button-group`, `input`, `number-input`, `counter`, `list`, `otp-input`, `select`, `tabs`, `calendar`, `date-picker`, `time-picker`, `card`, `carousel`, `dialog`, `alert-dialog`, `badge`, `token`, `avatar`, `avatar-stack`, `group-avatar`, `label`, `field`, `tooltip`, `textarea`, `checkbox`, `radio-group`, `rating`, `switch`, `separator`, `skeleton`, `spinner`, `stepper`, `timeline`, `logo`, `progress`, `popover`, `dropdown-menu`, `sheet`, `sidebar`, `slider`, `color-picker`, `accordion`, `toast`, `breadcrumb`, `pagination`, `table`, `tokenizer`, `combobox`, `metadata`, `alert`, `kbd`, `image`, `toggle`, `toggle-group`, `link`, `empty-state`, `command`, `scroll-area`, `hover-card`, `context-menu`, `bottom-nav`, `data-trend`, `chart`, `checklist`, `sortable-list`, `navbar`, `resizable-panels`, `message-list`, `message-bubble`, `composer`, `file-upload`, `attachment-preview`, `code-block`, `conversation-list`, `message-actions`, `emoji-picker`, `rich-text-editor`, `toolbar`, `tree`, `phone-input`, `collapsible`, `copy-button`, `tool-call`, `citation`.
+**69 native components** are generated from the same JSON specs for SwiftUI (iOS 16+) and Jetpack Compose (minSdk 24+). Each component page on the docs site lists its native support status and any platform differences; requesting an unsupported native component returns `WW_NATIVE_UNSUPPORTED`.
 
-The registry also ships `tokens` (the token stylesheet, installed to `styles/werewolf.css`), a `utils` helper for class joining, the shared `behaviors` hooks and `agent-bridge`, the provider an app adds when it wants agents to read and operate its controls.
+<details>
+<summary>All 85 web components</summary>
+
+`accordion`, `alert`, `alert-dialog`, `attachment-preview`, `avatar`, `avatar-stack`, `badge`, `bottom-nav`, `breadcrumb`, `button`, `button-group`, `calendar`, `card`, `carousel`, `chart`, `checkbox`, `checklist`, `citation`, `code-block`, `collapsible`, `color-picker`, `combobox`, `command`, `composer`, `context-menu`, `conversation-list`, `copy-button`, `counter`, `data-trend`, `date-picker`, `dialog`, `dropdown-menu`, `emoji-picker`, `empty-state`, `field`, `file-upload`, `group-avatar`, `hover-card`, `image`, `input`, `kbd`, `label`, `link`, `list`, `logo`, `message-actions`, `message-bubble`, `message-list`, `metadata`, `navbar`, `number-input`, `otp-input`, `pagination`, `phone-input`, `popover`, `progress`, `radio-group`, `rating`, `resizable-panels`, `rich-text-editor`, `scroll-area`, `select`, `separator`, `sheet`, `sidebar`, `skeleton`, `slider`, `sortable-list`, `spinner`, `stepper`, `switch`, `table`, `tabs`, `textarea`, `time-picker`, `timeline`, `toast`, `toggle`, `toggle-group`, `token`, `tokenizer`, `tool-call`, `toolbar`, `tooltip`, `tree`
+
+</details>
+
+<details>
+<summary>All 69 native components (SwiftUI and Jetpack Compose)</summary>
+
+`Accordion`, `Alert`, `AlertDialog`, `AttachmentPreview`, `Avatar`, `AvatarStack`, `Badge`, `BottomNav`, `Breadcrumb`, `Button`, `ButtonGroup`, `Calendar`, `Card`, `Carousel`, `Chart`, `Checkbox`, `Checklist`, `CodeBlock`, `ColorPicker`, `Combobox`, `Composer`, `ContextMenu`, `ConversationList`, `Counter`, `DataTrend`, `DatePicker`, `Dialog`, `DropdownMenu`, `EmojiPicker`, `EmptyState`, `Field`, `GroupAvatar`, `Image`, `Input`, `Kbd`, `Label`, `Link`, `List` (with `ListItem`), `MessageActions`, `MessageBubble`, `MessageList`, `Metadata`, `NumberInput`, `OtpInput`, `Pagination`, `Popover`, `Progress`, `RadioGroup`, `Rating`, `Select`, `Separator`, `Sheet`, `Skeleton`, `Slider`, `SortableList`, `Spinner`, `Stepper`, `Switch`, `Table`, `Tabs`, `Textarea`, `TimePicker`, `Timeline`, `Toast`, `Toggle`, `ToggleGroup`, `Token`, `Tokenizer`, `Tooltip`
+
+</details>
 
 ## Foundations
 
-Full rules in [DESIGN.md](DESIGN.md).
+Full rules and token tables live in [DESIGN.md](DESIGN.md).
 
-- **Color:** core role tokens for text, surfaces, borders and accent, a hue palette, status tokens, overlays and a separate chart palette (`tokens/chart-palette.json`). Values are generated in OKLCH and checked against WCAG 2 and APCA.
-- **Radius:** four presets, `sharp`, `default`, `round` and `pill`, mapped to roles (`radius-inner`, `radius-item`, `radius-element`, `radius-container`, `radius-shell`, `radius-page`, plus `radius-none` and `radius-full`).
-- **Type:** Geist for UI and JetBrains Mono for code. Sizes `xs` to `xl` (12 to 20px), weights 300, 400, 500 and 600, and roles `display`, `heading-1` to `heading-3` and `body`.
-- **Spacing:** T-shirt steps from `spacing-2xs` (2px) up, on a 4px grid.
-- **Motion:** `duration-fast`, `-tactile`, `-seat`, `-medium`, `-slow`, `-spring` and `-loop`; `ease-standard`, `ease-tactile`, `ease-seat`, `ease-enter`, `ease-exit`, `ease-spring`; `scale-pressed`. Movement respects `prefers-reduced-motion`.
-- **Also:** size, icon size, border width and focus ring, shadow, blur and opacity.
+| Area | Details |
+| --- | --- |
+| **Color** | Role tokens for text, surfaces, borders, accent, hues, status, overlays and a separate chart palette (`tokens/chart-palette.json`). Generated in OKLCH and verified with WCAG 2 and APCA. |
+| **Radius** | Four presets (`sharp`, `default`, `round`, `pill`) mapped to roles (`radius-inner`, `radius-item`, `radius-element`, `radius-container`, `radius-shell`, `radius-page`, plus `radius-none` and `radius-full`). |
+| **Typography** | Geist for UI and JetBrains Mono for code. Sizes `xs` to `xl` (12 to 20px), weights 300 to 600, and roles `display`, `heading-1` to `heading-3` and `body`. |
+| **Spacing & sizing** | 4px spacing grid (`spacing-2xs` and up) and unified pointer-aware control sizes (`size-element-sm` to `xl`). |
+| **Motion** | Role durations (`duration-fast`, `-tactile`, `-seat`, `-medium`, `-slow`, `-spring`, `-loop`), easing curves and `scale-pressed`, respecting `prefers-reduced-motion`. |
+| **Surfaces** | Elevation shadows (`shadow-low/med/high`, `shadow-inset`), blur/material layers (`material-thin`, `-thick`, `-clear`, `-chrome`, `-refract`), border widths, focus ring and role opacities. |
 
-Tokens are DTCG JSON in two layers (`tokens/seed.json` and `tokens/alias.json`), built to CSS variables, a Tailwind v4 theme, JSON, SwiftUI and Compose.
-
-## Native support
-
-Tokens already export to SwiftUI and Jetpack Compose, with the same roles as on the web:
+Export tokens directly for any platform:
 
 ```bash
+npx werewolf-ui tokens build --platform web --out exported-tokens
 npx werewolf-ui tokens build --platform ios --out exported-tokens
 npx werewolf-ui tokens build --platform android --out exported-tokens
 ```
 
-The default `--platform web` writes CSS variables and the Tailwind v4 theme.
+## Werewolf UI Pro
 
-SwiftUI and Jetpack Compose components are generated from the same JSON specs as the React ones and install with the CLI. They target iOS 16 (Xcode 15) and Android (Jetpack Compose, minSdk 24). Set a project up with `npx werewolf-ui init --platform ios` (or `android`), then install a component with `npx werewolf-ui add button --platform ios`.
+Werewolf UI Pro adds page blocks, app templates, effects and motion built on this MIT core. See the library at [werewolf-ui.dev/pro](https://www.werewolf-ui.dev/pro).
 
-Native components today: Accordion, Alert, AlertDialog, AttachmentPreview, Avatar, AvatarStack, Badge, BottomNav, Breadcrumb, Button, ButtonGroup, Calendar, Card, Carousel, Chart, Checkbox, Checklist, CodeBlock, ColorPicker, Combobox, Composer, ContextMenu, ConversationList, Counter, DataTrend, DatePicker, Dialog, DropdownMenu, EmojiPicker, EmptyState, Field, GroupAvatar, Image, Input, Kbd, Label, Link, List (with ListItem), MessageActions, MessageBubble, MessageList, Metadata, NumberInput, OtpInput, Pagination, Popover, Progress, RadioGroup, Rating, Select, Separator, Sheet, Skeleton, Slider, SortableList, Spinner, Stepper, Switch, Table, Tabs, Textarea, Timeline, TimePicker, Toast, Toggle, ToggleGroup, Token, Tokenizer and Tooltip. Each component page shows its native status and the props a platform leaves out. A component without native status returns `WW_NATIVE_UNSUPPORTED`.
-
-## Pro
-
-Werewolf UI Pro adds page blocks, app templates, effects and motion built on this core. See the library at [werewolf-ui.dev/pro](https://www.werewolf-ui.dev/pro).
-
-## Repo structure
+## Repository structure
 
 | Path | Contents |
 | --- | --- |
-| `tokens/` | Seed, alias and chart palette tokens |
-| `components/` | Component specs (JSON) and their schema |
-| `registry.json`, `registry/werewolf/` | Registry source |
-| `packages/cli` | The `werewolf-ui` CLI |
-| `packages/mcp` | MCP server |
-| `packages/tokens` | Theme generator and token build |
-| `packages/core` | Shared catalog data |
-| `packages/vibe-test` | Naming vibe test for token and class names |
-| `apps/docs` | Docs site (Next.js) |
-| `skills/werewolf-design` | Agent design skill |
-| `docs/` | Decisions, CLI and MCP reference, backlog, plans |
-| `AGENTS.md`, `DESIGN.md` | Rules for agents and design rules |
+| `tokens/` | Seed, alias and chart palette DTCG JSON |
+| `components/` | Component JSON specs, binding properties and schemas |
+| `registry.json`, `registry/werewolf/` | Web component registry source (`ui/`, `lib/`) |
+| `packages/cli` | Published `werewolf-ui` CLI and consumer test fixtures |
+| `packages/mcp` | Offline MCP server handlers and schemas |
+| `packages/tokens` | OKLCH theme generator and multi-platform token build |
+| `packages/core` | Shared catalog data, lint engine and native codegen |
+| `packages/font` | Werewolf Dot display font source and build |
+| `packages/vibe-test` | Naming and design skill eval harness |
+| `apps/docs` | Next.js documentation site and `@werewolf` registry host |
+| `skills/werewolf-design` | Agent design skill shipped to user projects |
+| `axis/` | Agent UI benchmark kit |
+| `docs/` | Decisions, CLI and MCP reference, backlog, status and specs |
+| `AGENTS.md`, `DESIGN.md` | Repository agent rules and design system specification |
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md), [DESIGN.md](DESIGN.md) and [docs/DECISIONS.md](docs/DECISIONS.md) first.
+Read [AGENTS.md](AGENTS.md), [DESIGN.md](DESIGN.md) and [docs/DECISIONS.md](docs/DECISIONS.md) before opening a pull request.
+
+### Local development
 
 ```bash
-npm install
-npm run dev            # docs site at http://localhost:3100
-npm test               # tests in every workspace
-npm run build:tokens   # build tokens
-npm run build:cli      # build the CLI
-npm run test:consumers # CLI consumer suite
+npm ci                     # install dependencies (Node 20+)
+npm run dev                # docs site at http://localhost:3100
+npm run build:tokens       # build tokens to dist/tokens/
+npm run build:cli          # build core catalog data and CLI bundle
+npm test                   # run tests across all workspaces
+npm run verify             # build:cli + test + docs typecheck
+npm run check:comments     # check changed files for narrative comments
+npm run test:consumers     # run packed CLI consumer suite
 ```
 
-CI does not run automatically. `npm install` sets `git config core.hooksPath .githooks`, so a pre-push hook runs the CLI build, tests and docs typecheck before every push. Paste the local results (tests passed, typecheck, build) into the PR description. Never push with `--no-verify`.
+### Continuous integration
+
+All checks run automatically on GitHub Actions for pull requests and pushes to `main`:
+
+| Workflow | Trigger | What it checks |
+| --- | --- | --- |
+| **CI** ([ci.yml](.github/workflows/ci.yml)) | Every PR & push to `main` | Narrative comment check (`deslop-comments.mjs`), CLI build, full workspace test suite (Node 20 & 24), docs typecheck & build, token build |
+| **Pro guard** ([pro-guard.yml](.github/workflows/pro-guard.yml)) | Every PR & push to `main` | Ensures no Pro files, license markers or namespaces enter this MIT repository |
+| **Native fixtures** ([native-fixtures.yml](.github/workflows/native-fixtures.yml)) | Every PR & push to `main` | Verifies committed iOS and Android fixtures match fresh codegen output |
+| **Gitleaks** ([gitleaks.yml](.github/workflows/gitleaks.yml)) | Every PR & push to `main` | Scans commit history and working tree for leaked secrets |
+| **Native** ([native.yml](.github/workflows/native.yml)) | PR & `main` on native/spec/token changes | Typechecks iOS (`macos-latest`, `swiftc`) and compiles Android (`ubuntu-latest`, Gradle) |
+| **Consumers** ([consumers.yml](.github/workflows/consumers.yml)) | PR & `main` on CLI/core/MCP/registry changes | Installs the packed tarball into Next.js and Vite apps (Ubuntu/Node 24/npm smoke on PRs; full 7-layout Ubuntu/Windows, Node 20/24, npm/pnpm/yarn/bun matrix on `main` and Publish) |
+| **Sitemap lastmod** ([sitemap-lastmod.yml](.github/workflows/sitemap-lastmod.yml)) | Push to `main` | Checks the committed docs sitemap lastmod snapshot |
 
 ## Roadmap
 
-The component backlog is in [docs/component-backlog.md](docs/component-backlog.md).
+The full component backlog lives in [docs/component-backlog.md](docs/component-backlog.md).
 
-Planned next: Sheet `swipeToDismiss` and ActionSheet, remaining checkout components (PaymentMethod), and remaining travel and booking components (TimeSlotPicker, SeatMap).
+Planned next: Sheet `swipeToDismiss` and ActionSheet, remaining checkout components (`PaymentMethod`), and remaining travel and booking components (`TimeSlotPicker`, `SeatMap`).
 
 ## License
 

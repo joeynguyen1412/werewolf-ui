@@ -1,16 +1,83 @@
 name: Consumers
 
-# Installs the packed CLI into real apps on every release layout. Publish calls it before staging;
-# run it by hand to check a change early. Pull requests and pushes do not run it.
+# Installs the packed CLI into real apps. Pull requests run one Ubuntu/Node 24/npm smoke check
+# (next,vite) when the CLI, core, MCP, tokens, registry or skills change; pushes to main,
+# Publish (workflow_call) and manual runs exercise all seven release layouts.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/cli/**'
+      - 'packages/core/**'
+      - 'packages/mcp/**'
+      - 'packages/tokens/**'
+      - 'tokens/**'
+      - 'registry/**'
+      - 'registry.json'
+      - 'components/**'
+      - 'skills/**'
+      - 'package-lock.json'
+      - '.github/workflows/consumers.yml'
+  pull_request:
+    paths:
+      - 'packages/cli/**'
+      - 'packages/core/**'
+      - 'packages/mcp/**'
+      - 'packages/tokens/**'
+      - 'tokens/**'
+      - 'registry/**'
+      - 'registry.json'
+      - 'components/**'
+      - 'skills/**'
+      - 'package-lock.json'
+      - '.github/workflows/consumers.yml'
   workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
+concurrency:
+  group: consumers-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
 jobs:
+  smoke:
+    name: Consumer smoke (ubuntu, node 24, npm)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Install browser
+        shell: bash
+        run: npm exec --no -- playwright install --with-deps chromium || npm exec --no -- playwright install chromium
+      - name: Build CLI for path and process tests
+        run: npm run build:cli
+      - name: Exercise path and process contracts on the host OS
+        run: node --test packages/cli/test/paths.test.mjs packages/cli/test/imports.test.mjs packages/cli/test/package-manager.test.mjs packages/cli/test/consumer-process.test.mjs packages/cli/test/release.test.mjs
+      - name: Test installed local tarball consumers
+        run: npm run test:consumers
+        env:
+          WW_CONSUMER_MANAGERS: npm
+          WW_CONSUMER_FRAMEWORKS: next,vite
+          NEXT_TELEMETRY_DISABLED: 1
+      - name: Retain release reports, screenshots and exact tarball
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-smoke-ubuntu-latest-node24-npm
+          path: dist/release/
+          if-no-files-found: warn
+
   consumers:
+    if: github.event_name != 'pull_request'
     strategy:
       fail-fast: false
       matrix:
@@ -43,7 +110,8 @@ jobs:
         with:
           bun-version: 1.4.3
       - name: Install browser
-        run: npm exec --no -- playwright install --with-deps chromium
+        shell: bash
+        run: npm exec --no -- playwright install --with-deps chromium || npm exec --no -- playwright install chromium
       - name: Build CLI for path and process tests
         run: npm run build:cli
       - name: Exercise path and process contracts on the host OS

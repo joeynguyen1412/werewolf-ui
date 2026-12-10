@@ -91,7 +91,7 @@ jobs:
           fi
       - run: npm ci
       - name: Install browser
-        run: npm exec --no -- playwright install --with-deps chromium
+        run: npm exec --no -- playwright install --with-deps chromium || npm exec --no -- playwright install chromium
       - name: Build CLI and packaged catalog
         run: npm run build:cli
       - run: npm test
