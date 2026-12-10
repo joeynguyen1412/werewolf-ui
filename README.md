@@ -193,7 +193,7 @@ All checks run automatically on GitHub Actions for pull requests and pushes to `
 | **Native fixtures** ([native-fixtures.yml](.github/workflows/native-fixtures.yml)) | Every PR & push to `main` | Verifies committed iOS and Android fixtures match fresh codegen output |
 | **Gitleaks** ([gitleaks.yml](.github/workflows/gitleaks.yml)) | Every PR & push to `main` | Scans commit history and working tree for leaked secrets |
 | **Native** ([native.yml](.github/workflows/native.yml)) | PR & `main` on native/spec/token changes | Typechecks iOS (`macos-latest`, `swiftc`) and compiles Android (`ubuntu-latest`, Gradle) |
-| **Consumers** ([consumers.yml](.github/workflows/consumers.yml)) | PR & `main` on CLI/core/MCP/registry changes | Installs the packed tarball into Next.js and Vite apps across Ubuntu, Windows, Node 20/24, npm, pnpm, yarn and bun |
+| **Consumers** ([consumers.yml](.github/workflows/consumers.yml)) | PR & `main` on CLI/core/MCP/registry changes | Installs the packed tarball into Next.js and Vite apps (Ubuntu/Node 24/npm smoke on PRs; full 7-layout Ubuntu/Windows, Node 20/24, npm/pnpm/yarn/bun matrix on `main` and Publish) |
 | **Sitemap lastmod** ([sitemap-lastmod.yml](.github/workflows/sitemap-lastmod.yml)) | Push to `main` | Checks the committed docs sitemap lastmod snapshot |
 
 ## Roadmap

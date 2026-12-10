@@ -43,6 +43,8 @@ test('every release layout passes before anything is staged', () => {
   assert.match(job('platforms'), /uses: \.\/\.github\/workflows\/consumers\.yml\n/);
   assert.match(consumers, /^ {2}workflow_call:$/m);
   assert.match(consumers, /^ {2}workflow_dispatch:$/m);
+  assert.match(jobIn(consumers, 'smoke'), /if: github\.event_name == 'pull_request'\n/);
+  assert.match(jobIn(consumers, 'consumers'), /if: github\.event_name != 'pull_request'\n/);
   const layouts = consumers.match(/^ {10}- \{ os: .+ \}$/gm) ?? [];
   assert.deepEqual(layouts.map(line => line.trim()), [
     "- { os: ubuntu-latest, node: 20, manager: npm, frameworks: 'next,vite' }",
