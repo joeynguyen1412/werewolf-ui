@@ -31,7 +31,7 @@ describe("site footer", () => {
       expect(out, href).toContain(`href="${href}"`)
     expect(out).not.toContain('href="/features"')
     expect(out).toContain('aria-label="Language"')
-    // The repository is private, so the MIT license link stays on this site.
+    // The MIT license link stays on this site, so the footer has no GitHub link.
     expect(out).not.toContain("github.com")
     const mark = out.match(/<svg[^>]*data-slot="logo-mark"[^>]*>/)?.[0] ?? ""
     expect(mark).not.toContain("rounded-element")

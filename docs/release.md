@@ -174,6 +174,16 @@ Registry and account checks on 2026-10-13 report:
 - The repository is private. npm generates provenance only for public
   repositories, so this release has no provenance attestation. Do not
   describe it as attested.
+- Update 2026-12-10: the repository is public now (Joey made it public on
+  2026-12-10; `gh repo view` reports `PUBLIC`). npm provenance comes with
+  trusted publishing from a public repository, and the `stage` job of
+  `publish.yml` has `id-token: write` for that. `werewolf-ui@0.1.0-beta.8`,
+  published from `main` at `9805d44`, has a provenance attestation on npm
+  (SLSA provenance v1, naming this repository and `publish.yml`), and the
+  stage log of Publish run #32 says the provenance statement was signed and
+  published to the transparency log. `npm view werewolf-ui@<version> dist`
+  lists no attestation for `0.1.0-alpha.0` through `0.1.0-beta.7`. The bullet
+  above stays as the 2026-10-13 check for `0.1.0-alpha.0`.
 
 Joey decides on 2026-10-13:
 
