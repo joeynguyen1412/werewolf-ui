@@ -1,4 +1,4 @@
-// Generated file, must not be edited by hand. Source: components/switch.spec.json (werewolf-ui 0.1.0-beta.7).
+// Generated file, must not be edited by hand. Source: components/switch.spec.json (werewolf-ui 0.1.0-beta.8).
 import SwiftUI
 
 public enum WerewolfSwitchSize {

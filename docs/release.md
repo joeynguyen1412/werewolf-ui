@@ -320,6 +320,85 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.1.0-beta.8
+
+`werewolf-ui@0.1.0-beta.8` is prepared in this PR and not published yet. Joey
+merges it, runs Publish and approves the stage; the publish record (time,
+commit, runs, integrity, tags) is added after that, as for beta.7.
+
+The version is bumped from `0.1.0-beta.7` to `0.1.0-beta.8` in the same places
+as beta.7: the package, the lockfile, the `version` fallback in `run.mjs`, the
+release, catalog and native emit tests, and the version header of the native
+consumer fixtures (header only, regenerated with `scripts/native-gate.mjs`, 69
+iOS and 69 Android). The packed README no longer names a tarball, so it does not
+change. The stale-data check in `package-data` now asks for `0.1.0-beta.9`. The
+private workspace packages keep `0.0.0`. The docs move in the same PR:
+`CLI_VERSION`, an undated `RELEASES` entry (with `docs-pages.test.tsx` and the
+changelog heading allowing the newest entry to stay undated until the publish
+record), the changelog note and Site updates rows in English and Vietnamese,
+`README.md`, `docs/cli.md`, `docs/mcp.md`, `docs/STATUS.md` and
+`docs/DECISIONS.md`. `CLI_CATALOG` stays at 90 items (85 components, 69 native):
+no registry item was added or removed after beta.7.
+
+Changelog against `0.1.0-beta.7` (`git log 295b786..489ada95` on `main`, PR 538
+to PR 572):
+
+- Neutral light theme (PR 554, PR 568): the default light theme drops the warm
+  ceramic cast and uses neutral grays (light page `#f8f8f8`, surface and raised
+  `#ffffff`, sunken `#f0f0f0`, crisper neutral borders); dark is unchanged. The
+  generated SwiftUI and Compose light token fixtures were stale after #554 and
+  are regenerated in PR 568 (46 color values per platform).
+- Components (PR 539, PR 543, PR 557): segmented `Tabs` use a
+  `bg-background-sunken` track with a visible `border-border` instead of the
+  translucent track, on web, in the spec and in the generated SwiftUI and
+  Compose; the Navbar brand gets the standard `size-target-min` touch target;
+  `useScrollLock` in `behaviors` sets `overflow: hidden` on `<html>` only, so
+  sticky headers stay pinned while a modal layer is open.
+- Lint and render check (PR 540, PR 539): `lint` adds three v2 warnings,
+  `WW_SURFACE`, `WW_SHADOW_BORDER` and `WW_GLASS`, and allows `spacing-*` and
+  `border-width` inside `border-radius` `calc()`/`max()`; the bundled design
+  skill marks rules 9, 21 and 24 as checked by these lint codes. `check` and
+  `check_page` re-read the page height on each scroll step (60,000px cap) and
+  scroll to the bottom once, so `content-visibility: auto` sections are checked.
+- npm package page (PR 548, PR 552): `homepage` is `https://www.werewolf-ui.dev`,
+  new `keywords`, a search-friendly `description`, and the packed README is
+  rewritten as a short public page with links to the docs.
+- Breaking: no CLI command, option, exit code or MCP tool changes (still eight
+  MCP tools). An existing app gets the neutral light theme by running `init` or
+  `theme` again, and the component fixes by running `add <name>` again; native
+  apps rerun `init --platform ios|android` and `add <name> --platform
+  ios|android`.
+- Not in the tarball: the beta.7 publish record (PR 538), docs page fixes and
+  the Werewolf Dot display face (PR 539, PR 541), the AXIS benchmark kit
+  (PR 542, PR 558 to PR 564, PR 570), the Agent Experience homepage and README
+  copy (PR 543), the Cloudflare Workers hosting of the docs site (PR 544 to
+  PR 546, PR 553, PR 555, PR 556), docs SEO (JSON-LD, Open Graph images,
+  sitemap, favicon: PR 547, PR 549 to PR 552), `/llms-full.txt`, the `Link`
+  header and Markdown negotiation (PR 565, PR 567, PR 566), the native fixtures
+  drift check in CI (PR 568), the impeccable plan (PR 569), and the public-prep
+  docs cleanup and gitleaks check (PR 571, PR 572).
+
+The native compile gate needs Xcode and an Android SDK; it runs in the
+**Native** workflow and in Publish's `native` job.
+
+1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
+   `0.1.0-beta.8` and `dry_run` checked. Wait for green, the `native` and
+   `platforms` jobs included.
+2. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.8.tgz --tag beta`.
+3. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+4. Check `npm view werewolf-ui dist-tags`: `beta` should point to
+   `0.1.0-beta.8`. Run the clean public install check: a fresh app, then
+   `npx werewolf-ui@0.1.0-beta.8 --version`, init, add and the MCP tools
+   (eight). The workflow stages only `beta`, so move `latest` by hand:
+   `npm dist-tag add werewolf-ui@0.1.0-beta.8 latest`.
+5. Record the publish here (time, commit, runs, integrity, tags), add the npm
+   publish date (UTC) to the beta.8 entry in `RELEASES`, make `date` required
+   again, and mark the DECISIONS entry published.
+
 ## Release 0.1.0-beta.7
 
 `werewolf-ui@0.1.0-beta.7` is published on 2026-12-05 at 13:02:36 UTC from
