@@ -437,3 +437,11 @@ struct VietnameseUsage: View {
   const result = spawnSync('xcrun', ['swiftc', '-typecheck', '-sdk', sdk.stdout.trim(), '-target', 'arm64-apple-ios16.0-simulator', ...sources], { encoding: 'utf8' });
   assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
 });
+
+test('WerewolfChart and WerewolfPlot divide normalized shares (0..100) by 100 before formatPercent', () => {
+  const chartCode = emittedByName.get('chart').content;
+  assert.match(chartCode, /WerewolfChartFormatting\.formatPercent\(\(shares\[index\] \?\? 0\) \/ 100\.0, locale: locale\)/);
+
+  const plotCode = runtimeByName.get('WerewolfPlot.swift');
+  assert.match(plotCode, /value: formatPercent\(share \/ 100\.0, locale: locale\)/);
+});

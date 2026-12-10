@@ -197,7 +197,7 @@ public struct WerewolfChart: View {
                         ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                             let pIndex = item.role == .other ? -1 : items.prefix(index).filter { $0.role != .other }.count
                             let valueStr = WerewolfChartFormatting.formatNumber(item.value, id: item.id, formatValue: formatValue, locale: locale)
-                            let shareStr = WerewolfChartFormatting.formatPercent(shares[index] ?? 0, locale: locale)
+                            let shareStr = WerewolfChartFormatting.formatPercent((shares[index] ?? 0) / 100.0, locale: locale)
                             WerewolfChartLegendItem(type: type, label: item.label, valueText: valueStr, shareText: shareStr, paletteIndex: max(0, pIndex), distinguish: distinguish, isOther: item.role == .other, style: s)
                         }
                     }

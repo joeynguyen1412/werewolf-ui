@@ -5481,7 +5481,7 @@ function wrapChrome(part, model, use, animated, inner, node) {
   return lines;
 }
 
-function childLines(node, model, use, warnings, animated, provided, leading, centered = false) {
+function childLines(node, model, use, warnings, animated, provided, leading, centered = false, parentPart = null) {
   if (whenIsDeferred(model, node.when)) return [];
   if (node.kind === 'spacer') {
     use('androidx.compose.foundation.layout.Spacer');
@@ -5518,7 +5518,7 @@ function childLines(node, model, use, warnings, animated, provided, leading, cen
         : node.kind === 'spinner'
           ? spinnerLines(node, model, use, warnings)
           : node.kind === 'slot'
-            ? slotLines(node, model, use)
+            ? slotLines(node, model, use, parentPart)
             : node.kind === 'text' && model.busy && model.ir.props?.loadingText?.type === 'string'
               ? crossFadeLines(model, use, node.slot)
               : node.kind === 'text'
@@ -5869,12 +5869,13 @@ function hasInitialFocus(node) {
   return (node.children ?? []).some(hasInitialFocus);
 }
 
-function slotLines(node, model, use) {
+function slotLines(node, model, use, parentPart = null) {
   const slot = model.ir.itemsRole === 'item' && node.slot === 'leading' ? 'markedLeading' : node.slot;
   const part = node.part ?? slot;
-  const width = has(model, part, 'width');
-  const height = has(model, part, 'height');
-  const colored = has(model, part, 'color');
+  const inherited = Boolean(parentPart && part === parentPart);
+  const width = !inherited && has(model, part, 'width');
+  const height = !inherited && has(model, part, 'height');
+  const colored = !inherited && has(model, part, 'color');
   const hidden = node.accessibilityHidden === true;
   const focused = node.initialFocus === true;
   const invoke = model.ir.slots?.[slot]?.required === true || model.ir.props?.[slot]?.required === true ? `${slot}()` : `${slot}?.invoke()`;
@@ -6076,7 +6077,7 @@ function nestedBoxLines(node, model, use, warnings, animated, provided, centered
   const boxCentered = centered || (Boolean(model.ir.staticRole === 'item' && model.ir.props?.orientation) && node.axis === 'vertical' && node.align === 'center');
   children.forEach((child, index) => {
     const leading = firstText > -1 && index < firstText;
-    const inner = childLines(child, model, use, warnings, animated, provided, leading, boxCentered);
+    const inner = childLines(child, model, use, warnings, animated, provided, leading, boxCentered, part);
     const pad = colorPart ? 2 : 1;
     for (const line of inner) lines.push(`${indent(pad)}${line}`);
   });

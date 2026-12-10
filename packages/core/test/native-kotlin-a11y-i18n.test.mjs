@@ -350,3 +350,13 @@ test('no generated Compose component or runtime file combines clickable/toggleab
   const sliderRuntime = await fs.readFile(new URL('WerewolfSliderRuntime.kt', runtimeDir), 'utf8');
   assert.match(sliderRuntime, /\.focusable\(enabled\)/, 'slider keeps explicit focusable since it uses pointerInput');
 });
+
+test('WerewolfTabs renders list() directly inside Row without an inner Box and WerewolfPlot divides normalized shares by 100', async () => {
+  const tabs = emittedByName.get('tabs');
+  assert.match(tabs, /verticalAlignment = Alignment\.CenterVertically,\n\s+\) \{\n\s+list\(\)\n\s+\}/);
+  assert.doesNotMatch(tabs, /Box\([\s\S]*?list\(\)/);
+
+  const plot = await fs.readFile(new URL('WerewolfPlot.kt', runtimeDir), 'utf8');
+  assert.match(plot, /formatPercent\(\(shares\.getOrNull\(index\) \?: 0\.0\) \/ 100\.0, locale\)/);
+  assert.match(plot, /formatPercent\(share \/ 100\.0, locale\)/);
+});

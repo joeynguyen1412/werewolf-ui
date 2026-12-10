@@ -172,12 +172,7 @@ fun WerewolfTabs(
                 horizontalArrangement = Arrangement.spacedBy(listGap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Box(
-                    modifier = Modifier
-                        .heightIn(min = listHeight),
-                ) {
-                    list()
-                }
+                list()
             }
             content()
         }

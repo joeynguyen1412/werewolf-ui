@@ -217,6 +217,7 @@ async function runChartVectorsIos() {
   const output = path.join(os.tmpdir(), `werewolf-chart-vectors-${process.pid}`);
   const build = await run('xcrun', [
     'swiftc', '-O', '-o', output,
+    path.join(runtime, 'WerewolfStrings.swift'),
     path.join(runtime, 'WerewolfChartModel.swift'),
     path.join(runtime, 'WerewolfChartGeometry.swift'),
     path.join(iosRoot, 'Tests/ChartVectors/main.swift'),
@@ -253,6 +254,7 @@ async function runCalendarVectorsIos() {
   const output = path.join(os.tmpdir(), `werewolf-calendar-vectors-${process.pid}`);
   const build = await run('xcrun', [
     'swiftc', '-O', '-o', output,
+    path.join(runtime, 'WerewolfStrings.swift'),
     path.join(runtime, 'WerewolfCalendarMath.swift'),
     path.join(iosRoot, 'Tests/CalendarVectors/main.swift'),
   ]);

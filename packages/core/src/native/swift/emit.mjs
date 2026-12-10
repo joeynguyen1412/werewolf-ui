@@ -6499,7 +6499,7 @@ function emitChart(ir, version) {
               writer.block('ForEach(Array(items.enumerated()), id: \\.element.id) { index, item in', () => {
                 writer.line('let pIndex = item.role == .other ? -1 : items.prefix(index).filter { $0.role != .other }.count');
                 writer.line('let valueStr = WerewolfChartFormatting.formatNumber(item.value, id: item.id, formatValue: formatValue, locale: locale)');
-                writer.line('let shareStr = WerewolfChartFormatting.formatPercent(shares[index] ?? 0, locale: locale)');
+                writer.line('let shareStr = WerewolfChartFormatting.formatPercent((shares[index] ?? 0) / 100.0, locale: locale)');
                 writer.line('WerewolfChartLegendItem(type: type, label: item.label, valueText: valueStr, shareText: shareStr, paletteIndex: max(0, pIndex), distinguish: distinguish, isOther: item.role == .other, style: s)');
               });
             });

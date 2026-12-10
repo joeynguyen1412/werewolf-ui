@@ -512,7 +512,7 @@ public enum WerewolfChartFormatting {
                 title: item.label,
                 entries: [
                     WerewolfChartReadoutEntry(id: item.id, label: labels.value, value: formatNumber(item.value, id: item.id, formatValue: formatValue, locale: locale)),
-                    WerewolfChartReadoutEntry(id: "\(item.id)-share", label: labels.share, value: formatPercent(share, locale: locale)),
+                    WerewolfChartReadoutEntry(id: "\(item.id)-share", label: labels.share, value: formatPercent(share / 100.0, locale: locale)),
                 ]
             )
         }

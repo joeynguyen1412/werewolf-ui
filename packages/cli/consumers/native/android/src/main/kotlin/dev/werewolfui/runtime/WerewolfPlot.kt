@@ -446,7 +446,7 @@ object WerewolfChartFormatting {
     }
 
     fun formatPercentAt(shares: List<Double?>, index: Int, locale: java.util.Locale): String =
-        formatPercent(shares.getOrNull(index) ?: 0.0, locale)
+        formatPercent((shares.getOrNull(index) ?: 0.0) / 100.0, locale)
 
     fun formatRowX(row: WerewolfChartRow, xScale: WerewolfChartXScale, formatX: ((Double) -> String)?, locale: java.util.Locale): String {
         val x = row.x
@@ -476,7 +476,7 @@ object WerewolfChartFormatting {
                 title = item.label,
                 entries = listOf(
                     WerewolfChartReadoutEntry(item.id, labels.value, formatNumber(item.value, item.id, formatValue, locale)),
-                    WerewolfChartReadoutEntry("${item.id}-share", labels.share, formatPercent(share, locale)),
+                    WerewolfChartReadoutEntry("${item.id}-share", labels.share, formatPercent(share / 100.0, locale)),
                 ),
             )
         }
