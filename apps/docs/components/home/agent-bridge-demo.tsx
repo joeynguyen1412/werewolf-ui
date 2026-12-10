@@ -10,10 +10,10 @@ import { localePath, type Lang } from "@/lib/i18n"
 const BUILD_TOOLS = ["list_components", "search", "get_component", "generate_theme", "lint", "get_skill_file"] as const
 const BROWSER_TOOLS = ["check_page", "operate_page"] as const
 
-// Concentric corner radii: each nested surface subtracts its parent's padding and border width, clamped at 0px so
-// corners stay concentric across every `radius-base` seed preset.
-const WELL_RADIUS = "rounded-[max(calc(var(--radius-container)-var(--spacing-sm)-var(--border-width)),0px)]"
-const MINI_CARD_RADIUS = "rounded-[max(calc(var(--radius-container)-var(--spacing-sm)*2-var(--border-width)*2),0px)]"
+// Concentric corner radii with explicit calc spaces (`_`), so every nested surface follows all `radius-base` presets.
+const WELL_RADIUS = "rounded-[max(calc(var(--radius-container)_-_var(--spacing-sm)_-_var(--border-width)),0px)]"
+const MINI_CARD_RADIUS =
+  "rounded-[max(calc(var(--radius-container)_-_var(--spacing-sm)_-_var(--spacing-xs)),var(--radius-inner))]"
 
 type VisualCopy = HomeCopy["agentBridge"]["visual"]
 
