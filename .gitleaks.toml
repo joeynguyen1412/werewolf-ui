@@ -1,0 +1,12 @@
+title = "werewolf-ui gitleaks config"
+
+# Use the built-in gitleaks rules, plus the allowlist below.
+[extend]
+useDefault = true
+
+# packages/tokens/test/fixtures/build-sha256.json records the sha256 of each generated native
+# token file. Those 64-hex digests trip the generic-api-key rule, but they are public content
+# hashes, not credentials. Allowlisted by path only, so every other file is still scanned.
+[[allowlists]]
+description = "sha256 digests of generated native token files in the build fixture"
+paths = ['''^packages/tokens/test/fixtures/build-sha256\.json$''']

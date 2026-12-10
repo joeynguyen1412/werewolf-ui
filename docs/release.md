@@ -289,7 +289,7 @@ until that change is merged.
 | Source | `main` at `7cf7966`, merge of #140 |
 | Dry runs | Run 38428406047 fails at the stage step (tarball path read as a GitHub shorthand, fixed in #140); run 38431793210 passes |
 | Staging run | 38433810200: `pack`, `gate` and `stage` pass with `dry_run` off |
-| Stage | id `9d42b6b3-1a5f-41e2-b4a3-3a89bb629e67`, staged by GitHub Actions trusted publishing, tag `alpha`, validated, then approved by Joey with two-factor authentication |
+| Stage | stage id recorded privately, staged by GitHub Actions trusted publishing, tag `alpha`, validated, then approved by Joey with two-factor authentication |
 | Integrity | `sha512-ok02vDAMFCvS7kQEneX3PDPSAVPL9Y7RjVkyAJdvrxdcb4kutQZD+gmx9uO5xo6G5wnhD7VR5LmKdPltjxVz2w==` (shasum `367bc9d63defb282ed2b5705b77d7777fc0d32be`), equal to the gate, the independent pack, the re-hash and a local macOS build |
 | Dist tags | `latest` and `alpha` point to `0.1.0-alpha.0` |
 | `0.0.0` | Deprecated: "Empty placeholder with no CLI. Use werewolf-ui@0.1.0-alpha.0 or later." |
@@ -324,8 +324,7 @@ bundled license notice collector and license assertions remain in force.
 
 `werewolf-ui@0.1.0-beta.7` is published on 2026-12-05 at 13:02:36 UTC from
 `main` at `295b786` (PR 537), through Publish runs #28 (47506413202, dry run)
-and #29 (47509667402) and an approved stage with `--tag beta` (stage id
-`b296216b-6f4c-4070-85de-5c3aeb95e203`). Integrity
+and #29 (47509667402) and an approved stage with `--tag beta` (stage id recorded privately). Integrity
 `sha512-YN0akV6gXq1sv0nMfVkNP0rSRH/N4Hx8+xMgtxQKZgssLHjfhec2+T4mNZkXH979q37FEseNrENlwdyGxfp7Hw==`
 (shasum `2e03f729a9e40d7a4fcd4546223b30af90644be9`), the same in the run's
 gate, its independent pack and on npm. Dist tags `latest` and `beta` point to
@@ -410,8 +409,7 @@ The native compile gate needs Xcode and an Android SDK; it runs in the
    `platforms` jobs included. Done: run #28 (47506413202).
 2. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.7.tgz --tag beta`.
-   Done: run #29 (47509667402), stage id
-   `b296216b-6f4c-4070-85de-5c3aeb95e203`.
+   Done: run #29 (47509667402), stage id recorded privately.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
@@ -430,8 +428,7 @@ The native compile gate needs Xcode and an Android SDK; it runs in the
 
 `werewolf-ui@0.1.0-beta.6` is published on 2026-12-01 at 07:15:44 UTC from
 `main` at `3e7e102` (PR 516), through Publish runs #26 (46590588906, dry run)
-and #27 (46593615843) and an approved stage with `--tag beta` (stage id
-`bc9af925-2414-48cd-8db2-1332d68a0baa`). Integrity
+and #27 (46593615843) and an approved stage with `--tag beta` (stage id recorded privately). Integrity
 `sha512-+PXfAJQKTSTaIVZ2E7PZC0b39m5Afq/q3rKFU4Alh7kSHx12JWhd5BXSosyb3PSLnbcHkK085LUTVhuj0n/Z7w==`
 (shasum `b91489939d40283528d2e8b642ea6c86fee60cdc`), the same in the run's
 pack and on npm. Dist tags `latest` and `beta` point to it; the workflow
@@ -498,8 +495,7 @@ The native compile gate needs Xcode and an Android SDK; it runs in the
    `platforms` jobs included. Done: run #26 (46590588906).
 2. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.6.tgz --tag beta`.
-   Done: run #27 (46593615843), stage id
-   `bc9af925-2414-48cd-8db2-1332d68a0baa`.
+   Done: run #27 (46593615843), stage id recorded privately.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
@@ -518,8 +514,7 @@ The native compile gate needs Xcode and an Android SDK; it runs in the
 
 `werewolf-ui@0.1.0-beta.5` is published on 2026-11-29 at 09:24:02 UTC from
 `main` at `7483b4e` (PR 510), through Publish runs #24 (46241373231, dry run)
-and #25 (46244410171) and an approved stage with `--tag beta` (stage id
-`77904ac4-f04e-4c83-945f-8f0be2a95869`). Integrity
+and #25 (46244410171) and an approved stage with `--tag beta` (stage id recorded privately). Integrity
 `sha512-NIsoHgXWl4Hp+OTG6b3G82ueDbEWhbdeGx2RKZNuxu+zH5+lH0M5WcKf4UBoDY8+Ve4S5ellw22CPJws1hBLNw==`
 (shasum `90b480c82a3be070ccf14bc91970d201dc5a145d`), the same in the run's
 gate, its independent pack and on npm. Dist tags `latest` and `beta` point to
@@ -588,8 +583,7 @@ Publish's `native` job.
    `platforms` jobs included. Done: run #24 (46241373231).
 2. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.5.tgz --tag beta`.
-   Done: run #25 (46244410171), stage id
-   `77904ac4-f04e-4c83-945f-8f0be2a95869`.
+   Done: run #25 (46244410171), stage id recorded privately.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
@@ -608,8 +602,7 @@ Publish's `native` job.
 
 `werewolf-ui@0.1.0-beta.4` is published on 2026-11-27 at 06:03:17 UTC from
 `main` at `271bdc5` (PR 503), through Publish runs #22 (45940364458, dry run)
-and #23 (45945730269) and an approved stage with `--tag beta` (stage id
-`7bec856f-fe77-4518-836b-770f01c18d81`). Integrity
+and #23 (45945730269) and an approved stage with `--tag beta` (stage id recorded privately). Integrity
 `sha512-/aWjZZxnXULC8p/381vSgeGr5V9uDPQCQ1IX6GATmpkBWA8JJ/ucHwOZsq1ba4eJD8h6PnukKSMeKjLexkiz4Q==`
 (shasum `81e39cf0a66bb3a9931b3da3dca94a50393e2783`), the same in the run's
 gate, its independent pack and on npm. Dist tags `latest` and `beta` point to
@@ -689,8 +682,7 @@ Publish's `native` job.
    `platforms` jobs included. Done: run #22 (45940364458).
 2. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.4.tgz --tag beta`.
-   Done: run #23 (45945730269), stage id
-   `7bec856f-fe77-4518-836b-770f01c18d81`.
+   Done: run #23 (45945730269), stage id recorded privately.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
@@ -709,8 +701,7 @@ Publish's `native` job.
 
 `werewolf-ui@0.1.0-beta.3` is published on 2026-11-19 at 07:23:14 UTC from
 `main` at `04581bd` (PR 445), through Publish runs #20 (44472695872, dry run)
-and #21 (44475089974) and an approved stage with `--tag beta` (stage id
-`70d664cb-a543-4618-98ae-7301cc8bb665`). Integrity
+and #21 (44475089974) and an approved stage with `--tag beta` (stage id recorded privately). Integrity
 `sha512-ZUG6svoju6GsGNI2EtRWiZSK8eGf+rgJT28F4W5yxNo0VbFNMKJEMgtryMiQl+uiNgGaqYc0gkiZiH3a7qCKSw==`
 (shasum `d60a6be153449a4b00629715bd8ad246052d7d65`), the same in the run's
 gate, its independent pack and on npm. Dist tags `latest` and `beta` point to
@@ -786,8 +777,7 @@ runs it (macOS and Ubuntu).
    included. Done: run #20 (44472695872), after the fixes in PR 443 to PR 445.
 2. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.3.tgz --tag beta`.
-   Done: run #21 (44475089974), stage id
-   `70d664cb-a543-4618-98ae-7301cc8bb665`.
+   Done: run #21 (44475089974), stage id recorded privately.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
@@ -806,8 +796,7 @@ runs it (macOS and Ubuntu).
 
 `werewolf-ui@0.1.0-beta.2` is published on 2026-11-13 at 09:18:18 UTC from
 `main` at `9c880af` (PR 382), through Publish runs #15 (43394852142, dry run)
-and #16 (43396798952) and an approved stage with `--tag beta` (stage id
-`230c3bdf-2634-444b-948f-5cb0daf576df`). Integrity
+and #16 (43396798952) and an approved stage with `--tag beta` (stage id recorded privately). Integrity
 `sha512-a1JaYyWYuJVLRLg5x97/uOH+gDKk3NFEOSjVOA32/ogW873ecraxJFw3WxpfZ6ybfWGbViSeCrc2483djzaYuQ==`
 (shasum `f6e448b34384ff3c907e428a69b0feaac85f281a`). Dist tags `latest` and
 `beta` point to it; `latest` was moved by hand and `alpha` stays on
@@ -860,8 +849,7 @@ PR 381):
    included. Done: run #15 (43394852142).
 2. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.2.tgz --tag beta`.
-   Done: run #16 (43396798952), stage id
-   `230c3bdf-2634-444b-948f-5cb0daf576df`.
+   Done: run #16 (43396798952), stage id recorded privately.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
