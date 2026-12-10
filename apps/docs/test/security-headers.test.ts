@@ -29,8 +29,10 @@ describe("security headers", () => {
     // proxy.ts rewrites agents to /en; the page response drops a Vary set on that rewrite, so next.config sets it.
     const rules = (await nextConfig.headers!()) as Rule[]
     const root = rules.filter((rule) => rule.source === "/").flatMap((rule) => rule.headers)
-    expect(root).toContainEqual({ key: "Vary", value: VARY_LANG })
-    expect(ROOT_VARY).toBe(VARY_LANG)
+    // OpenNext replaces Next's Vary with the one from next.config, so the root value repeats Next's four names, then VARY_LANG.
+    expect(root).toContainEqual({ key: "Vary", value: ROOT_VARY })
+    expect(ROOT_VARY.endsWith(VARY_LANG)).toBe(true)
+    expect(ROOT_VARY).toBe("rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, " + VARY_LANG)
     for (const key of ["Cookie", "Accept-Language", "Accept", "User-Agent"]) expect(ROOT_VARY.split(", ")).toContain(key)
   })
 })

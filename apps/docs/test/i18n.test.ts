@@ -231,7 +231,9 @@ describe("proxy", () => {
     ]
     for (const headers of agents) {
       const res = visit("/", { ...vietnam, ...headers })
-      expect(res.headers.get("x-middleware-rewrite"), JSON.stringify(headers)).toBe("http://localhost:3100/en")
+      // An agent that asks for Markdown gets the English Markdown of the home page (test/markdown-negotiation.test.ts).
+      const target = headers.accept ? "/md/en/index" : "/en"
+      expect(res.headers.get("x-middleware-rewrite"), JSON.stringify(headers)).toBe("http://localhost:3100" + target)
       expect(res.headers.get("location"), JSON.stringify(headers)).toBeNull()
       expect(res.headers.get("vary")).toContain("Accept")
     }
