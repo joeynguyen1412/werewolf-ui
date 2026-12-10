@@ -3601,6 +3601,14 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `.gitleaks.toml` extends the default rules and allowlists one path, `packages/tokens/test/fixtures/build-sha256.json`. That file stores the sha256 of each generated native token file, and those 64-hex digests trip the `generic-api-key` rule although they are content hashes, not credentials. The earlier scan found 60 findings over all refs, all in that file. With the allowlist, a local scan of all refs, of `main` and of the working tree finds nothing.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
+## 2026-12-10: Release 0.1.0-beta.8 (Joey asked; merged in #574)
+
+- Joey asked on 2026-12-10 (through Marketer) to create a PR to publish `0.1.0-beta.8`. The PR bumps `werewolf-ui` from `0.1.0-beta.7` in the same places as beta.7 (package, lockfile, `run.mjs` fallback, release/catalog/native-emit tests, and the version header of the 69 iOS and 69 Android native consumer fixtures); the stale-data check in `package-data` now asks for `0.1.0-beta.9`, and private workspace packages stay `0.0.0`. The packed CLI README no longer names a tarball, so it is not touched. Joey merges, runs Publish, approves the stage and moves `latest`. Steps and changelog: [release.md](release.md#release-010-beta8).
+- In this release (`295b786..489ada95`, PR 538 to PR 572): the neutral default light theme (PR 554), with the stale SwiftUI and Compose light token fixtures regenerated (PR 568); segmented Tabs on `background-sunken` with a border (PR 543); the Navbar brand touch target and the `check` scroll sweep (PR 539); scroll lock on `<html>` only (PR 557); the v2 lint warnings `WW_SURFACE`, `WW_SHADOW_BORDER` and `WW_GLASS` (PR 540); the npm homepage, keywords and description (PR 548) and the rewritten npm README (PR 552).
+- `CLI_CATALOG` stays at 90 items (85 components, 69 native), and MCP stays at eight tools. No CLI command, option or exit code changes.
+- `docs/STATUS.md` gets one row for these changes, prepared for 0.1.0-beta.8; `README.md`, `docs/cli.md`, `docs/mcp.md`, `apps/docs/lib/docs/release.ts` and `apps/docs/lib/docs/changelog.ts` (EN and VI) move in the same PR. Older entries that still say pending review are left as they are.
+- `RELEASES` has no date for beta.8 until the publish record adds it. No publish date is set here. Joey approved marking this entry merged in #574 before he merges; the publish record adds the publish date.
+
 ## 2026-12-10: public repository README refresh, automated CI and migration of pre-push checks to GitHub Actions (Joey asked; pending review)
 
 - Joey made `werewolf-ui` public on 2026-12-10 and asked to reformat `README.md` and move CI, repository checks and the local pre-push hook checks onto GitHub Actions.
