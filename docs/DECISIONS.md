@@ -3579,3 +3579,10 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The root's agent rule changes in one way: a request that asks for Markdown at `/` now gets the home page as Markdown instead of the English HTML. A bot by User-Agent that does not ask for Markdown keeps English HTML at `/`.
 - No `Link` header here; a separate change adds it.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+
+## 2026-12-10: plan from the impeccable review (Joey asked; plan only, not implemented; pending review)
+
+- Joey asked in the Werewolf Product room to write the plan as a PR first and implements it later. This PR adds the plan only, at [docs/plans/2026-12-10-impeccable-learnings-plan.md](plans/2026-12-10-impeccable-learnings-plan.md). No code, skill, CLI or workflow changes.
+- The plan lists five items in priority order, from a review of pbakaus/impeccable: (1) an agent post-edit hook that runs `npx werewolf-ui lint` after the agent edits UI files, installed by `npx werewolf-ui init`; (2) lint output for CI as SARIF and GitHub annotations, inline ignore comments that need a reason, and a report of unused ignores; (3) a proof demo with the same model and the same brief, with and without Werewolf, side by side; (4) command verbs in the skill (`bolder`, `quieter`, `polish`); (5) a platform switch the agent reads. Telemetry and live mode are skipped.
+- Seven open questions for Joey are at the end of the plan, including which agents get the hook, opt in or on by default, SARIF scope, the ignore comment syntax, the proof demo configs, the verb list, and whether the platform switch uses `werewolf.json` `platforms` or a new `PRODUCT.md`.
+- This entry stays pending review until Joey merges the PR himself.
