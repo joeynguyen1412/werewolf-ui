@@ -18,11 +18,11 @@ type Side = "before" | "after"
  * the left of the handle, an "after" pin to the right, and it shows only while the handle has uncovered that side.
  */
 export const COMPARE_PINS: Record<Side, { x: number; y: number }[]> = {
-  // The emoji headings, the colored number cards, the filter row above the table.
+  // The emoji headings, the colored number cards, the filter row above the table (measured on 1280x800 snapshot).
   before: [
-    { x: 27, y: 38 },
-    { x: 33, y: 27 },
-    { x: 37, y: 57 },
+    { x: 31.25, y: 45.09 },
+    { x: 38.0, y: 33.54 },
+    { x: 47.0, y: 75.63 },
   ],
   // The colored dots of the type card, the lead type and status in the table, the one solid action.
   after: [
@@ -63,20 +63,19 @@ const anchorOf = (el: Element) => {
 }
 
 /**
- * Moves every pin onto the element its note talks about (`data-pin-target="before-1"` ...; `data-pin-at` "start" or "end"
- * puts the pin on the element's left or right edge instead of its middle). The screens lay out with the window, so no fixed
- * percentage stays on its element at every size: the pin is measured from the real element instead, and the
- * COMPARE_PINS percentages are only where it stands until then. The "before" targets live in the iframe, whose
- * page is laid out at the size the frame is scaled from. Returns false while a target is not there yet (the iframe
- * is still loading), so the caller can try again.
+ * Moves every pin onto the element its note talks about (`data-pin-target="after-1"` ...; `data-pin-at` "start" or "end"
+ * puts the pin on the element's left or right edge instead of its middle). The "after" screen lays out with the window,
+ * so its pins are measured from the real DOM elements. The "before" screen is a static 1280x800 snapshot fitted with
+ * `object-cover object-top-left`, so its pins map from `COMPARE_PINS.before` through the same cover scale.
  */
 export function placePins(container: HTMLElement): PinXs | null {
   const frame = rectOf(container)
   if (frame.width === 0 || frame.height === 0) return null
   const scope = container.closest<HTMLElement>('[data-slot="home-scene"], [data-slot="compare"]')
   if (!scope) return null
-  const shown = [...scope.querySelectorAll("iframe")].find((el) => rectOf(el).width > 0)
-  const page = shown?.contentDocument ?? null
+  const coverScale = Math.max(frame.width / DASHBOARD_CANVAS.width, frame.height / DASHBOARD_CANVAS.height)
+  const coverW = DASHBOARD_CANVAS.width * coverScale
+  const coverH = DASHBOARD_CANVAS.height * coverScale
   let placed = true
   const xs: PinXs = { before: [...DEFAULT_XS.before], after: [...DEFAULT_XS.after] }
   for (const pin of container.querySelectorAll<HTMLElement>("[data-pin]")) {
@@ -85,17 +84,13 @@ export function placePins(container: HTMLElement): PinXs | null {
     let x: number
     let y: number
     if (side === "before") {
-      const target = page?.querySelector<HTMLElement>(`[data-pin-target="${key}"]`)
-      const width = page?.documentElement.clientWidth ?? 0
-      const height = page?.documentElement.clientHeight ?? 0
-      if (!target || !width || !height) {
+      const base = COMPARE_PINS.before[Number(number) - 1]
+      if (!base) {
         placed = false
         continue
       }
-      const box = rectOf(target)
-      const at = anchorOf(target)
-      x = ((box.left + box.width * at) / width) * 100
-      y = ((box.top + box.height / 2) / height) * 100
+      x = (((base.x / 100) * coverW) / frame.width) * 100
+      y = (((base.y / 100) * coverH) / frame.height) * 100
     } else {
       const inside = [...scope.querySelectorAll(`[data-pin-target="${key}"]`)].find((el) => {
         const box = rectOf(el)
@@ -215,9 +210,40 @@ export function ComparePair({
   const [split, setSplit] = React.useState(50)
   const [dragging, setDragging] = React.useState(false)
   const areaRef = React.useRef<HTMLDivElement>(null)
+  const afterRef = React.useRef<HTMLDivElement>(null)
+  const lineRef = React.useRef<HTMLDivElement>(null)
+  const sliderRef = React.useRef<HTMLDivElement>(null)
+  const splitRef = React.useRef(50)
+  const dragRect = React.useRef<DOMRect | null>(null)
+  const xsRef = React.useRef<PinXs>(DEFAULT_XS)
+  const litKey = React.useRef("")
 
-  const [xs, setXs] = React.useState<PinXs>(DEFAULT_XS)
-  const lit = React.useMemo(() => litNotes(split, xs), [split, xs])
+  const [lit, setLit] = React.useState<Record<Side, boolean[]>>(ALL_LIT)
+
+  const syncLit = React.useCallback((nextSplit: number) => {
+    const next = litNotes(nextSplit, xsRef.current)
+    const key = `${next.before.join()}|${next.after.join()}`
+    if (key !== litKey.current) {
+      litKey.current = key
+      setLit(next)
+    }
+  }, [])
+
+  const applySplit = React.useCallback(
+    (next: number) => {
+      splitRef.current = next
+      if (afterRef.current) afterRef.current.style.clipPath = `inset(0 0 0 ${next}%)`
+      if (lineRef.current) lineRef.current.style.left = `${next}%`
+      if (sliderRef.current) {
+        sliderRef.current.style.left = `${next}%`
+        const rounded = Math.round(next)
+        sliderRef.current.setAttribute("aria-valuenow", String(rounded))
+        sliderRef.current.setAttribute("aria-valuetext", labels.sliderValue.replace("{n}", String(rounded)))
+      }
+      syncLit(next)
+    },
+    [labels.sliderValue, syncLit],
+  )
 
   React.useEffect(() => {
     const area = areaRef.current
@@ -225,30 +251,35 @@ export function ComparePair({
     if (!area || !container) return
     const place = () => {
       const placed = placePins(container)
-      if (placed) setXs((current) => (JSON.stringify(current) === JSON.stringify(placed) ? current : placed))
+      if (placed) {
+        xsRef.current = placed
+        syncLit(splitRef.current)
+      }
     }
     place()
-    area.addEventListener("load", place, true)
     const observer = new ResizeObserver(place)
     observer.observe(area)
-    return () => {
-      area.removeEventListener("load", place, true)
-      observer.disconnect()
-    }
-  }, [])
+    return () => observer.disconnect()
+  }, [syncLit])
 
-  const moveTo = (clientX: number) => {
-    const rect = areaRef.current?.getBoundingClientRect()
+  const moveTo = (clientX: number, rect = dragRect.current ?? areaRef.current?.getBoundingClientRect() ?? null) => {
     if (!rect || rect.width === 0) return
-    setSplit(Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100)))
+    applySplit(Math.min(100, Math.max(0, ((clientX - rect.left) / rect.width) * 100)))
+  }
+
+  const endDrag = () => {
+    dragRect.current = null
+    setDragging(false)
+    setSplit(splitRef.current)
   }
 
   const onKeyDown = (event: React.KeyboardEvent) => {
+    const current = splitRef.current
     const next =
       event.key === "ArrowLeft" || event.key === "ArrowDown"
-        ? split - STEP
+        ? current - STEP
         : event.key === "ArrowRight" || event.key === "ArrowUp"
-          ? split + STEP
+          ? current + STEP
           : event.key === "Home"
             ? 0
             : event.key === "End"
@@ -256,7 +287,9 @@ export function ComparePair({
               : null
     if (next === null) return
     event.preventDefault()
-    setSplit(Math.min(100, Math.max(0, next)))
+    const clamped = Math.min(100, Math.max(0, next))
+    applySplit(clamped)
+    setSplit(clamped)
   }
 
   return (
@@ -273,14 +306,16 @@ export function ComparePair({
         onPointerDown={(event) => {
           if (event.button !== 0) return
           event.currentTarget.setPointerCapture(event.pointerId)
+          const rect = areaRef.current?.getBoundingClientRect() ?? null
+          dragRect.current = rect
           setDragging(true)
-          moveTo(event.clientX)
+          moveTo(event.clientX, rect)
         }}
         onPointerMove={(event) => {
           if (dragging) moveTo(event.clientX)
         }}
-        onPointerUp={() => setDragging(false)}
-        onPointerCancel={() => setDragging(false)}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
       >
         <CanvasFrame canvas={DASHBOARD_CANVAS}>
           {/* Both screens are pictures here: no focus, no pointer, so the whole frame drags. */}
@@ -288,18 +323,20 @@ export function ComparePair({
             <div data-side="before" className="absolute inset-0">
               {before}
             </div>
-            <div data-side="after" className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${split}%)` }}>
+            <div ref={afterRef} data-side="after" className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${split}%)` }}>
               {after}
             </div>
           </div>
         </CanvasFrame>
         <ComparePins lit={lit} />
         <div
+          ref={lineRef}
           aria-hidden="true"
           className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-background-inverse"
           style={{ left: `${split}%` }}
         />
         <div
+          ref={sliderRef}
           role="slider"
           tabIndex={0}
           aria-label={labels.slider}

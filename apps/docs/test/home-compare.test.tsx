@@ -35,8 +35,10 @@ describe("compare pair", () => {
     expect(html).toContain('aria-valuetext="50% default AI"')
   })
 
-  test("the before page loads only in the browser, never in the server render", () => {
-    expect(render("en")).not.toContain("<iframe")
+  test("the before screen is a static image, never an iframe", () => {
+    const html = render("en")
+    expect(html).not.toContain("<iframe")
+    expect(html).toContain("<img")
   })
 
   test("the notes carry the comparison as text, in both languages", () => {
