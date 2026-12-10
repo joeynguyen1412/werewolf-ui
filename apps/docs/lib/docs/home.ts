@@ -140,6 +140,25 @@ export type HomeCopy = {
       lintClean: string
     }
   }
+  /** The agent-bridge and offline MCP section: three illustrated cards for structured snapshots, safety and local MCP. */
+  agentBridge: {
+    title: string
+    text: string
+    pillars: { title: string; text: string }[]
+    visual: {
+      controlName: string
+      secretLabel: string
+      omitted: string
+      readOnly: string
+      allow: string
+      localLabel: string
+    }
+    tools: {
+      buildLabel: string
+      browserLabel: string
+      docsLink: string
+    }
+  }
   /** The theme section: the page's real theme, driven from three choices. */
   seed: {
     title: string
@@ -401,6 +420,37 @@ const copy: Translated<HomeCopy> = {
         error: "error",
         lintMessage: "A hardcoded color where a semantic color token is required.",
         lintClean: "0 errors",
+      },
+    },
+    agentBridge: {
+      title: "Your agent doesn't just write the UI. It can operate it.",
+      text: "Ten Werewolf controls register their name, state and actions through AgentBridge. The local MCP server reads a structured snapshot and invokes the components' own handlers: no screenshots, no DOM guessing.",
+      pillars: [
+        {
+          title: "Structured snapshot",
+          text: "Input, Select, Switch, Slider, Tabs, Combobox and DatePicker report their accessible name, live state and valid actions as JSON.",
+        },
+        {
+          title: "Safe by default",
+          text: "Read-only until your app passes allow. Password, payment, OTP fields and anything inside data-agent-sensitive are never listed.",
+        },
+        {
+          title: "8 offline MCP tools",
+          text: "Runs locally over stdio against localhost, with no API key and no hosted proxy. From specs, themes and lint to check_page and operate_page.",
+        },
+      ],
+      visual: {
+        controlName: "Email alerts",
+        secretLabel: "API secret",
+        omitted: "Omitted",
+        readOnly: "read-only",
+        allow: "allow",
+        localLabel: "localhost, stdio",
+      },
+      tools: {
+        buildLabel: "Build-time (6 read-only)",
+        browserLabel: "Localhost browser (2)",
+        docsLink: "Read MCP docs",
       },
     },
     seed: {
@@ -731,6 +781,37 @@ const copy: Translated<HomeCopy> = {
         error: "lỗi",
         lintMessage: "Màu hardcode ở chỗ cần color token theo ngữ nghĩa.",
         lintClean: "0 lỗi",
+      },
+    },
+    agentBridge: {
+      title: "Agent không chỉ viết UI. Agent vận hành được nó.",
+      text: "10 component nhập liệu của Werewolf tự khai báo tên, trạng thái và hành động qua AgentBridge. MCP server chạy cục bộ đọc snapshot dạng JSON và gọi thẳng handler của component: không chụp ảnh màn hình, không đoán DOM.",
+      pillars: [
+        {
+          title: "Snapshot có cấu trúc",
+          text: "Input, Select, Switch, Slider, Tabs, Combobox, DatePicker tự xuất tên accessibility, trạng thái sống và danh sách hành động hợp lệ.",
+        },
+        {
+          title: "An toàn mặc định",
+          text: "Chỉ đọc cho tới khi app truyền allow. Trường mật khẩu, thanh toán, OTP và vùng data-agent-sensitive không bao giờ lọt vào snapshot.",
+        },
+        {
+          title: "8 công cụ MCP cục bộ",
+          text: "Chạy stdio ngay trên máy (localhost), không API key, không cloud proxy. Từ spec, theme, lint tới check_page và operate_page.",
+        },
+      ],
+      visual: {
+        controlName: "Cảnh báo email",
+        secretLabel: "API secret",
+        omitted: "Tự ẩn",
+        readOnly: "read-only",
+        allow: "allow",
+        localLabel: "localhost, stdio",
+      },
+      tools: {
+        buildLabel: "Build-time (6 chỉ đọc)",
+        browserLabel: "Trình duyệt localhost (2)",
+        docsLink: "Xem tài liệu MCP",
       },
     },
     seed: {
