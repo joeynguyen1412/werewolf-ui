@@ -81,8 +81,12 @@ test('dispatch defaults to a dry run, fails closed and refuses other branches', 
   }
 });
 
-test('pull requests and pushes skip the consumer matrix and build docs once', () => {
-  assert.ok(!/consumers|test:consumers/.test(ci), 'the consumer matrix runs only from Publish or by hand');
+test('CI runs automatically on pull requests and main with comment hygiene and single docs builds', () => {
+  assert.match(ci, /^ {2}push:\n {4}branches: \[main\]$/m);
+  assert.match(ci, /^ {2}pull_request:$/m);
+  assert.match(ci, /^permissions:\n {2}contents: read$/m);
+  assert.match(ci, /node scripts\/deslop-comments\.mjs --diff "\$base" --check/);
+  assert.ok(!/consumers|test:consumers/.test(ci), 'the consumer matrix stays in consumers.yml');
   for (const step of ['Typecheck docs', 'Build docs', 'Build tokens']) {
     assert.match(ci, new RegExp(`- name: ${step}\\n {8}if: matrix\\.node == 24\\n`), step);
   }

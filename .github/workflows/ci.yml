@@ -1,26 +1,60 @@
 name: CI
 
-# CI does not run automatically. Run it by hand: Actions, CI, Run workflow.
-# Every PR pastes local results (tests, typecheck, build) into its description instead.
-# The pre-push hook in .githooks/pre-push runs the same checks locally.
+# Runs automatically on every pull request and push to main: comment hygiene
+# (formerly the local pre-push hook), CLI build, full workspace test suite
+# (Node 20 and 24), docs typecheck and build, and token build.
 on:
+  push:
+    branches: [main]
+  pull_request:
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  deslop:
+    name: Comment hygiene
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - name: Check changed files for narrative comments
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && [ -n "$BASE_SHA" ]; then
+            base="$BASE_SHA"
+          elif [ "$EVENT_NAME" = "push" ] && [ -n "$BEFORE_SHA" ] && [ "$BEFORE_SHA" != "0000000000000000000000000000000000000000" ]; then
+            base="$BEFORE_SHA"
+          else
+            base="HEAD~1"
+          fi
+          node scripts/deslop-comments.mjs --diff "$base" --check
+
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        # Manual runs test Node 20 and 24.
         node: [20, 24]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: ${{ matrix.node }}
@@ -36,7 +70,6 @@ jobs:
       - name: Build docs
         if: matrix.node == 24
         run: npm run build -w @werewolf-ui/docs
-
       - name: Build tokens
         if: matrix.node == 24
         run: npm run build:tokens

@@ -1,13 +1,45 @@
 name: Consumers
 
-# Installs the packed CLI into real apps on every release layout. Publish calls it before staging;
-# run it by hand to check a change early. Pull requests and pushes do not run it.
+# Installs the packed CLI into real apps on every release layout. Runs automatically on
+# pull requests and pushes to main when the CLI, core, MCP, tokens, registry or skills change,
+# and unconditionally when called by Publish or dispatched by hand.
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'packages/cli/**'
+      - 'packages/core/**'
+      - 'packages/mcp/**'
+      - 'packages/tokens/**'
+      - 'tokens/**'
+      - 'registry/**'
+      - 'registry.json'
+      - 'components/**'
+      - 'skills/**'
+      - 'package-lock.json'
+      - '.github/workflows/consumers.yml'
+  pull_request:
+    paths:
+      - 'packages/cli/**'
+      - 'packages/core/**'
+      - 'packages/mcp/**'
+      - 'packages/tokens/**'
+      - 'tokens/**'
+      - 'registry/**'
+      - 'registry.json'
+      - 'components/**'
+      - 'skills/**'
+      - 'package-lock.json'
+      - '.github/workflows/consumers.yml'
   workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: consumers-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   consumers:

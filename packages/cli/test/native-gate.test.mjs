@@ -34,7 +34,8 @@ test('the native gate skips a missing toolchain and the fixtures list every nati
   assert.match(workflow, /workflow_dispatch:/);
   assert.match(workflow, /macos-latest/);
   assert.match(workflow, /ubuntu-latest/);
-  assert.doesNotMatch(workflow, /pull_request:|push:/);
+  assert.match(workflow, /pull_request:\n {4}paths:/);
+  assert.match(workflow, /push:\n {4}branches: \[main\]\n {4}paths:/);
 
   const iosGallery = await readFile(path.join(iosRoot, 'Sources/Gallery.swift'), 'utf8');
   const androidGallery = await readFile(path.join(androidRoot, 'src/main/kotlin/dev/werewolfui/gallery/Gallery.kt'), 'utf8');
