@@ -73,7 +73,7 @@ export const gridArea = (id: DashboardBlockId): React.CSSProperties => ({ gridAr
 
 const canvasSidebar = "flex bg-background-sunken [--ring-offset-color:var(--color-background-sunken)]"
 
-export function AppRail({ copy }: { copy: Copy }) {
+export function AppRail({ copy, inset = true }: { copy: Copy; inset?: boolean }) {
   const items = [
     { key: "today", icon: <IconCalendarEvent size={20} /> },
     { key: "contacts", icon: <IconUsers size={20} /> },
@@ -85,7 +85,7 @@ export function AppRail({ copy }: { copy: Copy }) {
   ] as const
   return (
     <SidebarProvider collapsible="icon" defaultCollapsed>
-      <Sidebar inset className={canvasSidebar}>
+      <Sidebar inset={inset} className={inset ? canvasSidebar : "flex"}>
         <SidebarHeader className="items-center p-sm">
           <span
             aria-hidden="true"

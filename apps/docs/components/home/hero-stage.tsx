@@ -163,11 +163,11 @@ function HeroFrame({ lang, copy }: { lang: Lang; copy: HomeCopy["dashboard"] }) 
     >
       <div
         data-seq="frame-chrome"
-        className="absolute inset-0 rounded-container border border-border bg-background-surface shadow-med"
+        className="absolute inset-0 rounded-container border border-border bg-background-page shadow-med"
       />
-      <div className="relative flex size-full overflow-clip rounded-container">
+      <div className="relative flex size-full overflow-clip rounded-container p-px">
         <div data-seq="rail" className="flex">
-          <AppRail copy={copy} />
+          <AppRail copy={copy} inset={false} />
         </div>
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-sm p-sm">
           <div data-seq="bar" data-slot="hero-frame-bar" className="flex h-element-md shrink-0 items-center gap-sm">
