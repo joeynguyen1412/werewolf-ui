@@ -3627,7 +3627,7 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The packed catalog of beta.8 has 90 items, the same names as `CLI_CATALOG`, and `data/native` carries the 69 generated components for iOS and Android. `docs/STATUS.md` marks the neutral light theme row as published in `0.1.0-beta.8`. `axis/` stays pinned to `0.1.0-beta.7` (Joey decided).
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
 
-## 2026-12-10: release docs: public repo and npm provenance (Joey asked; pending review)
+## 2026-12-10: release docs: public repo and npm provenance (Joey asked; merged in #578)
 
 - Joey asked in the Werewolf Product room on 2026-12-10 at 20:08 (UTC+7) to open a PR that fixes the stale provenance note in `docs/release.md`, and this PR does it.
 - Facts, checked on 2026-12-10: `gh repo view joeynguyen1412/werewolf-ui --json visibility` reports `PUBLIC`. `npm view werewolf-ui@<version> dist` lists an attestation (`https://slsa.dev/provenance/v1`) only for `0.1.0-beta.8`; `0.1.0-alpha.0` through `0.1.0-beta.7` have none. The npm attestation for beta.8 names `joeynguyen1412/werewolf-ui`, `refs/heads/main`, `.github/workflows/publish.yml` and commit `9805d44`. The stage log of Publish run #32 (48531669517) says the provenance statement was signed and published to the transparency log; the dry run #30 log has no such line. In `publish.yml` the `stage` job has `permissions: id-token: write` and runs `npm stage publish` with `--tag beta` only, with no `--provenance` flag.
