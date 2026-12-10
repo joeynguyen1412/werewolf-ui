@@ -56,7 +56,8 @@ jobs:
           node-version: 24
       - run: npm ci
       - name: Install browser
-        run: npm exec --no -- playwright install --with-deps chromium
+        shell: bash
+        run: npm exec --no -- playwright install --with-deps chromium || npm exec --no -- playwright install chromium
       - name: Build CLI for path and process tests
         run: npm run build:cli
       - name: Exercise path and process contracts on the host OS
@@ -109,7 +110,8 @@ jobs:
         with:
           bun-version: 1.4.3
       - name: Install browser
-        run: npm exec --no -- playwright install --with-deps chromium
+        shell: bash
+        run: npm exec --no -- playwright install --with-deps chromium || npm exec --no -- playwright install chromium
       - name: Build CLI for path and process tests
         run: npm run build:cli
       - name: Exercise path and process contracts on the host OS
