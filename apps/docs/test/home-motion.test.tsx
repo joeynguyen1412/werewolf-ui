@@ -126,14 +126,15 @@ describe("home motion", () => {
     expect(host.hasAttribute("data-offscreen")).toBe(true)
   })
 
-  test("the before screen stays unmounted until the compare step is ready", async () => {
+  test("the before screen stays unmounted until ready, then renders the static snapshot", async () => {
     await act(async () => root.render(<DashboardBeforeScreen title="Before" ready={false} />))
+    expect(container.querySelector("img")).toBeNull()
     expect(container.querySelector("iframe")).toBeNull()
     await act(async () => root.render(<DashboardBeforeScreen title="Before" ready />))
-    await act(async () => observed!([{ isIntersecting: true }]))
-    const frame = container.querySelector("iframe")
-    expect(frame).not.toBeNull()
-    expect(frame!.getAttribute("src")).toBe("/demo/dashboard-before.html")
+    const img = container.querySelector("img")
+    expect(img).not.toBeNull()
+    expect(img!.getAttribute("alt")).toBe("Before")
+    expect(container.querySelector("iframe")).toBeNull()
   })
 
   test("Pro motion is a zone feature: without the zone nothing loads, and the homepage marks what moves", async () => {

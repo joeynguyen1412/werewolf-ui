@@ -11,6 +11,7 @@ import { localePath, type Lang } from "@/lib/i18n"
 import { SPECS } from "@/lib/specs"
 import { nativeInstallCommand } from "@/lib/native-page"
 import { HomeScene } from "./home/home-scene"
+import { AgentBridgeDemo } from "./home/agent-bridge-demo"
 import { AgentLoop } from "./home/agent-loop"
 import { Bridge } from "./home/bridge"
 import { ComponentWall } from "./home/component-wall"
@@ -111,6 +112,10 @@ export function HomePage({
         button={{ variants: facts.variants, sizes: facts.sizes }}
         count={count}
       />
+
+      <Section id="agent-bridge" title={c.agentBridge.title} text={c.agentBridge.text} belowFold>
+        <AgentBridgeDemo lang={lang} copy={c.agentBridge} />
+      </Section>
 
       <Section id="seed" title={c.seed.title} text={c.seed.text} belowFold>
         <SeedPlayground dict={dict} copy={c.seed} dashboard={c.dashboard} />

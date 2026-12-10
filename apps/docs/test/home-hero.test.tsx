@@ -31,14 +31,9 @@ describe("hero", () => {
     expect(html).not.toContain('data-slot="hero-specimen"')
   })
 
-  test("Works with sits right under the buttons as a labelled list of plain names", () => {
-    const block = html.match(/<div data-slot="hero-works-with"[\s\S]*?<\/ul>/)![0]
-    expect(html.indexOf("hero-works-with")).toBeGreaterThan(html.indexOf("Browse components"))
-    expect(block).toContain(`aria-label="${homeCopy("en").worksWith.label}"`)
-    expect(block.match(/<li/g)).toHaveLength(homeCopy("en").worksWith.agents.length)
-    expect(block).not.toContain("<img")
-    // The names belong to their owners: a short notice follows the list.
-    expect(html).toMatch(/data-slot="hero-works-with-notice"[^>]*>All product names and logos belong to their respective owners\./)
+  test("the hero does not render the Works with list or notice under the buttons", () => {
+    expect(html).not.toContain('data-slot="hero-works-with"')
+    expect(html).not.toContain('data-slot="hero-works-with-notice"')
   })
 
   test("the selection box is a blue box with a square, decorative handle on each corner", () => {
@@ -128,7 +123,11 @@ describe("hero", () => {
     expect(stage.indexOf("hero-frame")).toBeLessThan(stage.indexOf("hero-cards"))
     // The frame's look is its own layer, so the slots never move: the floating look sits on that layer.
     const chrome = stage.match(/data-seq="frame-chrome" class="([^"]*)"/)![1]
-    for (const cls of ["bg-background-surface", "shadow-med", "rounded-container"]) expect(chrome).toContain(cls)
+    for (const cls of ["bg-background-page", "shadow-med", "rounded-container"]) expect(chrome).toContain(cls)
+    // The rail inside the hero frame uses the surface sidebar token (never sunken, which matches the hero canvas).
+    const rail = stage.slice(stage.indexOf('data-seq="rail"'), stage.indexOf('data-seq="bar"'))
+    expect(rail).toContain("bg-background-surface")
+    expect(rail).not.toContain("bg-background-sunken")
     expect(html.match(/<div data-slot="hero-frame"[^>]*class="([^"]*)"/)![1]).not.toMatch(/overflow|shadow|bg-/)
     // Motion lives in the script, not in classes that would play with reduced motion.
     expect(stage).not.toMatch(/starting:/)

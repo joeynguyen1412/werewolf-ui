@@ -97,7 +97,7 @@ export function Hero({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
         <Rulers />
         <div
           data-slot="hero-layout"
-          className="relative mx-auto grid w-full max-w-[96rem] flex-1 items-center gap-2xl pb-2xl md:px-2xl lg:grid-cols-2 lg:gap-3xl lg:pt-3xl pin:pb-xl still:pb-xl"
+          className="relative mx-auto grid w-full max-w-[96rem] flex-1 items-center gap-2xl pb-2xl md:px-3xl lg:grid-cols-2 lg:gap-3xl lg:px-4xl lg:pt-3xl pin:pb-xl still:pb-xl"
         >
           <div
             data-slot="hero-content"
@@ -128,26 +128,6 @@ export function Hero({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
                   {copy.secondary}
                 </Link>
               </Button>
-            </div>
-            {/* Plain text names under the actions (Joey, 2026-11-12): the agents `init` writes rules for. */}
-            <div
-              data-slot="hero-works-with"
-              style={step(3)}
-              className={cn("flex flex-wrap items-center justify-center gap-x-lg gap-y-xs lg:justify-start", LOAD_REVEAL_ITEM)}
-            >
-              <span aria-hidden="true" className="text-xs text-text-tertiary">
-                {copy.worksWith.label}
-              </span>
-              <ul aria-label={copy.worksWith.label} className="flex flex-wrap justify-center gap-x-lg gap-y-xs lg:justify-start">
-                {copy.worksWith.agents.map((agent) => (
-                  <li key={agent} className="text-sm font-medium text-text-secondary">
-                    {agent}
-                  </li>
-                ))}
-              </ul>
-              <p data-slot="hero-works-with-notice" className="w-full text-center text-xs text-text-tertiary lg:text-start">
-                {copy.worksWith.notice}
-              </p>
             </div>
           </div>
           <HeroStage lang={lang} copy={copy} />

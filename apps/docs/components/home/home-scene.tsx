@@ -143,7 +143,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const [titleShown, setTitleShown] = React.useState(false)
   // Which note of each side has its pin on screen, as the handle uncovers the screens.
   const [lit, setLit] = React.useState(ALL_LIT)
-  // The before iframe waits until the compare step, so it does not mount during the hero or the fly.
+  // The before snapshot waits until the user scrolls past the hero, so it is decoded well before the reveal.
   const [beforeReady, setBeforeReady] = React.useState(false)
   const beforeReadyRef = React.useRef(false)
 
@@ -155,8 +155,10 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const shell = React.useRef<HTMLDivElement>(null)
   const head = React.useRef<HTMLDivElement>(null)
   const before = React.useRef<HTMLDivElement>(null)
-  const beforeCanvas = React.useRef<HTMLDivElement>(null)
+  const beforeMask = React.useRef<HTMLDivElement>(null)
+  const beforeInner = React.useRef<HTMLDivElement>(null)
   const handle = React.useRef<HTMLDivElement>(null)
+  const slider = React.useRef<HTMLDivElement>(null)
   const labels = React.useRef<HTMLDivElement>(null)
   const pins = React.useRef<HTMLDivElement>(null)
   const blocks = React.useRef<(HTMLDivElement | null)[]>([])
@@ -164,6 +166,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const dashSlots = React.useRef<(HTMLDivElement | null)[]>([])
   const geometry = React.useRef<Geometry | null>(null)
   const splitRef = React.useRef(50)
+  const draggingRef = React.useRef(false)
+  const dragStageLeft = React.useRef<number | null>(null)
   const interactiveRef = React.useRef(false)
   const titleShownRef = React.useRef(false)
   const litKey = React.useRef("")
@@ -177,6 +181,34 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     if (!g || !g.height || !root.current) return null
     return clamp((g.top - root.current.getBoundingClientRect().top) / g.height, 0, LENGTH)
   }, [])
+
+  /**
+   * Moves only the comparison reveal and handle using pure GPU `translate3d` counter-translation (no `clip-path`
+   * repaint, no layout read, and no React re-render unless a pin crosses the handle).
+   */
+  const applySplit = React.useCallback(
+    (shown: number, frame: Rect, active: boolean) => {
+      const hideX = ((100 - shown) / 100) * frame.w
+      if (beforeMask.current) beforeMask.current.style.transform = `translate3d(${-hideX}px, 0, 0)`
+      if (beforeInner.current) beforeInner.current.style.transform = `translate3d(${hideX}px, 0, 0)`
+      if (handle.current) handle.current.style.transform = `translate3d(${frame.x + (frame.w * shown) / 100}px, 0, 0)`
+      setWillChange(beforeMask.current, active)
+      setWillChange(beforeInner.current, active)
+      setWillChange(handle.current, active)
+      if (slider.current && interactiveRef.current) {
+        const rounded = Math.round(shown)
+        slider.current.setAttribute("aria-valuenow", String(rounded))
+        slider.current.setAttribute("aria-valuetext", copy.intro.sliderValue.replace("{n}", String(rounded)))
+      }
+      const next = litNotes(shown, pinXs.current)
+      const key = `${next.before.join()}|${next.after.join()}`
+      if (key !== litKey.current) {
+        litKey.current = key
+        setLit(next)
+      }
+    },
+    [copy.intro.sliderValue],
+  )
 
   const render = React.useCallback(() => {
     const g = geometry.current
@@ -263,24 +295,23 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
         setSplit(50)
       }
     }
-    const shown = done ? splitRef.current : 50 * reveal
-    before.current!.style.visibility = shrink === 1 ? "visible" : "hidden"
-    before.current!.style.clipPath = `inset(0 ${100 - shown}% 0 0)`
-    handle.current!.style.opacity = String(reveal)
-    // Moved with a transform, not left, so a scrolled frame never asks for layout.
-    handle.current!.style.transform = `translate3d(${g.frame.x + (g.frame.w * shown) / 100}px, 0, 0)`
-    const labelsIn = progress(v, [STEPS.reveal[1] - 0.2, STEPS.reveal[1]])
-    labels.current!.style.opacity = String(labelsIn)
-    pins.current!.style.opacity = String(labelsIn)
-    if (!beforeReadyRef.current && v >= STEPS.compare[0] - 0.08) {
+    if (!beforeReadyRef.current && v >= STEPS.merge[0]) {
       beforeReadyRef.current = true
       setBeforeReady(true)
     }
+    const shown = done ? splitRef.current : 50 * reveal
+    // Kept visible at opacity 0 once mounted so the browser decodes the snapshot onto the GPU before reveal starts.
+    before.current!.style.visibility = beforeReadyRef.current ? "visible" : "hidden"
+    before.current!.style.opacity = shrink === 1 ? "1" : "0"
+    handle.current!.style.opacity = String(reveal)
+    const labelsIn = progress(v, [STEPS.reveal[1] - 0.2, STEPS.reveal[1]])
+    labels.current!.style.opacity = String(labelsIn)
+    pins.current!.style.opacity = String(labelsIn)
     setWillChange(hero.current, moving(fly))
     setWillChange(setupText.current, moving(fly) || moving(aside))
     setWillChange(shell.current, moving(frameIn) || moving(shrink))
     setWillChange(head.current, moving(title))
-    // Pins are put on their elements once the comparison is in place, and again after every measure or iframe load.
+    // Pins are put on their elements once the comparison is in place, and again after every measure.
     if (labelsIn > 0 && pinsStale.current) {
       const container = pins.current!.querySelector<HTMLElement>('[data-slot="compare-pins"]')
       const placed = container ? placePins(container) : null
@@ -289,15 +320,8 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
         pinsStale.current = false
       }
     }
-    // A pin shows only where the handle has uncovered its side. The notes follow, but state changes only when a pin
-    // appears or goes, not on every scrolled frame.
-    const next = litNotes(shown, pinXs.current)
-    const key = `${next.before.join()}|${next.after.join()}`
-    if (key !== litKey.current) {
-      litKey.current = key
-      setLit(next)
-    }
-  }, [position])
+    applySplit(shown, g.frame, moving(reveal) || draggingRef.current)
+  }, [applySplit, position])
 
   const measure = React.useCallback(() => {
     const stageEl = stage.current
@@ -335,17 +359,12 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
       scale,
     }
 
-    // The default AI page is drawn at the size of the whole dashboard and shrunk with it, so the two match.
+    // The default AI snapshot fills the comparison frame directly (object-cover object-top-left).
     Object.assign(before.current!.style, {
       left: `${frame.x}px`,
       top: `${frame.y}px`,
       width: `${frame.w}px`,
       height: `${frame.h}px`,
-    })
-    Object.assign(beforeCanvas.current!.style, {
-      width: `${shellRect.w}px`,
-      height: `${shellRect.h}px`,
-      transform: `scale(${scale})`,
     })
     Object.assign(handle.current!.style, { left: "0px", top: `${frame.y}px`, height: `${frame.h}px` })
     Object.assign(pins.current!.style, {
@@ -402,15 +421,7 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
     // The header measures itself after mount, and the display face can change the hero's height once it loads.
     observer.observe(document.documentElement)
     void document.fonts?.ready.then(remeasure)
-    // The default AI page loads late (it mounts when the frame comes near): its pins wait for it.
-    const beforeEl = before.current
-    const loaded = () => {
-      pinsStale.current = true
-      render()
-    }
-    beforeEl?.addEventListener("load", loaded, true)
     return () => {
-      beforeEl?.removeEventListener("load", loaded, true)
       cancelAnimationFrame(frame)
       window.removeEventListener(SMOOTH_SCROLL_EVENT, now)
       window.removeEventListener("scroll", schedule)
@@ -445,23 +456,34 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
 
   const moveTo = (clientX: number) => {
     const g = geometry.current
-    const box = stage.current?.getBoundingClientRect()
-    if (!g || !box) return
-    const next = clamp(((clientX - box.left - g.frame.x) / g.frame.w) * 100, 0, 100)
+    const stageLeft = dragStageLeft.current ?? stage.current?.getBoundingClientRect().left
+    if (!g || stageLeft === undefined) return
+    const next = clamp(((clientX - stageLeft - g.frame.x) / g.frame.w) * 100, 0, 100)
     splitRef.current = next
-    setSplit(next)
-    render()
+    applySplit(next, g.frame, true)
+  }
+
+  const endDrag = () => {
+    draggingRef.current = false
+    dragStageLeft.current = null
+    setDragging(false)
+    setSplit(splitRef.current)
+    const g = geometry.current
+    if (g) applySplit(splitRef.current, g.frame, false)
   }
 
   const onKeyDown = (event: React.KeyboardEvent) => {
     const keys: Record<string, number> = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }
+    const current = splitRef.current
     const next =
-      event.key in keys ? split + keys[event.key] : event.key === "Home" ? 0 : event.key === "End" ? 100 : null
+      event.key in keys ? current + keys[event.key] : event.key === "Home" ? 0 : event.key === "End" ? 100 : null
     if (next === null) return
     event.preventDefault()
-    splitRef.current = clamp(next, 0, 100)
-    setSplit(splitRef.current)
-    render()
+    const clamped = clamp(next, 0, 100)
+    splitRef.current = clamped
+    setSplit(clamped)
+    const g = geometry.current
+    if (g) applySplit(clamped, g.frame, false)
   }
 
   const d = copy.dashboard
@@ -600,11 +622,13 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
             <div
               ref={before}
               aria-hidden="true"
-              className="invisible absolute overflow-clip rounded-page border border-border"
-              style={{ zIndex: 2, clipPath: "inset(0 100% 0 0)" }}
+              className="invisible absolute overflow-clip rounded-page border border-border opacity-0"
+              style={{ zIndex: 2 }}
             >
-              <div ref={beforeCanvas} className="origin-top-left">
-                <DashboardBeforeScreen title={copy.intro.before} ready={beforeReady} />
+              <div ref={beforeMask} className="size-full overflow-hidden">
+                <div ref={beforeInner} className="size-full">
+                  <DashboardBeforeScreen title={copy.intro.before} ready={beforeReady} />
+                </div>
               </div>
             </div>
             <div
@@ -630,17 +654,20 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
               onPointerDown={(event) => {
                 if (event.button !== 0) return
                 event.currentTarget.setPointerCapture(event.pointerId)
+                dragStageLeft.current = stage.current?.getBoundingClientRect().left ?? null
+                draggingRef.current = true
                 setDragging(true)
               }}
               onPointerMove={(event) => {
-                if (dragging) moveTo(event.clientX)
+                if (draggingRef.current) moveTo(event.clientX)
               }}
-              onPointerUp={() => setDragging(false)}
-              onPointerCancel={() => setDragging(false)}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
             >
               {/* A wide invisible grip around the line, so it is easy to catch. */}
               <span aria-hidden="true" className="absolute inset-y-0 -inset-x-4" />
               <div
+                ref={slider}
                 role="slider"
                 // Always in the tab order: focusing it scrolls the comparison into place (onFocus above).
                 tabIndex={0}

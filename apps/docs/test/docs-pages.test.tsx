@@ -549,7 +549,7 @@ describe("home page", () => {
       .replace(/&#x27;/g, "'")
       .replace(/&quot;/g, '"')
 
-  test("sections follow the plan: hero, setup, compare, bridge, loop, seed, wall, platforms, Pro, FAQ, banner", () => {
+  test("sections follow the plan: hero, setup, compare, bridge, loop, agent-bridge, seed, wall, platforms, Pro, FAQ, banner", () => {
     const c = homeCopy("en")
     const t = text(page("en"))
     expect(t).not.toContain(c.guides.title)
@@ -559,6 +559,7 @@ describe("home page", () => {
       c.intro.title,
       c.bridge.title,
       c.loop.title,
+      c.agentBridge.title,
       c.seed.title,
       c.wall.title.replace("{n}", String(Object.keys(SPECS).length)),
       c.platforms.title,
@@ -572,7 +573,7 @@ describe("home page", () => {
 
   test("each section after the hero opens with its labelled h2: no eyebrow, no rule between sections", () => {
     const html = page("en")
-    for (const id of ["setup", "compare", "bridge", "loop", "seed", "wall", "platforms", "pro", "faq", "final"]) {
+    for (const id of ["setup", "compare", "bridge", "loop", "agent-bridge", "seed", "wall", "platforms", "pro", "faq", "final"]) {
       const open = html.match(new RegExp(`<section[^>]*aria-labelledby="${id}"[^>]*>`))?.[0]
       expect(open, id).toBeDefined()
       expect(open, id).not.toMatch(/border-t/)
@@ -597,10 +598,9 @@ describe("home page", () => {
     expect(questions.at(-1)).toBe("What's free and what's Pro?")
   })
 
-  test("Works with sits under the hero buttons, always on, as plain agent names", () => {
+  test("the hero keeps the area under the buttons clean without a Works with block", () => {
     const html = page("en")
-    expect(html).toContain('data-slot="hero-works-with"')
-    for (const agent of homeCopy("en").worksWith.agents) expect(text(html)).toContain(agent)
+    expect(html).not.toContain('data-slot="hero-works-with"')
   })
 
   test("the closing banner holds the copy prompt, one Get started link beside the copy button, then the free-under-MIT line", () => {
@@ -638,14 +638,12 @@ describe("home page", () => {
     expect(html.match(/data-reveal-item=""/g)!.length).toBeGreaterThanOrEqual(14)
     expect(html).toMatch(/<h2 id="setup" data-reveal-item="" style="--reveal-step:0"/)
     expect(html).toMatch(/<h2 id="final" data-reveal-item="" style="--reveal-step:0"/)
-    const worksWith = html.indexOf('data-slot="hero-works-with"')
-    const hero = html.slice(html.indexOf('data-slot="hero-content"'), html.indexOf("</ul>", worksWith))
-    expect(hero.match(/motion-safe:starting:opacity-0/g)).toHaveLength(4)
+    const hero = html.slice(html.indexOf('data-slot="hero-content"'), html.indexOf('data-slot="hero-stage"'))
+    expect(hero.match(/motion-safe:starting:opacity-0/g)).toHaveLength(3)
     expect(hero.match(/--reveal-step:\d/g)).toEqual([
       "--reveal-step:0",
       "--reveal-step:1",
       "--reveal-step:2",
-      "--reveal-step:3",
     ])
   })
 
