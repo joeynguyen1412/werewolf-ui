@@ -7,6 +7,7 @@ public enum WerewolfChipVariant {
 }
 
 public struct WerewolfChip<LabelContent: View>: View {
+    @FocusState private var isFocused: Bool
     private let variant: WerewolfChipVariant
     private let action: () -> Void
     private let label: LabelContent
@@ -25,15 +26,17 @@ public struct WerewolfChip<LabelContent: View>: View {
         Button(action: action) {
             label
         }
-        .buttonStyle(WerewolfChipButtonStyle(variant: variant))
+        .buttonStyle(WerewolfChipButtonStyle(variant: variant, isFocused: isFocused))
+        .focused($isFocused)
     }
 }
 
 private struct WerewolfChipButtonStyle: ButtonStyle {
     let variant: WerewolfChipVariant
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfChipRendering(variant: variant, isPressed: configuration.isPressed, label: configuration.label)
+        WerewolfChipRendering(variant: variant, isFocused: isFocused, isPressed: configuration.isPressed, label: configuration.label)
     }
 }
 
@@ -41,10 +44,10 @@ private struct WerewolfChipRendering<LabelContent: View>: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.isEnabled) private var isEnabled
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let variant: WerewolfChipVariant
+    let isFocused: Bool
     let isPressed: Bool
     let label: LabelContent
 
@@ -55,13 +58,13 @@ private struct WerewolfChipRendering<LabelContent: View>: View {
                 .applying(labelColor) { $0.foregroundStyle($1) }
         }
         .applying(rootPaddingInline) { $0.padding(.horizontal, $1) }
-        .applying(rootHeight) { $0.frame(height: $1) }
+        .werewolfDynamicVerticalPadding()
+        .applying(rootHeight) { $0.frame(minHeight: $1) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
         .werewolfPressScale(rootScale != nil)
         .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
     }
@@ -234,15 +237,6 @@ private extension View {
     func applying<Value, Result: View>(_ value: Value?, _ transform: (Self, Value) -> Result) -> some View {
         if let value {
             transform(self, value)
-        } else {
-            self
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
         } else {
             self
         }

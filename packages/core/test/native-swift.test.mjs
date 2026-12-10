@@ -350,7 +350,7 @@ test('button: full width stretches the root', () => {
 test('button: loading keeps the element and focus, drops the action, swaps the icon for the spinner and reads as busy', () => {
   const { content } = emitted(button);
   assert.match(content, /Button\(action: loading \? \{\} : action\)/);
-  assert.match(content, /\.accessibilityValue\(loading \? "Busy" : ""\)/);
+  assert.match(content, /\.accessibilityValue\(loading \? strings\.busy : ""\)/);
   assert.match(content, /if loading \{\n\s+WerewolfSpinnerArc\(size: iconWidth \?\? 0\)/);
   assert.match(content, /if let leadingIcon, !loading \{/);
   assert.match(content, /if let trailingIcon \{/);

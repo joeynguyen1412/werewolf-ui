@@ -46,7 +46,8 @@ private struct WerewolfTagRendering<LabelContent: View>: View {
                 .applying(labelColor) { $0.foregroundStyle($1) }
         }
         .applying(rootPaddingInline) { $0.padding(.horizontal, $1) }
-        .applying(rootHeight) { $0.frame(height: $1) }
+        .werewolfDynamicVerticalPadding()
+        .applying(rootHeight) { $0.frame(minHeight: $1) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
     }
 

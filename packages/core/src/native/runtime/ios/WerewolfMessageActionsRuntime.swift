@@ -17,14 +17,14 @@ public struct WerewolfMessageActionsLabels: Hashable, Sendable {
     public var emojiPicker: WerewolfEmojiPickerLabels
 
     public init(
-        toolbar: String = "Message actions",
-        react: String = "React",
-        reply: String = "Reply",
-        forward: String = "Forward",
-        pin: String = "Pin",
-        select: String = "Select",
-        moreReactions: String = "More reactions",
-        quickReactions: String = "Quick reactions",
+        toolbar: String = WerewolfStrings.default.messageActions,
+        react: String = WerewolfStrings.default.react,
+        reply: String = WerewolfStrings.default.reply,
+        forward: String = WerewolfStrings.default.forward,
+        pin: String = WerewolfStrings.default.pin,
+        select: String = WerewolfStrings.default.select,
+        moreReactions: String = WerewolfStrings.default.moreReactions,
+        quickReactions: String = WerewolfStrings.default.quickReactions,
         emojiPicker: WerewolfEmojiPickerLabels = WerewolfEmojiPickerLabels()
     ) {
         self.toolbar = toolbar
@@ -36,6 +36,20 @@ public struct WerewolfMessageActionsLabels: Hashable, Sendable {
         self.moreReactions = moreReactions
         self.quickReactions = quickReactions
         self.emojiPicker = emojiPicker
+    }
+
+    public init(strings: WerewolfStrings) {
+        self.init(
+            toolbar: strings.messageActions,
+            react: strings.react,
+            reply: strings.reply,
+            forward: strings.forward,
+            pin: strings.pin,
+            select: strings.select,
+            moreReactions: strings.moreReactions,
+            quickReactions: strings.quickReactions,
+            emojiPicker: WerewolfEmojiPickerLabels(strings: strings)
+        )
     }
 }
 

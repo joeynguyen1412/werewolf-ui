@@ -156,6 +156,7 @@ public struct WerewolfCombobox: View {
 }
 
 private struct WerewolfComboboxTrigger: View {
+    @FocusState private var isFocused: Bool
     private let invalid: Bool
     private let leadingIcon: AnyView?
     private let placeholder: Bool
@@ -183,7 +184,8 @@ private struct WerewolfComboboxTrigger: View {
         Button(action: action) {
             EmptyView()
         }
-        .buttonStyle(WerewolfComboboxTriggerButtonStyle(invalid: invalid, leadingIcon: leadingIcon, placeholder: placeholder, size: size, valueText: valueText))
+        .buttonStyle(WerewolfComboboxTriggerButtonStyle(invalid: invalid, leadingIcon: leadingIcon, placeholder: placeholder, size: size, valueText: valueText, isFocused: isFocused))
+        .focused($isFocused)
     }
 }
 
@@ -193,9 +195,10 @@ private struct WerewolfComboboxTriggerButtonStyle: ButtonStyle {
     let placeholder: Bool
     let size: WerewolfComboboxSize
     let valueText: String
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfComboboxTriggerRendering(invalid: invalid, leadingIcon: leadingIcon, placeholder: placeholder, size: size, valueText: valueText, isPressed: configuration.isPressed)
+        WerewolfComboboxTriggerRendering(invalid: invalid, leadingIcon: leadingIcon, placeholder: placeholder, size: size, valueText: valueText, isFocused: isFocused, isPressed: configuration.isPressed)
     }
 }
 
@@ -204,7 +207,6 @@ private struct WerewolfComboboxTriggerRendering: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let invalid: Bool
@@ -212,6 +214,7 @@ private struct WerewolfComboboxTriggerRendering: View {
     let placeholder: Bool
     let size: WerewolfComboboxSize
     let valueText: String
+    let isFocused: Bool
     let isPressed: Bool
 
     var body: some View {
@@ -231,13 +234,13 @@ private struct WerewolfComboboxTriggerRendering: View {
         .applying(groupFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
         .applying(groupColor) { $0.foregroundStyle($1) }
         .applying(groupPaddingInline) { $0.padding(.horizontal, $1) }
-        .applying(groupHeight) { $0.frame(height: $1) }
+        .werewolfDynamicVerticalPadding()
+        .applying(groupHeight) { $0.frame(minHeight: $1) }
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
         .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
         .applying(groupBoxShadow) { $0.applyingShadows($1) }
         .werewolfFocusRing(groupRingColor, in: groupShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(groupTransitionTimingFunction.flatMap { easing in groupTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
     }
@@ -465,15 +468,6 @@ private extension View {
         guard !outer.isEmpty else { return AnyView(self) }
         return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
             AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
-        } else {
-            self
         }
     }
 }

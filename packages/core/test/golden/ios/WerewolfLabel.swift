@@ -33,6 +33,7 @@ public struct WerewolfLabel<LabelContent: View>: View {
 private struct WerewolfLabelRendering<LabelContent: View>: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.werewolfStrings) private var strings
     @State private var isHovered = false
     @FocusState private var isFocused: Bool
 
@@ -62,7 +63,7 @@ private struct WerewolfLabelRendering<LabelContent: View>: View {
                         .applying(markerColor) { $0.foregroundStyle($1) }
                         .accessibilityHidden(true)
                 } else {
-                    Text("Required")
+                    Text(strings.required)
                         .applying(markerFontSize) { $0.werewolfFont(.sans, size: $1, weight: markerFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                         .applying(markerColor) { $0.foregroundStyle($1) }
                         .accessibilityHidden(true)
@@ -74,7 +75,7 @@ private struct WerewolfLabelRendering<LabelContent: View>: View {
                         .applying(optionalFontSize) { $0.werewolfFont(.sans, size: $1, weight: optionalFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                         .applying(optionalColor) { $0.foregroundStyle($1) }
                 } else {
-                    Text("Optional")
+                    Text(strings.optional)
                         .applying(optionalFontSize) { $0.werewolfFont(.sans, size: $1, weight: optionalFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                         .applying(optionalColor) { $0.foregroundStyle($1) }
                 }

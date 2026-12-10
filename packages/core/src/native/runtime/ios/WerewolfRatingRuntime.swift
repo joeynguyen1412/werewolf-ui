@@ -10,6 +10,7 @@ public enum WerewolfRatingStyleSize {
 struct WerewolfRatingControl: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.isEnabled) private var isEnabled
     private let motion = WerewolfMotion()
 
@@ -88,13 +89,13 @@ struct WerewolfRatingControl: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(effectiveDisabled)
-                    .accessibilityLabel("\(star) of \(clampedMax) stars")
+                    .accessibilityLabel(strings.format(strings.ratingStarOfMax, ["star": "\(star)", "max": "\(clampedMax)"]))
                     .accessibilityAddTraits(star == current ? [.isSelected] : [])
                 }
             }
         }
         .accessibilityElement(children: readOnly ? .ignore : .contain)
-        .accessibilityLabel(readOnly ? (current == 0 ? "No rating yet" : "Rated \(current) of \(clampedMax) stars") : label)
+        .accessibilityLabel(readOnly ? (current == 0 ? strings.ratingEmpty : strings.format(strings.ratingValue, ["current": "\(current)", "max": "\(clampedMax)"])) : label)
         .accessibilityAddTraits(readOnly ? .isImage : [])
     }
 }

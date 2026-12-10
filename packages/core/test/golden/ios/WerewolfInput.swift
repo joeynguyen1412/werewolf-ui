@@ -38,7 +38,8 @@ public enum WerewolfInputSize {
 }
 
 public struct WerewolfInput: View {
-    private let clearLabel: String
+    @Environment(\.werewolfStrings) private var strings
+    private let clearLabel: String?
     private let clearable: Bool
     private let contentType: WerewolfContentType
     private let invalid: Bool
@@ -46,7 +47,7 @@ public struct WerewolfInput: View {
     private let leadingIcon: AnyView?
     private let leadingText: AnyView?
     private let loading: Bool
-    private let loadingLabel: String
+    private let loadingLabel: String?
     private let onClear: () -> Void
     private let onSubmit: () -> Void
     private let onValueChange: (String) -> Void
@@ -54,7 +55,7 @@ public struct WerewolfInput: View {
     private let readOnly: Bool
     private let returnKey: WerewolfReturnKey
     private let secure: Bool
-    private let showPasswordLabel: String
+    private let showPasswordLabel: String?
     private let showPasswordToggle: Bool
     private let size: WerewolfInputSize
     private let trailingIcon: AnyView?
@@ -74,17 +75,17 @@ public struct WerewolfInput: View {
         clearable: Bool = false,
         secure: Bool = false,
         showPasswordToggle: Bool = false,
-        clearLabel: String = "Clear",
+        clearLabel: String? = nil,
         contentType: WerewolfContentType = .none,
         invalid: Bool = false,
         leadingText: LeadingTextSlot? = nil as WerewolfAbsentSlot?,
         loading: Bool = false,
-        loadingLabel: String = "Loading",
+        loadingLabel: String? = nil,
         onClear: @escaping () -> Void = {},
         onSubmit: @escaping () -> Void = {},
         readOnly: Bool = false,
         returnKey: WerewolfReturnKey = .default,
-        showPasswordLabel: String = "Show password",
+        showPasswordLabel: String? = nil,
         size: WerewolfInputSize = .md,
         trailingIcon: TrailingIconSlot? = nil as WerewolfAbsentSlot?,
         trailingText: TrailingTextSlot? = nil as WerewolfAbsentSlot?
@@ -114,7 +115,7 @@ public struct WerewolfInput: View {
     }
 
     public var body: some View {
-        WerewolfInputRendering(clearLabel: clearLabel, clearable: clearable, contentType: contentType, invalid: invalid, keyboard: keyboard, leadingIcon: leadingIcon, leadingText: leadingText, loading: loading, loadingLabel: loadingLabel, onClear: onClear, onSubmit: onSubmit, onValueChange: onValueChange, placeholder: placeholder, readOnly: readOnly, returnKey: returnKey, secure: secure, showPasswordLabel: showPasswordLabel, showPasswordToggle: showPasswordToggle, size: size, trailingIcon: trailingIcon, trailingText: trailingText, value: value, isPressed: false)
+        WerewolfInputRendering(clearLabel: clearLabel ?? strings.clear, clearable: clearable, contentType: contentType, invalid: invalid, keyboard: keyboard, leadingIcon: leadingIcon, leadingText: leadingText, loading: loading, loadingLabel: loadingLabel ?? strings.loading, onClear: onClear, onSubmit: onSubmit, onValueChange: onValueChange, placeholder: placeholder, readOnly: readOnly, returnKey: returnKey, secure: secure, showPasswordLabel: showPasswordLabel ?? strings.showPassword, showPasswordToggle: showPasswordToggle, size: size, trailingIcon: trailingIcon, trailingText: trailingText, value: value, isPressed: false)
     }
 }
 
@@ -122,6 +123,7 @@ private struct WerewolfInputRendering: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
     @State private var passwordShown = false
     @State private var isHovered = false
     @FocusState private var isFocused: Bool
@@ -159,7 +161,8 @@ private struct WerewolfInputRendering: View {
         }
         .applying(groupFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
         .applying(groupColor) { $0.foregroundStyle($1) }
-        .applying(groupHeight) { $0.frame(height: $1) }
+        .applying(groupHeight) { $0.frame(minHeight: $1) }
+        .fixedSize(horizontal: false, vertical: true)
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
         .clipShape(groupShape)
         .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
@@ -570,6 +573,7 @@ private struct WerewolfInputRendering: View {
             leadingText
                 .applying(addonFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                 .applying(addonColor) { $0.foregroundStyle($1) }
+                .werewolfDynamicVerticalPadding()
                 .frame(maxHeight: .infinity)
                 .applying(addonPaddingInline) { $0.padding(.horizontal, $1) }
                 .background(addonShape.fill(addonBackgroundColor ?? .clear))
@@ -622,7 +626,7 @@ private struct WerewolfInputRendering: View {
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(showPasswordLabel)
-                .accessibilityValue(Text(passwordShown ? "Pressed" : ""))
+                .accessibilityValue(Text(passwordShown ? strings.pressed : ""))
                 .frame(height: groupButtonHeight ?? 0)
                 .frame(minWidth: groupButtonMinWidth ?? 0)
                 .werewolfHitArea()
@@ -635,6 +639,7 @@ private struct WerewolfInputRendering: View {
             }
         }
         .applying(groupPaddingInline) { $0.padding(.horizontal, $1) }
+        .werewolfDynamicVerticalPadding()
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -644,6 +649,7 @@ private struct WerewolfInputRendering: View {
             trailingText
                 .applying(addonFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                 .applying(addonColor) { $0.foregroundStyle($1) }
+                .werewolfDynamicVerticalPadding()
                 .frame(maxHeight: .infinity)
                 .applying(addonPaddingInline) { $0.padding(.horizontal, $1) }
                 .background(addonShape.fill(addonBackgroundColor ?? .clear))

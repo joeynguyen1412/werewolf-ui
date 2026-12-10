@@ -2,21 +2,23 @@
 import SwiftUI
 
 public struct WerewolfPagination: View {
+    @Environment(\.werewolfStrings) private var strings
+
     private let page: Int
     private let pageCount: Int
     private let siblingCount: Int
-    private let label: String
-    private let previousLabel: String
-    private let nextLabel: String
+    private let label: String?
+    private let previousLabel: String?
+    private let nextLabel: String?
     private let onPageChange: ((Int) -> Void)?
 
     public init(
         page: Int,
         pageCount: Int,
         siblingCount: Int = 1,
-        label: String = "Pagination",
-        previousLabel: String = "Previous",
-        nextLabel: String = "Next",
+        label: String? = nil,
+        previousLabel: String? = nil,
+        nextLabel: String? = nil,
         onPageChange: ((Int) -> Void)? = nil
     ) {
         self.page = page
@@ -29,6 +31,6 @@ public struct WerewolfPagination: View {
     }
 
     public var body: some View {
-        WerewolfPaginationControl(page: page, pageCount: pageCount, siblingCount: siblingCount, label: label, previousLabel: previousLabel, nextLabel: nextLabel, onPageChange: onPageChange)
+        WerewolfPaginationControl(page: page, pageCount: pageCount, siblingCount: siblingCount, label: label ?? strings.pagination, previousLabel: previousLabel ?? strings.previous, nextLabel: nextLabel ?? strings.next, onPageChange: onPageChange)
     }
 }

@@ -106,7 +106,7 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
             }
             .applying(listPadding) { $0.padding($1) }
             .applying(listPaddingBottom) { $0.padding(.bottom, $1) }
-            .applying(listHeight) { $0.frame(height: $1) }
+            .applying(listHeight) { $0.frame(minHeight: $1) }
             .background(listShape.fill(listBackgroundColor ?? .clear))
             .overlay(listShape.strokeBorder(listBorderColor ?? .clear, lineWidth: listBorderWidth ?? 0))
             .overlay(alignment: .bottom) { Rectangle().fill(listBorderColor ?? .clear).frame(height: listBorderBottomWidth ?? 0) }
@@ -233,6 +233,8 @@ private struct WerewolfTabsRendering<ListContent: View, ContentContent: View>: V
 
 public struct WerewolfTabsTrigger: View {
     @Environment(\.werewolfTabs) private var selection
+    @Environment(\.werewolfStrings) private var strings
+    @FocusState private var isFocused: Bool
     private let value: String
     private let icon: AnyView?
     private let label: AnyView?
@@ -253,11 +255,12 @@ public struct WerewolfTabsTrigger: View {
 
     public var body: some View {
         Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(value) })) {
-            WerewolfTabsTriggerRendering(selected: checked, size: selection.size, variant: selection.variant, icon: icon, label: label, onToggle: { selection.select(value) })
+            WerewolfTabsTriggerRendering(selected: checked, size: selection.size, variant: selection.variant, icon: icon, label: label, isFocused: isFocused, onToggle: { selection.select(value) })
         }
         .toggleStyle(WerewolfTabsTriggerToggleStyle())
+        .focused($isFocused)
         .accessibilityAddTraits(checked ? .isSelected : [])
-        .accessibilityValue(Text(checked ? "selected" : "not selected"))
+        .accessibilityValue(Text(checked ? strings.selected : strings.notSelected))
     }
 }
 
@@ -266,7 +269,6 @@ private struct WerewolfTabsTriggerRendering: View {
     @Environment(\.isEnabled) private var isEnabled
     @State private var isPressed = false
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let selected: Bool
@@ -274,6 +276,7 @@ private struct WerewolfTabsTriggerRendering: View {
     let variant: WerewolfTabsVariant
     let icon: AnyView?
     let label: AnyView?
+    let isFocused: Bool
     let onToggle: () -> Void
 
     var body: some View {
@@ -298,14 +301,14 @@ private struct WerewolfTabsTriggerRendering: View {
             .applying(triggerFontSize) { $0.werewolfFont(.sans, size: $1, weight: triggerFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
             .applying(triggerColor) { $0.foregroundStyle($1) }
             .applying(triggerPaddingInline) { $0.padding(.horizontal, $1) }
-            .applying(triggerHeight) { $0.frame(height: $1) }
+            .werewolfDynamicVerticalPadding()
+            .applying(triggerHeight) { $0.frame(minHeight: $1) }
             .werewolfOverlay(triggerOverlay ?? .clear, in: triggerShape, active: triggerOverlay != nil)
             .werewolfPressScale(triggerScale != nil)
             .werewolfFocusRing(triggerOutlineColor != nil, in: triggerShape)
             .animation(triggerTransitionTimingFunction.flatMap { easing in triggerTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         }
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .werewolfHitArea()
         .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
     }
@@ -709,15 +712,6 @@ private extension View {
         guard !outer.isEmpty else { return AnyView(self) }
         return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
             AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
-        } else {
-            self
         }
     }
 }

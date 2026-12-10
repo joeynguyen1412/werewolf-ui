@@ -192,6 +192,7 @@ struct WerewolfToastStack: View {
 private struct WerewolfToastCard: View {
     @Environment(\.werewolfTheme) private var theme
     @Environment(\.werewolfIcons) private var icons
+    @Environment(\.werewolfStrings) private var strings
     @State private var appeared = false
     @State private var drag: CGFloat = 0
     let item: WerewolfToastItem
@@ -234,7 +235,7 @@ private struct WerewolfToastCard: View {
             Spacer(minLength: 0)
             if item.dismissible {
                 Button(action: dismiss) { icons.x.foregroundStyle(theme.colorIconSecondary) }
-                    .accessibilityLabel("Dismiss")
+                    .accessibilityLabel(strings.dismiss)
                     .werewolfHitArea()
             }
         }

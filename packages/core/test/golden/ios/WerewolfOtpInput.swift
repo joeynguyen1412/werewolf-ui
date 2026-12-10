@@ -105,7 +105,8 @@ private struct WerewolfOtpInputRendering: View {
                                     RoundedRectangle(cornerRadius: caretBorderRadius ?? 0).fill(caretBackgroundColor ?? .clear).frame(width: (slotBorderWidth ?? 0) * 2, height: (slotHeight ?? 0) / 2)
                                 }
                             }
-                                .frame(width: slotWidth, height: slotHeight)
+                                .werewolfDynamicVerticalPadding()
+                                .frame(minWidth: slotWidth, minHeight: slotHeight)
                                 .background(isEnabled ? (slotBackgroundColor ?? .clear) : .clear, in: cellShape)
                                 .overlay { cellShape.strokeBorder(borderPaint, style: StrokeStyle(lineWidth: slotBorderWidth ?? 0, dash: isEnabled ? [] : [(slotBorderWidth ?? 0) * 4, (slotBorderWidth ?? 0) * 4])) }
                                 .werewolfFocusRing(isActive ? slotRingColor : nil, in: cellShape)

@@ -140,6 +140,7 @@ private struct WerewolfListItemRow<TitleContent: View>: View {
     @Environment(\.werewolfListInherited) private var inherited
     @Environment(\.werewolfRowPress) private var rowPress
     @Environment(\.werewolfTheme) private var t
+    @FocusState private var isFocused: Bool
 
     let action: (() -> Void)?
     let onSelectedChange: ((Bool) -> Void)?
@@ -166,7 +167,8 @@ private struct WerewolfListItemRow<TitleContent: View>: View {
             Button(action: { rowPress { onSelectedChange?(!selected) } }) {
                 title
             }
-            .buttonStyle(WerewolfListItemButtonStyle(chevron: false, leading: markedLeading, selected: selected, supporting: supporting, trailing: trailing, variant: inherited.variant))
+            .buttonStyle(WerewolfListItemButtonStyle(chevron: false, leading: markedLeading, selected: selected, supporting: supporting, trailing: trailing, variant: inherited.variant, isFocused: isFocused))
+            .focused($isFocused)
             .werewolfHitArea()
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(selected ? .isSelected : [])
@@ -174,12 +176,13 @@ private struct WerewolfListItemRow<TitleContent: View>: View {
             Button(action: { rowPress(action) }) {
                 title
             }
-            .buttonStyle(WerewolfListItemButtonStyle(chevron: chevron, leading: markedLeading, selected: selected, supporting: supporting, trailing: trailing, variant: inherited.variant))
+            .buttonStyle(WerewolfListItemButtonStyle(chevron: chevron, leading: markedLeading, selected: selected, supporting: supporting, trailing: trailing, variant: inherited.variant, isFocused: isFocused))
+            .focused($isFocused)
             .werewolfHitArea()
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(selected ? .isSelected : [])
         } else {
-            WerewolfListItemRendering(chevron: chevron, leading: markedLeading, selected: selected, supporting: supporting, trailing: trailing, variant: inherited.variant, isPressed: false, title: title)
+            WerewolfListItemRendering(chevron: chevron, leading: markedLeading, selected: selected, supporting: supporting, trailing: trailing, variant: inherited.variant, isFocused: false, isPressed: false, title: title)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(selected ? .isSelected : [])
         }
@@ -236,9 +239,10 @@ private struct WerewolfListItemButtonStyle: ButtonStyle {
     let supporting: AnyView?
     let trailing: AnyView?
     let variant: WerewolfListVariant
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfListItemRendering(chevron: chevron, leading: leading, selected: selected, supporting: supporting, trailing: trailing, variant: variant, isPressed: configuration.isPressed, title: configuration.label)
+        WerewolfListItemRendering(chevron: chevron, leading: leading, selected: selected, supporting: supporting, trailing: trailing, variant: variant, isFocused: isFocused, isPressed: configuration.isPressed, title: configuration.label)
     }
 }
 
@@ -248,7 +252,6 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
     @Environment(\.werewolfLargeText) private var largeText
     @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let chevron: Bool
@@ -257,6 +260,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
     let supporting: AnyView?
     let trailing: AnyView?
     let variant: WerewolfListVariant
+    let isFocused: Bool
     let isPressed: Bool
     let title: TitleContent
 
@@ -310,7 +314,6 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
             .animation(listItemTransitionTimingFunction.flatMap { easing in listItemTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         }
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -604,15 +607,6 @@ private extension View {
         guard !outer.isEmpty else { return AnyView(self) }
         return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
             AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
-        } else {
-            self
         }
     }
 }

@@ -8,6 +8,7 @@ public enum WerewolfCalendarMode {
 
 public struct WerewolfCalendar: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.isEnabled) private var isEnabled
     @State private var current: WerewolfDatePickerValue?
 
@@ -17,8 +18,8 @@ public struct WerewolfCalendar: View {
     private let minDate: String?
     private let maxDate: String?
     private let weekStartsOn: Int?
-    private let rangeStartLabel: String
-    private let rangeEndLabel: String
+    private let rangeStartLabel: String?
+    private let rangeEndLabel: String?
 
     public init(
         mode: WerewolfCalendarMode = .single,
@@ -28,8 +29,8 @@ public struct WerewolfCalendar: View {
         minDate: String? = nil,
         maxDate: String? = nil,
         weekStartsOn: Int? = nil,
-        rangeStartLabel: String = "start of range",
-        rangeEndLabel: String = "end of range"
+        rangeStartLabel: String? = nil,
+        rangeEndLabel: String? = nil
     ) {
         self.mode = mode
         self.value = value
@@ -49,8 +50,8 @@ public struct WerewolfCalendar: View {
             minDate: minDate,
             maxDate: maxDate,
             weekStartsOn: weekStartsOn,
-            rangeStartLabel: rangeStartLabel,
-            rangeEndLabel: rangeEndLabel,
+            rangeStartLabel: rangeStartLabel ?? strings.rangeStart,
+            rangeEndLabel: rangeEndLabel ?? strings.rangeEnd,
             style: style,
             onChange: change
         )

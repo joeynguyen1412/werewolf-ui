@@ -10,6 +10,7 @@ public enum WerewolfDatePickerSize {
 
 public struct WerewolfDatePicker: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.isEnabled) private var isEnabled
     @State private var isOpen = false
     @State private var draftValue: WerewolfDatePickerValue?
@@ -19,9 +20,9 @@ public struct WerewolfDatePicker: View {
     private let minDate: String?
     private let mode: WerewolfCalendarMode
     private let onValueChange: ((WerewolfDatePickerValue?) -> Void)?
-    private let placeholder: String
-    private let rangeEndLabel: String
-    private let rangeStartLabel: String
+    private let placeholder: String?
+    private let rangeEndLabel: String?
+    private let rangeStartLabel: String?
     private let sheetTitle: String
     private let size: WerewolfDatePickerSize
     private let value: WerewolfDatePickerValue?
@@ -35,10 +36,10 @@ public struct WerewolfDatePicker: View {
         minDate: String? = nil,
         maxDate: String? = nil,
         weekStartsOn: Int? = nil,
-        placeholder: String = "Pick a date",
+        placeholder: String? = nil,
         size: WerewolfDatePickerSize = .md,
-        rangeStartLabel: String = "start of range",
-        rangeEndLabel: String = "end of range",
+        rangeStartLabel: String? = nil,
+        rangeEndLabel: String? = nil,
         invalid: Bool = false
     ) {
         self.invalid = invalid
@@ -78,11 +79,12 @@ public struct WerewolfDatePicker: View {
     }
 
     public var body: some View {
-        WerewolfDatePickerTrigger(valueText: displayValue ?? placeholder, invalid: invalid, placeholder: displayValue == nil, size: size, action: { openBinding.wrappedValue = true })
+        let resolvedPlaceholder = placeholder ?? strings.pickDate
+        WerewolfDatePickerTrigger(valueText: displayValue ?? resolvedPlaceholder, invalid: invalid, placeholder: displayValue == nil, size: size, action: { openBinding.wrappedValue = true })
             .background {
                 WerewolfSheet(
                     isPresented: openBinding,
-                    title: sheetTitle.isEmpty ? placeholder : sheetTitle,
+                    title: sheetTitle.isEmpty ? resolvedPlaceholder : sheetTitle,
                     footer: mode == .range ? AnyView(
                         HStack(spacing: t.spacingSm) {
                             WerewolfButton(fullWidth: true, variant: .secondary, action: {
@@ -90,7 +92,7 @@ public struct WerewolfDatePicker: View {
                                 onValueChange?(nil)
                                 isOpen = false
                             }) {
-                                Text("Clear")
+                                Text(strings.clear)
                             }
                             WerewolfButton(fullWidth: true, action: {
                                 if isCompleteRange {
@@ -98,7 +100,7 @@ public struct WerewolfDatePicker: View {
                                     isOpen = false
                                 }
                             }) {
-                                Text("Done")
+                                Text(strings.done)
                             }
                             .disabled(!isCompleteRange)
                         }
@@ -129,6 +131,7 @@ public struct WerewolfDatePicker: View {
 }
 
 private struct WerewolfDatePickerTrigger: View {
+    @FocusState private var isFocused: Bool
     private let invalid: Bool
     private let placeholder: Bool
     private let size: WerewolfDatePickerSize
@@ -153,7 +156,8 @@ private struct WerewolfDatePickerTrigger: View {
         Button(action: action) {
             EmptyView()
         }
-        .buttonStyle(WerewolfDatePickerTriggerButtonStyle(invalid: invalid, placeholder: placeholder, size: size, valueText: valueText))
+        .buttonStyle(WerewolfDatePickerTriggerButtonStyle(invalid: invalid, placeholder: placeholder, size: size, valueText: valueText, isFocused: isFocused))
+        .focused($isFocused)
     }
 }
 
@@ -162,9 +166,10 @@ private struct WerewolfDatePickerTriggerButtonStyle: ButtonStyle {
     let placeholder: Bool
     let size: WerewolfDatePickerSize
     let valueText: String
+    let isFocused: Bool
 
     func makeBody(configuration: Configuration) -> some View {
-        WerewolfDatePickerTriggerRendering(invalid: invalid, placeholder: placeholder, size: size, valueText: valueText, isPressed: configuration.isPressed)
+        WerewolfDatePickerTriggerRendering(invalid: invalid, placeholder: placeholder, size: size, valueText: valueText, isFocused: isFocused, isPressed: configuration.isPressed)
     }
 }
 
@@ -173,13 +178,13 @@ private struct WerewolfDatePickerTriggerRendering: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.werewolfIcons) private var werewolfIcons
     @State private var isHovered = false
-    @FocusState private var isFocused: Bool
     private let motion = WerewolfMotion()
 
     let invalid: Bool
     let placeholder: Bool
     let size: WerewolfDatePickerSize
     let valueText: String
+    let isFocused: Bool
     let isPressed: Bool
 
     var body: some View {
@@ -196,13 +201,13 @@ private struct WerewolfDatePickerTriggerRendering: View {
         .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
         .applying(rootColor) { $0.foregroundStyle($1) }
         .applying(rootPaddingInline) { $0.padding(.horizontal, $1) }
-        .applying(rootHeight) { $0.frame(height: $1) }
+        .werewolfDynamicVerticalPadding()
+        .applying(rootHeight) { $0.frame(minHeight: $1) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
         .werewolfFocusRing(rootRingColor, in: rootShape)
         .onHover { isHovered = $0 }
-        .keyboardFocus($isFocused)
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
     }
@@ -384,15 +389,6 @@ private extension View {
         guard !outer.isEmpty else { return AnyView(self) }
         return outer.reduce(AnyView(self.compositingGroup())) { view, layer in
             AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
-        }
-    }
-
-    @ViewBuilder
-    func keyboardFocus(_ focused: FocusState<Bool>.Binding) -> some View {
-        if #available(iOS 17.0, *) {
-            self.focusable().focused(focused)
-        } else {
-            self
         }
     }
 }

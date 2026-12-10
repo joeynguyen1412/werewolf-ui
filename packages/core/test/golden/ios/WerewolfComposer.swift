@@ -14,6 +14,7 @@ public struct WerewolfComposerReply: Equatable {
 public struct WerewolfComposer: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.isEnabled) private var isEnabled
     @State private var internalText: String
     @State private var isHovered = false
@@ -36,10 +37,10 @@ public struct WerewolfComposer: View {
     private let attachments: AnyView?
     private let replyTo: WerewolfComposerReply?
     private let onCancelReply: (() -> Void)?
-    private let sendLabel: String
-    private let stopLabel: String
-    private let replyingToLabel: String
-    private let cancelReplyLabel: String
+    private let sendLabel: String?
+    private let stopLabel: String?
+    private let replyingToLabel: String?
+    private let cancelReplyLabel: String?
 
     public init(
         label: String,
@@ -58,10 +59,10 @@ public struct WerewolfComposer: View {
         attachments: AnyView? = nil,
         replyTo: WerewolfComposerReply? = nil,
         onCancelReply: (() -> Void)? = nil,
-        sendLabel: String = "Send",
-        stopLabel: String = "Stop",
-        replyingToLabel: String = "Replying to",
-        cancelReplyLabel: String = "Cancel reply"
+        sendLabel: String? = nil,
+        stopLabel: String? = nil,
+        replyingToLabel: String? = nil,
+        cancelReplyLabel: String? = nil
     ) {
         self.label = label
         self.value = value
@@ -147,7 +148,7 @@ public struct WerewolfComposer: View {
             }
             Spacer(minLength: 0)
             if let onCancelReply {
-                WerewolfButton(iconOnly: true, accessibilityLabel: cancelReplyLabel, size: .sm, variant: .ghost, action: onCancelReply) {
+                WerewolfButton(iconOnly: true, accessibilityLabel: cancelReplyLabel ?? strings.cancelReply, size: .sm, variant: .ghost, action: onCancelReply) {
                     werewolfIcons.x
                         .resizable()
                         .scaledToFit()
@@ -179,7 +180,7 @@ public struct WerewolfComposer: View {
                 .werewolfFont(.sans, size: t.fontSizeInput, weight: .regular, lineHeight: t.bodyLeading)
                 .foregroundStyle(inputColor)
                 .accessibilityLabel(label)
-                .accessibilityHint(replyTo.map { "\(replyingToLabel) \($0.author): \($0.text)" } ?? "")
+                .accessibilityHint(replyTo.map { "\(replyingToLabel ?? strings.replyingTo) \($0.author): \($0.text)" } ?? "")
         }
     }
 
@@ -191,14 +192,14 @@ public struct WerewolfComposer: View {
             }
             Spacer(minLength: 0)
             if stoppable, let onStop {
-                WerewolfButton(iconOnly: true, accessibilityLabel: stopLabel, size: .sm, variant: .secondary, action: onStop) {
+                WerewolfButton(iconOnly: true, accessibilityLabel: stopLabel ?? strings.stop, size: .sm, variant: .secondary, action: onStop) {
                     werewolfIcons.stop
                         .resizable()
                         .scaledToFit()
                         .frame(width: t.sizeIconSm, height: t.sizeIconSm)
                 }
             } else {
-                WerewolfButton(iconOnly: true, accessibilityLabel: sendLabel, size: .sm, variant: .solid, action: send) {
+                WerewolfButton(iconOnly: true, accessibilityLabel: sendLabel ?? strings.send, size: .sm, variant: .solid, action: send) {
                     werewolfIcons.send
                         .resizable()
                         .scaledToFit()
