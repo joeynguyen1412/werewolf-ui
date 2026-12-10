@@ -8,7 +8,6 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -19,7 +18,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
@@ -48,6 +47,7 @@ import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -318,12 +318,12 @@ private fun WerewolfComboboxTrigger(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
-                .focusable(interactionSource = interactionSource)
-                .height(groupHeight)
+                .heightIn(min = groupHeight)
                 .werewolfShadow(groupBoxShadow, groupShape)
                 .background(animatedGroupBackgroundColor, groupShape)
                 .border(groupBorderWidth, groupBorderColor, groupShape)
                 .padding(start = groupPaddingInline, end = groupPaddingInline)
+                .werewolfVerticalControlPadding()
                 .werewolfFocusRing(
                     groupRingColor,
                     groupShape,

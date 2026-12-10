@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -67,14 +68,26 @@ import java.text.Normalizer
 import java.util.Locale
 
 data class WerewolfEmojiPickerLabels(
-    val picker: String = "Emoji",
-    val search: String = "Search emoji",
-    val searchPlaceholder: String = "Search",
-    val categories: String = "Emoji categories",
-    val frequent: String = "Frequently used",
-    val results: String = "Results",
-    val empty: String = "No emoji found",
-)
+    val picker: String = WerewolfStrings().emojiPicker,
+    val search: String = WerewolfStrings().emojiSearch,
+    val searchPlaceholder: String = WerewolfStrings().emojiSearchPlaceholder,
+    val categories: String = WerewolfStrings().emojiCategories,
+    val frequent: String = WerewolfStrings().emojiFrequent,
+    val results: String = WerewolfStrings().emojiResults,
+    val empty: String = WerewolfStrings().emojiEmpty,
+) {
+    companion object {
+        fun from(strings: WerewolfStrings): WerewolfEmojiPickerLabels = WerewolfEmojiPickerLabels(
+            picker = strings.emojiPicker,
+            search = strings.emojiSearch,
+            searchPlaceholder = strings.emojiSearchPlaceholder,
+            categories = strings.emojiCategories,
+            frequent = strings.emojiFrequent,
+            results = strings.emojiResults,
+            empty = strings.emojiEmpty,
+        )
+    }
+}
 
 internal class WerewolfEmojiPickerStyle(
     val rootFontFamily: String,
@@ -121,6 +134,7 @@ internal fun WerewolfEmojiPickerView(
     val t = LocalWerewolf.current
     val icons = LocalWerewolfIcons.current
     val fonts = LocalWerewolfFonts.current
+    val strings = LocalWerewolfStrings.current
     val sansFont = fonts.resolve(WerewolfFontRole.Sans)
     val reduced = rememberReduceMotion()
     val scope = rememberCoroutineScope()
@@ -187,7 +201,7 @@ internal fun WerewolfEmojiPickerView(
             horizontalArrangement = Arrangement.spacedBy(style.rootGap),
             modifier = Modifier
                 .fillMaxWidth()
-                .height(t.sizeElementSm)
+                .heightIn(min = t.sizeElementSm)
                 .clip(werewolfCornerShape(t.radiusElement))
                 .background(t.colorBackgroundSunken)
                 .border(
@@ -195,7 +209,7 @@ internal fun WerewolfEmojiPickerView(
                     color = if (searchFocused) t.colorFocusRing else t.colorBorderControl,
                     shape = werewolfCornerShape(t.radiusElement),
                 )
-                .padding(horizontal = t.spacingMd),
+                .padding(horizontal = t.spacingMd, vertical = t.spacing2xs),
         ) {
             Image(
                 imageVector = EmojiCategoryIcons.search,
@@ -241,7 +255,7 @@ internal fun WerewolfEmojiPickerView(
                     modifier = Modifier
                         .werewolfHitArea()
                         .clickable(enabled = enabled, role = Role.Button) { query = "" }
-                        .semantics { contentDescription = "Clear" },
+                        .semantics { contentDescription = strings.clear },
                 ) {
                     Image(
                         imageVector = icons.clear,
@@ -414,7 +428,7 @@ private fun EmojiCell(
         contentAlignment = Alignment.Center,
         modifier = Modifier
             .fillMaxWidth()
-            .height(t.sizeElementMd)
+            .heightIn(min = t.sizeElementMd)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale

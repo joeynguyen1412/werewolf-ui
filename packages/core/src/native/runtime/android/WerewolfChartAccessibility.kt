@@ -27,11 +27,11 @@ fun Modifier.werewolfChartSemantics(
     rowCount: Int,
     inspected: Int?,
     onInspect: (Int?) -> Unit,
-    nextLabel: String = "Next row",
-    previousLabel: String = "Previous row",
-    firstLabel: String = "First row",
-    lastLabel: String = "Last row",
-    clearLabel: String = "Clear",
+    nextLabel: String = WerewolfStrings().chartNextRow,
+    previousLabel: String = WerewolfStrings().chartPreviousRow,
+    firstLabel: String = WerewolfStrings().chartFirstRow,
+    lastLabel: String = WerewolfStrings().chartLastRow,
+    clearLabel: String = WerewolfStrings().clear,
 ): Modifier = this.semantics {
     contentDescription = label
     stateDescription = readout ?: summary

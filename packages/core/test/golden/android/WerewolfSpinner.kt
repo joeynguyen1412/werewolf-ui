@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfSpinnerArc
 
 enum class WerewolfSpinnerSize {
@@ -33,7 +34,7 @@ enum class WerewolfSpinnerTone {
 @Composable
 fun WerewolfSpinner(
     modifier: Modifier = Modifier,
-    label: String = "Loading",
+    label: String = LocalWerewolfStrings.current.loading,
     size: WerewolfSpinnerSize = WerewolfSpinnerSize.Md,
     tone: WerewolfSpinnerTone = WerewolfSpinnerTone.Secondary,
 ) {

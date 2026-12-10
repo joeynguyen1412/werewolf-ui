@@ -14,10 +14,12 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,6 +59,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfSpinnerArc
@@ -66,6 +69,7 @@ import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -112,19 +116,19 @@ fun WerewolfInput(
     value: String,
     modifier: Modifier = Modifier,
     clearable: Boolean = false,
-    clearLabel: String = "Clear",
+    clearLabel: String = LocalWerewolfStrings.current.clear,
     contentType: WerewolfContentType = WerewolfContentType.None,
     enabled: Boolean = true,
     invalid: Boolean = false,
     keyboard: WerewolfKeyboard = WerewolfKeyboard.Default,
     loading: Boolean = false,
-    loadingLabel: String = "Loading",
+    loadingLabel: String = LocalWerewolfStrings.current.loading,
     onClear: () -> Unit = {},
     onSubmit: () -> Unit = {},
     readOnly: Boolean = false,
     returnKey: WerewolfReturnKey = WerewolfReturnKey.Default,
     secure: Boolean = false,
-    showPasswordLabel: String = "Show password",
+    showPasswordLabel: String = LocalWerewolfStrings.current.showPassword,
     showPasswordToggle: Boolean = false,
     size: WerewolfInputSize = WerewolfInputSize.Md,
     leadingIcon: (@Composable () -> Unit)? = null,
@@ -138,6 +142,7 @@ fun WerewolfInput(
     val hovered by interactionSource.collectIsHoveredAsState()
     val focusVisible by interactionSource.collectIsFocusedAsState()
     var passwordShown by remember { mutableStateOf(false) }
+    val pressedLabel = LocalWerewolfStrings.current.pressed
     val fieldFocus = remember { FocusRequester() }
     // werewolf:property=group.background-color
     val groupBackgroundColor: Color = run {
@@ -435,7 +440,8 @@ fun WerewolfInput(
                 .werewolfHitArea()
                 .fillMaxWidth()
                 .hoverable(interactionSource = interactionSource)
-                .height(groupHeight)
+                .heightIn(min = groupHeight)
+                .height(IntrinsicSize.Min)
                 .werewolfShadow(groupBoxShadow, groupShape)
                 .background(animatedGroupBackgroundColor, groupShape)
                 .clip(groupShape)
@@ -469,7 +475,8 @@ fun WerewolfInput(
             Row(
                 modifier = Modifier
                     .weight(1f)
-                    .padding(start = groupPaddingInline, end = groupPaddingInline),
+                    .padding(start = groupPaddingInline, end = groupPaddingInline)
+                    .werewolfVerticalControlPadding(),
                 horizontalArrangement = Arrangement.spacedBy(groupGap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -570,7 +577,7 @@ fun WerewolfInput(
                             .height(groupButtonHeight)
                             .widthIn(min = groupButtonMinWidth)
                             .werewolfHitArea()
-                            .semantics { if (passwordShown) stateDescription = "Pressed" }
+                            .semantics { if (passwordShown) stateDescription = pressedLabel }
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,

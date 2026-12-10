@@ -146,6 +146,12 @@ fun Modifier.werewolfHitArea(): Modifier {
 }
 
 @Composable
+fun Modifier.werewolfVerticalControlPadding(): Modifier {
+    val theme = LocalWerewolf.current
+    return this.padding(vertical = theme.spacing2xs)
+}
+
+@Composable
 fun Modifier.werewolfPressScale(pressed: Boolean): Modifier {
     val theme = LocalWerewolf.current
     val reduced = rememberReduceMotion()

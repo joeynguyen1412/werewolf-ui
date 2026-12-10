@@ -123,8 +123,12 @@ fun WerewolfTimeColumns(
     val fonts = LocalWerewolfFonts.current
     val reduceMotion = rememberReduceMotion()
     val context = LocalContext.current
+    val density = LocalDensity.current
     val is24Hour = remember(context) { DateFormat.is24HourFormat(context) }
-    val rowHeight = theme.sizeTargetMin
+    val rowHeight = maxOf(
+        theme.sizeTargetMin,
+        with(density) { theme.lineHeightMd.toDp() } + theme.spacingXs * 2,
+    )
     val minuteOptions = remember(minuteStep) {
         (0 until 60 step minuteStep.minutes).toList()
     }

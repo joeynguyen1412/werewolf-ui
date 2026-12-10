@@ -8,7 +8,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -19,6 +18,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfSpinnerArc
@@ -53,6 +54,7 @@ import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -130,6 +132,7 @@ fun WerewolfButton(
 ) {
     val t = LocalWerewolf.current
     val reduced = rememberReduceMotion()
+    val busyLabel = LocalWerewolfStrings.current.busy
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val hovered by interactionSource.collectIsHoveredAsState()
@@ -655,7 +658,7 @@ fun WerewolfButton(
                 .semantics {
                     role = Role.Button
                     if (accessibilityLabel.isNotEmpty()) contentDescription = accessibilityLabel
-                    if (loading) stateDescription = "Busy"
+                    if (loading) stateDescription = busyLabel
                 }
                 .werewolfHitArea()
                 .clickable(
@@ -665,18 +668,18 @@ fun WerewolfButton(
                     onClick = { if (!loading) onClick() },
                 )
                 .hoverable(interactionSource = interactionSource)
-                .focusable(interactionSource = interactionSource)
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                 }
-                .height(rootHeight)
+                .heightIn(min = rootHeight)
                 .then(if (iconOnly) Modifier.width(rootHeight) else Modifier)
                 .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
+                .then(if (iconOnly) Modifier else Modifier.werewolfVerticalControlPadding())
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
                     rootOutlineColor != null,

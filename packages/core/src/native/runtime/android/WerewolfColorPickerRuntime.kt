@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -497,10 +498,10 @@ private fun WerewolfColorPickerPanel(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(t.sizeElementMd)
+                        .heightIn(min = t.sizeElementMd)
                         .background(t.colorBackgroundWell, fieldShape)
                         .border(t.borderWidth, if (hexInvalid) t.colorBorderDanger else t.colorBorderStrong, fieldShape)
-                        .padding(horizontal = t.spacingMd),
+                        .padding(horizontal = t.spacingMd, vertical = t.spacing2xs),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(t.spacingSm),
                 ) {

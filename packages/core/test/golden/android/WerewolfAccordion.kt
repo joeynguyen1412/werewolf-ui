@@ -10,7 +10,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +45,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
@@ -114,6 +114,7 @@ fun WerewolfAccordionItem(
     val t = LocalWerewolf.current
     val fonts = LocalWerewolfFonts.current
     val icons = LocalWerewolfIcons.current
+    val strings = LocalWerewolfStrings.current
     val reduced = rememberReduceMotion()
     val interactions = remember { MutableInteractionSource() }
     val focusVisible by interactions.collectIsFocusedAsState()
@@ -216,10 +217,9 @@ fun WerewolfAccordionItem(
                 .heightIn(min = triggerMinHeight)
                 .padding(vertical = triggerPaddingBlock)
                 .werewolfFocusRing(triggerOutlineColor != null, triggerShape)
-                .focusable(enabled = itemEnabled, interactionSource = interactions)
                 .clickable(enabled = itemEnabled, role = Role.Button, interactionSource = interactions, indication = null) { selection.onToggle(value) }
                 .werewolfHitArea()
-                .semantics { stateDescription = if (open) "Expanded" else "Collapsed" }
+                .semantics { stateDescription = if (open) strings.expanded else strings.collapsed }
             ,
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(triggerGap),

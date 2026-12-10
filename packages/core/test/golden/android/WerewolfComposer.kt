@@ -56,6 +56,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
@@ -90,10 +91,10 @@ fun WerewolfComposer(
     attachments: (@Composable () -> Unit)? = null,
     replyTo: WerewolfComposerReply? = null,
     onCancelReply: (() -> Unit)? = null,
-    sendLabel: String = "Send",
-    stopLabel: String = "Stop",
-    replyingToLabel: String = "Replying to",
-    cancelReplyLabel: String = "Cancel reply",
+    sendLabel: String = LocalWerewolfStrings.current.send,
+    stopLabel: String = LocalWerewolfStrings.current.stop,
+    replyingToLabel: String = LocalWerewolfStrings.current.replyingTo,
+    cancelReplyLabel: String = LocalWerewolfStrings.current.cancelReply,
 ) {
     val t = LocalWerewolf.current
     val fonts = LocalWerewolfFonts.current

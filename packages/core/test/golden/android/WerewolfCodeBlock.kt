@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
@@ -64,7 +65,7 @@ fun WerewolfCodeBlock(
     showLineNumbers: Boolean = false,
     startLine: Int = 1,
     showCopyButton: Boolean = true,
-    copyLabel: String = "Copy code",
+    copyLabel: String = LocalWerewolfStrings.current.copyCode,
     onCopy: () -> Unit = {},
 ) {
     val t = LocalWerewolf.current

@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfFontWeight
@@ -203,7 +204,7 @@ fun WerewolfLabel(
                     }
                 } else {
                     BasicText(
-                        text = "Required",
+                        text = LocalWerewolfStrings.current.required,
                         modifier = Modifier.clearAndSetSemantics {},
                         style = TextStyle(
                             color = markerColor,
@@ -222,7 +223,7 @@ fun WerewolfLabel(
                     }
                 } else {
                     BasicText(
-                        text = "Optional",
+                        text = LocalWerewolfStrings.current.optional,
                         style = TextStyle(
                             color = optionalColor,
                             fontSize = optionalFontSize,

@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.times
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfCarouselPager
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfGlass
@@ -121,6 +122,7 @@ private fun WerewolfCarouselDot(
     onSelect: () -> Unit,
 ) {
     val t = LocalWerewolf.current
+    val slideTemplate = LocalWerewolfStrings.current.slideOf
     // werewolf:property=icon.color
     val iconColor: Color = run {
         // werewolf:state=current
@@ -137,7 +139,7 @@ private fun WerewolfCarouselDot(
             .clickable(role = Role.Tab, onClick = onSelect)
             .semantics {
                 selected = current
-                contentDescription = "Slide ${dotIndex + 1} of $count"
+                contentDescription = slideTemplate.replace("{current}", (dotIndex + 1).toString()).replace("{total}", count.toString())
             },
         contentAlignment = Alignment.Center,
     ) {

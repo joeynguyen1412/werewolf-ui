@@ -5,7 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
@@ -22,6 +22,7 @@ import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
 enum class WerewolfKbdSize {
@@ -90,12 +91,13 @@ fun WerewolfKbd(
         ) {
             Row(
                 modifier = Modifier
-                    .height(rootHeight)
+                    .heightIn(min = rootHeight)
                     .widthIn(min = rootMinWidth)
                     .werewolfShadow(rootBoxShadow, rootShape)
                     .background(rootBackgroundColor, rootShape)
                     .border(rootBorderWidth, rootBorderColor, rootShape)
-                    .padding(start = rootPaddingInline, end = rootPaddingInline),
+                    .padding(start = rootPaddingInline, end = rootPaddingInline)
+                    .werewolfVerticalControlPadding(),
                 horizontalArrangement = Arrangement.Center,
                 verticalAlignment = Alignment.CenterVertically,
             ) {

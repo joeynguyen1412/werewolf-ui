@@ -3,6 +3,7 @@ package dev.werewolfui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfColorPickerControl
 import dev.werewolfui.runtime.WerewolfColorPickerMode
 import dev.werewolfui.runtime.WerewolfColorPickerSizeStep
@@ -37,9 +38,9 @@ fun WerewolfColorPicker(
     triggerLabel: String? = null,
     swatches: List<String> = emptyList(),
     showHexField: Boolean = true,
-    areaLabel: String = "Saturation and brightness",
-    hueLabel: String = "Hue",
-    hexLabel: String = "Hex",
+    areaLabel: String = LocalWerewolfStrings.current.colorArea,
+    hueLabel: String = LocalWerewolfStrings.current.colorHue,
+    hexLabel: String = LocalWerewolfStrings.current.colorHex,
     hexPlaceholder: String? = null,
     hexError: String? = null,
     title: String? = null,

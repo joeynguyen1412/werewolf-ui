@@ -13,6 +13,78 @@ import { roles } from '../mapping/roles.mjs';
 import { datePickerOf, itemsOf, pickerOf, selectOf, splitDatePicker, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
 
+const STRING_KEYS = {
+  Busy: 'busy',
+  Loading: 'loading',
+  Close: 'close',
+  Dismiss: 'dismiss',
+  Clear: 'clear',
+  Done: 'done',
+  'Not done': 'notDone',
+  Required: 'required',
+  Optional: 'optional',
+  Previous: 'previous',
+  Next: 'next',
+  Retry: 'retry',
+  Send: 'send',
+  Stop: 'stop',
+  Decrease: 'decrease',
+  Increase: 'increase',
+  Menu: 'menu',
+  'Context menu': 'contextMenu',
+  Expanded: 'expanded',
+  Collapsed: 'collapsed',
+  Pressed: 'pressed',
+  checked: 'checked',
+  unchecked: 'unchecked',
+  mixed: 'mixed',
+  selected: 'selected',
+  'not selected': 'notSelected',
+  On: 'on',
+  Off: 'off',
+  Main: 'bottomNav',
+  Breadcrumb: 'breadcrumb',
+  'Show the full path': 'showFullPath',
+  Pagination: 'pagination',
+  'Show password': 'showPassword',
+  'Copy code': 'copyCode',
+  'Remove {name}': 'removeAttachment',
+  'Uploading {name}': 'uploadingItem',
+  'Pick a date': 'pickDate',
+  'start of range': 'rangeStart',
+  'end of range': 'rangeEnd',
+  'Pick a time': 'pickTime',
+  Hours: 'hours',
+  Minutes: 'minutes',
+  'Saturation and brightness': 'colorArea',
+  Hue: 'colorHue',
+  Hex: 'colorHex',
+  'Increased by': 'trendUp',
+  'Decreased by': 'trendDown',
+  'No change': 'trendFlat',
+  'Not reached': 'stepUpcoming',
+  'Current step': 'stepCurrent',
+  Completed: 'stepCompleted',
+  'Has an error': 'stepError',
+  'Go back to this step': 'stepGoBack',
+  done: 'timelineSuccess',
+  'needs attention': 'timelineWarning',
+  failed: 'timelineDanger',
+  'in progress': 'timelineInfo',
+  'Replying to': 'replyingTo',
+  'Cancel reply': 'cancelReply',
+  'Jump to latest': 'jumpToLatest',
+  Unread: 'unread',
+  Typing: 'typing',
+};
+
+function localizedString(text, use) {
+  const key = STRING_KEYS[text];
+  if (!key) return JSON.stringify(text);
+  use('dev.werewolfui.runtime.LocalWerewolfStrings');
+  return `LocalWerewolfStrings.current.${key}`;
+}
+
 const TYPES = {
   'background-color': 'Color',
   'border-color': 'Color',
@@ -207,15 +279,16 @@ function datePickerLines(triggerModel, source, use) {
     'androidx.compose.ui.Modifier',
     'dev.werewolfui.runtime.LocalWerewolf',
     'dev.werewolfui.runtime.WerewolfCalendarMath',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfDatePickerValue',
     'dev.werewolfui.runtime.WerewolfText',
   ]) use(name);
   const type = publicType(source.name);
   const sizeDefaultMain = kotlinEnumCase(String(source.props.size.default ?? source.props.size.values[0]));
   const modeDefault = kotlinEnumCase(String(source.props.mode?.default ?? 'single'));
-  const placeholderDefault = JSON.stringify(String(source.props.placeholder?.default ?? 'Pick a date'));
-  const startLabelDefault = JSON.stringify(String(source.props.rangeStartLabel?.default ?? 'start of range'));
-  const endLabelDefault = JSON.stringify(String(source.props.rangeEndLabel?.default ?? 'end of range'));
+  const placeholderDefault = localizedString(String(source.props.placeholder?.default ?? 'Pick a date'), use);
+  const startLabelDefault = localizedString(String(source.props.rangeStartLabel?.default ?? 'start of range'), use);
+  const endLabelDefault = localizedString(String(source.props.rangeEndLabel?.default ?? 'end of range'), use);
   return [
     '@Composable',
     `fun ${type}(`,
@@ -276,7 +349,7 @@ function datePickerLines(triggerModel, source, use) {
     `${indent(6)}fullWidth = true,`,
     `${indent(6)}variant = WerewolfButtonVariant.Secondary,`,
     `${indent(5)}) {`,
-    `${indent(6)}WerewolfText("Clear")`,
+    `${indent(6)}WerewolfText(LocalWerewolfStrings.current.clear)`,
     `${indent(5)}}`,
     `${indent(5)}WerewolfButton(`,
     `${indent(6)}onClick = {`,
@@ -289,7 +362,7 @@ function datePickerLines(triggerModel, source, use) {
     `${indent(6)}enabled = isCompleteRange,`,
     `${indent(6)}fullWidth = true,`,
     `${indent(5)}) {`,
-    `${indent(6)}WerewolfText("Done")`,
+    `${indent(6)}WerewolfText(LocalWerewolfStrings.current.done)`,
     `${indent(5)}}`,
     `${indent(4)}}`,
     `${indent(3)}}`,
@@ -352,13 +425,14 @@ function timePickerLines(triggerModel, source, use) {
     'androidx.compose.runtime.mutableStateOf', 'androidx.compose.runtime.remember', 'androidx.compose.runtime.setValue',
     'androidx.compose.ui.Modifier', 'androidx.compose.ui.platform.LocalContext',
     'dev.werewolfui.runtime.WerewolfText', 'dev.werewolfui.runtime.WerewolfTimeColumns',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfTimeMath', 'dev.werewolfui.runtime.WerewolfTimeStep',
   ]) use(name);
   const type = publicType(source.name);
   const sizeDefaultMain = kotlinEnumCase(String(source.props.size.default ?? source.props.size.values[0]));
-  const placeholderDefault = JSON.stringify(String(source.props.placeholder?.default ?? 'Pick a time'));
-  const hourLabelDefault = JSON.stringify(String(source.props.hourLabel?.default ?? 'Hours'));
-  const minuteLabelDefault = JSON.stringify(String(source.props.minuteLabel?.default ?? 'Minutes'));
+  const placeholderDefault = localizedString(String(source.props.placeholder?.default ?? 'Pick a time'), use);
+  const hourLabelDefault = localizedString(String(source.props.hourLabel?.default ?? 'Hours'), use);
+  const minuteLabelDefault = localizedString(String(source.props.minuteLabel?.default ?? 'Minutes'), use);
   return [
     `enum class ${type}MinuteStep {`,
     `${indent(1)}One,`,
@@ -425,7 +499,7 @@ function timePickerLines(triggerModel, source, use) {
     `${indent(4)}},`,
     `${indent(4)}fullWidth = true,`,
     `${indent(3)}) {`,
-    `${indent(4)}WerewolfText("Done")`,
+    `${indent(4)}WerewolfText(LocalWerewolfStrings.current.done)`,
     `${indent(3)}}`,
     `${indent(2)}},`,
     `${indent(1)}) {`,
@@ -749,16 +823,17 @@ function barGroupLines(model, select, use, dot) {
     `${indent(1)}SideEffect { werewolfRequireBarItems(destinations.size) }`,
     '}',
   );
+  use('dev.werewolfui.runtime.LocalWerewolfStrings');
   return [
     '@Composable',
     `fun ${model.typeName}(`,
     `${indent(1)}${select.prop}: String?,`,
     `${indent(1)}${select.event}: (String) -> Unit,`,
     `${indent(1)}modifier: Modifier = Modifier,`,
-    `${indent(1)}label: String = "Main",`,
+    `${indent(1)}label: String = LocalWerewolfStrings.current.bottomNav,`,
     `${indent(1)}showLabels: Boolean = true,`,
-    `${indent(1)}countLabel: (String, Int) -> String = { itemLabel, count -> "$itemLabel, $count new" },`,
-    ...(dot ? [`${indent(1)}dotLabel: (String) -> String = { itemLabel -> "$itemLabel, new" },`] : []),
+    `${indent(1)}countLabel: (String, Int) -> String = LocalWerewolfStrings.current.let { strings -> { itemLabel, count -> strings.bottomNavCount.replace("{label}", itemLabel).replace("{count}", count.toString()) } },`,
+    ...(dot ? [`${indent(1)}dotLabel: (String) -> String = LocalWerewolfStrings.current.let { strings -> { itemLabel -> strings.bottomNavDot.replace("{label}", itemLabel) } },`] : []),
     `${indent(1)}children: @Composable RowScope.() -> Unit,`,
     ') {',
     ...body.map((line) => `${indent(1)}${line}`),
@@ -786,7 +861,6 @@ function barItemLines(model, select, use, dot) {
     'androidx.compose.ui.unit.IntRect',
     'androidx.compose.ui.unit.round',
     'androidx.compose.foundation.background',
-    'androidx.compose.foundation.focusable',
     'androidx.compose.foundation.hoverable',
     'androidx.compose.foundation.interaction.MutableInteractionSource',
     'androidx.compose.foundation.interaction.collectIsFocusedAsState',
@@ -847,7 +921,6 @@ function barItemLines(model, select, use, dot) {
     `${indent(3)}onClick = { navigation.onSelect(${key}) },`,
     `${indent(2)})`,
     `${indent(2)}.hoverable(interactionSource = interactionSource)`,
-    `${indent(2)}.focusable(interactionSource = interactionSource)`,
     `${indent(2)}.semantics { contentDescription = accessibleName }`,
     `${indent(2)}.werewolfPressScale(itemScale != null)`,
     `${indent(2)}.werewolfFocusRing(itemOutlineColor != null, itemShape)`,
@@ -1055,7 +1128,6 @@ function discloseItemLines(model, disclose, use) {
   use('androidx.compose.animation.shrinkVertically');
   use('androidx.compose.foundation.Image');
   use('androidx.compose.foundation.clickable');
-  use('androidx.compose.foundation.focusable');
   use('androidx.compose.foundation.interaction.MutableInteractionSource');
   use('androidx.compose.foundation.interaction.collectIsFocusedAsState');
   use('androidx.compose.foundation.layout.Arrangement');
@@ -1084,6 +1156,7 @@ function discloseItemLines(model, disclose, use) {
   use('dev.werewolfui.runtime.LocalWerewolfContentColor');
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
   use('dev.werewolfui.runtime.LocalWerewolfIcons');
+  use('dev.werewolfui.runtime.LocalWerewolfStrings');
   use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
   use('dev.werewolfui.runtime.rememberReduceMotion');
   use('dev.werewolfui.runtime.toCubicBezierEasing');
@@ -1111,6 +1184,7 @@ function discloseItemLines(model, disclose, use) {
     'val t = LocalWerewolf.current',
     'val fonts = LocalWerewolfFonts.current',
     'val icons = LocalWerewolfIcons.current',
+    'val strings = LocalWerewolfStrings.current',
     'val reduced = rememberReduceMotion()',
     'val interactions = remember { MutableInteractionSource() }',
     'val focusVisible by interactions.collectIsFocusedAsState()',
@@ -1140,10 +1214,9 @@ function discloseItemLines(model, disclose, use) {
     ...(hasGroup(trigger, 'min-height') ? [`.heightIn(min = ${trigger}MinHeight)`] : []),
     ...(hasGroup(trigger, 'padding-block') ? [`.padding(vertical = ${trigger}PaddingBlock)`] : []),
     ...(hasGroup(trigger, 'outline-color') ? [`.werewolfFocusRing(${trigger}OutlineColor != null, ${trigger}Shape)`] : []),
-    '.focusable(enabled = itemEnabled, interactionSource = interactions)',
     `.clickable(enabled = itemEnabled, role = Role.Button, interactionSource = interactions, indication = null) { selection.onToggle(${disclose.prop}) }`,
     '.werewolfHitArea()',
-    '.semantics { stateDescription = if (open) "Expanded" else "Collapsed" }',
+    '.semantics { stateDescription = if (open) strings.expanded else strings.collapsed }',
   ];
   const contentAlphaSpec = `if (reduced) snap() else tween<Float>(durationMillis = ${contentPart}TransitionDuration, easing = ${contentPart}TransitionTimingFunction.toCubicBezierEasing())`;
   const contentSizeSpec = `if (reduced) snap() else tween<IntSize>(durationMillis = ${contentPart}TransitionDuration, easing = ${contentPart}TransitionTimingFunction.toCubicBezierEasing())`;
@@ -1459,6 +1532,7 @@ function recordsLines(model, use) {
     'androidx.compose.foundation.verticalScroll',
     'dev.werewolfui.runtime.LocalWerewolf',
     'dev.werewolfui.runtime.LocalWerewolfBottomInset',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfBarArrival',
     'dev.werewolfui.runtime.werewolfPending',
   ]) use(name);
@@ -1466,7 +1540,7 @@ function recordsLines(model, use) {
     `${records.label}: String,`,
     'modifier: Modifier = Modifier,',
     `${records.pending}: Boolean = ${props[records.pending]?.default === true},`,
-    `${records.pendingLabel}: String = ${JSON.stringify(String(props[records.pendingLabel]?.default ?? 'Loading'))},`,
+    `${records.pendingLabel}: String = ${localizedString(String(props[records.pendingLabel]?.default ?? 'Loading'), use)},`,
     `${records.empty}: Boolean = ${props[records.empty]?.default === true},`,
     `${records.selecting}: Boolean = ${props[records.selecting]?.default === true},`,
     `${barSlot}: (@Composable RowScope.() -> Unit)? = null,`,
@@ -1582,6 +1656,7 @@ function emitPage(source, version) {
   use('androidx.compose.ui.unit.Dp');
   use('androidx.compose.ui.unit.times');
   use('dev.werewolfui.runtime.LocalWerewolf');
+  use('dev.werewolfui.runtime.LocalWerewolfStrings');
   use('dev.werewolfui.runtime.WerewolfCarouselPager');
   use('dev.werewolfui.runtime.werewolfCornerShape');
   use('dev.werewolfui.runtime.werewolfGlass');
@@ -1670,6 +1745,7 @@ function emitPage(source, version) {
     `${indent(1)}onSelect: () -> Unit,`,
     ') {',
     `${indent(1)}val t = LocalWerewolf.current`,
+    `${indent(1)}val slideTemplate = LocalWerewolfStrings.current.slideOf`,
     ...iconPropertyLines.map((line) => `${indent(1)}${line}`),
     `${indent(1)}Box(`,
     `${indent(2)}modifier = Modifier`,
@@ -1678,7 +1754,7 @@ function emitPage(source, version) {
     `${indent(3)}.clickable(role = Role.Tab, onClick = onSelect)`,
     `${indent(3)}.semantics {`,
     `${indent(4)}selected = current`,
-    `${indent(4)}contentDescription = "Slide \${dotIndex + 1} of \$count"`,
+    `${indent(4)}contentDescription = slideTemplate.replace("{current}", (dotIndex + 1).toString()).replace("{total}", count.toString())`,
     `${indent(3)}},`,
     `${indent(2)}contentAlignment = Alignment.Center,`,
     `${indent(1)}) {`,
@@ -1986,8 +2062,8 @@ function cellsLines(model, use, warnings) {
   use('androidx.compose.foundation.layout.Arrangement');
   use('androidx.compose.foundation.layout.Box');
   use('androidx.compose.foundation.layout.Row');
+  use('androidx.compose.foundation.layout.defaultMinSize');
   use('androidx.compose.foundation.layout.height');
-  use('androidx.compose.foundation.layout.size');
   use('androidx.compose.foundation.layout.width');
   use('androidx.compose.foundation.shape.RoundedCornerShape');
   use('androidx.compose.foundation.text.BasicText');
@@ -2096,7 +2172,7 @@ function cellsLines(model, use, warnings) {
   body.push(`${indent(6)}modifier = Modifier`);
   body.push(`${indent(7)}.zIndex(if (isActive) 1f else 0f)`);
   if (hasGroup(cell, 'width') && hasGroup(cell, 'height')) {
-    body.push(`${indent(7)}.size(width = ${propVar(cell, 'width')}, height = ${propVar(cell, 'height')})`);
+    body.push(`${indent(7)}.defaultMinSize(minWidth = ${propVar(cell, 'width')}, minHeight = ${propVar(cell, 'height')})`);
   }
   if (hasGroup(cell, 'ring-color')) {
     body.push(`${indent(7)}.werewolfFocusRing(if (isActive) ${propVar(cell, 'ring-color')} else null, cellShape)`);
@@ -2232,6 +2308,7 @@ function emitNavigate(ir, version) {
   const imports = [
     'androidx.compose.runtime.Composable',
     'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfBreadcrumbControl',
     'dev.werewolfui.runtime.WerewolfBreadcrumbItem',
   ];
@@ -2240,7 +2317,7 @@ function emitNavigate(ir, version) {
     `fun ${typeName}(`,
     `${indent(1)}${nav.items}: List<WerewolfBreadcrumbItem>,`,
     `${indent(1)}modifier: Modifier = Modifier,`,
-    `${indent(1)}${nav.label}: String = "Breadcrumb",`,
+    `${indent(1)}${nav.label}: String = LocalWerewolfStrings.current.breadcrumb,`,
     `${indent(1)}${nav.maxItems}: Int? = null,`,
     ') {',
     `${indent(1)}WerewolfBreadcrumbControl(`,
@@ -2269,6 +2346,7 @@ function emitPaginate(ir, version) {
   const imports = [
     'androidx.compose.runtime.Composable',
     'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfPaginationControl',
   ];
   const lines = [
@@ -2279,9 +2357,9 @@ function emitPaginate(ir, version) {
     `${indent(1)}modifier: Modifier = Modifier,`,
     `${indent(1)}${pag.event}: ((Int) -> Unit)? = null,`,
     `${indent(1)}${pag.siblingCount}: Int = 1,`,
-    `${indent(1)}${pag.label}: String = "Pagination",`,
-    `${indent(1)}${pag.previousLabel}: String = "Previous",`,
-    `${indent(1)}${pag.nextLabel}: String = "Next",`,
+    `${indent(1)}${pag.label}: String = LocalWerewolfStrings.current.pagination,`,
+    `${indent(1)}${pag.previousLabel}: String = LocalWerewolfStrings.current.previous,`,
+    `${indent(1)}${pag.nextLabel}: String = LocalWerewolfStrings.current.next,`,
     ') {',
     `${indent(1)}WerewolfPaginationControl(`,
     `${indent(2)}page = ${pag.page},`,
@@ -2432,6 +2510,7 @@ function emitColor(ir, version) {
   const imports = [
     'androidx.compose.runtime.Composable',
     'androidx.compose.ui.Modifier',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfColorPickerControl',
     'dev.werewolfui.runtime.WerewolfColorPickerMode',
     'dev.werewolfui.runtime.WerewolfColorPickerSizeStep',
@@ -2462,9 +2541,9 @@ function emitColor(ir, version) {
     `${indent(1)}${color.triggerLabel}: String? = null,`,
     `${indent(1)}${color.swatches}: List<String> = emptyList(),`,
     `${indent(1)}${color.showHexField}: Boolean = true,`,
-    `${indent(1)}${color.areaLabel}: String = "Saturation and brightness",`,
-    `${indent(1)}${color.hueLabel}: String = "Hue",`,
-    `${indent(1)}${color.hexLabel}: String = "Hex",`,
+    `${indent(1)}${color.areaLabel}: String = LocalWerewolfStrings.current.colorArea,`,
+    `${indent(1)}${color.hueLabel}: String = LocalWerewolfStrings.current.colorHue,`,
+    `${indent(1)}${color.hexLabel}: String = LocalWerewolfStrings.current.colorHex,`,
     `${indent(1)}${color.hexPlaceholder}: String? = null,`,
     `${indent(1)}${color.hexError}: String? = null,`,
     `${indent(1)}${color.title}: String? = null,`,
@@ -2672,8 +2751,6 @@ function emitCalendar(source, version) {
   const typeName = publicType(source.name);
   const modeType = `${typeName}Mode`;
   const modeDefault = kotlinEnumCase(String(source.props.mode?.default ?? 'single'));
-  const startLabelDefault = JSON.stringify(String(source.props.rangeStartLabel?.default ?? 'start of range'));
-  const endLabelDefault = JSON.stringify(String(source.props.rangeEndLabel?.default ?? 'end of range'));
   const imports = [
     'androidx.compose.runtime.Composable',
     'androidx.compose.runtime.getValue',
@@ -2682,12 +2759,16 @@ function emitCalendar(source, version) {
     'androidx.compose.runtime.setValue',
     'androidx.compose.ui.Modifier',
     'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfCalendarGrid',
     'dev.werewolfui.runtime.WerewolfCalendarStyle',
     'dev.werewolfui.runtime.WerewolfDatePickerValue',
     'dev.werewolfui.runtime.rememberReduceMotion',
     'dev.werewolfui.runtime.werewolfHitArea',
   ];
+  const useCalendar = (name) => { if (!imports.includes(name)) imports.push(name); };
+  const startLabelDefault = localizedString(String(source.props.rangeStartLabel?.default ?? 'start of range'), useCalendar);
+  const endLabelDefault = localizedString(String(source.props.rangeEndLabel?.default ?? 'end of range'), useCalendar);
   const lines = [
     `enum class ${modeType} {`,
     ...source.props.mode.values.map((entry) => `${indent(1)}${kotlinEnumCase(entry)},`),
@@ -2784,6 +2865,7 @@ function emitMessageActions(source, version) {
     'androidx.compose.runtime.Composable',
     'androidx.compose.ui.Modifier',
     'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfMenuSection',
     'dev.werewolfui.runtime.WerewolfMessageActionsDefaults',
     'dev.werewolfui.runtime.WerewolfMessageActionsHost',
@@ -2808,7 +2890,7 @@ function emitMessageActions(source, version) {
     `${indent(1)}disabled: Boolean = false,`,
     `${indent(1)}haptics: Boolean = true,`,
     `${indent(1)}onOpenChange: ((Boolean) -> Unit)? = null,`,
-    `${indent(1)}labels: WerewolfMessageActionsLabels = WerewolfMessageActionsLabels(),`,
+    `${indent(1)}labels: WerewolfMessageActionsLabels = WerewolfMessageActionsLabels.from(LocalWerewolfStrings.current),`,
     `${indent(1)}content: @Composable () -> Unit,`,
     ') {',
     `${indent(1)}val t = LocalWerewolf.current`,
@@ -2886,6 +2968,7 @@ function emitEmojiPicker(source, version) {
     'androidx.compose.runtime.Composable',
     'androidx.compose.ui.Modifier',
     'dev.werewolfui.runtime.LocalWerewolf',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfEmojiCategory',
     'dev.werewolfui.runtime.WerewolfEmojiData',
     'dev.werewolfui.runtime.WerewolfEmojiPickerLabels',
@@ -2903,7 +2986,7 @@ function emitEmojiPicker(source, version) {
     `${indent(1)}columns: Int = ${columnsDefault},`,
     `${indent(1)}autoFocus: Boolean = ${autoFocusDefault},`,
     `${indent(1)}enabled: Boolean = true,`,
-    `${indent(1)}labels: WerewolfEmojiPickerLabels = WerewolfEmojiPickerLabels(),`,
+    `${indent(1)}labels: WerewolfEmojiPickerLabels = WerewolfEmojiPickerLabels.from(LocalWerewolfStrings.current),`,
     ') {',
     `${indent(1)}val t = LocalWerewolf.current`,
     `${indent(1)}val reduced = rememberReduceMotion()`,
@@ -3121,6 +3204,7 @@ function attachmentPreviewLines(model, use) {
   use('dev.werewolfui.runtime.LocalWerewolf');
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
   use('dev.werewolfui.runtime.LocalWerewolfIcons');
+  use('dev.werewolfui.runtime.LocalWerewolfStrings');
   use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
   use('dev.werewolfui.runtime.WerewolfFontRole');
   use('dev.werewolfui.runtime.rememberReduceMotion');
@@ -3267,8 +3351,8 @@ function attachmentPreviewLines(model, use) {
     `${indent(1)}progress: Float? = null,`,
     `${indent(1)}indeterminate: Boolean = false,`,
     `${indent(1)}error: String? = null,`,
-    `${indent(1)}removeLabel: String = ${JSON.stringify(removeDefault)},`,
-    `${indent(1)}uploadingLabel: String = ${JSON.stringify(uploadingDefault)},`,
+    `${indent(1)}removeLabel: String = ${localizedString(removeDefault, use)},`,
+    `${indent(1)}uploadingLabel: String = ${localizedString(uploadingDefault, use)},`,
     `${indent(1)}onRemove: (() -> Unit)? = null,`,
     `${indent(1)}onClick: (() -> Unit)? = null,`,
     ') {',
@@ -3361,7 +3445,7 @@ function codeLines(model, use, warnings) {
     `${lineNumFlag}: Boolean = false,`,
     `${startLineProp}: Int = ${startLineDefault},`,
     'showCopyButton: Boolean = true,',
-    `${copyLabel}: String = ${JSON.stringify(String(copyLabelDefault))},`,
+    `${copyLabel}: String = ${localizedString(String(copyLabelDefault), use)},`,
     `${copyPress}: () -> Unit = {},`,
   ];
 
@@ -4185,6 +4269,10 @@ function functionBody(model, use, warnings) {
     use('dev.werewolfui.runtime.rememberReduceMotion');
     lines.push('val reduced = rememberReduceMotion()');
   }
+  if (model.busy && model.ir.props?.loadingLabel?.type !== 'string') {
+    use('dev.werewolfui.runtime.LocalWerewolfStrings');
+    lines.push('val busyLabel = LocalWerewolfStrings.current.busy');
+  }
   if (declared.pressed || declared.hover || declared.focus || model.pressable || model.toggle) {
     use('androidx.compose.runtime.remember');
     use('androidx.compose.foundation.interaction.MutableInteractionSource');
@@ -4211,7 +4299,9 @@ function functionBody(model, use, warnings) {
     use('androidx.compose.runtime.mutableStateOf');
     use('androidx.compose.runtime.remember');
     use('androidx.compose.runtime.setValue');
+    use('dev.werewolfui.runtime.LocalWerewolfStrings');
     lines.push('var passwordShown by remember { mutableStateOf(false) }');
+    lines.push('val pressedLabel = LocalWerewolfStrings.current.pressed');
   }
   if (model.field) {
     use('androidx.compose.runtime.remember');
@@ -4350,7 +4440,7 @@ function staticItemEarlyLines(model, use) {
   if (words) {
     const type = enumTypeName(model, words.prop);
     lines.push(`val statusWord = ${words.override ? `if (${words.override}.isNotEmpty()) ${words.override} else ` : ''}when (${words.prop}) {`);
-    for (const [value, word] of orderedWords(model, words)) lines.push(`${indent(1)}${type}.${kotlinEnumCase(value)} -> "${word}"`);
+    for (const [value, word] of orderedWords(model, words)) lines.push(`${indent(1)}${type}.${kotlinEnumCase(value)} -> ${localizedString(word, use)}`);
     lines.push(`${indent(1)}else -> ""`, '}');
   }
   const action = model.ir.a11y?.native?.action;
@@ -4735,8 +4825,8 @@ function addonRowLines(model, use, warnings, animated, provided, root, chain, sp
   use('androidx.compose.foundation.layout.padding');
   use('androidx.compose.ui.Alignment');
   use('androidx.compose.ui.Modifier');
-  const padding = chain.filter((line) => line.includes('.padding(start ='));
-  const rest = chain.filter((line) => !line.includes('.padding(start ='));
+  const padding = chain.filter((line) => line.includes('.padding(start =') || line.includes('.werewolfVerticalControlPadding()'));
+  const rest = chain.filter((line) => !line.includes('.padding(start =') && !line.includes('.werewolfVerticalControlPadding()'));
   const lines = ['Row(', `${indent(1)}modifier = modifier`];
   if (rest.length === 0) lines[lines.length - 1] += ',';
   rest.forEach((line, index) => lines.push(`${indent(2)}${line}${index === rest.length - 1 ? ',' : ''}`));
@@ -4863,7 +4953,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     }
     if (model.busy) {
       use('androidx.compose.ui.semantics.stateDescription');
-      const busyValue = model.ir.props?.loadingLabel?.type === 'string' ? 'loadingLabel' : '"Busy"';
+      const busyValue = model.ir.props?.loadingLabel?.type === 'string' ? 'loadingLabel' : 'busyLabel';
       semantics.push(`if (${model.busy}) stateDescription = ${busyValue}`);
     }
     if (semantics.length === 1) add(`semantics { ${semantics[0]} }`);
@@ -4899,9 +4989,11 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.foundation.layout.fillMaxWidth');
       add('fillMaxWidth()');
     }
+    let hasInteractiveFocus = false;
     if (model.ir.itemsRole === 'item') {
       use('dev.werewolfui.runtime.werewolfHitArea');
       add('then(rowInteraction)');
+      hasInteractiveFocus = true;
     } else if (model.ir.selectRole === 'group') {
       use('androidx.compose.foundation.selection.selectableGroup');
       add('selectableGroup()');
@@ -4918,6 +5010,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       lines.push(`${indent(1)}role = Role.${role ?? 'RadioButton'},`);
       lines.push(`${indent(1)}onClick = { group.onValueChange(${select.prop}) },`);
       lines.push(')');
+      hasInteractiveFocus = true;
     } else if (model.toggle && model.triState) {
       use('androidx.compose.foundation.selection.triStateToggleable');
       use('androidx.compose.ui.semantics.Role');
@@ -4931,6 +5024,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       lines.push(`${indent(1)}role = Role.${role ?? 'Checkbox'},`);
       lines.push(`${indent(1)}onClick = { ${event}(indeterminate || !${prop}) },`);
       lines.push(')');
+      hasInteractiveFocus = true;
     } else if (model.toggle) {
       use('androidx.compose.foundation.selection.toggleable');
       use('androidx.compose.ui.semantics.Role');
@@ -4942,6 +5036,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       lines.push(`${indent(1)}role = Role.${role ?? 'Switch'},`);
       lines.push(`${indent(1)}onValueChange = ${model.toggle.event},`);
       lines.push(')');
+      hasInteractiveFocus = true;
     } else if (model.pressable && model.ir.itemsRole !== 'item') {
       use('androidx.compose.foundation.clickable');
       const action = model.busy ? `{ if (!${model.busy}) onClick() }` : 'onClick';
@@ -4951,13 +5046,14 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       if (model.states.has('disabled') || model.ir.props?.disabled) lines.push(`${indent(1)}enabled = enabled,`);
       lines.push(`${indent(1)}onClick = ${action},`);
       lines.push(')');
+      hasInteractiveFocus = true;
     }
     const row = model.ir.itemsRole === 'item';
     if (needs.hover) {
       use('androidx.compose.foundation.hoverable');
       add(row ? 'then(if (pressable) Modifier.hoverable(interactionSource = interactionSource) else Modifier)' : 'hoverable(interactionSource = interactionSource)');
     }
-    if (needs.focus && !model.field) {
+    if (needs.focus && !model.field && !hasInteractiveFocus) {
       use('androidx.compose.foundation.focusable');
       add(row ? 'then(if (pressable) Modifier.focusable(interactionSource = interactionSource) else Modifier)' : 'focusable(interactionSource = interactionSource)');
     }
@@ -4970,14 +5066,22 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     lines.push(`${indent(1)}scaleY = scale`);
     lines.push('}');
   }
+  let usedMinHeight = false;
   for (const property of ['width', 'height', 'min-width', 'min-height']) {
     if (!has(model, part, property)) continue;
-    const call = sizeCall(property, value(part, property), use);
+    const flexibleHeight = property === 'height' && !has(model, part, 'width') && !model.pulse && part !== 'mark';
+    const call = sizeCall(flexibleHeight ? 'min-height' : property, value(part, property), use);
     if (!call) continue;
+    if (flexibleHeight) usedMinHeight = true;
     if (isNullable(model, part, property)) {
       use('androidx.compose.ui.Modifier');
       add(`then(if (${value(part, property)} != null) Modifier.${call} else Modifier)`);
     } else add(call);
+  }
+  if (usedMinHeight && ((model.addons && part === 'group') || (model.step && model.field && part === 'root'))) {
+    use('androidx.compose.foundation.layout.IntrinsicSize');
+    use('androidx.compose.foundation.layout.height');
+    add('height(IntrinsicSize.Min)');
   }
   if (isFilledBlock(model, part) && has(model, part, 'background-color')) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
@@ -5069,6 +5173,8 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     const offset = animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start');
     add(`offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -${offset} else ${offset})`);
   }
+  const hasBlockPadding = has(model, part, 'padding') || has(model, part, 'padding-block') || has(model, part, 'padding-top') || has(model, part, 'padding-bottom');
+  const needsAutoVerticalPadding = usedMinHeight && !hasBlockPadding && !(model.step && model.field && part === 'root');
   for (const property of ['padding', 'padding-inline', 'padding-block', 'padding-top', 'padding-bottom']) {
     if (!has(model, part, property)) continue;
     use('androidx.compose.foundation.layout.padding');
@@ -5076,9 +5182,18 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.ui.unit.dp');
       const padding = dpOrZero(model, part, property, use);
       add(`padding(start = if (iconOnly) 0.dp else ${padding}, end = if (iconOnly) 0.dp else ${padding})`);
+      if (needsAutoVerticalPadding) {
+        use('dev.werewolfui.runtime.werewolfVerticalControlPadding');
+        use('androidx.compose.ui.Modifier');
+        add('then(if (iconOnly) Modifier else Modifier.werewolfVerticalControlPadding())');
+      }
       continue;
     }
     add(paddingCall(property, dpOrZero(model, part, property, use)));
+    if (property === 'padding-inline' && needsAutoVerticalPadding) {
+      use('dev.werewolfui.runtime.werewolfVerticalControlPadding');
+      add('werewolfVerticalControlPadding()');
+    }
   }
   if (has(model, part, 'overlay')) {
     use('dev.werewolfui.runtime.werewolfOverlay');
@@ -5215,6 +5330,8 @@ function fieldLines(node, model, use, animated) {
   lines.push(`${indent(1)}modifier = Modifier`);
   lines.push(`${indent(2)}.weight(1f)`);
   if (stepField) {
+    use('dev.werewolfui.runtime.werewolfVerticalControlPadding');
+    lines.push(`${indent(2)}.werewolfVerticalControlPadding()`);
     lines.push(`${indent(2)}.focusRequester(fieldFocus)`);
     lines.push(`${indent(2)}.onFocusChanged { state -> if (wasFocused && !state.isFocused && !readOnly) commitDraft(); wasFocused = state.isFocused },`);
   } else {
@@ -5296,7 +5413,7 @@ function behaviorButtonLines(behavior, node, model, use, animated) {
   if (behavior === 'reveal') {
     use('androidx.compose.ui.semantics.semantics');
     use('androidx.compose.ui.semantics.stateDescription');
-    chain.push('.semantics { if (passwordShown) stateDescription = "Pressed" }');
+    chain.push('.semantics { if (passwordShown) stateDescription = pressedLabel }');
   }
   chain.push('.clickable(');
   const body = [
@@ -5711,7 +5828,7 @@ function fallbackText(part, model, use, animated, fallback, hidden) {
     use('androidx.compose.ui.Modifier');
     use('androidx.compose.ui.semantics.clearAndSetSemantics');
   }
-  const lines = ['BasicText(', `${indent(1)}text = ${JSON.stringify(fallback)},`];
+  const lines = ['BasicText(', `${indent(1)}text = ${localizedString(fallback, use)},`];
   if (hidden) lines.push(`${indent(1)}modifier = Modifier.clearAndSetSemantics {},`);
   lines.push(`${indent(1)}style = TextStyle(`);
   if (has(model, part, 'color')) {
@@ -5787,7 +5904,7 @@ function slotLines(node, model, use) {
       chain.push('.focusRequester(initialFocus)', '.focusGroup()');
     }
     if (width) chain.push(sizeLink(model, part, 'width', use));
-    if (height) chain.push(sizeLink(model, part, 'height', use));
+    if (height) chain.push(sizeLink(model, part, 'height', use, { minHeight: !width }));
     if (hidden) {
       use('androidx.compose.ui.semantics.clearAndSetSemantics');
       chain.push('.clearAndSetSemantics {}');
@@ -6035,7 +6152,10 @@ function parameterLines(model, use, omit = new Set()) {
     }
     if (definition.type === 'string') {
       if (definition.default === undefined && prop !== 'loadingText') required.push({ name: prop, function: false, line: `${prop}: String` });
-      else optional.push({ name: prop, line: `${prop}: String = ${JSON.stringify(definition.default ?? '')}` });
+      else {
+        const defaultValue = definition.default ? localizedString(String(definition.default), use) : '""';
+        optional.push({ name: prop, line: `${prop}: String = ${defaultValue}` });
+      }
     }
   }
   for (const [slot, definition] of Object.entries(model.ir.slots ?? {}).sort(([left], [right]) => (left < right ? -1 : 1))) {
@@ -6268,8 +6388,8 @@ function dpOrZero(model, part, property, use) {
   return `${value(part, property)} ?: 0.dp`;
 }
 
-function sizeLink(model, part, property, use) {
-  const call = sizeCall(property, value(part, property), use);
+function sizeLink(model, part, property, use, { minHeight = false } = {}) {
+  const call = sizeCall(minHeight && property === 'height' ? 'min-height' : property, value(part, property), use);
   if (!isNullable(model, part, property)) return `.${call}`;
   use('androidx.compose.ui.Modifier');
   return `.then(if (${value(part, property)} != null) Modifier.${call} else Modifier)`;
@@ -6425,6 +6545,7 @@ function emitChecklist(ir, version) {
     'dev.werewolfui.runtime.LocalWerewolf',
     'dev.werewolfui.runtime.LocalWerewolfFonts',
     'dev.werewolfui.runtime.LocalWerewolfIcons',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.LocalWerewolfTextStyle',
     'dev.werewolfui.runtime.WerewolfFontRole',
     'dev.werewolfui.runtime.rememberReduceMotion',
@@ -6615,7 +6736,8 @@ function emitChecklist(ir, version) {
     `${indent(3)}fontSize = itemDescriptionFontSize,`,
     `${indent(2)})`,
     `${indent(1)})`,
-    `${indent(1)}val statusWord = if (statusLabel.isNotEmpty()) statusLabel else if (checked) "Done" else "Not done"`,
+    `${indent(1)}val strings = LocalWerewolfStrings.current`,
+    `${indent(1)}val statusWord = if (statusLabel.isNotEmpty()) statusLabel else if (checked) strings.done else strings.notDone`,
     `${indent(1)}Column(modifier = modifier.fillMaxWidth()) {`,
     `${indent(2)}if (!first) {`,
     `${indent(3)}Box(`,
@@ -6718,6 +6840,7 @@ function emitChart(ir, version) {
     'androidx.compose.ui.unit.dp',
     'dev.werewolfui.runtime.LocalWerewolfDifferentiateWithoutColor',
     'dev.werewolfui.runtime.LocalWerewolfFonts',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.Werewolf',
     'dev.werewolfui.runtime.WerewolfChartData',
     'dev.werewolfui.runtime.WerewolfChartFormatting',
@@ -6758,7 +6881,7 @@ function emitChart(ir, version) {
     `${indent(1)}hiddenSeries: List<String>? = null,`,
     `${indent(1)}defaultHiddenSeries: List<String> = emptyList(),`,
     `${indent(1)}onHiddenSeriesChange: ((List<String>) -> Unit)? = null,`,
-    `${indent(1)}labels: WerewolfChartLabels = WerewolfChartLabels(),`,
+    `${indent(1)}labels: WerewolfChartLabels = WerewolfChartLabels.from(LocalWerewolfStrings.current),`,
     `${indent(1)}locale: java.util.Locale = java.util.Locale.getDefault(),`,
     `${indent(1)}formatValue: ((Double, String) -> String)? = null,`,
     `${indent(1)}xScale: WerewolfChartXScale = WerewolfChartXScale.Category,`,
@@ -6973,7 +7096,7 @@ function emitMessageBubble(ir, version) {
     'androidx.compose.foundation.layout.Row',
     'androidx.compose.foundation.layout.Spacer',
     'androidx.compose.foundation.layout.fillMaxWidth',
-    'androidx.compose.foundation.layout.height',
+    'androidx.compose.foundation.layout.heightIn',
     'androidx.compose.foundation.layout.padding',
     'androidx.compose.foundation.layout.size',
     'androidx.compose.foundation.layout.width',
@@ -7000,8 +7123,10 @@ function emitMessageBubble(ir, version) {
     'dev.werewolfui.runtime.LocalWerewolfContentColor',
     'dev.werewolfui.runtime.LocalWerewolfFonts',
     'dev.werewolfui.runtime.LocalWerewolfIcons',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.LocalWerewolfTextStyle',
     'dev.werewolfui.runtime.WerewolfFontRole',
+    'dev.werewolfui.runtime.WerewolfStrings',
     'dev.werewolfui.runtime.WerewolfText',
     'dev.werewolfui.runtime.rememberReduceMotion',
     'dev.werewolfui.runtime.toCubicBezierEasing',
@@ -7040,16 +7165,30 @@ function emitMessageBubble(ir, version) {
     ')',
     '',
     'data class WerewolfMessageBubbleLabels(',
-    `${indent(1)}val sending: String = "Sending",`,
-    `${indent(1)}val sent: String = "Sent",`,
-    `${indent(1)}val delivered: String = "Delivered",`,
-    `${indent(1)}val read: String = "Seen",`,
-    `${indent(1)}val failed: String = "Not sent",`,
-    `${indent(1)}val retry: String = "Retry",`,
-    `${indent(1)}val edited: String = "Edited",`,
-    `${indent(1)}val pinned: String = "Pinned",`,
-    `${indent(1)}val forwarded: String = "Forwarded",`,
-    ')',
+    `${indent(1)}val sending: String = WerewolfStrings().messageSending,`,
+    `${indent(1)}val sent: String = WerewolfStrings().messageSent,`,
+    `${indent(1)}val delivered: String = WerewolfStrings().messageDelivered,`,
+    `${indent(1)}val read: String = WerewolfStrings().messageRead,`,
+    `${indent(1)}val failed: String = WerewolfStrings().messageFailed,`,
+    `${indent(1)}val retry: String = WerewolfStrings().retry,`,
+    `${indent(1)}val edited: String = WerewolfStrings().messageEdited,`,
+    `${indent(1)}val pinned: String = WerewolfStrings().messagePinned,`,
+    `${indent(1)}val forwarded: String = WerewolfStrings().messageForwarded,`,
+    ') {',
+    `${indent(1)}companion object {`,
+    `${indent(2)}fun from(strings: WerewolfStrings): WerewolfMessageBubbleLabels = WerewolfMessageBubbleLabels(`,
+    `${indent(3)}sending = strings.messageSending,`,
+    `${indent(3)}sent = strings.messageSent,`,
+    `${indent(3)}delivered = strings.messageDelivered,`,
+    `${indent(3)}read = strings.messageRead,`,
+    `${indent(3)}failed = strings.messageFailed,`,
+    `${indent(3)}retry = strings.retry,`,
+    `${indent(3)}edited = strings.messageEdited,`,
+    `${indent(3)}pinned = strings.messagePinned,`,
+    `${indent(3)}forwarded = strings.messageForwarded,`,
+    `${indent(2)})`,
+    `${indent(1)}}`,
+    '}',
     '',
     '@OptIn(ExperimentalLayoutApi::class)',
     '@Composable',
@@ -7069,7 +7208,7 @@ function emitMessageBubble(ir, version) {
     `${indent(1)}grouped: Boolean = false,`,
     `${indent(1)}reactions: List<WerewolfMessageReaction> = emptyList(),`,
     `${indent(1)}onReactionToggle: ((String) -> Unit)? = null,`,
-    `${indent(1)}labels: WerewolfMessageBubbleLabels = WerewolfMessageBubbleLabels(),`,
+    `${indent(1)}labels: WerewolfMessageBubbleLabels = WerewolfMessageBubbleLabels.from(LocalWerewolfStrings.current),`,
     `${indent(1)}content: @Composable () -> Unit,`,
     ') {',
     `${indent(1)}val t = LocalWerewolf.current`,
@@ -7196,7 +7335,7 @@ function emitMessageBubble(ir, version) {
     `${indent(6)}}`,
     `${indent(6)}Box(modifier = chipModifier, contentAlignment = Alignment.Center) {`,
     `${indent(7)}var pillModifier = Modifier`,
-    `${indent(8)}.height(${reactionHeight})`,
+    `${indent(8)}.heightIn(min = ${reactionHeight})`,
     `${indent(8)}.background(chipBg, chipShape)`,
     `${indent(7)}if (!reaction.reacted) {`,
     `${indent(8)}pillModifier = pillModifier.border(${reactionBorderWidth}, ${reactionBorderColor}, chipShape)`,
@@ -7207,7 +7346,7 @@ function emitMessageBubble(ir, version) {
     `${indent(9)}.werewolfOverlay(t.colorOverlayPressed, chipShape, active = pressed)`,
     `${indent(7)}}`,
     `${indent(7)}Box(`,
-    `${indent(8)}modifier = pillModifier.padding(horizontal = ${reactionPaddingInline}),`,
+    `${indent(8)}modifier = pillModifier.padding(horizontal = ${reactionPaddingInline}, vertical = t.spacing2xs),`,
     `${indent(8)}contentAlignment = Alignment.Center,`,
     `${indent(7)}) {`,
     `${indent(8)}CompositionLocalProvider(`,
@@ -7365,6 +7504,7 @@ function emitConversationList(ir, version) {
     'dev.werewolfui.runtime.LocalWerewolfContentColor',
     'dev.werewolfui.runtime.LocalWerewolfFonts',
     'dev.werewolfui.runtime.LocalWerewolfLineLimit',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.LocalWerewolfTextStyle',
     'dev.werewolfui.runtime.WerewolfConversationTrailing',
     'dev.werewolfui.runtime.WerewolfFontRole',
@@ -7433,14 +7573,15 @@ function emitConversationList(ir, version) {
     ') {',
     `${indent(1)}val t = LocalWerewolf.current`,
     `${indent(1)}val fonts = LocalWerewolfFonts.current`,
+    `${indent(1)}val strings = LocalWerewolfStrings.current`,
     `${indent(1)}val lineLimit = LocalWerewolfLineLimit.current`,
     `${indent(1)}val count = unread?.takeIf { it > 0 }`,
     `${indent(1)}val isUnread = count != null || unreadDot`,
     `${indent(1)}val isTyping = typing || typingLabel != null`,
     `${indent(1)}val unreadText = when {`,
-    `${indent(2)}count == 1 -> "1 unread message"`,
-    `${indent(2)}count != null -> "$count unread messages"`,
-    `${indent(2)}unreadDot -> "Unread"`,
+    `${indent(2)}count == 1 -> strings.unreadMessageSingular`,
+    `${indent(2)}count != null -> strings.unreadMessagesPlural.replace("{count}", count.toString())`,
+    `${indent(2)}unreadDot -> strings.unread`,
     `${indent(2)}else -> null`,
     `${indent(1)}}`,
     `${indent(1)}val hitModifier = if (onClick != null) modifier.werewolfHitArea() else modifier`,
@@ -7472,7 +7613,7 @@ function emitConversationList(ir, version) {
     `${indent(5)}) {`,
     `${indent(6)}WerewolfTypingDots()`,
     `${indent(6)}BasicText(`,
-    `${indent(7)}text = typingLabel ?: "Typing",`,
+    `${indent(7)}text = typingLabel ?: strings.typing,`,
     `${indent(7)}style = typingStyle,`,
     `${indent(7)}maxLines = lineLimit,`,
     `${indent(7)}overflow = TextOverflow.Ellipsis,`,
@@ -7597,6 +7738,7 @@ function emitMessageList(ir, version) {
     'dev.werewolfui.runtime.LocalWerewolf',
     'dev.werewolfui.runtime.LocalWerewolfContentColor',
     'dev.werewolfui.runtime.LocalWerewolfIcons',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfMessageListLabels',
     'dev.werewolfui.runtime.WerewolfMessageListTypingUser',
     'dev.werewolfui.runtime.WerewolfMessageScroll',
@@ -7642,7 +7784,7 @@ function emitMessageList(ir, version) {
     `${indent(1)}typingAvatar: (@Composable () -> Unit)? = null,`,
     `${indent(1)}typingVariant: WerewolfMessageListTypingVariant = WerewolfMessageListTypingVariant.Default,`,
     `${indent(1)}stickToBottom: Boolean = true,`,
-    `${indent(1)}labels: WerewolfMessageListLabels = WerewolfMessageListLabels(),`,
+    `${indent(1)}labels: WerewolfMessageListLabels = WerewolfMessageListLabels.from(LocalWerewolfStrings.current),`,
     `${indent(1)}content: @Composable ColumnScope.() -> Unit,`,
     ') {',
     `${indent(1)}val t = LocalWerewolf.current`,
@@ -7741,10 +7883,10 @@ function emitComposer(ir, version) {
   const autoFocusDefault = ir.props?.autoFocus?.default === true;
   const pendingDefault = ir.props?.pending?.default === true;
   const disabledDefault = ir.props?.disabled?.default === true;
-  const sendLabelDefault = JSON.stringify(String(ir.props?.sendLabel?.default ?? 'Send'));
-  const stopLabelDefault = JSON.stringify(String(ir.props?.stopLabel?.default ?? 'Stop'));
-  const replyingToLabelDefault = JSON.stringify(String(ir.props?.replyingToLabel?.default ?? 'Replying to'));
-  const cancelReplyLabelDefault = JSON.stringify(String(ir.props?.cancelReplyLabel?.default ?? 'Cancel reply'));
+  const sendLabelDefault = 'LocalWerewolfStrings.current.send';
+  const stopLabelDefault = 'LocalWerewolfStrings.current.stop';
+  const replyingToLabelDefault = 'LocalWerewolfStrings.current.replyingTo';
+  const cancelReplyLabelDefault = 'LocalWerewolfStrings.current.cancelReply';
 
   const imports = [
     'androidx.compose.animation.AnimatedVisibility',
@@ -7802,6 +7944,7 @@ function emitComposer(ir, version) {
     'dev.werewolfui.runtime.LocalWerewolfContentColor',
     'dev.werewolfui.runtime.LocalWerewolfFonts',
     'dev.werewolfui.runtime.LocalWerewolfIcons',
+    'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.LocalWerewolfTextStyle',
     'dev.werewolfui.runtime.WerewolfFontRole',
     'dev.werewolfui.runtime.rememberReduceMotion',

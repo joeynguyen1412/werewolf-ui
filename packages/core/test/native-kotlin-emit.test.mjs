@@ -351,7 +351,8 @@ test('button: iconOnly requires an accessibility label, and loading drops the ac
   assert.match(content, /accessibilityLabel = "",/);
   assert.match(content, /onClick = \{ if \(!loading\) onClick\(\) \}/);
   assert.match(content, /enabled = enabled,/);
-  assert.match(content, /if \(loading\) stateDescription = "Busy"/);
+  assert.match(content, /val busyLabel = LocalWerewolfStrings\.current\.busy/);
+  assert.match(content, /if \(loading\) stateDescription = busyLabel/);
   assert.match(content, /if \(loading\) \{\n\s+CompositionLocalProvider\(LocalWerewolfContentColor provides iconColor\) \{\n\s+WerewolfSpinnerArc\(size = iconWidth\)/);
   assert.match(content, /\(leadingIcon != null\) && !loading/);
   assert.match(content, /!\(iconOnly && loading\)/);
@@ -402,7 +403,7 @@ test('label: the note is a weighted spacer and a missing view keeps the default 
   assert.deepEqual(file.warnings, []);
   assert.equal(file.path, 'android/WerewolfLabel.kt');
   assert.match(file.content, /Spacer\(Modifier\.weight\(1f\)\)/);
-  assert.match(file.content, /text = "Required"/);
+  assert.match(file.content, /text = LocalWerewolfStrings\.current\.required/);
   assert.doesNotMatch(file.content, /androidx\.compose\.material/);
   golden('WerewolfLabel.kt', file.content);
 });
