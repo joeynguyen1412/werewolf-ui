@@ -322,9 +322,29 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.1.0-beta.8
 
-`werewolf-ui@0.1.0-beta.8` is prepared in this PR and not published yet. Joey
-merges it, runs Publish and approves the stage; the publish record (time,
-commit, runs, integrity, tags) is added after that, as for beta.7.
+`werewolf-ui@0.1.0-beta.8` is published on 2026-12-10 at 11:39:56 UTC from
+`main` at `9805d44` (PR 576), through Publish runs #30 (48523543140, dry run)
+and #32 (48531669517) and an approved stage with `--tag beta` (stage id
+recorded privately). Publish run #31 (48526560184) in between failed at the
+gate, because the version was typed as `0.1.0 beta.8` with a space, and was
+cancelled. Integrity
+`sha512-sYpE0u/+FEE0rFJfIrIbAYvvImqcoR0vPENhlMrpl361Ql8Zud4/l9pU6Pqx1FMV45w1DLJRNBdhIXSIAft3tg==`
+(shasum `8ef17fd4c7dd04878f9fb6f209b0d67f302686d2`), the same in run #32's
+gate, its independent pack and on npm. Dist tags `latest` and `beta` point to
+it; the workflow stages only `beta`, so `latest` was moved by hand, and `alpha`
+stays on `0.1.0-alpha.4`. The packed catalog (`data/manifest.json` in the npm
+tarball) has 90 items, equal to `CLI_CATALOG`, and `data/native` carries the 69
+generated components for iOS and Android.
+
+The release was prepared in PR 574 (`56183f6`), the squash onto `main`. Three
+later commits landed before the publish: PR 573 (`730b6f6`, README reformat
+and CI moved to GitHub Actions), PR 575 (`acabf17`, native font-scale,
+`WerewolfStrings` and focus fixes) and PR 576 (`9805d44`, sitemap lastmod).
+The published tarball includes the PR 575 native changes:
+`data/native/ios/WerewolfStrings.swift` and
+`data/native/android/WerewolfStrings.kt` are in it and match `9805d44`. The
+`RELEASES` entry went out undated at merge; the publish record adds 2026-12-10
+(UTC) and `date` is required on every entry again.
 
 The version is bumped from `0.1.0-beta.7` to `0.1.0-beta.8` in the same places
 as beta.7: the package, the lockfile, the `version` fallback in `run.mjs`, the
@@ -383,9 +403,11 @@ The native compile gate needs Xcode and an Android SDK; it runs in the
 
 1. Merge this PR. Actions, **Publish**, Run workflow on `main` with version
    `0.1.0-beta.8` and `dry_run` checked. Wait for green, the `native` and
-   `platforms` jobs included.
+   `platforms` jobs included. Done: run #30 (48523543140).
 2. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.8.tgz --tag beta`.
+   Done: run #32 (48531669517), stage id recorded privately. Run #31
+   (48526560184) failed at the gate on a mistyped version and was cancelled.
 3. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
@@ -394,10 +416,11 @@ The native compile gate needs Xcode and an Android SDK; it runs in the
    `0.1.0-beta.8`. Run the clean public install check: a fresh app, then
    `npx werewolf-ui@0.1.0-beta.8 --version`, init, add and the MCP tools
    (eight). The workflow stages only `beta`, so move `latest` by hand:
-   `npm dist-tag add werewolf-ui@0.1.0-beta.8 latest`.
+   `npm dist-tag add werewolf-ui@0.1.0-beta.8 latest`. Done on 2026-12-10:
+   `latest` and `beta` both point to `0.1.0-beta.8`.
 5. Record the publish here (time, commit, runs, integrity, tags), add the npm
    publish date (UTC) to the beta.8 entry in `RELEASES`, make `date` required
-   again, and mark the DECISIONS entry published.
+   again, and mark the DECISIONS entry published. Done on 2026-12-10.
 
 ## Release 0.1.0-beta.7
 
