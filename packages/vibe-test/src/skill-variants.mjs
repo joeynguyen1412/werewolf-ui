@@ -4,21 +4,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { skillText } from './classes.mjs';
 
+import { REFERENCE_FILES } from '../../core/src/skill-files.mjs';
+
 export const SKILL_DIR = path.resolve(import.meta.dirname, '../../../skills/werewolf-design');
 export const CASES_FILE = path.join(SKILL_DIR, 'evals/cases.json');
 
-export const REFERENCE_FILES = [
-  'references/type.md',
-  'references/spacing.md',
-  'references/surfaces.md',
-  'references/motion.md',
-  'references/size-loading.md',
-  'references/glass.md',
-  'references/layout.md',
-  'references/identity.md',
-  'references/review.md',
-  'references/native.md',
-];
+export { REFERENCE_FILES };
 
 const stripFrontMatter = (text) => text.replace(/^---\n[\s\S]*?\n---\n/, '').trim();
 

@@ -12,6 +12,8 @@ If a rule and a component's own spec disagree, the spec wins for that component.
 
 If the project has no `.werewolf/managed.json`, Werewolf is not set up there yet: run `npx werewolf-ui init` first, so the tokens and classes these rules name exist.
 
+Read `platforms` in `werewolf.json` before writing UI. When it includes `ios` or `android`, read `references/native.md` before writing UI. When `platforms` lists more than one platform, follow the platform named in the request or ask which target the task is for. When `platforms` is missing, treat the project as web unless native project files exist (`Package.swift`, `*.xcodeproj`, `build.gradle`, `build.gradle.kts`).
+
 ## The one idea
 
 **A screen reads as one real product: built only from the tokens and components that exist, with one thing in focus in each region, and every change of state in motion.**
@@ -67,6 +69,15 @@ Paths are relative to this folder.
 | Adding icons, logos, AI features or a featured item | `references/identity.md` |
 | Building or changing iOS or Android UI | `references/native.md` |
 | Reviewing UI | `references/review.md`, then the file of each rule a finding names |
+| Refining existing UI (`bolder`, `quieter`, `polish`) | `references/refine.md` |
+
+### Refinement requests
+
+| Verb | User phrasing | Read |
+| --- | --- | --- |
+| `bolder` | "make it bolder", "make it pop", "give this more weight" | `references/refine.md` (`bolder`) |
+| `quieter` | "make it quieter", "too loud", "tone it down", "too busy" | `references/refine.md` (`quieter`) |
+| `polish` | "polish this", "final pass", "clean up the details" | `references/refine.md` (`polish`) |
 
 | Rules | File |
 | --- | --- |

@@ -28,7 +28,11 @@ function configMatches(stored, config) {
 
 export async function planInit({ project, core, agents = { selected: ['cursor'], source: 'default', detected: { env: [], marker: [], signals: [] } }, hook = false }) {
   const { root } = project;
-  const config = { ...project.config, ...Object.fromEntries(['css', 'seed', 'output'].filter(key => project.config[key] !== undefined).map(key => [key, project.config[key].replaceAll('\\', '/')])) };
+  const config = {
+    ...project.config,
+    ...Object.fromEntries(['css', 'seed', 'output'].filter(key => project.config[key] !== undefined).map(key => [key, project.config[key].replaceAll('\\', '/')])),
+    ...(project.config.platforms === undefined ? { platforms: ['web'] } : {}),
+  };
   if ([config.css, config.seed, config.output].filter(Boolean).some(file => RESERVED_PATHS.includes(file))) throw new WerewolfError('WW_PROJECT_CONFIG', 'CSS, seed and output must not replace Werewolf config, ownership records or agent instruction files. Select separate paths.', { exitCode: 2 });
   const { seed: defaultSeed, skill } = core.getInitAssets();
   const isDirectory = file => fs.stat(path.join(root, file)).then(stat => stat.isDirectory(), () => false);

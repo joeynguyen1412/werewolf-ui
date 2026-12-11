@@ -816,6 +816,37 @@ Khi review UI, của bạn hay của agent khác, hãy đánh giá thứ trên m
 - Chạy `npx werewolf-ui lint` trên các file đã đổi. Lint sạch là cần, chưa phải đủ.
 - Không sửa gì trong lúc review, và không làm nhẹ một lỗi chỉ vì màn hình gần xong. Nếu không có gì sai, ghi "không có gì" và liệt kê các ảnh đã xem.
 
+## Tinh chỉnh
+
+Các lượt tinh chỉnh có tên thay đổi cách màn hình đọc được mà không bịa thêm token, component hay hiệu ứng. Mọi lượt đều giữ nguyên toàn bộ luật cứng của Werewolf: chỉ dùng token, không màu hay khoảng cách viết cứng, không tự tạo primitive mới, không `font-bold`, không `tracking-*` tự đặt, và không ghép `border` với `shadow-*` trên lớp nổi.
+
+#### bolder
+
+Nâng trọng tâm thị giác của một mục tiêu được nêu tên chỉ bằng những gì hệ thống đã có.
+
+- **Thay đổi:** chỉ mục tiêu được nêu tên. Tăng tiêu đề hoặc con số chính lên bậc chữ cao hơn (`text-heading-1`, `text-display` cùng `tracking-display`), nâng khung chứa lên `surface-panel` không viền hoặc hành động chính lên `bg-accent text-text-on-accent` (hoặc `variant="glossy"` khi không có nút glossy hay solid chính nào khác trong cùng view), và mở rộng khoảng cách bên ngoài để mục tiêu có khoảng thở.
+- **Không bao giờ thay đổi:** mọi thứ ngoài mục tiêu được nêu tên, điều hướng hay bố cục sẵn có, hoặc bảng token. Không bao giờ bịa màu, font, gradient, quầng sáng, vòng viền quanh card hay component mới để làm nổi bật.
+- **Luật dùng:** luật 1, 4, 6, 9, 24 và 25.
+- **Cách kiểm tra:** chạy `npx werewolf-ui lint` trên các file đã đổi. Kiểm tra diff chỉ chạm vào mục tiêu được nêu tên. Chụp màn hình ở độ rộng desktop và 390px ở cả chế độ tối và sáng (hoặc `npx werewolf-ui check <url>`) và xác nhận một phần tử dẫn dắt vùng đó mà không làm hỏng độ tương phản.
+
+#### quieter
+
+Giảm bớt sức nặng cạnh tranh xung quanh trọng tâm chính nhưng vẫn giữ quan điểm của sản phẩm.
+
+- **Thay đổi:** khung viền thừa và điểm nhấn cạnh tranh. Gộp các Card lồng nhau hoặc lặp lại thành khoảng cách, đường chia `border-t border-border` hoặc khối chìm (`bg-background-well`); cắt badge thừa, icon phụ và mảng màu accent thừa; hạ nhãn phụ xuống `text-text-secondary`; mở rộng khoảng cách ngoài so với khoảng cách trong để mắt nghỉ vào một hành động chính mỗi vùng.
+- **Không bao giờ thay đổi:** trọng tâm chính, nội dung hay cấu trúc đặc trưng của sản phẩm, các trạng thái bắt buộc (lỗi, lý do vô hiệu hoá, chỗ giữ chỗ tải), hoặc kích thước vùng chạm (`size-target-min`). Không bao giờ làm chữ dịu đi bằng độ đục (`opacity-*` hay `/60`); hãy dùng `text-text-secondary` hoặc `text-text-muted`.
+- **Luật dùng:** luật 6, 9, 11, 17, 20 và 22.
+- **Cách kiểm tra:** chạy `npx werewolf-ui lint` trên các file đã đổi. Chụp màn hình ở độ rộng desktop và 390px ở cả chế độ tối và sáng (hoặc `npx werewolf-ui check <url>`) và xác nhận phần tử chính vẫn dẫn dắt và màn hình vẫn vượt bài kiểm tra hoán đổi.
+
+#### polish
+
+Sửa các chỗ lệch so với luật Werewolf và ví dụ tài liệu gần nhất mà không thiết kế lại màn hình.
+
+- **Thay đổi:** các chi tiết luật và hoàn thiện tại chỗ: tiêu đề viết hoa chữ đầu câu, `font-medium` thay `font-bold`, khoảng cách trong nhỏ hơn khoảng cách ngoài, bán kính lồng nhau đồng tâm (`rounded-shell` trừ khoảng hở), Card là `surface-panel` không viền, `ring-1 ring-border` trên lớp nổi có shadow, `transition-control duration-fast` trên control tương tác, `ease-enter` / `animate-exit-*` trên lớp xuất hiện và rời đi, một bậc `size` mỗi vùng, các cạnh thẳng hàng (không lệch 1 đến 3px), và `code-inline` cho lệnh trong câu.
+- **Không bao giờ thay đổi:** cấu trúc bố cục, ý định nội dung, phân cấp thông tin, hoặc lựa chọn component đã khớp ví dụ tài liệu. Không thiết kế lại hay thêm mục mới trong lượt polish.
+- **Luật dùng:** luật 2, 3, 4, 5, 6, 9, 10, 13, 14, 17, 20 và 26.
+- **Cách kiểm tra:** chạy `npx werewolf-ui lint` trên các file đã đổi và sửa mọi phát hiện (hoặc ghi lý do cố ý trong ghi chú bàn giao). Chụp màn hình ở độ rộng desktop và 390px ở cả chế độ tối và sáng cùng reduced motion (hoặc `npx werewolf-ui check <url>`) và đối chiếu với danh sách trước khi trả UI.
+
 ## Bàn giao công việc
 
 Kết thúc mỗi thay đổi UI bằng một ghi chú ngắn, để người sau biết nên tin vào đâu:

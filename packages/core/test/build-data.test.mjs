@@ -39,6 +39,9 @@ test('data build derives the component inventory and public version from reposit
   assert.ok(manifest.tokens.defaults.dark['color-accent']);
   assert.ok(!JSON.stringify(manifest.tokens.defaults).includes('_derived'));
   assert.match(manifest.skill.files['references/size-loading.md'], /### 17\. Element sizes/);
+  assert.match(manifest.skill.files['references/refine.md'], /#### bolder/);
+  assert.match(manifest.skill.files['references/refine.md'], /#### quieter/);
+  assert.match(manifest.skill.files['references/refine.md'], /#### polish/);
   assert.equal(manifest.skill.files['evals/cases.json'], undefined);
   assert.equal(manifest.rules, undefined);
   assert.deepEqual(manifest.bindingProperties, JSON.parse(await fs.readFile(path.join(root, 'components/binding-properties.json'), 'utf8')));
@@ -48,7 +51,7 @@ test('data build derives the component inventory and public version from reposit
   const sections = joined.skill.files['SKILL.md'].match(/^## .+$/gm).map(line => line.slice(3));
   assert.deepEqual(sections, ['The one idea', 'Start from the closest example', 'Type', 'Spacing and alignment', 'Surfaces',
     'Motion and state', 'Size', 'Loading', 'Opacity', 'Glass', 'Layout', 'Identity and detail', 'Screens',
-    'Native', 'Before you hand UI back', 'What you see, what you do', 'Four default AI looks', 'Review with fresh eyes', 'Hand the work over']);
+    'Native', 'Before you hand UI back', 'What you see, what you do', 'Four default AI looks', 'Review with fresh eyes', 'Refinement', 'Hand the work over']);
   assert.doesNotMatch(joined.skill.files['SKILL.md'], /references\//);
   assert.deepEqual(await buildData(), manifest);
 });

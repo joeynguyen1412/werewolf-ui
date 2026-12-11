@@ -33,6 +33,7 @@ for (const framework of ['vite', 'next']) {
     assert.match(rules, /draft/);
     assert.match(rules, /npx werewolf-ui/);
     const config = JSON.parse(await app.read('werewolf.json'));
+    assert.deepEqual(config.platforms, ['web']);
     const css = await app.read(config.css);
     assert.ok(css.indexOf('tailwindcss') < css.indexOf('werewolf.css'));
     assert.match(await app.read('.agents/skills/werewolf-design/SKILL.md'), /Werewolf/);
@@ -373,6 +374,7 @@ test('no flag and nothing detected writes exactly the previous default files and
     '.agents/skills/werewolf-design/references/layout.md',
     '.agents/skills/werewolf-design/references/identity.md',
     '.agents/skills/werewolf-design/references/review.md',
+    '.agents/skills/werewolf-design/references/refine.md',
     '.agents/skills/werewolf-design/references/native.md',
     '.cursor/rules/werewolf.mdc', 'src/index.css', 'AGENTS.md', '.werewolf/managed.json']);
   assert.deepEqual(response.result.data.agents, { selected: ['cursor'], source: 'default', sources: { cursor: 'default' }, detected: { env: [], marker: [], signals: [] } });
@@ -679,7 +681,7 @@ test('init works in an empty directory, supports theme, and upgrades when a web 
   assert.ok(first.result.data.changedFiles.includes('GEMINI.md'));
   assert.match(await app.read('AGENTS.md'), /npx werewolf-ui/);
   assert.match(await app.read('.agents/skills/werewolf-design/SKILL.md'), /Werewolf/);
-  assert.deepEqual(JSON.parse(await app.read('werewolf.json')), { schemaVersion: 1, seed: 'tokens/seed.json', output: 'styles/werewolf.css', colorMode: 'light' });
+  assert.deepEqual(JSON.parse(await app.read('werewolf.json')), { schemaVersion: 1, seed: 'tokens/seed.json', output: 'styles/werewolf.css', colorMode: 'light', platforms: ['web'] });
 
   const second = await invoke(app, ['--agent', 'gemini']);
   assert.equal(second.exitCode, 0);
@@ -847,4 +849,16 @@ test('repeat init --hook refreshes only its own recorded entry and respects manu
   const afterTheme = JSON.parse(await app.read('.werewolf/managed.json'));
   assert.ok(afterTheme.hooks['.claude/settings.json']);
   assert.ok(afterTheme.hooks['.cursor/hooks.json']);
+});
+
+test('existing werewolf.json without platforms stays valid and unchanged on web init', async t => {
+  const app = await consumer(t);
+  const legacy = JSON.stringify({ schemaVersion: 1, framework: 'vite', packageManager: 'npm', css: 'src/index.css', seed: 'tokens/seed.json', output: 'styles/werewolf.css', colorMode: 'dark' }, null, 2) + '\n';
+  await app.write('werewolf.json', legacy);
+  const first = await invoke(app);
+  assert.equal(first.exitCode, 0, JSON.stringify(first.result));
+  assert.equal(await app.read('werewolf.json'), legacy);
+  const second = await invoke(app);
+  assert.equal(second.exitCode, 0, JSON.stringify(second.result));
+  assert.deepEqual(second.result.data.changedFiles, []);
 });
