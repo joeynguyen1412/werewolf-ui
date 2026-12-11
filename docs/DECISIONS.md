@@ -3698,3 +3698,8 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `CLI_CATALOG` stays at 90 items (85 components, 69 native), equal to the packed `data/manifest.json`, and MCP stays at eight tools. No command, option or exit code is removed. Two changes need a note for existing users: `get_component` leaves out `files` unless `includeSource: true`, and an `allow` that returns true for every request now also lets an agent press every Button.
 - `docs/STATUS.md` gets one row for these changes, prepared for 0.1.0-beta.9; `README.md`, `docs/cli.md`, `docs/mcp.md`, `apps/docs/lib/docs/release.ts` and `apps/docs/lib/docs/changelog.ts` (EN and VI) move in the same PR. The DECISIONS entries for #583 to #587 that still say pending review are left as they are. `axis/` stays pinned to `0.1.0-beta.7` (Joey decided).
 - `RELEASES` has no date for beta.9 until the publish record adds it, so `date` is optional on the newest entry again. No publish date is set here. Joey approves each push; nothing is pushed, tagged or published from this branch without his yes.
+
+## 2026-12-11: iOS overlay snapshots wait until the picture is still (Joey asked)
+
+- The Publish dry run for 0.1.0-beta.9 failed twice on iOS snapshots of AlertDialog, then Dialog, on the same tree that passed on its pull request. The in-window snapshots (AlertDialog, Dialog, Tooltip) waited a fixed `settleDuration` and then took the picture, so on a slow macOS runner the layer was still fading and scaling in.
+- `SnapshotHarness.swift` now waits the same minimum, then renders every 0.1 s until three renders in a row are identical, for at most 10 s. Reference images are unchanged. Android needs nothing: Paparazzi draws overlays in their settled state.

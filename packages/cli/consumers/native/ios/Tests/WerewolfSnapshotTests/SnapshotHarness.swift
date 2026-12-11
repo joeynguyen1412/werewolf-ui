@@ -132,6 +132,9 @@ private struct MeasurementRoot<Content: View>: View {
 
 enum SnapshotConfig {
     static let canvasWidth: CGFloat = 390
+    static let settlePollInterval: TimeInterval = 0.1
+    static let settleStableFrames = 3
+    static let settleTimeout: TimeInterval = 10
     static let precision: Float = 0.98
     static let perceptualPrecision: Float = 0.98
     static let defaultAppearances: [SnapshotAppearance] = [.dark, .darkAX5]
@@ -143,6 +146,30 @@ enum SnapshotConfig {
         }
         return raw == "1" || raw == "true" || raw == "all"
     }
+}
+
+/// Renders until the picture stops changing, so an overlay that is still fading or scaling in is not captured mid-animation on a slow simulator.
+@MainActor
+private func settledImage(of view: UIView, renderer: UIGraphicsImageRenderer) -> UIImage {
+    func render() -> UIImage {
+        view.layoutIfNeeded()
+        return renderer.image { context in
+            view.layer.render(in: context.cgContext)
+        }
+    }
+
+    var image = render()
+    var previous = image.pngData()
+    var stableFrames = 0
+    let deadline = Date().addingTimeInterval(SnapshotConfig.settleTimeout)
+    while stableFrames < SnapshotConfig.settleStableFrames && Date() < deadline {
+        RunLoop.main.run(until: Date().addingTimeInterval(SnapshotConfig.settlePollInterval))
+        image = render()
+        let data = image.pngData()
+        stableFrames = data == previous ? stableFrames + 1 : 0
+        previous = data
+    }
+    return image
 }
 
 @MainActor
@@ -194,15 +221,12 @@ func assertWerewolfSnapshot<V: View>(
             window.layoutIfNeeded()
             hosting.view.layoutIfNeeded()
             RunLoop.main.run(until: Date().addingTimeInterval(settleDuration))
-            hosting.view.layoutIfNeeded()
 
             let rendererFormat = UIGraphicsImageRendererFormat(for: appearance.traits)
             rendererFormat.scale = 2.0
             rendererFormat.opaque = true
             let renderer = UIGraphicsImageRenderer(bounds: bounds, format: rendererFormat)
-            let image = renderer.image { context in
-                hosting.view.layer.render(in: context.cgContext)
-            }
+            let image = settledImage(of: hosting.view, renderer: renderer)
             window.isHidden = true
             window.rootViewController = nil
 
