@@ -37,7 +37,8 @@ test('catalog supports deterministic pagination, filters and cursor validation',
   assert.throws(() => core.listComponents({ cursor: 'invalid' }), { code: 'WW_CURSOR' });
   const stale = Buffer.from(JSON.stringify({ dataVersion: 'old', filters: '{"operation":"list"}', offset: 2 })).toString('base64url');
   assert.throws(() => core.listComponents({ cursor: stale }), { code: 'WW_CURSOR' });
-  for (const limit of [0, 51, 1.5, '10']) assert.throws(() => core.listComponents({ limit }), { code: 'WW_ARGUMENT' });
+  for (const limit of [0, 101, 1.5, '10']) assert.throws(() => core.listComponents({ limit }), { code: 'WW_ARGUMENT' });
+  assert.ok(core.listComponents({ limit: 100 }).items.every(item => !Object.hasOwn(item, 'spec') && !Object.hasOwn(item, 'files')));
   for (const category of ['', ' ', 1, null, {}]) {
     assert.throws(() => core.listComponents({ category }), { code: 'WW_ARGUMENT' });
   }
