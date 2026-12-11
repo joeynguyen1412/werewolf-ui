@@ -6,6 +6,9 @@ import { fileURLToPath } from "node:url";
 /** The published werewolf-ui the benchmark measures. Bump together with the MCP args in axis.config.json (a test checks they match). */
 export const WEREWOLF_UI_VERSION = "0.1.0-beta.7";
 
+/** The browser library config D installs for operate_page: the repo's pinned Playwright version (a test checks they match). */
+export const PLAYWRIGHT_CORE_VERSION = "1.64.0";
+
 /** Resolve the package spec to install: local tarball via WEREWOLF_UI_TARBALL, or the pinned npm version. */
 export function werewolfInstallSpec() {
   const raw = process.env.WEREWOLF_UI_TARBALL?.trim();

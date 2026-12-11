@@ -1,7 +1,7 @@
 // Scenario `teardown` hook. Measures what the agent left in the workspace (the current directory) with
 // plain tools, so the report carries numbers next to the LLM judge's verdict. It never fails the run:
 // every error becomes a field in axis-measure.json (kept as an artifact) and a note in the report.
-// Usage: node measure.mjs <a|b|c>
+// Usage: node measure.mjs <a|b|c|d>
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { note, run, stagedCli } from "./lib.mjs";
@@ -42,6 +42,9 @@ const werewolfNames = [...owned].filter((f) => f.startsWith("src/components/ui/"
 metrics.werewolfComponentsUsed = werewolfNames.filter((name) =>
   authoredFiles.some(({ text }) => new RegExp(`from\\s+["'][^"']*/ui/${name}["']`).test(text)),
 );
+
+// Config D asks the agent to mount AgentBridge so operate_page can read the screen.
+metrics.agentBridgeMounted = authoredFiles.some(({ text }) => /<AgentBridge\b/.test(text));
 
 const tsc = run("npx", ["--no-install", "tsc", "--noEmit"], { cwd: workspace, timeoutMs: 90_000 });
 const build = run("npm", ["run", "build", "--silent"], { cwd: workspace, timeoutMs: 120_000 });

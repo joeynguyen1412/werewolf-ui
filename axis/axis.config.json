@@ -96,6 +96,16 @@
         "concurrency": 2
       }
     },
+    "operate-page": {
+      "include": [
+        "settings-page@cfg-c",
+        "settings-page@cfg-d"
+      ],
+      "settings": {
+        "runs": 3,
+        "concurrency": 2
+      }
+    },
     "grok": {
       "agents": [
         {

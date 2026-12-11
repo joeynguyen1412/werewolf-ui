@@ -2,13 +2,14 @@
 //   a  plain Tailwind app, no Werewolf UI
 //   b  the same app with Werewolf UI set up (tokens, CSS, CLI installed); no skill, no MCP, no agent rules
 //   c  same files as b; the skill and the MCP server reach the agent through AXIS (see axis.config.json)
-// Usage: node prepare-workspace.mjs <a|b|c>
+//   d  c plus playwright-core, the browser library the MCP tool operate_page loads from the app (settings-page only)
+// Usage: node prepare-workspace.mjs <a|b|c|d>
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { axisDir, fail, note, npm, run, werewolfInstallSpec } from "./lib.mjs";
+import { PLAYWRIGHT_CORE_VERSION, axisDir, fail, note, npm, run, werewolfInstallSpec } from "./lib.mjs";
 
 const config = process.argv[2];
-if (!["a", "b", "c"].includes(config)) fail("Usage: prepare-workspace.mjs <a|b|c>");
+if (!["a", "b", "c", "d"].includes(config)) fail("Usage: prepare-workspace.mjs <a|b|c|d>");
 const workspace = process.cwd();
 
 fs.cpSync(path.join(axisDir, "starter"), workspace, { recursive: true, filter: (src) => !src.endsWith("node_modules") });
@@ -27,6 +28,12 @@ if (config !== "a") {
   // out; config c gets the skill back through AXIS, the same way for all three agents.
   fs.rmSync(path.join(workspace, "AGENTS.md"), { force: true });
   fs.rmSync(path.join(workspace, ".agents"), { recursive: true, force: true });
+}
+
+if (config === "d") {
+  // operate_page finds the library in the app and starts the Chrome installed on the machine (or CHROME_PATH).
+  const browser = npm(["install", "--save-dev", "--save-exact", `playwright-core@${PLAYWRIGHT_CORE_VERSION}`], { cwd: workspace });
+  if (!browser.ok) fail(`Installing playwright-core failed:\n${browser.stderr || browser.error}`);
 }
 
 fs.writeFileSync(path.join(workspace, ".gitignore"), "node_modules\ndist\n");

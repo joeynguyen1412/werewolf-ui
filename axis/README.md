@@ -10,6 +10,7 @@ Three agents, three configs, four screens:
 | Config A | Plain Tailwind. No Werewolf UI. |
 | Config B | Werewolf UI set up (tokens, CSS, `werewolf-ui` CLI installed), no skill, no MCP, no agent rules. |
 | Config C | B plus the `werewolf-design` skill, the Werewolf MCP server and a `npx werewolf-ui lint --fix` step in the prompt. |
+| Config D | `settings-page` only. C plus the MCP tool `operate_page`: the prompt asks the agent to mount `AgentBridge`, start the dev server and check the screen through it. See Measuring operate_page below. |
 | Screens | `login-form`, `filterable-table`, `settings-page`, `dashboard-cards` (`scenarios/`). |
 | Runs | `--runs 3` (settings.runs). AXIS needs an odd number. |
 
@@ -106,6 +107,17 @@ Fast iteration pilot on two representative `cfg-c` screens (`settings-page`, `fi
 ```bash
 AGY_AUTH=account WEREWOLF_UI_TARBALL=/tmp/werewolf-ui-0.1.0-beta.8.tgz npx axis run --profile pilot-c -a antigravity --no-score
 ```
+
+### Measuring operate_page
+
+The `operate-page` profile runs `settings-page@cfg-c` and `settings-page@cfg-d` for the three agents, three runs each (18 agent runs and their judge calls). The two prompts differ only in the `operate_page` paragraph, and the rubric is the same, so the Goal Achievement scores, the duration, the tokens and the `axis-measure.json` numbers (`agentBridgeMounted` says whether the agent mounted the bridge) compare directly. `prepare-workspace.mjs d` installs `playwright-core` into the workspace; `operate_page` then starts the Chrome installed on the machine (or `CHROME_PATH`). Benchmark a CLI built from the repo, because Dialog, Sheet, DropdownMenu and the other overlays register with the bridge only after `0.1.0-beta.8`:
+
+```bash
+npm pack -w packages/cli --pack-destination /tmp
+AGY_AUTH=account WEREWOLF_UI_TARBALL=/tmp/werewolf-ui-<version>.tgz npx axis run --profile operate-page
+```
+
+Add `--runs 1` for a cheaper first look (6 agent runs).
 
 One config, three runs per screen and agent (4 screens x 3 agents x 3 runs = 36 agent runs, plus 4 judge calls per run):
 
