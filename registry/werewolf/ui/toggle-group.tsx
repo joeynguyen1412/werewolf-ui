@@ -5,6 +5,7 @@ import * as ToggleGroupPrimitive from "@radix-ui/react-toggle-group"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useInsideCompositeFocus } from "@/registry/werewolf/lib/behaviors-focus"
+import { composeRefs, useAgentToggleGroup } from "@/registry/werewolf/lib/agent-control"
 import { toggleVariants, type ToggleStyleProps, type ToggleIconProps } from "@/registry/werewolf/ui/toggle"
 
 type GroupName =
@@ -22,12 +23,16 @@ type ToggleGroupItemProps = Omit<React.ComponentProps<typeof ToggleGroupPrimitiv
 
 const ToggleGroupContext = React.createContext<ToggleStyleProps>({ variant: "default", size: "md" })
 
-function ToggleGroup({ className, variant = "default", size = "md", orientation = "horizontal", loop = true, children, ...props }: ToggleGroupProps) {
+function ToggleGroup({ className, variant = "default", size = "md", orientation = "horizontal", loop = true, children, ref, ...props }: ToggleGroupProps) {
   // Inside a Toolbar the toolbar moves focus, so the row keeps one Tab stop instead of one per group.
   const insideComposite = useInsideCompositeFocus()
+  const groupRef = React.useRef<HTMLDivElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(groupRef, ref), [ref])
+  useAgentToggleGroup(groupRef, { type: props.type })
   return (
     <ToggleGroupContext.Provider value={{ variant, size }}>
       <ToggleGroupPrimitive.Root
+        ref={setRefs}
         data-slot="toggle-group"
         data-variant={variant}
         data-size={size}
@@ -54,6 +59,7 @@ function ToggleGroupItem({ className, variant, size, iconOnly = false, type = "b
       data-variant={itemVariant}
       data-size={itemSize}
       data-icon-only={iconOnly || undefined}
+      data-value={props.value}
       type={type}
       className={cn(toggleVariants({ variant: itemVariant, size: itemSize, iconOnly }), className)}
       {...props}

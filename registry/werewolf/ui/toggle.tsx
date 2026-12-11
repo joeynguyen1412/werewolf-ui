@@ -5,6 +5,7 @@ import * as TogglePrimitive from "@radix-ui/react-toggle"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { composeRefs, useAgentPressable } from "@/registry/werewolf/lib/agent-control"
 
 const toggleVariants = cva(
   [
@@ -51,9 +52,13 @@ type ToggleIconProps =
     }
 type ToggleProps = Omit<React.ComponentProps<typeof TogglePrimitive.Root>, "asChild"> & ToggleStyleProps & ToggleIconProps
 
-function Toggle({ className, variant = "default", size = "md", iconOnly = false, type = "button", ...props }: ToggleProps) {
+function Toggle({ className, variant = "default", size = "md", iconOnly = false, type = "button", ref, ...props }: ToggleProps) {
+  const buttonRef = React.useRef<HTMLButtonElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(buttonRef, ref), [ref])
+  useAgentPressable(buttonRef)
   return (
     <TogglePrimitive.Root
+      ref={setRefs}
       data-slot="toggle"
       data-variant={variant}
       data-size={size}

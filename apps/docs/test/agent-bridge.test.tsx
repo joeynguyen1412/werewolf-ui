@@ -13,6 +13,7 @@ import {
   type AgentBridgeApi,
   type AgentRequest,
 } from "@/registry/werewolf/lib/agent-bridge"
+import { Button } from "@/registry/werewolf/ui/button"
 import { Checkbox } from "@/registry/werewolf/ui/checkbox"
 import { Combobox, ComboboxGroup, ComboboxItem } from "@/registry/werewolf/ui/combobox"
 import { DatePicker } from "@/registry/werewolf/ui/date-picker"
@@ -24,6 +25,8 @@ import { Slider } from "@/registry/werewolf/ui/slider"
 import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
+import { Toggle } from "@/registry/werewolf/ui/toggle"
+import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 globalThis.ResizeObserver ??= class {
@@ -682,5 +685,158 @@ describe("AgentBridge DatePicker", () => {
       )
     )
     expect(bridge()!.snapshot()).toEqual([])
+  })
+})
+
+describe("AgentBridge Button", () => {
+  function Actions({ onSubmit, onDelete, onPreview }: { onSubmit?: () => void; onDelete?: () => void; onPreview?: (source: string | undefined) => void }) {
+    return (
+      <form
+        onSubmit={(event) => {
+          event.preventDefault()
+          onSubmit?.()
+        }}
+      >
+        <Input aria-label="Name" defaultValue="Ana" />
+        <Button onClick={() => onPreview?.(currentAgentRequest()?.source)}>Preview</Button>
+        <Button type="submit">Save</Button>
+        <Button variant="destructive" onClick={onDelete}>
+          Delete
+        </Button>
+        <Button loading>Publish</Button>
+        <Button iconOnly aria-label="Close" variant="ghost" />
+        <div data-agent-sensitive>
+          <Button>Pay now</Button>
+        </div>
+        <div aria-hidden="true">
+          <Button>Hidden</Button>
+        </div>
+      </form>
+    )
+  }
+
+  test("snapshot lists Buttons in page order with their type and risk, and leaves sensitive and hidden ones out", () => {
+    act(() => root.render(<AgentBridge><Actions /></AgentBridge>))
+    const entries = bridge()!.snapshot()
+    expect(entries.map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Name", "input"],
+      ["Preview", "button"],
+      ["Save", "button"],
+      ["Delete", "button"],
+      ["Publish", "button"],
+      ["Close", "button"],
+    ])
+    const byName = Object.fromEntries(entries.map((entry) => [entry.name, entry]))
+    expect(byName.Preview).toMatchObject({ state: { type: "button", variant: "solid" }, actions: ["press"], disabled: false })
+    expect(byName.Preview.state).not.toHaveProperty("risk")
+    expect(byName.Save.state).toMatchObject({ type: "submit", risk: "submit" })
+    expect(byName.Delete.state).toMatchObject({ risk: "destructive" })
+    expect(byName.Publish).toMatchObject({ state: { busy: true }, disabled: true })
+  })
+
+  test("press runs the Button's own handler and passes its risk to allow", async () => {
+    const previews: (string | undefined)[] = []
+    const onSubmit = vi.fn()
+    const onDelete = vi.fn()
+    const requests: AgentRequest[] = []
+    act(() =>
+      root.render(
+        <AgentBridge
+          allow={(request) => {
+            requests.push(request)
+            return request.risk !== "destructive"
+          }}
+        >
+          <Actions onSubmit={onSubmit} onDelete={onDelete} onPreview={(source) => previews.push(source)} />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(await act(() => api.invoke("Preview", "press"))).toMatchObject({ ok: true, entry: { name: "Preview", kind: "button" } })
+    expect(previews).toEqual(["agent"])
+    expect(await act(() => api.invoke("Save", "press"))).toMatchObject({ ok: true })
+    expect(onSubmit).toHaveBeenCalledTimes(1)
+    expect(await act(() => api.invoke("Delete", "press"))).toMatchObject({ ok: false, reason: "refused" })
+    expect(onDelete).not.toHaveBeenCalled()
+    expect(await act(() => api.invoke("Publish", "press"))).toMatchObject({ ok: false, reason: "disabled" })
+    expect(await act(() => api.invoke("Pay now", "press"))).toMatchObject({ ok: false, reason: "not-found" })
+    expect(requests.map((request) => [request.name, request.risk])).toEqual([
+      ["Preview", undefined],
+      ["Save", "submit"],
+      ["Delete", "destructive"],
+    ])
+  })
+
+  test("without a provider Buttons are not published", () => {
+    act(() => root.render(<Actions />))
+    expect(bridge()).toBeUndefined()
+  })
+})
+
+describe("AgentBridge Toggle and ToggleGroup", () => {
+  function Editor({ onBold }: { onBold?: (pressed: boolean) => void }) {
+    return (
+      <div>
+        <Toggle aria-label="Bold" onPressedChange={onBold} />
+        <ToggleGroup type="single" aria-label="Align" defaultValue="left">
+          <ToggleGroupItem value="left" aria-label="Left" />
+          <ToggleGroupItem value="center" aria-label="Center" />
+          <ToggleGroupItem value="right" aria-label="Right" disabled />
+        </ToggleGroup>
+        <ToggleGroup type="multiple" aria-label="Style" defaultValue={["bold"]}>
+          <ToggleGroupItem value="bold" aria-label="Bold text" />
+          <ToggleGroupItem value="italic" aria-label="Italic" />
+          <ToggleGroupItem value="underline" aria-label="Underline" />
+        </ToggleGroup>
+      </div>
+    )
+  }
+
+  test("snapshot reports pressed, and a group's value as one value or a list", () => {
+    act(() => root.render(<AgentBridge><Editor /></AgentBridge>))
+    const entries = bridge()!.snapshot()
+    expect(entries.map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Bold", "toggle"],
+      ["Align", "togglegroup"],
+      ["Style", "togglegroup"],
+    ])
+    const byName = Object.fromEntries(entries.map((entry) => [entry.name, entry]))
+    expect(byName.Bold).toMatchObject({ state: { pressed: false }, actions: ["toggle", "setPressed"] })
+    expect(byName.Align.state).toEqual({
+      type: "single",
+      value: "left",
+      options: [
+        { value: "left", label: "Left", disabled: false },
+        { value: "center", label: "Center", disabled: false },
+        { value: "right", label: "Right", disabled: true },
+      ],
+    })
+    expect(byName.Style.state).toMatchObject({ type: "multiple", value: ["bold"] })
+    expect(byName.Style.actions).toEqual(["select", "toggle", "setValue"])
+  })
+
+  test("actions press the items through the group's own change handling", async () => {
+    const bold: boolean[] = []
+    act(() => root.render(<AgentBridge allow={() => true}><Editor onBold={(pressed) => bold.push(pressed)} /></AgentBridge>))
+    const api = bridge()!
+    expect(await act(() => api.invoke("Bold", "toggle"))).toMatchObject({ ok: true, entry: { state: { pressed: true } } })
+    await act(() => api.invoke("Bold", "setPressed", { value: true }))
+    expect(bold).toEqual([true])
+
+    expect(await act(() => api.invoke("Align", "select", { value: "center" }))).toMatchObject({ ok: true, entry: { state: { value: "center" } } })
+    expect(await act(() => api.invoke("Align", "select", { value: "center" }))).toMatchObject({ ok: true, entry: { state: { value: "center" } } })
+    expect(await act(() => api.invoke("Align", "setValue", { value: null }))).toMatchObject({ ok: true, entry: { state: { value: null } } })
+    expect(await act(() => api.invoke("Align", "select", { value: "right" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Align", "select", { value: "justify" }))).toMatchObject({ ok: false, reason: "failed" })
+
+    expect(await act(() => api.invoke("Style", "setValue", { value: ["italic", "underline"] }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: ["italic", "underline"] } },
+    })
+    expect(await act(() => api.invoke("Style", "toggle", { value: "bold" }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: ["bold", "italic", "underline"] } },
+    })
+    expect(await act(() => api.invoke("Style", "setValue", { value: "bold" }))).toMatchObject({ ok: false, reason: "failed" })
   })
 })

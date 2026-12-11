@@ -9,6 +9,11 @@ const nonempty = z.string().min(1).regex(/\S/, 'Must contain non-whitespace text
 const version = nonempty;
 const status = z.enum(['draft', 'stable', 'deprecated']);
 const platform = z.enum(['web', 'ios', 'android']);
+// A range Slider takes a list of numbers, a multiple ToggleGroup a list of values, a range DatePicker { from, to }.
+const bridgeValue = z.union([z.string().max(10000), z.number(), z.boolean(), z.null(),
+  z.array(z.union([z.number(), z.string().max(200)])).max(100),
+  z.strictObject({ from: z.string().max(40), to: z.string().max(40).optional() })])
+  .describe('The action\'s value: text, a number, true or false, null, a list such as [20, 80], or a date range such as {"from":"2026-01-05","to":"2026-01-09"}.');
 const pagination = { cursor: nonempty.optional(), limit: z.number().int().min(1).max(100).optional() };
 const seed = z.strictObject({
   accent: z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i).optional(),
@@ -33,8 +38,8 @@ export const inputSchemas = Object.freeze({
   check_page: z.strictObject({ url: nonempty.max(2048).describe('A page of the app running on this computer, such as http://localhost:3000/.') }),
   operate_page: z.strictObject({ url: nonempty.max(2048).describe('A page of the app running on this computer that mounts AgentBridge, such as http://localhost:3000/settings.'),
     actions: z.array(z.strictObject({ name: nonempty.max(200).describe('A control name from the snapshot, such as Email alerts.'),
-      action: nonempty.max(40).describe('One of the control\'s actions: setValue, clear, toggle, setChecked or select.'),
-      value: z.union([z.string().max(10000), z.number(), z.boolean(), z.null()]).optional() })).max(MAX_ACTIONS).optional()
+      action: nonempty.max(40).describe('One of the actions the snapshot lists for the control: setValue, clear, toggle, setChecked, select, stepUp, stepDown or press.'),
+      value: bridgeValue.optional() })).max(MAX_ACTIONS).optional()
       .describe('Actions to run in order. Leave out to only read the snapshot.') }),
 });
 

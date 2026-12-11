@@ -5,8 +5,17 @@ import { flushSync } from "react-dom"
 
 export type AgentActionArgs = { value?: unknown }
 
+/**
+ * What an action may set off beyond the control itself: submit sends a form, reset clears one, destructive is a button
+ * styled as a delete or remove. The bridge passes it to `allow` so the app can ask a person first.
+ */
+export type AgentRisk = "submit" | "reset" | "destructive"
+
 export type AgentControl = {
-  /** Component kind as an agent should read it: input, textarea, select, switch, checkbox, radiogroup, slider, tabs, combobox, datepicker. */
+  /**
+   * Component kind as an agent should read it: input, textarea, select, switch, checkbox, radiogroup, slider, tabs,
+   * combobox, datepicker, toggle, togglegroup, button.
+   */
   kind: string
   /** The element that carries the control's accessible name, focus and state. */
   element: () => HTMLElement | null
@@ -19,6 +28,8 @@ export type AgentControl = {
   actions: Record<string, (args: AgentActionArgs) => void>
   /** Leaves the control out of every snapshot, whatever the app passes. */
   sensitive?: boolean
+  /** What its actions may set off, read when an agent asks to run one. Most controls have none. */
+  risk?: () => AgentRisk | undefined
 }
 
 /** What a component registers with. The AgentBridge provider supplies it; without one the context is null. */
@@ -87,6 +98,7 @@ export function useAgentControl(control: AgentControl) {
       },
       element: () => latest.current.element(),
       state: () => latest.current.state(),
+      risk: () => latest.current.risk?.(),
       get actions() {
         return latest.current.actions
       },
@@ -201,6 +213,82 @@ export function useAgentChoice(
         if (!target) throw new Error(`No option ${String(value)}.`)
         if (isControlDisabled(target)) throw new Error(`${String(value)} is disabled.`)
         pressElement(target)
+      },
+    },
+  })
+}
+
+const isPressed = (element: HTMLElement | null) => element?.getAttribute("aria-pressed") === "true"
+
+/** Registers a two-state button (Toggle): pressed, and toggle and setPressed actions that press it. */
+export function useAgentPressable(ref: React.RefObject<HTMLElement | null>) {
+  useAgentControl({
+    kind: "toggle",
+    element: () => ref.current,
+    state: () => ({ pressed: isPressed(ref.current) }),
+    actions: {
+      toggle: () => {
+        if (ref.current) pressElement(ref.current)
+      },
+      setPressed: ({ value }) => {
+        const element = ref.current
+        if (element && isPressed(element) !== Boolean(value)) pressElement(element)
+      },
+    },
+  })
+}
+
+/**
+ * Registers a ToggleGroup by its container. A single group reports one value or null, a multiple group a list. Items
+ * are found by `data-slot="toggle-group-item"` and read their value from `data-value`.
+ */
+export function useAgentToggleGroup(ref: React.RefObject<HTMLElement | null>, { type }: { type: "single" | "multiple" }) {
+  const items = () => [...(ref.current?.querySelectorAll<HTMLElement>('[data-slot="toggle-group-item"]') ?? [])]
+  // data-state, because a single group marks an on item with aria-checked and a multiple group with aria-pressed.
+  const isOn = (element: HTMLElement) => element.getAttribute("data-state") === "on"
+  const valueOf = (element: HTMLElement) => element.getAttribute("data-value") ?? ""
+  const item = (value: unknown) => {
+    const target = items().find((element) => valueOf(element) === String(value))
+    if (!target) throw new Error(`No option ${String(value)}.`)
+    if (isControlDisabled(target)) throw new Error(`${String(value)} is disabled.`)
+    return target
+  }
+  useAgentControl({
+    kind: "togglegroup",
+    element: () => ref.current,
+    state: () => {
+      const list = items()
+      const on = list.filter(isOn).map(valueOf)
+      return {
+        type,
+        value: type === "single" ? (on[0] ?? null) : on,
+        options: list.map((element) => ({ value: valueOf(element), label: accessibleName(element), disabled: isControlDisabled(element) })),
+      }
+    },
+    actions: {
+      select: ({ value }) => {
+        const target = item(value)
+        if (!isOn(target)) pressElement(target)
+      },
+      toggle: ({ value }) => pressElement(item(value)),
+      setValue: ({ value }) => {
+        if (type === "single") {
+          if (value === null || value === undefined || value === "") {
+            const current = items().find(isOn)
+            if (current) pressElement(item(valueOf(current)))
+            return
+          }
+          const target = item(value)
+          if (!isOn(target)) pressElement(target)
+          return
+        }
+        if (!Array.isArray(value)) throw new Error("Expected a list of values.")
+        const wanted = value.map(String)
+        for (const name of wanted) item(name)
+        // Decided before the first press, so it does not depend on when the group re-renders.
+        const changes = items().filter((element) => isOn(element) !== wanted.includes(valueOf(element)))
+        for (const element of changes) item(valueOf(element))
+        for (const element of changes) pressElement(element)
       },
     },
   })
