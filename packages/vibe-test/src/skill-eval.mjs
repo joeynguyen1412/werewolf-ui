@@ -21,7 +21,7 @@ const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function validateCases(doc) {
   const errors = [];
   const cases = doc?.cases;
-  if (!Array.isArray(cases) || cases.length < 10 || cases.length > 20) errors.push('cases must be an array of about 12');
+  if (!Array.isArray(cases) || cases.length < 10 || cases.length > 30) errors.push('cases must be an array of 10 to 30 cases');
   if (!Array.isArray(cases)) return errors;
   const ids = new Set();
   const rules = new Set();

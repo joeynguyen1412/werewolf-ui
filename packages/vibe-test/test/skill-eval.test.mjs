@@ -26,7 +26,9 @@ const answer = '```tsx\nexport function Save(){return <button className="h-eleme
 test('cases.json covers rules 1 to 31, the six failures, and both narrow cases', () => {
   const cases = loadCases();
   assert.equal(validateCases({ cases }).length, 0);
-  assert.ok(cases.length >= 10 && cases.length <= 20);
+  assert.ok(cases.length >= 10 && cases.length <= 30);
+  const ids = new Set(cases.map((item) => item.id));
+  for (const id of ['refine-bolder', 'refine-quieter', 'refine-polish', 'native-ios-settings']) assert.ok(ids.has(id), id);
   const rules = new Set(cases.flatMap((item) => item.rules));
   assert.deepEqual([...rules].sort((a, b) => a - b), RULES);
   assert.deepEqual([...new Set(cases.map((item) => item.failure).filter(Boolean))].sort(), [...FAILURES].sort());
