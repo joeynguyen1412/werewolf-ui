@@ -16,7 +16,7 @@ Raise the visual focus of one named target using only what the system already ow
 Remove competing weight around the main focus while keeping the product's point of view.
 
 - **What it changes:** surrounding chrome and competing emphasis. Collapse nested or repeated Cards into spacing, a `border-t border-border` divider or a sunken block (`bg-background-well`); cut redundant badges, secondary icons and extra accent fills; step secondary labels down to `text-text-secondary`; open inner-versus-outer spacing so the eye rests on one primary action per region.
-- **What it never changes:** the primary focus, the product's specific copy or structure, required states (errors, disabled reasons, loading placeholders), or touch target sizes (`size-target-min`). Never make text quieter with opacity (`opacity-*` or `/60`); use `text-text-secondary` or `text-text-muted`.
+- **What it never changes:** the primary focus, the product's specific copy or structure, required states (errors, disabled reasons, loading placeholders), or touch target sizes (`size-target-min`). Never make text quieter with opacity (`opacity-*` or `/60`); use `text-text-secondary` or `text-text-tertiary`.
 - **Rules it uses:** rules 6, 9, 11, 17, 20 and 22.
 - **How to check:** run `npx werewolf-ui lint` on the changed files. Take desktop and 390px screenshots in dark and light mode (or `npx werewolf-ui check <url>`) and confirm the primary element still leads and the screen still passes the swap test.
 

@@ -12,7 +12,7 @@ If a rule and a component's own spec disagree, the spec wins for that component.
 
 If the project has no `.werewolf/managed.json`, Werewolf is not set up there yet: run `npx werewolf-ui init` first, so the tokens and classes these rules name exist.
 
-Read `platforms` in `werewolf.json` before writing UI. When it includes `ios` or `android`, read `references/native.md` before writing UI. When `platforms` lists more than one platform, follow the platform named in the request or ask which target the task is for. When `platforms` is missing, treat the project as web unless native project files exist (`Package.swift`, `*.xcodeproj`, `build.gradle`, `build.gradle.kts`).
+Check `platforms` in `werewolf.json` first (default: web unless `Package.swift`, `*.xcodeproj`, or `build.gradle*` exist). If it includes `ios` or `android`, read `references/native.md` before writing native UI; if multiple platforms are listed, follow the one named in the request or ask.
 
 ## The one idea
 
@@ -56,28 +56,21 @@ Every component's examples are in its spec (`spec.examples` from the MCP `get_co
 
 ## Which file to read
 
-The table is the minimum. Read each file before you write the code. Building a whole screen means reading every file in that row first. Rows add up: when a task matches several rows, read every file they list.
+For a standard web screen built from Werewolf components (forms, tables, settings, dashboards), **`SKILL.md` plus `get_component` for the components you install is enough** — do not bulk-read every reference file up front. Only open a file below when your task actually needs that topic or when a lint/review finding names its rule.
 
 Paths are relative to this folder.
 
-| You are | Read |
+| Open only when you are | Read |
 | --- | --- |
-| Building a screen or a page | `references/layout.md`, `references/spacing.md`, `references/surfaces.md`, `references/type.md`, `references/size-loading.md`, `references/motion.md` |
-| Adding or changing one component | `references/size-loading.md`, `references/motion.md`, and the file of any rule a line in Before you hand UI back names |
-| Making something float (a menu, sheet, dialog, popover or toast), including a phone screen that moves filters or a form into a sheet | `references/surfaces.md`, `references/motion.md`, `references/glass.md` |
-| Showing images, covers, avatars or anything that loads | `references/size-loading.md` |
-| Adding icons, logos, AI features or a featured item | `references/identity.md` |
-| Building or changing iOS or Android UI | `references/native.md` |
-| Reviewing UI | `references/review.md`, then the file of each rule a finding names |
-| Refining existing UI (`bolder`, `quieter`, `polish`) | `references/refine.md` |
-
-### Refinement requests
-
-| Verb | User phrasing | Read |
-| --- | --- | --- |
-| `bolder` | "make it bolder", "make it pop", "give this more weight" | `references/refine.md` (`bolder`) |
-| `quieter` | "make it quieter", "too loud", "tone it down", "too busy" | `references/refine.md` (`quieter`) |
-| `polish` | "polish this", "final pass", "clean up the details" | `references/refine.md` (`polish`) |
+| Designing a complex multi-pane layout or shell (Sidebar inset, split views, responsive breakpoints) | `references/layout.md` |
+| Writing custom animations or transitions beyond what Werewolf components already ship | `references/motion.md` |
+| Using glass materials (BottomNav, floating chrome/thin/thick glass layers) | `references/glass.md` |
+| Adding icons, logos, AI features or a featured card | `references/identity.md` |
+| Handling images, skeletons, async loading states or custom control sizing | `references/size-loading.md` |
+| Customizing surfaces, elevation, recessed rails or nested radii beyond defaults | `references/surfaces.md` |
+| Building or changing iOS (SwiftUI) or Android (Compose) UI | `references/native.md` |
+| Reviewing existing UI | `references/review.md`, then only the file of each rule a finding names |
+| Refining existing UI: `bolder` ("make it pop"), `quieter` ("too loud", "too busy"), `polish` ("final pass") | `references/refine.md` |
 
 | Rules | File |
 | --- | --- |
@@ -89,6 +82,15 @@ Paths are relative to this folder.
 | 21 | `references/glass.md` |
 | 22, 27 to 31 | `references/layout.md` |
 | 23 to 26 | `references/identity.md` |
+
+### Core token classes (quick reference)
+
+- **Surfaces:** `bg-background-page`, `bg-background-surface`, `bg-background-raised`, `bg-background-well` (fields), `surface-panel` (borderless page Card), `surface-seat` (selected card/row), `bg-background-track shadow-inset` (recessed rail).
+- **Text & icons:** `text-text-primary`, `text-text-secondary`, `text-text-tertiary`, `text-text-disabled`, `text-icon-primary`, `text-icon-secondary`. On `bg-accent` use only `text-text-on-accent` / `text-icon-on-accent`. On status solids (`bg-danger`, `bg-success`, `bg-warning`, `bg-info`) use `text-text-on-<status>`. Soft badges use `bg-background-<hue>` + `text-text-<hue>`.
+- **Borders & focus:** `border-border`, `border-border-strong`, `focus-visible:focus-ring`, `rounded-element`, `rounded-shell`, `rounded-full`.
+- **Spacing & type:** `gap-xs` / `sm` / `md` / `lg` / `xl`, `p-xs` / `sm` / `md` / `lg` / `xl`; `text-display`, `text-heading-1` / `2` / `3`, `text-sm`, `text-md`, `text-lg`, `font-medium` (no `font-bold`, no Tailwind palette colors like `bg-gray-500` or `text-white`).
+- **Interaction:** `transition-control duration-fast ease-standard hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed` (on solids: `hover:overlay-hover-on-<solid> active:overlay-pressed-on-<solid>`).
+- **Sizes:** `size` prop (`sm`, `md`, `lg`, `xl`, one step per region) and `h-element-sm` / `md` / `lg` / `xl`. Never use per-breakpoint control heights (`md:h-10`).
 
 ## Before you hand UI back
 

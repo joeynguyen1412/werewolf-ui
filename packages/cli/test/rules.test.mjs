@@ -146,7 +146,7 @@ test('the design skill routes refinement verbs and reads platforms in werewolf.j
   assert.match(intro, /`platforms` in `werewolf\.json`/);
   assert.match(intro, /references\/native\.md/);
   const routes = skill.slice(skill.indexOf('## Which file to read'), skill.indexOf('## Before you hand UI back'));
-  assert.match(routes, /### Refinement requests/);
+  assert.match(routes, /do not bulk-read every reference file up front/i);
   assert.match(routes, /`bolder`[\s\S]*references\/refine\.md/);
   assert.match(routes, /`quieter`[\s\S]*references\/refine\.md/);
   assert.match(routes, /`polish`[\s\S]*references\/refine\.md/);
