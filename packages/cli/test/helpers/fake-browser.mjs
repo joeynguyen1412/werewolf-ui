@@ -3,9 +3,10 @@ import fs from 'node:fs/promises';
 /**
  * A stand-in for playwright-core's chromium: no browser starts. Every page reports `findings` from inspect, writes an
  * empty file for its screenshot and records what was asked of it in `calls`. With `bridge` ({ snapshot, invoke }), the
- * page has an agent bridge on window, and evaluate runs the page functions against it.
+ * page has an agent bridge on window, and evaluate runs the page functions against it. With `busy` (true, or a function of
+ * the wait's count from 1), the wait for aria-busy to clear runs out.
  */
-export function fakeChromium({ findings = [], failGoto = false, failLaunch = false, pageErrors = [], finalUrl, bridge } = {}) {
+export function fakeChromium({ findings = [], failGoto = false, failLaunch = false, pageErrors = [], finalUrl, bridge, busy = false } = {}) {
   const calls = { launches: [], contexts: [], gotos: [], screenshots: [], routes: [], invokes: [], closed: 0 };
   const chromium = {
     calls,
@@ -31,6 +32,10 @@ export function fakeChromium({ findings = [], failGoto = false, failLaunch = fal
                 },
                 async waitForFunction(fn) {
                   if (!bridge) throw new Error('Timeout 5000ms exceeded.');
+                  if (String(fn).includes('aria-busy')) {
+                    calls.settles = (calls.settles ?? 0) + 1;
+                    if (typeof busy === 'function' ? busy(calls.settles) : busy) throw new Error('Timeout 5000ms exceeded.');
+                  }
                 },
                 async evaluate(fn, arg) {
                   if (String(fn).includes('__werewolfAgentBridge')) {

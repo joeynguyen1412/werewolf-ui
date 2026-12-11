@@ -13,7 +13,7 @@ D1 handlers, schemas, result envelope and server factory shipped in PR #131. D2 
 | `generate_theme` | Seed object with optional accent, gray-tint and radius-base | Unchanged core modes, token maps, artifacts and checks |
 | `lint` | Exactly one of files or paths, optional rules | Unchanged source-only core diagnostics, checkedFiles and coverage |
 | `check_page` | One `url` on this computer (localhost, *.localhost, 127.0.0.1, ::1) | `screenshotsDir` and four pages (desktop and phone, dark and light), each with its screenshot path and named findings. Uses `packages/cli/src/render-check.mjs` |
-| `operate_page` | One `url` on this computer and up to 20 `actions` (`name`, `action`, optional `value`) | `bridge`, the agent bridge snapshot as `controls`, each action's result and the snapshot `after` them. Uses `packages/cli/src/page-bridge.mjs` |
+| `operate_page` | One `url` on this computer and up to 20 `actions` (`name`, `action`, optional `value`) | `bridge`, the agent bridge snapshot as `controls`, each action's result and the snapshot `after` them, with `busy: true` where the page was still loading after a 5 second wait. Uses `packages/cli/src/page-bridge.mjs` |
 
 `get_component` retains examples in `spec.examples` and API status in both `status` and `spec.status`. File paths identify packaged source. `destinations` describes the default proposed consumer paths, not resolved paths from a consumer configuration. `installCommand` starts with `npx werewolf-ui add`. Unknown names return `WW_COMPONENT` and at most three catalog suggestions.
 

@@ -222,6 +222,32 @@ test('operate_page reads the bridge snapshot, runs actions in order and returns 
   assert.equal(down.structuredContent.diagnostics[0].code, 'WW_PAGE');
 });
 
+test('operate_page waits for the page to stop loading, and marks what was still busy when the wait ran out', async () => {
+  const bridge = { snapshot: () => [], invoke: async () => ({ ok: true, entry: null }) };
+  const steady = fakeChromium({ bridge });
+  const calm = await toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium: steady, env: {} } })
+    .operate_page({ url: 'http://localhost:3000/', actions: [{ name: 'Save', action: 'press' }] });
+  assert.deepEqual(calm.structuredContent.data.results, [{ name: 'Save', action: 'press', ok: true }]);
+  assert.equal(calm.structuredContent.data.busy, undefined);
+  assert.equal(steady.calls.settles, 2, 'one wait before the first snapshot and one after the action');
+
+  // The page loads in time, then the first action leaves it loading; the failed second action is not waited for.
+  const slow = fakeChromium({ bridge: { ...bridge, invoke: async (name) => name === 'Save' ? { ok: true, entry: null } : { ok: false, reason: 'not-found', message: 'No control.' } }, busy: (count) => count === 2 });
+  const busy = await toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium: slow, env: {} } })
+    .operate_page({ url: 'http://localhost:3000/', actions: [{ name: 'Save', action: 'press' }, { name: 'Missing', action: 'press' }] });
+  assert.equal(busy.structuredContent.ok, true, JSON.stringify(busy));
+  assert.deepEqual(busy.structuredContent.data.results, [
+    { name: 'Save', action: 'press', ok: true, busy: true },
+    { name: 'Missing', action: 'press', ok: false, reason: 'not-found', message: 'No control.' },
+  ]);
+  assert.equal(busy.structuredContent.data.busy, undefined);
+  assert.equal(slow.calls.settles, 2);
+
+  const loading = await toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium: fakeChromium({ bridge, busy: true }), env: {} } })
+    .operate_page({ url: 'http://localhost:3000/' });
+  assert.equal(loading.structuredContent.data.busy, true);
+});
+
 test('operate_page passes a list or a date range to the page, so range Sliders and DatePickers can be set', async () => {
   const bridge = {
     snapshot: () => [],

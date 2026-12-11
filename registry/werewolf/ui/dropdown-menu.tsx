@@ -11,7 +11,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { moveIndex, matchTypeahead } from "@/registry/werewolf/lib/behaviors"
 import { useDismiss, useHideOthers, usePopup, useScrollLock } from "@/registry/werewolf/lib/behaviors-popup"
 import { readDirection } from "@/registry/werewolf/lib/behaviors-state"
-import { AgentMenuOwnerContext, accessibleName, pressElement, pressEscape, useAgentControl } from "@/registry/werewolf/lib/agent-control"
+import { AgentMenuOwnerContext, accessibleName, markedRisk, pressElement, pressEscape, useAgentControl, type AgentRisk } from "@/registry/werewolf/lib/agent-control"
 
 // Token bindings mirror components/dropdown-menu.spec.json. A list of actions on the same raised surface as Select's
 // list, with items of the same height, corners and highlight, so menus and selects read as one family. A long menu
@@ -502,6 +502,11 @@ function DropdownMenuTrigger({ asChild = false, disabled, onPointerDown, onKeyDo
 
 const AGENT_ITEM_KINDS: Record<string, string> = { menuitem: "item", menuitemcheckbox: "checkbox", menuitemradio: "radio" }
 
+// The app's data-agent-risk on an item wins, so an Approve or Pay item can say so; otherwise a destructive item is one.
+function itemRisk(item: HTMLElement): AgentRisk | undefined {
+  return markedRisk(item) ?? (item.hasAttribute("data-destructive") ? "destructive" : undefined)
+}
+
 // The label a person reads, without the shortcut drawn at the end of the item.
 function agentItemLabel(item: HTMLElement) {
   const textValue = item.getAttribute("data-text-value")
@@ -551,7 +556,7 @@ function useAgentMenu(root: RootContextValue) {
             kind: AGENT_ITEM_KINDS[element.getAttribute("role")!],
             disabled: element.hasAttribute("data-disabled"),
             ...(checked !== null ? { checked: checked === "mixed" ? "mixed" : checked === "true" } : {}),
-            ...(element.hasAttribute("data-destructive") ? { risk: "destructive" } : {}),
+            ...(itemRisk(element) ? { risk: itemRisk(element) } : {}),
             ...(element.matches('[data-slot="dropdown-menu-sub-trigger"]') ? { submenu: true } : {}),
           }
         }),
@@ -561,7 +566,7 @@ function useAgentMenu(root: RootContextValue) {
       if (action !== "select") return undefined
       const menu = surface()
       const target = menu ? items(menu).find((element) => agentItemLabel(element) === String(value)) : undefined
-      return target?.hasAttribute("data-destructive") ? "destructive" : undefined
+      return target ? itemRisk(target) : undefined
     },
     actions: {
       open: () => {

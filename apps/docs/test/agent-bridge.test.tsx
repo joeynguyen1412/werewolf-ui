@@ -68,6 +68,11 @@ import { Pagination } from "@/registry/werewolf/ui/pagination"
 import { Sidebar, SidebarContent, SidebarGroup, SidebarItem, SidebarProvider } from "@/registry/werewolf/ui/sidebar"
 import { SortableList, SortableListItem } from "@/registry/werewolf/ui/sortable-list"
 import { Tree, TreeItem } from "@/registry/werewolf/ui/tree"
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage } from "@/registry/werewolf/ui/breadcrumb"
+import { Link } from "@/registry/werewolf/ui/link"
+import { List, ListItem } from "@/registry/werewolf/ui/list"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/registry/werewolf/ui/table"
+import { Token } from "@/registry/werewolf/ui/token"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 globalThis.ResizeObserver ??= class {
@@ -1745,5 +1750,186 @@ describe("AgentBridge navigation", () => {
     expect(onPageChange).toHaveBeenCalledWith(2)
     expect(await act(() => api.invoke("Product", "press"))).toMatchObject({ ok: true, entry: { state: { expanded: true } } })
     expect(api.snapshot().map((entry) => entry.name)).toContain("Features")
+  })
+})
+
+describe("AgentBridge links, rows and marked elements", () => {
+  test("Link, Breadcrumb links, a Button given a link and a List row with href are links; a pressable row is a button by its title", async () => {
+    const onOpen = vi.fn()
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="#home">Home</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbItem>
+                <BreadcrumbPage>Invoices</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+          <Link href="#terms">Terms</Link>
+          <Button asChild variant="soft">
+            <a href="#docs">Read the docs</a>
+          </Button>
+          <List label="Accounts">
+            <ListItem href="#acme" title="Acme Inc" supporting="3 open invoices" selected />
+            <ListItem onPress={onOpen} title="Globex" supporting="Overdue" trailing="$120" />
+          </List>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot().map((entry) => [entry.name, entry.kind, entry.state])).toEqual([
+      ["Home", "link", { href: "#home", current: false }],
+      ["Terms", "link", { href: "#terms", current: false }],
+      ["Read the docs", "link", { href: "#docs", variant: "soft", current: false }],
+      ["Acme Inc", "link", { href: "#acme", current: true }],
+      ["Globex", "button", { type: "button" }],
+    ])
+    expect(await act(() => api.invoke("Globex", "press"))).toMatchObject({ ok: true })
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
+  test("a Table column's sort button says how the column is sorted, and a Token's remove button is listed outside a Tokenizer", async () => {
+    const onSort = vi.fn()
+    const onRemove = vi.fn()
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead sortDirection="ascending" onSort={onSort}>
+                  Name
+                </TableHead>
+                <TableHead onSort={() => {}}>Amount</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow>
+                <TableCell>Ana</TableCell>
+                <TableCell>12</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+          <Token onRemove={onRemove} removeLabel="Remove Design">
+            Design
+          </Token>
+          <Tokenizer aria-label="Tags" defaultValue={["urgent"]} />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    const entries = api.snapshot()
+    expect(entries.filter((entry) => entry.kind === "button").map((entry) => [entry.name, entry.state])).toEqual([
+      ["Name", { type: "button", sort: "ascending" }],
+      ["Amount", { type: "button", sort: "none" }],
+      ["Remove Design", { type: "button" }],
+    ])
+    expect(entries.map((entry) => entry.name)).not.toContain("Remove urgent")
+    expect(await act(() => api.invoke("Name", "press"))).toMatchObject({ ok: true })
+    expect(await act(() => api.invoke("Remove Design", "press"))).toMatchObject({ ok: true })
+    expect(onSort).toHaveBeenCalledTimes(1)
+    expect(onRemove).toHaveBeenCalledTimes(1)
+  })
+
+  test("data-agent-risk sets the risk an action passes to allow, and a danger swipe action is destructive", async () => {
+    const requests: AgentRequest[] = []
+    const onApprove = vi.fn()
+    const onArchive = vi.fn()
+    act(() =>
+      root.render(
+        <AgentBridge
+          allow={(request) => {
+            requests.push(request)
+            return request.risk === undefined
+          }}
+        >
+          <Button data-agent-risk="approval" onClick={onApprove}>
+            Approve all
+          </Button>
+          <Button variant="destructive" data-agent-risk="payment">
+            Pay invoice
+          </Button>
+          <Button type="submit" data-agent-risk="unknown">
+            Send
+          </Button>
+          <Switch aria-label="Autopay" data-agent-risk="payment" />
+          <List label="Mail">
+            <ListItem
+              title="Weekly report"
+              onPress={() => {}}
+              trailingActions={[
+                { label: "Archive", onPress: onArchive },
+                { label: "Delete", tone: "danger", onPress: () => {} },
+              ]}
+            />
+          </List>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    const risks = Object.fromEntries(api.snapshot().map((entry) => [entry.name, entry.state.risk]))
+    expect(risks).toMatchObject({ "Approve all": "approval", "Pay invoice": "payment", Send: "destructive", Autopay: "payment", Delete: "destructive" })
+    expect(risks.Archive).toBeUndefined()
+    expect(await act(() => api.invoke("Approve all", "press"))).toMatchObject({ ok: false, reason: "refused" })
+    expect(await act(() => api.invoke("Autopay", "toggle"))).toMatchObject({ ok: false, reason: "refused" })
+    expect(await act(() => api.invoke("Archive", "press"))).toMatchObject({ ok: true })
+    expect(onApprove).not.toHaveBeenCalled()
+    expect(onArchive).toHaveBeenCalledTimes(1)
+    expect(requests.map((request) => [request.name, request.risk])).toEqual([
+      ["Approve all", "approval"],
+      ["Autopay", "payment"],
+      ["Archive", undefined],
+    ])
+  })
+
+  test("an element the app marks with data-agent-control is listed: a link when it is one, otherwise pressed like a button", async () => {
+    const onOpen = vi.fn()
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <div role="button" tabIndex={0} data-agent-control aria-label="Open card Launch plan" aria-pressed="false" onClick={onOpen}>
+            Launch plan
+          </div>
+          <a href="#board" data-agent-control>
+            Board
+          </a>
+          <Link href="#help" data-agent-control>
+            Help
+          </Link>
+          <div data-agent-control aria-label="Unnamed tile" data-agent-sensitive>
+            Secret
+          </div>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot().map((entry) => [entry.name, entry.kind, entry.state])).toEqual([
+      ["Open card Launch plan", "button", { pressed: false }],
+      ["Board", "link", { href: "#board", current: false }],
+      ["Help", "link", { href: "#help", current: false }],
+    ])
+    expect(await act(() => api.invoke("Open card Launch plan", "press"))).toMatchObject({ ok: true })
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
+  test("an element CSS does not draw is left out, as the view for another width is", () => {
+    act(() =>
+      root.render(
+        <AgentBridge>
+          <div style={{ display: "none" }}>
+            <Button>Save on phone</Button>
+            <Input aria-label="Search on phone" />
+          </div>
+          <div style={{ display: "contents" }}>
+            <Button>Save</Button>
+          </div>
+        </AgentBridge>
+      )
+    )
+    expect(bridge()!.snapshot().map((entry) => entry.name)).toEqual(["Save"])
   })
 })

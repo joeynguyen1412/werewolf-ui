@@ -7,9 +7,24 @@ export type AgentActionArgs = { value?: unknown }
 
 /**
  * What an action may set off beyond the control itself: submit sends a form, reset clears one, destructive is a button
- * styled as a delete or remove. The bridge passes it to `allow` so the app can ask a person first.
+ * styled as a delete or remove, payment spends or moves money, approval grants something (an approval, access, a
+ * permission). The bridge passes it to `allow` so the app can ask a person first. The first three are read from the
+ * component; payment and approval only come from `data-agent-risk`, because nothing in the markup says what a plain
+ * "Approve" or "Pay" button does.
  */
-export type AgentRisk = "submit" | "reset" | "destructive"
+export type AgentRisk = "submit" | "reset" | "destructive" | "payment" | "approval"
+
+const AGENT_RISKS: readonly string[] = ["submit", "reset", "destructive", "payment", "approval"]
+
+/**
+ * The risk an app marks on an element with `data-agent-risk`, or undefined when it marks none. A value that is not an
+ * AgentRisk counts as destructive, so a typo never makes an action look safe.
+ */
+export function markedRisk(element: Element | null): AgentRisk | undefined {
+  const value = element?.getAttribute("data-agent-risk")
+  if (value === null || value === undefined) return undefined
+  return AGENT_RISKS.includes(value) ? (value as AgentRisk) : "destructive"
+}
 
 export type AgentControl = {
   /**

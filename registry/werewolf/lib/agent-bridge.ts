@@ -8,6 +8,7 @@ import {
   errorText,
   isControlDisabled,
   labelledName,
+  markedRisk,
   pressElement,
   type AgentActionArgs,
   type AgentControl,
@@ -15,7 +16,7 @@ import {
   type AgentRisk,
 } from "@/registry/werewolf/lib/agent-control"
 
-export { accessibleName, errorText } from "@/registry/werewolf/lib/agent-control"
+export { accessibleName, errorText, markedRisk } from "@/registry/werewolf/lib/agent-control"
 export type { AgentActionArgs, AgentControl, AgentRisk } from "@/registry/werewolf/lib/agent-control"
 
 export type AgentSnapshotEntry = {
@@ -71,7 +72,9 @@ type Registry = AgentRegistry & { api: AgentBridgeApi }
 // Button stays a server component, so it cannot register with a hook. The bridge finds it in the page instead. An
 // AlertDialog's own buttons are Buttons with their own slot names, and a trigger or close part given a Button through
 // asChild puts its slot name on the Button, which keeps its data-variant. The triggers that open a Sidebar group or a
-// Navbar submenu are listed the same way, with expanded, so an agent can reach the links behind them.
+// Navbar submenu are listed the same way, with expanded, so an agent can reach the links behind them. The other buttons
+// components draw themselves (a Table column's sort, a Token's remove, a pressable List row and its swipe actions) are
+// found the same way, and so is any element the app marks with data-agent-control, for a row or a tile it draws itself.
 const BUTTON_PART_SLOTS = ["dialog-trigger", "dialog-close", "alert-dialog-trigger", "sheet-trigger", "sheet-close", "popover-trigger", "popover-close"]
 const BUTTON_SELECTOR = [
   'button[data-slot="button"]',
@@ -79,32 +82,66 @@ const BUTTON_SELECTOR = [
   'button[data-slot="alert-dialog-cancel"]',
   'button[data-slot="sidebar-group-trigger"]',
   'button[data-slot="navbar-submenu-trigger"]',
+  'button[data-slot="table-sort"]',
+  'button[data-slot="token-remove"]',
+  'button[data-slot="list-item"]',
+  'button[data-slot="list-swipe-action"]',
   ...BUTTON_PART_SLOTS.map((slot) => `button[data-slot="${slot}"][data-variant]`),
 ].join(", ")
 
-function buttonRisk(button: HTMLButtonElement): AgentRisk | undefined {
+/** The attribute an app puts on an element it draws itself (a row, a tile, a chip) so the bridge lists it. */
+const MARKED_SELECTOR = "[data-agent-control]"
+
+const text = (node: Element | null) => (node?.textContent ?? "").replace(/\s+/g, " ").trim()
+
+function buttonRisk(button: HTMLElement): AgentRisk | undefined {
+  const marked = markedRisk(button)
+  if (marked) return marked
   if ((button.getAttribute("data-variant") ?? "").startsWith("destructive")) return "destructive"
-  if (button.type === "submit") return "submit"
-  if (button.type === "reset") return "reset"
+  if (button.matches('[data-slot="list-swipe-action"][data-tone="danger"]')) return "destructive"
+  if (button instanceof HTMLButtonElement && button.type === "submit") return "submit"
+  if (button instanceof HTMLButtonElement && button.type === "reset") return "reset"
   return undefined
 }
 
-const buttonControls = new WeakMap<HTMLButtonElement, AgentControl>()
+/** A pressable List row is named by its title, not by all of its text; other buttons use their accessible name. */
+function buttonName(button: HTMLElement) {
+  if (button.matches('[data-slot="list-item"]')) return text(button.querySelector('[data-slot="list-title"]'))
+  return ""
+}
+
+/** aria-pressed, aria-selected and aria-current, when the element carries them, as a person reads them. */
+function ariaState(element: HTMLElement) {
+  const pressed = element.getAttribute("aria-pressed")
+  const selected = element.getAttribute("aria-selected")
+  const current = element.getAttribute("aria-current")
+  return {
+    ...(pressed !== null ? { pressed: pressed === "mixed" ? "mixed" : pressed === "true" } : {}),
+    ...(selected !== null ? { selected: selected === "true" } : {}),
+    ...(current !== null && current !== "false" ? { current: true } : {}),
+  }
+}
+
+const buttonControls = new WeakMap<HTMLElement, AgentControl>()
 
 /** One control per Button element, kept for the element's life so invoke can find it again after the action. */
-function buttonControl(button: HTMLButtonElement): AgentControl {
+function buttonControl(button: HTMLElement): AgentControl {
   let control = buttonControls.get(button)
   if (!control) {
     control = {
       kind: "button",
+      name: () => buttonName(button),
       element: () => button,
       state: () => {
         const risk = buttonRisk(button)
         const expanded = button.getAttribute("aria-expanded")
+        const sort = button.matches('[data-slot="table-sort"]') ? (button.closest("th")?.getAttribute("aria-sort") ?? "none") : null
         return {
-          type: button.type,
+          ...(button instanceof HTMLButtonElement ? { type: button.type } : {}),
           ...(button.getAttribute("data-variant") ? { variant: button.getAttribute("data-variant") } : {}),
           ...(expanded !== null ? { expanded: expanded === "true" } : {}),
+          ...(sort !== null ? { sort } : {}),
+          ...ariaState(button),
           ...(button.getAttribute("aria-busy") === "true" ? { busy: true } : {}),
           ...(risk ? { risk } : {}),
         }
@@ -118,13 +155,22 @@ function buttonControl(button: HTMLButtonElement): AgentControl {
 }
 
 // The destinations of Sidebar, Navbar, BottomNav and Pagination, found in the page like Button. Pagination stays a
-// server component; the others render a link (or, before routing exists, a button) with a slot name of their own.
-const LINK_SELECTOR = ['[data-slot="sidebar-item"]', '[data-slot="navbar-link"]', '[data-slot="bottom-nav-item"]', '[data-slot="pagination-link"]'].join(", ")
+// server component; the others render a link (or, before routing exists, a button) with a slot name of their own. Link,
+// a Breadcrumb link, a List row with href and a Button given a link through asChild are links too.
+const LINK_SELECTOR = [
+  '[data-slot="sidebar-item"]',
+  '[data-slot="navbar-link"]',
+  '[data-slot="bottom-nav-item"]',
+  '[data-slot="pagination-link"]',
+  'a[data-slot="link"]',
+  '[data-slot="breadcrumb-link"]',
+  'a[data-slot="list-item"]',
+  'a[data-slot="button"]',
+].join(", ")
 
-/** The label a person reads on a Sidebar or BottomNav item, without its count; other links use their accessible name. */
+/** The label a person reads on a Sidebar or BottomNav item without its count, or a List row's title; other links use their accessible name. */
 function linkName(link: HTMLElement) {
-  const label = link.querySelector('[data-slot="sidebar-item-label"], [data-slot="bottom-nav-label"]')
-  return (label?.textContent ?? "").replace(/\s+/g, " ").trim()
+  return text(link.querySelector('[data-slot="sidebar-item-label"], [data-slot="bottom-nav-label"], [data-slot="list-title"]'))
 }
 
 const linkControls = new WeakMap<HTMLElement, AgentControl>()
@@ -140,13 +186,25 @@ function linkControl(link: HTMLElement): AgentControl {
       state: () => {
         const href = link.getAttribute("href")
         const current = link.getAttribute("aria-current")
-        return { ...(href !== null ? { href } : {}), current: current !== null && current !== "false" }
+        const risk = markedRisk(link)
+        return {
+          ...(href !== null ? { href } : {}),
+          ...(link.matches('[data-slot="button"]') && link.getAttribute("data-variant") ? { variant: link.getAttribute("data-variant") } : {}),
+          current: current !== null && current !== "false",
+          ...(risk ? { risk } : {}),
+        }
       },
+      risk: () => markedRisk(link),
       actions: { follow: () => pressElement(link) },
     }
     linkControls.set(link, control)
   }
   return control
+}
+
+/** A marked element is a link when it is one; anything else is pressed like a button. */
+function markedControl(element: HTMLElement): AgentControl {
+  return element.matches("a[href]") ? linkControl(element) : buttonControl(element)
 }
 
 // Stepper is a server component too: the bridge reads its steps from the list it renders.
@@ -209,8 +267,23 @@ function stepperControl(list: HTMLOListElement): AgentControl {
 // Kinds that hold other content: the Buttons inside them (a Dialog's footer, a Toast's action) are entries of their own.
 const CONTAINER_KINDS = new Set(["dialog", "alertdialog", "sheet", "toast", "accordion", "contextmenu", "tree", "sortablelist"])
 
-/** Out of reach while a modal layer is open, or hidden by the page: a person cannot reach it either. */
-const isHiddenElement = (element: Element) => element.closest('[aria-hidden="true"], [hidden], [inert]') !== null
+/** Not drawn: the element or one of its ancestors is display: none, as a view shown only at another width is. */
+function isNotDisplayed(element: Element) {
+  const view = element.ownerDocument.defaultView
+  if (!view) return false
+  // checkVisibility also says no for display: contents, which draws no box of its own but shows its children.
+  if (typeof element.checkVisibility === "function" && view.getComputedStyle(element).display !== "contents") {
+    return !element.checkVisibility()
+  }
+  for (let node: Element | null = element; node; node = node.parentElement) {
+    if (view.getComputedStyle(node).display === "none") return true
+  }
+  return false
+}
+
+/** Out of reach while a modal layer is open, or hidden by the page or its CSS: a person cannot reach it either. */
+const isHiddenElement = (element: Element) =>
+  element.closest('[aria-hidden="true"], [hidden], [inert]') !== null || isNotDisplayed(element)
 
 const SENSITIVE_AUTOCOMPLETE = /\b(?:one-time-code|current-password|new-password|cc-[a-z-]+)\b/
 
@@ -255,16 +328,21 @@ function AgentBridge({ allow, onRequest, expose = true, children }: AgentBridgeP
         .filter((control) => !CONTAINER_KINDS.has(control.kind))
         .map((control) => control.element())
         .filter((element): element is HTMLElement => element !== null)
+      const owned = (element: HTMLElement) => owners.some((owner) => owner === element || owner.contains(element))
+      // An element that matches more than one selector (a Button link the app also marks) is listed once.
+      const found = new Set<HTMLElement>()
+      const once = (element: HTMLElement) => !found.has(element) && found.add(element) !== undefined
       const scanned =
         typeof document === "undefined"
           ? []
           : [
               ...[...document.querySelectorAll<HTMLButtonElement>(BUTTON_SELECTOR)]
-                .filter((button) => !owners.some((owner) => owner === button || owner.contains(button)))
+                // A Tokenizer lists its own values with a remove action, so its Tokens' remove buttons are not repeated.
+                .filter((button) => !owned(button) && !button.matches('[data-slot="token-remove"]:is([data-slot="tokenizer"] *)'))
+                .filter(once)
                 .map(buttonControl),
-              ...[...document.querySelectorAll<HTMLElement>(LINK_SELECTOR)]
-                .filter((link) => !owners.some((owner) => owner === link || owner.contains(link)))
-                .map(linkControl),
+              ...[...document.querySelectorAll<HTMLElement>(LINK_SELECTOR)].filter((link) => !owned(link)).filter(once).map(linkControl),
+              ...[...document.querySelectorAll<HTMLElement>(MARKED_SELECTOR)].filter((element) => !owned(element)).filter(once).map(markedControl),
               ...[...document.querySelectorAll<HTMLOListElement>(STEPPER_SELECTOR)].map(stepperControl),
             ]
       const present = [...registered, ...scanned]
@@ -284,10 +362,11 @@ function AgentBridge({ allow, onRequest, expose = true, children }: AgentBridgeP
     const entryOf = ({ control, element, name }: { control: AgentControl; element: HTMLElement; name: string }): AgentSnapshotEntry => {
       const state = control.state()
       const error = state.invalid === true ? errorText(element) : ""
+      const marked = state.risk === undefined ? markedRisk(element) : undefined
       return {
         name,
         kind: control.kind,
-        state: error ? { ...state, error } : state,
+        state: { ...state, ...(error ? { error } : {}), ...(marked ? { risk: marked } : {}) },
         actions: Object.keys(control.actions),
         disabled: isControlDisabled(element),
       }
@@ -298,7 +377,9 @@ function AgentBridge({ allow, onRequest, expose = true, children }: AgentBridgeP
       snapshot: () => list().map(entryOf),
       invoke: async (name, action, args = {}) => {
         const found = list().find((entry) => entry.name === name)
-        const risk = found?.control.risk?.(action, args)
+        // The component's own risk (a menu item's, a Button's) comes first; data-agent-risk on a registered control's
+        // element covers the rest, such as a Switch that turns on automatic payments.
+        const risk = found ? (found.control.risk?.(action, args) ?? markedRisk(found.element)) : undefined
         const request: AgentRequest = { name, action, args, kind: found?.control.kind ?? "", source: "agent", ...(risk ? { risk } : {}) }
         const finish = (result: AgentResult) => {
           options.current.onRequest?.(request, result)
