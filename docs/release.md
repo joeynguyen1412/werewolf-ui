@@ -330,6 +330,94 @@ tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
 
+## Release 0.1.0-beta.9
+
+Prepared on 2026-12-11 on `chore/release-beta-9` from `main` at `264adf5`
+(PR 587). Not pushed, not merged and not published.
+
+The version is bumped from `0.1.0-beta.8` to `0.1.0-beta.9` in the same places
+as beta.8: the package, the lockfile, the `version` fallbacks in `run.mjs`, the
+SARIF `version` default in `output.mjs` (new in PR 582), the release, catalog
+and native emit tests, and the version header of the native consumer fixtures
+(header only, regenerated with `scripts/native-gate.mjs`, 69 iOS and 69
+Android). The stale-data check in `package-data` now asks for `0.1.0-beta.10`.
+The private workspace packages keep `0.0.0`. The docs move in the same PR:
+`CLI_VERSION`, an undated `RELEASES` entry (with `docs-pages.test.tsx` and the
+changelog heading allowing the newest entry to stay undated until the publish
+record), the changelog note and a Site updates row in English and Vietnamese,
+`README.md`, `docs/cli.md`, `docs/mcp.md`, `docs/STATUS.md` and
+`docs/DECISIONS.md`. `CLI_CATALOG` stays at 90 items (85 components, 69
+native), equal to the packed `data/manifest.json`: no registry item was added
+or removed after beta.8.
+
+Changelog against `0.1.0-beta.8` (`git log 9805d44..264adf5` on `main`, PR 577
+to PR 587):
+
+- Agent bridge (PR 583 to PR 587): `operate_page` can press Buttons and reach
+  most of a page. Button, Link, Breadcrumb links, the links of Sidebar,
+  Navbar, BottomNav and Pagination, a Table column's sort button, a Token's
+  remove button and List rows are found in the page. Toggle, ToggleGroup,
+  Dialog, AlertDialog, Sheet, DropdownMenu, ContextMenu, Rating, Accordion,
+  Command, NumberInput, Counter, TimePicker, Composer, Tokenizer, Collapsible,
+  Tree and SortableList register. Stepper is read from the page and Toast is
+  listed read-only. An invalid field carries its error text.
+- Risk and app-drawn elements (PR 583, PR 587): an action that reaches `allow`
+  carries a `risk`: `submit`, `reset` or `destructive` from the component, or
+  `payment` and `approval` from the `data-agent-risk` attribute (any other
+  value reads as `destructive`). `data-agent-control` lists an element the app
+  draws itself as a `link` or a `button`.
+- Hidden controls and loading (PR 584, PR 587): controls inside an open
+  overlay's hidden background, `inert`, `hidden` or CSS `display: none` are
+  left out. `operate_page` takes lists of numbers or strings and `{ from, to }`
+  values, and waits up to 5 seconds for `aria-busy` to clear after the page
+  loads and after each action; a page still busy carries `busy: true`.
+- `npx werewolf-ui add agent-bridge` works; on beta.8 it failed with
+  `Unknown component` because `add` took only `registry:ui` items (PR 584).
+- CLI (PR 582): the new `hook` command and `init --hook` install a post-edit
+  lint hook for Claude Code and Cursor. `lint` adds `--format sarif`,
+  `--format github`, inline ignore comments with a required reason and
+  `--report-unused-ignores`, with the warnings `WW_IGNORE_NO_REASON`,
+  `WW_IGNORE_UNKNOWN_CODE` and `WW_IGNORE_UNUSED`. A fresh web `init` writes
+  `"platforms": ["web"]` to `werewolf.json`.
+- Design skill (PR 581, PR 582): references load on demand, the refinement
+  passes `bolder`, `quieter` and `polish` are added, and the skill reads
+  `platforms` before writing UI.
+- MCP payloads (PR 581): `get_component` leaves out the packaged source files
+  unless `includeSource: true`, `list_components` and `search` leave `spec` out
+  of each item, and the page limit rises from 50 to 100.
+- Breaking: no command, option or exit code is removed, and there are still
+  eight MCP tools. An agent that read `files` from `get_component` now passes
+  `includeSource: true`. An app whose `allow` returns true for every request
+  now also lets an agent press every Button, submit and delete included. An
+  existing app gets the bridge changes by running `add agent-bridge` and
+  `add <name>` again.
+- Not in the tarball: the beta.8 publish record and provenance note (PR 577,
+  PR 578), the homepage agent bridge section, hero and comparison changes
+  (PR 579), the sitemap refresh (PR 580), the AXIS staging, pilot-c and code
+  review scripts (PR 581) and AXIS config D (PR 584).
+
+Steps left, each after Joey's yes:
+
+1. Push `chore/release-beta-9` and open a draft PR. Wait for CI, Pro guard,
+   Native fixtures, Gitleaks and Consumers to go green. Joey merges.
+2. Actions, **Publish**, Run workflow on `main` with version `0.1.0-beta.9`
+   (with the hyphen) and `dry_run` checked. Wait for green, the `native` and
+   `platforms` jobs included.
+3. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.9.tgz --tag beta`.
+4. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+5. Check `npm view werewolf-ui dist-tags`: `beta` should point to
+   `0.1.0-beta.9`. Run the clean public install check: a fresh app, then
+   `npx werewolf-ui@0.1.0-beta.9 --version`, init, add and the MCP tools
+   (eight). Move `latest` by hand:
+   `npm dist-tag add werewolf-ui@0.1.0-beta.9 latest`.
+6. Record the publish here (time, commit, runs, integrity, tags), add the npm
+   publish date (UTC) to the beta.9 entry in `RELEASES`, make `date` required
+   again, and mark the DECISIONS entry published.
+
 ## Release 0.1.0-beta.8
 
 `werewolf-ui@0.1.0-beta.8` is published on 2026-12-10 at 11:39:56 UTC from

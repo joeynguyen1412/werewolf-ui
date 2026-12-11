@@ -37,7 +37,7 @@
 
 Werewolf UI is made for designers, design engineers and engineers who build apps with coding agents such as Cursor, Claude Code or Codex. Instead of letting an agent hardcode colors, spacing and sizes, Werewolf gives it semantic tokens, machine-readable specs, written rules and checks it can run itself.
 
-The CLI and offline MCP server are published on npm as `werewolf-ui@0.1.0-beta.8` (dist tags `latest` and `beta`).
+The CLI and offline MCP server are published on npm as `werewolf-ui@0.1.0-beta.9` (dist tags `latest` and `beta`).
 
 ## Quick start
 
