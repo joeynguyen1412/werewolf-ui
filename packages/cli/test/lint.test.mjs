@@ -2,9 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import Ajv from 'ajv';
 import { consumer } from './helpers/consumer.mjs';
 import { createCore } from '../../core/src/index.mjs';
 import { runCli } from '../src/run.mjs';
+import { formatGithubAnnotations } from '../src/output.mjs';
 
 const core = await createCore({ dataUrl: new URL('../../core/data/manifest.json', import.meta.url) });
 const source = '\uFEFF// 😀 keep #fff\r\nexport const App = () => <div className="text-text-primry" style={{ color: "#123456" }} />;\r\n';
@@ -273,4 +275,315 @@ test('init still requires a package-manager choice without a lockfile', async t 
   assert.equal(response.exitCode, 2);
   assert.equal(response.result.diagnostics[0].code, 'WW_PROJECT_CONFIG');
   assert.match(response.result.diagnostics[0].message, /--package-manager/);
+});
+
+const SARIF_2_1_0_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: ['$schema', 'version', 'runs'],
+  properties: {
+    $schema: { const: 'https://json.schemastore.org/sarif-2.1.0.json' },
+    version: { const: '2.1.0' },
+    runs: {
+      type: 'array',
+      minItems: 1,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['tool', 'results'],
+        properties: {
+          tool: {
+            type: 'object',
+            additionalProperties: false,
+            required: ['driver'],
+            properties: {
+              driver: {
+                type: 'object',
+                additionalProperties: false,
+                required: ['name', 'version', 'rules'],
+                properties: {
+                  name: { type: 'string', minLength: 1 },
+                  version: { type: 'string', minLength: 1 },
+                  informationUri: { type: 'string', minLength: 1 },
+                  rules: {
+                    type: 'array',
+                    items: {
+                      type: 'object',
+                      additionalProperties: false,
+                      required: ['id', 'shortDescription'],
+                      properties: {
+                        id: { type: 'string', minLength: 1 },
+                        shortDescription: {
+                          type: 'object',
+                          additionalProperties: false,
+                          required: ['text'],
+                          properties: { text: { type: 'string', minLength: 1 } },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+          results: {
+            type: 'array',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['ruleId', 'level', 'message'],
+              properties: {
+                ruleId: { type: 'string', minLength: 1 },
+                level: { enum: ['none', 'note', 'warning', 'error'] },
+                message: {
+                  type: 'object',
+                  additionalProperties: false,
+                  required: ['text'],
+                  properties: { text: { type: 'string', minLength: 1 } },
+                },
+                locations: {
+                  type: 'array',
+                  minItems: 1,
+                  items: {
+                    type: 'object',
+                    additionalProperties: false,
+                    required: ['physicalLocation'],
+                    properties: {
+                      physicalLocation: {
+                        type: 'object',
+                        additionalProperties: false,
+                        required: ['artifactLocation'],
+                        properties: {
+                          artifactLocation: {
+                            type: 'object',
+                            additionalProperties: false,
+                            required: ['uri'],
+                            properties: { uri: { type: 'string', minLength: 1 } },
+                          },
+                          region: {
+                            type: 'object',
+                            additionalProperties: false,
+                            required: ['startLine', 'startColumn'],
+                            properties: {
+                              startLine: { type: 'integer', minimum: 1 },
+                              startColumn: { type: 'integer', minimum: 1 },
+                              endLine: { type: 'integer', minimum: 1 },
+                              endColumn: { type: 'integer', minimum: 1 },
+                            },
+                          },
+                        },
+                      },
+                    },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  },
+};
+const validateSarif = new Ajv({ allErrors: true, strict: true }).compile(SARIF_2_1_0_SCHEMA);
+
+test('lint --format sarif produces a valid SARIF 2.1.0 golden log on findings and empty results on clean runs', async t => {
+  const app = await consumer(t);
+  await app.write('src/Fixture.tsx', [
+    'export const Fixture = ({ dynamic }: { dynamic: string }) => (',
+    '  <div className="p-4" data-x={dynamic}>',
+    '    <span className={dynamic} />',
+    '  </div>',
+    ');',
+    '',
+  ].join('\n'));
+  let stdout = '', stderr = '';
+  const response = await runCli(['lint', 'src/Fixture.tsx', '--format', 'sarif'], {
+    cwd: app.root,
+    core,
+    version: '1.2.3-test',
+    stdout: { write: value => stdout += value },
+    stderr: { write: value => stderr += value },
+  });
+  assert.equal(response.exitCode, 1);
+  assert.equal(stderr, '');
+  const sarif = JSON.parse(stdout);
+  assert.equal(validateSarif(sarif), true, JSON.stringify(validateSarif.errors));
+  assert.deepEqual(sarif, {
+    $schema: 'https://json.schemastore.org/sarif-2.1.0.json',
+    version: '2.1.0',
+    runs: [
+      {
+        tool: {
+          driver: {
+            name: 'werewolf-ui',
+            version: '1.2.3-test',
+            informationUri: 'https://www.werewolf-ui.dev/docs/cli',
+            rules: [
+              {
+                id: 'WW_DYNAMIC',
+                shortDescription: { text: 'A style expression that cannot be resolved statically.' },
+              },
+              {
+                id: 'WW_SPACING',
+                shortDescription: { text: 'Numeric or arbitrary spacing where a spacing token is required.' },
+              },
+            ],
+          },
+        },
+        results: [
+          {
+            ruleId: 'WW_SPACING',
+            level: 'error',
+            message: { text: 'Use spacing tokens for padding, margin, gap and space. Suggestions: p-4xl, p-lg, p-md' },
+            locations: [
+              {
+                physicalLocation: {
+                  artifactLocation: { uri: 'src/Fixture.tsx' },
+                  region: { startLine: 2, startColumn: 19, endLine: 2, endColumn: 22 },
+                },
+              },
+            ],
+          },
+          {
+            ruleId: 'WW_DYNAMIC',
+            level: 'warning',
+            message: { text: 'Cannot statically resolve this style expression. Use a literal or inspect its runtime styles separately.' },
+            locations: [
+              {
+                physicalLocation: {
+                  artifactLocation: { uri: 'src/Fixture.tsx' },
+                  region: { startLine: 3, startColumn: 22, endLine: 3, endColumn: 29 },
+                },
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  });
+
+  await app.write('src/Clean.tsx', 'export const Clean = () => <div className="p-md text-text-primary" />;\n');
+  let cleanOut = '', cleanErr = '';
+  const clean = await runCli(['lint', 'src/Clean.tsx', '--format', 'sarif'], {
+    cwd: app.root,
+    core,
+    version: '1.2.3-test',
+    stdout: { write: value => cleanOut += value },
+    stderr: { write: value => cleanErr += value },
+  });
+  assert.equal(clean.exitCode, 0);
+  assert.equal(cleanErr, '');
+  const cleanSarif = JSON.parse(cleanOut);
+  assert.equal(validateSarif(cleanSarif), true, JSON.stringify(validateSarif.errors));
+  assert.deepEqual(cleanSarif.runs[0].tool.driver.rules, []);
+  assert.deepEqual(cleanSarif.runs[0].results, []);
+});
+
+test('lint --format github produces golden workflow annotations and escapes special characters', async t => {
+  const app = await consumer(t);
+  await app.write('src/Fixture.tsx', [
+    'export const Fixture = ({ dynamic }: { dynamic: string }) => (',
+    '  <div className="p-4">',
+    '    <span className={dynamic} />',
+    '  </div>',
+    ');',
+    '',
+  ].join('\n'));
+  let stdout = '', stderr = '';
+  const response = await runCli(['lint', 'src/Fixture.tsx', '--format', 'github'], {
+    cwd: app.root,
+    core,
+    stdout: { write: value => stdout += value },
+    stderr: { write: value => stderr += value },
+  });
+  assert.equal(response.exitCode, 1);
+  assert.equal(stderr, '');
+  assert.equal(stdout, [
+    '::error file=src/Fixture.tsx,line=2,col=19,title=WW_SPACING::Use spacing tokens for padding, margin, gap and space. Suggestions: p-4xl, p-lg, p-md',
+    '::warning file=src/Fixture.tsx,line=3,col=22,title=WW_DYNAMIC::Cannot statically resolve this style expression. Use a literal or inspect its runtime styles separately.',
+    '',
+  ].join('\n'));
+
+  const escaped = formatGithubAnnotations({
+    diagnostics: [{
+      code: 'WW_COLOR_LITERAL',
+      severity: 'error',
+      file: 'src/a,b:c%d.tsx',
+      range: { start: { line: 4, column: 2 }, end: { line: 4, column: 10 } },
+      message: '100% bad\r\nnext line',
+      suggestions: [],
+    }],
+  });
+  assert.equal(escaped, '::error file=src/a%2Cb%3Ac%25d.tsx,line=4,col=2,title=WW_COLOR_LITERAL::100%25 bad%0D%0Anext line\n');
+
+  await app.write('src/Clean.tsx', 'export const Clean = () => <div className="p-md" />;\n');
+  let cleanOut = '', cleanErr = '';
+  const clean = await runCli(['lint', 'src/Clean.tsx', '--format', 'github'], {
+    cwd: app.root,
+    core,
+    stdout: { write: value => cleanOut += value },
+    stderr: { write: value => cleanErr += value },
+  });
+  assert.equal(clean.exitCode, 0);
+  assert.equal(cleanOut, '');
+  assert.equal(cleanErr, '');
+});
+
+test('lint --format json matches --json and combining --json with another --format exits 2 with WW_ARGUMENT', async t => {
+  const { io } = await appFixture(t);
+  let jsonOut = '', formatOut = '', stderr = '';
+  const a = await runCli(['lint', 'src/App.tsx', '--json'], {
+    ...io, stdout: { write: v => jsonOut += v }, stderr: { write: v => stderr += v },
+  });
+  const b = await runCli(['lint', 'src/App.tsx', '--format', 'json'], {
+    ...io, stdout: { write: v => formatOut += v }, stderr: { write: v => stderr += v },
+  });
+  assert.equal(a.exitCode, 1);
+  assert.equal(b.exitCode, 1);
+  assert.equal(formatOut, jsonOut);
+  assert.equal(stderr, '');
+
+  const same = await runCli(['lint', 'src/App.tsx', '--json', '--format', 'json'], io);
+  assert.equal(same.exitCode, 1);
+
+  for (const args of [
+    ['--json', '--format', 'sarif'],
+    ['--json', '--format', 'github'],
+    ['--json', '--format', 'text'],
+    ['--format', 'xml'],
+    ['--format'],
+    ['--format', 'sarif', '--format', 'github'],
+    ['--report-unused-ignores', '--report-unused-ignores'],
+  ]) {
+    const bad = await runCli(['lint', ...args], io);
+    assert.equal(bad.exitCode, 2, JSON.stringify(args));
+    assert.equal(bad.result.diagnostics[0].code, 'WW_ARGUMENT', JSON.stringify(args));
+  }
+});
+
+test('lint --report-unused-ignores and --fix preserve ignore comments and waived findings', async t => {
+  const app = await consumer(t);
+  const content = [
+    '// werewolf-lint-disable-next-line WW_TOKEN_UNKNOWN: keep legacy class',
+    'export const Keep = () => <div className="text-text-primry" />;',
+    '// werewolf-lint-disable-next-line WW_SPACING: stale waiver',
+    'export const Stale = () => <div className="p-md" />;',
+    '',
+  ].join('\n');
+  await app.write('src/Ignores.tsx', content);
+
+  const withoutFlag = await runCli(['lint', 'src/Ignores.tsx', '--json'], { cwd: app.root, core });
+  assert.equal(withoutFlag.exitCode, 0);
+  assert.deepEqual(withoutFlag.result.diagnostics, []);
+
+  const withFlag = await runCli(['lint', 'src/Ignores.tsx', '--report-unused-ignores', '--json'], { cwd: app.root, core });
+  assert.equal(withFlag.exitCode, 0);
+  assert.deepEqual(withFlag.result.diagnostics.map(d => [d.code, d.severity, d.range.start.line]), [
+    ['WW_IGNORE_UNUSED', 'warning', 3],
+  ]);
+
+  const fixed = await runCli(['lint', 'src/Ignores.tsx', '--fix', '--report-unused-ignores', '--json'], { cwd: app.root, core });
+  assert.equal(fixed.exitCode, 0);
+  assert.deepEqual(fixed.result.data.changedFiles, []);
+  assert.equal(await app.read('src/Ignores.tsx'), content);
 });

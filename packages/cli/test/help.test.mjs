@@ -62,7 +62,7 @@ test('every option shown in command help is accepted by the parser', async () =>
       const required = command === 'add' ? ['button'] : command === 'tokens' ? ['build', '--out', 'export']
         : command === 'theme' && flag !== '--accent' ? ['--accent', '#111111'] : [];
       const argv = [command, ...required, flag, ...(value ? [value.split('|')[0].replace(/^<.*>$/, 'value')] : [])];
-      const { result } = await runCli([...argv, '--json'], io);
+      const { result } = await runCli(flag === '--format' ? argv : [...argv, '--json'], io);
       assert.notEqual(result.diagnostics[0]?.code, 'WW_ARGUMENT', `${argv.join(' ')}: ${result.diagnostics[0]?.message}`);
       checked++;
     }

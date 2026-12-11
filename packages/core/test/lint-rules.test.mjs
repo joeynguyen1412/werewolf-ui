@@ -423,3 +423,26 @@ test('v2 rules warn on v1 surface, shadow+border and hand-rolled glass patterns 
     assert.deepEqual((await run(content)).diagnostics, [], `expected clean: ${content}`);
   }
 });
+
+test('inline ignore comments apply after rules run and validate reportUnusedIgnores', async () => {
+  const waived = [
+    '// werewolf-lint-disable-next-line WW_SPACING: third-party chart gap',
+    'export const Chart = () => <div className="p-4" />;',
+  ].join('\n');
+  assert.deepEqual((await run(waived)).diagnostics, []);
+
+  const missingReason = [
+    '// werewolf-lint-disable-next-line WW_SPACING',
+    'export const Chart = () => <div className="p-4" />;',
+  ].join('\n');
+  assert.deepEqual((await run(missingReason)).diagnostics.map(d => d.code), ['WW_IGNORE_NO_REASON', 'WW_SPACING']);
+
+  const unused = [
+    '// werewolf-lint-disable-next-line WW_SPACING: stale waiver',
+    'export const Chart = () => <div className="p-md" />;',
+  ].join('\n');
+  assert.deepEqual((await run(unused)).diagnostics, []);
+  assert.deepEqual((await run(unused, undefined, { reportUnusedIgnores: true })).diagnostics.map(d => d.code), ['WW_IGNORE_UNUSED']);
+
+  await assert.rejects(run(unused, undefined, { reportUnusedIgnores: 'yes' }), { code: 'WW_ARGUMENT' });
+});
