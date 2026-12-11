@@ -38,7 +38,7 @@ import {
   AlertDialogTitle,
 } from "@/registry/werewolf/ui/alert-dialog"
 import { Command, CommandGroup, CommandItem } from "@/registry/werewolf/ui/command"
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/registry/werewolf/ui/dialog"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/registry/werewolf/ui/dialog"
 import {
   DropdownMenu,
   DropdownMenuCheckboxItem,
@@ -51,7 +51,7 @@ import {
 } from "@/registry/werewolf/ui/dropdown-menu"
 import { Field, FieldControl, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
 import { Rating } from "@/registry/werewolf/ui/rating"
-import { Sheet, SheetContent, SheetTitle } from "@/registry/werewolf/ui/sheet"
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/werewolf/ui/sheet"
 import { Stepper } from "@/registry/werewolf/ui/stepper"
 import { Toaster, toast } from "@/registry/werewolf/ui/toast"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
@@ -923,6 +923,46 @@ describe("AgentBridge overlays", () => {
     expect(await act(() => bridge()!.invoke("Rename project", "close"))).toMatchObject({ ok: true })
     expect(changes).toEqual([false])
     expect(bridge()!.snapshot().map((entry) => entry.name)).toEqual(["Search", "New project"])
+  })
+
+  test("a Button used as a trigger or a close button is listed and pressed like any Button", async () => {
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="secondary">Open settings</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogTitle>Project settings</DialogTitle>
+              <DialogDescription>Change the workspace.</DialogDescription>
+              <DialogClose asChild>
+                <Button variant="ghost">Done</Button>
+              </DialogClose>
+            </DialogContent>
+          </Dialog>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button>Open filters</Button>
+            </SheetTrigger>
+            <SheetContent>
+              <SheetTitle>Filters</SheetTitle>
+            </SheetContent>
+          </Sheet>
+        </AgentBridge>
+      )
+    )
+    expect(bridge()!.snapshot().map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Open settings", "button"],
+      ["Open filters", "button"],
+    ])
+    expect(await act(() => bridge()!.invoke("Open settings", "press"))).toMatchObject({ ok: true })
+    expect(bridge()!.snapshot().map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Project settings", "dialog"],
+      ["Done", "button"],
+    ])
+    expect(await act(() => bridge()!.invoke("Done", "press"))).toMatchObject({ ok: true })
+    expect(bridge()!.snapshot().map((entry) => entry.name)).toEqual(["Open settings", "Open filters"])
   })
 
   test("an AlertDialog and a Sheet list their own kind", () => {

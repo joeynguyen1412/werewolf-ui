@@ -69,8 +69,15 @@ export type AgentBridgeProps = {
 type Registry = AgentRegistry & { api: AgentBridgeApi }
 
 // Button stays a server component, so it cannot register with a hook. The bridge finds it in the page instead. An
-// AlertDialog's own buttons are Buttons with their own slot names.
-const BUTTON_SELECTOR = ['button[data-slot="button"]', 'button[data-slot="alert-dialog-action"]', 'button[data-slot="alert-dialog-cancel"]'].join(", ")
+// AlertDialog's own buttons are Buttons with their own slot names, and a trigger or close part given a Button through
+// asChild puts its slot name on the Button, which keeps its data-variant.
+const BUTTON_PART_SLOTS = ["dialog-trigger", "dialog-close", "alert-dialog-trigger", "sheet-trigger", "sheet-close", "popover-trigger", "popover-close"]
+const BUTTON_SELECTOR = [
+  'button[data-slot="button"]',
+  'button[data-slot="alert-dialog-action"]',
+  'button[data-slot="alert-dialog-cancel"]',
+  ...BUTTON_PART_SLOTS.map((slot) => `button[data-slot="${slot}"][data-variant]`),
+].join(", ")
 
 function buttonRisk(button: HTMLButtonElement): AgentRisk | undefined {
   if ((button.getAttribute("data-variant") ?? "").startsWith("destructive")) return "destructive"
