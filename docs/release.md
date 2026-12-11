@@ -332,8 +332,25 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.1.0-beta.9
 
-Prepared on 2026-12-11 on `chore/release-beta-9` from `main` at `264adf5`
-(PR 587). Not pushed, not merged and not published.
+`werewolf-ui@0.1.0-beta.9` is published on 2026-12-11 at 14:36:14 UTC from
+`main` at `7a2049d` (PR 589), through Publish runs 34 (48790891668, dry run)
+and 35 (48795929100) and an approved stage with `--tag beta` (stage id
+recorded privately). Integrity
+`sha512-7zrkecEk+m6MGRpJLj0F7jh4apAJHWVtygSVgDaEQyUGavi/cRhZ7bsd0OY06bS2XKfF+HBxlXVzjbWsxWpePA==`
+(shasum `c9197cb58d2ffdab2ac7c6d62038ef3fd9bc1721`), the same in run 34's dry
+run stage, run 35's stage and on npm. Dist tags `latest` and `beta` point to
+it; the workflow stages only `beta`, so `latest` was moved by hand, and `alpha`
+stays on `0.1.0-alpha.4`. The packed catalog (`data/manifest.json` in the npm
+tarball) has 90 items, equal to `CLI_CATALOG`.
+
+The release was prepared in PR 588 (`ff428cc`), the squash onto `main`. Publish
+run 33 (48779504691, dry run on `ff428cc`) failed twice on iOS snapshots of
+AlertDialog, then Dialog, taken while the overlay was still fading in. PR 589
+(`7a2049d`) makes the in-window snapshots wait until the picture is still. It
+changes only the iOS snapshot tests, which are not in the tarball. In run 35
+every gate passed, and the stage step failed three times on
+`TLOG_CREATE_ENTRY_ERROR` (HTTP 502 from the Sigstore transparency log that
+npm provenance writes to) before the fourth attempt staged the tarball.
 
 The version is bumped from `0.1.0-beta.8` to `0.1.0-beta.9` in the same places
 as beta.8: the package, the lockfile, the `version` fallbacks in `run.mjs`, the
@@ -396,15 +413,19 @@ to PR 587):
   (PR 579), the sitemap refresh (PR 580), the AXIS staging, pilot-c and code
   review scripts (PR 581) and AXIS config D (PR 584).
 
-Steps left, each after Joey's yes:
+Steps, each after Joey's yes:
 
 1. Push `chore/release-beta-9` and open a draft PR. Wait for CI, Pro guard,
-   Native fixtures, Gitleaks and Consumers to go green. Joey merges.
+   Native fixtures, Gitleaks and Consumers to go green. Joey merges. Done:
+   PR 588.
 2. Actions, **Publish**, Run workflow on `main` with version `0.1.0-beta.9`
    (with the hyphen) and `dry_run` checked. Wait for green, the `native` and
-   `platforms` jobs included.
+   `platforms` jobs included. Done: run 34 (48790891668), after run 33
+   (48779504691) failed on iOS snapshots and PR 589 fixed them.
 3. Run it again with `dry_run` unchecked. The stage step runs
    `npm stage publish ./candidate/werewolf-ui-0.1.0-beta.9.tgz --tag beta`.
+   Done: run 35 (48795929100), staged on the fourth attempt of the stage
+   step after three Sigstore 502 errors, stage id recorded privately.
 4. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
@@ -413,10 +434,11 @@ Steps left, each after Joey's yes:
    `0.1.0-beta.9`. Run the clean public install check: a fresh app, then
    `npx werewolf-ui@0.1.0-beta.9 --version`, init, add and the MCP tools
    (eight). Move `latest` by hand:
-   `npm dist-tag add werewolf-ui@0.1.0-beta.9 latest`.
+   `npm dist-tag add werewolf-ui@0.1.0-beta.9 latest`. Done on 2026-12-11:
+   `latest` and `beta` both point to `0.1.0-beta.9`.
 6. Record the publish here (time, commit, runs, integrity, tags), add the npm
    publish date (UTC) to the beta.9 entry in `RELEASES`, make `date` required
-   again, and mark the DECISIONS entry published.
+   again, and mark the DECISIONS entry published. Done on 2026-12-11.
 
 ## Release 0.1.0-beta.8
 
