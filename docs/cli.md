@@ -10,6 +10,7 @@ Beta. The CLI is published on npm as `werewolf-ui@0.1.0-beta.8` (dist tags `late
 | `logout [namespace]` | Remove a saved key and revoke it at the registry | No | The key file only |
 | `theme` | Change seed choices and regenerate token CSS | Yes, initialized | Seed and generated CSS together |
 | `lint [paths...]` | Static styling checks, optional safe fixes | Yes (init optional) | Only with `--fix` |
+| `hook` | Post-edit agent hook: reads a harness event from stdin, lints the edited file and prints a reminder JSON document on findings | Yes, initialized | Never |
 | `mcp` | Local stdio server with eight tools, seven of them read-only | Any existing directory | Never |
 | `check <url...>` | Screenshots of running pages at desktop and phone width, both themes, with named render findings | No | Screenshots in a new temporary folder only |
 | `tokens build` | Export token artifacts for one platform | Yes, initialized | Artifacts under `--out`, staged with rollback |
@@ -60,6 +61,7 @@ A failure keeps the same five keys, with `ok: false`, `data: null` and at least 
 npx werewolf-ui init --yes --json
 npx werewolf-ui init --cwd ./apps/web --package-manager pnpm --yes --json
 npx werewolf-ui init --agent claude,copilot --yes --json
+npx werewolf-ui init --hook --yes --json
 npx werewolf-ui init --platform ios --yes --json
 npx werewolf-ui init --platform android --yes --json
 npx werewolf-ui init --platform ios --project App.xcodeproj --yes --json
@@ -75,12 +77,17 @@ npx werewolf-ui init --platform android --module app --yes --json
 | `--package-manager` | `npm`, `pnpm`, `yarn` or `bun`. Required when there is no lockfile and no `packageManager` field, or when they disagree. |
 | `--color-mode` | `light`, `dark` or `system`: which mode sits on `:root`. Both modes are always installed. Default: the mode the app shows today (a class or `data-theme` on `<html>`, a theme provider's `forcedTheme` or `defaultTheme`, `<meta name="color-scheme">`, `color-scheme` on `:root` or `html`, or a `prefers-color-scheme` media query), else `light`. A `werewolf.json` from before color modes keeps `dark`. Other values return `WW_ARGUMENT`, exit 2. From `0.1.0-beta.1`; `0.1.0-beta.0` always puts dark on `:root`. |
 | `--agent` | Coding agents to write rules for: `claude`, `copilot`, `windsurf`, `gemini`, `cline`, `cursor`, `codex`, `jules`, `amp`, `other` (AGENTS.md only) or `all`. Comma list or repeated. Default: `cursor` plus every agent detected from the environment or project files. Unknown ids return `WW_PROJECT_CONFIG`, exit 2. |
+| `--hook` | Install post-edit lint hooks for supported selected agents: Claude Code (`.claude/settings.json`, `PostToolUse` matcher `Edit\|Write`) and Cursor (`.cursor/hooks.json`, `postToolUse` matcher `^Write$`). Opt in; without it, init prints a hint when a selected agent supports hooks. |
 | `--platform` | `ios` or `android`. Without it, init stays the web init above. `--platform web` is that same web init. Any other value returns `WW_PLATFORM`, exit 2, before the project is read. |
 | `--project` | One Xcode project path when the selected directory contains several. iOS only. |
 | `--module` | Gradle app module path. Android only. A library module and a multi-module root both accept it. `--cwd` on the app module's own directory works too. |
 | `--overwrite` | Exact generated path to replace after review. Repeatable. |
 
-Creates `werewolf.json` and the default seed only if absent; an existing valid seed is never rewritten. Writes the generated stylesheet, one theme import after the styling import, `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md`, the selected agents' rule files (default `.cursor/rules/werewolf.mdc`; see [packages/cli/README.md](../packages/cli/README.md) for the per-agent list) and the ownership record `.werewolf/managed.json`. `--json` adds `data.agents` with the selection source (`flag`, `env`, `marker` or `default`). A repeat run with no changes writes nothing.
+Creates `werewolf.json` (with `"platforms": ["web"]` on a fresh web init) and the default seed only if absent; an existing valid seed is never rewritten. Writes the generated stylesheet, one theme import after the styling import, `.agents/skills/werewolf-design/SKILL.md`, a managed block in `AGENTS.md`, the selected agents' rule files (default `.cursor/rules/werewolf.mdc`; see [packages/cli/README.md](../packages/cli/README.md) for the per-agent list) and the ownership record `.werewolf/managed.json`. `--json` adds `data.agents` with the selection source (`flag`, `env`, `marker` or `default`). A repeat run with no changes writes nothing.
+
+`platforms` in `werewolf.json` lists the project's targets (`web`, `ios`, `android`) and serves as the agent's platform switch: the design skill tells coding agents to read `platforms` before writing UI and load `references/native.md` when `ios` or `android` is present. When `platforms` lists more than one platform, agents follow the platform named in the request or ask which target the task is for. Existing configs without `platforms` remain valid and are treated as web unless native project files exist.
+
+With `--hook`, init adds a `npx werewolf-ui hook` entry to each supported selected agent's hook manifest (`.claude/settings.json` for Claude Code, `.cursor/hooks.json` for Cursor), keeps every other key and hook, and refuses to rewrite invalid JSON (`WW_CONFLICT`). The exact entry is recorded under `hooks` in `.werewolf/managed.json`, so a repeat `init --hook` refreshes only its own entry. If you remove the entry by hand, a later `init` without `--hook` respects the removal and does not put it back unless `--hook` is passed again.
 
 `--platform ios` or `--platform android` uses the native project markers instead of `package.json`. It writes `werewolf.json` (or adds `platforms` and `native` to an existing web config), the seed when it is absent, the token files and the runtime. An existing web config keeps its fields, including `registries`, and gains the native section. A repeat run writes nothing. The same write plan, ownership record, `--overwrite` and `--yes` rules apply: edited token or runtime files conflict until their exact path is passed to `--overwrite`, and `--yes` does not authorize that. `--json` lists every planned file in `data.files` with `path`, `action` and `platform`.
 
@@ -216,9 +223,46 @@ At least one choice is required. Seed restrictions: only `theme` changes an exis
 npx werewolf-ui lint --json
 npx werewolf-ui lint src --cwd ./my-app --json
 npx werewolf-ui lint src/App.tsx --fix --yes --json
+npx werewolf-ui lint src --format sarif
+npx werewolf-ui lint src --format github --report-unused-ignores
 ```
 
-Options: `--cwd`, `--fix`. Lint installs nothing and does not detect a package manager, so a missing or ambiguous lockfile or an unsupported `packageManager` field in package.json does not block it, before or after init. Paths are literal project-relative files or directories, no globs, traversal or absolute paths. Supported sources: `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.css`. Limits: 500 files, 1 MiB per file, 1,000 diagnostics. `--fix` applies only exact, unambiguous edits, reanalyzes the result before writing and makes no edits on a second pass. Read `data.coverage`: exit 0 does not prove that dynamic styles were checked. Details: [packages/cli/README.md](../packages/cli/README.md).
+| Option | Value |
+| --- | --- |
+| `--cwd` | Consumer app directory. Default: current directory. |
+| `--fix` | Apply exact, unambiguous edits, reanalyze before writing, and make no edits on a second pass. Never edits ignore comments. |
+| `--format` | `text` (default), `json`, `sarif` (SARIF 2.1.0 log on stdout, `results: []` on a clean run) or `github` (GitHub Actions workflow commands on stdout). `--json` means `--format json`; combining `--json` with another `--format` returns `WW_ARGUMENT` (exit 2). Exit codes do not change with the format. |
+| `--report-unused-ignores` | Report a `WW_IGNORE_UNUSED` warning on any inline ignore comment code that waived no finding in this run (only for codes whose rule ran on that file). |
+
+Lint installs nothing and does not detect a package manager, so a missing or ambiguous lockfile or an unsupported `packageManager` field in package.json does not block it, before or after init. Paths are literal project-relative files or directories, no globs, traversal or absolute paths. Supported sources: `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.css`. Limits: 500 files, 1 MiB per file, 1,000 diagnostics. Read `data.coverage`: exit 0 does not prove that dynamic styles were checked. Details: [packages/cli/README.md](../packages/cli/README.md).
+
+#### Inline ignore comments
+
+Use inline comments in `//`, `/* */`, `{/* */}` or CSS `/* */` to waive an intentional finding with a required reason after the first `:`:
+
+```tsx
+// werewolf-lint-disable-next-line WW_SPACING: third-party chart sets its own gap
+<div className="p-4" />
+
+<div style={{ color: '#ff0000' }} /> // werewolf-lint-disable-line WW_COLOR_LITERAL: brand logo asset
+
+/* werewolf-lint-disable-file WW_PLACEHOLDER: demo fixture */
+```
+
+Multiple rule codes may be listed before the first `:` (separated by spaces or commas). An empty or missing reason does not waive the finding and emits `WW_IGNORE_NO_REASON` (warning). An unknown rule code emits `WW_IGNORE_UNKNOWN_CODE` (warning). `--fix` never edits ignore comments.
+
+### hook
+
+```bash
+npx werewolf-ui hook
+npx werewolf-ui hook --cwd ./my-app
+```
+
+Option: `--cwd`. Invoked by an agent's post-edit hook (installed with `npx werewolf-ui init --hook`). Reads one harness event JSON document from stdin, extracts the edited file path, and runs the same static analysis as `lint` on that single file without ever writing to source.
+
+- When findings exist, prints one JSON document on stdout with the reminder in the harness's field: `hookSpecificOutput.additionalContext` (with `hookEventName: "PostToolUse"`) for Claude Code, and `additional_context` for Cursor. Each finding is listed as `file:line:column code: message`, followed by `Fix these before you hand the work back, or say why one is intentional.`
+- Prints nothing on stdout when the file is clean, is not a lint source (`.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.css`), is ignored, does not exist, stdin is malformed, lint crashes, or the project is not initialized with Werewolf (no `.werewolf/managed.json`).
+- Always exits 0 so a hook never blocks an agent's tool call.
 
 ### mcp
 
@@ -331,6 +375,9 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_FIX_OVERLAP` | 1 | Proposed fixes overlap. Nothing was written. |
 | `WW_FIX_PARSE` | 1 | A fix would introduce a parse failure. Nothing was written. |
 | `WW_GLASS` | lint warning | Hand-rolled glass (`backdrop-blur-*` without `material-*`), glass on a list row or page root (`<li>`, `<main>`, `<body>`), or a `bg-*` fill added on top of `material-*`. Use `material-thin`, `material-thick` or `material-chrome` on floating layers and bars. |
+| `WW_IGNORE_NO_REASON` | lint warning | An inline ignore comment is missing a reason after `:`. The finding was not waived. |
+| `WW_IGNORE_UNKNOWN_CODE` | lint warning | An inline ignore comment names an unknown lint rule code or no code. |
+| `WW_IGNORE_UNUSED` | lint warning | An inline ignore comment waived no finding in this run (reported with `--report-unused-ignores`). |
 | `WW_IMPORT` | 2 | Component source imports cannot be parsed or mapped to the app's aliases. |
 | `WW_INSTALL` | 1 | The package manager failed or its launcher cannot be resolved. No component files were committed. |
 | `WW_INTERNAL` | none | An MCP tool could not complete or produced an invalid result. |

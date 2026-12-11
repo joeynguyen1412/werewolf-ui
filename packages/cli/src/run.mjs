@@ -7,6 +7,7 @@ import { add } from './commands/add.mjs';
 import { theme } from './commands/theme.mjs';
 import { tokensBuild } from './commands/tokens-build.mjs';
 import { lint } from './commands/lint.mjs';
+import { hook } from './commands/hook.mjs';
 import { mcp } from './commands/mcp.mjs';
 import { docs } from './commands/docs.mjs';
 import { check } from './commands/check.mjs';
@@ -20,10 +21,11 @@ import { COLOR_MODES } from './color-mode.mjs';
 const COMMAND_HELP = {
   init: [
     'npx werewolf-ui init [--cwd <path>] [--css <path>] [--seed <path>] [--output <path>] [--platform ios|android]',
-    '  [--package-manager npm|pnpm|yarn|bun] [--agent <id,...|all>] [--color-mode light|dark|system] [--overwrite <managed-path>] [--yes] [--json]',
+    '  [--package-manager npm|pnpm|yarn|bun] [--agent <id,...|all>] [--color-mode light|dark|system] [--hook] [--overwrite <managed-path>] [--yes] [--json]',
     'Init creates tokens and agent rules. Edited files conflict; --yes does not overwrite them.',
     'Both light and dark tokens are installed. Without --color-mode, an existing app keeps the mode it shows today and a new app starts light.',
     `Agents: ${AGENT_IDS.join(', ')}. Without --agent, init keeps cursor and adds agents detected from the environment and project files.`,
+    '--hook installs post-edit lint hooks for supported selected agents (Claude Code, Cursor).',
     '--platform ios or android writes werewolf.json, the seed, native token files and the runtime. A later init rewrites only those token and runtime files. Component files in the configured folder stay as they are. It adds no font files.',
     '--project <path> selects one Xcode project when several are present. It requires --platform ios.',
     '--module <name> selects a Gradle app module. It requires --platform android.',
@@ -52,8 +54,15 @@ const COMMAND_HELP = {
     'Theme preserves omitted choices and seed metadata. Edited CSS requires explicit overwrite.',
   ],
   lint: [
-    'npx werewolf-ui lint [paths...] [--cwd <path>] [--fix] [--yes] [--json]',
+    'npx werewolf-ui lint [paths...] [--cwd <path>] [--fix] [--format text|json|sarif|github] [--report-unused-ignores] [--yes] [--json]',
     'Lint checks static styling. --fix applies proven edits; ambiguous errors remain diagnostics.',
+    '--format selects text (default), json, sarif (SARIF 2.1.0) or github (GitHub Actions annotations). --json means --format json.',
+    '--report-unused-ignores warns on inline ignore comments that waived no finding.',
+  ],
+  hook: [
+    'npx werewolf-ui hook [--cwd <path>] [--yes]',
+    'Hook reads a post-edit agent event from stdin and checks the edited file without modifying it.',
+    'Prints one JSON reminder document when findings exist, nothing when clean or skipped, and always exits 0.',
   ],
   mcp: [
     'npx werewolf-ui mcp [--cwd <path>] [--yes] [--json]',
@@ -95,6 +104,7 @@ const commandHelp = command => [...formatHelp(COMMAND_HELP[command], 'Usage: '),
 const OPTIONS = { '--cwd': 'cwd', '--css': 'css', '--seed': 'seed', '--output': 'output', '--package-manager': 'packageManager', '--agent': 'agent', '--color-mode': 'colorMode' };
 const INIT_FLAGS = { '--platform': 'platform', '--project': 'nativeProject', '--module': 'nativeModule' };
 const PLATFORMS = ['web', 'ios', 'android'];
+const LINT_FORMATS = ['text', 'json', 'sarif', 'github'];
 
 const THEME_OPTIONS = { '--accent': 'accent', '--gray-tint': 'gray-tint', '--radius-base': 'radius-base' };
 const argumentError = message => new WerewolfError('WW_ARGUMENT', message, { exitCode: 2 });
@@ -107,7 +117,7 @@ function parseArguments(argv) {
   if (args.slice(1).some(arg => arg === '--help' || arg === '-h')) return { command: 'help', topic: command };
   if (command === 'tokens') return parseTokenArguments(args.slice(1));
   const help = `Run npx werewolf-ui ${command} --help.`;
-  const options = { command, json: argv.includes('--json'), overrides: {}, overwrite: [], names: [], choices: {}, paths: [], fix: false };
+  const options = { command, json: argv.includes('--json'), overrides: {}, overwrite: [], names: [], choices: {}, paths: [], fix: false, reportUnusedIgnores: false, hook: false };
   const seen = new Set();
   for (let index = 1; index < args.length; index++) {
     const flag = args[index];
@@ -140,12 +150,32 @@ function parseArguments(argv) {
       continue;
     }
     if (command === 'mcp' && flag !== '--cwd') throw argumentError(`Unknown mcp option: ${flag}. ${help}`);
+    if (command === 'hook') {
+      if (flag !== '--cwd' || seen.has(flag)) throw argumentError(`Unknown or repeated hook option: ${flag}. ${help}`);
+      seen.add(flag);
+      const value = args[++index];
+      if (!value || value.startsWith('-')) throw argumentError('--cwd requires one directory.');
+      options.cwd = value;
+      continue;
+    }
+    if (command === 'init' && flag === '--hook') {
+      if (seen.has(flag)) throw argumentError(`Unknown or repeated init option: ${flag}. ${help}`);
+      seen.add(flag);
+      options.hook = true;
+      continue;
+    }
     if (command === 'lint') {
       if (!flag.startsWith('-')) { options.paths.push(flag); continue; }
-      if (!['--cwd', '--fix'].includes(flag) || seen.has(flag)) throw argumentError(`Unknown or repeated lint option: ${flag}. ${help}`);
+      if (!['--cwd', '--fix', '--format', '--report-unused-ignores'].includes(flag) || seen.has(flag)) throw argumentError(`Unknown or repeated lint option: ${flag}. ${help}`);
       seen.add(flag);
       if (flag === '--fix') { options.fix = true; continue; }
+      if (flag === '--report-unused-ignores') { options.reportUnusedIgnores = true; continue; }
       const value = args[++index];
+      if (flag === '--format') {
+        if (!value || !LINT_FORMATS.includes(value)) throw argumentError(`--format must be ${LINT_FORMATS.join(', ')}.`);
+        options.format = value;
+        continue;
+      }
       if (!value || value.startsWith('-')) throw argumentError('--cwd requires one directory.');
       options.cwd = value;
       continue;
@@ -180,6 +210,12 @@ function parseArguments(argv) {
   if (options.platform === 'android' && options.nativeProject !== undefined) throw argumentError('--project selects an Xcode project. Pass --platform ios.');
   if ((options.nativeProject !== undefined || options.nativeModule !== undefined) && options.platform !== 'ios' && options.platform !== 'android') {
     throw argumentError('--project and --module select a native app. Pass --platform ios or android.');
+  }
+  if (command === 'lint') {
+    if (options.json && options.format && options.format !== 'json') {
+      throw argumentError(`Cannot combine --json with --format ${options.format}.`);
+    }
+    options.format ??= options.json ? 'json' : 'text';
   }
   if (command === 'check' && !options.paths.length) throw argumentError('Choose one or more pages: npx werewolf-ui check http://localhost:3000/.');
   if (command === 'add' && !options.names.length) throw argumentError('Choose one or more components: npx werewolf-ui add button input.');
@@ -216,6 +252,7 @@ async function dispatch(options, io) {
   if (options.command === 'logout') return logout({ target: options.target }, io);
   // Check reads no project files and writes only to a temporary folder; the directory only locates the browser library.
   if (options.command === 'check') return check({ urls: options.paths, projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
+  if (options.command === 'hook') return hook({ cwd: options.cwd, loadCore }, io);
   if (options.command === 'mcp') return mcp({ core: await loadCore(), projectRoot: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.') }, io);
   if (options.command === 'init' && (options.platform === 'ios' || options.platform === 'android')) {
     return init({ platform: options.platform, cwd: path.resolve(io.cwd ?? process.cwd(), options.cwd ?? '.'), core: await loadCore(),
@@ -231,10 +268,10 @@ async function dispatch(options, io) {
     requirePackageManager: options.command !== 'lint', requireThemeImport: options.command === 'init', allowStandalone });
   const core = await loadCore();
   if (options.command === 'tokens build') return tokensBuild({ project, core, platform: options.platform, out: options.out, overwrite: options.overwrite }, io);
-  if (options.command === 'lint') return lint({ project, core, paths: options.paths, fix: options.fix }, io);
+  if (options.command === 'lint') return lint({ project, core, paths: options.paths, fix: options.fix, reportUnusedIgnores: options.reportUnusedIgnores }, io);
   if (options.command === 'add') return add({ project, core, names: options.names, overwrite: options.overwrite }, io);
   if (options.command === 'theme') return theme({ project, core, choices: options.choices, colorMode: options.colorMode, overwrite: options.overwrite }, io);
-  return init({ project, core, overwrite: options.overwrite, agent: options.agent, env: io.env ?? process.env });
+  return init({ project, core, overwrite: options.overwrite, agent: options.agent, hook: options.hook, env: io.env ?? process.env });
 }
 
 /** No process output in test mode. Streams, if supplied, receive one serialized result. */
@@ -243,11 +280,17 @@ export async function runCli(argv, io = {}) {
   if (command === 'tokens' && argv.filter(arg => !['--yes', '--json'].includes(arg))[1] === 'build') command = 'tokens build';
   let result;
   let exitCode = 0;
+  let format = argv.includes('--json') ? 'json' : 'text';
   try {
     const options = parseArguments(argv);
     command = options.command;
+    if (options.format) format = options.format;
     const data = await dispatch(options, io);
     if (command === 'mcp') return { exitCode: data.exitCode, streaming: true };
+    if (command === 'hook') {
+      if (data.output && io.stdout) io.stdout.write(JSON.stringify(data.output) + '\n');
+      return { exitCode: 0, result: data.output };
+    }
     result = { schemaVersion: 1, command, ok: true, data, diagnostics: [] };
     if (command === 'lint' || command === 'docs' || command === 'check') {
       result.diagnostics = result.data.diagnostics;
@@ -266,6 +309,14 @@ export async function runCli(argv, io = {}) {
     result = { schemaVersion: 1, command, ok: false, data: null,
       diagnostics: [{ code: cause.code?.startsWith('WW_') ? cause.code : 'WW_IO', message: cause.message, ...(cause.details ? { details: cause.details } : {}) }] };
   }
-  if (io.stdout && io.stderr) writeOutput(result, { json: command !== 'mcp' && argv.includes('--json'), stdout: io.stdout, stderr: io.stderr });
+  if (io.stdout && io.stderr) {
+    writeOutput(result, {
+      json: command !== 'mcp' && (argv.includes('--json') || format === 'json'),
+      format,
+      version: io.version ?? '0.1.0-beta.8',
+      stdout: io.stdout,
+      stderr: io.stderr,
+    });
+  }
   return { exitCode, result };
 }

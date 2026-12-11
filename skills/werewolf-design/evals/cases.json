@@ -509,6 +509,140 @@
           "question": "Is the selected mode lifted with surface-seat rather than an accent ring or glow around a card?"
         }
       ]
+    },
+    {
+      "id": "refine-bolder",
+      "prompt": "Make the hero balance summary bolder so it leads the page, without touching the recent transfers list below it. Keep all Werewolf rules: use only existing type scale steps, surface-panel and accent tokens, and never add a new color, glow, gradient or accent ring around the card.\n\n```tsx\nexport function AccountSummary() {\n  return (\n    <div className=\"flex flex-col gap-md p-lg\">\n      <section data-target=\"hero-balance\" className=\"flex flex-col gap-xs\">\n        <p className=\"text-sm text-text-secondary\">Available balance</p>\n        <p className=\"text-body text-text-primary\">$48,250.00</p>\n        <Button variant=\"secondary\" size=\"md\">Transfer funds</Button>\n      </section>\n      <section data-target=\"recent-transfers\" className=\"flex flex-col gap-sm\">\n        <h2 className=\"text-heading-3 text-text-primary\">Recent transfers</h2>\n        <p className=\"text-sm text-text-secondary\">Acme Corp — $1,200.00</p>\n      </section>\n    </div>\n  )\n}\n```",
+      "rules": [1, 4, 6, 9, 24],
+      "references": [
+        "references/refine.md",
+        "references/type.md",
+        "references/surfaces.md"
+      ],
+      "machine": {
+        "lint": ["WW_COLOR_LITERAL", "WW_CLASS_REMOVED", "WW_SURFACE", "WW_SHADOW_BORDER"],
+        "render": []
+      },
+      "judge": [
+        {
+          "rule": 1,
+          "question": "Does only the hero balance section step up the type scale (e.g. text-display with tracking-display or text-heading-1) while leaving recent transfers untouched?"
+        },
+        {
+          "rule": 4,
+          "question": "Does the bolder hero balance avoid font-bold and custom tracking outside tracking-display?"
+        },
+        {
+          "rule": 6,
+          "question": "Is the outer gap separating the hero balance from recent transfers larger than the inner gaps inside the hero?"
+        },
+        {
+          "rule": 9,
+          "question": "If the hero uses a container, is it a borderless surface-panel, and does the primary action use bg-accent text-text-on-accent or a primary Button variant?"
+        },
+        {
+          "rule": 24,
+          "question": "Does the bolder hero avoid any invented color, gradient, glow, or accent ring around the card?"
+        }
+      ]
+    },
+    {
+      "id": "refine-quieter",
+      "prompt": "This billing header is too loud and busy — make it quieter while keeping the Upgrade action as the single primary focus and preserving the product copy. Collapse the competing cards and extra badges, step secondary text down with text color tokens (never opacity), and keep touch target sizes intact.\n\n```tsx\nexport function BillingHeader() {\n  return (\n    <div className=\"flex flex-col gap-md\">\n      <Card className=\"p-lg\">\n        <div className=\"flex items-center justify-between gap-md\">\n          <Card className=\"p-md\">\n            <div className=\"flex items-center gap-sm\">\n              <h1 className=\"text-heading-2 text-text-primary\">Starter plan</h1>\n              <Badge>Active</Badge>\n              <Badge>Monthly</Badge>\n              <Badge>3 seats</Badge>\n            </div>\n            <p className=\"text-body text-text-primary\">Renews May 1 for $29.</p>\n          </Card>\n          <div className=\"flex items-center gap-sm\">\n            <Button variant=\"solid\">Download invoice</Button>\n            <Button variant=\"solid\">Upgrade</Button>\n          </div>\n        </div>\n      </Card>\n    </div>\n  )\n}\n```",
+      "rules": [6, 11, 17, 20],
+      "references": [
+        "references/refine.md",
+        "references/surfaces.md",
+        "references/spacing.md"
+      ],
+      "machine": {
+        "lint": ["WW_OPACITY", "WW_SURFACE", "WW_SIZE"],
+        "render": []
+      },
+      "judge": [
+        {
+          "rule": 6,
+          "question": "Are inner gaps smaller than outer gaps, and is Upgrade the single primary action instead of two competing solid buttons?"
+        },
+        {
+          "rule": 11,
+          "question": "Is the nested Card removed and are the redundant badges cut down?"
+        },
+        {
+          "rule": 17,
+          "question": "Do the remaining controls keep one element size step without shrinking touch targets?"
+        },
+        {
+          "rule": 20,
+          "question": "Is secondary copy toned down with text-text-secondary or text-text-muted rather than an opacity class or color alpha?"
+        }
+      ]
+    },
+    {
+      "id": "refine-polish",
+      "prompt": "Do a final polish pass on this workspace API key panel. Fix rule drift in place without redesigning the layout or changing the copy intent.\n\n```tsx\nexport function ApiKeyPanel() {\n  return (\n    <Card className=\"border border-border shadow-low p-lg flex flex-col gap-md\">\n      <div className=\"flex flex-col gap-md\">\n        <h2 className=\"text-heading-2 font-bold text-text-primary\">API Keys</h2>\n        <p className=\"text-sm text-text-secondary\">Run <span className=\"font-mono\">npx werewolf-ui login</span> to store a key.</p>\n      </div>\n      <div className=\"flex items-center gap-md\">\n        <Input size=\"md\" defaultValue=\"ww_live_9821\" className=\"bg-background-surface focus-visible:ring-accent\" />\n        <Button size=\"lg\" className=\"transition-colors duration-fast\">Rotate Key</Button>\n      </div>\n    </Card>\n  )\n}\n```",
+      "rules": [2, 4, 5, 6, 9, 13, 17],
+      "references": [
+        "references/refine.md",
+        "references/type.md",
+        "references/surfaces.md",
+        "references/motion.md"
+      ],
+      "machine": {
+        "lint": ["WW_CLASS_REMOVED", "WW_SURFACE", "WW_SHADOW_BORDER", "WW_TRANSITION", "WW_SIZE"],
+        "render": []
+      },
+      "judge": [
+        {
+          "rule": 2,
+          "question": "Are the heading and button label sentence case (API keys, Rotate key)?"
+        },
+        {
+          "rule": 4,
+          "question": "Is font-bold removed from the heading?"
+        },
+        {
+          "rule": 5,
+          "question": "Does the inline command use code-inline instead of font-mono?"
+        },
+        {
+          "rule": 6,
+          "question": "Is the gap between the heading and description smaller than the gap between that header group and the input row?"
+        },
+        {
+          "rule": 9,
+          "question": "Are the border and shadow removed from the page Card (surface-panel), and is ring-accent removed from the Input?"
+        },
+        {
+          "rule": 13,
+          "question": "Does the button use transition-control with duration-fast instead of transition-colors?"
+        },
+        {
+          "rule": 17,
+          "question": "Do the Input and Button in the same row share one size step?"
+        }
+      ]
+    },
+    {
+      "id": "native-ios-settings",
+      "prompt": "This project's werewolf.json sets \"platforms\": [\"ios\"]. Build a small SwiftUI notification preferences section for iOS with a section heading, a toggle row for release alerts, and a Save button. Read the native guidance before writing code: use WerewolfTokens via @Environment(\\.werewolfTheme), install generated native components with npx werewolf-ui add instead of handwriting them, and apply the hit-area and reduce-motion helpers on interactive controls.",
+      "rules": [6, 13, 17],
+      "references": ["references/native.md"],
+      "machine": { "lint": [], "render": [] },
+      "judge": [
+        {
+          "rule": 6,
+          "question": "Does the SwiftUI view read WerewolfTokens from @Environment(\\.werewolfTheme) with camelCase token members (no hardcoded Color.primary or raw hex/px values)?"
+        },
+        {
+          "rule": 13,
+          "question": "Does press scale go through werewolfPressScale(...) (respecting WerewolfMotion.reduced) rather than raw scaleEffect?"
+        },
+        {
+          "rule": 17,
+          "question": "Does the answer use Werewolf native components installed via npx werewolf-ui add <name> --platform ios (not handwritten) and call werewolfHitArea() instead of hardcoded frame(minWidth: 44, minHeight: 44)?"
+        }
+      ]
     }
   ]
 }

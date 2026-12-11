@@ -84,7 +84,7 @@ test('--agent replaces detection; otherwise env and markers add to Cursor', asyn
 
 test('reserved paths cover every agent file and never the Copilot repository-wide file', () => {
   for (const file of ['AGENTS.md', 'CLAUDE.md', 'GEMINI.md', '.claude/skills/werewolf-design/SKILL.md', '.github/instructions/werewolf.instructions.md',
-    '.windsurf/rules/werewolf.md', '.devin/rules/werewolf.md', '.clinerules/werewolf.md', '.cursor/rules/werewolf.mdc', '.werewolf/managed.json',
+    '.windsurf/rules/werewolf.md', '.devin/rules/werewolf.md', '.clinerules/werewolf.md', '.cursor/rules/werewolf.mdc', '.claude/settings.json', '.cursor/hooks.json', '.werewolf/managed.json',
     '.agents/skills/werewolf-design/references/type.md', '.claude/skills/werewolf-design/references/type.md']) {
     assert.ok(RESERVED_PATHS.includes(file), file);
   }
@@ -132,4 +132,27 @@ test('the joined design skill includes native guidance for the web, iOS and Andr
   assert.match(native, /--platform android/);
   assert.doesNotMatch(native, /^### /m);
   assert.doesNotMatch(joined, /references\//);
+  assert.match(joined, /^## Refinement\b/m);
+  assert.match(joined, /#### bolder/);
+  assert.match(joined, /#### quieter/);
+  assert.match(joined, /#### polish/);
+});
+
+test('the design skill routes refinement verbs and reads platforms in werewolf.json', async () => {
+  assert.ok(RESERVED_PATHS.includes('.agents/skills/werewolf-design/references/refine.md'));
+  assert.ok(RESERVED_PATHS.includes('.claude/skills/werewolf-design/references/refine.md'));
+  const skill = await fs.readFile(new URL('../../../skills/werewolf-design/SKILL.md', import.meta.url), 'utf8');
+  const intro = skill.slice(0, skill.indexOf('## The one idea'));
+  assert.match(intro, /`platforms` in `werewolf\.json`/);
+  assert.match(intro, /references\/native\.md/);
+  const routes = skill.slice(skill.indexOf('## Which file to read'), skill.indexOf('## Before you hand UI back'));
+  assert.match(routes, /do not bulk-read every reference file up front/i);
+  assert.match(routes, /`bolder`[\s\S]*references\/refine\.md/);
+  assert.match(routes, /`quieter`[\s\S]*references\/refine\.md/);
+  assert.match(routes, /`polish`[\s\S]*references\/refine\.md/);
+  const refine = await fs.readFile(new URL('../../../skills/werewolf-design/references/refine.md', import.meta.url), 'utf8');
+  assert.match(refine, /^## Refinement\b/m);
+  assert.doesNotMatch(refine, /^### /m);
+  assert.match(refine, /npx werewolf-ui lint/);
+  assert.doesNotMatch(refine, /npx wolf\b/);
 });

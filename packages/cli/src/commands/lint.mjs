@@ -9,9 +9,9 @@ const guardEntry = record => ({ path: record.path, before: record.bytes ?? recor
 const incomplete = report => report.coverage.parseFailures || report.coverage.limitFailures
   || report.diagnostics.some(item => ['WW_TRUNCATED', 'WW_ENCODING'].includes(item.code));
 
-async function analyze(core, loaded, files, signal) {
+async function analyze(core, loaded, files, signal, reportUnusedIgnores = false) {
   checkCancellation(signal);
-  const result = await core.lint({ files, options: { seed: loaded.seed } });
+  const result = await core.lint({ files, options: { seed: loaded.seed, ...(reportUnusedIgnores ? { reportUnusedIgnores: true } : {}) } });
   checkCancellation(signal);
   const combined = [...result.diagnostics, ...loaded.diagnostics].sort((a, b) => compare(a.file, b.file) || a.offsets.start - b.offsets.start || compare(a.code, b.code));
   const diagnostics = combined.length <= 1000 ? combined : [...combined.slice(0, 999), {
@@ -22,9 +22,9 @@ async function analyze(core, loaded, files, signal) {
     diagnostics };
 }
 
-export async function lint({ project, core, paths = [], fix = false }, io = {}) {
+export async function lint({ project, core, paths = [], fix = false, reportUnusedIgnores = false }, io = {}) {
   const loaded = await loadLintFiles({ project, paths, signal: io.signal }, io);
-  let report = await analyze(core, loaded, loaded.files, io.signal);
+  let report = await analyze(core, loaded, loaded.files, io.signal, reportUnusedIgnores);
   let applied = [];
   let changedFiles = [];
   if (fix && !incomplete(report)) {
@@ -34,7 +34,7 @@ export async function lint({ project, core, paths = [], fix = false }, io = {}) 
       return { ...file, content: changes.content };
     });
     if (applied.length) {
-      const final = await analyze(core, loaded, repaired, io.signal);
+      const final = await analyze(core, loaded, repaired, io.signal, reportUnusedIgnores);
       if (final.coverage.parseFailures > report.coverage.parseFailures || final.diagnostics.some(item => item.code === 'WW_PARSE')) {
         throw new WerewolfError('WW_FIX_PARSE', 'Reanalysis found a parser failure after proposed fixes. No source files were written.');
       }

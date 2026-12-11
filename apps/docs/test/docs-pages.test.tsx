@@ -262,6 +262,7 @@ describe("Design skill", () => {
       "What you see, what you do",
       "Four default AI looks",
       "Review with fresh eyes",
+      "Refinement",
       "Hand the work over",
     ])
     expect(skill.groups.flatMap((g) => g.rules.map((r) => [r.number, r.title]))).toEqual(rules)

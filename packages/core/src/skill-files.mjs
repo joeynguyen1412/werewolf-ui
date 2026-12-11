@@ -11,6 +11,7 @@ export const REFERENCE_FILES = [
   'references/layout.md',
   'references/identity.md',
   'references/review.md',
+  'references/refine.md',
   'references/native.md',
 ];
 
@@ -56,7 +57,7 @@ export function joinSkill(files) {
   const body = front ? router.slice(front.length) : router;
   const layout = files['references/layout.md'];
   const parts = [
-    front + dropSection(head(body, HAND_BACK), WHICH_FILE),
+    front + dropSection(head(body, HAND_BACK), WHICH_FILE).replaceAll('`references/native.md`', 'the Native section'),
     ...['references/type.md', 'references/spacing.md', 'references/surfaces.md', 'references/motion.md', 'references/size-loading.md', 'references/glass.md'].map(name => files[name].trim()),
     head(layout, SCREENS),
     files['references/identity.md'].trim(),
@@ -64,6 +65,7 @@ export function joinSkill(files) {
     files['references/native.md'].trim(),
     cut(body, HAND_BACK, HAND_OVER),
     files['references/review.md'].trim(),
+    files['references/refine.md'].trim(),
     cut(body, HAND_OVER),
   ];
   return `${parts.join('\n\n')}\n`;

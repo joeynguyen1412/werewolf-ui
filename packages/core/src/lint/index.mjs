@@ -1,7 +1,9 @@
+import path from 'node:path';
 import { extractStyleSites, normalizeHelpers } from './sites.mjs';
 import { createUtilityCache, compare } from './utilities.mjs';
 import { evaluateRules, RULE_CODES } from './rules.mjs';
 import { placeholderDiagnostics } from './content.mjs';
+import { applyIgnores } from './ignores.mjs';
 import { WerewolfError } from '../errors.mjs';
 
 /** Internal source extraction, shared by the public source-only linter. */
@@ -19,10 +21,11 @@ function validateInput(files, options) {
   }
   if (new Set(files.map(file => file.path)).size !== files.length) throw new WerewolfError('WW_ARGUMENT', 'Lint file paths must be unique.');
   if (!options || typeof options !== 'object' || Array.isArray(options)) throw new WerewolfError('WW_ARGUMENT', 'Lint options must be an object.');
-  const { rules = RULE_CODES, maxDiagnostics = 1000 } = options;
+  const { rules = RULE_CODES, maxDiagnostics = 1000, reportUnusedIgnores = false } = options;
   if (!Array.isArray(rules) || rules.some(code => !RULE_CODES.includes(code))) throw new WerewolfError('WW_ARGUMENT', 'Lint rules must contain supported rule codes.');
   if (!Number.isInteger(maxDiagnostics) || maxDiagnostics < 1 || maxDiagnostics > 1000) throw new WerewolfError('WW_ARGUMENT', 'maxDiagnostics must be an integer from 1 to 1000.');
-  return { rules: new Set(rules), maxDiagnostics };
+  if (typeof reportUnusedIgnores !== 'boolean') throw new WerewolfError('WW_ARGUMENT', 'reportUnusedIgnores must be a boolean.');
+  return { rules: new Set(rules), maxDiagnostics, reportUnusedIgnores };
 }
 
 function boundaryDiagnostic(file, code, severity, message) {
@@ -32,7 +35,7 @@ function boundaryDiagnostic(file, code, severity, message) {
 export function createLinter(assets) {
   const getUtilities = createUtilityCache(assets);
   return async function lint({ files, options = {} } = {}) {
-    const { rules, maxDiagnostics } = validateInput(files, options);
+    const { rules, maxDiagnostics, reportUnusedIgnores } = validateInput(files, options);
     const helpers = normalizeHelpers(options.classHelpers);
     const utilities = await getUtilities(options.seed);
     const coverage = { staticSites: 0, dynamicSites: 0, parseFailures: 0, limitFailures: 0 };
@@ -41,9 +44,20 @@ export function createLinter(assets) {
     for (const file of ordered.slice(0, 500)) {
       const extracted = extractStyleSites({ ...file, classHelpers: helpers });
       for (const key of Object.keys(coverage)) coverage[key] += extracted.coverage[key];
-      diagnostics.push(...extracted.diagnostics, ...evaluateRules({ sites: extracted.sites, file: file.path, utilities,
-        unresolved: extracted.diagnostics.filter(diagnostic => diagnostic.code === 'WW_DYNAMIC') }).filter(diagnostic => rules.has(diagnostic.code)));
-      if (rules.has('WW_PLACEHOLDER') && !extracted.coverage.parseFailures && !extracted.coverage.limitFailures) diagnostics.push(...placeholderDiagnostics(file));
+      const fileDiagnostics = [
+        ...extracted.diagnostics,
+        ...evaluateRules({ sites: extracted.sites, file: file.path, utilities,
+          unresolved: extracted.diagnostics.filter(diagnostic => diagnostic.code === 'WW_DYNAMIC') }).filter(diagnostic => rules.has(diagnostic.code)),
+      ];
+      const failed = extracted.coverage.parseFailures || extracted.coverage.limitFailures;
+      if (rules.has('WW_PLACEHOLDER') && !failed) fileDiagnostics.push(...placeholderDiagnostics(file));
+      if (failed) {
+        diagnostics.push(...fileDiagnostics);
+      } else {
+        const activeRules = new Set([...rules, 'WW_DYNAMIC']);
+        if (path.extname(file.path).toLowerCase() === '.css') activeRules.delete('WW_PLACEHOLDER');
+        diagnostics.push(...applyIgnores({ file: file.path, content: file.content, diagnostics: fileDiagnostics, activeRules, reportUnusedIgnores }));
+      }
     }
     if (ordered.length > 500) {
       coverage.limitFailures += ordered.length - 500;

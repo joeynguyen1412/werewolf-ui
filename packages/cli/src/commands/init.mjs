@@ -5,7 +5,7 @@ import { insertThemeImport } from '../css-imports.mjs';
 import { initNative } from '../native-init.mjs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { updateManagedBlock, agentBlockAfter, hasManagedMarkers, AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, SKILL_ROOT, resolveAgents } from '../rules.mjs';
+import { updateManagedBlock, agentBlockAfter, hasManagedMarkers, AGENT_IDS, AGENT_TARGETS, RESERVED_PATHS, SKILL_ROOT, resolveAgents, planHookManifests } from '../rules.mjs';
 import { readManagedFiles, managedConflict, managedLedger } from '../managed-files.mjs';
 import { colorModeHint } from '../color-mode.mjs';
 
@@ -26,9 +26,13 @@ function configMatches(stored, config) {
       ? value.replaceAll('\\', '/') === config[key].replaceAll('\\', '/') : value === config[key]);
 }
 
-export async function planInit({ project, core, agents = { selected: ['cursor'], source: 'default', detected: { env: [], marker: [], signals: [] } } }) {
+export async function planInit({ project, core, agents = { selected: ['cursor'], source: 'default', detected: { env: [], marker: [], signals: [] } }, hook = false }) {
   const { root } = project;
-  const config = { ...project.config, ...Object.fromEntries(['css', 'seed', 'output'].filter(key => project.config[key] !== undefined).map(key => [key, project.config[key].replaceAll('\\', '/')])) };
+  const config = {
+    ...project.config,
+    ...Object.fromEntries(['css', 'seed', 'output'].filter(key => project.config[key] !== undefined).map(key => [key, project.config[key].replaceAll('\\', '/')])),
+    ...(project.config.platforms === undefined ? { platforms: ['web'] } : {}),
+  };
   if ([config.css, config.seed, config.output].filter(Boolean).some(file => RESERVED_PATHS.includes(file))) throw new WerewolfError('WW_PROJECT_CONFIG', 'CSS, seed and output must not replace Werewolf config, ownership records or agent instruction files. Select separate paths.', { exitCode: 2 });
   const { seed: defaultSeed, skill } = core.getInitAssets();
   const isDirectory = file => fs.stat(path.join(root, file)).then(stat => stat.isDirectory(), () => false);
@@ -78,20 +82,26 @@ export async function planInit({ project, core, agents = { selected: ['cursor'],
   for (const { block, before } of blocks) {
     files.push({ path: block.file, before, after: agentBlockAfter(before, block), ownership: 'user-managed-block' });
   }
-  files.push(managedLedger(ledger, generated));
+  const hookPlan = await planHookManifests({ root, selected: agents.selected, ledgerHooks: ledger.hooks, install: hook, readFile: readPlanFile });
+  files.push(...hookPlan.files);
+  files.push(managedLedger(ledger, generated, hookPlan.hooks));
   const hints = targets.map(target => target.hint).filter(Boolean);
+  if (!hook && hookPlan.missingHookAgents.length) {
+    const labels = hookPlan.missingHookAgents.map(id => AGENT_TARGETS[id].label).join(' and ');
+    hints.push(`Post-edit lint hook is not installed for ${labels}. Run npx werewolf-ui init --hook to check edited UI files automatically.`);
+  }
   if (project.standalone) hints.unshift('Initialized tokens and agent rules without a React/Tailwind app. Run npx werewolf-ui init again after scaffolding your app to wire CSS imports and component aliases.');
   if (project.colorMode) hints.unshift(colorModeHint(project.colorMode));
   if (agents.source !== 'flag') hints.unshift(`Init wrote AGENTS.md and rules for ${agents.selected.join(', ')}. Choose agents explicitly with --agent <id> (comma list, all or other).`);
   return { files, conflicts, agents, hints };
 }
 
-export async function init({ project, core, overwrite = [], agent, env = {}, platform, cwd, colorMode, nativeProject, nativeModule } = {}) {
+export async function init({ project, core, overwrite = [], agent, hook = false, env = {}, platform, cwd, colorMode, nativeProject, nativeModule } = {}) {
   if (platform === 'ios' || platform === 'android') {
     return initNative({ cwd: cwd ?? project?.root, core, overwrite, colorMode, nativeProject, nativeModule, platform });
   }
   const agents = await resolveAgents({ root: project.root, flag: agent, env });
-  const plan = await planInit({ project, core, agents });
+  const plan = await planInit({ project, core, agents, hook });
   const result = await applyWritePlan({ project, plan, overwrite });
   const files = plan.files.map(file => ({ path: file.path,
     action: file.before === null ? 'created' : file.before.equals(file.after) ? 'unchanged' : 'updated' }));

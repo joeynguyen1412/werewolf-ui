@@ -12,6 +12,8 @@ If a rule and a component's own spec disagree, the spec wins for that component.
 
 If the project has no `.werewolf/managed.json`, Werewolf is not set up there yet: run `npx werewolf-ui init` first, so the tokens and classes these rules name exist.
 
+Check `platforms` in `werewolf.json` first (default: web unless `Package.swift`, `*.xcodeproj`, or `build.gradle*` exist). If it includes `ios` or `android`, read `references/native.md` before writing native UI; if multiple platforms are listed, follow the one named in the request or ask.
+
 ## The one idea
 
 **A screen reads as one real product: built only from the tokens and components that exist, with one thing in focus in each region, and every change of state in motion.**
@@ -68,6 +70,7 @@ Paths are relative to this folder.
 | Customizing surfaces, elevation, recessed rails or nested radii beyond defaults | `references/surfaces.md` |
 | Building or changing iOS (SwiftUI) or Android (Compose) UI | `references/native.md` |
 | Reviewing existing UI | `references/review.md`, then only the file of each rule a finding names |
+| Refining existing UI: `bolder` ("make it pop"), `quieter` ("too loud", "too busy"), `polish` ("final pass") | `references/refine.md` |
 
 | Rules | File |
 | --- | --- |
