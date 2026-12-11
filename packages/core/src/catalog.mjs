@@ -55,6 +55,11 @@ function skillDocuments(files) {
 const SEARCH_KINDS = ['all', 'component', 'token', 'rule', ...REMOTE_KINDS];
 // Remote entries (cleaned by registry-index.mjs) join a page only when there are some, so results without them
 // and their cursors stay exactly as before.
+// add takes components, and the one support item an app adds by name: agent-bridge, which page-bridge and the docs tell
+// people to add.
+const ADDABLE_LIBS = new Set(['agent-bridge']);
+const addable = item => item?.type === 'registry:ui' || (item?.type === 'registry:lib' && ADDABLE_LIBS.has(item.name));
+
 const remoteFilter = remote => remote.length ? { remote: remoteFingerprint(remote) } : {};
 
 export function createCatalog(manifest) {
@@ -85,7 +90,7 @@ export function createCatalog(manifest) {
         throw new WerewolfError('WW_ARGUMENT', 'Choose one or more component names: npx werewolf-ui add button input.', { exitCode: 2 });
       }
       for (const name of names) {
-        if (byName.get(name)?.type !== 'registry:ui') throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
+        if (!addable(byName.get(name))) throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name}.`, { exitCode: 2 });
       }
       for (const { name, requiredBy } of dependencies) {
         if (!byName.has(name)) throw new WerewolfError('WW_COMPONENT', `Unknown component: ${name} (needed by ${requiredBy}).`, { exitCode: 2 });
@@ -97,7 +102,7 @@ export function createCatalog(manifest) {
         visited.add(name);
       }
       const items = [...visited].map(name => byName.get(name));
-      return structuredClone({ items, componentNames: items.filter(item => item.type === 'registry:ui').map(item => item.name) });
+      return structuredClone({ items, componentNames: items.filter(item => item.type === 'registry:ui' || (names.includes(item.name) && addable(item))).map(item => item.name) });
     },
     listComponents({ category, status, cursor, limit, remote = [] } = {}) {
       if ((category !== undefined && (typeof category !== 'string' || !category.trim())) ||

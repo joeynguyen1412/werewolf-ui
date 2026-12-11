@@ -109,6 +109,16 @@ for (const file of [null, 'tokens/seed.json', '.werewolf/managed.json']) {
   });
 }
 
+test('add agent-bridge writes the provider next to utils, with no package to install', async t => {
+  const { app, io } = await initialized(t);
+  io.installDependencies = async ({ specs }) => { await manifestDependencies(app, specs); return { installed: specs }; };
+  const result = await runCli(['add', 'agent-bridge', '--yes', '--json'], io);
+  assert.equal(result.exitCode, 0, JSON.stringify(result));
+  assert.deepEqual(result.result.data.componentNames, ['agent-bridge']);
+  assert.ok(result.result.data.changedFiles.includes('src/lib/agent-bridge.ts'));
+  assert.match(await app.read('src/lib/agent-bridge.ts'), /from "@\/lib\/agent-control"/);
+});
+
 test('unknown name fails before any write or dependency installation', async t => {
   const { app, io } = await initialized(t);
   io.installDependencies = async () => assert.fail('must preflight');
