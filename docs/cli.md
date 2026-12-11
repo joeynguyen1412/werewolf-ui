@@ -1,6 +1,6 @@
 # Werewolf CLI reference
 
-Beta. The CLI is published on npm as `werewolf-ui@0.1.0-beta.8` (dist tags `latest` and `beta`; `0.1.0-alpha.0` was the first release). The docs site's [CLI page](https://www.werewolf-ui.dev/docs/cli) renders the diagnostic code table below. Every command below runs from the consumer app as `npx werewolf-ui ...`. To try unreleased changes, install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md).
+Beta. The CLI is published on npm as `werewolf-ui@0.1.0-beta.9` (dist tags `latest` and `beta`; `0.1.0-alpha.0` was the first release). The docs site's [CLI page](https://www.werewolf-ui.dev/docs/cli) renders the diagnostic code table below. Every command below runs from the consumer app as `npx werewolf-ui ...`. To try unreleased changes, install a locally packed tarball as described in [packages/cli/README.md](../packages/cli/README.md).
 
 | Command | Purpose | Reads a consumer project | Writes files |
 | --- | --- | --- | --- |
