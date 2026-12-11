@@ -84,6 +84,9 @@ export const WINDSURF_PATH = '.windsurf/rules/werewolf.md';
 export const DEVIN_PATH = '.devin/rules/werewolf.md';
 export const GEMINI_PATH = 'GEMINI.md';
 export const CLINE_PATH = '.clinerules/werewolf.md';
+export const CLAUDE_HOOK_PATH = '.claude/settings.json';
+export const CURSOR_HOOK_PATH = '.cursor/hooks.json';
+export const HOOK_COMMAND = 'npx werewolf-ui hook';
 
 /**
  * Supported coding agents. Every agent also reads AGENTS.md, which init always writes.
@@ -99,6 +102,12 @@ export const AGENT_TARGETS = {
     markers: [CLAUDE_PATH, '.claude'],
     blocks: [{ file: CLAUDE_PATH, body: '@AGENTS.md', skipLine: '@AGENTS.md' }],
     generated: ({ skill }) => Object.entries(skill.files).map(([file, text]) => ({ path: `${CLAUDE_SKILL_ROOT}/${file}`, after: Buffer.from(text) })),
+    hook: {
+      path: CLAUDE_HOOK_PATH,
+      event: 'PostToolUse',
+      entry: { matcher: 'Edit|Write', hooks: [{ type: 'command', command: HOOK_COMMAND }] },
+      defaultRoot: {},
+    },
   },
   copilot: {
     label: 'GitHub Copilot',
@@ -139,6 +148,12 @@ export const AGENT_TARGETS = {
     markers: ['.cursor', '.cursorrules'],
     blocks: [],
     generated: () => [{ path: CURSOR_PATH, after: cursorInstructions() }],
+    hook: {
+      path: CURSOR_HOOK_PATH,
+      event: 'postToolUse',
+      entry: { matcher: '^Write$', command: HOOK_COMMAND },
+      defaultRoot: { version: 1 },
+    },
   },
   codex: {
     label: 'Codex',
@@ -158,7 +173,7 @@ export const DEFAULT_AGENTS = ['cursor'];
 /** Every path init may own or edit, whichever agents are selected. Other commands must not target them. */
 const SKILL_FILES = ['SKILL.md', ...REFERENCE_FILES];
 export const RESERVED_PATHS = ['werewolf.json', AGENTS_PATH, MANAGED_PATH, CURSOR_PATH, CLAUDE_PATH,
-  COPILOT_PATH, WINDSURF_PATH, DEVIN_PATH, GEMINI_PATH, CLINE_PATH,
+  COPILOT_PATH, WINDSURF_PATH, DEVIN_PATH, GEMINI_PATH, CLINE_PATH, CLAUDE_HOOK_PATH, CURSOR_HOOK_PATH,
   ...SKILL_FILES.flatMap(file => [`${SKILL_ROOT}/${file}`, `${CLAUDE_SKILL_ROOT}/${file}`])];
 
 export function parseAgentIds(values) {
@@ -213,4 +228,91 @@ export function agentBlockAfter(before, { file, body, skipLine }) {
   if (skipLine && before && Buffer.from(text).equals(before) && !text.includes(START) && !text.includes(END)
     && text.replace(/^\uFEFF/, '').split(/\r\n|\r|\n/).some(line => line.trim() === skipLine)) return Buffer.from(before);
   return updateManagedBlock(before, { file, body });
+}
+
+function deepEqual(left, right) {
+  if (left === right) return true;
+  if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return false;
+  if (Array.isArray(left) !== Array.isArray(right)) return false;
+  if (Array.isArray(left)) return left.length === right.length && left.every((item, index) => deepEqual(item, right[index]));
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  return leftKeys.length === rightKeys.length && leftKeys.every(key => Object.hasOwn(right, key) && deepEqual(left[key], right[key]));
+}
+
+export function mergeHookManifest(before, hook, { recorded, install = false } = {}) {
+  if (!install && !recorded) return { after: before, recorded: null, installed: false };
+  if (before === null) {
+    if (!install) return { after: null, recorded: null, installed: false };
+    const document = { ...hook.defaultRoot, hooks: { [hook.event]: [hook.entry] } };
+    return { after: Buffer.from(JSON.stringify(document, null, 2) + '\n'), recorded: hook.entry, installed: true };
+  }
+  const text = before.toString('utf8');
+  if (!Buffer.from(text).equals(before)) {
+    throw new WerewolfError('WW_CONFLICT', `${hook.path} must contain valid UTF-8. Convert it explicitly before running npx werewolf-ui init.`);
+  }
+  const hasBom = text.startsWith('\uFEFF');
+  const newline = newlineFor(text);
+  let parsed;
+  try {
+    parsed = JSON.parse(hasBom ? text.slice(1) : text);
+  } catch (cause) {
+    throw new WerewolfError('WW_CONFLICT', `${hook.path} is not valid JSON. Repair it before running npx werewolf-ui init.`, { cause });
+  }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new WerewolfError('WW_CONFLICT', `${hook.path} must contain a JSON object. Repair it before running npx werewolf-ui init.`);
+  }
+  if (parsed.hooks !== undefined && (!parsed.hooks || typeof parsed.hooks !== 'object' || Array.isArray(parsed.hooks))) {
+    throw new WerewolfError('WW_CONFLICT', `${hook.path} has an invalid hooks field. Repair it before running npx werewolf-ui init.`);
+  }
+  if (parsed.hooks?.[hook.event] !== undefined && !Array.isArray(parsed.hooks[hook.event])) {
+    throw new WerewolfError('WW_CONFLICT', `${hook.path} has an invalid hooks.${hook.event} field. Repair it before running npx werewolf-ui init.`);
+  }
+  const existing = parsed.hooks?.[hook.event] ?? [];
+  const recordedIndex = recorded ? existing.findIndex(item => deepEqual(item, recorded)) : -1;
+  const currentIndex = existing.findIndex(item => deepEqual(item, hook.entry));
+  if (!install) {
+    if (recordedIndex === -1) return { after: Buffer.from(before), recorded: null, installed: false };
+    if (deepEqual(existing[recordedIndex], hook.entry)) return { after: Buffer.from(before), recorded: hook.entry, installed: true };
+    const nextList = existing.map((item, index) => index === recordedIndex ? hook.entry : item);
+    const updated = { ...hook.defaultRoot, ...parsed, hooks: { ...parsed.hooks, [hook.event]: nextList } };
+    const serialized = (hasBom ? '\uFEFF' : '') + JSON.stringify(updated, null, 2).replaceAll('\n', newline) + newline;
+    return { after: Buffer.from(serialized), recorded: hook.entry, installed: true };
+  }
+  let nextList;
+  if (recordedIndex !== -1) {
+    if (deepEqual(existing[recordedIndex], hook.entry)) return { after: Buffer.from(before), recorded: hook.entry, installed: true };
+    nextList = existing.map((item, index) => index === recordedIndex ? hook.entry : item);
+  } else if (currentIndex !== -1) {
+    return { after: Buffer.from(before), recorded: hook.entry, installed: true };
+  } else {
+    nextList = [...existing, hook.entry];
+  }
+  const updated = { ...hook.defaultRoot, ...parsed, hooks: { ...(parsed.hooks ?? {}), [hook.event]: nextList } };
+  const serialized = (hasBom ? '\uFEFF' : '') + JSON.stringify(updated, null, 2).replaceAll('\n', newline) + newline;
+  return { after: Buffer.from(serialized), recorded: hook.entry, installed: true };
+}
+
+export async function planHookManifests({ root, selected, ledgerHooks = {}, install = false, readFile }) {
+  const files = [];
+  const hooks = { ...ledgerHooks };
+  const missingHookAgents = [];
+  for (const id of AGENT_IDS) {
+    const hook = AGENT_TARGETS[id].hook;
+    if (!hook) continue;
+    const isSelected = selected.includes(id);
+    const wantInstall = install && isSelected;
+    const recorded = ledgerHooks[hook.path];
+    if (!wantInstall && !recorded) {
+      if (isSelected) missingHookAgents.push(id);
+      continue;
+    }
+    const before = await readFile(root, hook.path);
+    const merged = mergeHookManifest(before, hook, { recorded, install: wantInstall });
+    if (merged.recorded) hooks[hook.path] = merged.recorded;
+    else delete hooks[hook.path];
+    if (merged.after !== null) files.push({ path: hook.path, before, after: merged.after, ownership: 'user-managed-block' });
+    if (isSelected && !merged.installed) missingHookAgents.push(id);
+  }
+  return { files, hooks, missingHookAgents };
 }

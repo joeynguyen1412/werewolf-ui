@@ -715,3 +715,136 @@ test('init works in a non-React package.json directory without failing requireme
   assert.ok(response.result.data.changedFiles.includes('GEMINI.md'));
   assert.ok(response.result.data.changedFiles.includes('styles/werewolf.css'));
 });
+
+test('init without --hook hints at --hook and writes no hook manifests; --hook installs Claude and Cursor hooks', async t => {
+  const app = await consumer(t);
+  const first = await invoke(app, ['--agent', 'claude,cursor']);
+  assert.equal(first.exitCode, 0, JSON.stringify(first.result));
+  assert.equal(await exists(app, '.claude/settings.json'), false);
+  assert.equal(await exists(app, '.cursor/hooks.json'), false);
+  assert.ok(first.result.data.hints.some(hint => /npx werewolf-ui init --hook/.test(hint)));
+  assert.equal(JSON.parse(await app.read('.werewolf/managed.json')).hooks, undefined);
+
+  const hooked = await invoke(app, ['--agent', 'claude,cursor', '--hook']);
+  assert.equal(hooked.exitCode, 0, JSON.stringify(hooked.result));
+  assert.ok(hooked.result.data.changedFiles.includes('.claude/settings.json'));
+  assert.ok(hooked.result.data.changedFiles.includes('.cursor/hooks.json'));
+  assert.ok(!hooked.result.data.hints.some(hint => /npx werewolf-ui init --hook/.test(hint)));
+
+  const claude = JSON.parse(await app.read('.claude/settings.json'));
+  assert.deepEqual(claude, {
+    hooks: {
+      PostToolUse: [{ matcher: 'Edit|Write', hooks: [{ type: 'command', command: 'npx werewolf-ui hook' }] }],
+    },
+  });
+  const cursor = JSON.parse(await app.read('.cursor/hooks.json'));
+  assert.deepEqual(cursor, {
+    version: 1,
+    hooks: {
+      postToolUse: [{ matcher: '^Write$', command: 'npx werewolf-ui hook' }],
+    },
+  });
+  const ledger = JSON.parse(await app.read('.werewolf/managed.json'));
+  assert.deepEqual(ledger.hooks['.claude/settings.json'], claude.hooks.PostToolUse[0]);
+  assert.deepEqual(ledger.hooks['.cursor/hooks.json'], cursor.hooks.postToolUse[0]);
+
+  const repeat = await invoke(app, ['--agent', 'claude,cursor', '--hook']);
+  assert.equal(repeat.exitCode, 0);
+  assert.deepEqual(repeat.result.data.changedFiles, []);
+});
+
+test('init --hook preserves existing settings and unrelated hooks in both manifests', async t => {
+  const app = await consumer(t);
+  await app.write('.claude/settings.json', '\uFEFF' + JSON.stringify({
+    permissions: { allow: ['Read'] },
+    hooks: {
+      PreToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'echo pre' }] }],
+      PostToolUse: [{ matcher: 'Bash', hooks: [{ type: 'command', command: 'echo post' }] }],
+    },
+  }, null, 2).replaceAll('\n', '\r\n') + '\r\n');
+  await app.write('.cursor/hooks.json', JSON.stringify({
+    version: 1,
+    hooks: {
+      postToolUse: [{ matcher: '^Bash$', command: 'echo cursor-bash' }],
+      stop: [{ command: 'echo done' }],
+    },
+  }, null, 2) + '\n');
+
+  const response = await invoke(app, ['--agent', 'claude,cursor', '--hook']);
+  assert.equal(response.exitCode, 0, JSON.stringify(response.result));
+
+  const rawClaude = await app.read('.claude/settings.json');
+  assert.ok(rawClaude.startsWith('\uFEFF'));
+  assert.ok(rawClaude.includes('\r\n'));
+  const claude = JSON.parse(rawClaude.slice(1));
+  assert.deepEqual(claude.permissions, { allow: ['Read'] });
+  assert.equal(claude.hooks.PreToolUse.length, 1);
+  assert.equal(claude.hooks.PostToolUse.length, 2);
+  assert.equal(claude.hooks.PostToolUse[0].matcher, 'Bash');
+  assert.equal(claude.hooks.PostToolUse[1].matcher, 'Edit|Write');
+
+  const cursor = JSON.parse(await app.read('.cursor/hooks.json'));
+  assert.equal(cursor.version, 1);
+  assert.deepEqual(cursor.hooks.stop, [{ command: 'echo done' }]);
+  assert.equal(cursor.hooks.postToolUse.length, 2);
+  assert.equal(cursor.hooks.postToolUse[0].matcher, '^Bash$');
+  assert.equal(cursor.hooks.postToolUse[1].command, 'npx werewolf-ui hook');
+});
+
+test('init --hook refuses malformed hook manifests with WW_CONFLICT without mutation', async t => {
+  for (const [file, content] of [['.claude/settings.json', '{ invalid json'], ['.cursor/hooks.json', '[]'], ['.claude/settings.json', '{"hooks": {"PostToolUse": "bad"}}']]) {
+    const app = await consumer(t);
+    await app.write(file, content);
+    const before = await snapshot(app.root);
+    const response = await invoke(app, ['--agent', 'claude,cursor', '--hook']);
+    assert.equal(response.exitCode, 1, file);
+    assert.equal(response.result.diagnostics[0].code, 'WW_CONFLICT', file);
+    assert.deepEqual(await snapshot(app.root), before);
+  }
+});
+
+test('repeat init --hook refreshes only its own recorded entry and respects manual removal when --hook is omitted', async t => {
+  const app = await consumer(t);
+  assert.equal((await invoke(app, ['--agent', 'claude,cursor', '--hook'])).exitCode, 0);
+
+  // Simulate an older recorded entry alongside a user entry; repeat init --hook refreshes only its own entry.
+  const oldClaudeEntry = { matcher: 'Write', hooks: [{ type: 'command', command: 'npx werewolf-ui hook --old' }] };
+  const userClaudeEntry = { matcher: 'Bash', hooks: [{ type: 'command', command: 'echo user' }] };
+  await app.write('.claude/settings.json', JSON.stringify({
+    hooks: { PostToolUse: [userClaudeEntry, oldClaudeEntry] },
+  }, null, 2) + '\n');
+  const ledger = JSON.parse(await app.read('.werewolf/managed.json'));
+  ledger.hooks['.claude/settings.json'] = oldClaudeEntry;
+  await app.write('.werewolf/managed.json', ledger);
+
+  const refreshed = await invoke(app, ['--agent', 'claude,cursor', '--hook']);
+  assert.equal(refreshed.exitCode, 0, JSON.stringify(refreshed.result));
+  const claude = JSON.parse(await app.read('.claude/settings.json'));
+  assert.deepEqual(claude.hooks.PostToolUse, [
+    userClaudeEntry,
+    { matcher: 'Edit|Write', hooks: [{ type: 'command', command: 'npx werewolf-ui hook' }] },
+  ]);
+
+  // Manual removal of the Werewolf hook entry is respected by repeat init without --hook.
+  await app.write('.claude/settings.json', JSON.stringify({ hooks: { PostToolUse: [userClaudeEntry] } }, null, 2) + '\n');
+  await fs.rm(path.join(app.root, '.cursor/hooks.json'));
+
+  const withoutHook = await invoke(app, ['--agent', 'claude,cursor']);
+  assert.equal(withoutHook.exitCode, 0, JSON.stringify(withoutHook.result));
+  assert.deepEqual(JSON.parse(await app.read('.claude/settings.json')), { hooks: { PostToolUse: [userClaudeEntry] } });
+  assert.equal(await exists(app, '.cursor/hooks.json'), false);
+  assert.ok(withoutHook.result.data.hints.some(hint => /npx werewolf-ui init --hook/.test(hint)));
+
+  // Passing --hook again re-installs both hooks.
+  const reinstalled = await invoke(app, ['--agent', 'claude,cursor', '--hook']);
+  assert.equal(reinstalled.exitCode, 0, JSON.stringify(reinstalled.result));
+  assert.equal(JSON.parse(await app.read('.claude/settings.json')).hooks.PostToolUse.length, 2);
+  assert.equal(await exists(app, '.cursor/hooks.json'), true);
+
+  // Other commands updating managed.json (e.g. theme) preserve recorded hooks.
+  const themed = await runCli(['theme', '--accent', '#7c5cff', '--yes', '--json'], { cwd: app.root, core, isTTY: false, env: {} });
+  assert.equal(themed.exitCode, 0, JSON.stringify(themed.result));
+  const afterTheme = JSON.parse(await app.read('.werewolf/managed.json'));
+  assert.ok(afterTheme.hooks['.claude/settings.json']);
+  assert.ok(afterTheme.hooks['.cursor/hooks.json']);
+});
