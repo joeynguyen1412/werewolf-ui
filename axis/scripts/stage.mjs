@@ -6,15 +6,17 @@
 import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
-import { axisDir, fail, note, npm, run, stageDir, stagedCli, stagedSkill, WEREWOLF_UI_VERSION } from "./lib.mjs";
+import { axisDir, fail, note, npm, run, stageDir, stagedCli, stagedSkill, WEREWOLF_UI_VERSION, werewolfInstallSpec } from "./lib.mjs";
 
+const { spec, isTarball } = werewolfInstallSpec();
 const cliDir = path.join(stageDir, "cli");
 fs.mkdirSync(cliDir, { recursive: true });
 fs.writeFileSync(path.join(cliDir, "package.json"), JSON.stringify({ name: "axis-stage-cli", private: true }) + "\n");
 
-if (!fs.existsSync(stagedCli) || !fs.readFileSync(path.join(cliDir, "node_modules", "werewolf-ui", "package.json"), "utf8").includes(`"${WEREWOLF_UI_VERSION}"`)) {
-  const install = npm(["install", "--save-exact", `werewolf-ui@${WEREWOLF_UI_VERSION}`], { cwd: cliDir });
-  if (!install.ok) fail(`Could not install werewolf-ui@${WEREWOLF_UI_VERSION}:\n${install.stderr || install.error}`);
+const needsInstall = isTarball || !fs.existsSync(stagedCli) || !fs.readFileSync(path.join(cliDir, "node_modules", "werewolf-ui", "package.json"), "utf8").includes(`"${WEREWOLF_UI_VERSION}"`);
+if (needsInstall) {
+  const install = npm(["install", "--save-exact", spec], { cwd: cliDir });
+  if (!install.ok) fail(`Could not install ${spec}:\n${install.stderr || install.error}`);
 }
 
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "axis-skill-"));
@@ -30,4 +32,4 @@ try {
 } finally {
   fs.rmSync(scratch, { recursive: true, force: true });
 }
-note(`AXIS stage: werewolf-ui@${WEREWOLF_UI_VERSION} CLI and design skill staged in ${stageDir}`);
+note(`AXIS stage: ${spec} CLI and design skill staged in ${stageDir}`);

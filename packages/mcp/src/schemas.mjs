@@ -9,7 +9,7 @@ const nonempty = z.string().min(1).regex(/\S/, 'Must contain non-whitespace text
 const version = nonempty;
 const status = z.enum(['draft', 'stable', 'deprecated']);
 const platform = z.enum(['web', 'ios', 'android']);
-const pagination = { cursor: nonempty.optional(), limit: z.number().int().min(1).max(50).optional() };
+const pagination = { cursor: nonempty.optional(), limit: z.number().int().min(1).max(100).optional() };
 const seed = z.strictObject({
   accent: z.string().regex(/^#(?:[\da-f]{3}|[\da-f]{6})$/i).optional(),
   'gray-tint': z.number().min(0).max(1).optional(),
@@ -22,7 +22,7 @@ const sourceFile = z.strictObject({ path: nonempty.describe('Display label only;
 export const inputSchemas = Object.freeze({
   list_components: z.strictObject({ category: nonempty.optional(), status: status.optional(), platform: platform.optional(), ...pagination }),
   search: z.strictObject({ query: nonempty.max(500), kind: z.enum(['all', 'component', 'token', 'rule', ...REMOTE_KINDS]).optional(), platform: platform.optional(), ...pagination }),
-  get_component: z.strictObject({ name: nonempty, platform: platform.optional() }),
+  get_component: z.strictObject({ name: nonempty, platform: platform.optional(), includeSource: z.boolean().optional() }),
   get_skill_file: z.strictObject({ path: nonempty.optional() }),
   generate_theme: z.strictObject({ seed, colorMode: z.enum(COLOR_MODES).optional() }),
   lint: z.strictObject({ files: z.array(sourceFile).max(500).optional(), paths: z.array(nonempty).min(1).max(500).optional(),
@@ -50,7 +50,7 @@ const dependencyCount = z.strictObject({ npm: z.strictObject({ direct: count, to
   registry: z.strictObject({ direct: count, total: count }) });
 const spec = z.object({ name: nonempty, status, examples: z.array(z.object({ title: z.string(), code: z.string() }).passthrough()) }).passthrough();
 const summary = z.object({ name: nonempty, type: z.literal('registry:ui'), title: z.string(), description: z.string(),
-  categories: strings, dependencies: strings, registryDependencies: strings, dependencyCount, status, spec,
+  categories: strings, dependencies: strings, registryDependencies: strings, dependencyCount, status,
   usage: z.strictObject({ when: strings, whenNot: strings }) }).passthrough();
 const file = z.strictObject({ path: nonempty, content: z.string(), type: nonempty, target: nonempty.optional() });
 const nativeLifecycle = z.enum(['draft', 'pilot', 'stable', 'deprecated']);
@@ -62,7 +62,7 @@ const nativeInfo = z.strictObject({
 });
 // Remote warnings sit in data, because a successful envelope has no diagnostics. Present only when there is one.
 const warnings = z.array(diagnostic).max(100).optional();
-const page = item => z.strictObject({ dataVersion: version, items: z.array(item).max(50), nextCursor: nonempty.nullable(), warnings });
+const page = item => z.strictObject({ dataVersion: version, items: z.array(item).max(100), nextCursor: nonempty.nullable(), warnings });
 const score = z.number().int().min(1).max(3);
 const catalogSearchRecord = z.strictObject({ kind: z.enum(['component', 'token', 'rule']), name: nonempty,
   description: z.string(), title: z.string().optional(), categories: strings.optional(), dependencyCount: dependencyCount.optional(), score });
@@ -86,7 +86,7 @@ const tokenMap = z.record(z.string(), z.union([z.string(), z.number()]));
 const dataSchemas = {
   list_components: page(z.union([summary, remoteListRecord])),
   search: page(z.union([catalogSearchRecord, remoteSearchRecord])),
-  get_component: z.union([summary.extend({ files: z.array(file), dataVersion: version, installCommand: nonempty,
+  get_component: z.union([summary.extend({ spec, files: z.array(file).optional(), dataVersion: version, installCommand: nonempty,
     destinations: z.array(z.strictObject({ sourcePath: nonempty, target: nonempty })), native: nativeInfo }), remoteDetail]),
   get_skill_file: z.strictObject({ path: nonempty, content: nonempty, references: z.array(nonempty).optional() }),
   generate_theme: z.strictObject({ schemaVersion: z.literal(1), dataVersion: version, seed, colorMode: z.enum(COLOR_MODES),

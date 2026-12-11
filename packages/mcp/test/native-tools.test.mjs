@@ -109,7 +109,7 @@ test('get_component returns native status and deferred, and generated source whe
     dataVersion: core.dataVersion,
   });
   assert.equal(button.installCommand, 'npx werewolf-ui add button');
-  assert.ok(button.files.some(file => file.path === 'registry/werewolf/ui/button.tsx'));
+  assert.ok(button.destinations.some(file => file.sourcePath === 'registry/werewolf/ui/button.tsx'));
 
   const web = ok(await handlers.get_component({ name: 'button', platform: 'web' }), 'get_component');
   assert.deepEqual(web.native, button.native);
@@ -122,7 +122,7 @@ test('get_component returns native status and deferred, and generated source whe
     assert.deepEqual(view.native.source, core.native.source({ name: 'button', platform }));
     assert.equal(view.native.source.path, path);
     assert.equal(view.installCommand, `npx werewolf-ui add button --platform ${platform}`);
-    assert.ok(view.files.some(file => file.path === 'registry/werewolf/ui/button.tsx'));
+    assert.ok(view.destinations.some(file => file.sourcePath === 'registry/werewolf/ui/button.tsx'));
   }
 
   const badge = ok(await handlers.get_component({ name: 'badge', platform: 'android' }), 'get_component');
