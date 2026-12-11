@@ -4,6 +4,7 @@ import net from 'node:net';
 import { once } from 'node:events';
 import { chromium } from 'playwright';
 import { startProcess, stopProcess, waitForClose } from './process.mjs';
+import { operatePage } from '../src/page-bridge.mjs';
 
 async function freePort() {
   const server = net.createServer();
@@ -127,6 +128,27 @@ async function verifyNegativeChecks(page, dark, light) {
   await verifyTheme(page, 'light', light);
 }
 
+// The operate_page path in a real browser against the installed AgentBridge: what the page lists, then an action that
+// opens the Dialog and one that types into it. The rest of the page is hidden behind the open Dialog.
+async function verifyOperatePage(app, url) {
+  const listed = result => result.map(entry => [entry.name, entry.kind]);
+  const result = await operatePage({
+    url,
+    projectRoot: app.root,
+    chromium,
+    actions: [
+      { name: 'Open settings', action: 'press' },
+      { name: 'Workspace', action: 'setValue', value: 'Agent workspace' },
+    ],
+  });
+  assert.equal(result.bridge, true, result.message);
+  assert.deepEqual(listed(result.controls), [['Project name', 'input'], ['Save project', 'button'], ['Open settings', 'button']]);
+  assert.deepEqual(result.results.map(step => step.ok), [true, true], JSON.stringify(result.results));
+  assert.deepEqual(listed(result.after), [['Project settings', 'dialog'], ['Workspace', 'input'], ['Confirm settings', 'button']]);
+  assert.equal(result.after[1].state.value, 'Agent workspace');
+  return 'passed';
+}
+
 async function verifyRenderedPage({ app, browser, framework, report, url, evidence }) {
   const page = await browser.newPage();
   const errors = [];
@@ -160,6 +182,7 @@ export async function verifyBrowser(app, framework, report, evidence) {
     await waitForServer(url, server);
     browser = await chromium.launch();
     await verifyRenderedPage({ app, browser, framework, report, url, evidence });
+    report.operatePage = await verifyOperatePage(app, url);
   } finally {
     try { if (browser) await browser.close(); }
     finally {

@@ -1,7 +1,9 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { setFieldValue, useAgentControl } from "@/registry/werewolf/lib/agent-control"
 import {
   fieldSurfaceClassName,
   fieldHoverClassName,
@@ -317,6 +319,27 @@ function Command({ className, label, placeholder = "Search actions…", emptyTex
     option.onSelect?.(option.value)
     closeDialog?.()
   }
+  // The snapshot lists the options a person sees for the current search; select takes any option, as Enter on a
+  // search for it would.
+  useAgentControl({
+    kind: "command",
+    element: () => inputRef.current,
+    state: () => ({
+      search: state.query,
+      options: state.options.map(option => ({ value: option.value, label: option.text, disabled: Boolean(option.disabled) })),
+    }),
+    actions: {
+      search: ({ value }) => {
+        if (inputRef.current) setFieldValue(inputRef.current, String(value ?? ""))
+      },
+      select: ({ value }) => {
+        const option = optionsIn(entriesIn(children)).find(item => item.value === String(value))
+        if (!option) throw new Error(`No option ${String(value)}.`)
+        if (option.disabled) throw new Error(`${String(value)} is disabled.`)
+        flushSync(() => activate(option))
+      },
+    },
+  })
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
     native.onKeyDown?.(event)
     if (!(event.target instanceof HTMLInputElement) || event.target !== event.currentTarget.querySelector("input")) return

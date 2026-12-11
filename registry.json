@@ -82,7 +82,7 @@
       "name": "agent-bridge",
       "type": "registry:lib",
       "title": "Agent bridge",
-      "description": "AgentBridge provider: Input, Textarea, Select, Switch, Checkbox, RadioGroup, Slider, Tabs, Combobox, DatePicker, Toggle and ToggleGroup register their name, kind, state and actions, and every Button on the page can be pressed, so an agent reads the page with snapshot() and acts with invoke() through the components' own change handlers, without screenshots. Read-only unless the app passes allow; password, payment and one-time-code fields never register. No dependency.",
+      "description": "AgentBridge provider: Input, Textarea, Select, Switch, Checkbox, RadioGroup, Slider, Tabs, Combobox, DatePicker, Toggle, ToggleGroup, Rating, Accordion, Command, DropdownMenu, Dialog, AlertDialog and Sheet register their name, kind, state and actions, Stepper and every Button on the page are found in the page, and a Toast is listed read-only, so an agent reads the page with snapshot() and acts with invoke() through the components' own change handlers, without screenshots. Read-only unless the app passes allow; password, payment and one-time-code fields never register. No dependency.",
       "registryDependencies": [
         "@werewolf/utils"
       ],

@@ -4,6 +4,7 @@ import * as React from "react"
 import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { composeRefs, useAgentLayer } from "@/registry/werewolf/lib/agent-control"
 import { Button } from "@/registry/werewolf/ui/button"
 import {
   dialogContentClassName,
@@ -58,11 +59,15 @@ type AlertDialogContentProps = React.ComponentProps<typeof AlertDialogPrimitive.
   size?: keyof typeof alertDialogSizeClassNames
 }
 
-function AlertDialogContent({ className, size = "md", ...props }: AlertDialogContentProps) {
+function AlertDialogContent({ className, size = "md", ref, ...props }: AlertDialogContentProps) {
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(contentRef, ref), [ref])
+  useAgentLayer(contentRef, { kind: "alertdialog" })
   return (
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Content
+        ref={setRefs}
         data-slot="alert-dialog-content"
         data-size={size}
         className={cn(alertDialogContentClassName, alertDialogSizeClassNames[size], className)}

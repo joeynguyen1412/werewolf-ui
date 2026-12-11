@@ -6,6 +6,7 @@ import { IconX } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentLayer } from "@/registry/werewolf/lib/agent-control"
 import {
   dialogCloseClassName,
   dialogDescriptionClassName,
@@ -333,9 +334,12 @@ function SheetContent({
   // The panel mounts only while open, so the keyboard inset follows the node, not the component.
   const [panel, setPanel] = React.useState<HTMLDivElement | null>(null)
   useKeyboardInset(side === "bottom", panel)
+  const agentRef = React.useRef<HTMLDivElement | null>(null)
+  useAgentLayer(agentRef, { kind: "sheet" })
   const setRefs = React.useCallback(
     (node: HTMLDivElement | null) => {
       swipe.contentRef.current = node
+      agentRef.current = node
       setPanel(node)
       if (typeof ref === "function") ref(node)
       else if (ref) (ref as React.RefObject<HTMLDivElement | null>).current = node

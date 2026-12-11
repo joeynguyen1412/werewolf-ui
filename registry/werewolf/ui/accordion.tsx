@@ -5,6 +5,7 @@ import * as AccordionPrimitive from "@radix-ui/react-accordion"
 import { IconChevronDown } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { accessibleName, isControlDisabled, labelledName, pressElement, useAgentControl } from "@/registry/werewolf/lib/agent-control"
 
 // Token bindings mirror components/accordion.spec.json. Sections that open in place: a row per section with its title
 // and a caret that turns, a divider under each section.
@@ -49,13 +50,70 @@ type AccordionProps =
   | (Omit<AccordionPrimitive.AccordionSingleProps, "type"> & Own & { type?: "single" })
   | (Omit<AccordionPrimitive.AccordionMultipleProps, "type"> & Own & { type: "multiple" })
 
+/**
+ * Registers an Accordion by its root: which sections are open, and expand, collapse and toggle actions that press a
+ * section's trigger. A section is named by its AccordionItem value or by its trigger's label.
+ */
+function useAgentAccordion(ref: React.RefObject<HTMLDivElement | null>, type: "single" | "multiple") {
+  const sections = () => {
+    const root = ref.current
+    if (!root) return []
+    return [...root.querySelectorAll<HTMLElement>('[data-slot="accordion-item"]')]
+      .filter((item) => item.closest('[data-slot="accordion"]') === root)
+      .map((item) => {
+        const trigger = [...item.querySelectorAll<HTMLElement>('[data-slot="accordion-trigger"]')].find(
+          (candidate) => candidate.closest('[data-slot="accordion-item"]') === item
+        )
+        return { item, trigger, value: item.getAttribute("data-value") ?? "", open: item.getAttribute("data-state") === "open" }
+      })
+  }
+  const section = (value: unknown) => {
+    const target = sections().find((entry) => entry.value === String(value) || (entry.trigger && accessibleName(entry.trigger) === String(value)))
+    if (!target?.trigger) throw new Error(`No section ${String(value)}.`)
+    if (isControlDisabled(target.trigger)) throw new Error(`${String(value)} is disabled.`)
+    return target as typeof target & { trigger: HTMLElement }
+  }
+  useAgentControl({
+    kind: "accordion",
+    name: () => (ref.current ? labelledName(ref.current) : "") || "accordion",
+    element: () => ref.current,
+    state: () => {
+      const list = sections()
+      const open = list.filter((entry) => entry.open).map((entry) => entry.value)
+      return {
+        type,
+        value: type === "single" ? (open[0] ?? null) : open,
+        items: list.map((entry) => ({
+          value: entry.value,
+          label: entry.trigger ? accessibleName(entry.trigger) : "",
+          open: entry.open,
+          disabled: entry.trigger ? isControlDisabled(entry.trigger) : true,
+        })),
+      }
+    },
+    actions: {
+      expand: ({ value }) => {
+        const target = section(value)
+        if (!target.open) pressElement(target.trigger)
+      },
+      collapse: ({ value }) => {
+        const target = section(value)
+        if (target.open) pressElement(target.trigger)
+      },
+      toggle: ({ value }) => pressElement(section(value).trigger),
+    },
+  })
+}
+
 // single opens one section at a time and, unlike the primitive, can close it again by default (collapsible).
 function Accordion(props: AccordionProps) {
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  useAgentAccordion(rootRef, props.type === "multiple" ? "multiple" : "single")
   if (props.type === "multiple") {
     const { className, headingLevel = 3, ...rest } = props
     return (
       <HeadingLevelContext.Provider value={headingLevel}>
-        <AccordionPrimitive.Root data-slot="accordion" {...rest} type="multiple" className={cn(accordionClassName, className)} />
+        <AccordionPrimitive.Root ref={rootRef} data-slot="accordion" {...rest} type="multiple" className={cn(accordionClassName, className)} />
       </HeadingLevelContext.Provider>
     )
   }
@@ -63,6 +121,7 @@ function Accordion(props: AccordionProps) {
   return (
     <HeadingLevelContext.Provider value={headingLevel}>
       <AccordionPrimitive.Root
+        ref={rootRef}
         data-slot="accordion"
         {...rest}
         type="single"
@@ -74,7 +133,9 @@ function Accordion(props: AccordionProps) {
 }
 
 function AccordionItem({ className, ...props }: React.ComponentProps<typeof AccordionPrimitive.Item>) {
-  return <AccordionPrimitive.Item data-slot="accordion-item" className={cn(accordionItemClassName, className)} {...props} />
+  return (
+    <AccordionPrimitive.Item data-slot="accordion-item" data-value={props.value} className={cn(accordionItemClassName, className)} {...props} />
+  )
 }
 
 function AccordionTrigger({ className, children, ...props }: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {

@@ -6,6 +6,7 @@ import { IconCircleCheck, IconInfoCircle, IconAlertCircle, IconAlertTriangle, Ic
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { composeRefs, useAgentControl } from "@/registry/werewolf/lib/agent-control"
 import { Button } from "@/registry/werewolf/ui/button"
 
 // Token bindings mirror components/toast.spec.json. A short message about something the user just did, on the raised
@@ -138,13 +139,29 @@ function Toast({
   children,
   onSwipeMove,
   onSwipeCancel,
+  ref,
   ...props
 }: ToastProps) {
   const Icon = variant === "default" ? undefined : STATUS_ICONS[variant]
+  const toastRef = React.useRef<HTMLLIElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(toastRef, ref), [ref])
+  // Read-only for an agent: the feedback a person reads after an action. Its action Button is listed on its own.
+  const slotText = (selector: string) => (toastRef.current?.querySelector(selector)?.textContent ?? "").replace(/\s+/g, " ").trim()
+  useAgentControl({
+    kind: "toast",
+    name: () => slotText('[data-slot="toast-title"]'),
+    element: () => (toastRef.current?.getAttribute("data-state") === "closed" ? null : toastRef.current),
+    state: () => {
+      const text = slotText('[data-slot="toast-description"]')
+      return { variant, title: slotText('[data-slot="toast-title"]'), ...(text ? { description: text } : {}) }
+    },
+    actions: {},
+  })
   const position = React.useContext(ToastPositionContext)
   const vertical = position.endsWith("center")
   return (
     <ToastPrimitive.Root
+      ref={setRefs}
       data-slot="toast"
       data-variant={variant}
       type="background"

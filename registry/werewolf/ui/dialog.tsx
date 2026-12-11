@@ -6,6 +6,7 @@ import { IconX } from "@tabler/icons-react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { composeRefs, useAgentLayer } from "@/registry/werewolf/lib/agent-control"
 import { Button } from "@/registry/werewolf/ui/button"
 
 // Token bindings mirror components/dialog.spec.json.
@@ -115,12 +116,17 @@ function DialogContent({
   overlayClassName,
   dismissible = true,
   onInteractOutside,
+  ref,
   ...props
 }: DialogContentProps) {
+  const contentRef = React.useRef<HTMLDivElement>(null)
+  const setRefs = React.useMemo(() => composeRefs(contentRef, ref), [ref])
+  useAgentLayer(contentRef, { kind: "dialog" })
   return (
     <DialogPortal>
       <DialogOverlay className={overlayClassName} />
       <DialogPrimitive.Content
+        ref={setRefs}
         data-slot="dialog-content"
         data-size={size}
         data-dismissible={dismissible ? undefined : "false"}

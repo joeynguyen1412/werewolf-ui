@@ -1,10 +1,12 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 import * as RadioGroupPrimitive from "@radix-ui/react-radio-group"
 import { IconStar, IconStarFilled } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentControl } from "@/registry/werewolf/lib/agent-control"
 
 // Token bindings mirror components/rating.spec.json. Half-step choices are adjacent radio regions in each star's target cell.
 const ratingRootClassName = "flex w-fit items-center gap-xs"
@@ -175,6 +177,21 @@ function Rating({
     if (!controlled) setUncontrolledValue(next)
     onValueChange?.(next)
   }
+  useAgentControl({
+    kind: "rating",
+    element: () => rootRef.current,
+    state: () => ({ value: selectedValue, max, step: allowHalf ? 0.5 : 1, ...(readOnly ? { readOnly: true } : {}) }),
+    actions: readOnly
+      ? {}
+      : {
+          setValue: ({ value: next }) => {
+            if (typeof next !== "number" || !isStepValid(next)) {
+              throw new Error(`Expected a number from 0 to ${max} in ${allowHalf ? "half" : "whole"} steps.`)
+            }
+            flushSync(() => commit(next))
+          },
+        },
+  })
   const stepsPerStar = allowHalf ? 2 : 1
   const stepSize = allowHalf ? 0.5 : 1
   const values = Array.from({ length: max * stepsPerStar }, (_, index) => (index + 1) * stepSize)
