@@ -6,13 +6,15 @@ import {
   AgentControlContext,
   accessibleName,
   isControlDisabled,
+  pressElement,
   type AgentActionArgs,
   type AgentControl,
   type AgentRegistry,
+  type AgentRisk,
 } from "@/registry/werewolf/lib/agent-control"
 
 export { accessibleName } from "@/registry/werewolf/lib/agent-control"
-export type { AgentActionArgs, AgentControl } from "@/registry/werewolf/lib/agent-control"
+export type { AgentActionArgs, AgentControl, AgentRisk } from "@/registry/werewolf/lib/agent-control"
 
 export type AgentSnapshotEntry = {
   /** Stable name: the accessible name, with " (2)", " (3)" for repeats in page order. Pass it to invoke. */
@@ -23,7 +25,15 @@ export type AgentSnapshotEntry = {
   disabled: boolean
 }
 
-export type AgentRequest = { name: string; action: string; args: AgentActionArgs; kind: string; source: "agent" }
+export type AgentRequest = {
+  name: string
+  action: string
+  args: AgentActionArgs
+  kind: string
+  source: "agent"
+  /** Set when the action may submit or reset a form or delete something, so `allow` can ask a person first. */
+  risk?: AgentRisk
+}
 
 export type AgentResult =
   | { ok: true; entry: AgentSnapshotEntry | null }
@@ -52,6 +62,42 @@ export type AgentBridgeProps = {
 }
 
 type Registry = AgentRegistry & { api: AgentBridgeApi }
+
+// Button stays a server component, so it cannot register with a hook. The bridge finds it in the page instead.
+const BUTTON_SELECTOR = 'button[data-slot="button"]'
+
+function buttonRisk(button: HTMLButtonElement): AgentRisk | undefined {
+  if ((button.getAttribute("data-variant") ?? "").startsWith("destructive")) return "destructive"
+  if (button.type === "submit") return "submit"
+  if (button.type === "reset") return "reset"
+  return undefined
+}
+
+const buttonControls = new WeakMap<HTMLButtonElement, AgentControl>()
+
+/** One control per Button element, kept for the element's life so invoke can find it again after the action. */
+function buttonControl(button: HTMLButtonElement): AgentControl {
+  let control = buttonControls.get(button)
+  if (!control) {
+    control = {
+      kind: "button",
+      element: () => button,
+      state: () => {
+        const risk = buttonRisk(button)
+        return {
+          type: button.type,
+          ...(button.getAttribute("data-variant") ? { variant: button.getAttribute("data-variant") } : {}),
+          ...(button.getAttribute("aria-busy") === "true" ? { busy: true } : {}),
+          ...(risk ? { risk } : {}),
+        }
+      },
+      risk: () => buttonRisk(button),
+      actions: { press: () => pressElement(button) },
+    }
+    buttonControls.set(button, control)
+  }
+  return control
+}
 
 const SENSITIVE_AUTOCOMPLETE = /\b(?:one-time-code|current-password|new-password|cc-[a-z-]+)\b/
 
@@ -90,7 +136,17 @@ function AgentBridge({ allow, onRequest, expose = true, children }: AgentBridgeP
 
   const registry = React.useMemo<Registry>(() => {
     const list = () => {
-      const present = [...controls.current]
+      const registered = [...controls.current]
+      const owners = registered.map((control) => control.element()).filter((element): element is HTMLElement => element !== null)
+      // A Button inside a registered control (a trigger or a clear button) is part of that control, not its own entry.
+      const buttons =
+        typeof document === "undefined"
+          ? []
+          : [...document.querySelectorAll<HTMLButtonElement>(BUTTON_SELECTOR)]
+              .filter((button) => !button.closest('[aria-hidden="true"], [hidden]'))
+              .filter((button) => !owners.some((owner) => owner === button || owner.contains(button)))
+              .map(buttonControl)
+      const present = [...registered, ...buttons]
         .map((control) => ({ control, element: control.element() }))
         .filter((entry): entry is { control: AgentControl; element: HTMLElement } => entry.element !== null && entry.element.isConnected)
         .filter(({ control, element }) => !control.sensitive && !isSensitiveElement(element))
@@ -116,7 +172,8 @@ function AgentBridge({ allow, onRequest, expose = true, children }: AgentBridgeP
       snapshot: () => list().map(entryOf),
       invoke: async (name, action, args = {}) => {
         const found = list().find((entry) => entry.name === name)
-        const request: AgentRequest = { name, action, args, kind: found?.control.kind ?? "", source: "agent" }
+        const risk = found?.control.risk?.()
+        const request: AgentRequest = { name, action, args, kind: found?.control.kind ?? "", source: "agent", ...(risk ? { risk } : {}) }
         const finish = (result: AgentResult) => {
           options.current.onRequest?.(request, result)
           return result

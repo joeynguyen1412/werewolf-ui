@@ -221,3 +221,27 @@ test('operate_page reads the bridge snapshot, runs actions in order and returns 
     .operate_page({ url: 'http://localhost:3999/' });
   assert.equal(down.structuredContent.diagnostics[0].code, 'WW_PAGE');
 });
+
+test('operate_page passes a list or a date range to the page, so range Sliders and DatePickers can be set', async () => {
+  const bridge = {
+    snapshot: () => [],
+    invoke: async () => ({ ok: true, entry: null }),
+  };
+  const chromium = fakeChromium({ bridge });
+  const operate = toolHandlers({ core, projectRoot: process.cwd(), browser: { chromium, env: {} } }).operate_page;
+  const result = await operate({ url: 'http://localhost:3000/', actions: [
+    { name: 'Price', action: 'setValue', value: [20, 80] },
+    { name: 'Stay', action: 'setValue', value: { from: '2026-01-05', to: '2026-01-09' } },
+    { name: 'Style', action: 'setValue', value: ['bold', 'italic'] },
+    { name: 'Save', action: 'press' },
+  ] });
+  assert.equal(result.structuredContent.ok, true, JSON.stringify(result));
+  assert.deepEqual(chromium.calls.invokes.map(([name, action, args]) => [name, action, args]), [
+    ['Price', 'setValue', { value: [20, 80] }],
+    ['Stay', 'setValue', { value: { from: '2026-01-05', to: '2026-01-09' } }],
+    ['Style', 'setValue', { value: ['bold', 'italic'] }],
+    ['Save', 'press', {}],
+  ]);
+  const nested = await operate({ url: 'http://localhost:3000/', actions: [{ name: 'Stay', action: 'setValue', value: { from: '2026-01-05', at: 'noon' } }] });
+  assert.equal(nested.structuredContent.diagnostics[0].code, 'WW_ARGUMENT');
+});
