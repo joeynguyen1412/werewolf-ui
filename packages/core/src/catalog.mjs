@@ -4,8 +4,8 @@ import { REMOTE_KINDS, remoteFingerprint, remoteListRecord, remoteSearchRecords 
 import { compareRanked, relevance, searchTerms } from './search-score.mjs';
 
 function page(records, { cursor, limit = 10, ...filters }, dataVersion) {
-  if (!Number.isInteger(limit) || limit < 1 || limit > 50) {
-    throw new WerewolfError('WW_ARGUMENT', 'limit must be an integer from 1 to 50.', { exitCode: 2 });
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    throw new WerewolfError('WW_ARGUMENT', 'limit must be an integer from 1 to 100.', { exitCode: 2 });
   }
   const signature = JSON.stringify(filters);
   let offset = 0;
@@ -107,7 +107,7 @@ export function createCatalog(manifest) {
       const matches = components.filter(item =>
         (category === undefined || item.categories.includes(category)) && (status === undefined || item.status === status));
       const remoteRecords = status === undefined ? remote.filter(entry => category === undefined || entry.kind === category).map(remoteListRecord) : [];
-      return page([...matches.map(({ files, ...record }) => record), ...remoteRecords],
+      return page([...matches.map(({ files, spec, ...record }) => record), ...remoteRecords],
         { operation: 'list', category, status, ...remoteFilter(remote), cursor, limit }, manifest.dataVersion);
     },
     getComponent({ name }) {

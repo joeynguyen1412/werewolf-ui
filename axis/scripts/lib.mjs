@@ -6,6 +6,15 @@ import { fileURLToPath } from "node:url";
 /** The published werewolf-ui the benchmark measures. Bump together with the MCP args in axis.config.json (a test checks they match). */
 export const WEREWOLF_UI_VERSION = "0.1.0-beta.7";
 
+/** Resolve the package spec to install: local tarball via WEREWOLF_UI_TARBALL, or the pinned npm version. */
+export function werewolfInstallSpec() {
+  const raw = process.env.WEREWOLF_UI_TARBALL?.trim();
+  if (!raw) return { spec: `werewolf-ui@${WEREWOLF_UI_VERSION}`, isTarball: false };
+  const resolved = path.resolve(raw);
+  if (!fs.existsSync(resolved)) fail(`WEREWOLF_UI_TARBALL does not exist: ${resolved}`);
+  return { spec: resolved, isTarball: true };
+}
+
 export const axisDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 export const stageDir = path.join(axisDir, ".axis", "stage");
 export const npmCache = path.join(axisDir, ".axis", "npm-cache");

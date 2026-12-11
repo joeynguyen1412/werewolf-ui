@@ -46,11 +46,13 @@ export function getComponent(core, remote) {
     }
     try {
       const component = await core.getComponent({ name: args.name });
+      const { files, ...rest } = component;
       const platformFlag = args.platform === 'ios' || args.platform === 'android' ? ` --platform ${args.platform}` : '';
       return {
-        ...component,
+        ...rest,
+        ...(args.includeSource ? { files } : {}),
         installCommand: `npx werewolf-ui add ${args.name}${platformFlag}`,
-        destinations: destinations(component.files),
+        destinations: destinations(files),
         native: nativeView(core, component, args.platform),
       };
     } catch (error) {

@@ -18,7 +18,7 @@ test('handlers expose the five core tools and the page check, and report missing
 
 const handlers = toolHandlers({ core, projectRoot: '/display-only/root' });
 const invalidCases = [
-  ['list_components', { limit: 51 }, 'WW_ARGUMENT'],
+  ['list_components', { limit: 101 }, 'WW_ARGUMENT'],
   ['list_components', { limit: 0 }, 'WW_ARGUMENT'],
   ['list_components', { status: 'production' }, 'WW_ARGUMENT'],
   ['list_components', { cwd: '/outside' }, 'WW_ARGUMENT'],
@@ -65,15 +65,18 @@ test('five tools return core data inside one versioned envelope', async () => {
   for (const [name, args, direct] of [
     ['list_components', {}, await core.listComponents({})],
     ['search', { query: 'button' }, await core.search({ query: 'button' })],
-    ['get_component', { name: 'button' }, { ...await core.getComponent({ name: 'button' }), installCommand: 'npx werewolf-ui add button',
-      destinations: [
-        { sourcePath: 'registry/werewolf/lib/utils.ts', target: 'lib/utils.ts' },
-        { sourcePath: 'registry/werewolf/lib/field-surface.ts', target: 'lib/field-surface.ts' },
-        { sourcePath: 'registry/werewolf/lib/agent-control.ts', target: 'lib/agent-control.ts' },
-        { sourcePath: 'dist/tokens/web/tailwind.css', target: 'styles/werewolf.css' },
-        { sourcePath: 'registry/werewolf/ui/button.tsx', target: 'components/ui/button.tsx' },
-      ],
-      native: { status: { ios: 'stable', android: 'stable' }, deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'] }, dataVersion: core.dataVersion } }],
+    ['get_component', { name: 'button' }, (() => {
+      const { files: _files, ...rest } = core.getComponent({ name: 'button' });
+      return { ...rest, installCommand: 'npx werewolf-ui add button',
+        destinations: [
+          { sourcePath: 'registry/werewolf/lib/utils.ts', target: 'lib/utils.ts' },
+          { sourcePath: 'registry/werewolf/lib/field-surface.ts', target: 'lib/field-surface.ts' },
+          { sourcePath: 'registry/werewolf/lib/agent-control.ts', target: 'lib/agent-control.ts' },
+          { sourcePath: 'dist/tokens/web/tailwind.css', target: 'styles/werewolf.css' },
+          { sourcePath: 'registry/werewolf/ui/button.tsx', target: 'components/ui/button.tsx' },
+        ],
+        native: { status: { ios: 'stable', android: 'stable' }, deferred: { variant: ['glossy', 'destructive-glossy'], props: ['asChild', 'type'] }, dataVersion: core.dataVersion } };
+    })()],
     ['generate_theme', { seed: {} }, await core.generateTheme({ seed: {} })],
     ['lint', { files }, await core.lint({ files, options: {} })],
   ]) {
@@ -100,13 +103,15 @@ test('missing component suggestions are bounded and useful', async () => {
   assert.ok(names.length <= 3);
 });
 
-test('catalog paths preserve draft status and install command', async () => {
-  const data = (await handlers.get_component({ name: 'button' })).structuredContent.data;
-  assert.equal(data.status, 'draft');
-  assert.match(data.installCommand, /^npx werewolf-ui /);
-  assert.ok(data.files.every(file => !file.path.startsWith('/') && !file.path.includes('..')));
-  assert.ok(data.files.some(file => file.target === 'styles/werewolf.css'));
-  assert.ok(data.destinations.some(file => file.sourcePath === 'registry/werewolf/ui/button.tsx' && file.target === 'components/ui/button.tsx'));
+test('catalog paths preserve draft status, install command and opt-in source files', async () => {
+  const compact = (await handlers.get_component({ name: 'button' })).structuredContent.data;
+  assert.equal(compact.status, 'draft');
+  assert.match(compact.installCommand, /^npx werewolf-ui /);
+  assert.equal(compact.files, undefined);
+  assert.ok(compact.destinations.some(file => file.sourcePath === 'registry/werewolf/ui/button.tsx' && file.target === 'components/ui/button.tsx'));
+  const withSource = (await handlers.get_component({ name: 'button', includeSource: true })).structuredContent.data;
+  assert.ok(withSource.files.every(file => !file.path.startsWith('/') && !file.path.includes('..')));
+  assert.ok(withSource.files.some(file => file.target === 'styles/werewolf.css'));
 });
 
 test('every packaged component and search kind produces valid data', async () => {

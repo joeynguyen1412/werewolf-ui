@@ -21,7 +21,7 @@ A scenario file is one screen. Its three variants (`@cfg-a`, `@cfg-b`, `@cfg-c`)
 2. `setup` runs `scripts/prepare-workspace.mjs <a|b|c>`: copies `starter/` (Vite 6, React 19.3, Tailwind 4.3, TypeScript 5.9, the versions the repo's consumer gate uses), runs `npm ci`, for B and C installs `werewolf-ui@0.1.0-beta.7` and runs `init` (then removes the `AGENTS.md` and skill files it writes, so B and C differ exactly there), and commits a `baseline` in a fresh git repo.
 3. The agent gets the prompt. C also gets the skill and the `werewolf` MCP server (`node ./node_modules/werewolf-ui/dist/cli.mjs mcp`) through AXIS.
 4. `teardown` runs `scripts/measure.mjs`: typecheck, build, and counts over the files the agent wrote (hard-coded colors, Tailwind palette classes, arbitrary values, inline styles, Werewolf components used) plus `werewolf-ui lint` errors on those files. It is printed in the report and saved as the artifact `axis-measure.json`. The lint count is a reference in A, which has no Werewolf tokens by design. Every scenario also saves `src/**` as artifacts, so the report and the judge see every file under `src/`, also files the agent puts outside `src/screens/` (such as mock data in `src/data/`). AXIS matches the globs against paths relative to the workspace root, so `node_modules/` and `dist/` at the root are not saved. In B and C the files that `init` and `add` write (`src/components/ui/`, `src/lib/`) are saved too.
-5. AXIS scores the transcript. `judging.agents` lists all three agents in order, so an agent is never judged by itself (AXIS picks the first agent in the list whose adapter name differs from the one under test: Claude Code is judged by Antigravity, Antigravity and GPT by Claude Code). AXIS compares adapter names, not CLIs, so `claude-code-judge` counts as a different agent from `claude-code` while running the same Claude Code CLI. See the judge wrapper below.
+5. AXIS scores the transcript. `judging.agents` lists `antigravity`, `claude-code-judge`, and `gpt` in order, so an agent is never judged by itself (Claude Code and GPT are judged by Antigravity; Antigravity is judged by `claude-code-judge`, which wraps the Claude Code CLI, strips personal model env/config, and saves raw replies under `axis/.axis/judge-raw/`). See the judge wrapper below.
 
 ## Judge wrapper
 
@@ -29,7 +29,7 @@ AXIS starts the Claude Code judge with the environment of the machine that runs 
 
 `claude-code-judge` (`adapters/claude-code-judge.mjs`) fixes that. It removes those model variables from the judge's environment and points `CLAUDE_CONFIG_DIR` at the judge's temporary home, so the judge reads no personal Claude settings. It saves every raw judge reply under `axis/.axis/judge-raw/` (git-ignored): the stream as `.ndjson`, the text as `.reply.txt`, and `.meta.json` with `is_error` and the subtype. An error result from the CLI becomes a failed judge run that names the CLI's reason. The smoke profile is judged by this wrapper.
 
-The main `judging.agents` list still names `claude-code`, so the configs a, b and c judge Antigravity and GPT runs without the wrapper. Naming the wrapper first in that list would make Claude Code judge its own runs. Placing it after Antigravity keeps the rule but makes Antigravity the judge of GPT runs, which is a change of method, so it waits for a decision (see `docs/DECISIONS.md`, 2026-12-07 AXIS judge wrapper).
+The main `judging.agents` list puts `antigravity` first and `claude-code-judge` second, so Antigravity judges Claude Code and GPT, while `claude-code-judge` judges Antigravity (cutting Claude Code judge load in half and preserving `.axis/judge-raw/` for every Claude judge run).
 
 ## Setup
 
@@ -101,6 +101,12 @@ npx axis reports latest
 npx axis reports latest --html
 ```
 
+Fast iteration pilot on two representative `cfg-c` screens (`settings-page`, `filterable-table`, `--runs 1`). Set `WEREWOLF_UI_TARBALL=/path/to/werewolf-ui-*.tgz` (from `npm pack -w packages/cli`) to benchmark local CLI/MCP/skill edits before publishing to npm:
+
+```bash
+AGY_AUTH=account WEREWOLF_UI_TARBALL=/tmp/werewolf-ui-0.1.0-beta.8.tgz npx axis run --profile pilot-c -a antigravity --no-score
+```
+
 One config, three runs per screen and agent (4 screens x 3 agents x 3 runs = 36 agent runs, plus 4 judge calls per run):
 
 ```bash
@@ -133,6 +139,20 @@ Narrow a run with `-s <screen>` or `-a <agent>`, for example `npx axis run --pro
 ## Reading the result
 
 `npx axis reports <id> <scenario>` shows one scenario with its four scores (Goal Achievement 40, Environment 20, Service 20, Agent 20). With 3 runs the headline is the median run, with the spread and a reliability fraction beside it. The measured numbers from step 4 are under each run's teardown output.
+
+### Parallel Full-Code Review (alongside AXIS scoring)
+
+AXIS's built-in Goal Achievement judge reads only a condensed transcript capped at 50,000 chars (2,000 chars per entry) and does not score design-system token hygiene. After any run, score the **complete, untruncated authored source files** in `artifacts/src/**` together with `axis-measure.json`:
+
+```bash
+# Deterministic Hygiene Score only (0 LLM tokens)
+node scripts/review-code.mjs latest --judge none
+
+# Full-Code Review (reads complete src/** files) + Deterministic Hygiene side-by-side with AXIS
+AGY_AUTH=account node scripts/review-code.mjs latest --judge antigravity
+```
+
+Outputs are saved next to the report as `code-review.json` and `code-review.md` (Functional 25%, Accessibility 25%, Layout 15%, React/TS Code Quality 20%, Design-System Fidelity 15%).
 
 For M1.2: once a report is the baseline you accept, `npx axis baseline set`, then later `npx axis run ... --compare-baseline`.
 
