@@ -54,6 +54,11 @@ import { Rating } from "@/registry/werewolf/ui/rating"
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/werewolf/ui/sheet"
 import { Stepper } from "@/registry/werewolf/ui/stepper"
 import { Toaster, toast } from "@/registry/werewolf/ui/toast"
+import { Composer } from "@/registry/werewolf/ui/composer"
+import { Counter } from "@/registry/werewolf/ui/counter"
+import { NumberInput } from "@/registry/werewolf/ui/number-input"
+import { TimePicker } from "@/registry/werewolf/ui/time-picker"
+import { Tokenizer } from "@/registry/werewolf/ui/tokenizer"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -1259,5 +1264,151 @@ describe("AgentBridge Stepper, Rating, Accordion and Command", () => {
     expect(await act(() => api.invoke("Find an action", "select", { value: "create" }))).toMatchObject({ ok: true })
     expect(picked).toEqual(["create"])
     expect(await act(() => api.invoke("Find an action", "select", { value: "remove" }))).toMatchObject({ ok: false, reason: "failed" })
+  })
+})
+
+describe("AgentBridge number, time and text entry", () => {
+  test("NumberInput sets, steps and clears through its own commit, and its step Buttons are part of it", async () => {
+    const changes: (number | null)[] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <NumberInput aria-label="Seats" defaultValue={4} min={1} max={10} step={1} onValueChange={(value) => changes.push(value)} />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot()).toEqual([
+      expect.objectContaining({
+        name: "Seats",
+        kind: "numberinput",
+        state: { value: 4, min: 1, max: 10, step: 1, invalid: false, required: false },
+        actions: ["setValue", "stepUp", "stepDown", "clear"],
+      }),
+    ])
+    expect(await act(() => api.invoke("Seats", "setValue", { value: "7" }))).toMatchObject({ ok: true, entry: { state: { value: 7 } } })
+    expect(await act(() => api.invoke("Seats", "setValue", { value: 40 }))).toMatchObject({ ok: true, entry: { state: { value: 10 } } })
+    expect(await act(() => api.invoke("Seats", "stepDown"))).toMatchObject({ ok: true, entry: { state: { value: 9 } } })
+    expect(await act(() => api.invoke("Seats", "clear"))).toMatchObject({ ok: true, entry: { state: { value: null } } })
+    expect(await act(() => api.invoke("Seats", "stepUp"))).toMatchObject({ ok: true, entry: { state: { value: 1 } } })
+    expect(await act(() => api.invoke("Seats", "setValue", { value: "many" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(changes).toEqual([7, 10, 9, null, 1])
+    expect((host.querySelector('[data-slot="number-input-input"]') as HTMLInputElement).value).toBe("1")
+  })
+
+  test("a read-only NumberInput has no actions and a disabled one refuses", async () => {
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <NumberInput aria-label="Fixed" defaultValue={2} readOnly />
+          <NumberInput aria-label="Off" defaultValue={2} disabled />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot().map((entry) => [entry.name, entry.actions, entry.disabled])).toEqual([
+      ["Fixed", [], false],
+      ["Off", ["setValue", "stepUp", "stepDown", "clear"], true],
+    ])
+    expect(await act(() => api.invoke("Off", "stepUp"))).toMatchObject({ ok: false, reason: "disabled" })
+  })
+
+  test("Counter sets and steps within its range, and needs a number", async () => {
+    const changes: number[] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Counter aria-label="Guests" defaultValue={2} max={6} onValueChange={(value) => changes.push(value)} />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot()).toEqual([
+      expect.objectContaining({
+        name: "Guests",
+        kind: "counter",
+        state: { value: 2, min: 0, max: 6, step: 1, invalid: false, required: false },
+        actions: ["setValue", "stepUp", "stepDown"],
+      }),
+    ])
+    expect(await act(() => api.invoke("Guests", "stepUp"))).toMatchObject({ ok: true, entry: { state: { value: 3 } } })
+    expect(await act(() => api.invoke("Guests", "setValue", { value: 9 }))).toMatchObject({ ok: true, entry: { state: { value: 6 } } })
+    expect(await act(() => api.invoke("Guests", "setValue", { value: null }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(changes).toEqual([3, 6])
+  })
+
+  test("TimePicker takes a time on its minute step", async () => {
+    const changes: string[] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <TimePicker aria-label="Start time" minuteStep={15} onValueChange={(value) => changes.push(value)} />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot()).toEqual([
+      expect.objectContaining({ name: "Start time", kind: "timepicker", state: { value: null, minuteStep: 15 }, actions: ["setValue"] }),
+    ])
+    expect(await act(() => api.invoke("Start time", "setValue", { value: "09:30" }))).toMatchObject({ ok: true, entry: { state: { value: "09:30" } } })
+    expect(await act(() => api.invoke("Start time", "setValue", { value: "09:20" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Start time", "setValue", { value: "25:00" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(changes).toEqual(["09:30"])
+    expect(host.querySelector('[data-slot="time-picker-trigger"]')!.textContent).toContain("09:30")
+  })
+
+  test("Composer types like a person, and its Send Button is listed as a submit", async () => {
+    const sent: string[] = []
+    const typed: string[] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Composer label="Message" onValueChange={(value) => typed.push(value)} onSubmit={(value) => sent.push(value)} />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot().map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Message", "composer"],
+      ["Send", "button"],
+    ])
+    expect(api.snapshot()[0]).toMatchObject({ state: { value: "", canSend: false }, actions: ["setValue", "clear"] })
+    expect(await act(() => api.invoke("Message", "setValue", { value: "Ship it" }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: "Ship it", canSend: true } },
+    })
+    expect(typed).toEqual(["Ship it"])
+    expect(api.snapshot()[1]).toMatchObject({ state: { type: "submit", risk: "submit" } })
+    expect(await act(() => api.invoke("Send", "press"))).toMatchObject({ ok: true })
+    expect(sent).toEqual(["Ship it"])
+    expect(api.snapshot()[0]).toMatchObject({ state: { value: "", canSend: false } })
+  })
+
+  test("Tokenizer adds, removes and replaces values through its own change handler", async () => {
+    const changes: string[][] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Tokenizer aria-label="Tags" defaultValue={["design"]} max={3} onValueChange={(value) => changes.push(value)} />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot()).toEqual([
+      expect.objectContaining({
+        name: "Tags",
+        kind: "tokenizer",
+        state: { value: ["design"], max: 3, invalid: false },
+        actions: ["add", "remove", "setValue", "clear"],
+      }),
+    ])
+    expect(await act(() => api.invoke("Tags", "add", { value: " research " }))).toMatchObject({ ok: true, entry: { state: { value: ["design", "research"] } } })
+    expect(await act(() => api.invoke("Tags", "add", { value: "design" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Tags", "remove", { value: "design" }))).toMatchObject({ ok: true, entry: { state: { value: ["research"] } } })
+    expect(await act(() => api.invoke("Tags", "setValue", { value: ["a", "b", "c", "d"] }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Tags", "setValue", { value: ["a", "b", "a"] }))).toMatchObject({ ok: true, entry: { state: { value: ["a", "b"] } } })
+    expect(await act(() => api.invoke("Tags", "clear"))).toMatchObject({ ok: true, entry: { state: { value: [] } } })
+    expect(changes).toEqual([["design", "research"], ["research"], ["a", "b"], []])
+    expect(host.querySelectorAll('[data-slot="token"]')).toHaveLength(0)
   })
 })

@@ -5,6 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { IconMinus, IconPlus } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentNumber } from "@/registry/werewolf/lib/agent-control"
 import {
   fieldSurfaceClassName,
   fieldHoverClassName,
@@ -177,6 +178,22 @@ function Counter({
       parsed == null || Number.isNaN(parsed) ? valueRef.current : parsed
     apply(base + direction * step)
   }
+
+  useAgentNumber({
+    kind: "counter",
+    elementRef: inputRef,
+    inputRef,
+    value: current,
+    min,
+    max,
+    step,
+    readOnly,
+    set: (next) => {
+      if (next !== null) apply(next)
+    },
+    stepBy,
+    clearable: false,
+  })
 
   const atMin = current <= min
   const atMax = max !== undefined && current >= max

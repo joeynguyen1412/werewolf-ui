@@ -7,6 +7,7 @@ import { IconChevronDown, IconChevronUp, IconRuler3 } from "@tabler/icons-react"
 import { Button } from "@/registry/werewolf/ui/button"
 import { inputTextDisabledClassName, inputTextVariants } from "@/registry/werewolf/ui/input"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentNumber } from "@/registry/werewolf/lib/agent-control"
 import {
   fieldSurfaceClassName,
   fieldHoverClassName,
@@ -379,6 +380,33 @@ function NumberInput({
     wasClearedRef.current = false
   }, [actualStep, disabled, draft, editing, formatOptions, locale, max, min, normalize, parseInvalid, rangeInvalid, readOnly, setValue])
 
+  const rootRef = React.useRef<HTMLDivElement>(null)
+  useAgentNumber({
+    kind: "numberinput",
+    elementRef: rootRef,
+    inputRef,
+    value: currentValue,
+    min,
+    max,
+    step: actualStep,
+    readOnly,
+    // The value an agent gives lands as a typed value followed by Enter: clamped and rounded to the step.
+    set: (next) => {
+      if (next === null) {
+        commit("", "enter")
+        return
+      }
+      const normalized = normalize(next, true)
+      setValue(normalized)
+      setDraft(formatEditingNumber(normalized, locale, formatOptions))
+      setParseInvalid(false)
+      setRangeInvalid(false)
+      wasClearedRef.current = false
+    },
+    stepBy: (direction) => stepValue(direction),
+    clearable: true,
+  })
+
   // The repeat timer reads the latest stepValue through a ref so each tick steps from the current value.
   const stepValueRef = React.useRef(stepValue)
   React.useLayoutEffect(() => {
@@ -645,6 +673,7 @@ function NumberInput({
 
   return (
     <div
+      ref={rootRef}
       data-slot="number-input"
       data-size={size}
       data-disabled={disabled || undefined}

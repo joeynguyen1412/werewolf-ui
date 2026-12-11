@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 import { IconClock } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
@@ -11,6 +12,7 @@ import {
   fieldDisabledClassName,
 } from "@/registry/werewolf/lib/field-surface"
 import { moveIndex } from "@/registry/werewolf/lib/behaviors"
+import { composeRefs, useAgentControl } from "@/registry/werewolf/lib/agent-control"
 import {
   Popover,
   PopoverContent,
@@ -227,6 +229,23 @@ function TimePicker(timePickerProps: TimePickerProps) {
 
   if (!MINUTE_STEPS.includes(step)) throw new RangeError("TimePicker minuteStep must be 1, 5, 15 or 30")
 
+  const triggerRef = React.useRef<HTMLButtonElement>(null)
+  const setTriggerRef = React.useMemo(() => composeRefs(triggerRef, props.ref), [props.ref])
+  useAgentControl({
+    kind: "timepicker",
+    element: () => triggerRef.current,
+    state: () => ({ value: current ? formatTime(current.hour, current.minute) : null, minuteStep: step }),
+    actions: {
+      // The same value a person's hour and minute picks commit, so the time has to fall on the minute step.
+      setValue: ({ value: next }) => {
+        const parts = typeof next === "string" ? parseTime(next.trim()) : undefined
+        if (!parts) throw new Error(`${String(next)} is not a time of day in hours and minutes.`)
+        if (parts.minute % step !== 0) throw new Error(`Minutes go in steps of ${step}.`)
+        flushSync(() => commit(formatTime(parts.hour, parts.minute)))
+      },
+    },
+  })
+
   return (
     <>
       <Popover open={open} onOpenChange={onOpenChange} modal={modal}>
@@ -241,6 +260,7 @@ function TimePicker(timePickerProps: TimePickerProps) {
             aria-describedby={describedBy}
             className={cn(timePickerTriggerClassNames[size], className)}
             {...props}
+            ref={setTriggerRef}
           >
             <IconClock
               size={size === "xl" ? 20 : 16}
