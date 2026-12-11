@@ -38,7 +38,7 @@ export const inputSchemas = Object.freeze({
   check_page: z.strictObject({ url: nonempty.max(2048).describe('A page of the app running on this computer, such as http://localhost:3000/.') }),
   operate_page: z.strictObject({ url: nonempty.max(2048).describe('A page of the app running on this computer that mounts AgentBridge, such as http://localhost:3000/settings.'),
     actions: z.array(z.strictObject({ name: nonempty.max(200).describe('A control name from the snapshot, such as Email alerts.'),
-      action: nonempty.max(40).describe('One of the actions the snapshot lists for the control: setValue, clear, toggle, setChecked, select, stepUp, stepDown or press.'),
+      action: nonempty.max(40).describe('One of the actions the snapshot lists for the control: such as setValue, clear, toggle, setChecked, select, stepUp, stepDown, press or follow.'),
       value: bridgeValue.optional() })).max(MAX_ACTIONS).optional()
       .describe('Actions to run in order. Leave out to only read the snapshot.') }),
 });
@@ -111,8 +111,8 @@ dataSchemas.check_page = z.strictObject({ screenshotsDir: nonempty,
     screenshot: nonempty, findings: z.array(finding) })).max(4) });
 
 const bridgeEntry = z.strictObject({ name: nonempty, kind: nonempty, state: z.record(z.string(), z.unknown()), actions: strings, disabled: z.boolean() });
-const bridgeResult = z.strictObject({ name: nonempty, action: nonempty, ok: z.boolean(), reason: nonempty.optional(), message: z.string().optional() });
-dataSchemas.operate_page = z.strictObject({ url: nonempty, bridge: z.boolean(), message: nonempty.optional(),
+const bridgeResult = z.strictObject({ name: nonempty, action: nonempty, ok: z.boolean(), reason: nonempty.optional(), message: z.string().optional(), busy: z.literal(true).optional() });
+dataSchemas.operate_page = z.strictObject({ url: nonempty, bridge: z.boolean(), message: nonempty.optional(), busy: z.literal(true).optional(),
   controls: z.array(bridgeEntry).max(1000), results: z.array(bridgeResult).max(MAX_ACTIONS), after: z.array(bridgeEntry).max(1000).optional() });
 
 function envelope(data) {

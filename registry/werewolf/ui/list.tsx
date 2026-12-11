@@ -219,6 +219,8 @@ function SwipeActionRow({
             <button
               key={action.label}
               type="button"
+              data-slot="list-swipe-action"
+              data-tone={action.tone ?? "default"}
               onClick={() => {
                 updateOffset(0)
                 action.onPress()
@@ -246,6 +248,8 @@ function SwipeActionRow({
             <button
               key={action.label}
               type="button"
+              data-slot="list-swipe-action"
+              data-tone={action.tone ?? "default"}
               onClick={() => {
                 updateOffset(0)
                 action.onPress()
