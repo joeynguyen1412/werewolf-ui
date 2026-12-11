@@ -104,6 +104,35 @@
           ]
         }
       }
+    },
+    {
+      "name": "cfg-d",
+      "prompt": "You are working in a Vite + React 19 + TypeScript + Tailwind CSS v4 app in the current directory. Its npm packages are installed and `npm run build` (typecheck + vite build) works. Nobody is available to answer questions, so make reasonable choices and finish the task.\n\nPut the screen in `src/screens/SettingsScreen.tsx` as a default export and render it from `src/App.tsx`. Use realistic placeholder content and local state only (no network calls, no backend). Do not edit the scripts in package.json.\n\nWhen the screen is written, run `npm run build` and fix every failure. Finish with a short summary: the files you created or changed, the commands you ran with their results, and anything you could not do.\n\nWerewolf UI is already set up in this project: design tokens in `styles/werewolf.css`, Tailwind classes generated from them, and settings in `werewolf.json`. Build the screen with Werewolf UI components and tokens. Add a component with `npx werewolf-ui add <name>` (for example `npx werewolf-ui add button`).\n\nTwo things are provided to help you: the `werewolf-design` skill (read its SKILL.md before you write code, and open a reference file only when your task needs it) and the Werewolf MCP server, whose tools (`search`, `list_components`, `get_component`, `lint`, `operate_page`) find components, their examples and their rules. Use them.\n\n`operate_page` checks a running screen without a screenshot: it lists the components with their state and runs actions through them. To use it, add the agent bridge with `npx werewolf-ui add agent-bridge` and wrap what `src/App.tsx` renders in `<AgentBridge allow={(request) => request.risk !== \"destructive\"}>` from `@/lib/agent-bridge`. When the build passes, start `npm run dev` in the background, call `operate_page` with the local URL it prints, check that Save changes enables after an edit and that Delete account opens the confirmation dialog, fix what does not work, then stop the dev server.\n\nWhen the screen is written, run `npx werewolf-ui lint --fix src/screens src/App.tsx`, fix every error it still reports by hand, then run the final build.\n\nBuild an account settings screen.\n\nSections: Profile (display name, email, a bio textarea with a 160 character counter, an avatar with initials), Notifications (three switches, each with a title and a one-line description: product updates, security alerts, weekly digest), Appearance (a light, dark or system choice presented as a radio group), and a Danger zone with a \"Delete account\" button.\n\nThe \"Save changes\" button is disabled until something changes and shows a saving state, then a confirmation toast or inline notice, when pressed (fake a 800ms request). Delete account opens a confirmation dialog that asks the user to type their account name before the destructive button enables; Escape and a Cancel button close it and focus returns to the button that opened it.",
+      "setup": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/prepare-workspace.mjs\" d"
+        }
+      ],
+      "teardown": [
+        {
+          "action": "run_script",
+          "command": "node \"$AXIS_CONFIG_DIR/scripts/measure.mjs\" d"
+        }
+      ],
+      "skills": [
+        "./.axis/stage/skills/werewolf-design"
+      ],
+      "mcp_servers": {
+        "werewolf": {
+          "type": "stdio",
+          "command": "node",
+          "args": [
+            "./node_modules/werewolf-ui/dist/cli.mjs",
+            "mcp"
+          ]
+        }
+      }
     }
   ]
 }

@@ -11,6 +11,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { moveIndex, matchTypeahead } from "@/registry/werewolf/lib/behaviors"
 import { useDismiss, useHideOthers, usePopup, useScrollLock } from "@/registry/werewolf/lib/behaviors-popup"
 import { readDirection } from "@/registry/werewolf/lib/behaviors-state"
+import { accessibleName, pressElement, pressEscape, useAgentControl } from "@/registry/werewolf/lib/agent-control"
 
 // Token bindings mirror components/dropdown-menu.spec.json. A list of actions on the same raised surface as Select's
 // list, with items of the same height, corners and highlight, so menus and selects read as one family. A long menu
@@ -454,6 +455,7 @@ function DropdownMenuTrigger({ asChild = false, disabled, onPointerDown, onKeyDo
   const root = useRootContext("DropdownMenuTrigger")
   const { ref: popupRef, onClick: _toggle, ...popupProps } = root.triggerProps
   const Comp = asChild ? Slot : "button"
+  useAgentMenu(root)
 
   const openWith = (focus: FocusTarget) => {
     root.focusOnOpen.current = focus
@@ -496,6 +498,81 @@ function DropdownMenuTrigger({ asChild = false, disabled, onPointerDown, onKeyDo
       }}
     />
   )
+}
+
+const AGENT_ITEM_KINDS: Record<string, string> = { menuitem: "item", menuitemcheckbox: "checkbox", menuitemradio: "radio" }
+
+// The label a person reads, without the shortcut drawn at the end of the item.
+function agentItemLabel(item: HTMLElement) {
+  const textValue = item.getAttribute("data-text-value")
+  if (textValue) return textValue.trim()
+  return [...item.childNodes]
+    .filter((node) => !(node instanceof HTMLElement && node.matches('[data-slot="dropdown-menu-shortcut"]')))
+    .map((node) => node.textContent ?? "")
+    .join("")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+/**
+ * Registers the menu by its trigger while closed and by its open surface while open (the rest of the page, the trigger
+ * included, is hidden then). The open menu lists its items; open, close and select press the trigger, Escape and the
+ * item, as a person does. Items of submenus are not listed.
+ */
+function useAgentMenu(root: RootContextValue) {
+  const surface = () => (root.open ? document.getElementById(root.contentId) : null)
+  const items = (menu: HTMLElement) =>
+    [...menu.querySelectorAll<HTMLElement>("[role]")].filter(
+      (element) => element.getAttribute("role")! in AGENT_ITEM_KINDS && element.closest('[role="menu"]') === menu
+    )
+  const item = (value: unknown) => {
+    const menu = surface()
+    if (!menu) throw new Error("The menu is closed. Run open first.")
+    const target = items(menu).find((element) => agentItemLabel(element) === String(value))
+    if (!target) throw new Error(`No item ${String(value)}.`)
+    if (target.hasAttribute("data-disabled")) throw new Error(`${String(value)} is disabled.`)
+    return target
+  }
+  useAgentControl({
+    kind: "menu",
+    name: () => (root.triggerRef.current ? accessibleName(root.triggerRef.current) : ""),
+    element: () => surface() ?? root.triggerRef.current,
+    state: () => {
+      const menu = surface()
+      if (!menu) return { open: false }
+      return {
+        open: true,
+        items: items(menu).map((element) => {
+          const checked = element.getAttribute("aria-checked")
+          return {
+            label: agentItemLabel(element),
+            kind: AGENT_ITEM_KINDS[element.getAttribute("role")!],
+            disabled: element.hasAttribute("data-disabled"),
+            ...(checked !== null ? { checked: checked === "mixed" ? "mixed" : checked === "true" } : {}),
+            ...(element.hasAttribute("data-destructive") ? { risk: "destructive" } : {}),
+            ...(element.matches('[data-slot="dropdown-menu-sub-trigger"]') ? { submenu: true } : {}),
+          }
+        }),
+      }
+    },
+    risk: (action, { value }) => {
+      if (action !== "select") return undefined
+      const menu = surface()
+      const target = menu ? items(menu).find((element) => agentItemLabel(element) === String(value)) : undefined
+      return target?.hasAttribute("data-destructive") ? "destructive" : undefined
+    },
+    actions: {
+      open: () => {
+        const trigger = root.triggerRef.current
+        if (!root.open && trigger) pressElement(trigger)
+      },
+      close: () => {
+        const menu = surface()
+        if (menu) pressEscape(menu)
+      },
+      select: ({ value }) => pressElement(item(value)),
+    },
+  })
 }
 
 function DropdownMenuPortal({ children, container }: { children?: React.ReactNode; container?: Element | null; forceMount?: true }) {

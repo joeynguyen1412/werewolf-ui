@@ -15,7 +15,13 @@ test('installation closure is topological, isolated and shared across requested 
   assert.notEqual(core.resolveComponents({ names: ['button'] }).items[0].files[0].content, 'consumer edit');
 });
 
-for (const names of [[], ['unknown'], ['utils'], ['tokens'], null, 'button', ['button', 1]]) {
+test('agent-bridge is added by name with the support item it needs, unlike the other support items', () => {
+  const resolved = core.resolveComponents({ names: ['agent-bridge', 'input'] });
+  assert.deepEqual(resolved.items.map(item => item.name), ['utils', 'agent-bridge', 'tokens', 'input']);
+  assert.deepEqual(resolved.componentNames, ['agent-bridge', 'input']);
+});
+
+for (const names of [[], ['unknown'], ['utils'], ['tokens'], ['behaviors'], null, 'button', ['button', 1]]) {
   test(`rejects invalid installation requests ${JSON.stringify(names)}`, () => {
     assert.throws(() => core.resolveComponents({ names }), { exitCode: 2 });
   });

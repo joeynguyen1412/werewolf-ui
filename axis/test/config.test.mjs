@@ -36,17 +36,20 @@ test("every task has the three configs, and a profile selects one config of ever
     assert.deepEqual(scenarios.map((s) => s.key).sort(), tasks.map((t) => `${t}@cfg-${id}`));
   }
   const { scenarios } = await load();
-  assert.equal(scenarios.length, tasks.length * 3);
+  assert.equal(scenarios.length, tasks.length * 3 + 1);
+  assert.deepEqual(scenarios.map((s) => s.key).filter((key) => key.endsWith("@cfg-d")), ["settings-page@cfg-d"]);
 });
 
-test("only config c carries the skill and the MCP server; b and c start from the same Werewolf workspace", async () => {
+test("only configs c and d carry the skill and the MCP server; b and c start from the same Werewolf workspace", async () => {
   const { scenarios } = await load();
   for (const s of scenarios) {
     const id = s.key.split("@cfg-")[1];
-    assert.equal((s.skills ?? []).length, id === "c" ? 1 : 0, s.key);
-    assert.deepEqual(Object.keys(s.mcp_servers ?? {}), id === "c" ? ["werewolf"] : [], s.key);
+    const helped = id === "c" || id === "d";
+    assert.equal((s.skills ?? []).length, helped ? 1 : 0, s.key);
+    assert.deepEqual(Object.keys(s.mcp_servers ?? {}), helped ? ["werewolf"] : [], s.key);
     assert.ok(s.setup[0].command.endsWith(` ${id}`) && s.teardown[0].command.endsWith(` ${id}`), s.key);
-    if (id === "c") {
+    assert.equal(/operate_page|AgentBridge/.test(s.prompt), id === "d", s.key);
+    if (helped) {
       assert.match(s.prompt, /werewolf-ui lint --fix/);
       assert.match(s.prompt, /werewolf-design/);
     } else {
@@ -77,6 +80,28 @@ test("hooks point at scripts that exist, and the MCP server entry matches the CL
   assert.equal(c.mcp_servers.werewolf.args.at(-1), "mcp");
   assert.ok(c.mcp_servers.werewolf.args[0].endsWith("node_modules/werewolf-ui/dist/cli.mjs"));
   assert.equal(c.skills[0], "./.axis/stage/skills/werewolf-design");
+});
+
+test("config d is config c plus the operate_page paragraph, and its profile compares the two on settings-page", async () => {
+  const { config, scenarios } = await load("operate-page");
+  assert.deepEqual(scenarios.map((s) => s.key).sort(), ["settings-page@cfg-c", "settings-page@cfg-d"]);
+  assert.equal(config.settings.runs % 2, 1);
+  const [c, d] = ["c", "d"].map((id) => scenarios.find((s) => s.key === `settings-page@cfg-${id}`));
+  assert.deepEqual(d.mcp_servers, c.mcp_servers);
+  assert.deepEqual(d.skills, c.skills);
+  const paragraphs = (prompt) => prompt.split("\n\n");
+  const added = paragraphs(d.prompt).filter((paragraph) => !paragraphs(c.prompt).includes(paragraph));
+  assert.equal(added.length, 2, "d changes the MCP tool list and adds one paragraph");
+  assert.match(added[0], /`lint`, `operate_page`\)/);
+  assert.match(added[1], /werewolf-ui add agent-bridge/);
+  assert.match(added[1], /request\.risk !== "destructive"/);
+  assert.equal(paragraphs(c.prompt).filter((paragraph) => !paragraphs(d.prompt).includes(paragraph)).length, 1);
+});
+
+test("config d installs the Playwright version the repo pins", async () => {
+  const { PLAYWRIGHT_CORE_VERSION } = await import("../scripts/lib.mjs");
+  const root = JSON.parse(fs.readFileSync(path.join(axisDir, "..", "package.json"), "utf8"));
+  assert.equal(PLAYWRIGHT_CORE_VERSION, root.devDependencies.playwright);
 });
 
 test("the smoke profile is one cheap scenario with one agent", async () => {

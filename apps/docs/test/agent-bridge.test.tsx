@@ -26,6 +26,34 @@ import { Switch } from "@/registry/werewolf/ui/switch"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/registry/werewolf/ui/tabs"
 import { Textarea } from "@/registry/werewolf/ui/textarea"
 import { Toggle } from "@/registry/werewolf/ui/toggle"
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/registry/werewolf/ui/alert-dialog"
+import { Command, CommandGroup, CommandItem } from "@/registry/werewolf/ui/command"
+import { Dialog, DialogClose, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/registry/werewolf/ui/dialog"
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/registry/werewolf/ui/dropdown-menu"
+import { Field, FieldControl, FieldError, FieldLabel } from "@/registry/werewolf/ui/field"
+import { Rating } from "@/registry/werewolf/ui/rating"
+import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/registry/werewolf/ui/sheet"
+import { Stepper } from "@/registry/werewolf/ui/stepper"
+import { Toaster, toast } from "@/registry/werewolf/ui/toast"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -838,5 +866,398 @@ describe("AgentBridge Toggle and ToggleGroup", () => {
       entry: { state: { value: ["bold", "italic", "underline"] } },
     })
     expect(await act(() => api.invoke("Style", "setValue", { value: "bold" }))).toMatchObject({ ok: false, reason: "failed" })
+  })
+})
+
+describe("AgentBridge overlays", () => {
+  function Page({ open, onOpenChange }: { open: boolean; onOpenChange?: (open: boolean) => void }) {
+    return (
+      <div>
+        <Input aria-label="Search" />
+        <Button>New project</Button>
+        <Dialog open={open} onOpenChange={onOpenChange}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>Rename project</DialogTitle>
+              <DialogDescription>Pick a short name.</DialogDescription>
+            </DialogHeader>
+            <Input aria-label="Project name" defaultValue="Atlas" />
+            <Button>Save name</Button>
+          </DialogContent>
+        </Dialog>
+      </div>
+    )
+  }
+
+  test("an open Dialog lists itself and what is inside it, and hides the page behind it", () => {
+    act(() => root.render(<AgentBridge><Page open={false} /></AgentBridge>))
+    expect(bridge()!.snapshot().map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Search", "input"],
+      ["New project", "button"],
+    ])
+    act(() => root.render(<AgentBridge><Page open /></AgentBridge>))
+    const entries = bridge()!.snapshot()
+    expect(entries.map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Rename project", "dialog"],
+      ["Project name", "input"],
+      ["Save name", "button"],
+    ])
+    expect(entries[0]).toMatchObject({ state: { open: true, description: "Pick a short name." }, actions: ["close"] })
+  })
+
+  test("close presses Escape, so the Dialog's own onOpenChange decides", async () => {
+    const changes: boolean[] = []
+    function Controlled() {
+      const [open, setOpen] = React.useState(true)
+      return (
+        <Page
+          open={open}
+          onOpenChange={(next) => {
+            changes.push(next)
+            setOpen(next)
+          }}
+        />
+      )
+    }
+    act(() => root.render(<AgentBridge allow={() => true}><Controlled /></AgentBridge>))
+    expect(await act(() => bridge()!.invoke("Rename project", "close"))).toMatchObject({ ok: true })
+    expect(changes).toEqual([false])
+    expect(bridge()!.snapshot().map((entry) => entry.name)).toEqual(["Search", "New project"])
+  })
+
+  test("a Button used as a trigger or a close button is listed and pressed like any Button", async () => {
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button variant="secondary">Open settings</Button>
+            </DialogTrigger>
+            <DialogContent>
+              <DialogTitle>Project settings</DialogTitle>
+              <DialogDescription>Change the workspace.</DialogDescription>
+              <DialogClose asChild>
+                <Button variant="ghost">Done</Button>
+              </DialogClose>
+            </DialogContent>
+          </Dialog>
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button>Open filters</Button>
+            </SheetTrigger>
+            <SheetContent>
+              <SheetTitle>Filters</SheetTitle>
+            </SheetContent>
+          </Sheet>
+        </AgentBridge>
+      )
+    )
+    expect(bridge()!.snapshot().map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Open settings", "button"],
+      ["Open filters", "button"],
+    ])
+    expect(await act(() => bridge()!.invoke("Open settings", "press"))).toMatchObject({ ok: true })
+    expect(bridge()!.snapshot().map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Project settings", "dialog"],
+      ["Done", "button"],
+    ])
+    expect(await act(() => bridge()!.invoke("Done", "press"))).toMatchObject({ ok: true })
+    expect(bridge()!.snapshot().map((entry) => entry.name)).toEqual(["Open settings", "Open filters"])
+  })
+
+  test("an AlertDialog and a Sheet list their own kind", () => {
+    act(() =>
+      root.render(
+        <AgentBridge>
+          <AlertDialog open>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete project?</AlertDialogTitle>
+                <AlertDialogDescription>This cannot be undone.</AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction>Delete</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </AgentBridge>
+      )
+    )
+    const alert = bridge()!.snapshot()
+    expect(alert[0]).toMatchObject({ name: "Delete project?", kind: "alertdialog", state: { open: true, description: "This cannot be undone." } })
+    expect(alert.slice(1).map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Cancel", "button"],
+      ["Delete", "button"],
+    ])
+    expect(alert[2].state).toMatchObject({ risk: "destructive" })
+
+    act(() =>
+      root.render(
+        <AgentBridge>
+          <Sheet open>
+            <SheetContent side="right">
+              <SheetTitle>Filters</SheetTitle>
+              <Switch aria-label="Archived" />
+            </SheetContent>
+          </Sheet>
+        </AgentBridge>
+      )
+    )
+    expect(bridge()!.snapshot().map((entry) => [entry.name, entry.kind])).toEqual([
+      ["Filters", "sheet"],
+      ["Archived", "switch"],
+    ])
+  })
+})
+
+describe("AgentBridge DropdownMenu", () => {
+  function Menu({ onRename, onDelete }: { onRename?: () => void; onDelete?: () => void }) {
+    return (
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary">Options</Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuItem shortcut="R" onSelect={onRename}>
+            Rename
+          </DropdownMenuItem>
+          <DropdownMenuItem disabled>Move</DropdownMenuItem>
+          <DropdownMenuCheckboxItem checked>Pinned</DropdownMenuCheckboxItem>
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>Share</DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuItem>Copy link</DropdownMenuItem>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+          <DropdownMenuItem destructive onSelect={onDelete}>
+            Delete project
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    )
+  }
+
+  test("a closed menu lists its trigger once; open lists the items with their risk", async () => {
+    act(() => root.render(<AgentBridge allow={() => true}><Menu /></AgentBridge>))
+    const api = bridge()!
+    expect(api.snapshot().map((entry) => [entry.name, entry.kind, entry.state])).toEqual([["Options", "menu", { open: false }]])
+    expect(await act(() => api.invoke("Options", "select", { value: "Rename" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Options", "open"))).toMatchObject({ ok: true })
+    const entries = api.snapshot()
+    expect(entries.map((entry) => entry.name)).toEqual(["Options"])
+    expect(entries[0].state).toEqual({
+      open: true,
+      items: [
+        { label: "Rename", kind: "item", disabled: false },
+        { label: "Move", kind: "item", disabled: true },
+        { label: "Pinned", kind: "checkbox", disabled: false, checked: true },
+        { label: "Share", kind: "item", disabled: false, submenu: true },
+        { label: "Delete project", kind: "item", disabled: false, risk: "destructive" },
+      ],
+    })
+    expect(await act(() => api.invoke("Options", "close"))).toMatchObject({ ok: true, entry: { state: { open: false } } })
+  })
+
+  test("select presses the item, and a destructive item reaches allow as destructive", async () => {
+    const onRename = vi.fn()
+    const onDelete = vi.fn()
+    const requests: AgentRequest[] = []
+    act(() =>
+      root.render(
+        <AgentBridge
+          allow={(request) => {
+            requests.push(request)
+            return request.risk !== "destructive"
+          }}
+        >
+          <Menu onRename={onRename} onDelete={onDelete} />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    await act(() => api.invoke("Options", "open"))
+    expect(await act(() => api.invoke("Options", "select", { value: "Rename" }))).toMatchObject({ ok: true, entry: { state: { open: false } } })
+    expect(onRename).toHaveBeenCalledTimes(1)
+    await act(() => api.invoke("Options", "open"))
+    expect(await act(() => api.invoke("Options", "select", { value: "Move" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Options", "select", { value: "Delete project" }))).toMatchObject({ ok: false, reason: "refused" })
+    expect(onDelete).not.toHaveBeenCalled()
+    expect(requests.map((request) => [request.action, request.risk])).toEqual([
+      ["open", undefined],
+      ["select", undefined],
+      ["open", undefined],
+      ["select", undefined],
+      ["select", "destructive"],
+    ])
+  })
+})
+
+describe("AgentBridge read-only feedback", () => {
+  test("a Toast is listed while it shows, with no actions", async () => {
+    await act(async () => root.render(<AgentBridge><Toaster /></AgentBridge>))
+    expect(bridge()!.snapshot()).toEqual([])
+    await act(async () => {
+      toast({ variant: "success", title: "Changes saved", description: "Your profile is up to date." })
+    })
+    const entry = bridge()!.snapshot().find((item) => item.kind === "toast")
+    expect(entry).toMatchObject({
+      name: "Changes saved",
+      actions: [],
+      state: { variant: "success", title: "Changes saved", description: "Your profile is up to date." },
+    })
+  })
+
+  test("an invalid field carries its error text", () => {
+    act(() =>
+      root.render(
+        <AgentBridge>
+          <Field invalid>
+            <FieldLabel>Email</FieldLabel>
+            <FieldControl>
+              <Input type="email" defaultValue="ana@" />
+            </FieldControl>
+            <FieldError>Enter a full email address.</FieldError>
+          </Field>
+        </AgentBridge>
+      )
+    )
+    expect(bridge()!.snapshot()[0]).toMatchObject({ name: "Email", state: { invalid: true, error: "Enter a full email address." } })
+  })
+})
+
+describe("AgentBridge Stepper, Rating, Accordion and Command", () => {
+  test("Stepper reports each step's status and goes back to a completed step", async () => {
+    const selected: number[] = []
+    const steps = [
+      { id: "account", label: "Account" },
+      { id: "billing", label: "Billing" },
+      { id: "review", label: "Review" },
+    ]
+    function Checkout() {
+      const [current, setCurrent] = React.useState(1)
+      return (
+        <Stepper
+          aria-label="Checkout"
+          steps={steps}
+          current={current}
+          onStepSelect={(index) => {
+            selected.push(index)
+            setCurrent(index)
+          }}
+        />
+      )
+    }
+    act(() => root.render(<AgentBridge allow={() => true}><Checkout /></AgentBridge>))
+    const api = bridge()!
+    const stepper = api.snapshot().find((entry) => entry.kind === "stepper")!
+    expect(stepper).toMatchObject({
+      name: "Checkout",
+      actions: ["select"],
+      state: {
+        current: 1,
+        steps: [
+          { label: "Account", status: "completed" },
+          { label: "Billing", status: "current" },
+          { label: "Review", status: "upcoming" },
+        ],
+      },
+    })
+    expect(api.snapshot().filter((entry) => entry.kind === "button")).toEqual([])
+    expect(await act(() => api.invoke("Checkout", "select", { value: "Review" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Checkout", "select", { value: "Account" }))).toMatchObject({ ok: true, entry: { state: { current: 0 } } })
+    expect(selected).toEqual([0])
+  })
+
+  test("Rating sets a value through its own change handler, and a read-only Rating has no actions", async () => {
+    const values: number[] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Rating aria-label="Your rating" defaultValue={2} onValueChange={(value) => values.push(value)} />
+          <Rating value={4} readOnly />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    const byName = Object.fromEntries(api.snapshot().map((entry) => [entry.name, entry]))
+    expect(byName["Your rating"]).toMatchObject({ kind: "rating", state: { value: 2, max: 5, step: 1 }, actions: ["setValue"] })
+    const average = api.snapshot().filter((entry) => entry.kind === "rating")[1]
+    expect(average).toMatchObject({ state: { value: 4, readOnly: true }, actions: [] })
+    expect(await act(() => api.invoke("Your rating", "setValue", { value: 4 }))).toMatchObject({ ok: true, entry: { state: { value: 4 } } })
+    expect(values).toEqual([4])
+    expect(await act(() => api.invoke("Your rating", "setValue", { value: 3.5 }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke(average.name, "setValue", { value: 1 }))).toMatchObject({ ok: false, reason: "unknown-action" })
+  })
+
+  test("Accordion reports open sections and opens one by value or label", async () => {
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Accordion aria-label="FAQ" defaultValue="billing">
+            <AccordionItem value="billing">
+              <AccordionTrigger>Billing</AccordionTrigger>
+              <AccordionContent>
+                <Switch aria-label="Paper invoices" />
+              </AccordionContent>
+            </AccordionItem>
+            <AccordionItem value="security">
+              <AccordionTrigger>Security</AccordionTrigger>
+              <AccordionContent>Two-step sign-in</AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    const accordion = api.snapshot().find((entry) => entry.kind === "accordion")!
+    expect(accordion).toMatchObject({
+      name: "FAQ",
+      actions: ["expand", "collapse", "toggle"],
+      state: {
+        type: "single",
+        value: "billing",
+        items: [
+          { value: "billing", label: "Billing", open: true, disabled: false },
+          { value: "security", label: "Security", open: false, disabled: false },
+        ],
+      },
+    })
+    expect(api.snapshot().map((entry) => entry.kind)).toEqual(["accordion", "switch"])
+    expect(await act(() => api.invoke("FAQ", "expand", { value: "Security" }))).toMatchObject({ ok: true, entry: { state: { value: "security" } } })
+    expect(await act(() => api.invoke("FAQ", "collapse", { value: "security" }))).toMatchObject({ ok: true, entry: { state: { value: null } } })
+    expect(await act(() => api.invoke("FAQ", "expand", { value: "Pricing" }))).toMatchObject({ ok: false, reason: "failed" })
+  })
+
+  test("Command searches, lists what matches and selects an option", async () => {
+    const picked: string[] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Command label="Find an action">
+            <CommandGroup heading="Workspace">
+              <CommandItem value="create" onSelect={(value) => picked.push(value)}>
+                Create project
+              </CommandItem>
+              <CommandItem value="remove" disabled>
+                Remove project
+              </CommandItem>
+              <CommandItem value="theme" onSelect={(value) => picked.push(value)}>
+                Change theme
+              </CommandItem>
+            </CommandGroup>
+          </Command>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot()[0]).toMatchObject({ name: "Find an action", kind: "command", actions: ["search", "select"] })
+    expect(await act(() => api.invoke("Find an action", "search", { value: "theme" }))).toMatchObject({
+      ok: true,
+      entry: { state: { search: "theme", options: [{ value: "theme", label: "Change theme", disabled: false }] } },
+    })
+    expect(await act(() => api.invoke("Find an action", "select", { value: "create" }))).toMatchObject({ ok: true })
+    expect(picked).toEqual(["create"])
+    expect(await act(() => api.invoke("Find an action", "select", { value: "remove" }))).toMatchObject({ ok: false, reason: "failed" })
   })
 })

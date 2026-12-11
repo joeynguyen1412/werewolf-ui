@@ -14,9 +14,12 @@ export type AgentRisk = "submit" | "reset" | "destructive"
 export type AgentControl = {
   /**
    * Component kind as an agent should read it: input, textarea, select, switch, checkbox, radiogroup, slider, tabs,
-   * combobox, datepicker, toggle, togglegroup, button.
+   * combobox, datepicker, toggle, togglegroup, button, dialog, alertdialog, sheet, menu, toast, stepper, rating,
+   * accordion, command.
    */
   kind: string
+  /** A name when the element's accessible name would be all of its text, as for a container. */
+  name?: () => string
   /** The element that carries the control's accessible name, focus and state. */
   element: () => HTMLElement | null
   /** Current state, read when a snapshot is taken: value, checked, selected, options, invalid. */
@@ -28,8 +31,8 @@ export type AgentControl = {
   actions: Record<string, (args: AgentActionArgs) => void>
   /** Leaves the control out of every snapshot, whatever the app passes. */
   sensitive?: boolean
-  /** What its actions may set off, read when an agent asks to run one. Most controls have none. */
-  risk?: () => AgentRisk | undefined
+  /** What an action may set off, read when an agent asks to run it. Most controls have none. */
+  risk?: (action: string, args: AgentActionArgs) => AgentRisk | undefined
 }
 
 /** What a component registers with. The AgentBridge provider supplies it; without one the context is null. */
@@ -61,6 +64,33 @@ export function accessibleName(element: HTMLElement): string {
   const placeholder = element.getAttribute("placeholder")?.trim()
   if (placeholder) return placeholder
   return text(element)
+}
+
+/** Only the names an author gave (aria-labelledby, aria-label), not the element's text, for containers. */
+export function labelledName(element: HTMLElement): string {
+  if (!element.hasAttribute("aria-labelledby") && !element.getAttribute("aria-label")?.trim()) return ""
+  return accessibleName(element)
+}
+
+/**
+ * The error text shown for an invalid control: its aria-errormessage, otherwise the parts of its aria-describedby that
+ * are a Field error or an alert. Empty when the control is valid or shows no text.
+ */
+export function errorText(element: HTMLElement): string {
+  if (element.getAttribute("aria-invalid") !== "true") return ""
+  const doc = element.ownerDocument
+  const read = (ids: string | null, keep: (node: HTMLElement) => boolean) =>
+    (ids ?? "")
+      .split(/\s+/)
+      .map((id) => (id ? doc.getElementById(id) : null))
+      .filter((node): node is HTMLElement => node !== null && keep(node))
+      .map((node) => (node.textContent ?? "").replace(/\s+/g, " ").trim())
+      .filter(Boolean)
+      .join(" ")
+  return (
+    read(element.getAttribute("aria-errormessage"), () => true) ||
+    read(element.getAttribute("aria-describedby"), (node) => node.getAttribute("data-slot") === "field-error" || node.getAttribute("role") === "alert")
+  )
 }
 
 /** Sets a field's value the way typing does, so React's onChange runs. */
@@ -96,9 +126,10 @@ export function useAgentControl(control: AgentControl) {
       get sensitive() {
         return latest.current.sensitive
       },
+      name: () => latest.current.name?.() ?? "",
       element: () => latest.current.element(),
       state: () => latest.current.state(),
-      risk: () => latest.current.risk?.(),
+      risk: (action, args) => latest.current.risk?.(action, args),
       get actions() {
         return latest.current.actions
       },
@@ -691,6 +722,55 @@ export function useAgentDatePicker({
       },
       clear: () => {
         flushSync(() => onCommit(undefined))
+      },
+    },
+  })
+}
+
+/** The text of an element's aria-describedby, joined. */
+export function describedText(element: HTMLElement): string {
+  const doc = element.ownerDocument
+  return (element.getAttribute("aria-describedby") ?? "")
+    .split(/\s+/)
+    .map((id) => (id ? (doc.getElementById(id)?.textContent ?? "") : ""))
+    .join(" ")
+    .replace(/\s+/g, " ")
+    .trim()
+}
+
+/** Presses Escape on an element, which closes the topmost layer the way the key does. */
+export function pressEscape(element: HTMLElement) {
+  element.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", code: "Escape", bubbles: true, cancelable: true }))
+}
+
+/**
+ * Registers an open Dialog, AlertDialog or Sheet by its content, which mounts only while open: its title as the name,
+ * its description, and a close action that presses Escape, so the layer's own Escape handling decides.
+ */
+export function useAgentLayer(ref: React.RefObject<HTMLElement | null>, { kind }: { kind: "dialog" | "alertdialog" | "sheet" }) {
+  // A layer that is playing its exit animation is already closed for an agent.
+  const open = () => {
+    const element = ref.current
+    return element && element.getAttribute("data-state") !== "closed" ? element : null
+  }
+  useAgentControl({
+    kind,
+    name: () => {
+      const element = open()
+      return element ? labelledName(element) || kind : kind
+    },
+    element: open,
+    state: () => {
+      const element = open()
+      if (!element) return {}
+      const description = describedText(element)
+      return { open: true, ...(description ? { description } : {}) }
+    },
+    actions: {
+      close: () => {
+        const element = open()
+        if (!element) throw new Error("The layer is closed.")
+        pressEscape(element)
       },
     },
   })

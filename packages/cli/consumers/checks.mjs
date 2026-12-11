@@ -35,13 +35,14 @@ export async function verifyLifecycle(app) {
   assert.equal(JSON.parse(seed).seed.accent.$value, '#7c5cff');
   const added = await success(app, ['add', 'dialog']);
   assert.ok(added.data.changedFiles.includes('src/components/ui/dialog.tsx'));
+  assert.ok((await success(app, ['add', 'agent-bridge'])).data.changedFiles.includes('src/lib/agent-bridge.ts'));
   assert.equal(await app.read('tokens/seed.json'), seed);
   assert.equal(await app.read('styles/werewolf.css'), css);
   await success(app, ['tokens', 'build', '--platform', 'web', '--out', 'exported-tokens']);
   assert.equal(await app.read('tokens/seed.json'), seed);
   assert.equal(await app.read('styles/werewolf.css'), css);
   assert.deepEqual((await success(app, ['init'])).data.changedFiles, []);
-  assert.deepEqual((await success(app, ['add', 'button', 'input', 'dialog'])).data.changedFiles, []);
+  assert.deepEqual((await success(app, ['add', 'button', 'input', 'dialog', 'agent-bridge'])).data.changedFiles, []);
   const original = await app.read('src/components/ui/button.tsx');
   const edited = original + '\n// Consumer-owned edit\n';
   await app.write('src/components/ui/button.tsx', edited);
