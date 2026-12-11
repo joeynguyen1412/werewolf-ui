@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import { runCli } from '../src/run.mjs';
 
-const COMMANDS = ['init', 'add', 'login', 'logout', 'theme', 'lint', 'mcp', 'tokens', 'docs'];
+const COMMANDS = ['init', 'add', 'login', 'logout', 'theme', 'lint', 'hook', 'mcp', 'tokens', 'docs'];
 const read = file => fs.readFile(new URL(`../../../${file}`, import.meta.url), 'utf8');
 const commandsIn = text => [...text.matchAll(/\bnpx[ \t]+(?:--no-install[ \t]+)?([^\s`'"]+)/g)].map(match => match[1]);
 // Copyable text in Markdown: fenced blocks and inline code spans.
@@ -63,7 +63,7 @@ test('every option shown in command help is accepted by the parser', async () =>
         : command === 'theme' && flag !== '--accent' ? ['--accent', '#111111'] : [];
       const argv = [command, ...required, flag, ...(value ? [value.split('|')[0].replace(/^<.*>$/, 'value')] : [])];
       const { result } = await runCli(flag === '--format' ? argv : [...argv, '--json'], io);
-      assert.notEqual(result.diagnostics[0]?.code, 'WW_ARGUMENT', `${argv.join(' ')}: ${result.diagnostics[0]?.message}`);
+      assert.notEqual(result?.diagnostics?.[0]?.code, 'WW_ARGUMENT', `${argv.join(' ')}: ${result?.diagnostics?.[0]?.message}`);
       checked++;
     }
   }
