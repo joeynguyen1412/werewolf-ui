@@ -216,9 +216,33 @@ At least one choice is required. Seed restrictions: only `theme` changes an exis
 npx werewolf-ui lint --json
 npx werewolf-ui lint src --cwd ./my-app --json
 npx werewolf-ui lint src/App.tsx --fix --yes --json
+npx werewolf-ui lint src --format sarif
+npx werewolf-ui lint src --format github --report-unused-ignores
 ```
 
-Options: `--cwd`, `--fix`. Lint installs nothing and does not detect a package manager, so a missing or ambiguous lockfile or an unsupported `packageManager` field in package.json does not block it, before or after init. Paths are literal project-relative files or directories, no globs, traversal or absolute paths. Supported sources: `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.css`. Limits: 500 files, 1 MiB per file, 1,000 diagnostics. `--fix` applies only exact, unambiguous edits, reanalyzes the result before writing and makes no edits on a second pass. Read `data.coverage`: exit 0 does not prove that dynamic styles were checked. Details: [packages/cli/README.md](../packages/cli/README.md).
+| Option | Value |
+| --- | --- |
+| `--cwd` | Consumer app directory. Default: current directory. |
+| `--fix` | Apply exact, unambiguous edits, reanalyze before writing, and make no edits on a second pass. Never edits ignore comments. |
+| `--format` | `text` (default), `json`, `sarif` (SARIF 2.1.0 log on stdout, `results: []` on a clean run) or `github` (GitHub Actions workflow commands on stdout). `--json` means `--format json`; combining `--json` with another `--format` returns `WW_ARGUMENT` (exit 2). Exit codes do not change with the format. |
+| `--report-unused-ignores` | Report a `WW_IGNORE_UNUSED` warning on any inline ignore comment code that waived no finding in this run (only for codes whose rule ran on that file). |
+
+Lint installs nothing and does not detect a package manager, so a missing or ambiguous lockfile or an unsupported `packageManager` field in package.json does not block it, before or after init. Paths are literal project-relative files or directories, no globs, traversal or absolute paths. Supported sources: `.js`, `.jsx`, `.ts`, `.tsx`, `.mjs`, `.css`. Limits: 500 files, 1 MiB per file, 1,000 diagnostics. Read `data.coverage`: exit 0 does not prove that dynamic styles were checked. Details: [packages/cli/README.md](../packages/cli/README.md).
+
+#### Inline ignore comments
+
+Use inline comments in `//`, `/* */`, `{/* */}` or CSS `/* */` to waive an intentional finding with a required reason after the first `:`:
+
+```tsx
+// werewolf-lint-disable-next-line WW_SPACING: third-party chart sets its own gap
+<div className="p-4" />
+
+<div style={{ color: '#ff0000' }} /> // werewolf-lint-disable-line WW_COLOR_LITERAL: brand logo asset
+
+/* werewolf-lint-disable-file WW_PLACEHOLDER: demo fixture */
+```
+
+Multiple rule codes may be listed before the first `:` (separated by spaces or commas). An empty or missing reason does not waive the finding and emits `WW_IGNORE_NO_REASON` (warning). An unknown rule code emits `WW_IGNORE_UNKNOWN_CODE` (warning). `--fix` never edits ignore comments.
 
 ### mcp
 
@@ -331,6 +355,9 @@ Messages are English and may change; codes are stable. Exit codes apply to CLI f
 | `WW_FIX_OVERLAP` | 1 | Proposed fixes overlap. Nothing was written. |
 | `WW_FIX_PARSE` | 1 | A fix would introduce a parse failure. Nothing was written. |
 | `WW_GLASS` | lint warning | Hand-rolled glass (`backdrop-blur-*` without `material-*`), glass on a list row or page root (`<li>`, `<main>`, `<body>`), or a `bg-*` fill added on top of `material-*`. Use `material-thin`, `material-thick` or `material-chrome` on floating layers and bars. |
+| `WW_IGNORE_NO_REASON` | lint warning | An inline ignore comment is missing a reason after `:`. The finding was not waived. |
+| `WW_IGNORE_UNKNOWN_CODE` | lint warning | An inline ignore comment names an unknown lint rule code or no code. |
+| `WW_IGNORE_UNUSED` | lint warning | An inline ignore comment waived no finding in this run (reported with `--report-unused-ignores`). |
 | `WW_IMPORT` | 2 | Component source imports cannot be parsed or mapped to the app's aliases. |
 | `WW_INSTALL` | 1 | The package manager failed or its launcher cannot be resolved. No component files were committed. |
 | `WW_INTERNAL` | none | An MCP tool could not complete or produced an invalid result. |
