@@ -4,6 +4,7 @@ import * as React from "react"
 import { IconArrowBackUp, IconPlayerStop, IconSend, IconX } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentField } from "@/registry/werewolf/lib/agent-control"
 import {
   fieldSurfaceClassName,
   fieldHoverClassName,
@@ -127,6 +128,8 @@ function Composer({
   const words = { ...DEFAULT_LABELS, ...labels }
   const sendable = !disabled && !pending && (canSubmit ?? text.trim().length > 0)
   const stoppable = pending && onStop !== undefined && !disabled
+  // The text types in like a person's; the Send and Stop Buttons are listed on their own, Send as a submit.
+  useAgentField(textareaRef, { kind: "composer", extra: () => ({ canSend: sendable, ...(pending ? { pending: true } : {}) }) })
 
   // Typing is reported once when it starts and once when it stops, never on every key.
   const typingRef = React.useRef(false)

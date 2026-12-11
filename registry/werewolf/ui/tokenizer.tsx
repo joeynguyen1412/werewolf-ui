@@ -4,6 +4,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentTokens } from "@/registry/werewolf/lib/agent-control"
 import {
   fieldSurfaceClassName,
   fieldHoverClassName,
@@ -110,6 +111,8 @@ function Tokenizer({
     if (valueProp === undefined) setUncontrolled(next)
     onValueChange?.(next)
   }
+
+  useAgentTokens({ inputRef, values, max, change })
 
   const add = () => {
     const next = text.trim()

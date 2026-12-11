@@ -15,7 +15,7 @@ export type AgentControl = {
   /**
    * Component kind as an agent should read it: input, textarea, select, switch, checkbox, radiogroup, slider, tabs,
    * combobox, datepicker, toggle, togglegroup, button, dialog, alertdialog, sheet, menu, toast, stepper, rating,
-   * accordion, command.
+   * accordion, command, numberinput, counter, timepicker, composer, tokenizer.
    */
   kind: string
   /** A name when the element's accessible name would be all of its text, as for a container. */
@@ -162,7 +162,11 @@ export function composeRefs<T>(...refs: (React.Ref<T> | undefined)[]): React.Ref
 /** Registers a text field: its value, and setValue and clear actions that type into it. */
 export function useAgentField(
   ref: React.RefObject<HTMLInputElement | HTMLTextAreaElement | null>,
-  { kind, sensitive = false }: { kind: "input" | "textarea"; sensitive?: boolean }
+  {
+    kind,
+    sensitive = false,
+    extra,
+  }: { kind: "input" | "textarea" | "composer"; sensitive?: boolean; extra?: () => Record<string, unknown> }
 ) {
   useAgentControl({
     kind,
@@ -178,6 +182,7 @@ export function useAgentField(
         invalid: field.getAttribute("aria-invalid") === "true",
         required: field.required,
         readOnly: field.readOnly,
+        ...extra?.(),
       }
     },
     actions: {
@@ -191,6 +196,135 @@ export function useAgentField(
         if (!field || field.readOnly) throw new Error("The field is read-only.")
         setFieldValue(field, "")
       },
+    },
+  })
+}
+
+/** A number from an agent's value: a number, or text that reads as one. */
+function numberArg(value: unknown): number {
+  const parsed = typeof value === "number" ? value : typeof value === "string" && value.trim() ? Number(value.trim()) : Number.NaN
+  if (!Number.isFinite(parsed)) throw new Error(`${String(value)} is not a number.`)
+  return parsed
+}
+
+/**
+ * Registers a number field (NumberInput, Counter): its value and range, and setValue, stepUp and stepDown actions that
+ * go through the component's own commit and step, so the value is clamped and rounded as typing and Enter would.
+ * `elementRef` is what holds the field and its step buttons; the name and error text come from the field.
+ */
+export function useAgentNumber({
+  kind,
+  elementRef,
+  inputRef,
+  value,
+  min,
+  max,
+  step,
+  readOnly,
+  set,
+  stepBy,
+  clearable,
+}: {
+  kind: "numberinput" | "counter"
+  elementRef: React.RefObject<HTMLElement | null>
+  inputRef: React.RefObject<HTMLInputElement | null>
+  value: number | null
+  min?: number
+  max?: number
+  step: number
+  readOnly: boolean
+  set: (value: number | null) => void
+  stepBy: (direction: -1 | 1) => void
+  clearable: boolean
+}) {
+  useAgentControl({
+    kind,
+    name: () => (inputRef.current ? accessibleName(inputRef.current) : ""),
+    element: () => elementRef.current,
+    state: () => {
+      const input = inputRef.current
+      const invalid = input?.getAttribute("aria-invalid") === "true"
+      const error = input && invalid ? errorText(input) : ""
+      return {
+        value,
+        ...(min !== undefined ? { min } : {}),
+        ...(max !== undefined ? { max } : {}),
+        step,
+        invalid,
+        ...(error ? { error } : {}),
+        required: input?.required ?? false,
+        ...(readOnly ? { readOnly: true } : {}),
+      }
+    },
+    actions: readOnly
+      ? {}
+      : {
+          setValue: ({ value: next }) => {
+            if (next === null || next === undefined || next === "") {
+              if (!clearable) throw new Error("The field needs a number.")
+              flushSync(() => set(null))
+              return
+            }
+            const parsed = numberArg(next)
+            flushSync(() => set(parsed))
+          },
+          stepUp: () => flushSync(() => stepBy(1)),
+          stepDown: () => flushSync(() => stepBy(-1)),
+          ...(clearable ? { clear: () => flushSync(() => set(null)) } : {}),
+        },
+  })
+}
+
+/**
+ * Registers a list of typed values (Tokenizer): the values and their cap, and add, remove, setValue and clear actions
+ * that change the list through the component's own change handler.
+ */
+export function useAgentTokens({
+  inputRef,
+  values,
+  max,
+  change,
+}: {
+  inputRef: React.RefObject<HTMLInputElement | null>
+  values: string[]
+  max?: number
+  change: (next: string[]) => void
+}) {
+  const room = (count: number) => {
+    if (max !== undefined && count > max) throw new Error(`It takes at most ${max} values.`)
+  }
+  const text = (value: unknown) => {
+    const next = typeof value === "string" ? value.trim() : typeof value === "number" ? String(value) : ""
+    if (!next) throw new Error("Give a value as text.")
+    return next
+  }
+  useAgentControl({
+    kind: "tokenizer",
+    element: () => inputRef.current,
+    state: () => ({
+      value: values,
+      ...(max !== undefined ? { max } : {}),
+      invalid: inputRef.current?.getAttribute("aria-invalid") === "true",
+    }),
+    actions: {
+      add: ({ value }) => {
+        const next = text(value)
+        if (values.includes(next)) throw new Error(`${next} is already there.`)
+        room(values.length + 1)
+        flushSync(() => change([...values, next]))
+      },
+      remove: ({ value }) => {
+        const target = text(value)
+        if (!values.includes(target)) throw new Error(`No value ${target}.`)
+        flushSync(() => change(values.filter((existing) => existing !== target)))
+      },
+      setValue: ({ value }) => {
+        if (!Array.isArray(value)) throw new Error("Give the values as a list.")
+        const next = [...new Set(value.map(text))]
+        room(next.length)
+        flushSync(() => change(next))
+      },
+      clear: () => flushSync(() => change([])),
     },
   })
 }
