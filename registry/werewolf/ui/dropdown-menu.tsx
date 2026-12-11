@@ -11,7 +11,7 @@ import { cn } from "@/registry/werewolf/lib/utils"
 import { moveIndex, matchTypeahead } from "@/registry/werewolf/lib/behaviors"
 import { useDismiss, useHideOthers, usePopup, useScrollLock } from "@/registry/werewolf/lib/behaviors-popup"
 import { readDirection } from "@/registry/werewolf/lib/behaviors-state"
-import { accessibleName, pressElement, pressEscape, useAgentControl } from "@/registry/werewolf/lib/agent-control"
+import { AgentMenuOwnerContext, accessibleName, pressElement, pressEscape, useAgentControl } from "@/registry/werewolf/lib/agent-control"
 
 // Token bindings mirror components/dropdown-menu.spec.json. A list of actions on the same raised surface as Select's
 // list, with items of the same height, corners and highlight, so menus and selects read as one family. A long menu
@@ -517,9 +517,11 @@ function agentItemLabel(item: HTMLElement) {
 /**
  * Registers the menu by its trigger while closed and by its open surface while open (the rest of the page, the trigger
  * included, is hidden then). The open menu lists its items; open, close and select press the trigger, Escape and the
- * item, as a person does. Items of submenus are not listed.
+ * item, as a person does. Items of submenus are not listed. A menu owner (ContextMenu) supplies the kind, the name, the
+ * closed element and the way to open.
  */
 function useAgentMenu(root: RootContextValue) {
+  const owner = React.useContext(AgentMenuOwnerContext)
   const surface = () => (root.open ? document.getElementById(root.contentId) : null)
   const items = (menu: HTMLElement) =>
     [...menu.querySelectorAll<HTMLElement>("[role]")].filter(
@@ -534,9 +536,9 @@ function useAgentMenu(root: RootContextValue) {
     return target
   }
   useAgentControl({
-    kind: "menu",
-    name: () => (root.triggerRef.current ? accessibleName(root.triggerRef.current) : ""),
-    element: () => surface() ?? root.triggerRef.current,
+    kind: owner?.kind ?? "menu",
+    name: () => (owner ? owner.name() : root.triggerRef.current ? accessibleName(root.triggerRef.current) : ""),
+    element: () => surface() ?? (owner ? owner.trigger() : root.triggerRef.current),
     state: () => {
       const menu = surface()
       if (!menu) return { open: false }
@@ -563,8 +565,10 @@ function useAgentMenu(root: RootContextValue) {
     },
     actions: {
       open: () => {
+        if (root.open) return
+        if (owner) return owner.open()
         const trigger = root.triggerRef.current
-        if (!root.open && trigger) pressElement(trigger)
+        if (trigger) pressElement(trigger)
       },
       close: () => {
         const menu = surface()

@@ -2,6 +2,7 @@
 
 import * as React from "react"
 
+import { pressElement, useAgentControl } from "@/registry/werewolf/lib/agent-control"
 import { useControllableState } from "@/registry/werewolf/lib/behaviors-state"
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -145,19 +146,40 @@ function Collapsible({
 
 type CollapsibleTriggerProps = React.ComponentProps<"button">
 
+// Registers the section by its trigger: open, and expand, collapse and toggle actions that press the trigger.
 function CollapsibleTrigger({
   className,
   disabled: disabledProp,
   type,
   onClick,
   children,
+  ref,
   ...props
 }: CollapsibleTriggerProps) {
   const { open, setOpen, disabled: contextDisabled, contentId } = useCollapsibleContext()
   const disabled = Boolean(disabledProp || contextDisabled)
+  const triggerRef = React.useRef<HTMLButtonElement | null>(null)
+  const press = () => {
+    if (triggerRef.current) pressElement(triggerRef.current)
+  }
+  useAgentControl({
+    kind: "collapsible",
+    element: () => triggerRef.current,
+    state: () => ({ open }),
+    actions: {
+      expand: () => {
+        if (!open) press()
+      },
+      collapse: () => {
+        if (open) press()
+      },
+      toggle: press,
+    },
+  })
 
   return (
     <button
+      ref={mergeRefs(triggerRef, ref)}
       // Default to type="button" so a trigger inside a form never submits it by accident.
       type={type ?? "button"}
       data-slot="collapsible-trigger"

@@ -15,7 +15,8 @@ export type AgentControl = {
   /**
    * Component kind as an agent should read it: input, textarea, select, switch, checkbox, radiogroup, slider, tabs,
    * combobox, datepicker, toggle, togglegroup, button, dialog, alertdialog, sheet, menu, toast, stepper, rating,
-   * accordion, command, numberinput, counter, timepicker, composer, tokenizer.
+   * accordion, command, numberinput, counter, timepicker, composer, tokenizer, contextmenu, collapsible, tree,
+   * sortablelist, link.
    */
   kind: string
   /** A name when the element's accessible name would be all of its text, as for a container. */
@@ -39,6 +40,14 @@ export type AgentControl = {
 export type AgentRegistry = { register: (control: AgentControl) => () => void }
 
 export const AgentControlContext = React.createContext<AgentRegistry | null>(null)
+
+/**
+ * Set by a component that opens a DropdownMenu itself, as ContextMenu does from its own trigger: the menu registers
+ * with this kind and name, stands for the owner's trigger while closed, and opens through the owner.
+ */
+export type AgentMenuOwner = { kind: string; name: () => string; trigger: () => HTMLElement | null; open: () => void }
+
+export const AgentMenuOwnerContext = React.createContext<AgentMenuOwner | null>(null)
 
 /** A short accessible name: aria-labelledby, aria-label, a label element, then a placeholder or the element's own text. */
 export function accessibleName(element: HTMLElement): string {
