@@ -5,7 +5,7 @@
 // Usage: node prepare-workspace.mjs <a|b|c>
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { axisDir, fail, note, npm, run, WEREWOLF_UI_VERSION } from "./lib.mjs";
+import { axisDir, fail, note, npm, run, werewolfInstallSpec } from "./lib.mjs";
 
 const config = process.argv[2];
 if (!["a", "b", "c"].includes(config)) fail("Usage: prepare-workspace.mjs <a|b|c>");
@@ -17,8 +17,9 @@ const install = npm(["ci"], { cwd: workspace });
 if (!install.ok) fail(`npm ci failed:\n${install.stderr || install.error}`);
 
 if (config !== "a") {
-  const add = npm(["install", "--save-dev", "--save-exact", `werewolf-ui@${WEREWOLF_UI_VERSION}`], { cwd: workspace });
-  if (!add.ok) fail(`Installing werewolf-ui failed:\n${add.stderr || add.error}`);
+  const { spec } = werewolfInstallSpec();
+  const add = npm(["install", "--save-dev", "--save-exact", spec], { cwd: workspace });
+  if (!add.ok) fail(`Installing ${spec} failed:\n${add.stderr || add.error}`);
   const cli = path.join(workspace, "node_modules", "werewolf-ui", "dist", "cli.mjs");
   const init = run(process.execPath, [cli, "init", "--agent", "other", "--package-manager", "npm", "--yes"], { cwd: workspace });
   if (!init.ok) fail(`werewolf-ui init failed:\n${init.stderr || init.stdout}`);

@@ -32,12 +32,12 @@
   "judging": {
     "agents": [
       {
-        "agent": "claude-code",
-        "model": "claude-sonnet-5-5"
-      },
-      {
         "agent": "antigravity",
         "model": "gemini-4-hydrogen-medium"
+      },
+      {
+        "agent": "claude-code-judge",
+        "model": "claude-sonnet-5-5"
       },
       {
         "agent": "gpt",
@@ -48,7 +48,8 @@
   "env": [
     "ANTHROPIC_API_KEY",
     "GEMINI_API_KEY",
-    "XAI_API_KEY"
+    "XAI_API_KEY",
+    "WEREWOLF_UI_TARBALL"
   ],
   "settings": {
     "runs": 3,
@@ -84,6 +85,16 @@
       "include": [
         "*@cfg-c"
       ]
+    },
+    "pilot-c": {
+      "include": [
+        "settings-page@cfg-c",
+        "filterable-table@cfg-c"
+      ],
+      "settings": {
+        "runs": 1,
+        "concurrency": 2
+      }
     },
     "grok": {
       "agents": [

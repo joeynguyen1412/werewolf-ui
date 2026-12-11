@@ -199,7 +199,7 @@ test("grok is out of configs a, b and c, and only gpt sets flags there", async (
   }
 });
 
-test("Claude Code is judged by Antigravity, Antigravity and GPT by Claude Code", async () => {
+test("Claude Code and GPT are judged by Antigravity, Antigravity by claude-code-judge", async () => {
   for (const profile of [undefined, "config-a", "config-b", "config-c"]) {
     const { config } = await load(profile);
     const judgeOf = (name) => resolveJudgeAgent({ agentConfig: config.agents.find((agent) => agent.agent === name) }, config.judging.agents).agent;
@@ -207,12 +207,19 @@ test("Claude Code is judged by Antigravity, Antigravity and GPT by Claude Code",
       agentNames.map((name) => [name, judgeOf(name)]),
       [
         ["claude-code", "antigravity"],
-        ["antigravity", "claude-code"],
-        ["gpt", "claude-code"],
+        ["antigravity", "claude-code-judge"],
+        ["gpt", "antigravity"],
       ],
       profile ?? "default",
     );
   }
+});
+
+test("the pilot-c profile runs two representative cfg-c screens once", async () => {
+  const { config, scenarios } = await load("pilot-c");
+  assert.deepEqual(scenarios.map((s) => s.key).sort(), ["filterable-table@cfg-c", "settings-page@cfg-c"]);
+  assert.equal(config.settings.runs, 1);
+  assert.equal(config.settings.concurrency, 2);
 });
 
 test("every scenario captures all of src and the measure file, so the judge sees every authored file", async () => {
