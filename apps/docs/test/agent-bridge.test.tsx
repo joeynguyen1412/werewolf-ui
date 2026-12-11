@@ -60,6 +60,14 @@ import { NumberInput } from "@/registry/werewolf/ui/number-input"
 import { TimePicker } from "@/registry/werewolf/ui/time-picker"
 import { Tokenizer } from "@/registry/werewolf/ui/tokenizer"
 import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
+import { BottomNav, BottomNavItem } from "@/registry/werewolf/ui/bottom-nav"
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/registry/werewolf/ui/collapsible"
+import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/registry/werewolf/ui/context-menu"
+import { Navbar, NavbarLink, NavbarLinks, NavbarMenu } from "@/registry/werewolf/ui/navbar"
+import { Pagination } from "@/registry/werewolf/ui/pagination"
+import { Sidebar, SidebarContent, SidebarGroup, SidebarItem, SidebarProvider } from "@/registry/werewolf/ui/sidebar"
+import { SortableList, SortableListItem } from "@/registry/werewolf/ui/sortable-list"
+import { Tree, TreeItem } from "@/registry/werewolf/ui/tree"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 globalThis.ResizeObserver ??= class {
@@ -1410,5 +1418,332 @@ describe("AgentBridge number, time and text entry", () => {
     expect(await act(() => api.invoke("Tags", "clear"))).toMatchObject({ ok: true, entry: { state: { value: [] } } })
     expect(changes).toEqual([["design", "research"], ["research"], ["a", "b"], []])
     expect(host.querySelectorAll('[data-slot="token"]')).toHaveLength(0)
+  })
+})
+
+describe("AgentBridge ContextMenu, Collapsible, Tree and SortableList", () => {
+  test("ContextMenu stands for its trigger while closed, opens by a right click and keeps the trigger's Buttons", async () => {
+    const onRename = vi.fn()
+    const onContextMenu = vi.fn()
+    const requests: AgentRequest[] = []
+    act(() =>
+      root.render(
+        <AgentBridge
+          allow={(request) => {
+            requests.push(request)
+            return request.risk !== "destructive"
+          }}
+        >
+          <ContextMenu>
+            <ContextMenuTrigger aria-label="Roadmap card" onContextMenu={onContextMenu}>
+              <p>Roadmap</p>
+              <Button>Share</Button>
+            </ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem onSelect={onRename}>Rename</ContextMenuItem>
+              <ContextMenuItem destructive>Delete</ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+          <ContextMenu>
+            <ContextMenuTrigger>Unnamed area</ContextMenuTrigger>
+            <ContextMenuContent>
+              <ContextMenuItem>Copy</ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot().map((entry) => [entry.name, entry.kind, entry.state])).toEqual([
+      ["Roadmap card", "contextmenu", { open: false }],
+      ["Share", "button", { type: "button", variant: "solid" }],
+      ["context menu", "contextmenu", { open: false }],
+    ])
+    expect(await act(() => api.invoke("Roadmap card", "open"))).toMatchObject({
+      ok: true,
+      entry: {
+        kind: "contextmenu",
+        state: {
+          open: true,
+          items: [
+            { label: "Rename", kind: "item", disabled: false },
+            { label: "Delete", kind: "item", disabled: false, risk: "destructive" },
+          ],
+        },
+      },
+    })
+    expect(onContextMenu).toHaveBeenCalledTimes(1)
+    expect(api.snapshot().map((entry) => entry.name)).toEqual(["Roadmap card"])
+    expect(await act(() => api.invoke("Roadmap card", "select", { value: "Delete" }))).toMatchObject({ ok: false, reason: "refused" })
+    expect(await act(() => api.invoke("Roadmap card", "select", { value: "Rename" }))).toMatchObject({ ok: true, entry: { state: { open: false } } })
+    expect(onRename).toHaveBeenCalledTimes(1)
+    expect(requests.map((request) => [request.kind, request.action, request.risk])).toEqual([
+      ["contextmenu", "open", undefined],
+      ["contextmenu", "select", "destructive"],
+      ["contextmenu", "select", undefined],
+    ])
+  })
+
+  test("Collapsible opens and closes through its trigger, and the content's controls appear while open", async () => {
+    const onOpenChange = vi.fn()
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Collapsible onOpenChange={onOpenChange}>
+            <CollapsibleTrigger>Details</CollapsibleTrigger>
+            <CollapsibleContent>
+              <Button>Edit details</Button>
+            </CollapsibleContent>
+          </Collapsible>
+          <Collapsible disabled>
+            <CollapsibleTrigger>Locked</CollapsibleTrigger>
+            <CollapsibleContent>Hidden</CollapsibleContent>
+          </Collapsible>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot().map((entry) => [entry.name, entry.kind, entry.state, entry.actions, entry.disabled])).toEqual([
+      ["Details", "collapsible", { open: false }, ["expand", "collapse", "toggle"], false],
+      ["Locked", "collapsible", { open: false }, ["expand", "collapse", "toggle"], true],
+    ])
+    expect(await act(() => api.invoke("Details", "expand"))).toMatchObject({ ok: true, entry: { state: { open: true } } })
+    expect(await act(() => api.invoke("Details", "expand"))).toMatchObject({ ok: true, entry: { state: { open: true } } })
+    expect(api.snapshot().map((entry) => entry.name)).toEqual(["Details", "Edit details", "Locked"])
+    expect(await act(() => api.invoke("Details", "collapse"))).toMatchObject({ ok: true, entry: { state: { open: false } } })
+    expect(await act(() => api.invoke("Locked", "toggle"))).toMatchObject({ ok: false, reason: "disabled" })
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]])
+  })
+
+  test("Tree lists the rows on screen, expands branches and selects and activates items by value or label", async () => {
+    const onOpen = vi.fn()
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Tree aria-label="Files" onAction={onOpen}>
+            <TreeItem value="src" label="src">
+              <TreeItem value="app" label="app.tsx" />
+              <TreeItem value="lib" label="lib.ts" disabled />
+            </TreeItem>
+            <TreeItem value="readme" label="README.md" />
+          </Tree>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot()).toEqual([
+      expect.objectContaining({
+        name: "Files",
+        kind: "tree",
+        state: {
+          selectionMode: "single",
+          value: [],
+          expanded: [],
+          items: [
+            { value: "src", label: "src", level: 1, expanded: false, selected: false, disabled: false },
+            { value: "readme", label: "README.md", level: 1, selected: false, disabled: false },
+          ],
+        },
+        actions: ["expand", "collapse", "select", "deselect", "activate"],
+      }),
+    ])
+    expect(await act(() => api.invoke("Files", "select", { value: "app.tsx" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Files", "expand", { value: "README.md" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Files", "expand", { value: "src" }))).toMatchObject({ ok: true, entry: { state: { expanded: ["src"] } } })
+    expect(await act(() => api.invoke("Files", "select", { value: "app.tsx" }))).toMatchObject({ ok: true, entry: { state: { value: ["app"] } } })
+    expect(await act(() => api.invoke("Files", "select", { value: "lib" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Files", "activate", { value: "readme" }))).toMatchObject({ ok: true, entry: { state: { value: ["readme"] } } })
+    expect(onOpen).toHaveBeenCalledWith("readme")
+    expect(await act(() => api.invoke("Files", "deselect", { value: "readme" }))).toMatchObject({ ok: true, entry: { state: { value: [] } } })
+    expect(await act(() => api.invoke("Files", "collapse", { value: "src" }))).toMatchObject({ ok: true, entry: { state: { expanded: [] } } })
+    expect(host.querySelectorAll('[role="treeitem"]')).toHaveLength(2)
+  })
+
+  test("a Tree with check boxes checks a branch with everything under it", async () => {
+    const changes: string[][] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Tree aria-label="Access" checkboxes defaultExpanded={["docs"]} onValueChange={(value) => changes.push(value)}>
+            <TreeItem value="docs" label="Docs">
+              <TreeItem value="read" label="Read" />
+              <TreeItem value="write" label="Write" />
+            </TreeItem>
+          </Tree>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    const checked = () => (api.snapshot()[0].state.items as { value: string; checked: boolean | "mixed" }[]).map((item) => [item.value, item.checked])
+    expect(await act(() => api.invoke("Access", "select", { value: "Read" }))).toMatchObject({ ok: true })
+    expect(checked()).toEqual([["docs", "mixed"], ["read", true], ["write", false]])
+    expect(await act(() => api.invoke("Access", "deselect", { value: "docs" }))).toMatchObject({ ok: true })
+    expect(checked()).toEqual([["docs", false], ["read", false], ["write", false]])
+    expect(await act(() => api.invoke("Access", "select", { value: "docs" }))).toMatchObject({ ok: true })
+    expect(checked()).toEqual([["docs", true], ["read", true], ["write", true]])
+    expect(changes).toEqual([["read"], [], ["docs", "read", "write"]])
+  })
+
+  test("SortableList moves items through its own change, and disabled items keep their order", async () => {
+    const changes: string[][] = []
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <SortableList label="Widgets" onValueChange={(value) => changes.push(value)}>
+            <SortableListItem value="sales" label="Sales" />
+            <SortableListItem value="traffic" label="Traffic" />
+            <SortableListItem value="goals" label="Goals" disabled />
+            <SortableListItem value="notes" label="Notes" disabled />
+          </SortableList>
+          <SortableList label="Pinned" disabled>
+            <SortableListItem value="one" label="One" />
+          </SortableList>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot().map((entry) => [entry.name, entry.kind, entry.actions, entry.disabled])).toEqual([
+      ["Widgets", "sortablelist", ["moveUp", "moveDown", "setValue"], false],
+      ["Pinned", "sortablelist", [], true],
+    ])
+    expect(api.snapshot()[0].state).toEqual({
+      value: ["sales", "traffic", "goals", "notes"],
+      items: [
+        { value: "sales", label: "Sales", disabled: false },
+        { value: "traffic", label: "Traffic", disabled: false },
+        { value: "goals", label: "Goals", disabled: true },
+        { value: "notes", label: "Notes", disabled: true },
+      ],
+    })
+    expect(await act(() => api.invoke("Widgets", "moveDown", { value: "Sales" }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: ["traffic", "sales", "goals", "notes"] } },
+    })
+    expect(await act(() => api.invoke("Widgets", "moveUp", { value: "traffic" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Widgets", "moveUp", { value: "goals" }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Widgets", "setValue", { value: ["sales", "traffic"] }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Widgets", "setValue", { value: ["notes", "goals", "sales", "traffic"] }))).toMatchObject({ ok: false, reason: "failed" })
+    expect(await act(() => api.invoke("Widgets", "setValue", { value: ["goals", "sales", "notes", "traffic"] }))).toMatchObject({
+      ok: true,
+      entry: { state: { value: ["goals", "sales", "notes", "traffic"] } },
+    })
+    expect(changes).toEqual([
+      ["traffic", "sales", "goals", "notes"],
+      ["goals", "sales", "notes", "traffic"],
+    ])
+    expect([...host.querySelectorAll('[data-slot="sortable-list-item"]')].map((item) => item.textContent)).toEqual(["Goals", "Sales", "Notes", "Traffic", "One"])
+  })
+})
+
+describe("AgentBridge navigation", () => {
+  beforeEach(() => {
+    const media = new EventTarget()
+    Object.assign(media, { matches: true, addListener() {}, removeListener() {} })
+    vi.stubGlobal("matchMedia", vi.fn(() => media))
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  test("Sidebar items are links by their label, and a group's trigger opens the links behind it", async () => {
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <SidebarProvider defaultValue="overview">
+            <Sidebar>
+              <SidebarContent>
+                <SidebarItem value="overview">Overview</SidebarItem>
+                <SidebarItem value="inbox" count={3}>
+                  Inbox
+                </SidebarItem>
+                <SidebarItem href="/settings" disabled>
+                  Settings
+                </SidebarItem>
+                <SidebarGroup label="Projects" leadingIcon={<svg aria-hidden="true" />}>
+                  <SidebarItem value="all">All projects</SidebarItem>
+                </SidebarGroup>
+              </SidebarContent>
+            </Sidebar>
+          </SidebarProvider>
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    expect(api.snapshot().map((entry) => [entry.name, entry.kind, entry.state, entry.disabled])).toEqual([
+      ["Overview", "link", { current: true }, false],
+      ["Inbox", "link", { current: false }, false],
+      ["Settings", "link", { current: false }, true],
+      ["Projects", "button", { type: "button", expanded: false }, false],
+    ])
+    expect(await act(() => api.invoke("Inbox", "follow"))).toMatchObject({ ok: true, entry: { state: { current: true } } })
+    expect(await act(() => api.invoke("Settings", "follow"))).toMatchObject({ ok: false, reason: "disabled" })
+    expect(await act(() => api.invoke("Projects", "press"))).toMatchObject({ ok: true, entry: { state: { expanded: true } } })
+    expect(api.snapshot().map((entry) => entry.name)).toContain("All projects")
+  })
+
+  test("Navbar, BottomNav and Pagination links are followed by a press, so their own handlers run", async () => {
+    const onReports = vi.fn()
+    const onSearch = vi.fn()
+    const onPageChange = vi.fn()
+    act(() =>
+      root.render(
+        <AgentBridge allow={() => true}>
+          <Navbar label="Main">
+            <NavbarLinks>
+              <NavbarLink href="#overview" active>
+                Overview
+              </NavbarLink>
+              <NavbarLink
+                href="#reports"
+                onClick={(event) => {
+                  event.preventDefault()
+                  onReports()
+                }}
+              >
+                Reports
+              </NavbarLink>
+              <NavbarMenu label="Product">
+                <NavbarLink href="#features">Features</NavbarLink>
+              </NavbarMenu>
+            </NavbarLinks>
+          </Navbar>
+          <BottomNav>
+            <BottomNavItem href="#home" icon={<span>H</span>} activeIcon={<span>HF</span>} label="Home" active />
+            <BottomNavItem
+              href="#search"
+              icon={<span>S</span>}
+              activeIcon={<span>SF</span>}
+              label="Search"
+              count={2}
+              onClick={(event) => {
+                event.preventDefault()
+                onSearch()
+              }}
+            />
+          </BottomNav>
+          <Pagination page={1} pageCount={2} onPageChange={onPageChange} />
+        </AgentBridge>
+      )
+    )
+    const api = bridge()!
+    const entries = api.snapshot()
+    expect(entries.filter((entry) => entry.kind === "link").map((entry) => [entry.name, entry.state, entry.disabled])).toEqual([
+      ["Overview", { href: "#overview", current: true }, false],
+      ["Reports", { href: "#reports", current: false }, false],
+      ["Home", { href: "#home", current: true }, false],
+      ["Search", { href: "#search", current: false }, false],
+      ["Previous", { current: false }, true],
+      ["Page 1", { current: true }, false],
+      ["Page 2", { current: false }, false],
+      ["Next", { current: false }, false],
+    ])
+    expect(entries.find((entry) => entry.name === "Product")).toMatchObject({ kind: "button", state: { expanded: false } })
+    expect(await act(() => api.invoke("Reports", "follow"))).toMatchObject({ ok: true })
+    expect(await act(() => api.invoke("Search", "follow"))).toMatchObject({ ok: true })
+    expect(await act(() => api.invoke("Next", "follow"))).toMatchObject({ ok: true })
+    expect(await act(() => api.invoke("Previous", "follow"))).toMatchObject({ ok: false, reason: "disabled" })
+    expect(onReports).toHaveBeenCalledTimes(1)
+    expect(onSearch).toHaveBeenCalledTimes(1)
+    expect(onPageChange).toHaveBeenCalledWith(2)
+    expect(await act(() => api.invoke("Product", "press"))).toMatchObject({ ok: true, entry: { state: { expanded: true } } })
+    expect(api.snapshot().map((entry) => entry.name)).toContain("Features")
   })
 })

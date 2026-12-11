@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 import { IconCheck, IconChevronRight, IconMinus } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { labelledName, useAgentControl } from "@/registry/werewolf/lib/agent-control"
 import { moveIndex, useTypeahead } from "@/registry/werewolf/lib/behaviors"
 import { readDirection, useControllableState } from "@/registry/werewolf/lib/behaviors-state"
 import { useSelection, type SelectionMode } from "@/registry/werewolf/lib/behaviors-selection"
@@ -216,6 +218,87 @@ function Tree({
     else selection.press(item, modifiers)
   }
 
+  const treeRef = React.useRef<HTMLDivElement>(null)
+  const labelOf = (item: string) => {
+    const node = nodes.get(item)!
+    return node.props.textValue ?? textOf(node.props.label)
+  }
+  // An item an agent names by value or by label. Like a person, it reaches only the rows on screen.
+  const agentItem = (name: unknown) => {
+    const key = String(name)
+    const item = nodes.has(key) ? key : [...nodes.keys()].find((entry) => labelOf(entry) === key)
+    if (item === undefined) throw new Error(`No item ${key}.`)
+    if (!visible.includes(item)) throw new Error(`${key} is in a closed branch. Expand the branch first.`)
+    if (isDisabled(item)) throw new Error(`${key} is disabled.`)
+    return item
+  }
+  const agentBranch = (name: unknown) => {
+    const item = agentItem(name)
+    if (!nodes.get(item)!.children.length) throw new Error(`${String(name)} has no items under it.`)
+    return item
+  }
+  useAgentControl({
+    kind: "tree",
+    name: () => (treeRef.current ? labelledName(treeRef.current) : "") || "tree",
+    element: () => treeRef.current,
+    state: () => ({
+      selectionMode: mode,
+      ...(checkboxes ? { checkboxes: true } : {}),
+      value: [...selection.selected],
+      expanded: [...expandedList],
+      items: visible.map((item) => {
+        const node = nodes.get(item)!
+        return {
+          value: item,
+          label: labelOf(item),
+          level: node.depth + 1,
+          ...(node.children.length ? { expanded: expanded.has(item) } : {}),
+          ...(checkboxes ? { checked: checkState(nodes, item, selectedSet) } : mode !== "none" ? { selected: selectedSet.has(item) } : {}),
+          disabled: isDisabled(item),
+        }
+      }),
+    }),
+    actions: {
+      expand: ({ value: name }) => {
+        const item = agentBranch(name)
+        flushSync(() => setOpen(item, true))
+      },
+      collapse: ({ value: name }) => {
+        const item = agentBranch(name)
+        flushSync(() => setOpen(item, false))
+      },
+      ...(mode === "none"
+        ? {}
+        : {
+            select: ({ value: name }) => {
+              const item = agentItem(name)
+              if (!checkboxes) return flushSync(() => selection.select(item))
+              if (checkState(nodes, item, selectedSet) !== true) flushSync(() => selection.replace(toggleChecked(nodes, selection.selected, item)))
+            },
+            deselect: ({ value: name }) => {
+              const item = agentItem(name)
+              if (!checkboxes) return flushSync(() => selection.deselect(item))
+              const state = checkState(nodes, item, selectedSet)
+              if (state === false) return
+              // A mixed branch checks everything on the first toggle, so it takes two to clear it.
+              const all = state === "mixed" ? toggleChecked(nodes, selection.selected, item) : selection.selected
+              flushSync(() => selection.replace(toggleChecked(nodes, all, item)))
+            },
+          }),
+      ...(onAction
+        ? {
+            activate: ({ value: name }) => {
+              const item = agentItem(name)
+              flushSync(() => {
+                if (!checkboxes && mode !== "none") selection.select(item)
+              })
+              onAction(item)
+            },
+          }
+        : {}),
+    },
+  })
+
   const typeahead = useTypeahead({
     count: visible.length,
     getLabel: (index) => {
@@ -284,6 +367,7 @@ function Tree({
 
   return (
     <div
+      ref={treeRef}
       role="tree"
       aria-multiselectable={mode === "multiple" || undefined}
       data-slot="tree"

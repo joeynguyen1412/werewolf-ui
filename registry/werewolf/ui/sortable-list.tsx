@@ -1,9 +1,11 @@
 "use client"
 
 import * as React from "react"
+import { flushSync } from "react-dom"
 import { IconGripVertical } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { useAgentControl } from "@/registry/werewolf/lib/agent-control"
 import { moveIndex } from "@/registry/werewolf/lib/behaviors"
 import { useReorder } from "@/registry/werewolf/lib/behaviors-pointer"
 
@@ -228,6 +230,49 @@ function SortableList({
     reorder.onPointerDown(order.indexOf(itemValue), event)
   }
 
+  const listRef = React.useRef<HTMLUListElement>(null)
+  const byValue = new Map(items.map((item) => [item.props.value, item]))
+  const labelOf = (itemValue: string) => byValue.get(itemValue)?.props.label ?? itemValue
+  const isItemDisabled = (itemValue: string) => disabled || byValue.get(itemValue)?.props.disabled === true
+  // A person moves only items whose handle is enabled, so disabled items can be passed but keep their order.
+  const keepsDisabledOrder = (next: readonly string[]) => {
+    const before = order.filter(isItemDisabled)
+    const after = next.filter(isItemDisabled)
+    return before.every((itemValue, index) => after[index] === itemValue)
+  }
+  const step = (name: unknown, by: -1 | 1) => {
+    const key = String(name)
+    const itemValue = order.includes(key) ? key : order.find((entry) => labelOf(entry) === key)
+    if (itemValue === undefined) throw new Error(`No item ${key}.`)
+    if (isItemDisabled(itemValue)) throw new Error(`${key} is disabled.`)
+    const from = order.indexOf(itemValue)
+    const to = from + by
+    if (to < 0 || to >= order.length) throw new Error(`${key} is already ${by < 0 ? "first" : "last"}.`)
+    flushSync(() => commit(moveValue(order, from, to)))
+  }
+  useAgentControl({
+    kind: "sortablelist",
+    element: () => listRef.current,
+    state: () => ({
+      value: [...order],
+      items: order.map((itemValue) => ({ value: itemValue, label: labelOf(itemValue), disabled: isItemDisabled(itemValue) })),
+    }),
+    actions: disabled
+      ? {}
+      : {
+          moveUp: ({ value: name }) => step(name, -1),
+          moveDown: ({ value: name }) => step(name, 1),
+          setValue: ({ value: next }) => {
+            if (!Array.isArray(next)) throw new Error("Give the order as a list of values.")
+            const wanted = next.map(String)
+            const complete = wanted.length === order.length && new Set(wanted).size === wanted.length && wanted.every((entry) => order.includes(entry))
+            if (!complete) throw new Error(`Give each of the ${order.length} values once.`)
+            if (!keepsDisabledOrder(wanted)) throw new Error("Disabled items keep their order.")
+            flushSync(() => commit(wanted))
+          },
+        },
+  })
+
   const context: SortableListContextValue = {
     order,
     size,
@@ -242,12 +287,10 @@ function SortableList({
     onHandleBlur,
     onHandlePointerDown,
   }
-  const byValue = new Map(items.map((item) => [item.props.value, item]))
-
   return (
     <SortableListContext.Provider value={context}>
       <div data-slot="sortable-list" data-size={size} className={cn(sortableListRootClassName, className)} {...props}>
-        <ul aria-label={label} data-slot="sortable-list-list" data-sorting={reorder.drag ? true : undefined} className={sortableListListClassName}>
+        <ul ref={listRef} aria-label={label} data-slot="sortable-list-list" data-disabled={disabled || undefined} data-sorting={reorder.drag ? true : undefined} className={sortableListListClassName}>
           {order.map((itemValue) => byValue.get(itemValue))}
         </ul>
         <span id={instructionsId} hidden>

@@ -70,12 +70,15 @@ type Registry = AgentRegistry & { api: AgentBridgeApi }
 
 // Button stays a server component, so it cannot register with a hook. The bridge finds it in the page instead. An
 // AlertDialog's own buttons are Buttons with their own slot names, and a trigger or close part given a Button through
-// asChild puts its slot name on the Button, which keeps its data-variant.
+// asChild puts its slot name on the Button, which keeps its data-variant. The triggers that open a Sidebar group or a
+// Navbar submenu are listed the same way, with expanded, so an agent can reach the links behind them.
 const BUTTON_PART_SLOTS = ["dialog-trigger", "dialog-close", "alert-dialog-trigger", "sheet-trigger", "sheet-close", "popover-trigger", "popover-close"]
 const BUTTON_SELECTOR = [
   'button[data-slot="button"]',
   'button[data-slot="alert-dialog-action"]',
   'button[data-slot="alert-dialog-cancel"]',
+  'button[data-slot="sidebar-group-trigger"]',
+  'button[data-slot="navbar-submenu-trigger"]',
   ...BUTTON_PART_SLOTS.map((slot) => `button[data-slot="${slot}"][data-variant]`),
 ].join(", ")
 
@@ -97,9 +100,11 @@ function buttonControl(button: HTMLButtonElement): AgentControl {
       element: () => button,
       state: () => {
         const risk = buttonRisk(button)
+        const expanded = button.getAttribute("aria-expanded")
         return {
           type: button.type,
           ...(button.getAttribute("data-variant") ? { variant: button.getAttribute("data-variant") } : {}),
+          ...(expanded !== null ? { expanded: expanded === "true" } : {}),
           ...(button.getAttribute("aria-busy") === "true" ? { busy: true } : {}),
           ...(risk ? { risk } : {}),
         }
@@ -108,6 +113,38 @@ function buttonControl(button: HTMLButtonElement): AgentControl {
       actions: { press: () => pressElement(button) },
     }
     buttonControls.set(button, control)
+  }
+  return control
+}
+
+// The destinations of Sidebar, Navbar, BottomNav and Pagination, found in the page like Button. Pagination stays a
+// server component; the others render a link (or, before routing exists, a button) with a slot name of their own.
+const LINK_SELECTOR = ['[data-slot="sidebar-item"]', '[data-slot="navbar-link"]', '[data-slot="bottom-nav-item"]', '[data-slot="pagination-link"]'].join(", ")
+
+/** The label a person reads on a Sidebar or BottomNav item, without its count; other links use their accessible name. */
+function linkName(link: HTMLElement) {
+  const label = link.querySelector('[data-slot="sidebar-item-label"], [data-slot="bottom-nav-label"]')
+  return (label?.textContent ?? "").replace(/\s+/g, " ").trim()
+}
+
+const linkControls = new WeakMap<HTMLElement, AgentControl>()
+
+/** One control per link. follow presses it, so a router link or a page callback runs as it does for a person. */
+function linkControl(link: HTMLElement): AgentControl {
+  let control = linkControls.get(link)
+  if (!control) {
+    control = {
+      kind: "link",
+      name: () => linkName(link),
+      element: () => link,
+      state: () => {
+        const href = link.getAttribute("href")
+        const current = link.getAttribute("aria-current")
+        return { ...(href !== null ? { href } : {}), current: current !== null && current !== "false" }
+      },
+      actions: { follow: () => pressElement(link) },
+    }
+    linkControls.set(link, control)
   }
   return control
 }
@@ -170,7 +207,7 @@ function stepperControl(list: HTMLOListElement): AgentControl {
 }
 
 // Kinds that hold other content: the Buttons inside them (a Dialog's footer, a Toast's action) are entries of their own.
-const CONTAINER_KINDS = new Set(["dialog", "alertdialog", "sheet", "toast", "accordion"])
+const CONTAINER_KINDS = new Set(["dialog", "alertdialog", "sheet", "toast", "accordion", "contextmenu", "tree", "sortablelist"])
 
 /** Out of reach while a modal layer is open, or hidden by the page: a person cannot reach it either. */
 const isHiddenElement = (element: Element) => element.closest('[aria-hidden="true"], [hidden], [inert]') !== null
@@ -225,6 +262,9 @@ function AgentBridge({ allow, onRequest, expose = true, children }: AgentBridgeP
               ...[...document.querySelectorAll<HTMLButtonElement>(BUTTON_SELECTOR)]
                 .filter((button) => !owners.some((owner) => owner === button || owner.contains(button)))
                 .map(buttonControl),
+              ...[...document.querySelectorAll<HTMLElement>(LINK_SELECTOR)]
+                .filter((link) => !owners.some((owner) => owner === link || owner.contains(link)))
+                .map(linkControl),
               ...[...document.querySelectorAll<HTMLOListElement>(STEPPER_SELECTOR)].map(stepperControl),
             ]
       const present = [...registered, ...scanned]

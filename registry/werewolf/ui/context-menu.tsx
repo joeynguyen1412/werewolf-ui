@@ -23,6 +23,7 @@ import {
   type DropdownMenuSubTriggerProps,
 } from "@/registry/werewolf/ui/dropdown-menu"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { AgentMenuOwnerContext, labelledName, type AgentMenuOwner } from "@/registry/werewolf/lib/agent-control"
 
 const contextMenuContentClassName = [
   "z-popover",
@@ -74,23 +75,50 @@ function ContextMenu({ children, onOpenChange, modal = true, longPressDelay = 50
 
   const context = React.useMemo(() => ({ openAt, setOpen, open, longPressDelay, triggerRef, position }), [openAt, setOpen, open, longPressDelay, position])
 
+  // For an agent the menu stands for ContextMenuTrigger, named by its aria-label, and opens by a right click on it, so
+  // the trigger's own handlers decide as they do for a person.
+  const agentOwner = React.useMemo<AgentMenuOwner>(
+    () => ({
+      kind: "contextmenu",
+      name: () => (triggerRef.current ? labelledName(triggerRef.current) : "") || "context menu",
+      trigger: () => triggerRef.current,
+      open: () => {
+        const trigger = triggerRef.current
+        if (!trigger) return
+        const rect = trigger.getBoundingClientRect()
+        trigger.dispatchEvent(
+          new MouseEvent("contextmenu", {
+            bubbles: true,
+            cancelable: true,
+            button: 2,
+            clientX: rect.left + rect.width / 2,
+            clientY: rect.top + rect.height / 2,
+          })
+        )
+      },
+    }),
+    []
+  )
+
   return (
     <ContextMenuContext.Provider value={context}>
       <DropdownMenu modal={modal} open={open} onOpenChange={setOpen}>
-        <DropdownMenuTrigger asChild data-slot="context-menu-anchor" tabIndex={-1} aria-hidden="true">
-          <span
-            aria-hidden="true"
-            style={{
-              position: "fixed",
-              left: position.x,
-              top: position.y,
-              width: 1,
-              height: 1,
-              opacity: 0,
-              pointerEvents: "none",
-            }}
-          />
-        </DropdownMenuTrigger>
+        <AgentMenuOwnerContext.Provider value={agentOwner}>
+          <DropdownMenuTrigger asChild data-slot="context-menu-anchor" tabIndex={-1} aria-hidden="true">
+            <span
+              aria-hidden="true"
+              style={{
+                position: "fixed",
+                left: position.x,
+                top: position.y,
+                width: 1,
+                height: 1,
+                opacity: 0,
+                pointerEvents: "none",
+              }}
+            />
+          </DropdownMenuTrigger>
+        </AgentMenuOwnerContext.Provider>
         {children}
       </DropdownMenu>
     </ContextMenuContext.Provider>
