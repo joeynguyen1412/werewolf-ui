@@ -156,6 +156,24 @@ describe("Tree", () => {
     expect(changes).toEqual([])
   })
 
+  test("the rows of a branch grow in and shrink away in one wrapper that keeps them owned by the tree", () => {
+    act(() => root.render(tree({ defaultExpanded: ["src"] })))
+    const group = container.querySelector<HTMLElement>('[data-slot="tree-group"]')!
+    expect(group.getAttribute("role")).toBeNull()
+    expect(group.dataset.state).toBe("open")
+    expect(group.hasAttribute("inert")).toBe(false)
+    expect([...group.querySelectorAll('[data-slot="tree-label"]')].map((label) => label.textContent)).toEqual(["app.tsx", "lib"])
+    expect(group.className.split(" ")).toEqual(expect.arrayContaining(["overflow-hidden", "data-settled:overflow-visible", "starting:opacity-0", "motion-safe:starting:h-0", "data-[state=closed]:animate-exit-collapse"]))
+    expect(row("app.tsx").getAttribute("aria-level")).toBe("2")
+    // Once the opening transition ends the wrapper stops clipping, so a row's focus ring is not cut off.
+    act(() => group.dispatchEvent(new Event("transitionend", { bubbles: true })))
+    expect(group.hasAttribute("data-settled")).toBe(true)
+    // jsdom runs no animations, so a closed branch leaves at once.
+    act(() => row("src").querySelector<HTMLElement>('[data-slot="tree-toggle"]')!.click())
+    expect(container.querySelector('[data-slot="tree-group"]')).toBeNull()
+    expect(names()).toEqual(["src", "docs", "package.json"])
+  })
+
   test("multiple selection: Shift ranges with clicks and arrows, Ctrl+A selects all", async () => {
     const changes: string[][] = []
     act(() => root.render(tree({ selectionMode: "multiple", defaultExpanded: ["src"], onValueChange: (value) => changes.push(value) })))

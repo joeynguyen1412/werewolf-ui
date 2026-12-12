@@ -201,6 +201,27 @@ describe("Stepper", () => {
     }
   })
 
+  test("the accent runs along a connector in the direction of travel and a new mark fades in", () => {
+    const container = dom(<Stepper steps={steps} current={2} onStepSelect={() => {}} />)
+    const items = [...container.querySelectorAll('[data-slot="stepper-step"]')]
+    const connectors = (item: Element) => [...item.querySelectorAll<HTMLElement>(':scope > [data-slot="stepper-connector"]')]
+    // Step 0 is complete, so the line from it to step 1 is filled on both halves; step 1 (error) leaves the next line empty.
+    expect(connectors(items[0]).map((c) => c.hasAttribute("data-filled"))).toEqual([true])
+    expect(connectors(items[1]).map((c) => c.hasAttribute("data-filled"))).toEqual([true, false])
+    expect(connectors(items[2]).map((c) => c.hasAttribute("data-filled"))).toEqual([false, false])
+    const after = connectors(items[0])[0].querySelector('[data-slot="stepper-connector-cover"]')!
+    const before = connectors(items[1])[0].querySelector('[data-slot="stepper-connector-cover"]')!
+    expect(classes(after)).toEqual(
+      expect.arrayContaining(["bg-background-gray", "motion-safe:transition-[scale]", "duration-seat", "ease-seat", "origin-right", "rtl:origin-left", "in-data-filled:scale-x-0"])
+    )
+    // The half after a step fills first and empties last.
+    expect(classes(after)).toEqual(expect.arrayContaining(["delay-(--duration-seat)", "in-data-filled:delay-0"]))
+    expect(classes(before)).toContain("in-data-filled:delay-(--duration-seat)")
+    expect(classes(container.querySelector('[data-slot="stepper-indicator"] svg'))).toEqual(expect.arrayContaining(["transition-opacity", "starting:opacity-0"]))
+    const vertical = dom(<Stepper steps={steps} current={2} orientation="vertical" onStepSelect={() => {}} />)
+    expect(classes(vertical.querySelector('[data-slot="stepper-connector-cover"]'))).toEqual(expect.arrayContaining(["origin-bottom", "in-data-filled:scale-y-0"]))
+  })
+
   test("vertical labels sit beside the indicator and the connector runs from its center to the next step", () => {
     const container = dom(<Stepper steps={steps} current={2} orientation="vertical" onStepSelect={() => {}} />)
     const items = [...container.querySelectorAll('[data-slot="stepper-step"]')]

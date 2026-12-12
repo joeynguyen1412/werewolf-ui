@@ -64,7 +64,8 @@
     "checkbox": "With checkboxes: a 16px box drawn like Checkbox, with a check when on and a minus when mixed.",
     "icon": "An optional 16px icon before the label.",
     "label": "The item's name on one line, cut with an ellipsis when it does not fit.",
-    "trailing": "Optional content at the end of the row, such as a count, in 12px secondary text."
+    "trailing": "Optional content at the end of the row, such as a count, in 12px secondary text.",
+    "group": "Web: the rows under an open branch, in one wrapper with no role, so each row keeps its own aria-level. It grows when the branch opens and shrinks when it closes (height and opacity over duration-medium, ease-enter in and ease-exit out), so the rows below move with it; a closing group is inert. Where the browser cannot animate height to and from auto, it only fades."
   },
   "props": {
     "selectionMode": {
