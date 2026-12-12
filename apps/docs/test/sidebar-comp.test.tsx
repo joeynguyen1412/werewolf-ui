@@ -25,6 +25,7 @@ import {
   sidebarFooterClassName,
   sidebarHeaderClassName,
   sidebarInsetContentClassName,
+  sidebarIndicatorClassName,
   sidebarItemActiveClassName,
   sidebarItemClassName,
   sidebarItemRailClassName,
@@ -608,7 +609,7 @@ describe("Sidebar classes", () => {
   })
 
   test("the active item fills with the muted accent pair and the accent icon", () => {
-    expect(sidebarItemActiveClassName.split(" ")).toEqual(["bg-accent-muted", "text-text-on-muted", "[&_svg]:text-icon-accent"])
+    expect(sidebarItemActiveClassName.split(" ")).toEqual(["bg-accent-muted", "text-text-on-muted", "[&_svg]:text-icon-accent", "in-data-indicator:bg-transparent"])
   })
 
   test("a section's list keeps the section gap", () => {
@@ -631,6 +632,7 @@ describe("Sidebar matches components/sidebar.spec.json", () => {
       icon: item,
       current: active,
       currentIcon: active,
+      indicator: new Set(sidebarIndicatorClassName.split(" ")),
       inset: new Set(sidebarInsetContentClassName.split(" ")),
     }
     const missing = bindingsFor(sidebarSpec, {})
@@ -645,11 +647,12 @@ describe("Sidebar matches components/sidebar.spec.json", () => {
       for (const c of classes.split(" ")) expect(bound.has(`${part} ${c}`), `${part}: ${c} is not bound in the spec`).toBe(true)
     }
     check("label", sidebarSectionLabelClassName)
-    for (const c of sidebarItemActiveClassName.split(" ")) {
+    // The hand-off to the sliding fill clears a color, so it carries no token.
+    for (const c of sidebarItemActiveClassName.split(" ").filter((c) => c !== "in-data-indicator:bg-transparent")) {
       const part = c.startsWith("[&_svg]:") ? "currentIcon" : "current"
       expect(bound.has(`${part} ${c}`), `active: ${c} is not bound in the spec`).toBe(true)
     }
-    // Layout-only classes (flex, min-h-0, overflow-y-auto, mt-auto, pointer-events) carry no token, so they are left out.
+    // Layout-only classes (relative, flex, min-h-0, overflow-y-auto, mt-auto, pointer-events) carry no token, so they are left out.
     for (const [part, classes] of [
       ["content", sidebarContentClassName],
       ["header", sidebarHeaderClassName],
@@ -659,7 +662,7 @@ describe("Sidebar matches components/sidebar.spec.json", () => {
     ] as const) {
       const layoutFree = classes
         .split(" ")
-        .filter((c) => !/^(flex|flex-col|flex-1|min-h-0|overflow-y-auto|items-center|mt-auto|truncate|\[&_svg\]:shrink-0|disabled:pointer-events-none|outline-hidden|transition-control)$/.test(c))
+        .filter((c) => !/^(relative|flex|flex-col|flex-1|min-h-0|overflow-y-auto|items-center|mt-auto|truncate|\[&_svg\]:shrink-0|disabled:pointer-events-none|outline-hidden|transition-control)$/.test(c))
         .join(" ")
       for (const c of layoutFree.split(" ").filter(Boolean)) {
         const boundPart = /(?:^|:)\[&_svg\]:/.test(c) ? "icon" : part

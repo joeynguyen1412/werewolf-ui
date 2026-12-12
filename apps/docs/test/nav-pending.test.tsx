@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test, vi } from "vitest"
 const linkStatus = { pending: false }
 vi.mock("next/link", () => ({ useLinkStatus: () => linkStatus }))
 
-const { LinkPending, NavPendingContent, NavPendingProvider, skeletonKind } = await import("@/components/nav-pending")
+const { LinkPending, NavPendingContent, NavPendingProvider, skeletonKind, usePendingHref } = await import("@/components/nav-pending")
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -52,6 +52,31 @@ describe("NavPendingContent", () => {
   const content = () => container.querySelector<HTMLElement>('[data-slot="nav-content"]')!
   const skeleton = () => container.querySelector<HTMLElement>("[data-skeleton]")
   const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+
+  test("the navs read the page on its way until it arrives or the change is dropped", async () => {
+    const seen: (string | null)[] = []
+    const Reader = () => {
+      seen.push(usePendingHref())
+      return null
+    }
+    const show = () =>
+      act(() =>
+        root.render(
+          <NavPendingProvider>
+            <LinkPending href="/docs/tokens" />
+            <Reader />
+          </NavPendingProvider>
+        )
+      )
+    show()
+    expect(seen.at(-1)).toBeNull()
+    linkStatus.pending = true
+    show()
+    expect(seen.at(-1)).toBe("/docs/tokens")
+    linkStatus.pending = false
+    show()
+    expect(seen.at(-1)).toBeNull()
+  })
 
   test("a fast change keeps the page, marked busy, and never shows a skeleton", async () => {
     render("/components/tabs")

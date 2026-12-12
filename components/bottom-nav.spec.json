@@ -33,7 +33,7 @@
     "badge": "Optional solid danger count Badge on the icon, with text-on-danger.",
     "dot": "Optional 6px solid danger dot on the icon (a dot-only Badge on the web), for something new without a number. Hidden while the item shows a count.",
     "list": "Centered floating capsule on material-thin, with a maximum panel width, rounded-full corners, inner padding and a shadow.",
-    "indicator": "One rounded pill that slides between equal-width destinations over duration-medium. It resizes with the bar; reduced motion switches selection without movement."
+    "indicator": "One rounded pill that slides to the current destination over duration-seat, measured from its link. It follows the link through any resize; reduced motion switches selection without movement."
   },
   "props": {
     "label": {

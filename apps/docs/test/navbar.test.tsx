@@ -9,7 +9,7 @@ import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { parseJsx, renderJsx } from "@/lib/jsx-lite"
 import { controlsFor, defaultValues, previewCode, previewTree } from "@/lib/previews"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
-import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks, NavbarMenu } from "@/registry/werewolf/ui/navbar"
+import { Navbar, NavbarActions, NavbarBrand, NavbarLink, NavbarLinks, NavbarMenu, navbarIndicatorClassName } from "@/registry/werewolf/ui/navbar"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -169,6 +169,54 @@ describe("Navbar", () => {
     expect(links[0].hasAttribute("data-current")).toBe(true)
     expect(links[1].hasAttribute("aria-current")).toBe(false)
     expect(out.querySelector('[data-slot="navbar-brand"]')?.getAttribute("href")).toBe("#home")
+  })
+
+  test("one fill slides to the current link, and marks a submenu trigger whose page is current", async () => {
+    // jsdom has no layout: every link and submenu trigger in the row is 96px by 32px, side by side.
+    const LAYOUT = ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "offsetParent"] as const
+    const original = LAYOUT.map((name) => [name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)] as const)
+    const ROW = '[data-slot="navbar-list"] > li > [data-slot="navbar-link"], [data-slot="navbar-list"] > li > [data-slot="navbar-submenu-trigger"]'
+    const isRow = (el: HTMLElement) => el.matches(ROW)
+    const indexOf = (el: HTMLElement) => [...document.querySelectorAll(ROW)].indexOf(el)
+    const layout: Record<(typeof LAYOUT)[number], (el: HTMLElement) => unknown> = {
+      offsetLeft: (el) => (isRow(el) ? indexOf(el) * 100 : 0),
+      offsetTop: (el) => (isRow(el) ? 0 : 0),
+      offsetWidth: (el) => (isRow(el) ? 96 : 0),
+      offsetHeight: (el) => (isRow(el) ? 32 : 0),
+      offsetParent: (el) => el.closest("ul"),
+    }
+    for (const name of LAYOUT)
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get(this: HTMLElement) { return layout[name](this) } })
+    const Row = ({ current }: { current: string }) => (
+      <Navbar label="Main">
+        <NavbarLinks>
+          <NavbarLink href="#overview" active={current === "overview"}>Overview</NavbarLink>
+          <NavbarLink href="#reports" active={current === "reports"}>Reports</NavbarLink>
+          <NavbarMenu label="Product">
+            <NavbarLink href="#pricing" active={current === "pricing"}>Pricing</NavbarLink>
+          </NavbarMenu>
+        </NavbarLinks>
+      </Navbar>
+    )
+    try {
+      await act(async () => root.render(<Row current="overview" />))
+      const list = container.querySelector('[data-slot="navbar-list"]')!
+      const fill = () => list.querySelector<HTMLElement>('[data-slot="navbar-indicator"]')
+      expect(list.hasAttribute("data-indicator")).toBe(true)
+      expect(fill()!.getAttribute("aria-hidden")).toBe("true")
+      expect(fill()!.style.translate).toBe("0px 0px")
+      expect(fill()!.style.width).toBe("96px")
+      expect(fill()!.style.transition).toBe("none")
+      const first = fill()
+      await act(async () => root.render(<Row current="reports" />))
+      expect(fill()).toBe(first)
+      expect(fill()!.style.translate).toBe("100px 0px")
+      expect(fill()!.style.transition).toBe("")
+      await act(async () => root.render(<Row current="pricing" />))
+      expect(fill()!.style.translate).toBe("200px 0px")
+    } finally {
+      for (const [name, descriptor] of original) if (descriptor) Object.defineProperty(HTMLElement.prototype, name, descriptor)
+    }
   })
 
   test("the bar collapses from its own width", () => {
@@ -490,6 +538,11 @@ describe("Navbar", () => {
       actions: '[data-slot="navbar-actions"]',
     }
     for (const binding of bindingsFor(navbarSpec, {})) {
+      // The sliding fill exists only once the list has measured, which static markup never does.
+      if (binding.part === "indicator") {
+        expect(navbarIndicatorClassName.split(" "), `indicator.${binding.property}`).toContain(binding.className)
+        continue
+      }
       const element = out.querySelector(slots[binding.part])
       expect(
         element?.classList.contains(binding.className),

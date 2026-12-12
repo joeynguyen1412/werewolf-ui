@@ -27,6 +27,12 @@ vi.mock("next/navigation", () => ({
   usePathname: () => pathname,
   useRouter: () => ({ push }),
 }))
+// The page a clicked link is loading, as the docs content area reports it. Set by a test, cleared after each.
+let pendingHref: string | null = null
+vi.mock("@/components/nav-pending", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/nav-pending")>()),
+  usePendingHref: () => pendingHref,
+}))
 // The real theme module (the site kit's, which the panel loads), with themeFor spied on so a test can make the generator refuse a seed.
 vi.mock("@/site-kit/theme", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/site-kit/theme")>()
@@ -385,6 +391,43 @@ describe("header controls in the browser", () => {
     } finally {
       if (width) Object.defineProperty(HTMLElement.prototype, "offsetWidth", width)
       if (left) Object.defineProperty(HTMLElement.prototype, "offsetLeft", left)
+    }
+  })
+
+  test("the section of a page on its way is current at once, and the route's again if the change is dropped", async () => {
+    pathname = "/docs/tokens"
+    try {
+      pendingHref = "/components/button"
+      await act(async () => root.render(<SiteNav lang="en" dict={en.header} label="Main" />))
+      expect(container.querySelector('[aria-current="page"]')!.textContent).toBe("Components")
+      pendingHref = null
+      await act(async () => root.render(<SiteNav lang="en" dict={en.header} label="Main" />))
+      expect(container.querySelector('[aria-current="page"]')!.textContent).toBe("Docs")
+      pendingHref = "/vi/components"
+      pathname = "/vi/docs/tokens"
+      await act(async () => root.render(<SiteNav lang="vi" dict={vi_.header} label="Main" />))
+      expect(container.querySelector('a[href="/vi/components"]')!.getAttribute("aria-current")).toBe("page")
+    } finally {
+      pendingHref = null
+    }
+  })
+
+  test("the docs sidebar marks a clicked page current while it loads, and keeps its mark for a page it does not list", async () => {
+    const shell = () => <DocsShell nav={navFor("en", en)} label="Docs" menuLabel="Docs menu" copyPage={null}><p>Page</p></DocsShell>
+    const current = () => [...container.querySelectorAll('[data-slot="sidebar-item"][aria-current="page"]')].map((a) => a.getAttribute("href"))
+    pathname = "/docs/tokens"
+    try {
+      pendingHref = "/docs/installation"
+      await act(async () => root.render(shell()))
+      expect(current()).toEqual(["/docs/installation"])
+      pendingHref = "/components/button"
+      await act(async () => root.render(shell()))
+      expect(current()).toEqual(["/docs/tokens"])
+      pendingHref = null
+      await act(async () => root.render(shell()))
+      expect(current()).toEqual(["/docs/tokens"])
+    } finally {
+      pendingHref = null
     }
   })
 

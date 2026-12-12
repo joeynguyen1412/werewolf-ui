@@ -87,3 +87,40 @@ test("nested selections stay independent across separate sidebar examples", asyn
   expect(sidebars[1].querySelectorAll('[aria-current="page"]')).toHaveLength(1)
   expect(sidebars[0].querySelector('[aria-current="page"]')?.getAttribute("data-value")).toBe("overview")
 })
+
+test("one fill slides to the item the user picks, and the current item stops drawing its own", async () => {
+  // jsdom has no layout: every item is 200px by 32px, stacked 40px apart, so the content can measure the current one.
+  const LAYOUT = ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "offsetParent"] as const
+  const original = LAYOUT.map((name) => [name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)] as const)
+  const isItem = (el: HTMLElement) => el.dataset.slot === "sidebar-item"
+  const indexOf = (el: HTMLElement) => [...(el.closest("nav")?.querySelectorAll('[data-slot="sidebar-item"]') ?? [])].indexOf(el)
+  const layout: Record<(typeof LAYOUT)[number], (el: HTMLElement) => unknown> = {
+    offsetLeft: (el) => (isItem(el) ? 12 : 0),
+    offsetTop: (el) => (isItem(el) ? 12 + indexOf(el) * 40 : 0),
+    offsetWidth: (el) => (isItem(el) ? 200 : 0),
+    offsetHeight: (el) => (isItem(el) ? 32 : 0),
+    offsetParent: (el) => el.closest("nav"),
+  }
+  for (const name of LAYOUT)
+    Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get(this: HTMLElement) { return layout[name](this) } })
+  try {
+    await act(async () => root.render(<Selection />))
+    const nav = container.querySelector('[data-slot="sidebar-content"]')!
+    const fill = () => container.querySelector<HTMLElement>('[data-slot="sidebar-indicator"]')
+    expect(nav.hasAttribute("data-indicator")).toBe(true)
+    expect(container.querySelectorAll('[data-slot="sidebar-indicator"]')).toHaveLength(1)
+    expect(fill()!.getAttribute("aria-hidden")).toBe("true")
+    expect(fill()!.style.translate).toBe("12px 12px")
+    expect(fill()!.style.width).toBe("200px")
+    expect(fill()!.style.height).toBe("32px")
+    expect(fill()!.style.transition).toBe("none")
+    expect(container.querySelector('[aria-current="page"]')!.className).toContain("in-data-indicator:bg-transparent")
+    const first = fill()
+    await act(async () => container.querySelectorAll<HTMLButtonElement>('[data-slot="sidebar-item"]')[1].click())
+    expect(fill()).toBe(first)
+    expect(fill()!.style.translate).toBe("12px 52px")
+    expect(fill()!.style.transition).toBe("")
+  } finally {
+    for (const [name, descriptor] of original) if (descriptor) Object.defineProperty(HTMLElement.prototype, name, descriptor)
+  }
+})

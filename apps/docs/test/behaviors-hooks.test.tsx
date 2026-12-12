@@ -10,6 +10,7 @@ import { reorderOffset, reorderTarget, startPointerDrag, useReorder, useResize }
 import { nextSelection, selectRange, useSelection } from "@/registry/werewolf/lib/behaviors-selection"
 import { useDismiss, useHideOthers, usePopup, useScrollLock } from "@/registry/werewolf/lib/behaviors-popup"
 import { keepInView, nearestScrollOffset, useElementSize } from "@/registry/werewolf/lib/behaviors-viewport"
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
 import { offsetForIndex, useVirtualList, virtualLayout, visibleRange } from "@/registry/werewolf/lib/behaviors-virtual"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -581,5 +582,85 @@ describe("virtual list", () => {
     }
     act(() => root.render(<List />))
     expect(host.firstElementChild!.getAttribute("data-total")).toBe("230")
+  })
+})
+
+describe("useIndicatorBox", () => {
+  // jsdom has no layout: give every item a 60px by 20px box, side by side, 8px down from the top of the container.
+  const LAYOUT = ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "offsetParent"] as const
+  const original = LAYOUT.map((name) => [name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)] as const)
+  const isItem = (el: HTMLElement) => el.dataset.item !== undefined && !el.hidden
+  const indexOf = (el: HTMLElement) => [...(el.parentElement?.querySelectorAll(":scope > [data-item]") ?? [])].indexOf(el)
+  const layout: Record<(typeof LAYOUT)[number], (el: HTMLElement) => unknown> = {
+    offsetLeft: (el) => (isItem(el) ? indexOf(el) * 60 : 0),
+    offsetTop: (el) => (isItem(el) ? 8 : 0),
+    offsetWidth: (el) => (isItem(el) ? 60 : 0),
+    offsetHeight: (el) => (isItem(el) ? 20 : 0),
+    offsetParent: (el) => el.parentElement,
+  }
+  beforeEach(() => {
+    for (const name of LAYOUT)
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get(this: HTMLElement) { return layout[name](this) } })
+  })
+  afterEach(() => {
+    for (const [name, descriptor] of original) if (descriptor) Object.defineProperty(HTMLElement.prototype, name, descriptor)
+  })
+
+  let seen: { box: ReturnType<typeof useIndicatorBox>["box"]; slide: boolean }[] = []
+  function Nav({ current, hidden }: { current: number | null; hidden?: number }) {
+    const ref = React.useRef<HTMLDivElement>(null)
+    const result = useIndicatorBox(ref, { selected: '[aria-current="page"]', items: "[data-item]" })
+    seen.push(result)
+    return (
+      <div ref={ref}>
+        {[0, 1, 2].map((index) => (
+          <a key={index} data-item="" hidden={index === hidden} aria-current={index === current ? "page" : undefined}>
+            {index}
+          </a>
+        ))}
+      </div>
+    )
+  }
+  const last = () => seen[seen.length - 1]
+
+  test("measures the marked item and places the first box without a slide", () => {
+    seen = []
+    act(() => root.render(<Nav current={1} />))
+    expect(last().box).toEqual({ x: 60, y: 8, width: 60, height: 20 })
+    expect(last().slide).toBe(false)
+  })
+
+  test("follows the mark to another item and slides there", async () => {
+    seen = []
+    act(() => root.render(<Nav current={0} />))
+    await act(async () => root.render(<Nav current={2} />))
+    expect(last().box).toEqual({ x: 120, y: 8, width: 60, height: 20 })
+    expect(last().slide).toBe(true)
+  })
+
+  test("stays on the same item without a slide when only the layout moves it", async () => {
+    seen = []
+    const widths = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetLeft")!
+    act(() => root.render(<Nav current={1} />))
+    Object.defineProperty(HTMLElement.prototype, "offsetLeft", { configurable: true, get(this: HTMLElement) { return isItem(this) ? indexOf(this) * 60 + 30 : 0 } })
+    await act(async () => host.querySelector("[data-item]")!.setAttribute("title", "moved"))
+    expect(last().box).toEqual({ x: 90, y: 8, width: 60, height: 20 })
+    expect(last().slide).toBe(false)
+    Object.defineProperty(HTMLElement.prototype, "offsetLeft", widths)
+  })
+
+  test("has no box while nothing is marked or the marked item is not drawn", async () => {
+    seen = []
+    act(() => root.render(<Nav current={null} />))
+    expect(last().box).toBeNull()
+    await act(async () => root.render(<Nav current={1} hidden={1} />))
+    expect(last().box).toBeNull()
+  })
+
+  test("indicatorStyle follows one axis or both, and holds still until it may slide", () => {
+    const box = { x: 60, y: 8, width: 60, height: 20 }
+    expect(indicatorStyle(box, false, "x")).toEqual({ translate: "60px 0px", width: 60, height: undefined, transition: "none" })
+    expect(indicatorStyle(box, true, "y")).toEqual({ translate: "0px 8px", width: undefined, height: 20, transition: undefined })
+    expect(indicatorStyle(box, true, "both")).toEqual({ translate: "60px 8px", width: 60, height: 20, transition: undefined })
   })
 })

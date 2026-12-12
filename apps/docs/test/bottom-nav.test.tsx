@@ -184,19 +184,38 @@ describe("BottomNav asChild", () => {
   })
 
   test("one persistent pill follows controlled selection and disappears with no current destination", async () => {
-    container = document.createElement("div")
-    document.body.append(container)
-    root = createRoot(container)
-    await act(async () => root.render(<Demo value="/search" />))
-    const pill = container.querySelector<HTMLElement>('[data-slot="bottom-nav-indicator"]')
-    expect(pill).toBeTruthy()
-    const position = pill?.style.translate
-    await act(async () => root.render(<Demo value="/inbox" />))
-    expect(container.querySelector('[data-slot="bottom-nav-indicator"]')).toBe(pill)
-    expect(pill?.style.translate).not.toBe(position)
-    expect(pill?.getAttribute("aria-hidden")).toBe("true")
-    await act(async () => root.render(<Demo value="/missing" />))
-    expect(container.querySelector('[data-slot="bottom-nav-indicator"]')).toBeNull()
+    // jsdom has no layout: each link is 90px wide, side by side, so the pill can measure the current one.
+    const LAYOUT = ["offsetLeft", "offsetWidth", "offsetHeight", "offsetParent"] as const
+    const original = LAYOUT.map((name) => [name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)] as const)
+    const isLink = (el: HTMLElement) => el.dataset.slot === "bottom-nav-item"
+    const indexOf = (el: HTMLElement) => [...(el.closest("ul")?.querySelectorAll('[data-slot="bottom-nav-item"]') ?? [])].indexOf(el)
+    const layout: Record<(typeof LAYOUT)[number], (el: HTMLElement) => unknown> = {
+      offsetLeft: (el) => (isLink(el) ? indexOf(el) * 90 : 0),
+      offsetWidth: (el) => (isLink(el) ? 90 : 0),
+      offsetHeight: (el) => (isLink(el) ? 44 : 0),
+      offsetParent: (el) => el.closest("ul"),
+    }
+    for (const name of LAYOUT)
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get(this: HTMLElement) { return layout[name](this) } })
+    try {
+      container = document.createElement("div")
+      document.body.append(container)
+      root = createRoot(container)
+      await act(async () => root.render(<Demo value="/search" />))
+      const pill = container.querySelector<HTMLElement>('[data-slot="bottom-nav-indicator"]')
+      expect(pill).toBeTruthy()
+      expect(pill?.style.translate).toBe("90px 0px")
+      expect(pill?.style.width).toBe("90px")
+      await act(async () => root.render(<Demo value="/inbox" />))
+      expect(container.querySelector('[data-slot="bottom-nav-indicator"]')).toBe(pill)
+      expect(pill?.style.translate).toBe("180px 0px")
+      expect(pill?.style.transition).toBe("")
+      expect(pill?.getAttribute("aria-hidden")).toBe("true")
+      await act(async () => root.render(<Demo value="/missing" />))
+      expect(container.querySelector('[data-slot="bottom-nav-indicator"]')).toBeNull()
+    } finally {
+      for (const [name, descriptor] of original) if (descriptor) Object.defineProperty(HTMLElement.prototype, name, descriptor)
+    }
   })
 })
 
