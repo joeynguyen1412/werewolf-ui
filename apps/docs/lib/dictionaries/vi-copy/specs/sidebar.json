@@ -89,6 +89,7 @@
       "Root là aside (complementary). SidebarContent bên trong là landmark điều hướng duy nhất, được label đặt tên (mặc định \"Main\").",
       "Mỗi SidebarSection là một group được label nhìn thấy đặt tên (aria-labelledby), hoặc bằng aria-label trên rail icon nơi label bị giấu. Các item của nó là một list.",
       "Item của trang hiện tại đặt aria-current=\"page\" và icon chuyển sang weight fill; trạng thái không bao giờ chỉ dựa vào màu.",
+      "Item của trang hiện tại không có lớp phủ hover, nên di chuột qua lại trong danh sách không bao giờ làm nền của nó nháy. Khi nhấn, nó vẫn hiện lớp phủ pressed.",
       "Trên rail, item có icon chuyển label vào một Tooltip và một span sr-only. Item không có icon giữ chữ nhìn thấy. Item disabled đứng ngoài thứ tự Tab, và Tooltip của nó vẫn mở khi hover. Sheet mobile luôn hiện đủ label.",
       "Sheet tự đặt tên bằng title sr-only; button trigger mang cùng tên đó trong aria-label.",
       "Khi không có SidebarBrand, Sheet đặt nút Close sidebar trên một hàng riêng phía trên nội dung, nên item đầu tiên không bao giờ nằm dưới nút.",
