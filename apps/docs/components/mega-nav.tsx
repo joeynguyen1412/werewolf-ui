@@ -14,6 +14,7 @@ import {
   type TablerIcon,
 } from "@tabler/icons-react";
 
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator";
 import { cn } from "@/registry/werewolf/lib/utils";
 import { LinkPending } from "@/components/nav-pending";
 import { GROUP_ICONS } from "@/lib/group-icons";
@@ -82,19 +83,35 @@ const submenuWidthClassName =
 const submenuHeightClassName =
   "max-h-[calc(100dvh-var(--site-header-height,3.5rem)-var(--spacing-safe-bottom)-var(--spacing-md))] overflow-y-auto overscroll-contain";
 
-// The pane beside a folder follows hover and focus.
+// The pane beside a folder follows hover and focus. Once the rail has measured, one highlight (railIndicatorClassName)
+// slides to the active folder and the rows drop their own layer, so hover and the active mark are one shape.
 const railClassName = [
   "relative flex min-h-element-md items-center gap-md rounded-element px-md font-sans text-sm font-medium text-text-primary",
   "transition-control duration-fast ease-standard",
   "outline-hidden hover:overlay-hover focus-visible:focus-ring",
-  "data-active:overlay-hover",
+  "data-active:overlay-hover in-data-indicator:bg-none",
 ].join(" ");
+
+const railIndicatorClassName =
+  "pointer-events-none absolute left-0 top-0 rounded-element overlay-hover transition-none motion-safe:transition-[translate,width,height] duration-seat ease-seat";
+
+// A pane that comes up fades in; the one it replaces goes at once, so the panel keeps the height of the pane on show.
+const paneClassName = "flex flex-col gap-sm transition-opacity duration-fast ease-standard starting:opacity-0";
 
 const KIND_ICONS: Record<string, TablerIcon> = {
   screens: IconLayoutDashboard,
   blocks: IconPuzzle,
   effects: IconSparkles,
 };
+
+/** Whether focus came from the keyboard. Engines without :focus-visible count as keyboard, so nothing slides there. */
+function focusVisible(element: Element) {
+  try {
+    return element.matches(":focus-visible");
+  } catch {
+    return true;
+  }
+}
 
 function useSize(ref: React.RefObject<HTMLElement | null>) {
   const [size, setSize] = React.useState<Size>({ width: 0, height: 0 });
@@ -178,13 +195,19 @@ function RailPanel({
   footer: React.ReactNode;
 }) {
   const [active, setActive] = React.useState(0);
+  // The arrow keys move the highlight at once (Frequency); only the pointer makes it slide.
+  const [keyed, setKeyed] = React.useState(false);
   const rail = React.useRef<HTMLUListElement>(null);
+  const { box, slide } = useIndicatorBox(rail, { selected: "a[data-active]", items: "a" });
   const detail = React.useRef<HTMLDivElement>(null);
   // Reset while rendering, not in an effect, so no frame shows the old folder when the panel opens again.
   const [wasOpen, setWasOpen] = React.useState(open);
   if (wasOpen !== open) {
     setWasOpen(open);
-    if (!open) setActive(0);
+    if (!open) {
+      setActive(0);
+      setKeyed(true);
+    }
   }
 
   const move = (event: React.KeyboardEvent, from: number) => {
@@ -204,7 +227,20 @@ function RailPanel({
   return (
     <div className={cn("flex w-[52rem] flex-col gap-xs", submenuWidthClassName)}>
       <div className="flex min-h-72">
-        <ul ref={rail} className="flex w-56 shrink-0 flex-col gap-2xs border-e border-border pe-xs">
+        <ul
+          ref={rail}
+          data-slot="mega-nav-rail"
+          data-indicator={box ? "" : undefined}
+          className="relative flex w-56 shrink-0 flex-col gap-2xs border-e border-border pe-xs"
+        >
+          {box && (
+            <li
+              aria-hidden
+              data-slot="mega-nav-rail-indicator"
+              className={railIndicatorClassName}
+              style={indicatorStyle(box, slide && !keyed, "both")}
+            />
+          )}
           {rows.map((row, index) => (
             <li key={row.id}>
               <NavLink
@@ -214,9 +250,15 @@ function RailPanel({
                 data-active={active === index ? "" : undefined}
                 className={railClassName}
                 onPointerEnter={(event) => {
-                  if (event.pointerType === "mouse") setActive(index);
+                  if (event.pointerType !== "mouse") return;
+                  setActive(index);
+                  setKeyed(false);
                 }}
-                onFocus={() => setActive(index)}
+                onFocus={(event) => {
+                  if (active === index) return;
+                  setActive(index);
+                  setKeyed(focusVisible(event.currentTarget));
+                }}
                 onKeyDown={(event) => move(event, index)}
               >
                 <span aria-hidden className="text-icon-secondary">
@@ -226,7 +268,10 @@ function RailPanel({
                 <IconChevronRight
                   size={16}
                   aria-hidden
-                  className={cn("text-icon-secondary rtl:rotate-180", active !== index && "opacity-0")}
+                  className={cn(
+                    "text-icon-secondary transition-opacity duration-fast ease-standard rtl:rotate-180",
+                    active !== index && "opacity-0",
+                  )}
                 />
               </NavLink>
             </li>
@@ -236,7 +281,7 @@ function RailPanel({
           {rows.map((row, index) => {
             const lines = paneLines(row.groups);
             return (
-              <div key={row.id} data-pane={row.id} hidden={active !== index} className="flex flex-col gap-sm">
+              <div key={row.id} data-pane={row.id} hidden={active !== index} className={paneClassName}>
                 <div className="flex min-h-element-md items-center justify-between gap-md px-sm">
                   <p className="text-sm font-medium text-text-primary">{row.label}</p>
                   {row.all && (
