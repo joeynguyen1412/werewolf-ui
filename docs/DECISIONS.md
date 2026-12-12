@@ -3769,7 +3769,8 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 
 ## 2026-12-12: navigation motion, low group (Joey asked; pending review)
 
-- Audit items 15, 18 to 21, the last group of the navigation motion audit Joey asked to finish. Item 17 (press feedback on full-width rows) waits for Joey's choice; item 22 (tests) was covered by the tests each group added.
+- Audit items 15, 17 and 18 to 21, the last group of the navigation motion audit Joey asked to finish. Item 22 (tests) was covered by the tests each group added.
+- Press feedback on full-width rows (item 17, Joey chose to shrink them like a Button): List rows, Sidebar items and Navbar links add `motion-safe:active:scale-pressed` with their pressed overlay. The sliding fills measure layout boxes, which a transform does not change, so a pressed item does not pull the fill. The Sidebar and Navbar specs bind `scale-pressed` on press; neither has a native component. The List spec is unchanged, so the native List row still shows only the overlay: a scale binding there regenerates the native List and its screenshots, which need a Mac.
 - DESIGN.md 11 now lists every moving selection that shares `useIndicatorBox` and `duration-seat ease-seat`: Tabs, BottomNav, Sidebar, Navbar, a single-select ToggleGroup, the docs site nav and the mega menu folder rail.
 - Pagination does not get a sliding indicator. It renders in Server Components (no hooks, no context, so it can sit in a server page), and with `getHref` every page is a new document or route render, so a slide would rarely be seen while it would turn the component into a client one.
 - Breadcrumb links: the underline is always drawn in a transparent color and its `text-decoration-color` fades in with the text color over `duration-fast`, instead of `hover:underline` appearing in one frame.

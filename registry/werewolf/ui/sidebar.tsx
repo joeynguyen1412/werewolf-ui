@@ -76,7 +76,8 @@ const sidebarItemClassName = [
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
   "transition-control duration-fast ease-standard",
-  "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
+  // Shrinks on press like a Button (DESIGN.md 11). The sliding fill measures layout boxes, which the scale leaves alone.
+  "outline-hidden hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed focus-visible:focus-ring",
   "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 
