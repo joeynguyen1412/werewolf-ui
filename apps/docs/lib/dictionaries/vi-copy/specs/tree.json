@@ -25,7 +25,8 @@
     "checkbox": "Với checkboxes: một ô 16px vẽ như Checkbox, có dấu check khi bật và dấu trừ khi mixed.",
     "icon": "Một icon 16px tùy chọn trước nhãn.",
     "label": "Tên item trên một dòng, cắt bằng dấu ba chấm khi không vừa.",
-    "trailing": "Nội dung tùy chọn ở cuối hàng, như một số đếm, chữ phụ 12px."
+    "trailing": "Nội dung tùy chọn ở cuối hàng, như một số đếm, chữ phụ 12px.",
+    "group": "Web: các hàng dưới một nhánh đang mở, nằm trong một khung không có role, nên mỗi hàng giữ aria-level của mình. Khung cao dần khi nhánh mở và thu lại khi nhánh đóng (height và opacity theo duration-medium, ease-enter khi vào và ease-exit khi ra), nên các hàng bên dưới di chuyển theo; khung đang đóng là inert. Ở trình duyệt chưa animate được height từ và về auto, khung chỉ mờ dần."
   },
   "guidelines": {
     "do": [

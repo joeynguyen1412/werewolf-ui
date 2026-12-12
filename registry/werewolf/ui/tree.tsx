@@ -77,12 +77,70 @@ export const treeCheckboxClassName = [
   "data-[checked=true]:border-transparent data-[checked=true]:bg-accent data-[checked=true]:inset-shadow-none data-[checked=true]:glow-accent data-[checked=mixed]:border-transparent data-[checked=mixed]:bg-accent data-[checked=mixed]:inset-shadow-none data-[checked=mixed]:glow-accent",
   "in-data-disabled:border-transparent in-data-disabled:bg-background-disabled in-data-disabled:shadow-none in-data-disabled:inset-shadow-none",
 ].join(" ")
-// The row's contents fade in when a branch opens; the row keeps transition-control for its overlays.
-export const treeContentClassName =
-  "flex min-w-0 flex-1 items-center gap-xs transition-[opacity,translate] duration-medium ease-enter starting:opacity-0 motion-safe:starting:-translate-y-1"
+export const treeContentClassName = "flex min-w-0 flex-1 items-center gap-xs"
+// The rows under an open branch sit in one generic wrapper that grows and shrinks like Collapsible, so the rows below
+// move with it. It clips only while it moves: once open and settled it stops clipping, so a row's focus ring shows.
+export const treeGroupClassName = [
+  "flex min-w-0 flex-col gap-2xs overflow-hidden data-settled:overflow-visible",
+  "[interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter",
+  "starting:opacity-0 motion-safe:starting:h-0",
+  "data-[state=closed]:animate-exit-collapse",
+].join(" ")
 export const treeIconClassName = "inline-flex shrink-0 items-center [&_svg]:text-icon-secondary data-selected:[&_svg]:text-icon-accent data-disabled:[&_svg]:text-icon-disabled"
 export const treeLabelClassName = "min-w-0 flex-1 truncate"
 export const treeTrailingClassName = "flex shrink-0 items-center gap-xs text-xs text-text-secondary"
+
+// Keeps a closing branch mounted until its exit animation ends, so data-[state=closed]:animate-exit-collapse can play.
+function usePresence(open: boolean, nodeRef: React.RefObject<HTMLElement | null>) {
+  const [mounted, setMounted] = React.useState(open)
+  if (open && !mounted) setMounted(true)
+
+  React.useLayoutEffect(() => {
+    if (open || !mounted) return
+    const node = nodeRef.current
+    const animation = node ? getComputedStyle(node).animationName : ""
+    if (!node || !animation || animation === "none") {
+      setMounted(false)
+      return
+    }
+    const done = (event: AnimationEvent) => {
+      if (event.target === node) setMounted(false)
+    }
+    node.addEventListener("animationend", done)
+    node.addEventListener("animationcancel", done)
+    return () => {
+      node.removeEventListener("animationend", done)
+      node.removeEventListener("animationcancel", done)
+    }
+  }, [open, mounted, nodeRef])
+
+  return mounted
+}
+
+// The wrapper has no role, so the rows stay owned by the tree with their own aria-level. A closing branch is inert
+// from its first frame: its rows leave the tab order and the accessibility tree while they shrink away.
+function TreeBranch({ open, children }: { open: boolean; children: React.ReactNode }) {
+  const ref = React.useRef<HTMLDivElement>(null)
+  const mounted = usePresence(open, ref)
+  const [settled, setSettled] = React.useState(false)
+  if (!open && settled) setSettled(false)
+  if (!mounted) return null
+  return (
+    <div
+      ref={ref}
+      data-slot="tree-group"
+      data-state={open ? "open" : "closed"}
+      data-settled={(open && settled) || undefined}
+      inert={!open || undefined}
+      className={treeGroupClassName}
+      onTransitionEnd={(event) => {
+        if (event.target === event.currentTarget && open) setSettled(true)
+      }}
+    >
+      {children}
+    </div>
+  )
+}
 
 type TreeNode = {
   value: string
@@ -365,6 +423,98 @@ function Tree({
     typeahead.onKeyDown(event, index)
   }
 
+  const renderRow = (item: string) => {
+    const node = nodes.get(item)!
+    const { label, icon, trailing, disabled } = node.props
+    const branch = node.children.length > 0
+    const open = expanded.has(item)
+    const checked = checkboxes ? checkState(nodes, item, selectedSet) : undefined
+    const selected = !checkboxes && mode !== "none" && selectedSet.has(item)
+    return (
+      <div
+        key={item}
+        ref={(element) => {
+          if (element) rows.current.set(item, element)
+          else rows.current.delete(item)
+        }}
+        id={idOf(item)}
+        role="treeitem"
+        aria-level={node.depth + 1}
+        aria-setsize={node.siblings}
+        aria-posinset={node.position + 1}
+        aria-expanded={branch ? open : undefined}
+        aria-selected={mode !== "none" && !checkboxes ? selected : undefined}
+        aria-checked={checked}
+        aria-disabled={disabled || undefined}
+        tabIndex={item === active ? 0 : -1}
+        data-slot="tree-item"
+        data-value={item}
+        data-selected={selected || undefined}
+        data-disabled={disabled || undefined}
+        className={cn(treeItemClassName, treeItemSizeClassNames[size])}
+        // Each level steps in by spacing-lg, past the toggle of its parent.
+        style={{ paddingInlineStart: `calc(var(--spacing-xs) + ${node.depth} * var(--spacing-lg))` }}
+        onFocus={() => setFocused(item)}
+        onKeyDown={(event) => onKeyDown(item, event)}
+        onClick={(event) => {
+          if (disabled) return
+          press(item, event)
+        }}
+        onDoubleClick={() => {
+          if (!disabled) onAction?.(item)
+        }}
+      >
+        <span
+          data-slot="tree-toggle"
+          data-expanded={(branch && open) || undefined}
+          aria-hidden="true"
+          className={treeToggleClassName}
+          onClick={(event) => {
+            if (!branch || disabled) return
+            event.stopPropagation()
+            setOpen(item, !open)
+            setFocused(item)
+          }}
+        >
+          {branch && <IconChevronRight size={16} />}
+        </span>
+        <span data-slot="tree-content" className={treeContentClassName}>
+          {checkboxes && (
+            <span data-slot="tree-checkbox" data-checked={String(checked)} aria-hidden="true" className={treeCheckboxClassName}>
+              {checked === true && <IconCheck size={16} />}
+              {checked === "mixed" && <IconMinus size={16} />}
+            </span>
+          )}
+          {icon && (
+            <span data-slot="tree-icon" data-selected={selected || undefined} data-disabled={disabled || undefined} aria-hidden="true" className={treeIconClassName}>
+              {icon}
+            </span>
+          )}
+          <span data-slot="tree-label" className={treeLabelClassName}>
+            {label}
+          </span>
+          {trailing && (
+            <span data-slot="tree-trailing" className={treeTrailingClassName}>
+              {trailing}
+            </span>
+          )}
+        </span>
+      </div>
+    )
+  }
+  // Rows render in written order; the rows of each branch follow it inside a TreeBranch, which stays mounted while it closes.
+  const renderLevel = (items: readonly string[]): React.ReactNode =>
+    items.map((item) => {
+      const children = nodes.get(item)!.children
+      if (!children.length) return renderRow(item)
+      return (
+        <React.Fragment key={item}>
+          {renderRow(item)}
+          <TreeBranch open={expanded.has(item)}>{renderLevel(children)}</TreeBranch>
+        </React.Fragment>
+      )
+    })
+
   return (
     <div
       ref={treeRef}
@@ -375,85 +525,7 @@ function Tree({
       className={cn(treeClassName, className)}
       {...props}
     >
-      {visible.map((item) => {
-        const node = nodes.get(item)!
-        const { label, icon, trailing, disabled } = node.props
-        const branch = node.children.length > 0
-        const open = expanded.has(item)
-        const checked = checkboxes ? checkState(nodes, item, selectedSet) : undefined
-        const selected = !checkboxes && mode !== "none" && selectedSet.has(item)
-        return (
-          <div
-            key={item}
-            ref={(element) => {
-              if (element) rows.current.set(item, element)
-              else rows.current.delete(item)
-            }}
-            id={idOf(item)}
-            role="treeitem"
-            aria-level={node.depth + 1}
-            aria-setsize={node.siblings}
-            aria-posinset={node.position + 1}
-            aria-expanded={branch ? open : undefined}
-            aria-selected={mode !== "none" && !checkboxes ? selected : undefined}
-            aria-checked={checked}
-            aria-disabled={disabled || undefined}
-            tabIndex={item === active ? 0 : -1}
-            data-slot="tree-item"
-            data-value={item}
-            data-selected={selected || undefined}
-            data-disabled={disabled || undefined}
-            className={cn(treeItemClassName, treeItemSizeClassNames[size])}
-            // Each level steps in by spacing-lg, past the toggle of its parent.
-            style={{ paddingInlineStart: `calc(var(--spacing-xs) + ${node.depth} * var(--spacing-lg))` }}
-            onFocus={() => setFocused(item)}
-            onKeyDown={(event) => onKeyDown(item, event)}
-            onClick={(event) => {
-              if (disabled) return
-              press(item, event)
-            }}
-            onDoubleClick={() => {
-              if (!disabled) onAction?.(item)
-            }}
-          >
-            <span
-              data-slot="tree-toggle"
-              data-expanded={(branch && open) || undefined}
-              aria-hidden="true"
-              className={treeToggleClassName}
-              onClick={(event) => {
-                if (!branch || disabled) return
-                event.stopPropagation()
-                setOpen(item, !open)
-                setFocused(item)
-              }}
-            >
-              {branch && <IconChevronRight size={16} />}
-            </span>
-            <span data-slot="tree-content" className={treeContentClassName}>
-              {checkboxes && (
-                <span data-slot="tree-checkbox" data-checked={String(checked)} aria-hidden="true" className={treeCheckboxClassName}>
-                  {checked === true && <IconCheck size={16} />}
-                  {checked === "mixed" && <IconMinus size={16} />}
-                </span>
-              )}
-              {icon && (
-                <span data-slot="tree-icon" data-selected={selected || undefined} data-disabled={disabled || undefined} aria-hidden="true" className={treeIconClassName}>
-                  {icon}
-                </span>
-              )}
-              <span data-slot="tree-label" className={treeLabelClassName}>
-                {label}
-              </span>
-              {trailing && (
-                <span data-slot="tree-trailing" className={treeTrailingClassName}>
-                  {trailing}
-                </span>
-              )}
-            </span>
-          </div>
-        )
-      })}
+      {renderLevel(roots)}
     </div>
   )
 }

@@ -46,7 +46,8 @@
     "description": "Optional secondary line under the label.",
     "beforeConnector": "The 2px leading horizontal line joining from the previous step's indicator.",
     "afterConnector": "The 2px trailing horizontal line joining to the next step's indicator.",
-    "connector": "The 2px line between two indicators, with a gap at each end; accent once the earlier step is complete."
+    "connector": "The 2px line between two indicators, with a gap at each end; accent once the earlier step is complete.",
+    "connectorCover": "Web: a gray cover over the connector that shrinks toward the line's far end when the line turns accent and grows back when the user returns, so the accent runs in the direction of travel (scale over duration-seat with ease-seat, only when the user allows motion). Across the two halves of a horizontal line, the half after a step moves first when filling and last when emptying. A new check, warning or number fades in over duration-fast."
   },
   "props": {
     "steps": {

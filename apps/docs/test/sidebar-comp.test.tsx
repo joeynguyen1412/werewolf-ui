@@ -261,6 +261,34 @@ describe("Sidebar in the browser", () => {
     expect(changes).toEqual([true, false])
   })
 
+  test("collapsing keeps the open layout until the column has finished narrowing, and opening brings it back at once", async () => {
+    stubViewport(true)
+    // jsdom computes no styles: give the column the width transition it has in a browser.
+    const realStyle = window.getComputedStyle
+    vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+      const style = realStyle(element, pseudo)
+      if (!(element instanceof HTMLElement) || element.dataset.slot !== "sidebar") return style
+      return Object.assign(Object.create(style), { transitionProperty: "width", transitionDuration: "0.25s" })
+    })
+    try {
+      await act(async () => root.render(<Nav />))
+      const aside = container.querySelector<HTMLElement>('[data-slot="sidebar"]')!
+      const trigger = container.querySelector('[data-slot="button"][aria-label="Toggle sidebar"]') as HTMLButtonElement
+      // The visible label of the first item; on the rail it moves to the Tooltip and to screen readers.
+      const label = () => container.querySelector('[href="/overview"] [data-slot="sidebar-item-label"]')
+      await act(async () => trigger.click())
+      // The column narrows at once, but its contents keep the open layout while the edge moves over them.
+      expect(aside.className).toContain(sidebarRailClassName)
+      expect(label()).not.toBeNull()
+      await act(async () => aside.dispatchEvent(Object.assign(new Event("transitionend"), { propertyName: "width" })))
+      expect(label()).toBeNull()
+      await act(async () => trigger.click())
+      expect(label()).not.toBeNull()
+    } finally {
+      vi.mocked(window.getComputedStyle).mockRestore()
+    }
+  })
+
   test("the small-screen trigger opens the Sheet with the same items and an Escape closes it", async () => {
     stubViewport(false)
     const changed = vi.fn()

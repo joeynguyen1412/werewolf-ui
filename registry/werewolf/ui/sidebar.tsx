@@ -227,6 +227,42 @@ function hasSidebarBrand(children: React.ReactNode): boolean {
   })
 }
 
+// When the column collapses to the rail, its contents keep the open layout until the width has finished moving, so
+// the moving edge covers the labels instead of the items jumping to the rail layout on the first frame. Opening, the
+// open layout comes back at once and the edge reveals it. Without a running width transition (reduced motion, a
+// hidden column) the rail layout comes at once; a timer covers a transition that never reports its end.
+function useRailLayout(rail: boolean, columnRef: React.RefObject<HTMLElement | null>): boolean {
+  const [layoutRail, setLayoutRail] = React.useState(rail)
+  if (!rail && layoutRail) setLayoutRail(false)
+
+  React.useLayoutEffect(() => {
+    if (!rail || layoutRail) return
+    const node = columnRef.current
+    const style = node ? getComputedStyle(node) : null
+    const index = style ? style.transitionProperty.split(",").map((name) => name.trim()).indexOf("width") : -1
+    const durations = style ? style.transitionDuration.split(",") : []
+    // The duration list repeats when it is shorter than the property list.
+    const duration = index >= 0 && durations.length ? parseFloat(durations[index % durations.length]) : 0
+    if (!node || !(duration > 0)) {
+      setLayoutRail(true)
+      return
+    }
+    const done = (event: TransitionEvent) => {
+      if (event.target === node && event.propertyName === "width") setLayoutRail(true)
+    }
+    const timer = window.setTimeout(() => setLayoutRail(true), duration * 1000 + 100)
+    node.addEventListener("transitionend", done)
+    node.addEventListener("transitioncancel", done)
+    return () => {
+      window.clearTimeout(timer)
+      node.removeEventListener("transitionend", done)
+      node.removeEventListener("transitioncancel", done)
+    }
+  }, [rail, layoutRail, columnRef])
+
+  return rail && layoutRail
+}
+
 function Sidebar({ variant = "default", inset = false, sheetTitle, className, children, style, ...props }: SidebarProps) {
   const context = useSidebar()
   const { collapsed, collapsible, side, rail, mobileOpen, setMobileOpen, mobileTriggerRef } = context
@@ -241,10 +277,13 @@ function Sidebar({ variant = "default", inset = false, sheetTitle, className, ch
   const brandedOffcanvas = brand && collapsible === "offcanvas" && collapsed
   const visibleRail = rail || brandedOffcanvas || ((panel || brand) && !desktop)
   const hidden = collapsible === "offcanvas" && collapsed && !brand
+  const asideRef = React.useRef<HTMLElement>(null)
+  const layoutRail = useRailLayout(visibleRail, asideRef)
 
   return (
     <>
       <aside
+        ref={asideRef}
         data-slot="sidebar"
         data-collapsible={collapsible}
         data-variant={variant}
@@ -255,7 +294,8 @@ function Sidebar({ variant = "default", inset = false, sheetTitle, className, ch
           side === "left" ? "border-e" : "border-s",
           inset && sidebarInsetClassName,
           (panel || brand) && "flex",
-          visibleRail ? sidebarRailClassName : sidebarOpenChildrenClassName,
+          visibleRail && sidebarRailClassName,
+          !layoutRail && sidebarOpenChildrenClassName,
           brandedOffcanvas && "[&_[data-slot=sidebar-content]]:hidden [&_[data-slot=sidebar-footer]]:hidden",
           hidden && "w-0 border-transparent",
           className
@@ -266,7 +306,7 @@ function Sidebar({ variant = "default", inset = false, sheetTitle, className, ch
         aria-hidden={hidden || undefined}
       >
         {/* On the rail, once one item's name has shown, the next one shows at once. */}
-        <SidebarContext.Provider value={{ ...context, rail: visibleRail, variant, registerBrand }}>
+        <SidebarContext.Provider value={{ ...context, rail: layoutRail, variant, registerBrand }}>
           <TooltipGroup>{children}</TooltipGroup>
         </SidebarContext.Provider>
       </aside>

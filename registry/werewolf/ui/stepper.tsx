@@ -116,6 +116,10 @@ export const stepperIndicatorSizeClassNames: Record<StepperSize, string> = {
 
 const ICON_SIZE: Record<StepperSize, number> = { sm: 12, md: 16, lg: 20 }
 
+// A new mark (the check, the warning, the number) fades in while the circle changes color, instead of swapping in one
+// frame. Each mark is keyed, so a change of status mounts it again and its starting style applies.
+const stepperMarkClassName = "transition-opacity duration-fast ease-standard starting:opacity-0"
+
 export const stepperLabelClassNames: Record<StepStatus, string> = {
   upcoming: "text-text-secondary",
   completed: "text-text-secondary in-data-completed:text-text-primary",
@@ -148,6 +152,29 @@ const connectorBaseClassName = "pointer-events-none absolute rounded-full bg-bac
 
 // The line after a step turns accent once that step is complete.
 export const stepperConnectorClassName = `${connectorBaseClassName} in-data-completed:bg-accent`
+
+// A gray cover over the line that shrinks toward the line's far end once the line turns accent, so the accent runs
+// along it in the direction of travel (duration-seat ease-seat, like a Progress fill), and grows back when the user
+// returns. Under reduced motion it jumps and the line only changes color.
+const connectorCoverBaseClassName =
+  "pointer-events-none absolute inset-0 rounded-full bg-background-gray motion-safe:transition-[scale] duration-seat ease-seat"
+export const stepperConnectorCoverClassNames: Record<StepperOrientation, string> = {
+  horizontal: `${connectorCoverBaseClassName} origin-right rtl:origin-left in-data-filled:scale-x-0`,
+  vertical: `${connectorCoverBaseClassName} origin-bottom in-data-filled:scale-y-0`,
+}
+// Between two horizontal steps the line is two halves. Filling, the half after a step runs first and the half before
+// the next step follows it; emptying, the order reverses. A transition takes the delay of the state it moves to.
+const coverDelayClassNames = {
+  after: "delay-(--duration-seat) in-data-filled:delay-0",
+  before: "in-data-filled:delay-(--duration-seat)",
+} as const
+// Emptying, the line keeps its accent until its cover has grown back over it, so the gray never shows ahead of the
+// cover. Filling, it turns accent at once, under the cover.
+const connectorDelayClassNames = {
+  after: "delay-[calc(var(--duration-seat)*2)] data-filled:delay-0",
+  before: "delay-(--duration-seat) data-filled:delay-0",
+  vertical: "delay-(--duration-seat) data-filled:delay-0",
+} as const
 
 // Connectors sit outside the step's button, so its focus ring never crosses them, and keep a gap from each indicator
 // (spacing-xs, -sm, -md by size). Horizontal: each step draws the half line on each side of its indicator, and the
@@ -186,18 +213,26 @@ function StepperIndicator({ step, index, status, size }: { step: StepperStep; in
   return (
     <span data-slot="stepper-indicator" aria-hidden="true" className={cn(stepperIndicatorClassNames[status], stepperIndicatorSizeClassNames[size])}>
       {status === "completed" ? (
-        <IconCheck size={ICON_SIZE[size]} />
+        <IconCheck key="check" size={ICON_SIZE[size]} className={stepperMarkClassName} />
       ) : status === "error" ? (
-        <IconAlertTriangle size={ICON_SIZE[size]} />
+        <IconAlertTriangle key="error" size={ICON_SIZE[size]} className={stepperMarkClassName} />
       ) : (
-        step.icon ?? index + 1
+        step.icon ?? (
+          <span key="number" className={stepperMarkClassName}>
+            {index + 1}
+          </span>
+        )
       )}
     </span>
   )
 }
 
-function StepperConnector({ className }: { className: string }) {
-  return <span data-slot="stepper-connector" aria-hidden="true" className={className} />
+function StepperConnector({ className, coverClassName, filled }: { className: string; coverClassName: string; filled: boolean }) {
+  return (
+    <span data-slot="stepper-connector" data-filled={filled || undefined} aria-hidden="true" className={className}>
+      <span data-slot="stepper-connector-cover" className={coverClassName} />
+    </span>
+  )
 }
 
 function Stepper<const Current extends number = number>({
@@ -289,20 +324,29 @@ function Stepper<const Current extends number = number>({
             {horizontal && index > 0 && (
               // The half line before the indicator belongs to the previous step, so it follows that step's state.
               <StepperConnector
+                filled={statuses[index - 1] === "completed"}
                 className={cn(
                   connectorBaseClassName,
                   "h-0.5 -translate-y-1/2",
                   horizontalConnectorClassNames[size].before,
+                  connectorDelayClassNames.before,
                   statuses[index - 1] === "completed" && "bg-accent"
                 )}
+                coverClassName={cn(stepperConnectorCoverClassNames.horizontal, coverDelayClassNames.before)}
               />
             )}
             {horizontal && hasNext && (
-              <StepperConnector className={cn(stepperConnectorClassName, "h-0.5 -translate-y-1/2", horizontalConnectorClassNames[size].after)} />
+              <StepperConnector
+                filled={status === "completed"}
+                className={cn(stepperConnectorClassName, "h-0.5 -translate-y-1/2", horizontalConnectorClassNames[size].after, connectorDelayClassNames.after)}
+                coverClassName={cn(stepperConnectorCoverClassNames.horizontal, coverDelayClassNames.after)}
+              />
             )}
             {!horizontal && hasNext && (
               <StepperConnector
-                className={cn(stepperConnectorClassName, "w-0.5 -translate-x-1/2 rtl:translate-x-1/2", verticalConnectorClassNames[size])}
+                filled={status === "completed"}
+                className={cn(stepperConnectorClassName, "w-0.5 -translate-x-1/2 rtl:translate-x-1/2", verticalConnectorClassNames[size], connectorDelayClassNames.vertical)}
+                coverClassName={stepperConnectorCoverClassNames.vertical}
               />
             )}
           </li>

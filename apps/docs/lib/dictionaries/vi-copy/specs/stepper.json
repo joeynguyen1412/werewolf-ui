@@ -46,7 +46,8 @@
     "description": "Dòng phụ tùy chọn dưới label.",
     "beforeConnector": "Đường ngang 2px dẫn từ indicator của bước trước.",
     "afterConnector": "Đường ngang 2px nối sang indicator của bước kế tiếp.",
-    "connector": "Đường 2px giữa hai indicator, có khoảng hở ở mỗi đầu; accent khi bước trước đã hoàn thành."
+    "connector": "Đường 2px giữa hai indicator, có khoảng hở ở mỗi đầu; accent khi bước trước đã hoàn thành.",
+    "connectorCover": "Web: một lớp phủ xám trên connector, thu dần về đầu xa của đường khi đường chuyển sang accent và phủ lại khi người dùng quay về, nên màu accent chạy theo hướng đi (scale theo duration-seat với ease-seat, chỉ khi người dùng cho phép chuyển động). Với hai nửa của một đường ngang, nửa sau một bước chạy trước khi tô và chạy sau cùng khi xoá. Dấu check, icon cảnh báo hoặc số mới hiện dần theo duration-fast."
   },
   "guidelines": {
     "do": [
