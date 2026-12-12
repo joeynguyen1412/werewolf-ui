@@ -3,8 +3,8 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
-/** The published werewolf-ui the benchmark measures. Bump together with the MCP args in axis.config.json (a test checks they match). */
-export const WEREWOLF_UI_VERSION = "0.1.0-beta.7";
+/** The published werewolf-ui the benchmark measures. Bump it when a new beta is published; stage.mjs reinstalls the staged CLI when its version differs. */
+export const WEREWOLF_UI_VERSION = "0.1.0-beta.9";
 
 /** The browser library config D installs for operate_page: the repo's pinned Playwright version (a test checks they match). */
 export const PLAYWRIGHT_CORE_VERSION = "1.64.0";

@@ -3711,3 +3711,10 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `RELEASES` dates beta.9 2026-12-11, the npm publish date in UTC. With no undated entry left, `date` is required again on every entry and the changelog heading always shows it. The changelog notes are unchanged.
 - The packed catalog of beta.9 has 90 items, the same names as `CLI_CATALOG`. `docs/STATUS.md` marks the agent bridge row as published in `0.1.0-beta.9`. The Release 0.1.0-beta.9 and iOS snapshot entries are marked merged; the entries for #583 to #587 are left as they are. `axis/` stays pinned to `0.1.0-beta.7` here; Werewolf Pro moves to beta.9 in its own PR.
 - This entry says merged in the last commit of its own PR, because Joey merges it himself; until he merges, it is pending review.
+
+## 2026-12-12: AXIS measures werewolf-ui 0.1.0-beta.9 (Joey asked; pending review)
+
+- Joey chose on 2026-12-12 to move the AXIS pin from `0.1.0-beta.7` to `0.1.0-beta.9` (npm `latest` and `beta`) before the paid `operate-page` run, instead of passing a packed tarball through `WEREWOLF_UI_TARBALL` on each run.
+- `WEREWOLF_UI_VERSION` in `axis/scripts/lib.mjs` is `0.1.0-beta.9`. `stage.mjs` and `prepare-workspace.mjs` install that version in every config, so A, B, C and D all measure beta.9. With beta.7, config D measured a bridge where the overlays did not register and `npx werewolf-ui add agent-bridge` (which the config D prompt asks for) failed.
+- The comment on the pin said a test checks it against the MCP args in `axis.config.json`; the MCP args name the installed CLI path and no version, and no test compares them, so the comment now says what keeps the staged CLI current. `axis/README.md` names beta.9 and no longer asks for a tarball for `operate-page`.
+- Results measured on beta.7 are not comparable with runs on beta.9.
