@@ -1,6 +1,19 @@
 ---
 name: werewolf-design
 description: Layout, type and composition rules for building or reviewing UI with Werewolf tokens and components. Use before writing any screen, component or className in a project that has Werewolf installed, before writing Swift or Kotlin that uses Werewolf, and when reviewing UI an agent generated.
+tags:
+  - design-system
+  - ui
+  - tokens
+  - tailwind
+  - react
+  - swiftui
+  - compose
+  - layout
+  - motion
+  - glass
+  - accessibility
+  - review
 ---
 
 
@@ -62,14 +75,16 @@ Paths are relative to this folder.
 
 | Open only when you are | Read |
 | --- | --- |
-| Designing a complex multi-pane layout or shell (Sidebar inset, split views, responsive breakpoints) | `references/layout.md` |
-| Writing custom animations or transitions beyond what Werewolf components already ship | `references/motion.md` |
-| Using glass materials (BottomNav, floating chrome/thin/thick glass layers) | `references/glass.md` |
-| Adding icons, logos, AI features or a featured card | `references/identity.md` |
-| Handling images, skeletons, async loading states or custom control sizing | `references/size-loading.md` |
-| Customizing surfaces, elevation, recessed rails or nested radii beyond defaults | `references/surfaces.md` |
+| Setting headings, body text, inline code (`code-inline`), font weights or tracking (rules 1 to 5) | `references/type.md` |
+| Setting inner vs outer gaps, text padding or icon-to-text first-line alignment (rules 6 to 8) | `references/spacing.md` |
+| Styling cards, dialogs, menus, popovers, sticky bars, shadowed floating layers (`ring-1 ring-border`), focus rings, recessed rails or nested radii (rules 9 to 12) | `references/surfaces.md` |
+| Adding hover/press transitions, arriving/leaving layers (dialogs, sheets, menus), collapsing sections or mounted `Dialog` state (rules 13 to 16) | `references/motion.md` |
+| Handling cover or decorative images, opacity role tokens (`opacity-subtle`, `opacity-pending`, `opacity-disabled`), skeletons, pending/async loading states or control sizing (rules 17 to 20) | `references/size-loading.md` |
+| Using glass materials on floating overlays, phone filter sheets, menus, popovers, dialogs, BottomNav or translucent sticky bars (`material-thin`, `material-thick`, `material-chrome`, rule 21) | `references/glass.md` |
+| Designing a multi-pane layout or shell (`SidebarInset`), responsive phone tables, phone filter sheets/overlays, multi-region dialogs, disabled permissions or truncation (rules 22, 27 to 31) | `references/layout.md` |
+| Adding icons, logos, AI features, pricing plans, featured cards (no accent ring or glow) or checking edge alignment (rules 23 to 26) | `references/identity.md` |
 | Building or changing iOS (SwiftUI) or Android (Compose) UI | `references/native.md` |
-| Reviewing existing UI | `references/review.md`, then only the file of each rule a finding names |
+| Reviewing existing UI (open `references/review.md`, then the reference file for every rule a finding names) | `references/review.md` |
 | Refining existing UI: `bolder` ("make it pop"), `quieter` ("too loud", "too busy"), `polish` ("final pass") | `references/refine.md` |
 
 | Rules | File |

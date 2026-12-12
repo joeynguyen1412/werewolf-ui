@@ -1,5 +1,7 @@
 ## Surfaces
 
+Pair with: `references/glass.md` when a floating layer or sticky bar uses glass; `references/motion.md` when a shadowed dialog, sheet or menu enters and exits; `references/identity.md` when highlighting a featured card without a ring.
+
 ### 9. A layer with a shadow gets a ring, not a border
 
 Checked by: lint WW_SURFACE, WW_SHADOW_BORDER, judgment

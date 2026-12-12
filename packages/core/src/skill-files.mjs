@@ -50,22 +50,24 @@ function dropSection(text, heading) {
   return `${text.slice(0, at)}${next < 0 ? '' : text.slice(next + 1)}`.trim();
 }
 
+const stripPairWith = text => text.replace(/^Pair with:[^\n]*\n\n?/gm, '').trim();
+
 /** One skill document: lead, rules in number order, then the closing sections. */
 export function joinSkill(files) {
   const router = files['SKILL.md'];
   const front = router.match(/^---\n[\s\S]*?\n---\n/)?.[0] ?? '';
   const body = front ? router.slice(front.length) : router;
-  const layout = files['references/layout.md'];
+  const layout = stripPairWith(files['references/layout.md']);
   const parts = [
     front + dropSection(head(body, HAND_BACK), WHICH_FILE).replaceAll('`references/native.md`', 'the Native section'),
-    ...['references/type.md', 'references/spacing.md', 'references/surfaces.md', 'references/motion.md', 'references/size-loading.md', 'references/glass.md'].map(name => files[name].trim()),
+    ...['references/type.md', 'references/spacing.md', 'references/surfaces.md', 'references/motion.md', 'references/size-loading.md', 'references/glass.md'].map(name => stripPairWith(files[name])),
     head(layout, SCREENS),
-    files['references/identity.md'].trim(),
+    stripPairWith(files['references/identity.md']),
     cut(layout, SCREENS),
-    files['references/native.md'].trim(),
+    stripPairWith(files['references/native.md']),
     cut(body, HAND_BACK, HAND_OVER),
-    files['references/review.md'].trim(),
-    files['references/refine.md'].trim(),
+    stripPairWith(files['references/review.md']),
+    stripPairWith(files['references/refine.md']),
     cut(body, HAND_OVER),
   ];
   return `${parts.join('\n\n')}\n`;
