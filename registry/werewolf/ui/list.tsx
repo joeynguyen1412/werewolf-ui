@@ -24,9 +24,7 @@ export const listItemClassName = cn(
   "outline-hidden transition-control duration-fast ease-standard",
   "data-selected:surface-seat"
 )
-// A full-width row shrinks on press like a Button (DESIGN.md 11), unless the user asked for reduced motion.
-const listItemInteractiveClassName =
-  "cursor-pointer pointer-fine:hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed focus-visible:focus-ring"
+const listItemInteractiveClassName = "cursor-pointer pointer-fine:hover:overlay-hover active:overlay-pressed focus-visible:focus-ring"
 export const listLeadingClassName = "flex shrink-0 items-center text-icon-secondary in-data-disabled:text-icon-disabled"
 export const listMainClassName = "flex min-w-0 flex-1 flex-col"
 export const listTitleClassName =

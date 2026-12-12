@@ -67,7 +67,7 @@ export const navbarIndicatorClassName =
 export const navbarLinkClassName = [
   "relative flex h-element-md items-center gap-sm rounded-element px-md text-sm font-medium whitespace-nowrap text-text-secondary [&_svg]:text-icon-secondary",
   "outline-hidden transition-control duration-fast ease-standard",
-  "hover:text-text-primary hover:overlay-hover active:overlay-pressed motion-safe:active:scale-pressed focus-visible:focus-ring",
+  "hover:text-text-primary hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "data-current:bg-accent-muted data-current:text-text-on-muted data-current:[&_svg]:text-icon-accent",
   // Once the list has placed its sliding fill, the current link stops drawing its own, so the fill never shows twice.
   "in-data-indicator:data-current:bg-transparent",

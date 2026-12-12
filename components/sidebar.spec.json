@@ -273,8 +273,7 @@
       },
       "pressed": {
         "item": {
-          "overlay": "color-overlay-pressed",
-          "scale": "scale-pressed"
+          "overlay": "color-overlay-pressed"
         }
       },
       "focus-visible": {
