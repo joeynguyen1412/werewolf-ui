@@ -156,7 +156,7 @@ const colorPickerHueThumbClassName = [
 
 const colorPickerHueGripClassName = [
   "pointer-events-none size-1.5 rounded-full bg-current text-text-tertiary",
-  "transition-[color,box-shadow] duration-fast ease-standard motion-reduce:transition-none",
+  "transition-[color,box-shadow] duration-fast ease-standard",
   "group-hover/thumb:bg-accent-hot group-hover/thumb:glow-accent group-focus-visible/thumb:bg-accent-hot group-focus-visible/thumb:glow-accent",
   "in-data-disabled:text-icon-disabled in-data-disabled:shadow-none in-data-disabled:group-hover/thumb:text-icon-disabled",
 ].join(" ")

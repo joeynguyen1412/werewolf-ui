@@ -26,7 +26,7 @@ const hatchedAreaStyle = HATCH_AREA_STYLE
 const rootClassName = "flex w-full min-w-0 flex-col gap-md font-sans text-sm text-text-primary"
 const plotClassName = "relative min-w-0 transition-opacity duration-medium ease-standard motion-reduce:transition-none data-pending:opacity-pending"
 const surfaceClassName = "relative min-w-0 rounded-inner outline-hidden focus-visible:focus-ring"
-const tooltipClassName = "pointer-events-none absolute left-0 top-0 z-tooltip w-max max-w-full wrap-anywhere rounded-container border border-transparent bg-background-inverse px-md py-sm text-sm text-text-inverse shadow-med starting:opacity-0 transition-opacity duration-fast ease-enter motion-reduce:transition-none"
+const tooltipClassName = "pointer-events-none absolute left-0 top-0 z-tooltip w-max max-w-full wrap-anywhere rounded-container border border-transparent bg-background-inverse px-md py-sm text-sm text-text-inverse shadow-med starting:opacity-0 transition-opacity duration-fast ease-enter"
 
 function figureAttributes(props: ChartProps): ComponentProps<"figure"> {
   // Removing the visualization vocabulary leaves only native attributes from ChartBase.
