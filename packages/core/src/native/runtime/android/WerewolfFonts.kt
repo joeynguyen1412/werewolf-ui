@@ -3,6 +3,7 @@ package dev.werewolfui.runtime
 
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -18,7 +19,8 @@ enum class WerewolfFontRole {
     Mono,
 }
 
-class WerewolfFonts(
+@Immutable
+data class WerewolfFonts(
     val sans: FontFamily? = null,
     val mono: FontFamily? = null,
     private val registeredSans: FontFamily? = null,
@@ -37,6 +39,8 @@ class WerewolfFonts(
     )
 
     companion object {
+        val Default = WerewolfFonts()
+
         fun fromResources(
             geist: Int? = null,
             jetBrainsMono: Int? = null,
@@ -53,7 +57,7 @@ class WerewolfFonts(
 
 fun werewolfFontWeight(value: Float): FontWeight = FontWeight(value.toInt().coerceIn(1, 1000))
 
-val LocalWerewolfFonts = staticCompositionLocalOf { WerewolfFonts() }
+val LocalWerewolfFonts = staticCompositionLocalOf { WerewolfFonts.Default }
 
 val LocalWerewolfTextStyle = compositionLocalOf { TextStyle.Default }
 

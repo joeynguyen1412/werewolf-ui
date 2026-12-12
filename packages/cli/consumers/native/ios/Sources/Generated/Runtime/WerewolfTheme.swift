@@ -47,9 +47,9 @@ public struct WerewolfRoot<Content: View>: View {
     public init(
         colorMode: WerewolfColorMode = .system,
         radius: WerewolfRadius? = nil,
-        fonts: WerewolfFonts = WerewolfFonts(),
-        icons: WerewolfIcons = WerewolfIcons(),
-        strings: WerewolfStrings = WerewolfStrings(),
+        fonts: WerewolfFonts = .default,
+        icons: WerewolfIcons = .default,
+        strings: WerewolfStrings = .default,
         @ViewBuilder content: () -> Content
     ) {
         self.colorMode = colorMode

@@ -1,7 +1,7 @@
 // Do not edit. Generated from @werewolf-ui/tokens.
 import SwiftUI
 
-public struct WerewolfShadowLayer: Equatable {
+public struct WerewolfShadowLayer: Equatable, Sendable {
     public let color: Color
     public let x: CGFloat
     public let y: CGFloat
@@ -10,7 +10,7 @@ public struct WerewolfShadowLayer: Equatable {
     public let inset: Bool
 }
 
-public struct WerewolfEasing: Equatable {
+public struct WerewolfEasing: Equatable, Sendable {
     public let x1: Double
     public let y1: Double
     public let x2: Double
@@ -85,284 +85,286 @@ extension WerewolfRadius {
     }
 }
 
-public struct WerewolfTokens {
-    public let colorBackgroundPage: Color
-    public let colorBackgroundSurface: Color
-    public let colorBackgroundRaised: Color
-    public let colorBackgroundSunken: Color
-    public let colorBackgroundInverse: Color
-    public let colorBackgroundDisabled: Color
-    public let colorBackgroundSeatTop: Color
-    public let colorBackgroundSeatBottom: Color
-    public let colorBackgroundWell: Color
-    public let colorBackgroundTrack: Color
-    public let colorBackgroundKnob: Color
-    public let colorBackgroundMaterialThin: Color
-    public let colorBackgroundMaterialThick: Color
-    public let colorBackgroundMaterialRefract: Color
-    public let colorBackgroundMaterialClear: Color
-    public let colorBackgroundMaterialChrome: Color
-    public let colorBackgroundGray: Color
-    public let colorBackgroundRed: Color
-    public let colorBackgroundOrange: Color
-    public let colorBackgroundYellow: Color
-    public let colorBackgroundGreen: Color
-    public let colorBackgroundTeal: Color
-    public let colorBackgroundBlue: Color
-    public let colorBackgroundPurple: Color
-    public let colorBackgroundPink: Color
-    public let colorBackgroundDanger: Color
-    public let colorBackgroundSuccess: Color
-    public let colorBackgroundWarning: Color
-    public let colorBackgroundInfo: Color
-    public let colorBackgroundChart1: Color
-    public let colorBackgroundChart2: Color
-    public let colorBackgroundChart3: Color
-    public let colorBackgroundChart4: Color
-    public let colorBackgroundChart5: Color
-    public let colorBackgroundChart6: Color
-    public let colorBackgroundChart7: Color
-    public let colorBackgroundChart8: Color
-    public let colorBackgroundChartStrong1: Color
-    public let colorBackgroundChartStrong2: Color
-    public let colorBackgroundChartStrong3: Color
-    public let colorBackgroundChartStrong4: Color
-    public let colorBackgroundChartStrong5: Color
-    public let colorBackgroundChartStrong6: Color
-    public let colorBackgroundChartStrong7: Color
-    public let colorBackgroundChartStrong8: Color
-    public let colorTextPrimary: Color
-    public let colorTextSecondary: Color
-    public let colorTextTertiary: Color
-    public let colorTextDisabled: Color
-    public let colorTextInverse: Color
-    public let colorTextAccent: Color
-    public let colorTextOnAccent: Color
-    public let colorTextOnMuted: Color
-    public let colorTextGray: Color
-    public let colorTextRed: Color
-    public let colorTextOrange: Color
-    public let colorTextYellow: Color
-    public let colorTextGreen: Color
-    public let colorTextTeal: Color
-    public let colorTextBlue: Color
-    public let colorTextPurple: Color
-    public let colorTextPink: Color
-    public let colorTextDanger: Color
-    public let colorTextSuccess: Color
-    public let colorTextWarning: Color
-    public let colorTextInfo: Color
-    public let colorTextOnDanger: Color
-    public let colorTextOnSuccess: Color
-    public let colorTextOnWarning: Color
-    public let colorTextOnInfo: Color
-    public let colorTextOnGray: Color
-    public let colorTextOnRed: Color
-    public let colorTextOnOrange: Color
-    public let colorTextOnYellow: Color
-    public let colorTextOnGreen: Color
-    public let colorTextOnTeal: Color
-    public let colorTextOnBlue: Color
-    public let colorTextOnPurple: Color
-    public let colorTextOnPink: Color
-    public let colorTextOnChart1: Color
-    public let colorTextOnChart2: Color
-    public let colorTextOnChart3: Color
-    public let colorTextOnChart4: Color
-    public let colorTextOnChart5: Color
-    public let colorTextOnChart6: Color
-    public let colorTextOnChart7: Color
-    public let colorTextOnChart8: Color
-    public let colorIconPrimary: Color
-    public let colorIconSecondary: Color
-    public let colorIconDisabled: Color
-    public let colorIconAccent: Color
-    public let colorIconOnAccent: Color
-    public let colorIconOnDanger: Color
-    public let colorIconOnSuccess: Color
-    public let colorIconOnWarning: Color
-    public let colorIconOnInfo: Color
-    public let colorBorderChartMarker: Color
-    public let colorBorder: Color
-    public let colorBorderStrong: Color
-    public let colorBorderControl: Color
-    public let colorBorderMaterialEdge: Color
-    public let colorBorderGray: Color
-    public let colorBorderRed: Color
-    public let colorBorderOrange: Color
-    public let colorBorderYellow: Color
-    public let colorBorderGreen: Color
-    public let colorBorderTeal: Color
-    public let colorBorderBlue: Color
-    public let colorBorderPurple: Color
-    public let colorBorderPink: Color
-    public let colorBorderDanger: Color
-    public let colorBorderSuccess: Color
-    public let colorBorderWarning: Color
-    public let colorBorderInfo: Color
-    public let colorFocusRing: Color
-    public let colorAccent: Color
-    public let colorAccentHot: Color
-    public let colorAccentDeep: Color
-    public let colorAccentMuted: Color
-    public let colorOverlayHover: Color
-    public let colorOverlayPressed: Color
-    public let colorOverlayScrim: Color
-    public let colorOverlayHoverOnAccent: Color
-    public let colorOverlayPressedOnAccent: Color
-    public let colorOverlayHoverOnDanger: Color
-    public let colorOverlayPressedOnDanger: Color
-    public let colorOverlayHoverOnSuccess: Color
-    public let colorOverlayPressedOnSuccess: Color
-    public let colorOverlayHoverOnWarning: Color
-    public let colorOverlayPressedOnWarning: Color
-    public let colorOverlayHoverOnInfo: Color
-    public let colorOverlayPressedOnInfo: Color
-    public let colorOverlayHighlightOnAccent: Color
-    public let colorOverlayShadeOnAccent: Color
-    public let colorOverlayHighlightOnDanger: Color
-    public let colorOverlayShadeOnDanger: Color
-    public let colorOverlayHighlightOnRaised: Color
-    public let colorOverlayShadeOnRaised: Color
-    public let colorOverlayHighlightOnMaterial: Color
-    public let colorGray: Color
-    public let colorRed: Color
-    public let colorOrange: Color
-    public let colorYellow: Color
-    public let colorGreen: Color
-    public let colorTeal: Color
-    public let colorBlue: Color
-    public let colorPurple: Color
-    public let colorPink: Color
-    public let colorChart1: Color
-    public let colorChart2: Color
-    public let colorChart3: Color
-    public let colorChart4: Color
-    public let colorChart5: Color
-    public let colorChart6: Color
-    public let colorChart7: Color
-    public let colorChart8: Color
-    public let colorChartBand1: Color
-    public let colorChartBand2: Color
-    public let colorChartBand3: Color
-    public let colorChartBand4: Color
-    public let colorDanger: Color
-    public let colorSuccess: Color
-    public let colorWarning: Color
-    public let colorInfo: Color
-    public let borderWidth: CGFloat
-    public let outlineWidthFocusRing: CGFloat
-    public let outlineOffsetFocusRing: CGFloat
-    public let radiusNone: CGFloat
-    public let radiusInner: CGFloat
-    public let radiusItem: CGFloat
-    public let radiusElement: CGFloat
-    public let radiusContainer: CGFloat
-    public let radiusPage: CGFloat
-    public let radiusShell: CGFloat
-    public let radiusFull: CGFloat
-    public let cornerSmoothing: Double
-    public let sizeElementSm: CGFloat
-    public let sizeElementMd: CGFloat
-    public let sizeElementLg: CGFloat
-    public let sizeElementXl: CGFloat
-    public let sizeTargetMin: CGFloat
-    public let sizeInlineXs: CGFloat
-    public let sizeInlineSm: CGFloat
-    public let sizeInlineMd: CGFloat
-    public let sizeIconSm: CGFloat
-    public let sizeIconMd: CGFloat
-    public let sizeIconLg: CGFloat
-    public let sizePanelSidebar: CGFloat
-    public let sizePanelPopover: CGFloat
-    public let sizePanelSm: CGFloat
-    public let sizePanelMd: CGFloat
-    public let sizePanelLg: CGFloat
-    public let spacing2xs: CGFloat
-    public let spacingXs: CGFloat
-    public let spacingSm: CGFloat
-    public let spacingMd: CGFloat
-    public let spacingLg: CGFloat
-    public let spacingXl: CGFloat
-    public let spacing2xl: CGFloat
-    public let spacing3xl: CGFloat
-    public let spacing4xl: CGFloat
-    public let spacing5xl: CGFloat
-    public let durationFast: TimeInterval
-    public let durationMedium: TimeInterval
-    public let durationSlow: TimeInterval
-    public let durationTactile: TimeInterval
-    public let durationSeat: TimeInterval
-    public let durationLoop: TimeInterval
-    public let easeStandard: WerewolfEasing
-    public let easeEnter: WerewolfEasing
-    public let easeExit: WerewolfEasing
-    public let easeTactile: WerewolfEasing
-    public let easeSeat: WerewolfEasing
-    public let scalePressed: Double
-    public let opacityDisabled: Double
-    public let opacityPending: Double
-    public let opacitySubtle: Double
-    public let shadowLow: [WerewolfShadowLayer]
-    public let shadowMed: [WerewolfShadowLayer]
-    public let shadowHigh: [WerewolfShadowLayer]
-    public let shadowPanel: [WerewolfShadowLayer]
-    public let shadowSeat: [WerewolfShadowLayer]
-    public let shadowGlowAccent: [WerewolfShadowLayer]
-    public let shadowInset: [WerewolfShadowLayer]
-    public let blurSm: CGFloat
-    public let blurMd: CGFloat
-    public let blurLg: CGFloat
-    public let blurMaterialThin: CGFloat
-    public let blurMaterialThick: CGFloat
-    public let blurMaterialRefract: CGFloat
-    public let blurMaterialClear: CGFloat
-    public let blurMaterialChrome: CGFloat
-    public let saturateMaterialThin: Double
-    public let saturateMaterialThick: Double
-    public let saturateMaterialRefract: Double
-    public let saturateMaterialClear: Double
-    public let saturateMaterialChrome: Double
-    public let fontFamilySans: String
-    public let fontFamilyMono: String
-    public let fontSizeXs: CGFloat
-    public let fontSizeSm: CGFloat
-    public let fontSizeMd: CGFloat
-    public let fontSizeLg: CGFloat
-    public let fontSizeXl: CGFloat
-    public let fontSizeInput: CGFloat
-    public let fontWeightLight: Double
-    public let fontWeightRegular: Double
-    public let fontWeightMedium: Double
-    public let fontWeightSemibold: Double
-    public let displaySize: CGFloat
-    public let displayWeight: Double
-    public let displayLeading: CGFloat
-    public let heading1Size: CGFloat
-    public let heading1Weight: Double
-    public let heading1Leading: CGFloat
-    public let heading2Size: CGFloat
-    public let heading2Weight: Double
-    public let heading2Leading: CGFloat
-    public let heading3Size: CGFloat
-    public let heading3Weight: Double
-    public let heading3Leading: CGFloat
-    public let bodySize: CGFloat
-    public let bodyWeight: Double
-    public let bodyLeading: CGFloat
-    public let lineHeightXs: CGFloat
-    public let lineHeightSm: CGFloat
-    public let lineHeightMd: CGFloat
-    public let lineHeightLg: CGFloat
-    public let lineHeightXl: CGFloat
-    public let lineHeightInput: CGFloat
-    public let chartPalette: [Color]
+extension WerewolfRadius: Sendable {}
 
-    public static let dark = WerewolfTokens(isDark: true)
-    public static let light = WerewolfTokens(isDark: false)
+private final class WerewolfTokensStorage: Sendable {
+    let isDark: Bool
+    let radius: WerewolfRadius?
+    let colorBackgroundPage: Color
+    let colorBackgroundSurface: Color
+    let colorBackgroundRaised: Color
+    let colorBackgroundSunken: Color
+    let colorBackgroundInverse: Color
+    let colorBackgroundDisabled: Color
+    let colorBackgroundSeatTop: Color
+    let colorBackgroundSeatBottom: Color
+    let colorBackgroundWell: Color
+    let colorBackgroundTrack: Color
+    let colorBackgroundKnob: Color
+    let colorBackgroundMaterialThin: Color
+    let colorBackgroundMaterialThick: Color
+    let colorBackgroundMaterialRefract: Color
+    let colorBackgroundMaterialClear: Color
+    let colorBackgroundMaterialChrome: Color
+    let colorBackgroundGray: Color
+    let colorBackgroundRed: Color
+    let colorBackgroundOrange: Color
+    let colorBackgroundYellow: Color
+    let colorBackgroundGreen: Color
+    let colorBackgroundTeal: Color
+    let colorBackgroundBlue: Color
+    let colorBackgroundPurple: Color
+    let colorBackgroundPink: Color
+    let colorBackgroundDanger: Color
+    let colorBackgroundSuccess: Color
+    let colorBackgroundWarning: Color
+    let colorBackgroundInfo: Color
+    let colorBackgroundChart1: Color
+    let colorBackgroundChart2: Color
+    let colorBackgroundChart3: Color
+    let colorBackgroundChart4: Color
+    let colorBackgroundChart5: Color
+    let colorBackgroundChart6: Color
+    let colorBackgroundChart7: Color
+    let colorBackgroundChart8: Color
+    let colorBackgroundChartStrong1: Color
+    let colorBackgroundChartStrong2: Color
+    let colorBackgroundChartStrong3: Color
+    let colorBackgroundChartStrong4: Color
+    let colorBackgroundChartStrong5: Color
+    let colorBackgroundChartStrong6: Color
+    let colorBackgroundChartStrong7: Color
+    let colorBackgroundChartStrong8: Color
+    let colorTextPrimary: Color
+    let colorTextSecondary: Color
+    let colorTextTertiary: Color
+    let colorTextDisabled: Color
+    let colorTextInverse: Color
+    let colorTextAccent: Color
+    let colorTextOnAccent: Color
+    let colorTextOnMuted: Color
+    let colorTextGray: Color
+    let colorTextRed: Color
+    let colorTextOrange: Color
+    let colorTextYellow: Color
+    let colorTextGreen: Color
+    let colorTextTeal: Color
+    let colorTextBlue: Color
+    let colorTextPurple: Color
+    let colorTextPink: Color
+    let colorTextDanger: Color
+    let colorTextSuccess: Color
+    let colorTextWarning: Color
+    let colorTextInfo: Color
+    let colorTextOnDanger: Color
+    let colorTextOnSuccess: Color
+    let colorTextOnWarning: Color
+    let colorTextOnInfo: Color
+    let colorTextOnGray: Color
+    let colorTextOnRed: Color
+    let colorTextOnOrange: Color
+    let colorTextOnYellow: Color
+    let colorTextOnGreen: Color
+    let colorTextOnTeal: Color
+    let colorTextOnBlue: Color
+    let colorTextOnPurple: Color
+    let colorTextOnPink: Color
+    let colorTextOnChart1: Color
+    let colorTextOnChart2: Color
+    let colorTextOnChart3: Color
+    let colorTextOnChart4: Color
+    let colorTextOnChart5: Color
+    let colorTextOnChart6: Color
+    let colorTextOnChart7: Color
+    let colorTextOnChart8: Color
+    let colorIconPrimary: Color
+    let colorIconSecondary: Color
+    let colorIconDisabled: Color
+    let colorIconAccent: Color
+    let colorIconOnAccent: Color
+    let colorIconOnDanger: Color
+    let colorIconOnSuccess: Color
+    let colorIconOnWarning: Color
+    let colorIconOnInfo: Color
+    let colorBorderChartMarker: Color
+    let colorBorder: Color
+    let colorBorderStrong: Color
+    let colorBorderControl: Color
+    let colorBorderMaterialEdge: Color
+    let colorBorderGray: Color
+    let colorBorderRed: Color
+    let colorBorderOrange: Color
+    let colorBorderYellow: Color
+    let colorBorderGreen: Color
+    let colorBorderTeal: Color
+    let colorBorderBlue: Color
+    let colorBorderPurple: Color
+    let colorBorderPink: Color
+    let colorBorderDanger: Color
+    let colorBorderSuccess: Color
+    let colorBorderWarning: Color
+    let colorBorderInfo: Color
+    let colorFocusRing: Color
+    let colorAccent: Color
+    let colorAccentHot: Color
+    let colorAccentDeep: Color
+    let colorAccentMuted: Color
+    let colorOverlayHover: Color
+    let colorOverlayPressed: Color
+    let colorOverlayScrim: Color
+    let colorOverlayHoverOnAccent: Color
+    let colorOverlayPressedOnAccent: Color
+    let colorOverlayHoverOnDanger: Color
+    let colorOverlayPressedOnDanger: Color
+    let colorOverlayHoverOnSuccess: Color
+    let colorOverlayPressedOnSuccess: Color
+    let colorOverlayHoverOnWarning: Color
+    let colorOverlayPressedOnWarning: Color
+    let colorOverlayHoverOnInfo: Color
+    let colorOverlayPressedOnInfo: Color
+    let colorOverlayHighlightOnAccent: Color
+    let colorOverlayShadeOnAccent: Color
+    let colorOverlayHighlightOnDanger: Color
+    let colorOverlayShadeOnDanger: Color
+    let colorOverlayHighlightOnRaised: Color
+    let colorOverlayShadeOnRaised: Color
+    let colorOverlayHighlightOnMaterial: Color
+    let colorGray: Color
+    let colorRed: Color
+    let colorOrange: Color
+    let colorYellow: Color
+    let colorGreen: Color
+    let colorTeal: Color
+    let colorBlue: Color
+    let colorPurple: Color
+    let colorPink: Color
+    let colorChart1: Color
+    let colorChart2: Color
+    let colorChart3: Color
+    let colorChart4: Color
+    let colorChart5: Color
+    let colorChart6: Color
+    let colorChart7: Color
+    let colorChart8: Color
+    let colorChartBand1: Color
+    let colorChartBand2: Color
+    let colorChartBand3: Color
+    let colorChartBand4: Color
+    let colorDanger: Color
+    let colorSuccess: Color
+    let colorWarning: Color
+    let colorInfo: Color
+    let borderWidth: CGFloat
+    let outlineWidthFocusRing: CGFloat
+    let outlineOffsetFocusRing: CGFloat
+    let radiusNone: CGFloat
+    let radiusInner: CGFloat
+    let radiusItem: CGFloat
+    let radiusElement: CGFloat
+    let radiusContainer: CGFloat
+    let radiusPage: CGFloat
+    let radiusShell: CGFloat
+    let radiusFull: CGFloat
+    let cornerSmoothing: Double
+    let sizeElementSm: CGFloat
+    let sizeElementMd: CGFloat
+    let sizeElementLg: CGFloat
+    let sizeElementXl: CGFloat
+    let sizeTargetMin: CGFloat
+    let sizeInlineXs: CGFloat
+    let sizeInlineSm: CGFloat
+    let sizeInlineMd: CGFloat
+    let sizeIconSm: CGFloat
+    let sizeIconMd: CGFloat
+    let sizeIconLg: CGFloat
+    let sizePanelSidebar: CGFloat
+    let sizePanelPopover: CGFloat
+    let sizePanelSm: CGFloat
+    let sizePanelMd: CGFloat
+    let sizePanelLg: CGFloat
+    let spacing2xs: CGFloat
+    let spacingXs: CGFloat
+    let spacingSm: CGFloat
+    let spacingMd: CGFloat
+    let spacingLg: CGFloat
+    let spacingXl: CGFloat
+    let spacing2xl: CGFloat
+    let spacing3xl: CGFloat
+    let spacing4xl: CGFloat
+    let spacing5xl: CGFloat
+    let durationFast: TimeInterval
+    let durationMedium: TimeInterval
+    let durationSlow: TimeInterval
+    let durationTactile: TimeInterval
+    let durationSeat: TimeInterval
+    let durationLoop: TimeInterval
+    let easeStandard: WerewolfEasing
+    let easeEnter: WerewolfEasing
+    let easeExit: WerewolfEasing
+    let easeTactile: WerewolfEasing
+    let easeSeat: WerewolfEasing
+    let scalePressed: Double
+    let opacityDisabled: Double
+    let opacityPending: Double
+    let opacitySubtle: Double
+    let shadowLow: [WerewolfShadowLayer]
+    let shadowMed: [WerewolfShadowLayer]
+    let shadowHigh: [WerewolfShadowLayer]
+    let shadowPanel: [WerewolfShadowLayer]
+    let shadowSeat: [WerewolfShadowLayer]
+    let shadowGlowAccent: [WerewolfShadowLayer]
+    let shadowInset: [WerewolfShadowLayer]
+    let blurSm: CGFloat
+    let blurMd: CGFloat
+    let blurLg: CGFloat
+    let blurMaterialThin: CGFloat
+    let blurMaterialThick: CGFloat
+    let blurMaterialRefract: CGFloat
+    let blurMaterialClear: CGFloat
+    let blurMaterialChrome: CGFloat
+    let saturateMaterialThin: Double
+    let saturateMaterialThick: Double
+    let saturateMaterialRefract: Double
+    let saturateMaterialClear: Double
+    let saturateMaterialChrome: Double
+    let fontFamilySans: String
+    let fontFamilyMono: String
+    let fontSizeXs: CGFloat
+    let fontSizeSm: CGFloat
+    let fontSizeMd: CGFloat
+    let fontSizeLg: CGFloat
+    let fontSizeXl: CGFloat
+    let fontSizeInput: CGFloat
+    let fontWeightLight: Double
+    let fontWeightRegular: Double
+    let fontWeightMedium: Double
+    let fontWeightSemibold: Double
+    let displaySize: CGFloat
+    let displayWeight: Double
+    let displayLeading: CGFloat
+    let heading1Size: CGFloat
+    let heading1Weight: Double
+    let heading1Leading: CGFloat
+    let heading2Size: CGFloat
+    let heading2Weight: Double
+    let heading2Leading: CGFloat
+    let heading3Size: CGFloat
+    let heading3Weight: Double
+    let heading3Leading: CGFloat
+    let bodySize: CGFloat
+    let bodyWeight: Double
+    let bodyLeading: CGFloat
+    let lineHeightXs: CGFloat
+    let lineHeightSm: CGFloat
+    let lineHeightMd: CGFloat
+    let lineHeightLg: CGFloat
+    let lineHeightXl: CGFloat
+    let lineHeightInput: CGFloat
+    let chartPalette: [Color]
 
-    // Internal, not public: the runtime (WerewolfRoot) builds a preset theme; apps pick one through it.
     init(isDark: Bool, radius: WerewolfRadius? = nil) {
+        self.isDark = isDark
+        self.radius = radius
         colorBackgroundPage = isDark ? WerewolfDark.colorBackgroundPage : WerewolfLight.colorBackgroundPage
         colorBackgroundSurface = isDark ? WerewolfDark.colorBackgroundSurface : WerewolfLight.colorBackgroundSurface
         colorBackgroundRaised = isDark ? WerewolfDark.colorBackgroundRaised : WerewolfLight.colorBackgroundRaised
@@ -634,5 +636,293 @@ public struct WerewolfTokens {
         lineHeightXl = isDark ? WerewolfDark.lineHeightXl : WerewolfLight.lineHeightXl
         lineHeightInput = isDark ? WerewolfDark.lineHeightInput : WerewolfLight.lineHeightInput
         chartPalette = isDark ? WerewolfDark.chartPalette : WerewolfLight.chartPalette
+    }
+}
+
+public struct WerewolfTokens: Equatable, Sendable {
+    private let storage: WerewolfTokensStorage
+
+    public var colorBackgroundPage: Color { storage.colorBackgroundPage }
+    public var colorBackgroundSurface: Color { storage.colorBackgroundSurface }
+    public var colorBackgroundRaised: Color { storage.colorBackgroundRaised }
+    public var colorBackgroundSunken: Color { storage.colorBackgroundSunken }
+    public var colorBackgroundInverse: Color { storage.colorBackgroundInverse }
+    public var colorBackgroundDisabled: Color { storage.colorBackgroundDisabled }
+    public var colorBackgroundSeatTop: Color { storage.colorBackgroundSeatTop }
+    public var colorBackgroundSeatBottom: Color { storage.colorBackgroundSeatBottom }
+    public var colorBackgroundWell: Color { storage.colorBackgroundWell }
+    public var colorBackgroundTrack: Color { storage.colorBackgroundTrack }
+    public var colorBackgroundKnob: Color { storage.colorBackgroundKnob }
+    public var colorBackgroundMaterialThin: Color { storage.colorBackgroundMaterialThin }
+    public var colorBackgroundMaterialThick: Color { storage.colorBackgroundMaterialThick }
+    public var colorBackgroundMaterialRefract: Color { storage.colorBackgroundMaterialRefract }
+    public var colorBackgroundMaterialClear: Color { storage.colorBackgroundMaterialClear }
+    public var colorBackgroundMaterialChrome: Color { storage.colorBackgroundMaterialChrome }
+    public var colorBackgroundGray: Color { storage.colorBackgroundGray }
+    public var colorBackgroundRed: Color { storage.colorBackgroundRed }
+    public var colorBackgroundOrange: Color { storage.colorBackgroundOrange }
+    public var colorBackgroundYellow: Color { storage.colorBackgroundYellow }
+    public var colorBackgroundGreen: Color { storage.colorBackgroundGreen }
+    public var colorBackgroundTeal: Color { storage.colorBackgroundTeal }
+    public var colorBackgroundBlue: Color { storage.colorBackgroundBlue }
+    public var colorBackgroundPurple: Color { storage.colorBackgroundPurple }
+    public var colorBackgroundPink: Color { storage.colorBackgroundPink }
+    public var colorBackgroundDanger: Color { storage.colorBackgroundDanger }
+    public var colorBackgroundSuccess: Color { storage.colorBackgroundSuccess }
+    public var colorBackgroundWarning: Color { storage.colorBackgroundWarning }
+    public var colorBackgroundInfo: Color { storage.colorBackgroundInfo }
+    public var colorBackgroundChart1: Color { storage.colorBackgroundChart1 }
+    public var colorBackgroundChart2: Color { storage.colorBackgroundChart2 }
+    public var colorBackgroundChart3: Color { storage.colorBackgroundChart3 }
+    public var colorBackgroundChart4: Color { storage.colorBackgroundChart4 }
+    public var colorBackgroundChart5: Color { storage.colorBackgroundChart5 }
+    public var colorBackgroundChart6: Color { storage.colorBackgroundChart6 }
+    public var colorBackgroundChart7: Color { storage.colorBackgroundChart7 }
+    public var colorBackgroundChart8: Color { storage.colorBackgroundChart8 }
+    public var colorBackgroundChartStrong1: Color { storage.colorBackgroundChartStrong1 }
+    public var colorBackgroundChartStrong2: Color { storage.colorBackgroundChartStrong2 }
+    public var colorBackgroundChartStrong3: Color { storage.colorBackgroundChartStrong3 }
+    public var colorBackgroundChartStrong4: Color { storage.colorBackgroundChartStrong4 }
+    public var colorBackgroundChartStrong5: Color { storage.colorBackgroundChartStrong5 }
+    public var colorBackgroundChartStrong6: Color { storage.colorBackgroundChartStrong6 }
+    public var colorBackgroundChartStrong7: Color { storage.colorBackgroundChartStrong7 }
+    public var colorBackgroundChartStrong8: Color { storage.colorBackgroundChartStrong8 }
+    public var colorTextPrimary: Color { storage.colorTextPrimary }
+    public var colorTextSecondary: Color { storage.colorTextSecondary }
+    public var colorTextTertiary: Color { storage.colorTextTertiary }
+    public var colorTextDisabled: Color { storage.colorTextDisabled }
+    public var colorTextInverse: Color { storage.colorTextInverse }
+    public var colorTextAccent: Color { storage.colorTextAccent }
+    public var colorTextOnAccent: Color { storage.colorTextOnAccent }
+    public var colorTextOnMuted: Color { storage.colorTextOnMuted }
+    public var colorTextGray: Color { storage.colorTextGray }
+    public var colorTextRed: Color { storage.colorTextRed }
+    public var colorTextOrange: Color { storage.colorTextOrange }
+    public var colorTextYellow: Color { storage.colorTextYellow }
+    public var colorTextGreen: Color { storage.colorTextGreen }
+    public var colorTextTeal: Color { storage.colorTextTeal }
+    public var colorTextBlue: Color { storage.colorTextBlue }
+    public var colorTextPurple: Color { storage.colorTextPurple }
+    public var colorTextPink: Color { storage.colorTextPink }
+    public var colorTextDanger: Color { storage.colorTextDanger }
+    public var colorTextSuccess: Color { storage.colorTextSuccess }
+    public var colorTextWarning: Color { storage.colorTextWarning }
+    public var colorTextInfo: Color { storage.colorTextInfo }
+    public var colorTextOnDanger: Color { storage.colorTextOnDanger }
+    public var colorTextOnSuccess: Color { storage.colorTextOnSuccess }
+    public var colorTextOnWarning: Color { storage.colorTextOnWarning }
+    public var colorTextOnInfo: Color { storage.colorTextOnInfo }
+    public var colorTextOnGray: Color { storage.colorTextOnGray }
+    public var colorTextOnRed: Color { storage.colorTextOnRed }
+    public var colorTextOnOrange: Color { storage.colorTextOnOrange }
+    public var colorTextOnYellow: Color { storage.colorTextOnYellow }
+    public var colorTextOnGreen: Color { storage.colorTextOnGreen }
+    public var colorTextOnTeal: Color { storage.colorTextOnTeal }
+    public var colorTextOnBlue: Color { storage.colorTextOnBlue }
+    public var colorTextOnPurple: Color { storage.colorTextOnPurple }
+    public var colorTextOnPink: Color { storage.colorTextOnPink }
+    public var colorTextOnChart1: Color { storage.colorTextOnChart1 }
+    public var colorTextOnChart2: Color { storage.colorTextOnChart2 }
+    public var colorTextOnChart3: Color { storage.colorTextOnChart3 }
+    public var colorTextOnChart4: Color { storage.colorTextOnChart4 }
+    public var colorTextOnChart5: Color { storage.colorTextOnChart5 }
+    public var colorTextOnChart6: Color { storage.colorTextOnChart6 }
+    public var colorTextOnChart7: Color { storage.colorTextOnChart7 }
+    public var colorTextOnChart8: Color { storage.colorTextOnChart8 }
+    public var colorIconPrimary: Color { storage.colorIconPrimary }
+    public var colorIconSecondary: Color { storage.colorIconSecondary }
+    public var colorIconDisabled: Color { storage.colorIconDisabled }
+    public var colorIconAccent: Color { storage.colorIconAccent }
+    public var colorIconOnAccent: Color { storage.colorIconOnAccent }
+    public var colorIconOnDanger: Color { storage.colorIconOnDanger }
+    public var colorIconOnSuccess: Color { storage.colorIconOnSuccess }
+    public var colorIconOnWarning: Color { storage.colorIconOnWarning }
+    public var colorIconOnInfo: Color { storage.colorIconOnInfo }
+    public var colorBorderChartMarker: Color { storage.colorBorderChartMarker }
+    public var colorBorder: Color { storage.colorBorder }
+    public var colorBorderStrong: Color { storage.colorBorderStrong }
+    public var colorBorderControl: Color { storage.colorBorderControl }
+    public var colorBorderMaterialEdge: Color { storage.colorBorderMaterialEdge }
+    public var colorBorderGray: Color { storage.colorBorderGray }
+    public var colorBorderRed: Color { storage.colorBorderRed }
+    public var colorBorderOrange: Color { storage.colorBorderOrange }
+    public var colorBorderYellow: Color { storage.colorBorderYellow }
+    public var colorBorderGreen: Color { storage.colorBorderGreen }
+    public var colorBorderTeal: Color { storage.colorBorderTeal }
+    public var colorBorderBlue: Color { storage.colorBorderBlue }
+    public var colorBorderPurple: Color { storage.colorBorderPurple }
+    public var colorBorderPink: Color { storage.colorBorderPink }
+    public var colorBorderDanger: Color { storage.colorBorderDanger }
+    public var colorBorderSuccess: Color { storage.colorBorderSuccess }
+    public var colorBorderWarning: Color { storage.colorBorderWarning }
+    public var colorBorderInfo: Color { storage.colorBorderInfo }
+    public var colorFocusRing: Color { storage.colorFocusRing }
+    public var colorAccent: Color { storage.colorAccent }
+    public var colorAccentHot: Color { storage.colorAccentHot }
+    public var colorAccentDeep: Color { storage.colorAccentDeep }
+    public var colorAccentMuted: Color { storage.colorAccentMuted }
+    public var colorOverlayHover: Color { storage.colorOverlayHover }
+    public var colorOverlayPressed: Color { storage.colorOverlayPressed }
+    public var colorOverlayScrim: Color { storage.colorOverlayScrim }
+    public var colorOverlayHoverOnAccent: Color { storage.colorOverlayHoverOnAccent }
+    public var colorOverlayPressedOnAccent: Color { storage.colorOverlayPressedOnAccent }
+    public var colorOverlayHoverOnDanger: Color { storage.colorOverlayHoverOnDanger }
+    public var colorOverlayPressedOnDanger: Color { storage.colorOverlayPressedOnDanger }
+    public var colorOverlayHoverOnSuccess: Color { storage.colorOverlayHoverOnSuccess }
+    public var colorOverlayPressedOnSuccess: Color { storage.colorOverlayPressedOnSuccess }
+    public var colorOverlayHoverOnWarning: Color { storage.colorOverlayHoverOnWarning }
+    public var colorOverlayPressedOnWarning: Color { storage.colorOverlayPressedOnWarning }
+    public var colorOverlayHoverOnInfo: Color { storage.colorOverlayHoverOnInfo }
+    public var colorOverlayPressedOnInfo: Color { storage.colorOverlayPressedOnInfo }
+    public var colorOverlayHighlightOnAccent: Color { storage.colorOverlayHighlightOnAccent }
+    public var colorOverlayShadeOnAccent: Color { storage.colorOverlayShadeOnAccent }
+    public var colorOverlayHighlightOnDanger: Color { storage.colorOverlayHighlightOnDanger }
+    public var colorOverlayShadeOnDanger: Color { storage.colorOverlayShadeOnDanger }
+    public var colorOverlayHighlightOnRaised: Color { storage.colorOverlayHighlightOnRaised }
+    public var colorOverlayShadeOnRaised: Color { storage.colorOverlayShadeOnRaised }
+    public var colorOverlayHighlightOnMaterial: Color { storage.colorOverlayHighlightOnMaterial }
+    public var colorGray: Color { storage.colorGray }
+    public var colorRed: Color { storage.colorRed }
+    public var colorOrange: Color { storage.colorOrange }
+    public var colorYellow: Color { storage.colorYellow }
+    public var colorGreen: Color { storage.colorGreen }
+    public var colorTeal: Color { storage.colorTeal }
+    public var colorBlue: Color { storage.colorBlue }
+    public var colorPurple: Color { storage.colorPurple }
+    public var colorPink: Color { storage.colorPink }
+    public var colorChart1: Color { storage.colorChart1 }
+    public var colorChart2: Color { storage.colorChart2 }
+    public var colorChart3: Color { storage.colorChart3 }
+    public var colorChart4: Color { storage.colorChart4 }
+    public var colorChart5: Color { storage.colorChart5 }
+    public var colorChart6: Color { storage.colorChart6 }
+    public var colorChart7: Color { storage.colorChart7 }
+    public var colorChart8: Color { storage.colorChart8 }
+    public var colorChartBand1: Color { storage.colorChartBand1 }
+    public var colorChartBand2: Color { storage.colorChartBand2 }
+    public var colorChartBand3: Color { storage.colorChartBand3 }
+    public var colorChartBand4: Color { storage.colorChartBand4 }
+    public var colorDanger: Color { storage.colorDanger }
+    public var colorSuccess: Color { storage.colorSuccess }
+    public var colorWarning: Color { storage.colorWarning }
+    public var colorInfo: Color { storage.colorInfo }
+    public var borderWidth: CGFloat { storage.borderWidth }
+    public var outlineWidthFocusRing: CGFloat { storage.outlineWidthFocusRing }
+    public var outlineOffsetFocusRing: CGFloat { storage.outlineOffsetFocusRing }
+    public var radiusNone: CGFloat { storage.radiusNone }
+    public var radiusInner: CGFloat { storage.radiusInner }
+    public var radiusItem: CGFloat { storage.radiusItem }
+    public var radiusElement: CGFloat { storage.radiusElement }
+    public var radiusContainer: CGFloat { storage.radiusContainer }
+    public var radiusPage: CGFloat { storage.radiusPage }
+    public var radiusShell: CGFloat { storage.radiusShell }
+    public var radiusFull: CGFloat { storage.radiusFull }
+    public var cornerSmoothing: Double { storage.cornerSmoothing }
+    public var sizeElementSm: CGFloat { storage.sizeElementSm }
+    public var sizeElementMd: CGFloat { storage.sizeElementMd }
+    public var sizeElementLg: CGFloat { storage.sizeElementLg }
+    public var sizeElementXl: CGFloat { storage.sizeElementXl }
+    public var sizeTargetMin: CGFloat { storage.sizeTargetMin }
+    public var sizeInlineXs: CGFloat { storage.sizeInlineXs }
+    public var sizeInlineSm: CGFloat { storage.sizeInlineSm }
+    public var sizeInlineMd: CGFloat { storage.sizeInlineMd }
+    public var sizeIconSm: CGFloat { storage.sizeIconSm }
+    public var sizeIconMd: CGFloat { storage.sizeIconMd }
+    public var sizeIconLg: CGFloat { storage.sizeIconLg }
+    public var sizePanelSidebar: CGFloat { storage.sizePanelSidebar }
+    public var sizePanelPopover: CGFloat { storage.sizePanelPopover }
+    public var sizePanelSm: CGFloat { storage.sizePanelSm }
+    public var sizePanelMd: CGFloat { storage.sizePanelMd }
+    public var sizePanelLg: CGFloat { storage.sizePanelLg }
+    public var spacing2xs: CGFloat { storage.spacing2xs }
+    public var spacingXs: CGFloat { storage.spacingXs }
+    public var spacingSm: CGFloat { storage.spacingSm }
+    public var spacingMd: CGFloat { storage.spacingMd }
+    public var spacingLg: CGFloat { storage.spacingLg }
+    public var spacingXl: CGFloat { storage.spacingXl }
+    public var spacing2xl: CGFloat { storage.spacing2xl }
+    public var spacing3xl: CGFloat { storage.spacing3xl }
+    public var spacing4xl: CGFloat { storage.spacing4xl }
+    public var spacing5xl: CGFloat { storage.spacing5xl }
+    public var durationFast: TimeInterval { storage.durationFast }
+    public var durationMedium: TimeInterval { storage.durationMedium }
+    public var durationSlow: TimeInterval { storage.durationSlow }
+    public var durationTactile: TimeInterval { storage.durationTactile }
+    public var durationSeat: TimeInterval { storage.durationSeat }
+    public var durationLoop: TimeInterval { storage.durationLoop }
+    public var easeStandard: WerewolfEasing { storage.easeStandard }
+    public var easeEnter: WerewolfEasing { storage.easeEnter }
+    public var easeExit: WerewolfEasing { storage.easeExit }
+    public var easeTactile: WerewolfEasing { storage.easeTactile }
+    public var easeSeat: WerewolfEasing { storage.easeSeat }
+    public var scalePressed: Double { storage.scalePressed }
+    public var opacityDisabled: Double { storage.opacityDisabled }
+    public var opacityPending: Double { storage.opacityPending }
+    public var opacitySubtle: Double { storage.opacitySubtle }
+    public var shadowLow: [WerewolfShadowLayer] { storage.shadowLow }
+    public var shadowMed: [WerewolfShadowLayer] { storage.shadowMed }
+    public var shadowHigh: [WerewolfShadowLayer] { storage.shadowHigh }
+    public var shadowPanel: [WerewolfShadowLayer] { storage.shadowPanel }
+    public var shadowSeat: [WerewolfShadowLayer] { storage.shadowSeat }
+    public var shadowGlowAccent: [WerewolfShadowLayer] { storage.shadowGlowAccent }
+    public var shadowInset: [WerewolfShadowLayer] { storage.shadowInset }
+    public var blurSm: CGFloat { storage.blurSm }
+    public var blurMd: CGFloat { storage.blurMd }
+    public var blurLg: CGFloat { storage.blurLg }
+    public var blurMaterialThin: CGFloat { storage.blurMaterialThin }
+    public var blurMaterialThick: CGFloat { storage.blurMaterialThick }
+    public var blurMaterialRefract: CGFloat { storage.blurMaterialRefract }
+    public var blurMaterialClear: CGFloat { storage.blurMaterialClear }
+    public var blurMaterialChrome: CGFloat { storage.blurMaterialChrome }
+    public var saturateMaterialThin: Double { storage.saturateMaterialThin }
+    public var saturateMaterialThick: Double { storage.saturateMaterialThick }
+    public var saturateMaterialRefract: Double { storage.saturateMaterialRefract }
+    public var saturateMaterialClear: Double { storage.saturateMaterialClear }
+    public var saturateMaterialChrome: Double { storage.saturateMaterialChrome }
+    public var fontFamilySans: String { storage.fontFamilySans }
+    public var fontFamilyMono: String { storage.fontFamilyMono }
+    public var fontSizeXs: CGFloat { storage.fontSizeXs }
+    public var fontSizeSm: CGFloat { storage.fontSizeSm }
+    public var fontSizeMd: CGFloat { storage.fontSizeMd }
+    public var fontSizeLg: CGFloat { storage.fontSizeLg }
+    public var fontSizeXl: CGFloat { storage.fontSizeXl }
+    public var fontSizeInput: CGFloat { storage.fontSizeInput }
+    public var fontWeightLight: Double { storage.fontWeightLight }
+    public var fontWeightRegular: Double { storage.fontWeightRegular }
+    public var fontWeightMedium: Double { storage.fontWeightMedium }
+    public var fontWeightSemibold: Double { storage.fontWeightSemibold }
+    public var displaySize: CGFloat { storage.displaySize }
+    public var displayWeight: Double { storage.displayWeight }
+    public var displayLeading: CGFloat { storage.displayLeading }
+    public var heading1Size: CGFloat { storage.heading1Size }
+    public var heading1Weight: Double { storage.heading1Weight }
+    public var heading1Leading: CGFloat { storage.heading1Leading }
+    public var heading2Size: CGFloat { storage.heading2Size }
+    public var heading2Weight: Double { storage.heading2Weight }
+    public var heading2Leading: CGFloat { storage.heading2Leading }
+    public var heading3Size: CGFloat { storage.heading3Size }
+    public var heading3Weight: Double { storage.heading3Weight }
+    public var heading3Leading: CGFloat { storage.heading3Leading }
+    public var bodySize: CGFloat { storage.bodySize }
+    public var bodyWeight: Double { storage.bodyWeight }
+    public var bodyLeading: CGFloat { storage.bodyLeading }
+    public var lineHeightXs: CGFloat { storage.lineHeightXs }
+    public var lineHeightSm: CGFloat { storage.lineHeightSm }
+    public var lineHeightMd: CGFloat { storage.lineHeightMd }
+    public var lineHeightLg: CGFloat { storage.lineHeightLg }
+    public var lineHeightXl: CGFloat { storage.lineHeightXl }
+    public var lineHeightInput: CGFloat { storage.lineHeightInput }
+    public var chartPalette: [Color] { storage.chartPalette }
+
+    public static let dark = WerewolfTokens(isDark: true)
+    public static let light = WerewolfTokens(isDark: false)
+
+    // Internal, not public: the runtime (WerewolfRoot) builds a preset theme; apps pick one through it.
+    init(isDark: Bool, radius: WerewolfRadius? = nil) {
+        self.storage = WerewolfTokensStorage(isDark: isDark, radius: radius)
+    }
+
+    public static func == (lhs: WerewolfTokens, rhs: WerewolfTokens) -> Bool {
+        lhs.storage === rhs.storage || (lhs.storage.isDark == rhs.storage.isDark && lhs.storage.radius == rhs.storage.radius)
     }
 }

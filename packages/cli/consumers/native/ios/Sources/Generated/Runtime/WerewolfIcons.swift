@@ -1,7 +1,9 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
 import SwiftUI
 
-public struct WerewolfIcons {
+public struct WerewolfIcons: Equatable {
+    public static let `default` = WerewolfIcons()
+
     public var clear: Image
     public var eye: Image
     public var eyeOff: Image
@@ -108,7 +110,7 @@ public struct WerewolfIcons {
 }
 
 private struct WerewolfIconsKey: EnvironmentKey {
-    static let defaultValue = WerewolfIcons()
+    static let defaultValue = WerewolfIcons.default
 }
 
 extension EnvironmentValues {

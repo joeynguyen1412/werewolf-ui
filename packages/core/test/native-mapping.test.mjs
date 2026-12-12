@@ -195,7 +195,7 @@ test('native token references match the generated WerewolfTokens members', async
   const files = await core.renderTokens({ seed: {}, platforms: ['ios', 'android'] });
   const swift = files.find(file => file.path === 'ios/WerewolfTokens.swift').content;
   const kotlin = files.find(file => file.path === 'android/WerewolfTokens.kt').content;
-  const swiftMembers = declaredMembers(swift.slice(swift.indexOf('public struct WerewolfTokens')), /^    public let (\w+): /gm);
+  const swiftMembers = declaredMembers(swift.slice(swift.indexOf('public struct WerewolfTokens')), /^    public var (\w+): /gm);
   const kotlinMembers = declaredMembers(kotlin.slice(kotlin.indexOf('class WerewolfTokens')), /^    val (\w+): /gm);
 
   const swiftExpected = new Set();

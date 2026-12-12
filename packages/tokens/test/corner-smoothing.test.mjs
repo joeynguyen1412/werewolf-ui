@@ -34,7 +34,7 @@ test('round and pill have the same radii and differ only in corner smoothing', (
 test('the token is a CSS variable, a Swift Double and a Kotlin Float, and never a Tailwind radius utility', async () => {
   const files = Object.fromEntries((await renderTokens({ seed: seed('default'), alias, chart, platforms: ['web', 'ios', 'android'] })).map((f) => [f.path, f.content]));
   assert.match(files['web/werewolf.css'], /--corner-smoothing: 0\.6;/);
-  assert.match(files['ios/WerewolfTokens.swift'], /public let cornerSmoothing: Double/);
+  assert.match(files['ios/WerewolfTokens.swift'], /public (?:let|var) cornerSmoothing: Double/);
   assert.match(files['android/WerewolfTokens.kt'], /val cornerSmoothing: Float/);
   assert.doesNotMatch(files['web/tailwind.css'], /--radius-smoothing|--radius-corner/);
 });

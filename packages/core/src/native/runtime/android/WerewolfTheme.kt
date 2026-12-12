@@ -28,8 +28,8 @@ object Werewolf {
 fun WerewolfTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     radius: WerewolfRadius? = null,
-    fonts: WerewolfFonts = WerewolfFonts(),
-    icons: WerewolfIcons = WerewolfIcons(),
+    fonts: WerewolfFonts = WerewolfFonts.Default,
+    icons: WerewolfIcons = WerewolfIcons.Default,
     strings: WerewolfStrings = LocalWerewolfStrings.current,
     content: @Composable () -> Unit,
 ) {

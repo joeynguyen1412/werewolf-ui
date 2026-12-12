@@ -32,7 +32,7 @@ const tokenNames = {};
   const swiftBody = text('ios/WerewolfTokens.swift');
   const kotlinBody = text('android/WerewolfTokens.kt');
   tokensKotlin = kotlinBody;
-  tokenNames.ios = new Set([...swiftBody.slice(swiftBody.indexOf('public struct WerewolfTokens')).matchAll(/^    public let (\w+): /gm)].map((m) => m[1]));
+  tokenNames.ios = new Set([...swiftBody.slice(swiftBody.indexOf('public struct WerewolfTokens')).matchAll(/^    public var (\w+): /gm)].map((m) => m[1]));
   tokenNames.android = new Set([...kotlinBody.slice(kotlinBody.indexOf('class WerewolfTokens')).matchAll(/^    val (\w+): /gm)].map((m) => m[1]));
 }
 
@@ -80,6 +80,9 @@ test('SwiftUI runtime exposes the public API the generated components use', () =
   assert.match(s.WerewolfTheme, /extension View[\s\S]*func werewolfTheme\(_ tokens: WerewolfTokens\)/);
   assert.match(s.WerewolfTheme, /@Environment\(\\\.colorScheme\)/);
   assert.match(s.WerewolfTheme, /enum WerewolfColorMode[\s\S]*case system[\s\S]*case light[\s\S]*case dark/);
+  assert.match(s.WerewolfTheme, /fonts: WerewolfFonts = \.default/);
+  assert.match(s.WerewolfTheme, /icons: WerewolfIcons = \.default/);
+  assert.match(s.WerewolfTheme, /strings: WerewolfStrings = \.default/);
   assert.match(s.WerewolfModifiers, /struct WerewolfMotion: DynamicProperty/);
   assert.match(s.WerewolfModifiers, /accessibilityReduceMotion/);
   assert.match(s.WerewolfModifiers, /var reduced: Bool/);
@@ -94,7 +97,8 @@ test('SwiftUI runtime exposes the public API the generated components use', () =
 
 test('SwiftUI fonts: the app font, then Geist or JetBrains Mono when installed, then the system font, per role', () => {
   const code = sources.ios.WerewolfFonts;
-  assert.match(code, /struct WerewolfFonts/);
+  assert.match(code, /struct WerewolfFonts: Equatable, Sendable/);
+  assert.match(code, /public static let `default` = WerewolfFonts\(\)/);
   assert.match(code, /public var sans: String\?/);
   assert.match(code, /public var mono: String\?/);
   assert.match(code, /UIFont\(name: [^)]*size:/);
@@ -135,7 +139,8 @@ test('SwiftUI icons: SF Symbol defaults, every glyph replaceable, delivered thro
     assert.match(code, new RegExp(`public var ${glyph}: Image`), `${glyph} is replaceable`);
     assert.ok(code.includes(`Image(systemName: "${symbol}")`), `${glyph} defaults to ${symbol}`);
   }
-  assert.match(code, /struct WerewolfIcons/);
+  assert.match(code, /struct WerewolfIcons: Equatable/);
+  assert.match(code, /public static let `default` = WerewolfIcons\(\)/);
   assert.match(code, /EnvironmentKey/);
   assert.match(code, /var werewolfIcons: WerewolfIcons/);
 });
@@ -174,9 +179,11 @@ test('Compose runtime exposes the public API the generated components use', () =
   assert.match(k.WerewolfTheme, /val LocalWerewolf = staticCompositionLocalOf/);
   assert.match(k.WerewolfTheme, /val LocalWerewolfContentColor = /);
   assert.match(k.WerewolfTheme, /fun WerewolfTheme\(\s*darkTheme: Boolean = isSystemInDarkTheme\(\)/);
-  assert.match(k.WerewolfTheme, /fonts: WerewolfFonts = WerewolfFonts\(\)/);
-  assert.match(k.WerewolfTheme, /icons: WerewolfIcons = WerewolfIcons\(\)/);
+  assert.match(k.WerewolfTheme, /fonts: WerewolfFonts = WerewolfFonts\.Default/);
+  assert.match(k.WerewolfTheme, /icons: WerewolfIcons = WerewolfIcons\.Default/);
   assert.match(k.WerewolfModifiers, /fun rememberReduceMotion\(\): Boolean/);
+  assert.match(k.WerewolfModifiers, /return remember\(reduced, theme\.durationFastMs, theme\.easeStandard\)/);
+  assert.match(k.WerewolfModifiers, /val spec = remember\(reduced, durationMillis, easing\)/);
   assert.match(k.WerewolfModifiers, /ANIMATOR_DURATION_SCALE/);
   for (const api of ['werewolfOverlay', 'werewolfFocusRing', 'werewolfHitArea', 'werewolfPressScale']) {
     assert.match(k.WerewolfModifiers, new RegExp(`fun Modifier\\.${api}\\(`), api);
@@ -188,7 +195,8 @@ test('Compose runtime exposes the public API the generated components use', () =
 
 test('Compose fonts resolve in the same order: app family, Geist or JetBrains Mono when registered, then the default family', () => {
   const code = sources.android.WerewolfFonts;
-  assert.match(code, /class WerewolfFonts\(/);
+  assert.match(code, /@Immutable\ndata class WerewolfFonts\(/);
+  assert.match(code, /val Default = WerewolfFonts\(\)/);
   assert.match(code, /val sans: FontFamily\? = null/);
   assert.match(code, /val mono: FontFamily\? = null/);
   assert.match(code, /FontFamily\.Default/);
@@ -217,6 +225,8 @@ test('Compose line heights are sp tokens, which follow the system font scale', a
 
 test('Compose icons: outline glyphs built in code as ImageVector, replaceable, no copied artwork or icon package', () => {
   const code = sources.android.WerewolfIcons;
+  assert.match(code, /@Immutable\ndata class WerewolfIcons\(/);
+  assert.match(code, /val Default = WerewolfIcons\(\)/);
   for (const glyph of ['clear', 'eye', 'eyeOff', 'chevronDown', 'chevronEnd', 'check', 'minus', 'plus']) {
     assert.match(code, new RegExp(`val ${glyph}: ImageVector`), `${glyph} is replaceable`);
   }

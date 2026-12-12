@@ -89,6 +89,8 @@ function swiftRadius() {
     ...Object.values(RADIUS_STEPS).flatMap((step) => property(step, 'CGFloat', (preset) => preset.steps[step])),
     ...property('cornerSmoothing', 'Double', (preset) => preset.smoothing),
     '}',
+    '',
+    'extension WerewolfRadius: Sendable {}',
   ];
 }
 
@@ -99,6 +101,7 @@ function kotlinRadius() {
   return [
     '/** A radius preset chosen at run time, matching the web presets (the `radius-base` names): it replaces the five radius',
     ' *  steps and the corner smoothing of the seed. Pass it to `WerewolfTheme(radius = ...)`. */',
+    '@Immutable',
     'enum class WerewolfRadius(',
     ...fields.map((field) => `    ${field},`),
     ') {',
@@ -114,33 +117,35 @@ function checkSameShape(dark, light) {
 
 export function swiftTheme({ dark, light }) {
   checkSameShape(dark, light);
-  const fields = [];
-  const inits = [];
+  const storageFields = ['    let isDark: Bool', '    let radius: WerewolfRadius?'];
+  const forwardingVars = [];
+  const inits = ['        self.isDark = isDark', '        self.radius = radius'];
   const swiftType = { color: 'Color', dimension: 'CGFloat', fontWeight: 'Double', number: 'Double', duration: 'TimeInterval', fontFamily: 'String' };
+  const addField = (name, type, initLine) => {
+    storageFields.push(`    let ${name}: ${type}`);
+    forwardingVars.push(`    public var ${name}: ${type} { storage.${name} }`);
+    inits.push(initLine);
+  };
   dark.forEach((t, i) => {
     if (t.type === 'shadow') {
-      fields.push(`    public let ${t.name}: [WerewolfShadowLayer]`);
       const d = shadowLayers(t.value).map(swiftLayer).join(', ');
       const l = shadowLayers(light[i].value).map(swiftLayer).join(', ');
-      inits.push(`        ${t.name} = isDark ? [${d}] : [${l}]`);
+      addField(t.name, '[WerewolfShadowLayer]', `        ${t.name} = isDark ? [${d}] : [${l}]`);
     } else if (t.type === 'cubicBezier') {
-      fields.push(`    public let ${t.name}: WerewolfEasing`);
       const [x1, y1, x2, y2] = t.value;
-      inits.push(`        ${t.name} = WerewolfEasing(x1: ${x1}, y1: ${y1}, x2: ${x2}, y2: ${y2})`);
+      addField(t.name, 'WerewolfEasing', `        ${t.name} = WerewolfEasing(x1: ${x1}, y1: ${y1}, x2: ${x2}, y2: ${y2})`);
     } else {
-      fields.push(`    public let ${t.name}: ${swiftType[t.type]}`);
       const seeded = `isDark ? WerewolfDark.${t.name} : WerewolfLight.${t.name}`;
       const preset = t.name === 'cornerSmoothing' ? 'cornerSmoothing' : RADIUS_STEPS[t.name];
-      inits.push(`        ${t.name} = ${PRESET_OVERRIDES.has(t.name) ? `radius?.${preset} ?? (${seeded})` : seeded}`);
+      addField(t.name, swiftType[t.type], `        ${t.name} = ${PRESET_OVERRIDES.has(t.name) ? `radius?.${preset} ?? (${seeded})` : seeded}`);
     }
   });
-  fields.push('    public let chartPalette: [Color]');
-  inits.push(`        chartPalette = isDark ? WerewolfDark.chartPalette : WerewolfLight.chartPalette`);
+  addField('chartPalette', '[Color]', '        chartPalette = isDark ? WerewolfDark.chartPalette : WerewolfLight.chartPalette');
   return [
     HEADER,
     'import SwiftUI',
     '',
-    'public struct WerewolfShadowLayer: Equatable {',
+    'public struct WerewolfShadowLayer: Equatable, Sendable {',
     '    public let color: Color',
     '    public let x: CGFloat',
     '    public let y: CGFloat',
@@ -149,7 +154,7 @@ export function swiftTheme({ dark, light }) {
     '    public let inset: Bool',
     '}',
     '',
-    'public struct WerewolfEasing: Equatable {',
+    'public struct WerewolfEasing: Equatable, Sendable {',
     '    public let x1: Double',
     '    public let y1: Double',
     '    public let x2: Double',
@@ -158,15 +163,29 @@ export function swiftTheme({ dark, light }) {
     '',
     ...swiftRadius(),
     '',
-    'public struct WerewolfTokens {',
-    ...fields,
+    'private final class WerewolfTokensStorage: Sendable {',
+    ...storageFields,
+    '',
+    '    init(isDark: Bool, radius: WerewolfRadius? = nil) {',
+    ...inits,
+    '    }',
+    '}',
+    '',
+    'public struct WerewolfTokens: Equatable, Sendable {',
+    '    private let storage: WerewolfTokensStorage',
+    '',
+    ...forwardingVars,
     '',
     '    public static let dark = WerewolfTokens(isDark: true)',
     '    public static let light = WerewolfTokens(isDark: false)',
     '',
     '    // Internal, not public: the runtime (WerewolfRoot) builds a preset theme; apps pick one through it.',
     '    init(isDark: Bool, radius: WerewolfRadius? = nil) {',
-    ...inits,
+    '        self.storage = WerewolfTokensStorage(isDark: isDark, radius: radius)',
+    '    }',
+    '',
+    '    public static func == (lhs: WerewolfTokens, rhs: WerewolfTokens) -> Bool {',
+    '        lhs.storage === rhs.storage || (lhs.storage.isDark == rhs.storage.isDark && lhs.storage.radius == rhs.storage.radius)',
     '    }',
     '}',
     '',
@@ -201,12 +220,14 @@ export function kotlinTheme({ dark, light }) {
     HEADER,
     'package dev.werewolfui.tokens',
     '',
+    'import androidx.compose.runtime.Immutable',
     'import androidx.compose.ui.graphics.Color',
     'import androidx.compose.ui.unit.Dp',
     'import androidx.compose.ui.unit.TextUnit',
     'import androidx.compose.ui.unit.dp',
     '',
-    'class WerewolfShadowLayer(',
+    '@Immutable',
+    'data class WerewolfShadowLayer(',
     '    val color: Color,',
     '    val x: Dp,',
     '    val y: Dp,',
@@ -215,13 +236,21 @@ export function kotlinTheme({ dark, light }) {
     '    val inset: Boolean,',
     ')',
     '',
-    'class WerewolfEasing(val x1: Float, val y1: Float, val x2: Float, val y2: Float)',
+    '@Immutable',
+    'data class WerewolfEasing(val x1: Float, val y1: Float, val x2: Float, val y2: Float)',
     '',
     ...kotlinRadius(),
     '',
     '// Internal, not public: the runtime (WerewolfTheme) builds a preset theme; apps pick one through it.',
+    '@Immutable',
     'class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfRadius? = null) {',
+    '    private val radiusPreset: WerewolfRadius? = radius',
     ...fields,
+    '',
+    '    override fun equals(other: Any?): Boolean =',
+    '        this === other || (other is WerewolfTokens && isDark == other.isDark && radiusPreset == other.radiusPreset)',
+    '',
+    '    override fun hashCode(): Int = 31 * isDark.hashCode() + (radiusPreset?.hashCode() ?: 0)',
     '',
     '    companion object {',
     '        val dark = WerewolfTokens(true)',

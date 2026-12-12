@@ -7,7 +7,7 @@ const MARKER = /^\/\/ werewolf:([a-zA-Z-]+)=([\w.+-]+)$/;
 
 export const platforms = {
   swift: {
-    tokenField: /^\s+public let (\w+): /gm,
+    tokenField: /^\s+public (?:let|var) (\w+): /gm,
     tokenBody: (source) => source.slice(source.indexOf('public struct WerewolfTokens')),
     reference: /\bt\.([A-Za-z][A-Za-z0-9]*)\b/g,
     switchLine: /^switch (\w+) \{$/,
