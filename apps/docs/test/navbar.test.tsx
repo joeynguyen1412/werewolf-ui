@@ -489,6 +489,23 @@ describe("Navbar", () => {
     expect(document.querySelector('[role="dialog"]')).toBeNull()
   })
 
+  test("the slide-in submenu grows and shrinks instead of appearing in one frame, and its links leave the tab order as it closes", async () => {
+    await act(async () => root.render(menus()))
+    await act(async () => container.querySelector<HTMLButtonElement>('[data-slot="navbar-menu"] button')!.click())
+    const dialog = document.querySelector('[role="dialog"]')!
+    const trigger = dialog.querySelector<HTMLButtonElement>('[data-slot="navbar-submenu-trigger"]')!
+    expect(trigger.querySelector("svg")!.getAttribute("class")).toContain("motion-safe:duration-medium")
+    await act(async () => trigger.click())
+    const collapse = dialog.querySelector<HTMLElement>('[data-slot="navbar-submenu-collapse"]')!
+    expect(collapse.dataset.state).toBe("open")
+    expect(collapse.hasAttribute("inert")).toBe(false)
+    expect(collapse.querySelector('[data-slot="navbar-submenu"]')).not.toBeNull()
+    expect(collapse.className.split(" ")).toEqual(expect.arrayContaining(["overflow-hidden", "starting:opacity-0", "motion-safe:starting:h-0", "data-[state=closed]:animate-exit-collapse"]))
+    // jsdom runs no animations, so the panel leaves as soon as it closes.
+    await act(async () => trigger.click())
+    expect(dialog.querySelector('[data-slot="navbar-submenu-collapse"]')).toBeNull()
+  })
+
   test("a second disclosure in the slide-in menu closes the first", async () => {
     await act(async () =>
       root.render(

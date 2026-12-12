@@ -25,7 +25,8 @@
     "root": "Toggle button, trong suốt theo mặc định hoặc surface có viền ở outline. Khi bật dùng cặp accent mềm.",
     "icon": "Icon trang trí tùy chọn, 16px ở sm, md và lg và 20px ở xl.",
     "hitArea": "Pseudo-element trong suốt kéo đích của button tới size-target-min.",
-    "wrapper": "Nhóm có tên, với khoảng cách token, ngang theo mặc định và dọc khi được yêu cầu."
+    "wrapper": "Nhóm có tên, với khoảng cách token, ngang theo mặc định và dọc khi được yêu cầu.",
+    "indicator": "Web, trong nhóm chọn một ở variant default: một seat, cùng lớp nền nổi như item đang bật, trượt tới item người dùng bật (translate, width và height theo duration-seat với ease-seat, chỉ khi người dùng cho phép chuyển động). Trước khi đo xong, trong nhóm outline và nhóm chọn nhiều, và ở item bị disabled đang bật, item tự vẽ nền của mình."
   },
   "guidelines": {
     "do": [

@@ -3744,3 +3744,11 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The selected tab still draws the mark, so no group needs the mark's tokens. SwiftUI moves it with `matchedGeometryEffect` in a namespace the group owns; Compose uses `WerewolfMarkSlide` (in `WerewolfModifiers.kt`): each tab reports its bounds, and the newly selected tab starts its mark at the old tab's place and width and moves it home. The first placement and resizes place it at once, as on the web, and reduced motion jumps.
 - The unselected tabs sit above the selected one (`zIndex`), so the moving mark passes behind their labels.
 - The iOS and Android Tabs snapshots must be re-recorded on a machine with Xcode and the Android SDK; this environment has neither.
+
+## 2026-12-12: navigation motion, first medium group (Joey asked; pending review)
+
+- Joey asked on 2026-12-12 to finish the rest of the navigation motion audit, one group at a time. This group covers audit items 7, 8, 9 and 16.
+- A single-choice ToggleGroup of the default variant draws one `toggle-group-indicator` with `useIndicatorBox`, the same raised `surface-seat` as an item that is on, and slides it to the item the user turns on (`duration-seat ease-seat`, `motion-safe:`). Outline items are opaque and would hide a seat behind them, and a multiple-choice group can have several items on, so both keep each item's own fill. A disabled item that is on is left out of the selector, so it keeps its disabled fill. The items come later in the DOM than the seat, so they paint above it with no z-index. The native ToggleGroup does not slide yet.
+- SidebarItem with `leadingIconOn` and BottomNavItem with `activeIcon` keep both icons mounted in one grid cell and cross-fade their opacity over `duration-fast ease-standard`, instead of swapping the icon in one frame. The fade stays under reduced motion, because opacity does not move anything.
+- The Navbar submenu inside the mobile Sheet opens and closes like Collapsible (height to and from auto where `interpolate-size` is supported, fade, `animate-exit-collapse` on close), so the links below it move instead of jumping. A closing submenu is `inert` from the first frame of its exit. The desktop submenu is a Popover and already animates.
+- The Navbar chevron turns over `duration-medium`, the same as the Accordion, Collapsible and ToolCall chevrons.

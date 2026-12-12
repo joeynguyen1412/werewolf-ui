@@ -83,6 +83,52 @@ describe("ToggleGroup interaction", () => {
     })
   }
 
+  test("one seat slides to the item the user picks in a single-choice group, and the picked item stops drawing its own", async () => {
+    // jsdom has no layout: every item is 80px by 32px, placed 88px apart, so the group can measure the picked one.
+    const LAYOUT = ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "offsetParent"] as const
+    const original = LAYOUT.map((name) => [name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name)] as const)
+    const isItem = (el: HTMLElement) => el.dataset.slot === "toggle-group-item"
+    const indexOf = (el: HTMLElement) => [...(el.parentElement?.querySelectorAll('[data-slot="toggle-group-item"]') ?? [])].indexOf(el)
+    const layout: Record<(typeof LAYOUT)[number], (el: HTMLElement) => unknown> = {
+      offsetLeft: (el) => (isItem(el) ? 4 + indexOf(el) * 88 : 0),
+      offsetTop: (el) => (isItem(el) ? 4 : 0),
+      offsetWidth: (el) => (isItem(el) ? 80 : 0),
+      offsetHeight: (el) => (isItem(el) ? 32 : 0),
+      offsetParent: (el) => el.closest('[data-slot="toggle-group"]'),
+    }
+    for (const name of LAYOUT)
+      Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get(this: HTMLElement) { return layout[name](this) } })
+    try {
+      await act(async () => root.render(<ToggleGroup type="single" aria-label="Alignment" defaultValue="a">{items}</ToggleGroup>))
+      const group = container.querySelector('[data-slot="toggle-group"]')!
+      const seat = () => container.querySelector<HTMLElement>('[data-slot="toggle-group-indicator"]')
+      expect(group.hasAttribute("data-indicator")).toBe(true)
+      expect(container.querySelectorAll('[data-slot="toggle-group-indicator"]')).toHaveLength(1)
+      expect(seat()!.getAttribute("aria-hidden")).toBe("true")
+      expect(seat()!.style.translate).toBe("4px 4px")
+      expect(seat()!.style.width).toBe("80px")
+      expect(seat()!.style.height).toBe("32px")
+      expect(seat()!.style.transition).toBe("none")
+      expect(item("a").className).toContain("in-data-indicator:data-[state=on]:enabled:bg-none")
+      const first = seat()
+      await act(async () => item("c").click())
+      expect(seat()).toBe(first)
+      expect(seat()!.style.translate).toBe("180px 4px")
+      expect(seat()!.style.transition).toBe("")
+      await act(async () => item("c").click())
+      expect(seat()).toBeNull()
+      expect(group.hasAttribute("data-indicator")).toBe(false)
+    } finally {
+      for (const [name, descriptor] of original) if (descriptor) Object.defineProperty(HTMLElement.prototype, name, descriptor)
+    }
+  })
+
+  test("outline and multiple-choice groups keep each item's own fill and draw no sliding seat", async () => {
+    await act(async () => root.render(<><ToggleGroup type="single" variant="outline" aria-label="Alignment" defaultValue="a">{items}</ToggleGroup><ToggleGroup type="multiple" aria-label="Format" defaultValue={["a", "c"]}>{items}</ToggleGroup></>))
+    expect(container.querySelector('[data-slot="toggle-group-indicator"]')).toBeNull()
+    for (const group of container.querySelectorAll('[data-slot="toggle-group"]')) expect(group.hasAttribute("data-indicator")).toBe(false)
+  })
+
   test("single selection changes and can be cleared", () => {
     const changes: string[] = []
     act(() => root.render(<ToggleGroup type="single" aria-label="Alignment" defaultValue="a" onValueChange={(value) => changes.push(value)}>{items}</ToggleGroup>))

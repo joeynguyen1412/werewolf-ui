@@ -21,6 +21,7 @@ const bottomNavItemClassName = [
 // Hover recolors the label and icon of an item that is not selected, on a fine pointer only. No overlay: one under the
 // sliding indicator flashed on every tap (Joey, 2026-11-30).
 const bottomNavIconClassName = "relative inline-flex [&_svg]:shrink-0 [&_svg]:text-icon-secondary [&_svg]:transition-[color] [&_svg]:duration-fast [&_svg]:ease-standard pointer-fine:not-in-data-active:group-hover/navitem:[&_svg]:text-icon-primary data-active:[&_svg]:text-icon-primary"
+const bottomNavIconsClassName = "grid *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard"
 const bottomNavLabelClassName = "max-w-full truncate font-sans text-xs font-medium text-text-secondary transition-[color] duration-fast ease-standard pointer-fine:not-in-data-active:group-hover/navitem:text-text-primary in-data-active:text-text-primary"
 const bottomNavListClassName = "relative isolate pointer-events-auto mx-auto mb-sm flex w-full max-w-panel-sm items-stretch gap-xs rounded-full p-xs"
 // chrome keeps text contrast only over the system's own surfaces. thin is solved for 4.5:1 over any backdrop, so it is
@@ -146,7 +147,16 @@ function BottomNavItem({
   const content = (
     <>
       <span className={bottomNavIconClassName} data-active={selected ? "true" : undefined} aria-hidden="true">
-        {selected && activeIcon ? activeIcon : icon}
+        {activeIcon ? (
+          // Both icons stay mounted in one cell and cross-fade, so the outline leaves as the fill arrives instead of
+          // swapping in one frame (DESIGN.md 11, text and marks change in place).
+          <span data-slot="bottom-nav-icons" className={bottomNavIconsClassName}>
+            <span className={cn("inline-flex", selected && "opacity-0")}>{icon}</span>
+            <span className={cn("inline-flex", !selected && "opacity-0")}>{activeIcon}</span>
+          </span>
+        ) : (
+          icon
+        )}
         {counted && (
           <Badge
             aria-hidden="true"
