@@ -353,7 +353,7 @@
       "axis": "overlay",
       "align": "end",
       "children": [
-        { "part": "mark", "kind": "shape", "shape": "rect", "when": "selected" },
+        { "part": "mark", "kind": "shape", "shape": "rect", "when": "selected", "slides": "indicator" },
         {
           "part": "trigger",
           "kind": "box",
@@ -375,9 +375,9 @@
     "status": { "ios": "stable", "android": "stable" },
     "deferred": {
       "props": ["iconOnly", "fullWidth", "pending", "pendingLabel", "orientation", "activationMode"],
-      "parts": ["indicator", "content"],
+      "parts": ["content"],
       "components": ["TabsContent"],
-      "bindings": ["inset-shadow"]
+      "bindings": ["inset-shadow", "indicator.background-color", "indicator.box-shadow"]
     },
     "a11y": {
       "ios": { "traits": [], "label": "label", "hint": null },

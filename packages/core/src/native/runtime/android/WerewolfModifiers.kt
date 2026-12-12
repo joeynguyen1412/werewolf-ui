@@ -3,7 +3,9 @@ package dev.werewolfui.runtime
 
 import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.RepeatMode
@@ -23,12 +25,15 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -37,6 +42,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
@@ -48,6 +54,9 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.shadow.Shadow
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -60,9 +69,11 @@ import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
+import kotlinx.coroutines.launch
 
 fun WerewolfEasing.toCubicBezierEasing(): CubicBezierEasing = CubicBezierEasing(x1, y1, x2, y2)
 
@@ -460,5 +471,47 @@ private class WerewolfCorner(radius: Float, smoothing: Float, budget: Float) {
             p4,
         )
         cubic(Offset(0f, extent - a - b), Offset(0f, extent - a), Offset(0f, extent))
+    }
+}
+
+// One selection mark that moves between the items of a group (structure `slides`). Each item reports where it sits;
+// the selected item draws the mark and, when it takes over from another item, starts it at that item's place and
+// width and moves it home. The first placement and a resize place it at once.
+@Stable
+class WerewolfMarkSlide internal constructor() {
+    internal val bounds = HashMap<String, Rect>()
+    internal var shown: String? = null
+}
+
+@Composable
+fun rememberWerewolfMarkSlide(): WerewolfMarkSlide = remember { WerewolfMarkSlide() }
+
+fun Modifier.werewolfMarkBounds(slide: WerewolfMarkSlide?, key: String): Modifier =
+    if (slide == null) this else onPlaced { slide.bounds[key] = it.boundsInRoot() }
+
+// durationMillis is null under reduced motion, so the mark jumps.
+@Composable
+fun Modifier.werewolfSlidingMark(slide: WerewolfMarkSlide?, key: String, durationMillis: Int?, easing: Easing): Modifier {
+    if (slide == null) return this
+    val start = remember(key) {
+        val from = slide.shown?.let { slide.bounds[it] }
+        val to = slide.bounds[key]
+        if (from == null || to == null || durationMillis == null || from == to) null else Pair(from.left - to.left, from.width - to.width)
+    }
+    SideEffect { slide.shown = key }
+    val shift = remember(key) { Animatable(start?.first ?: 0f) }
+    val grow = remember(key) { Animatable(start?.second ?: 0f) }
+    LaunchedEffect(key) {
+        if (start != null && durationMillis != null) {
+            launch { shift.animateTo(0f, tween(durationMillis = durationMillis, easing = easing)) }
+            grow.animateTo(0f, tween(durationMillis = durationMillis, easing = easing))
+        }
+    }
+    return layout { measurable, constraints ->
+        val width = (constraints.maxWidth + grow.value).roundToInt().coerceAtLeast(0)
+        val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
+        layout(constraints.maxWidth, placeable.height) {
+            placeable.place(shift.value.roundToInt(), 0)
+        }
     }
 }

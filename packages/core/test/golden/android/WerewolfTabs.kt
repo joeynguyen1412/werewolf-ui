@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.runtime.Composable
@@ -39,15 +40,20 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.WerewolfMarkSlide
 import dev.werewolfui.runtime.rememberReduceMotion
+import dev.werewolfui.runtime.rememberWerewolfMarkSlide
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfMarkBounds
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfSlidingMark
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -70,9 +76,10 @@ internal class WerewolfTabsSelection(
     val enabled: Boolean,
     val size: WerewolfTabsSize,
     val variant: WerewolfTabsVariant,
+    val markSlide: WerewolfMarkSlide?,
 )
 
-internal val LocalWerewolfTabs = staticCompositionLocalOf { WerewolfTabsSelection(null, {}, true, WerewolfTabsSize.Md, WerewolfTabsVariant.Underline) }
+internal val LocalWerewolfTabs = staticCompositionLocalOf { WerewolfTabsSelection(null, {}, true, WerewolfTabsSize.Md, WerewolfTabsVariant.Underline, null) }
 
 @Composable
 fun WerewolfTabs(
@@ -151,7 +158,7 @@ fun WerewolfTabs(
         WerewolfTabsVariant.Segmented -> null
     }
     val listShape = werewolfCornerShape(listBorderRadius ?: 0.dp)
-    CompositionLocalProvider(LocalWerewolfTabs provides WerewolfTabsSelection(value, onValueChange, enabled, size, variant)) {
+    CompositionLocalProvider(LocalWerewolfTabs provides WerewolfTabsSelection(value, onValueChange, enabled, size, variant, rememberWerewolfMarkSlide())) {
         Column(
             modifier = modifier
                 .selectableGroup(),
@@ -494,6 +501,10 @@ fun WerewolfTabsTrigger(
         // werewolf:size=xl
         WerewolfTabsSize.Xl -> t.sizeIconLg
     }
+    // werewolf:property=indicator.transition-duration
+    val indicatorTransitionDuration = t.durationSeatMs
+    // werewolf:property=indicator.transition-timing-function
+    val indicatorTransitionTimingFunction = t.easeSeat
     val markShape = werewolfCornerShape(markBorderRadius ?: 0.dp)
     val triggerShape = werewolfCornerShape(triggerBorderRadius ?: 0.dp)
     val scale by animateFloatAsState(
@@ -505,6 +516,8 @@ fun WerewolfTabsTrigger(
         Box(
             modifier = modifier
                 .werewolfHitArea()
+                .zIndex(if (checked) 0f else 1f)
+                .werewolfMarkBounds(group.markSlide, value)
                 .selectable(
                     selected = checked,
                     interactionSource = interactionSource,
@@ -519,7 +532,9 @@ fun WerewolfTabsTrigger(
             if (selected) {
                 Box(
                     modifier = Modifier
-                        .then(if (markHeight != null) Modifier.height(markHeight) else Modifier)
+                        .matchParentSize()
+                        .werewolfSlidingMark(group.markSlide, value, if (reduced) null else indicatorTransitionDuration, indicatorTransitionTimingFunction.toCubicBezierEasing())
+                        .then(if (markHeight != null) Modifier.wrapContentHeight(Alignment.Bottom).height(markHeight) else Modifier)
                         .werewolfShadow(markBoxShadow, markShape)
                         .background(markBackgroundColor ?: Color.Transparent, markShape),
                 )

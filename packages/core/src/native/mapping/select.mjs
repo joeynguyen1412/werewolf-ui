@@ -15,6 +15,15 @@ function treeParts(root, found = new Set(), isRoot = true) {
   return found;
 }
 
+// A mark that slides (structure `slides`) takes its timing from a part outside the item tree, so the item keeps that part's
+// bindings too.
+export function slideParts(root, found = new Set()) {
+  if (!root) return found;
+  if (root.slides) found.add(root.slides);
+  for (const child of root.children ?? []) slideParts(child, found);
+  return found;
+}
+
 function treeNames(node, found = new Set()) {
   if (!node) return found;
   if (node.slot) found.add(node.slot);
@@ -120,8 +129,9 @@ export function splitSelect(ir) {
     structure: { root: itemTree },
     props: pick(itemProps),
     slots: slotsOf(itemNames),
-    combinations: restrict(ir, treeParts(itemTree), { states: true, axes: itemAxes }),
+    combinations: restrict(ir, new Set([...treeParts(itemTree), ...slideParts(itemTree)]), { states: true, axes: itemAxes }),
   };
+  if (slideParts(itemTree).size > 0) group.selectSlides = true;
   return { select, group, item };
 }
 

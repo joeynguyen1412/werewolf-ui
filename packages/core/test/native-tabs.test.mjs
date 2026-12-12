@@ -25,7 +25,24 @@ test('the Tabs spec passes the native completeness checks and lists what is defe
   assert.deepEqual(spec.behavior.select, { prop: 'value', default: 'defaultValue', event: 'onValueChange', item: 'trigger' });
   assert.deepEqual([...spec.native.deferred.props].sort(), ['activationMode', 'fullWidth', 'iconOnly', 'orientation', 'pending', 'pendingLabel']);
   assert.deepEqual(spec.native.deferred.components, ['TabsContent']);
-  assert.deepEqual(spec.native.deferred.parts, ['indicator', 'content']);
+  assert.deepEqual(spec.native.deferred.parts, ['content']);
+  assert.deepEqual(spec.native.deferred.bindings, ['inset-shadow', 'indicator.background-color', 'indicator.box-shadow']);
+});
+
+test('the selected tab mark slides, timed by the indicator part', () => {
+  const tabs = splitSelect(resolveSpec(spec, options));
+  assert.equal(tabs.group.selectSlides, true);
+  const timing = new Set(tabs.item.combinations.flatMap(row => row.bindings.filter(binding => binding.part === 'indicator').map(binding => binding.property)));
+  assert.deepEqual([...timing].sort(), ['transition-duration', 'transition-timing-function']);
+});
+
+test('slides goes only on the first shape of an overlay select item', () => {
+  const misplaced = structuredClone(spec);
+  misplaced.structure.item.children.reverse();
+  assert.throws(() => checkNativeSpec(misplaced, options), /slides goes on the first child/);
+  const untimed = structuredClone(spec);
+  delete untimed.tokens.base.indicator;
+  assert.throws(() => checkNativeSpec(untimed, options), /binds no transition-duration/);
 });
 
 test('an option inherits the group props its look depends on, and no others', () => {
@@ -39,7 +56,7 @@ test('swift: the list passes variant and size to its triggers, which are not tri
   const { swift } = emitted();
   assert.match(swift, /public struct WerewolfTabs<ListContent: View, ContentContent: View>: View|public struct WerewolfTabs<[^>]+>: View \{/);
   assert.match(swift, /public struct WerewolfTabsTrigger: View \{/);
-  assert.match(swift, /WerewolfTabsSelection\(value: resolvedValue, select: select, size: size, variant: variant\)/);
+  assert.match(swift, /WerewolfTabsSelection\(value: resolvedValue, select: select, size: size, variant: variant, markNamespace: markNamespace\)/);
   assert.match(swift, /size: selection\.size, variant: selection\.variant/);
   const trigger = swift.slice(swift.indexOf('public struct WerewolfTabsTrigger'), swift.indexOf('private struct WerewolfTabsTriggerRendering'));
   assert.doesNotMatch(trigger, /size: WerewolfTabsSize|variant: WerewolfTabsVariant/);
@@ -53,6 +70,18 @@ test('swift: the underline list draws its bottom border and the mark is a shape 
   assert.match(swift, /if selected \{/);
 });
 
+test('swift: the mark is the trigger background and slides by matched geometry', () => {
+  const { swift } = emitted();
+  const trigger = swift.slice(swift.indexOf('private struct WerewolfTabsTriggerRendering'));
+  assert.doesNotMatch(trigger, /ZStack\(alignment: \.bottom\) \{\n\s+if selected \{\n[\s\S]*?\n\s+HStack/);
+  assert.match(trigger, /\.background\(alignment: \.bottom\) \{\n\s+ZStack\(alignment: \.bottom\) \{\n\s+if selected \{/);
+  assert.match(trigger, /\.matchedGeometryEffect\(id: "mark", in: \$1\)/);
+  assert.match(trigger, /\.animation\(indicatorTransitionTimingFunction[^\n]+value: selected\)/);
+  assert.match(swift, /@Namespace private var markNamespace/);
+  assert.match(swift, /markNamespace: selection\.markNamespace/);
+  assert.match(swift, /\.zIndex\(checked \? 0 : 1\)/);
+});
+
 test('compose: triggers read the list context and the mark and the bottom border are drawn', () => {
   const { kotlin } = emitted();
   assert.deepEqual(kotlin.warnings, []);
@@ -63,6 +92,15 @@ test('compose: triggers read the list context and the mark and the bottom border
   assert.match(code, /role = Role\.Tab,/);
   assert.match(code, /drawBehind/);
   assert.doesNotMatch(code, /androidx\.compose\.material/);
+});
+
+test('compose: the mark fills the trigger and slides from the tab selected before', () => {
+  const code = emitted().kotlin.content;
+  assert.match(code, /rememberWerewolfMarkSlide\(\)/);
+  assert.match(code, /\.werewolfMarkBounds\(group\.markSlide, value\)/);
+  assert.match(code, /\.zIndex\(if \(checked\) 0f else 1f\)/);
+  assert.match(code, /\.matchParentSize\(\)\n\s+\.werewolfSlidingMark\(group\.markSlide, value, if \(reduced\) null else indicatorTransitionDuration, indicatorTransitionTimingFunction\.toCubicBezierEasing\(\)\)/);
+  assert.match(code, /Modifier\.wrapContentHeight\(Alignment\.Bottom\)\.height\(markHeight\)/);
 });
 
 test('both outputs follow the generated output rules', () => {

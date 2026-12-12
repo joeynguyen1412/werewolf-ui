@@ -4,7 +4,7 @@ import { behaviorWarnings, clearOf, colorOf, discloseOf, markOf, navigateOf, pag
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
-import { datePickerOf, itemsOf, pickerOf, selectOf, splitDatePicker, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
+import { datePickerOf, itemsOf, pickerOf, selectOf, splitDatePicker, splitDisclose, splitItems, slideParts, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
 import { cellsOf } from '../mapping/cells.mjs';
@@ -3404,6 +3404,12 @@ function emitStepButton(writer, model, part) {
   else writer.block('if !readOnly {', draw);
 }
 
+// The selected item's mark slides from the item selected before (structure `slides`): one matchedGeometryEffect id
+// in a namespace that the group owns and hands to its items.
+function slidesMark(model) {
+  return model.ir.selectSlides === true || (model.ir.selectRole === 'item' && slideParts(model.ir.structure.root).size > 0);
+}
+
 function emitSelectContext(writer, model) {
   const name = `${model.typeName}Selection`;
   const inherited = model.ir.selectInherited ?? [];
@@ -3411,11 +3417,12 @@ function emitSelectContext(writer, model) {
     writer.line('let value: String?');
     writer.line('let select: (String) -> Void');
     for (const prop of inherited) writer.line(`let ${prop}: ${enumTypeName(model, prop)}`);
+    if (slidesMark(model)) writer.line('let markNamespace: Namespace.ID?');
   });
   writer.blank();
   writer.block(`private struct ${model.typeName}Key: EnvironmentKey {`, () => {
     const defaults = inherited.map(prop => `${prop}: .${swiftEnumCase(String(model.ir.props[prop].default ?? model.ir.props[prop].values[0]))}`);
-    writer.line(`static let defaultValue = ${name}(${['value: nil', 'select: { _ in }', ...defaults].join(', ')})`);
+    writer.line(`static let defaultValue = ${name}(${['value: nil', 'select: { _ in }', ...defaults, ...(slidesMark(model) ? ['markNamespace: nil'] : [])].join(', ')})`);
   });
   writer.blank();
   writer.block('private extension EnvironmentValues {', () => {
@@ -3445,6 +3452,7 @@ function emitSelectGroupView(writer, model, select) {
   const environment = selectEnvironment(model);
   writer.block(`public struct ${model.typeName}<${generics.join(', ')}>: View {`, () => {
     writer.line(`@State private var stored${pascal(select.prop)}: String?`);
+    if (slidesMark(model)) writer.line('@Namespace private var markNamespace');
     writer.line(`private let ${select.prop}: String?`);
     writer.line(`private let ${select.event}: ((String) -> Void)?`);
     for (const member of members) writer.line(`private let ${member.name}: ${member.type}`);
@@ -3492,7 +3500,7 @@ function emitSelectGroupView(writer, model, select) {
     writer.block('public var body: some View {', () => {
       writer.line(`${model.typeName}Rendering(${renderingArguments(model, members).join(', ')})`);
       writer.indent(() => {
-        const inheritedArgs = (model.ir.selectInherited ?? []).map(prop => `, ${prop}: ${prop}`).join('');
+        const inheritedArgs = (model.ir.selectInherited ?? []).map(prop => `, ${prop}: ${prop}`).join('') + (slidesMark(model) ? ', markNamespace: markNamespace' : '');
         writer.line(`.environment(\\.${environment}, ${model.typeName}Selection(value: resolved${pascal(select.prop)}, select: select${inheritedArgs}))`);
         writer.line('.accessibilityElement(children: .contain)');
       });
@@ -3552,6 +3560,7 @@ function emitSelectItemView(writer, model, select) {
       const args = renderingMembers(model).map(member => inherited.has(member.name) ? `${member.name}: selection.${member.name}` : member.name === model.toggleAtom ? `${member.name}: checked` : `${member.name}: ${memberResolvedExpr(member)}`);
       if (hasExternalFocus) args.push('isFocused: isFocused');
       args.push(`onToggle: { selection.select(${select.prop}) }`);
+      if (slidesMark(model)) args.push('markNamespace: selection.markNamespace');
       writer.line(`Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(${select.prop}) })) {`);
       writer.indent(() => writer.line(`${model.typeName}Rendering(${args.join(', ')})`));
       writer.line('}');
@@ -3559,6 +3568,8 @@ function emitSelectItemView(writer, model, select) {
       if (hasExternalFocus) writer.line('.focused($isFocused)');
       writer.line('.accessibilityAddTraits(checked ? .isSelected : [])');
       writer.line('.accessibilityValue(Text(checked ? strings.selected : strings.notSelected))');
+      // The other items stay above the moving mark, so it passes behind their labels.
+      if (slidesMark(model)) writer.line('.zIndex(checked ? 0 : 1)');
     });
   });
   writer.blank();
@@ -4368,8 +4379,10 @@ function emitRendering(writer, model) {
     writer.blank();
     for (const member of members) writer.line(`let ${member.name}: ${member.type}`);
     if (externalFocus(model)) writer.line('let isFocused: Bool');
-    if (model.toggle) writer.line('let onToggle: () -> Void');
-    else if (model.step) {
+    if (model.toggle) {
+      writer.line('let onToggle: () -> Void');
+      if (slidesMark(model)) writer.line('let markNamespace: Namespace.ID?');
+    } else if (model.step) {
       writer.line(`let current: ${model.step.nullable ? 'Double?' : 'Double'}`);
       writer.line('let atMin: Bool');
       writer.line('let atMax: Bool');
@@ -4765,6 +4778,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
   if (node.tabular) modifiers.push('.monospacedDigit()');
   if (node.speak) modifiers.push('.accessibilityElement(children: .ignore)', `.accessibilityLabel([${node.speak.join(', ')}].joined(separator: " "))`);
   if (node.accessibilityHidden) modifiers.push('.accessibilityHidden(true)');
+  if (node.slides) modifiers.push('.applying(markNamespace) { $0.matchedGeometryEffect(id: "mark", in: $1) }');
   if (node.initialFocus) modifiers.push('.accessibilityFocused($initialFocus)', '.onAppear { DispatchQueue.main.async { initialFocus = true } }');
   switch (node.kind) {
     case 'box':
@@ -5286,6 +5300,10 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
     emitAddonRow(writer, model, node, part, modifiers, unwrapped, split);
     return;
   }
+  if (axis === 'overlay' && node.children?.[0]?.slides) {
+    emitSlidingMarkBox(writer, model, node, modifiers, unwrapped);
+    return;
+  }
   const stack = { horizontal: 'HStack', vertical: 'VStack', overlay: 'ZStack' }[axis];
   const args = [];
   const align = node.align ?? 'center';
@@ -5327,6 +5345,19 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
       writer.line('.multilineTextAlignment(.center)');
     }
   }
+}
+
+// The mark is a background of the box, so it takes the box's size and never widens the item. Only the selected item
+// draws it; matchedGeometryEffect moves it from the item selected before, timed by the `slides` part.
+function emitSlidingMarkBox(writer, model, node, modifiers, unwrapped) {
+  const [mark, content] = node.children;
+  const alignment = node.align === 'end' ? '.bottom' : '.center';
+  emitChild(writer, model, content, { unwrapped });
+  writer.block(`.background(alignment: ${alignment}) {`, () => {
+    writer.block(`ZStack(alignment: ${alignment}) {`, () => emitChild(writer, model, mark, { unwrapped }));
+    writer.line(`.animation(${animationExpression(mark.slides)}, value: ${whenName(mark.when)})`);
+  });
+  for (const modifier of modifiers) writer.line(modifier);
 }
 
 function emitAddonRow(writer, model, node, part, modifiers, unwrapped, split) {
