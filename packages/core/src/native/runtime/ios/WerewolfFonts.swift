@@ -7,7 +7,9 @@ public enum WerewolfFontRole {
     case mono
 }
 
-public struct WerewolfFonts {
+public struct WerewolfFonts: Equatable, Sendable {
+    public static let `default` = WerewolfFonts()
+
     public var sans: String?
     public var mono: String?
 
@@ -103,7 +105,7 @@ public struct WerewolfFonts {
 }
 
 private struct WerewolfFontsKey: EnvironmentKey {
-    static let defaultValue = WerewolfFonts()
+    static let defaultValue = WerewolfFonts.default
 }
 
 extension EnvironmentValues {

@@ -193,7 +193,7 @@ test('WerewolfStrings.swift defines the full key set, defaults, environment key,
 
 test('WerewolfTheme.swift wires optional WerewolfStrings into WerewolfRoot', () => {
   const theme = runtimeByName.get('WerewolfTheme.swift');
-  assert.match(theme, /strings: WerewolfStrings = WerewolfStrings\(\)/);
+  assert.match(theme, /strings: WerewolfStrings = \.default/);
   assert.match(theme, /\.environment\(\\\.werewolfStrings, strings\)/);
 });
 

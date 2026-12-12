@@ -96,7 +96,9 @@ fun rememberReduceMotion(): Boolean {
 @Composable
 private fun <T> werewolfSpec(reduced: Boolean): FiniteAnimationSpec<T> {
     val theme = LocalWerewolf.current
-    return if (reduced) snap() else tween(durationMillis = theme.durationFastMs, easing = theme.easeStandard.toCubicBezierEasing())
+    return remember(reduced, theme.durationFastMs, theme.easeStandard) {
+        if (reduced) snap() else tween(durationMillis = theme.durationFastMs, easing = theme.easeStandard.toCubicBezierEasing())
+    }
 }
 
 @Composable
@@ -223,9 +225,12 @@ fun Modifier.werewolfIconMdFrame(): Modifier {
 @Composable
 fun Modifier.werewolfHalfTurn(open: Boolean, durationMillis: Int, easing: WerewolfEasing): Modifier {
     val reduced = rememberReduceMotion()
+    val spec = remember(reduced, durationMillis, easing) {
+        if (reduced) snap() else tween<Float>(durationMillis = durationMillis, easing = easing.toCubicBezierEasing())
+    }
     val angle by animateFloatAsState(
         targetValue = if (open) 180f else 0f,
-        animationSpec = if (reduced) snap() else tween(durationMillis = durationMillis, easing = easing.toCubicBezierEasing()),
+        animationSpec = spec,
         label = "werewolfHalfTurn",
     )
     return this.graphicsLayer { rotationZ = angle }

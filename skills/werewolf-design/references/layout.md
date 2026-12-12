@@ -1,5 +1,7 @@
 ## Layout
 
+Pair with: `references/glass.md` for phone filter sheets, floating overlays and translucent sticky bars; `references/surfaces.md` for shadowed floating layers, cards and nested radii; `references/size-loading.md` for cover images, opacity and loading states.
+
 ### 22. App content sits in one inset panel
 
 Checked by: judgment

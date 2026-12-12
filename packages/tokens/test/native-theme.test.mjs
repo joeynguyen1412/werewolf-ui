@@ -47,7 +47,7 @@ for (const [name, seedPath] of seeds) {
     const kotlin = await text('android/WerewolfTokens.kt');
     const swiftBody = swift.slice(swift.indexOf('public struct WerewolfTokens'));
     const kotlinBody = kotlin.slice(kotlin.indexOf('class WerewolfTokens'));
-    const swiftNames = [...swiftBody.matchAll(/^    public let (\w+): /gm)].map((m) => m[1]);
+    const swiftNames = [...swiftBody.matchAll(/^    public var (\w+): /gm)].map((m) => m[1]);
     const kotlinNames = [...kotlinBody.matchAll(/^    val (\w+): /gm)].map((m) => m[1]);
     const expected = wanted.map((n) => (/^duration-/.test(n) ? null : camel(n))).filter(Boolean);
     const durations = wanted.filter((n) => /^duration-/.test(n)).map(camel);
@@ -90,8 +90,19 @@ for (const [name, seedPath] of seeds) {
       assert.equal(count(swiftLine, /WerewolfShadowLayer\(/g), layers(dark[token]) + layers(light[token]), `swift ${prop} layers`);
       assert.equal(count(kotlinBlock, /WerewolfShadowLayer\(/g), layers(dark[token]) + layers(light[token]), `kotlin ${prop} layers`);
     }
-    assert.match(swift, /struct WerewolfShadowLayer/);
-    assert.match(kotlin, /class WerewolfShadowLayer/);
+    assert.match(swift, /struct WerewolfShadowLayer: Equatable, Sendable/);
+    assert.match(swift, /struct WerewolfEasing: Equatable, Sendable/);
+    assert.match(swift, /extension WerewolfRadius: Sendable \{\}/);
+    assert.match(swift, /private final class WerewolfTokensStorage: Sendable/);
+    assert.match(swift, /public struct WerewolfTokens: Equatable, Sendable/);
+    assert.match(swift, /lhs\.storage === rhs\.storage/);
+    assert.match(kotlin, /import androidx\.compose\.runtime\.Immutable/);
+    assert.match(kotlin, /@Immutable\ndata class WerewolfShadowLayer/);
+    assert.match(kotlin, /@Immutable\ndata class WerewolfEasing/);
+    assert.match(kotlin, /@Immutable\nenum class WerewolfRadius/);
+    assert.match(kotlin, /@Immutable\nclass WerewolfTokens internal constructor/);
+    assert.match(kotlin, /override fun equals\(/);
+    assert.match(kotlin, /override fun hashCode\(/);
     for (const token of ['ease-standard', 'ease-enter', 'ease-exit']) {
       const [x1, y1, x2, y2] = dark[token].match(/cubic-bezier\(([^)]+)\)/)[1].split(',').map((v) => Number(v.trim()));
       assert.equal(light[token], dark[token]);

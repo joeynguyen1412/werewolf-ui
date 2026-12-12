@@ -811,8 +811,11 @@ Tự nhủ "đừng generic" thường trượt sang sáo studio portfolio: nề
 Khi review UI, của bạn hay của agent khác, hãy đánh giá thứ trên màn hình, không phải kế hoạch hay comment trong code. Chụp màn hình trước: ở độ rộng desktop và rộng 390px, tối và sáng, và một lần với reduced motion. Khi app đang chạy, `npx werewolf-ui check <url>` (hoặc tool MCP `check_page`) chụp bốn ảnh đầu và gọi tên các lỗi nó thấy được; dù vậy vẫn mở ảnh ra xem.
 
 - Bài kiểm tra hoán đổi (swap test): thay logo và tên sản phẩm bằng của một đối thủ. Nếu không gì trên màn hình thấy lệch, màn hình trượt: ý thật của sản phẩm chưa vào bố cục hay lời.
-- Gọi tên kiểu hỏng bạn thấy trong phần Ý chính, rồi kiểm theo thứ tự: bố cục, phân cấp và mật độ, chuyển động, chi tiết. Xếp lỗi theo mức nó làm hỏng màn hình, không theo độ dễ sửa.
-- Mỗi lỗi gồm: bạn thấy gì, ảnh chụp nào cho thấy nó, cách sửa trong một dòng và số luật.
+- Gọi tên kiểu hỏng bạn thấy trong phần Ý chính, rồi kiểm theo thứ tự: bố cục, phân cấp và mật độ, chuyển động, chi tiết. Xếp lỗi theo mức độ nghiêm trọng và mức nó làm hỏng màn hình, không theo độ dễ sửa:
+- **P1 (hỏng hoặc không đọc được):** tràn hoặc cắt mất nội dung, trượt tương phản (sai màu chữ trên `bg-accent` hay nền status, làm chữ nhạt bằng độ đục), hành động bị ẩn hoặc không tới được bằng bàn phím, thiếu lý do khi disabled, hoặc làm trống nội dung khi chuyển trạng thái (luật 18, 20, 28 đến 30).
+- **P2 (cấu trúc, phân cấp và chuyển động):** bố cục nhồi nhét hoặc đóng hộp (Card trong Card, hàng thẻ KPI), phân cấp phẳng, tự bịa màu/token hay sáo AI, thiếu chuyển động vào/ra hoặc mount Dialog có điều kiện, ghép `border` với `shadow-*`, trộn cỡ control trong một hàng, hoặc dùng kính sai chỗ (luật 1, 6, 9, 11, 13 đến 17, 21 đến 25).
+- **P3 (chi tiết và hoàn thiện):** Title Case hay `font-bold`, tự đặt `tracking-*`, bán kính lồng nhau không khớp, cạnh lệch 1 đến 3px, code trong câu chưa dùng `code-inline`, hoặc cắt chữ sai chỗ (luật 2 đến 5, 7, 8, 10, 12, 26, 31).
+- Mỗi lỗi gồm: mức độ (P1, P2 hoặc P3), bạn thấy gì, ảnh chụp nào cho thấy nó, cách sửa trong một dòng và số luật.
 - Chạy `npx werewolf-ui lint` trên các file đã đổi. Lint sạch là cần, chưa phải đủ.
 - Không sửa gì trong lúc review, và không làm nhẹ một lỗi chỉ vì màn hình gần xong. Nếu không có gì sai, ghi "không có gì" và liệt kê các ảnh đã xem.
 

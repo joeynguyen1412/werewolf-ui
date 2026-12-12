@@ -1,12 +1,14 @@
 // Do not edit. Generated from @werewolf-ui/tokens.
 package dev.werewolfui.tokens
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 
-class WerewolfShadowLayer(
+@Immutable
+data class WerewolfShadowLayer(
     val color: Color,
     val x: Dp,
     val y: Dp,
@@ -15,10 +17,12 @@ class WerewolfShadowLayer(
     val inset: Boolean,
 )
 
-class WerewolfEasing(val x1: Float, val y1: Float, val x2: Float, val y2: Float)
+@Immutable
+data class WerewolfEasing(val x1: Float, val y1: Float, val x2: Float, val y2: Float)
 
 /** A radius preset chosen at run time, matching the web presets (the `radius-base` names): it replaces the five radius
  *  steps and the corner smoothing of the seed. Pass it to `WerewolfTheme(radius = ...)`. */
+@Immutable
 enum class WerewolfRadius(
     internal val inner: Dp,
     internal val item: Dp,
@@ -35,7 +39,9 @@ enum class WerewolfRadius(
 }
 
 // Internal, not public: the runtime (WerewolfTheme) builds a preset theme; apps pick one through it.
+@Immutable
 class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfRadius? = null) {
+    private val radiusPreset: WerewolfRadius? = radius
     val colorBackgroundPage: Color = if (isDark) WerewolfDark.colorBackgroundPage else WerewolfLight.colorBackgroundPage
     val colorBackgroundSurface: Color = if (isDark) WerewolfDark.colorBackgroundSurface else WerewolfLight.colorBackgroundSurface
     val colorBackgroundRaised: Color = if (isDark) WerewolfDark.colorBackgroundRaised else WerewolfLight.colorBackgroundRaised
@@ -321,6 +327,11 @@ class WerewolfTokens internal constructor(val isDark: Boolean, radius: WerewolfR
     val lineHeightXl: TextUnit = if (isDark) WerewolfDark.lineHeightXl else WerewolfLight.lineHeightXl
     val lineHeightInput: TextUnit = if (isDark) WerewolfDark.lineHeightInput else WerewolfLight.lineHeightInput
     val chartPalette: List<Color> = if (isDark) WerewolfDark.chartPalette else WerewolfLight.chartPalette
+
+    override fun equals(other: Any?): Boolean =
+        this === other || (other is WerewolfTokens && isDark == other.isDark && radiusPreset == other.radiusPreset)
+
+    override fun hashCode(): Int = 31 * isDark.hashCode() + (radiusPreset?.hashCode() ?: 0)
 
     companion object {
         val dark = WerewolfTokens(true)

@@ -12,6 +12,7 @@ import { publicType } from '../src/native/mapping/naming.mjs';
 import { resolveSpec } from '../src/native/resolve.mjs';
 import { emitSwift } from '../src/native/swift/emit.mjs';
 import { buildRegistry } from '../src/registry.mjs';
+import { REFERENCE_FILES } from '../src/skill-files.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 
@@ -140,4 +141,18 @@ test('data build validates packaged seed defaults with the core contract', async
   seed.seed['gray-tint'].$value = '0.25';
   await fs.writeFile(filename, JSON.stringify(seed));
   await assert.rejects(buildData({ root: fixture }), { code: 'WW_SEED', exitCode: 2 });
+});
+
+test('every skill reference link resolves and every reference is linked from SKILL.md', async () => {
+  const manifest = await buildData();
+  const files = manifest.skill.files;
+  const skillMd = files['SKILL.md'];
+  for (const ref of REFERENCE_FILES) {
+    assert.ok(skillMd.includes(`\`${ref}\``), `SKILL.md is missing route link to ${ref}`);
+  }
+  for (const [name, content] of Object.entries(files)) {
+    for (const [, target] of content.matchAll(/`(references\/[a-z0-9-]+\.md)`/g)) {
+      assert.ok(Object.hasOwn(files, target), `${name} links to unknown reference ${target}`);
+    }
+  }
 });

@@ -1,6 +1,7 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
 package dev.werewolfui.runtime
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -502,7 +503,8 @@ object WerewolfIconDefaults {
     }
 }
 
-class WerewolfIcons(
+@Immutable
+data class WerewolfIcons(
     val clear: ImageVector = WerewolfIconDefaults.clear,
     val eye: ImageVector = WerewolfIconDefaults.eye,
     val eyeOff: ImageVector = WerewolfIconDefaults.eyeOff,
@@ -536,6 +538,10 @@ class WerewolfIcons(
     val arrowBackUp: ImageVector = WerewolfIconDefaults.arrowBackUp,
     val send: ImageVector = WerewolfIconDefaults.send,
     val stop: ImageVector = WerewolfIconDefaults.stop,
-)
+) {
+    companion object {
+        val Default = WerewolfIcons()
+    }
+}
 
-val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons() }
+val LocalWerewolfIcons = staticCompositionLocalOf { WerewolfIcons.Default }
