@@ -18,8 +18,8 @@ A scenario file is one screen. Its three variants (`@cfg-a`, `@cfg-b`, `@cfg-c`)
 
 ## What each run does
 
-1. `beforeAll` runs `scripts/stage.mjs`: installs `werewolf-ui@0.1.0-beta.7` into `.axis/stage/cli` and stages the design skill exactly as `npx werewolf-ui init` installs it for that version (`.axis/stage/skills/werewolf-design`, without the repo's `evals/`).
-2. `setup` runs `scripts/prepare-workspace.mjs <a|b|c>`: copies `starter/` (Vite 6, React 19.3, Tailwind 4.3, TypeScript 5.9, the versions the repo's consumer gate uses), runs `npm ci`, for B and C installs `werewolf-ui@0.1.0-beta.7` and runs `init` (then removes the `AGENTS.md` and skill files it writes, so B and C differ exactly there), and commits a `baseline` in a fresh git repo.
+1. `beforeAll` runs `scripts/stage.mjs`: installs `werewolf-ui@0.1.0-beta.9` into `.axis/stage/cli` and stages the design skill exactly as `npx werewolf-ui init` installs it for that version (`.axis/stage/skills/werewolf-design`, without the repo's `evals/`).
+2. `setup` runs `scripts/prepare-workspace.mjs <a|b|c>`: copies `starter/` (Vite 6, React 19.3, Tailwind 4.3, TypeScript 5.9, the versions the repo's consumer gate uses), runs `npm ci`, for B and C installs `werewolf-ui@0.1.0-beta.9` and runs `init` (then removes the `AGENTS.md` and skill files it writes, so B and C differ exactly there), and commits a `baseline` in a fresh git repo.
 3. The agent gets the prompt. C also gets the skill and the `werewolf` MCP server (`node ./node_modules/werewolf-ui/dist/cli.mjs mcp`) through AXIS.
 4. `teardown` runs `scripts/measure.mjs`: typecheck, build, and counts over the files the agent wrote (hard-coded colors, Tailwind palette classes, arbitrary values, inline styles, Werewolf components used) plus `werewolf-ui lint` errors on those files. It is printed in the report and saved as the artifact `axis-measure.json`. The lint count is a reference in A, which has no Werewolf tokens by design. Every scenario also saves `src/**` as artifacts, so the report and the judge see every file under `src/`, also files the agent puts outside `src/screens/` (such as mock data in `src/data/`). AXIS matches the globs against paths relative to the workspace root, so `node_modules/` and `dist/` at the root are not saved. In B and C the files that `init` and `add` write (`src/components/ui/`, `src/lib/`) are saved too.
 5. AXIS scores the transcript. `judging.agents` lists `antigravity`, `claude-code-judge`, and `gpt` in order, so an agent is never judged by itself (Claude Code and GPT are judged by Antigravity; Antigravity is judged by `claude-code-judge`, which wraps the Claude Code CLI, strips personal model env/config, and saves raw replies under `axis/.axis/judge-raw/`). See the judge wrapper below.
@@ -105,17 +105,18 @@ npx axis reports latest --html
 Fast iteration pilot on two representative `cfg-c` screens (`settings-page`, `filterable-table`, `--runs 1`). Set `WEREWOLF_UI_TARBALL=/path/to/werewolf-ui-*.tgz` (from `npm pack -w packages/cli`) to benchmark local CLI/MCP/skill edits before publishing to npm:
 
 ```bash
-AGY_AUTH=account WEREWOLF_UI_TARBALL=/tmp/werewolf-ui-0.1.0-beta.8.tgz npx axis run --profile pilot-c -a antigravity --no-score
+AGY_AUTH=account WEREWOLF_UI_TARBALL=/tmp/werewolf-ui-<version>.tgz npx axis run --profile pilot-c -a antigravity --no-score
 ```
 
 ### Measuring operate_page
 
-The `operate-page` profile runs `settings-page@cfg-c` and `settings-page@cfg-d` for the three agents, three runs each (18 agent runs and their judge calls). The two prompts differ only in the `operate_page` paragraph, and the rubric is the same, so the Goal Achievement scores, the duration, the tokens and the `axis-measure.json` numbers (`agentBridgeMounted` says whether the agent mounted the bridge) compare directly. `prepare-workspace.mjs d` installs `playwright-core` into the workspace; `operate_page` then starts the Chrome installed on the machine (or `CHROME_PATH`). Benchmark a CLI built from the repo, because Dialog, Sheet, DropdownMenu and the other overlays register with the bridge only after `0.1.0-beta.8`:
+The `operate-page` profile runs `settings-page@cfg-c` and `settings-page@cfg-d` for the three agents, three runs each (18 agent runs and their judge calls). The two prompts differ only in the `operate_page` paragraph, and the rubric is the same, so the Goal Achievement scores, the duration, the tokens and the `axis-measure.json` numbers (`agentBridgeMounted` says whether the agent mounted the bridge) compare directly. `prepare-workspace.mjs d` installs `playwright-core` into the workspace; `operate_page` then starts the Chrome installed on the machine (or `CHROME_PATH`). The pinned `0.1.0-beta.9` has the full bridge (Dialog, Sheet, DropdownMenu and the other overlays register, and `npx werewolf-ui add agent-bridge` works), so no tarball is needed:
 
 ```bash
-npm pack -w packages/cli --pack-destination /tmp
-AGY_AUTH=account WEREWOLF_UI_TARBALL=/tmp/werewolf-ui-<version>.tgz npx axis run --profile operate-page
+AGY_AUTH=account npx axis run --profile operate-page
 ```
+
+To measure bridge edits that are not published yet, pack the CLI from the repo and pass it with `WEREWOLF_UI_TARBALL`, as for `pilot-c` above.
 
 Add `--runs 1` for a cheaper first look (6 agent runs).
 
