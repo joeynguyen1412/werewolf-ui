@@ -18,10 +18,11 @@ fileprivate struct WerewolfTabsSelection {
     let select: (String) -> Void
     let size: WerewolfTabsSize
     let variant: WerewolfTabsVariant
+    let markNamespace: Namespace.ID?
 }
 
 private struct WerewolfTabsKey: EnvironmentKey {
-    static let defaultValue = WerewolfTabsSelection(value: nil, select: { _ in }, size: .md, variant: .underline)
+    static let defaultValue = WerewolfTabsSelection(value: nil, select: { _ in }, size: .md, variant: .underline, markNamespace: nil)
 }
 
 private extension EnvironmentValues {
@@ -33,6 +34,7 @@ private extension EnvironmentValues {
 
 public struct WerewolfTabs<ListContent: View, ContentContent: View>: View {
     @State private var storedValue: String?
+    @Namespace private var markNamespace
     private let value: String?
     private let onValueChange: ((String) -> Void)?
     private let size: WerewolfTabsSize
@@ -85,7 +87,7 @@ public struct WerewolfTabs<ListContent: View, ContentContent: View>: View {
 
     public var body: some View {
         WerewolfTabsRendering(size: size, variant: variant, isPressed: false, list: list, content: content)
-            .environment(\.werewolfTabs, WerewolfTabsSelection(value: resolvedValue, select: select, size: size, variant: variant))
+            .environment(\.werewolfTabs, WerewolfTabsSelection(value: resolvedValue, select: select, size: size, variant: variant, markNamespace: markNamespace))
             .accessibilityElement(children: .contain)
     }
 }
@@ -255,12 +257,13 @@ public struct WerewolfTabsTrigger: View {
 
     public var body: some View {
         Toggle(isOn: Binding(get: { checked }, set: { _ in selection.select(value) })) {
-            WerewolfTabsTriggerRendering(selected: checked, size: selection.size, variant: selection.variant, icon: icon, label: label, isFocused: isFocused, onToggle: { selection.select(value) })
+            WerewolfTabsTriggerRendering(selected: checked, size: selection.size, variant: selection.variant, icon: icon, label: label, isFocused: isFocused, onToggle: { selection.select(value) }, markNamespace: selection.markNamespace)
         }
         .toggleStyle(WerewolfTabsTriggerToggleStyle())
         .focused($isFocused)
         .accessibilityAddTraits(checked ? .isSelected : [])
         .accessibilityValue(Text(checked ? strings.selected : strings.notSelected))
+        .zIndex(checked ? 0 : 1)
     }
 }
 
@@ -278,35 +281,40 @@ private struct WerewolfTabsTriggerRendering: View {
     let label: AnyView?
     let isFocused: Bool
     let onToggle: () -> Void
+    let markNamespace: Namespace.ID?
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            if selected {
-                markShape
-                    .fill(markBackgroundColor ?? .clear)
-                    .applying(markHeight) { $0.frame(height: $1) }
-                    .applying(markBoxShadow) { $0.applyingShadows($1) }
+        HStack(alignment: .center, spacing: triggerGap ?? 0) {
+            if let icon {
+                icon
+                    .applying(iconColor) { $0.foregroundStyle($1) }
+                    .applying(iconWidth) { $0.frame(width: $1) }
+                    .applying(iconHeight) { $0.frame(height: $1) }
             }
-            HStack(alignment: .center, spacing: triggerGap ?? 0) {
-                if let icon {
-                    icon
-                        .applying(iconColor) { $0.foregroundStyle($1) }
-                        .applying(iconWidth) { $0.frame(width: $1) }
-                        .applying(iconHeight) { $0.frame(height: $1) }
-                }
-                if let label {
-                    label
+            if let label {
+                label
+            }
+        }
+        .applying(triggerFontSize) { $0.werewolfFont(.sans, size: $1, weight: triggerFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+        .applying(triggerColor) { $0.foregroundStyle($1) }
+        .applying(triggerPaddingInline) { $0.padding(.horizontal, $1) }
+        .werewolfDynamicVerticalPadding()
+        .applying(triggerHeight) { $0.frame(minHeight: $1) }
+        .werewolfOverlay(triggerOverlay ?? .clear, in: triggerShape, active: triggerOverlay != nil)
+        .werewolfPressScale(triggerScale != nil)
+        .werewolfFocusRing(triggerOutlineColor != nil, in: triggerShape)
+        .animation(triggerTransitionTimingFunction.flatMap { easing in triggerTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
+        .background(alignment: .bottom) {
+            ZStack(alignment: .bottom) {
+                if selected {
+                    markShape
+                        .fill(markBackgroundColor ?? .clear)
+                        .applying(markHeight) { $0.frame(height: $1) }
+                        .applying(markBoxShadow) { $0.applyingShadows($1) }
+                        .applying(markNamespace) { $0.matchedGeometryEffect(id: "mark", in: $1) }
                 }
             }
-            .applying(triggerFontSize) { $0.werewolfFont(.sans, size: $1, weight: triggerFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
-            .applying(triggerColor) { $0.foregroundStyle($1) }
-            .applying(triggerPaddingInline) { $0.padding(.horizontal, $1) }
-            .werewolfDynamicVerticalPadding()
-            .applying(triggerHeight) { $0.frame(minHeight: $1) }
-            .werewolfOverlay(triggerOverlay ?? .clear, in: triggerShape, active: triggerOverlay != nil)
-            .werewolfPressScale(triggerScale != nil)
-            .werewolfFocusRing(triggerOutlineColor != nil, in: triggerShape)
-            .animation(triggerTransitionTimingFunction.flatMap { easing in triggerTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
+            .animation(indicatorTransitionTimingFunction.flatMap { easing in indicatorTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: selected)
         }
         .onHover { isHovered = $0 }
         .werewolfHitArea()
@@ -680,6 +688,16 @@ private struct WerewolfTabsTriggerRendering: View {
         case .xl:
             return t.sizeIconLg
         }
+    }
+
+    private var indicatorTransitionDuration: TimeInterval? {
+        // werewolf:property=indicator.transition-duration
+        return t.durationSeat
+    }
+
+    private var indicatorTransitionTimingFunction: WerewolfEasing? {
+        // werewolf:property=indicator.transition-timing-function
+        return t.easeSeat
     }
 
     private var markShape: some InsettableShape {

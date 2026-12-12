@@ -25,6 +25,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkStructure(context);
   checkAspectRatio(context);
   checkSelect(context);
+  checkSlides(context);
   checkDisclose(context);
   checkProgress(context);
   checkRange(context);
@@ -577,11 +578,38 @@ function structureParts(spec) {
   const visit = (node) => {
     if (node.part) parts.add(node.part);
     if (node.kind === 'meter' && node.indicator) parts.add(node.indicator);
+    if (node.slides) parts.add(node.slides);
     for (const child of node.children ?? []) visit(child);
   };
   visit(root);
   if (spec.structure.item) visit(spec.structure.item);
   return parts;
+}
+
+// A sliding mark is the selected item's own shape, drawn behind the box after it and moved from the item selected
+// before. The emitters rely on that exact shape: an overlay item of the select behavior, the mark first and a box next.
+function checkSlides({ spec }) {
+  const item = spec.structure?.item;
+  const visit = (node, parent) => {
+    for (const child of node.children ?? []) visit(child, node);
+    if (!node.slides) return;
+    const place = `structure.item: ${node.part ?? node.kind}.slides`;
+    const children = parent?.children ?? [];
+    const next = children[children.indexOf(node) + 1];
+    if (!spec.behavior?.select || parent !== item || item.axis !== 'overlay' || children[0] !== node || node.kind !== 'shape' || !node.when || next?.kind !== 'box' || children.length !== 2) {
+      fail(spec, 'slides', 'slides goes on the first child of an overlay select item: a shape with when, followed by one box.', place);
+    }
+    const base = spec.tokens?.base?.[node.slides] ?? {};
+    if (!base['transition-duration'] || !base['transition-timing-function']) {
+      fail(spec, 'slides', `slides names ${node.slides}, which binds no transition-duration and transition-timing-function in tokens.base.`, place);
+    }
+  };
+  if (item) visit(item, null);
+  const rootVisit = (node) => {
+    if (node.slides) fail(spec, 'slides', 'slides only goes on structure.item.', 'structure.root');
+    for (const child of node.children ?? []) rootVisit(child);
+  };
+  if (spec.structure?.root) rootVisit(spec.structure.root);
 }
 
 function bindingGroups(tokens, deferred) {

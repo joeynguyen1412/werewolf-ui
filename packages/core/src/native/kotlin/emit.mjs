@@ -10,7 +10,7 @@ import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, nativeObjectType, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
-import { datePickerOf, itemsOf, pickerOf, selectOf, splitDatePicker, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
+import { datePickerOf, itemsOf, pickerOf, selectOf, slideParts, splitDatePicker, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
 
 const STRING_KEYS = {
@@ -3716,8 +3716,16 @@ function selectLocal(model) {
   return `Local${model.typeName}`;
 }
 
+// The selected item's mark slides from the item selected before (structure `slides`): the group owns one
+// WerewolfMarkSlide that its items report their places to.
+function slidesMark(model) {
+  return model.ir.selectSlides === true || (model.ir.selectRole === 'item' && slideParts(model.ir.structure.root).size > 0);
+}
+
 function selectContextLines(model, use) {
   use('androidx.compose.runtime.staticCompositionLocalOf');
+  const slides = slidesMark(model);
+  if (slides) use('dev.werewolfui.runtime.WerewolfMarkSlide');
   const name = `${model.typeName}Selection`;
   const inherited = model.ir.selectInherited ?? [];
   const defaults = inherited.map((prop) => {
@@ -3730,9 +3738,10 @@ function selectContextLines(model, use) {
     `${indent(1)}val onValueChange: (String) -> Unit,`,
     `${indent(1)}val enabled: Boolean,`,
     ...inherited.map((prop) => `${indent(1)}val ${prop}: ${enumTypeName(model, prop)},`),
+    ...(slides ? [`${indent(1)}val markSlide: WerewolfMarkSlide?,`] : []),
     ')',
     '',
-    `internal val ${selectLocal(model)} = staticCompositionLocalOf { ${name}(${['null', '{}', 'true', ...defaults].join(', ')}) }`,
+    `internal val ${selectLocal(model)} = staticCompositionLocalOf { ${name}(${['null', '{}', 'true', ...defaults, ...(slides ? ['null'] : [])].join(', ')}) }`,
   ];
 }
 
@@ -4265,7 +4274,7 @@ function functionBody(model, use, warnings) {
   const rootPart = model.ir.stepRole === 'button' || model.ir.pickerRole ? nodePart(model, model.ir.structure?.root) : model.ir.itemsRole === 'item' ? 'listItem' : 'root';
   const hasMotion = has(model, rootPart, 'transition-duration') && has(model, rootPart, 'transition-timing-function');
   const hasScale = model.groups.some((group) => group.property === 'scale' && model.emitted.has(group.part));
-  if (hasMotion || hasScale || model.busy) {
+  if (hasMotion || hasScale || model.busy || (model.ir.selectRole === 'item' && slidesMark(model))) {
     use('dev.werewolfui.runtime.rememberReduceMotion');
     lines.push('val reduced = rememberReduceMotion()');
   }
@@ -4392,7 +4401,8 @@ function functionBody(model, use, warnings) {
   if (model.ir.selectRole === 'group') {
     const select = model.ir.behavior.select;
     const pick = select.clearable ? `{ ${select.event}(if (it == ${select.prop}) "" else it) }` : select.event;
-    provides.push(`${selectLocal(model)} provides ${model.typeName}Selection(${[select.prop, pick, 'enabled', ...(model.ir.selectInherited ?? [])].join(', ')})`);
+    if (slidesMark(model)) use('dev.werewolfui.runtime.rememberWerewolfMarkSlide');
+    provides.push(`${selectLocal(model)} provides ${model.typeName}Selection(${[select.prop, pick, 'enabled', ...(model.ir.selectInherited ?? []), ...(slidesMark(model) ? ['rememberWerewolfMarkSlide()'] : [])].join(', ')})`);
   }
   if (model.ir.itemsRole === 'group') {
     provides.push(`${itemsLocal(model)} provides ${model.typeName}Inherited(variant)`);
@@ -5002,6 +5012,13 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('androidx.compose.foundation.selection.selectable');
       use('androidx.compose.ui.semantics.Role');
       const select = model.ir.behavior.select;
+      if (slidesMark(model)) {
+        // The other items stay above the moving mark, so it passes behind their labels.
+        use('androidx.compose.ui.zIndex');
+        use('dev.werewolfui.runtime.werewolfMarkBounds');
+        add('zIndex(if (checked) 0f else 1f)');
+        add(`werewolfMarkBounds(group.markSlide, ${select.prop})`);
+      }
       add('selectable(');
       lines.push(`${indent(1)}selected = checked,`);
       lines.push(`${indent(1)}interactionSource = interactionSource,`);
@@ -5994,8 +6011,11 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
   use('androidx.compose.ui.Modifier');
   use('androidx.compose.foundation.background');
   const chain = [];
-  if (has(model, part, 'width')) chain.push(sizeLink(model, part, 'width', use));
-  if (has(model, part, 'height')) chain.push(sizeLink(model, part, 'height', use));
+  if (node.slides) chain.push(...slidingMarkLinks(node, model, use));
+  else {
+    if (has(model, part, 'width')) chain.push(sizeLink(model, part, 'width', use));
+    if (has(model, part, 'height')) chain.push(sizeLink(model, part, 'height', use));
+  }
   const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
   const color = fillProperty ? paint(model, part, fillProperty) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
@@ -6023,6 +6043,28 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
   chain.forEach((item, index) => lines.push(`${indent(2)}${item}${index === chain.length - 1 ? ',' : ''}`));
   lines.push(')');
   return lines;
+}
+
+// The mark takes the item's size (matchParentSize), so it never widens the item; a height binding keeps it a bar at
+// the item's aligned edge. werewolfSlidingMark moves it in from the item selected before.
+function slidingMarkLinks(node, model, use) {
+  const part = node.part;
+  const select = model.ir.behavior.select;
+  use('dev.werewolfui.runtime.werewolfSlidingMark');
+  use('dev.werewolfui.runtime.toCubicBezierEasing');
+  const links = [
+    '.matchParentSize()',
+    `.werewolfSlidingMark(group.markSlide, ${select.prop}, if (reduced) null else ${value(node.slides, 'transition-duration')}, ${value(node.slides, 'transition-timing-function')}.toCubicBezierEasing())`,
+  ];
+  if (has(model, part, 'height')) {
+    use('androidx.compose.foundation.layout.height');
+    use('androidx.compose.foundation.layout.wrapContentHeight');
+    use('androidx.compose.ui.Alignment');
+    const edge = model.ir.structure.root.align === 'end' ? 'Alignment.Bottom' : 'Alignment.CenterVertically';
+    const call = `wrapContentHeight(${edge}).height(${value(part, 'height')})`;
+    links.push(isNullable(model, part, 'height') ? `.then(if (${value(part, 'height')} != null) Modifier.${call} else Modifier)` : `.${call}`);
+  }
+  return links;
 }
 
 function nestedBoxLines(node, model, use, warnings, animated, provided, centered = false) {

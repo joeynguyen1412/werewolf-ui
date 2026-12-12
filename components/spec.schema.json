@@ -694,6 +694,7 @@
         "scroll": { "enum": ["horizontal"] },
         "form": { "enum": ["bar", "ring", "half-ring"] },
         "indicator": { "$ref": "#/$defs/propName" },
+        "slides": { "description": "On a shape shown only while its item is selected: the part whose transition tokens time the slide from the previously selected item. The shape is drawn behind the box that follows it, at that box's size.", "$ref": "#/$defs/propName" },
         "percent": { "type": "boolean" },
         "draws": { "description": "On a plot: what the runtime draws into the leaf. `plot` is the chart canvas, `key` is the legend key glyph of one series.", "enum": ["plot", "key"] },
         "type": { "description": "On a plot: the enum prop that picks the form to draw.", "$ref": "#/$defs/propName" },

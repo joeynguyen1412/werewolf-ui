@@ -3728,3 +3728,13 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - Sliding parts use `duration-seat ease-seat`, behind `motion-safe:`. The docs top nav pill moved from `duration-medium ease-standard` to the same tokens.
 - Links in a Sidebar flyout or Popover are portaled outside the measured container, so they keep their own fill and do not slide.
 - The docs sidebar and top nav mark a clicked page current while it loads (`usePendingHref` in `apps/docs/components/nav-pending.tsx`, fed by the same link status that holds the page on screen), so the mark moves on the click instead of when the page arrives. A dropped change clears it, and the mark moves back to the page on screen. A page the docs sidebar does not list (a top nav section) leaves its mark where it is.
+
+## 2026-12-12: native Tabs mark fits its tab and slides (Joey asked; pending review)
+
+- Joey asked on 2026-12-12 to fix the native Tabs selection mark and make it slide, after the committed snapshots showed it broken: on iOS the mark was a greedy shape in a `ZStack`, so the selected tab grew wide, the segmented label sat low and the last tab was cut off; on Android the mark `Box` had a height and no width, so nothing was drawn.
+- The mark is now sized by its tab. SwiftUI draws it as the trigger's `.background(alignment:)`; Compose gives it `matchParentSize()`, and a height binding (the underline bar) adds `wrapContentHeight` at the aligned edge.
+- A new structure field, `slides`, names the part whose transition tokens time the slide (Tabs: `indicator`, `duration-seat ease-seat`). `checkNativeSpec` accepts it only on the first child of an overlay select item, a shape with `when` followed by one box, and only when that part binds both transition tokens in `tokens.base`. The item keeps that part's bindings; its color and shadow stay deferred because the mark draws them.
+- The selected tab still draws the mark, so no group needs the mark's tokens. SwiftUI moves it with `matchedGeometryEffect` in a namespace the group owns; Compose uses `WerewolfMarkSlide` (in `WerewolfModifiers.kt`): each tab reports its bounds, and the newly selected tab starts its mark at the old tab's place and width and moves it home. The first placement and resizes place it at once, as on the web, and reduced motion jumps.
+- The unselected tabs sit above the selected one (`zIndex`), so the moving mark passes behind their labels.
+- The iOS and Android Tabs snapshots must be re-recorded on a machine with Xcode and the Android SDK; this environment has neither.
+
