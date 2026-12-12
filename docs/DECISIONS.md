@@ -3729,6 +3729,13 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - Links in a Sidebar flyout or Popover are portaled outside the measured container, so they keep their own fill and do not slide.
 - The docs sidebar and top nav mark a clicked page current while it loads (`usePendingHref` in `apps/docs/components/nav-pending.tsx`, fed by the same link status that holds the page on screen), so the mark moves on the click instead of when the page arrives. A dropped change clears it, and the mark moves back to the page on screen. A page the docs sidebar does not list (a top nav section) leaves its mark where it is.
 
+## 2026-12-12: AXIS M1.2 baseline on 0.1.0-beta.9 (pending review)
+
+- Ran the full AXIS M1.2 baseline (`config-a`, `config-b`, `config-c`, `--runs 3`, `AGY_AUTH=account`) on macOS against `07b96b2a` (`werewolf-ui@0.1.0-beta.9`). The `axis/` unit tests passed `46/46`, and `npx axis run --profile selftest --no-score -s login-form` passed `3/3` (`2026-12-12-053547`), closing the macOS selftest check left open in PR #592.
+- All three configs scored an average AXIS result of `96 / 100`: `config-a` (`2026-12-12-060437`, `36/36` pass), `config-b` (`2026-12-12-062837`, `36/36` pass), and `config-c` (`2026-12-12-112437`, `35/36` pass; `gpt` `dashboard-cards` run 3 hit the 10-minute limit while runs 1 and 2 scored `96`).
+- Deterministic hygiene (`node scripts/review-code.mjs <id> --judge none`) separated the configs across the authored `src/` outputs: `config-a` averaged `50.0` hygiene (`5,690` lint errors, `718` hardcoded colors, `2,502` palette classes, `924` arbitrary values), `config-b` averaged `92.4` (`199` lint errors, `29` hardcoded colors, `38` arbitrary values, `7.4` Werewolf components per run), and `config-c` averaged `99.8` (`0` lint errors, `0` hardcoded colors, `0` palette classes, `0` arbitrary values across all 35 completed runs, `8.6` Werewolf components per run).
+- Operational notes recorded in [docs/axis/2026-12-12-baseline-beta9.md](axis/2026-12-12-baseline-beta9.md): stale `axis/.axis/npm-cache` under `--prefer-offline` blocked resolving `0.1.0-beta.9` until cleared; an expired `claudeAiOauth` token in macOS Keychain rotates inside the first isolated `CLAUDE_CONFIG_DIR` and breaks subsequent runs unless refreshed beforehand; back-to-back runs hit 5-hour plan limits during an aborted `config-c` attempt (`2026-12-12-065945`) before succeeding after reset. Full-code LLM review (`--judge antigravity`) and the `operate-page` profile remain open.
+
 ## 2026-12-12: native Tabs mark fits its tab and slides (Joey asked; pending review)
 
 - Joey asked on 2026-12-12 to fix the native Tabs selection mark and make it slide, after the committed snapshots showed it broken: on iOS the mark was a greedy shape in a `ZStack`, so the selected tab grew wide, the segmented label sat low and the last tab was cut off; on Android the mark `Box` had a height and no width, so nothing was drawn.
@@ -3737,4 +3744,3 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The selected tab still draws the mark, so no group needs the mark's tokens. SwiftUI moves it with `matchedGeometryEffect` in a namespace the group owns; Compose uses `WerewolfMarkSlide` (in `WerewolfModifiers.kt`): each tab reports its bounds, and the newly selected tab starts its mark at the old tab's place and width and moves it home. The first placement and resizes place it at once, as on the web, and reduced motion jumps.
 - The unselected tabs sit above the selected one (`zIndex`), so the moving mark passes behind their labels.
 - The iOS and Android Tabs snapshots must be re-recorded on a machine with Xcode and the Android SDK; this environment has neither.
-
