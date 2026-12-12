@@ -16,7 +16,7 @@ import {
 import { GROUP_ICONS } from "@/lib/group-icons"
 import { isActive, type NavGroup } from "@/lib/nav"
 import { Badge } from "@/registry/werewolf/ui/badge"
-import { LinkPending, NavPendingContent } from "@/components/nav-pending"
+import { LinkPending, NavPendingContent, usePendingHref } from "@/components/nav-pending"
 import { CanvasPanel, PanelCrop } from "@/components/canvas-panel"
 import { DocsPageBar } from "@/components/sticky-page-bar"
 import { DocsCrumb } from "@/components/docs-crumb"
@@ -133,8 +133,11 @@ function DocsSidebar({
   // Component groups collapse, with their icon; the docs pages' groups are plain sections.
   const groups = nav.filter((group) => group.group)
   const sections = nav.filter((group) => !group.group)
+  // A clicked page is current while it loads. A page from elsewhere (the top nav) leaves the mark where it is.
+  const pending = usePendingHref()
+  const shown = pending !== null && nav.some((group) => group.items.some((item) => isActive(item.href, pending))) ? pending : pathname
   // A component group opens when one of its pages is open, and stays as the reader leaves it.
-  const current = nav.find((group) => group.group && group.items.some((item) => isActive(item.href, pathname)))?.label
+  const current = nav.find((group) => group.group && group.items.some((item) => isActive(item.href, shown)))?.label
   const [open, setOpen] = React.useState<string[]>(current ? [current] : [])
   // Opening another group's page opens that group too (state adjusted while rendering, not in an effect).
   const [opened, setOpened] = React.useState(current)
@@ -143,7 +146,7 @@ function DocsSidebar({
     if (current && !open.includes(current)) setOpen([...open, current])
   }
   const link = (item: { title: string; href: string; trailing?: string }, icon?: React.ReactNode) => (
-    <SidebarItem key={item.href} asChild active={isActive(item.href, pathname)} leadingIcon={icon} className={item.trailing ? "[&_[data-slot=sidebar-item-label]]:flex-1" : undefined}>
+    <SidebarItem key={item.href} asChild active={isActive(item.href, shown)} leadingIcon={icon} className={item.trailing ? "[&_[data-slot=sidebar-item-label]]:flex-1" : undefined}>
       <Link href={item.href} prefetch>
         {item.trailing ? (
           <span className="flex items-center justify-between gap-sm">

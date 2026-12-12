@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
-import { LinkPending } from "@/components/nav-pending"
+import { LinkPending, usePendingHref } from "@/components/nav-pending"
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, parsePathname, proPath, writeLangCookie, type Lang } from "@/lib/i18n"
 import { publicPath } from "@/lib/site-zone"
@@ -49,7 +49,13 @@ export function SiteNav({
   className?: string
   onNavigate?: () => void
 }) {
-  const { path } = parsePathname(publicPath(usePathname() ?? "/"))
+  const { path: route } = parsePathname(publicPath(usePathname() ?? "/"))
+  const links = siteLinks(lang, dict)
+  const inSection = (link: (typeof links)[number], at: string) => at === link.match || at.startsWith(`${link.match}/`)
+  // A page on its way is current at once, so the pill moves on the click; a dropped change moves it back.
+  const pending = usePendingHref()
+  const next = pending === null ? null : parsePathname(pending).path
+  const path = next !== null && links.some((link) => !link.zone && inSection(link, next)) ? next : route
   const list = React.useRef<HTMLUListElement>(null)
   // Measured from the current link. Hidden below md, where the links stack and the current one keeps its own color.
   const { box: pill, slide } = useIndicatorBox(list, { selected: '[aria-current="page"]', items: "a" })
@@ -66,8 +72,8 @@ export function SiteNav({
             />
           </li>
         )}
-        {siteLinks(lang, dict).map((link) => {
-          const current = path === link.match || path.startsWith(`${link.match}/`)
+        {links.map((link) => {
+          const current = inSection(link, path)
           return (
             <li key={link.path}>
               {link.zone ? (

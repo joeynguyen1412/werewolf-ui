@@ -39,6 +39,14 @@ export function LinkPending({ href }: { href: string }) {
   return null
 }
 
+/**
+ * The href of the page on its way, or null. The docs navs mark it current at once, so their indicator moves on the
+ * click instead of when the page arrives; a dropped change clears it, and the mark moves back to the page on screen.
+ */
+export function usePendingHref() {
+  return React.useContext(NavPendingContext).href
+}
+
 /** Which skeleton stands in for the page a link goes to. */
 export function skeletonKind(href: string): "component" | "doc" {
   const { path } = parsePathname(href)
