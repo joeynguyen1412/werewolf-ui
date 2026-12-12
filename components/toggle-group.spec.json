@@ -42,7 +42,8 @@
     "root": "The toggle button, transparent by default or a bordered surface in outline. On uses the soft accent pair.",
     "icon": "An optional decorative icon, 16px in sm, md and lg and 20px in xl.",
     "hitArea": "A transparent pseudo-element that extends the button target to size-target-min.",
-    "wrapper": "The named group with token spacing, horizontal by default and vertical when requested."
+    "wrapper": "The named group with token spacing, horizontal by default and vertical when requested.",
+    "indicator": "Web, in a single-choice group of the default variant: one seat, the same raised fill as an item that is on, that slides to the item the user turns on (translate, width and height over duration-seat with ease-seat, only when the user allows motion). Until it has measured, in outline and multiple-choice groups, and on a disabled item that is on, the item draws its own fill."
   },
   "props": {
     "variant": {

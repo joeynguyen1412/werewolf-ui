@@ -49,6 +49,16 @@ describe("BottomNav markup", () => {
     expect(out).toContain("Search")
   })
 
+  test("an item with an active icon keeps both icons stacked and cross-fades between them", () => {
+    const container = document.createElement("div")
+    container.innerHTML = renderToStaticMarkup(<Demo />)
+    const [home, search] = [...container.querySelectorAll('[data-slot="bottom-nav-icons"]')]
+    expect(home.className.split(" ")).toEqual(expect.arrayContaining(["grid", "*:col-start-1", "*:row-start-1", "*:transition-opacity"]))
+    const shown = (icons: Element) => [...icons.children].filter((icon) => !icon.classList.contains("opacity-0")).map((icon) => icon.textContent)
+    expect(shown(home)).toEqual(["HF"])
+    expect(shown(search)).toEqual(["S"])
+  })
+
   test("a controlled href wins over item active defaults", () => {
     const out = renderToStaticMarkup(<Demo value="/inbox" />)
     expect(out).toMatch(/<a(?=[^>]*data-slot="bottom-nav-item")(?=[^>]*href="\/inbox")(?=[^>]*aria-current="page")[^>]*>/)

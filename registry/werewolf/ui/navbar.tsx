@@ -76,8 +76,47 @@ export const navbarMenuLinkClassName =
   "h-element-lg w-full whitespace-normal text-start";
 export const navbarActionsClassName =
   "ms-auto flex shrink-0 items-center gap-sm";
+// Same duration as the Accordion and Collapsible chevrons, so every disclosure turns at one speed.
 const navbarChevronClassName =
-  "shrink-0 motion-safe:transition-transform motion-safe:duration-fast motion-safe:ease-standard";
+  "shrink-0 motion-safe:transition-transform motion-safe:duration-medium motion-safe:ease-standard";
+// The submenu inside the mobile sheet grows and shrinks like Collapsible, so the links below it move instead of jumping.
+// Height animates where interpolate-size is supported; elsewhere it opens in one step and still fades on exit.
+const navbarSubmenuCollapseClassName = [
+  "overflow-hidden",
+  "[interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter",
+  "starting:opacity-0 motion-safe:starting:h-0",
+  "data-[state=closed]:animate-exit-collapse",
+].join(" ");
+
+// Keeps a closing submenu mounted until its exit animation ends, so data-[state=closed]:animate-exit-collapse can play.
+function usePresence(
+  open: boolean,
+  nodeRef: React.RefObject<HTMLElement | null>,
+) {
+  const [mounted, setMounted] = React.useState(open);
+  if (open && !mounted) setMounted(true);
+
+  React.useLayoutEffect(() => {
+    if (open || !mounted) return;
+    const node = nodeRef.current;
+    const animation = node ? getComputedStyle(node).animationName : "";
+    if (!node || !animation || animation === "none") {
+      setMounted(false);
+      return;
+    }
+    const done = (event: AnimationEvent) => {
+      if (event.target === node) setMounted(false);
+    };
+    node.addEventListener("animationend", done);
+    node.addEventListener("animationcancel", done);
+    return () => {
+      node.removeEventListener("animationend", done);
+      node.removeEventListener("animationcancel", done);
+    };
+  }, [open, mounted, nodeRef]);
+
+  return mounted;
+}
 
 type NavbarContextValue = {
   inMenu: boolean;
@@ -390,6 +429,7 @@ function NavbarMenu({ label, defaultOpen = false, children }: NavbarMenuProps) {
   const panelId = reactId + "panel";
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const panelRef = React.useRef<HTMLUListElement>(null);
+  const collapseRef = React.useRef<HTMLDivElement>(null);
   const focusOnOpen = React.useRef(false);
   const {
     inMenu,
@@ -404,6 +444,7 @@ function NavbarMenu({ label, defaultOpen = false, children }: NavbarMenuProps) {
   const { claim, release } = coordinator;
   const rowCollapsedRef = React.useRef(rowCollapsed);
   rowCollapsedRef.current = rowCollapsed;
+  const submenuMounted = usePresence(inMenu && open, collapseRef);
 
   React.useEffect(() => {
     if (!coordinated || !defaultOpen) return;
@@ -529,7 +570,18 @@ function NavbarMenu({ label, defaultOpen = false, children }: NavbarMenuProps) {
     return (
       <li className="flex flex-col">
         {trigger}
-        {open ? panel : null}
+        {submenuMounted && (
+          <div
+            ref={collapseRef}
+            data-slot="navbar-submenu-collapse"
+            data-state={open ? "open" : "closed"}
+            // A closing submenu stays on screen for its exit, but its links leave the tab order and the accessibility tree at once.
+            inert={!open || undefined}
+            className={navbarSubmenuCollapseClassName}
+          >
+            {panel}
+          </div>
+        )}
       </li>
     );
   }

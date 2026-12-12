@@ -83,6 +83,10 @@ const sidebarItemClassName = [
 // The current page: the muted accent fill DESIGN.md 5.1 lists for the active nav item, its strong text, and the accent
 // icon (no icon-on-muted token exists; icon-accent is solved to 4.5:1 on accent-muted). The icon also switches to its
 // fill weight. Once the content has placed its sliding fill, the item stops drawing its own, so the fill never shows twice.
+// Two icons in one grid cell that cross-fade between the outline and the filled variant. Opacity still fades when the
+// user asks for reduced motion, since nothing moves.
+const crossFadeIconsClassName = "grid shrink-0 *:col-start-1 *:row-start-1 *:transition-opacity *:duration-fast *:ease-standard"
+
 const sidebarItemActiveClassName = "bg-accent-muted text-text-on-muted [&_svg]:text-icon-accent in-data-indicator:bg-transparent"
 
 // On the icon rail the item centers its icon; the label moves to the Tooltip and to screen readers.
@@ -604,8 +608,18 @@ function SidebarItem({
   const child = asChild ? React.Children.only(children) as React.ReactElement<React.ComponentProps<"a">> : null
   const label = child ? child.props.children : children
 
-  // Only the current page gets the filled variant; DESIGN.md 9.1. Tabler fills via *Filled icons, not a prop.
-  const icon = active && leadingIconOn ? leadingIconOn : leadingIcon
+  // Only the current page gets the filled variant; DESIGN.md 9.1. Tabler fills via *Filled icons, not a prop. Both stay
+  // mounted in one cell and cross-fade, so the outline leaves as the fill arrives instead of swapping in one frame
+  // (DESIGN.md 11, text and marks change in place).
+  const icon =
+    leadingIcon && leadingIconOn ? (
+      <span data-slot="sidebar-item-icons" aria-hidden="true" className={crossFadeIconsClassName}>
+        <span className={cn("inline-flex", active && "opacity-0")}>{leadingIcon}</span>
+        <span className={cn("inline-flex", !active && "opacity-0")}>{leadingIconOn}</span>
+      </span>
+    ) : (
+      (active && leadingIconOn) || leadingIcon
+    )
 
   const content = (
     <>

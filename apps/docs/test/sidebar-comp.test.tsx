@@ -533,7 +533,7 @@ describe("Sidebar in the browser", () => {
     expect(() => renderToStaticMarkup(<SidebarItem href="/x">Orphan</SidebarItem>)).toThrow(/SidebarProvider/)
   })
 
-  test("the active item swaps leadingIcon for leadingIconOn", async () => {
+  test("the active item shows leadingIconOn and fades out leadingIcon", async () => {
     const OffSpy = () => <i data-variant="outline" />
     const OnSpy = () => <i data-variant="filled" />
     await act(async () =>
@@ -548,8 +548,11 @@ describe("Sidebar in the browser", () => {
         </SidebarProvider>
       )
     )
-    expect(items()[0].querySelector("i")!.getAttribute("data-variant")).toBe("filled")
-    expect(items()[1].querySelector("i")!.getAttribute("data-variant")).toBe("outline")
+    // Both icons stay mounted so they can cross-fade; the hidden one sits at opacity-0.
+    const shown = (item: Element) => [...item.querySelectorAll("i")].filter((icon) => !icon.parentElement!.classList.contains("opacity-0")).map((icon) => icon.getAttribute("data-variant"))
+    expect(shown(items()[0])).toEqual(["filled"])
+    expect(shown(items()[1])).toEqual(["outline"])
+    expect(items()[0].querySelector('[data-slot="sidebar-item-icons"]')!.className.split(" ")).toEqual(expect.arrayContaining(["grid", "*:col-start-1", "*:row-start-1", "*:transition-opacity"]))
   })
 })
 
