@@ -422,7 +422,7 @@ export function MegaNav({
         size={16}
         aria-hidden
         className={cn(
-          "text-icon-secondary transition-[rotate] duration-medium ease-standard motion-reduce:transition-none",
+          "text-icon-secondary motion-safe:transition-[rotate] duration-medium ease-standard",
           open === section && "rotate-180",
         )}
       />
@@ -463,7 +463,7 @@ export function MegaNav({
           "max-w-[calc(100vw-2*(max(var(--spacing-safe-left),var(--spacing-safe-right))+var(--spacing-md)))]",
           "box-content",
           menuShellRadiusClassName,
-          "transition-[width,height,box-shadow] duration-medium ease-enter motion-reduce:transition-none",
+          "transition-[box-shadow] motion-safe:transition-[width,height,box-shadow] duration-medium ease-enter",
           "data-open:shadow-high",
         )}
         style={size.width ? size : undefined}
@@ -667,7 +667,7 @@ function MegaPanel({
       className={cn(
         "absolute left-1/2 w-max -translate-x-1/2 p-xs",
         submenuHeightClassName,
-        "opacity-0 transition-[opacity,translate] duration-medium ease-enter motion-reduce:transition-none",
+        "opacity-0 transition-opacity motion-safe:transition-[opacity,translate] duration-medium ease-enter",
         "motion-safe:translate-y-[calc(var(--spacing-sm)*-1)]",
         "data-active:translate-y-0 data-active:opacity-100",
         !active && "pointer-events-none",

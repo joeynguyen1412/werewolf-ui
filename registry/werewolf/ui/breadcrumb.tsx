@@ -11,12 +11,13 @@ const breadcrumbListClassName = "flex flex-wrap items-center gap-sm font-sans te
 
 const breadcrumbItemClassName = "inline-flex items-center gap-xs"
 
-// Underlined on hover, since the link color alone is close to the text around it. Not transition-colors: it would
+// Underlined on hover, since the link color alone is close to the text around it. The underline is always drawn in a
+// transparent color and fades in with the text, so it does not appear in one frame. Not transition-colors: it would
 // fade the focus ring in from the text color.
 const breadcrumbLinkClassName = [
-  "rounded-inner text-text-secondary underline-offset-4",
-  "transition-[color] duration-fast ease-standard",
-  "outline-hidden hover:text-text-primary hover:underline focus-visible:focus-ring",
+  "rounded-inner text-text-secondary underline decoration-transparent underline-offset-4",
+  "transition-[color,text-decoration-color] duration-fast ease-standard",
+  "outline-hidden hover:text-text-primary hover:decoration-current focus-visible:focus-ring",
 ].join(" ")
 
 const breadcrumbPageClassName = "text-text-primary"

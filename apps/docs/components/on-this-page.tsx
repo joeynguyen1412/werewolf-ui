@@ -67,23 +67,63 @@ function xAt(points: Point[], y: number) {
   return points[points.length - 1]?.x ?? 0
 }
 
-// A jump (an anchor click) eases the head over duration-medium; scrolling already moves it continuously.
-function useTween(target: number) {
+/** A duration custom property (`250ms` or `.25s`) in milliseconds, or 0 when it is not set. */
+function durationMs(value: string) {
+  const number = Number.parseFloat(value)
+  if (!Number.isFinite(number)) return 0
+  return value.trim().endsWith("ms") ? number : number * 1000
+}
+
+/**
+ * The progress curve of a `cubic-bezier(x1, y1, x2, y2)` token, so the head eases like the CSS around it. Anything else
+ * (an unset token, a keyword) falls back to an ease-out.
+ */
+export function easing(value: string): (t: number) => number {
+  const match = /cubic-bezier\(([^)]+)\)/.exec(value)
+  const points = match?.[1].split(",").map(Number)
+  if (!points || points.length !== 4 || points.some((n) => !Number.isFinite(n))) return (t) => 1 - Math.pow(1 - t, 3)
+  const [x1, y1, x2, y2] = points
+  const at = (a: number, b: number, s: number) => 3 * a * s * (1 - s) ** 2 + 3 * b * s * s * (1 - s) + s ** 3
+  return (t) => {
+    // x(s) rises from 0 to 1, so halving finds the s whose x is t.
+    let low = 0
+    let high = 1
+    for (let i = 0; i < 20; i++) {
+      const mid = (low + high) / 2
+      if (at(x1, x2, mid) < t) low = mid
+      else high = mid
+    }
+    return at(y1, y2, (low + high) / 2)
+  }
+}
+
+// Changes that come closer together than this are a scroll, which already moves the head continuously.
+const SCROLL_CADENCE_MS = 100
+
+// A jump (an anchor click) eases the head over duration-medium ease-standard. While the page scrolls the head follows
+// the target in the same frame: a tween restarted on every scroll step would trail behind it.
+export function useTween(target: number) {
   const [value, setValue] = React.useState(target)
   const current = React.useRef(target)
+  const changedAt = React.useRef(0)
   React.useEffect(() => {
+    const now = performance.now()
+    const scrolling = now - changedAt.current < SCROLL_CADENCE_MS
+    changedAt.current = now
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
-    const duration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--duration-medium")) || 0
+    const style = getComputedStyle(document.documentElement)
+    const duration = durationMs(style.getPropertyValue("--duration-medium"))
     const from = current.current
-    if (reduce || !duration || Math.abs(target - from) < 0.5) {
+    if (scrolling || reduce || !duration || Math.abs(target - from) < 0.5) {
       current.current = target
       setValue(target)
       return
     }
-    const start = performance.now()
-    let frame = requestAnimationFrame(function step(now) {
-      const t = Math.min(1, (now - start) / duration)
-      current.current = from + (target - from) * (1 - Math.pow(1 - t, 3))
+    const ease = easing(style.getPropertyValue("--ease-standard"))
+    const start = now
+    let frame = requestAnimationFrame(function step(time) {
+      const t = Math.min(1, Math.max(0, (time - start) / duration))
+      current.current = t < 1 ? from + (target - from) * ease(t) : target
       setValue(current.current)
       if (t < 1) frame = requestAnimationFrame(step)
     })
