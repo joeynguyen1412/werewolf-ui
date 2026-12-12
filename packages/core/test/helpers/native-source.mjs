@@ -316,6 +316,13 @@ function componentIsInteractive(ir) {
   return Boolean(pressParts(ir).size > 0 || ir.props?.onPress || ir.behavior?.toggle || ir.behavior?.clear || ir.behavior?.reveal || ir.props?.onValueChange || ir.props?.onSelect || ir.props?.onReactionToggle || ir.props?.onRetry);
 }
 
+// A Compose item whose selection mark slides keeps its layout at the size the list draws it: Compose widens the
+// touch bounds of a smaller selectable to the 48dp minimum touch target, so it needs no werewolfHitArea.
+function hasSlidingMark(ir) {
+  const visit = (node) => Boolean(node && (node.slides || (node.children ?? []).some(visit)));
+  return ir.selectSlides === true || visit(ir.structure?.root) || visit(ir.structure?.item);
+}
+
 function drawnParts(ir) {
   const parts = new Set();
   const visit = (node, isRoot) => {
@@ -336,7 +343,7 @@ export function checkOutputRules(source, original, platform) {
   const config = platformConfig(platform);
   const problems = [];
   const interactive = componentIsInteractive(ir);
-  if (interactive && !source.includes(config.hitArea)) problems.push(`interactive root without ${config.hitArea}`);
+  if (interactive && !source.includes(config.hitArea) && !(platform === 'kotlin' && hasSlidingMark(ir))) problems.push(`interactive root without ${config.hitArea}`);
   if (!interactive && source.includes(config.hitArea)) problems.push(`a non-interactive root calls ${config.hitArea}`);
   const drawn = drawnParts(ir);
   const scales = ir.combinations.some((combination) => combination.bindings.some((binding) => binding.property === 'scale' && drawn.has(binding.part)));
