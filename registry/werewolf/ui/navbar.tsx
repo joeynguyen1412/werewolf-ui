@@ -5,6 +5,10 @@ import { Slot } from "@radix-ui/react-slot";
 import { IconChevronDown, IconMenu2 } from "@tabler/icons-react";
 
 import { cn } from "@/registry/werewolf/lib/utils";
+import {
+  indicatorStyle,
+  useIndicatorBox,
+} from "@/registry/werewolf/lib/indicator";
 import { Button } from "@/registry/werewolf/ui/button";
 import {
   Popover,
@@ -49,14 +53,24 @@ export const navbarBrandClassName = [
   "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
   "outline-hidden transition-control duration-fast ease-standard focus-visible:focus-ring",
 ].join(" ");
+// relative: the current link's fill (navbarIndicatorClassName) is placed inside the list.
 export const navbarListClassName =
-  "flex shrink-0 list-none items-center gap-xs p-0";
-export const navbarMenuListClassName = "flex list-none flex-col gap-xs p-0";
+  "relative flex shrink-0 list-none items-center gap-xs p-0";
+export const navbarMenuListClassName =
+  "relative flex list-none flex-col gap-xs p-0";
+// The current link's fill, one element that slides to the link the user picks: translate, width and height over
+// duration-seat, only when the user allows motion. In the row it also marks a submenu trigger whose page is current;
+// in the small-screen Sheet it marks the current link, inside an open submenu too. Links are relative, so they draw
+// above it.
+export const navbarIndicatorClassName =
+  "pointer-events-none absolute left-0 top-0 rounded-element bg-accent-muted transition-none motion-safe:transition-[translate,width,height] duration-seat ease-seat";
 export const navbarLinkClassName = [
   "relative flex h-element-md items-center gap-sm rounded-element px-md text-sm font-medium whitespace-nowrap text-text-secondary [&_svg]:text-icon-secondary",
   "outline-hidden transition-control duration-fast ease-standard",
   "hover:text-text-primary hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "data-current:bg-accent-muted data-current:text-text-on-muted data-current:[&_svg]:text-icon-accent",
+  // Once the list has placed its sliding fill, the current link stops drawing its own, so the fill never shows twice.
+  "in-data-indicator:data-current:bg-transparent",
 ].join(" ");
 export const navbarMenuLinkClassName =
   "h-element-lg w-full whitespace-normal text-start";
@@ -257,6 +271,37 @@ function NavbarBrand({
   );
 }
 
+// A list of links with one sliding fill for the current one. Its own component, so the Sheet's list measures when the
+// Sheet mounts it.
+function NavbarIndicatorList({
+  selected,
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<"ul"> & {
+  "data-slot": string;
+  selected: string;
+}) {
+  const listRef = React.useRef<HTMLUListElement | null>(null);
+  const { box, slide } = useIndicatorBox(listRef, {
+    selected,
+    items:
+      '[data-slot="navbar-link"],[data-slot="navbar-submenu-trigger"],[data-slot="navbar-submenu"]',
+  });
+  return (
+    <ul ref={listRef} data-indicator={box ? "" : undefined} {...props}>
+      {box && (
+        <li
+          data-slot="navbar-indicator"
+          aria-hidden="true"
+          className={navbarIndicatorClassName}
+          style={indicatorStyle(box, slide, "both")}
+        />
+      )}
+      {children}
+    </ul>
+  );
+}
+
 function NavbarLinks({
   className,
   children,
@@ -281,13 +326,15 @@ function NavbarLinks({
   }, [rowCollapsed, row.reset]);
   return (
     <MenuCoordinatorContext.Provider value={row.coordinator}>
-      <ul
+      <NavbarIndicatorList
         data-slot="navbar-list"
+        // Submenus open in a Popover outside the row, so the row's fill marks the trigger whose page is current.
+        selected="[data-current]"
         className={cn(navbarListClassName, "@max-sm:hidden", className)}
         {...props}
       >
         {children}
-      </ul>
+      </NavbarIndicatorList>
       <div data-slot="navbar-menu" className="order-last flex @sm:hidden">
         <Sheet
           open={open}
@@ -313,12 +360,14 @@ function NavbarLinks({
             </SheetHeader>
             <MenuCoordinatorContext.Provider value={sheet.coordinator}>
               <NavbarContext.Provider value={menuContext}>
-                <ul
+                <NavbarIndicatorList
                   data-slot="navbar-menu-list"
+                  // A submenu opens in place here, so the fill goes to the current link itself once it is shown.
+                  selected='[data-slot="navbar-link"][data-current]'
                   className={navbarMenuListClassName}
                 >
                   {children}
-                </ul>
+                </NavbarIndicatorList>
               </NavbarContext.Provider>
             </MenuCoordinatorContext.Provider>
           </SheetContent>

@@ -6,7 +6,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useAgentChoice } from "@/registry/werewolf/lib/agent-control"
-import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/behaviors-indicator"
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
 
 // Token bindings mirror components/tabs.spec.json. The list is the control: it takes the size-element-* height, so a
 // tab list lines up with a Button or Input of the same size, and the triggers stretch to fill it.
@@ -123,7 +123,7 @@ const tabsTriggerVariants = cva(
 
 // The selection mark that slides from tab to tab: the accent bar over the baseline (underline), or the raised segment
 // (segmented). The list measures the selected tab and places it there. It moves only when the user allows motion,
-// over duration-medium. Width and height animate as well as translate: scaling would bend the segment's corners and
+// over duration-seat. Width and height animate as well as translate: scaling would bend the segment's corners and
 // shadow, and the mark is a single empty box, so the cost is small.
 const tabsIndicatorVariants = cva(
   [

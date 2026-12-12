@@ -27,15 +27,17 @@ const sameBox = (a: IndicatorBox | null, b: IndicatorBox | null) =>
  *
  * `box` is null until the first measure, while nothing is marked, when the marked item is not drawn (inside a closed
  * group), on servers and wherever there is no layout. Until then the marked item keeps drawing its own mark, so the
- * selection never blinks. `slide` turns true only after the first box is placed: the first box is already where the
- * item is, and a transition on it would slide the indicator in from the corner.
+ * selection never blinks. `slide` is true only when the mark moved to another item. The first box is already where the
+ * item is, and when the same item only moves with the layout (a group opening above it, the window resizing, a web
+ * font arriving) the indicator stays on it in every frame instead of chasing it.
  */
 export function useIndicatorBox<T extends HTMLElement>(
   containerRef: React.RefObject<T | null>,
   { selected, items = selected }: IndicatorBoxOptions
 ): { box: IndicatorBox | null; slide: boolean } {
-  const [box, setBox] = React.useState<IndicatorBox | null>(null)
+  const [state, setState] = React.useState<{ box: IndicatorBox | null; slide: boolean }>({ box: null, slide: false })
   React.useLayoutEffect(() => {
+    let marked: HTMLElement | null = null
     const container = containerRef.current
     if (!container) return
     // From the observers the new box is applied at once (flushSync), so the indicator starts moving in the same frame
@@ -52,7 +54,11 @@ export function useIndicatorBox<T extends HTMLElement>(
         }
         next = { x, y, width: item.offsetWidth, height: item.offsetHeight }
       }
-      const update = () => setBox((previous) => (sameBox(previous, next) ? previous : next))
+      // A slide only when the mark lands on another item that was already measured from.
+      const moved = next !== null && marked !== null && item !== marked
+      if (next) marked = item
+      // An unchanged box keeps its slide, so a measure in the middle of a slide never cuts it short.
+      const update = () => setState((previous) => (sameBox(previous.box, next) ? previous : { box: next, slide: moved }))
       if (now) flushSync(update)
       else update()
     }
@@ -77,11 +83,7 @@ export function useIndicatorBox<T extends HTMLElement>(
       mutation.disconnect()
     }
   }, [containerRef, selected, items])
-  const [slide, setSlide] = React.useState(false)
-  React.useEffect(() => {
-    if (box) setSlide(true)
-  }, [box])
-  return { box, slide }
+  return state
 }
 
 /**

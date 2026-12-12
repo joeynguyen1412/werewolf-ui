@@ -440,7 +440,8 @@ describe("Tabs indicator", () => {
     expect(indicator()!.getAttribute("aria-hidden")).toBe("true")
     expect(indicator()!.style.translate).toBe("0px 0px")
     expect(indicator()!.style.width).toBe("80px")
-    expect(indicator()!.style.transition).toBe("")
+    // Placed where the tab already is: nothing to slide from until the user picks another tab.
+    expect(indicator()!.style.transition).toBe("none")
     // The underline bar keeps its own thickness; only the segment takes the tab's height.
     expect(indicator()!.style.height).toBe("")
   })

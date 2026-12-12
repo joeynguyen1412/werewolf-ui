@@ -12,6 +12,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/registry/werewolf/ui/
 import { Sheet, SheetClose, SheetContent, SheetTitle } from "@/registry/werewolf/ui/sheet"
 import { Tooltip, TooltipGroup } from "@/registry/werewolf/ui/tooltip"
 import { cn } from "@/registry/werewolf/lib/utils"
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
 
 // Token bindings mirror components/sidebar.spec.json. App shell navigation: a column of sections and items beside
 // the page, from the start edge by default. Below the md breakpoint the same content opens in a Sheet.
@@ -48,7 +49,15 @@ const sidebarRailPaddingClassName = "p-sm"
 
 const sidebarHeaderClassName = "flex flex-col gap-sm p-md"
 
-const sidebarContentClassName = "flex min-h-0 flex-1 flex-col gap-lg overflow-y-auto p-md"
+// relative: the current item's fill (sidebarIndicatorClassName) is placed inside the content and scrolls with it.
+const sidebarContentClassName = "relative flex min-h-0 flex-1 flex-col gap-lg overflow-y-auto p-md"
+
+// The current item's fill, one element that slides to the item the user picks, across sections and into or out of a
+// group: translate, width and height over duration-seat, only when the user allows motion. It follows the item
+// without sliding when only the layout moves it (a group opening above it, the rail). Items are relative, so they draw
+// above it.
+const sidebarIndicatorClassName =
+  "pointer-events-none absolute left-0 top-0 rounded-element bg-accent-muted transition-none motion-safe:transition-[translate,width,height] duration-seat ease-seat"
 
 const sidebarFooterClassName = "mt-auto flex flex-col gap-md p-md"
 
@@ -62,7 +71,7 @@ const sidebarGroupTriggerClassName = "group relative w-full text-start before:ab
 const SUBMENU_CLOSE_DELAY = 150
 
 const sidebarItemClassName = [
-  "flex min-h-(--size-element-md) items-center gap-sm rounded-element px-sm",
+  "relative flex min-h-(--size-element-md) items-center gap-sm rounded-element px-sm",
   "font-sans text-sm font-medium text-text-secondary",
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
@@ -73,8 +82,8 @@ const sidebarItemClassName = [
 
 // The current page: the muted accent fill DESIGN.md 5.1 lists for the active nav item, its strong text, and the accent
 // icon (no icon-on-muted token exists; icon-accent is solved to 4.5:1 on accent-muted). The icon also switches to its
-// fill weight.
-const sidebarItemActiveClassName = "bg-accent-muted text-text-on-muted [&_svg]:text-icon-accent"
+// fill weight. Once the content has placed its sliding fill, the item stops drawing its own, so the fill never shows twice.
+const sidebarItemActiveClassName = "bg-accent-muted text-text-on-muted [&_svg]:text-icon-accent in-data-indicator:bg-transparent"
 
 // On the icon rail the item centers its icon; the label moves to the Tooltip and to screen readers.
 const sidebarItemRailClassName = "justify-center px-0"
@@ -345,15 +354,35 @@ type SidebarContentProps = React.ComponentProps<"nav"> & {
 }
 
 // The scrolling content is the sidebar's one navigation landmark; its sections are named groups inside it.
-function SidebarContent({ label = "Main", className, ...props }: SidebarContentProps) {
+function SidebarContent({ label = "Main", className, children, ref, ...props }: SidebarContentProps) {
   const rail = useRail()
+  const navRef = React.useRef<HTMLElement | null>(null)
+  const setRefs = React.useCallback(
+    (node: HTMLElement | null) => {
+      navRef.current = node
+      if (typeof ref === "function") ref(node)
+      else if (ref) ref.current = node
+    },
+    [ref]
+  )
+  // Null while no item here is current, while the current item is inside a closed group, and without layout: the
+  // current item then draws its own fill.
+  const { box, slide } = useIndicatorBox(navRef, {
+    selected: '[data-slot="sidebar-item"][aria-current="page"]',
+    items: '[data-slot="sidebar-item"],[data-slot="sidebar-group-content"],[data-slot="sidebar-section"]',
+  })
   return (
     <nav
+      ref={setRefs}
       data-slot="sidebar-content"
       aria-label={label}
+      data-indicator={box ? "" : undefined}
       className={cn(sidebarContentClassName, rail && sidebarRailPaddingClassName, className)}
       {...props}
-    />
+    >
+      {box && <span data-slot="sidebar-indicator" aria-hidden="true" className={sidebarIndicatorClassName} style={indicatorStyle(box, slide, "both")} />}
+      {children}
+    </nav>
   )
 }
 
@@ -740,6 +769,7 @@ export {
   sidebarContentClassName,
   sidebarFooterClassName,
   sidebarHeaderClassName,
+  sidebarIndicatorClassName,
   sidebarInsetClassName,
   sidebarInsetContentClassName,
   sidebarItemActiveClassName,

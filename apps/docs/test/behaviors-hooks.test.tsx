@@ -10,7 +10,7 @@ import { reorderOffset, reorderTarget, startPointerDrag, useReorder, useResize }
 import { nextSelection, selectRange, useSelection } from "@/registry/werewolf/lib/behaviors-selection"
 import { useDismiss, useHideOthers, usePopup, useScrollLock } from "@/registry/werewolf/lib/behaviors-popup"
 import { keepInView, nearestScrollOffset, useElementSize } from "@/registry/werewolf/lib/behaviors-viewport"
-import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/behaviors-indicator"
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
 import { offsetForIndex, useVirtualList, virtualLayout, visibleRange } from "@/registry/werewolf/lib/behaviors-virtual"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -626,9 +626,8 @@ describe("useIndicatorBox", () => {
   test("measures the marked item and places the first box without a slide", () => {
     seen = []
     act(() => root.render(<Nav current={1} />))
-    expect(seen.find((s) => s.box)?.slide).toBe(false)
     expect(last().box).toEqual({ x: 60, y: 8, width: 60, height: 20 })
-    expect(last().slide).toBe(true)
+    expect(last().slide).toBe(false)
   })
 
   test("follows the mark to another item and slides there", async () => {
@@ -637,6 +636,17 @@ describe("useIndicatorBox", () => {
     await act(async () => root.render(<Nav current={2} />))
     expect(last().box).toEqual({ x: 120, y: 8, width: 60, height: 20 })
     expect(last().slide).toBe(true)
+  })
+
+  test("stays on the same item without a slide when only the layout moves it", async () => {
+    seen = []
+    const widths = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "offsetLeft")!
+    act(() => root.render(<Nav current={1} />))
+    Object.defineProperty(HTMLElement.prototype, "offsetLeft", { configurable: true, get(this: HTMLElement) { return isItem(this) ? indexOf(this) * 60 + 30 : 0 } })
+    await act(async () => host.querySelector("[data-item]")!.setAttribute("title", "moved"))
+    expect(last().box).toEqual({ x: 90, y: 8, width: 60, height: 20 })
+    expect(last().slide).toBe(false)
+    Object.defineProperty(HTMLElement.prototype, "offsetLeft", widths)
   })
 
   test("has no box while nothing is marked or the marked item is not drawn", async () => {

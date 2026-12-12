@@ -21,6 +21,7 @@
     "brand": "Link về trang chủ: logo, tên hoặc cả hai.",
     "list": "ul chứa các link. Khi thanh rộng ít nhất sm thì nằm sau thương hiệu; khi hẹp hơn thì chuyển vào menu thành một cột.",
     "link": "Một link: văn bản và một icon 16px tùy chọn, trang hiện tại trên nền accent nhạt. Trong menu con hoặc menu trượt, nhãn dài được xuống dòng.",
+    "indicator": "Nền của link hiện tại: một phần tử nền accent nhạt trượt tới link người dùng chọn (translate, width và height trong duration-seat với ease-seat, chỉ khi người dùng cho phép motion). Trên hàng, nó đánh dấu nút menu con có trang hiện tại; trong menu trượt, nó đánh dấu chính link hiện tại, kể cả trong menu con đang mở. Trước khi đo xong, link hiện tại tự vẽ nền đó.",
     "icon": "Icon tùy chọn trong một link hoặc trên button menu con.",
     "menuTrigger": "Button mở một menu con chứa các link. Trông như một link và có mũi tên. Child hiện tại đặt data-current trên nó.",
     "submenu": "Danh sách link dưới button menu con: một panel trên thanh rộng, một disclosure trong menu trượt.",

@@ -34,6 +34,8 @@ function classCandidates(source: string): string[] {
     .replace(/autoComplete\s*=\s*\{?\s*"[^"]*"/g, "")
     // DOM selectors and attribute names are not utility classes.
     .replace(/\.(?:getAttribute|hasAttribute|matches)\("[^"]*"\)/g, "")
+    // The selectors a sliding indicator measures from (useIndicatorBox's selected and items) are DOM selectors too.
+    .replace(/\b(?:selected|items)\s*[:=]\s*\{?\s*(['"])(?:(?!\1).)*\1/g, "")
     // An inline cursor keyword (ew-resize) is a CSS value, not a utility class.
     .replace(/\.style\.cursor\s*=\s*"[^"]*"/g, "")
     // Custom property names set from script (style.setProperty("--x", ...)) are not utility classes.

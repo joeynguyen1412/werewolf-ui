@@ -32,7 +32,7 @@
     "badge": "Badge đếm danger solid tùy chọn trên icon, với text-on-danger.",
     "dot": "Chấm danger solid 6px tùy chọn trên icon (một Badge chỉ có chấm trên web), cho thứ mới mà không có số. Ẩn khi item đang hiện count.",
     "list": "Capsule nổi căn giữa trên material-thin, với chiều rộng panel tối đa, góc rounded-full, padding bên trong và đổ bóng.",
-    "indicator": "Một pill bo tròn trượt giữa các đích cùng rộng trong duration-medium. Nó đổi kích thước theo thanh; khi giảm chuyển động, việc chọn đổi mà không di chuyển."
+    "indicator": "Một pill bo tròn trượt tới đích hiện tại trong duration-seat, đo từ link của đích đó. Nó đi theo link khi thanh đổi kích thước; khi giảm chuyển động, việc chọn đổi mà không di chuyển."
   },
   "guidelines": {
     "do": [

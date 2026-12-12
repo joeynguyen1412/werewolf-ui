@@ -44,6 +44,7 @@
     "item": "SidebarItem: một đích, là link khi có href, là button khi không có, hoặc phần tử bất kỳ với asChild. Cao ít nhất bằng control md, chữ medium 14px, một Badge sau label khi có count. Trên rail icon, item có icon là ô vuông bằng chiều cao control md.",
     "current": "Item active, trang người dùng đang ở: nền accent muted với chữ strong của nó.",
     "currentIcon": "Icon của item active, màu icon accent, ở weight fill.",
+    "indicator": "Nền trượt của item hiện tại trong SidebarContent: một phần tử nền accent nhạt trượt tới item người dùng chọn, qua các section và vào hoặc ra khỏi group (translate, width và height trong duration-seat với ease-seat, chỉ khi người dùng cho phép motion). Khi chỉ layout làm item dịch chuyển, nền đi theo mà không trượt. Trước khi đo xong, và khi item hiện tại nằm trong group đang đóng, item hiện tại tự vẽ nền đó.",
     "icon": "Icon Tabler dẫn đầu của item, 20px; leadingIconOn (biến thể *Filled) thay nó trên item active.",
     "trigger": "SidebarTrigger: một icon button ghost, thu sidebar từ md trở lên và mở Sheet dưới md, được label đặt tên. Với collapsible none thì chỉ hiện dưới md.",
     "brand": "SidebarBrand: placeholder hoặc logo được đưa vào, và tên workspace cạnh SidebarTrigger khi đang mở. Trên rail, logo bị gỡ và nút gạt chiếm chỗ đó, thẳng hàng với các icon điều hướng. Logo trở lại khi mở rộng, kể cả trong Sheet mobile.",

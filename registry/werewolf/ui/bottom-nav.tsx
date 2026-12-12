@@ -4,7 +4,7 @@ import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
-import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/behaviors-indicator"
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
 import { enableMaterialRefraction, refractMaterial } from "@/registry/werewolf/lib/material"
 import { cn } from "@/registry/werewolf/lib/utils"
 

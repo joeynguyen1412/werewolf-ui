@@ -41,6 +41,7 @@
     "brand": "The link to the home page: a logo, a name or both.",
     "list": "The ul of links. When the bar is at least sm wide it sits after the brand; when the bar is narrower it moves into the menu as a column.",
     "link": "One link: text and an optional 16px icon, the current page on the muted accent fill. In a submenu or the slide-in menu, a long label wraps.",
+    "indicator": "The current link's fill: one element on the muted accent fill that slides to the link the user picks (translate, width and height over duration-seat with ease-seat, only when the user allows motion). In the row it marks a submenu trigger whose page is current; in the slide-in menu it marks the current link, inside an open submenu too. Until it has measured, the current link draws the same fill itself.",
     "icon": "An optional icon in a link or on a submenu button.",
     "menuTrigger": "The button that opens one submenu of links. It looks like a link and shows a chevron. A current child sets data-current on it.",
     "submenu": "The list of links under a submenu button: a panel on a wide bar, a disclosure in the slide-in menu.",
@@ -124,6 +125,12 @@
         "color": "color-text-secondary",
         "transition-duration": "duration-fast",
         "transition-timing-function": "ease-standard"
+      },
+      "indicator": {
+        "background-color": "color-accent-muted",
+        "border-radius": "radius-element",
+        "transition-duration": "duration-seat",
+        "transition-timing-function": "ease-seat"
       },
       "icon": {
         "color": "color-icon-secondary"

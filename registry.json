@@ -7,7 +7,7 @@
       "name": "utils",
       "type": "registry:lib",
       "title": "cn",
-      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look. And agent-control: the small hooks controls use to register with an AgentBridge; without a bridge on the page they only read a context.",
+      "description": "Class joining and Tailwind conflict resolution, configured with every class Werewolf generates from its tokens. Also the shared class constants of the raised field box (field-surface), so every field uses one fill, edge, hover, focus halo and disabled look. And agent-control: the small hooks controls use to register with an AgentBridge; without a bridge on the page they only read a context. And indicator: useIndicatorBox and indicatorStyle, one mark that slides to the selected tab or the current link.",
       "dependencies": [
         "cn@0.4.0"
       ],
@@ -22,6 +22,10 @@
         },
         {
           "path": "registry/werewolf/lib/agent-control.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "registry/werewolf/lib/indicator.ts",
           "type": "registry:lib"
         }
       ]
@@ -42,7 +46,7 @@
       "name": "behaviors",
       "type": "registry:lib",
       "title": "Shared behaviors",
-      "description": "Keyboard: moveIndex, moveGridIndex, stepValue, useRovingFocus, useCompositeFocus (one tab stop over any focusable children), useListNavigation and useTypeahead. Pointer: startPointerDrag, useReorder and useResize. useSelection (single, multiple, Shift ranges), usePopup and useDismiss (Escape and outside presses, focus back on the trigger), useHideOthers and useScrollLock (a modal layer hides the rest of the page from assistive tech and locks scroll), useVirtualList (only the rows in view are mounted), useIndicatorBox and indicatorStyle (one indicator that slides to the selected tab or the current link), useElementSize, useInViewport, keepInView and useControllableState. No dependency.",
+      "description": "Keyboard: moveIndex, moveGridIndex, stepValue, useRovingFocus, useCompositeFocus (one tab stop over any focusable children), useListNavigation and useTypeahead. Pointer: startPointerDrag, useReorder and useResize. useSelection (single, multiple, Shift ranges), usePopup and useDismiss (Escape and outside presses, focus back on the trigger), useHideOthers and useScrollLock (a modal layer hides the rest of the page from assistive tech and locks scroll), useVirtualList (only the rows in view are mounted), useElementSize, useInViewport, keepInView and useControllableState. No dependency.",
       "files": [
         {
           "path": "registry/werewolf/lib/behaviors.ts",
@@ -74,10 +78,6 @@
         },
         {
           "path": "registry/werewolf/lib/behaviors-virtual.ts",
-          "type": "registry:lib"
-        },
-        {
-          "path": "registry/werewolf/lib/behaviors-indicator.ts",
           "type": "registry:lib"
         }
       ]
@@ -313,7 +313,6 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/behaviors",
         "@werewolf/tokens"
       ],
       "files": [
@@ -1583,7 +1582,6 @@
       ],
       "registryDependencies": [
         "@werewolf/utils",
-        "@werewolf/behaviors",
         "@werewolf/tokens",
         "@werewolf/badge",
         "@werewolf/material"

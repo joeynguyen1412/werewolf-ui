@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { cn } from "@/registry/werewolf/lib/utils"
-import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/behaviors-indicator"
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
 import { LinkPending } from "@/components/nav-pending"
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, parsePathname, proPath, writeLangCookie, type Lang } from "@/lib/i18n"

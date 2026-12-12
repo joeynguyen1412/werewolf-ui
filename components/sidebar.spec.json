@@ -47,6 +47,7 @@
     "item": "SidebarItem: one destination, a link with href, a button without one, or any element with asChild. At least the md control height, 14px medium text, a Badge after the label with count. Inline padding is spacing-sm, and grows with the corner up to half the row height so a pill cap does not cover the label. On the icon rail an item with an icon is a square of the md control height.",
     "current": "The active item, the page the user is on: the muted accent fill with its strong text.",
     "currentIcon": "The active item's icon in the accent icon color, at the fill weight.",
+    "indicator": "SidebarContent's sliding fill for the current item: one element with the muted accent fill that slides to the item the user picks, across sections and into or out of a group (translate, width and height over duration-seat with ease-seat, only when the user allows motion). It follows the item without sliding when only the layout moves it. Until it has measured, and while the current item is inside a closed group, the current item draws the same fill itself.",
     "icon": "The item's leading Tabler icon at 20px; leadingIconOn (the *Filled variant) replaces it on the active item.",
     "trigger": "SidebarTrigger: one ghost icon button that collapses the sidebar on md and up and opens the Sheet below it, named by its label. With collapsible none it shows only below md.",
     "brand": "SidebarBrand: a placeholder or supplied logo and the workspace name beside SidebarTrigger when expanded. On the rail the logo is removed and the toggle takes its place, aligned with the navigation icons. The logo returns when expanded, including in the mobile Sheet.",
@@ -249,6 +250,12 @@
       },
       "currentIcon": {
         "color": "color-icon-accent"
+      },
+      "indicator": {
+        "background-color": "color-accent-muted",
+        "border-radius": "radius-element",
+        "transition-duration": "duration-seat",
+        "transition-timing-function": "ease-seat"
       },
       "inset": {
         "background-color": "color-background-page",
