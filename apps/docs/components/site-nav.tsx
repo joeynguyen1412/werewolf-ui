@@ -5,6 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/behaviors-indicator"
 import { LinkPending } from "@/components/nav-pending"
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, parsePathname, proPath, writeLangCookie, type Lang } from "@/lib/i18n"
@@ -50,25 +51,8 @@ export function SiteNav({
 }) {
   const { path } = parsePathname(publicPath(usePathname() ?? "/"))
   const list = React.useRef<HTMLUListElement>(null)
-  const [pill, setPill] = React.useState<{ x: number; width: number } | null>(null)
-
-  React.useLayoutEffect(() => {
-    const ul = list.current
-    const active = ul?.querySelector<HTMLElement>('[aria-current="page"]')
-    if (!ul || !active) {
-      setPill(null)
-      return
-    }
-    const measure = () => {
-      if (active.offsetWidth === 0) return
-      setPill({ x: active.offsetLeft, width: active.offsetWidth })
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(ul)
-    observer.observe(active)
-    return () => observer.disconnect()
-  }, [path])
+  // Measured from the current link. Hidden below md, where the links stack and the current one keeps its own color.
+  const { box: pill, slide } = useIndicatorBox(list, { selected: '[aria-current="page"]', items: "a" })
 
   return (
     <nav aria-label={label} className={className}>
@@ -77,8 +61,8 @@ export function SiteNav({
           <li role="presentation" aria-hidden className="contents">
             <span
               data-slot="site-nav-pill"
-              className="pointer-events-none absolute inset-y-2xs start-0 hidden rounded-element bg-background-raised shadow-low transition-[translate,width] duration-medium ease-standard motion-reduce:transition-none md:block"
-              style={{ width: pill.width, translate: `${pill.x}px 0` }}
+              className="pointer-events-none absolute inset-y-2xs left-0 hidden rounded-element bg-background-raised shadow-low transition-none motion-safe:transition-[translate,width] duration-seat ease-seat md:block"
+              style={indicatorStyle(pill, slide, "x")}
             />
           </li>
         )}

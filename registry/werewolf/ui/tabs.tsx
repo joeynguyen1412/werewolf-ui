@@ -1,12 +1,12 @@
 "use client"
 
 import * as React from "react"
-import { flushSync } from "react-dom"
 import * as TabsPrimitive from "@radix-ui/react-tabs"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { useAgentChoice } from "@/registry/werewolf/lib/agent-control"
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/behaviors-indicator"
 
 // Token bindings mirror components/tabs.spec.json. The list is the control: it takes the size-element-* height, so a
 // tab list lines up with a Button or Input of the same size, and the triggers stretch to fill it.
@@ -170,66 +170,18 @@ const TabsListContext = React.createContext<{ variant: TabsListVariant; size: Ta
   fullWidth: false,
 })
 
+// The root owns the orientation; the list reads it here to know which way its indicator follows the selected tab.
+const TabsOrientationContext = React.createContext<"horizontal" | "vertical">("horizontal")
+
 function Tabs({ className, ...props }: React.ComponentProps<typeof TabsPrimitive.Root>) {
-  return <TabsPrimitive.Root data-slot="tabs" className={cn(tabsRootClassName, className)} {...props} />
+  return (
+    <TabsOrientationContext.Provider value={props.orientation ?? "horizontal"}>
+      <TabsPrimitive.Root data-slot="tabs" className={cn(tabsRootClassName, className)} {...props} />
+    </TabsOrientationContext.Provider>
+  )
 }
 
 type TabsListProps = React.ComponentProps<typeof TabsPrimitive.List> & VariantProps<typeof tabsListVariants>
-
-type TabBox = { x: number; y: number; width: number; height: number; vertical: boolean }
-
-const sameBox = (a: TabBox | null, b: TabBox | null) =>
-  a === b || (a !== null && b !== null && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height && a.vertical === b.vertical)
-
-// Where the selected tab sits in the list, in layout pixels: offsets, which ignore the press scale on the tab. It
-// follows the selection and any change of size (a web font arriving, a narrower screen). Null until it has measured,
-// and wherever there is no layout, so the selected tab keeps drawing its own mark.
-function useSelectedTabBox(listRef: React.RefObject<HTMLDivElement | null>) {
-  const [box, setBox] = React.useState<TabBox | null>(null)
-  React.useLayoutEffect(() => {
-    const list = listRef.current
-    if (!list) return
-    // From the observers the new box is applied at once (flushSync), so the indicator starts moving in the same frame
-    // as the tab's own color change instead of a render later.
-    const measure = (now = false) => {
-      const tab = [...list.querySelectorAll<HTMLElement>("[role=tab]")].find((t) => t.dataset.state === "active")
-      let next: TabBox | null = null
-      if (tab && tab.offsetWidth > 0) {
-        let x = 0
-        let y = 0
-        for (let node: HTMLElement | null = tab; node && node !== list; node = node.offsetParent as HTMLElement | null) {
-          x += node.offsetLeft
-          y += node.offsetTop
-        }
-        const vertical = list.getAttribute("aria-orientation") === "vertical"
-        next = { x, y, width: tab.offsetWidth, height: tab.offsetHeight, vertical }
-      }
-      const update = () => setBox((previous) => (sameBox(previous, next) ? previous : next))
-      if (now) flushSync(update)
-      else update()
-    }
-    const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure(true))
-    const observeSizes = () => {
-      if (!resize) return
-      resize.disconnect()
-      resize.observe(list)
-      for (const tab of list.querySelectorAll("[role=tab]")) resize.observe(tab)
-    }
-    const mutation = new MutationObserver((records) => {
-      if (records.some((r) => r.type === "childList")) observeSizes()
-      measure(true)
-    })
-    measure()
-    observeSizes()
-    // Any attribute: the selection shows as the tabs' data-state. Measuring again with nothing moved changes nothing.
-    mutation.observe(list, { subtree: true, childList: true, attributes: true })
-    return () => {
-      resize?.disconnect()
-      mutation.disconnect()
-    }
-  }, [listRef])
-  return box
-}
 
 function TabsList({ className, variant = "underline", size = "md", fullWidth = false, children, ref, ...props }: TabsListProps) {
   const context = React.useMemo(
@@ -245,21 +197,18 @@ function TabsList({ className, variant = "underline", size = "md", fullWidth = f
     },
     [ref]
   )
-  const box = useSelectedTabBox(listRef)
+  // Null until measured, and wherever there is no layout, so the selected tab keeps drawing its own mark.
+  const { box, slide } = useIndicatorBox(listRef, { selected: "[role=tab][data-state=active]", items: "[role=tab]" })
+  const vertical = React.useContext(TabsOrientationContext) === "vertical"
   useAgentChoice(listRef, {
     kind: "tabs",
     option: '[role="tab"]',
     selected: (element) => element.getAttribute("aria-selected") === "true",
     valueOf: (element) => element.getAttribute("data-value") ?? "",
   })
-  // The first box is already the selected tab. A transition would slide the mark in from the first tab.
-  const [slide, setSlide] = React.useState(false)
-  React.useEffect(() => {
-    if (box) setSlide(true)
-  }, [box])
   const segmented = context.variant === "segmented"
   // A vertical underline bar stands on the end edge and follows the tab down; the segment moves both ways.
-  const verticalBar = box?.vertical === true && !segmented
+  const verticalBar = vertical && !segmented
   return (
     <TabsListContext.Provider value={context}>
       <TabsPrimitive.List
@@ -278,12 +227,7 @@ function TabsList({ className, variant = "underline", size = "md", fullWidth = f
             data-slot="tabs-indicator"
             aria-hidden="true"
             className={cn(tabsIndicatorVariants({ variant: context.variant }), verticalBar ? tabsIndicatorVerticalClassName : tabsIndicatorHorizontalClassName)}
-            style={{
-              translate: `${verticalBar ? 0 : box.x}px ${segmented || verticalBar ? box.y : 0}px`,
-              width: verticalBar ? undefined : box.width,
-              height: segmented || verticalBar ? box.height : undefined,
-              transition: slide ? undefined : "none",
-            }}
+            style={indicatorStyle(box, slide, segmented ? "both" : verticalBar ? "y" : "x")}
           />
         )}
         {children}

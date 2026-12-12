@@ -4,6 +4,7 @@ import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
+import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/behaviors-indicator"
 import { enableMaterialRefraction, refractMaterial } from "@/registry/werewolf/lib/material"
 import { cn } from "@/registry/werewolf/lib/utils"
 
@@ -29,30 +30,9 @@ const bottomNavMaterialClassNames = {
   thin: "material-thin shadow-med",
 } as const
 type BottomNavMaterial = keyof typeof bottomNavMaterialClassNames
-const bottomNavIndicatorClassName = "pointer-events-none absolute start-xs top-xs bottom-xs rounded-full overlay-pressed [--bottom-nav-direction:1] rtl:[--bottom-nav-direction:-1] transition-none motion-safe:transition-[translate,width] duration-seat ease-seat"
+const bottomNavIndicatorClassName = "pointer-events-none absolute left-0 top-xs bottom-xs rounded-full overlay-pressed transition-none motion-safe:transition-[translate,width] duration-seat ease-seat"
 const bottomNavBadgeClassName = "absolute -end-xs -top-xs h-4 min-w-4 rounded-full bg-danger px-xs text-text-on-danger leading-none"
 const bottomNavDotClassName = "absolute -end-2xs -top-2xs"
-
-type Selection = { index: number; count: number }
-
-function useNavSelection(listRef: React.RefObject<HTMLUListElement | null>) {
-  const [selection, setSelection] = React.useState<Selection | null>(null)
-  React.useLayoutEffect(() => {
-    const list = listRef.current
-    if (!list) return
-    const update = () => {
-      const links = [...list.querySelectorAll('[data-slot="bottom-nav-item"]')]
-      const index = links.findIndex((link) => link.getAttribute("aria-current") === "page")
-      const next = index < 0 ? null : { index, count: links.length }
-      setSelection((previous) => previous?.index === next?.index && previous?.count === next?.count ? previous : next)
-    }
-    update()
-    const observer = new MutationObserver(update)
-    observer.observe(list, { subtree: true, childList: true, attributes: true })
-    return () => observer.disconnect()
-  }, [listRef])
-  return selection
-}
 
 type BottomNavContextValue = {
   value?: string
@@ -90,7 +70,11 @@ function BottomNav({
   ...props
 }: BottomNavProps) {
   const listRef = React.useRef<HTMLUListElement | null>(null)
-  const selection = useNavSelection(listRef)
+  // Measured from the current link, so the pill follows it in either direction and through any width.
+  const { box, slide } = useIndicatorBox(listRef, {
+    selected: '[data-slot="bottom-nav-item"][aria-current="page"]',
+    items: '[data-slot="bottom-nav-item"]',
+  })
   React.useEffect(() => {
     const el = listRef.current
     if (!el || material !== "chrome") return
@@ -110,18 +94,15 @@ function BottomNav({
           ref={listRef}
           data-slot="bottom-nav-list"
           data-material={material}
-          data-indicator={selection ? "" : undefined}
+          data-indicator={box ? "" : undefined}
           className={cn(bottomNavListClassName, bottomNavMaterialClassNames[material])}
         >
-          {selection && (
+          {box && (
             <li
               data-slot="bottom-nav-indicator"
               aria-hidden="true"
               className={bottomNavIndicatorClassName}
-              style={{
-                width: `calc((100% - var(--spacing-xs) * ${selection.count + 1}) / ${selection.count})`,
-                translate: `calc(${selection.index} * var(--bottom-nav-direction) * (100% + var(--spacing-xs)))`,
-              }}
+              style={indicatorStyle(box, slide, "x")}
             />
           )}
           {children}
