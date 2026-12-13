@@ -43,6 +43,39 @@ private func moveSortableValue(_ order: [String], from: Int, to: Int) -> [String
     return next
 }
 
+// The row heights, by item value, so a drag knows where each row's middle is.
+private struct WerewolfSortableRowHeightsKey: PreferenceKey {
+    static let defaultValue: [String: CGFloat] = [:]
+    static func reduce(value: inout [String: CGFloat], nextValue: () -> [String: CGFloat]) {
+        value.merge(nextValue(), uniquingKeysWith: { _, next in next })
+    }
+}
+
+// One drag, measured when it starts. The order stays as it is until the drop: the dragged row follows the finger and
+// the rows it passes slide one slot out of its way, like the web list.
+private struct WerewolfSortableDrag {
+    let value: String
+    let from: Int
+    var to: Int
+    var translation: CGFloat
+    /// The dragged row's height plus the gap: how far each passed row slides.
+    let shift: CGFloat
+    /// Each row's middle, from the top of the list, in list order.
+    let centers: [CGFloat]
+}
+
+/// The index a dragged row lands on: a row after it counts once the dragged row's middle reaches that row's middle, a
+/// row before it until it does.
+private func sortableTarget(centers: [CGFloat], from: Int, center: CGFloat) -> Int {
+    var to = 0
+    for (index, itemCenter) in centers.enumerated() {
+        if (index < from && itemCenter < center) || (index > from && itemCenter <= center) { to += 1 }
+    }
+    return to
+}
+
+private let werewolfSortableSpace = "werewolfSortableList"
+
 struct WerewolfSortableListControl: View {
     @Environment(\.werewolfTheme) private var t
     @Environment(\.werewolfIcons) private var werewolfIcons
@@ -56,9 +89,13 @@ struct WerewolfSortableListControl: View {
     let disabled: Bool
     let label: String
 
+    private let motion = WerewolfMotion()
+
     @State private var internalOrder: [String]
-    @State private var draggingValue: String?
-    @State private var dragOffset: CGFloat = 0
+    @State private var drag: WerewolfSortableDrag?
+    @State private var rowHeights: [String: CGFloat] = [:]
+    // Resets when the system cancels the gesture, which never calls onEnded.
+    @GestureState private var gestureActive = false
 
     init(
         items: [WerewolfSortableItem],
@@ -94,10 +131,6 @@ struct WerewolfSortableListControl: View {
         size == .sm ? t.sizeElementMd : t.sizeElementXl
     }
 
-    private var rowStepHeight: CGFloat {
-        rowMinHeight + t.spacingXs
-    }
-
     private var rowGap: CGFloat {
         size == .sm ? t.spacingXs : t.spacingSm
     }
@@ -114,7 +147,7 @@ struct WerewolfSortableListControl: View {
         VStack(alignment: .leading, spacing: t.spacingXs) {
             ForEach(Array(orderedItems.enumerated()), id: \.element.value) { index, item in
                 let itemDisabled = disabled || item.disabled
-                let isDragging = draggingValue == item.value
+                let isDragging = drag?.value == item.value
                 let shape = RoundedRectangle(cornerRadius: t.radiusContainer, style: .continuous)
 
                 HStack(spacing: rowGap) {
@@ -129,28 +162,16 @@ struct WerewolfSortableListControl: View {
                         )
                         .werewolfHitArea()
                         .gesture(
-                            DragGesture(minimumDistance: 2)
+                            // Measured in the list's own space: the row moves under the finger, so its local space
+                            // would shift with every frame and the drag would feed back on itself.
+                            DragGesture(minimumDistance: 2, coordinateSpace: .named(werewolfSortableSpace))
+                                .updating($gestureActive) { _, active, _ in active = true }
                                 .onChanged { gesture in
                                     guard !itemDisabled else { return }
-                                    if draggingValue == nil {
-                                        draggingValue = item.value
-                                    }
-                                    dragOffset = gesture.translation.height
-                                    let steps = Int((dragOffset / rowStepHeight).rounded())
-                                    if steps != 0, let fromIndex = currentOrder.firstIndex(of: item.value) {
-                                        let targetIndex = min(max(fromIndex + steps, 0), currentOrder.count - 1)
-                                        if targetIndex != fromIndex {
-                                            let next = moveSortableValue(currentOrder, from: fromIndex, to: targetIndex)
-                                            if value == nil { internalOrder = next }
-                                            dragOffset -= CGFloat(targetIndex - fromIndex) * rowStepHeight
-                                        }
-                                    }
+                                    dragChanged(item.value, translation: gesture.translation.height)
                                 }
                                 .onEnded { _ in
-                                    guard draggingValue == item.value else { return }
-                                    draggingValue = nil
-                                    dragOffset = 0
-                                    onValueChange?(currentOrder)
+                                    dragEnded(item.value)
                                 }
                         )
                         .accessibilityElement(children: .ignore)
@@ -177,12 +198,77 @@ struct WerewolfSortableListControl: View {
                 .background(isDragging ? t.colorBackgroundRaised : t.colorBackgroundSurface, in: shape)
                 .overlay(shape.stroke(isDragging ? t.colorBorder : Color.clear, lineWidth: t.borderWidth))
                 .werewolfSortableShadow(isDragging ? t.shadowMed : t.shadowPanel)
-                .offset(y: isDragging ? dragOffset : 0)
+                .background(
+                    GeometryReader { proxy in
+                        Color.clear.preference(key: WerewolfSortableRowHeightsKey.self, value: [item.value: proxy.size.height])
+                    }
+                )
+                .offset(y: rowOffset(index: index, value: item.value))
                 .zIndex(isDragging ? 1 : 0)
+                // The row under the finger never animates while it is dragged, so it cannot trail the finger. The drop
+                // is not a drag any more, so the row glides into its slot.
+                .transaction { transaction in
+                    if isDragging { transaction.animation = nil }
+                }
             }
+        }
+        .coordinateSpace(name: werewolfSortableSpace)
+        .onPreferenceChange(WerewolfSortableRowHeightsKey.self) { rowHeights = $0 }
+        .onChange(of: gestureActive) { active in
+            // The system took the gesture away: put the rows back where they were.
+            guard !active, drag != nil else { return }
+            withAnimation(motion.animation(t.easeStandard, duration: t.durationFast)) { drag = nil }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(label)
+    }
+
+    private func rowOffset(index: Int, value: String) -> CGFloat {
+        guard let drag = drag else { return 0 }
+        if value == drag.value { return drag.translation }
+        if drag.from < drag.to && index > drag.from && index <= drag.to { return -drag.shift }
+        if drag.to < drag.from && index >= drag.to && index < drag.from { return drag.shift }
+        return 0
+    }
+
+    private func dragChanged(_ itemValue: String, translation: CGFloat) {
+        if drag == nil {
+            let order = currentOrder
+            guard let from = order.firstIndex(of: itemValue) else { return }
+            let heights = order.map { rowHeights[$0] ?? rowMinHeight }
+            var centers: [CGFloat] = []
+            var top: CGFloat = 0
+            for height in heights {
+                centers.append(top + height / 2)
+                top += height + t.spacingXs
+            }
+            drag = WerewolfSortableDrag(value: itemValue, from: from, to: from, translation: 0, shift: heights[from] + t.spacingXs, centers: centers)
+        }
+        guard var next = drag, next.value == itemValue else { return }
+        // The dragged row follows the finger with no animation.
+        next.translation = translation
+        let target = sortableTarget(centers: next.centers, from: next.from, center: next.centers[next.from] + translation)
+        if target == next.to {
+            drag = next
+            return
+        }
+        // The rows it passes slide out of its way. The dragged row drops this animation through its .transaction modifier.
+        next.to = target
+        withAnimation(motion.animation(t.easeStandard, duration: t.durationMedium)) { drag = next }
+    }
+
+    private func dragEnded(_ itemValue: String) {
+        guard let ended = drag, ended.value == itemValue else { return }
+        // One change: the new order, and every row back to no offset. The rows that slid are already at their new
+        // place, so they stay still; the dropped row glides from under the finger into its slot.
+        withAnimation(motion.animation(t.easeStandard, duration: t.durationFast)) {
+            drag = nil
+            if ended.to != ended.from {
+                let next = moveSortableValue(currentOrder, from: ended.from, to: ended.to)
+                if value == nil { internalOrder = next }
+                onValueChange?(next)
+            }
+        }
     }
 
     private func moveItem(from: Int, to: Int) {

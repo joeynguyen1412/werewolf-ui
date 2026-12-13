@@ -188,6 +188,46 @@ describe("SortableList", () => {
     expect(status()).toBe("Dropped Alpha at position 3 of 4.")
   })
 
+  test("the dragged row follows the pointer with no lag and glides into its slot on drop", async () => {
+    const classes = (element: Element) => element.className.split(/\s+/)
+    await act(async () => root.render(list()))
+    const rowsNow = () => [...container.querySelectorAll<HTMLElement>('[data-slot="sortable-list-item"]')]
+    // Each row sits by its place in the list, plus its translate, like a browser lays it out.
+    for (const row of rowsNow()) {
+      row.getBoundingClientRect = () => {
+        const index = [...row.parentElement!.children].indexOf(row)
+        const top = index * (ROW + GAP) + (Number.parseFloat(row.style.translate.split(" ")[1] ?? "0") || 0)
+        return { top, bottom: top + ROW, height: ROW, left: 0, right: 200, width: 200, x: 0, y: top, toJSON() {} }
+      }
+    }
+    const grip = handle("Alpha")
+    const pointer = (type: string, clientY: number) =>
+      act(async () => {
+        const event = new MouseEvent(type, { bubbles: true, clientY, button: 0 })
+        Object.defineProperty(event, "pointerId", { value: 1 })
+        grip.dispatchEvent(event)
+      })
+    await pointer("pointerdown", 20)
+    // The translate transition is only on the rows that make way, never on the one under the pointer.
+    const item = classes(rowsNow()[0])
+    expect(item).toContain("motion-safe:in-data-sorting:not-data-dragging:transition-[translate,box-shadow,background-color]")
+    expect(item.some((c) => /^motion-safe:in-data-sorting:transition-/.test(c))).toBe(false)
+    // Let go 10px past the third slot: the row lands there and eases back the last 10px.
+    await pointer("pointermove", 20 + 2 * (ROW + GAP) + 10)
+    await pointer("pointerup", 20 + 2 * (ROW + GAP) + 10)
+    expect(names()).toEqual(["Beta", "Gamma", "Alpha", "Delta"])
+    const alpha = rowsNow()[2]
+    expect(alpha.hasAttribute("data-settling")).toBe(true)
+    expect(alpha.style.translate).toBe("")
+    expect(classes(alpha)).toEqual(expect.arrayContaining(["motion-safe:data-settling:transition-[translate,box-shadow,background-color]", "data-settling:z-sticky"]))
+    act(() => {
+      const end = new Event("transitionend") as Event & { propertyName?: string }
+      Object.defineProperty(end, "propertyName", { value: "translate" })
+      alpha.dispatchEvent(end)
+    })
+    expect(alpha.hasAttribute("data-settling")).toBe(false)
+  })
+
   test("every token binding in the spec appears as a class on its part", () => {
     const slots: Record<string, string> = {
       root: "sortable-list",
