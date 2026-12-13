@@ -67,6 +67,7 @@
     "notes": [
       "Một landmark điều hướng được đặt tên bằng label, như EN `Main`. Đặt tên khác với mọi nav khác trên trang.",
       "Các link là một danh sách. Link của trang hiện tại có aria-current=\"page\" và đặt data-current. Button menu con có child hiện tại chỉ đặt data-current.",
+      "Link hoặc button menu con có data-current không đổi màu chữ và không có lớp phủ khi hover, nên di chuột dọc thanh nav không bao giờ làm nền của nó nháy. Khi nhấn, nó vẫn hiện lớp phủ pressed.",
       "Khi thanh hẹp hơn sm, button menu được đặt tên bằng menuLabel (EN `Menu`, VI `Trình đơn`). Menu là một dialog có tiêu đề bằng cùng văn bản, giữ focus bên trong khi mở. Menu con ở đó là một disclosure trong danh sách đó, không phải dialog thứ hai.",
       "Đi theo một link từ menu trượt hoặc từ menu con sẽ đóng nó. Chỉ một menu con mở tại một thời điểm, và menu con không chứa menu con khác. Panel trên hàng đóng khi thanh hẹp hơn sm, và defaultOpen giữ đóng khi thanh hẹp như vậy."
     ]

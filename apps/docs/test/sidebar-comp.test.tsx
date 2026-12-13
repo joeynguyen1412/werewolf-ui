@@ -625,7 +625,9 @@ describe("Sidebar classes", () => {
 
   test("items fade hover over duration-fast and hide the default outline before the focus ring", () => {
     const classes = sidebarItemClassName.split(" ")
-    expect(classes).toEqual(expect.arrayContaining(["hover:overlay-hover", "active:overlay-pressed"]))
+    expect(classes).toEqual(expect.arrayContaining(["not-data-active:hover:overlay-hover", "active:overlay-pressed"]))
+    // The current item takes no hover layer, so moving across the list never flickers over its fill.
+    expect(classes).not.toContain("hover:overlay-hover")
     expect(classes).toEqual(expect.arrayContaining(["transition-control", "duration-fast", "ease-standard"]))
     // transition-colors would fade the focus ring in from the text color.
     expect(classes).not.toContain("transition-colors")

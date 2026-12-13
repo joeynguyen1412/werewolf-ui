@@ -76,7 +76,9 @@ const sidebarItemClassName = [
   "[&_svg]:shrink-0 [&_svg]:text-icon-secondary",
   // transition-control, not transition-colors: it fades the hover and pressed overlays, never the focus ring.
   "transition-control duration-fast ease-standard",
-  "outline-hidden hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
+  // The current item takes no hover layer: moving the pointer across the list would fade one in and out over the
+  // sliding fill and read as a flicker. Pressing it still shows the pressed layer.
+  "outline-hidden not-data-active:hover:overlay-hover active:overlay-pressed focus-visible:focus-ring",
   "disabled:pointer-events-none disabled:text-text-disabled disabled:[&_svg]:text-icon-disabled",
 ].join(" ")
 

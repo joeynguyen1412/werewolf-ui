@@ -25,6 +25,7 @@
       "The root is an aside (complementary). SidebarContent inside it is the one navigation landmark, named by its label (default \"Main\").",
       "Each SidebarSection is a group named by its visible label (aria-labelledby), or by aria-label on the icon rail where the label is hidden. Its items are a list.",
       "The current page's item sets aria-current=\"page\" and its icon switches to the fill weight; the state never relies on color alone.",
+      "The current page's item takes no hover overlay, so moving the pointer across the list never flickers over its fill. Pressing it still shows the pressed overlay.",
       "On the rail an item with an icon moves its label into a Tooltip and an sr-only span. Items without icons keep visible text. A disabled item stays out of the tab order, and its Tooltip still opens on hover. Mobile sheets always show full labels.",
       "The Sheet names itself with an sr-only title; the trigger button carries the same name in aria-label.",
       "Without a SidebarBrand the Sheet puts its Close sidebar button in a row of its own above the content, so the first item never sits under it.",
@@ -202,6 +203,11 @@
     "focus-visible",
     "disabled"
   ],
+  "stateVariants": {
+    "hover": {
+      "item": "not-data-active:hover:"
+    }
+  },
   "tokens": {
     "base": {
       "root": {
