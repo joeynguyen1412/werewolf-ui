@@ -20,7 +20,7 @@ function emitted() {
 test('the Carousel spec passes native completeness checks and documents deferred items', () => {
   checkNativeSpec(spec, options);
   assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
-  assert.deepEqual(spec.native.deferred.props, ['labels']);
+  assert.deepEqual(spec.native.deferred.props, ['labels', 'showStepButtons']);
   assert.deepEqual(spec.native.deferred.parts, ['track', 'item', 'step', 'hitArea']);
   assert.deepEqual(spec.native.deferred.states, ['hover', 'pressed', 'focus-visible', 'disabled']);
   assert.deepEqual(spec.native.deferred.effects, ['android:glass']);

@@ -23,9 +23,12 @@ const tableFooterClassName = "border-t border-border bg-background-sunken font-m
 
 // Not transition-colors: a row can hold controls, and it would fade their focus ring in from the text color. A
 // selected row takes the muted accent, with its own strong text color: set by the selected prop, or by a checked
-// TableRowSelect inside it.
+// TableRowSelect inside it. A row that is a ContextMenuTrigger keeps the hover tint while its menu is open, so the
+// row the menu acts on stays marked, and draws its focus ring inside its own edges, where the scroll container can't
+// clip it, with no gap band around it.
 const tableRowClassName = [
-  "border-b border-border transition-control duration-fast ease-standard hover:overlay-hover",
+  "border-b border-border transition-control duration-fast ease-standard hover:overlay-hover aria-expanded:overlay-hover",
+  "focus-visible:[outline-offset:calc(-1*var(--outline-width-focus-ring))] focus-visible:[--werewolf-focus-gap:0_0_transparent]",
   "data-selected:bg-accent-muted data-selected:text-text-on-muted",
   "has-[[data-slot=table-row-select][aria-checked=true]]:bg-accent-muted has-[[data-slot=table-row-select][aria-checked=true]]:text-text-on-muted",
 ].join(" ")

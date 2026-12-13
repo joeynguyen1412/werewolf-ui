@@ -144,6 +144,90 @@ describe("Carousel interaction", () => {
     expect(track().style.transform).toBe("translate3d(-100%, 0, 0)")
   })
 
+  // jsdom may lack PointerEvent; a MouseEvent with a pointerId reads the same to React.
+  function pointer(target: Element, type: string, x: number, y = 0) {
+    const event = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: 0 })
+    Object.defineProperty(event, "pointerId", { value: 1 })
+    target.dispatchEvent(event)
+  }
+  const viewport = () => container.querySelector<HTMLElement>('[data-slot="carousel-viewport"]')!
+
+  test("the slide follows a sideways drag and moves on release", () => {
+    act(() => root.render(<Photos />))
+    act(() => pointer(viewport(), "pointerdown", 200))
+    act(() => pointer(viewport(), "pointermove", 140))
+    // While dragging the track sits under the finger, with no transition.
+    expect(track().style.transform).toBe("translate3d(calc(0% + -60px), 0, 0)")
+    expect(viewport().hasAttribute("data-dragging")).toBe(true)
+    expect(classesOf(carouselTrackClassName).has("in-data-dragging:transition-none")).toBe(true)
+    act(() => pointer(viewport(), "pointerup", 140))
+    expect(viewport().hasAttribute("data-dragging")).toBe(false)
+    expect(track().style.transform).toBe("translate3d(-100%, 0, 0)")
+    expect(dots()[1].getAttribute("aria-current")).toBe("true")
+  })
+
+  test("a short drag springs back, and the click that ends a drag does not reach the slide", () => {
+    let clicks = 0
+    act(() =>
+      root.render(
+        <Carousel label="Places">
+          <button type="button" onClick={() => clicks++}>Open</button>
+          <img alt="Ridge" />
+        </Carousel>,
+      ),
+    )
+    const slideButton = container.querySelector<HTMLButtonElement>('[data-slot="carousel-item"] button')!
+    act(() => pointer(slideButton, "pointerdown", 200))
+    act(() => pointer(slideButton, "pointermove", 188))
+    act(() => pointer(slideButton, "pointerup", 188))
+    act(() => slideButton.click())
+    expect(clicks).toBe(0)
+    expect(track().style.transform).toBe("translate3d(0%, 0, 0)")
+    // A plain tap still reaches it.
+    act(() => pointer(slideButton, "pointerdown", 200))
+    act(() => pointer(slideButton, "pointerup", 200))
+    act(() => slideButton.click())
+    expect(clicks).toBe(1)
+  })
+
+  test("a mostly vertical move is left to the page", () => {
+    act(() => root.render(<Photos />))
+    act(() => pointer(viewport(), "pointerdown", 200, 100))
+    act(() => pointer(viewport(), "pointermove", 180, 160))
+    act(() => pointer(viewport(), "pointermove", 100, 200))
+    expect(viewport().hasAttribute("data-dragging")).toBe(false)
+    act(() => pointer(viewport(), "pointerup", 100, 200))
+    expect(track().style.transform).toBe("translate3d(0%, 0, 0)")
+  })
+
+  test("past the first slide with loop off the track gives way slowly and springs back", () => {
+    act(() => root.render(<Photos loop={false} />))
+    act(() => pointer(viewport(), "pointerdown", 100))
+    act(() => pointer(viewport(), "pointermove", 200))
+    expect(track().style.transform).toBe("translate3d(calc(0% + 35px), 0, 0)")
+    act(() => pointer(viewport(), "pointerup", 200))
+    expect(track().style.transform).toBe("translate3d(0%, 0, 0)")
+    expect(dots()[0].getAttribute("aria-current")).toBe("true")
+  })
+
+  test("showStepButtons off leaves swipe and the dots, for a phone", () => {
+    act(() =>
+      root.render(
+        <Carousel label="Places" showStepButtons={false}>
+          <img alt="Coast" />
+          <img alt="Ridge" />
+        </Carousel>,
+      ),
+    )
+    expect(container.querySelector('[data-slot="carousel-previous"]')).toBeNull()
+    expect(container.querySelector('[data-slot="carousel-next"]')).toBeNull()
+    expect(dots()).toHaveLength(2)
+    act(() => pointer(viewport(), "pointerdown", 200))
+    act(() => pointer(viewport(), "pointermove", 100))
+    act(() => pointer(viewport(), "pointerup", 100))
+    expect(dots()[1].getAttribute("aria-current")).toBe("true")
+  })
+
   test("each dot button is the 16px hit area around the mark", () => {
     act(() => root.render(<Photos />))
     for (const button of dots()) expect(button.className).toContain("size-4")
@@ -167,6 +251,9 @@ describe("Carousel matches components/carousel.spec.json", () => {
       .filter((b) => !byPart[b.part]?.has(b.className))
       .map((b) => `${b.part} ${b.className}`)
     expect(missing).toEqual([])
+    // Round glass keeps one edge color: the lighter top side would be a crescent with hard ends.
+    expect(step.has("material-even-edge")).toBe(true)
+    expect(classesOf(carouselPillClassName).has("material-even-edge")).toBe(true)
     expect(dot.has("size-4")).toBe(true)
     expect(dot.has("before:min-h-(--size-target-min)")).toBe(false)
     expect(dot.has("before:min-w-(--size-target-min)")).toBe(false)

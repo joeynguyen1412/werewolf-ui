@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
+import { createPortal } from "react-dom"
 
 import {
   DropdownMenu,
@@ -100,24 +101,34 @@ function ContextMenu({ children, onOpenChange, modal = true, longPressDelay = 50
     []
   )
 
+  // The point the menu opens from lives in document.body, not beside the trigger, so the trigger can be any element,
+  // a table row included: a span next to a <tr> is invalid inside <tbody>. It mounts after hydration, so the server
+  // and the first client render agree, and nothing can open the menu before then anyway.
+  const [client, setClient] = React.useState(false)
+  React.useLayoutEffect(() => setClient(true), [])
+
   return (
     <ContextMenuContext.Provider value={context}>
       <DropdownMenu modal={modal} open={open} onOpenChange={setOpen}>
         <AgentMenuOwnerContext.Provider value={agentOwner}>
-          <DropdownMenuTrigger asChild data-slot="context-menu-anchor" tabIndex={-1} aria-hidden="true">
-            <span
-              aria-hidden="true"
-              style={{
-                position: "fixed",
-                left: position.x,
-                top: position.y,
-                width: 1,
-                height: 1,
-                opacity: 0,
-                pointerEvents: "none",
-              }}
-            />
-          </DropdownMenuTrigger>
+          {client &&
+            createPortal(
+              <DropdownMenuTrigger asChild data-slot="context-menu-anchor" tabIndex={-1} aria-hidden="true">
+                <span
+                  aria-hidden="true"
+                  style={{
+                    position: "fixed",
+                    left: position.x,
+                    top: position.y,
+                    width: 1,
+                    height: 1,
+                    opacity: 0,
+                    pointerEvents: "none",
+                  }}
+                />
+              </DropdownMenuTrigger>,
+              document.body
+            )}
         </AgentMenuOwnerContext.Provider>
         {children}
       </DropdownMenu>
@@ -166,8 +177,13 @@ const ContextMenuTrigger = React.forwardRef<HTMLElement, ContextMenuTriggerProps
   const startRef = React.useRef<{ x: number; y: number } | null>(null)
   const suppressContextMenuUntil = React.useRef(0)
 
+  // A table row may not carry aria-haspopup (ARIA allows it on a row only as aria-expanded), so a row trigger drops it
+  // once it is in the DOM and keeps aria-expanded.
+  const [onRow, setOnRow] = React.useState(false)
+
   const setTriggerRef = React.useCallback((node: HTMLElement | null) => {
     context.triggerRef.current = node
+    if (node) setOnRow(node.tagName === "TR")
     if (typeof forwardedRef === "function") forwardedRef(node)
     else if (forwardedRef) forwardedRef.current = node
   }, [context.triggerRef, forwardedRef])
@@ -189,7 +205,7 @@ const ContextMenuTrigger = React.forwardRef<HTMLElement, ContextMenuTriggerProps
       data-slot="context-menu-trigger"
       data-disabled={disabled || undefined}
       aria-disabled={disabled || undefined}
-      aria-haspopup={disabled ? undefined : "menu"}
+      aria-haspopup={disabled || onRow ? undefined : "menu"}
       aria-expanded={disabled ? undefined : context.open}
       tabIndex={disabled ? tabIndex : tabIndex ?? 0}
       className={cn(contextMenuTriggerClassName, className)}

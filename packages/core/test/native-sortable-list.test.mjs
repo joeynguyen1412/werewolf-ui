@@ -62,3 +62,26 @@ test('both outputs follow the generated output rules', () => {
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
 });
+
+test('a drag keeps the order until the drop: the row follows the finger and the passed rows slide, on both platforms', () => {
+  // iOS: measured in the list's own space, so the moving row cannot feed its own offset back into the gesture.
+  assert.match(iosRuntime, /DragGesture\(minimumDistance: 2, coordinateSpace: \.named\(werewolfSortableSpace\)\)/);
+  assert.match(iosRuntime, /\.coordinateSpace\(name: werewolfSortableSpace\)/);
+  // The order changes once, in the drop, never while the finger moves.
+  const iosMoves = [...iosRuntime.matchAll(/moveSortableValue\(currentOrder/g)].length;
+  assert.equal(iosMoves, 2, 'iOS: one move in the drop, one for the accessibility actions');
+  assert.match(iosRuntime, /private func dragEnded[\s\S]*withAnimation[\s\S]*moveSortableValue\(currentOrder, from: ended\.from, to: ended\.to\)/);
+  assert.match(iosRuntime, /\.transaction \{ transaction in\n\s+if isDragging \{ transaction\.animation = nil \}/);
+  assert.match(iosRuntime, /sortableTarget\(centers:/);
+  // A system cancel puts the rows back.
+  assert.match(iosRuntime, /@GestureState private var gestureActive/);
+  // Android: one composition per item, a gesture that never restarts mid-drag, and the latest order read at the drop.
+  assert.match(androidRuntime, /key\(item\.value\) \{/);
+  assert.match(androidRuntime, /\.pointerInput\(item\.value, itemDisabled\) \{/);
+  assert.match(androidRuntime, /rememberUpdatedState\(currentOrder\)/);
+  assert.doesNotMatch(androidRuntime, /onDrag = \{[\s\S]*?internalOrder = [\s\S]*?\},\n\s+onDragEnd/);
+  assert.match(androidRuntime, /onDragEnd = \{[\s\S]*moveSortableValue\(latestOrder, ended\.from, ended\.to\)/);
+  assert.match(androidRuntime, /sortableTarget\(current\.centers/);
+  assert.match(androidRuntime, /animateFloatAsState\(\n\s+targetValue = slideTarget/);
+  assert.match(androidRuntime, /settlePx\.animateTo\(0f/);
+});

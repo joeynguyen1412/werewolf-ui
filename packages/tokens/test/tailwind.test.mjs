@@ -214,6 +214,18 @@ test('shadow-low/med/high follow the theme and split off the dark edge, which a 
   assert.deepEqual(splitShadow('0 1px 2px rgb(0 0 0 / 0.5), inset 0 1px 0 #fff'), { drop: '0 1px 2px rgb(0 0 0 / 0.5)', edge: 'inset 0 1px 0 #fff' });
 });
 
+test('material-even-edge gives a round glass control one edge color, and the fallbacks still hide it', () => {
+  const start = css.indexOf('@utility material-even-edge {');
+  assert.ok(start >= 0, 'material-even-edge missing');
+  const body = css.slice(start, css.indexOf('\n}\n', start));
+  assert.ok(body.includes('--werewolf-material-top-edge: var(--color-border-material-edge);'));
+  // Not inherited, so a glass child of an even-edged control keeps its lighter top.
+  assert.match(css, /@property --werewolf-material-top-edge \{\n {2}syntax: "\*";\n {2}inherits: false;\n\}/);
+  const thin = css.slice(css.indexOf('@utility material-thin {'), css.indexOf('\n}\n', css.indexOf('@utility material-thin {')));
+  assert.equal(thin.split('border-top-color: transparent;').length - 1, 3, 'solid fallbacks hide the top edge whatever the hook says');
+  assert.ok(thin.includes('border-top-color: CanvasText;'), 'forced colors paint the top edge');
+});
+
 test('material utilities: fill, blur and saturation, highlights, and every fallback', () => {
   for (const level of ['thin', 'thick', 'refract', 'clear']) {
     const start = css.indexOf(`@utility material-${level} {`);
@@ -223,7 +235,7 @@ test('material utilities: fill, blur and saturation, highlights, and every fallb
     assert.ok(body.includes(`background-color: var(--color-background-material-${level});`), `${level}: fill`);
     // A real border around the glass, lighter on top; no inner highlight.
     assert.ok(body.includes('  border: var(--border-width) solid var(--color-border-material-edge);'), `${level}: real border`);
-    assert.ok(body.includes('  border-top-color: var(--color-overlay-highlight-on-material);'), `${level}: lighter top border`);
+    assert.ok(body.includes('  border-top-color: var(--werewolf-material-top-edge, var(--color-overlay-highlight-on-material));'), `${level}: lighter top border`);
     assert.ok(body.includes('  --tw-inset-shadow: 0 0 #0000;'), `${level}: no inner highlight`);
     assert.ok(body.includes(`-webkit-backdrop-filter: ${filter};`) && body.includes(`  backdrop-filter: ${filter};`), `${level}: backdrop filter`);
     assert.ok(body.includes('var(--color-overlay-highlight-on-material)') && body.includes('var(--color-border-material-edge)'), `${level}: highlights`);

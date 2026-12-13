@@ -60,7 +60,8 @@
       "Dùng fit cho cột Checkbox và cột hành động, để các cột dữ liệu lấy phần rộng.",
       "Với các hàng người dùng chọn rồi tác động cùng lúc, bọc table trong TableSelection; nó giữ checkbox header, các hàng và thanh khớp nhau.",
       "Đặt các hành động trên hàng đã chọn (Xuất, Xóa) trong TableSelectionBar, dạng button sm.",
-      "Khi một trang, lần sắp xếp hoặc bộ lọc tải từ server, đổi nó trong một transition (useTransition) và truyền isPending làm pending: các hàng hiện tại ở lại đến khi hàng tiếp theo tới. Dùng hàng Skeleton chỉ cho lần tải đầu."
+      "Khi một trang, lần sắp xếp hoặc bộ lọc tải từ server, đổi nó trong một transition (useTransition) và truyền isPending làm pending: các hàng hiện tại ở lại đến khi hàng tiếp theo tới. Dùng hàng Skeleton chỉ cho lần tải đầu.",
+      "Với hành động trên một hàng, biến hàng thành ContextMenuTrigger (nhấp chuột phải, nhấn giữ, Shift+F10), và vẫn để một cách nhìn thấy được để tới cùng các hành động đó."
     ],
     "dont": [
       "Đừng bọc mỗi hàng trong một Card; hàng chính là layout.",
@@ -108,6 +109,10 @@
     {
       "title": "Nhiều hàng được chọn",
       "description": "Quá ba tên thì thanh hiện phần còn lại dạng số. max trên TableSelectionBar đổi số tên được hiện."
+    },
+    {
+      "title": "Hành động của hàng khi nhấp chuột phải",
+      "description": "Mỗi hàng là một ContextMenuTrigger: nhấp chuột phải, nhấn giữ trên điện thoại, hoặc Shift+F10 trên hàng đang focus sẽ mở các hành động của hàng đó. Hàng giữ màu nhấn trong lúc menu mở. Vẫn để một cách nhìn thấy được để tới cùng các hành động đó (một nút menu của hàng, một màn hình chi tiết), vì nhấn giữ là thao tác ẩn."
     },
     {
       "title": "Không có kết quả"

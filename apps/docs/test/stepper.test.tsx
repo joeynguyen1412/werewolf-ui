@@ -201,6 +201,26 @@ describe("Stepper", () => {
     }
   })
 
+  test("the two halves of a horizontal line meet square, so the line shows no joint", () => {
+    for (const size of ["sm", "md", "lg"] as const) {
+      const container = dom(<Stepper steps={steps} current={2} size={size} onStepSelect={() => {}} />)
+      const items = [...container.querySelectorAll('[data-slot="stepper-step"]')]
+      for (const [index, item] of items.entries()) {
+        const [first, second] = [...item.querySelectorAll(':scope > [data-slot="stepper-connector"]')]
+        const before = index > 0 ? first : undefined
+        const after = index > 0 ? second : first
+        // The end at the indicator stays round; the end at the shared edge is square.
+        if (before) expect(classes(before)).toContain("rounded-s-none")
+        if (after) expect(classes(after)).toContain("rounded-e-none")
+      }
+      // The gray cover keeps its line's shape instead of rounding the square end back.
+      for (const cover of container.querySelectorAll('[data-slot="stepper-connector-cover"]')) {
+        expect(classes(cover)).toContain("rounded-[inherit]")
+        expect(classes(cover)).not.toContain("rounded-full")
+      }
+    }
+  })
+
   test("the accent runs along a connector in the direction of travel and a new mark fades in", () => {
     const container = dom(<Stepper steps={steps} current={2} onStepSelect={() => {}} />)
     const items = [...container.querySelectorAll('[data-slot="stepper-step"]')]

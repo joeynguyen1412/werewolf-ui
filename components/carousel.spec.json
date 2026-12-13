@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "carousel",
   "title": "Carousel",
-  "description": "Shows one slide at a time. Previous and next sit over the frame, and a dot for each slide sits on a glass pill. `loop` wraps from the last slide to the first.",
+  "description": "Shows one slide at a time. The slide follows a sideways swipe or mouse drag, Previous and Next sit over the frame, and a dot for each slide sits on a glass pill. `loop` wraps from the last slide to the first.",
   "status": "draft",
   "element": "section",
   "a11y": {
@@ -30,17 +30,18 @@
       "Each slide is a group named like 2 of 4. A slide that is not showing is hidden and inert, so its contents are not in the tab order.",
       "The current dot has aria-current. The other dots stay in the group and are left out of the tab order.",
       "With loop off, Previous is disabled on the first slide and Next on the last.",
-      "Previous and Next keep a size-target-min hit area. Each dot is a fixed 16px button with an 8px mark, on mouse and on touch, so the pill does not grow on a coarse pointer."
+      "Previous and Next keep a size-target-min hit area. Each dot is a fixed 16px button with an 8px mark, on mouse and on touch, so the pill does not grow on a coarse pointer.",
+      "A sideways swipe or mouse drag of 48px, or a quick flick, moves one slide; a shorter one springs back. A mostly vertical move scrolls the page. Past the first or last slide with loop off, the track gives way slowly. The click that ends a drag never reaches the slide's contents."
     ]
   },
   "anatomy": {
     "root": "The region named by label.",
     "viewport": "The frame that clips the slides, with container corners.",
-    "track": "The row of slides. It moves by one frame width.",
+    "track": "The row of slides. It moves by one frame width, and follows the finger while a swipe lasts.",
     "item": "One slide.",
-    "step": "Previous and next: round glass buttons over the frame.",
+    "step": "Previous and next: round glass buttons over the frame, with one edge color all the way around. Hidden with showStepButtons off.",
     "hitArea": "Transparent ::before on Previous and Next, never smaller than size-target-min.",
-    "pill": "The glass pill along the bottom that holds the dots, with no gap between them.",
+    "pill": "The glass pill along the bottom that holds the dots, with no gap between them and one edge color all the way around.",
     "dot": "A fixed 16px button, on mouse and on touch. The 8px mark sits in the middle, so the space around it is the hit area.",
     "icon": "The dot drawn inside that button."
   },
@@ -83,6 +84,14 @@
       "type": "boolean",
       "default": true,
       "description": "Wraps from the last slide to the first, and from the first to the last. Off, Previous is disabled on the first slide and Next on the last."
+    },
+    "showStepButtons": {
+      "type": "boolean",
+      "default": true,
+      "platforms": [
+        "web"
+      ],
+      "description": "Shows Previous and Next over the frame. Off, the reader swipes and taps the dots, which suits a phone, where the buttons cover the photo and a thumb swipes anyway."
     },
     "labels": {
       "type": "object",
@@ -210,6 +219,11 @@
       "title": "Stops at the ends",
       "description": "With loop off, Previous is disabled on the first photo and Next on the last.",
       "code": "<Carousel label=\"Places\" loop={false} className=\"w-full\">\n  <Image src={places.coast.src} alt={places.coast.alt} ratio=\"16 / 9\" className=\"w-full\" />\n  <Image src={places.ridge.src} alt={places.ridge.alt} ratio=\"16 / 9\" className=\"w-full\" />\n  <Image src={places.lake.src} alt={places.lake.alt} ratio=\"16 / 9\" className=\"w-full\" />\n</Carousel>"
+    },
+    {
+      "title": "Swipe on a phone",
+      "description": "With showStepButtons off, the reader swipes the photo and the dots show where they are, so nothing covers a small photo.",
+      "code": "<Carousel label=\"Places\" showStepButtons={false} className=\"w-80\">\n  <Image src={places.coast.src} alt={places.coast.alt} ratio=\"4 / 5\" className=\"w-full\" />\n  <Image src={places.ridge.src} alt={places.ridge.alt} ratio=\"4 / 5\" className=\"w-full\" />\n  <Image src={places.lake.src} alt={places.lake.alt} ratio=\"4 / 5\" className=\"w-full\" />\n</Carousel>"
     }
   ],
   "structure": {
@@ -276,7 +290,8 @@
     },
     "deferred": {
       "props": [
-        "labels"
+        "labels",
+        "showStepButtons"
       ],
       "parts": [
         "track",

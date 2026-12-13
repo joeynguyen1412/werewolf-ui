@@ -431,7 +431,7 @@ const TEMPLATES: Record<string, Template> = {
   carousel: {
     content: [],
     build: (spec, v, lang) => {
-      const { loop } = propAttrs(spec, v, ["index", "defaultIndex", "label"])
+      const { loop, showStepButtons } = propAttrs(spec, v, ["index", "defaultIndex", "label"])
       const place = (key: string) =>
         el("Image", {
           src: { ref: `places.${key}.src` },
@@ -445,6 +445,7 @@ const TEMPLATES: Record<string, Template> = {
           {
             label: String(v.label) || "Places",
             loop,
+            showStepButtons,
             labels: lang === "vi" ? { ref: "carouselLabelsVi" } : undefined,
             className: "w-full",
           },

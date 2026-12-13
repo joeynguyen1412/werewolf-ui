@@ -44,14 +44,18 @@ export type SortableListItemProps = Omit<React.ComponentPropsWithoutRef<"li">, "
 // Token bindings mirror components/sortable-list.spec.json. A column of surface rows with a grip handle at the start.
 // The row being moved lifts: raised fill, ring and shadow. The others slide out of its way while a pointer drags it.
 export const sortableListRootClassName = "flex min-w-0 flex-col font-sans"
-export const sortableListListClassName = "isolate flex list-none flex-col gap-xs p-0"
+// No text selection while a row is dragged across the others.
+export const sortableListListClassName = "isolate flex list-none flex-col gap-xs p-0 data-sorting:select-none"
 export const sortableListItemClassName = [
   "relative flex items-center rounded-container border border-transparent bg-background-surface shadow-panel text-sm text-text-primary",
   "transition-control duration-fast ease-standard",
   // While a pointer drags, the other rows slide by the dragged row's height. Off at rest, so a drop that reorders the
-  // rows never animates them back from where they slid.
-  "motion-safe:in-data-sorting:transition-[translate,box-shadow,background-color] motion-safe:in-data-sorting:duration-medium",
+  // rows never animates them back from where they slid. Off on the dragged row itself: it sits under the finger with no
+  // lag, and only its lift (fill and shadow) fades, through transition-control.
+  "motion-safe:in-data-sorting:not-data-dragging:transition-[translate,box-shadow,background-color] motion-safe:in-data-sorting:not-data-dragging:duration-medium",
   // z-sticky lifts the moving row over its neighbors inside the list's own stacking context (isolate).
+  // After a drop the row glides the rest of the way into its slot, still above its neighbors.
+  "motion-safe:data-settling:transition-[translate,box-shadow,background-color] data-settling:z-sticky",
   "data-dragging:z-sticky data-dragging:border-transparent data-dragging:bg-background-raised data-dragging:shadow-med data-dragging:ring-1 data-dragging:ring-border",
 ].join(" ")
 export const sortableListItemSizeClassNames: Record<SortableListSize, string> = {
@@ -149,6 +153,8 @@ function SortableList({
   const pointerLabel = React.useRef("")
   const elements = React.useRef(new Map<string, HTMLLIElement>())
   const focusAfterMove = React.useRef<string | null>(null)
+  // Where the dropped row was on screen when the pointer lifted, so it can glide into its slot instead of jumping.
+  const settle = React.useRef<{ value: string; top: number } | null>(null)
 
   const commit = (next: string[]) => {
     if (value === undefined) setInner(next)
@@ -163,6 +169,33 @@ function SortableList({
     focusAfterMove.current = null
     const handle = elements.current.get(target)?.querySelector<HTMLButtonElement>('[data-slot="sortable-list-handle"]')
     if (handle && document.activeElement !== handle) handle.focus()
+  })
+
+  // The dropped row eases from where the finger left it to its new slot. The other rows are already in place: their
+  // slide offsets equal the reorder, so only the dragged row moves.
+  React.useLayoutEffect(() => {
+    const drop = settle.current
+    if (!drop) return
+    settle.current = null
+    const element = elements.current.get(drop.value)
+    if (!element) return
+    const distance = drop.top - element.getBoundingClientRect().top
+    if (Math.abs(distance) < 0.5) return
+    // Start where the finger left the row, then let data-settling's translate transition carry it to its slot. Under
+    // reduced motion the class adds no transition and the row is simply there.
+    element.style.translate = `0 ${distance}px`
+    element.getBoundingClientRect()
+    element.dataset.settling = ""
+    element.style.translate = ""
+    const done = (event: Event) => {
+      // Only the glide ends it: the lift's fill and shadow fade on their own timing.
+      if (event.type === "transitionend" && (event as TransitionEvent).propertyName !== "translate") return
+      delete element.dataset.settling
+      element.removeEventListener("transitionend", done)
+      element.removeEventListener("transitioncancel", done)
+    }
+    element.addEventListener("transitionend", done)
+    element.addEventListener("transitioncancel", done)
   })
 
   const register = React.useCallback((itemValue: string, element: HTMLLIElement | null) => {
@@ -215,9 +248,15 @@ function SortableList({
   const reorder = useReorder({
     count: order.length,
     getElement: (index) => elements.current.get(order[index]),
-    onStart: (from) => setAnnouncement(fill(words.pickedUp, { label: pointerLabel.current, ...position(order, order[from]) })),
+    onStart: (from) => {
+      // A row still gliding from the last drop stops gliding, so it follows the pointer with no lag.
+      for (const element of elements.current.values()) delete element.dataset.settling
+      setAnnouncement(fill(words.pickedUp, { label: pointerLabel.current, ...position(order, order[from]) }))
+    },
     onEnd: ({ from, to, canceled }) => {
       const itemValue = order[from]
+      const dropped = elements.current.get(itemValue)
+      if (dropped) settle.current = { value: itemValue, top: dropped.getBoundingClientRect().top }
       const next = to === from ? order : moveValue(order, from, to)
       if (to !== from) commit(next)
       setAnnouncement(fill(canceled ? words.canceled : words.dropped, { label: pointerLabel.current, ...position(next, itemValue) }))
