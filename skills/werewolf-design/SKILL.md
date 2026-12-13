@@ -126,6 +126,7 @@ Paths are relative to this folder.
 - No ring or glow points at a featured card: a ring means focus or a picked tile (rule 24).
 - No sparkles, wands, purple or gradients to say "AI" (rule 25).
 - No edges 1 to 3px apart: they line up or sit at least `gap-sm` apart (rule 26).
+- When the app mounts `AgentBridge`, an agent can operate the screen, so build its controls from Werewolf components: a raw `<button>` or `<input>` is invisible to the bridge. Every control has an accessible name, a row or tile you draw yourself carries `data-agent-control`, an action that spends money or grants access carries `data-agent-risk="payment"` or `data-agent-risk="approval"`, and private regions sit inside `data-agent-sensitive`.
 - On iOS and Android, every interactive root calls the hit-area helper and press scale goes through the reduce-motion helper.
 - Passes the swap test and does not share three or more traits with any of the four default AI looks (Four default AI looks, Review with fresh eyes).
 

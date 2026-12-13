@@ -768,6 +768,7 @@ control.scaleEffect(pressed ? theme.scalePressed : 1)
 - Không viền ring hay quầng sáng để chỉ vào card nổi bật: ring nghĩa là focus hoặc ô được chọn (luật 24).
 - Không lấp lánh, đũa phép, màu tím hay gradient để nói "AI" (luật 25).
 - Không có cạnh cách nhau 1 đến 3px: chúng thẳng hàng hoặc cách ít nhất `gap-sm` (luật 26).
+- Khi app mount `AgentBridge`, agent có thể vận hành màn hình, nên dựng control từ component Werewolf: bridge không thấy một `<button>` hay `<input>` thô. Mọi control có tên accessibility, dòng hay ô bạn tự vẽ có `data-agent-control`, hành động tiêu tiền hay cấp quyền có `data-agent-risk="payment"` hoặc `data-agent-risk="approval"`, và vùng riêng tư nằm trong `data-agent-sensitive`.
 - Trên iOS và Android, mọi root tương tác gọi helper vùng chạm và press scale đi qua helper giảm chuyển động.
 - Vượt bài kiểm tra hoán đổi (swap test) và không trùng ba đặc điểm trở lên với bất kỳ trong bốn vẻ AI mặc định (Bốn vẻ AI mặc định, Review bằng mắt mới).
 
