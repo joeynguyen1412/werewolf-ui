@@ -3803,7 +3803,7 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - The version moves from `0.1.0-beta.9` to `0.1.0` in the same places as beta.9; the stale-data check in `package-data` now asks for `0.1.1`. `--help` drops "(beta)". The Introduction and Installation pages drop the beta wording: the Introduction says Werewolf is before 1.0 and component APIs are still drafts. `docs/cli.md` Limitations replaces the stale "Alpha release" line. Steps and changelog: [release.md](release.md#release-010).
 - `RELEASES` had no date for `0.1.0` until the publish record added it. Removing the `beta` and `alpha` dist tags after the publish is Joey's choice, from his npm account. Werewolf Pro moves to `0.1.0` in its own PR; `axis/` stays on `0.1.0-beta.9`.
 
-## 2026-12-13: docs after the 0.1.0 publish (Joey asked; pending review)
+## 2026-12-13: docs after the 0.1.0 publish (Joey asked; merged in #605)
 
 - Joey asked on 2026-12-13, after publishing `0.1.0`, for a PR that cleans up the docs and records the publish, and this PR records it.
 - `docs/release.md` records the `0.1.0` publish: 2026-12-13 at 15:55:02 UTC from `main` at `e3a73ed` (PR 604), Publish runs 36 (dry run) and 37 (stage with `--tag latest`), SLSA v1 provenance, integrity `sha512-6DB7Sj6XocmpXAQEIVfZ8CO7sdtfkuJTdKiNJvTqlYBZ73e93M5in0GznEg0qIror6LhAdk20AuntBcl2U8hYw==` (matching run 36, run 37 and npm), dist tags (`latest` on `0.1.0` with no hand move; `beta` on `0.1.0-beta.9` and `alpha` on `0.1.0-alpha.4` left as they are), and 90 packed items in `data/manifest.json`.
