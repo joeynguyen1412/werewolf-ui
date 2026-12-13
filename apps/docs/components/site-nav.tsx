@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { indicatorStyle, useIndicatorBox } from "@/registry/werewolf/lib/indicator"
 import { LinkPending, usePendingHref } from "@/components/nav-pending"
+import { BLOG_PATH } from "@/lib/blog-path"
 import type { Dictionary } from "@/lib/dictionaries"
 import { localePath, parsePathname, proPath, writeLangCookie, type Lang } from "@/lib/i18n"
 import { publicPath } from "@/lib/site-zone"
@@ -33,6 +34,7 @@ export function siteLinks(lang: Lang, dict: Dictionary["header"]) {
       zone: false,
     },
     { path: proPath(lang), match: "/pro", label: dict.pro, zone: true },
+    { path: BLOG_PATH, match: BLOG_PATH, label: dict.blog, zone: false },
   ]
 }
 

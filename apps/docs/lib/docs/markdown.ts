@@ -2,6 +2,9 @@ import type { Block, Doc, DocSection } from "./types"
 
 const FENCE = "```"
 const ORDERED = /^\d+\. /
+const IMAGE = /^!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)$/
+const COMMENT_START = "<!--"
+const COMMENT_END = "-->"
 
 /** Markdown of a block list, one blank line between blocks. */
 export function blocksToMarkdown(blocks: Block[]): string {
@@ -24,6 +27,10 @@ function blockToMarkdown(block: Block): string {
       const row = (cells: string[]) => `| ${cells.map((c) => c.replace(/\|/g, "\\|")).join(" | ")} |`
       return [row(block.head), row(block.head.map(() => "---")), ...block.rows.map(row)].join("\n")
     }
+    case "image":
+      return `![${block.alt}](${block.src}${block.ratio ? ` "${block.ratio}"` : ""})`
+    case "quote":
+      return `> ${block.text}`
     case "demo":
       return block.text
   }
@@ -55,8 +62,9 @@ export function docToMarkdown(doc: Doc): string {
 }
 
 /**
- * Markdown to blocks, for text that already lives in a Markdown file (the design skill). Handles paragraphs, flat
- * bullet and numbered lists, fenced code and simple tables (no escaped pipes), which is all that file uses.
+ * Markdown to blocks, for text that already lives in a Markdown file (the design skill, legal pages, blog posts).
+ * Handles paragraphs, flat bullet and numbered lists, fenced code, simple tables (no escaped pipes), a picture on its
+ * own line and `>` quotes. HTML comments are notes for the writer and are dropped.
  */
 export function parseMarkdown(source: string): Block[] {
   const blocks: Block[] = []
@@ -66,6 +74,17 @@ export function parseMarkdown(source: string): Block[] {
     const line = lines[i]
     if (!line.trim()) {
       i++
+    } else if (line.trim().startsWith(COMMENT_START)) {
+      while (i < lines.length && !lines[i].includes(COMMENT_END)) i++
+      i++
+    } else if (IMAGE.test(line.trim())) {
+      const [, alt, src, ratio] = IMAGE.exec(line.trim())!
+      blocks.push(ratio ? { type: "image", src, alt, ratio } : { type: "image", src, alt })
+      i++
+    } else if (line.startsWith("> ") || line === ">") {
+      const text: string[] = []
+      while (i < lines.length && (lines[i].startsWith("> ") || lines[i] === ">")) text.push(lines[i++].slice(2))
+      blocks.push({ type: "quote", text: text.join(" ").trim() })
     } else if (line.startsWith(FENCE)) {
       const lang = line.slice(FENCE.length).trim() || undefined
       const code: string[] = []
@@ -92,6 +111,8 @@ export function parseMarkdown(source: string): Block[] {
         i < lines.length &&
         lines[i].trim() &&
         !lines[i].startsWith(FENCE) &&
+        !lines[i].startsWith("> ") &&
+        !IMAGE.test(lines[i].trim()) &&
         !/^[-*] /.test(lines[i]) &&
         !ORDERED.test(lines[i])
       )

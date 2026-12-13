@@ -102,6 +102,9 @@ const nextConfig = {
       { source: '/ingest/static/:path*', destination: 'https://eu-assets.i.posthog.com/static/:path*' },
       { source: '/ingest/:path*', destination: 'https://eu.i.posthog.com/:path*' },
       { source: '/.well-known/werewolf-registry.json', destination: '/api/registry-description' },
+      // The blog's RSS feeds are a route handler under app/rss.
+      { source: '/blog/rss.xml', destination: '/rss/en' },
+      { source: '/vi/blog/rss.xml', destination: '/rss/vi' },
       { source: '/vi/:path+.md', destination: '/md/vi/:path+' },
       { source: '/:path+.md', destination: '/md/en/:path+' },
       // The Pro License Agreement is a page of this site that lives under /pro. These two come before the /pro zone

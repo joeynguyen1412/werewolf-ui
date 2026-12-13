@@ -1,0 +1,159 @@
+import Link from "next/link"
+import { IconArrowLeft, IconNews, IconRss } from "@tabler/icons-react"
+
+import { Badge } from "@/registry/werewolf/ui/badge"
+import { EmptyState } from "@/registry/werewolf/ui/empty-state"
+import { cn } from "@/registry/werewolf/lib/utils"
+import { CopyPageButton } from "@/components/copy-page-button"
+import { BlockView, Inline, SectionView } from "@/components/doc-view"
+import { LinkPending } from "@/components/nav-pending"
+import { OnThisPage } from "@/components/on-this-page"
+import { BLOG_PATH, blogPostPath, formatPostDate, translationNote, type BlogPost } from "@/lib/blog"
+import { getDictionary } from "@/lib/dictionaries"
+import { localePath, type Lang } from "@/lib/i18n"
+
+// The blog uses the docs reading column (720px) and the docs block renderer, so a post reads like the rest of the
+// site: same type roles, code blocks, tables and anchors. Only the list rows are new.
+
+const columnClassName =
+  "mx-auto flex w-full min-w-0 max-w-[720px] flex-col pl-[calc(var(--spacing-md)+var(--spacing-safe-left))] pr-[calc(var(--spacing-md)+var(--spacing-safe-right))] md:pl-[calc(var(--spacing-xl)+var(--spacing-safe-left))] md:pr-[calc(var(--spacing-xl)+var(--spacing-safe-right))]"
+
+const quietLinkClassName =
+  "relative inline-flex min-h-(--size-target-min) items-center gap-xs rounded-inner text-sm text-text-secondary outline-hidden transition-control duration-fast ease-standard hover:text-text-primary focus-visible:focus-ring"
+
+const NO_TOKENS: ReadonlySet<string> = new Set()
+
+function Tags({ tags }: { tags: readonly string[] }) {
+  if (!tags.length) return null
+  return (
+    <ul className="flex flex-wrap gap-xs">
+      {tags.map((tag) => (
+        <li key={tag}>
+          <Badge variant="outline">{tag}</Badge>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Meta({ post, lang }: { post: BlogPost; lang: Lang }) {
+  const dict = getDictionary(lang).blog
+  return (
+    <p className="flex flex-wrap items-center gap-x-sm gap-y-2xs font-mono text-xs text-text-tertiary">
+      <time dateTime={post.date}>{formatPostDate(post.date, lang)}</time>
+      <span aria-hidden>·</span>
+      <span>{post.author}</span>
+      <span aria-hidden>·</span>
+      <span>{dict.readingTime.replace("{minutes}", String(post.readingMinutes))}</span>
+    </p>
+  )
+}
+
+export function BlogIndex({ posts, lang }: { posts: readonly BlogPost[]; lang: Lang }) {
+  const dict = getDictionary(lang).blog
+  const feed = localePath(lang, `${BLOG_PATH}/rss.xml`)
+  return (
+    <main className={cn(columnClassName, "gap-3xl pt-3xl pb-5xl md:pt-5xl")}>
+      <header className="flex flex-col items-start gap-lg">
+        <h1 className="font-display text-display-1">{dict.title}</h1>
+        <p className="max-w-[640px] text-body text-text-secondary">{dict.description}</p>
+        <a href={feed} className={quietLinkClassName}>
+          <IconRss size={16} aria-hidden className="text-icon-secondary" />
+          {dict.rss}
+        </a>
+      </header>
+      {posts.length ? (
+        <section aria-labelledby="blog-posts" className="flex flex-col gap-md">
+          <h2 id="blog-posts" className="sr-only">
+            {dict.posts}
+          </h2>
+          <ul className="flex flex-col gap-md">
+            {posts.map((post) => {
+              const href = localePath(lang, blogPostPath(post.slug))
+              return (
+                <li key={post.slug}>
+                  <Link
+                    href={href}
+                    data-slot="blog-post-row"
+                    className="relative flex flex-col gap-sm rounded-container border border-border bg-background-surface p-lg outline-hidden transition-control duration-fast ease-standard hover:overlay-hover focus-visible:focus-ring"
+                  >
+                    <span className="flex flex-wrap items-center gap-sm">
+                      <Meta post={post} lang={lang} />
+                      {post.draft ? <Badge variant="warning">{dict.draft}</Badge> : null}
+                    </span>
+                    <span className="text-heading-3 text-text-primary">{post.title}</span>
+                    <span className="text-body text-text-secondary">{post.description}</span>
+                    <Tags tags={post.tags} />
+                    <LinkPending href={href} />
+                  </Link>
+                </li>
+              )
+            })}
+          </ul>
+        </section>
+      ) : (
+        <EmptyState
+          className="rounded-container border border-border"
+          icon={<IconNews size={20} />}
+          title={dict.emptyTitle}
+          description={dict.emptyText}
+        />
+      )}
+    </main>
+  )
+}
+
+export function BlogPostView({ post, lang }: { post: BlogPost; lang: Lang }) {
+  const dict = getDictionary(lang)
+  const ctx = { lang, tokenNames: NO_TOKENS }
+  const note = translationNote(post, lang)
+  const outline = post.sections.map((s) => ({
+    id: s.id,
+    title: s.title,
+    children: s.sections?.map((c) => ({ id: c.id, title: c.title })),
+  }))
+  return (
+    <div className="mx-auto w-full xl:grid xl:grid-cols-[minmax(0,1fr)_calc(14rem+var(--spacing-lg))] xl:items-start">
+      <article lang={post.lang} className={cn(columnClassName, "pb-5xl")}>
+        <header className="flex flex-col items-start gap-lg pt-3xl pb-3xl md:pt-5xl md:pb-4xl">
+          <Link href={localePath(lang, BLOG_PATH)} className={quietLinkClassName}>
+            <IconArrowLeft size={16} aria-hidden className="text-icon-secondary rtl:rotate-180" />
+            {dict.blog.back}
+            <LinkPending href={localePath(lang, BLOG_PATH)} />
+          </Link>
+          <div className="flex flex-wrap items-center gap-sm">
+            <Meta post={post} lang={lang} />
+            {post.draft ? <Badge variant="warning">{dict.blog.draft}</Badge> : null}
+          </div>
+          <h1 className="font-display text-display-2">{post.title}</h1>
+          <p className="text-lg text-text-secondary">{post.description}</p>
+          <Tags tags={post.tags} />
+          <CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />
+        </header>
+        <main className="flex min-w-0 flex-col gap-4xl">
+          {note || post.draft ? (
+            <div className="flex flex-col gap-sm rounded-container border border-border bg-background-surface p-lg text-sm text-text-secondary">
+              {note ? <p lang={lang}>{note}</p> : null}
+              {post.draft ? (
+                <p lang={lang}>
+                  <Inline text={dict.blog.draftNote} lang={lang} tokenNames={NO_TOKENS} />
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+          {post.lead.length ? (
+            <div className="flex flex-col gap-md">
+              {post.lead.map((block, i) => (
+                <BlockView key={i} block={block} ctx={ctx} />
+              ))}
+            </div>
+          ) : null}
+          {post.sections.map((section) => (
+            <SectionView key={section.id} section={section} level={2} ctx={ctx} />
+          ))}
+        </main>
+      </article>
+      <OnThisPage sections={outline} label={dict.nav.onThisPage} className="ml-0 pe-md pt-3xl md:pt-5xl" />
+    </div>
+  )
+}

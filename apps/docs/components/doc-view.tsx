@@ -6,6 +6,7 @@ import { RulePair } from "@/components/rule-pairs"
 import { ScreenPair } from "@/components/screen-pairs"
 
 import { cn } from "@/registry/werewolf/lib/utils"
+import { Image } from "@/registry/werewolf/ui/image"
 import { Token } from "@/registry/werewolf/ui/token"
 import { OnThisPage } from "@/components/on-this-page"
 import { CopyPageButton } from "@/components/copy-page-button"
@@ -64,9 +65,9 @@ export function Inline({ text, lang, tokenNames }: { text: string; lang: Lang; t
   )
 }
 
-type Ctx = { lang: Lang; tokenNames: ReadonlySet<string> }
+export type Ctx = { lang: Lang; tokenNames: ReadonlySet<string> }
 
-function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
+export function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
   const dict = getDictionary(ctx.lang).componentDoc
   const inline = (text: string) => <Inline text={text} {...ctx} />
   switch (block.type) {
@@ -128,6 +129,21 @@ function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
             </tbody>
           </table>
         </div>
+      )
+    case "image":
+      return (
+        <Image
+          src={block.src}
+          alt={block.alt}
+          ratio={block.ratio ?? "16:9"}
+          className="w-full border border-border"
+        />
+      )
+    case "quote":
+      return (
+        <blockquote className="border-s-2 border-border-strong ps-lg text-body text-text-primary">
+          {inline(block.text)}
+        </blockquote>
       )
     case "demo":
       return <Demo id={block.id} text={block.text} />
@@ -203,7 +219,7 @@ function Demo({ id, text }: { id: DemoId; text: string }) {
   }
 }
 
-function SectionView({ section, level, ctx }: { section: DocSection; level: 2 | 3 | 4; ctx: Ctx }) {
+export function SectionView({ section, level, ctx }: { section: DocSection; level: 2 | 3 | 4; ctx: Ctx }) {
   const Heading = `h${level}` as "h2" | "h3" | "h4"
   const headingClass =
     level === 2

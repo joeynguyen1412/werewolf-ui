@@ -58,6 +58,7 @@ describe("dictionaries", () => {
       "Copy",
       "Kind",
       "Pro",
+      "Blog",
       "GitHub",
       "Web",
       "iOS",

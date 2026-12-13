@@ -2,6 +2,7 @@ import type * as React from "react"
 import Link from "next/link"
 
 import { Button } from "@/registry/werewolf/ui/button"
+import { BLOG_PATH } from "@/lib/blog-path"
 import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { AccountSlot } from "./account-slot"
@@ -66,6 +67,7 @@ export function SiteHeader({ lang, searchGroups, proAccounts = false, proMenu = 
         href: proPath(lang),
         menu: proMenu && { ...proMenu, buy: { label: dict.header.getPro, href: localePath(lang, "/pricing") } },
       }}
+      blog={{ label: dict.header.blog, href: localePath(lang, BLOG_PATH), match: BLOG_PATH }}
       actions={<BreakpointSlot at="md-up">{actions}</BreakpointSlot>}
     />
   )
