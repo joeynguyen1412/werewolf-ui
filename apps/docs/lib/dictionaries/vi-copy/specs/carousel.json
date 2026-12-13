@@ -1,7 +1,7 @@
 {
   "name": "carousel",
   "card": "Hiện một slide mỗi lần, với nút trước và sau, và một chấm cho mỗi slide trên viên kính.",
-  "description": "Hiện một slide mỗi lần. Nút trước và sau nằm trên khung, và mỗi slide có một chấm trên viên kính. `loop` quay từ slide cuối về slide đầu.",
+  "description": "Hiện một slide mỗi lần. Slide chạy theo ngón tay khi vuốt ngang hoặc kéo chuột, nút trước và sau nằm trên khung, và mỗi slide có một chấm trên viên kính. `loop` quay từ slide cuối về slide đầu.",
   "props": {
     "label": "Đặt tên vùng carousel cho công nghệ hỗ trợ.",
     "count": "Chỉ trên native: số lượng slide trong carousel. Gọi slot slide với từng chỉ số từ 0 đến count - 1.",
@@ -9,6 +9,7 @@
     "defaultIndex": "Slide hiện đầu tiên, tính từ 0, khi không gán index.",
     "onIndexChange": "Được gọi với chỉ số tiếp theo khi slide đổi.",
     "loop": "Quay từ slide cuối về slide đầu, và từ slide đầu sang slide cuối. Tắt thì Previous bị vô hiệu ở slide đầu và Next ở slide cuối.",
+    "showStepButtons": "Hiện Previous và Next trên khung. Tắt thì người đọc vuốt và chạm vào chấm, hợp với điện thoại, nơi hai nút che ảnh và ngón cái vẫn vuốt.",
     "labels": "Chữ cho các nút và tên slide. Mặc định: Previous slide, Next slide, Slides, 2 of 4, Show slide 2."
   },
   "slots": {
@@ -18,11 +19,11 @@
   "anatomy": {
     "root": "Vùng được đặt tên bởi label.",
     "viewport": "Khung cắt các slide, bo góc container.",
-    "track": "Hàng slide. Nó dịch một bề rộng khung.",
+    "track": "Hàng slide. Nó dịch một bề rộng khung, và chạy theo ngón tay trong lúc vuốt.",
     "item": "Một slide.",
-    "step": "Previous và next: nút kính tròn nằm trên khung.",
+    "step": "Previous và next: nút kính tròn nằm trên khung, viền một màu quanh cả vòng. Ẩn khi tắt showStepButtons.",
     "hitArea": "::before trong suốt trên Previous và Next, không nhỏ hơn size-target-min.",
-    "pill": "Viên kính dọc mép dưới, chứa các chấm, không có khoảng cách giữa chúng.",
+    "pill": "Viên kính dọc mép dưới, chứa các chấm, không có khoảng cách giữa chúng, viền một màu quanh cả vòng.",
     "dot": "Nút cố định 16px, trên chuột và trên cảm ứng. Dấu 8px nằm giữa, khoảng trống xung quanh là vùng bấm.",
     "icon": "Chấm vẽ bên trong nút đó."
   },
@@ -62,7 +63,8 @@
       "Mỗi slide là một nhóm, tên kiểu 2 of 4. Slide không đang hiện bị ẩn và inert, nên nội dung của nó không nằm trong thứ tự Tab.",
       "Chấm đang chọn có aria-current. Các chấm còn lại ở trong nhóm và không nằm trong thứ tự Tab.",
       "Khi loop tắt, Previous bị vô hiệu ở slide đầu và Next ở slide cuối.",
-      "Previous và Next giữ vùng bấm size-target-min. Mỗi chấm là nút cố định 16px với dấu 8px, trên chuột và trên cảm ứng, nên viên kính không nở khi dùng ngón tay."
+      "Previous và Next giữ vùng bấm size-target-min. Mỗi chấm là nút cố định 16px với dấu 8px, trên chuột và trên cảm ứng, nên viên kính không nở khi dùng ngón tay.",
+      "Vuốt ngang hoặc kéo chuột 48px, hoặc hất nhanh, sẽ chuyển một slide; ngắn hơn thì slide bật về. Kéo chủ yếu theo chiều dọc sẽ cuộn trang. Khi loop tắt, kéo quá slide đầu hoặc cuối thì hàng slide chỉ nhích chậm. Cú click kết thúc một lần kéo không đến được nội dung slide."
     ]
   },
   "examples": [
@@ -73,6 +75,10 @@
     {
       "title": "Dừng ở hai đầu",
       "description": "Khi loop tắt, Previous bị vô hiệu ở ảnh đầu và Next ở ảnh cuối."
+    },
+    {
+      "title": "Vuốt trên điện thoại",
+      "description": "Khi tắt showStepButtons, người đọc vuốt ảnh và các chấm cho biết đang ở đâu, nên không có gì che ảnh nhỏ."
     }
   ],
   "usage": {

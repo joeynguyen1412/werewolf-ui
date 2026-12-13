@@ -460,7 +460,9 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
         ? ['  border: 0;']
         : [
           '  border: var(--border-width) solid var(--color-border-material-edge);',
-          '  border-top-color: var(--color-overlay-highlight-on-material);',
+          // material-even-edge sets --werewolf-material-top-edge so a round control keeps one edge color: on a
+          // circle the lighter top side is a crescent with hard ends where it meets the side borders.
+          '  border-top-color: var(--werewolf-material-top-edge, var(--color-overlay-highlight-on-material));',
         ]),
       `  -webkit-backdrop-filter: ${filter};`,
       `  backdrop-filter: ${filter};`,
@@ -496,8 +498,12 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
     );
     return out.join('\n');
   };
+  // For round glass controls (a circle or a pill): the top side takes the same edge color as the rest of the border.
+  // A border side ends on a diagonal where it meets the next side, which on a curve reads as a lighter crescent with
+  // hard ends. Only with material-thin, -thick, -refract or -clear; the solid fallbacks and forced colors still win.
+  const materialEvenEdge = '@utility material-even-edge {\n  --werewolf-material-top-edge: var(--color-border-material-edge);\n}';
   // Neutral until a component sets url(#its-filter), so material-refract never loses its blur when no map is present.
-  const materialProperty = `@property --werewolf-refract-filter {\n  syntax: "*";\n  inherits: false;\n  initial-value: blur(0px);\n}\n@property --werewolf-material-rim {\n  syntax: "*";\n  inherits: false;\n}`;
+  const materialProperty = `@property --werewolf-refract-filter {\n  syntax: "*";\n  inherits: false;\n  initial-value: blur(0px);\n}\n@property --werewolf-material-rim {\n  syntax: "*";\n  inherits: false;\n}\n@property --werewolf-material-top-edge {\n  syntax: "*";\n  inherits: false;\n}`;
 
   // One class for the whole focus ring, so nobody has to remember style + width + offset + color.
   const focusGapProperty = `@property --werewolf-focus-gap {\n  syntax: "*";\n  inherits: false;\n}`;
@@ -595,6 +601,7 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
       '   under [data-material-refract] on the root, set by a runtime check, never by @supports. */',
       materialProperty,
       ...materials.map(material),
+      materialEvenEdge,
       '',
     ] : []),
     '/* Keyboard focus: focus-visible:focus-ring */',
