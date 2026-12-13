@@ -94,7 +94,7 @@ function Carousel({
   const viewportRef = React.useRef<HTMLDivElement>(null)
   const trackRef = React.useRef<HTMLDivElement>(null)
   const drag = React.useRef<Drag | null>(null)
-  // Set after a drag so the click that ends it does not activate a link or button inside the slide.
+  // The browser still fires a click where a drag ends, and a link or button in the slide must not act on it.
   const suppressClick = React.useRef(false)
   const raw = indexProp ?? uncontrolled
   const shown = clampIndex(raw, count, loop)
