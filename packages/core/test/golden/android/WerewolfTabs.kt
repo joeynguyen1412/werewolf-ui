@@ -49,7 +49,6 @@ import dev.werewolfui.runtime.rememberWerewolfMarkSlide
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
-import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfMarkBounds
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
@@ -515,7 +514,6 @@ fun WerewolfTabsTrigger(
     CompositionLocalProvider(LocalWerewolfContentColor provides triggerColor) {
         Box(
             modifier = modifier
-                .werewolfHitArea()
                 .zIndex(if (checked) 0f else 1f)
                 .werewolfMarkBounds(group.markSlide, value)
                 .selectable(
