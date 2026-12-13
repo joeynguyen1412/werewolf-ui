@@ -159,7 +159,7 @@ export function AgentBridgeDemo({ lang, copy }: { lang: Lang; copy: HomeCopy["ag
         </div>
 
         <Button asChild variant="secondary" size="md" className="shrink-0 self-start lg:self-center">
-          <Link href={localePath(lang, "/docs/mcp")}>
+          <Link href={localePath(lang, "/docs/agents")}>
             {copy.tools.docsLink}
             <IconArrowRight size={16} aria-hidden="true" />
           </Link>
