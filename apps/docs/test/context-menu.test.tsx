@@ -25,6 +25,8 @@ import {
   dropdownMenuShortcutClassName,
   dropdownMenuSubTriggerClassName,
 } from "@/registry/werewolf/ui/dropdown-menu"
+import { Table, TableBody, TableCell, TableRow, tableRowClassName } from "@/registry/werewolf/ui/table"
+import tableSpec from "../../../components/table.spec.json"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -231,5 +233,95 @@ describe("ContextMenu matches components/context-menu.spec.json", () => {
       .map((binding) => `${binding.scope} ${binding.part}.${binding.property} = ${binding.token} (expected class ${binding.className})`)
 
     expect(missing).toEqual([])
+  })
+})
+
+describe("ContextMenu on a table row", () => {
+  function FileTable() {
+    return (
+      <Table aria-label="Files">
+        <TableBody>
+          <ContextMenu>
+            <ContextMenuTrigger asChild aria-label="Actions for report.pdf">
+              <TableRow>
+                <TableCell>report.pdf</TableCell>
+              </TableRow>
+            </ContextMenuTrigger>
+            <ContextMenuContent aria-label="Actions for report.pdf">
+              <ContextMenuItem>Rename</ContextMenuItem>
+            </ContextMenuContent>
+          </ContextMenu>
+        </TableBody>
+      </Table>
+    )
+  }
+
+  test("the server markup puts only rows in the body, so the HTML parser leaves the table as written", () => {
+    const out = renderToStaticMarkup(<FileTable />)
+    const body = out.slice(out.indexOf("<tbody"), out.indexOf("</tbody>"))
+    expect(body).not.toContain("<span")
+    expect(body).toContain('<tr data-slot="context-menu-trigger"')
+    expect(body).toContain('aria-expanded="false"')
+  })
+
+  test("the Table example with row actions renders rows only, each one a trigger", () => {
+    const example = (tableSpec as ComponentSpec).examples.find((entry) => entry.title === "Row actions on right click")!
+    const out = renderToStaticMarkup(<>{renderJsx(parseJsx(example.code), { components: scopeComponents, values: exampleHandlers })}</>)
+    const body = out.slice(out.indexOf("<tbody"), out.indexOf("</tbody>"))
+    expect(body).not.toContain("<span")
+    expect(body.match(/data-slot="context-menu-trigger"/g)).toHaveLength(3)
+    expect(out).not.toContain("Rename")
+  })
+
+  describe("in the browser", () => {
+    let container: HTMLDivElement
+    let root: Root
+
+    beforeEach(() => {
+      vi.useFakeTimers()
+      container = document.createElement("div")
+      document.body.append(container)
+      root = createRoot(container)
+    })
+
+    afterEach(async () => {
+      await act(async () => root.unmount())
+      container.remove()
+      vi.useRealTimers()
+    })
+
+    const row = () => container.querySelector("tr")!
+    const content = () => document.querySelector('[data-slot="context-menu-content"]')
+
+    test("the anchor lives in document.body, never inside the table", async () => {
+      await act(async () => root.render(<FileTable />))
+      const anchor = document.querySelector('[data-slot="context-menu-anchor"]')
+      expect(anchor?.parentElement).toBe(document.body)
+      expect(container.querySelector("tbody")!.children).toHaveLength(1)
+      expect(row().getAttribute("aria-haspopup")).toBeNull()
+      expect(row().getAttribute("tabindex")).toBe("0")
+    })
+
+    test("a right click on the row opens its menu and marks the row while open", async () => {
+      await act(async () => root.render(<FileTable />))
+      let event!: Event
+      await act(async () => {
+        event = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, clientX: 40, clientY: 60 })
+        row().querySelector("td")!.dispatchEvent(event)
+      })
+      expect(event.defaultPrevented).toBe(true)
+      expect(content()?.textContent).toBe("Rename")
+      expect(row().getAttribute("aria-expanded")).toBe("true")
+      expect(tableRowClassName).toContain("aria-expanded:overlay-hover")
+    })
+
+    test("a long press on the row opens its menu", async () => {
+      await act(async () => root.render(<FileTable />))
+      await act(async () => {
+        dispatchPointer(row(), "pointerdown", { pointerType: "touch", button: 0, clientX: 30, clientY: 30, pointerId: 1 })
+        vi.advanceTimersByTime(500)
+      })
+      expect(content()?.textContent).toBe("Rename")
+    })
   })
 })
