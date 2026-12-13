@@ -86,7 +86,7 @@ test('the indicator renders check on completed, alert-triangle on error, custom 
   assert.match(kotlin, /if \(status == WerewolfStepperItemStatus\.Upcoming\) \{/);
 });
 
-test('sizes use indicator 24, 32, 40, icon 12, 16, 20 and 2px capsule connectors from tokens', () => {
+test('sizes use indicator 24, 32, 40, icon 12, 16, 20 and 2px connectors from tokens', () => {
   for (const [blocks, platform] of [[swiftBlocks, 'swift'], [kotlinBlocks, 'kotlin']]) {
     assert.equal(evaluate(blocks.get('indicator.width'), { size: 'sm', status: 'upcoming', previousStep: 'none' }, 'default'), 't.spacingXl', platform);
     assert.equal(evaluate(blocks.get('indicator.width'), { size: 'md', status: 'upcoming', previousStep: 'none' }, 'default'), 't.spacing2xl', platform);
@@ -98,11 +98,12 @@ test('sizes use indicator 24, 32, 40, icon 12, 16, 20 and 2px capsule connectors
     assert.equal(evaluate(blocks.get('afterConnector.height'), { size: 'md', status: 'upcoming', previousStep: 'incomplete' }, 'default'), 't.spacing2xs', platform);
     assert.equal(evaluate(blocks.get('connector.width'), { size: 'md', status: 'upcoming', previousStep: 'incomplete' }, 'default'), 't.spacing2xs', platform);
   }
-  assert.match(swift, /private var beforeConnectorShape: some InsettableShape \{\n\s+Capsule\(\)/);
-  assert.match(swift, /private var afterConnectorShape: some InsettableShape \{\n\s+Capsule\(\)/);
+  // The horizontal halves meet the neighbouring step's half edge to edge, so
+  // they are square ended rectangles: a capsule would leave a notch.
+  assert.doesNotMatch(swift, /beforeConnectorShape|afterConnectorShape/);
   assert.match(swift, /private var connectorShape: some InsettableShape \{\n\s+Capsule\(\)/);
-  assert.match(kotlin, /val beforeConnectorShape = CircleShape/);
-  assert.match(kotlin, /val afterConnectorShape = CircleShape/);
+  assert.doesNotMatch(kotlin, /beforeConnectorShape|afterConnectorShape/);
+  assert.match(kotlin, /\.weight\(1f\)\.height\(beforeConnectorHeight\)\n\s+\.background\(beforeConnectorBackgroundColor\),/);
   assert.match(kotlin, /val connectorShape = CircleShape/);
 });
 
@@ -115,9 +116,9 @@ test('connectors follow previousStep and last on both platforms', () => {
     assert.equal(evaluate(blocks.get('connector.background-color'), { size: 'md', status: 'completed', previousStep: 'none' }, 'default'), 't.colorAccent', platform);
   }
   assert.match(swift, /if previousStep == \.none \{\n\s+Spacer\(\)\n\s+\}/);
-  assert.match(swift, /if previousStep == \.incomplete \{[\s\S]*beforeConnectorShape/);
-  assert.match(swift, /if previousStep == \.completed \{[\s\S]*beforeConnectorShape/);
-  assert.match(swift, /if last == false \{[\s\S]*afterConnectorShape/);
+  assert.match(swift, /if previousStep == \.incomplete \{\n\s+Rectangle\(\)\n\s+\.fill\(beforeConnectorBackgroundColor/);
+  assert.match(swift, /if previousStep == \.completed \{\n\s+Rectangle\(\)\n\s+\.fill\(beforeConnectorBackgroundColor/);
+  assert.match(swift, /if last == false \{\n\s+Rectangle\(\)\n\s+\.fill\(afterConnectorBackgroundColor/);
   assert.match(swift, /if last \{\n\s+Spacer\(\)\n\s+\}/);
 
   assert.match(kotlin, /if \(previousStep == WerewolfStepperItemPreviousStep\.None\) \{\n\s+Spacer\(Modifier\.weight\(1f\)\)/);

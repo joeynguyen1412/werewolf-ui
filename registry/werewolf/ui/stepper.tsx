@@ -157,7 +157,7 @@ export const stepperConnectorClassName = `${connectorBaseClassName} in-data-comp
 // along it in the direction of travel (duration-seat ease-seat, like a Progress fill), and grows back when the user
 // returns. Under reduced motion it jumps and the line only changes color.
 const connectorCoverBaseClassName =
-  "pointer-events-none absolute inset-0 rounded-full bg-background-gray motion-safe:transition-[scale] duration-seat ease-seat"
+  "pointer-events-none absolute inset-0 rounded-[inherit] bg-background-gray motion-safe:transition-[scale] duration-seat ease-seat"
 export const stepperConnectorCoverClassNames: Record<StepperOrientation, string> = {
   horizontal: `${connectorCoverBaseClassName} origin-right rtl:origin-left in-data-filled:scale-x-0`,
   vertical: `${connectorCoverBaseClassName} origin-bottom in-data-filled:scale-y-0`,
@@ -178,12 +178,14 @@ const connectorDelayClassNames = {
 
 // Connectors sit outside the step's button, so its focus ring never crosses them, and keep a gap from each indicator
 // (spacing-xs, -sm, -md by size). Horizontal: each step draws the half line on each side of its indicator, and the
-// halves of neighbouring steps meet at their shared edge, whatever the width of each column. Vertical: the line starts
-// under the indicator and runs through the step's bottom space, to just above the next indicator.
+// halves of neighbouring steps meet at their shared edge, whatever the width of each column. Only the end at an
+// indicator is round: the end at the shared edge is square, so the two halves read as one line with no notch where
+// they meet. Vertical: the line starts under the indicator and runs through the step's bottom space, to just above
+// the next indicator.
 const horizontalConnectorClassNames: Record<StepperSize, { before: string; after: string }> = {
-  sm: { before: "top-3 start-0 end-[calc(50%+var(--spacing-lg))]", after: "top-3 start-[calc(50%+var(--spacing-lg))] end-0" },
-  md: { before: "top-4 start-0 end-[calc(50%+var(--spacing-xl))]", after: "top-4 start-[calc(50%+var(--spacing-xl))] end-0" },
-  lg: { before: "top-5 start-0 end-[calc(50%+var(--spacing-2xl))]", after: "top-5 start-[calc(50%+var(--spacing-2xl))] end-0" },
+  sm: { before: "top-3 start-0 end-[calc(50%+var(--spacing-lg))] rounded-s-none", after: "top-3 start-[calc(50%+var(--spacing-lg))] end-0 rounded-e-none" },
+  md: { before: "top-4 start-0 end-[calc(50%+var(--spacing-xl))] rounded-s-none", after: "top-4 start-[calc(50%+var(--spacing-xl))] end-0 rounded-e-none" },
+  lg: { before: "top-5 start-0 end-[calc(50%+var(--spacing-2xl))] rounded-s-none", after: "top-5 start-[calc(50%+var(--spacing-2xl))] end-0 rounded-e-none" },
 }
 
 // start: the indicator's center. top: the indicator's size plus the gap.
