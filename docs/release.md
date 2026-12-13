@@ -338,11 +338,19 @@ bundled license notice collector and license assertions remain in force.
 
 ## Release 0.1.0
 
-Prepared, not published. Joey asked on 2026-12-13 to prepare `0.1.0` with no
-`beta` tag. It is the first version without a prerelease label, so the
-Publish workflow now picks the tag from the version: `0.1.0` is staged under
-`latest`. Until now every beta was staged under `beta` and `latest` was moved
-by hand after the approval.
+`werewolf-ui@0.1.0` is published on 2026-12-13 at 15:55:02 UTC from `main` at
+`e3a73ed` (PR 604), through Publish runs 36 (49125977504, dry run) and 37
+(49128653216) and an approved stage with `--tag latest` (stage id recorded
+privately). Integrity
+`sha512-6DB7Sj6XocmpXAQEIVfZ8CO7sdtfkuJTdKiNJvTqlYBZ73e93M5in0GznEg0qIror6LhAdk20AuntBcl2U8hYw==`
+(shasum `d1f609429ced61d4f5932ae8b5f5f411958dd05e`), the same in run 36's dry
+run stage, run 37's stage and on npm, with an SLSA v1 provenance attestation.
+It is the first version without a prerelease label and the first stage run
+under `--tag latest` through the stage-only trusted publisher; `latest` moved
+to `0.1.0` automatically with no manual `dist-tag` step. Old dist tags `beta`
+(`0.1.0-beta.9`) and `alpha` (`0.1.0-alpha.4`) remain until Joey chooses to
+remove them from his npm account. The packed catalog (`data/manifest.json` in
+the npm tarball) has 90 items, equal to `CLI_CATALOG`.
 
 The version is bumped from `0.1.0-beta.9` to `0.1.0` in the same places as
 beta.9: the package, the lockfile, the `version` fallbacks in `run.mjs`, the
@@ -400,27 +408,30 @@ to PR 603):
 Steps, each after Joey's yes:
 
 1. Push `chore/release-0-1-0` and open a draft PR. Wait for CI, Pro guard,
-   Native fixtures, Gitleaks and Consumers to go green. Joey merges.
+   Native fixtures, Gitleaks and Consumers to go green. Joey merges. Done on
+   2026-12-13 (PR 604, `e3a73ed`).
 2. Actions, **Publish**, Run workflow on `main` with version `0.1.0` and
    `dry_run` checked. Wait for green, the `native` and `platforms` jobs
    included. The summary should say "Dry run: nothing was staged (tag
-   latest)."
+   latest)." Done on 2026-12-13 (run 36, `49125977504`).
 3. Run it again with `dry_run` unchecked. The stage step runs
-   `npm stage publish ./candidate/werewolf-ui-0.1.0.tgz --tag latest`.
+   `npm stage publish ./candidate/werewolf-ui-0.1.0.tgz --tag latest`. Done on
+   2026-12-13 (run 37, `49128653216`).
 4. Confirm the run header shows `main` at the merge commit, then
    `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
    integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
-   prompt).
+   prompt). Done on 2026-12-13 (stage approved by Joey).
 5. Check `npm view werewolf-ui dist-tags`: `latest` should point to `0.1.0`
    with no hand move. Run the clean public install check: a fresh app, then
    `npx werewolf-ui@0.1.0 --version`, init, add and the MCP tools (eight).
+   Done on 2026-12-13: `latest` points to `0.1.0`.
 6. Only if Joey wants it: `npm dist-tag rm werewolf-ui beta` (and `alpha`), so
    those tags stop pointing at old prereleases. The trusted publisher has no
    dist-tag access, so this runs from Joey's npm account with two-factor
    authentication.
 7. Record the publish here (time, commit, runs, integrity, tags), add the npm
    publish date (UTC) to the 0.1.0 entry in `RELEASES`, make `date` required
-   again, and mark the DECISIONS entry published.
+   again, and mark the DECISIONS entry published. Done on 2026-12-13.
 
 Werewolf Pro pins `werewolf-ui` and moves to `0.1.0` in its own PR after the
 publish; its native shots hash includes the `werewolf-ui` version, so they
