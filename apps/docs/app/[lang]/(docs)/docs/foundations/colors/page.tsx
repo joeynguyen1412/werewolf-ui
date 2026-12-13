@@ -23,7 +23,7 @@ import {
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const lang = (await params).lang as Lang
   const dict = getDictionary(lang)
-  return pageMetadata({ lang, path: "/docs/foundations/colors", title: `${dict.nav.colors} · ${dict.titles.suffix}` })
+  return pageMetadata({ lang, path: "/docs/foundations/colors", title: `${dict.nav.colors} · ${dict.titles.suffix}`, description: dict.titles.colorsDescription })
 }
 
 type Mode = "light" | "dark"

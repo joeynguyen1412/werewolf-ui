@@ -27,7 +27,8 @@ type Command = { id: string; name: string; text: string; code: string; options?:
 
 const en = {
   title: "CLI",
-  description: "Every command, option and exit code of npx werewolf-ui.",
+  description:
+    "Every command, option and exit code of npx werewolf-ui: init, add, theme, lint, check, mcp and more, with JSON output for coding agents.",
   intro: `The CLI is published on npm as \`werewolf-ui\`; this page describes \`${CLI_VERSION}\`. Run every command from your app as \`npx werewolf-ui <command>\`. Do not use \`npx wolf\`: that runs an unrelated package.`,
   overview: {
     title: "Commands",
@@ -171,7 +172,8 @@ const en = {
 
 const vi: typeof en = {
   title: "CLI",
-  description: "Mọi lệnh, tùy chọn và mã thoát của npx werewolf-ui.",
+  description:
+    "Mọi lệnh, tùy chọn và mã thoát của npx werewolf-ui: init, add, theme, lint, check, mcp và các lệnh khác, có đầu ra JSON cho AI coding agent.",
   intro: `CLI có trên npm với tên \`werewolf-ui\`; trang này mô tả bản \`${CLI_VERSION}\`. Chạy mọi lệnh trong app dưới dạng \`npx werewolf-ui <lệnh>\`. Đừng dùng \`npx wolf\`: lệnh đó chạy một package không liên quan.`,
   overview: {
     title: "Các lệnh",

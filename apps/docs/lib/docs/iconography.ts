@@ -29,7 +29,8 @@ type Copy = {
 const copy: Translated<Copy> = {
   en: {
     title: "Iconography",
-    description: "One icon set, two variants, three sizes.",
+    description:
+      "How icons work in Werewolf: outline by default, filled only for a selected or on state, three sizes matched to the control, color from icon tokens.",
     intro:
       "One icon set, two variants, three sizes. Mixing variants is the fastest way to make a screen look unfinished, so only outline and filled are allowed.",
     set: {
@@ -83,7 +84,8 @@ const copy: Translated<Copy> = {
   },
   vi: {
     title: "Icon",
-    description: "Một bộ icon, hai biến thể, ba cỡ.",
+    description:
+      "Cách dùng icon trong Werewolf: mặc định là outline, chỉ dùng bản filled cho trạng thái đang chọn hoặc đang bật, ba cỡ theo control, màu lấy từ icon token.",
     intro:
       "Một bộ icon, hai biến thể, ba cỡ. Trộn nhiều biến thể là cách nhanh nhất khiến màn hình trông như làm dở, nên chỉ dùng outline và filled.",
     set: {

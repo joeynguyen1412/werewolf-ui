@@ -19,7 +19,7 @@ import { GlassDemo } from "./glass-demo"
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const lang = (await params).lang as Lang
   const dict = getDictionary(lang)
-  return pageMetadata({ lang, path: "/docs/tokens", title: `${dict.nav.tokens} · ${dict.titles.suffix}` })
+  return pageMetadata({ lang, path: "/docs/tokens", title: `${dict.nav.tokens} · ${dict.titles.suffix}`, description: dict.titles.tokensDescription })
 }
 
 type Mode = "dark" | "light"

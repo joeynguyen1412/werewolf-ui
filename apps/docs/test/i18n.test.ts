@@ -43,6 +43,7 @@ describe("dictionaries", () => {
     // Names and a few terms are the same in both languages; anything else that matches is a missing translation.
     const SAME = new Set([
       "werewolf-ui",
+      "Werewolf UI",
       "Hex",
       "Accent",
       "English",

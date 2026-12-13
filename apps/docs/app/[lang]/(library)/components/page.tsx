@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     lang,
     path: "/components",
-    title: `${dict.header.components} · ${dict.titles.suffix}`,
+    title: dict.titles.components,
     description: format(dict.index.intro, { count: components.length }),
   })
 }

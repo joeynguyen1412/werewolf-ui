@@ -299,14 +299,21 @@ export const en = {
       'Run `npx werewolf-ui init` once in your app before adding components. Init sets up tokens, their CSS import and agent rules. Add installs this component and its dependencies while preserving your theme. See [Installation](/docs/installation) for requirements and the alternative registry setup.',
   },
   titles: {
-    suffix: "Werewolf docs",
-    pricing: "Pricing · Werewolf",
-    terms: "Terms · Werewolf",
-    privacy: "Privacy · Werewolf",
-    license: "Pro License Agreement · Werewolf",
+    suffix: "Werewolf UI",
+    /** A component page names the stack people search for. {name} is the component, such as Button. */
+    component: "React {name} component for Tailwind · Werewolf UI",
+    components: "React components for Tailwind · Werewolf UI",
+    colorsDescription:
+      "Every Werewolf color role in dark and light: text, backgrounds, borders, status and chart colors, with contrast and the token to use.",
+    tokensDescription:
+      "Every public Werewolf design token, from color and spacing to radius, type, motion and shadow, with its CSS variable and value in dark and light.",
+    pricing: "Pricing · Werewolf UI",
+    terms: "Terms · Werewolf UI",
+    privacy: "Privacy · Werewolf UI",
+    license: "Pro License Agreement · Werewolf UI",
     licenseDescription:
       "The Werewolf UI Pro License Agreement covers Solo and Team seats, perpetual use of installed copies, and a 14-day refund. The free core stays MIT.",
-    home: "Werewolf: the design system built for Agent Experience (AX)",
+    home: "Werewolf UI: the design system built for Agent Experience (AX)",
     homeDescription:
       "An agent-ready design system with semantic tokens, JSON component specs, MCP tools and deterministic checks so AI coding agents ship designed UI from the first prompt.",
   },
