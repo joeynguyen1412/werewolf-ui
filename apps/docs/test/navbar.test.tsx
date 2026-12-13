@@ -171,6 +171,13 @@ describe("Navbar", () => {
     expect(out.querySelector('[data-slot="navbar-brand"]')?.getAttribute("href")).toBe("#home")
   })
 
+  test("the current link takes no hover color or overlay, so moving along the row never flickers over its fill", () => {
+    const classes = dom(bar()).querySelector('ul[data-slot="navbar-list"] > li > a')!.className.split(" ")
+    expect(classes).toEqual(expect.arrayContaining(["not-data-current:hover:overlay-hover", "not-data-current:hover:text-text-primary", "active:overlay-pressed"]))
+    expect(classes).not.toContain("hover:overlay-hover")
+    expect(classes).not.toContain("hover:text-text-primary")
+  })
+
   test("one fill slides to the current link, and marks a submenu trigger whose page is current", async () => {
     // jsdom has no layout: every link and submenu trigger in the row is 96px by 32px, side by side.
     const LAYOUT = ["offsetLeft", "offsetTop", "offsetWidth", "offsetHeight", "offsetParent"] as const

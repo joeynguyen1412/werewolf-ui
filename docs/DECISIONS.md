@@ -3777,8 +3777,8 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - Reduced motion: `motion-reduce:transition-none` came off the Slider and ColorPicker grips (color and glow) and the chart tooltip (an opacity fade), which DESIGN.md 11 keeps under reduced motion. The docs mega menu chevron, shell and panel list movement behind `motion-safe:` instead, so the shell's shadow and the panel's fade still ease. The loading fades (Table, Image, Avatar, AttachmentPreview, chart plot, TabsContent) keep their one-step change, which the Loading rule asks for. DESIGN.md 11 now says so.
 - Docs "On this page" marker: the tween reads `--duration-medium` and `--ease-standard` from the page (a small cubic-bezier solver) instead of a hardcoded curve, and while the reader scrolls (targets closer than 100ms apart) the marker follows the target at once instead of trailing behind it.
 
-## 2026-12-12: the current Sidebar item takes no hover overlay (Joey asked; pending review)
+## 2026-12-12: the current Sidebar item and Navbar link take no hover (Joey asked; pending review)
 
 - Moving the pointer back and forth over the Sidebar faded the hover overlay in and out over the current item's sliding fill, which read as a flicker. The current item (`data-active`) now skips `overlay-hover` (`not-data-active:hover:overlay-hover`); every other item keeps it, and the current item keeps the pressed overlay so a press still shows. The spec records it as a hover state variant.
 - This covers the expanded list, the icon rail, the panel flyouts and the docs sidebar, which all render SidebarItem. Group triggers are never current and keep their hover.
-- BottomNav already skips hover on the active item. Navbar still layers the hover overlay on its current link, the same pattern; it was left for Joey to decide.
+- Navbar had the same pattern and Joey asked to fix it too: a link or submenu button with `data-current` skips both the hover color and `overlay-hover` (`not-data-current:hover:`), keeps the pressed overlay, and the spec records it as a hover state variant. BottomNav already skipped hover on the active item.
