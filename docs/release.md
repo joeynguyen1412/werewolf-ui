@@ -219,7 +219,11 @@ fails on any branch other than `main`, and has four jobs:
   no code and installs no dependencies (npm 11.19.0 itself installs without
   scripts). It downloads the tested tarball, requires `platforms` to pass and
   its re-hash, the gate's integrity and the independent pack's integrity to be
-  identical, then runs `npm stage publish` with tag `beta` (`alpha` up to
+  identical, then runs `npm stage publish`. The tag follows the version: a
+  release such as `0.1.0` goes to `latest`, and a prerelease such as
+  `0.2.0-beta.1` goes to its label (`beta`, `alpha`, `rc`), so it never moves
+  `latest`. Any other version string fails before staging. Up to
+  `0.1.0-beta.9` the step always staged with `beta` (`alpha` up to
   `0.1.0-alpha.4`). The build is
   reproducible, so a tarball altered while unlocked fixture dependencies
   install fails here.
@@ -228,7 +232,8 @@ Actions are pinned to commit SHAs of their upstream release tags, and
 `packages/cli/test/publish-workflow.test.mjs` fails if the token reaches
 another job, the stage job runs repository or dependency code, an action is
 not pinned, the dry-run default and branch refusal change, stage stops
-requiring every layout, or CI starts running the consumer matrix.
+requiring every layout, the tag stops following the version, or CI starts
+running the consumer matrix.
 
 The first release followed these steps. A later release bumps the version
 in a reviewed change and skips step 2 while the trusted publisher exists:
@@ -276,7 +281,8 @@ commit rather than its summary. A protected GitHub environment
 limited to `main` would close this at the token level; on a private
 repository it needs a paid GitHub plan. The first real stage confirmed that
 a stage-only trusted publisher accepts `--tag alpha`, and the real stage of
-`0.1.0-beta.0` confirmed it accepts `--tag beta` as well.
+`0.1.0-beta.0` confirmed it accepts `--tag beta` as well. `--tag latest` is
+first used by `0.1.0`; a dry run cannot test it.
 
 ## Changelog with every CLI release
 
@@ -329,6 +335,96 @@ in the real fixture is MIT. They do not enter the CLI runtime bundles or
 tarball. App fixtures otherwise use the repository's existing dependency
 versions. No existing repository dependency is upgraded. The public package's
 bundled license notice collector and license assertions remain in force.
+
+## Release 0.1.0
+
+Prepared, not published. Joey asked on 2026-12-13 to prepare `0.1.0` with no
+`beta` tag. It is the first version without a prerelease label, so the
+Publish workflow now picks the tag from the version: `0.1.0` is staged under
+`latest`. Until now every beta was staged under `beta` and `latest` was moved
+by hand after the approval.
+
+The version is bumped from `0.1.0-beta.9` to `0.1.0` in the same places as
+beta.9: the package, the lockfile, the `version` fallbacks in `run.mjs`, the
+SARIF `version` default in `output.mjs`, the release, catalog and native emit
+tests, and the version header of the native consumer fixtures (header only,
+regenerated with `scripts/native-gate.mjs`, 69 iOS and 69 Android). The
+stale-data check in `package-data` now asks for `0.1.1`. `--help` says
+"Werewolf CLI" instead of "Werewolf CLI (beta)". The private workspace
+packages keep `0.0.0`. The docs move in the same PR: `CLI_VERSION`, an
+undated `RELEASES` entry (the newest entry may stay undated until the publish
+record), the changelog note and Site updates rows in English and Vietnamese,
+the beta wording on the Introduction and Installation pages, `README.md`,
+`docs/cli.md`, `docs/mcp.md`, `docs/STATUS.md` and `docs/DECISIONS.md`.
+`CLI_CATALOG` stays at 90 items (85 components, 69 native): no registry item
+was added or removed after beta.9. The sitemap dates of the Carousel and
+Table pages move to 2026-12-13, which `main` failed on after PR 603.
+
+Changelog against `0.1.0-beta.9` (`git log 7a2049d..53abe55` on `main`, PR 590
+to PR 603):
+
+- Publish: a release is staged under `latest`, a prerelease under its own
+  label, never a fixed `beta`.
+- Navigation motion (PR 594, PR 597, PR 598, PR 600): Sidebar and Navbar
+  slide one mark to the current link with `useIndicatorBox`, which Tabs and
+  BottomNav now share (`lib/indicator.ts` in the `utils` item). A
+  single-choice ToggleGroup slides its seat. The active icons of Sidebar and
+  BottomNav cross-fade. The Navbar submenu in the phone Sheet collapses like
+  Collapsible and its chevron turns. Sidebar keeps its open layout until it
+  has narrowed to the rail. Tree branches grow and shrink, Stepper connectors
+  fill in the direction of travel and the Breadcrumb underline fades. Under
+  reduced motion, color and fade transitions stay.
+- No hover on the current item (PR 602): the current Sidebar item and Navbar
+  link skip the hover overlay, which flickered over the sliding mark.
+- Component fixes (PR 603): a Carousel swipe follows the finger and eases to
+  the slide, the round controls use the new `material-even-edge` utility, and
+  the new `showStepButtons` prop (web) hides Previous and Next. SortableList
+  keeps the dragged row under the pointer on web, iOS and Android. Right
+  click, long press and Shift+F10 on a Table row open its ContextMenu. The two
+  halves of a Stepper connector meet square, on web and native.
+- Native (PR 591, PR 596, PR 601): the SwiftUI theme keeps its values in one
+  shared storage and the Compose tokens are marked immutable, with the same
+  values. The native Tabs mark fits its tab and slides between tabs. Android
+  Tabs keep the height the list draws.
+- Design skill (PR 591): tighter route triggers, cross-references and review
+  tiers.
+- Breaking: no command, option or exit code changes, and there are still
+  eight MCP tools. An existing app gets the motion and the fixes by running
+  `add <name>` again, and the `material-even-edge` utility by running `init`
+  or `theme` again; native apps rerun `init --platform ios|android` and
+  `add <name> --platform ios|android`.
+- Not in the tarball: the beta.9 publish record (PR 590), the AXIS pin and
+  baseline (PR 592, PR 593), the docs site sitemap, page fade and mega menu
+  changes (PR 595, PR 599) and the native snapshot images.
+
+Steps, each after Joey's yes:
+
+1. Push `chore/release-0-1-0` and open a draft PR. Wait for CI, Pro guard,
+   Native fixtures, Gitleaks and Consumers to go green. Joey merges.
+2. Actions, **Publish**, Run workflow on `main` with version `0.1.0` and
+   `dry_run` checked. Wait for green, the `native` and `platforms` jobs
+   included. The summary should say "Dry run: nothing was staged (tag
+   latest)."
+3. Run it again with `dry_run` unchecked. The stage step runs
+   `npm stage publish ./candidate/werewolf-ui-0.1.0.tgz --tag latest`.
+4. Confirm the run header shows `main` at the merge commit, then
+   `npm stage list werewolf-ui`, `npm stage view <stage-id>` and, if the
+   integrity equals the run summary, `npm stage approve <stage-id>` (two-factor
+   prompt).
+5. Check `npm view werewolf-ui dist-tags`: `latest` should point to `0.1.0`
+   with no hand move. Run the clean public install check: a fresh app, then
+   `npx werewolf-ui@0.1.0 --version`, init, add and the MCP tools (eight).
+6. Only if Joey wants it: `npm dist-tag rm werewolf-ui beta` (and `alpha`), so
+   those tags stop pointing at old prereleases. The trusted publisher has no
+   dist-tag access, so this runs from Joey's npm account with two-factor
+   authentication.
+7. Record the publish here (time, commit, runs, integrity, tags), add the npm
+   publish date (UTC) to the 0.1.0 entry in `RELEASES`, make `date` required
+   again, and mark the DECISIONS entry published.
+
+Werewolf Pro pins `werewolf-ui` and moves to `0.1.0` in its own PR after the
+publish; its native shots hash includes the `werewolf-ui` version, so they
+need recapturing on a Mac. `axis/` stays pinned to `0.1.0-beta.9`.
 
 ## Release 0.1.0-beta.9
 

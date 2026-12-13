@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
 
 const read = async name => (await fs.readFile(new URL(`../../../.github/workflows/${name}`, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
 const workflow = await read('publish.yml');
@@ -72,6 +73,26 @@ test('every action in the release path is pinned to a full commit SHA', () => {
       assert.match(line, /^uses: (actions|oven-sh|android-actions)\/[a-z-]+@[0-9a-f]{40}$/, `${name}: ${line}`);
     }
   }
+});
+
+test('a release stages under latest and a prerelease under its own label', () => {
+  const stage = job('stage');
+  assert.match(stage, /flags=\(--tag "\$tag"\)/);
+  assert.ok(!/--tag beta/.test(stage), 'the tag follows the version, not a fixed label');
+  const start = stage.indexOf('if [[ "$VERSION"');
+  const end = stage.indexOf('\n          fi\n', start);
+  assert.ok(start > 0 && end > start, 'Missing the tag selection');
+  const choose = stage.slice(start, end + '\n          fi'.length);
+  const tagFor = version => {
+    const run = spawnSync('bash', ['-c', `${choose}\nprintf %s "$tag"`], { env: { ...process.env, VERSION: version }, encoding: 'utf8' });
+    return run.status === 0 ? run.stdout : null;
+  };
+  assert.equal(tagFor('0.1.0'), 'latest');
+  assert.equal(tagFor('1.2.3'), 'latest');
+  assert.equal(tagFor('0.1.0-beta.9'), 'beta');
+  assert.equal(tagFor('0.2.0-alpha.0'), 'alpha');
+  assert.equal(tagFor('0.2.0-rc.1'), 'rc');
+  for (const refused of ['0.1.0 beta.8', '0.1.0-beta', '1.0.0-latest.1', 'v0.1.0']) assert.equal(tagFor(refused), null, refused);
 });
 
 test('dispatch defaults to a dry run, fails closed and refuses other branches', () => {
