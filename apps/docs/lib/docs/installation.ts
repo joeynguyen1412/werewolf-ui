@@ -10,7 +10,7 @@ import type { Doc, Translated } from "./types"
 const en = {
   title: "Installation",
   description: "Set up tokens and agent rules with the CLI, then add React components.",
-  intro: `Werewolf installs with one CLI, published on npm as \`werewolf-ui@${CLI_VERSION}\` (beta). \`init\` sets up your app once, \`add\` copies the components you need into it, and \`theme\` changes the look.`,
+  intro: `Werewolf installs with one CLI, published on npm as \`werewolf-ui@${CLI_VERSION}\`. \`init\` sets up your app once, \`add\` copies the components you need into it, and \`theme\` changes the look.`,
   requirements: {
     title: "1. Requirements",
     text: "Init checks all of these and lists every one your app misses.",
@@ -78,7 +78,7 @@ const en = {
 const vi: typeof en = {
   title: "Cài đặt",
   description: "Dùng CLI để cài token và luật cho agent, rồi thêm component React.",
-  intro: `Werewolf cài bằng một CLI, đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\` (beta). \`init\` thiết lập app một lần, \`add\` copy các component bạn cần vào app, còn \`theme\` đổi giao diện.`,
+  intro: `Werewolf cài bằng một CLI, đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\`. \`init\` thiết lập app một lần, \`add\` copy các component bạn cần vào app, còn \`theme\` đổi giao diện.`,
   requirements: {
     title: "1. Yêu cầu",
     text: "Init kiểm tra tất cả các mục này và liệt kê mọi mục app còn thiếu.",

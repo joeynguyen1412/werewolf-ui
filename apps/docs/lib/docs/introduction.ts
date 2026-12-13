@@ -41,8 +41,8 @@ const en = (count: number) => ({
     text: "Web components need React 19 and Tailwind CSS v4 in a React TypeScript app, such as Next.js or Vite, and are copied into your repository as source files you own and edit freely. Tokens also export to CSS, JSON, SwiftUI and Compose. Native components (SwiftUI and Compose) are generated from the same JSON specs as the web components (`init --platform ios` or `--platform android`, then `add <name> --platform ios` or `--platform android`) and are marked not to edit by hand, because rerunning the CLI regenerates them when tokens or specs update. Customize native components through design tokens, props, the theme runtime and `WerewolfStrings`, or wrap them in your own views when you need custom behavior.",
   },
   status: {
-    title: "Beta status",
-    text: `The CLI is published on npm as \`werewolf-ui@${CLI_VERSION}\`. Component APIs are drafts and can change between beta releases; each component page shows its spec status. The [changelog](/docs/changelog) lists what changed.`,
+    title: "Release status",
+    text: `The CLI is published on npm as \`werewolf-ui@${CLI_VERSION}\`. Werewolf is before 1.0, so component APIs are still drafts and can change between releases; each component page shows its spec status. The [changelog](/docs/changelog) lists what changed.`,
   },
   pro: {
     title: "Free and Pro",
@@ -103,8 +103,8 @@ const vi = (count: number): ReturnType<typeof en> => ({
     text: "Component web cần React 19 và Tailwind CSS v4 trong một app React TypeScript, ví dụ Next.js hoặc Vite, và được copy vào repository dưới dạng mã nguồn của bạn để tự do chỉnh sửa. Token còn xuất được ra CSS, JSON, SwiftUI và Compose. Component native (SwiftUI và Compose) được sinh từ cùng spec JSON với component web (`init --platform ios` hoặc `--platform android`, rồi `add <name> --platform ios` hoặc `--platform android`) và được đánh dấu không sửa tay, vì chạy lại CLI sẽ sinh lại chúng khi token hoặc spec cập nhật. Hãy tùy biến component native qua design token, prop, theme runtime và `WerewolfStrings`, hoặc bọc chúng trong view của bạn khi cần hành vi riêng.",
   },
   status: {
-    title: "Trạng thái beta",
-    text: `CLI đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\`. API của component vẫn là bản nháp và có thể đổi giữa các bản beta; trang mỗi component ghi trạng thái spec của nó. [Changelog](/docs/changelog) liệt kê những gì đã thay đổi.`,
+    title: "Trạng thái phát hành",
+    text: `CLI đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\`. Werewolf chưa tới 1.0, nên API của component vẫn là bản nháp và có thể đổi giữa các bản phát hành; trang mỗi component ghi trạng thái spec của nó. [Changelog](/docs/changelog) liệt kê những gì đã thay đổi.`,
   },
   pro: {
     title: "Miễn phí và Pro",

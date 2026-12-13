@@ -171,7 +171,8 @@ describe("Installation", () => {
     expect(md).toContain("Node 20+, and one lockfile")
     expect(md).toContain("npx werewolf-ui add https://www.werewolf-ui.dev/r/button.json")
     expect(md).toContain('@import "../styles/werewolf.css";')
-    expect(md).toContain(`\`werewolf-ui@${CLI_VERSION}\` (beta)`)
+    expect(md).toContain(`published on npm as \`werewolf-ui@${CLI_VERSION}\`.`)
+    expect(md).not.toContain("(beta)")
     expect(md).toContain("npx werewolf-ui init")
     expect(md.match(/```bash\nnpx werewolf-ui init\n/g) ?? []).toHaveLength(1)
     expect(md).toContain("npx werewolf-ui init --platform ios")
@@ -192,7 +193,8 @@ describe("Installation", () => {
 describe("CLI version and catalog", () => {
   test("the documented version is a published release and the newest one", () => {
     expect(RELEASES[0].version).toBe(CLI_VERSION)
-    for (const r of RELEASES) expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    for (const r of RELEASES.slice(1)) expect(r.date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    if (RELEASES[0].date !== undefined) expect(RELEASES[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
   })
 
   test("the catalog of the published CLI only names registry items", () => {

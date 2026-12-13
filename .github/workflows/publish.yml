@@ -165,11 +165,20 @@ jobs:
           fi
       - name: Stage the tested tarball for owner approval
         run: |
-          flags=(--tag beta)
+          # A release such as 0.1.0 goes to latest. A prerelease such as 0.2.0-beta.1 goes to its own label, so it never moves latest.
+          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            tag=latest
+          elif [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-([a-z]+)\.[0-9]+$ && "${BASH_REMATCH[1]}" != latest ]]; then
+            tag="${BASH_REMATCH[1]}"
+          else
+            echo "::error::$VERSION is neither a release (1.2.3) nor a labelled prerelease (1.2.3-beta.4)."
+            exit 1
+          fi
+          flags=(--tag "$tag")
           if [ "$DRY_RUN" != false ]; then flags+=(--dry-run); fi
           npm stage publish "./candidate/werewolf-ui-$VERSION.tgz" "${flags[@]}" 2>&1 | tee stage.log
           {
-            if [ "$DRY_RUN" != false ]; then echo "Dry run: nothing was staged."; else echo "Staged werewolf-ui@$VERSION with tag beta."; fi
+            if [ "$DRY_RUN" != false ]; then echo "Dry run: nothing was staged (tag $tag)."; else echo "Staged werewolf-ui@$VERSION with tag $tag."; fi
             echo
             echo "Commit: \`$GITHUB_SHA\` on \`$GITHUB_REF\`"
             echo
