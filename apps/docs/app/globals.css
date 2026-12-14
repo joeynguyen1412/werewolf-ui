@@ -582,3 +582,97 @@ html[data-theme-wipe]::view-transition-new(root) {
 [data-slot="pro-effects"] li[data-effect="glow"]:not(:hover):not(:focus-within) {
   animation-play-state: paused;
 }
+
+/* The selected phrase stays on one line beside the demo. */
+[data-slot="hero-content"] {
+  container-type: inline-size;
+}
+
+#hero-title {
+  font-size: min(9.8cqw, clamp(2.25rem, 1.4rem + 2.8vw, 4rem));
+}
+
+/* Keep the two edges of the print independent so the artwork never stretches with the demo. */
+@media (prefers-contrast: no-preference) {
+  html[data-theme="dark"] [data-slot="hero-backdrop"] {
+    container-type: size;
+    isolation: isolate;
+  }
+
+  html[data-theme="dark"] [data-slot="hero-backdrop"]::before,
+  html[data-theme="dark"] [data-slot="hero-backdrop"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/glade/night.webp") 30% bottom / 100% auto no-repeat;
+    mask-image: linear-gradient(to top, currentColor 20%, transparent 40%);
+  }
+
+  html[data-theme="dark"] [data-slot="hero-backdrop"]::before {
+    z-index: 1;
+    background-position: 30% top;
+    mask-image: linear-gradient(to bottom, currentColor 20%, transparent 40%);
+  }
+
+  @media (width >= 64rem) {
+    html[data-theme="dark"] [data-slot="hero-backdrop"]::before,
+    html[data-theme="dark"] [data-slot="hero-backdrop"]::after {
+      background-size: 100% min(60cqw, 100cqh);
+    }
+
+    html[data-theme="dark"] [data-slot="hero-backdrop"]::after {
+      background-position: center bottom clamp(-4rem, 20cqh - 10rem, 0rem);
+    }
+  }
+
+  @media (width < 64rem) {
+    html[data-theme="dark"] [data-slot="hero-backdrop"]::before {
+      background-size: auto 19rem;
+      background-position: 15% top;
+      mask-image: linear-gradient(to bottom, currentColor 4rem, transparent 6rem);
+    }
+
+    html[data-theme="dark"] [data-slot="hero-content"] {
+      padding-top: var(--spacing-5xl);
+    }
+
+    html[data-theme="dark"] [data-slot="hero-backdrop"]::after {
+      content: none;
+    }
+
+    html[data-theme="dark"] [data-slot="hero-content"]::after {
+      content: "";
+      width: calc(100% + 2 * var(--spacing-lg));
+      height: min(30vw, 11rem);
+      background: url("/glade/night.webp") 28% bottom / auto 320% no-repeat;
+      mask-image: linear-gradient(to bottom, transparent, currentColor 24% 80%, transparent);
+    }
+  }
+
+  html[data-theme="dark"] section[aria-labelledby="final"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    margin-block: auto;
+    width: min(68rem, 100vw - 38rem);
+    aspect-ratio: 16 / 9;
+    z-index: -1;
+    pointer-events: none;
+    background: url("/glade/moth.webp") center / cover no-repeat;
+    mask-image: linear-gradient(to right, transparent 42%, currentColor 76%),
+      linear-gradient(to bottom, transparent, currentColor 20% 80%, transparent);
+    mask-composite: intersect;
+  }
+
+  @media (width < 64rem) {
+    html[data-theme="dark"] section[aria-labelledby="final"] {
+      padding-bottom: 54vw;
+    }
+
+    html[data-theme="dark"] section[aria-labelledby="final"]::before {
+      inset: auto 0 0;
+      width: 100%;
+      mask-image: linear-gradient(to bottom, transparent, currentColor 30% 75%, transparent);
+    }
+  }
+}
