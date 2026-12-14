@@ -225,6 +225,8 @@ describe("routes", () => {
       { source: "/ingest/static/:path*", destination: "https://eu-assets.i.posthog.com/static/:path*" },
       { source: "/ingest/:path*", destination: "https://eu.i.posthog.com/:path*" },
       { source: "/.well-known/werewolf-registry.json", destination: "/api/registry-description" },
+      { source: "/blog/rss.xml", destination: "/rss/en" },
+      { source: "/vi/blog/rss.xml", destination: "/rss/vi" },
       { source: "/vi/:path+.md", destination: "/md/vi/:path+" },
       { source: "/:path+.md", destination: "/md/en/:path+" },
       // The Pro License Agreement is a page of this site under /pro, so these come before the Pro zone rules.

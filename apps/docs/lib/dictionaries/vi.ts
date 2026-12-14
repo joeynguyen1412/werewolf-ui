@@ -18,6 +18,7 @@ export const vi: Dictionary = {
     docs: "Tài liệu",
     components: "Component",
     pro: "Pro",
+    blog: "Blog",
     getPro: "Mua Pro",
     soon: "Sắp có",
     getStarted: "Bắt đầu",
@@ -296,6 +297,20 @@ export const vi: Dictionary = {
     },
     installNote:
       'Chạy `npx werewolf-ui init` một lần trong app trước khi thêm component. Init cài token, thêm CSS import và luật cho agent. Add cài component này cùng các dependency và giữ nguyên theme của bạn. Xem [Cài đặt](/docs/installation) để biết yêu cầu và cách cài qua registry.',
+  },
+  blog: {
+    title: "Blog",
+    description: "Ghi chép khi xây Werewolf UI: benchmark, quyết định thiết kế và những gì agent làm đúng hay sai.",
+    posts: "Bài viết",
+    emptyTitle: "Chưa có bài viết",
+    emptyText: "Bài đầu tiên sắp lên.",
+    readingTime: "{minutes} phút đọc",
+    tags: "Thẻ",
+    draft: "Bản nháp",
+    draftNote: "Bản nháp: chỉ `npm run dev` hiện bài này. Đặt `draft: false` để đăng.",
+    untranslated: "Bài này hiện chỉ có bản tiếng Anh và được hiển thị nguyên văn.",
+    back: "Tất cả bài viết",
+    rss: "RSS",
   },
   titles: {
     suffix: "Tài liệu Werewolf",

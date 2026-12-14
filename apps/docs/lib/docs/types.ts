@@ -11,6 +11,10 @@ export type Block =
   | { type: "list"; items: string[]; ordered?: boolean }
   | { type: "steps"; items: { title: string; blocks: Block[] }[] }
   | { type: "table"; head: string[]; rows: string[][] }
+  // A picture on its own line, `![alt](src "ratio")` in Markdown. The ratio reserves its space before it loads.
+  | { type: "image"; src: string; alt: string; ratio?: string }
+  // A quoted passage, `> text` in Markdown.
+  | { type: "quote"; text: string }
   // Something only the page can show (a live sample). The Markdown version prints `text` instead.
   | { type: "demo"; id: DemoId; text: string }
 

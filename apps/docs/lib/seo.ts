@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { BLOG_PATH, blogPostPath, blogSlugs } from "@/lib/blog"
 import { localePath, markdownPath, type Lang } from "@/lib/i18n"
 import { components, componentPath } from "@/lib/nav"
 import { SITE_URL } from "@/lib/site-url.mjs"
@@ -26,6 +27,9 @@ export const sitePaths = (): string[] => [
   "/docs/references",
   "/components",
   ...components.map((c) => componentPath(c.name)),
+  BLOG_PATH,
+  // Published posts only: a draft never reaches the sitemap, the .md routes or a build.
+  ...blogSlugs({ drafts: false }).map(blogPostPath),
   "/pricing",
   "/terms",
   "/privacy",

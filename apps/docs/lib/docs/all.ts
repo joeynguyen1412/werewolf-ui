@@ -1,5 +1,6 @@
 // Every public page as a Doc, by its path without a language prefix. The Markdown routes, llms.txt and the Copy page
 // button all read this.
+import { BLOG_PATH, blogIndexDoc, blogPostDoc } from "@/lib/blog"
 import { getDictionary } from "@/lib/dictionaries"
 import { DOC_SLUGS, isDocSlug, loadDoc } from "@/lib/docs"
 import { homeDoc } from "@/lib/docs/home"
@@ -46,12 +47,14 @@ export function docFor(path: string, lang: Lang): Doc | null {
   if (clean === "/pricing") return comingSoonPricing(lang)
   for (const page of ["terms", "privacy", "license"] as const) if (clean === LEGAL_PATHS[page]) return legalDoc(page, lang)
   if (clean === "/components") return componentsIndexDoc(lang)
+  if (clean === BLOG_PATH) return blogIndexDoc(lang)
   if (clean === "/docs/foundations/colors") return colorsDoc(lang, readTokenValues("dark"), readTokenValues("light"))
   if (clean === "/docs/tokens") return tokensDoc(lang, readTokenValues("dark"), readTokenValues("light"))
   const [, area, slug, ...rest] = clean.split("/")
   if (rest.length) return null
   if (area === "docs" && isDocSlug(slug)) return loadDoc(slug, lang)
   if (area === "components" && slug && SPECS[slug]) return componentDocFor(SPECS[slug], lang)
+  if (area === BLOG_PATH.slice(1) && slug) return blogPostDoc(slug, lang)
   return null
 }
 

@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs"
 import { dirname, join } from "node:path"
 
+import { BLOG_PATH, blogPost, blogPosts, blogPostPath } from "@/lib/blog"
 import type { Lang } from "@/lib/i18n"
 import { localePath } from "@/lib/i18n"
 import { LEGAL_PATHS } from "@/lib/legal"
@@ -38,6 +39,15 @@ export function sourcesFor(path: string, lang: Lang): string[] {
     return ["apps/docs/lib/docs/reference.ts", "apps/docs/app/[lang]/(docs)/docs/tokens/page.tsx"]
   }
   if (path === "/components") return ["apps/docs/lib/docs/reference.ts"]
+  // The list changes with its posts; with none it is dated on the module that renders it.
+  if (path === BLOG_PATH) {
+    const posts = blogPosts(lang, { drafts: false }).map((post) => post.source)
+    return posts.length ? posts : ["apps/docs/lib/blog.ts"]
+  }
+  if (path.startsWith(`${BLOG_PATH}/`)) {
+    const post = blogPost(path.slice(BLOG_PATH.length + 1), lang, { drafts: false })
+    if (post && blogPostPath(post.slug) === path) return [post.source]
+  }
   if (path === LEGAL_PATHS.terms) return [lang === "vi" ? "apps/docs/lib/legal/terms.vi.md" : "apps/docs/lib/legal/terms.en.md"]
   if (path === LEGAL_PATHS.privacy) {
     return [lang === "vi" ? "apps/docs/lib/legal/privacy.vi.md" : "apps/docs/lib/legal/privacy.en.md"]

@@ -19,6 +19,7 @@ export const en = {
     docs: "Docs",
     components: "Components",
     pro: "Pro",
+    blog: "Blog",
     getPro: "Get Pro",
     soon: "Soon",
     getStarted: "Get started",
@@ -297,6 +298,20 @@ export const en = {
     },
     installNote:
       'Run `npx werewolf-ui init` once in your app before adding components. Init sets up tokens, their CSS import and agent rules. Add installs this component and its dependencies while preserving your theme. See [Installation](/docs/installation) for requirements and the alternative registry setup.',
+  },
+  blog: {
+    title: "Blog",
+    description: "Notes from building Werewolf UI: benchmarks, design decisions and what agents get right or wrong.",
+    posts: "Posts",
+    emptyTitle: "No posts yet",
+    emptyText: "The first post is on its way.",
+    readingTime: "{minutes} min read",
+    tags: "Tags",
+    draft: "Draft",
+    draftNote: "Draft: only `npm run dev` shows this post. Set `draft: false` to publish it.",
+    untranslated: "This post is in Vietnamese only for now, so it is shown as written.",
+    back: "All posts",
+    rss: "RSS feed",
   },
   titles: {
     suffix: "Werewolf docs",

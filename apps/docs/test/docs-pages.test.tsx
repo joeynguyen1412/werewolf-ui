@@ -28,6 +28,7 @@ import type { Block, Doc, DocSection } from "@/lib/docs/types"
 import { locales } from "@/lib/i18n"
 import { SPECS } from "@/lib/specs"
 import { components, navFor } from "@/lib/nav"
+import { blogSlugs } from "@/lib/blog"
 import { ogShareImage, sitePaths } from "@/lib/seo"
 import { repoRoot } from "./helpers/tokens"
 
@@ -50,6 +51,10 @@ const strings = (doc: Doc): string[] => {
         return b.items.flatMap((s) => [s.title, ...s.blocks.flatMap(fromBlock)])
       case "table":
         return [...b.head, ...b.rows.flat()]
+      case "image":
+        return [b.alt]
+      case "quote":
+        return [b.text]
       case "demo":
         return [b.text]
     }
@@ -92,9 +97,10 @@ describe("every written docs page exists in both languages", () => {
   })
 
   test("every page in the sitemap has a route: docs slugs, components, and the fixed pages", () => {
-    const fixed = ["/", "/docs/foundations/colors", "/docs/tokens", "/components", "/pricing", "/terms", "/privacy", "/pro/license"]
+    const fixed = ["/", "/docs/foundations/colors", "/docs/tokens", "/components", "/blog", "/pricing", "/terms", "/privacy", "/pro/license"]
     const expected = [
       ...fixed,
+      ...blogSlugs({ drafts: false }).map((s) => `/blog/${s}`),
       ...DOC_SLUGS.map((s) => `/docs/${s}`),
       ...components.map((c) => `/components/${c.name}`),
     ]

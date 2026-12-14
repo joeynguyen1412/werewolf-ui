@@ -2,6 +2,7 @@ import Link from "next/link"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { LinkPending } from "@/components/nav-pending"
+import { BLOG_PATH } from "@/lib/blog-path"
 import { getDictionary } from "@/lib/dictionaries"
 import { localePath, proPath, type Lang } from "@/lib/i18n"
 import { proHref } from "@/lib/site-zone"
@@ -65,6 +66,7 @@ export function SiteFooter({ lang, effects = false }: { lang: Lang; effects?: bo
           href: localePath(lang, "/docs/references"),
           internal: true,
         },
+        { label: dict.header.blog, href: localePath(lang, BLOG_PATH), internal: true },
         { label: "llms.txt", href: "/llms.txt" },
         { label: "npm", href: NPM_URL },
       ],

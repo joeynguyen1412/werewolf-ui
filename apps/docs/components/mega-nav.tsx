@@ -52,6 +52,8 @@ export type MegaNavProps = {
     all: { label: string; href: string };
   };
   pro: { label: string; href: string; menu?: MegaNavProMenu | null };
+  /** A plain link after Pro (the blog). `match` is the path, without a language prefix, it is current under. */
+  blog?: { label: string; href: string; match: string };
   actions?: React.ReactNode;
 };
 
@@ -334,6 +336,7 @@ export function MegaNav({
   docs,
   components,
   pro,
+  blog,
   actions,
 }: MegaNavProps) {
   const pathname = usePathname() ?? "/";
@@ -495,6 +498,20 @@ export function MegaNav({
             >
               {pro.label}
             </a>
+          )}
+          {blog && (
+            <Link
+              href={blog.href}
+              data-current={current(blog.match) ? "" : undefined}
+              aria-current={path === blog.match ? "page" : undefined}
+              className={itemClassName}
+              onPointerEnter={(event) => {
+                if (event.pointerType === "mouse" && open) closeSoon();
+              }}
+            >
+              {blog.label}
+              <LinkPending href={blog.href} />
+            </Link>
           )}
           {actions && (
             <>
