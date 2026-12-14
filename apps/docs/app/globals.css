@@ -544,7 +544,6 @@ html[data-theme-wipe]::view-transition-new(root) {
   font-size: min(9.8cqw, clamp(2.25rem, 1.4rem + 2.8vw, 4rem));
 }
 
-/* Keep the two edges of the print independent so the artwork never stretches with the demo. */
 @media (prefers-contrast: no-preference) {
   html[data-theme="dark"] [data-slot="hero-backdrop"] {
     container-type: size;
