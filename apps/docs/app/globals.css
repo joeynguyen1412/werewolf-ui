@@ -274,7 +274,7 @@ html.lenis body {
 }
 
 /* The homepage hero's canvas (Joey, 2026-11-15): a light gray sunken surface with a soft light from above and a grid of
-   dots, background and border tokens only, and thin rulers along the top and left inner edges. */
+   dots, background and border tokens only. */
 [data-slot="hero-spotlight"] {
   background-image: radial-gradient(ellipse 70% 80% at 28% -10%, var(--color-background-surface) 0%, transparent 70%);
 }
@@ -284,55 +284,7 @@ html.lenis body {
   mask-image: var(--dots-mask);
 }
 
-/* Rulers (spans in components/home/hero.tsx): a short tick every 8px, a medium one every 50px and a long one every
-   100px, the number beside the long tick every 200px. */
-[data-slot="hero-rulers"] {
-  --ruler: 1rem;
-}
-[data-slot="hero-ruler-x"] {
-  height: var(--ruler);
-  border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-background-surface);
-  background-image:
-    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 100px),
-    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 50px),
-    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 8px);
-  background-size:
-    100% 0.625rem,
-    100% 0.375rem,
-    100% 0.1875rem;
-  background-position:
-    var(--ruler) 100%,
-    var(--ruler) 100%,
-    var(--ruler) 100%;
-  background-repeat: no-repeat;
-}
-[data-slot="hero-ruler-y"] {
-  width: var(--ruler);
-  border-right: 1px solid var(--color-border);
-  background-color: var(--color-background-surface);
-  background-image:
-    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 100px),
-    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 50px),
-    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 8px);
-  background-size:
-    0.625rem 100%,
-    0.375rem 100%,
-    0.1875rem 100%;
-  background-position:
-    100% var(--ruler),
-    100% var(--ruler),
-    100% var(--ruler);
-  background-repeat: no-repeat;
-}
-[data-slot="hero-ruler-corner"] {
-  width: var(--ruler);
-  height: var(--ruler);
-  border-right: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-}
 @media (forced-colors: active) {
-  [data-slot="hero-rulers"],
   [data-slot="hero-dots"] {
     display: none;
   }

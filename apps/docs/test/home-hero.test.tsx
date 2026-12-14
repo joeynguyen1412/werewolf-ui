@@ -59,15 +59,9 @@ describe("hero", () => {
     expect(html).toMatch(/<h1[^>]*class="[^"]*font-display[^"]*text-display-1/)
   })
 
-  test("rulers frame the canvas: decorative, from md, a mono tertiary number every 200px", () => {
-    const rulers = html.match(/<div data-slot="hero-rulers"[^>]*>/)![0]
-    expect(rulers).toContain('aria-hidden="true"')
-    expect(rulers).toContain("hidden md:block")
-    expect(html).toContain('data-slot="hero-ruler-x"')
-    expect(html).toContain('data-slot="hero-ruler-y"')
-    const numbers = [...html.matchAll(/<span style="[^"]*" class="[^"]*font-mono text-xs[^"]*text-text-tertiary[^"]*">(\d+)<\/span>/g)].map((m) => m[1])
-    expect(numbers.slice(0, 3)).toEqual(["0", "200", "400"])
-    expect(html.indexOf("hero-rulers")).toBeLessThan(html.indexOf("hero-content"))
+  test("the hero canvas has no rulers or measurement labels", () => {
+    expect(html).not.toContain('data-slot="hero-ruler')
+    expect(html).not.toContain('var(--ruler)')
   })
 
   test("the canvas is a soft light and a dot grid in tokens only: no lines, no crosses", () => {

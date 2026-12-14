@@ -52,39 +52,6 @@ function Backdrop() {
   )
 }
 
-const RULER_X = Array.from({ length: 13 }, (_, i) => i * 200)
-const RULER_Y = Array.from({ length: 8 }, (_, i) => i * 200)
-
-/**
- * Rulers along the top and left inner edges, as in a design tool: a tick every 8px, 50px and 100px, a number every
- * 200px (ticks are drawn in globals.css). Decorative, from md, hidden in forced colors.
- */
-function Rulers() {
-  return (
-    <div data-slot="hero-rulers" aria-hidden="true" className="pointer-events-none absolute inset-0 hidden md:block">
-      <div data-slot="hero-ruler-x" className="absolute inset-x-0 top-0 overflow-clip">
-        {RULER_X.map((n) => (
-          <span key={n} style={{ left: `calc(var(--ruler) + ${n}px)` }} className="absolute top-0 ps-xs font-mono text-xs leading-none text-text-tertiary">
-            {n}
-          </span>
-        ))}
-      </div>
-      <div data-slot="hero-ruler-y" className="absolute inset-y-0 left-0 overflow-clip">
-        {RULER_Y.map((n) => (
-          <span
-            key={n}
-            style={{ top: `calc(var(--ruler) + ${n}px)` }}
-            className="absolute left-0 pt-xs font-mono text-xs leading-none text-text-tertiary [writing-mode:vertical-rl] rotate-180"
-          >
-            {n}
-          </span>
-        ))}
-      </div>
-      <span data-slot="hero-ruler-corner" className="absolute top-0 left-0 bg-background-surface" />
-    </div>
-  )
-}
-
 export function Hero({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
   const glued = copy.h1.after.match(/^[,.;:!?]+/)?.[0] ?? ""
   return (
@@ -94,7 +61,6 @@ export function Hero({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
         className="relative isolate flex flex-col overflow-clip rounded-page border border-border bg-background-sunken shadow-low lg:min-h-[calc(100dvh-var(--site-header-height,3.5rem)-var(--spacing-xl))] pin:h-full pin:min-h-0"
       >
         <Backdrop />
-        <Rulers />
         <div
           data-slot="hero-layout"
           className="relative mx-auto grid w-full max-w-[96rem] flex-1 items-center gap-2xl pb-2xl md:px-3xl lg:grid-cols-2 lg:gap-3xl lg:px-4xl lg:pt-3xl pin:pb-xl still:pb-xl"
