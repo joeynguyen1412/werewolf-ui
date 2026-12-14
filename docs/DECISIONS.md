@@ -3809,3 +3809,8 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `docs/release.md` records the `0.1.0` publish: 2026-12-13 at 15:55:02 UTC from `main` at `e3a73ed` (PR 604), Publish runs 36 (dry run) and 37 (stage with `--tag latest`), SLSA v1 provenance, integrity `sha512-6DB7Sj6XocmpXAQEIVfZ8CO7sdtfkuJTdKiNJvTqlYBZ73e93M5in0GznEg0qIror6LhAdk20AuntBcl2U8hYw==` (matching run 36, run 37 and npm), dist tags (`latest` on `0.1.0` with no hand move; `beta` on `0.1.0-beta.9` and `alpha` on `0.1.0-alpha.4` left as they are), and 90 packed items in `data/manifest.json`.
 - `apps/docs/lib/docs/release.ts`, `apps/docs/lib/docs/changelog.ts` and `apps/docs/test/docs-pages.test.tsx`: date `0.1.0` as `2026-12-13` (UTC), restore `date: string` as required on every `RELEASES` entry, and show the date in every changelog release heading.
 - `docs/STATUS.md`: marks the three `Prepared for 0.1.0` rows as `published in 0.1.0`.
+
+## 2026-12-15: Moonlit homepage and dashboard assembly (Joey, pending review)
+
+- The dark homepage frames the hero and closing prompt with monochrome halftone woodland scenes. Keep the central text area clear. Remove both rulers and keep the selected phrase. The light theme and increased contrast preference omit the artwork.
+- The agent pointer visits the six dashboard blocks in reading order, revealing metrics, bars and rows. On phones the sequence details the first visible card. Scrolling or focusing the hero finishes the sequence. Reduced motion shows the completed dashboard immediately.
