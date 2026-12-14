@@ -5,7 +5,8 @@ import type { Doc, Translated } from "./types"
 
 const en = (count: number) => ({
   title: "Introduction",
-  description: "What Werewolf is, what is in it, and how these docs are organized.",
+  description:
+    "Werewolf UI is an agent-ready React design system with semantic tokens, JSON specs, an MCP server and checks. What is in it and how the docs are organized.",
   intro:
     "Werewolf is an agent-ready design system built for Agent Experience (AX). It gives AI coding agents structured context, semantic tokens, machine-readable component specs, an offline MCP server and deterministic checks, so screen 10 follows the same design as screen 1.",
   get: {
@@ -67,7 +68,8 @@ const en = (count: number) => ({
 
 const vi = (count: number): ReturnType<typeof en> => ({
   title: "Giới thiệu",
-  description: "Werewolf là gì, gồm những gì, và tài liệu này được sắp xếp ra sao.",
+  description:
+    "Werewolf UI là design system React sẵn sàng cho agent, có semantic token, spec JSON, MCP server và bộ kiểm tra. Gồm những gì và tài liệu được sắp xếp ra sao.",
   intro:
     "Werewolf là agent-ready design system xây cho Agent Experience (AX). Hệ thống cung cấp cho AI coding agent ngữ cảnh có cấu trúc, semantic token, spec component máy đọc được, MCP server offline và bộ kiểm tra tự động, để màn hình thứ 10 vẫn theo đúng thiết kế của màn hình đầu tiên.",
   get: {

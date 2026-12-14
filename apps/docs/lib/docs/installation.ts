@@ -9,7 +9,8 @@ import type { Doc, Translated } from "./types"
 
 const en = {
   title: "Installation",
-  description: "Set up tokens and agent rules with the CLI, then add React components.",
+  description:
+    "Set up Werewolf UI in a React and Tailwind CSS v4 app: run init for tokens and agent rules, then add components with npx werewolf-ui add.",
   intro: `Werewolf installs with one CLI, published on npm as \`werewolf-ui@${CLI_VERSION}\`. \`init\` sets up your app once, \`add\` copies the components you need into it, and \`theme\` changes the look.`,
   requirements: {
     title: "1. Requirements",
@@ -77,7 +78,8 @@ const en = {
 
 const vi: typeof en = {
   title: "Cài đặt",
-  description: "Dùng CLI để cài token và luật cho agent, rồi thêm component React.",
+  description:
+    "Cài Werewolf UI vào app React dùng Tailwind CSS v4: chạy init để có token và luật cho agent, rồi thêm component bằng npx werewolf-ui add.",
   intro: `Werewolf cài bằng một CLI, đã có trên npm với tên \`werewolf-ui@${CLI_VERSION}\`. \`init\` thiết lập app một lần, \`add\` copy các component bạn cần vào app, còn \`theme\` đổi giao diện.`,
   requirements: {
     title: "1. Yêu cầu",

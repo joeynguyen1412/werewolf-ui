@@ -313,14 +313,20 @@ export const vi: Dictionary = {
     rss: "RSS",
   },
   titles: {
-    suffix: "Tài liệu Werewolf",
-    pricing: "Bảng giá · Werewolf",
-    terms: "Điều khoản · Werewolf",
-    privacy: "Quyền riêng tư · Werewolf",
-    license: "Thỏa thuận Giấy phép Pro · Werewolf",
+    suffix: "Werewolf UI",
+    component: "Component {name} cho React và Tailwind · Werewolf UI",
+    components: "Component React cho Tailwind · Werewolf UI",
+    colorsDescription:
+      "Mọi vai trò màu của Werewolf ở chế độ tối và sáng: chữ, nền, viền, trạng thái và biểu đồ, kèm độ tương phản và token nên dùng.",
+    tokensDescription:
+      "Mọi design token công khai của Werewolf, từ màu, khoảng cách tới bo góc, chữ, chuyển động và đổ bóng, kèm biến CSS và giá trị ở chế độ tối và sáng.",
+    pricing: "Bảng giá · Werewolf UI",
+    terms: "Điều khoản · Werewolf UI",
+    privacy: "Quyền riêng tư · Werewolf UI",
+    license: "Thỏa thuận Giấy phép Pro · Werewolf UI",
     licenseDescription:
       "Thỏa thuận giấy phép Werewolf UI Pro: ghế Solo và Team, quyền dùng bản đã cài vô thời hạn, hoàn tiền trong 14 ngày. Phần lõi miễn phí vẫn dùng giấy phép MIT.",
-    home: "Werewolf: design system xây cho Agent Experience (AX)",
+    home: "Werewolf UI: design system xây cho Agent Experience (AX)",
     homeDescription:
       "Agent-ready design system với semantic token, spec component JSON, MCP tools và kiểm tra tự động giúp AI coding agent ship giao diện chỉn chu ngay từ prompt đầu tiên.",
   },

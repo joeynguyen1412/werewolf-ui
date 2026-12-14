@@ -1,3 +1,4 @@
+import { AGENT_BRIDGE_COMPONENT_COUNT, AGENT_BRIDGE_FOUND_IN_PAGE, AGENT_BRIDGE_REGISTERED } from "@/lib/agent-bridge-coverage"
 import { promptFor } from "@/lib/docs/home"
 import type { Lang } from "@/lib/i18n"
 import { CLI_VERSION } from "./release"
@@ -19,6 +20,23 @@ const TOOL_ROWS = [
   ["`check_page`", '`{"url":"http://localhost:3000/settings"}`'],
   ["`operate_page`", '`{"url":"http://localhost:3000/settings","actions":[{"name":"Email alerts","action":"toggle"}]}`'],
 ]
+
+const BRIDGE_SETUP = `"use client"
+
+import { AgentBridge } from "@/lib/agent-bridge"
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <AgentBridge
+      allow={(request) => request.risk === undefined}
+      expose={process.env.NODE_ENV !== "production"}
+    >
+      {children}
+    </AgentBridge>
+  )
+}`
+
+const names = (list: readonly string[], and: string) => `${list.slice(0, -1).join(", ")} ${and} ${list[list.length - 1]}`
 
 const AGENT_FILE_ROWS = [
   ["`claude`", "A block with `@AGENTS.md` in `CLAUDE.md`, and `.claude/skills/werewolf-design/SKILL.md`"],
@@ -62,12 +80,20 @@ const en = {
       "Dark and light token maps and contrast checks for a seed",
       "Styling diagnostics and what was checked",
       "Screenshots at desktop and phone width in dark and light, each with named render problems. Only pages on your computer",
-      "The page's agent bridge snapshot and the result of each action you ask for. Needs the `agent-bridge` item mounted. Only pages on your computer",
+      "The page's agent bridge snapshot and the result of each action you ask for. Needs `AgentBridge` mounted (see below). Only pages on your computer",
     ],
   },
   discovery: {
     title: "Ready-made screens and effects",
-    text: "From 0.1.0-beta.2. `list_components` and `search` also return screens, effects and motion pieces from other registries you hold a key for, marked with their namespace, `kind` (`screen`, `effect` or `motion`) and `access`. `get_component` on one, such as `@namespace/name`, gives its usage, preview and install command. A registry you have no key for adds nothing: no entry, no name and no request for its index. From 0.1.0-beta.4, the server sends the key that `npx werewolf-ui add` would send (the `werewolf.json` entry, or the key saved by `npx werewolf-ui login`) and shows only what the registry returns; 0.1.0-beta.3 and earlier send no key, and a registry that requires one skips them with a warning. MCP never returns their source: `npx werewolf-ui add` downloads it with your key. The server reads the indexes of the registries in `werewolf.json`, the ones you signed in to and the related registries this site lists, and keeps working offline. From 0.1.0-beta.5, the server uses a `werewolf.json` entry only for a registry this site lists as related, so an app you cloned cannot point a namespace at its own host and make the server send it an environment variable; sign in with `npx werewolf-ui login` to read any other registry. Set `WEREWOLF_UI_OFFLINE=1` in the MCP entry's environment to turn this off.",
+    text: "`list_components` and `search` also return screens, effects and motion pieces from other registries you hold a key for, marked with their namespace, `kind` (`screen`, `effect` or `motion`) and `access`. `get_component` on one, such as `@namespace/name`, gives its usage, preview and install command. A registry you have no key for adds nothing: no entry, no name and no request for its index. The server sends the key that `npx werewolf-ui add` would send (the `werewolf.json` entry, or the key saved by `npx werewolf-ui login`) and shows only what the registry returns. MCP never returns their source: `npx werewolf-ui add` downloads it with your key. The server reads the indexes of the registries in `werewolf.json`, the ones you signed in to and the related registries this site lists, and keeps working offline. It uses a `werewolf.json` entry only for a registry this site lists as related, so an app you cloned cannot point a namespace at its own host and make the server send it an environment variable; sign in with `npx werewolf-ui login` to read any other registry. Set `WEREWOLF_UI_OFFLINE=1` in the MCP entry's environment to turn this off.",
+  },
+  bridge: {
+    title: "Let your agent operate your app",
+    setup: "`operate_page` reads and changes a page of your app running on this computer without a screenshot, through `AgentBridge`. Add the item, then mount the provider once near the root of the app, in a client component:",
+    listed: `${AGENT_BRIDGE_COMPONENT_COUNT} components take part. ${names(AGENT_BRIDGE_REGISTERED, "and")} register themselves. The bridge finds the other ${AGENT_BRIDGE_FOUND_IN_PAGE.length} in the page: Button, Link, Breadcrumb links, Stepper, a Table column's sort, a Token's remove button, a List's pressable rows and swipe actions, and the links of Sidebar, Navbar, BottomNav and Pagination. Each entry has a name (its accessible name, with \` (2)\` for a repeat), a kind, its state and the actions it accepts. To list a row or a tile you draw yourself, add \`data-agent-control\` to it.`,
+    seen: "The bridge lists what a person can reach: while a Dialog, AlertDialog or Sheet is open the page behind it is left out, and elements CSS does not draw are skipped. A Toast is listed with no actions. OtpInput and FileUpload are never listed. Before each read `operate_page` waits up to 5 seconds for anything `aria-busy` to finish loading.",
+    safety: "Without `allow` every action returns `read-only`. A Button that submits or resets a form or uses a destructive variant, a destructive menu item and a danger swipe action reach `allow` with a `risk`. Mark the rest yourself with `data-agent-risk` (`submit`, `reset`, `destructive`, `payment` or `approval`; any other value reads as `destructive`), for example `data-agent-risk=\"payment\"` on a Pay button. An `allow` that approves everything also lets an agent press submit and delete buttons, so check `request.risk` there. Password, payment and one-time-code fields, and anything inside `data-agent-sensitive`, are never listed.",
+    expose: "`expose` publishes the bridge on `window.__werewolfAgentBridge`, where `operate_page` and any script on the page find it. With `expose={process.env.NODE_ENV !== \"production\"}`, as above, `operate_page` works only against the development server. Inside the app, `useAgentBridge()` gives an in-app assistant the same snapshot and actions, and `currentAgentRequest()` tells an agent's change from a person's inside a change handler.",
   },
   markdown: {
     title: "Docs as Markdown",
@@ -111,12 +137,20 @@ const vi: typeof en = {
       "Bảng token tối và sáng cùng kết quả kiểm tra tương phản cho một seed",
       "Lỗi style và phạm vi đã kiểm tra",
       "Ảnh chụp ở độ rộng desktop và điện thoại, chế độ tối và sáng, mỗi ảnh kèm lỗi hiển thị đã gọi tên. Chỉ trang trên máy bạn",
-      "Trạng thái agent bridge của trang và kết quả từng hành động bạn yêu cầu. Cần mục `agent-bridge` đã được gắn. Chỉ trang trên máy bạn",
+      "Trạng thái agent bridge của trang và kết quả từng hành động bạn yêu cầu. Cần gắn `AgentBridge` (xem bên dưới). Chỉ trang trên máy bạn",
     ],
   },
   discovery: {
     title: "Màn hình và hiệu ứng dựng sẵn",
-    text: "Từ bản 0.1.0-beta.2. `list_components` và `search` trả thêm màn hình, hiệu ứng và chuyển động từ các registry khác mà bạn có key, có ghi namespace, `kind` (`screen`, `effect` hoặc `motion`) và `access`. `get_component` với một mục, ví dụ `@namespace/name`, cho cách dùng, ảnh xem trước và lệnh cài. Registry mà bạn chưa có key thì không thêm gì: không mục nào, không tên nào và không gửi request đến index của nó. Từ bản 0.1.0-beta.4, server gửi đúng key mà `npx werewolf-ui add` sẽ gửi (mục trong `werewolf.json`, hoặc key đã lưu bằng `npx werewolf-ui login`) và chỉ hiện những gì registry trả về; bản 0.1.0-beta.3 trở về trước không gửi key, nên registry cần key sẽ bỏ qua kèm một cảnh báo. MCP không bao giờ trả mã nguồn của chúng: `npx werewolf-ui add` tải mã nguồn bằng key của bạn. Server đọc index của các registry trong `werewolf.json`, các registry bạn đã đăng nhập và các registry liên quan mà site này liệt kê, và vẫn chạy khi offline. Từ bản 0.1.0-beta.5, server chỉ dùng mục trong `werewolf.json` cho registry mà site này liệt kê là liên quan, nên một app bạn clone về không thể trỏ namespace tới host của nó để server gửi biến môi trường tới đó; đăng nhập bằng `npx werewolf-ui login` để đọc các registry khác. Đặt `WEREWOLF_UI_OFFLINE=1` trong biến môi trường của cấu hình MCP để tắt.",
+    text: "`list_components` và `search` trả thêm màn hình, hiệu ứng và chuyển động từ các registry khác mà bạn có key, có ghi namespace, `kind` (`screen`, `effect` hoặc `motion`) và `access`. `get_component` với một mục, ví dụ `@namespace/name`, cho cách dùng, ảnh xem trước và lệnh cài. Registry mà bạn chưa có key thì không thêm gì: không mục nào, không tên nào và không gửi request đến index của nó. Server gửi đúng key mà `npx werewolf-ui add` sẽ gửi (mục trong `werewolf.json`, hoặc key đã lưu bằng `npx werewolf-ui login`) và chỉ hiện những gì registry trả về. MCP không bao giờ trả mã nguồn của chúng: `npx werewolf-ui add` tải mã nguồn bằng key của bạn. Server đọc index của các registry trong `werewolf.json`, các registry bạn đã đăng nhập và các registry liên quan mà site này liệt kê, và vẫn chạy khi offline. Server chỉ dùng mục trong `werewolf.json` cho registry mà site này liệt kê là liên quan, nên một app bạn clone về không thể trỏ namespace tới host của nó để server gửi biến môi trường tới đó; đăng nhập bằng `npx werewolf-ui login` để đọc các registry khác. Đặt `WEREWOLF_UI_OFFLINE=1` trong biến môi trường của cấu hình MCP để tắt.",
+  },
+  bridge: {
+    title: "Để agent vận hành app của bạn",
+    setup: "`operate_page` đọc và thay đổi một trang của app đang chạy trên máy bạn mà không cần chụp màn hình, thông qua `AgentBridge`. Thêm mục này, rồi gắn provider một lần gần gốc của app, trong một client component:",
+    listed: `${AGENT_BRIDGE_COMPONENT_COUNT} component tham gia. ${names(AGENT_BRIDGE_REGISTERED, "và")} tự đăng ký. Bridge tìm thấy ${AGENT_BRIDGE_FOUND_IN_PAGE.length} component còn lại trong trang: Button, Link, link của Breadcrumb, Stepper, nút sắp xếp cột của Table, nút xoá của Token, dòng bấm được và swipe action của List, và các link của Sidebar, Navbar, BottomNav và Pagination. Mỗi mục có tên (tên accessibility, thêm \` (2)\` khi bị trùng), loại, trạng thái và các hành động nó nhận. Muốn liệt kê một dòng hay một ô bạn tự vẽ, thêm \`data-agent-control\` vào phần tử đó.`,
+    seen: "Bridge chỉ liệt kê những gì người dùng chạm tới được: khi Dialog, AlertDialog hoặc Sheet đang mở, trang phía sau bị bỏ qua, và phần tử CSS không vẽ ra cũng bị bỏ qua. Toast được liệt kê nhưng không có hành động. OtpInput và FileUpload không bao giờ được liệt kê. Trước mỗi lần đọc, `operate_page` chờ tối đa 5 giây cho các phần đang `aria-busy` tải xong.",
+    safety: "Không có `allow` thì mọi hành động trả về `read-only`. Button submit hoặc reset form hay dùng variant destructive, mục menu destructive và swipe action tone danger đến `allow` kèm `risk`. Những chỗ còn lại bạn tự đánh dấu bằng `data-agent-risk` (`submit`, `reset`, `destructive`, `payment` hoặc `approval`; giá trị khác được đọc là `destructive`), ví dụ `data-agent-risk=\"payment\"` trên nút Thanh toán. Một `allow` duyệt mọi thứ cũng cho agent bấm nút submit và nút xoá, nên hãy kiểm tra `request.risk` ở đó. Trường mật khẩu, thanh toán, mã OTP và mọi thứ nằm trong `data-agent-sensitive` không bao giờ được liệt kê.",
+    expose: "`expose` công khai bridge ở `window.__werewolfAgentBridge`, nơi `operate_page` và mọi script trên trang tìm thấy nó. Với `expose={process.env.NODE_ENV !== \"production\"}` như trên, `operate_page` chỉ chạy với dev server. Trong app, `useAgentBridge()` cho trợ lý trong app cùng snapshot và hành động đó, còn `currentAgentRequest()` giúp phân biệt thay đổi của agent với thay đổi của người dùng trong change handler.",
   },
   markdown: {
     title: "Tài liệu dạng Markdown",
@@ -156,6 +190,15 @@ export function agentsDoc(lang: Lang): Doc {
       { id: "tools", title: c.tools.title, blocks: [
         { type: "p", text: c.tools.text },
         { type: "table", head: c.tools.head, rows: TOOL_ROWS.map((row, i) => [...row, c.tools.returns[i]]) },
+      ] },
+      { id: "agent-bridge", title: c.bridge.title, blocks: [
+        { type: "p", text: c.bridge.setup },
+        { type: "code", lang: "bash", code: "npx werewolf-ui add agent-bridge" },
+        { type: "code", lang: "tsx", code: BRIDGE_SETUP },
+        { type: "p", text: c.bridge.listed },
+        { type: "p", text: c.bridge.seen },
+        { type: "p", text: c.bridge.safety },
+        { type: "p", text: c.bridge.expose },
       ] },
       { id: "discovery", title: c.discovery.title, blocks: [{ type: "p", text: c.discovery.text }] },
       { id: "markdown", title: c.markdown.title, blocks: [{ type: "p", text: c.markdown.text }] },

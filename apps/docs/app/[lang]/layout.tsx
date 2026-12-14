@@ -42,7 +42,7 @@ export const generateStaticParams = () => locales.map((lang) => ({ lang }))
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: "Werewolf docs",
+  title: "Werewolf UI",
   description: "The agent-ready design system built for Agent Experience (AX), in dark and light.",
   openGraph: { images: [OG_IMAGE] },
   twitter: { card: "summary_large_image", images: [OG_IMAGE.url] },

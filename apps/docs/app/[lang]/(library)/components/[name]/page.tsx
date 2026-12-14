@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return pageMetadata({
     lang: lang as Lang,
     path: componentPath(name),
-    title: `${component.title} · ${getDictionary(lang as Lang).titles.suffix}`,
+    title: format(getDictionary(lang as Lang).titles.component, { name: component.title }),
     description: componentMetaDescription(name, lang as Lang, firstSentence(componentBlurb(name, lang as Lang, component.description))),
   })
 }
