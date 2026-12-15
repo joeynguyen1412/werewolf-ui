@@ -12,6 +12,7 @@ import spec from "../../../components/sidebar.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import {
   Sidebar,
+  SidebarBrand,
   SidebarContent,
   SidebarFooter,
   SidebarGroup,
@@ -21,6 +22,7 @@ import {
   SidebarSection,
   SidebarTrigger,
   sidebarClassName,
+  sidebarCompactRailClassName,
   sidebarContentClassName,
   sidebarFooterClassName,
   sidebarHeaderClassName,
@@ -581,6 +583,87 @@ describe("Sidebar in the browser", () => {
     expect(shown(items()[0])).toEqual(["filled"])
     expect(shown(items()[1])).toEqual(["outline"])
     expect(items()[0].querySelector('[data-slot="sidebar-item-icons"]')!.className.split(" ")).toEqual(expect.arrayContaining(["grid", "*:col-start-1", "*:row-start-1", "*:transition-opacity"]))
+  })
+})
+
+describe("Sidebar server markup", () => {
+  function Branded({ variant, ...props }: Partial<React.ComponentProps<typeof SidebarProvider>> & { variant?: "default" | "panel" }) {
+    return (
+      <SidebarProvider {...props}>
+        <Sidebar variant={variant}>
+          <SidebarHeader>
+            <SidebarBrand name="Acme" />
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarSection label="Workspace">
+              <SidebarGroup label="Projects" leadingIcon={<IconHome size={20} />} defaultOpen>
+                <SidebarItem href="/projects">All projects</SidebarItem>
+              </SidebarGroup>
+              <SidebarItem active leadingIcon={<IconHome size={20} />} href="/overview" count={3}>
+                Overview
+              </SidebarItem>
+            </SidebarSection>
+          </SidebarContent>
+          <SidebarFooter>
+            <SidebarItem leadingIcon={<IconHome size={20} />} href="/settings">Settings</SidebarItem>
+          </SidebarFooter>
+        </Sidebar>
+      </SidebarProvider>
+    )
+  }
+
+  const classesOf = (doc: Document, selector: string) => doc.querySelector(selector)!.className.split(" ")
+
+  test.each(["default", "panel"] as const)("%s with a brand renders open at md and up, with the rail only below md", (variant) => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Branded variant={variant} />), "text/html")
+    const aside = classesOf(doc, '[data-slot="sidebar"]')
+    expect(aside).not.toContain(sidebarRailClassName)
+    expect(aside).toContain(sidebarCompactRailClassName)
+    expect(aside).toContain("w-panel-sidebar")
+    expect(aside.some((c) => c.startsWith("md:[&>*]:min-w-"))).toBe(true)
+    expect(aside.some((c) => c.startsWith("[&>*]:min-w-"))).toBe(false)
+    expect(doc.querySelector('[data-slot="sidebar"]')!.hasAttribute("data-compact")).toBe(true)
+    for (const part of ["sidebar-header", "sidebar-content", "sidebar-footer"]) {
+      const classes = classesOf(doc, `[data-slot="${part}"]`)
+      expect(classes, part).toContain("p-md")
+      expect(classes, part).not.toContain("p-sm")
+      expect(classes, part).toContain("max-md:in-data-compact:p-sm")
+    }
+  })
+
+  test("the brand and the items keep their open markup, hidden or squared only by max-md classes", () => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Branded />), "text/html")
+    const logo = doc.querySelector('[data-slot="sidebar-logo"]')!
+    expect(logo).not.toBeNull()
+    expect(logo.className.split(" ")).toContain("max-md:in-data-compact:hidden")
+    const name = [...doc.querySelectorAll('[data-slot="sidebar-brand"] span')].find((node) => node.textContent === "Acme")!
+    expect(name.className.split(" ")).not.toContain("sr-only")
+    expect(name.className.split(" ")).toContain("max-md:in-data-compact:sr-only")
+    const item = doc.querySelector('[href="/overview"]')!
+    expect(item.className.split(" ")).not.toContain("px-0")
+    expect(item.className.split(" ")).toEqual(expect.arrayContaining(["max-md:in-data-compact:size-element-md", "max-md:in-data-compact:justify-center"]))
+    const label = item.querySelector('[data-slot="sidebar-item-label"]')!
+    expect(label.className.split(" ")).not.toContain("sr-only")
+    expect(label.className.split(" ")).toContain("max-md:in-data-compact:sr-only")
+    expect(item.querySelector('[data-slot="sidebar-item-count"]')!.className.split(" ")).toContain("max-md:in-data-compact:sr-only")
+    expect(doc.querySelector('[data-slot="sidebar-section-label"]')!.className.split(" ")).toContain("max-md:in-data-compact:hidden")
+    const group = doc.querySelector('[data-slot="sidebar-group-trigger"]')!
+    expect(group.className.split(" ")).not.toContain("justify-center")
+    expect(group.className.split(" ")).toContain("max-md:in-data-compact:w-element-md")
+    expect(doc.querySelector('[data-slot="sidebar-group-content"]')!.className.split(" ")).toContain("max-md:in-data-compact:hidden")
+  })
+
+  test("a collapsed brand sidebar still renders the rail at every width", () => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Branded defaultCollapsed />), "text/html")
+    expect(classesOf(doc, '[data-slot="sidebar"]')).toContain(sidebarRailClassName)
+    expect(classesOf(doc, '[data-slot="sidebar-content"]')).toContain("p-sm")
+    expect(doc.querySelector('[data-slot="sidebar-logo"]')).toBeNull()
+  })
+
+  test("a sidebar without a brand has no compact rail", () => {
+    const doc = new DOMParser().parseFromString(renderToStaticMarkup(<Nav />), "text/html")
+    expect(doc.querySelector('[data-slot="sidebar"]')!.hasAttribute("data-compact")).toBe(false)
+    expect(classesOf(doc, '[data-slot="sidebar"]')).not.toContain(sidebarCompactRailClassName)
   })
 })
 

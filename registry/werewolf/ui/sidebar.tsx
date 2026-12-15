@@ -47,6 +47,16 @@ const sidebarRailClassName = "w-[calc(var(--size-element-md)+2*var(--spacing-sm)
 // On the rail the header, content and footer pad with spacing-sm, so a square item fits the rail exactly.
 const sidebarRailPaddingClassName = "p-sm"
 
+// The same rail below md for a Sidebar with a SidebarBrand or the panel variant, drawn by CSS so the server markup and
+// the first client render already match the viewport. Every part reads it from the data-compact attribute on the column.
+const sidebarCompactRailClassName = "max-md:w-[calc(var(--size-element-md)+2*var(--spacing-sm)+var(--border-width))]"
+const sidebarCompactPaddingClassName = "max-md:in-data-compact:p-sm"
+const sidebarCompactOpenChildrenClassName = "md:[&>*]:min-w-[calc(var(--size-panel-sidebar)-var(--border-width))]"
+const sidebarCompactItemClassName = "max-md:in-data-compact:justify-center max-md:in-data-compact:[--sidebar-item-pad:0]"
+const sidebarCompactItemIconClassName = "max-md:in-data-compact:size-element-md"
+const sidebarCompactHiddenClassName = "max-md:in-data-compact:hidden"
+const sidebarCompactScreenReaderClassName = "max-md:in-data-compact:sr-only"
+
 const sidebarHeaderClassName = "flex flex-col gap-sm p-md"
 
 // relative: the current item's fill (sidebarIndicatorClassName) is placed inside the content and scrolls with it.
@@ -277,7 +287,8 @@ function Sidebar({ variant = "default", inset = false, sheetTitle, className, ch
   const panel = variant === "panel"
   const brand = mountedBrands > 0 || hasSidebarBrand(children)
   const brandedOffcanvas = brand && collapsible === "offcanvas" && collapsed
-  const visibleRail = rail || brandedOffcanvas || ((panel || brand) && !desktop)
+  const compact = panel || brand
+  const visibleRail = rail || brandedOffcanvas || (compact && !desktop)
   const hidden = collapsible === "offcanvas" && collapsed && !brand
   const asideRef = React.useRef<HTMLElement>(null)
   const layoutRail = useRailLayout(visibleRail, asideRef)
@@ -291,13 +302,15 @@ function Sidebar({ variant = "default", inset = false, sheetTitle, className, ch
         data-variant={variant}
         data-inset={inset || undefined}
         data-collapsed={collapsed || undefined}
+        data-compact={compact || undefined}
         className={cn(
           sidebarClassName,
           side === "left" ? "border-e" : "border-s",
           inset && sidebarInsetClassName,
-          (panel || brand) && "flex",
+          compact && "flex",
+          compact && sidebarCompactRailClassName,
           visibleRail && sidebarRailClassName,
-          !layoutRail && sidebarOpenChildrenClassName,
+          !layoutRail && (compact ? sidebarCompactOpenChildrenClassName : sidebarOpenChildrenClassName),
           brandedOffcanvas && "[&_[data-slot=sidebar-content]]:hidden [&_[data-slot=sidebar-footer]]:hidden",
           hidden && "w-0 border-transparent",
           className
@@ -366,7 +379,7 @@ function SidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sidebar-header"
-      className={cn(sidebarHeaderClassName, rail && sidebarRailPaddingClassName, className)}
+      className={cn(sidebarHeaderClassName, rail && sidebarRailPaddingClassName, sidebarCompactPaddingClassName, className)}
       {...props}
     />
   )
@@ -385,11 +398,11 @@ function SidebarBrand({ name, logo, className, ...props }: SidebarBrandProps) {
   const label = mobileSurface ? "Close sidebar" : desktop && !collapsed ? "Collapse sidebar" : "Expand sidebar"
   return (
     <div data-slot="sidebar-brand" className={cn("flex items-center gap-sm", className)} {...props}>
-      {!rail && <span data-slot="sidebar-logo" aria-hidden="true" className="flex size-element-md shrink-0 items-center justify-center rounded-element border border-border bg-background-raised font-sans text-xs font-medium text-text-secondary">
+      {!rail && <span data-slot="sidebar-logo" aria-hidden="true" className={cn("flex size-element-md shrink-0 items-center justify-center rounded-element border border-border bg-background-raised font-sans text-xs font-medium text-text-secondary", sidebarCompactHiddenClassName)}>
         {logo ?? "W"}
       </span>}
-      <span className={rail ? "sr-only" : "min-w-0 flex-1 truncate font-sans text-sm font-medium text-text-primary"}>{name}</span>
-      <SidebarTrigger label={label} className={cn("shrink-0", !rail && "ms-auto")} />
+      <span className={rail ? "sr-only" : cn("min-w-0 flex-1 truncate font-sans text-sm font-medium text-text-primary", sidebarCompactScreenReaderClassName)}>{name}</span>
+      <SidebarTrigger label={label} className={cn("shrink-0", !rail && "ms-auto max-md:in-data-compact:ms-0")} />
     </div>
   )
 }
@@ -423,7 +436,7 @@ function SidebarContent({ label = "Main", className, children, ref, ...props }: 
       data-slot="sidebar-content"
       aria-label={label}
       data-indicator={box ? "" : undefined}
-      className={cn(sidebarContentClassName, rail && sidebarRailPaddingClassName, className)}
+      className={cn(sidebarContentClassName, rail && sidebarRailPaddingClassName, sidebarCompactPaddingClassName, className)}
       {...props}
     >
       {box && <span data-slot="sidebar-indicator" aria-hidden="true" className={sidebarIndicatorClassName} style={indicatorStyle(box, slide, "both")} />}
@@ -437,7 +450,7 @@ function SidebarFooter({ className, children, ...props }: React.ComponentProps<"
   return (
     <footer
       data-slot="sidebar-footer"
-      className={cn(sidebarFooterClassName, rail && sidebarRailPaddingClassName, className)}
+      className={cn(sidebarFooterClassName, rail && sidebarRailPaddingClassName, sidebarCompactPaddingClassName, className)}
       {...props}
     >
       <Separator />
@@ -469,7 +482,7 @@ function SidebarSection({ label, className, children, ...props }: SidebarSection
       {...props}
     >
       {showLabel && (
-        <div id={labelId} data-slot="sidebar-section-label" className={sidebarSectionLabelClassName} style={{ paddingInline: "var(--sidebar-item-pad)" }}>
+        <div id={labelId} data-slot="sidebar-section-label" className={cn(sidebarSectionLabelClassName, sidebarCompactHiddenClassName)} style={{ paddingInline: "var(--sidebar-item-pad)" }}>
           {label}
         </div>
       )}
@@ -579,10 +592,10 @@ function SidebarGroup({ label, leadingIcon, defaultOpen = false, open: openProp,
     onOpenChange?.(next)
   }
   const trigger = (
-    <AccordionPrimitive.Trigger data-slot="sidebar-group-trigger" aria-label={label} className={cn(sidebarItemClassName, sidebarGroupTriggerClassName, rail && "w-element-md justify-center px-0")} style={{ paddingInline: rail ? undefined : "var(--sidebar-item-pad)" }}>
+    <AccordionPrimitive.Trigger data-slot="sidebar-group-trigger" aria-label={label} className={cn(sidebarItemClassName, sidebarGroupTriggerClassName, sidebarCompactItemClassName, "max-md:in-data-compact:w-element-md", rail && "w-element-md justify-center px-0")} style={{ paddingInline: rail ? undefined : "var(--sidebar-item-pad)" }}>
       {leadingIcon}
-      <span className={rail ? "sr-only" : "min-w-0 flex-1 truncate"}>{label}</span>
-      {!rail && <IconChevronDown size={16} aria-hidden="true" className="motion-safe:transition-transform duration-medium ease-standard group-data-[state=open]:rotate-180" />}
+      <span className={rail ? "sr-only" : cn("min-w-0 flex-1 truncate", sidebarCompactScreenReaderClassName)}>{label}</span>
+      {!rail && <IconChevronDown size={16} aria-hidden="true" className={cn("motion-safe:transition-transform duration-medium ease-standard group-data-[state=open]:rotate-180", sidebarCompactHiddenClassName)} />}
     </AccordionPrimitive.Trigger>
   )
   return (
@@ -591,7 +604,7 @@ function SidebarGroup({ label, leadingIcon, defaultOpen = false, open: openProp,
         <AccordionPrimitive.Header>
           {rail ? <Tooltip content={label} side={side === "left" ? "right" : "left"}>{trigger}</Tooltip> : trigger}
         </AccordionPrimitive.Header>
-        <AccordionPrimitive.Content data-slot="sidebar-group-content" inert={rail || !open || undefined} aria-hidden={rail || !open || undefined} className="overflow-hidden [interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter starting:opacity-0 motion-safe:starting:h-0 data-[state=closed]:animate-exit-collapse">
+        <AccordionPrimitive.Content data-slot="sidebar-group-content" inert={rail || !open || undefined} aria-hidden={rail || !open || undefined} className={cn("overflow-hidden [interpolate-size:allow-keywords] transition-[height,opacity] duration-medium ease-enter starting:opacity-0 motion-safe:starting:h-0 data-[state=closed]:animate-exit-collapse", sidebarCompactHiddenClassName)}>
           {/* Nested labels line up with the trigger label: ms-md + ps-lg equals the 20px icon plus gap-sm, and both
               rows use the same inline padding. The rail sits on that icon's center (the padding plus half of
               size-icon-lg, from the list's ms-md). The end padding keeps each focus ring inside the clipping content. */}
@@ -673,11 +686,11 @@ function SidebarItem({
         </span>
       ) : (
         <>
-          <span data-slot="sidebar-item-label" className="truncate">
+          <span data-slot="sidebar-item-label" className={cn("truncate", icon && sidebarCompactScreenReaderClassName)}>
             {label}
           </span>
           {count !== undefined && (
-            <Badge data-slot="sidebar-item-count" className="ms-auto">
+            <Badge data-slot="sidebar-item-count" className={cn("ms-auto", icon && sidebarCompactScreenReaderClassName)}>
               {count}
             </Badge>
           )}
@@ -716,6 +729,8 @@ function SidebarItem({
         active && sidebarItemActiveClassName,
         rail && sidebarItemRailClassName,
         rail && icon && sidebarItemRailIconClassName,
+        sidebarCompactItemClassName,
+        icon && sidebarCompactItemIconClassName,
         disabled && "pointer-events-none text-text-disabled [&_svg]:text-icon-disabled",
         className
       )}
@@ -765,12 +780,13 @@ function subscribeDesktop(onChange: () => void) {
   return () => query.removeEventListener("change", onChange)
 }
 
-// Without matchMedia (tests, old runtimes) the desktop behavior wins. The server renders the small-screen state.
+// Without matchMedia (tests, old runtimes) the desktop behavior wins. The server and the hydrating render also assume
+// desktop; the small-screen look is drawn by CSS until the real width is read, so nothing moves at hydration.
 function useDesktop(): boolean {
   return React.useSyncExternalStore(
     subscribeDesktop,
     () => (window.matchMedia ? window.matchMedia(DESKTOP_QUERY).matches : true),
-    () => false
+    () => true
   )
 }
 
@@ -822,6 +838,7 @@ export {
   SidebarSection,
   SidebarTrigger,
   sidebarClassName,
+  sidebarCompactRailClassName,
   sidebarContentClassName,
   sidebarFooterClassName,
   sidebarHeaderClassName,

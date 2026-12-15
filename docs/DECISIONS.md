@@ -3814,3 +3814,9 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 
 - The dark homepage frames the hero and closing prompt with monochrome halftone woodland scenes. Keep the central text area clear. Remove both rulers and keep the selected phrase. The light theme and increased contrast preference omit the artwork.
 - The agent pointer visits the six dashboard blocks in reading order, revealing metrics, bars and rows. On phones the sequence details the first visible card. Scrolling or focusing the hero finishes the sequence. Reduced motion shows the completed dashboard immediately.
+
+## 2026-12-15: Sidebar renders open at md and up on the server (fix, pending review)
+
+- `useDesktop` used a server snapshot of `false`, so a Sidebar with a SidebarBrand or the panel variant rendered as the icon rail in the server HTML and opened to 256px after hydration, with a width animation, shifting the inset panel.
+- The compact rail below md is now drawn by CSS: the column carries `data-compact` and its parts use `max-md:` classes (`max-md:in-data-compact:*`) keyed to the same breakpoint as `DESKTOP_QUERY`. The server snapshot is `true`, so the server markup and the hydrating render show the open column at md and up and the rail below it. A user-collapsed rail (`collapsible="icon"`) is unchanged and still animates; below md the JS rail takes over after hydration with the same look.
+- Known limit, unchanged: a SidebarBrand inside a React Server Component tree is not found by `hasSidebarBrand` on the server, so there the compact rail starts after hydration.
