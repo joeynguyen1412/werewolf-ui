@@ -20,7 +20,7 @@ function ensure(): boolean {
     disable_session_recording: true,
     autocapture: false,
     capture_pageview: false,
-    capture_pageleave: false,
+    capture_pageleave: true,
     disable_surveys: true,
     advanced_disable_feature_flags: true,
     person_profiles: "identified_only",
