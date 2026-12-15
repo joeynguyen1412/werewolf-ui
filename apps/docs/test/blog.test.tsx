@@ -122,18 +122,17 @@ describe("posts in content/blog", () => {
     expect(blogSlugs({ drafts: true }).length).toBeGreaterThan(0)
   })
 
-  test("the AXIS post is a draft: no build, list, sitemap, .md or feed shows it", () => {
+  test("the AXIS post is published in both languages: the list, sitemap, .md and feed show it", () => {
+    expect(blogSlugs({ drafts: false })).toContain("axis-benchmark")
+    expect(sitePaths()).toContain("/blog/axis-benchmark")
     for (const lang of locales) {
-      expect(blogPost("axis-benchmark", lang, { drafts: true })?.draft).toBe(true)
-      expect(blogPost("axis-benchmark", lang, { drafts: false })).toBeNull()
-    }
-    expect(blogSlugs({ drafts: false })).not.toContain("axis-benchmark")
-    expect(sitePaths()).not.toContain("/blog/axis-benchmark")
-    for (const lang of locales) {
-      expect(blogPosts(lang, { drafts: false }).map((p) => p.slug)).not.toContain("axis-benchmark")
-      expect(rssFeed(lang, blogPosts(lang, { drafts: false }))).not.toContain("axis-benchmark")
-      expect(markdownFor("/blog/axis-benchmark", lang)).toBeNull()
-      expect(blogPostDoc("axis-benchmark", lang)).toBeNull()
+      const post = blogPost("axis-benchmark", lang, { drafts: false })!
+      expect(post.lang).toBe(lang)
+      expect(post.draft).toBe(false)
+      expect(blogPosts(lang, { drafts: false }).map((p) => p.slug)).toContain("axis-benchmark")
+      expect(rssFeed(lang, blogPosts(lang, { drafts: false }))).toContain("axis-benchmark")
+      expect(markdownFor("/blog/axis-benchmark", lang)).toContain(post.title)
+      expect(blogPostDoc("axis-benchmark", lang)?.title).toBe(post.title)
     }
   })
 

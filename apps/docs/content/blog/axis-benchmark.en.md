@@ -1,15 +1,14 @@
 ---
 title: "108 benchmark runs with 3 coding agents: how Werewolf UI changes the way agents write UI"
 description: "The AXIS score stayed the same, but with Werewolf UI plus its skill and MCP, agents hardcoded no color values at all and wrote up to 43% less code."
-date: 2026-12-14
+date: 2026-12-15
 author: Joey Nguyen
 tags: AXIS, benchmark, Agent Experience
-draft: true
+draft: false
 ---
 
 <!--
-English version of axis-benchmark.vi.md. Keep the two in step: same numbers, same sections. To publish: set the
-publication date and draft: false in both files.
+English version of axis-benchmark.vi.md. Keep the two in step: same numbers, same sections.
 -->
 
 The overall score didn't change. All three setups I tried scored 96 out of 100. What changed was the code: with Werewolf UI plus its skill and MCP, the agent hardcoded no color values in 35 of 36 runs, and the code was up to 43% shorter. The cost is that the agent spent longer reasoning and used more tokens.
