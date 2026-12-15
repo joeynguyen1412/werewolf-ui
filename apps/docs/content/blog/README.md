@@ -26,7 +26,7 @@ draft: true
 - `updated` is optional: the day of the last real change.
 - `tags` is a comma list. They show as badges, and in the feed and page metadata.
 - `image` is optional: a 1200 by 630 share image under `apps/docs/public/`. Without it the site's own image is used.
-- `draft: true` keeps the post out of every build, the list, the sitemap, the RSS feed and the Markdown routes.
+- `draft: true` keeps the post out of every build, the list, the homepage, the sitemap, the RSS feed and the Markdown routes.
   `npm run dev` still shows it, marked Draft, so it can be read at `http://localhost:3100/vi/blog/<slug>`. Set
   `draft: false` (or remove the line) to publish.
 
@@ -39,6 +39,9 @@ draft: true
 - A picture on its own line: `![What it shows](/blog/axis-benchmark/chart.png "16:9")`. Put the file in
   `apps/docs/public/blog/<slug>/`. The quoted ratio (`16:9`, `4:3`, `3:2`, `1:1`, `21:9` or a CSS ratio like
   `1200 / 800`) reserves the space before it loads and defaults to `16:9`; the picture is cropped to it.
+- A live sample from the site, in a fence of its own: ` ```demo home-compare ` (the homepage comparison). The text
+  inside the fence is what the Markdown version and the reading time use instead. An unknown id fails the build; the
+  ids are `MARKDOWN_DEMOS` in `lib/docs/types.ts`.
 - `<!-- comments -->` are notes for the writer and never show.
 - No em dash, like the rest of the site.
 

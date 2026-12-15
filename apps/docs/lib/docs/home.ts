@@ -230,6 +230,8 @@ export type HomeCopy = {
     effectsOff: string
   }
   guides: { title: string; cards: { title: string; text: string; href: string }[] }
+  /** The latest posts above the questions; the section is left out while no post is published. */
+  blog: { title: string; all: string }
   faq: { title: string; items: { q: string; a: string }[] }
   banner: { free: string }
 }
@@ -568,6 +570,7 @@ const copy: Translated<HomeCopy> = {
         { title: "Components", text: "Every component with live examples.", href: "/components" },
       ],
     },
+    blog: { title: "From the blog", all: "All posts" },
     faq: {
       title: "Questions",
       items: [
@@ -925,6 +928,7 @@ const copy: Translated<HomeCopy> = {
         { title: "Components", text: "Toàn bộ component kèm ví dụ chạy thật.", href: "/components" },
       ],
     },
+    blog: { title: "Từ blog", all: "Xem tất cả bài viết" },
     faq: {
       title: "Câu hỏi",
       items: [

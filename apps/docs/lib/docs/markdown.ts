@@ -1,4 +1,4 @@
-import type { Block, Doc, DocSection } from "./types"
+import { MARKDOWN_DEMOS, type Block, type Doc, type DocSection, type MarkdownDemoId } from "./types"
 
 const FENCE = "```"
 const ORDERED = /^\d+\. /
@@ -64,7 +64,8 @@ export function docToMarkdown(doc: Doc): string {
 /**
  * Markdown to blocks, for text that already lives in a Markdown file (the design skill, legal pages, blog posts).
  * Handles paragraphs, flat bullet and numbered lists, fenced code, simple tables (no escaped pipes), a picture on its
- * own line and `>` quotes. HTML comments are notes for the writer and are dropped.
+ * own line and `>` quotes. HTML comments are notes for the writer and are dropped. A fence whose info is
+ * `demo <id>` places a live sample from MARKDOWN_DEMOS; its body is the text the Markdown version prints instead.
  */
 export function parseMarkdown(source: string): Block[] {
   const blocks: Block[] = []
@@ -90,7 +91,14 @@ export function parseMarkdown(source: string): Block[] {
       const code: string[] = []
       for (i++; i < lines.length && !lines[i].startsWith(FENCE); i++) code.push(lines[i])
       i++
-      blocks.push({ type: "code", code: code.join("\n"), lang })
+      const demo = /^demo\s+(\S+)$/.exec(lang ?? "")
+      if (demo) {
+        const id = demo[1] as MarkdownDemoId
+        if (!MARKDOWN_DEMOS.includes(id)) throw new Error(`unknown demo "${demo[1]}" (known: ${MARKDOWN_DEMOS.join(", ")})`)
+        const text = code.join("\n").trim()
+        if (!text) throw new Error(`demo "${id}" needs text inside its fence for the Markdown version`)
+        blocks.push({ type: "demo", id, text })
+      } else blocks.push({ type: "code", code: code.join("\n"), lang })
     } else if (line.startsWith("|") && /^\|[\s:|-]+\|$/.test(lines[i + 1] ?? "")) {
       const cells = (row: string) => row.trim().slice(1, -1).split("|").map((c) => c.trim())
       const head = cells(line)
