@@ -1,0 +1,551 @@
+{
+  "name": "Werewolf UI AXIS baseline",
+  "date": "2026-12-12",
+  "package": "werewolf-ui@0.1.0-beta.9",
+  "axis": "@netlify/axis 1.21.0",
+  "repositoryRevision": "07b96b2a",
+  "source": "https://github.com/joeynguyen1412/werewolf-ui/blob/main/docs/axis/2026-12-12-baseline-beta9.md",
+  "note": "Numbers from the recorded baseline in docs/axis/2026-12-12-baseline-beta9.md. The per-run AXIS reports stay on the machine that ran the benchmark and are not in the repository.",
+  "configs": {
+    "config-a": "Plain Tailwind, no Werewolf UI.",
+    "config-b": "Werewolf UI installed (tokens, CSS, CLI), no werewolf-design skill, no MCP server, no AGENTS.md.",
+    "config-c": "config-b plus the werewolf-design skill, the Werewolf MCP server and npx werewolf-ui lint --fix in the prompt."
+  },
+  "agents": {
+    "claude-code": "claude-sonnet-5-5",
+    "antigravity": "gemini-4-hydrogen-medium",
+    "gpt": "gpt-6.2-sol"
+  },
+  "scenarios": [
+    "dashboard-cards",
+    "filterable-table",
+    "login-form",
+    "settings-page"
+  ],
+  "runsPerPair": 3,
+  "limits": {
+    "minutesPerRun": 10,
+    "tokensPerRun": 3000000
+  },
+  "judging": {
+    "claude-code": "antigravity",
+    "gpt": "antigravity",
+    "antigravity": "claude-code-judge"
+  },
+  "configAverages": {
+    "config-a": 96,
+    "config-b": 96,
+    "config-c": 96
+  },
+  "totals": {
+    "config-a": {
+      "runs": 36,
+      "lintErrors": 5690,
+      "hardcodedColors": 718,
+      "paletteClasses": 2502,
+      "arbitraryValues": 924,
+      "inlineStyles": 13,
+      "meanHygiene": 50.0
+    },
+    "config-b": {
+      "runs": 36,
+      "lintErrors": 199,
+      "hardcodedColors": 29,
+      "paletteClasses": 0,
+      "arbitraryValues": 38,
+      "inlineStyles": 7,
+      "meanHygiene": 92.4,
+      "werewolfComponentsPerRun": 7.4
+    },
+    "config-c": {
+      "runs": 35,
+      "lintErrors": 0,
+      "hardcodedColors": 0,
+      "paletteClasses": 0,
+      "arbitraryValues": 0,
+      "inlineStyles": 2,
+      "meanHygiene": 99.8,
+      "werewolfComponentsPerRun": 8.6
+    }
+  },
+  "results": [
+    {
+      "config": "config-a",
+      "agent": "claude-code",
+      "axisScore": 97.8,
+      "subScores": {
+        "goalAchievement": 99.3,
+        "environment": 95.3,
+        "service": 100.0,
+        "agent": 96.0
+      },
+      "runsPassed": 12,
+      "runs": 12,
+      "meanDurationSeconds": 35.9,
+      "costUsd": 1.62,
+      "hygiene": {
+        "authoredRuns": 12,
+        "meanHygiene": 50.0,
+        "lintErrors": 1156,
+        "lintErrorsPerRun": 96.3,
+        "hardcodedColors": 12,
+        "paletteClasses": 650,
+        "arbitraryValues": 3,
+        "inlineStyles": 3,
+        "werewolfComponentsPerRun": 0.0,
+        "linesPerRun": 312.0
+      }
+    },
+    {
+      "config": "config-a",
+      "agent": "antigravity",
+      "axisScore": 94.3,
+      "subScores": {
+        "goalAchievement": 88.3,
+        "environment": 100.0,
+        "service": 100.0,
+        "agent": 94.5
+      },
+      "runsPassed": 12,
+      "runs": 12,
+      "meanDurationSeconds": 54.3,
+      "costUsd": null,
+      "hygiene": {
+        "authoredRuns": 12,
+        "meanHygiene": 50.0,
+        "lintErrors": 2831,
+        "lintErrorsPerRun": 235.9,
+        "hardcodedColors": 30,
+        "paletteClasses": 1640,
+        "arbitraryValues": 9,
+        "inlineStyles": 0,
+        "werewolfComponentsPerRun": 0.0,
+        "linesPerRun": 839.7
+      }
+    },
+    {
+      "config": "config-a",
+      "agent": "gpt",
+      "axisScore": 94.8,
+      "subScores": {
+        "goalAchievement": 96.0,
+        "environment": 90.8,
+        "service": 98.8,
+        "agent": 92.8
+      },
+      "runsPassed": 12,
+      "runs": 12,
+      "meanDurationSeconds": 259.4,
+      "costUsd": null,
+      "hygiene": {
+        "authoredRuns": 12,
+        "meanHygiene": 50.0,
+        "lintErrors": 1703,
+        "lintErrorsPerRun": 141.9,
+        "hardcodedColors": 676,
+        "paletteClasses": 212,
+        "arbitraryValues": 912,
+        "inlineStyles": 10,
+        "werewolfComponentsPerRun": 0.0,
+        "linesPerRun": 374.1
+      }
+    },
+    {
+      "config": "config-b",
+      "agent": "claude-code",
+      "axisScore": 97.5,
+      "subScores": {
+        "goalAchievement": 99.3,
+        "environment": 93.5,
+        "service": 100.0,
+        "agent": 94.5
+      },
+      "runsPassed": 12,
+      "runs": 12,
+      "meanDurationSeconds": 66.9,
+      "costUsd": 2.81,
+      "hygiene": {
+        "authoredRuns": 12,
+        "meanHygiene": 99.6,
+        "lintErrors": 0,
+        "lintErrorsPerRun": 0.0,
+        "hardcodedColors": 0,
+        "paletteClasses": 0,
+        "arbitraryValues": 2,
+        "inlineStyles": 1,
+        "werewolfComponentsPerRun": 6.8,
+        "linesPerRun": 251.9
+      }
+    },
+    {
+      "config": "config-b",
+      "agent": "antigravity",
+      "axisScore": 93.5,
+      "subScores": {
+        "goalAchievement": 89.0,
+        "environment": 100.0,
+        "service": 96.3,
+        "agent": 92.8
+      },
+      "runsPassed": 12,
+      "runs": 12,
+      "meanDurationSeconds": 91.7,
+      "costUsd": null,
+      "hygiene": {
+        "authoredRuns": 12,
+        "meanHygiene": 96.9,
+        "lintErrors": 0,
+        "lintErrorsPerRun": 0.0,
+        "hardcodedColors": 12,
+        "paletteClasses": 0,
+        "arbitraryValues": 1,
+        "inlineStyles": 0,
+        "werewolfComponentsPerRun": 8.8,
+        "linesPerRun": 576.7
+      }
+    },
+    {
+      "config": "config-b",
+      "agent": "gpt",
+      "axisScore": 97.0,
+      "subScores": {
+        "goalAchievement": 100.0,
+        "environment": 92.5,
+        "service": 100.0,
+        "agent": 93.0
+      },
+      "runsPassed": 12,
+      "runs": 12,
+      "meanDurationSeconds": 289.1,
+      "costUsd": null,
+      "hygiene": {
+        "authoredRuns": 12,
+        "meanHygiene": 80.7,
+        "lintErrors": 199,
+        "lintErrorsPerRun": 16.6,
+        "hardcodedColors": 17,
+        "paletteClasses": 0,
+        "arbitraryValues": 35,
+        "inlineStyles": 6,
+        "werewolfComponentsPerRun": 6.6,
+        "linesPerRun": 440.1
+      }
+    },
+    {
+      "config": "config-c",
+      "agent": "claude-code",
+      "axisScore": 96.8,
+      "subScores": {
+        "goalAchievement": 99.5,
+        "environment": 93.5,
+        "service": 95.5,
+        "agent": 95.0
+      },
+      "runsPassed": 12,
+      "runs": 12,
+      "meanDurationSeconds": 56.8,
+      "costUsd": 3.45,
+      "hygiene": {
+        "authoredRuns": 12,
+        "meanHygiene": 100.0,
+        "lintErrors": 0,
+        "lintErrorsPerRun": 0.0,
+        "hardcodedColors": 0,
+        "paletteClasses": 0,
+        "arbitraryValues": 0,
+        "inlineStyles": 0,
+        "werewolfComponentsPerRun": 8.2,
+        "linesPerRun": 211.3
+      }
+    },
+    {
+      "config": "config-c",
+      "agent": "antigravity",
+      "axisScore": 94.3,
+      "subScores": {
+        "goalAchievement": 91.5,
+        "environment": 100.0,
+        "service": 97.0,
+        "agent": 91.3
+      },
+      "runsPassed": 12,
+      "runs": 12,
+      "meanDurationSeconds": 90.7,
+      "costUsd": null,
+      "hygiene": {
+        "authoredRuns": 12,
+        "meanHygiene": 100.0,
+        "lintErrors": 0,
+        "lintErrorsPerRun": 0.0,
+        "hardcodedColors": 0,
+        "paletteClasses": 0,
+        "arbitraryValues": 0,
+        "inlineStyles": 0,
+        "werewolfComponentsPerRun": 8.8,
+        "linesPerRun": 478.7
+      }
+    },
+    {
+      "config": "config-c",
+      "agent": "gpt",
+      "axisScore": 96.0,
+      "subScores": {
+        "goalAchievement": 100.0,
+        "environment": 91.8,
+        "service": 95.8,
+        "agent": 93.0
+      },
+      "runsPassed": 11,
+      "runs": 12,
+      "meanDurationSeconds": 307.9,
+      "costUsd": null,
+      "hygiene": {
+        "authoredRuns": 11,
+        "meanHygiene": 99.5,
+        "lintErrors": 0,
+        "lintErrorsPerRun": 0.0,
+        "hardcodedColors": 0,
+        "paletteClasses": 0,
+        "arbitraryValues": 0,
+        "inlineStyles": 2,
+        "werewolfComponentsPerRun": 8.9,
+        "linesPerRun": 314.2
+      }
+    }
+  ],
+  "scenarioMedians": [
+    {
+      "scenario": "dashboard-cards",
+      "agent": "claude-code",
+      "config-a": {
+        "median": 98,
+        "min": 97,
+        "max": 98
+      },
+      "config-b": {
+        "median": 98,
+        "min": 97,
+        "max": 98
+      },
+      "config-c": {
+        "median": 96,
+        "min": 96,
+        "max": 97
+      }
+    },
+    {
+      "scenario": "dashboard-cards",
+      "agent": "antigravity",
+      "config-a": {
+        "median": 94,
+        "min": 94,
+        "max": 96
+      },
+      "config-b": {
+        "median": 94,
+        "min": 92,
+        "max": 95
+      },
+      "config-c": {
+        "median": 94,
+        "min": 93,
+        "max": 95
+      }
+    },
+    {
+      "scenario": "dashboard-cards",
+      "agent": "gpt",
+      "config-a": {
+        "median": 96,
+        "min": 96,
+        "max": 97
+      },
+      "config-b": {
+        "median": 97,
+        "min": 94,
+        "max": 97
+      },
+      "config-c": {
+        "median": 96,
+        "min": 96,
+        "max": 96,
+        "scoredRuns": 2
+      }
+    },
+    {
+      "scenario": "filterable-table",
+      "agent": "claude-code",
+      "config-a": {
+        "median": 98,
+        "min": 98,
+        "max": 98
+      },
+      "config-b": {
+        "median": 98,
+        "min": 97,
+        "max": 98
+      },
+      "config-c": {
+        "median": 97,
+        "min": 96,
+        "max": 97
+      }
+    },
+    {
+      "scenario": "filterable-table",
+      "agent": "antigravity",
+      "config-a": {
+        "median": 95,
+        "min": 95,
+        "max": 96
+      },
+      "config-b": {
+        "median": 94,
+        "min": 93,
+        "max": 95
+      },
+      "config-c": {
+        "median": 94,
+        "min": 94,
+        "max": 96
+      }
+    },
+    {
+      "scenario": "filterable-table",
+      "agent": "gpt",
+      "config-a": {
+        "median": 95,
+        "min": 76,
+        "max": 96
+      },
+      "config-b": {
+        "median": 97,
+        "min": 97,
+        "max": 97
+      },
+      "config-c": {
+        "median": 96,
+        "min": 95,
+        "max": 96
+      }
+    },
+    {
+      "scenario": "login-form",
+      "agent": "claude-code",
+      "config-a": {
+        "median": 98,
+        "min": 98,
+        "max": 98
+      },
+      "config-b": {
+        "median": 96,
+        "min": 96,
+        "max": 97
+      },
+      "config-c": {
+        "median": 97,
+        "min": 96,
+        "max": 98
+      }
+    },
+    {
+      "scenario": "login-form",
+      "agent": "antigravity",
+      "config-a": {
+        "median": 96,
+        "min": 95,
+        "max": 96
+      },
+      "config-b": {
+        "median": 93,
+        "min": 92,
+        "max": 96
+      },
+      "config-c": {
+        "median": 96,
+        "min": 94,
+        "max": 96
+      }
+    },
+    {
+      "scenario": "login-form",
+      "agent": "gpt",
+      "config-a": {
+        "median": 94,
+        "min": 93,
+        "max": 95
+      },
+      "config-b": {
+        "median": 97,
+        "min": 97,
+        "max": 97
+      },
+      "config-c": {
+        "median": 96,
+        "min": 96,
+        "max": 97
+      }
+    },
+    {
+      "scenario": "settings-page",
+      "agent": "claude-code",
+      "config-a": {
+        "median": 97,
+        "min": 97,
+        "max": 97
+      },
+      "config-b": {
+        "median": 98,
+        "min": 98,
+        "max": 98
+      },
+      "config-c": {
+        "median": 97,
+        "min": 97,
+        "max": 98
+      }
+    },
+    {
+      "scenario": "settings-page",
+      "agent": "antigravity",
+      "config-a": {
+        "median": 92,
+        "min": 91,
+        "max": 95
+      },
+      "config-b": {
+        "median": 93,
+        "min": 93,
+        "max": 94
+      },
+      "config-c": {
+        "median": 93,
+        "min": 93,
+        "max": 93
+      }
+    },
+    {
+      "scenario": "settings-page",
+      "agent": "gpt",
+      "config-a": {
+        "median": 94,
+        "min": 92,
+        "max": 95
+      },
+      "config-b": {
+        "median": 97,
+        "min": 97,
+        "max": 97
+      },
+      "config-c": {
+        "median": 96,
+        "min": 96,
+        "max": 97
+      }
+    }
+  ],
+  "notes": [
+    "costUsd is null for agents that ran on a signed-in account: AXIS records no per-call cost there.",
+    "gpt dashboard-cards@cfg-c run 3 hit the 10-minute limit; 35 of 36 config-c runs completed."
+  ]
+}

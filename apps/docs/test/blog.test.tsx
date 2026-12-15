@@ -88,6 +88,27 @@ describe("a post file", () => {
   })
 })
 
+describe("demos in a post", () => {
+  test("a ```demo <id> fence places a live sample; its text is what the Markdown version prints", () => {
+    const blocks = parseMarkdown("```demo home-compare\nThe homepage comparison.\n```")
+    expect(blocks).toEqual([{ type: "demo", id: "home-compare", text: "The homepage comparison." }])
+    expect(blocksToMarkdown(blocks)).toBe("The homepage comparison.")
+  })
+
+  test("an unknown demo or one with no text fails, so a typo fails the build", () => {
+    expect(() => parseMarkdown("```demo nope\nText.\n```")).toThrow(/unknown demo "nope"/)
+    expect(() => parseMarkdown("```demo home-compare\n```")).toThrow(/needs text/)
+  })
+
+  test("the AXIS post draws the homepage comparison in the post's language", () => {
+    const post = blogPost("axis-benchmark", "en", { drafts: true })!
+    const html = renderToStaticMarkup(<BlogPostView post={post} lang="en" />)
+    expect(html).toContain('data-slot="home-compare"')
+    expect(html).toContain('data-slot="compare"')
+    expect(html).toContain("không phải kết quả đo được")
+  })
+})
+
 describe("posts in content/blog", () => {
   const dir = path.join(process.cwd(), "content/blog")
   const files = fs.readdirSync(dir).filter((name) => name.endsWith(".md") && name !== "README.md")
@@ -98,7 +119,7 @@ describe("posts in content/blog", () => {
     expect(blogSlugs({ drafts: true }).length).toBeGreaterThan(0)
   })
 
-  test("the AXIS placeholder is a draft: no build, list, sitemap, .md or feed shows it", () => {
+  test("the AXIS post is a draft: no build, list, sitemap, .md or feed shows it", () => {
     expect(blogPost("axis-benchmark", "vi", { drafts: true })?.draft).toBe(true)
     expect(blogPost("axis-benchmark", "vi", { drafts: false })).toBeNull()
     expect(blogSlugs({ drafts: false })).not.toContain("axis-benchmark")

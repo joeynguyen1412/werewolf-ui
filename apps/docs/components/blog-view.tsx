@@ -5,11 +5,13 @@ import { Badge } from "@/registry/werewolf/ui/badge"
 import { EmptyState } from "@/registry/werewolf/ui/empty-state"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { CopyPageButton } from "@/components/copy-page-button"
-import { BlockView, Inline, SectionView } from "@/components/doc-view"
+import { BlockView, Inline, SectionView, type Ctx } from "@/components/doc-view"
+import { HomeCompare } from "@/components/home/home-compare"
 import { LinkPending } from "@/components/nav-pending"
 import { OnThisPage } from "@/components/on-this-page"
 import { BLOG_PATH, blogPostPath, formatPostDate, translationNote, type BlogPost } from "@/lib/blog"
 import { getDictionary } from "@/lib/dictionaries"
+import type { DemoId } from "@/lib/docs/types"
 import { localePath, type Lang } from "@/lib/i18n"
 
 // The blog uses the docs reading column (720px) and the docs block renderer, so a post reads like the rest of the
@@ -22,6 +24,11 @@ const quietLinkClassName =
   "relative inline-flex min-h-(--size-target-min) items-center gap-xs rounded-inner text-sm text-text-secondary outline-hidden transition-control duration-fast ease-standard hover:text-text-primary focus-visible:focus-ring"
 
 const NO_TOKENS: ReadonlySet<string> = new Set()
+
+/** The live samples a post can place with a ```demo <id> fence, in the language the post is written in. */
+function postDemo(id: DemoId, lang: Lang) {
+  return id === "home-compare" ? <HomeCompare lang={lang} /> : null
+}
 
 function Tags({ tags }: { tags: readonly string[] }) {
   if (!tags.length) return null
@@ -49,6 +56,31 @@ function Meta({ post, lang }: { post: BlogPost; lang: Lang }) {
   )
 }
 
+/** One post in a list: the blog page's rows and the homepage's latest posts. */
+export function BlogPostRow({ post, lang, className }: { post: BlogPost; lang: Lang; className?: string }) {
+  const dict = getDictionary(lang).blog
+  const href = localePath(lang, blogPostPath(post.slug))
+  return (
+    <Link
+      href={href}
+      data-slot="blog-post-row"
+      className={cn(
+        "relative flex flex-col gap-sm rounded-container border border-border bg-background-surface p-lg outline-hidden transition-control duration-fast ease-standard hover:overlay-hover focus-visible:focus-ring",
+        className,
+      )}
+    >
+      <span className="flex flex-wrap items-center gap-sm">
+        <Meta post={post} lang={lang} />
+        {post.draft ? <Badge variant="warning">{dict.draft}</Badge> : null}
+      </span>
+      <span className="text-heading-3 text-text-primary">{post.title}</span>
+      <span className="text-body text-text-secondary">{post.description}</span>
+      <Tags tags={post.tags} />
+      <LinkPending href={href} />
+    </Link>
+  )
+}
+
 export function BlogIndex({ posts, lang }: { posts: readonly BlogPost[]; lang: Lang }) {
   const dict = getDictionary(lang).blog
   const feed = localePath(lang, `${BLOG_PATH}/rss.xml`)
@@ -68,27 +100,11 @@ export function BlogIndex({ posts, lang }: { posts: readonly BlogPost[]; lang: L
             {dict.posts}
           </h2>
           <ul className="flex flex-col gap-md">
-            {posts.map((post) => {
-              const href = localePath(lang, blogPostPath(post.slug))
-              return (
-                <li key={post.slug}>
-                  <Link
-                    href={href}
-                    data-slot="blog-post-row"
-                    className="relative flex flex-col gap-sm rounded-container border border-border bg-background-surface p-lg outline-hidden transition-control duration-fast ease-standard hover:overlay-hover focus-visible:focus-ring"
-                  >
-                    <span className="flex flex-wrap items-center gap-sm">
-                      <Meta post={post} lang={lang} />
-                      {post.draft ? <Badge variant="warning">{dict.draft}</Badge> : null}
-                    </span>
-                    <span className="text-heading-3 text-text-primary">{post.title}</span>
-                    <span className="text-body text-text-secondary">{post.description}</span>
-                    <Tags tags={post.tags} />
-                    <LinkPending href={href} />
-                  </Link>
-                </li>
-              )
-            })}
+            {posts.map((post) => (
+              <li key={post.slug}>
+                <BlogPostRow post={post} lang={lang} />
+              </li>
+            ))}
           </ul>
         </section>
       ) : (
@@ -105,7 +121,7 @@ export function BlogIndex({ posts, lang }: { posts: readonly BlogPost[]; lang: L
 
 export function BlogPostView({ post, lang }: { post: BlogPost; lang: Lang }) {
   const dict = getDictionary(lang)
-  const ctx = { lang, tokenNames: NO_TOKENS }
+  const ctx: Ctx = { lang, tokenNames: NO_TOKENS, renderDemo: (id) => postDemo(id, post.lang) }
   const note = translationNote(post, lang)
   const outline = post.sections.map((s) => ({
     id: s.id,

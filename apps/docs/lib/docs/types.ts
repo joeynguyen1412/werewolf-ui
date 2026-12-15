@@ -18,7 +18,11 @@ export type Block =
   // Something only the page can show (a live sample). The Markdown version prints `text` instead.
   | { type: "demo"; id: DemoId; text: string }
 
-export type DemoId = "typefaces" | "type-roles" | "icon-weights" | "icon-sizes" | RulePairId | ScreenPairId
+/** Live samples a Markdown file (a blog post) may place with a ```demo <id> fence. */
+export const MARKDOWN_DEMOS = ["home-compare"] as const
+export type MarkdownDemoId = (typeof MARKDOWN_DEMOS)[number]
+
+export type DemoId = "typefaces" | "type-roles" | "icon-weights" | "icon-sizes" | RulePairId | ScreenPairId | MarkdownDemoId
 
 export type DocSection = {
   id: string

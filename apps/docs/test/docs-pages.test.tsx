@@ -28,7 +28,7 @@ import type { Block, Doc, DocSection } from "@/lib/docs/types"
 import { locales } from "@/lib/i18n"
 import { SPECS } from "@/lib/specs"
 import { components, navFor } from "@/lib/nav"
-import { blogSlugs } from "@/lib/blog"
+import { blogPost, blogPosts, blogSlugs } from "@/lib/blog"
 import { ogShareImage, sitePaths } from "@/lib/seo"
 import { repoRoot } from "./helpers/tokens"
 
@@ -577,6 +577,21 @@ describe("home page", () => {
     expect(order.every((i) => i > -1)).toBe(true)
     expect(order).toEqual([...order].sort((a, b) => a - b))
     expect(t.lastIndexOf(h1Text(c))).toBeGreaterThan(t.indexOf(c.faq.title))
+  })
+
+  test("the latest posts sit above the questions, and the section is left out while none is published", () => {
+    const c = homeCopy("vi")
+    const post = blogPost("axis-benchmark", "vi", { drafts: true })!
+    const withPost = renderToStaticMarkup(<HomePage lang="vi" tokenNames={tokenNames()} posts={[post]} />)
+    expect(withPost).toMatch(/<section[^>]*aria-labelledby="blog"/)
+    expect(withPost).toContain('href="/vi/blog/axis-benchmark"')
+    expect(withPost).toContain('href="/vi/blog"')
+    const t = text(withPost)
+    expect(t.indexOf(c.blog.title)).toBeGreaterThan(t.indexOf(c.pro.title))
+    expect(t.indexOf(c.blog.title)).toBeLessThan(t.indexOf(c.faq.title))
+    expect(page("vi")).not.toContain('aria-labelledby="blog"')
+    // The page passes blogPosts(lang), which holds no draft outside `npm run dev`, so a draft never reaches a build.
+    for (const lang of locales) expect(blogPosts(lang).some((p) => p.draft)).toBe(false)
   })
 
   test("each section after the hero opens with its labelled h2: no eyebrow, no rule between sections", () => {

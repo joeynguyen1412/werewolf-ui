@@ -65,7 +65,15 @@ export function Inline({ text, lang, tokenNames }: { text: string; lang: Lang; t
   )
 }
 
-export type Ctx = { lang: Lang; tokenNames: ReadonlySet<string> }
+export type Ctx = {
+  lang: Lang
+  tokenNames: ReadonlySet<string>
+  /**
+   * Draws a demo this module does not import itself, so a page that never shows it (a client component page) does not
+   * bundle it. The blog passes one for MARKDOWN_DEMOS.
+   */
+  renderDemo?: (id: DemoId, text: string) => React.ReactNode
+}
 
 export function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
   const dict = getDictionary(ctx.lang).componentDoc
@@ -146,7 +154,7 @@ export function BlockView({ block, ctx }: { block: Block; ctx: Ctx }) {
         </blockquote>
       )
     case "demo":
-      return <Demo id={block.id} text={block.text} />
+      return ctx.renderDemo?.(block.id, block.text) ?? <Demo id={block.id} text={block.text} />
   }
 }
 
@@ -205,6 +213,8 @@ function Demo({ id, text }: { id: DemoId; text: string }) {
         </div>
       )
     }
+    case "home-compare":
+      return <p className="text-body text-text-secondary">{text}</p>
     case "icon-sizes":
       return (
         <div className={cn(panelClassName, "flex-row items-end gap-xl")}>

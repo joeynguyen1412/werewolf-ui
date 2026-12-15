@@ -4,7 +4,9 @@ import Link from "next/link"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Button } from "@/registry/werewolf/ui/button"
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/registry/werewolf/ui/accordion"
+import { BlogPostRow } from "@/components/blog-view"
 import { Inline } from "@/components/doc-view"
+import { BLOG_PATH, type BlogPost } from "@/lib/blog"
 import { getDictionary } from "@/lib/dictionaries"
 import { homeCopy } from "@/lib/docs/home"
 import { localePath, type Lang } from "@/lib/i18n"
@@ -87,10 +89,13 @@ export function HomePage({
   lang,
   tokenNames,
   proZone = false,
+  posts = [],
 }: {
   lang: Lang
   tokenNames: ReadonlySet<string>
   proZone?: boolean
+  /** The latest posts, newest first. Drafts are only here in `npm run dev`, like everywhere else on the blog. */
+  posts?: readonly BlogPost[]
 }) {
   const dict = getDictionary(lang)
   const c = homeCopy(lang)
@@ -155,6 +160,23 @@ export function HomePage({
           />
         </Reveal>
       </section>
+
+      {posts.length ? (
+        <Section id="blog" title={c.blog.title} text={dict.blog.description} split belowFold>
+          <div className="flex flex-col items-start gap-lg">
+            <ul className="flex w-full flex-col gap-md">
+              {posts.map((post) => (
+                <li key={post.slug}>
+                  <BlogPostRow post={post} lang={lang} />
+                </li>
+              ))}
+            </ul>
+            <Button asChild size="md" variant="secondary">
+              <Link href={localePath(lang, BLOG_PATH)}>{c.blog.all}</Link>
+            </Button>
+          </div>
+        </Section>
+      ) : null}
 
       <Section id="faq" title={c.faq.title} split belowFold>
         <Accordion headingLevel={3}>
