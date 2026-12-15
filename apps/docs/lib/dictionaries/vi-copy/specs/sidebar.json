@@ -35,7 +35,7 @@
     "inset": "SidebarInset cạnh Sidebar, chứa nội dung trang."
   },
   "anatomy": {
-    "root": "Sidebar: cột trên desktop, ẩn dưới md, rộng 256px, chỉ có viền ở cạnh hướng vào nội dung. Trên rail icon, rộng bằng một item md vuông cộng spacing-sm mỗi bên (49px kể cả viền với chuột, 53px với cảm ứng), và header, content cùng footer đệm bằng spacing-sm. Khi có SidebarBrand, cả hai variant dùng bề rộng của một control md trên rail và giữ một rail gọn vẫn hiện dưới md để nút gạt bên trong vẫn tới được.",
+    "root": "Sidebar: cột trên desktop, ẩn dưới md, rộng 256px, chỉ có viền ở cạnh hướng vào nội dung. Trên rail icon, rộng bằng một item md vuông cộng spacing-sm mỗi bên (49px kể cả viền với chuột, 53px với cảm ứng), và header, content cùng footer đệm bằng spacing-sm. Khi có SidebarBrand, cả hai variant dùng bề rộng của một control md trên rail và giữ một rail gọn vẫn hiện dưới md để nút gạt bên trong vẫn tới được. Rail gọn này do CSS vẽ (các class max-md gắn với thuộc tính data-compact trên cột), nên markup từ server và lần render đầu trên client đã hiện cột mở từ md trở lên và rail bên dưới, và chiều rộng không đổi khi hydrate.",
     "header": "SidebarHeader: khối phía trên nội dung cuộn, như tên workspace.",
     "content": "SidebarContent: nhóm các section cuộn được, một nav được label đặt tên (mặc định \"Main\").",
     "footer": "SidebarFooter: khối ghim ở cuối, có một Separator phía trên.",
