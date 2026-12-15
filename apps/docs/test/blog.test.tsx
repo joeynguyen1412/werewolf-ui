@@ -101,11 +101,14 @@ describe("demos in a post", () => {
   })
 
   test("the AXIS post draws the homepage comparison in the post's language", () => {
-    const post = blogPost("axis-benchmark", "en", { drafts: true })!
-    const html = renderToStaticMarkup(<BlogPostView post={post} lang="en" />)
-    expect(html).toContain('data-slot="home-compare"')
-    expect(html).toContain('data-slot="compare"')
-    expect(html).toContain("không phải kết quả đo được")
+    for (const [lang, caption] of [["en", "not a measured result"], ["vi", "không phải kết quả đo được"]] as const) {
+      const post = blogPost("axis-benchmark", lang, { drafts: true })!
+      expect(post.lang).toBe(lang)
+      const html = renderToStaticMarkup(<BlogPostView post={post} lang={lang} />)
+      expect(html).toContain('data-slot="home-compare"')
+      expect(html).toContain('data-slot="compare"')
+      expect(html).toContain(caption)
+    }
   })
 })
 
@@ -119,23 +122,31 @@ describe("posts in content/blog", () => {
     expect(blogSlugs({ drafts: true }).length).toBeGreaterThan(0)
   })
 
-  test("the AXIS post is a draft: no build, list, sitemap, .md or feed shows it", () => {
-    expect(blogPost("axis-benchmark", "vi", { drafts: true })?.draft).toBe(true)
-    expect(blogPost("axis-benchmark", "vi", { drafts: false })).toBeNull()
-    expect(blogSlugs({ drafts: false })).not.toContain("axis-benchmark")
-    expect(sitePaths()).not.toContain("/blog/axis-benchmark")
+  test("the AXIS post is published in both languages: the list, sitemap, .md and feed show it", () => {
+    expect(blogSlugs({ drafts: false })).toContain("axis-benchmark")
+    expect(sitePaths()).toContain("/blog/axis-benchmark")
     for (const lang of locales) {
-      expect(blogPosts(lang, { drafts: false }).map((p) => p.slug)).not.toContain("axis-benchmark")
-      expect(rssFeed(lang, blogPosts(lang, { drafts: false }))).not.toContain("axis-benchmark")
-      expect(markdownFor("/blog/axis-benchmark", lang)).toBeNull()
-      expect(blogPostDoc("axis-benchmark", lang)).toBeNull()
+      const post = blogPost("axis-benchmark", lang, { drafts: false })!
+      expect(post.lang).toBe(lang)
+      expect(post.draft).toBe(false)
+      expect(blogPosts(lang, { drafts: false }).map((p) => p.slug)).toContain("axis-benchmark")
+      expect(rssFeed(lang, blogPosts(lang, { drafts: false }))).toContain("axis-benchmark")
+      expect(markdownFor("/blog/axis-benchmark", lang)).toContain(post.title)
+      expect(blogPostDoc("axis-benchmark", lang)?.title).toBe(post.title)
+    }
+  })
+
+  test("a post written in both languages goes out in both at once", () => {
+    for (const slug of blogSlugs({ drafts: true })) {
+      const [en, vi] = [blogPost(slug, "en", { drafts: true })!, blogPost(slug, "vi", { drafts: true })!]
+      if (en.lang === vi.lang) continue
+      expect(en.draft, slug).toBe(vi.draft)
+      expect(en.date, slug).toBe(vi.date)
     }
   })
 
   test("a post in one language shows on both pages, with a note on the other one", () => {
-    const en = blogPost("axis-benchmark", "en", { drafts: true })!
-    expect(en.lang).toBe("vi")
-    const html = renderToStaticMarkup(<BlogPostView post={en} lang="en" />)
+    const html = renderToStaticMarkup(<BlogPostView post={parsePost(SAMPLE, "sample", "vi")} lang="en" />)
     expect(html).toContain("This post is in Vietnamese only for now")
     expect(html).toContain('lang="vi"')
   })

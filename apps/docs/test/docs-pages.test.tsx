@@ -589,6 +589,10 @@ describe("home page", () => {
     const t = text(withPost)
     expect(t.indexOf(c.blog.title)).toBeGreaterThan(t.indexOf(c.pro.title))
     expect(t.indexOf(c.blog.title)).toBeLessThan(t.indexOf(c.faq.title))
+    const en = renderToStaticMarkup(<HomePage lang="en" tokenNames={tokenNames()} posts={[blogPost("axis-benchmark", "en", { drafts: true })!]} />)
+    expect(en).toContain(homeCopy("en").blog.title)
+    expect(en).toContain('href="/blog/axis-benchmark"')
+    expect(en).toContain("108 benchmark runs with 3 coding agents")
     expect(page("vi")).not.toContain('aria-labelledby="blog"')
     // The page passes blogPosts(lang), which holds no draft outside `npm run dev`, so a draft never reaches a build.
     for (const lang of locales) expect(blogPosts(lang).some((p) => p.draft)).toBe(false)

@@ -1,15 +1,15 @@
 ---
 title: "Benchmark 108 lần với 3 coding agent: Werewolf UI tác động thế nào đến cách agents viết UI"
 description: "Điểm AXIS không đổi, nhưng khi có Werewolf UI cùng skill và MCP, agent không hardcode một mã màu nào và viết code ngắn hơn tới 43%."
-date: 2026-12-14
+date: 2026-12-15
 author: Joey Nguyen
 tags: AXIS, benchmark, Agent Experience
-draft: true
+draft: false
 ---
 
 <!--
-Text from the Claude Doc "Bài blog 1: Kết quả AXIS (bản tiếng Việt)". The English version (axis-benchmark.en.md)
-waits until Joey approves this one. To publish: set the publication date and draft: false.
+Text from the Claude Doc "Bài blog 1: Kết quả AXIS (bản tiếng Việt)". Keep axis-benchmark.en.md in step: same
+numbers, same sections.
 -->
 
 Điểm tổng thì không đổi. Cả ba cách mình thử đều được 96/100. Cái thay đổi là code: khi có Werewolf UI cùng skill và MCP, agent không hardcode một mã màu nào trong 35/36 lần chạy, và code ngắn hơn tới 43%. Đổi lại, agent suy luận lâu hơn và tốn token hơn.
