@@ -274,7 +274,7 @@ html.lenis body {
 }
 
 /* The homepage hero's canvas (Joey, 2026-11-15): a light gray sunken surface with a soft light from above and a grid of
-   dots, background and border tokens only, and thin rulers along the top and left inner edges. */
+   dots, background and border tokens only. */
 [data-slot="hero-spotlight"] {
   background-image: radial-gradient(ellipse 70% 80% at 28% -10%, var(--color-background-surface) 0%, transparent 70%);
 }
@@ -284,55 +284,7 @@ html.lenis body {
   mask-image: var(--dots-mask);
 }
 
-/* Rulers (spans in components/home/hero.tsx): a short tick every 8px, a medium one every 50px and a long one every
-   100px, the number beside the long tick every 200px. */
-[data-slot="hero-rulers"] {
-  --ruler: 1rem;
-}
-[data-slot="hero-ruler-x"] {
-  height: var(--ruler);
-  border-bottom: 1px solid var(--color-border);
-  background-color: var(--color-background-surface);
-  background-image:
-    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 100px),
-    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 50px),
-    repeating-linear-gradient(to right, var(--color-border) 0 1px, transparent 1px 8px);
-  background-size:
-    100% 0.625rem,
-    100% 0.375rem,
-    100% 0.1875rem;
-  background-position:
-    var(--ruler) 100%,
-    var(--ruler) 100%,
-    var(--ruler) 100%;
-  background-repeat: no-repeat;
-}
-[data-slot="hero-ruler-y"] {
-  width: var(--ruler);
-  border-right: 1px solid var(--color-border);
-  background-color: var(--color-background-surface);
-  background-image:
-    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 100px),
-    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 50px),
-    repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px 8px);
-  background-size:
-    0.625rem 100%,
-    0.375rem 100%,
-    0.1875rem 100%;
-  background-position:
-    100% var(--ruler),
-    100% var(--ruler),
-    100% var(--ruler);
-  background-repeat: no-repeat;
-}
-[data-slot="hero-ruler-corner"] {
-  width: var(--ruler);
-  height: var(--ruler);
-  border-right: 1px solid var(--color-border);
-  border-bottom: 1px solid var(--color-border);
-}
 @media (forced-colors: active) {
-  [data-slot="hero-rulers"],
   [data-slot="hero-dots"] {
     display: none;
   }
@@ -581,4 +533,97 @@ html[data-theme-wipe]::view-transition-new(root) {
 [data-slot="pro-effects"] li[data-effect="grain"]:not(:hover):not(:focus-within),
 [data-slot="pro-effects"] li[data-effect="glow"]:not(:hover):not(:focus-within) {
   animation-play-state: paused;
+}
+
+/* The selected phrase stays on one line beside the demo. */
+[data-slot="hero-content"] {
+  container-type: inline-size;
+}
+
+#hero-title {
+  font-size: min(9.8cqw, clamp(2.25rem, 1.4rem + 2.8vw, 4rem));
+}
+
+@media (prefers-contrast: no-preference) {
+  html[data-theme="dark"] [data-slot="hero-backdrop"] {
+    container-type: size;
+    isolation: isolate;
+  }
+
+  html[data-theme="dark"] [data-slot="hero-backdrop"]::before,
+  html[data-theme="dark"] [data-slot="hero-backdrop"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url("/glade/night.webp") 30% bottom / 100% auto no-repeat;
+    mask-image: linear-gradient(to top, currentColor 20%, transparent 40%);
+  }
+
+  html[data-theme="dark"] [data-slot="hero-backdrop"]::before {
+    z-index: 1;
+    background-position: 30% top;
+    mask-image: linear-gradient(to bottom, currentColor 20%, transparent 40%);
+  }
+
+  @media (width >= 64rem) {
+    html[data-theme="dark"] [data-slot="hero-backdrop"]::before,
+    html[data-theme="dark"] [data-slot="hero-backdrop"]::after {
+      background-size: 100% min(60cqw, 100cqh);
+    }
+
+    html[data-theme="dark"] [data-slot="hero-backdrop"]::after {
+      background-position: center bottom clamp(-4rem, 20cqh - 10rem, 0rem);
+    }
+  }
+
+  @media (width < 64rem) {
+    html[data-theme="dark"] [data-slot="hero-backdrop"]::before {
+      background-size: auto 19rem;
+      background-position: 15% top;
+      mask-image: linear-gradient(to bottom, currentColor 4rem, transparent 6rem);
+    }
+
+    html[data-theme="dark"] [data-slot="hero-content"] {
+      padding-top: var(--spacing-5xl);
+    }
+
+    html[data-theme="dark"] [data-slot="hero-backdrop"]::after {
+      content: none;
+    }
+
+    html[data-theme="dark"] [data-slot="hero-content"]::after {
+      content: "";
+      width: calc(100% + 2 * var(--spacing-lg));
+      height: min(30vw, 11rem);
+      background: url("/glade/night.webp") 28% bottom / auto 320% no-repeat;
+      mask-image: linear-gradient(to bottom, transparent, currentColor 24% 80%, transparent);
+    }
+  }
+
+  html[data-theme="dark"] section[aria-labelledby="final"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 0 auto;
+    margin-block: auto;
+    width: min(68rem, 100vw - 38rem);
+    aspect-ratio: 16 / 9;
+    z-index: -1;
+    pointer-events: none;
+    background: url("/glade/moth.webp") center / cover no-repeat;
+    mask-image: linear-gradient(to right, transparent 42%, currentColor 76%),
+      linear-gradient(to bottom, transparent, currentColor 20% 80%, transparent);
+    mask-composite: intersect;
+  }
+
+  @media (width < 64rem) {
+    html[data-theme="dark"] section[aria-labelledby="final"] {
+      padding-bottom: 54vw;
+    }
+
+    html[data-theme="dark"] section[aria-labelledby="final"]::before {
+      inset: auto 0 0;
+      width: 100%;
+      mask-image: linear-gradient(to bottom, transparent, currentColor 30% 75%, transparent);
+    }
+  }
 }

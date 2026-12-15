@@ -91,6 +91,35 @@ describe("hero sequence", () => {
     await act(async () => root.unmount())
   })
 
+  test("the pointer visits each block in visual order and leaves after the last detail", async () => {
+    container.dataset.slot = "home-scene"
+    const pointer = document.createElement("div")
+    pointer.dataset.slot = "agent-pointer"
+    container.prepend(pointer)
+    const host = document.createElement("div")
+    container.append(host)
+    const { HeroStage: Stage } = await import("@/components/home/hero-stage")
+    const demo = createRoot(host)
+    await act(async () => demo.render(<Stage lang="vi" copy={homeCopy("vi")} />))
+    const slots = host.querySelectorAll<HTMLElement>('[data-slot="hero-frame-slot"]')
+    for (const slot of slots) {
+      const y = ["stats", "pipeline", "types", "contacts", "owners", "followups"].indexOf(slot.dataset.block!) * 100
+      slot.getBoundingClientRect = () => new DOMRect(0, y, 200, 100)
+    }
+    const row = host.querySelector<HTMLElement>('[data-block="pipeline"] li')!
+    Object.defineProperty(row, "offsetWidth", { value: 100 })
+    await run(8000)
+    const blocks = recorded.filter((r) => r.el.getAttribute("data-seq") === "block")
+    expect(blocks.map((r) => r.el.parentElement?.dataset.block)).toEqual(["stats", "pipeline", "types", "contacts", "owners", "followups"])
+    const rowDelay = recorded.find((r) => r.el === row)!.options.delay!
+    expect(rowDelay).toBeGreaterThan(blocks[1].options.delay!)
+    expect(rowDelay).toBeLessThan(blocks[2].options.delay!)
+    const movement = recorded.find((r) => r.el === pointer)!
+    expect(movement.keyframes).toHaveLength(14)
+    expect(movement.keyframes.at(-1)?.opacity).toBe(0)
+    await act(async () => demo.unmount())
+  })
+
   test("scrolling mid-sequence jumps to the end state", async () => {
     const { root, stage } = await mount()
     await run(TIMING.start + 1500)

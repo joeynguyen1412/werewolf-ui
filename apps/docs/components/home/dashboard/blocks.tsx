@@ -163,6 +163,7 @@ function PipelineBlock({ lang, copy }: BlockProps) {
             <span className="w-24 shrink-0 truncate text-text-secondary">{copy.pipeline.statuses[step.status]}</span>
             <span className="h-2 min-w-0 flex-1 overflow-clip rounded-full bg-background-sunken">
               <span
+                data-build-bar=""
                 className="block h-full rounded-full bg-chart-1"
                 style={{ width: `${(step.count / max) * 100}%` }}
               />
@@ -181,6 +182,7 @@ function TypesBlock({ lang, copy }: BlockProps) {
       <div className="flex min-h-0 flex-1 flex-col gap-md">
         {/* The share of each type as one bar, cut in the legend's colors. */}
         <span
+          data-build-bar=""
           data-pin-target="after-1"
           data-pin-at="end"
           className="flex h-2 shrink-0 gap-2xs overflow-clip rounded-full"

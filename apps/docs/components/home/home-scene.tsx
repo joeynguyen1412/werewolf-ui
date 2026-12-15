@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { IconArrowsHorizontal } from "@tabler/icons-react"
+import { IconArrowsHorizontal, IconPointer } from "@tabler/icons-react"
 
 import { cn } from "@/registry/werewolf/lib/utils"
 import { Badge } from "@/registry/werewolf/ui/badge"
@@ -502,6 +502,12 @@ export function HomeScene({ lang, copy }: { lang: Lang; copy: HomeCopy }) {
           // and blurs there, like the rest of the page, instead of being cut at the header's edge (Joey, 2026-10-31).
           className="relative pin:sticky pin:top-(--site-header-height) pin:h-[calc(100dvh-var(--site-header-height,3.5rem))] pin:[clip-path:inset(calc(var(--site-header-height,3.5rem)*-1)_0_0_0)]"
         >
+          <div data-slot="agent-pointer" aria-hidden="true" className="pointer-events-none absolute start-0 top-0 z-overlay opacity-0">
+            <IconPointer size={20} className="fill-background-surface text-icon-primary" />
+            <span className="ms-lg block rounded-element bg-accent px-sm py-2xs text-xs font-medium text-text-on-accent shadow-low">
+              Agent
+            </span>
+          </div>
           <div ref={hero} className="pin:absolute pin:inset-0">
             <Hero lang={lang} copy={copy} />
           </div>

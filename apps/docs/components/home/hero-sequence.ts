@@ -12,28 +12,28 @@ import { PIN_QUERY } from "./pin"
  */
 export const TIMING = {
   /** After load, for the headline's own reveal to finish. */
-  start: 500,
+  start: 400,
   /** The caret blinks in the composer, which is there from the first paint, before the first character. */
-  caretWait: 350,
+  caretWait: 200,
   /** Per character, picked at random in this range. */
-  char: [25, 45],
+  char: [25, 34],
   /** Extra pause after a comma. */
   comma: 160,
   /** From the last character to the press on the send button. */
-  beforeSend: 300,
-  press: 140,
+  beforeSend: 130,
+  press: 110,
   /** The composer's box shrinks to the message's (clip-path), its fill turns accent and the text changes places by fading. */
-  send: 300,
-  agentIn: 200,
+  send: 200,
+  agentIn: 130,
   /** The agent's dots, before its first word. */
-  dots: 650,
+  dots: 240,
   /** Per reply word, picked at random in this range. */
-  word: [40, 60],
-  frameGap: 100,
+  word: [28, 42],
+  frameGap: 60,
   /** The rail and the top bar follow the frame; the blocks follow the rail. */
   railAfter: 150,
   blocksAfter: 300,
-  blockStep: 70,
+  blockStep: 460,
   /** Motion tokens: how long each part takes. */
   tokens: { frame: "slow", rail: "medium", block: "medium", message: "medium" },
 } as const
@@ -91,9 +91,11 @@ export function startHeroSequence(root: HTMLElement): () => void {
   const chars = all("char")
   const words = all("word")
   const copies = all("block")
+  const scene = root.closest('[data-slot="home-scene"]')
+  const pointer = scene?.querySelector<HTMLElement>('[data-slot="agent-pointer"]')
   const pinned = win.matchMedia(PIN_QUERY).matches
   // Pinned, the scene draws the blocks itself over the frame's slots; they come in on the same clock.
-  const sceneBlocks = pinned ? [...doc.querySelectorAll<HTMLElement>('[data-slot="scene-block-in"]')] : []
+  const sceneBlocks = pinned && scene ? [...scene.querySelectorAll<HTMLElement>('[data-slot="scene-block-in"]')] : []
   const composer = one("composer")
   const lead = one("lead")
   const placeholder = one("placeholder")
@@ -169,6 +171,7 @@ export function startHeroSequence(root: HTMLElement): () => void {
     composer.querySelectorAll("[data-caret]").forEach((el) => el.removeAttribute("data-caret"))
     send?.removeAttribute("data-pressed")
     root.dataset.heroSeq = "done"
+    win.removeEventListener("resize", end)
     win.removeEventListener("scroll", onScroll)
     doc.removeEventListener("visibilitychange", onVisibility)
     root.closest("section")?.removeEventListener("focusin", end)
@@ -275,15 +278,64 @@ export function startHeroSequence(root: HTMLElement): () => void {
     play(one("frame-chrome"), [{ opacity: 0, transform: "translateY(8px) scale(0.98)" }, { opacity: 1, transform: "none" }], { duration: frame })
     for (const part of ["rail", "bar"]) play(one(part), [{ opacity: 0 }, { opacity: 1 }], { duration: tokenMs("rail"), delay: TIMING.railAfter })
     const cards = one("cards")
-    const finals: (Animation | null)[] = []
-    if (cards) finals.push(rise(cards, tokenMs("block"), TIMING.blocksAfter))
-    copies.forEach((el, index) => finals.push(rise(el, tokenMs("block"), TIMING.blocksAfter + index * TIMING.blockStep)))
-    sceneHeld.forEach((animation, index) => {
-      animation.effect?.updateTiming({ delay: TIMING.blocksAfter + index * TIMING.blockStep })
-      animation.play()
-      finals.push(animation)
+    win.addEventListener("resize", end)
+    const phone = cards && cards.clientWidth > 0
+    const targets = phone ? Array.from(cards.children) : copies
+    // The setup grid has a different reading order. Follow the actual positions in the hero.
+    const order = targets.map((el, index) => ({
+      el, index, box: (phone ? el : el.parentElement!).getBoundingClientRect(),
+    }))
+    if (!phone) order.sort((a, b) => a.box.top - b.box.top || a.box.left - b.box.left)
+    const origin = pointer?.getBoundingClientRect()
+    const path: Keyframe[] = []
+    const step = TIMING.blockStep
+    const travel = Math.min(duration.fast, step / 2)
+    const count = phone ? 1 : order.length
+    const total = TIMING.blocksAfter + count * step + travel
+    const point = (x: number, y: number, time: number, opacity = 1) => {
+      if (!origin) return
+      const transform = `translate(${x - origin.left}px, ${y - origin.top}px)`
+      path.push({ transform, opacity, offset: time / total, easing: standard })
+    }
+
+    if (phone) rise(cards, tokenMs("block"), TIMING.blocksAfter)
+    order.forEach(({ el, index, box: bounds }, position) => {
+      const delay = TIMING.blocksAfter + Math.min(position, count) * step
+      const heldBlock = sceneHeld[index]
+      if (heldBlock) {
+        heldBlock.effect?.updateTiming({ delay })
+        held.delete(heldBlock)
+        heldBlock.play()
+      } else {
+        rise(el, tokenMs("block"), delay)
+      }
+      // Only the first card is fully visible in the swipe row.
+      if (position >= count) return
+      const block = sceneBlocks[index] ?? el
+      const details = block.querySelectorAll<HTMLElement>(
+        '[data-slot="dashboard-block"]:not([data-block="stats"]) > :first-child, [data-slot="data-trend"] > *, li, tr, [data-build-bar]',
+      )
+      const visible = Array.from(details).filter((part) => part.offsetWidth && part.getBoundingClientRect().top < bounds.bottom)
+      visible.forEach((part, i) => {
+        const at = delay + (i + 1) * (step - travel) / (visible.length + 1)
+        if (part.hasAttribute("data-build-bar")) {
+          play(part, [{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], { duration: travel, delay: at })
+        } else {
+          rise(part, travel, at)
+        }
+      })
+
+      const x = bounds.left + bounds.width * 0.23
+      const y = bounds.top + bounds.height * 0.18
+      const right = bounds.left + bounds.width * 0.72
+      const bottom = bounds.top + bounds.height * 0.68
+      if (!position) point(x - 32, y - 48, 0, 0)
+      point(x, y, delay)
+      point(right, bottom, delay + step - travel)
+      if (position === count - 1) point(right + 12, bottom + 8, total, 0)
     })
-    await Promise.all([...finals, ...animations].map((animation) => animation?.finished))
+    if (path.length) play(pointer, path, { duration: total, easing: "linear" })
+    await Promise.all(animations.map((animation) => animation.finished))
     end()
   }
 
@@ -299,6 +351,7 @@ export function startHeroSequence(root: HTMLElement): () => void {
     for (const step of steps) step.cancel()
     steps.clear()
     for (const animation of animations) animation.cancel()
+    win.removeEventListener("resize", end)
     win.removeEventListener("scroll", onScroll)
     doc.removeEventListener("visibilitychange", onVisibility)
     root.closest("section")?.removeEventListener("focusin", end)

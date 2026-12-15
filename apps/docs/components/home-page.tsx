@@ -191,7 +191,7 @@ export function HomePage({
         </Accordion>
       </Section>
 
-      <section aria-labelledby="final" className="px-md pt-4xl pb-5xl text-center md:px-xl">
+      <section aria-labelledby="final" className="relative isolate px-md pt-4xl pb-5xl text-center md:px-xl">
         <Reveal stagger className="mx-auto flex max-w-4xl flex-col items-center gap-2xl">
           <h2 id="final" {...revealItem(0)} className="font-display text-display-1 text-pretty">
             {c.h1.before}
