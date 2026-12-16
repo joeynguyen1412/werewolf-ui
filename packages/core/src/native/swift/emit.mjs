@@ -4,7 +4,7 @@ import { behaviorWarnings, clearOf, colorOf, discloseOf, markOf, navigateOf, pag
 import { withoutPressStates } from '../mapping/press.mjs';
 import { nativeObjectType, publicType, swiftEnumCase, swiftProp, tokenReference } from '../mapping/naming.mjs';
 import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
-import { datePickerOf, itemsOf, pickerOf, selectOf, splitDatePicker, splitDisclose, splitItems, slideParts, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
+import { datePickerOf, fillProps, itemsOf, pickerOf, selectOf, splitDatePicker, splitDisclose, splitItems, slideParts, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
 import { cellsOf } from '../mapping/cells.mjs';
@@ -3416,12 +3416,12 @@ function emitSelectContext(writer, model) {
   writer.block(`fileprivate struct ${name} {`, () => {
     writer.line('let value: String?');
     writer.line('let select: (String) -> Void');
-    for (const prop of inherited) writer.line(`let ${prop}: ${enumTypeName(model, prop)}`);
+    for (const prop of inherited) writer.line(`let ${prop}: ${inheritedType(model, prop)}`);
     if (slidesMark(model)) writer.line('let markNamespace: Namespace.ID?');
   });
   writer.blank();
   writer.block(`private struct ${model.typeName}Key: EnvironmentKey {`, () => {
-    const defaults = inherited.map(prop => `${prop}: .${swiftEnumCase(String(model.ir.props[prop].default ?? model.ir.props[prop].values[0]))}`);
+    const defaults = inherited.map(prop => `${prop}: ${inheritedDefault(model, prop)}`);
     writer.line(`static let defaultValue = ${name}(${['value: nil', 'select: { _ in }', ...defaults, ...(slidesMark(model) ? ['markNamespace: nil'] : [])].join(', ')})`);
   });
   writer.blank();
@@ -3432,6 +3432,17 @@ function emitSelectContext(writer, model) {
     });
   });
   writer.blank();
+}
+
+// An inherited prop is an enum axis such as size, or a boolean that both the group and its items fill by.
+function inheritedType(model, prop) {
+  return model.ir.props[prop].type === 'boolean' ? 'Bool' : enumTypeName(model, prop);
+}
+
+function inheritedDefault(model, prop) {
+  const definition = model.ir.props[prop];
+  if (definition.type === 'boolean') return String(definition.default === true);
+  return `.${swiftEnumCase(String(definition.default ?? definition.values[0]))}`;
 }
 
 function selectEnvironment(model) {
@@ -4542,7 +4553,7 @@ function fontRole(model, part) {
   return groupCodes(model, part, 'font-family').some(code => /Mono/.test(code)) ? '.mono' : '.sans';
 }
 
-function partModifiers(model, part, { isShape = false, textOnly = false, filled = false } = {}) {
+function partModifiers(model, part, { isShape = false, textOnly = false, filled = false, fills = null } = {}) {
   const out = [];
   const apply = (property, body) => out.push(`.applying(${value(part, property)}) { ${body} }`);
   if (has(model, part, 'font-size')) {
@@ -4585,7 +4596,8 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (part === 'root' && has(model, part, 'height') && model.ir.props?.iconOnly?.type === 'boolean') {
     out.push(`.applying(iconOnly ? ${value(part, 'height')} : nil) { $0.frame(width: $1) }`);
   }
-  if (part === 'root' && model.ir.props?.fullWidth?.type === 'boolean') out.push('.frame(maxWidth: fullWidth ? .infinity : nil)');
+  if (part === 'root' && model.ir.props?.fullWidth?.type === 'boolean' && !fillProps(model.ir.structure.root).has('fullWidth')) out.push('.frame(maxWidth: fullWidth ? .infinity : nil)');
+  if (fills && model.ir.props?.[fills]?.type === 'boolean') out.push(`.frame(maxWidth: ${fills} ? .infinity : nil)`);
   if (has(model, part, 'min-width')) apply('min-width', '$0.frame(minWidth: $1)');
   if (has(model, part, 'min-height')) apply('min-height', '$0.frame(minHeight: $1)');
   const shape = `${camel(part)}Shape`;
@@ -4764,7 +4776,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
     emitMeter(writer, model, node, part);
     return;
   }
-  const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape', filled: node.kind === 'box' && (node.fillWidth === true || (node.children ?? []).every(child => child.when)) }) : [];
+  const modifiers = part ? partModifiers(model, part, { isShape: node.kind === 'shape', filled: node.kind === 'box' && (node.fillWidth === true || (node.children ?? []).every(child => child.when)), fills: node.fills ?? null }) : [];
   const edge = addonEdgeModifier(model, node, part);
   if (edge) modifiers.push(edge);
   if (part && !isRoot && has(model, part, 'transition-duration') && has(model, part, 'transition-timing-function')) {
@@ -5317,10 +5329,23 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
   const emitStack = () => {
     writer.block(`${stack}(${args.join(', ')}) {`, () => {
       if (axis !== 'overlay' && (justify === 'end' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
-      (node.children ?? []).forEach((child, index) => {
+      const children = node.children ?? [];
+      children.forEach((child, index) => {
         if (axis !== 'overlay' && justify === 'between' && index > 0) writer.line('Spacer(minLength: 0)');
-        const firstText = (node.children ?? []).findIndex(candidate => candidate.kind === 'text');
-        emitChild(writer, model, child, { leading: firstText > -1 && index < firstText, unwrapped });
+        const firstText = children.findIndex(candidate => candidate.kind === 'text');
+        const leading = firstText > -1 && index < firstText;
+        if (isFlushSpacer(child) && index > 0) return;
+        const flush = axis === 'horizontal' && isFlushSpacer(children[index + 1]);
+        if (!flush) {
+          emitChild(writer, model, child, { leading, unwrapped });
+          return;
+        }
+        // A flush spacer and the node before it share a stack with no spacing, so the row's gap only comes before a
+        // later child that shows: with none, the row ends at this node.
+        writer.block(`HStack(alignment: ${VERTICAL[align]}, spacing: 0) {`, () => {
+          emitChild(writer, model, child, { leading, unwrapped });
+          writer.line('Spacer(minLength: 0)');
+        });
       });
       if (axis !== 'overlay' && (justify === 'start' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
     });
@@ -5349,6 +5374,10 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
 
 // The mark is a background of the box, so it takes the box's size and never widens the item. Only the selected item
 // draws it; matchedGeometryEffect moves it from the item selected before, timed by the `slides` part.
+function isFlushSpacer(node) {
+  return node?.kind === 'spacer' && node.flush === true && !node.when;
+}
+
 function emitSlidingMarkBox(writer, model, node, modifiers, unwrapped) {
   const [mark, content] = node.children;
   const alignment = node.align === 'end' ? '.bottom' : '.center';

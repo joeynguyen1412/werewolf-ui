@@ -10,7 +10,7 @@ import { orderedWords, whenName, whenParts } from '../mapping/when.mjs';
 import { splitStep, stepOf } from '../mapping/step.mjs';
 import { kotlinEnumCase, kotlinProp, nativeObjectType, publicType, tokenReference } from '../mapping/naming.mjs';
 import { roles } from '../mapping/roles.mjs';
-import { datePickerOf, itemsOf, pickerOf, selectOf, slideParts, splitDatePicker, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
+import { datePickerOf, fillProps, itemsOf, pickerOf, selectOf, slideParts, splitDatePicker, splitDisclose, splitItems, splitPicker, splitSelect, splitStaticItems, splitTimePicker, wheelOf } from '../mapping/select.mjs';
 import { indent, kotlinFile, marker } from './format.mjs';
 
 const STRING_KEYS = {
@@ -3728,8 +3728,10 @@ function selectContextLines(model, use) {
   if (slides) use('dev.werewolfui.runtime.WerewolfMarkSlide');
   const name = `${model.typeName}Selection`;
   const inherited = model.ir.selectInherited ?? [];
+  // An inherited prop is an enum axis such as size, or a boolean that both the group and its items fill by.
   const defaults = inherited.map((prop) => {
     const definition = model.ir.props[prop];
+    if (definition.type === 'boolean') return String(definition.default === true);
     return `${enumTypeName(model, prop)}.${kotlinEnumCase(String(definition.default ?? definition.values[0]))}`;
   });
   return [
@@ -3737,7 +3739,7 @@ function selectContextLines(model, use) {
     `${indent(1)}val value: String?,`,
     `${indent(1)}val onValueChange: (String) -> Unit,`,
     `${indent(1)}val enabled: Boolean,`,
-    ...inherited.map((prop) => `${indent(1)}val ${prop}: ${enumTypeName(model, prop)},`),
+    ...inherited.map((prop) => `${indent(1)}val ${prop}: ${model.ir.props[prop].type === 'boolean' ? 'Boolean' : enumTypeName(model, prop)},`),
     ...(slides ? [`${indent(1)}val markSlide: WerewolfMarkSlide?,`] : []),
     ')',
     '',
@@ -5115,7 +5117,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     use('androidx.compose.foundation.layout.width');
     add(`then(if (iconOnly) Modifier.width(${value(part, 'height')}) else Modifier)`);
   }
-  if (interactive && model.ir.props?.fullWidth?.type === 'boolean') {
+  if (interactive && model.ir.props?.fullWidth?.type === 'boolean' && !fillProps(model.ir.structure.root).has('fullWidth')) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     add('then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)');
   }
@@ -6094,6 +6096,11 @@ function nestedBoxLines(node, model, use, warnings, animated, provided, centered
       chain.push('.height(IntrinsicSize.Min)');
     }
   }
+  const fills = node.fills && model.ir.props?.[node.fills]?.type === 'boolean' ? node.fills : null;
+  if (fills) {
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    if (!chain.includes('.fillMaxWidth()')) chain.push(`.then(if (${fills}) Modifier.fillMaxWidth() else Modifier)`);
+  }
   if (node.accessibilityHidden === true) {
     use('androidx.compose.ui.semantics.clearAndSetSemantics');
     chain.push('.clearAndSetSemantics {}');
@@ -6129,7 +6136,47 @@ function nestedBoxLines(node, model, use, warnings, animated, provided, centered
   });
   if (colorPart) lines.push(`${indent(1)}}`);
   lines.push('}');
+  if (fills && kind === 'Row' && model.ir.selectRole === 'group') return fillRowLines(model, node, use, chain, lines, fills);
   return lines;
+}
+
+// A group row that fills gives its items equal shares, with the row's own gap between them, so it is drawn by
+// WerewolfEqualRow when the prop is on and stays a plain Row otherwise.
+function fillRowLines(model, node, use, chain, rowLines, fills) {
+  use('dev.werewolfui.runtime.WerewolfEqualRow');
+  use('androidx.compose.ui.Alignment');
+  const part = nodePart(model, node);
+  const gapProperty = part && has(model, part, 'column-gap') ? 'column-gap' : 'gap';
+  let gap = part && has(model, part, gapProperty) ? value(part, gapProperty) : null;
+  if (gap && isNullable(model, part, gapProperty)) {
+    use('androidx.compose.ui.unit.dp');
+    gap = `(${gap} ?: 0.dp)`;
+  }
+  const filled = chain.map(item => item === `.then(if (${fills}) Modifier.fillMaxWidth() else Modifier)` ? '.fillMaxWidth()' : item);
+  const plain = chain.filter(item => item !== `.then(if (${fills}) Modifier.fillMaxWidth() else Modifier)`);
+  const open = rowLines.indexOf(') {');
+  const body = rowLines.slice(open + 1, -1);
+  const equal = ['WerewolfEqualRow('];
+  use('androidx.compose.ui.Modifier');
+  equal.push(`${indent(1)}modifier = Modifier`);
+  filled.forEach((item, index) => equal.push(`${indent(2)}${item}${index === filled.length - 1 ? ',' : ''}`));
+  if (gap) equal.push(`${indent(1)}spacing = ${gap},`);
+  equal.push(`${indent(1)}verticalAlignment = ${crossAlignment(node.align, true)},`);
+  equal.push(') {', ...body, '}');
+  const row = [rowLines[0]];
+  if (plain.length > 0) {
+    row.push(`${indent(1)}modifier = Modifier`);
+    plain.forEach((item, index) => row.push(`${indent(2)}${item}${index === plain.length - 1 ? ',' : ''}`));
+  }
+  const afterChain = rowLines.findIndex((line, index) => index > 0 && !line.startsWith(indent(2)) && line !== `${indent(1)}modifier = Modifier`);
+  row.push(...rowLines.slice(afterChain));
+  return [
+    `if (${fills}) {`,
+    ...equal.map(line => `${indent(1)}${line}`),
+    '} else {',
+    ...row.map(line => `${indent(1)}${line}`),
+    '}',
+  ];
 }
 
 function nestedBox(part, warnings) {

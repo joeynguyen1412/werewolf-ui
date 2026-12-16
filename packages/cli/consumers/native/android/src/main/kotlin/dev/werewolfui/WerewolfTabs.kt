@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.WerewolfEqualRow
 import dev.werewolfui.runtime.WerewolfMarkSlide
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.rememberWerewolfMarkSlide
@@ -73,12 +75,13 @@ internal class WerewolfTabsSelection(
     val value: String?,
     val onValueChange: (String) -> Unit,
     val enabled: Boolean,
+    val fullWidth: Boolean,
     val size: WerewolfTabsSize,
     val variant: WerewolfTabsVariant,
     val markSlide: WerewolfMarkSlide?,
 )
 
-internal val LocalWerewolfTabs = staticCompositionLocalOf { WerewolfTabsSelection(null, {}, true, WerewolfTabsSize.Md, WerewolfTabsVariant.Underline, null) }
+internal val LocalWerewolfTabs = staticCompositionLocalOf { WerewolfTabsSelection(null, {}, true, false, WerewolfTabsSize.Md, WerewolfTabsVariant.Underline, null) }
 
 @Composable
 fun WerewolfTabs(
@@ -86,6 +89,7 @@ fun WerewolfTabs(
     onValueChange: (String) -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    fullWidth: Boolean = false,
     size: WerewolfTabsSize = WerewolfTabsSize.Md,
     variant: WerewolfTabsVariant = WerewolfTabsVariant.Underline,
     list: @Composable () -> Unit,
@@ -157,28 +161,48 @@ fun WerewolfTabs(
         WerewolfTabsVariant.Segmented -> null
     }
     val listShape = werewolfCornerShape(listBorderRadius ?: 0.dp)
-    CompositionLocalProvider(LocalWerewolfTabs provides WerewolfTabsSelection(value, onValueChange, enabled, size, variant, rememberWerewolfMarkSlide())) {
+    CompositionLocalProvider(LocalWerewolfTabs provides WerewolfTabsSelection(value, onValueChange, enabled, fullWidth, size, variant, rememberWerewolfMarkSlide())) {
         Column(
             modifier = modifier
                 .selectableGroup(),
             verticalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterVertically),
             horizontalAlignment = Alignment.Start,
         ) {
-            Row(
-                modifier = Modifier
-                    .heightIn(min = listHeight)
-                    .background(listBackgroundColor ?: Color.Transparent, listShape)
-                    .drawBehind {
-                        val edge = (listBorderBottomWidth ?: 0.dp).toPx()
-                        drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
-                    }
-                    .border(listBorderWidth ?: 0.dp, listBorderColor, listShape)
-                    .padding(listPadding ?: 0.dp)
-                    .padding(bottom = listPaddingBottom ?: 0.dp),
-                horizontalArrangement = Arrangement.spacedBy(listGap, Alignment.CenterHorizontally),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                list()
+            if (fullWidth) {
+                WerewolfEqualRow(
+                    modifier = Modifier
+                        .heightIn(min = listHeight)
+                        .background(listBackgroundColor ?: Color.Transparent, listShape)
+                        .drawBehind {
+                            val edge = (listBorderBottomWidth ?: 0.dp).toPx()
+                            drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
+                        }
+                        .border(listBorderWidth ?: 0.dp, listBorderColor, listShape)
+                        .padding(listPadding ?: 0.dp)
+                        .padding(bottom = listPaddingBottom ?: 0.dp)
+                        .fillMaxWidth(),
+                    spacing = listGap,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    list()
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .heightIn(min = listHeight)
+                        .background(listBackgroundColor ?: Color.Transparent, listShape)
+                        .drawBehind {
+                            val edge = (listBorderBottomWidth ?: 0.dp).toPx()
+                            drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
+                        }
+                        .border(listBorderWidth ?: 0.dp, listBorderColor, listShape)
+                        .padding(listPadding ?: 0.dp)
+                        .padding(bottom = listPaddingBottom ?: 0.dp),
+                    horizontalArrangement = Arrangement.spacedBy(listGap, Alignment.CenterHorizontally),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    list()
+                }
             }
             content()
         }
@@ -190,6 +214,7 @@ fun WerewolfTabs(
     defaultValue: String? = null,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    fullWidth: Boolean = false,
     size: WerewolfTabsSize = WerewolfTabsSize.Md,
     variant: WerewolfTabsVariant = WerewolfTabsVariant.Underline,
     list: @Composable () -> Unit,
@@ -201,6 +226,7 @@ fun WerewolfTabs(
         onValueChange = { value = it },
         modifier = modifier,
         enabled = enabled,
+        fullWidth = fullWidth,
         size = size,
         variant = variant,
         list = list,
@@ -220,6 +246,7 @@ fun WerewolfTabsTrigger(
     val group = LocalWerewolfTabs.current
     val checked = group.value == value
     val isEnabled = enabled && group.enabled
+    val fullWidth = group.fullWidth
     val size = group.size
     val variant = group.variant
     val selected = checked
@@ -550,7 +577,8 @@ fun WerewolfTabsTrigger(
                     .werewolfFocusRing(
                         triggerOutlineColor != null,
                         triggerShape,
-                    ),
+                    )
+                    .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier),
                 horizontalArrangement = Arrangement.spacedBy(triggerGap, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

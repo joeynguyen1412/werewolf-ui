@@ -343,6 +343,7 @@
           "kind": "box",
           "axis": "horizontal",
           "align": "center",
+          "fills": "fullWidth",
           "children": [{ "kind": "slot", "slot": "list" }]
         },
         { "part": "content", "kind": "slot", "slot": "content" }
@@ -360,6 +361,7 @@
           "axis": "horizontal",
           "align": "center",
           "justify": "center",
+          "fills": "fullWidth",
           "children": [
             { "part": "icon", "kind": "slot", "slot": "icon" },
             { "part": "label", "kind": "text", "slot": "label" }
@@ -374,7 +376,7 @@
   "native": {
     "status": { "ios": "stable", "android": "stable" },
     "deferred": {
-      "props": ["iconOnly", "fullWidth", "pending", "pendingLabel", "orientation", "activationMode"],
+      "props": ["iconOnly", "pending", "pendingLabel", "orientation", "activationMode"],
       "parts": ["content"],
       "components": ["TabsContent"],
       "bindings": ["inset-shadow", "indicator.background-color", "indicator.box-shadow"]
@@ -393,6 +395,11 @@
         "title": "With icons",
         "swift": "WerewolfTabs(defaultValue: \"overview\", variant: .segmented) {\n    WerewolfTabsTrigger(value: \"overview\", icon: AnyView(Image(systemName: \"house\")), label: AnyView(Text(\"Overview\")))\n    WerewolfTabsTrigger(value: \"settings\", icon: AnyView(Image(systemName: \"gear\")), label: AnyView(Text(\"Settings\")))\n} content: {\n    Text(\"Panel\")\n}",
         "kotlin": "WerewolfTabs(defaultValue = \"overview\", variant = WerewolfTabsVariant.Segmented, list = {\n    WerewolfTabsTrigger(value = \"overview\", icon = { Icon(homeIcon, contentDescription = null) }, label = { Text(\"Overview\") })\n    WerewolfTabsTrigger(value = \"settings\", icon = { Icon(gearIcon, contentDescription = null) }, label = { Text(\"Settings\") })\n}) {\n    Text(\"Panel\")\n}"
+      },
+      {
+        "title": "Full width",
+        "swift": "WerewolfTabs(defaultValue: \"week\", fullWidth: true, variant: .segmented) {\n    WerewolfTabsTrigger(value: \"day\", label: AnyView(Text(\"Day\")))\n    WerewolfTabsTrigger(value: \"week\", label: AnyView(Text(\"Week\")))\n    WerewolfTabsTrigger(value: \"month\", label: AnyView(Text(\"Month\")))\n} content: {\n    Text(\"Panel\")\n}",
+        "kotlin": "WerewolfTabs(defaultValue = \"week\", fullWidth = true, variant = WerewolfTabsVariant.Segmented, list = {\n    WerewolfTabsTrigger(value = \"day\", label = { Text(\"Day\") })\n    WerewolfTabsTrigger(value = \"week\", label = { Text(\"Week\") })\n    WerewolfTabsTrigger(value = \"month\", label = { Text(\"Month\") })\n}) {\n    Text(\"Panel\")\n}"
       },
       {
         "title": "Disabled tab",

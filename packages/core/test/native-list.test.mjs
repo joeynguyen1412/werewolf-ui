@@ -198,3 +198,9 @@ test('output is deterministic and free of em dashes', () => {
   assert.equal(emitKotlin(ir, { version: VERSION }).content, kotlin);
   assert.ok(!swift.includes('\u2014') && !kotlin.includes('\u2014'));
 });
+
+test('swift: the row text ends flush, so a row with no trailing content leaves no gap on the right', () => {
+  const row = swift.slice(swift.indexOf('public struct WerewolfListItem'));
+  assert.match(row, /HStack\(alignment: \.center, spacing: 0\) \{\n[\s\S]*?Spacer\(minLength: 0\)\n\s+\}/);
+  assert.doesNotMatch(row, /Spacer\(\)/);
+});

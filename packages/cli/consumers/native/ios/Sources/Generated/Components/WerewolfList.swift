@@ -276,19 +276,21 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
                     leading
                         .applying(leadingColor) { $0.foregroundStyle($1) }
                 }
-                VStack(alignment: .leading, spacing: 0) {
-                    title
-                        .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
-                        .applying(titleColor) { $0.foregroundStyle($1) }
-                        .lineLimit(largeText ? nil : 1)
-                    if let supporting {
-                        supporting
-                            .applying(supportingFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
-                            .applying(supportingColor) { $0.foregroundStyle($1) }
+                HStack(alignment: .center, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        title
+                            .applying(titleFontSize) { $0.werewolfFont(.sans, size: $1, weight: titleFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+                            .applying(titleColor) { $0.foregroundStyle($1) }
                             .lineLimit(largeText ? nil : 1)
+                        if let supporting {
+                            supporting
+                                .applying(supportingFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
+                                .applying(supportingColor) { $0.foregroundStyle($1) }
+                                .lineLimit(largeText ? nil : 1)
+                        }
                     }
+                    Spacer(minLength: 0)
                 }
-                Spacer()
                 if let trailing {
                     trailing
                         .applying(trailingFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
