@@ -3,6 +3,7 @@ import { IconArrowLeft, IconNews, IconRss } from "@tabler/icons-react"
 
 import { Badge } from "@/registry/werewolf/ui/badge"
 import { EmptyState } from "@/registry/werewolf/ui/empty-state"
+import { Image } from "@/registry/werewolf/ui/image"
 import { cn } from "@/registry/werewolf/lib/utils"
 import { CopyPageButton } from "@/components/copy-page-button"
 import { BlockView, Inline, SectionView, type Ctx } from "@/components/doc-view"
@@ -24,6 +25,28 @@ const quietLinkClassName =
   "relative inline-flex min-h-(--size-target-min) items-center gap-xs rounded-inner text-sm text-text-secondary outline-hidden transition-control duration-fast ease-standard hover:text-text-primary focus-visible:focus-ring"
 
 const NO_TOKENS: ReadonlySet<string> = new Set()
+
+/** Covers keep the share image's shape (1200 by 630), so one picture serves the page, the cards and link previews. */
+const COVER_RATIO = "40 / 21"
+
+/**
+ * The post's cover. Decorative: the title next to it already says what the post is. The page shows it at once; list
+ * cards load it as they come near the screen.
+ */
+function Cover({ post, eager, className }: { post: BlogPost; eager?: boolean; className?: string }) {
+  if (!post.cover) return null
+  return (
+    <Image
+      src={post.cover}
+      placeholderSrc={post.coverPlaceholder}
+      alt=""
+      ratio={COVER_RATIO}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      className={cn("w-full border border-border", className)}
+    />
+  )
+}
 
 /** The live samples a post can place with a ```demo <id> fence, in the language the post is written in. */
 function postDemo(id: DemoId, lang: Lang) {
@@ -69,6 +92,8 @@ export function BlogPostRow({ post, lang, className }: { post: BlogPost; lang: L
         className,
       )}
     >
+      {/* The card pads its content by spacing-lg, more than 8px, so the cover takes the next radius step down. */}
+      <Cover post={post} className="mb-xs rounded-element" />
       <span className="flex flex-wrap items-center gap-sm">
         <Meta post={post} lang={lang} />
         {post.draft ? <Badge variant="warning">{dict.draft}</Badge> : null}
@@ -145,6 +170,7 @@ export function BlogPostView({ post, lang }: { post: BlogPost; lang: Lang }) {
           <p className="text-lg text-text-secondary">{post.description}</p>
           <Tags tags={post.tags} />
           <CopyPageButton label={dict.nav.copyPage} copiedLabel={dict.nav.copied} size="md" />
+          <Cover post={post} eager className="mt-md" />
         </header>
         <main className="flex min-w-0 flex-col gap-4xl">
           {note || post.draft ? (

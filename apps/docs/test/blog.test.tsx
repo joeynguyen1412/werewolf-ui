@@ -57,6 +57,13 @@ describe("a post file", () => {
       source: "apps/docs/content/blog/sample.vi.md",
     })
     expect(post.image).toBeUndefined()
+    expect(post.cover).toBeUndefined()
+  })
+
+  test("a cover is a path under public/", () => {
+    const withCover = SAMPLE.replace("author: Joey Nguyen", "author: Joey Nguyen\ncover: /blog/sample/cover.webp")
+    expect(parsePost(withCover, "sample", "vi").cover).toBe("/blog/sample/cover.webp")
+    expect(() => parsePost(withCover.replace("cover: /", "cover: "), "sample", "vi")).toThrow(/cover must be a path/)
   })
 
   test("## and ### become sections with ASCII anchors; text before them is the lead; fences keep their #", () => {
@@ -136,6 +143,20 @@ describe("posts in content/blog", () => {
     }
   })
 
+  test("every cover and share image is a file, and a cover brings its blurred stand-in", () => {
+    const pub = path.join(process.cwd(), "public")
+    for (const slug of blogSlugs({ drafts: true }))
+      for (const lang of locales) {
+        const post = blogPost(slug, lang, { drafts: true })!
+        for (const file of [post.cover, post.image]) if (file) expect(fs.existsSync(path.join(pub, file)), file).toBe(true)
+        if (post.cover && fs.existsSync(path.join(pub, post.cover.replace(/(\.[a-z]+)$/, ".blur$1"))))
+          expect(post.coverPlaceholder).toMatch(/^data:image\/webp;base64,/)
+      }
+    const axis = blogPost("axis-benchmark", "en", { drafts: false })!
+    expect(axis.cover).toBe("/blog/axis-benchmark/cover.webp")
+    expect(axis.image).toBe("/blog/axis-benchmark/og.png")
+  })
+
   test("a post written in both languages goes out in both at once", () => {
     for (const slug of blogSlugs({ drafts: true })) {
       const [en, vi] = [blogPost(slug, "en", { drafts: true })!, blogPost(slug, "vi", { drafts: true })!]
@@ -162,6 +183,20 @@ describe("pages", () => {
     expect(html).toContain("1 phút đọc")
     expect(html).toContain("benchmark")
     expect(html).toContain('href="/vi/blog/rss.xml"')
+  })
+
+  test("a cover shows on the post page and on its card, decorative, and the card loads it lazily", () => {
+    const covered = { ...post, cover: "/blog/sample/cover.webp", coverPlaceholder: "data:image/webp;base64,AAAA" }
+    const card = renderToStaticMarkup(<BlogIndex posts={[covered]} lang="vi" />)
+    expect(card).toContain('src="/blog/sample/cover.webp"')
+    expect(card).toContain('src="data:image/webp;base64,AAAA"')
+    expect(card).toContain('loading="lazy"')
+    expect(card).toContain("aspect-ratio:40 / 21")
+    const page = renderToStaticMarkup(<BlogPostView post={covered} lang="vi" />)
+    expect(page).toContain('src="/blog/sample/cover.webp"')
+    expect(page).toContain('loading="eager"')
+    expect(page).toMatch(/<img[^>]*data-slot="image-full"[^>]*alt=""/)
+    expect(renderToStaticMarkup(<BlogIndex posts={[post]} lang="vi" />)).not.toContain('data-slot="image"')
   })
 
   test("the list with no post shows an empty state", () => {

@@ -4,6 +4,8 @@ description: "Điểm AXIS không đổi, nhưng khi có Werewolf UI cùng skill
 date: 2026-12-15
 author: Joey Nguyen
 tags: AXIS, benchmark, Agent Experience
+cover: /blog/axis-benchmark/cover.webp
+image: /blog/axis-benchmark/og.png
 draft: false
 ---
 
