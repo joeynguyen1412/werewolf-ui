@@ -2,7 +2,7 @@
   "$schema": "./spec.schema.json",
   "name": "otp-input",
   "title": "OtpInput",
-  "description": "A one-time code field shown as joined cells, for email and SMS verification codes: six cells in one connected group by default, or two joined groups of four with a dash between them (variant split). It is one real input with autocomplete one-time-code, not one input per digit, so the platform can fill the code from a message (DECISIONS 2026-10-15). The cells are a visual layer; the input carries the value, the fill and every keyboard behavior. Use Input for free text.",
+  "description": "A one-time code field shown as joined cells, for email and SMS verification codes: six cells in one connected group by default, or two joined groups of four with a dash between them (variant split). It is one real input with autocomplete one-time-code, not one input per digit, so the platform can fill the code from a message. The cells are a visual layer; the input carries the value, the fill and every keyboard behavior. Use Input for free text.",
   "status": "draft",
   "element": "input",
   "a11y": {

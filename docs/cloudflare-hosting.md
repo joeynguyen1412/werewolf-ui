@@ -1,6 +1,6 @@
 # Cloudflare hosting
 
-The docs site (`apps/docs`, which also serves the registry at `/r/{name}.json`) runs on Cloudflare Workers through `@opennextjs/cloudflare`. The Pro app is a separate Next.js app in the private werewolf-pro repository; the docs site forwards `/pro` to it with `WEREWOLF_PRO_ORIGIN`. Decision: [docs/DECISIONS.md](DECISIONS.md), 2026-12-06.
+The docs site (`apps/docs`, which also serves the registry at `/r/{name}.json`) runs on Cloudflare Workers through `@opennextjs/cloudflare`. The Pro app is a separate Next.js app in the private werewolf-pro repository; the docs site forwards `/pro` to it with `WEREWOLF_PRO_ORIGIN`. Decided 2026-12-06.
 
 ## Files
 

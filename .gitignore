@@ -17,3 +17,6 @@ __pycache__/
 apps/docs/.open-next/
 apps/docs/.wrangler/
 apps/docs/.dev.vars
+
+# The decision log lives in the private werewolf-pro repository (Joey, 2026-12-16)
+docs/DECISIONS.md

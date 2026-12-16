@@ -16,7 +16,7 @@ const renameAll = (map) => (tokens) =>
 
 export const VARIANTS = {
   baseline: {
-    question: 'Current Werewolf naming (docs/DECISIONS.md).',
+    question: 'Current Werewolf naming.',
     apply: (t) => ({ ...t }),
   },
   'bg-ordinal': {
