@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Werewolf-UI/werewolf-ui/components/screen-recipe.schema.json",
   "title": "Werewolf screen recipe",
-  "description": "Machine-readable recipe for one screen or block built from Werewolf components: which page shell it starts from, which user intents it answers, what the user must replace and which states it ships. One file per screen (`<name>.recipe.json`). The CLI, MCP and docs read recipes without the screen's source. Prose for people (behavior tables, notes) stays in the Markdown guide the recipe points to. The shell and layout lists are closed: adding one is a design decision recorded in docs/DECISIONS.md.",
+  "description": "Machine-readable recipe for one screen or block built from Werewolf components: which page shell it starts from, which user intents it answers, what the user must replace and which states it ships. One file per screen (`<name>.recipe.json`). The CLI, MCP and docs read recipes without the screen's source. Prose for people (behavior tables, notes) stays in the Markdown guide the recipe points to. The shell and layout lists are closed: adding one is a design decision.",
   "type": "object",
   "additionalProperties": false,
   "required": [

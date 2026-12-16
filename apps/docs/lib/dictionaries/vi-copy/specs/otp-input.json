@@ -1,7 +1,7 @@
 {
   "name": "otp-input",
   "card": "Field mã một lần, hiện thành các ô nối liền nhau. Một input thật với autocomplete one-time-code nằm trên lớp ô trực quan. Prop: length, variant, pattern, onComplete.",
-  "description": "Field mã một lần hiện thành các ô nối liền, cho mã xác minh email và SMS: mặc định sáu ô trong một nhóm liền khối, hoặc hai nhóm bốn ô nối liền với một gạch ngang ở giữa (variant split). Đây là một input thật với autocomplete one-time-code, không phải một input cho mỗi chữ số, nên nền tảng điền được mã từ một tin nhắn (DECISIONS 2026-10-15). Các ô là một lớp trực quan; input mang giá trị, việc điền và mọi hành vi bàn phím. Dùng Input cho văn bản tự do.",
+  "description": "Field mã một lần hiện thành các ô nối liền, cho mã xác minh email và SMS: mặc định sáu ô trong một nhóm liền khối, hoặc hai nhóm bốn ô nối liền với một gạch ngang ở giữa (variant split). Đây là một input thật với autocomplete one-time-code, không phải một input cho mỗi chữ số, nên nền tảng điền được mã từ một tin nhắn. Các ô là một lớp trực quan; input mang giá trị, việc điền và mọi hành vi bàn phím. Dùng Input cho văn bản tự do.",
   "props": {
     "length": "Số ô. Mặc định 6 (nối liền), 8 khi variant là split. Các mã phổ biến nhất là 4, 6 và 8 ký tự.",
     "variant": "joined vẽ mọi ô trong một nhóm liền khối. split vẽ hai nhóm nối liền với một gạch ngang ở giữa (4 - 4 với 8 ô mặc định; độ dài lẻ thì ô dư nằm ở nhóm đầu).",

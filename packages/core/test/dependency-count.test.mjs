@@ -56,7 +56,7 @@ test('no component pulls more npm packages or registry items than the ceiling', 
       .filter(([, count]) => count[kind].total > DEPENDENCY_CEILING[kind])
       .map(([name, count]) => `${name} (${count[kind].total})`);
     assert.deepEqual(over, [], `Over the ${kind} ceiling of ${DEPENDENCY_CEILING[kind]}: ${over.join(', ')}. ` +
-      'Split the component or record a decision to raise the ceiling in docs/DECISIONS.md.');
+      'Split the component or record a decision to raise the ceiling in the decision log.');
   }
 });
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Operational guide for AI coding agents (Cursor, Claude Code, Codex and others) working on this repo. Read this file first, then [DESIGN.md](DESIGN.md) for design rules and [docs/DECISIONS.md](docs/DECISIONS.md) for the decision log.
+Operational guide for AI coding agents (Cursor, Claude Code, Codex and others) working on this repo. Read this file first, then [DESIGN.md](DESIGN.md) for design rules. The dated decision log is `docs/DECISIONS.md` in the private `joeynguyen1412/werewolf-pro` repository, not in this one (Joey, 2026-12-16): read it there when your session can reach that repository.
 
 Owner: Joey (product designer). Docs language: English.
 
@@ -14,7 +14,7 @@ Shipped, pending and planned state lives in [docs/STATUS.md](docs/STATUS.md). If
 - Handwritten React components for the web. SwiftUI and Compose get tokens, the theme runtime and components generated from specs (Joey, 2026-11-08): Alert, Badge, Button, Card, DataTrend, EmptyState, Input, Kbd, Label, Separator, Sheet (bottom edge), Skeleton, Spinner, Switch, Timeline (vertical events with a marker and a connector, 2026-11-19, pending review) and Token, Select (a trigger that opens a bottom Sheet of List rows, 2026-11-19, pending review), Slider (a single-thumb horizontal control with a value bubble and a throttled step haptic, 2026-11-22, pending review), Table (a record list, never a column grid: a scrolling List of cards with `pending`, an empty slot and a selection bar pinned above the bottom inset, 2026-11-24, pending review), AvatarStack (overlapping Avatars and a +N circle, optional press, 2026-11-19, pending review), plus AlertDialog and Dialog on the `dialog` layer (2026-11-16, pending review), installed with `init --platform` and `add --platform`.
 - Source of truth: neutral JSON (DTCG tokens now, component specs later).
 - Dark is the default mode of this repository and the docs site. User projects choose their own: init installs both modes, a new app starts light, and an existing app keeps the mode it shows today (`colorMode` in `werewolf.json`; Joey, 2026-11-03).
-- Business: free core (tokens, CLI, MCP server). Primitives are free under MIT; screens and large agent components are Pro (Joey, 2026-10-17). Pro Solo is $99 once through Polar, a checkout code brings it to $59, Team from $299, no subscription, install is open, full refund within 14 days after installation opens (Joey, 2026-11-10; history in [docs/DECISIONS.md](docs/DECISIONS.md)). Joey changes prices in Polar; the public docs site does not list prices.
+- Business: free core (tokens, CLI, MCP server). Primitives are free under MIT; screens and large agent components are Pro (Joey, 2026-10-17). Pro Solo is $99 once through Polar, a checkout code brings it to $59, Team from $299, no subscription, install is open, full refund within 14 days after installation opens (Joey, 2026-11-10; history in the decision log). Joey changes prices in Polar; the public docs site does not list prices.
 - Domain: `werewolf-ui.dev` (Joey, 2026-10-17).
 - License: MIT since `werewolf-ui@0.1.0-alpha.1` ([#171](https://github.com/joeynguyen1412/werewolf-ui/pull/171)), see [LICENSE](LICENSE); earlier versions were `UNLICENSED`. Everything in this repository is MIT, so never put Pro code here. The Pro guard (`packages/cli/scripts/pro-guard.mjs`, workflow **Pro guard**) fails on any path segment `pro`, `pro-*` or `werewolf-pro*`, the `LicenseRef-Werewolf-Pro` identifier, the `@werewolf-pro/` namespace (placeholder) or a registry item with `meta.pro` or a non-MIT `license`; its test packs the npm tarball and scans it too. Markdown under `docs/` and at the root may describe Pro. Pro screens, blocks and effects live in the private werewolf-pro repository under their own license.
 
@@ -86,7 +86,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Always write `npx werewolf-ui ...` in docs, code, prompts and error messages.
 - Never write `npx wolf`. An unrelated npm package named `wolf` exists, and `npx wolf` would run it.
 - `wolf` is only a binary alias after a global install (`npm i -g werewolf-ui`). Do not use it in instructions a user copies.
-- Some files on `main` (`docs/DECISIONS.md`, `tokens/seed.json`, `packages/tokens/README.md`) say `wolf theme` or `wolf lint` as shorthand. In anything a user runs, write `npx werewolf-ui theme` and `npx werewolf-ui lint`.
+- Some files on `main` (`tokens/seed.json`, `packages/tokens/README.md`) say `wolf theme` or `wolf lint` as shorthand. In anything a user runs, write `npx werewolf-ui theme` and `npx werewolf-ui lint`.
 
 ### Tokens
 - Two DTCG layers only: `tokens/seed.json` and `tokens/alias.json`. Do not add a third public layer.
@@ -94,7 +94,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Every value in `alias.json` is a reference like `{_derived.neutral.page}`. A test enforces this.
 - `_derived` is internal. It must never appear in any output (a test checks this).
 - Only the theme command (shipped in #124) changes an existing consumer `seed.json`; init creates it only if absent. Changing the default seed is a decision for Joey, not a refactor.
-- Adding, renaming or removing a public token is a design decision. Update `alias.json`, [DESIGN.md](DESIGN.md) and [docs/DECISIONS.md](docs/DECISIONS.md) in the same PR, and say so in the PR body.
+- Adding, renaming or removing a public token is a design decision. Update `alias.json` and [DESIGN.md](DESIGN.md) in the same PR, record the decision in the decision log in werewolf-pro, and say so in the PR body.
 
 ### Naming
 - Property first: `color-text-secondary`, `color-background-raised`, `radius-element`, `font-size-md`.
@@ -144,7 +144,7 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
 - Opacity: only the three role tokens, `opacity-pending` (content kept while the next loads), `opacity-disabled` (non-text content in a disabled control, such as a swatch or image), `opacity-subtle` (decorative imagery). Plus `opacity-0` / `opacity-100` as the ends of a fade. No other step (`opacity-60`), no arbitrary value, no color alpha (`text-text-primary/60`, `bg-accent/50`). Never make text lighter with opacity; secondary text uses `text-text-secondary` or `text-text-tertiary`. `apps/docs/test/registry-classes.test.ts` fails otherwise. DESIGN.md 7.3, skill rule 20.
 - No `dark:` variants. Tokens switch with `data-theme`; `:root` follows the app's `colorMode` (dark in this repository).
 - Spacing: `p-md`, `px-lg`, `gap-sm`, `m-xl`, `space-y-xs`, `top-md` (tokens `spacing-2xs` to `spacing-5xl`). They do not feed widths (`max-w-md` is still a container width); panel widths use `w-panel-sidebar`, `max-w-panel-sm` (tokens `size-panel-*`), other sizes the numeric scale (`size-4` is 16px). Safe area: add `--spacing-safe-<edge>` to the padding of the screen edge a component touches, `pb-[calc(var(--spacing-xl)+var(--spacing-safe-bottom))]`, the only arbitrary padding allowed. Stacking: `z-base`, `z-sticky`, `z-overlay`, `z-popover`, `z-toast`, `z-tooltip`. A numeric or arbitrary z-index fails the registry test and lint reports `WW_Z_INDEX`. `z-(--z-index-toast)` stays valid. `after:-z-1` under a label stays allowed. Numeric and arbitrary padding, margin, gap and space classes (`p-4`, `px-2`, `gap-1.5`, `-mt-2`, `p-[13px]`) are not allowed in components (zero is fine: `p-0`, `pt-0`): Tailwind still generates them, but `apps/docs/test/registry-classes.test.ts` fails on any in `registry/`.
-- Merge classes with `cn` from `@/registry/werewolf/lib/utils` (package `cn`, pinned to `0.4.0`, see DECISIONS). A new token that adds a class must be added there too; `apps/docs/test/utils.test.ts` fails until it is.
+- Merge classes with `cn` from `@/registry/werewolf/lib/utils` (package `cn`, pinned to `0.4.0`, see the decision log). A new token that adds a class must be added there too; `apps/docs/test/utils.test.ts` fails until it is.
 - Touch and icons in components: inputs use `text-input`; a control shorter than 44px on touch extends its hit area with `before:absolute before:min-h-(--size-target-min) before:min-w-(--size-target-min)` (see Button); icons are Tabler with `size`, 16px in sm, md and lg, 20px in xl.
 - Every registry component has a spec. `apps/docs/test/button.test.tsx` checks that each token binding in the spec appears as a class in the component; copy that pattern for new components.
 
@@ -199,12 +199,12 @@ Vibe test commands are in [packages/vibe-test/README.md](packages/vibe-test/READ
    If the tool worktree is under `.claude/worktrees/` or `.codex/worktrees/`, pass that path to `git worktree remove` instead. Leave a worktree in place only while the PR is still open, or while it has uncommitted changes or commits that are not on `origin/main`.
 8. **CI**, **Pro guard**, **Native fixtures** and **Gitleaks** run automatically on every pull request and push to `main`. **Native** and **Consumers** also run automatically on pull requests and `main` when their relevant paths change (and can still be triggered by hand from Actions). Wait for all required checks to go green before merge.
 9. All checks formerly in `.githooks/pre-push` now run in `.github/workflows/ci.yml` (`deslop-comments.mjs --check`, `npm run build:cli`, `npm test`, docs typecheck and build, and token build). To run them locally before pushing, use `npm run check:comments` (never `--strict`; write why, not what) and `npm run verify`.
-10. Record team decisions in `docs/DECISIONS.md` (append under a dated heading). Do not rewrite past entries.
+10. Record decisions in `docs/DECISIONS.md` of the private werewolf-pro repository (append under a dated heading, in its own werewolf-pro PR). Do not rewrite past entries. Never add a decision log, or a decision found only there, to this public repository. Plans, specs, code comments and tests here that cite "DECISIONS" with a date, or `docs/DECISIONS.md`, mean that log.
 
 ## Where to read next
 
 - [DESIGN.md](DESIGN.md): principles, the full token catalogue, color generation and contrast rules, naming, accessibility, open design questions.
 - [docs/STATUS.md](docs/STATUS.md): what is shipped, pending or planned, per path and per area.
-- [docs/DECISIONS.md](docs/DECISIONS.md): dated decisions and open items. If DESIGN.md or this file disagrees with it, raise the conflict in your PR instead of picking one silently.
+- `docs/DECISIONS.md` in the private werewolf-pro repository: dated decisions and open items. If DESIGN.md or this file disagrees with it, raise the conflict in your PR instead of picking one silently.
 - [docs/foundations/color.md](docs/foundations/color.md): color rules written for users of the system.
 - [packages/tokens/README.md](packages/tokens/README.md): token pipeline details.

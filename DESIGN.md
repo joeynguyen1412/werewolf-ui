@@ -1,6 +1,6 @@
 # DESIGN.md
 
-The design source of truth for Werewolf. It says what each token is for, how values are generated, and which rules every component and every agent must follow. Operational rules for agents (commands, workflow, status) are in [AGENTS.md](AGENTS.md). The dated decision log is [docs/DECISIONS.md](docs/DECISIONS.md).
+The design source of truth for Werewolf. It says what each token is for, how values are generated, and which rules every component and every agent must follow. Operational rules for agents (commands, workflow, status) are in [AGENTS.md](AGENTS.md). The dated decision log is kept privately by the maintainer.
 
 Owner: Joey (product designer). Checked against `main` at `3bc731b` (2026-10-04).
 
@@ -17,7 +17,7 @@ How to read values in this file:
 3. **One seed, full theme.** Three choices (accent, gray tint, radius) generate every value for dark and light mode. Users theme by changing the seed, not by overriding tokens one by one.
 4. **Contrast is built in.** The generator checks every text and boundary pair and refuses to build a theme that fails. Accessibility is not a manual review step.
 5. **Neutral JSON is the source.** DTCG token files (and later component specs) drive web, iOS, Android, docs and the playground. No platform owns the truth.
-6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows. One exception (approved 2026-10-14): the glossy Button variants (5.6) may raise the one main action of a view with a sheen and a shadow. A tactile exception (2026-11-15, pending review): knobs, thumbs, selected segments and neutral keys take a bevel, and their rails a recessed inner shadow (5.6, 7.1). A second exception (2026-10-21): the docs homepage may show decorative effects loaded from the Pro zone, under the Pro effects rules, and the docs site footer may sit on the Pro aurora on every page; see docs/DECISIONS.md.
+6. **Restraint.** One accent, used sparingly. Structure comes from borders and spacing, not from color, gradients or heavy shadows. One exception (approved 2026-10-14): the glossy Button variants (5.6) may raise the one main action of a view with a sheen and a shadow. A tactile exception (2026-11-15, pending review): knobs, thumbs, selected segments and neutral keys take a bevel, and their rails a recessed inner shadow (5.6, 7.1). A second exception (2026-10-21): the docs homepage may show decorative effects loaded from the Pro zone, under the Pro effects rules, and the docs site footer may sit on the Pro aurora on every page.
 
 ## 2. Visual direction
 

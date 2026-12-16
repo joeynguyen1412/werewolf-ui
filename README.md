@@ -167,7 +167,7 @@ Werewolf UI Pro adds page blocks, app templates, effects and motion built on thi
 
 ## Contributing
 
-Read [AGENTS.md](AGENTS.md), [DESIGN.md](DESIGN.md) and [docs/DECISIONS.md](docs/DECISIONS.md) before opening a pull request.
+Read [AGENTS.md](AGENTS.md) and [DESIGN.md](DESIGN.md) before opening a pull request.
 
 ### Local development
 
