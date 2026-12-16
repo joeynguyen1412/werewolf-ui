@@ -35,6 +35,13 @@ export type BlogPost = {
   tags: string[]
   /** Share image, a path under public/ (e.g. /blog/axis-benchmark/og.png). The site's own image when absent. */
   image?: string
+  /** Cover picture at the top of the post and on its list cards, a path under public/ (e.g. /blog/axis-benchmark/cover.webp). */
+  cover?: string
+  /**
+   * The cover's blurred stand-in as a data URL, read from a tiny file next to it (cover.webp: cover.blur.webp), so the
+   * card shows the picture's tones at once instead of an empty gray frame.
+   */
+  coverPlaceholder?: string
   /** A draft shows only in `npm run dev`: never in a build, the list, the sitemap, the feed or llms. */
   draft: boolean
   /** Text above the first `##` heading. */
@@ -137,6 +144,7 @@ export function parsePost(source: string, slug: string, lang: Lang, file = ""): 
   if (data.updated && !DATE.test(data.updated)) throw new Error(`${where}: updated must be YYYY-MM-DD`)
   if (data.draft && data.draft !== "true" && data.draft !== "false") throw new Error(`${where}: draft must be true or false`)
   if (data.image && !data.image.startsWith("/")) throw new Error(`${where}: image must be a path under public/, like /blog/${slug}/og.png`)
+  if (data.cover && !data.cover.startsWith("/")) throw new Error(`${where}: cover must be a path under public/, like /blog/${slug}/cover.webp`)
   const { lead, sections } = splitSections(body)
   return {
     slug,
@@ -152,6 +160,7 @@ export function parsePost(source: string, slug: string, lang: Lang, file = ""): 
       .map((tag) => tag.trim())
       .filter(Boolean),
     ...(data.image ? { image: data.image } : {}),
+    ...(data.cover ? { cover: data.cover } : {}),
     draft: data.draft === "true",
     lead,
     sections,
@@ -163,6 +172,21 @@ export function parsePost(source: string, slug: string, lang: Lang, file = ""): 
 /** Drafts show only in `next dev`, so Joey can read one at localhost before it goes out. */
 export const showDrafts = () => process.env.NODE_ENV === "development"
 
+/** Fails the build when a cover or share image is missing from public/, and inlines the cover's blurred stand-in. */
+function withPictures(post: BlogPost, dir: string, name: string): BlogPost {
+  const publicDir = path.join(dir, "../../public")
+  for (const key of ["cover", "image"] as const) {
+    const file = post[key]
+    if (file && !fs.existsSync(path.join(publicDir, file)))
+      throw new Error(`${DIRECTORY}/${name}: ${key} ${file} is not a file under apps/docs/public`)
+  }
+  if (!post.cover) return post
+  const blur = path.join(publicDir, post.cover.replace(/(\.[a-z]+)$/, ".blur$1"))
+  if (!fs.existsSync(blur)) return post
+  const type = path.extname(blur) === ".png" ? "png" : path.extname(blur) === ".jpg" ? "jpeg" : "webp"
+  return { ...post, coverPlaceholder: `data:image/${type};base64,${fs.readFileSync(blur).toString("base64")}` }
+}
+
 /** Every post file, as { slug: { en?, vi? } }. */
 function readAll(): Map<string, Partial<Record<Lang, BlogPost>>> {
   const dir = directory()
@@ -172,7 +196,7 @@ function readAll(): Map<string, Partial<Record<Lang, BlogPost>>> {
     const match = FILE.exec(name)
     if (!match) throw new Error(`${DIRECTORY}/${name}: name a post <slug>.en.md or <slug>.vi.md, slug in lower-case-kebab`)
     const [, slug, lang] = match as unknown as [string, string, Lang]
-    const post = parsePost(fs.readFileSync(path.join(dir, name), "utf8"), slug, lang, `${DIRECTORY}/${name}`)
+    const post = withPictures(parsePost(fs.readFileSync(path.join(dir, name), "utf8"), slug, lang, `${DIRECTORY}/${name}`), dir, name)
     posts.set(slug, { ...posts.get(slug), [lang]: post })
   }
   return posts

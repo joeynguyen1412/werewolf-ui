@@ -4,6 +4,8 @@ description: "The AXIS score stayed the same, but with Werewolf UI plus its skil
 date: 2026-12-15
 author: Joey Nguyen
 tags: AXIS, benchmark, Agent Experience
+cover: /blog/axis-benchmark/cover.webp
+image: /blog/axis-benchmark/og.png
 draft: false
 ---
 

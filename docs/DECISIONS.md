@@ -3820,3 +3820,9 @@ Checked against the reference screens Joey linked (dark only). Joey's answers, t
 - `useDesktop` used a server snapshot of `false`, so a Sidebar with a SidebarBrand or the panel variant rendered as the icon rail in the server HTML and opened to 256px after hydration, with a width animation, shifting the inset panel.
 - The compact rail below md is now drawn by CSS: the column carries `data-compact` and its parts use `max-md:` classes (`max-md:in-data-compact:*`) keyed to the same breakpoint as `DESKTOP_QUERY`. The server snapshot is `true`, so the server markup and the hydrating render show the open column at md and up and the rail below it. A user-collapsed rail (`collapsible="icon"`) is unchanged and still animates; below md the JS rail takes over after hydration with the same look.
 - Known limit, unchanged: a SidebarBrand inside a React Server Component tree is not found by `hasSidebarBrand` on the server, so there the compact rail starts after hydration.
+
+## 2026-12-16: Blog covers (Joey, pending review)
+
+- Joey asked for a cover on blog posts, shown on the post page and on the blog cards (the /blog list and the homepage's latest posts). Covers are monochrome halftone art, minimal, on a magical glade theme, like the dark homepage artwork.
+- A post sets `cover:` in its front matter, a 40:21 picture under `apps/docs/public/blog/<slug>/`, the same shape as the 1200 by 630 share image. A tiny `.blur` copy beside it is inlined as the Image placeholder. The cover is decorative (empty alt): the title beside it names the post. The page loads it at once, cards lazily. A missing cover or share image file fails the build.
+- The AXIS post's cover (`cover.webp`, 1600 by 840) and share image (`og.png`, 1200 by 630) are a drawn glade scene (moon, pines, a ring of glowing mushrooms, fireflies) turned into a 45 degree dot screen. The halftone skill Joey mentioned was not in the repository yet, so this one was made without it.
