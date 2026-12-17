@@ -504,8 +504,9 @@ private fun WerewolfMessageActionsQuickStrip(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
+                    // No werewolfHitArea in this strip: six 44dp boxes and the More button are wider than the menu, which
+                    // squeezed More to nothing. Compose still widens each button's touch bounds to the 48dp minimum.
                     .sizeIn(minWidth = theme.sizeElementMd, minHeight = theme.sizeElementMd)
-                    .werewolfHitArea()
                     .graphicsLayer {
                         scaleX = scale
                         scaleY = scale
@@ -552,7 +553,6 @@ private fun WerewolfMessageActionsQuickStrip(
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .sizeIn(minWidth = theme.sizeElementSm, minHeight = theme.sizeElementSm)
-                .werewolfHitArea()
                 .graphicsLayer {
                     scaleX = plusScale
                     scaleY = plusScale
