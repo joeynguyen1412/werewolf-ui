@@ -33,3 +33,10 @@ test('android meter pulses only while the value is unknown', () => {
   const meter = source.slice(0, source.indexOf('private fun meterPulseAlpha'));
   assert.doesNotMatch(meter.slice(meter.indexOf('val reduced = rememberReduceMotion()')), /rememberInfiniteTransition/);
 });
+
+test('android reply and forward glyphs mirror in a right-to-left layout', () => {
+  const source = readFileSync(new URL('../src/native/runtime/android/WerewolfMessageActionsRuntime.kt', import.meta.url), 'utf8');
+  assert.match(source, /actionGlyph\("WerewolfMessageReply", autoMirror = true\)/);
+  assert.match(source, /actionGlyph\("WerewolfMessageForward", autoMirror = true\)/);
+  assert.match(source, /autoMirror = autoMirror,/);
+});

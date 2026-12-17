@@ -119,13 +119,15 @@ private val messageActionsEmojiNames: Map<String, String> by lazy {
     }
 }
 
-private fun actionGlyph(name: String, draw: PathBuilder.() -> Unit): ImageVector =
+// Reply points back toward the start of the line and forward toward its end, so both mirror in a right-to-left layout.
+private fun actionGlyph(name: String, autoMirror: Boolean = false, draw: PathBuilder.() -> Unit): ImageVector =
     ImageVector.Builder(
         name = name,
         defaultWidth = WerewolfIconMetrics.Viewport,
         defaultHeight = WerewolfIconMetrics.Viewport,
         viewportWidth = WerewolfIconMetrics.ViewportPx,
         viewportHeight = WerewolfIconMetrics.ViewportPx,
+        autoMirror = autoMirror,
     ).apply {
         path(
             stroke = SolidColor(Color.Black),
@@ -138,7 +140,7 @@ private fun actionGlyph(name: String, draw: PathBuilder.() -> Unit): ImageVector
 
 private object WerewolfMessageActionIcons {
     val reply: ImageVector by lazy {
-        actionGlyph("WerewolfMessageReply") {
+        actionGlyph("WerewolfMessageReply", autoMirror = true) {
             moveTo(9f, 14f)
             lineTo(4f, 9f)
             lineTo(9f, 4f)
@@ -151,7 +153,7 @@ private object WerewolfMessageActionIcons {
     }
 
     val forward: ImageVector by lazy {
-        actionGlyph("WerewolfMessageForward") {
+        actionGlyph("WerewolfMessageForward", autoMirror = true) {
             moveTo(15f, 14f)
             lineTo(20f, 9f)
             lineTo(15f, 4f)
