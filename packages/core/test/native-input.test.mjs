@@ -145,3 +145,10 @@ test('focus, invalid, disabled, and read-only resolve for every size, and text u
     }
   }
 });
+
+test('kotlin: the clear and reveal buttons are announced as buttons', () => {
+  const content = kotlin().content;
+  const roles = content.match(/indication = null,\n\s+role = Role\.Button,\n\s+onClick = /g) ?? [];
+  assert.equal(roles.length, 2);
+  assert.match(content, /import androidx\.compose\.ui\.semantics\.Role\n/);
+});

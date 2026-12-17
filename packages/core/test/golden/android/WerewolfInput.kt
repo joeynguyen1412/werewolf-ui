@@ -46,6 +46,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -573,6 +574,7 @@ fun WerewolfInput(
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
+                                    role = Role.Button,
                                     onClick = { onValueChange(""); onClear(); fieldFocus.requestFocus() },
                                 ),
                             contentAlignment = Alignment.Center,
@@ -596,6 +598,7 @@ fun WerewolfInput(
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
+                                role = Role.Button,
                                 onClick = { passwordShown = !passwordShown },
                             ),
                         contentAlignment = Alignment.Center,

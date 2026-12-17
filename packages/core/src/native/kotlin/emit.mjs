@@ -5447,6 +5447,7 @@ function behaviorButtonLines(behavior, node, model, use, animated) {
   use('androidx.compose.ui.graphics.ColorFilter');
   use('dev.werewolfui.runtime.LocalWerewolfIcons');
   use('dev.werewolfui.runtime.werewolfHitArea');
+  use('androidx.compose.ui.semantics.Role');
   const part = node.part;
   const iconColor = paint(model, 'groupIcon', 'color', animated);
   if (String(iconColor).includes('Color.')) use('androidx.compose.ui.graphics.Color');
@@ -5475,6 +5476,7 @@ function behaviorButtonLines(behavior, node, model, use, animated) {
     `${indent(2)}.clickable(`,
     `${indent(3)}interactionSource = remember { MutableInteractionSource() },`,
     `${indent(3)}indication = null,`,
+    `${indent(3)}role = Role.Button,`,
     `${indent(3)}onClick = ${onClick},`,
     `${indent(2)}),`,
     `${indent(1)}contentAlignment = Alignment.Center,`,
