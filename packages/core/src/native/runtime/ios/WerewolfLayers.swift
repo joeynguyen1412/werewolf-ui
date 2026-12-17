@@ -157,6 +157,32 @@ extension View {
     }
 }
 
+/// What a dialog shows and says, kept current while it is open. The presenting view hands in its newest content each
+/// time its body runs; the host reads it from here, so the dialog follows the state it was opened from.
+final class WerewolfLiveContent: ObservableObject {
+    @Published private(set) var view: AnyView
+    @Published private(set) var title: String
+    private var pending: (view: AnyView, title: String)?
+
+    init(view: AnyView, title: String) {
+        self.view = view
+        self.title = title
+    }
+
+    /// Called from a body, where publishing is not allowed, so the change lands on the next turn of the main queue.
+    func feed(_ view: AnyView, title: String) {
+        let scheduled = pending != nil
+        pending = (view, title)
+        guard !scheduled else { return }
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let next = self.pending else { return }
+            self.pending = nil
+            self.view = next.view
+            self.title = next.title
+        }
+    }
+}
+
 final class WerewolfLayerCenter: ObservableObject {
     struct Entry: Identifiable {
         let id: UUID
@@ -165,7 +191,7 @@ final class WerewolfLayerCenter: ObservableObject {
         var dismissOnScrim: Bool
         var dismissLabel: String
         var closing: Bool
-        var content: () -> AnyView
+        let live: WerewolfLiveContent
         var dismiss: () -> Void
     }
 
@@ -188,11 +214,11 @@ final class WerewolfLayerCenter: ObservableObject {
         title: String,
         dismissOnScrim: Bool,
         dismissLabel: String,
-        content: @escaping () -> AnyView,
+        live: WerewolfLiveContent,
         dismiss: @escaping () -> Void
     ) -> UUID {
         let id = UUID()
-        entries.append(Entry(id: id, layer: layer, title: title, dismissOnScrim: dismissOnScrim, dismissLabel: dismissLabel, closing: false, content: content, dismiss: dismiss))
+        entries.append(Entry(id: id, layer: layer, title: title, dismissOnScrim: dismissOnScrim, dismissLabel: dismissLabel, closing: false, live: live, dismiss: dismiss))
         return id
     }
 
@@ -239,7 +265,13 @@ extension EnvironmentValues {
 private struct WerewolfDialogLayer: View {
     @Environment(\.werewolfTheme) private var theme
     @State private var appeared = false
+    @ObservedObject private var live: WerewolfLiveContent
     let entry: WerewolfLayerCenter.Entry
+
+    init(entry: WerewolfLayerCenter.Entry) {
+        self.entry = entry
+        _live = ObservedObject(wrappedValue: entry.live)
+    }
 
     private var shown: Bool { appeared && !entry.closing }
 
@@ -253,12 +285,12 @@ private struct WerewolfDialogLayer: View {
                 .accessibilityHidden(!entry.dismissOnScrim)
                 .accessibilityLabel(entry.dismissLabel)
                 .accessibilityAddTraits(.isButton)
-            entry.content()
+            live.view
                 .frame(maxWidth: theme.sizePanelLg)
                 .padding(.horizontal, theme.spacingLg)
                 .modifier(WerewolfLayerAppearance(surface: .dialog, shown: shown))
                 .accessibilityElement(children: .contain)
-                .accessibilityLabel(entry.title)
+                .accessibilityLabel(live.title)
                 .accessibilityAddTraits(.isModal)
                 .accessibilityAction(.escape) { entry.dismiss() }
         }
@@ -537,6 +569,7 @@ private struct WerewolfRuntimeDialog<Surface: View>: ViewModifier {
     @Environment(\.werewolfLayerCenter) private var center
     @Environment(\.werewolfTheme) private var theme
     @State private var entryID: UUID?
+    @State private var live: WerewolfLiveContent?
     let isPresented: Binding<Bool>
     let title: String
     let dismissOnScrim: Bool
@@ -545,20 +578,31 @@ private struct WerewolfRuntimeDialog<Surface: View>: ViewModifier {
     let surface: () -> Surface
 
     func body(content: Content) -> some View {
-        content
+        // Each body run hands the open dialog the content built from the newest state, so it never shows a stale copy.
+        live?.feed(AnyView(surface()), title: title)
+        return content
             .onAppear { sync() }
             .onChange(of: isPresented.wrappedValue) { _ in sync() }
+            // A presenting view that leaves while its dialog is open takes the dialog and its scrim with it.
+            .onDisappear {
+                guard let id = entryID else { return }
+                center?.close(id, after: 0)
+                entryID = nil
+                live = nil
+            }
     }
 
     private func sync() {
         guard let center else { return }
         if isPresented.wrappedValue, entryID == nil {
+            let current = WerewolfLiveContent(view: AnyView(surface()), title: title)
+            live = current
             entryID = center.present(
                 layer: .dialog,
                 title: title,
                 dismissOnScrim: dismissOnScrim,
                 dismissLabel: dismissLabel,
-                content: { AnyView(surface()) },
+                live: current,
                 dismiss: {
                     isPresented.wrappedValue = false
                     onDismiss?()
@@ -567,6 +611,7 @@ private struct WerewolfRuntimeDialog<Surface: View>: ViewModifier {
         } else if !isPresented.wrappedValue, let id = entryID {
             center.close(id, after: WerewolfLayerMotion.exitDuration(.dialog, theme: theme))
             entryID = nil
+            live = nil
         }
     }
 }

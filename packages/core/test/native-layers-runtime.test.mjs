@@ -155,7 +155,7 @@ test('the iOS dialog and toast are drawn by the host: scrim token, modal traits,
   assert.match(code, /\.accessibilityAddTraits\(\.isModal\)/);
   assert.match(code, /\.accessibilityAction\(\.escape\)/);
   assert.match(code, /\.accessibilityHidden\(center\.hasModal\)/);
-  assert.match(code, /\.accessibilityLabel\(entry\.title\)/);
+  assert.match(code, /\.accessibilityLabel\(live\.title\)/);
   assert.doesNotMatch(code, /\.alert\(|\.confirmationDialog\(|\.fullScreenCover\(/);
 });
 
@@ -271,4 +271,15 @@ test('Android toast honours the accessibility timeout and keeps its close icon a
   assert.match(kotlin.toaster, /var remaining by remember\(item\.revision, timeoutMs\) \{ mutableStateOf\(timeoutMs\) \}/);
   assert.doesNotMatch(kotlin.toaster, /\.size\(theme\.sizeTargetMin\)/);
   assert.match(kotlin.toaster, /\.werewolfHitArea\(\)\n\s+\.clickable\(role = Role\.Button\) \{ toaster\.dismiss\(item\.id\) \}\n\s+\.size\(theme\.sizeIconMd\)/);
+});
+
+test('the iOS dialog follows the state it was opened from and leaves with the view that opened it', () => {
+  const code = swift.layers;
+  // The host draws live content that the presenting view feeds on each body run, not a closure taken once.
+  assert.doesNotMatch(code, /content: \{ AnyView\(surface\(\)\) \}/);
+  assert.match(code, /final class WerewolfLiveContent: ObservableObject/);
+  assert.match(code, /func feed\(_ view: AnyView, title: String\) \{[\s\S]*?DispatchQueue\.main\.async/);
+  assert.match(code, /live\?\.feed\(AnyView\(surface\(\)\), title: title\)\n\s+return content/);
+  assert.match(code, /@ObservedObject private var live: WerewolfLiveContent/);
+  assert.match(code, /\.onDisappear \{\n\s+guard let id = entryID else \{ return \}\n\s+center\?\.close\(id, after: 0\)/);
 });
