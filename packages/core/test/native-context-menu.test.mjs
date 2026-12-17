@@ -55,7 +55,7 @@ test('swift: WerewolfContextMenu wraps content with .werewolfContextMenu and str
   const { swift } = emitted();
   assert.match(swift, /public struct WerewolfContextMenu<ContentContent: View>: View \{/);
   assert.match(swift, /public init\(sections: \[WerewolfMenuSection\], disabled: Bool = false, onOpenChange: \(\(Bool\) -> Void\)\? = nil, @ViewBuilder content: \(\) -> ContentContent\)/);
-  assert.match(swift, /\.werewolfContextMenu\(sections: sections, disabled: disabled\)/);
+  assert.match(swift, /\.werewolfContextMenu\(sections: sections, disabled: disabled, onOpenChange: onOpenChange\)/);
   assert.doesNotMatch(swift, /haptics|LongPress|androidx\./);
 });
 

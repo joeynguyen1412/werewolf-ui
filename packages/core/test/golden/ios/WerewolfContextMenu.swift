@@ -16,6 +16,6 @@ public struct WerewolfContextMenu<ContentContent: View>: View {
 
     public var body: some View {
         content
-            .werewolfContextMenu(sections: sections, disabled: disabled)
+            .werewolfContextMenu(sections: sections, disabled: disabled, onOpenChange: onOpenChange)
     }
 }

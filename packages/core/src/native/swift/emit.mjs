@@ -4135,7 +4135,7 @@ function emitContextMenu(ir, version) {
     writer.block('public var body: some View {', () => {
       writer.line('content');
       writer.indent(() => {
-        writer.line('.werewolfContextMenu(sections: sections, disabled: disabled)');
+        writer.line('.werewolfContextMenu(sections: sections, disabled: disabled, onOpenChange: onOpenChange)');
       });
     });
   });

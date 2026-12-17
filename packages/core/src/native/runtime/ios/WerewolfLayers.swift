@@ -953,6 +953,7 @@ private struct WerewolfMenuAccessibilityActions: ViewModifier {
 private struct WerewolfContextMenuModifier: ViewModifier {
     let sections: [WerewolfMenuSection]
     let disabled: Bool
+    let onOpenChange: ((Bool) -> Void)?
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -961,14 +962,17 @@ private struct WerewolfContextMenuModifier: ViewModifier {
             accessible
         } else {
             accessible.contextMenu {
+                // The system menu has no open callback; its items appear when it opens and go when it closes.
                 WerewolfMenuItemsView(sections: sections)
+                    .onAppear { onOpenChange?(true) }
+                    .onDisappear { onOpenChange?(false) }
             }
         }
     }
 }
 
 extension View {
-    public func werewolfContextMenu(sections: [WerewolfMenuSection], disabled: Bool = false) -> some View {
-        modifier(WerewolfContextMenuModifier(sections: sections, disabled: disabled))
+    public func werewolfContextMenu(sections: [WerewolfMenuSection], disabled: Bool = false, onOpenChange: ((Bool) -> Void)? = nil) -> some View {
+        modifier(WerewolfContextMenuModifier(sections: sections, disabled: disabled, onOpenChange: onOpenChange))
     }
 }
