@@ -4702,8 +4702,12 @@ function rootModifiers(model, part) {
   }
   if (model.step) {
     out.push('.accessibilityElement(children: .contain)');
-    out.push('.accessibilityValue(Text(formattedValue))');
-    out.push('.accessibilityAdjustableAction { stepFromAccessibility($0) }');
+    // A container that contains elements is not one itself, so VoiceOver never lands on it. Without a field, the value
+    // text is the element that is read and adjusted; with one, the field and its step buttons carry the value.
+    if (model.field) {
+      out.push('.accessibilityValue(Text(formattedValue))');
+      out.push('.accessibilityAdjustableAction { stepFromAccessibility($0) }');
+    }
   }
   if (model.progress) {
     out.push('.accessibilityElement(children: .combine)');
@@ -4834,7 +4838,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
         return;
       }
       if (model.step && part === model.step.display) {
-        emitContent(writer, 'Text(formattedValue)', [...modifiers, '.monospacedDigit()', '.accessibilityHidden(true)']);
+        emitContent(writer, 'Text(formattedValue)', [...modifiers, '.monospacedDigit()', '.accessibilityAdjustableAction { stepFromAccessibility($0) }']);
         return;
       }
       if (!node.slot) throw new Error(`${model.ir.name}: a ${node.kind} node needs a slot.`);

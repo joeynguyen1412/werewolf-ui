@@ -35,10 +35,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -236,6 +241,13 @@ fun WerewolfCounter(
             }
             BasicText(
                 text = formattedValue,
+                modifier = Modifier.clearAndSetSemantics {
+                    stateDescription = formattedValue
+                    if (enabled && !readOnly) {
+                        progressBarRangeInfo = ProgressBarRangeInfo(value, min..maxOf(min, max ?: Float.MAX_VALUE))
+                        setProgress { target -> if (target > value && !atMax) onStep(1f) else if (target < value && !atMin) onStep(-1f); true }
+                    }
+                },
                 style = TextStyle(
                     fontFeatureSettings = "tnum",
                     color = animatedInputColor,

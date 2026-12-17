@@ -5853,6 +5853,24 @@ function textLines(node, model, use, animated, provided, centered = false) {
     use('dev.werewolfui.runtime.WerewolfMeterText');
     lines.push(`${indent(1)}modifier = Modifier.semantics { hideFromAccessibility() },`);
   }
+  if (stepDisplay && !hasKind(model.ir.structure?.root, 'field')) {
+    // The value is the adjustable element, as a slider is: TalkBack reads it once, through stateDescription, and its
+    // adjust gestures step it. The range only carries the direction; the step buttons stay for a tap.
+    const { prop: current, min, max } = model.step;
+    use('androidx.compose.ui.Modifier');
+    use('androidx.compose.ui.semantics.ProgressBarRangeInfo');
+    use('androidx.compose.ui.semantics.clearAndSetSemantics');
+    use('androidx.compose.ui.semantics.progressBarRangeInfo');
+    use('androidx.compose.ui.semantics.setProgress');
+    use('androidx.compose.ui.semantics.stateDescription');
+    lines.push(`${indent(1)}modifier = Modifier.clearAndSetSemantics {`);
+    lines.push(`${indent(2)}stateDescription = formattedValue`);
+    lines.push(`${indent(2)}if (enabled && !readOnly) {`);
+    lines.push(`${indent(3)}progressBarRangeInfo = ProgressBarRangeInfo(${current}, ${min}..maxOf(${min}, ${max} ?: Float.MAX_VALUE))`);
+    lines.push(`${indent(3)}setProgress { target -> if (target > ${current} && !atMax) onStep(1f) else if (target < ${current} && !atMin) onStep(-1f); true }`);
+    lines.push(`${indent(2)}}`);
+    lines.push(`${indent(1)}},`);
+  }
   lines.push(`${indent(1)}style = TextStyle(`);
   if (node.percent || stepDisplay || stackMore || clusterMore || node.tabular) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
   // The picker's value text takes its type from the trigger it sits in, as the text of a field takes it from the field.
