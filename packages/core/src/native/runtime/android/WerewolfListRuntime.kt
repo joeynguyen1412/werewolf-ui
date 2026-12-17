@@ -313,7 +313,8 @@ fun Modifier.werewolfSwipeActions(
 
     return this
         .onGloballyPositioned { rootX = it.positionInRoot().x }
-        .offset { IntOffset((((state.live ?: state.offset.value)) * direction).roundToInt(), 0) }
+        // The swipe offset is in start-to-end terms, and offset {} already mirrors it in RTL.
+        .offset { IntOffset((state.live ?: state.offset.value).roundToInt(), 0) }
         .background(theme.colorBackgroundSurface)
         .draggable(
             state = dragState,
