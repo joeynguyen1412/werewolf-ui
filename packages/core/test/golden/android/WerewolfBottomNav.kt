@@ -214,7 +214,7 @@ fun RowScope.WerewolfBottomNavItem(
     val itemOverlay: Color? = run {
         // werewolf:state=selected+hover
         if (selected && hovered) {
-            return@run null
+            return@run t.colorOverlayPressed
         }
         // werewolf:state=selected
         if (selected) {

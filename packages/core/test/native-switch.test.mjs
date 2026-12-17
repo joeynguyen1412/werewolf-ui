@@ -79,7 +79,9 @@ test('kotlin: toggle is controlled or remembered, and the thumb slides with redu
   assert.match(content, /\.toggleable\(/);
   assert.match(content, /role = Role\.Switch/);
   assert.match(content, /\.werewolfHitArea\(\)/);
-  assert.match(content, /LayoutDirection\.Rtl/);
+  // Modifier.offset mirrors in RTL by itself, and it moves only the paint that comes after it.
+  assert.doesNotMatch(content, /LayoutDirection\.Rtl/);
+  assert.match(content, /\.offset\(x = animatedThumbOffsetInlineStart\)\n\s+\.werewolfShadow\(thumbBoxShadow, thumbShape\)\n\s+\.background\(thumbColor, thumbShape\)/);
   assert.match(content, /animateDpAsState\(/);
   assert.match(content, /if \(reduced\) snap\(\) else tween\(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction\.toCubicBezierEasing\(\)\)/);
   assert.doesNotMatch(content, /androidx\.compose\.material/);
@@ -93,6 +95,12 @@ test('kotlin: toggle is controlled or remembered, and the thumb slides with redu
       `t.sizeElement${size[0].toUpperCase()}${size.slice(1)} / 2 - 2 * t.borderWidth + t.spacingXs / 2`,
     );
     assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'checked'), 't.colorAccentDeep');
+    // A compound state keeps both of its parts: pressing or disabling an on switch keeps it on.
+    assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'checked+pressed'), 't.colorAccentDeep');
+    assert.equal(
+      evaluate(blocks.get('thumb.offset-inline-start'), { size }, 'checked+disabled'),
+      `t.sizeElement${size[0].toUpperCase()}${size.slice(1)} / 2 - 2 * t.borderWidth + t.spacingXs / 2`,
+    );
     assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'disabled'), 't.colorBackgroundDisabled');
     assert.equal(evaluate(blocks.get('root.outline-color'), { size }, 'focus-visible'), 't.colorFocusRing');
     assert.equal(evaluate(blocks.get('root.background-color'), { size }, 'default'), 't.colorBackgroundTrack');
