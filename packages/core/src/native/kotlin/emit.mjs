@@ -3645,6 +3645,7 @@ function codeLines(model, use, warnings) {
 }
 
 function stepPreludeLines(model, step, use) {
+  if (hasKind(model.ir.structure?.root, 'field')) use('dev.werewolfui.runtime.WerewolfNumberText');
   if (!model.field && !step.nullable && model.ir.props[step.min]?.default !== undefined) {
     return [
       `val atMin = ${step.prop} <= ${step.min}`,
@@ -3712,8 +3713,8 @@ function stepPreludeLines(model, step, use) {
       `${indent(2)}rangeInvalid = false`,
       `${indent(2)}if (${step.prop} != null) ${step.event}(null)`,
       `${indent(1)}} else {`,
-      `${indent(2)}val parsed = trimmed.toFloatOrNull()`,
-      `${indent(2)}if (parsed == null || !parsed.isFinite()) {`,
+      `${indent(2)}val parsed = WerewolfNumberText.parse(trimmed)`,
+      `${indent(2)}if (parsed == null) {`,
       `${indent(3)}parseInvalid = true`,
       `${indent(3)}rangeInvalid = false`,
       `${indent(2)}} else {`,

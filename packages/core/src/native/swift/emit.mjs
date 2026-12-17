@@ -5174,7 +5174,11 @@ function emitTextField(writer, model) {
     for (const modifier of textMods) writer.line(modifier);
   });
   if (model.states.has('focus-visible')) writer.line('.focused($isFocused)');
-  if (stepField) writer.line('.keyboardType(.decimalPad)');
+  // The decimal pad has no minus key, so a field that takes negative numbers gets the keyboard with punctuation.
+  if (stepField) {
+    const lowest = model.ir.props[model.step.min]?.default === undefined ? `(${model.step.min} ?? -1)` : model.step.min;
+    writer.line(`.keyboardType(${lowest} < 0 ? .numbersAndPunctuation : .decimalPad)`);
+  }
   else if (model.ir.props?.keyboard?.type === 'enum') writer.line('.keyboardType(fieldKeyboard)');
   if (!stepField && !model.multiline) {
     if (model.ir.props?.contentType?.type === 'enum') writer.line('.textContentType(fieldContentType)');
@@ -5187,7 +5191,7 @@ function emitTextField(writer, model) {
     writer.line('.onAppear { draftText = formatNumber(current) }');
     // A step button leaves the field focused, so a focused field also takes a value its draft does not describe;
     // otherwise the old draft would be committed on blur and undo the steps.
-    writer.line('.onChange(of: current) { next in if !isFocused || Double(draftText.trimmingCharacters(in: .whitespacesAndNewlines)) != next { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }');
+    writer.line('.onChange(of: current) { next in if !isFocused || WerewolfNumberText.parse(draftText) != next { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }');
     writer.line('.onChange(of: isFocused) { focused in if !focused && !readOnly { commitDraft() } }');
   }
   });
@@ -5248,7 +5252,7 @@ function emitFieldAccessors(writer, model) {
         writer.line('onCommitValue(nil)');
         writer.line('return');
       });
-      writer.block('guard let parsed = Double(trimmed), parsed.isFinite else {', () => {
+      writer.block('guard let parsed = WerewolfNumberText.parse(trimmed) else {', () => {
         writer.line('parseInvalid = true');
         writer.line('rangeInvalid = false');
         writer.line('return');

@@ -61,6 +61,7 @@ import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.WerewolfNumberText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
@@ -132,8 +133,8 @@ fun WerewolfNumberInput(
             rangeInvalid = false
             if (value != null) onValueChange(null)
         } else {
-            val parsed = trimmed.toFloatOrNull()
-            if (parsed == null || !parsed.isFinite()) {
+            val parsed = WerewolfNumberText.parse(trimmed)
+            if (parsed == null) {
                 parseInvalid = true
                 rangeInvalid = false
             } else {

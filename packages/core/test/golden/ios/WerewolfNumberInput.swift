@@ -413,11 +413,11 @@ private struct WerewolfNumberInputRendering: View {
             .applying(inputColor) { $0.foregroundStyle($1) }
         }
         .focused($isFocused)
-        .keyboardType(.decimalPad)
+        .keyboardType((min ?? -1) < 0 ? .numbersAndPunctuation : .decimalPad)
         .werewolfDynamicVerticalPadding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { draftText = formatNumber(current) }
-        .onChange(of: current) { next in if !isFocused || Double(draftText.trimmingCharacters(in: .whitespacesAndNewlines)) != next { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }
+        .onChange(of: current) { next in if !isFocused || WerewolfNumberText.parse(draftText) != next { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }
         .onChange(of: isFocused) { focused in if !focused && !readOnly { commitDraft() } }
     }
 
@@ -458,7 +458,7 @@ private struct WerewolfNumberInputRendering: View {
             onCommitValue(nil)
             return
         }
-        guard let parsed = Double(trimmed), parsed.isFinite else {
+        guard let parsed = WerewolfNumberText.parse(trimmed) else {
             parseInvalid = true
             rangeInvalid = false
             return

@@ -58,10 +58,10 @@ test('swift: controlled and uncontrolled Double? forms, decimal field, stacked c
   assert.match(swift, /defaultValue: Double\? = nil,\n\s+onValueChange: \(\(Double\?\) -> Void\)\? = nil,/);
   assert.match(swift, /min: Double\? = nil,\n\s+max: Double\? = nil,\n\s+step: Double = 1,/);
   assert.match(swift, /TextField\("", text: fieldText\)/);
-  assert.match(swift, /\.keyboardType\(\.decimalPad\)/);
+  assert.match(swift, /\.keyboardType\(\(min \?\? -1\) < 0 \? \.numbersAndPunctuation : \.decimalPad\)/);
   assert.match(swift, /private func commitDraft\(\)/);
   // A step while the field has focus must reach the draft too, or the blur commit puts the old number back.
-  assert.match(swift, /\.onChange\(of: current\) \{ next in if !isFocused \|\| Double\(draftText\.trimmingCharacters\(in: \.whitespacesAndNewlines\)\) != next \{ draftText = formatNumber\(next\)/);
+  assert.match(swift, /\.onChange\(of: current\) \{ next in if !isFocused \|\| WerewolfNumberText\.parse\(draftText\) != next \{ draftText = formatNumber\(next\)/);
   assert.match(swift, /if showStepButtons && !readOnly \{/);
   assert.match(swift, /werewolfIcons\.chevronUp/);
   assert.match(swift, /werewolfIcons\.chevronDown/);
@@ -106,4 +106,17 @@ test('the stacked step buttons share the field height and add no hit area of the
   // The field itself keeps the hit area on both platforms.
   assert.match(swift, /\.frame\(maxWidth: \.infinity, alignment: \.leading\)\n\s+\.werewolfHitArea\(\)/);
   assert.match(code, /\.werewolfHitArea\(\)\n(?:\s+\..*\n)*?\s+\.height\(IntrinsicSize\.Min\)/);
+});
+
+test('a comma typed as the decimal point and a minus key reach the value', () => {
+  const { swift, kotlin } = emitted();
+  const code = kotlin.content;
+  assert.match(swift, /guard let parsed = WerewolfNumberText\.parse\(trimmed\) else \{/);
+  assert.match(swift, /\.keyboardType\(\(min \?\? -1\) < 0 \? \.numbersAndPunctuation : \.decimalPad\)/);
+  assert.match(code, /val parsed = WerewolfNumberText\.parse\(trimmed\)/);
+  assert.match(code, /^import dev\.werewolfui\.runtime\.WerewolfNumberText$/m);
+  const iosRuntime = readFileSync(new URL('../src/native/runtime/ios/WerewolfRangeMath.swift', import.meta.url), 'utf8');
+  const androidRuntime = readFileSync(new URL('../src/native/runtime/android/WerewolfRangeMath.kt', import.meta.url), 'utf8');
+  assert.match(iosRuntime, /if let separator = decimalSeparator, separator != "\." \{\n\s+trimmed = trimmed\.replacingOccurrences\(of: separator, with: "\."\)/);
+  assert.match(androidRuntime, /if \(decimalSeparator != '\.'\) trimmed = trimmed\.replace\(decimalSeparator, '\.'\)/);
 });

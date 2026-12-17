@@ -78,3 +78,16 @@ object WerewolfRange {
 
     private fun tidy(value: Float): Float = ((value.toDouble() * 1_000_000.0).roundToLong() / 1_000_000.0).toFloat()
 }
+
+/**
+ * Reads a number typed in a field. Where the device writes decimals with a comma, the keyboard types a comma, so the
+ * locale's separator reads as the decimal point; the point itself is read too.
+ */
+object WerewolfNumberText {
+    fun parse(text: String, decimalSeparator: Char = java.text.DecimalFormatSymbols.getInstance().decimalSeparator): Float? {
+        var trimmed = text.trim().replace('\u2212', '-')
+        if (decimalSeparator != '.') trimmed = trimmed.replace(decimalSeparator, '.')
+        val value = trimmed.toFloatOrNull() ?: return null
+        return if (value.isFinite()) value else null
+    }
+}
