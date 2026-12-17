@@ -4688,7 +4688,7 @@ function rootModifiers(model, part) {
   // Step buttons stacked beside a field split the field's height, and the field already meets the hit area.
   if (((model.pressable && model.ir.itemsRole !== 'item') || model.toggle || model.field) && !model.ir.stepInField) out.push('.werewolfHitArea()');
   if (model.toggle && model.states.has('pressed')) {
-    out.push('.onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)');
+    out.push('.werewolfToggleTap(isPressed: $isPressed, perform: onToggle)');
   } else if (model.toggle) {
     out.push('.onTapGesture(perform: onToggle)');
   }

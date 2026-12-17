@@ -18,3 +18,13 @@ test('the one-time code field is labelled on both platforms', () => {
   assert.match(kotlin, /val codeLabel = LocalWerewolfStrings\.current\.verificationCode/);
   assert.match(kotlin, /contentType = ContentType\.SmsOtpCode; contentDescription = codeLabel/);
 });
+
+test('ios toggles flip when the finger lifts, not when it lands', () => {
+  for (const name of ['WerewolfSwitch.swift', 'WerewolfCheckbox.swift']) {
+    const code = golden('ios', name);
+    assert.doesNotMatch(code, /onLongPressGesture\(minimumDuration: 0/, name);
+    assert.match(code, /\.werewolfToggleTap\(isPressed: \$isPressed, perform: onToggle\)/, name);
+  }
+  const runtime = readFileSync(new URL('../src/native/runtime/ios/WerewolfModifiers.swift', import.meta.url), 'utf8');
+  assert.match(runtime, /\.onTapGesture\(perform: action\)\s+\.onLongPressGesture\(minimumDuration: \.infinity, maximumDistance: 10, pressing:/);
+});

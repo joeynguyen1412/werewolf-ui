@@ -117,6 +117,15 @@ extension View {
         modifier(WerewolfHitAreaModifier())
     }
 
+    /// A toggle that flips when the finger lifts inside it, like a system control, and shows its pressed
+    /// look while the finger is down. The long press never completes; it only reports the pressing state,
+    /// and moving away cancels both the pressed look and the tap.
+    public func werewolfToggleTap(isPressed: Binding<Bool>, perform action: @escaping () -> Void) -> some View {
+        self
+            .onTapGesture(perform: action)
+            .onLongPressGesture(minimumDuration: .infinity, maximumDistance: 10, pressing: { isPressed.wrappedValue = $0 }, perform: {})
+    }
+
     public func werewolfInvalid(_ invalid: Bool) -> some View {
         modifier(WerewolfInvalidModifier(invalid: invalid))
     }
