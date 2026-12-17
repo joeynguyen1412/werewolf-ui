@@ -281,7 +281,14 @@ internal fun WerewolfColorPickerControl(
         }
     }
 
-    if (isOpen) {
+    // The panel opens in a sheet over the screen, as on iOS, instead of being laid out after the trigger, where it
+    // pushed the content below it down, or sat beside the trigger inside a row.
+    WerewolfPresent(
+        open = isOpen && enabled,
+        layer = WerewolfLayer.Sheet,
+        title = title?.takeIf { it.isNotEmpty() } ?: label,
+        onDismissRequest = { setOpen(false) },
+    ) {
         WerewolfColorPickerPanel(
             currentHex = currentHex,
             hsv = hsv,
@@ -310,9 +317,7 @@ internal fun WerewolfColorPickerControl(
                     hexInvalid = true
                 }
             },
-            modifier = Modifier
-                .padding(top = t.spacingSm)
-                .alpha(if (enabled) 1f else t.opacityDisabled),
+            modifier = Modifier.padding(t.spacingLg),
         )
     }
 }

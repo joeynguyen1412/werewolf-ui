@@ -290,3 +290,9 @@ test('the Android scrim catches touches but is not a TalkBack stop', () => {
   assert.match(code, /\{ if \(spec\.dismissOnScrim\) spec\.onDismissRequest\(\) \}\s+(\/\/[^\n]*\n\s+)*\.semantics \{ hideFromAccessibility\(\) \}/);
   assert.match(code, /BackHandler\(enabled = !entry\.closing\) \{ spec\.onDismissRequest\(\) \}/);
 });
+
+test('the Android ColorPicker opens its panel in a sheet, as on iOS', () => {
+  const code = runtime('android', 'WerewolfColorPickerRuntime.kt');
+  assert.match(code, /WerewolfPresent\(\s+open = isOpen && enabled,\s+layer = WerewolfLayer\.Sheet,/);
+  assert.doesNotMatch(code, /if \(isOpen\) \{\s+WerewolfColorPickerPanel\(/);
+});
