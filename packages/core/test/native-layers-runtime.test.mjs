@@ -284,3 +284,9 @@ test('the iOS dialog follows the state it was opened from and leaves with the vi
   assert.match(code, /@ObservedObject private var live: WerewolfLiveContent/);
   assert.match(code, /\.onDisappear \{\n\s+guard let id = entryID else \{ return \}\n\s+center\?\.close\(id, after: 0\)/);
 });
+
+test('the Android scrim catches touches but is not a TalkBack stop', () => {
+  const code = runtime('android', 'WerewolfLayers.kt');
+  assert.match(code, /\{ if \(spec\.dismissOnScrim\) spec\.onDismissRequest\(\) \}\s+(\/\/[^\n]*\n\s+)*\.semantics \{ hideFromAccessibility\(\) \}/);
+  assert.match(code, /BackHandler\(enabled = !entry\.closing\) \{ spec\.onDismissRequest\(\) \}/);
+});

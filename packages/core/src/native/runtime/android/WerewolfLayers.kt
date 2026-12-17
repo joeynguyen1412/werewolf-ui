@@ -92,6 +92,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -447,7 +448,10 @@ private fun WerewolfLayerView(entry: WerewolfLayerEntry, center: WerewolfLayerCe
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClickLabel = if (spec.dismissOnScrim) spec.dismissLabel else null,
-                ) { if (spec.dismissOnScrim) spec.onDismissRequest() },
+                ) { if (spec.dismissOnScrim) spec.onDismissRequest() }
+                // The scrim only catches touches outside the surface. TalkBack would land on it as a screen sized,
+                // unnamed control; it closes the layer with Back and the surface's own dismiss action instead.
+                .semantics { hideFromAccessibility() },
         )
         when (spec.layer) {
             WerewolfLayer.Popover, WerewolfLayer.Menu -> WerewolfPopoverSurface(
