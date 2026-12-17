@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -469,24 +468,25 @@ fun WerewolfListItem(
                             }
                         }
                     }
-                    Column(
-                        verticalArrangement = Arrangement.Top,
-                        horizontalAlignment = Alignment.Start,
-                    ) {
-                        CompositionLocalProvider(
-                            LocalWerewolfTextStyle provides TextStyle(color = animatedTitleColor, fontFamily = LocalWerewolfFonts.current.resolve(when (titleFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                    Box(Modifier.weight(1f)) {
+                        Column(
+                            verticalArrangement = Arrangement.Top,
+                            horizontalAlignment = Alignment.Start,
                         ) {
-                            title()
-                        }
-                        if (supporting != null) {
                             CompositionLocalProvider(
-                                LocalWerewolfTextStyle provides TextStyle(color = animatedSupportingColor, fontFamily = LocalWerewolfFonts.current.resolve(when (supportingFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = supportingFontSize),
+                                LocalWerewolfTextStyle provides TextStyle(color = animatedTitleColor, fontFamily = LocalWerewolfFonts.current.resolve(when (titleFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
                             ) {
-                                supporting?.invoke()
+                                title()
+                            }
+                            if (supporting != null) {
+                                CompositionLocalProvider(
+                                    LocalWerewolfTextStyle provides TextStyle(color = animatedSupportingColor, fontFamily = LocalWerewolfFonts.current.resolve(when (supportingFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = supportingFontSize),
+                                ) {
+                                    supporting?.invoke()
+                                }
                             }
                         }
                     }
-                    Spacer(Modifier.weight(1f))
                     if (trailing != null) {
                         Box(
                         ) {

@@ -43,6 +43,7 @@ export function checkNativeSpec(spec, { bindingProperties, tokens }) {
   checkTip(context);
   checkRecords(context);
   checkSpeak(context);
+  checkFills(context);
   checkA11yAction(context);
   const groups = bindingGroups(spec.tokens ?? {}, deferred);
   checkEnumValues(context, groups);
@@ -491,6 +492,14 @@ function checkSpeak({ spec }) {
       if (spec.props?.[name]?.type !== 'string') {
         fail(spec, 'speak', `a speak list names ${name}, which is not a string prop.`, 'structure');
       }
+    }
+  }
+}
+
+function checkFills({ spec }) {
+  for (const node of nodesOf(spec)) {
+    if (node.fills && spec.props?.[node.fills]?.type !== 'boolean') {
+      fail(spec, 'fills', `a box fills by ${node.fills}, which is not a boolean prop.`, 'structure');
     }
   }
 }

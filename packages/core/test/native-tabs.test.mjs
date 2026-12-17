@@ -23,7 +23,7 @@ test('the Tabs spec passes the native completeness checks and lists what is defe
   checkNativeSpec(spec, options);
   assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
   assert.deepEqual(spec.behavior.select, { prop: 'value', default: 'defaultValue', event: 'onValueChange', item: 'trigger' });
-  assert.deepEqual([...spec.native.deferred.props].sort(), ['activationMode', 'fullWidth', 'iconOnly', 'orientation', 'pending', 'pendingLabel']);
+  assert.deepEqual([...spec.native.deferred.props].sort(), ['activationMode', 'iconOnly', 'orientation', 'pending', 'pendingLabel']);
   assert.deepEqual(spec.native.deferred.components, ['TabsContent']);
   assert.deepEqual(spec.native.deferred.parts, ['content']);
   assert.deepEqual(spec.native.deferred.bindings, ['inset-shadow', 'indicator.background-color', 'indicator.box-shadow']);
@@ -47,7 +47,7 @@ test('slides goes only on the first shape of an overlay select item', () => {
 
 test('an option inherits the group props its look depends on, and no others', () => {
   const tabs = splitSelect(resolveSpec(spec, options));
-  assert.deepEqual(tabs.item.selectInherited, ['size', 'variant']);
+  assert.deepEqual(tabs.item.selectInherited, ['fullWidth', 'size', 'variant']);
   const group = splitSelect(resolveSpec(radio, options));
   assert.deepEqual(group.item.selectInherited ?? [], []);
 });
@@ -56,7 +56,7 @@ test('swift: the list passes variant and size to its triggers, which are not tri
   const { swift } = emitted();
   assert.match(swift, /public struct WerewolfTabs<ListContent: View, ContentContent: View>: View|public struct WerewolfTabs<[^>]+>: View \{/);
   assert.match(swift, /public struct WerewolfTabsTrigger: View \{/);
-  assert.match(swift, /WerewolfTabsSelection\(value: resolvedValue, select: select, size: size, variant: variant, markNamespace: markNamespace\)/);
+  assert.match(swift, /WerewolfTabsSelection\(value: resolvedValue, select: select, fullWidth: fullWidth, size: size, variant: variant, markNamespace: markNamespace\)/);
   assert.match(swift, /size: selection\.size, variant: selection\.variant/);
   const trigger = swift.slice(swift.indexOf('public struct WerewolfTabsTrigger'), swift.indexOf('private struct WerewolfTabsTriggerRendering'));
   assert.doesNotMatch(trigger, /size: WerewolfTabsSize|variant: WerewolfTabsVariant/);
@@ -101,6 +101,24 @@ test('compose: the mark fills the trigger and slides from the tab selected befor
   assert.match(code, /\.zIndex\(if \(checked\) 0f else 1f\)/);
   assert.match(code, /\.matchParentSize\(\)\n\s+\.werewolfSlidingMark\(group\.markSlide, value, if \(reduced\) null else indicatorTransitionDuration, indicatorTransitionTimingFunction\.toCubicBezierEasing\(\)\)/);
   assert.match(code, /Modifier\.wrapContentHeight\(Alignment\.Bottom\)\.height\(markHeight\)/);
+});
+
+test('fullWidth stretches the list and shares the row equally between the triggers', () => {
+  const { swift, kotlin } = emitted();
+  assert.match(swift, /fullWidth: Bool = false/);
+  assert.equal(swift.match(/\.frame\(maxWidth: fullWidth \? \.infinity : nil\)/g)?.length, 2, 'the list and each trigger fill');
+  assert.match(swift, /fullWidth: selection\.fullWidth/);
+  const code = kotlin.content;
+  assert.match(code, /fullWidth: Boolean = false/);
+  assert.match(code, /if \(fullWidth\) \{\n\s+WerewolfEqualRow\(/);
+  assert.match(code, /val fullWidth = group\.fullWidth/);
+  assert.match(code, /\.then\(if \(fullWidth\) Modifier\.fillMaxWidth\(\) else Modifier\)/);
+});
+
+test('fills names a boolean prop', () => {
+  const broken = structuredClone(spec);
+  broken.structure.root.children[0].fills = 'variant';
+  assert.throws(() => checkNativeSpec(broken, options), /fills by variant, which is not a boolean prop/);
 });
 
 test('both outputs follow the generated output rules', () => {

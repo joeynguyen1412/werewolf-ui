@@ -257,17 +257,24 @@ fun Modifier.werewolfReportBottomInset(margin: Dp): Modifier {
     return this.onSizeChanged { size -> report(with(density) { size.height.toDp() } + margin) }
 }
 
+// Every child takes an equal share of the row's width, with spacing between neighbours. A child shorter than the
+// tallest one sits where verticalAlignment puts it.
 @Composable
 fun WerewolfEqualRow(
     modifier: Modifier = Modifier,
+    spacing: Dp = 0.dp,
+    verticalAlignment: Alignment.Vertical = Alignment.Top,
     content: @Composable () -> Unit,
 ) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
         val count = measurables.size
         if (count == 0) return@Layout layout(constraints.minWidth, constraints.minHeight) {}
+        val gap = spacing.roundToPx().coerceAtLeast(0)
+        val gaps = gap * (count - 1)
         val hasMax = constraints.hasBoundedWidth
-        val columnWidth = if (hasMax) constraints.maxWidth / count else 0
-        val remainder = if (hasMax) constraints.maxWidth - columnWidth * count else 0
+        val available = if (hasMax) (constraints.maxWidth - gaps).coerceAtLeast(0) else 0
+        val columnWidth = if (hasMax) available / count else 0
+        val remainder = if (hasMax) available - columnWidth * count else 0
         val placeables = measurables.mapIndexed { index, measurable ->
             val width = columnWidth + if (index < remainder) 1 else 0
             val childConstraints = if (hasMax) {
@@ -277,13 +284,13 @@ fun WerewolfEqualRow(
             }
             measurable.measure(childConstraints)
         }
-        val totalWidth = if (hasMax) constraints.maxWidth else placeables.sumOf { it.width }
+        val totalWidth = if (hasMax) constraints.maxWidth else placeables.sumOf { it.width } + gaps
         val height = placeables.maxOfOrNull { it.height } ?: 0
         layout(totalWidth, height) {
             var x = 0
             for (placeable in placeables) {
-                placeable.placeRelative(x, 0)
-                x += placeable.width
+                placeable.placeRelative(x, verticalAlignment.align(placeable.height, height))
+                x += placeable.width + gap
             }
         }
     }

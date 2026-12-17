@@ -27,6 +27,7 @@ export function slideParts(root, found = new Set()) {
 function treeNames(node, found = new Set()) {
   if (!node) return found;
   if (node.slot) found.add(node.slot);
+  if (node.fills) found.add(node.fills);
   const when = whenName(node.when);
   if (when) found.add(when);
   for (const child of node.children ?? []) treeNames(child, found);
@@ -85,6 +86,14 @@ function inheritedAxes(ir, candidates, itemParts) {
   return inherited.sort();
 }
 
+// The props a box fills by (structure `fills`), anywhere in a tree.
+export function fillProps(node, found = new Set()) {
+  if (!node) return found;
+  if (node.fills) found.add(node.fills);
+  for (const child of node.children ?? []) fillProps(child, found);
+  return found;
+}
+
 function groupNamesHas(ir, name) {
   return treeNames(ir.structure.root).has(name);
 }
@@ -103,6 +112,13 @@ export function splitSelect(ir) {
   const axes = axisNames(ir);
   const itemParts = treeParts(itemTree);
   const inherited = inheritedAxes(ir, axes.filter(name => !itemProps.has(name) && ir.props?.[name]?.type === 'enum'), itemParts);
+  // A prop that both the group's box and the item's box fill by is set once on the group, like size: the items read it
+  // from the group, so every item takes an equal share of a row that fills.
+  const groupFills = fillProps(ir.structure.root);
+  for (const name of [...fillProps(itemTree)].sort()) {
+    if (groupFills.has(name) && ir.props?.[name]?.type === 'boolean' && !inherited.includes(name)) inherited.push(name);
+  }
+  inherited.sort();
   for (const name of inherited) itemProps.add(name);
   const groupParts = treeParts(ir.structure.root);
   const groupAffecting = inheritedAxes(ir, axes.filter(name => !groupProps.has(name) && ir.props?.[name]?.type === 'enum'), groupParts);

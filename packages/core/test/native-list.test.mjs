@@ -198,3 +198,20 @@ test('output is deterministic and free of em dashes', () => {
   assert.equal(emitKotlin(ir, { version: VERSION }).content, kotlin);
   assert.ok(!swift.includes('\u2014') && !kotlin.includes('\u2014'));
 });
+
+test('swift: the row text ends flush, so a row with no trailing content leaves no gap on the right', () => {
+  const row = swift.slice(swift.indexOf('public struct WerewolfListItem'));
+  assert.match(row, /HStack\(alignment: \.center, spacing: 0\) \{\n[\s\S]*?Spacer\(minLength: 0\)\n\s+\}/);
+  assert.doesNotMatch(row, /Spacer\(\)/);
+});
+
+test('swift: the flush row text keeps its full height, so wrapped text at large type sizes is not cut short', () => {
+  const row = swift.slice(swift.indexOf('public struct WerewolfListItem'));
+  assert.match(row, /Spacer\(minLength: 0\)\n\s+\}\n\s+\.fixedSize\(horizontal: false, vertical: true\)/);
+});
+
+test('compose: the row text takes the free width, so a row with no trailing content leaves no gap on the right', () => {
+  const row = kotlin.slice(kotlin.indexOf('fun WerewolfListItem('));
+  assert.match(row, /Box\(Modifier\.weight\(1f\)\) \{\n\s+Column\(/);
+  assert.doesNotMatch(row, /Spacer\(Modifier\.weight\(1f\)\)/);
+});
