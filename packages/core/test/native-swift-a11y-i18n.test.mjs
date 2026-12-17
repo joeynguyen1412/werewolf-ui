@@ -46,6 +46,7 @@ const EXPECTED_STRINGS = {
   notDone: 'Not done',
   required: 'Required',
   optional: 'Optional',
+  invalid: 'Invalid entry',
   previous: 'Previous',
   next: 'Next',
   retry: 'Retry',

@@ -59,6 +59,8 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -147,6 +149,15 @@ fun Modifier.werewolfFocusRing(color: Color?, shape: Shape, inside: Boolean = fa
             drawOutline(outline, stroke, style = Stroke(width = width))
         }
     }
+}
+
+// An invalid control says so to TalkBack, as aria-invalid does on the web. Put it on the node TalkBack focuses: the
+// clickable or toggleable root, or the text field itself.
+@Composable
+fun Modifier.werewolfInvalid(invalid: Boolean): Modifier {
+    if (!invalid) return this
+    val label = LocalWerewolfStrings.current.invalid
+    return this.semantics { error(label) }
 }
 
 /**

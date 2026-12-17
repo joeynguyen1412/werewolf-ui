@@ -90,6 +90,7 @@ public struct WerewolfCounter: View {
 
     public var body: some View {
         WerewolfCounterRendering(decrementLabel: decrementLabel ?? strings.decrease, incrementLabel: incrementLabel ?? strings.increase, invalid: invalid, readOnly: readOnly, size: size, current: resolvedValue, atMin: resolvedValue <= min, atMax: max.map { resolvedValue >= $0 } ?? false, onStep: { commit($0) })
+        .werewolfInvalid(invalid)
     }
 }
 

@@ -162,6 +162,7 @@ internal fun WerewolfTokenizerControl(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { addTokens(listOf(draft)) }),
                 modifier = Modifier
+                    .werewolfInvalid(invalid)
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
                     .onFocusChanged { focused = it.isFocused }

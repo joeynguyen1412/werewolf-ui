@@ -49,6 +49,7 @@ public struct WerewolfOtpInput: View {
 
     public var body: some View {
         WerewolfOtpInputRendering(value: value, onValueChange: onValueChange, onComplete: onComplete, length: length, invalid: invalid, pattern: pattern, size: size, variant: variant)
+        .werewolfInvalid(invalid)
     }
 }
 

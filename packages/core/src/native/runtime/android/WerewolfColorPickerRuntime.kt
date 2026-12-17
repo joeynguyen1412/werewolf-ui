@@ -243,6 +243,7 @@ internal fun WerewolfColorPickerControl(
     val swatchShape = werewolfCornerShape(t.radiusInner)
     Row(
         modifier = modifier
+            .werewolfInvalid(invalid)
             .werewolfHitArea()
             .defaultMinSize(
                 minWidth = if (mode == WerewolfColorPickerMode.Swatch) triggerHeight else 0.dp,

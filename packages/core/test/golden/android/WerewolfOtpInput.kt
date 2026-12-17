@@ -38,6 +38,7 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -244,6 +245,7 @@ fun WerewolfOtpInput(
                 }
             },
             modifier = Modifier
+                .werewolfInvalid(invalid)
                 .matchParentSize()
                 .semantics { contentType = ContentType.SmsOtpCode },
             enabled = enabled,

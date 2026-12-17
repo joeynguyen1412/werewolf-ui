@@ -46,6 +46,7 @@ import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
@@ -70,6 +71,7 @@ fun WerewolfSwitch(
     label: (@Composable () -> Unit)? = null,
     requiredText: (@Composable () -> Unit)? = null,
 ) {
+    @Suppress("NAME_SHADOWING") val modifier = modifier.werewolfInvalid(invalid)
     val t = LocalWerewolf.current
     val reduced = rememberReduceMotion()
     val interactionSource = remember { MutableInteractionSource() }

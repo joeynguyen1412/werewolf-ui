@@ -37,6 +37,7 @@ public struct WerewolfTextarea: View {
 
     public var body: some View {
         WerewolfTextareaRendering(invalid: invalid, onValueChange: onValueChange, placeholder: placeholder, readOnly: readOnly, rows: rows, size: size, value: value, isPressed: false)
+        .werewolfInvalid(invalid)
     }
 }
 

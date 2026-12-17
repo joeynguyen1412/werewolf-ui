@@ -49,6 +49,7 @@ import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
@@ -67,6 +68,7 @@ fun WerewolfCheckbox(
     description: (@Composable () -> Unit)? = null,
     label: (@Composable () -> Unit)? = null,
 ) {
+    @Suppress("NAME_SHADOWING") val modifier = modifier.werewolfInvalid(invalid)
     val t = LocalWerewolf.current
     val reduced = rememberReduceMotion()
     val interactionSource = remember { MutableInteractionSource() }

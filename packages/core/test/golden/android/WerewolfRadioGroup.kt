@@ -47,6 +47,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
@@ -144,6 +145,7 @@ fun WerewolfRadioGroupItem(
     description: (@Composable () -> Unit)? = null,
     label: (@Composable () -> Unit)? = null,
 ) {
+    @Suppress("NAME_SHADOWING") val modifier = modifier.werewolfInvalid(invalid)
     val t = LocalWerewolf.current
     val group = LocalWerewolfRadioGroup.current
     val checked = group.value == value

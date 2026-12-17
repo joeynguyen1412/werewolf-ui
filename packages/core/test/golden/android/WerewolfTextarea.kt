@@ -42,6 +42,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -326,6 +327,7 @@ fun WerewolfTextarea(
                 value = value,
                 onValueChange = { next -> if (!readOnly) onValueChange(next) },
                 modifier = Modifier
+                    .werewolfInvalid(invalid)
                     .weight(1f)
                     .focusRequester(fieldFocus),
                 enabled = enabled,

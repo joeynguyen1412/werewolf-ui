@@ -271,6 +271,7 @@ public struct WerewolfSwitch: View {
         .focused($isFocused)
         .werewolfToggleTrait()
         .accessibilityValue(Text(resolvedChecked ? strings.on : strings.off))
+        .werewolfInvalid(invalid)
     }
 }
 

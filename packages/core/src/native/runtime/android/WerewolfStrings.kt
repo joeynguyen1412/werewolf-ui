@@ -15,6 +15,7 @@ data class WerewolfStrings(
     val notDone: String = "Not done",
     val required: String = "Required",
     val optional: String = "Optional",
+    val invalid: String = "Invalid entry",
     val previous: String = "Previous",
     val next: String = "Next",
     val retry: String = "Retry",

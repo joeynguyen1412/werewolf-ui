@@ -141,7 +141,59 @@ const ANY_TOKEN = new Proxy({}, {
   getOwnPropertyDescriptor: () => ({ value: 1, enumerable: true, configurable: true, writable: true }),
 });
 
-export function emitKotlin(ir, { version } = {}) {
+export function emitKotlin(ir, options = {}) {
+  return exposeInvalid(emitKotlinFile(ir, options));
+}
+
+// A control's invalid state reaches TalkBack as semantics error, as aria-invalid does on the web. Each composable that
+// takes `invalid` and does not hand it on to another composable marks the node TalkBack focuses: its text field when it
+// has one, otherwise its root, through the modifier it was given.
+function exposeInvalid(file) {
+  if (!/\binvalid: Boolean\b/.test(file.content)) return file;
+  const lines = file.content.split('\n');
+  let changed = false;
+  for (let start = 0; start < lines.length; start += 1) {
+    if (!/^(?:private |internal )?fun Werewolf\w*\(/.test(lines[start])) continue;
+    let open = start;
+    while (open < lines.length && lines[open] !== ') {') open += 1;
+    let end = open + 1;
+    while (end < lines.length && lines[end] !== '}') end += 1;
+    const params = lines.slice(start, open);
+    if (!params.some((line) => /^ {4}invalid: Boolean\b/.test(line))) continue;
+    if (!params.some((line) => /^ {4}modifier: Modifier\b/.test(line))) continue;
+    const body = lines.slice(open + 1, end);
+    if (body.some((line) => /^\s+invalid = /.test(line))) continue;
+    const state = body.some((line) => /^\s+val effectiveInvalid = /.test(line)) ? 'effectiveInvalid' : 'invalid';
+    const fields = [];
+    for (let index = open + 1; index < end; index += 1) {
+      if (!/^\s+BasicTextField\($/.test(lines[index])) continue;
+      let at = index + 1;
+      while (at < end && !/^\s+modifier = Modifier$/.test(lines[at])) at += 1;
+      if (at < end) fields.push(at);
+    }
+    if (fields.length > 0) {
+      for (const at of fields.reverse()) {
+        const pad = lines[at].match(/^\s*/)[0];
+        lines.splice(at + 1, 0, `${pad}    .werewolfInvalid(${state})`);
+        end += 1;
+      }
+    } else {
+      lines.splice(open + 1, 0, `    @Suppress("NAME_SHADOWING") val modifier = modifier.werewolfInvalid(${state})`);
+      end += 1;
+    }
+    changed = true;
+    start = end;
+  }
+  if (!changed) return file;
+  const importAt = lines.findIndex((line) => line.startsWith('import '));
+  const importEnd = lines.findIndex((line, index) => index > importAt && !line.startsWith('import '));
+  const imports = new Set(lines.slice(importAt, importEnd));
+  imports.add('import dev.werewolfui.runtime.werewolfInvalid');
+  lines.splice(importAt, importEnd - importAt, ...[...imports].sort());
+  return { ...file, content: lines.join('\n') };
+}
+
+function emitKotlinFile(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
   if (ir.behavior?.present?.layer === 'menu') return ir.behavior.present.prop ? emitMenu(ir, version) : emitContextMenu(ir, version);
   if (pickerOf(ir)) return emitPicker(ir, version);

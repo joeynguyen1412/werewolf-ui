@@ -56,6 +56,21 @@ private struct WerewolfHitAreaModifier: ViewModifier {
     }
 }
 
+// An invalid control says so to VoiceOver, as aria-invalid does on the web. The content key stays on the view either
+// way, so a field that turns invalid while it has focus keeps its identity and its focus.
+private struct WerewolfInvalidModifier: ViewModifier {
+    @Environment(\.werewolfStrings) private var strings
+    let invalid: Bool
+
+    func body(content: Content) -> some View {
+        content.accessibilityCustomContent(
+            AccessibilityCustomContentKey(Text(strings.invalid), id: "werewolf.invalid"),
+            invalid ? Text(strings.invalid) : nil,
+            importance: .high
+        )
+    }
+}
+
 private struct WerewolfDynamicVerticalPaddingModifier: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
     let enabled: Bool
@@ -100,6 +115,10 @@ extension View {
 
     public func werewolfHitArea() -> some View {
         modifier(WerewolfHitAreaModifier())
+    }
+
+    public func werewolfInvalid(_ invalid: Bool) -> some View {
+        modifier(WerewolfInvalidModifier(invalid: invalid))
     }
 
     public func werewolfDynamicVerticalPadding(_ enabled: Bool = true) -> some View {

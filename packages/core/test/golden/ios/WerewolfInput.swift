@@ -116,6 +116,7 @@ public struct WerewolfInput: View {
 
     public var body: some View {
         WerewolfInputRendering(clearLabel: clearLabel ?? strings.clear, clearable: clearable, contentType: contentType, invalid: invalid, keyboard: keyboard, leadingIcon: leadingIcon, leadingText: leadingText, loading: loading, loadingLabel: loadingLabel ?? strings.loading, onClear: onClear, onSubmit: onSubmit, onValueChange: onValueChange, placeholder: placeholder, readOnly: readOnly, returnKey: returnKey, secure: secure, showPasswordLabel: showPasswordLabel ?? strings.showPassword, showPasswordToggle: showPasswordToggle, size: size, trailingIcon: trailingIcon, trailingText: trailingText, value: value, isPressed: false)
+        .werewolfInvalid(invalid)
     }
 }
 

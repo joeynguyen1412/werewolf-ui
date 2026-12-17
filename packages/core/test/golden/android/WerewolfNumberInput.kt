@@ -66,6 +66,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
@@ -330,6 +331,7 @@ fun WerewolfNumberInput(
                 value = if (readOnly) formatNumber(value) else draftText,
                 onValueChange = { next -> if (!readOnly) { draftText = next; if (next.isBlank()) { parseInvalid = false; rangeInvalid = false; if (value != null) onValueChange(null) } } },
                 modifier = Modifier
+                    .werewolfInvalid(effectiveInvalid)
                     .weight(1f)
                     .werewolfVerticalControlPadding()
                     .focusRequester(fieldFocus)

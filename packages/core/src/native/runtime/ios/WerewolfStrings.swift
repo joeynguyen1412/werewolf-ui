@@ -13,6 +13,7 @@ public struct WerewolfStrings: Equatable, Sendable {
     public var notDone: String
     public var required: String
     public var optional: String
+    public var invalid: String
     public var previous: String
     public var next: String
     public var retry: String
@@ -150,6 +151,7 @@ public struct WerewolfStrings: Equatable, Sendable {
         notDone: String = "Not done",
         required: String = "Required",
         optional: String = "Optional",
+        invalid: String = "Invalid entry",
         previous: String = "Previous",
         next: String = "Next",
         retry: String = "Retry",
@@ -281,6 +283,7 @@ public struct WerewolfStrings: Equatable, Sendable {
         self.notDone = notDone
         self.required = required
         self.optional = optional
+        self.invalid = invalid
         self.previous = previous
         self.next = next
         self.retry = retry

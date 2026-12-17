@@ -259,6 +259,7 @@ public struct WerewolfCheckbox: View {
         .focused($isFocused)
         .werewolfToggleTrait()
         .accessibilityValue(Text(resolvedIndeterminate ? strings.mixed : resolvedChecked ? strings.checked : strings.unchecked))
+        .werewolfInvalid(invalid)
     }
 }
 

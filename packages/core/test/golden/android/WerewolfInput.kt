@@ -71,6 +71,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -532,6 +533,7 @@ fun WerewolfInput(
                     value = value,
                     onValueChange = { next -> if (!readOnly) onValueChange(next) },
                     modifier = Modifier
+                        .werewolfInvalid(invalid)
                         .weight(1f)
                         .then(if (autofillType != null) Modifier.semantics { this.contentType = autofillType } else Modifier)
                         .focusRequester(fieldFocus),

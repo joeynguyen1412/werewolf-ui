@@ -117,6 +117,7 @@ public struct WerewolfNumberInput: View {
 
     public var body: some View {
         WerewolfNumberInputRendering(clampOnBlur: clampOnBlur, decrementLabel: decrementLabel ?? strings.decrease, incrementLabel: incrementLabel ?? strings.increase, invalid: invalid, max: max, min: min, placeholder: placeholder, readOnly: readOnly, showStepButtons: showStepButtons, size: size, step: step, current: resolvedValue, atMin: resolvedValue.flatMap { current in min.map { current <= $0 } } ?? false, atMax: resolvedValue.flatMap { current in max.map { current >= $0 } } ?? false, onStep: { commit($0) }, onCommitValue: { commitValue($0) })
+        .werewolfInvalid(invalid)
     }
 }
 

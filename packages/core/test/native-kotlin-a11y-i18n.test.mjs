@@ -26,6 +26,7 @@ const EXPECTED_STRINGS = {
   notDone: 'Not done',
   required: 'Required',
   optional: 'Optional',
+  invalid: 'Invalid entry',
   previous: 'Previous',
   next: 'Next',
   retry: 'Retry',
@@ -243,6 +244,8 @@ test('generated Kotlin components contain zero hardcoded English UI or accessibi
       if (/^\s*(import |package |\/\/)/.test(line)) continue;
       if (/^\s*label = "[a-zA-Z0-9_-]+",?$/.test(line)) continue;
       if (/fontFeatureSettings = "tnum"/.test(line)) continue;
+      // A compiler warning name, not text a person reads.
+      if (/@Suppress\("[A-Z_]+"\)/.test(line)) continue;
       if (/\.replace\("\{[^}]+\}"/.test(line)) continue;
       if (/mime\.|extension ==|setOf\("zip"|"txt"/.test(line)) continue;
       const matches = [...line.matchAll(/"([^"\\]*(?:\\.[^"\\]*)*)"/g)];

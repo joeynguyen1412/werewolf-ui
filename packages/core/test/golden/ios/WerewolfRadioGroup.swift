@@ -173,6 +173,7 @@ public struct WerewolfRadioGroupItem: View {
         .focused($isFocused)
         .accessibilityAddTraits(checked ? .isSelected : [])
         .accessibilityValue(Text(checked ? strings.selected : strings.notSelected))
+        .werewolfInvalid(invalid)
     }
 }
 

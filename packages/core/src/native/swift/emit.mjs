@@ -170,7 +170,36 @@ function unsupported(message) {
   return Object.assign(new Error(message), { unsupported: true });
 }
 
-export function emitSwift(ir, { version } = {}) {
+export function emitSwift(ir, options = {}) {
+  return exposeInvalid(emitSwiftFile(ir, options));
+}
+
+// A control's invalid state reaches VoiceOver as custom content, as aria-invalid does on the web: each public view that
+// takes `invalid` ends its body with werewolfInvalid, which reaches the elements inside it.
+function exposeInvalid(file) {
+  if (!/\blet invalid: Bool\b/.test(file.content)) return file;
+  const lines = file.content.split('\n');
+  for (let start = 0; start < lines.length; start += 1) {
+    if (!/^public struct Werewolf\w*: View \{$/.test(lines[start])) continue;
+    let end = start + 1;
+    while (end < lines.length && lines[end] !== '}') end += 1;
+    if (!lines.slice(start, end).some((line) => /^ {4}(?:private )?let invalid: Bool$/.test(line))) continue;
+    const open = lines.findIndex((line, index) => index > start && index < end && line === '    public var body: some View {');
+    if (open < 0) continue;
+    let close = open + 1;
+    while (close < end && lines[close] !== '    }') close += 1;
+    const statements = lines.slice(open + 1, close).filter((line) => /^ {8}[^ .)}\]]/.test(line));
+    const last = statements.at(-1) ?? '';
+    if (/^ {8}(?:if|switch|let|var|return)\b/.test(last)) throw new Error(`${file.path}: the body does not end in one view, so werewolfInvalid has nowhere to go.`);
+    const tail = lines[close - 1].match(/^( *)([.)}\]])?/);
+    const pad = tail[2] && tail[1].length > 8 ? tail[1] : '        ';
+    lines.splice(close, 0, `${pad}.werewolfInvalid(invalid)`);
+    start = end + 1;
+  }
+  return { ...file, content: lines.join('\n') };
+}
+
+function emitSwiftFile(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitSwift needs a version string.');
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
   if (ir.behavior?.present?.layer === 'menu') return ir.behavior.present.prop ? emitMenu(ir, version) : emitContextMenu(ir, version);
