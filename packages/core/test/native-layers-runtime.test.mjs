@@ -258,3 +258,10 @@ test('the layer host passes the resolved bottom inset down to its content on bot
   assert.match(kotlin.layers, /CompositionLocalProvider\(LocalWerewolfBottomInset provides resolvedBottomInset\) \{\s+WerewolfBackdropSource\(content\)/);
   assert.match(kotlin.layers, /WerewolfToastHost\(toaster, reported\)/);
 });
+
+test('Android popover and tooltip place their surface in absolute coordinates, so RTL does not mirror it', () => {
+  assert.doesNotMatch(kotlin.layers, /\.offset \{ (placement\.offset|origin) \}/);
+  assert.match(kotlin.layers, /\.absoluteOffset \{ placement\.offset \}/);
+  assert.match(kotlin.layers, /\.absoluteOffset \{ origin \}/);
+  assert.equal((kotlin.layers.match(/contentAlignment = AbsoluteAlignment\.TopLeft/g) ?? []).length, 2);
+});

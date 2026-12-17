@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,7 +32,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -57,6 +57,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -310,7 +311,7 @@ fun WerewolfLayerHost(content: @Composable () -> Unit) {
             }
             center.tooltip?.let { tip ->
                 key(tip.id) {
-                    Box(Modifier.fillMaxSize().zIndex(WerewolfLayerOrder.Tooltip.toFloat())) {
+                    Box(Modifier.fillMaxSize().zIndex(WerewolfLayerOrder.Tooltip.toFloat()), contentAlignment = AbsoluteAlignment.TopLeft) {
                         WerewolfTooltipOverlay(tip, center, hostSize)
                     }
                 }
@@ -595,15 +596,18 @@ private fun WerewolfPopoverSurface(
         WerewolfOverlaySide.Right -> TransformOrigin(0f, 0.5f)
     }
 
+    // Placement works in absolute coordinates, so the box and the offset ignore the layout direction. A start-aligned
+    // box with offset {} mirrors twice in RTL and puts the panel on the far side of the screen.
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .onSizeChanged { hostSize = it },
+        contentAlignment = AbsoluteAlignment.TopLeft,
     ) {
         val panelWidth = minOf(theme.sizePanelPopover, (maxWidth - theme.spacingSm * 2).coerceAtLeast(0.dp))
         Box(
             Modifier
-                .offset { placement.offset }
+                .absoluteOffset { placement.offset }
                 .width(panelWidth)
                 .onSizeChanged { surfaceSize = it }
                 .graphicsLayer {
@@ -897,7 +901,7 @@ private fun WerewolfTooltipOverlay(
 
     Box(
         Modifier
-            .offset { origin }
+            .absoluteOffset { origin }
             .widthIn(max = theme.sizePanelSm)
             .onSizeChanged { surfaceSize = it }
             .graphicsLayer { this.alpha = alpha }
