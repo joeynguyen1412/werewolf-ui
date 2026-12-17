@@ -46,3 +46,9 @@ test('android pending rows keep their own state description when not pending', (
   assert.doesNotMatch(source, /stateDescription = if \(pending\) label else ""/);
   assert.match(source, /if \(pending\) stateDescription = label/);
 });
+
+test('android slider: a TalkBack step moves by the slider step', () => {
+  const source = readFileSync(new URL('../src/native/runtime/android/WerewolfSliderRuntime.kt', import.meta.url), 'utf8');
+  assert.match(source, /val keyStep = \(max\(lower, upper\) - lower\) \/ \(if \(stepCount > 0\) stepCount \+ 1 else 20\)/);
+  assert.match(source, /isStep -> WerewolfRange\.adjusted\(currentValue, if \(delta > 0f\) 1 else -1, lower, upper, step, snaps\)/);
+});
