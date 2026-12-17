@@ -2823,6 +2823,7 @@ function emitCells(source, version) {
   const variantType = cells.variant ? enumTypeName(model, cells.variant) : null;
   writer.block(`private struct ${model.typeName}Rendering: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.isEnabled) private var isEnabled');
     writer.line('@FocusState private var isFocused: Bool');
     writer.blank();
@@ -2938,6 +2939,7 @@ function emitCells(source, version) {
         writer.indent(() => {
           writer.line('.focused($isFocused)');
           writer.line('.textContentType(.oneTimeCode)');
+          writer.line('.accessibilityLabel(strings.verificationCode)');
           if (patternType) {
             writer.line(`.keyboardType(${cells.pattern} == .numeric ? .numberPad : .asciiCapable)`);
           } else {
@@ -5152,6 +5154,8 @@ function emitTextField(writer, model) {
     writer.block(`if ${stepField ? 'draftText' : 'value'}.isEmpty && !placeholder.isEmpty {`, () => {
       writer.line('Text(placeholder)');
       writer.line('.allowsHitTesting(false)');
+      // The field itself carries the placeholder as its label, so VoiceOver reads it once and on the field.
+      writer.line('.accessibilityHidden(true)');
       for (const modifier of fontMods) writer.line(modifier);
       writer.line('.applying(placeholderColor) { $0.foregroundStyle($1) }');
     });
@@ -5173,6 +5177,7 @@ function emitTextField(writer, model) {
       writer.line('.textFieldStyle(.plain)');
     }
     for (const modifier of textMods) writer.line(modifier);
+    writer.line('.accessibilityLabel(placeholder)');
   });
   if (model.states.has('focus-visible')) writer.line('.focused($isFocused)');
   // The decimal pad has no minus key, so a field that takes negative numbers gets the keyboard with punctuation.

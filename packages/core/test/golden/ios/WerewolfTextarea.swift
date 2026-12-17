@@ -385,6 +385,7 @@ private struct WerewolfTextareaRendering: View {
             if value.isEmpty && !placeholder.isEmpty {
                 Text(placeholder)
                 .allowsHitTesting(false)
+                .accessibilityHidden(true)
                 .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular, lineHeight: rootLineHeight) }
                 .applying(placeholderColor) { $0.foregroundStyle($1) }
             }
@@ -393,6 +394,7 @@ private struct WerewolfTextareaRendering: View {
             .lineLimit(Int(rows), reservesSpace: true)
             .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular, lineHeight: rootLineHeight) }
             .applying(rootColor) { $0.foregroundStyle($1) }
+            .accessibilityLabel(placeholder)
         }
         .focused($isFocused)
         .frame(maxWidth: .infinity, alignment: .leading)

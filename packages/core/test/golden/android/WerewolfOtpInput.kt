@@ -24,6 +24,7 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -34,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfFonts
+import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
@@ -72,6 +74,7 @@ fun WerewolfOtpInput(
     variant: WerewolfOtpInputVariant = WerewolfOtpInputVariant.Joined,
 ) {
     val t = LocalWerewolf.current
+    val codeLabel = LocalWerewolfStrings.current.verificationCode
     val interactionSource = remember { MutableInteractionSource() }
     val focusVisible by interactionSource.collectIsFocusedAsState()
     // werewolf:property=root.gap
@@ -247,7 +250,7 @@ fun WerewolfOtpInput(
             modifier = Modifier
                 .werewolfInvalid(invalid)
                 .matchParentSize()
-                .semantics { contentType = ContentType.SmsOtpCode },
+                .semantics { contentType = ContentType.SmsOtpCode; contentDescription = codeLabel },
             enabled = enabled,
             singleLine = true,
             cursorBrush = SolidColor(Color.Transparent),

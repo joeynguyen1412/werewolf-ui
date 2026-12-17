@@ -45,6 +45,7 @@ data class WerewolfStrings(
     val slideOf: String = "Slide {current} of {total}",
     val showPassword: String = "Show password",
     val copyCode: String = "Copy code",
+    val verificationCode: String = "Verification code",
     val removeItem: String = "Remove {label}",
     val removeAttachment: String = "Remove {name}",
     val uploadingItem: String = "Uploading {name}",

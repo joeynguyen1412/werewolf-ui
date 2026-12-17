@@ -403,6 +403,7 @@ private struct WerewolfNumberInputRendering: View {
             if draftText.isEmpty && !placeholder.isEmpty {
                 Text(placeholder)
                 .allowsHitTesting(false)
+                .accessibilityHidden(true)
                 .applying(inputFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                 .applying(placeholderColor) { $0.foregroundStyle($1) }
             }
@@ -411,6 +412,7 @@ private struct WerewolfNumberInputRendering: View {
             .onSubmit { if !readOnly { commitDraft() } }
             .applying(inputFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
             .applying(inputColor) { $0.foregroundStyle($1) }
+            .accessibilityLabel(placeholder)
         }
         .focused($isFocused)
         .keyboardType((min ?? -1) < 0 ? .numbersAndPunctuation : .decimalPad)

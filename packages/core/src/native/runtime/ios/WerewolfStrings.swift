@@ -44,6 +44,7 @@ public struct WerewolfStrings: Equatable, Sendable {
     public var slideOf: String
     public var showPassword: String
     public var copyCode: String
+    public var verificationCode: String
     public var removeItem: String
     public var removeAttachment: String
     public var uploadingItem: String
@@ -181,6 +182,7 @@ public struct WerewolfStrings: Equatable, Sendable {
         slideOf: String = "Slide {current} of {total}",
         showPassword: String = "Show password",
         copyCode: String = "Copy code",
+        verificationCode: String = "Verification code",
         removeItem: String = "Remove {label}",
         removeAttachment: String = "Remove {name}",
         uploadingItem: String = "Uploading {name}",
@@ -313,6 +315,7 @@ public struct WerewolfStrings: Equatable, Sendable {
         self.slideOf = slideOf
         self.showPassword = showPassword
         self.copyCode = copyCode
+        self.verificationCode = verificationCode
         self.removeItem = removeItem
         self.removeAttachment = removeAttachment
         self.uploadingItem = uploadingItem

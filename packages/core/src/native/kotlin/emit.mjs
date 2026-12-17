@@ -2138,9 +2138,11 @@ function cellsLines(model, use, warnings) {
   use('androidx.compose.ui.zIndex');
   use('dev.werewolfui.runtime.LocalWerewolf');
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
+  use('dev.werewolfui.runtime.LocalWerewolfStrings');
   use('dev.werewolfui.runtime.WerewolfFontRole');
   use('dev.werewolfui.runtime.werewolfFocusRing');
   use('dev.werewolfui.runtime.werewolfHitArea');
+  use('androidx.compose.ui.semantics.contentDescription');
   if (hasGroup(group, 'box-shadow')) use('dev.werewolfui.runtime.werewolfShadow');
   const lengthDefault = Number(model.ir.props?.[cells.length]?.default ?? 6);
   const params = [
@@ -2163,6 +2165,7 @@ function cellsLines(model, use, warnings) {
   }
   const body = [
     'val t = LocalWerewolf.current',
+    'val codeLabel = LocalWerewolfStrings.current.verificationCode',
     'val interactionSource = remember { MutableInteractionSource() }',
     'val focusVisible by interactionSource.collectIsFocusedAsState()',
   ];
@@ -2270,7 +2273,7 @@ function cellsLines(model, use, warnings) {
   body.push(`${indent(2)}},`);
   body.push(`${indent(2)}modifier = Modifier`);
   body.push(`${indent(3)}.matchParentSize()`);
-  body.push(`${indent(3)}.semantics { contentType = ContentType.SmsOtpCode },`);
+  body.push(`${indent(3)}.semantics { contentType = ContentType.SmsOtpCode; contentDescription = codeLabel },`);
   body.push(`${indent(2)}enabled = enabled,`);
   body.push(`${indent(2)}singleLine = true,`);
   body.push(`${indent(2)}cursorBrush = SolidColor(Color.Transparent),`);

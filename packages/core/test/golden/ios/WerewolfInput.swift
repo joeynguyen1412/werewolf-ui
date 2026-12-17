@@ -665,6 +665,7 @@ private struct WerewolfInputRendering: View {
             if value.isEmpty && !placeholder.isEmpty {
                 Text(placeholder)
                 .allowsHitTesting(false)
+                .accessibilityHidden(true)
                 .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                 .applying(placeholderColor) { $0.foregroundStyle($1) }
             }
@@ -679,6 +680,7 @@ private struct WerewolfInputRendering: View {
             .textFieldStyle(.plain)
             .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
             .applying(rootColor) { $0.foregroundStyle($1) }
+            .accessibilityLabel(placeholder)
         }
         .focused($isFocused)
         .keyboardType(fieldKeyboard)

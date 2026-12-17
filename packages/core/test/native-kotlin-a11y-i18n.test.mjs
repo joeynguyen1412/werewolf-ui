@@ -56,6 +56,7 @@ const EXPECTED_STRINGS = {
   slideOf: 'Slide {current} of {total}',
   showPassword: 'Show password',
   copyCode: 'Copy code',
+  verificationCode: 'Verification code',
   removeItem: 'Remove {label}',
   removeAttachment: 'Remove {name}',
   uploadingItem: 'Uploading {name}',
