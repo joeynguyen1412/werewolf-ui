@@ -204,3 +204,9 @@ test('swift: the row text ends flush, so a row with no trailing content leaves n
   assert.match(row, /HStack\(alignment: \.center, spacing: 0\) \{\n[\s\S]*?Spacer\(minLength: 0\)\n\s+\}/);
   assert.doesNotMatch(row, /Spacer\(\)/);
 });
+
+test('compose: the row text takes the free width, so a row with no trailing content leaves no gap on the right', () => {
+  const row = kotlin.slice(kotlin.indexOf('fun WerewolfListItem('));
+  assert.match(row, /Box\(Modifier\.weight\(1f\)\) \{\n\s+Column\(/);
+  assert.doesNotMatch(row, /Spacer\(Modifier\.weight\(1f\)\)/);
+});

@@ -4812,10 +4812,25 @@ function containerLines(model, use, warnings, animated, provided, needs) {
   const firstText = children.findIndex((child) => child.kind === 'text');
   children.forEach((child, index) => {
     const leading = firstText > -1 && index < firstText;
-    for (const line of childLines(child, model, use, warnings, animated, provided, leading)) lines.push(`${indent(1)}${line}`);
+    for (const line of flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading), use)) lines.push(`${indent(1)}${line}`);
   });
   lines.push('}');
   return lines;
+}
+
+// A flush spacer gives its width to the node before it, so that node ends where the next visible child starts,
+// or at the row's end when nothing follows: the row's gap is drawn only between the node and a later child.
+function flushLines(children, index, emit, use) {
+  if (isFlushSpacer(children[index])) return [];
+  const inner = emit();
+  if (!isFlushSpacer(children[index + 1]) || inner.length === 0) return inner;
+  use('androidx.compose.foundation.layout.Box');
+  use('androidx.compose.ui.Modifier');
+  return ['Box(Modifier.weight(1f)) {', ...inner.map((line) => `${indent(1)}${line}`), '}'];
+}
+
+function isFlushSpacer(node) {
+  return node?.kind === 'spacer' && node.flush === true;
 }
 
 function partitionAddons(children) {
@@ -6130,7 +6145,7 @@ function nestedBoxLines(node, model, use, warnings, animated, provided, centered
   const boxCentered = centered || (Boolean(model.ir.staticRole === 'item' && model.ir.props?.orientation) && node.axis === 'vertical' && node.align === 'center');
   children.forEach((child, index) => {
     const leading = firstText > -1 && index < firstText;
-    const inner = childLines(child, model, use, warnings, animated, provided, leading, boxCentered, part);
+    const inner = flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading, boxCentered, part), use);
     const pad = colorPart ? 2 : 1;
     for (const line of inner) lines.push(`${indent(pad)}${line}`);
   });
