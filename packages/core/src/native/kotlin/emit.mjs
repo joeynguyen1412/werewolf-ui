@@ -5052,6 +5052,8 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       // No werewolfHitArea: its 44dp minimum would make the item taller than the list draws it, push the trigger to
       // the item's bottom and stretch the mark past the trigger. Compose still widens the touch bounds of a smaller
       // selectable to the platform's 48dp minimum touch target, so the hit area holds without growing the layout.
+    } else if (model.ir.stepInField) {
+      // No werewolfHitArea: the stacked step buttons split the field's height, and the field meets the hit area.
     } else if (model.pressable || model.toggle || model.field || needs.pressed || needs.hover || needs.focus || a11y.role === 'button' || a11y.role === 'switch') {
       use('dev.werewolfui.runtime.werewolfHitArea');
       add('werewolfHitArea()');

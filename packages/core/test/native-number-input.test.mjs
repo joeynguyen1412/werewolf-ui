@@ -93,3 +93,17 @@ test('both outputs follow the generated output rules', () => {
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
 });
+
+test('the stacked step buttons share the field height and add no hit area of their own', () => {
+  const { swift, kotlin } = emitted();
+  const code = kotlin.content;
+  for (const direction of ['Increment', 'Decrement']) {
+    const swiftRendering = swift.slice(swift.indexOf(`private struct WerewolfNumberInput${direction}Rendering: View {`));
+    assert.doesNotMatch(swiftRendering.slice(0, swiftRendering.indexOf('private var stateKey')), /\.werewolfHitArea\(\)/, direction);
+    const kotlinButton = code.slice(code.indexOf(`fun WerewolfNumberInput${direction}(`));
+    assert.doesNotMatch(kotlinButton.slice(0, kotlinButton.indexOf('\n}\n')), /\.werewolfHitArea\(\)/, direction);
+  }
+  // The field itself keeps the hit area on both platforms.
+  assert.match(swift, /\.frame\(maxWidth: \.infinity, alignment: \.leading\)\n\s+\.werewolfHitArea\(\)/);
+  assert.match(code, /\.werewolfHitArea\(\)\n(?:\s+\..*\n)*?\s+\.height\(IntrinsicSize\.Min\)/);
+});

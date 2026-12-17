@@ -16,6 +16,12 @@ export function stepOf(ir) {
   };
 }
 
+function hasField(node) {
+  if (!node) return false;
+  if (node.kind === 'field') return true;
+  return (node.children ?? []).some(hasField);
+}
+
 function findNode(node, part) {
   if (!node) return null;
   if (node.part === part) return node;
@@ -70,6 +76,9 @@ export function splitStep(ir) {
       name: `${ir.name}-${direction}`,
       stepRole: 'button',
       stepBase: ir.name,
+      // Buttons stacked beside a text field split the field's height, which already meets the hit area; a hit area of
+      // their own would stack two minimum heights and make the field about twice as tall.
+      stepInField: hasField(root),
       behavior: undefined,
       a11y: { ...ir.a11y, role: 'button' },
       structure: { root: node },

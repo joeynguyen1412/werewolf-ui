@@ -532,7 +532,6 @@ private fun WerewolfNumberInputDecrement(
         Row(
             modifier = modifier
                 .semantics { role = Role.Button }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -654,7 +653,6 @@ private fun WerewolfNumberInputIncrement(
         Row(
             modifier = modifier
                 .semantics { role = Role.Button }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,

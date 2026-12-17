@@ -538,7 +538,6 @@ private struct WerewolfNumberInputDecrementRendering: View {
         .werewolfFocusRing(decrementOutlineColor != nil, in: decrementShape)
         .onHover { isHovered = $0 }
         .animation(decrementTransitionTimingFunction.flatMap { easing in decrementTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
-        .werewolfHitArea()
     }
 
     private var stateKey: [Bool] {
@@ -695,7 +694,6 @@ private struct WerewolfNumberInputIncrementRendering: View {
         .werewolfFocusRing(incrementOutlineColor != nil, in: incrementShape)
         .onHover { isHovered = $0 }
         .animation(incrementTransitionTimingFunction.flatMap { easing in incrementTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
-        .werewolfHitArea()
     }
 
     private var stateKey: [Bool] {
