@@ -962,6 +962,7 @@ function emitCalendar(source, version) {
     writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.isEnabled) private var isEnabled');
     writer.line('@State private var current: WerewolfDatePickerValue?');
+    writer.line('@State private var latch = WerewolfControlLatch()');
     writer.blank();
     writer.line(`private let mode: ${modeEnum}`);
     writer.line('private let value: WerewolfDatePickerValue?');
@@ -1000,7 +1001,7 @@ function emitCalendar(source, version) {
       writer.line('WerewolfCalendarGrid(');
       writer.indent(() => {
         writer.line('isRange: mode == .range,');
-        writer.line('value: value ?? current,');
+        writer.line('value: latch.see(value != nil) ? value : current,');
         writer.line('minDate: minDate,');
         writer.line('maxDate: maxDate,');
         writer.line('weekStartsOn: weekStartsOn,');
@@ -1015,7 +1016,7 @@ function emitCalendar(source, version) {
     });
     writer.blank();
     writer.block('private func change(_ next: WerewolfDatePickerValue?) {', () => {
-      writer.line('if value == nil { current = next }');
+      writer.line('if !latch.see(value != nil) { current = next }');
       writer.line('onValueChange?(next)');
     });
     writer.blank();

@@ -14,6 +14,18 @@ data class WerewolfDateRange(
     val to: String? = null,
 )
 
+// Remembers that a caller has passed a value, so a later null reads as "cleared" and not as "uncontrolled".
+// A plain holder, not state: setting it never recomposes, and it is read in the same pass that sets it.
+class WerewolfControlLatch {
+    var controlled: Boolean = false
+        private set
+
+    fun see(present: Boolean): Boolean {
+        if (present) controlled = true
+        return controlled
+    }
+}
+
 sealed interface WerewolfDatePickerValue {
     data class Single(val date: String) : WerewolfDatePickerValue
     data class Range(val from: String, val to: String? = null) : WerewolfDatePickerValue
