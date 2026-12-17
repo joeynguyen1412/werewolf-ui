@@ -40,3 +40,9 @@ test('android reply and forward glyphs mirror in a right-to-left layout', () => 
   assert.match(source, /actionGlyph\("WerewolfMessageForward", autoMirror = true\)/);
   assert.match(source, /autoMirror = autoMirror,/);
 });
+
+test('android pending rows keep their own state description when not pending', () => {
+  const source = readFileSync(new URL('../src/native/runtime/android/WerewolfTableRuntime.kt', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /stateDescription = if \(pending\) label else ""/);
+  assert.match(source, /if \(pending\) stateDescription = label/);
+});
