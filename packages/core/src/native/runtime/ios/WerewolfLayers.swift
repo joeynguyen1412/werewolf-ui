@@ -560,7 +560,10 @@ private struct WerewolfSheetPresentation: ViewModifier {
                 .presentationBackground(background)
                 .presentationCornerRadius(detent == .full ? 0 : cornerRadius)
         } else {
+            // iOS 16.0 to 16.3 have no presentationBackground: the themed color fills the sheet behind
+            // the content instead of the system's own white or black. The corner radius stays the system's.
             base
+                .background(background.ignoresSafeArea())
         }
     }
 }

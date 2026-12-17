@@ -146,6 +146,7 @@ test('the iOS Sheet is the system sheet with detents, and the Werewolf surface b
   assert.match(after, /\.presentationCornerRadius\(/);
   const before = code.slice(0, code.indexOf('#available(iOS 16.4, *)'));
   assert.doesNotMatch(before, /presentationBackground|presentationCornerRadius/);
+  assert.match(after, /\} else \{[^}]*base\s+\.background\(background\.ignoresSafeArea\(\)\)/, 'iOS 16.0 to 16.3 still get the themed sheet color');
   assert.match(code, /WerewolfLayerHost \{/, 'a nested host inside every system sheet');
 });
 
