@@ -1048,7 +1048,7 @@
       "name": "slider",
       "type": "registry:ui",
       "title": "Slider",
-      "description": "Picks a number, or a range of two, by dragging a handle along a split track: one handle per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. variant: default, steps. A tooltip always shows the value while dragging. showValue prints it beside the track (formatValue).",
+      "description": "Picks a number, or a range of two, by dragging a handle along a split track: one handle per value. Orientations: horizontal, vertical. Needs aria-label or aria-labelledby; thumbLabels names each thumb of a range. variant: default, steps, inline. A tooltip always shows the value while dragging. showValue prints it beside the track (formatValue). inline prints label and the value inside the track; SliderGroup lines up a group of them.",
       "categories": [
         "Forms"
       ],

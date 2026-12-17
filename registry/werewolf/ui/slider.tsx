@@ -115,6 +115,100 @@ const sliderMarkLabelClassName = [
 
 const sliderMarkLabelActiveClassName = "font-medium text-text-primary"
 
+// variant inline: one row with the name and the value printed inside the control, like a segmented Tabs list. The
+// track is the recessed list (color-background-sunken, shadow-inset, spacing-2xs padding) and the fill is a raised
+// seat (surface-seat, Tabs' selected seat) that holds the name and ends just past a 2px handle line. This is the one
+// rail whose active part is a seat and not surface-heat-track: the fill carries text, so it takes the seat's text
+// contrast (DESIGN.md, rule 32). Three columns: the name, the slider and the value. The slider's own box is the middle
+// column, so the value maps across it. The seat is two pieces that meet where the slider column starts: the head fills
+// the name's column and the fill grows from there. Nothing clips them, so the seat keeps its whole drop shadow.
+// In a SliderGroup every row shares the group's columns (subgrid), so the names and the values line up.
+const sliderInlineClassName = [
+  "group/inline grid h-element-xl w-full shrink-0 rounded-element border border-border bg-background-sunken p-2xs shadow-inset",
+  "has-[[data-slot=slider-thumb]:focus-visible]:focus-ring",
+  "in-data-[slot=slider-group]:col-span-full in-data-[slot=slider-group]:grid-cols-subgrid",
+].join(" ")
+
+const sliderInlineInnerClassName = [
+  "relative grid min-w-0 grid-cols-[max-content_minmax(0,1fr)_max-content] items-stretch",
+  "in-data-[slot=slider-group]:col-span-full in-data-[slot=slider-group]:grid-cols-subgrid",
+].join(" ")
+
+// The handle is 2px wide, so its center runs from 1px to 1px short of the slider's end.
+const sliderInlineRootClassName = [
+  "group/slider relative col-start-2 row-start-1 flex min-w-0 touch-none items-center select-none",
+  "[--slider-half:calc(var(--spacing)_*_0.25)]",
+  "[--slider-end:calc(var(--slider-half)_+_(100%_-_2_*_var(--slider-half))_*_var(--slider-high,0))]",
+  "[&>span:has(>[role=slider])]:motion-safe:transition-[left] [&>span:has(>[role=slider])]:duration-medium [&>span:has(>[role=slider])]:ease-seat",
+  "data-dragging:[&>span:has(>[role=slider])]:transition-none",
+].join(" ")
+
+// The seat's head: the name's column, round at the start. It runs spacing-2xs on under the fill (past its own border,
+// so its top light reaches the seam too), so no hairline shows there. Its own drop shadow is off: the shadow piece
+// below draws it, cut exactly where the fill starts.
+const sliderInlineHeadClassName = [
+  "pointer-events-none col-start-1 row-start-1 -me-2xs",
+  "rounded-s-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] surface-seat [--werewolf-shadow-seat:0_0_transparent]",
+  "group-hover/inline:overlay-hover group-data-pressing/inline:overlay-pressed",
+  "motion-safe:transition-[--werewolf-overlay] duration-medium ease-seat",
+  "in-data-disabled:bg-none in-data-disabled:bg-background-disabled in-data-disabled:shadow-none in-data-disabled:group-hover/inline:bg-none",
+].join(" ")
+
+// The head's drop shadow: it runs spacing-md on under the fill and is cut where the fill starts, so the shadow keeps
+// its full strength up to the seam, where the fill's own shadow takes over.
+const sliderInlineHeadShadowClassName = [
+  "pointer-events-none col-start-1 row-start-1 -me-md",
+  "rounded-s-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] shadow-[var(--werewolf-shadow-seat)]",
+  "[clip-path:inset(calc(-1*var(--spacing-xl))_var(--spacing-md)_calc(-1*var(--spacing-xl))_calc(-1*var(--spacing-xl)))]",
+  "in-data-disabled:hidden",
+].join(" ")
+
+// The seat's fill shows from the start of the slider column to spacing-sm past the handle. It starts spacing-md early
+// under the head and is cut at the seam, the same place as the head's shadow, so the shadow is never thinner or
+// darker there.
+const sliderInlineFillClassName = [
+  "pointer-events-none absolute inset-y-0 -start-md w-[calc(var(--slider-end)_+_var(--slider-half)_+_var(--spacing-sm)_+_var(--spacing-md))]",
+  "[clip-path:inset(calc(-1*var(--spacing-xl))_calc(-1*var(--spacing-xl))_calc(-1*var(--spacing-xl))_var(--spacing-md))]",
+  "rounded-e-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))] surface-seat",
+  "group-hover/inline:overlay-hover group-data-pressing/slider:overlay-pressed",
+  "motion-safe:transition-[width,--werewolf-overlay] duration-medium ease-seat group-data-dragging/slider:transition-none",
+  "in-data-disabled:bg-none in-data-disabled:bg-background-disabled in-data-disabled:shadow-none in-data-disabled:group-hover/inline:bg-none",
+].join(" ")
+
+// With no name the fill is the whole seat: it starts at the slider column, round at both ends, and nothing is cut.
+const sliderInlineFillAloneClassName =
+  "start-0 w-[calc(var(--slider-end)_+_var(--slider-half)_+_var(--spacing-sm))] [clip-path:none] rounded-[calc(var(--radius-element)-var(--spacing-2xs)-var(--border-width))]"
+
+// A 2px by 16px line: tertiary at rest, glowing accent-hot while the row is hovered, focused or pressed. Its hit
+// area is at least size-target-min, and a press anywhere on the slider column moves it there. Full-width rows keep a
+// color-only press (DESIGN.md 11), so neither the fill nor the handle scales.
+const sliderInlineThumbClassName = [
+  "relative block h-4 w-0.5 shrink-0 rounded-full bg-current text-text-tertiary outline-hidden",
+  "before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--size-target-min) before:min-w-(--size-target-min) before:-translate-1/2",
+  "transition-[color,box-shadow] duration-fast ease-standard",
+  "group-hover/inline:bg-accent-hot group-hover/inline:glow-accent focus-visible:bg-accent-hot focus-visible:glow-accent group-data-pressing/slider:bg-accent-hot group-data-pressing/slider:glow-accent",
+  "in-data-disabled:text-icon-disabled in-data-disabled:shadow-none in-data-disabled:group-hover/inline:bg-current in-data-disabled:group-hover/inline:shadow-none",
+].join(" ")
+
+// The name, in the seat: 14px secondary text, spacing-md from the start and from the slider column.
+const sliderInlineLabelClassName = [
+  "pointer-events-none relative col-start-1 row-start-1 flex items-center px-md",
+  "font-sans text-sm text-text-secondary whitespace-nowrap",
+  "in-data-disabled:text-text-disabled",
+].join(" ")
+
+// The value, at the end: 14px medium primary text with tabular figures. The column is as wide as the widest value
+// (min and max are measured), so the slider never shifts while the value changes. aria-hidden: screen readers read the
+// thumb's aria-valuenow, or aria-valuetext with formatValue.
+const sliderInlineValueClassName = [
+  "pointer-events-none relative col-start-3 row-start-1 grid items-center justify-items-end ps-xl pe-md",
+  "font-sans text-sm font-medium text-text-primary whitespace-nowrap tabular-nums",
+  "in-data-disabled:text-text-disabled",
+].join(" ")
+
+// Lines up the names and the values of the inline sliders inside it: every row takes its three columns.
+const sliderGroupClassName = "grid w-full grid-cols-[max-content_minmax(0,1fr)_max-content] gap-y-sm"
+
 // Every thumb is named: by aria-label or aria-labelledby on the slider, which each thumb takes, or one name per thumb
 // in a range (thumbLabels).
 type SliderName =
@@ -124,13 +218,21 @@ type SliderName =
   | {
       "aria-labelledby": string
     }
+  | {
+      label: string
+    }
 
 type SliderProps = React.ComponentProps<typeof SliderPrimitive.Root> &
   SliderName & {
     /** One name per thumb in a range, in order: ["Minimum price", "Maximum price"]. */
     thumbLabels?: string[]
-    /** default is a smooth track. steps draws a tick at each step, and the thumb lands on those ticks. */
-    variant?: "default" | "steps"
+    /**
+     * default is a smooth track. steps draws a tick at each step, and the thumb lands on those ticks. inline is one
+     * row with label and the value printed inside it, for a group of settings (SliderGroup); one value, horizontal.
+     */
+    variant?: "default" | "steps" | "inline"
+    /** The name: the thumb's accessible name when there is no aria-label or aria-labelledby. inline prints it. */
+    label?: string
     /** A tick and a label beside the track at each value. Labels are decoration: screen readers read the value. */
     marks?: { value: number; label: string }[]
     showValue?: boolean
@@ -148,6 +250,8 @@ type SliderThumbProps = {
   pressing: boolean
   /** True from a press on the slider until it is let go, read during the focus the press causes. */
   pressed: React.RefObject<boolean>
+  /** variant inline: a 2px handle line with no grip and no tooltip, since the value is always printed. */
+  inline?: boolean
 }
 
 function SliderThumb({
@@ -158,18 +262,19 @@ function SliderThumb({
   orientation,
   pressing,
   pressed,
+  inline = false,
 }: SliderThumbProps) {
   const [focused, setFocused] = React.useState(false)
   // True after a keyboard move, or a keyboard focus (focus-visible); a pointer press turns it off.
   const [keyboard, setKeyboard] = React.useState(false)
-  const open = focused && (pressing || keyboard)
+  const open = !inline && focused && (pressing || keyboard)
   return (
     <SliderPrimitive.Thumb
       data-slot="slider-thumb"
       aria-label={label}
       aria-labelledby={labelledby}
       aria-valuetext={announceValueText ? valueText : undefined}
-      className={sliderThumbClassName}
+      className={inline ? sliderInlineThumbClassName : sliderThumbClassName}
       onFocus={(event) => {
         setFocused(true)
         // A press moves focus to the nearest thumb; that focus is not a keyboard one.
@@ -184,7 +289,9 @@ function SliderThumb({
       onKeyDown={() => setKeyboard(true)}
       onPointerDown={() => setKeyboard(false)}
     >
-      <span aria-hidden="true" data-slot="slider-grip" className={sliderGripClassName} />
+      {inline ? null : (
+        <span aria-hidden="true" data-slot="slider-grip" className={sliderGripClassName} />
+      )}
       {open && valueText !== undefined ? (
         <span
           data-slot="slider-value"
@@ -227,6 +334,7 @@ function Slider(sliderProps: SliderProps) {
     max = 100,
     "aria-label": ariaLabel,
     "aria-labelledby": ariaLabelledby,
+    label,
     thumbLabels,
     variant = "default",
     marks,
@@ -251,7 +359,8 @@ function Slider(sliderProps: SliderProps) {
   const setRefs = React.useMemo(() => composeRefs(rootRef, ref), [ref])
   // One thumb per value, so a range is two values. Without a value, one thumb at min.
   const count = values.length
-  const orientation = props.orientation ?? "horizontal"
+  const inline = variant === "inline"
+  const orientation = inline ? "horizontal" : (props.orientation ?? "horizontal")
   const resolvedStep =
     step ?? (variant === "steps" && max > min ? (max - min) / 4 : undefined)
   const notches =
@@ -302,7 +411,7 @@ function Slider(sliderProps: SliderProps) {
   const high = count > 0 ? fraction(Math.max(...values)) : 0
   const rangeClass = rangeClassName[orientation]
   const markValues = new Set((marks ?? []).map((mark) => mark.value))
-  const ticks = [...new Set([...notches, ...markValues])]
+  const ticks = inline ? [] : [...new Set([...notches, ...markValues])]
 
   const control = (
     <SliderPrimitive.Root
@@ -314,13 +423,17 @@ function Slider(sliderProps: SliderProps) {
       min={min}
       max={max}
       step={resolvedStep}
-      className={cn(
-        sliderClassName,
-        marks?.length && "data-[orientation=horizontal]:mb-2xl data-[orientation=vertical]:me-3xl",
-        showValue ? "min-w-0 flex-1" : className,
-      )}
+      className={
+        inline
+          ? sliderInlineRootClassName
+          : cn(
+              sliderClassName,
+              marks?.length && "data-[orientation=horizontal]:mb-2xl data-[orientation=vertical]:me-3xl",
+              showValue ? "min-w-0 flex-1" : className,
+            )
+      }
       style={{
-        ...style,
+        ...(inline ? undefined : style),
         ["--slider-low" as string]: low,
         ["--slider-high" as string]: high,
       }}
@@ -335,23 +448,38 @@ function Slider(sliderProps: SliderProps) {
         setPressing(true)
       }}
       {...props}
+      orientation={orientation}
       role={range ? "group" : props.role}
       aria-label={range ? ariaLabel : undefined}
       aria-labelledby={range ? ariaLabelledby : undefined}
     >
-      <span
-        data-slot="slider-track"
-        aria-hidden="true"
-        className={sliderTrackClassName}
-      />
-      <span
-        data-slot="slider-range"
-        aria-hidden="true"
-        className={cn(
-          sliderRangeClassName,
-          range ? rangeClass.range : rangeClass.single,
-        )}
-      />
+      {inline ? (
+        <span
+          data-slot="slider-range"
+          aria-hidden="true"
+          className={cn(
+            sliderInlineFillClassName,
+            !label && sliderInlineFillAloneClassName,
+          )}
+        />
+      ) : null}
+      {inline ? null : (
+        <span
+          data-slot="slider-track"
+          aria-hidden="true"
+          className={sliderTrackClassName}
+        />
+      )}
+      {inline ? null : (
+        <span
+          data-slot="slider-range"
+          aria-hidden="true"
+          className={cn(
+            sliderRangeClassName,
+            range ? rangeClass.range : rangeClass.single,
+          )}
+        />
+      )}
       {ticks.map((tick) => (
         <span
           key={tick}
@@ -364,7 +492,7 @@ function Slider(sliderProps: SliderProps) {
           style={{ ["--slider-at" as string]: fraction(tick) }}
         />
       ))}
-      {(marks ?? []).map((mark) => (
+      {(inline ? [] : (marks ?? [])).map((mark) => (
         <span
           key={mark.value}
           data-slot="slider-mark"
@@ -383,7 +511,7 @@ function Slider(sliderProps: SliderProps) {
         return (
           <SliderThumb
             key={i}
-            label={thumbLabels?.[i] ?? ariaLabel}
+            label={thumbLabels?.[i] ?? ariaLabel ?? (ariaLabelledby ? undefined : label)}
             labelledby={thumbLabels?.[i] ? undefined : ariaLabelledby}
             valueText={
               current === undefined
@@ -396,11 +524,44 @@ function Slider(sliderProps: SliderProps) {
             orientation={orientation}
             pressing={pressing}
             pressed={pressed}
+            inline={inline}
           />
         )
       })}
     </SliderPrimitive.Root>
   )
+  if (inline) {
+    const text = (current: number) =>
+      formatValue ? formatValue(current, 0) : String(current)
+    const current = values[0]
+    return (
+      <div
+        data-slot="slider-inline"
+        data-disabled={props.disabled ? "" : undefined}
+        data-pressing={pressing ? "" : undefined}
+        className={cn(sliderInlineClassName, className)}
+        style={style}
+      >
+        <div className={sliderInlineInnerClassName}>
+          <span aria-hidden="true" className={sliderInlineHeadShadowClassName} />
+          <span data-slot="slider-seat" aria-hidden="true" className={sliderInlineHeadClassName} />
+          {control}
+          {label ? (
+            <span data-slot="slider-label" aria-hidden="true" className={sliderInlineLabelClassName}>
+              {label}
+            </span>
+          ) : null}
+          <span data-slot="slider-readout" aria-hidden="true" className={sliderInlineValueClassName}>
+            <span className="invisible col-start-1 row-start-1">{text(min)}</span>
+            <span className="invisible col-start-1 row-start-1">{text(max)}</span>
+            <span className="col-start-1 row-start-1">
+              {current === undefined ? null : text(current)}
+            </span>
+          </span>
+        </div>
+      </div>
+    )
+  }
   if (!showValue) return control
   const readout = values
     .map((current, index) =>
@@ -435,8 +596,27 @@ function Slider(sliderProps: SliderProps) {
   )
 }
 
+function SliderGroup({ className, ...props }: React.ComponentProps<"div">) {
+  return (
+    <div
+      role="group"
+      data-slot="slider-group"
+      className={cn(sliderGroupClassName, className)}
+      {...props}
+    />
+  )
+}
+
 export {
   Slider,
+  SliderGroup,
+  sliderGroupClassName,
+  sliderInlineClassName,
+  sliderInlineFillClassName,
+  sliderInlineHeadClassName,
+  sliderInlineLabelClassName,
+  sliderInlineThumbClassName,
+  sliderInlineValueClassName,
   sliderClassName,
   sliderGripClassName,
   sliderMarkLabelClassName,

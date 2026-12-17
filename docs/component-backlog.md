@@ -383,12 +383,13 @@ Groups label, control, description and error. Prefer it over hand-built stacks i
 | `aria-label` / `aria-labelledby`, `thumbLabels` | string, string[] | | Done | The type requires a name, which every thumb takes; `thumbLabels` names each thumb of a range |
 | `name` | string? | | Done | Form; the primitive already submits it, so it is documented with P1 |
 | `size` | `sm` \| `md` | `md` | P2 | Track and thumb |
-| `variant` | `default` \| `steps` | `default` | Done | `steps` draws a stop at each step and the thumb lands on those stops. With no `step`, the stops split the range into four even parts |
+| `variant` | `default` \| `steps` \| `inline` | `default` | Done | `steps` draws a stop at each step and the thumb lands on those stops. With no `step`, the stops split the range into four even parts. `inline` (web, 2026-12-17) prints `label` and the value inside a segmented-Tabs track with a `surface-seat` fill; native deferred |
+| `label` | string | | Done | iOS and Android: the name argument. Web: printed by `inline`, and the thumb's name when there is no `aria-label` or `aria-labelledby` |
 | `showValue` + `formatValue` | boolean, fn | `false` | Done | `showValue` prints the value beside the track. The tooltip always shows while dragging or on keyboard focus; `formatValue` also sets `aria-valuetext` |
 | `marks` | `{ value, label? }[]` | | P2 | Named ticks. `variant="steps"` already draws an unnamed stop at each step |
 | `minStepsBetweenThumbs` | number | `0` | P3 | Range sliders |
 
-**Exports:** `Slider`, a single component that draws one thumb per value (Done).
+**Exports:** `Slider`, a single component that draws one thumb per value (Done). `SliderGroup` lines up the labels and values of inline sliders (Done, 2026-12-17).
 
 **Notes:** track `background-gray` like Progress (not sunken, which barely shows on the dark page), range accent, thumb raised with the control border and a focus ring. Thumb hit area at least `size-target-min`. Every thumb needs a name (`aria-label` per thumb in a range).
 
