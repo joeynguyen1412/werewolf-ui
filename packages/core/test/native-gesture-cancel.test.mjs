@@ -19,3 +19,10 @@ for (const [file, handler] of [
     assert.match(source, new RegExp(`private func ${handler}\\(\\) \\{\\s+DispatchQueue\\.main\\.async \\{`));
   });
 }
+
+test('android rememberReduceMotion follows the setting while the screen is open', () => {
+  const source = readFileSync(new URL('../src/native/runtime/android/WerewolfModifiers.kt', import.meta.url), 'utf8');
+  const body = source.slice(source.indexOf('fun rememberReduceMotion'), source.indexOf('private fun readReduceMotion'));
+  assert.match(body, /registerContentObserver\(Settings\.Global\.getUriFor\(Settings\.Global\.ANIMATOR_DURATION_SCALE\)/);
+  assert.match(body, /onDispose \{ if \(registered\) resolver\.unregisterContentObserver\(observer\) \}/);
+});
