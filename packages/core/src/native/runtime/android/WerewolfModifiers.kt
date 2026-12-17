@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -150,12 +149,23 @@ fun Modifier.werewolfFocusRing(color: Color?, shape: Shape, inside: Boolean = fa
     }
 }
 
+/**
+ * Gives a control at least a `size-target-min` square to take touches in, while the control keeps its own size.
+ * Like SwiftUI's `frame(minWidth:minHeight:)`, the content is measured with the incoming constraints and centered in
+ * the larger box, so a 28dp `sm` control still draws at 28dp (DESIGN.md, hit area).
+ */
 @Composable
 fun Modifier.werewolfHitArea(): Modifier {
     val theme = LocalWerewolf.current
-    return this
-        .widthIn(min = theme.sizeTargetMin)
-        .heightIn(min = theme.sizeTargetMin)
+    return this.layout { measurable, constraints ->
+        val target = theme.sizeTargetMin.roundToPx()
+        val placeable = measurable.measure(constraints)
+        val width = maxOf(placeable.width, minOf(target, constraints.maxWidth)).coerceIn(constraints.minWidth, constraints.maxWidth)
+        val height = maxOf(placeable.height, minOf(target, constraints.maxHeight)).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(width, height) {
+            placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2)
+        }
+    }
 }
 
 @Composable
