@@ -21,7 +21,7 @@ public struct WerewolfCarousel<SlideContent: View>: View {
         index: Int? = nil,
         defaultIndex: Int = 0,
         onIndexChange: ((Int) -> Void)? = nil,
-        loop: Bool = false,
+        loop: Bool = true,
         @ViewBuilder slide: @escaping (Int) -> SlideContent
     ) {
         self.count = count

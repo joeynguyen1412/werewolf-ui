@@ -39,7 +39,7 @@ fun WerewolfCarousel(
     index: Int,
     onIndexChange: (Int) -> Unit,
     modifier: Modifier = Modifier,
-    loop: Boolean = false,
+    loop: Boolean = true,
     slide: @Composable (Int) -> Unit,
 ) {
     val t = LocalWerewolf.current
@@ -158,7 +158,7 @@ fun WerewolfCarousel(
     modifier: Modifier = Modifier,
     defaultIndex: Int = 0,
     onIndexChange: (Int) -> Unit = {},
-    loop: Boolean = false,
+    loop: Boolean = true,
     slide: @Composable (Int) -> Unit,
 ) {
     var index by remember { mutableIntStateOf(defaultIndex) }

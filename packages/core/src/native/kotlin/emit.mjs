@@ -1683,6 +1683,7 @@ function emitPage(source, version) {
   const dotRadius = value(page.dot, 'border-radius');
   const iconColor = value(page.icon, 'color');
   const defaultFallback = Number(source.props[page.fallback]?.default ?? 0);
+  const defaultLoop = source.props[page.loop]?.default === true;
 
   use('androidx.compose.foundation.background');
   use('androidx.compose.foundation.clickable');
@@ -1727,7 +1728,7 @@ function emitPage(source, version) {
     `${indent(1)}${page.prop}: Int,`,
     `${indent(1)}${page.event}: (Int) -> Unit,`,
     `${indent(1)}modifier: Modifier = Modifier,`,
-    `${indent(1)}${page.loop}: Boolean = false,`,
+    `${indent(1)}${page.loop}: Boolean = ${defaultLoop},`,
     `${indent(1)}${page.slot}: @Composable (Int) -> Unit,`,
     ') {',
     `${indent(1)}val t = LocalWerewolf.current`,
@@ -1825,7 +1826,7 @@ function emitPage(source, version) {
     `${indent(1)}modifier: Modifier = Modifier,`,
     `${indent(1)}${page.fallback ?? 'defaultIndex'}: Int = ${defaultFallback},`,
     `${indent(1)}${page.event}: (Int) -> Unit = {},`,
-    `${indent(1)}${page.loop}: Boolean = false,`,
+    `${indent(1)}${page.loop}: Boolean = ${defaultLoop},`,
     `${indent(1)}${page.slot}: @Composable (Int) -> Unit,`,
     ') {',
     `${indent(1)}var ${page.prop} by remember { mutableIntStateOf(${page.fallback ?? 'defaultIndex'}) }`,

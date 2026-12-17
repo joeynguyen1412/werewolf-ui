@@ -2440,6 +2440,7 @@ function emitPage(source, version) {
   writer.blank();
   const slot = pascal(page.slot);
   const defaultFallback = source.props[page.fallback]?.default ?? 0;
+  const defaultLoop = source.props[page.loop]?.default === true;
   const containerModel = { ...model, groups: model.groups.filter((group) => group.part !== page.icon) };
   const iconModel = { ...model, groups: model.groups.filter((group) => group.part === page.icon) };
   const viewportRadius = varName(page.viewport, 'border-radius');
@@ -2471,7 +2472,7 @@ function emitPage(source, version) {
       writer.line(`${page.prop}: Int? = nil,`);
       writer.line(`${page.fallback ?? 'defaultIndex'}: Int = ${defaultFallback},`);
       writer.line(`${page.event}: ((Int) -> Void)? = nil,`);
-      writer.line(`${page.loop}: Bool = false,`);
+      writer.line(`${page.loop}: Bool = ${defaultLoop},`);
       writer.line(`@ViewBuilder ${page.slot}: @escaping (Int) -> ${slot}Content`);
     }, ') {');
     writer.indent(() => {

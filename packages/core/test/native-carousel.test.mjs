@@ -31,7 +31,7 @@ test('swift: WerewolfCarousel supports count, label, index, defaultIndex, onInde
   const { ir, swift } = emitted();
   assert.equal(swift.path, 'WerewolfCarousel.swift');
   assert.match(swift.content, /public struct WerewolfCarousel<SlideContent: View>: View \{/);
-  assert.match(swift.content, /count: Int,\n\s+label: String,\n\s+index: Int\? = nil,\n\s+defaultIndex: Int = 0,\n\s+onIndexChange: \(\(Int\) -> Void\)\? = nil,\n\s+loop: Bool = false,\n\s+@ViewBuilder slide: @escaping \(Int\) -> SlideContent/);
+  assert.match(swift.content, /count: Int,\n\s+label: String,\n\s+index: Int\? = nil,\n\s+defaultIndex: Int = 0,\n\s+onIndexChange: \(\(Int\) -> Void\)\? = nil,\n\s+loop: Bool = true,\n\s+@ViewBuilder slide: @escaping \(Int\) -> SlideContent/);
   assert.match(swift.content, /WerewolfCarouselPager\(/);
   assert.match(swift.content, /\.werewolfGlass\(/);
   assert.match(swift.content, /\.compositingGroup\(\)/);
@@ -49,8 +49,8 @@ test('compose: WerewolfCarousel provides controlled and uncontrolled overloads w
   const { ir, kotlin } = emitted();
   assert.deepEqual(kotlin.warnings, []);
   assert.equal(kotlin.path, 'android/WerewolfCarousel.kt');
-  assert.match(kotlin.content, /fun WerewolfCarousel\(\n\s+count: Int,\n\s+label: String,\n\s+index: Int,\n\s+onIndexChange: \(Int\) -> Unit,\n\s+modifier: Modifier = Modifier,\n\s+loop: Boolean = false,\n\s+slide: @Composable \(Int\) -> Unit,/);
-  assert.match(kotlin.content, /fun WerewolfCarousel\(\n\s+count: Int,\n\s+label: String,\n\s+modifier: Modifier = Modifier,\n\s+defaultIndex: Int = 0,\n\s+onIndexChange: \(Int\) -> Unit = \{\},\n\s+loop: Boolean = false,\n\s+slide: @Composable \(Int\) -> Unit,/);
+  assert.match(kotlin.content, /fun WerewolfCarousel\(\n\s+count: Int,\n\s+label: String,\n\s+index: Int,\n\s+onIndexChange: \(Int\) -> Unit,\n\s+modifier: Modifier = Modifier,\n\s+loop: Boolean = true,\n\s+slide: @Composable \(Int\) -> Unit,/);
+  assert.match(kotlin.content, /fun WerewolfCarousel\(\n\s+count: Int,\n\s+label: String,\n\s+modifier: Modifier = Modifier,\n\s+defaultIndex: Int = 0,\n\s+onIndexChange: \(Int\) -> Unit = \{\},\n\s+loop: Boolean = true,\n\s+slide: @Composable \(Int\) -> Unit,/);
   assert.match(kotlin.content, /WerewolfCarouselPager\(/);
   assert.match(kotlin.content, /\.werewolfGlass\(/);
   assert.match(kotlin.content, /\.werewolfShadow\(/);
@@ -68,4 +68,10 @@ test('gallery fixtures include carousel sections on both platforms', () => {
   const kotlinGallery = readFileSync(new URL('../../cli/consumers/native/android/src/main/kotlin/dev/werewolfui/gallery/Gallery.kt', import.meta.url), 'utf8');
   assert.match(swiftGallery, /\/\/ werewolf:gallery=carousel\b/);
   assert.match(kotlinGallery, /\/\/ werewolf:gallery=carousel\b/);
+});
+
+test('native Carousel loop default follows the spec default', async () => {
+  const { readFileSync } = await import('node:fs');
+  const spec = JSON.parse(readFileSync(new URL('../../../components/carousel.spec.json', import.meta.url), 'utf8'));
+  assert.equal(spec.props.loop.default, true);
 });
