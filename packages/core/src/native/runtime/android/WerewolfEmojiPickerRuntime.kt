@@ -287,11 +287,28 @@ internal fun WerewolfEmojiPickerView(
                         else -> Color.Transparent
                     }
                     val iconVector = if (section.id == "frequent") icons.clock else EmojiCategoryIcons.forId(section.id)
+                    // One node per category: the label, the selected state and the click sit on the same node, so
+                    // TalkBack stops once on each tab, and the press target is the full hit area, not the small tile.
                     Box(
                         contentAlignment = Alignment.Center,
                         modifier = Modifier
                             .weight(1f)
                             .werewolfHitArea()
+                            .hoverable(interactionSource = interaction, enabled = enabled)
+                            .clickable(
+                                interactionSource = interaction,
+                                indication = null,
+                                enabled = enabled,
+                                role = Role.Tab,
+                            ) {
+                                query = ""
+                                currentCategory = section.id
+                                val targetIndex = sectionIndices[section.id] ?: 0
+                                scope.launch {
+                                    if (reduced) gridState.scrollToItem(targetIndex)
+                                    else gridState.animateScrollToItem(targetIndex)
+                                }
+                            }
                             .semantics {
                                 contentDescription = section.label
                                 selected = isCurrent
@@ -307,22 +324,7 @@ internal fun WerewolfEmojiPickerView(
                                 )
                                 .clip(werewolfCornerShape(style.categoryRadius))
                                 .background(if (isCurrent) style.categoryCurrentBackgroundColor else Color.Transparent)
-                                .background(overlay)
-                                .hoverable(interactionSource = interaction, enabled = enabled)
-                                .clickable(
-                                    interactionSource = interaction,
-                                    indication = null,
-                                    enabled = enabled,
-                                    role = Role.Button,
-                                ) {
-                                    query = ""
-                                    currentCategory = section.id
-                                    val targetIndex = sectionIndices[section.id] ?: 0
-                                    scope.launch {
-                                        if (reduced) gridState.scrollToItem(targetIndex)
-                                        else gridState.animateScrollToItem(targetIndex)
-                                    }
-                                },
+                                .background(overlay),
                         ) {
                             Image(
                                 imageVector = iconVector,

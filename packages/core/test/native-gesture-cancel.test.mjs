@@ -52,3 +52,9 @@ test('android slider: a TalkBack step moves by the slider step', () => {
   assert.match(source, /val keyStep = \(max\(lower, upper\) - lower\) \/ \(if \(stepCount > 0\) stepCount \+ 1 else 20\)/);
   assert.match(source, /isStep -> WerewolfRange\.adjusted\(currentValue, if \(delta > 0f\) 1 else -1, lower, upper, step, snaps\)/);
 });
+
+test('android emoji category tabs are one node each, pressable across the hit area', () => {
+  const source = readFileSync(new URL('../src/native/runtime/android/WerewolfEmojiPickerRuntime.kt', import.meta.url), 'utf8');
+  assert.match(source, /\.werewolfHitArea\(\)\s+\.hoverable\(interactionSource = interaction, enabled = enabled\)\s+\.clickable\(\s+interactionSource = interaction,\s+indication = null,\s+enabled = enabled,\s+role = Role\.Tab,/);
+  assert.match(source, /\}\s+\.semantics \{\s+contentDescription = section\.label\s+selected = isCurrent\s+\}/);
+});
