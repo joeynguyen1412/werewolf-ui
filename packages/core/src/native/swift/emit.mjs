@@ -5151,7 +5151,9 @@ function emitTextField(writer, model) {
   writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
   if (stepField) {
     writer.line('.onAppear { draftText = formatNumber(current) }');
-    writer.line('.onChange(of: current) { next in if !isFocused { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }');
+    // A step button leaves the field focused, so a focused field also takes a value its draft does not describe;
+    // otherwise the old draft would be committed on blur and undo the steps.
+    writer.line('.onChange(of: current) { next in if !isFocused || Double(draftText.trimmingCharacters(in: .whitespacesAndNewlines)) != next { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }');
     writer.line('.onChange(of: isFocused) { focused in if !focused && !readOnly { commitDraft() } }');
   }
   });

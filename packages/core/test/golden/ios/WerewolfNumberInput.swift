@@ -416,7 +416,7 @@ private struct WerewolfNumberInputRendering: View {
         .werewolfDynamicVerticalPadding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { draftText = formatNumber(current) }
-        .onChange(of: current) { next in if !isFocused { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }
+        .onChange(of: current) { next in if !isFocused || Double(draftText.trimmingCharacters(in: .whitespacesAndNewlines)) != next { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }
         .onChange(of: isFocused) { focused in if !focused && !readOnly { commitDraft() } }
     }
 

@@ -60,6 +60,8 @@ test('swift: controlled and uncontrolled Double? forms, decimal field, stacked c
   assert.match(swift, /TextField\("", text: fieldText\)/);
   assert.match(swift, /\.keyboardType\(\.decimalPad\)/);
   assert.match(swift, /private func commitDraft\(\)/);
+  // A step while the field has focus must reach the draft too, or the blur commit puts the old number back.
+  assert.match(swift, /\.onChange\(of: current\) \{ next in if !isFocused \|\| Double\(draftText\.trimmingCharacters\(in: \.whitespacesAndNewlines\)\) != next \{ draftText = formatNumber\(next\)/);
   assert.match(swift, /if showStepButtons && !readOnly \{/);
   assert.match(swift, /werewolfIcons\.chevronUp/);
   assert.match(swift, /werewolfIcons\.chevronDown/);
