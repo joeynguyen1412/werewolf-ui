@@ -33,7 +33,8 @@ fun Modifier.werewolfPending(pending: Boolean, label: String): Modifier {
     return this
         .graphicsLayer { this.alpha = alpha }
         .semantics {
-            stateDescription = if (pending) label else ""
+            // Only a pending row says so; an empty description would wipe the row's own state, such as selected.
+            if (pending) stateDescription = label
             liveRegion = LiveRegionMode.Polite
         }
 }

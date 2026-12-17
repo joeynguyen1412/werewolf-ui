@@ -2,6 +2,19 @@
 // Pure integer Gregorian date math with no UI dependency, so a host build can run the shared vectors (Tests/CalendarVectors).
 import Foundation
 
+/// Remembers that a caller has passed a value, so a later nil reads as "cleared" and not as "uncontrolled".
+/// A reference held in @State: setting it never re-renders, and it is read in the same pass that sets it.
+public final class WerewolfControlLatch {
+    public private(set) var controlled = false
+
+    public init() {}
+
+    public func see(_ present: Bool) -> Bool {
+        if present { controlled = true }
+        return controlled
+    }
+}
+
 public struct WerewolfDateRange: Equatable, Hashable {
     public var from: String
     public var to: String?

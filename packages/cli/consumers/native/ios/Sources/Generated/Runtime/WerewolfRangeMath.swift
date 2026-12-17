@@ -85,3 +85,16 @@ public enum WerewolfRange {
         (value * 1_000_000).rounded() / 1_000_000
     }
 }
+
+/// Reads a number typed in a field. Where the device writes decimals with a comma, the decimal pad types a comma, so
+/// the locale's separator reads as the decimal point; the point itself is read too.
+public enum WerewolfNumberText {
+    public static func parse(_ text: String, decimalSeparator: String? = Locale.current.decimalSeparator) -> Double? {
+        var trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines).replacingOccurrences(of: "\u{2212}", with: "-")
+        if let separator = decimalSeparator, separator != "." {
+            trimmed = trimmed.replacingOccurrences(of: separator, with: ".")
+        }
+        guard let value = Double(trimmed), value.isFinite else { return nil }
+        return value
+    }
+}

@@ -49,11 +49,13 @@ public struct WerewolfOtpInput: View {
 
     public var body: some View {
         WerewolfOtpInputRendering(value: value, onValueChange: onValueChange, onComplete: onComplete, length: length, invalid: invalid, pattern: pattern, size: size, variant: variant)
+        .werewolfInvalid(invalid)
     }
 }
 
 private struct WerewolfOtpInputRendering: View {
     @Environment(\.werewolfTheme) private var t
+    @Environment(\.werewolfStrings) private var strings
     @Environment(\.isEnabled) private var isEnabled
     @FocusState private var isFocused: Bool
 
@@ -131,6 +133,7 @@ private struct WerewolfOtpInputRendering: View {
             ))
                 .focused($isFocused)
                 .textContentType(.oneTimeCode)
+                .accessibilityLabel(strings.verificationCode)
                 .keyboardType(pattern == .numeric ? .numberPad : .asciiCapable)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled(true)

@@ -40,7 +40,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.ImeAction
 
 internal enum class WerewolfTokenizerSizeStep {
@@ -68,7 +70,10 @@ internal fun WerewolfTokenizerControl(
     val t = LocalWerewolf.current
     val fonts = LocalWerewolfFonts.current
     var internalValues by remember { mutableStateOf(defaultValue) }
-    var draft by remember { mutableStateOf("") }
+    // A soft keyboard sends no Backspace key event in an empty field, so the field keeps one zero width character
+    // ahead of the draft. Deleting it is a backspace at the start, which removes the last token.
+    var field by remember { mutableStateOf(TextFieldValue(TokenizerSentinel, TextRange(TokenizerSentinel.length))) }
+    val draft = field.text.removePrefix(TokenizerSentinel)
     var focused by remember { mutableStateOf(false) }
     val focusRequester = remember { FocusRequester() }
     val currentValues = value ?: internalValues
@@ -91,7 +96,7 @@ internal fun WerewolfTokenizerControl(
         }
         if (next.size == currentValues.size) return false
         updateValues(next)
-        draft = ""
+        field = tokenizerField("")
         return true
     }
 
@@ -139,16 +144,25 @@ internal fun WerewolfTokenizerControl(
                 .align(Alignment.CenterVertically),
         ) {
             BasicTextField(
-                value = draft,
+                value = field,
                 onValueChange = { next ->
-                    if (isFull) {
-                        draft = ""
-                    } else if (next.contains(",")) {
-                        val parts = next.split(",")
-                        addTokens(parts.dropLast(1))
-                        draft = parts.last()
-                    } else {
-                        draft = next
+                    val text = next.text
+                    when {
+                        !text.startsWith(TokenizerSentinel) -> {
+                            if (draft.isEmpty() && text.isEmpty() && currentValues.isNotEmpty()) removeAt(currentValues.lastIndex)
+                            field = tokenizerField(text.removePrefix(TokenizerSentinel))
+                        }
+                        isFull -> { field = tokenizerField("") }
+                        text.contains(",") -> {
+                            val parts = text.removePrefix(TokenizerSentinel).split(",")
+                            addTokens(parts.dropLast(1))
+                            field = tokenizerField(parts.last())
+                        }
+                        else -> {
+                            val start = maxOf(next.selection.start, TokenizerSentinel.length)
+                            val end = maxOf(next.selection.end, TokenizerSentinel.length)
+                            field = next.copy(selection = TextRange(start, end))
+                        }
                     }
                 },
                 enabled = enabled,
@@ -162,6 +176,7 @@ internal fun WerewolfTokenizerControl(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { addTokens(listOf(draft)) }),
                 modifier = Modifier
+                    .werewolfInvalid(invalid)
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
                     .onFocusChanged { focused = it.isFocused }
@@ -227,4 +242,11 @@ internal fun WerewolfTokenizerChipContent(
             )
         }
     }
+}
+
+private const val TokenizerSentinel = "\u200B"
+
+private fun tokenizerField(draft: String): TextFieldValue {
+    val text = TokenizerSentinel + draft
+    return TextFieldValue(text, TextRange(text.length))
 }

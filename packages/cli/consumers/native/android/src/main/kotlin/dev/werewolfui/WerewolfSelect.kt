@@ -30,6 +30,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
@@ -44,6 +47,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -139,6 +143,7 @@ private fun WerewolfSelectTrigger(
     size: WerewolfSelectSize = WerewolfSelectSize.Md,
     leadingIcon: (@Composable () -> Unit)? = null,
 ) {
+    @Suppress("NAME_SHADOWING") val modifier = modifier.werewolfInvalid(invalid)
     val t = LocalWerewolf.current
     val reduced = rememberReduceMotion()
     val interactionSource = remember { MutableInteractionSource() }
@@ -269,6 +274,7 @@ private fun WerewolfSelectTrigger(
     CompositionLocalProvider(LocalWerewolfContentColor provides animatedTriggerColor) {
         Row(
             modifier = modifier
+                .semantics { role = Role.DropdownList }
                 .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,

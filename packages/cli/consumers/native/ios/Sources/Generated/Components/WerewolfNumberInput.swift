@@ -117,6 +117,7 @@ public struct WerewolfNumberInput: View {
 
     public var body: some View {
         WerewolfNumberInputRendering(clampOnBlur: clampOnBlur, decrementLabel: decrementLabel ?? strings.decrease, incrementLabel: incrementLabel ?? strings.increase, invalid: invalid, max: max, min: min, placeholder: placeholder, readOnly: readOnly, showStepButtons: showStepButtons, size: size, step: step, current: resolvedValue, atMin: resolvedValue.flatMap { current in min.map { current <= $0 } } ?? false, atMax: resolvedValue.flatMap { current in max.map { current >= $0 } } ?? false, onStep: { commit($0) }, onCommitValue: { commitValue($0) })
+        .werewolfInvalid(invalid)
     }
 }
 
@@ -402,6 +403,7 @@ private struct WerewolfNumberInputRendering: View {
             if draftText.isEmpty && !placeholder.isEmpty {
                 Text(placeholder)
                 .allowsHitTesting(false)
+                .accessibilityHidden(true)
                 .applying(inputFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                 .applying(placeholderColor) { $0.foregroundStyle($1) }
             }
@@ -410,13 +412,14 @@ private struct WerewolfNumberInputRendering: View {
             .onSubmit { if !readOnly { commitDraft() } }
             .applying(inputFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
             .applying(inputColor) { $0.foregroundStyle($1) }
+            .accessibilityLabel(placeholder)
         }
         .focused($isFocused)
-        .keyboardType(.decimalPad)
+        .keyboardType((min ?? -1) < 0 ? .numbersAndPunctuation : .decimalPad)
         .werewolfDynamicVerticalPadding()
         .frame(maxWidth: .infinity, alignment: .leading)
         .onAppear { draftText = formatNumber(current) }
-        .onChange(of: current) { next in if !isFocused || Double(draftText.trimmingCharacters(in: .whitespacesAndNewlines)) != next { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }
+        .onChange(of: current) { next in if !isFocused || WerewolfNumberText.parse(draftText) != next { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }
         .onChange(of: isFocused) { focused in if !focused && !readOnly { commitDraft() } }
     }
 
@@ -457,7 +460,7 @@ private struct WerewolfNumberInputRendering: View {
             onCommitValue(nil)
             return
         }
-        guard let parsed = Double(trimmed), parsed.isFinite else {
+        guard let parsed = WerewolfNumberText.parse(trimmed) else {
             parseInvalid = true
             rangeInvalid = false
             return
@@ -537,7 +540,6 @@ private struct WerewolfNumberInputDecrementRendering: View {
         .werewolfFocusRing(decrementOutlineColor != nil, in: decrementShape)
         .onHover { isHovered = $0 }
         .animation(decrementTransitionTimingFunction.flatMap { easing in decrementTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
-        .werewolfHitArea()
     }
 
     private var stateKey: [Bool] {
@@ -694,7 +696,6 @@ private struct WerewolfNumberInputIncrementRendering: View {
         .werewolfFocusRing(incrementOutlineColor != nil, in: incrementShape)
         .onHover { isHovered = $0 }
         .animation(incrementTransitionTimingFunction.flatMap { easing in incrementTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
-        .werewolfHitArea()
     }
 
     private var stateKey: [Bool] {

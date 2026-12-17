@@ -46,6 +46,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -70,6 +71,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -531,6 +533,7 @@ fun WerewolfInput(
                     value = value,
                     onValueChange = { next -> if (!readOnly) onValueChange(next) },
                     modifier = Modifier
+                        .werewolfInvalid(invalid)
                         .weight(1f)
                         .then(if (autofillType != null) Modifier.semantics { this.contentType = autofillType } else Modifier)
                         .focusRequester(fieldFocus),
@@ -573,6 +576,7 @@ fun WerewolfInput(
                                 .clickable(
                                     interactionSource = remember { MutableInteractionSource() },
                                     indication = null,
+                                    role = Role.Button,
                                     onClick = { onValueChange(""); onClear(); fieldFocus.requestFocus() },
                                 ),
                             contentAlignment = Alignment.Center,
@@ -596,6 +600,7 @@ fun WerewolfInput(
                             .clickable(
                                 interactionSource = remember { MutableInteractionSource() },
                                 indication = null,
+                                role = Role.Button,
                                 onClick = { passwordShown = !passwordShown },
                             ),
                         contentAlignment = Alignment.Center,

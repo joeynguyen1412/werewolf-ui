@@ -271,6 +271,7 @@ public struct WerewolfSwitch: View {
         .focused($isFocused)
         .werewolfToggleTrait()
         .accessibilityValue(Text(resolvedChecked ? strings.on : strings.off))
+        .werewolfInvalid(invalid)
     }
 }
 
@@ -326,7 +327,7 @@ private struct WerewolfSwitchRendering: View {
         }
         .onHover { isHovered = $0 }
         .werewolfHitArea()
-        .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
+        .werewolfToggleTap(isPressed: $isPressed, perform: onToggle)
     }
 
     private var stateKey: [Bool] {

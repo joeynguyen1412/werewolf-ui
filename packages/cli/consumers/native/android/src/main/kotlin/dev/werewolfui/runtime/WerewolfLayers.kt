@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,7 +32,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.navigationBars
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -57,6 +57,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -64,10 +65,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -84,6 +92,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
@@ -310,7 +319,7 @@ fun WerewolfLayerHost(content: @Composable () -> Unit) {
             }
             center.tooltip?.let { tip ->
                 key(tip.id) {
-                    Box(Modifier.fillMaxSize().zIndex(WerewolfLayerOrder.Tooltip.toFloat())) {
+                    Box(Modifier.fillMaxSize().zIndex(WerewolfLayerOrder.Tooltip.toFloat()), contentAlignment = AbsoluteAlignment.TopLeft) {
                         WerewolfTooltipOverlay(tip, center, hostSize)
                     }
                 }
@@ -439,7 +448,10 @@ private fun WerewolfLayerView(entry: WerewolfLayerEntry, center: WerewolfLayerCe
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
                     onClickLabel = if (spec.dismissOnScrim) spec.dismissLabel else null,
-                ) { if (spec.dismissOnScrim) spec.onDismissRequest() },
+                ) { if (spec.dismissOnScrim) spec.onDismissRequest() }
+                // The scrim only catches touches outside the surface. TalkBack would land on it as a screen sized,
+                // unnamed control; it closes the layer with Back and the surface's own dismiss action instead.
+                .semantics { hideFromAccessibility() },
         )
         when (spec.layer) {
             WerewolfLayer.Popover, WerewolfLayer.Menu -> WerewolfPopoverSurface(
@@ -595,15 +607,18 @@ private fun WerewolfPopoverSurface(
         WerewolfOverlaySide.Right -> TransformOrigin(0f, 0.5f)
     }
 
+    // Placement works in absolute coordinates, so the box and the offset ignore the layout direction. A start-aligned
+    // box with offset {} mirrors twice in RTL and puts the panel on the far side of the screen.
     BoxWithConstraints(
         Modifier
             .fillMaxSize()
             .onSizeChanged { hostSize = it },
+        contentAlignment = AbsoluteAlignment.TopLeft,
     ) {
         val panelWidth = minOf(theme.sizePanelPopover, (maxWidth - theme.spacingSm * 2).coerceAtLeast(0.dp))
         Box(
             Modifier
-                .offset { placement.offset }
+                .absoluteOffset { placement.offset }
                 .width(panelWidth)
                 .onSizeChanged { surfaceSize = it }
                 .graphicsLayer {
@@ -897,7 +912,7 @@ private fun WerewolfTooltipOverlay(
 
     Box(
         Modifier
-            .offset { origin }
+            .absoluteOffset { origin }
             .widthIn(max = theme.sizePanelSm)
             .onSizeChanged { surfaceSize = it }
             .graphicsLayer { this.alpha = alpha }
@@ -1034,6 +1049,7 @@ fun WerewolfMenuTrigger(
     trigger: @Composable () -> Unit,
 ) {
     val touchSlop = LocalViewConfiguration.current.touchSlop
+    val menuLabel = LocalWerewolfStrings.current.menu
     var internalOpen by remember { mutableStateOf(false) }
     var anchorBounds by remember { mutableStateOf<Rect?>(null) }
     val isOpen = open ?: internalOpen
@@ -1064,6 +1080,22 @@ fun WerewolfMenuTrigger(
                         }
                     }
                 }
+            }
+            // The tap above sees only touches. TalkBack and a keyboard activate the trigger through its click action
+            // and the Enter key, so the trigger owns both and opens the menu from them too.
+            .semantics(mergeDescendants = true) {
+                role = Role.DropdownList
+                onClick(label = menuLabel) {
+                    setOpen(!isOpen)
+                    true
+                }
+            }
+            .onPreviewKeyEvent { event ->
+                val activates = event.key == Key.Enter || event.key == Key.NumPadEnter ||
+                    event.key == Key.Spacebar || event.key == Key.DirectionCenter
+                if (!activates) return@onPreviewKeyEvent false
+                if (event.type == KeyEventType.KeyUp) setOpen(!isOpen)
+                true
             },
     ) {
         trigger()

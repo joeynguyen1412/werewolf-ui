@@ -106,6 +106,7 @@ public struct WerewolfTimePicker: View {
                     .frame(maxWidth: .infinity)
                 }
             }
+            .werewolfInvalid(invalid)
     }
 }
 

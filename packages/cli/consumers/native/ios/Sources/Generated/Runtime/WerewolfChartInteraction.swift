@@ -50,6 +50,7 @@ struct WerewolfScrubModifier: ViewModifier {
     @State private var engaged = false
     @State private var ignoring = false
     @State private var lastRow: Int?
+    @GestureState private var dragActive = false
     @StateObject private var feedback = WerewolfScrubFeedback()
 
     func body(content: Content) -> some View {
@@ -58,6 +59,9 @@ struct WerewolfScrubModifier: ViewModifier {
                 .contentShape(Rectangle())
                 .simultaneousGesture(drag)
                 .simultaneousGesture(tap)
+                .onChange(of: dragActive) { active in
+                    if !active { endCancelledDrag() }
+                }
         } else {
             content
         }
@@ -81,6 +85,7 @@ struct WerewolfScrubModifier: ViewModifier {
 
     private var drag: some Gesture {
         DragGesture(minimumDistance: WerewolfScrub.slop, coordinateSpace: .local)
+            .updating($dragActive) { _, active, _ in active = true }
             .onChanged { value in
                 if !engaged && !ignoring {
                     if abs(value.translation.height) > abs(value.translation.width) {
@@ -101,6 +106,19 @@ struct WerewolfScrubModifier: ViewModifier {
                 lastRow = nil
                 if WerewolfScrub.clearOnLift { inspected = nil }
             }
+    }
+
+    // A vertical drag is the one the scroll view takes, and a taken drag never reaches onEnded. Its gesture
+    // state still resets, so on the next run loop, after any onEnded has run, the flags clear and the
+    // next drag scrubs again.
+    private func endCancelledDrag() {
+        DispatchQueue.main.async {
+            guard engaged || ignoring else { return }
+            engaged = false
+            ignoring = false
+            lastRow = nil
+            if WerewolfScrub.clearOnLift { inspected = nil }
+        }
     }
 
     private var tap: some Gesture {

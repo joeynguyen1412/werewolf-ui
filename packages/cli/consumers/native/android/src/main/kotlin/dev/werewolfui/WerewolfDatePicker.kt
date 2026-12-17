@@ -50,6 +50,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -172,6 +173,7 @@ private fun WerewolfDatePickerTrigger(
     placeholder: Boolean = false,
     size: WerewolfDatePickerSize = WerewolfDatePickerSize.Md,
 ) {
+    @Suppress("NAME_SHADOWING") val modifier = modifier.werewolfInvalid(invalid)
     val t = LocalWerewolf.current
     val reduced = rememberReduceMotion()
     val interactionSource = remember { MutableInteractionSource() }
