@@ -5150,6 +5150,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     use('androidx.compose.foundation.layout.aspectRatio');
     add('aspectRatio(rootAspectRatio)');
   }
+  if (has(model, part, 'offset-inline-start')) {
+    use('androidx.compose.foundation.layout.offset');
+    add(`offset(x = ${animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start')})`);
+  }
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
     add(`werewolfShadow(${value(part, 'box-shadow')}, ${shape})`);
@@ -5203,13 +5207,6 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   if (has(model, part, 'opacity')) {
     use('androidx.compose.ui.draw.alpha');
     add(`alpha(${value(part, 'opacity')})`);
-  }
-  if (has(model, part, 'offset-inline-start')) {
-    use('androidx.compose.foundation.layout.offset');
-    use('androidx.compose.ui.platform.LocalLayoutDirection');
-    use('androidx.compose.ui.unit.LayoutDirection');
-    const offset = animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start');
-    add(`offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -${offset} else ${offset})`);
   }
   const hasBlockPadding = has(model, part, 'padding') || has(model, part, 'padding-block') || has(model, part, 'padding-top') || has(model, part, 'padding-bottom');
   const needsAutoVerticalPadding = usedMinHeight && !hasBlockPadding && !(model.step && model.field && part === 'root');
@@ -6037,6 +6034,12 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
     if (has(model, part, 'width')) chain.push(sizeLink(model, part, 'width', use));
     if (has(model, part, 'height')) chain.push(sizeLink(model, part, 'height', use));
   }
+  // Offset comes before the paint: a layout offset moves only the modifiers after it, and Modifier.offset already
+  // mirrors in RTL, so the inline-start value goes in as is.
+  if (has(model, part, 'offset-inline-start')) {
+    use('androidx.compose.foundation.layout.offset');
+    chain.push(`.offset(x = ${animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start')})`);
+  }
   const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
   const color = fillProperty ? paint(model, part, fillProperty) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
@@ -6052,13 +6055,6 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
     use('androidx.compose.ui.semantics.role');
     use('androidx.compose.ui.semantics.semantics');
     chain.push(`.semantics { contentDescription = handleLabel; role = Role.Button; onClick(label = handleLabel) { ${model.present.event}(false); true } }`);
-  }
-  if (has(model, part, 'offset-inline-start')) {
-    use('androidx.compose.foundation.layout.offset');
-    use('androidx.compose.ui.platform.LocalLayoutDirection');
-    use('androidx.compose.ui.unit.LayoutDirection');
-    const offset = animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start');
-    chain.push(`.offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -${offset} else ${offset})`);
   }
   const lines = ['Box(', `${indent(1)}modifier = Modifier`];
   chain.forEach((item, index) => lines.push(`${indent(2)}${item}${index === chain.length - 1 ? ',' : ''}`));

@@ -32,11 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.times
 import dev.werewolfui.runtime.LocalWerewolf
@@ -401,9 +399,9 @@ fun WerewolfSwitch(
                     modifier = Modifier
                         .width(thumbWidth)
                         .height(thumbHeight)
+                        .offset(x = animatedThumbOffsetInlineStart)
                         .werewolfShadow(thumbBoxShadow, thumbShape)
-                        .background(thumbColor, thumbShape)
-                        .offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -animatedThumbOffsetInlineStart else animatedThumbOffsetInlineStart),
+                        .background(thumbColor, thumbShape),
                 )
             }
         }
