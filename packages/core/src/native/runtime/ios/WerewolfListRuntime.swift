@@ -246,6 +246,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
     @State private var lastTime: Date?
     @State private var lastX: CGFloat = 0
     @State private var velocity: CGFloat = 0
+    @GestureState private var dragActive = false
 
     let leading: [WerewolfListAction]
     let trailing: [WerewolfListAction]
@@ -279,6 +280,9 @@ private struct WerewolfSwipeRow<Content: View>: View {
             .onPreferenceChange(WerewolfSwipeWidthsKey.self) { widths = $0 }
             .environment(\.werewolfRowPress, WerewolfRowPress(handler: { perform in registry.press(rowID, perform: perform) }))
             .simultaneousGesture(drag)
+            .onChange(of: dragActive) { active in
+                if !active { settleCancelledDrag() }
+            }
             .simultaneousGesture(
                 LongPressGesture(minimumDuration: WerewolfSwipe.longPressSeconds, maximumDistance: WerewolfSwipe.minimumDistance)
                     .onEnded { _ in openWithLongPress() }
@@ -311,6 +315,7 @@ private struct WerewolfSwipeRow<Content: View>: View {
 
     private var drag: some Gesture {
         DragGesture(minimumDistance: WerewolfSwipe.minimumDistance, coordinateSpace: .global)
+            .updating($dragActive) { _, active, _ in active = true }
             .onChanged { value in
                 if !engaged && !ignoring {
                     if abs(value.translation.height) > abs(value.translation.width) || startsAtEdge(value.startLocation.x) {
@@ -351,6 +356,20 @@ private struct WerewolfSwipeRow<Content: View>: View {
                     live = nil
                 }
             }
+    }
+
+    // A drag that the system cancels (a scroll view takes the touch, a call comes in) never reaches
+    // onEnded. Its gesture state still resets, so on the next run loop, after any onEnded has run,
+    // a drag that is still engaged goes back to where it rested.
+    private func settleCancelledDrag() {
+        DispatchQueue.main.async {
+            guard engaged || ignoring || live != nil else { return }
+            engaged = false
+            ignoring = false
+            lastTime = nil
+            velocity = 0
+            withAnimation(settleAnimation) { live = nil }
+        }
     }
 
     private func startsAtEdge(_ x: CGFloat) -> Bool {

@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const runtime = (name) => readFileSync(new URL(`../src/native/runtime/ios/${name}`, import.meta.url), 'utf8');
+
+// A drag that a scroll view takes is cancelled and never reaches onEnded. Each of these drags tracks
+// its own engaged or ignoring flags, so each needs a gesture state that resets on cancel too.
+for (const [file, handler] of [
+  ['WerewolfListRuntime.swift', 'settleCancelledDrag'],
+  ['WerewolfSliderRuntime.swift', 'finishCancelledDrag'],
+  ['WerewolfChartInteraction.swift', 'endCancelledDrag'],
+]) {
+  test(`ios ${file}: a cancelled drag clears its flags`, () => {
+    const source = runtime(file);
+    assert.match(source, /@GestureState private var dragActive = false/);
+    assert.match(source, /\.updating\(\$dragActive\) \{ _, active, _ in active = true \}/);
+    assert.match(source, new RegExp(`\\.onChange\\(of: dragActive\\) \\{ active in\\s+if !active \\{ ${handler}\\(\\) \\}`));
+    assert.match(source, new RegExp(`private func ${handler}\\(\\) \\{\\s+DispatchQueue\\.main\\.async \\{`));
+  });
+}
