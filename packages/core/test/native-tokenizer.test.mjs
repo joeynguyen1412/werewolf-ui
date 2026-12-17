@@ -66,3 +66,10 @@ test('ios WerewolfFlowLayout keeps a too-wide item inside the row and centers ea
   assert.match(iosRuntime, /guard let width = proposal\.width, width\.isFinite else \{ return \.infinity \}/);
   assert.match(iosRuntime, /y: y \+ \(row\.height - item\.size\.height\) \/ 2/);
 });
+
+test('android tokenizer: backspace in an empty field removes the last token on a soft keyboard too', () => {
+  const runtime = readFileSync(new URL('../src/native/runtime/android/WerewolfTokenizerRuntime.kt', import.meta.url), 'utf8');
+  assert.match(runtime, /private const val TokenizerSentinel = "\\u200B"/);
+  assert.match(runtime, /!text\.startsWith\(TokenizerSentinel\) -> \{\s+if \(draft\.isEmpty\(\) && text\.isEmpty\(\) && currentValues\.isNotEmpty\(\)\) removeAt\(currentValues\.lastIndex\)/);
+  assert.match(runtime, /\.onPreviewKeyEvent \{ event ->/, 'a hardware Backspace still works');
+});
