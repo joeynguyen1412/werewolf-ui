@@ -65,10 +65,17 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -1038,6 +1045,7 @@ fun WerewolfMenuTrigger(
     trigger: @Composable () -> Unit,
 ) {
     val touchSlop = LocalViewConfiguration.current.touchSlop
+    val menuLabel = LocalWerewolfStrings.current.menu
     var internalOpen by remember { mutableStateOf(false) }
     var anchorBounds by remember { mutableStateOf<Rect?>(null) }
     val isOpen = open ?: internalOpen
@@ -1068,6 +1076,22 @@ fun WerewolfMenuTrigger(
                         }
                     }
                 }
+            }
+            // The tap above sees only touches. TalkBack and a keyboard activate the trigger through its click action
+            // and the Enter key, so the trigger owns both and opens the menu from them too.
+            .semantics(mergeDescendants = true) {
+                role = Role.DropdownList
+                onClick(label = menuLabel) {
+                    setOpen(!isOpen)
+                    true
+                }
+            }
+            .onPreviewKeyEvent { event ->
+                val activates = event.key == Key.Enter || event.key == Key.NumPadEnter ||
+                    event.key == Key.Spacebar || event.key == Key.DirectionCenter
+                if (!activates) return@onPreviewKeyEvent false
+                if (event.type == KeyEventType.KeyUp) setOpen(!isOpen)
+                true
             },
     ) {
         trigger()
