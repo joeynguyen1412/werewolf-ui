@@ -159,10 +159,13 @@ test('ios: the capsule is glass over a system blur, and Reduce Transparency draw
 test('ios: from iOS 26 the capsule is the system Liquid Glass, and older systems keep the blur recipe', () => {
   const glass = swiftModifiers.slice(swiftModifiers.indexOf('struct WerewolfGlassModifier'));
   const body = glass.slice(0, glass.indexOf('\n}\n'));
-  const liquid = body.slice(body.indexOf('} else if #available(iOS 26.0, *) {'));
+  const liquid = body.slice(body.indexOf('if #available(iOS 26.0, *) {'));
   assert.ok(body.indexOf('if reduceTransparency {') < body.indexOf('#available(iOS 26.0, *)'), 'Reduce Transparency wins over Liquid Glass');
-  assert.match(liquid.slice(0, liquid.indexOf('} else {', 10)), /content\.glassEffect\(\.regular, in: shape\)/);
-  assert.match(liquid.slice(liquid.indexOf('} else {', 10)), /\.ultraThinMaterial/);
+  assert.match(liquid.slice(0, liquid.indexOf('} else {')), /content\.glassEffect\(\.regular, in: shape\)/);
+  // glassEffect is only in the iOS 26 SDK, so the branch also needs a compiler check to build on Xcode 15 and 16.
+  assert.ok(body.indexOf('#if compiler(>=6.2)') < body.indexOf('glassEffect'), 'glassEffect sits behind #if compiler(>=6.2)');
+  assert.match(body.slice(body.indexOf('#else')), /material\(content\)/);
+  assert.match(glass, /private func material\(_ content: Content\) -> some View \{[\s\S]*?\.ultraThinMaterial/);
 });
 
 test('android: the capsule is the solid surface fill for now, and neither the blur spike nor its flag is used', () => {

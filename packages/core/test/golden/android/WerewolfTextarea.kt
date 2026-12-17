@@ -332,8 +332,8 @@ fun WerewolfTextarea(
                 readOnly = readOnly,
                 textStyle = fieldStyle,
                 singleLine = false,
-                minLines = rows.toInt(),
-                maxLines = rows.toInt(),
+                minLines = rows.toInt().coerceAtLeast(1),
+                maxLines = rows.toInt().coerceAtLeast(1),
                 visualTransformation = VisualTransformation.None,
                 interactionSource = interactionSource,
                 decorationBox = { inner ->

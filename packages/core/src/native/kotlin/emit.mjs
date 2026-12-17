@@ -1462,7 +1462,7 @@ function stepGroupLines(model, step, use, warnings) {
   const names = rest.map((line) => line.replace(/,$/, '').split(':')[0].trim());
   const seed = step.nullable
     ? `${fallback}?.let { raw -> val low = ${minOptional ? `if (${step.min} != null) maxOf(${step.min}, raw) else raw` : `maxOf(${step.min}, raw)`}; if (${step.max} != null) minOf(${step.max}, low) else low }`
-    : `${fallback}.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`;
+    : `${fallback}.coerceIn(${step.min}, maxOf(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY))`;
   const body = [
     `var ${step.prop} by remember { mutableStateOf(${seed}) }`,
     `${model.typeName}(`,
@@ -3600,7 +3600,7 @@ function stepPreludeLines(model, step, use) {
       `val formattedValue = if (${step.prop} % 1f == 0f) ${step.prop}.toLong().toString() else ${step.prop}.toString()`,
       'val onStep: (Float) -> Unit = { direction ->',
       `${indent(1)}val moved = ${step.min} + Math.round((${step.prop} + direction * ${step.step} - ${step.min}) / ${step.step}) * ${step.step}`,
-      `${indent(1)}val next = moved.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`,
+      `${indent(1)}val next = moved.coerceIn(${step.min}, maxOf(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY))`,
       `${indent(1)}if (next != ${step.prop}) ${step.event}(next)`,
       '}',
     ];
@@ -5335,6 +5335,8 @@ function fieldLines(node, model, use, animated) {
       lines.push(`${indent(1)}${keyboardType}.${kotlinEnumCase(name)} -> ${keyboards[name]}`);
     }
     lines.push('}');
+    // A secure field takes the password keyboard, so the keyboard neither suggests nor learns what is typed.
+    lines.push('val fieldKeyboardType = if (!secure) keyboardType else if (keyboardType == KeyboardType.Decimal) KeyboardType.NumberPassword else KeyboardType.Password');
     if (hasReturnKey) {
       const returnKeyType = enumTypeName(model, 'returnKey');
       const imeActions = { default: 'ImeAction.Default', next: 'ImeAction.Next', go: 'ImeAction.Go', done: 'ImeAction.Done', search: 'ImeAction.Search', send: 'ImeAction.Send' };
@@ -5346,7 +5348,18 @@ function fieldLines(node, model, use, animated) {
     }
     if (hasContentType) {
       const contentTypeType = enumTypeName(model, 'contentType');
-      lines.push(`val autoCorrect = contentType != ${contentTypeType}.Password && contentType != ${contentTypeType}.NewPassword && contentType != ${contentTypeType}.Email && contentType != ${contentTypeType}.Username && contentType != ${contentTypeType}.OneTimeCode && contentType != ${contentTypeType}.Url`);
+      lines.push(`val autoCorrect = contentType != ${contentTypeType}.Password && contentType != ${contentTypeType}.NewPassword && contentType != ${contentTypeType}.Email && contentType != ${contentTypeType}.Username && contentType != ${contentTypeType}.OneTimeCode && contentType != ${contentTypeType}.Url && !secure`);
+      // Autofill and password managers read the content type from semantics, as OtpInput does. The semantics call
+      // names it through this, because the contentType parameter would shadow it.
+      use('androidx.compose.ui.autofill.ContentType');
+      use('androidx.compose.ui.semantics.contentType');
+      use('androidx.compose.ui.semantics.semantics');
+      const autofill = { name: 'ContentType.PersonFullName', email: 'ContentType.EmailAddress', username: 'ContentType.Username', password: 'ContentType.Password', newPassword: 'ContentType.NewPassword', oneTimeCode: 'ContentType.SmsOtpCode', phone: 'ContentType.PhoneNumber' };
+      lines.push('val autofillType: ContentType? = when (contentType) {');
+      for (const name of model.ir.props.contentType.values) {
+        lines.push(`${indent(1)}${contentTypeType}.${kotlinEnumCase(name)} -> ${autofill[name] ?? 'null'}`);
+      }
+      lines.push('}');
     }
   }
   lines.push('val fieldStyle = TextStyle(');
@@ -5369,6 +5382,9 @@ function fieldLines(node, model, use, animated) {
     lines.push(`${indent(2)}.werewolfVerticalControlPadding()`);
     lines.push(`${indent(2)}.focusRequester(fieldFocus)`);
     lines.push(`${indent(2)}.onFocusChanged { state -> if (wasFocused && !state.isFocused && !readOnly) commitDraft(); wasFocused = state.isFocused },`);
+  } else if (hasContentType) {
+    lines.push(`${indent(2)}.then(if (autofillType != null) Modifier.semantics { this.contentType = autofillType } else Modifier)`);
+    lines.push(`${indent(2)}.focusRequester(fieldFocus),`);
   } else {
     lines.push(`${indent(2)}.focusRequester(fieldFocus),`);
   }
@@ -5377,8 +5393,8 @@ function fieldLines(node, model, use, animated) {
   lines.push(`${indent(1)}textStyle = fieldStyle,`);
   if (multiline) {
     lines.push(`${indent(1)}singleLine = false,`);
-    lines.push(`${indent(1)}minLines = rows.toInt(),`);
-    lines.push(`${indent(1)}maxLines = rows.toInt(),`);
+    lines.push(`${indent(1)}minLines = rows.toInt().coerceAtLeast(1),`);
+    lines.push(`${indent(1)}maxLines = rows.toInt().coerceAtLeast(1),`);
     lines.push(`${indent(1)}visualTransformation = VisualTransformation.None,`);
   } else if (stepField) {
     lines.push(`${indent(1)}keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),`);
@@ -5386,9 +5402,9 @@ function fieldLines(node, model, use, animated) {
     lines.push(`${indent(1)}singleLine = true,`);
     lines.push(`${indent(1)}visualTransformation = VisualTransformation.None,`);
   } else {
-    const kbArgs = ['keyboardType = keyboardType'];
+    const kbArgs = ['keyboardType = fieldKeyboardType'];
     if (hasReturnKey) kbArgs.push('imeAction = imeAction');
-    if (hasContentType) kbArgs.push('autoCorrectEnabled = autoCorrect');
+    kbArgs.push(hasContentType ? 'autoCorrectEnabled = autoCorrect' : 'autoCorrectEnabled = !secure');
     lines.push(`${indent(1)}keyboardOptions = KeyboardOptions(${kbArgs.join(', ')}),`);
     if (hasOnSubmit) {
       lines.push(`${indent(1)}keyboardActions = KeyboardActions(onDone = { if (!readOnly) onSubmit() }, onGo = { if (!readOnly) onSubmit() }, onNext = { if (!readOnly) onSubmit() }, onSearch = { if (!readOnly) onSubmit() }, onSend = { if (!readOnly) onSubmit() }),`);

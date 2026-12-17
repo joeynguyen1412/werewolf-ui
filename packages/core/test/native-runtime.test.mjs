@@ -108,7 +108,9 @@ test('SwiftUI fonts: the app font, then Geist or JetBrains Mono when installed, 
   assert.ok(pick.indexOf('override') < pick.indexOf('isInstalled'), 'the app font is tried before the token family');
   assert.match(code, /Font\.system\(size: scaled, weight: weight, design: \.monospaced\)/);
   assert.match(code, /Font\.system\(size: scaled, weight: weight, design: \.default\)/);
-  assert.match(code, /Font\.custom\(family, size: scaled\)/);
+  // Font.custom(_:size:) scales with Dynamic Type by itself, and scaled is already scaled, so it takes fixedSize.
+  assert.match(code, /Font\.custom\(family, fixedSize: scaled\)/);
+  assert.doesNotMatch(code, /Font\.custom\(family, size:/);
   assert.match(code, /weight\(forToken/);
 });
 
@@ -121,7 +123,7 @@ test('SwiftUI fonts scale with Dynamic Type in all three steps, and line height 
   assert.match(font, /let scaled = scaledSize\(size, dynamicTypeSize: dynamicTypeSize\)/);
   assert.ok(!/Font\.custom\([^)]*size: size\)/.test(code), 'a custom font at a fixed size does not scale');
   assert.ok(!/Font\.system\(size: size/.test(code), 'a system font at a fixed size does not scale');
-  assert.equal((font.match(/size: scaled/g) ?? []).length, 3, 'app font, token family and system font all use the scaled size');
+  assert.equal((font.match(/(?:fixedSize|size): scaled/g) ?? []).length, 3, 'app font, token family and system font all use the scaled size');
   assert.match(code, /public func scaledLineHeight\(/);
   assert.match(code, /lineHeight \* scaledSize\(size, dynamicTypeSize: dynamicTypeSize\) \/ size/);
   assert.match(code, /\.lineSpacing\(/);

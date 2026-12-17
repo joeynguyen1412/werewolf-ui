@@ -36,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
@@ -45,6 +46,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
@@ -499,6 +501,7 @@ fun WerewolfInput(
                     WerewolfKeyboard.Phone -> KeyboardType.Phone
                     WerewolfKeyboard.Url -> KeyboardType.Uri
                 }
+                val fieldKeyboardType = if (!secure) keyboardType else if (keyboardType == KeyboardType.Decimal) KeyboardType.NumberPassword else KeyboardType.Password
                 val imeAction = when (returnKey) {
                     WerewolfReturnKey.Default -> ImeAction.Default
                     WerewolfReturnKey.Next -> ImeAction.Next
@@ -507,7 +510,18 @@ fun WerewolfInput(
                     WerewolfReturnKey.Search -> ImeAction.Search
                     WerewolfReturnKey.Send -> ImeAction.Send
                 }
-                val autoCorrect = contentType != WerewolfContentType.Password && contentType != WerewolfContentType.NewPassword && contentType != WerewolfContentType.Email && contentType != WerewolfContentType.Username && contentType != WerewolfContentType.OneTimeCode && contentType != WerewolfContentType.Url
+                val autoCorrect = contentType != WerewolfContentType.Password && contentType != WerewolfContentType.NewPassword && contentType != WerewolfContentType.Email && contentType != WerewolfContentType.Username && contentType != WerewolfContentType.OneTimeCode && contentType != WerewolfContentType.Url && !secure
+                val autofillType: ContentType? = when (contentType) {
+                    WerewolfContentType.None -> null
+                    WerewolfContentType.Name -> ContentType.PersonFullName
+                    WerewolfContentType.Email -> ContentType.EmailAddress
+                    WerewolfContentType.Username -> ContentType.Username
+                    WerewolfContentType.Password -> ContentType.Password
+                    WerewolfContentType.NewPassword -> ContentType.NewPassword
+                    WerewolfContentType.OneTimeCode -> ContentType.SmsOtpCode
+                    WerewolfContentType.Phone -> ContentType.PhoneNumber
+                    WerewolfContentType.Url -> null
+                }
                 val fieldStyle = TextStyle(
                     color = animatedRootColor,
                     fontSize = rootFontSize,
@@ -518,11 +532,12 @@ fun WerewolfInput(
                     onValueChange = { next -> if (!readOnly) onValueChange(next) },
                     modifier = Modifier
                         .weight(1f)
+                        .then(if (autofillType != null) Modifier.semantics { this.contentType = autofillType } else Modifier)
                         .focusRequester(fieldFocus),
                     enabled = enabled,
                     readOnly = readOnly,
                     textStyle = fieldStyle,
-                    keyboardOptions = KeyboardOptions(keyboardType = keyboardType, imeAction = imeAction, autoCorrectEnabled = autoCorrect),
+                    keyboardOptions = KeyboardOptions(keyboardType = fieldKeyboardType, imeAction = imeAction, autoCorrectEnabled = autoCorrect),
                     keyboardActions = KeyboardActions(onDone = { if (!readOnly) onSubmit() }, onGo = { if (!readOnly) onSubmit() }, onNext = { if (!readOnly) onSubmit() }, onSearch = { if (!readOnly) onSubmit() }, onSend = { if (!readOnly) onSubmit() }),
                     singleLine = true,
                     visualTransformation = if (obscured) PasswordVisualTransformation() else VisualTransformation.None,

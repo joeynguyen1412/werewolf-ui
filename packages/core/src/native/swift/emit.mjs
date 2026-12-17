@@ -2638,7 +2638,7 @@ function emitStack(source, version) {
       });
     });
     writer.blank();
-    writer.block('private var shownCount: Int {', () => writer.line(`Swift.min(Swift.max(1, ${stack.max}), ${stack.count})`));
+    writer.block('private var shownCount: Int {', () => writer.line(`Swift.max(0, Swift.min(Swift.max(1, ${stack.max}), ${stack.count}))`));
     writer.blank();
     writer.block('private var overflow: Int {', () => writer.line(`Swift.max(0, ${stack.count} - shownCount)`));
     emitGroups(writer, model);

@@ -76,7 +76,13 @@ test('kotlin: BasicTextField maps keyboard and secure, with labeled clear and re
   assert.deepEqual(file.warnings, []);
   const content = file.content;
   assert.match(content, /BasicTextField\(/);
-  assert.match(content, /KeyboardOptions\(keyboardType = keyboardType, imeAction = imeAction, autoCorrectEnabled = autoCorrect\)/);
+  assert.match(content, /KeyboardOptions\(keyboardType = fieldKeyboardType, imeAction = imeAction, autoCorrectEnabled = autoCorrect\)/);
+  // A secure field takes the password keyboard and no autocorrect, so the keyboard never learns what is typed.
+  assert.match(content, /val fieldKeyboardType = if \(!secure\) keyboardType else if \(keyboardType == KeyboardType\.Decimal\) KeyboardType\.NumberPassword else KeyboardType\.Password/);
+  assert.match(content, /val autoCorrect = [^\n]* && !secure\n/);
+  // Autofill reads the content type from semantics, named through this because the parameter shadows it.
+  assert.match(content, /WerewolfContentType\.Password -> ContentType\.Password/);
+  assert.match(content, /Modifier\.semantics \{ this\.contentType = autofillType \}/);
   assert.match(content, /enum class WerewolfKeyboard \{/);
   assert.match(content, /enum class WerewolfContentType \{/);
   assert.match(content, /enum class WerewolfReturnKey \{/);

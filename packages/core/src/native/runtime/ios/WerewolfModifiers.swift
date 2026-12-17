@@ -147,7 +147,7 @@ private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
         if reduceTransparency {
             content.background(shape.fill(theme.colorBackgroundSurface))
         } else {
-            // glassEffect exists only in the iOS 26 SDK; #available alone still fails to compile on Xcode 15 and 16.
+            // The Liquid Glass call is only in the iOS 26 SDK; #available alone still fails to compile on Xcode 15 and 16.
             #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
                 content.glassEffect(.regular, in: shape)
