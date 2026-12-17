@@ -6,6 +6,7 @@ import android.text.format.DateFormat
 import java.text.DateFormatSymbols
 import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.GregorianCalendar
 import java.util.Locale
 
 data class WerewolfDateRange(
@@ -181,7 +182,8 @@ object WerewolfCalendarMath {
     }
 
     fun todayIsoDate(): String {
-        val cal = Calendar.getInstance()
+        // The grid is Gregorian; Calendar.getInstance() is Buddhist in th_TH and gives another year.
+        val cal = GregorianCalendar()
         return formatIsoDate(cal.get(Calendar.YEAR), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.DAY_OF_MONTH))
     }
 
@@ -189,7 +191,7 @@ object WerewolfCalendarMath {
         if (Calendar.getInstance().firstDayOfWeek == Calendar.MONDAY) 1 else 0
 
     fun monthYearTitle(year: Int, month: Int, locale: Locale = Locale.getDefault()): String {
-        val cal = Calendar.getInstance(locale)
+        val cal = GregorianCalendar(locale)
         cal.set(year, month - 1, 1, 12, 0, 0)
         val pattern = DateFormat.getBestDateTimePattern(locale, "yMMMM")
         return SimpleDateFormat(pattern, locale).format(cal.time)
@@ -215,7 +217,7 @@ object WerewolfCalendarMath {
         locale: Locale = Locale.getDefault(),
         selectedLabel: String = WerewolfStrings().selected,
     ): String {
-        val cal = Calendar.getInstance(locale)
+        val cal = GregorianCalendar(locale)
         cal.set(year, month - 1, day, 12, 0, 0)
         val dateText = java.text.DateFormat.getDateInstance(java.text.DateFormat.FULL, locale).format(cal.time)
         val parts = mutableListOf(dateText)
@@ -244,7 +246,7 @@ object WerewolfCalendarMath {
 
     private fun formatDisplayDate(iso: String, style: Int, locale: Locale): String? {
         val parts = parseIsoDate(iso) ?: return null
-        val cal = Calendar.getInstance(locale)
+        val cal = GregorianCalendar(locale)
         cal.set(parts.first, parts.second - 1, parts.third, 12, 0, 0)
         return java.text.DateFormat.getDateInstance(style, locale).format(cal.time)
     }

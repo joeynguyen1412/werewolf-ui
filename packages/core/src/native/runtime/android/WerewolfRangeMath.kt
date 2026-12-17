@@ -13,7 +13,7 @@ object WerewolfRange {
     /** More ticks than this are not drawn under the track. */
     const val MAX_TICKS = 21
 
-    fun clamp(value: Float, min: Float, max: Float): Float = if (max > min) value.coerceIn(min, max) else min
+    fun clamp(value: Float, min: Float, max: Float): Float = if (max > min && !value.isNaN()) value.coerceIn(min, max) else min
 
     fun fraction(value: Float, min: Float, max: Float): Float = if (max > min) (clamp(value, min, max) - min) / (max - min) else 0f
 

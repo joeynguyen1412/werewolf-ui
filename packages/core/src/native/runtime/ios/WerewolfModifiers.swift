@@ -146,14 +146,25 @@ private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
     func body(content: Content) -> some View {
         if reduceTransparency {
             content.background(shape.fill(theme.colorBackgroundSurface))
-        } else if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: shape)
         } else {
-            content
-                .background(shape.fill(fill))
-                .background(shape.fill(.ultraThinMaterial))
-                .overlay(shape.strokeBorder(theme.colorBorderMaterialEdge, lineWidth: theme.borderWidth))
+            // glassEffect exists only in the iOS 26 SDK; #available alone still fails to compile on Xcode 15 and 16.
+            #if compiler(>=6.2)
+            if #available(iOS 26.0, *) {
+                content.glassEffect(.regular, in: shape)
+            } else {
+                material(content)
+            }
+            #else
+            material(content)
+            #endif
         }
+    }
+
+    private func material(_ content: Content) -> some View {
+        content
+            .background(shape.fill(fill))
+            .background(shape.fill(.ultraThinMaterial))
+            .overlay(shape.strokeBorder(theme.colorBorderMaterialEdge, lineWidth: theme.borderWidth))
     }
 }
 

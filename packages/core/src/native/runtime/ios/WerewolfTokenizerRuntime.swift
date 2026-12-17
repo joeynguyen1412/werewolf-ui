@@ -134,14 +134,12 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
                     }
                     if next.contains(",") {
                         let parts = next.split(separator: ",", omittingEmptySubsequences: false)
-                        for part in parts.dropLast() {
-                            add(String(part))
-                        }
+                        add(parts.dropLast().map(String.init))
                         draft = String(parts.last ?? "")
                     }
                 }
                 .onSubmit {
-                    add(draft)
+                    add([draft])
                 }
                 .accessibilityLabel(label)
         }
@@ -157,10 +155,17 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
         }
     }
 
-    private func add(_ raw: String) {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !isFull, !currentValues.contains(trimmed) else { return }
-        let next = currentValues + [trimmed]
+    // Pasting "a,b,c" adds every part in one change: a controlled value only updates after the parent renders,
+    // so adding one part at a time would keep only the last.
+    private func add(_ raws: [String]) {
+        var next = currentValues
+        for raw in raws {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let maxCount, next.count >= maxCount { break }
+            guard !trimmed.isEmpty, !next.contains(trimmed) else { continue }
+            next.append(trimmed)
+        }
+        guard next.count > currentValues.count else { return }
         if value == nil { internalValues = next }
         onValueChange?(next)
         draft = ""
