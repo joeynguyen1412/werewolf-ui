@@ -95,3 +95,9 @@ test('MessageList avoids hardcoded colors and uses WerewolfMessageScroll in Were
   assert.match(kotlinRuntime, /data class WerewolfMessageListTypingUser/);
   assert.match(kotlinRuntime, /rememberReduceMotion\(\)/);
 });
+
+test('iOS message scroll re-sticks to the end only when content grows, so the user can scroll up', () => {
+  const swiftRuntime = readFileSync(new URL('../src/native/runtime/ios/WerewolfChatRuntime.swift', import.meta.url), 'utf8');
+  assert.match(swiftRuntime, /let grew = metrics\.contentHeight > contentHeight/);
+  assert.match(swiftRuntime, /if stickToBottom && isAtEnd && grew && !atEndNow \{/);
+});
