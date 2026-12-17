@@ -1,7 +1,7 @@
 {
   "name": "slider",
-  "card": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo một núm nổi dọc một thanh rãnh phẳng. Mỗi giá trị một núm. orientation: horizontal, vertical. variant: default, steps. Cần aria-label hoặc aria-labelledby; thumbLabels đặt tên mỗi tay nắm của một khoảng. Tooltip luôn hiện giá trị khi kéo. showValue in giá trị cạnh track.",
-  "description": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo một núm nổi dọc một thanh rãnh phẳng: âm lượng, một khoảng giá, một mức zoom. Phần range màu accent chạy từ đầu tới núm, trên nền track xám nhạt. variant steps vẽ một vạch dưới track ở mỗi bước và núm dừng đúng các vạch đó. marks đặt một vạch và một nhãn dưới track ở mỗi giá trị bạn đặt tên. Phím mũi tên dịch núm một bước. Tooltip trên núm hiện giá trị khi kéo hoặc dịch bằng bàn phím. showValue in giá trị cạnh track.",
+  "card": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo một núm nổi dọc một thanh rãnh phẳng. Mỗi giá trị một núm. orientation: horizontal, vertical. variant: default, steps, inline. Cần aria-label hoặc aria-labelledby; thumbLabels đặt tên mỗi tay nắm của một khoảng. Tooltip luôn hiện giá trị khi kéo. showValue in giá trị cạnh track. inline in label và giá trị bên trong track; SliderGroup căn thẳng một nhóm như vậy.",
+  "description": "Chọn một số, hoặc một khoảng hai số, bằng cách kéo một núm nổi dọc một thanh rãnh phẳng: âm lượng, một khoảng giá, một mức zoom. Phần range màu accent chạy từ đầu tới núm, trên nền track xám nhạt. variant steps vẽ một vạch dưới track ở mỗi bước và núm dừng đúng các vạch đó. marks đặt một vạch và một nhãn dưới track ở mỗi giá trị bạn đặt tên. Phím mũi tên dịch núm một bước. Tooltip trên núm hiện giá trị khi kéo hoặc dịch bằng bàn phím. showValue in giá trị cạnh track. variant inline là một hàng in sẵn tên và giá trị bên trong, cho một nhóm cài đặt: một rãnh lõm chứa một miếng nổi, dừng ở một vạch tay nắm 2px. SliderGroup căn thẳng tên và giá trị của các hàng.",
   "props": {
     "defaultValue": "Mỗi thumb một số, trong một mảng: [40], hoặc [20, 80] cho một khoảng. Giá trị ở lần render đầu, khi bạn không kiểm soát nó.",
     "value": "Các giá trị dạng mảng, khi bạn kiểm soát chúng. Đi cùng onValueChange.",
@@ -9,7 +9,7 @@
     "onValueCommit": "Được gọi một lần khi người dùng thả hoặc bấm một phím. Lưu hoặc fetch ở đây.",
     "min": "Giá trị thấp nhất.",
     "max": "Giá trị cao nhất.",
-    "variant": "default là track trơn. steps vẽ một vạch dưới track ở mỗi bước, và núm dừng đúng các vạch đó. Không truyền step thì các vạch chia khoảng thành bốn phần đều.",
+    "variant": "default là track trơn. steps vẽ một vạch dưới track ở mỗi bước, và núm dừng đúng các vạch đó. Không truyền step thì các vạch chia khoảng thành bốn phần đều. inline là một hàng cho một nhóm cài đặt: label và giá trị in bên trong track, phần tô là một miếng nổi chứa label, và một vạch 2px là tay nắm. Nó nhận một giá trị, luôn nằm ngang và bỏ qua marks cùng showValue, vì giá trị luôn được in. Đặt vài slider trong một SliderGroup để chúng thẳng hàng.",
     "marks": "{ value: number; label: string }[] tùy chọn. Một vạch và một nhãn dưới track ở mỗi giá trị (bên phải khi dọc), ở cả hai variant. Mark trùng giá trị hiện tại được nhấn mạnh. Nhãn chỉ để trang trí cho người nhìn thấy; trình đọc màn hình đọc giá trị, nên dùng formatValue khi nhãn mang ý nghĩa. (Schema của spec không có kiểu mảng, nên prop được khai báo là string.)",
     "step": "Một lần bấm phím mũi tên dịch thumb bao xa. Với variant steps, đây cũng là khoảng cách giữa các vạch. Nhiều hơn 21 vạch thì không vẽ.",
     "orientation": "horizontal lấp chiều rộng của phần tử cha. vertical lấp chiều cao của phần tử cha, ít nhất 160px.",
@@ -18,12 +18,12 @@
     "thumbLabels": "string[] tùy chọn, một tên accessible cho mỗi thumb, theo thứ tự, cho một khoảng (Giá tối thiểu, Giá tối đa). Mỗi tên thay aria-label trên thumb đó. (Schema của spec không có kiểu mảng, nên prop được khai báo là string.)",
     "showValue": "In giá trị cạnh track, hoặc bên dưới khi slider dọc. Tooltip vẫn hiện khi kéo hoặc dùng bàn phím.",
     "formatValue": "(value, index) => string. Viết giá trị cho tooltip, cho số in ra khi showValue, và cho trình đọc màn hình (aria-valuetext): (value) => `$${value}`.",
-    "label": "Tên truy cập được, đọc trước giá trị. Trên iOS và Android đó là tham số label; trên web là aria-label hoặc aria-labelledby.",
+    "label": "Tên, đọc trước giá trị. Trên iOS và Android đó là tham số label. Trên web, variant inline in nó bên trong track, và mọi variant đưa nó cho thumb làm tên truy cập được khi không có aria-label hay aria-labelledby.",
     "haptics": "Với variant steps, một lần kéo rơi vào bước mới cho một nhịp chọn có điều tiết. false tắt nó. Variant default không bao giờ rung."
   },
   "slots": {},
   "anatomy": {
-    "root": "Slider: một hàng rộng bằng phần tử cha (một cột khi vertical), cao 24px, chứa track, range, các vạch và các núm. Nó giữ tâm hai núm trong --slider-start và --slider-end. Với marks, nó chừa chỗ bên dưới (bên phải khi dọc) cho các nhãn.",
+    "root": "Slider: một hàng rộng bằng phần tử cha (một cột khi vertical), cao 24px, chứa track, range, các vạch và các núm. Nó giữ tâm hai núm trong --slider-start và --slider-end. Với marks, nó chừa chỗ bên dưới (bên phải khi dọc) cho các nhãn. variant inline: một hàng cao element-xl (44px, 48px khi cảm ứng) và rộng bằng phần tử cha. Track là list của Tabs segmented: color-background-sunken, border, radius-element, padding spacing-2xs và shadow-inset. Bên trong có ba cột: label, slider và giá trị. Hộp của chính slider là cột giữa, nên giá trị trải đều trên cột đó. Trong SliderGroup mọi hàng dùng chung các cột của nhóm, nên label và giá trị thẳng hàng.",
     "track": "Rãnh phẳng: một thanh 12px bo tròn hẳn, nền xám nhạt, dài bằng cả slider.",
     "range": "Phần tô accent trên track, từ đầu tới núm, hoặc giữa hai núm của một khoảng. Bo tròn hẳn và phẳng. Nó dừng ở tâm núm.",
     "thumb": "Một núm: phím nổi 16px theo chiều track và 24px chiều ngang, căn giữa track. Border-border, background-raised và shadow-low. Vòng focus bao quanh nó, và nó co lại theo scale-pressed khi nhấn.",
@@ -37,7 +37,8 @@
     "do": [
       "Dùng khi số chính xác ít quan trọng hơn cảm giác: âm lượng, zoom, một khoảng giá tương đối.",
       "Dùng showValue khi số cần nằm trên màn hình. Tooltip vẫn hiện số đó khi kéo. Cho một Input khi cần số chính xác.",
-      "Lưu trong onValueCommit, không trong onValueChange, để một cú kéo không gửi request mỗi bước."
+      "Lưu trong onValueCommit, không trong onValueChange, để một cú kéo không gửi request mỗi bước.",
+      "Dùng variant inline trong một SliderGroup cho một bảng cài đặt, khi mỗi hàng cần tên và giá trị trên một dòng."
     ],
     "dont": [
       "Đừng dùng cho một số chính xác như số lượng; dùng Input.",
@@ -74,7 +75,8 @@
       "Với formatValue, mỗi thumb có aria-valuetext, nên trình đọc màn hình đọc \"$40\", không phải \"40\".",
       "Núm rộng 16px và vùng chạm ít nhất là size-target-min (24px với chuột, 44px với cảm ứng); nhấn ở bất kỳ đâu trên slider sẽ đưa núm gần nhất tới đó.",
       "Các vạch của núm, các vạch dưới track và nhãn mark là trang trí aria-hidden. Trình đọc màn hình đọc giá trị (aria-valuenow, hoặc aria-valuetext khi có formatValue), nên một nhãn như Mid không bao giờ là cách duy nhất để biết giá trị: truyền formatValue khi nhãn mang ý nghĩa.",
-      "Disabled thì không trượt, và đổi range, các vạch của núm cùng các vạch dưới track sang màu disabled; núm phẳng xuống."
+      "Disabled thì không trượt, và đổi range, các vạch của núm cùng các vạch dưới track sang màu disabled; núm phẳng xuống.",
+      "variant inline in label bên trong track và đưa nó cho thumb làm tên khi không có aria-label hay aria-labelledby; label và giá trị in ra là aria-hidden, nên trình đọc màn hình đọc tên và giá trị một lần, từ thumb. Vùng chạm của vạch tay nắm ít nhất là size-target-min, và nhấn ở bất kỳ đâu giữa tên và giá trị sẽ đưa nó tới đó. Vòng focus bao quanh cả hàng."
     ]
   },
   "examples": [
@@ -95,6 +97,10 @@
     },
     {
       "title": "Disabled"
+    },
+    {
+      "title": "Nhóm inline",
+      "description": "variant inline in label và giá trị bên trong track. SliderGroup căn thẳng label và giá trị giữa các hàng."
     }
   ],
   "usage": {

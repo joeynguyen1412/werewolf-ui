@@ -290,7 +290,7 @@ describe("platform support section", () => {
     expect(rowOf("showStepButtons")).toContain("|Yes|Yes|Yes|")
   })
 
-  test("a native Slider lists its deferred props and keyboard rows, and haptics and label as native only", () => {
+  test("a native Slider lists its deferred props and keyboard rows, haptics as native only and label on every platform", () => {
     const html = markup("slider")
     const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
     const rowOf = (key: string) => {
@@ -308,7 +308,7 @@ describe("platform support section", () => {
       expect(rowOf(prop)).toContain("|Yes|Yes|Yes|")
     }
     expect(rowOf("haptics")).toContain("|No|Yes|Yes|")
-    expect(rowOf("label")).toContain("|No|Yes|Yes|")
+    expect(rowOf("label")).toContain("|Yes|Yes|Yes|")
   })
 
   test("a native DataTrend page lists trendLabels as deferred and the direction words as native props", () => {

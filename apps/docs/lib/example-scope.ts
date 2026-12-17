@@ -223,7 +223,7 @@ import {
 } from "@/registry/werewolf/ui/sidebar"
 import { Skeleton, SkeletonGroup } from "@/registry/werewolf/ui/skeleton"
 import { FileUpload, type FileUploadItem } from "@/registry/werewolf/ui/file-upload"
-import { Slider } from "@/registry/werewolf/ui/slider"
+import { Slider, SliderGroup } from "@/registry/werewolf/ui/slider"
 import { SortableList, SortableListItem } from "@/registry/werewolf/ui/sortable-list"
 import { Spinner } from "@/registry/werewolf/ui/spinner"
 import { Logo } from "@/registry/werewolf/ui/logo"
@@ -474,6 +474,7 @@ export const exampleScope: Record<string, { component: ExamplePart; from: string
   Skeleton: { component: Skeleton, from: ui("skeleton") },
   SkeletonGroup: { component: SkeletonGroup, from: ui("skeleton") },
   Slider: { component: Slider, from: ui("slider") },
+  SliderGroup: { component: SliderGroup, from: ui("slider") },
   SortableList: { component: SortableList, from: ui("sortable-list") },
   SortableListItem: { component: SortableListItem, from: ui("sortable-list") },
   Spinner: { component: Spinner, from: ui("spinner") },
@@ -751,6 +752,9 @@ export const exampleHandlers = {
     { value: 50, label: "Mid" },
     { value: 100, label: "Hi" },
   ],
+  formatSpeed: (value: number) => `${value} km/h`,
+  formatAngle: (value: number) => `${value}°`,
+  formatTemperature: (value: number) => `${value} °C`,
   noIcon: null,
   dismissAlert: () => {},
   ...sampleStepSets,

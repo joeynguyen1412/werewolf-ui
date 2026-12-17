@@ -1352,6 +1352,22 @@ const TEMPLATES: Record<string, Template> = {
         .map(Number)
       const range = values.length > 1
       const vertical = v.orientation === "vertical"
+      // inline prints its label inside the track, so it needs no label above it. It takes one value and is horizontal.
+      if (v.variant === "inline") {
+        const { orientation: _orientation, label, ...rest } = attrs
+        return [
+          el("div", { className: "w-80 max-w-full" },
+            el("Slider", {
+              ...rest,
+              label: typeof label === "string" && label !== "" ? label : "Volume",
+              defaultValue: values.length ? values.slice(0, 1) : undefined,
+              min: toNumber(min),
+              max: toNumber(max),
+              step: toNumber(step),
+            })
+          ),
+        ]
+      }
       return [
         el(
           "div",
@@ -2209,7 +2225,7 @@ export function inactiveControls(name: string, values: Values): Set<string> {
   if (name === "checkbox" || name === "switch") return new Set(["defaultChecked"])
   if (name === "radio-group") return new Set(["value", "defaultValue"])
   if (name === "separator" && values.orientation === "vertical") return new Set(["label"])
-  if (name === "slider") return new Set(["value"])
+  if (name === "slider") return new Set(values.variant === "inline" ? ["value", "orientation", "marks", "showValue"] : ["value", "label"])
   if (name === "color-picker") return new Set(["value", "open", "defaultOpen", ...(values.variant === "swatch" ? ["triggerLabel"] : [])])
   if (name === "data-trend") return new Set(values.trend === "flat" ? ["change"] : [])
   if (name === "pagination") return new Set(["isActive"])

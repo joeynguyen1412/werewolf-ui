@@ -11,7 +11,14 @@ import { exampleHandlers, scopeComponents } from "@/lib/example-scope"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import {
   Slider,
+  SliderGroup,
   sliderClassName,
+  sliderGroupClassName,
+  sliderInlineClassName,
+  sliderInlineFillClassName,
+  sliderInlineLabelClassName,
+  sliderInlineThumbClassName,
+  sliderInlineValueClassName,
   sliderGripClassName,
   sliderMarkLabelClassName,
   sliderRangeClassName,
@@ -281,6 +288,76 @@ describe("Slider in the browser", () => {
     expect(container.querySelector<HTMLElement>('[data-slot="slider"]')!.style.getPropertyValue("--slider-high")).toBe("0.65")
   })
 
+  test("inline prints its label and value inside the track and names the thumb with label", async () => {
+    await act(async () =>
+      root.render(<Slider variant="inline" label="Rider speed" defaultValue={[40]} max={60} formatValue={(v) => `${v} km/h`} />)
+    )
+    const row = container.querySelector('[data-slot="slider-inline"]')!
+    expect(row.querySelector('[data-slot="slider-label"]')!.textContent).toBe("Rider speed")
+    expect(row.querySelector('[data-slot="slider-label"]')!.getAttribute("aria-hidden")).toBe("true")
+    const readout = row.querySelector('[data-slot="slider-readout"]')!
+    expect(readout.getAttribute("aria-hidden")).toBe("true")
+    expect(readout.lastElementChild!.textContent).toBe("40 km/h")
+    const [thumb] = thumbs()
+    expect(thumbs()).toHaveLength(1)
+    expect(thumb.getAttribute("aria-label")).toBe("Rider speed")
+    expect(thumb.getAttribute("aria-valuetext")).toBe("40 km/h")
+    expect(row.querySelector('[data-slot="slider-range"]')).not.toBeNull()
+    expect(row.querySelector('[data-slot="slider-track"], [data-slot="slider-grip"]')).toBeNull()
+  })
+
+  test("inline reserves the widest of min and max, so the value never shifts the slider", async () => {
+    await act(async () =>
+      root.render(<Slider variant="inline" label="Temperature" defaultValue={[20]} min={-10} max={45} formatValue={(v) => `${v} °C`} />)
+    )
+    const parts = [...container.querySelectorAll('[data-slot="slider-readout"] > span')]
+    expect(parts.map((p) => [p.textContent, p.classList.contains("invisible")])).toEqual([
+      ["-10 °C", true],
+      ["45 °C", true],
+      ["20 °C", false],
+    ])
+  })
+
+  test("inline follows the keyboard, shows no tooltip and stays horizontal", async () => {
+    await act(async () =>
+      root.render(<Slider variant="inline" label="Wind angle" defaultValue={[0]} max={360} orientation="vertical" />)
+    )
+    const [thumb] = thumbs()
+    await act(async () => thumb.focus())
+    await key(thumb, "ArrowRight")
+    expect(thumb.getAttribute("aria-valuenow")).toBe("1")
+    expect(container.querySelector('[data-slot="slider-readout"]')!.lastElementChild!.textContent).toBe("1")
+    expect(container.querySelector('[data-slot="slider-value"]')).toBeNull()
+    expect(container.querySelector('[data-slot="slider"]')!.getAttribute("data-orientation")).toBe("horizontal")
+  })
+
+  test("aria-label still wins over label on an inline slider", async () => {
+    await act(async () => root.render(<Slider variant="inline" label="Speed" aria-label="Rider speed" defaultValue={[10]} />))
+    expect(thumbs()[0].getAttribute("aria-label")).toBe("Rider speed")
+  })
+
+  test("a disabled inline slider marks the whole row, so the label and the value dim too", async () => {
+    await act(async () => root.render(<Slider variant="inline" label="Wind speed" defaultValue={[5]} disabled />))
+    await key(thumbs()[0], "ArrowRight")
+    expect(thumbs()[0].getAttribute("aria-valuenow")).toBe("5")
+    expect(container.querySelector('[data-slot="slider-inline"]')!.hasAttribute("data-disabled")).toBe(true)
+  })
+
+  test("SliderGroup is a named group that holds inline rows", async () => {
+    await act(async () =>
+      root.render(
+        <SliderGroup aria-label="Conditions">
+          <Slider variant="inline" label="Rider speed" defaultValue={[40]} />
+          <Slider variant="inline" label="Wind speed" defaultValue={[0]} />
+        </SliderGroup>
+      )
+    )
+    const group = container.querySelector('[data-slot="slider-group"]')!
+    expect(group.getAttribute("role")).toBe("group")
+    expect(group.getAttribute("aria-label")).toBe("Conditions")
+    expect(group.querySelectorAll('[data-slot="slider-inline"]')).toHaveLength(2)
+  })
+
   test("a press marks the slider as pressing, a move as dragging, and letting go clears both", async () => {
     await act(async () => root.render(<Slider aria-label="Volume" defaultValue={[60]} />))
     const bar = container.querySelector('[data-slot="slider"]')!
@@ -374,6 +451,64 @@ describe("Slider classes", () => {
     expect(sliderRangeClassName.split(" ")).toContain("group-data-dragging/slider:transition-none")
   })
 
+  test("inline: the track is segmented Tabs' list, and in a group every row takes the group's columns", () => {
+    expect(sliderInlineClassName.split(" ")).toEqual(
+      expect.arrayContaining([
+        "h-element-xl",
+        "rounded-element",
+        "border-border",
+        "bg-background-sunken",
+        "p-2xs",
+        "shadow-inset",
+        "has-[[data-slot=slider-thumb]:focus-visible]:focus-ring",
+        "in-data-[slot=slider-group]:grid-cols-subgrid",
+      ])
+    )
+    expect(sliderGroupClassName.split(" ")).toContain("grid-cols-[max-content_minmax(0,1fr)_max-content]")
+  })
+
+  test("inline: the fill is the raised seat, with a color-only press and no transition while dragging", () => {
+    const classes = sliderInlineFillClassName.split(" ")
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        "surface-seat",
+        "group-hover/inline:overlay-hover",
+        "group-data-pressing/slider:overlay-pressed",
+        "group-data-dragging/slider:transition-none",
+        "in-data-disabled:bg-background-disabled",
+        "in-data-disabled:shadow-none",
+      ])
+    )
+    expect(classes).not.toContain("surface-heat-track")
+    expect(sliderInlineFillClassName).not.toMatch(/scale/)
+    expect(sliderInlineThumbClassName).not.toMatch(/scale/)
+  })
+
+  test("inline: the handle is a 2px line that glows like the grip, with a hit area of at least size-target-min", () => {
+    expect(sliderInlineThumbClassName.split(" ")).toEqual(
+      expect.arrayContaining([
+        "w-0.5",
+        "h-4",
+        "bg-current",
+        "text-text-tertiary",
+        "group-hover/inline:bg-accent-hot",
+        "group-hover/inline:glow-accent",
+        "focus-visible:bg-accent-hot",
+        "group-data-pressing/slider:bg-accent-hot",
+        "before:min-h-(--size-target-min)",
+        "before:min-w-(--size-target-min)",
+        "in-data-disabled:text-icon-disabled",
+      ])
+    )
+  })
+
+  test("inline: the label is secondary text and the value is medium primary text with tabular figures", () => {
+    expect(sliderInlineLabelClassName.split(" ")).toEqual(expect.arrayContaining(["text-sm", "text-text-secondary", "px-md"]))
+    expect(sliderInlineValueClassName.split(" ")).toEqual(
+      expect.arrayContaining(["text-sm", "font-medium", "text-text-primary", "tabular-nums"])
+    )
+  })
+
   test("the value tooltip is Tooltip's surface", () => {
     expect(sliderValueClassName.split(" ")).toEqual(expect.arrayContaining(tooltipContentClassName.split(" ")))
   })
@@ -397,6 +532,22 @@ describe("Slider matches components/slider.spec.json", () => {
       value: new Set(sliderValueClassName.split(" ")),
     }
     const missing = bindingsFor(sliderSpec, {})
+      .filter((b) => !byPart[b.part]?.has(b.className))
+      .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
+    expect(missing).toEqual([])
+  })
+
+  test("every token bound to variant inline is a class on its inline part", () => {
+    const byPart: Record<string, Set<string>> = {
+      track: new Set(sliderInlineClassName.split(" ")),
+      range: new Set(sliderInlineFillClassName.split(" ")),
+      thumb: new Set(sliderInlineThumbClassName.split(" ")),
+      label: new Set(sliderInlineLabelClassName.split(" ")),
+      value: new Set(sliderInlineValueClassName.split(" ")),
+    }
+    const inline = bindingsFor(sliderSpec, { variant: "inline" }).filter((b) => b.scope.includes("variant=inline"))
+    expect(inline.length).toBeGreaterThan(0)
+    const missing = inline
       .filter((b) => !byPart[b.part]?.has(b.className))
       .map((b) => `${b.scope} ${b.part}.${b.property} = ${b.token} (expected class ${b.className})`)
     expect(missing).toEqual([])

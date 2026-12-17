@@ -140,7 +140,10 @@ for (const [name, spec, typeName] of FIXTURES) {
       }
     }
     const variantDeferred = spec.native?.deferred?.props?.includes('variant');
-    for (const variant of Object.keys(variantDeferred ? {} : spec.tokens.variants?.variant ?? {}).filter((value) => !spec.native?.deferred?.variant?.includes(value))) {
+    const native = Object.entries(variantDeferred ? {} : spec.tokens.variants?.variant ?? {}).filter(([value]) => !spec.native?.deferred?.variant?.includes(value));
+    // When no native value binds a token there is no branch to mark: Slider's only bound variant, inline, is web only.
+    const branched = native.some(([, bindings]) => Object.keys(bindings).length > 0);
+    for (const [variant] of branched ? native : []) {
       assert.ok(content.includes(`// werewolf:variant=${variant}`), `marker for variant ${variant}`);
     }
   });
