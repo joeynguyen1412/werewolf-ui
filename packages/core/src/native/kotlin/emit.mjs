@@ -4954,7 +4954,8 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     add(paddingCall('margin-bottom', dpOrZero(model, part, 'margin-bottom', use)));
   }
   const a11y = model.ir.a11y ?? {};
-  const role = a11y.native?.android?.role ?? ariaRoles[a11y.role]?.android?.role ?? null;
+  const mappedRole = ariaRoles[a11y.role]?.android;
+  const role = a11y.native?.android?.role ?? (mappedRole?.parts && !mappedRole.parts.includes(part) ? null : mappedRole?.role) ?? null;
   if (interactive) {
     const semantics = [];
     if (role && !model.toggle && model.ir.selectRole !== 'group') {

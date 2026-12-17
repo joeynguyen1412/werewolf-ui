@@ -88,3 +88,8 @@ test('both outputs follow the generated output rules', () => {
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin, ir, 'kotlin'), []);
 });
+
+test('Android picker trigger is a dropdown to TalkBack', () => {
+  const golden = readFileSync(new URL('./golden/android/WerewolfSelect.kt', import.meta.url), 'utf8');
+  assert.equal((golden.match(/\.semantics \{ role = Role\.DropdownList \}/g) ?? []).length, 1);
+});
