@@ -48,7 +48,7 @@ test('compose: open and onOpenChange are parameters, WerewolfPresent is the Dial
 });
 
 test('the runtime names the dialog by its title, makes it modal and treats back and escape as dismissal', () => {
-  assert.match(iosRuntime, /\.accessibilityLabel\(entry\.title\)/);
+  assert.match(iosRuntime, /\.accessibilityLabel\(live\.title\)/);
   assert.match(iosRuntime, /\.accessibilityAddTraits\(\.isModal\)/);
   assert.match(iosRuntime, /\.accessibilityAction\(\.escape\) \{ entry\.dismiss\(\) \}/);
   assert.match(androidRuntime, /paneTitle = spec\.title/);
