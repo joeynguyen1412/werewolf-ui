@@ -8,7 +8,7 @@ public enum WerewolfRange {
     public static let maxTicks = 21
 
     public static func clamp(_ value: Double, min lower: Double, max upper: Double) -> Double {
-        guard upper > lower else { return lower }
+        guard upper > lower, !value.isNaN else { return lower }
         return Swift.min(Swift.max(value, lower), upper)
     }
 

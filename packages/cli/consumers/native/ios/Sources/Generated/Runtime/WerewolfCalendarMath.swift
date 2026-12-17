@@ -228,8 +228,10 @@ public enum WerewolfCalendarMath {
     }
 
     public static func todayIsoDate(calendar: Calendar = .current) -> String {
-        let now = Date()
-        let comps = calendar.dateComponents([.year, .month, .day], from: now)
+        // The grid is Gregorian, so read today in Gregorian too: a Buddhist or Japanese user calendar gives another year.
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let comps = gregorian.dateComponents([.year, .month, .day], from: Date())
         return formatIsoDate(year: comps.year ?? 2026, month: comps.month ?? 1, day: comps.day ?? 1)
     }
 

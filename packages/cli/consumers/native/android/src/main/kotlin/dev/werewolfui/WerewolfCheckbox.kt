@@ -87,19 +87,19 @@ fun WerewolfCheckbox(
         }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
-            return@run t.colorBackgroundSunken
+            return@run t.colorAccent
         }
         // werewolf:state=indeterminate+pressed
         if (indeterminate && pressed) {
-            return@run t.colorBackgroundSunken
+            return@run t.colorAccent
         }
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run t.colorBackgroundSunken
+            return@run t.colorAccent
         }
         // werewolf:state=indeterminate+hover
         if (indeterminate && hovered) {
-            return@run t.colorBackgroundSunken
+            return@run t.colorAccent
         }
         // werewolf:state=disabled
         if (!enabled) {
@@ -120,11 +120,11 @@ fun WerewolfCheckbox(
     val rootBorderColor: Color = run {
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run t.colorBorderControl
+            return@run t.colorBorderStrong
         }
         // werewolf:state=indeterminate+hover
         if (indeterminate && hovered) {
-            return@run t.colorBorderControl
+            return@run t.colorBorderStrong
         }
         // werewolf:state=invalid
         if (invalid) {
@@ -145,27 +145,27 @@ fun WerewolfCheckbox(
     val rootBoxShadow: List<WerewolfShadowLayer>? = run {
         // werewolf:state=checked+disabled
         if (checked && !enabled) {
-            return@run null
+            return@run t.shadowGlowAccent
         }
         // werewolf:state=indeterminate+disabled
         if (indeterminate && !enabled) {
-            return@run null
+            return@run t.shadowGlowAccent
         }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
-            return@run null
+            return@run t.shadowGlowAccent
         }
         // werewolf:state=indeterminate+pressed
         if (indeterminate && pressed) {
-            return@run null
+            return@run t.shadowGlowAccent
         }
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run null
+            return@run t.shadowGlowAccent
         }
         // werewolf:state=indeterminate+hover
         if (indeterminate && hovered) {
-            return@run null
+            return@run t.shadowGlowAccent
         }
         // werewolf:state=checked
         if (checked) {
@@ -240,11 +240,11 @@ fun WerewolfCheckbox(
     val rootScale: Float? = run {
         // werewolf:state=checked+pressed
         if (checked && pressed) {
-            return@run null
+            return@run t.scalePressed
         }
         // werewolf:state=indeterminate+pressed
         if (indeterminate && pressed) {
-            return@run null
+            return@run t.scalePressed
         }
         // werewolf:state=pressed
         if (pressed) {
@@ -263,11 +263,11 @@ fun WerewolfCheckbox(
     val iconColor: Color = run {
         // werewolf:state=checked+disabled
         if (checked && !enabled) {
-            return@run t.colorIconOnAccent
+            return@run t.colorIconDisabled
         }
         // werewolf:state=indeterminate+disabled
         if (indeterminate && !enabled) {
-            return@run t.colorIconOnAccent
+            return@run t.colorIconDisabled
         }
         // werewolf:state=disabled
         if (!enabled) {

@@ -41,7 +41,7 @@ enum class WerewolfMeterForm {
 }
 
 object WerewolfMeterText {
-    fun percent(fraction: Float): String = "${(fraction * 100f).roundToInt()}%"
+    fun percent(fraction: Float): String = if (fraction.isFinite()) "${(fraction * 100f).roundToInt()}%" else "0%"
 }
 
 private class MeterSpan(val start: Float, val end: Float, val round: Boolean)

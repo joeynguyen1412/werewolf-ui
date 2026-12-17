@@ -277,7 +277,7 @@ private struct WerewolfRadioGroupItemRendering: View {
         // werewolf:property=item.color
         // werewolf:state=checked+disabled
         if checked && !isEnabled {
-            return nil
+            return t.colorIconDisabled
         }
         // werewolf:state=disabled
         if !isEnabled {

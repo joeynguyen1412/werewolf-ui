@@ -185,7 +185,7 @@ fun WerewolfRadioGroupItem(
     val itemColor: Color? = run {
         // werewolf:state=checked+disabled
         if (checked && !isEnabled) {
-            return@run null
+            return@run t.colorIconDisabled
         }
         // werewolf:state=disabled
         if (!isEnabled) {

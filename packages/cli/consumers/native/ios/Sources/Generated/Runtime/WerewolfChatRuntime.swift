@@ -110,9 +110,14 @@ public struct WerewolfMessageListTypingUser {
     }
 }
 
+private struct WerewolfMessageScrollMetrics: Equatable {
+    var bottomMaxY: CGFloat = 0
+    var contentHeight: CGFloat = 0
+}
+
 private struct WerewolfMessageScrollBottomKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+    static let defaultValue = WerewolfMessageScrollMetrics()
+    static func reduce(value: inout WerewolfMessageScrollMetrics, nextValue: () -> WerewolfMessageScrollMetrics) {
         value = nextValue()
     }
 }
@@ -120,6 +125,7 @@ private struct WerewolfMessageScrollBottomKey: PreferenceKey {
 public struct WerewolfMessageScroll<Content: View, JumpButton: View>: View {
     @Environment(\.werewolfTheme) private var theme
     @State private var viewportHeight: CGFloat = 0
+    @State private var contentHeight: CGFloat = 0
     @State private var isAtEnd = true
     @State private var away = false
     private let motion = WerewolfMotion()
@@ -167,15 +173,18 @@ public struct WerewolfMessageScroll<Content: View, JumpButton: View>: View {
                         Color.clear
                             .frame(height: 0)
                             .id("werewolf-message-list-end")
-                            .background(
-                                GeometryReader { geo in
-                                    Color.clear.preference(
-                                        key: WerewolfMessageScrollBottomKey.self,
-                                        value: geo.frame(in: .named("werewolf-message-scroll")).maxY
-                                    )
-                                }
-                            )
                     }
+                    .background(
+                        GeometryReader { geo in
+                            Color.clear.preference(
+                                key: WerewolfMessageScrollBottomKey.self,
+                                value: WerewolfMessageScrollMetrics(
+                                    bottomMaxY: geo.frame(in: .named("werewolf-message-scroll")).maxY,
+                                    contentHeight: geo.size.height
+                                )
+                            )
+                        }
+                    )
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(contentPadding)
                 }
@@ -190,11 +199,15 @@ public struct WerewolfMessageScroll<Content: View, JumpButton: View>: View {
                     }
                 )
                 .clipShape(RoundedRectangle(cornerRadius: viewportCornerRadius))
-                .onPreferenceChange(WerewolfMessageScrollBottomKey.self) { bottomMaxY in
+                .onPreferenceChange(WerewolfMessageScrollBottomKey.self) { metrics in
+                    // Only new content re-sticks to the end. A scroll by the user changes the
+                    // bottom edge but not the content height, so it moves away from the end.
+                    let grew = metrics.contentHeight > contentHeight
+                    contentHeight = metrics.contentHeight
                     guard viewportHeight > 0 else { return }
                     let threshold = theme.sizeElementMd
-                    let atEndNow = bottomMaxY - viewportHeight <= threshold
-                    if stickToBottom && isAtEnd && !atEndNow {
+                    let atEndNow = metrics.bottomMaxY - viewportHeight <= threshold
+                    if stickToBottom && isAtEnd && grew && !atEndNow {
                         proxy.scrollTo("werewolf-message-list-end", anchor: .bottom)
                         return
                     }

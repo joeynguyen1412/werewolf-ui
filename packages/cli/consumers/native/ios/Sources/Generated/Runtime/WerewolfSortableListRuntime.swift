@@ -123,7 +123,7 @@ struct WerewolfSortableListControl: View {
     }
 
     private var orderedItems: [WerewolfSortableItem] {
-        let byValue = Dictionary(uniqueKeysWithValues: items.map { ($0.value, $0) })
+        let byValue = Dictionary(items.map { ($0.value, $0) }, uniquingKeysWith: { _, last in last })
         return currentOrder.compactMap { byValue[$0] }
     }
 

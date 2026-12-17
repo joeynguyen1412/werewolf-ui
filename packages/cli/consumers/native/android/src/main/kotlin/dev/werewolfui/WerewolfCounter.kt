@@ -86,7 +86,7 @@ fun WerewolfCounter(
     val formattedValue = if (value % 1f == 0f) value.toLong().toString() else value.toString()
     val onStep: (Float) -> Unit = { direction ->
         val moved = min + Math.round((value + direction * step - min) / step) * step
-        val next = moved.coerceIn(min, max ?: Float.POSITIVE_INFINITY)
+        val next = moved.coerceIn(min, maxOf(min, max ?: Float.POSITIVE_INFINITY))
         if (next != value) onValueChange(next)
     }
     val reduced = rememberReduceMotion()
@@ -273,7 +273,7 @@ fun WerewolfCounter(
     size: WerewolfCounterSize = WerewolfCounterSize.Md,
     step: Float = 1f,
 ) {
-    var value by remember { mutableStateOf(defaultValue.coerceIn(min, max ?: Float.POSITIVE_INFINITY)) }
+    var value by remember { mutableStateOf(defaultValue.coerceIn(min, maxOf(min, max ?: Float.POSITIVE_INFINITY))) }
     WerewolfCounter(
         value = value,
         onValueChange = { value = it; onValueChange(it) },

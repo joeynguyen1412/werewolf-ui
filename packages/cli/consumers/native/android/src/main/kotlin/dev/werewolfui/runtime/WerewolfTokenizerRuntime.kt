@@ -79,10 +79,18 @@ internal fun WerewolfTokenizerControl(
         onValueChange?.invoke(next)
     }
 
-    fun addToken(raw: String): Boolean {
-        val trimmed = raw.trim()
-        if (trimmed.isEmpty() || isFull || currentValues.contains(trimmed)) return false
-        updateValues(currentValues + trimmed)
+    // Pasting "a,b,c" adds every part in one change: currentValues is read once per composition, so adding one
+    // part at a time would keep only the last.
+    fun addTokens(raws: List<String>): Boolean {
+        val next = currentValues.toMutableList()
+        for (raw in raws) {
+            val trimmed = raw.trim()
+            if (maxCount != null && next.size >= maxCount) break
+            if (trimmed.isEmpty() || next.contains(trimmed)) continue
+            next.add(trimmed)
+        }
+        if (next.size == currentValues.size) return false
+        updateValues(next)
         draft = ""
         return true
     }
@@ -137,7 +145,7 @@ internal fun WerewolfTokenizerControl(
                         draft = ""
                     } else if (next.contains(",")) {
                         val parts = next.split(",")
-                        parts.dropLast(1).forEach { addToken(it) }
+                        addTokens(parts.dropLast(1))
                         draft = parts.last()
                     } else {
                         draft = next
@@ -152,7 +160,7 @@ internal fun WerewolfTokenizerControl(
                 ),
                 cursorBrush = SolidColor(t.colorAccent),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { addToken(draft) }),
+                keyboardActions = KeyboardActions(onDone = { addTokens(listOf(draft)) }),
                 modifier = Modifier
                     .fillMaxWidth()
                     .focusRequester(focusRequester)
