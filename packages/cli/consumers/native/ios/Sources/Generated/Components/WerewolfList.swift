@@ -291,6 +291,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
                     }
                     Spacer(minLength: 0)
                 }
+                .fixedSize(horizontal: false, vertical: true)
                 if let trailing {
                     trailing
                         .applying(trailingFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }

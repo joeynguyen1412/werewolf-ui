@@ -5341,11 +5341,13 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
           return;
         }
         // A flush spacer and the node before it share a stack with no spacing, so the row's gap only comes before a
-        // later child that shows: with none, the row ends at this node.
+        // later child that shows: with none, the row ends at this node. Without fixedSize the nested stack keeps the
+        // height of its first measure, so wrapping text at large type sizes ends in an ellipsis.
         writer.block(`HStack(alignment: ${VERTICAL[align]}, spacing: 0) {`, () => {
           emitChild(writer, model, child, { leading, unwrapped });
           writer.line('Spacer(minLength: 0)');
         });
+        writer.line('.fixedSize(horizontal: false, vertical: true)');
       });
       if (axis !== 'overlay' && (justify === 'start' || (justify === 'center' && model.present))) writer.line('Spacer(minLength: 0)');
     });
