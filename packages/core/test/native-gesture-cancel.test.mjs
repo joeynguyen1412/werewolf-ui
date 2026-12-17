@@ -26,3 +26,10 @@ test('android rememberReduceMotion follows the setting while the screen is open'
   assert.match(body, /registerContentObserver\(Settings\.Global\.getUriFor\(Settings\.Global\.ANIMATOR_DURATION_SCALE\)/);
   assert.match(body, /onDispose \{ if \(registered\) resolver\.unregisterContentObserver\(observer\) \}/);
 });
+
+test('android meter pulses only while the value is unknown', () => {
+  const source = readFileSync(new URL('../src/native/runtime/android/WerewolfMeter.kt', import.meta.url), 'utf8');
+  assert.match(source, /val accentAlpha = if \(fraction == null && !reduced\) meterPulseAlpha\(pulseMs\) else 1f/);
+  const meter = source.slice(0, source.indexOf('private fun meterPulseAlpha'));
+  assert.doesNotMatch(meter.slice(meter.indexOf('val reduced = rememberReduceMotion()')), /rememberInfiniteTransition/);
+});
