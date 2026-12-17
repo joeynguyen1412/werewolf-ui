@@ -170,7 +170,7 @@ internal fun WerewolfEmojiPickerView(
         } else {
             buildList {
                 if (frequent.isNotEmpty()) {
-                    val recent = frequent.map { char -> byChar[char] ?: WerewolfEmoji(char, char) }
+                    val recent = frequent.distinct().map { char -> byChar[char] ?: WerewolfEmoji(char, char) }
                     add(WerewolfEmojiCategory("frequent", labels.frequent, recent))
                 }
                 addAll(categories)
@@ -361,8 +361,10 @@ internal fun WerewolfEmojiPickerView(
                 columns = GridCells.Fixed(columnCount),
                 state = gridState,
                 contentPadding = PaddingValues(bottom = style.sectionPaddingBottom),
+                // A cap keeps the lazy grid bounded when a scrolling parent, such as a sheet, gives it infinite height.
                 modifier = Modifier
                     .fillMaxWidth()
+                    .heightIn(max = t.sizeElementXl * 6)
                     .clip(werewolfCornerShape(style.viewportRadius)),
             ) {
                 for (section in sections) {
