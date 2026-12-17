@@ -265,3 +265,10 @@ test('Android popover and tooltip place their surface in absolute coordinates, s
   assert.match(kotlin.layers, /\.absoluteOffset \{ origin \}/);
   assert.equal((kotlin.layers.match(/contentAlignment = AbsoluteAlignment\.TopLeft/g) ?? []).length, 2);
 });
+
+test('Android toast honours the accessibility timeout and keeps its close icon at icon size', () => {
+  assert.match(kotlin.toaster, /accessibility\?\.calculateRecommendedTimeoutMillis\(/);
+  assert.match(kotlin.toaster, /var remaining by remember\(item\.revision, timeoutMs\) \{ mutableStateOf\(timeoutMs\) \}/);
+  assert.doesNotMatch(kotlin.toaster, /\.size\(theme\.sizeTargetMin\)/);
+  assert.match(kotlin.toaster, /\.werewolfHitArea\(\)\n\s+\.clickable\(role = Role\.Button\) \{ toaster\.dismiss\(item\.id\) \}\n\s+\.size\(theme\.sizeIconMd\)/);
+});
