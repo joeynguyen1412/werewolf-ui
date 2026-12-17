@@ -59,3 +59,10 @@ test('both outputs follow the generated output rules', () => {
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
 });
+
+test('ios WerewolfFlowLayout keeps a too-wide item inside the row and centers each row once it is measured', () => {
+  const iosRuntime = readFileSync(new URL('../src/native/runtime/ios/WerewolfTokenizerRuntime.swift', import.meta.url), 'utf8');
+  assert.match(iosRuntime, /if size\.width > maxWidth \{\s+size = subview\.sizeThatFits\(ProposedViewSize\(width: maxWidth, height: nil\)\)/);
+  assert.match(iosRuntime, /guard let width = proposal\.width, width\.isFinite else \{ return \.infinity \}/);
+  assert.match(iosRuntime, /y: y \+ \(row\.height - item\.size\.height\) \/ 2/);
+});
