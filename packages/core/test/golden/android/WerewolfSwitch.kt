@@ -32,11 +32,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.times
 import dev.werewolfui.runtime.LocalWerewolf
@@ -48,6 +46,7 @@ import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
@@ -72,6 +71,7 @@ fun WerewolfSwitch(
     label: (@Composable () -> Unit)? = null,
     requiredText: (@Composable () -> Unit)? = null,
 ) {
+    @Suppress("NAME_SHADOWING") val modifier = modifier.werewolfInvalid(invalid)
     val t = LocalWerewolf.current
     val reduced = rememberReduceMotion()
     val interactionSource = remember { MutableInteractionSource() }
@@ -88,11 +88,11 @@ fun WerewolfSwitch(
         }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
-            return@run t.colorBackgroundTrack
+            return@run t.colorAccentDeep
         }
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run t.colorBackgroundTrack
+            return@run t.colorAccentDeep
         }
         // werewolf:state=disabled
         if (!enabled) {
@@ -126,11 +126,11 @@ fun WerewolfSwitch(
         }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
-            return@run null
+            return@run t.shadowGlowAccent
         }
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run null
+            return@run t.shadowGlowAccent
         }
         // werewolf:state=checked
         if (checked) {
@@ -143,7 +143,7 @@ fun WerewolfSwitch(
     val rootColor: Color? = run {
         // werewolf:state=checked+disabled
         if (checked && !enabled) {
-            return@run null
+            return@run t.colorIconDisabled
         }
         // werewolf:state=disabled
         if (!enabled) {
@@ -213,7 +213,7 @@ fun WerewolfSwitch(
     val rootScale: Float? = run {
         // werewolf:state=checked+pressed
         if (checked && pressed) {
-            return@run null
+            return@run t.scalePressed
         }
         // werewolf:state=pressed
         if (pressed) {
@@ -254,15 +254,15 @@ fun WerewolfSwitch(
         WerewolfSwitchSize.Md -> run {
             // werewolf:state=checked+disabled
             if (checked && !enabled) {
-                return@run t.spacingXs / 2
+                return@run t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if (checked && pressed) {
-                return@run t.spacingXs / 2
+                return@run t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if (checked && hovered) {
-                return@run t.spacingXs / 2
+                return@run t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if (checked) {
@@ -275,15 +275,15 @@ fun WerewolfSwitch(
         WerewolfSwitchSize.Lg -> run {
             // werewolf:state=checked+disabled
             if (checked && !enabled) {
-                return@run t.spacingXs / 2
+                return@run t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if (checked && pressed) {
-                return@run t.spacingXs / 2
+                return@run t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if (checked && hovered) {
-                return@run t.spacingXs / 2
+                return@run t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if (checked) {
@@ -296,15 +296,15 @@ fun WerewolfSwitch(
         WerewolfSwitchSize.Xl -> run {
             // werewolf:state=checked+disabled
             if (checked && !enabled) {
-                return@run t.spacingXs / 2
+                return@run t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if (checked && pressed) {
-                return@run t.spacingXs / 2
+                return@run t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if (checked && hovered) {
-                return@run t.spacingXs / 2
+                return@run t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if (checked) {
@@ -401,9 +401,9 @@ fun WerewolfSwitch(
                     modifier = Modifier
                         .width(thumbWidth)
                         .height(thumbHeight)
+                        .offset(x = animatedThumbOffsetInlineStart)
                         .werewolfShadow(thumbBoxShadow, thumbShape)
-                        .background(thumbColor, thumbShape)
-                        .offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -animatedThumbOffsetInlineStart else animatedThumbOffsetInlineStart),
+                        .background(thumbColor, thumbShape),
                 )
             }
         }

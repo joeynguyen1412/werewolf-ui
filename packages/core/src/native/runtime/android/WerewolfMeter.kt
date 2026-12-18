@@ -41,7 +41,7 @@ enum class WerewolfMeterForm {
 }
 
 object WerewolfMeterText {
-    fun percent(fraction: Float): String = "${(fraction * 100f).roundToInt()}%"
+    fun percent(fraction: Float): String = if (fraction.isFinite()) "${(fraction * 100f).roundToInt()}%" else "0%"
 }
 
 private class MeterSpan(val start: Float, val end: Float, val round: Boolean)
@@ -69,17 +69,9 @@ fun WerewolfMeter(
         animationSpec = if (reduced) snap() else tween(durationMillis = durationMs, easing = easing.toCubicBezierEasing()),
         label = "werewolfMeterFraction",
     )
-    val pulse = rememberInfiniteTransition(label = "werewolfMeterPulse")
-    val pulseAlpha by pulse.animateFloat(
-        initialValue = 1f,
-        targetValue = 0.5f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = pulseMs / 2, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "werewolfMeterPulseAlpha",
-    )
-    val accentAlpha = if (fraction == null && !reduced) pulseAlpha else 1f
+    // The pulse only marks an unknown value, so a known value or reduced motion never starts the endless animation
+    // (it would redraw every frame and keep tests from going idle).
+    val accentAlpha = if (fraction == null && !reduced) meterPulseAlpha(pulseMs) else 1f
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val half = form == WerewolfMeterForm.HalfRing
     val shape = if (form == WerewolfMeterForm.Bar) {
@@ -95,6 +87,21 @@ fun WerewolfMeter(
             drawArcs(shown, unknown, half, trackColor, indicatorColor, accentAlpha, thickness.toPx(), gap.toPx())
         }
     }
+}
+
+@Composable
+private fun meterPulseAlpha(pulseMs: Int): Float {
+    val pulse = rememberInfiniteTransition(label = "werewolfMeterPulse")
+    val alpha by pulse.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.5f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = pulseMs / 2, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "werewolfMeterPulseAlpha",
+    )
+    return alpha
 }
 
 private fun DrawScope.drawBar(

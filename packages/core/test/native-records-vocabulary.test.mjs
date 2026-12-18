@@ -110,7 +110,7 @@ test('Android runtime dims, marks busy and announces politely, and follows reduc
   assert.match(kotlin, /val reduced = rememberReduceMotion\(\)/);
   assert.match(kotlin, /theme\.opacityPending/);
   assert.match(kotlin, /if \(reduced\) snap\(\) else tween\(durationMillis = theme\.durationMediumMs, easing = theme\.easeStandard\.toCubicBezierEasing\(\)\)/);
-  assert.match(kotlin, /stateDescription = if \(pending\) label else ""/);
+  assert.match(kotlin, /if \(pending\) stateDescription = label/);
   assert.match(kotlin, /liveRegion = LiveRegionMode\.Polite/);
   assert.doesNotMatch(kotlin, /androidx\.compose\.material/);
 });

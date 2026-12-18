@@ -259,6 +259,7 @@ public struct WerewolfCheckbox: View {
         .focused($isFocused)
         .werewolfToggleTrait()
         .accessibilityValue(Text(resolvedIndeterminate ? strings.mixed : resolvedChecked ? strings.checked : strings.unchecked))
+        .werewolfInvalid(invalid)
     }
 }
 
@@ -324,7 +325,7 @@ private struct WerewolfCheckboxRendering: View {
         }
         .onHover { isHovered = $0 }
         .werewolfHitArea()
-        .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
+        .werewolfToggleTap(isPressed: $isPressed, perform: onToggle)
     }
 
     private var stateKey: [Bool] {
@@ -348,19 +349,19 @@ private struct WerewolfCheckboxRendering: View {
         }
         // werewolf:state=checked+pressed
         if checked && isPressed {
-            return t.colorBackgroundSunken
+            return t.colorAccent
         }
         // werewolf:state=indeterminate+pressed
         if indeterminate && isPressed {
-            return t.colorBackgroundSunken
+            return t.colorAccent
         }
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return t.colorBackgroundSunken
+            return t.colorAccent
         }
         // werewolf:state=indeterminate+hover
         if indeterminate && isHovered {
-            return t.colorBackgroundSunken
+            return t.colorAccent
         }
         // werewolf:state=disabled
         if !isEnabled {
@@ -382,11 +383,11 @@ private struct WerewolfCheckboxRendering: View {
         // werewolf:property=root.border-color
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return t.colorBorderControl
+            return t.colorBorderStrong
         }
         // werewolf:state=indeterminate+hover
         if indeterminate && isHovered {
-            return t.colorBorderControl
+            return t.colorBorderStrong
         }
         // werewolf:state=invalid
         if invalid {
@@ -422,19 +423,19 @@ private struct WerewolfCheckboxRendering: View {
         }
         // werewolf:state=checked+pressed
         if checked && isPressed {
-            return nil
+            return t.shadowGlowAccent
         }
         // werewolf:state=indeterminate+pressed
         if indeterminate && isPressed {
-            return nil
+            return t.shadowGlowAccent
         }
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return nil
+            return t.shadowGlowAccent
         }
         // werewolf:state=indeterminate+hover
         if indeterminate && isHovered {
-            return nil
+            return t.shadowGlowAccent
         }
         // werewolf:state=checked
         if checked {
@@ -517,11 +518,11 @@ private struct WerewolfCheckboxRendering: View {
         // werewolf:property=root.scale
         // werewolf:state=checked+pressed
         if checked && isPressed {
-            return nil
+            return t.scalePressed
         }
         // werewolf:state=indeterminate+pressed
         if indeterminate && isPressed {
-            return nil
+            return t.scalePressed
         }
         // werewolf:state=pressed
         if isPressed {
@@ -550,11 +551,11 @@ private struct WerewolfCheckboxRendering: View {
         // werewolf:property=icon.color
         // werewolf:state=checked+disabled
         if checked && !isEnabled {
-            return t.colorIconOnAccent
+            return t.colorIconDisabled
         }
         // werewolf:state=indeterminate+disabled
         if indeterminate && !isEnabled {
-            return t.colorIconOnAccent
+            return t.colorIconDisabled
         }
         // werewolf:state=disabled
         if !isEnabled {

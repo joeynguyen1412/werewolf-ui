@@ -90,6 +90,7 @@ public struct WerewolfCounter: View {
 
     public var body: some View {
         WerewolfCounterRendering(decrementLabel: decrementLabel ?? strings.decrease, incrementLabel: incrementLabel ?? strings.increase, invalid: invalid, readOnly: readOnly, size: size, current: resolvedValue, atMin: resolvedValue <= min, atMax: max.map { resolvedValue >= $0 } ?? false, onStep: { commit($0) })
+        .werewolfInvalid(invalid)
     }
 }
 
@@ -122,7 +123,7 @@ private struct WerewolfCounterRendering: View {
                 .applying(inputFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                 .applying(inputColor) { $0.foregroundStyle($1) }
                 .monospacedDigit()
-                .accessibilityHidden(true)
+                .accessibilityAdjustableAction { stepFromAccessibility($0) }
             if !readOnly {
                 WerewolfCounterIncrement(size: size, action: { onStep(1) })
                     .disabled(atMax)
@@ -141,8 +142,6 @@ private struct WerewolfCounterRendering: View {
         .keyboardFocus($isFocused)
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .accessibilityElement(children: .contain)
-        .accessibilityValue(Text(formattedValue))
-        .accessibilityAdjustableAction { stepFromAccessibility($0) }
     }
 
     private var stateKey: [Bool] {

@@ -152,6 +152,7 @@ public struct WerewolfCombobox: View {
                     }
                 }
             }
+            .werewolfInvalid(invalid)
     }
 }
 

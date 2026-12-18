@@ -15,13 +15,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -35,7 +35,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -45,11 +47,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -237,6 +243,7 @@ internal fun WerewolfColorPickerControl(
     val swatchShape = werewolfCornerShape(t.radiusInner)
     Row(
         modifier = modifier
+            .werewolfInvalid(invalid)
             .werewolfHitArea()
             .defaultMinSize(
                 minWidth = if (mode == WerewolfColorPickerMode.Swatch) triggerHeight else 0.dp,
@@ -274,7 +281,12 @@ internal fun WerewolfColorPickerControl(
         }
     }
 
-    if (isOpen) {
+    WerewolfPresent(
+        open = isOpen && enabled,
+        layer = WerewolfLayer.Sheet,
+        title = title?.takeIf { it.isNotEmpty() } ?: label,
+        onDismissRequest = { setOpen(false) },
+    ) {
         WerewolfColorPickerPanel(
             currentHex = currentHex,
             hsv = hsv,
@@ -303,9 +315,7 @@ internal fun WerewolfColorPickerControl(
                     hexInvalid = true
                 }
             },
-            modifier = Modifier
-                .padding(top = t.spacingSm)
-                .alpha(if (enabled) 1f else t.opacityDisabled),
+            modifier = Modifier.padding(t.spacingLg),
         )
     }
 }
@@ -337,6 +347,8 @@ private fun WerewolfColorPickerPanel(
     val density = LocalDensity.current
     var draggingArea by remember { mutableStateOf(false) }
     var draggingHue by remember { mutableStateOf(false) }
+    // The gesture handlers outlive a recomposition, so they read the latest colour, not the one from when they started.
+    val currentHsv by rememberUpdatedState(hsv)
 
     Column(
         modifier = modifier,
@@ -362,23 +374,23 @@ private fun WerewolfColorPickerPanel(
                 .clip(areaShape)
                 .semantics { contentDescription = "$areaLabel, $currentHex" },
         ) {
-            val wPx = constraints.maxWidth.toFloat().coerceAtLeast(1f)
-            val hPx = constraints.maxHeight.toFloat().coerceAtLeast(1f)
+            val wPx by rememberUpdatedState(constraints.maxWidth.toFloat().coerceAtLeast(1f))
+            val hPx by rememberUpdatedState(constraints.maxHeight.toFloat().coerceAtLeast(1f))
             Box(
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Brush.horizontalGradient(listOf(Color.White, pureHue)))
                     .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black)))
-                    .pointerInput(enabled, hsv) {
+                    .pointerInput(enabled) {
                         if (!enabled) return@pointerInput
                         detectTapGestures { offset ->
                             val s = (offset.x / wPx).coerceIn(0f, 1f) * 100f
                             val v = (1f - (offset.y / hPx).coerceIn(0f, 1f)) * 100f
-                            onHsvChange(WerewolfHsv(hsv.h, s, v))
+                            onHsvChange(WerewolfHsv(currentHsv.h, s, v))
                             onCommit()
                         }
                     }
-                    .pointerInput(enabled, hsv.h) {
+                    .pointerInput(enabled) {
                         if (!enabled) return@pointerInput
                         detectDragGestures(
                             onDragStart = { draggingArea = true },
@@ -391,16 +403,18 @@ private fun WerewolfColorPickerPanel(
                                 change.consume()
                                 val s = (change.position.x / wPx).coerceIn(0f, 1f) * 100f
                                 val v = (1f - (change.position.y / hPx).coerceIn(0f, 1f)) * 100f
-                                onHsvChange(WerewolfHsv(hsv.h, s, v))
+                                onHsvChange(WerewolfHsv(currentHsv.h, s, v))
                             },
                         )
                     },
             )
             val xDp = maxWidth * (hsv.s / 100f)
             val yDp = maxHeight * (1f - hsv.v / 100f)
+            // The gradients and the touch positions run left to right in every layout direction, so the thumbs do too.
             Box(
                 modifier = Modifier
-                    .offset(x = xDp - t.spacingLg / 2, y = yDp - t.spacingLg / 2)
+                    .align(AbsoluteAlignment.TopLeft)
+                    .absoluteOffset(x = xDp - t.spacingLg / 2, y = yDp - t.spacingLg / 2)
                     .werewolfPressScale(draggingArea)
                     .size(t.spacingLg)
                     .werewolfShadow(t.shadowMed, CircleShape)
@@ -421,25 +435,37 @@ private fun WerewolfColorPickerPanel(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(rowHeight)
-                .semantics { contentDescription = "$hueLabel, ${hsv.h.roundToInt()}°" },
+                .semantics {
+                    contentDescription = hueLabel
+                    stateDescription = "${hsv.h.roundToInt()}°"
+                    // A slider to TalkBack, so it can be adjusted without a drag.
+                    progressBarRangeInfo = ProgressBarRangeInfo(hsv.h, 0f..359f, steps = 0)
+                    if (enabled) {
+                        setProgress { target ->
+                            onHsvChange(WerewolfHsv(target.coerceIn(0f, 359f), currentHsv.s, currentHsv.v))
+                            onCommit()
+                            true
+                        }
+                    }
+                },
         ) {
             val widthPx = constraints.maxWidth.toFloat()
             val thumbPx = with(density) { thumbSize.toPx() }
-            val travelPx = (widthPx - thumbPx).coerceAtLeast(0f)
+            val travelPx by rememberUpdatedState((widthPx - thumbPx).coerceAtLeast(0f))
             val travelDp = (maxWidth - thumbSize).coerceAtLeast(0.dp)
             val centerDp = thumbSize / 2 + travelDp * (hsv.h / 359f)
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .pointerInput(enabled, widthPx) {
+                    .pointerInput(enabled, thumbPx) {
                         if (!enabled) return@pointerInput
                         detectTapGestures { offset ->
                             val f = if (travelPx > 0f) ((offset.x - thumbPx / 2f) / travelPx).coerceIn(0f, 1f) else 0f
-                            onHsvChange(WerewolfHsv(f * 359f, hsv.s, hsv.v))
+                            onHsvChange(WerewolfHsv(f * 359f, currentHsv.s, currentHsv.v))
                             onCommit()
                         }
                     }
-                    .pointerInput(enabled, widthPx) {
+                    .pointerInput(enabled, thumbPx) {
                         if (!enabled) return@pointerInput
                         detectHorizontalDragGestures(
                             onDragStart = { draggingHue = true },
@@ -451,22 +477,22 @@ private fun WerewolfColorPickerPanel(
                             onHorizontalDrag = { change, _ ->
                                 change.consume()
                                 val f = if (travelPx > 0f) ((change.position.x - thumbPx / 2f) / travelPx).coerceIn(0f, 1f) else 0f
-                                onHsvChange(WerewolfHsv(f * 359f, hsv.s, hsv.v))
+                                onHsvChange(WerewolfHsv(f * 359f, currentHsv.s, currentHsv.v))
                             },
                         )
                     },
             ) {
                 Box(
                     modifier = Modifier
-                        .align(Alignment.CenterStart)
+                        .align(AbsoluteAlignment.CenterLeft)
                         .fillMaxWidth()
                         .height(t.spacingMd)
                         .background(Brush.horizontalGradient(hueColors), CircleShape),
                 )
                 Box(
                     modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .offset(x = centerDp - thumbSize / 2)
+                        .align(AbsoluteAlignment.CenterLeft)
+                        .absoluteOffset(x = centerDp - thumbSize / 2)
                         .werewolfPressScale(draggingHue)
                         .size(thumbSize)
                         .werewolfShadow(t.shadowMed, CircleShape)

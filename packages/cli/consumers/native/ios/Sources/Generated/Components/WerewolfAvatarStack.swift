@@ -86,7 +86,7 @@ private struct WerewolfAvatarStackRendering<AvatarContent: View>: View {
     }
 
     private var shownCount: Int {
-        Swift.min(Swift.max(1, max), count)
+        Swift.max(0, Swift.min(Swift.max(1, max), count))
     }
 
     private var overflow: Int {

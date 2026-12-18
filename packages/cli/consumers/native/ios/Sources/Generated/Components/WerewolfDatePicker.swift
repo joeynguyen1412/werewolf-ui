@@ -127,6 +127,7 @@ public struct WerewolfDatePicker: View {
                     .frame(maxWidth: .infinity)
                 }
             }
+            .werewolfInvalid(invalid)
     }
 }
 

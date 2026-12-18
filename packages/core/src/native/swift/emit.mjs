@@ -170,7 +170,36 @@ function unsupported(message) {
   return Object.assign(new Error(message), { unsupported: true });
 }
 
-export function emitSwift(ir, { version } = {}) {
+export function emitSwift(ir, options = {}) {
+  return exposeInvalid(emitSwiftFile(ir, options));
+}
+
+// A control's invalid state reaches VoiceOver as custom content, as aria-invalid does on the web: each public view that
+// takes `invalid` ends its body with werewolfInvalid, which reaches the elements inside it.
+function exposeInvalid(file) {
+  if (!/\blet invalid: Bool\b/.test(file.content)) return file;
+  const lines = file.content.split('\n');
+  for (let start = 0; start < lines.length; start += 1) {
+    if (!/^public struct Werewolf\w*: View \{$/.test(lines[start])) continue;
+    let end = start + 1;
+    while (end < lines.length && lines[end] !== '}') end += 1;
+    if (!lines.slice(start, end).some((line) => /^ {4}(?:private )?let invalid: Bool$/.test(line))) continue;
+    const open = lines.findIndex((line, index) => index > start && index < end && line === '    public var body: some View {');
+    if (open < 0) continue;
+    let close = open + 1;
+    while (close < end && lines[close] !== '    }') close += 1;
+    const statements = lines.slice(open + 1, close).filter((line) => /^ {8}[^ .)}\]]/.test(line));
+    const last = statements.at(-1) ?? '';
+    if (/^ {8}(?:if|switch|let|var|return)\b/.test(last)) throw new Error(`${file.path}: the body does not end in one view, so werewolfInvalid has nowhere to go.`);
+    const tail = lines[close - 1].match(/^( *)([.)}\]])?/);
+    const pad = tail[2] && tail[1].length > 8 ? tail[1] : '        ';
+    lines.splice(close, 0, `${pad}.werewolfInvalid(invalid)`);
+    start = end + 1;
+  }
+  return { ...file, content: lines.join('\n') };
+}
+
+function emitSwiftFile(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitSwift needs a version string.');
   if (!ir?.structure?.root) throw new Error(`${ir?.name}: the IR has no structure; the Swift emitter draws the structure tree.`);
   if (ir.behavior?.present?.layer === 'menu') return ir.behavior.present.prop ? emitMenu(ir, version) : emitContextMenu(ir, version);
@@ -933,6 +962,7 @@ function emitCalendar(source, version) {
     writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.isEnabled) private var isEnabled');
     writer.line('@State private var current: WerewolfDatePickerValue?');
+    writer.line('@State private var latch = WerewolfControlLatch()');
     writer.blank();
     writer.line(`private let mode: ${modeEnum}`);
     writer.line('private let value: WerewolfDatePickerValue?');
@@ -971,7 +1001,7 @@ function emitCalendar(source, version) {
       writer.line('WerewolfCalendarGrid(');
       writer.indent(() => {
         writer.line('isRange: mode == .range,');
-        writer.line('value: value ?? current,');
+        writer.line('value: latch.see(value != nil) ? value : current,');
         writer.line('minDate: minDate,');
         writer.line('maxDate: maxDate,');
         writer.line('weekStartsOn: weekStartsOn,');
@@ -986,7 +1016,7 @@ function emitCalendar(source, version) {
     });
     writer.blank();
     writer.block('private func change(_ next: WerewolfDatePickerValue?) {', () => {
-      writer.line('if value == nil { current = next }');
+      writer.line('if !latch.see(value != nil) { current = next }');
       writer.line('onValueChange?(next)');
     });
     writer.blank();
@@ -2410,6 +2440,7 @@ function emitPage(source, version) {
   writer.blank();
   const slot = pascal(page.slot);
   const defaultFallback = source.props[page.fallback]?.default ?? 0;
+  const defaultLoop = source.props[page.loop]?.default === true;
   const containerModel = { ...model, groups: model.groups.filter((group) => group.part !== page.icon) };
   const iconModel = { ...model, groups: model.groups.filter((group) => group.part === page.icon) };
   const viewportRadius = varName(page.viewport, 'border-radius');
@@ -2441,7 +2472,7 @@ function emitPage(source, version) {
       writer.line(`${page.prop}: Int? = nil,`);
       writer.line(`${page.fallback ?? 'defaultIndex'}: Int = ${defaultFallback},`);
       writer.line(`${page.event}: ((Int) -> Void)? = nil,`);
-      writer.line(`${page.loop}: Bool = false,`);
+      writer.line(`${page.loop}: Bool = ${defaultLoop},`);
       writer.line(`@ViewBuilder ${page.slot}: @escaping (Int) -> ${slot}Content`);
     }, ') {');
     writer.indent(() => {
@@ -2638,7 +2669,7 @@ function emitStack(source, version) {
       });
     });
     writer.blank();
-    writer.block('private var shownCount: Int {', () => writer.line(`Swift.min(Swift.max(1, ${stack.max}), ${stack.count})`));
+    writer.block('private var shownCount: Int {', () => writer.line(`Swift.max(0, Swift.min(Swift.max(1, ${stack.max}), ${stack.count}))`));
     writer.blank();
     writer.block('private var overflow: Int {', () => writer.line(`Swift.max(0, ${stack.count} - shownCount)`));
     emitGroups(writer, model);
@@ -2793,6 +2824,7 @@ function emitCells(source, version) {
   const variantType = cells.variant ? enumTypeName(model, cells.variant) : null;
   writer.block(`private struct ${model.typeName}Rendering: View {`, () => {
     writer.line('@Environment(\\.werewolfTheme) private var t');
+    writer.line('@Environment(\\.werewolfStrings) private var strings');
     writer.line('@Environment(\\.isEnabled) private var isEnabled');
     writer.line('@FocusState private var isFocused: Bool');
     writer.blank();
@@ -2908,6 +2940,7 @@ function emitCells(source, version) {
         writer.indent(() => {
           writer.line('.focused($isFocused)');
           writer.line('.textContentType(.oneTimeCode)');
+          writer.line('.accessibilityLabel(strings.verificationCode)');
           if (patternType) {
             writer.line(`.keyboardType(${cells.pattern} == .numeric ? .numberPad : .asciiCapable)`);
           } else {
@@ -4103,7 +4136,7 @@ function emitContextMenu(ir, version) {
     writer.block('public var body: some View {', () => {
       writer.line('content');
       writer.indent(() => {
-        writer.line('.werewolfContextMenu(sections: sections, disabled: disabled)');
+        writer.line('.werewolfContextMenu(sections: sections, disabled: disabled, onOpenChange: onOpenChange)');
       });
     });
   });
@@ -4653,9 +4686,10 @@ function rootModifiers(model, part) {
     if (hasVerticalDivider(model.ir.structure.root, model)) out.push('.fixedSize(horizontal: false, vertical: true)');
   }
   if (model.ir.staticRole === 'group') out.push('.frame(maxWidth: .infinity, alignment: .leading)');
-  if ((model.pressable && model.ir.itemsRole !== 'item') || model.toggle || model.field) out.push('.werewolfHitArea()');
+  // Step buttons stacked beside a field split the field's height, and the field already meets the hit area.
+  if (((model.pressable && model.ir.itemsRole !== 'item') || model.toggle || model.field) && !model.ir.stepInField) out.push('.werewolfHitArea()');
   if (model.toggle && model.states.has('pressed')) {
-    out.push('.onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)');
+    out.push('.werewolfToggleTap(isPressed: $isPressed, perform: onToggle)');
   } else if (model.toggle) {
     out.push('.onTapGesture(perform: onToggle)');
   }
@@ -4673,8 +4707,12 @@ function rootModifiers(model, part) {
   }
   if (model.step) {
     out.push('.accessibilityElement(children: .contain)');
-    out.push('.accessibilityValue(Text(formattedValue))');
-    out.push('.accessibilityAdjustableAction { stepFromAccessibility($0) }');
+    // A container that contains elements is not one itself, so VoiceOver never lands on it. Without a field, the value
+    // text is the element that is read and adjusted; with one, the field and its step buttons carry the value.
+    if (model.field) {
+      out.push('.accessibilityValue(Text(formattedValue))');
+      out.push('.accessibilityAdjustableAction { stepFromAccessibility($0) }');
+    }
   }
   if (model.progress) {
     out.push('.accessibilityElement(children: .combine)');
@@ -4805,7 +4843,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
         return;
       }
       if (model.step && part === model.step.display) {
-        emitContent(writer, 'Text(formattedValue)', [...modifiers, '.monospacedDigit()', '.accessibilityHidden(true)']);
+        emitContent(writer, 'Text(formattedValue)', [...modifiers, '.monospacedDigit()', '.accessibilityAdjustableAction { stepFromAccessibility($0) }']);
         return;
       }
       if (!node.slot) throw new Error(`${model.ir.name}: a ${node.kind} node needs a slot.`);
@@ -5117,6 +5155,8 @@ function emitTextField(writer, model) {
     writer.block(`if ${stepField ? 'draftText' : 'value'}.isEmpty && !placeholder.isEmpty {`, () => {
       writer.line('Text(placeholder)');
       writer.line('.allowsHitTesting(false)');
+      // The field itself carries the placeholder as its label, so VoiceOver reads it once and on the field.
+      writer.line('.accessibilityHidden(true)');
       for (const modifier of fontMods) writer.line(modifier);
       writer.line('.applying(placeholderColor) { $0.foregroundStyle($1) }');
     });
@@ -5138,9 +5178,14 @@ function emitTextField(writer, model) {
       writer.line('.textFieldStyle(.plain)');
     }
     for (const modifier of textMods) writer.line(modifier);
+    writer.line('.accessibilityLabel(placeholder)');
   });
   if (model.states.has('focus-visible')) writer.line('.focused($isFocused)');
-  if (stepField) writer.line('.keyboardType(.decimalPad)');
+  // The decimal pad has no minus key, so a field that takes negative numbers gets the keyboard with punctuation.
+  if (stepField) {
+    const lowest = model.ir.props[model.step.min]?.default === undefined ? `(${model.step.min} ?? -1)` : model.step.min;
+    writer.line(`.keyboardType(${lowest} < 0 ? .numbersAndPunctuation : .decimalPad)`);
+  }
   else if (model.ir.props?.keyboard?.type === 'enum') writer.line('.keyboardType(fieldKeyboard)');
   if (!stepField && !model.multiline) {
     if (model.ir.props?.contentType?.type === 'enum') writer.line('.textContentType(fieldContentType)');
@@ -5151,7 +5196,9 @@ function emitTextField(writer, model) {
   writer.line('.frame(maxWidth: .infinity, alignment: .leading)');
   if (stepField) {
     writer.line('.onAppear { draftText = formatNumber(current) }');
-    writer.line('.onChange(of: current) { next in if !isFocused { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }');
+    // A step button leaves the field focused, so a focused field also takes a value its draft does not describe;
+    // otherwise the old draft would be committed on blur and undo the steps.
+    writer.line('.onChange(of: current) { next in if !isFocused || WerewolfNumberText.parse(draftText) != next { draftText = formatNumber(next); parseInvalid = false; rangeInvalid = false } }');
     writer.line('.onChange(of: isFocused) { focused in if !focused && !readOnly { commitDraft() } }');
   }
   });
@@ -5212,7 +5259,7 @@ function emitFieldAccessors(writer, model) {
         writer.line('onCommitValue(nil)');
         writer.line('return');
       });
-      writer.block('guard let parsed = Double(trimmed), parsed.isFinite else {', () => {
+      writer.block('guard let parsed = WerewolfNumberText.parse(trimmed) else {', () => {
         writer.line('parseInvalid = true');
         writer.line('rangeInvalid = false');
         writer.line('return');

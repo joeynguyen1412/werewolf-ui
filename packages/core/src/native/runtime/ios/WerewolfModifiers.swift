@@ -56,6 +56,21 @@ private struct WerewolfHitAreaModifier: ViewModifier {
     }
 }
 
+// An invalid control says so to VoiceOver, as aria-invalid does on the web. The content key stays on the view either
+// way, so a field that turns invalid while it has focus keeps its identity and its focus.
+private struct WerewolfInvalidModifier: ViewModifier {
+    @Environment(\.werewolfStrings) private var strings
+    let invalid: Bool
+
+    func body(content: Content) -> some View {
+        content.accessibilityCustomContent(
+            AccessibilityCustomContentKey(Text(strings.invalid), id: "werewolf.invalid"),
+            invalid ? Text(strings.invalid) : nil,
+            importance: .high
+        )
+    }
+}
+
 private struct WerewolfDynamicVerticalPaddingModifier: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
     let enabled: Bool
@@ -102,6 +117,19 @@ extension View {
         modifier(WerewolfHitAreaModifier())
     }
 
+    /// A toggle that flips when the finger lifts inside it, like a system control, and shows its pressed
+    /// look while the finger is down. The long press never completes; it only reports the pressing state,
+    /// and moving away cancels both the pressed look and the tap.
+    public func werewolfToggleTap(isPressed: Binding<Bool>, perform action: @escaping () -> Void) -> some View {
+        self
+            .onTapGesture(perform: action)
+            .onLongPressGesture(minimumDuration: .infinity, maximumDistance: 10, pressing: { isPressed.wrappedValue = $0 }, perform: {})
+    }
+
+    public func werewolfInvalid(_ invalid: Bool) -> some View {
+        modifier(WerewolfInvalidModifier(invalid: invalid))
+    }
+
     public func werewolfDynamicVerticalPadding(_ enabled: Bool = true) -> some View {
         modifier(WerewolfDynamicVerticalPaddingModifier(enabled: enabled))
     }
@@ -146,14 +174,25 @@ private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
     func body(content: Content) -> some View {
         if reduceTransparency {
             content.background(shape.fill(theme.colorBackgroundSurface))
-        } else if #available(iOS 26.0, *) {
-            content.glassEffect(.regular, in: shape)
         } else {
-            content
-                .background(shape.fill(fill))
-                .background(shape.fill(.ultraThinMaterial))
-                .overlay(shape.strokeBorder(theme.colorBorderMaterialEdge, lineWidth: theme.borderWidth))
+            // The Liquid Glass call is only in the iOS 26 SDK; #available alone still fails to compile on Xcode 15 and 16.
+            #if compiler(>=6.2)
+            if #available(iOS 26.0, *) {
+                content.glassEffect(.regular, in: shape)
+            } else {
+                material(content)
+            }
+            #else
+            material(content)
+            #endif
         }
+    }
+
+    private func material(_ content: Content) -> some View {
+        content
+            .background(shape.fill(fill))
+            .background(shape.fill(.ultraThinMaterial))
+            .overlay(shape.strokeBorder(theme.colorBorderMaterialEdge, lineWidth: theme.borderWidth))
     }
 }
 

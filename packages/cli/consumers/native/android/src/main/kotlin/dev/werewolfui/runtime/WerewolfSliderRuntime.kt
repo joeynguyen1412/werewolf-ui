@@ -145,7 +145,17 @@ internal fun WerewolfSliderControl(
                 stateDescription = WerewolfRange.text(value)
                 progressBarRangeInfo = ProgressBarRangeInfo(value.coerceIn(lower, max(lower, upper)), lower..max(lower, upper), stepCount)
                 setProgress { target ->
-                    val next = if (snaps) WerewolfRange.snap(target, lower, upper, if (step > 0f) step else (upper - lower) / 100f) else WerewolfRange.clamp(target, lower, upper)
+                    // TalkBack's swipe and volume keys move by the range over (steps + 1), or 5% with no steps, which is
+                    // not the slider's step and can snap straight back on an uneven grid. A move of that size is a step,
+                    // like an arrow key on the web; any other target (a spoken value) is set directly.
+                    val keyStep = (max(lower, upper) - lower) / (if (stepCount > 0) stepCount + 1 else 20)
+                    val delta = target - currentValue
+                    val isStep = keyStep > 0f && abs(abs(delta) - keyStep) <= keyStep * 0.01f
+                    val next = when {
+                        isStep -> WerewolfRange.adjusted(currentValue, if (delta > 0f) 1 else -1, lower, upper, step, snaps)
+                        snaps -> WerewolfRange.snap(target, lower, upper, if (step > 0f) step else (upper - lower) / 100f)
+                        else -> WerewolfRange.clamp(target, lower, upper)
+                    }
                     if (next != currentValue) currentOnChange(next)
                     currentOnCommit(next)
                     true

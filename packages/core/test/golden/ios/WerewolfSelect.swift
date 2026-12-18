@@ -116,6 +116,7 @@ public struct WerewolfSelect: View {
                     }
                 }
             }
+            .werewolfInvalid(invalid)
     }
 }
 

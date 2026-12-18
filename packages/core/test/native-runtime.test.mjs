@@ -108,7 +108,9 @@ test('SwiftUI fonts: the app font, then Geist or JetBrains Mono when installed, 
   assert.ok(pick.indexOf('override') < pick.indexOf('isInstalled'), 'the app font is tried before the token family');
   assert.match(code, /Font\.system\(size: scaled, weight: weight, design: \.monospaced\)/);
   assert.match(code, /Font\.system\(size: scaled, weight: weight, design: \.default\)/);
-  assert.match(code, /Font\.custom\(family, size: scaled\)/);
+  // Font.custom(_:size:) scales with Dynamic Type by itself, and scaled is already scaled, so it takes fixedSize.
+  assert.match(code, /Font\.custom\(family, fixedSize: scaled\)/);
+  assert.doesNotMatch(code, /Font\.custom\(family, size:/);
   assert.match(code, /weight\(forToken/);
 });
 
@@ -121,7 +123,7 @@ test('SwiftUI fonts scale with Dynamic Type in all three steps, and line height 
   assert.match(font, /let scaled = scaledSize\(size, dynamicTypeSize: dynamicTypeSize\)/);
   assert.ok(!/Font\.custom\([^)]*size: size\)/.test(code), 'a custom font at a fixed size does not scale');
   assert.ok(!/Font\.system\(size: size/.test(code), 'a system font at a fixed size does not scale');
-  assert.equal((font.match(/size: scaled/g) ?? []).length, 3, 'app font, token family and system font all use the scaled size');
+  assert.equal((font.match(/(?:fixedSize|size): scaled/g) ?? []).length, 3, 'app font, token family and system font all use the scaled size');
   assert.match(code, /public func scaledLineHeight\(/);
   assert.match(code, /lineHeight \* scaledSize\(size, dynamicTypeSize: dynamicTypeSize\) \/ size/);
   assert.match(code, /\.lineSpacing\(/);
@@ -134,11 +136,15 @@ test('SwiftUI fonts scale with Dynamic Type in all three steps, and line height 
 
 test('SwiftUI icons: SF Symbol defaults, every glyph replaceable, delivered through the environment', () => {
   const code = sources.ios.WerewolfIcons;
-  const glyphs = { clear: 'xmark.circle.fill', eye: 'eye', eyeOff: 'eye.slash', chevronDown: 'chevron.down', chevronEnd: 'chevron.forward', check: 'checkmark', minus: 'minus', plus: 'plus' };
+  const glyphs = { clear: 'xmark.circle.fill', eye: 'eye', eyeOff: 'eye.slash', chevronDown: 'chevron.down', chevronEnd: 'chevron.forward', plus: 'plus' };
   for (const [glyph, symbol] of Object.entries(glyphs)) {
     assert.match(code, new RegExp(`public var ${glyph}: Image`), `${glyph} is replaceable`);
     assert.ok(code.includes(`Image(systemName: "${symbol}")`), `${glyph} defaults to ${symbol}`);
   }
+  assert.match(code, /public var check: Image/);
+  assert.match(code, /public var minus: Image/);
+  assert.match(code, /check: Image = WerewolfTablerGlyph\.image\(/);
+  assert.match(code, /minus: Image = WerewolfTablerGlyph\.image\(/);
   assert.match(code, /struct WerewolfIcons: Equatable/);
   assert.match(code, /public static let `default` = WerewolfIcons\(\)/);
   assert.match(code, /EnvironmentKey/);
@@ -189,8 +195,9 @@ test('Compose runtime exposes the public API the generated components use', () =
     assert.match(k.WerewolfModifiers, new RegExp(`fun Modifier\\.${api}\\(`), api);
   }
   assert.match(k.WerewolfModifiers, /sizeTargetMin/);
-  assert.match(k.WerewolfModifiers, /widthIn\(min = /);
-  assert.match(k.WerewolfModifiers, /heightIn\(min = /);
+  // The hit area grows the layout to the target and centers the control, which keeps its own size.
+  assert.match(k.WerewolfModifiers, /val placeable = measurable\.measure\(constraints\)\n\s+val width = maxOf\(placeable\.width, minOf\(target, constraints\.maxWidth\)\)/);
+  assert.doesNotMatch(k.WerewolfModifiers, /fun Modifier\.werewolfHitArea\(\): Modifier \{\n\s+val theme = LocalWerewolf\.current\n\s+return this\n\s+\.widthIn\(min = /);
 });
 
 test('Compose fonts resolve in the same order: app family, Geist or JetBrains Mono when registered, then the default family', () => {

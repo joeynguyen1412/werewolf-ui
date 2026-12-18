@@ -1,5 +1,6 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
 import SwiftUI
+import UIKit
 
 public struct WerewolfIcons: Equatable {
     public static let `default` = WerewolfIcons()
@@ -47,9 +48,9 @@ public struct WerewolfIcons: Equatable {
         chevronStart: Image = Image(systemName: "chevron.backward"),
         chevronEnd: Image = Image(systemName: "chevron.forward"),
         ellipsis: Image = Image(systemName: "ellipsis"),
-        check: Image = Image(systemName: "checkmark"),
+        check: Image = WerewolfTablerGlyph.image([CGPoint(x: 5, y: 12), CGPoint(x: 10, y: 17), CGPoint(x: 20, y: 7)]),
         checkDouble: Image = Image(systemName: "checkmark"),
-        minus: Image = Image(systemName: "minus"),
+        minus: Image = WerewolfTablerGlyph.image([CGPoint(x: 5, y: 12), CGPoint(x: 19, y: 12)]),
         plus: Image = Image(systemName: "plus"),
         x: Image = Image(systemName: "xmark"),
         arrowUp: Image = Image(systemName: "arrow.up"),
@@ -106,6 +107,25 @@ public struct WerewolfIcons: Equatable {
         self.arrowBackUp = arrowBackUp
         self.send = send
         self.stop = stop
+    }
+}
+
+public enum WerewolfTablerGlyph {
+    public static func image(_ points: [CGPoint]) -> Image {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 8
+        format.opaque = false
+        let rendered = UIGraphicsImageRenderer(size: CGSize(width: 24, height: 24), format: format).image { _ in
+            let path = UIBezierPath()
+            path.move(to: points[0])
+            for point in points.dropFirst() { path.addLine(to: point) }
+            path.lineWidth = 2
+            path.lineCapStyle = .round
+            path.lineJoinStyle = .round
+            UIColor.black.setStroke()
+            path.stroke()
+        }
+        return Image(uiImage: rendered.withRenderingMode(.alwaysTemplate))
     }
 }
 

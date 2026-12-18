@@ -141,7 +141,59 @@ const ANY_TOKEN = new Proxy({}, {
   getOwnPropertyDescriptor: () => ({ value: 1, enumerable: true, configurable: true, writable: true }),
 });
 
-export function emitKotlin(ir, { version } = {}) {
+export function emitKotlin(ir, options = {}) {
+  return exposeInvalid(emitKotlinFile(ir, options));
+}
+
+// A control's invalid state reaches TalkBack as semantics error, as aria-invalid does on the web. Each composable that
+// takes `invalid` and does not hand it on to another composable marks the node TalkBack focuses: its text field when it
+// has one, otherwise its root, through the modifier it was given.
+function exposeInvalid(file) {
+  if (!/\binvalid: Boolean\b/.test(file.content)) return file;
+  const lines = file.content.split('\n');
+  let changed = false;
+  for (let start = 0; start < lines.length; start += 1) {
+    if (!/^(?:private |internal )?fun Werewolf\w*\(/.test(lines[start])) continue;
+    let open = start;
+    while (open < lines.length && lines[open] !== ') {') open += 1;
+    let end = open + 1;
+    while (end < lines.length && lines[end] !== '}') end += 1;
+    const params = lines.slice(start, open);
+    if (!params.some((line) => /^ {4}invalid: Boolean\b/.test(line))) continue;
+    if (!params.some((line) => /^ {4}modifier: Modifier\b/.test(line))) continue;
+    const body = lines.slice(open + 1, end);
+    if (body.some((line) => /^\s+invalid = /.test(line))) continue;
+    const state = body.some((line) => /^\s+val effectiveInvalid = /.test(line)) ? 'effectiveInvalid' : 'invalid';
+    const fields = [];
+    for (let index = open + 1; index < end; index += 1) {
+      if (!/^\s+BasicTextField\($/.test(lines[index])) continue;
+      let at = index + 1;
+      while (at < end && !/^\s+modifier = Modifier$/.test(lines[at])) at += 1;
+      if (at < end) fields.push(at);
+    }
+    if (fields.length > 0) {
+      for (const at of fields.reverse()) {
+        const pad = lines[at].match(/^\s*/)[0];
+        lines.splice(at + 1, 0, `${pad}    .werewolfInvalid(${state})`);
+        end += 1;
+      }
+    } else {
+      lines.splice(open + 1, 0, `    @Suppress("NAME_SHADOWING") val modifier = modifier.werewolfInvalid(${state})`);
+      end += 1;
+    }
+    changed = true;
+    start = end;
+  }
+  if (!changed) return file;
+  const importAt = lines.findIndex((line) => line.startsWith('import '));
+  const importEnd = lines.findIndex((line, index) => index > importAt && !line.startsWith('import '));
+  const imports = new Set(lines.slice(importAt, importEnd));
+  imports.add('import dev.werewolfui.runtime.werewolfInvalid');
+  lines.splice(importAt, importEnd - importAt, ...[...imports].sort());
+  return { ...file, content: lines.join('\n') };
+}
+
+function emitKotlinFile(ir, { version } = {}) {
   if (typeof version !== 'string' || version.length === 0) throw new TypeError('emitKotlin needs a version string.');
   if (ir.behavior?.present?.layer === 'menu') return ir.behavior.present.prop ? emitMenu(ir, version) : emitContextMenu(ir, version);
   if (pickerOf(ir)) return emitPicker(ir, version);
@@ -1462,7 +1514,7 @@ function stepGroupLines(model, step, use, warnings) {
   const names = rest.map((line) => line.replace(/,$/, '').split(':')[0].trim());
   const seed = step.nullable
     ? `${fallback}?.let { raw -> val low = ${minOptional ? `if (${step.min} != null) maxOf(${step.min}, raw) else raw` : `maxOf(${step.min}, raw)`}; if (${step.max} != null) minOf(${step.max}, low) else low }`
-    : `${fallback}.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`;
+    : `${fallback}.coerceIn(${step.min}, maxOf(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY))`;
   const body = [
     `var ${step.prop} by remember { mutableStateOf(${seed}) }`,
     `${model.typeName}(`,
@@ -1631,6 +1683,7 @@ function emitPage(source, version) {
   const dotRadius = value(page.dot, 'border-radius');
   const iconColor = value(page.icon, 'color');
   const defaultFallback = Number(source.props[page.fallback]?.default ?? 0);
+  const defaultLoop = source.props[page.loop]?.default === true;
 
   use('androidx.compose.foundation.background');
   use('androidx.compose.foundation.clickable');
@@ -1675,7 +1728,7 @@ function emitPage(source, version) {
     `${indent(1)}${page.prop}: Int,`,
     `${indent(1)}${page.event}: (Int) -> Unit,`,
     `${indent(1)}modifier: Modifier = Modifier,`,
-    `${indent(1)}${page.loop}: Boolean = false,`,
+    `${indent(1)}${page.loop}: Boolean = ${defaultLoop},`,
     `${indent(1)}${page.slot}: @Composable (Int) -> Unit,`,
     ') {',
     `${indent(1)}val t = LocalWerewolf.current`,
@@ -1773,7 +1826,7 @@ function emitPage(source, version) {
     `${indent(1)}modifier: Modifier = Modifier,`,
     `${indent(1)}${page.fallback ?? 'defaultIndex'}: Int = ${defaultFallback},`,
     `${indent(1)}${page.event}: (Int) -> Unit = {},`,
-    `${indent(1)}${page.loop}: Boolean = false,`,
+    `${indent(1)}${page.loop}: Boolean = ${defaultLoop},`,
     `${indent(1)}${page.slot}: @Composable (Int) -> Unit,`,
     ') {',
     `${indent(1)}var ${page.prop} by remember { mutableIntStateOf(${page.fallback ?? 'defaultIndex'}) }`,
@@ -2086,9 +2139,11 @@ function cellsLines(model, use, warnings) {
   use('androidx.compose.ui.zIndex');
   use('dev.werewolfui.runtime.LocalWerewolf');
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
+  use('dev.werewolfui.runtime.LocalWerewolfStrings');
   use('dev.werewolfui.runtime.WerewolfFontRole');
   use('dev.werewolfui.runtime.werewolfFocusRing');
   use('dev.werewolfui.runtime.werewolfHitArea');
+  use('androidx.compose.ui.semantics.contentDescription');
   if (hasGroup(group, 'box-shadow')) use('dev.werewolfui.runtime.werewolfShadow');
   const lengthDefault = Number(model.ir.props?.[cells.length]?.default ?? 6);
   const params = [
@@ -2111,6 +2166,7 @@ function cellsLines(model, use, warnings) {
   }
   const body = [
     'val t = LocalWerewolf.current',
+    'val codeLabel = LocalWerewolfStrings.current.verificationCode',
     'val interactionSource = remember { MutableInteractionSource() }',
     'val focusVisible by interactionSource.collectIsFocusedAsState()',
   ];
@@ -2218,7 +2274,7 @@ function cellsLines(model, use, warnings) {
   body.push(`${indent(2)}},`);
   body.push(`${indent(2)}modifier = Modifier`);
   body.push(`${indent(3)}.matchParentSize()`);
-  body.push(`${indent(3)}.semantics { contentType = ContentType.SmsOtpCode },`);
+  body.push(`${indent(3)}.semantics { contentType = ContentType.SmsOtpCode; contentDescription = codeLabel },`);
   body.push(`${indent(2)}enabled = enabled,`);
   body.push(`${indent(2)}singleLine = true,`);
   body.push(`${indent(2)}cursorBrush = SolidColor(Color.Transparent),`);
@@ -2762,6 +2818,7 @@ function emitCalendar(source, version) {
     'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.WerewolfCalendarGrid',
     'dev.werewolfui.runtime.WerewolfCalendarStyle',
+    'dev.werewolfui.runtime.WerewolfControlLatch',
     'dev.werewolfui.runtime.WerewolfDatePickerValue',
     'dev.werewolfui.runtime.rememberReduceMotion',
     'dev.werewolfui.runtime.werewolfHitArea',
@@ -2791,6 +2848,7 @@ function emitCalendar(source, version) {
     `${indent(1)}val t = LocalWerewolf.current`,
     `${indent(1)}val reduced = rememberReduceMotion()`,
     `${indent(1)}var current by remember { mutableStateOf(defaultValue) }`,
+    `${indent(1)}val latch = remember { WerewolfControlLatch() }`,
     `${indent(1)}val style = WerewolfCalendarStyle(`,
     `${indent(2)}rootFontFamily = ${calendarToken(source, 'default', 'root', 'font-family', 't.fontFamilySans')},`,
     `${indent(2)}rootColor = ${calendarToken(source, 'default', 'root', 'color', 't.colorTextPrimary')},`,
@@ -2823,7 +2881,7 @@ function emitCalendar(source, version) {
     `${indent(1)})`,
     `${indent(1)}WerewolfCalendarGrid(`,
     `${indent(2)}isRange = mode == ${modeType}.Range,`,
-    `${indent(2)}value = value ?: current,`,
+    `${indent(2)}value = if (latch.see(value != null)) value else current,`,
     `${indent(2)}minDate = minDate,`,
     `${indent(2)}maxDate = maxDate,`,
     `${indent(2)}weekStartsOn = weekStartsOn,`,
@@ -2832,7 +2890,7 @@ function emitCalendar(source, version) {
     `${indent(2)}enabled = enabled,`,
     `${indent(2)}style = style,`,
     `${indent(2)}onChange = { next ->`,
-    `${indent(3)}if (value == null) current = next`,
+    `${indent(3)}if (!latch.see(value != null)) current = next`,
     `${indent(3)}onValueChange?.invoke(next)`,
     `${indent(2)}},`,
     `${indent(2)}modifier = modifier.werewolfHitArea(),`,
@@ -3593,6 +3651,7 @@ function codeLines(model, use, warnings) {
 }
 
 function stepPreludeLines(model, step, use) {
+  if (hasKind(model.ir.structure?.root, 'field')) use('dev.werewolfui.runtime.WerewolfNumberText');
   if (!model.field && !step.nullable && model.ir.props[step.min]?.default !== undefined) {
     return [
       `val atMin = ${step.prop} <= ${step.min}`,
@@ -3600,7 +3659,7 @@ function stepPreludeLines(model, step, use) {
       `val formattedValue = if (${step.prop} % 1f == 0f) ${step.prop}.toLong().toString() else ${step.prop}.toString()`,
       'val onStep: (Float) -> Unit = { direction ->',
       `${indent(1)}val moved = ${step.min} + Math.round((${step.prop} + direction * ${step.step} - ${step.min}) / ${step.step}) * ${step.step}`,
-      `${indent(1)}val next = moved.coerceIn(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY)`,
+      `${indent(1)}val next = moved.coerceIn(${step.min}, maxOf(${step.min}, ${step.max} ?: Float.POSITIVE_INFINITY))`,
       `${indent(1)}if (next != ${step.prop}) ${step.event}(next)`,
       '}',
     ];
@@ -3660,8 +3719,8 @@ function stepPreludeLines(model, step, use) {
       `${indent(2)}rangeInvalid = false`,
       `${indent(2)}if (${step.prop} != null) ${step.event}(null)`,
       `${indent(1)}} else {`,
-      `${indent(2)}val parsed = trimmed.toFloatOrNull()`,
-      `${indent(2)}if (parsed == null || !parsed.isFinite()) {`,
+      `${indent(2)}val parsed = WerewolfNumberText.parse(trimmed)`,
+      `${indent(2)}if (parsed == null) {`,
       `${indent(3)}parseInvalid = true`,
       `${indent(3)}rangeInvalid = false`,
       `${indent(2)}} else {`,
@@ -4954,7 +5013,8 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     add(paddingCall('margin-bottom', dpOrZero(model, part, 'margin-bottom', use)));
   }
   const a11y = model.ir.a11y ?? {};
-  const role = a11y.native?.android?.role ?? ariaRoles[a11y.role]?.android?.role ?? null;
+  const mappedRole = ariaRoles[a11y.role]?.android;
+  const role = a11y.native?.android?.role ?? (mappedRole?.parts && !mappedRole.parts.includes(part) ? null : mappedRole?.role) ?? null;
   if (interactive) {
     const semantics = [];
     if (role && !model.toggle && model.ir.selectRole !== 'group') {
@@ -4999,6 +5059,8 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       // No werewolfHitArea: its 44dp minimum would make the item taller than the list draws it, push the trigger to
       // the item's bottom and stretch the mark past the trigger. Compose still widens the touch bounds of a smaller
       // selectable to the platform's 48dp minimum touch target, so the hit area holds without growing the layout.
+    } else if (model.ir.stepInField) {
+      // No werewolfHitArea: the stacked step buttons split the field's height, and the field meets the hit area.
     } else if (model.pressable || model.toggle || model.field || needs.pressed || needs.hover || needs.focus || a11y.role === 'button' || a11y.role === 'switch') {
       use('dev.werewolfui.runtime.werewolfHitArea');
       add('werewolfHitArea()');
@@ -5150,6 +5212,10 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     use('androidx.compose.foundation.layout.aspectRatio');
     add('aspectRatio(rootAspectRatio)');
   }
+  if (has(model, part, 'offset-inline-start')) {
+    use('androidx.compose.foundation.layout.offset');
+    add(`offset(x = ${animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start')})`);
+  }
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
     add(`werewolfShadow(${value(part, 'box-shadow')}, ${shape})`);
@@ -5203,13 +5269,6 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   if (has(model, part, 'opacity')) {
     use('androidx.compose.ui.draw.alpha');
     add(`alpha(${value(part, 'opacity')})`);
-  }
-  if (has(model, part, 'offset-inline-start')) {
-    use('androidx.compose.foundation.layout.offset');
-    use('androidx.compose.ui.platform.LocalLayoutDirection');
-    use('androidx.compose.ui.unit.LayoutDirection');
-    const offset = animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start');
-    add(`offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -${offset} else ${offset})`);
   }
   const hasBlockPadding = has(model, part, 'padding') || has(model, part, 'padding-block') || has(model, part, 'padding-top') || has(model, part, 'padding-bottom');
   const needsAutoVerticalPadding = usedMinHeight && !hasBlockPadding && !(model.step && model.field && part === 'root');
@@ -5338,6 +5397,8 @@ function fieldLines(node, model, use, animated) {
       lines.push(`${indent(1)}${keyboardType}.${kotlinEnumCase(name)} -> ${keyboards[name]}`);
     }
     lines.push('}');
+    // A secure field takes the password keyboard, so the keyboard neither suggests nor learns what is typed.
+    lines.push('val fieldKeyboardType = if (!secure) keyboardType else if (keyboardType == KeyboardType.Decimal) KeyboardType.NumberPassword else KeyboardType.Password');
     if (hasReturnKey) {
       const returnKeyType = enumTypeName(model, 'returnKey');
       const imeActions = { default: 'ImeAction.Default', next: 'ImeAction.Next', go: 'ImeAction.Go', done: 'ImeAction.Done', search: 'ImeAction.Search', send: 'ImeAction.Send' };
@@ -5349,7 +5410,18 @@ function fieldLines(node, model, use, animated) {
     }
     if (hasContentType) {
       const contentTypeType = enumTypeName(model, 'contentType');
-      lines.push(`val autoCorrect = contentType != ${contentTypeType}.Password && contentType != ${contentTypeType}.NewPassword && contentType != ${contentTypeType}.Email && contentType != ${contentTypeType}.Username && contentType != ${contentTypeType}.OneTimeCode && contentType != ${contentTypeType}.Url`);
+      lines.push(`val autoCorrect = contentType != ${contentTypeType}.Password && contentType != ${contentTypeType}.NewPassword && contentType != ${contentTypeType}.Email && contentType != ${contentTypeType}.Username && contentType != ${contentTypeType}.OneTimeCode && contentType != ${contentTypeType}.Url && !secure`);
+      // Autofill and password managers read the content type from semantics, as OtpInput does. The semantics call
+      // names it through this, because the contentType parameter would shadow it.
+      use('androidx.compose.ui.autofill.ContentType');
+      use('androidx.compose.ui.semantics.contentType');
+      use('androidx.compose.ui.semantics.semantics');
+      const autofill = { name: 'ContentType.PersonFullName', email: 'ContentType.EmailAddress', username: 'ContentType.Username', password: 'ContentType.Password', newPassword: 'ContentType.NewPassword', oneTimeCode: 'ContentType.SmsOtpCode', phone: 'ContentType.PhoneNumber' };
+      lines.push('val autofillType: ContentType? = when (contentType) {');
+      for (const name of model.ir.props.contentType.values) {
+        lines.push(`${indent(1)}${contentTypeType}.${kotlinEnumCase(name)} -> ${autofill[name] ?? 'null'}`);
+      }
+      lines.push('}');
     }
   }
   lines.push('val fieldStyle = TextStyle(');
@@ -5366,12 +5438,24 @@ function fieldLines(node, model, use, animated) {
     lines.push(`${indent(1)}onValueChange = { next -> if (!readOnly) onValueChange(next) },`);
   }
   lines.push(`${indent(1)}modifier = Modifier`);
-  lines.push(`${indent(2)}.weight(1f)`);
+  if (multiline) {
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    lines.push(`${indent(2)}.fillMaxWidth()`);
+    if (has(model, node.part ?? 'root', 'min-height')) {
+      use('androidx.compose.foundation.layout.heightIn');
+      lines.push(`${indent(2)}.heightIn(min = ${value(node.part ?? 'root', 'min-height')})`);
+    }
+  } else {
+    lines.push(`${indent(2)}.weight(1f)`);
+  }
   if (stepField) {
     use('dev.werewolfui.runtime.werewolfVerticalControlPadding');
     lines.push(`${indent(2)}.werewolfVerticalControlPadding()`);
     lines.push(`${indent(2)}.focusRequester(fieldFocus)`);
     lines.push(`${indent(2)}.onFocusChanged { state -> if (wasFocused && !state.isFocused && !readOnly) commitDraft(); wasFocused = state.isFocused },`);
+  } else if (hasContentType) {
+    lines.push(`${indent(2)}.then(if (autofillType != null) Modifier.semantics { this.contentType = autofillType } else Modifier)`);
+    lines.push(`${indent(2)}.focusRequester(fieldFocus),`);
   } else {
     lines.push(`${indent(2)}.focusRequester(fieldFocus),`);
   }
@@ -5380,8 +5464,8 @@ function fieldLines(node, model, use, animated) {
   lines.push(`${indent(1)}textStyle = fieldStyle,`);
   if (multiline) {
     lines.push(`${indent(1)}singleLine = false,`);
-    lines.push(`${indent(1)}minLines = rows.toInt(),`);
-    lines.push(`${indent(1)}maxLines = rows.toInt(),`);
+    lines.push(`${indent(1)}minLines = rows.toInt().coerceAtLeast(1),`);
+    lines.push(`${indent(1)}maxLines = rows.toInt().coerceAtLeast(1),`);
     lines.push(`${indent(1)}visualTransformation = VisualTransformation.None,`);
   } else if (stepField) {
     lines.push(`${indent(1)}keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),`);
@@ -5389,9 +5473,9 @@ function fieldLines(node, model, use, animated) {
     lines.push(`${indent(1)}singleLine = true,`);
     lines.push(`${indent(1)}visualTransformation = VisualTransformation.None,`);
   } else {
-    const kbArgs = ['keyboardType = keyboardType'];
+    const kbArgs = ['keyboardType = fieldKeyboardType'];
     if (hasReturnKey) kbArgs.push('imeAction = imeAction');
-    if (hasContentType) kbArgs.push('autoCorrectEnabled = autoCorrect');
+    kbArgs.push(hasContentType ? 'autoCorrectEnabled = autoCorrect' : 'autoCorrectEnabled = !secure');
     lines.push(`${indent(1)}keyboardOptions = KeyboardOptions(${kbArgs.join(', ')}),`);
     if (hasOnSubmit) {
       lines.push(`${indent(1)}keyboardActions = KeyboardActions(onDone = { if (!readOnly) onSubmit() }, onGo = { if (!readOnly) onSubmit() }, onNext = { if (!readOnly) onSubmit() }, onSearch = { if (!readOnly) onSubmit() }, onSend = { if (!readOnly) onSubmit() }),`);
@@ -5433,6 +5517,7 @@ function behaviorButtonLines(behavior, node, model, use, animated) {
   use('androidx.compose.ui.graphics.ColorFilter');
   use('dev.werewolfui.runtime.LocalWerewolfIcons');
   use('dev.werewolfui.runtime.werewolfHitArea');
+  use('androidx.compose.ui.semantics.Role');
   const part = node.part;
   const iconColor = paint(model, 'groupIcon', 'color', animated);
   if (String(iconColor).includes('Color.')) use('androidx.compose.ui.graphics.Color');
@@ -5461,6 +5546,7 @@ function behaviorButtonLines(behavior, node, model, use, animated) {
     `${indent(2)}.clickable(`,
     `${indent(3)}interactionSource = remember { MutableInteractionSource() },`,
     `${indent(3)}indication = null,`,
+    `${indent(3)}role = Role.Button,`,
     `${indent(3)}onClick = ${onClick},`,
     `${indent(2)}),`,
     `${indent(1)}contentAlignment = Alignment.Center,`,
@@ -5785,6 +5871,24 @@ function textLines(node, model, use, animated, provided, centered = false) {
     use('dev.werewolfui.runtime.WerewolfMeterText');
     lines.push(`${indent(1)}modifier = Modifier.semantics { hideFromAccessibility() },`);
   }
+  if (stepDisplay && !hasKind(model.ir.structure?.root, 'field')) {
+    // The value is the adjustable element, as a slider is: TalkBack reads it once, through stateDescription, and its
+    // adjust gestures step it. The range only carries the direction; the step buttons stay for a tap.
+    const { prop: current, min, max } = model.step;
+    use('androidx.compose.ui.Modifier');
+    use('androidx.compose.ui.semantics.ProgressBarRangeInfo');
+    use('androidx.compose.ui.semantics.clearAndSetSemantics');
+    use('androidx.compose.ui.semantics.progressBarRangeInfo');
+    use('androidx.compose.ui.semantics.setProgress');
+    use('androidx.compose.ui.semantics.stateDescription');
+    lines.push(`${indent(1)}modifier = Modifier.clearAndSetSemantics {`);
+    lines.push(`${indent(2)}stateDescription = formattedValue`);
+    lines.push(`${indent(2)}if (enabled && !readOnly) {`);
+    lines.push(`${indent(3)}progressBarRangeInfo = ProgressBarRangeInfo(${current}, ${min}..maxOf(${min}, ${max} ?: Float.MAX_VALUE))`);
+    lines.push(`${indent(3)}setProgress { target -> if (target > ${current} && !atMax) onStep(1f) else if (target < ${current} && !atMin) onStep(-1f); true }`);
+    lines.push(`${indent(2)}}`);
+    lines.push(`${indent(1)}},`);
+  }
   lines.push(`${indent(1)}style = TextStyle(`);
   if (node.percent || stepDisplay || stackMore || clusterMore || node.tabular) lines.push(`${indent(2)}fontFeatureSettings = "tnum",`);
   // The picker's value text takes its type from the trigger it sits in, as the text of a field takes it from the field.
@@ -6037,6 +6141,12 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
     if (has(model, part, 'width')) chain.push(sizeLink(model, part, 'width', use));
     if (has(model, part, 'height')) chain.push(sizeLink(model, part, 'height', use));
   }
+  // Offset comes before the paint: a layout offset moves only the modifiers after it, and Modifier.offset already
+  // mirrors in RTL, so the inline-start value goes in as is.
+  if (has(model, part, 'offset-inline-start')) {
+    use('androidx.compose.foundation.layout.offset');
+    chain.push(`.offset(x = ${animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start')})`);
+  }
   const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
   const color = fillProperty ? paint(model, part, fillProperty) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
@@ -6052,13 +6162,6 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
     use('androidx.compose.ui.semantics.role');
     use('androidx.compose.ui.semantics.semantics');
     chain.push(`.semantics { contentDescription = handleLabel; role = Role.Button; onClick(label = handleLabel) { ${model.present.event}(false); true } }`);
-  }
-  if (has(model, part, 'offset-inline-start')) {
-    use('androidx.compose.foundation.layout.offset');
-    use('androidx.compose.ui.platform.LocalLayoutDirection');
-    use('androidx.compose.ui.unit.LayoutDirection');
-    const offset = animated.get(`${part}\u0000offset-inline-start`) ?? value(part, 'offset-inline-start');
-    chain.push(`.offset(x = if (LocalLayoutDirection.current == LayoutDirection.Rtl) -${offset} else ${offset})`);
   }
   const lines = ['Box(', `${indent(1)}modifier = Modifier`];
   chain.forEach((item, index) => lines.push(`${indent(2)}${item}${index === chain.length - 1 ? ',' : ''}`));

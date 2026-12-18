@@ -116,6 +116,7 @@ public struct WerewolfInput: View {
 
     public var body: some View {
         WerewolfInputRendering(clearLabel: clearLabel ?? strings.clear, clearable: clearable, contentType: contentType, invalid: invalid, keyboard: keyboard, leadingIcon: leadingIcon, leadingText: leadingText, loading: loading, loadingLabel: loadingLabel ?? strings.loading, onClear: onClear, onSubmit: onSubmit, onValueChange: onValueChange, placeholder: placeholder, readOnly: readOnly, returnKey: returnKey, secure: secure, showPasswordLabel: showPasswordLabel ?? strings.showPassword, showPasswordToggle: showPasswordToggle, size: size, trailingIcon: trailingIcon, trailingText: trailingText, value: value, isPressed: false)
+        .werewolfInvalid(invalid)
     }
 }
 
@@ -664,6 +665,7 @@ private struct WerewolfInputRendering: View {
             if value.isEmpty && !placeholder.isEmpty {
                 Text(placeholder)
                 .allowsHitTesting(false)
+                .accessibilityHidden(true)
                 .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                 .applying(placeholderColor) { $0.foregroundStyle($1) }
             }
@@ -678,6 +680,7 @@ private struct WerewolfInputRendering: View {
             .textFieldStyle(.plain)
             .applying(rootFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
             .applying(rootColor) { $0.foregroundStyle($1) }
+            .accessibilityLabel(placeholder)
         }
         .focused($isFocused)
         .keyboardType(fieldKeyboard)

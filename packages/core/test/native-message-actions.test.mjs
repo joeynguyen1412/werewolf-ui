@@ -69,3 +69,7 @@ test('both outputs follow the generated output rules', () => {
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
 });
+
+test('Android quick reaction strip fits the menu, so More reactions keeps its width', () => {
+  assert.doesNotMatch(androidRuntime, /\.sizeIn\(minWidth = theme\.sizeElement(Md|Sm), minHeight = theme\.sizeElement(Md|Sm)\)\n\s+\.werewolfHitArea\(\)/);
+});

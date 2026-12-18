@@ -295,7 +295,7 @@ private struct WerewolfBottomNavItemRendering: View {
         // werewolf:property=item.overlay
         // werewolf:state=selected+hover
         if selected && isHovered {
-            return nil
+            return t.colorOverlayPressed
         }
         // werewolf:state=selected
         if selected {

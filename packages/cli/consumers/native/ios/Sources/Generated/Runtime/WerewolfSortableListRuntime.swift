@@ -94,7 +94,6 @@ struct WerewolfSortableListControl: View {
     @State private var internalOrder: [String]
     @State private var drag: WerewolfSortableDrag?
     @State private var rowHeights: [String: CGFloat] = [:]
-    // Resets when the system cancels the gesture, which never calls onEnded.
     @GestureState private var gestureActive = false
 
     init(
@@ -123,7 +122,7 @@ struct WerewolfSortableListControl: View {
     }
 
     private var orderedItems: [WerewolfSortableItem] {
-        let byValue = Dictionary(uniqueKeysWithValues: items.map { ($0.value, $0) })
+        let byValue = Dictionary(items.map { ($0.value, $0) }, uniquingKeysWith: { _, last in last })
         return currentOrder.compactMap { byValue[$0] }
     }
 

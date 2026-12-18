@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -42,6 +43,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -326,14 +328,16 @@ fun WerewolfTextarea(
                 value = value,
                 onValueChange = { next -> if (!readOnly) onValueChange(next) },
                 modifier = Modifier
-                    .weight(1f)
+                    .werewolfInvalid(invalid)
+                    .fillMaxWidth()
+                    .heightIn(min = rootMinHeight)
                     .focusRequester(fieldFocus),
                 enabled = enabled,
                 readOnly = readOnly,
                 textStyle = fieldStyle,
                 singleLine = false,
-                minLines = rows.toInt(),
-                maxLines = rows.toInt(),
+                minLines = rows.toInt().coerceAtLeast(1),
+                maxLines = rows.toInt().coerceAtLeast(1),
                 visualTransformation = VisualTransformation.None,
                 interactionSource = interactionSource,
                 decorationBox = { inner ->

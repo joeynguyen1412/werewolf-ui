@@ -72,6 +72,7 @@ struct WerewolfSliderControl: View {
     @State private var ignoring = false
     @State private var grabOffset: CGFloat = 0
     @State private var lastEmitted: Double?
+    @GestureState private var dragActive = false
     @StateObject private var feedback = WerewolfScrubFeedback()
 
     private var ticks: [Double] {
@@ -145,6 +146,24 @@ struct WerewolfSliderControl: View {
         .contentShape(Rectangle())
         .simultaneousGesture(drag(width: width), including: isEnabled ? .all : .subviews)
         .simultaneousGesture(tap(width: width), including: isEnabled ? .all : .subviews)
+        .onChange(of: dragActive) { active in
+            if !active { finishCancelledDrag() }
+        }
+    }
+
+    // A drag that the system cancels (a scroll view takes the touch) never reaches onEnded. Its gesture
+    // state still resets, so on the next run loop, after any onEnded has run, a drag that is still
+    // engaged commits where it got to and the thumb lets go.
+    private func finishCancelledDrag() {
+        DispatchQueue.main.async {
+            guard engaged || ignoring || dragging else { return }
+            if engaged { onCommit(lastEmitted ?? value) }
+            engaged = false
+            ignoring = false
+            dragging = false
+            grabOffset = 0
+            lastEmitted = nil
+        }
     }
 
     private var thumb: some View {
@@ -213,6 +232,7 @@ struct WerewolfSliderControl: View {
 
     private func drag(width: CGFloat) -> some Gesture {
         DragGesture(minimumDistance: WerewolfScrub.slop, coordinateSpace: .local)
+            .updating($dragActive) { _, active, _ in active = true }
             .onChanged { gesture in
                 if !engaged && !ignoring {
                     if abs(gesture.translation.height) > abs(gesture.translation.width) {

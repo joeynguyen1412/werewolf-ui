@@ -9,7 +9,8 @@ public enum WerewolfMeterForm {
 
 public enum WerewolfMeterText {
     public static func percent(_ fraction: Double) -> String {
-        "\(Int((fraction * 100).rounded()))%"
+        guard fraction.isFinite else { return "0%" }
+        return "\(Int((fraction * 100).rounded()))%"
     }
 }
 

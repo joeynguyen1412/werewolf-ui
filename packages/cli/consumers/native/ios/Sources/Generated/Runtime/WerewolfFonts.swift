@@ -87,7 +87,8 @@ public struct WerewolfFonts: Equatable, Sendable {
     public func font(_ role: WerewolfFontRole, size: CGFloat, weight: Font.Weight, theme: WerewolfTokens, dynamicTypeSize: DynamicTypeSize) -> Font {
         let scaled = scaledSize(size, dynamicTypeSize: dynamicTypeSize)
         if let family = resolvedFamily(role, theme: theme) {
-            return Font.custom(family, size: scaled).weight(weight)
+            // scaled already follows Dynamic Type; Font.custom(_:size:) would scale it a second time.
+            return Font.custom(family, fixedSize: scaled).weight(weight)
         }
         switch role {
         case .sans: return Font.system(size: scaled, weight: weight, design: .default)

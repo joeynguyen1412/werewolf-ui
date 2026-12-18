@@ -61,11 +61,13 @@ import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.WerewolfNumberText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
@@ -131,8 +133,8 @@ fun WerewolfNumberInput(
             rangeInvalid = false
             if (value != null) onValueChange(null)
         } else {
-            val parsed = trimmed.toFloatOrNull()
-            if (parsed == null || !parsed.isFinite()) {
+            val parsed = WerewolfNumberText.parse(trimmed)
+            if (parsed == null) {
                 parseInvalid = true
                 rangeInvalid = false
             } else {
@@ -330,6 +332,7 @@ fun WerewolfNumberInput(
                 value = if (readOnly) formatNumber(value) else draftText,
                 onValueChange = { next -> if (!readOnly) { draftText = next; if (next.isBlank()) { parseInvalid = false; rangeInvalid = false; if (value != null) onValueChange(null) } } },
                 modifier = Modifier
+                    .werewolfInvalid(effectiveInvalid)
                     .weight(1f)
                     .werewolfVerticalControlPadding()
                     .focusRequester(fieldFocus)
@@ -530,7 +533,6 @@ private fun WerewolfNumberInputDecrement(
         Row(
             modifier = modifier
                 .semantics { role = Role.Button }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -652,7 +654,6 @@ private fun WerewolfNumberInputIncrement(
         Row(
             modifier = modifier
                 .semantics { role = Role.Button }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,

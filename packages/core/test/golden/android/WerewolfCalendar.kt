@@ -11,6 +11,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfCalendarGrid
 import dev.werewolfui.runtime.WerewolfCalendarStyle
+import dev.werewolfui.runtime.WerewolfControlLatch
 import dev.werewolfui.runtime.WerewolfDatePickerValue
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.werewolfHitArea
@@ -37,6 +38,7 @@ fun WerewolfCalendar(
     val t = LocalWerewolf.current
     val reduced = rememberReduceMotion()
     var current by remember { mutableStateOf(defaultValue) }
+    val latch = remember { WerewolfControlLatch() }
     val style = WerewolfCalendarStyle(
         rootFontFamily = t.fontFamilySans,
         rootColor = t.colorTextPrimary,
@@ -69,7 +71,7 @@ fun WerewolfCalendar(
     )
     WerewolfCalendarGrid(
         isRange = mode == WerewolfCalendarMode.Range,
-        value = value ?: current,
+        value = if (latch.see(value != null)) value else current,
         minDate = minDate,
         maxDate = maxDate,
         weekStartsOn = weekStartsOn,
@@ -78,7 +80,7 @@ fun WerewolfCalendar(
         enabled = enabled,
         style = style,
         onChange = { next ->
-            if (value == null) current = next
+            if (!latch.see(value != null)) current = next
             onValueChange?.invoke(next)
         },
         modifier = modifier.werewolfHitArea(),

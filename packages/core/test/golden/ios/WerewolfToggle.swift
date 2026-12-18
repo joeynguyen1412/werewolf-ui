@@ -324,7 +324,7 @@ private struct WerewolfToggleRendering: View {
         .onHover { isHovered = $0 }
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
-        .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
+        .werewolfToggleTap(isPressed: $isPressed, perform: onToggle)
         .applying(accessibilityLabel.isEmpty ? nil : accessibilityLabel) { $0.accessibilityLabel($1) }
     }
 

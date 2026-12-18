@@ -76,3 +76,13 @@ test('both outputs follow the generated output rules', () => {
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
 });
+
+test('android runtime caps the lazy grid height so a scrolling sheet does not crash it', () => {
+  assert.match(androidRuntime, /LazyVerticalGrid\([\s\S]*?\.fillMaxWidth\(\)\s*\n\s*\.heightIn\(max = t\.sizeElementXl \* 6\)/);
+});
+
+test('both runtimes drop repeated frequent emoji so grid keys stay unique', () => {
+  assert.match(androidRuntime, /frequent\.distinct\(\)\.map/);
+  const iosRuntime = readFileSync(new URL('../src/native/runtime/ios/WerewolfEmojiPickerRuntime.swift', import.meta.url), 'utf8');
+  assert.match(iosRuntime, /frequent\.filter \{ seen\.insert\(\$0\)\.inserted \}/);
+});

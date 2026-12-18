@@ -143,3 +143,8 @@ test('the row style reports the pressed state to the row', () => {
   assert.match(swift, /struct WerewolfListRowStyle: ButtonStyle[\s\S]*?configuration\.isPressed/);
   assert.match(swift, /onPressedChange/);
 });
+
+test('Android swipe row does not mirror its offset a second time in RTL', () => {
+  assert.match(kotlin, /\.offset \{ IntOffset\(\(state\.live \?: state\.offset\.value\)\.roundToInt\(\), 0\) \}/);
+  assert.doesNotMatch(kotlin, /state\.offset\.value\)\)? \* direction\)\.roundToInt/);
+});

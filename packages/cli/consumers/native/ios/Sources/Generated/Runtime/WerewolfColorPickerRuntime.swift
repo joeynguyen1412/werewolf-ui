@@ -383,6 +383,17 @@ struct WerewolfColorPickerControl: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(hueLabel)
         .accessibilityValue("\(Int(hsv.h.rounded()))°")
+        .accessibilityAdjustableAction { direction in
+            // VoiceOver swipes up or down to move the hue, since a drag is out of reach.
+            guard !effectiveDisabled else { return }
+            let step = 10.0
+            switch direction {
+            case .increment: apply(WerewolfHsv(h: min(hsv.h + step, 359), s: hsv.s, v: hsv.v))
+            case .decrement: apply(WerewolfHsv(h: max(hsv.h - step, 0), s: hsv.s, v: hsv.v))
+            @unknown default: return
+            }
+            commitCurrent()
+        }
     }
 
     private var hexFieldView: some View {

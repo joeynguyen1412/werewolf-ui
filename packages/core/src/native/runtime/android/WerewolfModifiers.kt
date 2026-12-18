@@ -1,6 +1,10 @@
 // Werewolf native runtime. Hand-written, independent of the seed.
 package dev.werewolfui.runtime
 
+import android.content.ContentResolver
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -20,7 +24,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -35,6 +38,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,6 +64,8 @@ import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.error
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
@@ -99,10 +105,25 @@ fun Modifier.werewolfShadow(layers: List<WerewolfShadowLayer>?, shape: Shape): M
 @Composable
 fun rememberReduceMotion(): Boolean {
     val context = LocalContext.current
-    return remember(context) {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    val resolver = context.contentResolver
+    val reduced = remember(context) { mutableStateOf(readReduceMotion(resolver)) }
+    // Turning animations off in Settings while the screen is open takes effect at once, not on the next launch.
+    DisposableEffect(resolver) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                reduced.value = readReduceMotion(resolver)
+            }
+        }
+        val registered = runCatching {
+            resolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, observer)
+        }.isSuccess
+        onDispose { if (registered) resolver.unregisterContentObserver(observer) }
     }
+    return reduced.value
 }
+
+private fun readReduceMotion(resolver: ContentResolver): Boolean =
+    Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
 @Composable
 private fun <T> werewolfSpec(reduced: Boolean): FiniteAnimationSpec<T> {
@@ -150,12 +171,32 @@ fun Modifier.werewolfFocusRing(color: Color?, shape: Shape, inside: Boolean = fa
     }
 }
 
+// An invalid control says so to TalkBack, as aria-invalid does on the web. Put it on the node TalkBack focuses: the
+// clickable or toggleable root, or the text field itself.
+@Composable
+fun Modifier.werewolfInvalid(invalid: Boolean): Modifier {
+    if (!invalid) return this
+    val label = LocalWerewolfStrings.current.invalid
+    return this.semantics { error(label) }
+}
+
+/**
+ * Gives a control at least a `size-target-min` square to take touches in, while the control keeps its own size.
+ * Like SwiftUI's `frame(minWidth:minHeight:)`, the content is measured with the incoming constraints and centered in
+ * the larger box, so a 28dp `sm` control still draws at 28dp (DESIGN.md, hit area).
+ */
 @Composable
 fun Modifier.werewolfHitArea(): Modifier {
     val theme = LocalWerewolf.current
-    return this
-        .widthIn(min = theme.sizeTargetMin)
-        .heightIn(min = theme.sizeTargetMin)
+    return this.layout { measurable, constraints ->
+        val target = theme.sizeTargetMin.roundToPx()
+        val placeable = measurable.measure(constraints)
+        val width = maxOf(placeable.width, minOf(target, constraints.maxWidth)).coerceIn(constraints.minWidth, constraints.maxWidth)
+        val height = maxOf(placeable.height, minOf(target, constraints.maxHeight)).coerceIn(constraints.minHeight, constraints.maxHeight)
+        layout(width, height) {
+            placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2)
+        }
+    }
 }
 
 @Composable

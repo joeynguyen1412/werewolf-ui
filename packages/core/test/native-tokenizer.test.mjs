@@ -59,3 +59,17 @@ test('both outputs follow the generated output rules', () => {
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
 });
+
+test('ios WerewolfFlowLayout keeps a too-wide item inside the row and centers each row once it is measured', () => {
+  const iosRuntime = readFileSync(new URL('../src/native/runtime/ios/WerewolfTokenizerRuntime.swift', import.meta.url), 'utf8');
+  assert.match(iosRuntime, /if size\.width > maxWidth \{\s+size = subview\.sizeThatFits\(ProposedViewSize\(width: maxWidth, height: nil\)\)/);
+  assert.match(iosRuntime, /guard let width = proposal\.width, width\.isFinite else \{ return \.infinity \}/);
+  assert.match(iosRuntime, /y: y \+ \(row\.height - item\.size\.height\) \/ 2/);
+});
+
+test('android tokenizer: backspace in an empty field removes the last token on a soft keyboard too', () => {
+  const runtime = readFileSync(new URL('../src/native/runtime/android/WerewolfTokenizerRuntime.kt', import.meta.url), 'utf8');
+  assert.match(runtime, /private const val TokenizerSentinel = "\\u200B"/);
+  assert.match(runtime, /!text\.startsWith\(TokenizerSentinel\) -> \{\s+if \(draft\.isEmpty\(\) && text\.isEmpty\(\) && currentValues\.isNotEmpty\(\)\) removeAt\(currentValues\.lastIndex\)/);
+  assert.match(runtime, /\.onPreviewKeyEvent \{ event ->/, 'a hardware Backspace still works');
+});

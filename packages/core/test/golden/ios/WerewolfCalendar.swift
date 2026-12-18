@@ -11,6 +11,7 @@ public struct WerewolfCalendar: View {
     @Environment(\.werewolfStrings) private var strings
     @Environment(\.isEnabled) private var isEnabled
     @State private var current: WerewolfDatePickerValue?
+    @State private var latch = WerewolfControlLatch()
 
     private let mode: WerewolfCalendarMode
     private let value: WerewolfDatePickerValue?
@@ -46,7 +47,7 @@ public struct WerewolfCalendar: View {
     public var body: some View {
         WerewolfCalendarGrid(
             isRange: mode == .range,
-            value: value ?? current,
+            value: latch.see(value != nil) ? value : current,
             minDate: minDate,
             maxDate: maxDate,
             weekStartsOn: weekStartsOn,
@@ -60,7 +61,7 @@ public struct WerewolfCalendar: View {
     }
 
     private func change(_ next: WerewolfDatePickerValue?) {
-        if value == nil { current = next }
+        if !latch.see(value != nil) { current = next }
         onValueChange?(next)
     }
 

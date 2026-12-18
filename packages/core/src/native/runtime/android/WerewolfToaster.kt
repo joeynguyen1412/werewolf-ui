@@ -38,8 +38,10 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalAccessibilityManager
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -75,7 +77,6 @@ class WerewolfToaster(
     private val waiting = mutableListOf<WerewolfToastItem>()
     private var revisions = 0
 
-    // Set to draw each toast with the generated WerewolfToast surface instead of the built-in card.
     var surface: (@Composable (WerewolfToastItem, () -> Unit) -> Unit)? = null
 
     fun show(
@@ -169,7 +170,19 @@ private fun WerewolfToastCard(
     val icons = LocalWerewolfIcons.current
     val focused = LocalWindowInfo.current.isWindowFocused
     var appeared by remember { mutableStateOf(false) }
-    var remaining by remember(item.revision) { mutableStateOf(item.durationMs.toLong()) }
+    // Android's accessibility timeout setting can ask for more time to read a message or reach its action.
+    val accessibility = LocalAccessibilityManager.current
+    val hasAction = item.actionLabel != null && item.onAction != null
+    val timeoutMs = remember(item.revision, accessibility) {
+        val base = item.durationMs.toLong()
+        accessibility?.calculateRecommendedTimeoutMillis(
+            base,
+            containsIcons = item.dismissible,
+            containsText = true,
+            containsControls = hasAction || item.dismissible,
+        ) ?: base
+    }
+    var remaining by remember(item.revision, timeoutMs) { mutableStateOf(timeoutMs) }
     var drag by remember { mutableStateOf(0f) }
     var height by remember { mutableStateOf(0) }
     val closing = item.id in toaster.closing
@@ -257,7 +270,7 @@ private fun WerewolfToastCard(
                                 item.actionLabel,
                                 Modifier
                                     .werewolfHitArea()
-                                    .clickable {
+                                    .clickable(role = Role.Button) {
                                         item.onAction.invoke()
                                         toaster.dismiss(item.id)
                                     },
@@ -269,9 +282,11 @@ private fun WerewolfToastCard(
                     Image(
                         imageVector = icons.x,
                         contentDescription = LocalWerewolfStrings.current.dismiss,
+                        // The icon keeps its own size; the hit area gives the touch target.
                         modifier = Modifier
-                            .size(theme.sizeTargetMin)
-                            .clickable { toaster.dismiss(item.id) },
+                            .werewolfHitArea()
+                            .clickable(role = Role.Button) { toaster.dismiss(item.id) }
+                            .size(theme.sizeIconMd),
                         colorFilter = ColorFilter.tint(theme.colorIconSecondary),
                     )
                 }

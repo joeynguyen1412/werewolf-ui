@@ -376,7 +376,10 @@
         "marker",
         "columns",
         "thresholds",
-        "weekStartsOn"
+        "weekStartsOn",
+        "benchmark",
+        "emptyAction",
+        "markers"
       ]
     },
     "examples": [

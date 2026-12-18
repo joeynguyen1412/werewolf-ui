@@ -116,7 +116,8 @@ struct WerewolfEmojiPickerView: View {
         var list: [WerewolfEmojiCategory] = []
         if !frequent.isEmpty {
             let lookup = byChar
-            let recent = frequent.map { char in
+            var seen = Set<String>()
+            let recent = frequent.filter { seen.insert($0).inserted }.map { char in
                 lookup[char] ?? WerewolfEmoji(emoji: char, name: char)
             }
             list.append(WerewolfEmojiCategory(id: "frequent", label: labels.frequent, emojis: recent))

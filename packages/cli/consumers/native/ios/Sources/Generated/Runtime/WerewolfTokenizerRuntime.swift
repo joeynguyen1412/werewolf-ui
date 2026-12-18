@@ -8,43 +8,61 @@ struct WerewolfFlowLayout: Layout {
         self.spacing = spacing
     }
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxWidth = proposal.width ?? .infinity
-        var x: CGFloat = 0
-        var y: CGFloat = 0
-        var rowHeight: CGFloat = 0
-        var totalWidth: CGFloat = 0
+    private struct Row {
+        var items: [(index: Int, size: CGSize)] = []
+        var width: CGFloat = 0
+        var height: CGFloat = 0
+    }
 
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x > 0 && x + size.width > maxWidth {
-                totalWidth = max(totalWidth, x - spacing)
-                x = 0
-                y += rowHeight + spacing
-                rowHeight = 0
+    // An item wider than the row is offered the row's width, so a long token wraps or truncates
+    // inside the layout instead of running past its edge.
+    private func rows(for subviews: Subviews, maxWidth: CGFloat) -> [Row] {
+        var rows: [Row] = []
+        var row = Row()
+        for (index, subview) in subviews.enumerated() {
+            var size = subview.sizeThatFits(.unspecified)
+            if size.width > maxWidth {
+                size = subview.sizeThatFits(ProposedViewSize(width: maxWidth, height: nil))
+                size.width = min(size.width, maxWidth)
             }
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
+            let needed = row.items.isEmpty ? size.width : row.width + spacing + size.width
+            if !row.items.isEmpty && needed > maxWidth {
+                rows.append(row)
+                row = Row()
+            }
+            row.width = row.items.isEmpty ? size.width : row.width + spacing + size.width
+            row.height = max(row.height, size.height)
+            row.items.append((index, size))
         }
-        totalWidth = max(totalWidth, x > 0 ? x - spacing : 0)
-        return CGSize(width: proposal.width ?? totalWidth, height: y + rowHeight)
+        if !row.items.isEmpty { rows.append(row) }
+        return rows
+    }
+
+    private func limit(_ proposal: ProposedViewSize) -> CGFloat {
+        guard let width = proposal.width, width.isFinite else { return .infinity }
+        return max(width, 0)
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxWidth = limit(proposal)
+        let laidOut = rows(for: subviews, maxWidth: maxWidth)
+        let contentWidth = laidOut.map(\.width).max() ?? 0
+        let height = laidOut.map(\.height).reduce(0, +) + spacing * CGFloat(max(laidOut.count - 1, 0))
+        return CGSize(width: maxWidth.isFinite ? maxWidth : contentWidth, height: height)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX
         var y = bounds.minY
-        var rowHeight: CGFloat = 0
-
-        for subview in subviews {
-            let size = subview.sizeThatFits(.unspecified)
-            if x > bounds.minX && x + size.width > bounds.maxX {
-                x = bounds.minX
-                y += rowHeight + spacing
-                rowHeight = 0
+        for row in rows(for: subviews, maxWidth: bounds.width) {
+            var x = bounds.minX
+            for item in row.items {
+                subviews[item.index].place(
+                    at: CGPoint(x: x, y: y + (row.height - item.size.height) / 2),
+                    proposal: ProposedViewSize(item.size)
+                )
+                x += item.size.width + spacing
             }
-            subview.place(at: CGPoint(x: x, y: y + max(0, (rowHeight - size.height) / 2)), proposal: ProposedViewSize(size))
-            x += size.width + spacing
-            rowHeight = max(rowHeight, size.height)
+            y += row.height + spacing
         }
     }
 }
@@ -134,14 +152,12 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
                     }
                     if next.contains(",") {
                         let parts = next.split(separator: ",", omittingEmptySubsequences: false)
-                        for part in parts.dropLast() {
-                            add(String(part))
-                        }
+                        add(parts.dropLast().map(String.init))
                         draft = String(parts.last ?? "")
                     }
                 }
                 .onSubmit {
-                    add(draft)
+                    add([draft])
                 }
                 .accessibilityLabel(label)
         }
@@ -157,10 +173,17 @@ struct WerewolfTokenizerControl<TokenView: View>: View {
         }
     }
 
-    private func add(_ raw: String) {
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, !isFull, !currentValues.contains(trimmed) else { return }
-        let next = currentValues + [trimmed]
+    // Pasting "a,b,c" adds every part in one change: a controlled value only updates after the parent renders,
+    // so adding one part at a time would keep only the last.
+    private func add(_ raws: [String]) {
+        var next = currentValues
+        for raw in raws {
+            let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let maxCount, next.count >= maxCount { break }
+            guard !trimmed.isEmpty, !next.contains(trimmed) else { continue }
+            next.append(trimmed)
+        }
+        guard next.count > currentValues.count else { return }
         if value == nil { internalValues = next }
         onValueChange?(next)
         draft = ""

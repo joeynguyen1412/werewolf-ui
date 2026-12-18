@@ -110,6 +110,7 @@ public struct WerewolfColorPicker: View {
             invalid: invalid
         )
         .werewolfHitArea()
+        .werewolfInvalid(invalid)
     }
 
     private var mode: WerewolfColorPickerMode {

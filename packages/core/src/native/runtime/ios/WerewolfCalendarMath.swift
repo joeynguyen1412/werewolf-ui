@@ -2,6 +2,19 @@
 // Pure integer Gregorian date math with no UI dependency, so a host build can run the shared vectors (Tests/CalendarVectors).
 import Foundation
 
+/// Remembers that a caller has passed a value, so a later nil reads as "cleared" and not as "uncontrolled".
+/// A reference held in @State: setting it never re-renders, and it is read in the same pass that sets it.
+public final class WerewolfControlLatch {
+    public private(set) var controlled = false
+
+    public init() {}
+
+    public func see(_ present: Bool) -> Bool {
+        if present { controlled = true }
+        return controlled
+    }
+}
+
 public struct WerewolfDateRange: Equatable, Hashable {
     public var from: String
     public var to: String?
@@ -228,8 +241,10 @@ public enum WerewolfCalendarMath {
     }
 
     public static func todayIsoDate(calendar: Calendar = .current) -> String {
-        let now = Date()
-        let comps = calendar.dateComponents([.year, .month, .day], from: now)
+        // The grid is Gregorian, so read today in Gregorian too: a Buddhist or Japanese user calendar gives another year.
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let comps = gregorian.dateComponents([.year, .month, .day], from: Date())
         return formatIsoDate(year: comps.year ?? 2026, month: comps.month ?? 1, day: comps.day ?? 1)
     }
 

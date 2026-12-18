@@ -24,7 +24,7 @@ test('the Chart spec passes native completeness checks for v1 forms and deferred
   checkNativeSpec(spec, options);
   assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
   assert.deepEqual([...plotForms, ...spec.native.deferred.type].sort(), [...spec.props.type.values].sort());
-  assert.deepEqual([...spec.native.deferred.props].sort(), ['columns', 'compact', 'marker', 'range', 'table', 'thresholds', 'weekStartsOn']);
+  assert.deepEqual([...spec.native.deferred.props].sort(), ['benchmark', 'columns', 'compact', 'emptyAction', 'marker', 'markers', 'range', 'table', 'thresholds', 'weekStartsOn']);
   assert.deepEqual(spec.props.haptics.platforms, ['ios', 'android']);
 });
 

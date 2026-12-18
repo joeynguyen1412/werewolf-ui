@@ -1,5 +1,15 @@
 import { evaluate } from './expr.mjs';
 
+function stateLayers(state) {
+  const atoms = state.split('+');
+  return atoms.length > 1 ? [...atoms, state] : [state];
+}
+
+function withoutShadow(bindings) {
+  if (!bindings) return bindings;
+  return Object.fromEntries(Object.entries(bindings).map(([part, properties]) => [part, Object.fromEntries(Object.entries(properties ?? {}).filter(([property]) => property !== 'box-shadow'))]));
+}
+
 export function resolveSpec(spec, { bindingProperties, tokens }) {
   const deferredVariants = new Set(spec.native?.deferred?.variant ?? []);
   const deferredProps = new Set(spec.native?.deferred?.props ?? []);
@@ -30,11 +40,17 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
         const matches = Object.entries(compound.when).every(([prop, value]) => (selection[prop] ?? defaultValue(spec, prop)) === value);
         if (matches) collect(compound.bindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
       }
-      if (spec.tokens?.states?.[state]) collect(spec.tokens.states[state], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
-      for (const prop of Object.keys(spec.tokens?.variantStates ?? {}).sort()) {
-        const value = selection[prop] ?? defaultValue(spec, prop);
-        const forState = spec.tokens.variantStates[prop][value]?.[state];
-        if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
+      // A compound state such as checked+pressed holds both of its states, as the web's selectors do: each part
+      // applies first, then the compound entry overrides it.
+      const disabledCompound = state.includes('+') && state.split('+').includes('disabled');
+      for (const layer of stateLayers(state)) {
+        const layerBindings = disabledCompound && layer !== 'disabled' && layer !== state ? withoutShadow(spec.tokens?.states?.[layer]) : spec.tokens?.states?.[layer];
+        if (layerBindings) collect(layerBindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
+        for (const prop of Object.keys(spec.tokens?.variantStates ?? {}).sort()) {
+          const value = selection[prop] ?? defaultValue(spec, prop);
+          const forState = spec.tokens.variantStates[prop][value]?.[layer];
+          if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
+        }
       }
       const combination = {};
       for (const name of Object.keys(selection).sort()) combination[name] = selection[name];

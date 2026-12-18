@@ -74,3 +74,20 @@ test('both outputs pass generated output rules', () => {
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
 });
+
+test('a controlled Calendar that clears its value to nil shows no selection on both platforms', () => {
+  const { swift, kotlin: kotlinFile } = emitted();
+  const kotlin = kotlinFile.content;
+  assert.doesNotMatch(swift, /value \?\? current/);
+  assert.match(swift, /@State private var latch = WerewolfControlLatch\(\)/);
+  assert.match(swift, /value: latch\.see\(value != nil\) \? value : current,/);
+  assert.match(swift, /if !latch\.see\(value != nil\) \{ current = next \}/);
+  assert.doesNotMatch(kotlin, /value \?: current/);
+  assert.match(kotlin, /val latch = remember \{ WerewolfControlLatch\(\) \}/);
+  assert.match(kotlin, /value = if \(latch\.see\(value != null\)\) value else current,/);
+  assert.match(kotlin, /if \(!latch\.see\(value != null\)\) current = next/);
+  const iosRuntime = readFileSync(new URL('../src/native/runtime/ios/WerewolfCalendarMath.swift', import.meta.url), 'utf8');
+  const androidRuntime = readFileSync(new URL('../src/native/runtime/android/WerewolfCalendarMath.kt', import.meta.url), 'utf8');
+  assert.match(iosRuntime, /public final class WerewolfControlLatch/);
+  assert.match(androidRuntime, /class WerewolfControlLatch/);
+});

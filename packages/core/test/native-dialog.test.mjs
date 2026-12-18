@@ -47,7 +47,7 @@ test('compose: open and onOpenChange are parameters and WerewolfPresent is the D
 });
 
 test('the runtime names the dialog by its title, makes it modal and closes it on scrim, back and escape', () => {
-  assert.match(iosRuntime, /\.accessibilityLabel\(entry\.title\)/);
+  assert.match(iosRuntime, /\.accessibilityLabel\(live\.title\)/);
   assert.match(iosRuntime, /\.accessibilityAddTraits\(\.isModal\)/);
   assert.match(iosRuntime, /\.onTapGesture \{ if entry\.dismissOnScrim \{ entry\.dismiss\(\) \} \}/);
   assert.match(androidRuntime, /paneTitle = spec\.title/);

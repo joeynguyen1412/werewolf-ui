@@ -60,6 +60,7 @@ public struct WerewolfTokenizer: View {
             }
         }
         .werewolfHitArea()
+        .werewolfInvalid(invalid)
     }
 
     private var sizeStep: WerewolfTokenizerSizeStep {

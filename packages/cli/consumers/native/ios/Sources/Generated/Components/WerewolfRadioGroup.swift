@@ -173,6 +173,7 @@ public struct WerewolfRadioGroupItem: View {
         .focused($isFocused)
         .accessibilityAddTraits(checked ? .isSelected : [])
         .accessibilityValue(Text(checked ? strings.selected : strings.notSelected))
+        .werewolfInvalid(invalid)
     }
 }
 
@@ -227,7 +228,7 @@ private struct WerewolfRadioGroupItemRendering: View {
         }
         .onHover { isHovered = $0 }
         .werewolfHitArea()
-        .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
+        .werewolfToggleTap(isPressed: $isPressed, perform: onToggle)
     }
 
     private var stateKey: [Bool] {
@@ -277,7 +278,7 @@ private struct WerewolfRadioGroupItemRendering: View {
         // werewolf:property=item.color
         // werewolf:state=checked+disabled
         if checked && !isEnabled {
-            return nil
+            return t.colorIconDisabled
         }
         // werewolf:state=disabled
         if !isEnabled {

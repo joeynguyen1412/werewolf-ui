@@ -271,6 +271,7 @@ public struct WerewolfSwitch: View {
         .focused($isFocused)
         .werewolfToggleTrait()
         .accessibilityValue(Text(resolvedChecked ? strings.on : strings.off))
+        .werewolfInvalid(invalid)
     }
 }
 
@@ -326,7 +327,7 @@ private struct WerewolfSwitchRendering: View {
         }
         .onHover { isHovered = $0 }
         .werewolfHitArea()
-        .onLongPressGesture(minimumDuration: 0, pressing: { isPressed = $0 }, perform: onToggle)
+        .werewolfToggleTap(isPressed: $isPressed, perform: onToggle)
     }
 
     private var stateKey: [Bool] {
@@ -346,11 +347,11 @@ private struct WerewolfSwitchRendering: View {
         }
         // werewolf:state=checked+pressed
         if checked && isPressed {
-            return t.colorBackgroundTrack
+            return t.colorAccentDeep
         }
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return t.colorBackgroundTrack
+            return t.colorAccentDeep
         }
         // werewolf:state=disabled
         if !isEnabled {
@@ -392,11 +393,11 @@ private struct WerewolfSwitchRendering: View {
         }
         // werewolf:state=checked+pressed
         if checked && isPressed {
-            return nil
+            return t.shadowGlowAccent
         }
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return nil
+            return t.shadowGlowAccent
         }
         // werewolf:state=checked
         if checked {
@@ -410,7 +411,7 @@ private struct WerewolfSwitchRendering: View {
         // werewolf:property=root.color
         // werewolf:state=checked+disabled
         if checked && !isEnabled {
-            return nil
+            return t.colorIconDisabled
         }
         // werewolf:state=disabled
         if !isEnabled {
@@ -491,7 +492,7 @@ private struct WerewolfSwitchRendering: View {
         // werewolf:property=root.scale
         // werewolf:state=checked+pressed
         if checked && isPressed {
-            return nil
+            return t.scalePressed
         }
         // werewolf:state=pressed
         if isPressed {
@@ -558,15 +559,15 @@ private struct WerewolfSwitchRendering: View {
         case .md:
             // werewolf:state=checked+disabled
             if checked && !isEnabled {
-                return t.spacingXs / 2
+                return t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if checked && isPressed {
-                return t.spacingXs / 2
+                return t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if checked && isHovered {
-                return t.spacingXs / 2
+                return t.sizeElementMd / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if checked {
@@ -578,15 +579,15 @@ private struct WerewolfSwitchRendering: View {
         case .lg:
             // werewolf:state=checked+disabled
             if checked && !isEnabled {
-                return t.spacingXs / 2
+                return t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if checked && isPressed {
-                return t.spacingXs / 2
+                return t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if checked && isHovered {
-                return t.spacingXs / 2
+                return t.sizeElementLg / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if checked {
@@ -598,15 +599,15 @@ private struct WerewolfSwitchRendering: View {
         case .xl:
             // werewolf:state=checked+disabled
             if checked && !isEnabled {
-                return t.spacingXs / 2
+                return t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+pressed
             if checked && isPressed {
-                return t.spacingXs / 2
+                return t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked+hover
             if checked && isHovered {
-                return t.spacingXs / 2
+                return t.sizeElementXl / 2 - 2 * t.borderWidth + t.spacingXs / 2
             }
             // werewolf:state=checked
             if checked {

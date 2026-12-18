@@ -63,3 +63,21 @@ test('both outputs follow the generated output rules', () => {
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
 });
+
+test('Android picker gestures read the latest colour and the thumbs ignore the layout direction', () => {
+  assert.match(androidRuntime, /val currentHsv by rememberUpdatedState\(hsv\)/);
+  assert.doesNotMatch(androidRuntime, /pointerInput\(enabled, hsv/);
+  assert.doesNotMatch(androidRuntime, /onHsvChange\(WerewolfHsv\((hsv\.h, s, v|f \* 359f, hsv\.s)/);
+  assert.doesNotMatch(androidRuntime, /\.offset\(x = /);
+  assert.equal((androidRuntime.match(/\.absoluteOffset\(x = /g) ?? []).length, 2);
+});
+
+test('Android hue row is adjustable with TalkBack', () => {
+  assert.match(androidRuntime, /progressBarRangeInfo = ProgressBarRangeInfo\(hsv\.h, 0f\.\.359f, steps = 0\)/);
+  assert.match(androidRuntime, /setProgress \{ target ->/);
+});
+
+test('iOS hue row is adjustable with VoiceOver', () => {
+  assert.match(iosRuntime, /\.accessibilityAdjustableAction \{ direction in/);
+  assert.match(iosRuntime, /case \.increment: apply\(WerewolfHsv\(h: min\(hsv\.h \+ step, 359\)/);
+});

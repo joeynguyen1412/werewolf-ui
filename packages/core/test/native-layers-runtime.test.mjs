@@ -146,6 +146,7 @@ test('the iOS Sheet is the system sheet with detents, and the Werewolf surface b
   assert.match(after, /\.presentationCornerRadius\(/);
   const before = code.slice(0, code.indexOf('#available(iOS 16.4, *)'));
   assert.doesNotMatch(before, /presentationBackground|presentationCornerRadius/);
+  assert.match(after, /\} else \{[^}]*base\s+\.background\(background\.ignoresSafeArea\(\)\)/, 'iOS 16.0 to 16.3 still get the themed sheet color');
   assert.match(code, /WerewolfLayerHost \{/, 'a nested host inside every system sheet');
 });
 
@@ -155,7 +156,7 @@ test('the iOS dialog and toast are drawn by the host: scrim token, modal traits,
   assert.match(code, /\.accessibilityAddTraits\(\.isModal\)/);
   assert.match(code, /\.accessibilityAction\(\.escape\)/);
   assert.match(code, /\.accessibilityHidden\(center\.hasModal\)/);
-  assert.match(code, /\.accessibilityLabel\(entry\.title\)/);
+  assert.match(code, /\.accessibilityLabel\(live\.title\)/);
   assert.doesNotMatch(code, /\.alert\(|\.confirmationDialog\(|\.fullScreenCover\(/);
 });
 
@@ -257,4 +258,41 @@ test('the layer host passes the resolved bottom inset down to its content on bot
   assert.match(kotlin.layers, /val resolvedBottomInset = if \(explicitInset > 0\.dp\) explicitInset else reported/);
   assert.match(kotlin.layers, /CompositionLocalProvider\(LocalWerewolfBottomInset provides resolvedBottomInset\) \{\s+WerewolfBackdropSource\(content\)/);
   assert.match(kotlin.layers, /WerewolfToastHost\(toaster, reported\)/);
+});
+
+test('Android popover and tooltip place their surface in absolute coordinates, so RTL does not mirror it', () => {
+  assert.doesNotMatch(kotlin.layers, /\.offset \{ (placement\.offset|origin) \}/);
+  assert.match(kotlin.layers, /\.absoluteOffset \{ placement\.offset \}/);
+  assert.match(kotlin.layers, /\.absoluteOffset \{ origin \}/);
+  assert.equal((kotlin.layers.match(/contentAlignment = AbsoluteAlignment\.TopLeft/g) ?? []).length, 2);
+});
+
+test('Android toast honours the accessibility timeout and keeps its close icon at icon size', () => {
+  assert.match(kotlin.toaster, /accessibility\?\.calculateRecommendedTimeoutMillis\(/);
+  assert.match(kotlin.toaster, /var remaining by remember\(item\.revision, timeoutMs\) \{ mutableStateOf\(timeoutMs\) \}/);
+  assert.doesNotMatch(kotlin.toaster, /\.size\(theme\.sizeTargetMin\)/);
+  assert.match(kotlin.toaster, /\.werewolfHitArea\(\)\n\s+\.clickable\(role = Role\.Button\) \{ toaster\.dismiss\(item\.id\) \}\n\s+\.size\(theme\.sizeIconMd\)/);
+});
+
+test('the iOS dialog follows the state it was opened from and leaves with the view that opened it', () => {
+  const code = swift.layers;
+  // The host draws live content that the presenting view feeds on each body run, not a closure taken once.
+  assert.doesNotMatch(code, /content: \{ AnyView\(surface\(\)\) \}/);
+  assert.match(code, /final class WerewolfLiveContent: ObservableObject/);
+  assert.match(code, /func feed\(_ view: AnyView, title: String\) \{[\s\S]*?DispatchQueue\.main\.async/);
+  assert.match(code, /live\?\.feed\(AnyView\(surface\(\)\), title: title\)\n\s+return content/);
+  assert.match(code, /@ObservedObject private var live: WerewolfLiveContent/);
+  assert.match(code, /\.onDisappear \{\n\s+guard let id = entryID else \{ return \}\n\s+center\?\.close\(id, after: 0\)/);
+});
+
+test('the Android scrim catches touches but is not a TalkBack stop', () => {
+  const code = runtime('android', 'WerewolfLayers.kt');
+  assert.match(code, /\{ if \(spec\.dismissOnScrim\) spec\.onDismissRequest\(\) \}\s+(\/\/[^\n]*\n\s+)*\.semantics \{ hideFromAccessibility\(\) \}/);
+  assert.match(code, /BackHandler\(enabled = !entry\.closing\) \{ spec\.onDismissRequest\(\) \}/);
+});
+
+test('the Android ColorPicker opens its panel in a sheet, as on iOS', () => {
+  const code = runtime('android', 'WerewolfColorPickerRuntime.kt');
+  assert.match(code, /WerewolfPresent\(\s+open = isOpen && enabled,\s+layer = WerewolfLayer\.Sheet,/);
+  assert.doesNotMatch(code, /if \(isOpen\) \{\s+WerewolfColorPickerPanel\(/);
 });

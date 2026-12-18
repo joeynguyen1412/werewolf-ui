@@ -72,8 +72,9 @@ test('compose: the same rules on the callback, with a remembered value when unco
   assert.match(code, /fun WerewolfCounter\(\n\s+value: Float,\n\s+onValueChange: \(Float\) -> Unit,/);
   assert.match(code, /max: Float\? = null,/);
   assert.match(code, /defaultValue: Float = 0f,\n\s+modifier: Modifier = Modifier,\n\s+onValueChange: \(Float\) -> Unit = \{\},/);
-  assert.match(code, /var value by remember \{ mutableStateOf\(defaultValue\.coerceIn\(min, max \?: Float\.POSITIVE_INFINITY\)\) \}/);
-  assert.match(code, /val next = moved\.coerceIn\(min, max \?: Float\.POSITIVE_INFINITY\)/);
+  // coerceIn throws when max is below min, so the upper bound never drops under min.
+  assert.match(code, /var value by remember \{ mutableStateOf\(defaultValue\.coerceIn\(min, maxOf\(min, max \?: Float\.POSITIVE_INFINITY\)\)\) \}/);
+  assert.match(code, /val next = moved\.coerceIn\(min, maxOf\(min, max \?: Float\.POSITIVE_INFINITY\)\)/);
   assert.match(code, /private fun WerewolfCounterDecrement\(/);
   assert.match(code, /enabled = enabled && !atMin,/);
   assert.match(code, /contentDescription = decrementLabel/);
@@ -86,4 +87,14 @@ test('both outputs follow the generated output rules', () => {
   const { ir, swift, kotlin } = emitted();
   assert.deepEqual(checkOutputRules(swift, ir, 'swift'), []);
   assert.deepEqual(checkOutputRules(kotlin.content, ir, 'kotlin'), []);
+});
+
+test('the value is the element a screen reader reads and adjusts', () => {
+  const { swift, kotlin } = emitted();
+  // VoiceOver never lands on a container that contains elements, so the value text carries the adjustable action.
+  assert.match(swift, /Text\(formattedValue\)\n(?:\s+\..*\n)*?\s+\.accessibilityAdjustableAction \{ stepFromAccessibility\(\$0\) \}/);
+  assert.doesNotMatch(swift, /Text\(formattedValue\)\n(?:\s+\..*\n)*?\s+\.accessibilityHidden\(true\)/);
+  assert.doesNotMatch(swift, /\.accessibilityElement\(children: \.contain\)\n\s+\.accessibilityValue/);
+  const code = kotlin.content;
+  assert.match(code, /text = formattedValue,\n\s+modifier = Modifier\.clearAndSetSemantics \{\n\s+stateDescription = formattedValue\n\s+if \(enabled && !readOnly\) \{\n\s+progressBarRangeInfo = ProgressBarRangeInfo\(value, min\.\.maxOf\(min, max \?: Float\.MAX_VALUE\)\)\n\s+setProgress \{ target -> if \(target > value && !atMax\) onStep\(1f\) else if \(target < value && !atMin\) onStep\(-1f\); true \}/);
 });
