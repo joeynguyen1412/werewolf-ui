@@ -24,6 +24,12 @@ export const GLOSS_EDGE = {
   fade: 'rgb(255 255 255 / 0.1)',
   glow: 'rgb(255 255 255 / 0.22)',
 };
+// The drop under material-chrome: one soft shadow, 1px down with a 3px blur. Light glass keeps a faint one at every
+// use. In dark only a glass control keeps it (the 0.28 one), set by the control itself through
+// --werewolf-glass-drop-control, so a Button lifts off the page while a bar or a pill floats without it. Native draws
+// the same numbers (packages/core runtime werewolfGlass; a test holds them equal): SwiftUI's shadow radius is half
+// the blur, Compose's is the blur.
+export const GLASS_DROP = { y: 1, blur: 3, light: 0.06, darkControl: 0.28 };
 const glossSolid = (n) => !['color-overlay-highlight-on-material', 'color-overlay-highlight-on-raised'].includes(n) && n.match(/^color-overlay-highlight-on-([a-z]+)$/)?.[1];
 // The material (glass) colors are only drawn through the material-* utilities, which carry the blur, the highlights and
 // every fallback. A bare bg-background-material-thin would be see-through with no blur and no solid fallback.
@@ -427,13 +433,15 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
       '--werewolf-glass-gain: 1.1;',
       '--werewolf-glass-inner: transparent;',
       '--werewolf-glass-shade: rgb(0 0 0 / 0.2);',
-      '--werewolf-glass-drop: rgb(0 0 0 / 0.28);',
+      '--werewolf-glass-drop: transparent;',
+      `--werewolf-glass-drop-control: rgb(0 0 0 / ${GLASS_DROP.darkControl});`,
     ]
     : [
       '--werewolf-glass-gain: 1;',
       '--werewolf-glass-inner: rgb(0 0 0 / 0.018);',
       '--werewolf-glass-shade: rgb(0 0 0 / 0.07);',
-      '--werewolf-glass-drop: rgb(0 0 0 / 0.06);',
+      `--werewolf-glass-drop: rgb(0 0 0 / ${GLASS_DROP.light});`,
+      `--werewolf-glass-drop-control: rgb(0 0 0 / ${GLASS_DROP.light});`,
     ]);
   const material = (level) => {
     const isChrome = level === 'chrome';
@@ -469,7 +477,7 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
       ...(isChrome
         ? [
           '  --tw-inset-shadow: var(--werewolf-glass-rim, inset 0 1px 0 var(--color-overlay-highlight-on-material), inset 0 -1px 0 color-mix(in srgb, var(--color-overlay-highlight-on-material) 70%, transparent)), inset 0 4px 10px var(--werewolf-glass-inner, transparent);',
-          '  --tw-shadow: 0 0 0 0.5px var(--color-border-material-edge), 1.5px 0 0 -0.5px var(--werewolf-glass-shade, transparent), -1.5px 0 0 -0.5px var(--werewolf-glass-shade, transparent), 0 1px 3px var(--werewolf-glass-drop, transparent);',
+          `  --tw-shadow: 0 0 0 0.5px var(--color-border-material-edge), 1.5px 0 0 -0.5px var(--werewolf-glass-shade, transparent), -1.5px 0 0 -0.5px var(--werewolf-glass-shade, transparent), 0 ${GLASS_DROP.y}px ${GLASS_DROP.blur}px var(--werewolf-glass-drop, transparent);`,
           '  &[data-material-rim] {',
           '    --werewolf-glass-rim: 0 0 #0000;',
           '  }',

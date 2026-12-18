@@ -35,8 +35,9 @@ const buttonVariants = cva(
         solid: "bg-accent shadow-low text-text-on-accent [&_svg]:text-icon-on-accent pointer-fine:hover:overlay-hover-on-accent active:overlay-pressed-on-accent",
         // Sculpted metallic key: lifts cleanly off both page canvas and surface cards with a top specular rim.
         secondary: "surface-seat text-text-primary [&_svg]:text-icon-secondary pointer-fine:hover:overlay-hover active:overlay-pressed",
-        // Liquid glass: material-chrome. Its lit rim and refraction come from observeMaterialRefraction() in the material item.
-        glass: "border-0 material-chrome text-text-primary [&_svg]:text-icon-primary pointer-fine:hover:overlay-hover active:overlay-pressed",
+        // Liquid glass: material-chrome, with the control drop so it lifts off a dark page. Its lit rim and refraction come
+        // from observeMaterialRefraction() in the material item.
+        glass: "border-0 material-chrome [--werewolf-glass-drop:var(--werewolf-glass-drop-control)] text-text-primary [&_svg]:text-icon-primary pointer-fine:hover:overlay-hover active:overlay-pressed",
         // A strong action that is not the main one: the muted accent fill with its own on-muted text.
         soft: "bg-accent-muted text-text-on-muted [&_svg]:text-text-on-muted pointer-fine:hover:overlay-hover active:overlay-pressed",
         // A text-only action inside running text: always underlined (text-accent equals text-primary in dark), no

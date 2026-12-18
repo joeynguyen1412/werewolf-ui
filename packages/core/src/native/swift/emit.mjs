@@ -4894,7 +4894,9 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
       out.push(`.werewolfTrackBackground(${shape}, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, theme: t)`);
     } else if (usesGlass) {
       const bgVal = value(part, 'background-color');
-      out.push(`.applying(${bgVal} == t.colorBackgroundMaterialChrome ? ${bgVal} : nil) { $0.werewolfGlass(in: ${shape}, fill: $1) }`);
+      // A control painting glass on its own fill keeps the dark drop, as Button glass does on web; BottomNav and the
+      // Carousel pill call werewolfGlass without it.
+      out.push(`.applying(${bgVal} == t.colorBackgroundMaterialChrome ? ${bgVal} : nil) { $0.werewolfGlass(in: ${shape}, fill: $1, control: true) }`);
       if (paintsSeat(model, part)) {
         out.push(`.werewolfSeatBackground(${shape}, color: ${bgVal} == t.colorBackgroundMaterialChrome ? nil : ${bgVal}, seated: ${bgVal} == t.colorBackgroundSeatTop, theme: t)`);
       } else {

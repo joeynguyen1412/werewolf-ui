@@ -314,8 +314,10 @@ fun Modifier.werewolfPulse(durationMs: Int): Modifier {
 }
 
 // Android draws the solid surface until backdrop blur passes its device spike, layered with the chrome rim and hairline.
+// The drop is the web's (GLASS_DROP in the tokens' tailwind.mjs): 1dp down, 3dp blur, faint under all light glass; in
+// dark only a control (control = true) keeps it.
 @Composable
-fun Modifier.werewolfGlass(shape: Shape, fill: Color): Modifier {
+fun Modifier.werewolfGlass(shape: Shape, fill: Color, control: Boolean = false): Modifier {
     val theme = LocalWerewolf.current
     val isDark = theme.colorBackgroundPage.luminance() < 0.5f
     val base = if (fill == Color.Transparent) theme.colorBackgroundSurface else fill
@@ -325,15 +327,22 @@ fun Modifier.werewolfGlass(shape: Shape, fill: Color): Modifier {
         0.65f to Color.Transparent,
         1f to theme.colorOverlayHighlightOnMaterial.copy(alpha = theme.colorOverlayHighlightOnMaterial.alpha * 0.7f),
     )
+    val dropAlpha = if (isDark) (if (control) 0.28f else 0f) else 0.06f
     return this
-        .dropShadow(
-            shape,
-            Shadow(
-                radius = if (isDark) 4.dp else 2.dp,
-                color = Color.Black.copy(alpha = if (isDark) 0.28f else 0.06f),
-                spread = 0.dp,
-                offset = DpOffset(0.dp, 1.dp),
-            ),
+        .then(
+            if (dropAlpha > 0f) {
+                Modifier.dropShadow(
+                    shape,
+                    Shadow(
+                        radius = 3.dp,
+                        color = Color.Black.copy(alpha = dropAlpha),
+                        spread = 0.dp,
+                        offset = DpOffset(0.dp, 1.dp),
+                    ),
+                )
+            } else {
+                Modifier
+            },
         )
         .background(theme.colorBackgroundSurface, shape)
         .background(base, shape)

@@ -190,6 +190,7 @@ private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     let shape: S
     let fill: Color
+    let control: Bool
 
     func body(content: Content) -> some View {
         if reduceTransparency {
@@ -231,9 +232,11 @@ private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
         return base
             .overlay(shape.strokeBorder(rim, lineWidth: 1.25))
             .overlay(shape.strokeBorder(theme.colorBorderMaterialEdge, lineWidth: 0.5))
+            // The web's glass drop (GLASS_DROP in the tokens' tailwind.mjs): 1pt down, 3pt blur, which SwiftUI takes as a
+            // radius of half the blur. Faint under all light glass; in dark only a control keeps it.
             .shadow(
-                color: Color.black.opacity(isDark ? 0.28 : 0.06),
-                radius: isDark ? 4 : 2,
+                color: Color.black.opacity(isDark ? (control ? 0.28 : 0) : 0.06),
+                radius: 1.5,
                 x: 0,
                 y: 1
             )
@@ -299,8 +302,8 @@ extension View {
         }
     }
 
-    public func werewolfGlass<S: InsettableShape>(in shape: S, fill: Color) -> some View {
-        modifier(WerewolfGlassModifier(shape: shape, fill: fill))
+    public func werewolfGlass<S: InsettableShape>(in shape: S, fill: Color, control: Bool = false) -> some View {
+        modifier(WerewolfGlassModifier(shape: shape, fill: fill, control: control))
     }
 
     public func werewolfMeasuredBottomInset(margin: CGFloat) -> some View {

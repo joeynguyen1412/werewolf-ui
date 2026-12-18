@@ -5466,12 +5466,14 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     } else if (usesGlass) {
       use('dev.werewolfui.runtime.werewolfGlass');
       use('androidx.compose.ui.Modifier');
+      // A control painting glass on its own fill keeps the dark drop, as Button glass does on web; BottomNav and the
+      // Carousel pill call werewolfGlass without it.
       const bgExpr = value(part, 'background-color');
       if (paintsSeat(model, part)) {
         use('dev.werewolfui.runtime.werewolfSeatBackground');
-        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}) else Modifier.werewolfSeatBackground(${color}, ${bgExpr} == t.colorBackgroundSeatTop, t, ${shape}))`);
+        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}, control = true) else Modifier.werewolfSeatBackground(${color}, ${bgExpr} == t.colorBackgroundSeatTop, t, ${shape}))`);
       } else {
-        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}) else Modifier.background(${color}, ${shape}))`);
+        add(`then(if (${bgExpr} == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(${shape}, ${color}, control = true) else Modifier.background(${color}, ${shape}))`);
       }
     } else if (paintsSeat(model, part)) {
       use('dev.werewolfui.runtime.werewolfSeatBackground');

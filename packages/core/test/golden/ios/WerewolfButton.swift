@@ -179,7 +179,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
     private var buttonSurface: some View {
         buttonSizedContent
             .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
-            .applying(rootBackgroundColor == t.colorBackgroundMaterialChrome ? rootBackgroundColor : nil) { $0.werewolfGlass(in: rootShape, fill: $1) }
+            .applying(rootBackgroundColor == t.colorBackgroundMaterialChrome ? rootBackgroundColor : nil) { $0.werewolfGlass(in: rootShape, fill: $1, control: true) }
             .werewolfSeatBackground(rootShape, color: rootBackgroundColor == t.colorBackgroundMaterialChrome ? nil : rootBackgroundColor, seated: rootBackgroundColor == t.colorBackgroundSeatTop, theme: t)
             .overlay(rootShape.strokeBorder(rootBackgroundColor == t.colorBackgroundMaterialChrome ? .clear : (rootBorderColor ?? .clear), lineWidth: rootBackgroundColor == t.colorBackgroundMaterialChrome ? 0 : (rootBorderWidth ?? 0)))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
