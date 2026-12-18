@@ -67,6 +67,8 @@ internal class WerewolfSliderStyle(
     val trackColor: Color,
     val rangeColor: Color,
     val trackHeight: Dp,
+    val trackBorderWidth: Dp,
+    val trackInsetShadow: List<WerewolfShadowLayer>,
     val thumbColor: Color,
     val thumbBorderColor: Color,
     val thumbBorderWidth: Dp,
@@ -244,7 +246,8 @@ internal fun WerewolfSliderControl(
                     .align(Alignment.CenterStart)
                     .width(widthDp)
                     .height(style.trackHeight)
-                    .background(style.trackColor, CircleShape),
+                    .background(style.trackColor, CircleShape)
+                    .werewolfInsetShadow(style.trackInsetShadow, CircleShape, style.trackBorderWidth),
             )
             Box(
                 Modifier
@@ -262,6 +265,7 @@ internal fun WerewolfSliderControl(
                     .size(style.thumbWidth, style.thumbHeight)
                     .werewolfShadow(style.thumbShadow, thumbShape)
                     .background(style.thumbColor, thumbShape)
+                    .werewolfInsetShadow(style.thumbShadow, thumbShape, style.thumbBorderWidth)
                     .border(style.thumbBorderWidth, style.thumbBorderColor, thumbShape)
                     .werewolfFocusRing(style.focusColor, thumbShape),
                 contentAlignment = Alignment.Center,
@@ -284,6 +288,7 @@ internal fun WerewolfSliderControl(
                         .clearAndSetSemantics {}
                         .werewolfShadow(style.bubble.shadow, bubbleShape)
                         .background(style.bubble.background, bubbleShape)
+                        .werewolfInsetShadow(style.bubble.shadow, bubbleShape)
                         .padding(horizontal = style.bubble.horizontalPadding, vertical = style.bubble.verticalPadding),
                 ) {
                     BasicText(

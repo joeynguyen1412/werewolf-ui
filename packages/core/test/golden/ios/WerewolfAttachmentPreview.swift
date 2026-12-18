@@ -127,6 +127,7 @@ public struct WerewolfAttachmentPreview: View {
         }
         .padding(rootPadding ?? t.spacingSm)
         .frame(maxWidth: rootWidth ?? (t.spacing4xl * (1 + 1 + 1 + 1)), alignment: .leading)
+        .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? t.borderWidth) }
         .background(rootBackgroundColor ?? t.colorBackgroundSurface, in: rootShape)
         .overlay(rootShape.strokeBorder(rootBorderColor ?? Color.clear, lineWidth: rootBorderWidth ?? t.borderWidth))
         .applying(rootBoxShadow) { $0.applyingShadows($1) }

@@ -183,6 +183,8 @@ fun WerewolfCheckbox(
     }
     // werewolf:property=root.height
     val rootHeight = t.spacingLg + t.spacingXs
+    // werewolf:property=root.inset-shadow
+    val rootInsetShadow = t.shadowInset
     // werewolf:property=root.outline-color
     val rootOutlineColor: Color? = run {
         // werewolf:state=focus-visible
@@ -350,6 +352,7 @@ fun WerewolfCheckbox(
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
+                .werewolfInsetShadow(rootInsetShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(

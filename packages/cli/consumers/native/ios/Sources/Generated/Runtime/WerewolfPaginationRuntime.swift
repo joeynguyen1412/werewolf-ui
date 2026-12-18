@@ -4,7 +4,7 @@ import SwiftUI
 private extension View {
     func werewolfPaginationShadow(_ layers: [WerewolfShadowLayer]) -> some View {
         layers.reduce(AnyView(self)) { view, layer in
-            AnyView(view.shadow(color: layer.color, radius: layer.blur, x: layer.x, y: layer.y))
+            AnyView(view.shadow(color: layer.color, radius: layer.blur / 2, x: layer.x, y: layer.y))
         }
     }
 }
@@ -107,6 +107,7 @@ struct WerewolfPaginationControl: View {
                             .padding(.horizontal, t.spacingSm)
                             .padding(.vertical, t.spacing2xs)
                             .frame(minWidth: t.sizeElementSm, minHeight: t.sizeElementSm)
+                            .werewolfInsetShadow(isCurrent ? t.shadowSeat : [], in: RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous))
                             .background(
                                 isCurrent ? t.colorBackgroundSeatTop : Color.clear,
                                 in: RoundedRectangle(cornerRadius: t.radiusElement, style: .continuous)

@@ -51,6 +51,7 @@ import dev.werewolfui.runtime.rememberWerewolfMarkSlide
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfMarkBounds
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
@@ -146,6 +147,13 @@ fun WerewolfTabs(
         // werewolf:size=xl
         WerewolfTabsSize.Xl -> t.sizeElementXl
     }
+    // werewolf:property=list.inset-shadow
+    val listInsetShadow: List<WerewolfShadowLayer>? = when (variant) {
+        // werewolf:variant=underline
+        WerewolfTabsVariant.Underline -> null
+        // werewolf:variant=segmented
+        WerewolfTabsVariant.Segmented -> t.shadowInset
+    }
     // werewolf:property=list.padding
     val listPadding: Dp? = when (variant) {
         // werewolf:variant=underline
@@ -173,6 +181,7 @@ fun WerewolfTabs(
                     modifier = Modifier
                         .heightIn(min = listHeight)
                         .background(listBackgroundColor ?: Color.Transparent, listShape)
+                        .werewolfInsetShadow(listInsetShadow, listShape, (listBorderWidth ?: 0.dp))
                         .drawBehind {
                             val edge = (listBorderBottomWidth ?: 0.dp).toPx()
                             drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
@@ -191,6 +200,7 @@ fun WerewolfTabs(
                     modifier = Modifier
                         .heightIn(min = listHeight)
                         .background(listBackgroundColor ?: Color.Transparent, listShape)
+                        .werewolfInsetShadow(listInsetShadow, listShape, (listBorderWidth ?: 0.dp))
                         .drawBehind {
                             val edge = (listBorderBottomWidth ?: 0.dp).toPx()
                             drawRect(color = listBorderColor, topLeft = Offset(0f, this.size.height - edge), size = Size(this.size.width, edge))
@@ -561,7 +571,8 @@ fun WerewolfTabsTrigger(
                         .werewolfSlidingMark(group.markSlide, value, if (reduced) null else indicatorTransitionDuration, indicatorTransitionTimingFunction.toCubicBezierEasing())
                         .then(if (markHeight != null) Modifier.wrapContentHeight(Alignment.Bottom).height(markHeight) else Modifier)
                         .werewolfShadow(markBoxShadow, markShape)
-                        .background(markBackgroundColor ?: Color.Transparent, markShape),
+                        .background(markBackgroundColor ?: Color.Transparent, markShape)
+                        .werewolfInsetShadow(markBoxShadow, markShape),
                 )
             }
             Row(

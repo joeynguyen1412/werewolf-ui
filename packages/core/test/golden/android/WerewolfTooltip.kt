@@ -15,6 +15,7 @@ import dev.werewolfui.runtime.WerewolfOverlaySide
 import dev.werewolfui.runtime.WerewolfTip
 import dev.werewolfui.runtime.WerewolfTooltipLabel
 import dev.werewolfui.runtime.werewolfCornerShape
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 
 @Composable
@@ -62,6 +63,7 @@ fun WerewolfTooltip(
                     .werewolfShadow(rootBoxShadow, shape)
                     .clip(shape)
                     .background(rootBackgroundColor)
+                    .werewolfInsetShadow(rootBoxShadow, shape, rootBorderWidth)
                     .border(rootBorderWidth, Color.Transparent, shape)
                     .padding(horizontal = rootPaddingInline, vertical = rootPaddingBlock),
             ) {

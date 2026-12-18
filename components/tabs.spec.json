@@ -379,7 +379,7 @@
       "props": ["iconOnly", "pending", "pendingLabel", "orientation", "activationMode"],
       "parts": ["content"],
       "components": ["TabsContent"],
-      "bindings": ["inset-shadow", "indicator.background-color", "indicator.box-shadow"]
+      "bindings": ["indicator.background-color", "indicator.box-shadow"]
     },
     "a11y": {
       "ios": { "traits": [], "label": "label", "hint": null },

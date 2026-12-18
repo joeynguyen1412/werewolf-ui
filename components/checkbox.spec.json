@@ -315,9 +315,6 @@
       ],
       "checked": [
         "indeterminate"
-      ],
-      "bindings": [
-        "inset-shadow"
       ]
     },
     "a11y": {

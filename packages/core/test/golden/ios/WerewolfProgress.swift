@@ -246,6 +246,21 @@ private struct WerewolfProgressRendering: View {
         return t.spacingMd
     }
 
+    private var trackInsetShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=track.inset-shadow
+        switch variant {
+        // werewolf:variant=bar
+        case .bar:
+            return t.shadowInset
+        // werewolf:variant=circle
+        case .circle:
+            return nil
+        // werewolf:variant=semicircle
+        case .semicircle:
+            return nil
+        }
+    }
+
     private var trackPadding: CGFloat? {
         // werewolf:property=track.padding
         switch variant {

@@ -104,6 +104,15 @@ fun WerewolfProgress(
     val trackGap = t.spacingXs
     // werewolf:property=track.height
     val trackHeight = t.spacingMd
+    // werewolf:property=track.inset-shadow
+    val trackInsetShadow: List<WerewolfShadowLayer>? = when (variant) {
+        // werewolf:variant=bar
+        WerewolfProgressVariant.Bar -> t.shadowInset
+        // werewolf:variant=circle
+        WerewolfProgressVariant.Circle -> null
+        // werewolf:variant=semicircle
+        WerewolfProgressVariant.Semicircle -> null
+    }
     // werewolf:property=track.padding
     val trackPadding: Dp? = when (variant) {
         // werewolf:variant=bar

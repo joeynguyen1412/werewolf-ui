@@ -43,11 +43,11 @@ test('audit reports binding keys, prop types, states, platforms, missing parts a
   assert.deepEqual(report, expectedFixture);
 });
 
-test('the component directory has 85 specs and 50 binding keys', async () => {
+test('the component directory has 85 specs and 51 binding keys', async () => {
   const report = await auditSpecDirectory(componentsDir);
   assert.equal(report.specCount, 85);
-  assert.equal(report.bindingKeyCount, 50);
-  assert.equal(Object.keys(report.bindingKeys).length, 50);
+  assert.equal(report.bindingKeyCount, 51);
+  assert.equal(Object.keys(report.bindingKeys).length, 51);
 });
 
 test('the audit command prints the same JSON', () => {

@@ -143,6 +143,7 @@ const PART_VARIANT: Record<string, string> = {
   title: "",
   description: "",
   content: "",
+  contentFirst: "first:",
   footer: "",
   // Sidebar: the page content surface beside an inset Sidebar.
   inset: "",
@@ -474,6 +475,8 @@ export function utilityFor(property: string, token: string): string {
       return `px-${strip(token, "spacing-")}`
     case "padding-block":
       return `py-${strip(token, "spacing-")}`
+    case "padding-top":
+      return `pt-${strip(token, "spacing-")}`
     case "padding-bottom":
       return `pb-${strip(token, "spacing-")}`
     case "margin-bottom":

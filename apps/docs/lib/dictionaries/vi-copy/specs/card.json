@@ -21,6 +21,7 @@
     "title": "Nhãn chính của card.",
     "description": "Chữ bổ trợ dưới title.",
     "content": "Thân chính của card.",
+    "contentFirst": "Chỉ dành cho native: khoảng spacing-xl phía trên mà CardContent có trên web (first:pt-xl) khi card không có header, vẽ như một khoảng đệm phía trên nội dung.",
     "footer": "Hàng action hoặc meta ở dưới cùng.",
     "media": "Ảnh hoặc video tràn viền tùy chọn ở trên cùng (CardMedia), chạm viền và hai góc trên."
   },

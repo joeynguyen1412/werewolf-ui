@@ -56,6 +56,7 @@ public struct WerewolfCarousel<SlideContent: View>: View {
                 }
                 .padding(.horizontal, pillPaddingInline ?? 0)
                 .padding(.vertical, pillPaddingBlock ?? 0)
+                .werewolfInsetShadow(pillBoxShadow ?? [], in: RoundedRectangle(cornerRadius: pillBorderRadius ?? 0, theme: t))
                 .werewolfGlass(in: RoundedRectangle(cornerRadius: pillBorderRadius ?? 0, theme: t), fill: pillBackgroundColor ?? .clear)
                 .compositingGroup()
                 .applyingShadows(pillBoxShadow ?? [])

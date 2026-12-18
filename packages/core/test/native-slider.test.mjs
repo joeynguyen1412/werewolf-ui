@@ -22,7 +22,7 @@ test('the Slider spec is native ready, stable, and lists what v1 leaves out', ()
   assert.deepEqual(spec.native.status, { ios: 'stable', android: 'stable' });
   assert.deepEqual([...spec.native.deferred.props].sort(), ['formatValue', 'marks', 'name', 'orientation', 'showValue', 'thumbLabels']);
   assert.deepEqual(spec.native.deferred.parts, ['label']);
-  assert.deepEqual(spec.native.deferred.bindings, ['inset-shadow']);
+  assert.equal(spec.native.deferred.bindings, undefined);
   assert.deepEqual(spec.behavior.range.haptics, 'haptics');
   assert.equal(spec.props.haptics.default, true);
   assert.deepEqual(spec.props.haptics.platforms, ['ios', 'android']);
@@ -54,7 +54,7 @@ test('swift: the tokens of the rail, the knob, the ticks and the value bubble co
   ]) {
     assert.match(swift, new RegExp(`t\\.${token}\\b`), `swift ${token}`);
   }
-  assert.doesNotMatch(swift, /shadowInset|insetShadow/);
+  assert.match(swift, /trackInsetShadow: trackInsetShadow[\s\S]*return t\.shadowInset/);
 });
 
 test('compose: WerewolfSlider takes the addendum signature and hands the drawing to the runtime control', () => {
@@ -71,7 +71,8 @@ test('compose: WerewolfSlider takes the addendum signature and hands the drawing
   assert.match(code, /snaps = variant == WerewolfSliderVariant\.Steps/);
   assert.match(code, /haptics = haptics/);
   assert.match(code, /enabled = enabled/);
-  assert.doesNotMatch(code, /androidx\.compose\.material|shadowInset/);
+  assert.doesNotMatch(code, /androidx\.compose\.material/);
+  assert.match(code, /trackInsetShadow = t\.shadowInset/);
   for (const token of ['colorBackgroundTrack', 'colorAccentDeep', 'colorIconDisabled', 'radiusFull', 'spacingMd', 'colorBackgroundKnob', 'colorBackgroundInverse', 'colorTextInverse', 'shadowMed', 'colorFocusRing']) {
     assert.match(code, new RegExp(`t\\.${token}\\b`), `kotlin ${token}`);
   }

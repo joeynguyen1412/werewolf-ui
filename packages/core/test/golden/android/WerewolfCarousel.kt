@@ -29,6 +29,7 @@ import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfCarouselPager
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfGlass
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -96,6 +97,7 @@ fun WerewolfCarousel(
                     .padding(bottom = t.spacingSm)
                     .werewolfShadow(pillBoxShadow, pillShape)
                     .werewolfGlass(pillShape, pillBackgroundColor)
+                    .werewolfInsetShadow(pillBoxShadow, pillShape)
                     .padding(horizontal = pillPaddingInline, vertical = pillPaddingBlock),
                 verticalAlignment = Alignment.CenterVertically,
             ) {

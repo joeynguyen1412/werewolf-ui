@@ -49,6 +49,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -201,6 +202,7 @@ fun WerewolfAttachmentPreview(
         .werewolfShadow(rootBoxShadow ?: t.shadowPanel, rootShape)
         .clip(rootShape)
         .background(rootBackgroundColor ?: t.colorBackgroundSurface, rootShape)
+        .werewolfInsetShadow(rootBoxShadow ?: t.shadowPanel, rootShape, rootBorderWidth ?: t.borderWidth)
         .border(rootBorderWidth ?: t.borderWidth, animatedBorderColor, rootShape)
         .then(if (onClick != null) Modifier.werewolfHitArea().clickable(role = Role.Button, onClick = onClick) else Modifier)
         .padding(rootPadding ?: t.spacingSm)

@@ -307,6 +307,7 @@ private struct WerewolfSwitchRendering: View {
             .applying(rootWidth) { $0.frame(width: $1) }
             .applying(rootHeight) { $0.frame(height: $1) }
             .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+            .applying(rootInsetShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
             .background(rootShape.fill(rootBackgroundColor ?? .clear))
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
@@ -435,6 +436,11 @@ private struct WerewolfSwitchRendering: View {
         case .xl:
             return t.sizeElementXl / 2 + 2 * t.borderWidth
         }
+    }
+
+    private var rootInsetShadow: [WerewolfShadowLayer]? {
+        // werewolf:property=root.inset-shadow
+        return t.shadowInset
     }
 
     private var rootOutlineColor: Color? {

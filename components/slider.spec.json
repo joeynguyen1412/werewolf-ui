@@ -335,7 +335,6 @@
       "variant": ["inline"],
       "props": ["marks", "name", "thumbLabels", "showValue", "formatValue", "orientation"],
       "parts": ["label"],
-      "bindings": ["inset-shadow"],
       "keyboard": ["ArrowRight, ArrowUp", "ArrowLeft, ArrowDown", "PageUp, PageDown", "Home, End", "Tab"]
     },
     "a11y": {

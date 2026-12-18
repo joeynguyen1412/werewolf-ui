@@ -139,7 +139,6 @@ internal fun WerewolfSortableListControl(
 
     val reduced = rememberReduceMotion()
     var drag by remember { mutableStateOf<WerewolfSortableDrag?>(null) }
-    // Read every frame by the dragged row only, so the others do not recompose while the finger moves.
     var dragTranslationPx by remember { mutableFloatStateOf(0f) }
     var settle by remember { mutableStateOf<WerewolfSortableSettle?>(null) }
     val rowHeightsPx = remember { mutableStateMapOf<String, Float>() }
@@ -209,6 +208,7 @@ internal fun WerewolfSortableListControl(
                         .werewolfShadow(if (isDragging) t.shadowMed else t.shadowPanel, shape)
                         .clip(shape)
                         .background(if (isDragging) t.colorBackgroundRaised else t.colorBackgroundSurface, shape)
+                        .werewolfInsetShadow(if (isDragging) t.shadowMed else t.shadowPanel, shape, t.borderWidth)
                         .then(if (isDragging) Modifier.border(t.borderWidth, t.colorBorder, shape) else Modifier)
                         .defaultMinSize(minHeight = minHeight)
                         .padding(horizontal = horizontalPadding, vertical = verticalPadding),

@@ -306,8 +306,9 @@ struct WerewolfColorPickerControl: View {
                     ZStack(alignment: .topLeading) {
                         LinearGradient(colors: [.white, pure], startPoint: .leading, endPoint: .trailing)
                         LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: .bottom)
-                        Circle()
-                            .fill(t.colorBackgroundKnob)
+                        Color.clear
+                            .werewolfInsetShadow(t.shadowMed, in: Circle(), edge: t.borderWidth)
+                            .background(Circle().fill(t.colorBackgroundKnob))
                             .overlay(Circle().strokeBorder(t.colorBorderControl, lineWidth: t.borderWidth))
                             .frame(width: t.spacingLg, height: t.spacingLg)
                             .werewolfColorShadow(t.shadowMed)
@@ -351,8 +352,9 @@ struct WerewolfColorPickerControl: View {
                 Capsule()
                     .fill(LinearGradient(colors: hueColors, startPoint: .leading, endPoint: .trailing))
                     .frame(height: t.spacingMd)
-                Circle()
-                    .fill(t.colorBackgroundKnob)
+                Color.clear
+                    .werewolfInsetShadow(t.shadowMed, in: Circle(), edge: t.borderWidth)
+                    .background(Circle().fill(t.colorBackgroundKnob))
                     .overlay(Circle().strokeBorder(t.colorBorderControl, lineWidth: t.borderWidth))
                     .overlay(
                         Circle()

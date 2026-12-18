@@ -57,6 +57,11 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
                 }
                 .applying(headerPadding) { $0.padding($1) }
             }
+            if title == nil {
+                VStack(alignment: .leading) {
+                }
+                .applying(contentFirstPaddingTop) { $0.padding(.top, $1) }
+            }
             VStack(alignment: .leading) {
                 content
             }
@@ -73,7 +78,7 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
         .applying(rootColor) { $0.foregroundStyle($1) }
         .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
-        .overlay(rootShape.strokeBorder(.clear, lineWidth: rootBorderWidth ?? 0))
+        .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
     }
 
@@ -89,6 +94,18 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
         }
     }
 
+    private var rootBorderColor: Color? {
+        // werewolf:property=root.border-color
+        switch variant {
+        // werewolf:variant=outline
+        case .outline:
+            return nil
+        // werewolf:variant=sunken
+        case .sunken:
+            return t.colorBorder
+        }
+    }
+
     private var rootBorderRadius: CGFloat? {
         // werewolf:property=root.border-radius
         return t.radiusContainer
@@ -101,7 +118,14 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
 
     private var rootBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=root.box-shadow
-        return t.shadowPanel
+        switch variant {
+        // werewolf:variant=outline
+        case .outline:
+            return t.shadowPanel
+        // werewolf:variant=sunken
+        case .sunken:
+            return t.shadowInset
+        }
     }
 
     private var rootColor: Color? {
@@ -147,6 +171,11 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
     private var descriptionFontSize: CGFloat? {
         // werewolf:property=description.font-size
         return t.fontSizeSm
+    }
+
+    private var contentFirstPaddingTop: CGFloat? {
+        // werewolf:property=contentFirst.padding-top
+        return t.spacingXl
     }
 
     private var contentPaddingBottom: CGFloat? {
