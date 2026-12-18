@@ -306,6 +306,7 @@ private struct WerewolfSwitchRendering: View {
             .applying(rootColor) { $0.foregroundStyle($1) }
             .applying(rootWidth) { $0.frame(width: $1) }
             .applying(rootHeight) { $0.frame(height: $1) }
+            .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
             .background(rootShape.fill(rootBackgroundColor ?? .clear))
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)

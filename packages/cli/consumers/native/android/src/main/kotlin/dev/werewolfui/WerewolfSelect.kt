@@ -47,6 +47,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
@@ -286,6 +287,7 @@ private fun WerewolfSelectTrigger(
                 .heightIn(min = triggerHeight)
                 .werewolfShadow(triggerBoxShadow, triggerShape)
                 .background(animatedTriggerBackgroundColor, triggerShape)
+                .werewolfInsetShadow(triggerBoxShadow, triggerShape, triggerBorderWidth)
                 .border(triggerBorderWidth, triggerBorderColor, triggerShape)
                 .padding(start = triggerPaddingInline, end = triggerPaddingInline)
                 .werewolfVerticalControlPadding()

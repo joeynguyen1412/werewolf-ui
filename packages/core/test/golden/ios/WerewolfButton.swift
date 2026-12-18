@@ -181,7 +181,8 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
         .applying(rootHeight) { $0.frame(minHeight: $1) }
         .applying(iconOnly ? rootHeight : nil) { $0.frame(width: $1) }
         .frame(maxWidth: fullWidth ? .infinity : nil)
-        .background(rootShape.fill(rootBackgroundColor ?? .clear))
+        .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+        .werewolfSeatBackground(rootShape, color: rootBackgroundColor, seated: rootBackgroundColor == t.colorBackgroundSeatTop, theme: t)
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
         .applying(rootBoxShadow) { $0.applyingShadows($1) }

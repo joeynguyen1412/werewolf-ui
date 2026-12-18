@@ -21,6 +21,7 @@ import dev.werewolfui.runtime.WerewolfOverlayAlign
 import dev.werewolfui.runtime.WerewolfOverlaySide
 import dev.werewolfui.runtime.WerewolfPopoverAnchor
 import dev.werewolfui.runtime.werewolfCornerShape
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -74,6 +75,7 @@ fun WerewolfPopover(
                     .fillMaxWidth()
                     .werewolfShadow(contentBoxShadow, contentShape)
                     .background(contentBackgroundColor, contentShape)
+                    .werewolfInsetShadow(contentBoxShadow, contentShape, contentBorderWidth)
                     .border(contentBorderWidth, contentBorderColor, contentShape)
                     .padding(start = contentPaddingInline, end = contentPaddingInline)
                     .padding(top = contentPaddingBlock, bottom = contentPaddingBlock),

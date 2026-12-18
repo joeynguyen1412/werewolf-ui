@@ -51,6 +51,7 @@ private struct WerewolfDialogRendering: View {
                         .applying(descriptionColor) { $0.foregroundStyle($1) }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if let content {
                 content
             }
@@ -62,6 +63,7 @@ private struct WerewolfDialogRendering: View {
         .applying(contentColor) { $0.foregroundStyle($1) }
         .applying(contentPadding) { $0.padding($1) }
         .frame(maxWidth: .infinity)
+        .applying(contentBoxShadow) { $0.werewolfInsetShadow($1, in: contentShape, edge: contentBorderWidth ?? 0) }
         .background(contentShape.fill(contentBackgroundColor ?? .clear))
         .overlay(contentShape.strokeBorder(contentBorderColor ?? .clear, lineWidth: contentBorderWidth ?? 0))
         .applying(contentBoxShadow) { $0.applyingShadows($1) }

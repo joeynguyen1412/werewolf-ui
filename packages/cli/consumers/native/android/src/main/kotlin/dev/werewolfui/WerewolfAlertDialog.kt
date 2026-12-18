@@ -32,6 +32,7 @@ import dev.werewolfui.runtime.WerewolfLayer
 import dev.werewolfui.runtime.WerewolfPresent
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -106,6 +107,7 @@ fun WerewolfAlertDialog(
                     .fillMaxWidth()
                     .werewolfShadow(contentBoxShadow, contentShape)
                     .background(contentBackgroundColor, contentShape)
+                    .werewolfInsetShadow(contentBoxShadow, contentShape, contentBorderWidth)
                     .border(contentBorderWidth, contentBorderColor, contentShape)
                     .padding(contentPadding),
                 verticalArrangement = Arrangement.spacedBy(contentGap, Alignment.CenterVertically),
@@ -120,6 +122,8 @@ fun WerewolfAlertDialog(
                     }
                 }
                 Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(headerGap, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.Start,
                 ) {

@@ -4574,6 +4574,15 @@ function emitShapes(writer, model) {
   }
 }
 
+function paintsSeat(model, part) {
+  const group = model.groups.find(candidate => candidate.part === part && candidate.property === 'background-color');
+  return Boolean(group) && [...group.entries.values()].includes('t.colorBackgroundSeatTop');
+}
+
+function stretchesChildren(node) {
+  return node.kind === 'box' && node.axis === 'vertical' && node.align === 'stretch';
+}
+
 function has(model, part, property) {
   return model.groups.some(group => group.part === part && group.property === property);
 }
@@ -4635,7 +4644,13 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'min-height')) apply('min-height', '$0.frame(minHeight: $1)');
   const shape = `${camel(part)}Shape`;
   if (has(model, part, 'background-color') && !isShape) {
-    out.push(`.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);
+    if (has(model, part, 'box-shadow')) {
+      const edge = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
+      out.push(`.applying(${value(part, 'box-shadow')}) { $0.werewolfInsetShadow($1, in: ${shape}, edge: ${edge}) }`);
+    }
+    out.push(paintsSeat(model, part)
+      ? `.werewolfSeatBackground(${shape}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == t.colorBackgroundSeatTop, theme: t)`
+      : `.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);
     if (model.addons && part !== 'root' && part !== 'addon') out.push(`.clipShape(${shape})`);
   }
   if (has(model, part, 'border-width') || has(model, part, 'border-color')) {
@@ -4757,7 +4772,7 @@ function joinCondition(open, extra) {
   return open.replace(/^if (.*) \{$/, `if $1 && ${extra} {`);
 }
 
-function emitChild(writer, model, node, { leading = false, unwrapped = new Set() } = {}) {
+function emitChild(writer, model, node, { leading = false, unwrapped = new Set(), stretched = false } = {}) {
   if (whenIsDeferred(model, node.when)) return;
   let open = node.when ? whenOpen(model, node.when) : null;
   const next = new Set(unwrapped);
@@ -4773,13 +4788,13 @@ function emitChild(writer, model, node, { leading = false, unwrapped = new Set()
     open = open ? joinCondition(open, '!readOnly') : 'if !readOnly {';
   }
   if (open) {
-    writer.block(open, () => emitNode(writer, model, node, false, next));
+    writer.block(open, () => emitNode(writer, model, node, false, next, stretched));
   } else {
-    emitNode(writer, model, node, false, next);
+    emitNode(writer, model, node, false, next, stretched);
   }
 }
 
-function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
+function emitNode(writer, model, node, isRoot, unwrapped = new Set(), stretched = false) {
   if (node.kind === 'spacer') {
     writer.line('Spacer()');
     return;
@@ -4824,6 +4839,7 @@ function emitNode(writer, model, node, isRoot, unwrapped = new Set()) {
   if (isRoot && clipsContent(model, node, part ?? 'root')) modifiers.push('.clipShape(rootShape)');
   if (isRoot) modifiers.push(...rootModifiers(model, part ?? 'root'));
   if (isRoot && model.present) modifiers.unshift('.frame(maxWidth: .infinity, alignment: .leading)');
+  if (stretched && node.kind === 'box' && node.axis === 'vertical' && node.align === 'start') modifiers.push('.frame(maxWidth: .infinity, alignment: .leading)');
   if (node.underline) modifiers.push('.underline()');
   if (node.tabular) modifiers.push('.monospacedDigit()');
   if (node.speak) modifiers.push('.accessibilityElement(children: .ignore)', `.accessibilityLabel([${node.speak.join(', ')}].joined(separator: " "))`);
@@ -5384,7 +5400,7 @@ function emitBox(writer, model, node, part, modifiers, unwrapped = new Set()) {
         if (isFlushSpacer(child) && index > 0) return;
         const flush = axis === 'horizontal' && isFlushSpacer(children[index + 1]);
         if (!flush) {
-          emitChild(writer, model, child, { leading, unwrapped });
+          emitChild(writer, model, child, { leading, unwrapped, stretched: stretchesChildren(node) });
           return;
         }
         // A flush spacer and the node before it share a stack with no spacing, so the row's gap only comes before a

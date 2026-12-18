@@ -52,6 +52,7 @@ private struct WerewolfPopoverRendering<ContentContent: View>: View {
         .applying(contentPaddingInline) { $0.padding(.horizontal, $1) }
         .applying(contentPaddingBlock) { $0.padding(.vertical, $1) }
         .frame(maxWidth: .infinity)
+        .applying(contentBoxShadow) { $0.werewolfInsetShadow($1, in: contentShape, edge: contentBorderWidth ?? 0) }
         .background(contentShape.fill(contentBackgroundColor ?? .clear))
         .overlay(contentShape.strokeBorder(contentBorderColor ?? .clear, lineWidth: contentBorderWidth ?? 0))
         .applying(contentBoxShadow) { $0.applyingShadows($1) }

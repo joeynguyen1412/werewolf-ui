@@ -368,3 +368,50 @@ public struct WerewolfCluster<TileContent: View, MoreContent: View>: View {
         }
     }
 }
+
+extension View {
+    public func werewolfSeatBackground<S: Shape>(_ shape: S, color: Color?, seated: Bool, theme: WerewolfTokens) -> some View {
+        background {
+            if seated, let color {
+                shape.fill(LinearGradient(colors: [color, theme.colorBackgroundSeatBottom], startPoint: .top, endPoint: .bottom))
+            } else {
+                shape.fill(color ?? .clear)
+            }
+        }
+    }
+}
+
+private struct WerewolfInsetRim<S: Shape>: View {
+    let layers: [WerewolfShadowLayer]
+    let shape: S
+    let edge: CGFloat
+
+    var body: some View {
+        GeometryReader { proxy in
+            let box = CGRect(origin: .zero, size: proxy.size).insetBy(dx: edge, dy: edge)
+            ZStack {
+                ForEach(Array(layers.enumerated().reversed()), id: \.offset) { _, layer in
+                    Path { path in
+                        path.addPath(shape.path(in: box))
+                        path.addPath(shape.path(in: box.offsetBy(dx: layer.x, dy: layer.y)))
+                    }
+                    .fill(layer.color, style: FillStyle(eoFill: true))
+                    .mask(shape.path(in: box))
+                }
+            }
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    public func werewolfInsetShadow<S: Shape>(_ layers: [WerewolfShadowLayer], in shape: S, edge: CGFloat = 0) -> some View {
+        let rims = layers.filter { $0.inset && $0.blur == 0 }
+        return background {
+            if !rims.isEmpty {
+                WerewolfInsetRim(layers: rims, shape: shape, edge: edge)
+            }
+        }
+    }
+}

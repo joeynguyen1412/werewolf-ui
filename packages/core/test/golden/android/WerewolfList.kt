@@ -64,8 +64,10 @@ import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfListClosesOnScroll
 import dev.werewolfui.runtime.werewolfOverlay
+import dev.werewolfui.runtime.werewolfSeatBackground
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -446,7 +448,8 @@ fun WerewolfListItem(
                     modifier = Modifier
                         .heightIn(min = listItemMinHeight)
                         .werewolfShadow(listItemBoxShadow, listItemShape)
-                        .background(animatedListItemBackgroundColor, listItemShape)
+                        .werewolfSeatBackground(animatedListItemBackgroundColor, listItemBackgroundColor == t.colorBackgroundSeatTop, t, listItemShape)
+                        .werewolfInsetShadow(listItemBoxShadow, listItemShape, (listItemBorderWidth ?: 0.dp))
                         .border(listItemBorderWidth ?: 0.dp, listItemBorderColor ?: Color.Transparent, listItemShape)
                         .padding(start = listItemPaddingInline, end = listItemPaddingInline)
                         .padding(top = listItemPaddingBlock, bottom = listItemPaddingBlock)

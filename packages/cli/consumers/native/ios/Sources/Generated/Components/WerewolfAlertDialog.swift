@@ -66,6 +66,7 @@ private struct WerewolfAlertDialogRendering<ActionContent: View, CancelContent: 
                     .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                     .applying(descriptionColor) { $0.foregroundStyle($1) }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .center, spacing: footerGap ?? 0) {
                 action
                 cancel
@@ -77,6 +78,7 @@ private struct WerewolfAlertDialogRendering<ActionContent: View, CancelContent: 
         .applying(contentColor) { $0.foregroundStyle($1) }
         .applying(contentPadding) { $0.padding($1) }
         .frame(maxWidth: .infinity)
+        .applying(contentBoxShadow) { $0.werewolfInsetShadow($1, in: contentShape, edge: contentBorderWidth ?? 0) }
         .background(contentShape.fill(contentBackgroundColor ?? .clear))
         .overlay(contentShape.strokeBorder(contentBorderColor ?? .clear, lineWidth: contentBorderWidth ?? 0))
         .applying(contentBoxShadow) { $0.applyingShadows($1) }

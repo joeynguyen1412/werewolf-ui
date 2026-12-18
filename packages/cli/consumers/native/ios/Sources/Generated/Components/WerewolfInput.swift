@@ -164,6 +164,7 @@ private struct WerewolfInputRendering: View {
         .applying(groupColor) { $0.foregroundStyle($1) }
         .applying(groupHeight) { $0.frame(minHeight: $1) }
         .fixedSize(horizontal: false, vertical: true)
+        .applying(groupBoxShadow) { $0.werewolfInsetShadow($1, in: groupShape, edge: groupBorderWidth ?? 0) }
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
         .clipShape(groupShape)
         .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))

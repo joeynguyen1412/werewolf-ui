@@ -71,6 +71,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
@@ -448,6 +449,7 @@ fun WerewolfInput(
                 .height(IntrinsicSize.Min)
                 .werewolfShadow(groupBoxShadow, groupShape)
                 .background(animatedGroupBackgroundColor, groupShape)
+                .werewolfInsetShadow(groupBoxShadow, groupShape, groupBorderWidth)
                 .clip(groupShape)
                 .border(groupBorderWidth, groupBorderColor, groupShape)
                 .werewolfFocusRing(

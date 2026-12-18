@@ -4768,6 +4768,11 @@ function stateNode(entries) {
   return { kind: 'states', branches, base: base ?? null };
 }
 
+function paintsSeat(model, part) {
+  const group = model.groups.find((candidate) => candidate.part === part && candidate.property === 'background-color');
+  return Boolean(group) && [...group.entries.values()].includes('t.colorBackgroundSeatTop');
+}
+
 function treeHasNull(tree) {
   if (tree.kind === 'leaf') return tree.code == null;
   if (tree.kind === 'states') return tree.base == null || tree.branches.some((branch) => branch.code == null);
@@ -4871,7 +4876,7 @@ function containerLines(model, use, warnings, animated, provided, needs) {
   const firstText = children.findIndex((child) => child.kind === 'text');
   children.forEach((child, index) => {
     const leading = firstText > -1 && index < firstText;
-    for (const line of flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading), use)) lines.push(`${indent(1)}${line}`);
+    for (const line of flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading, false, null, stretchesChildren(root)), use)) lines.push(`${indent(1)}${line}`);
   });
   lines.push('}');
   return lines;
@@ -5224,7 +5229,15 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     use('androidx.compose.foundation.background');
     const color = paint(model, part, 'background-color', animated);
     if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
-    add(`background(${color}, ${shape})`);
+    if (paintsSeat(model, part)) {
+      use('dev.werewolfui.runtime.werewolfSeatBackground');
+      add(`werewolfSeatBackground(${color}, ${value(part, 'background-color')} == t.colorBackgroundSeatTop, t, ${shape})`);
+    } else add(`background(${color}, ${shape})`);
+    if (has(model, part, 'box-shadow')) {
+      use('dev.werewolfui.runtime.werewolfInsetShadow');
+      const edge = has(model, part, 'border-width') ? `, ${guarded(model, part, 'border-width', '0.dp', use)}` : '';
+      add(`werewolfInsetShadow(${value(part, 'box-shadow')}, ${shape}${edge})`);
+    }
     if (part === 'root' && clipsContent(model, part)) {
       use('androidx.compose.ui.draw.clip');
       add(`clip(${shape})`);
@@ -5605,7 +5618,11 @@ function wrapChrome(part, model, use, animated, inner, node) {
   return lines;
 }
 
-function childLines(node, model, use, warnings, animated, provided, leading, centered = false, parentPart = null) {
+function stretchesChildren(node) {
+  return node.kind === 'box' && node.axis === 'vertical' && node.align === 'stretch';
+}
+
+function childLines(node, model, use, warnings, animated, provided, leading, centered = false, parentPart = null, stretched = false) {
   if (whenIsDeferred(model, node.when)) return [];
   if (node.kind === 'spacer') {
     use('androidx.compose.foundation.layout.Spacer');
@@ -5650,7 +5667,7 @@ function childLines(node, model, use, warnings, animated, provided, leading, cen
                 : node.kind === 'shape'
                   ? shapeNodeLines(node, model, use, animated)
                   : node.kind === 'box'
-                    ? nestedBoxLines(node, model, use, warnings, animated, provided, centered)
+                    ? nestedBoxLines(node, model, use, warnings, animated, provided, centered, stretched)
                     : nestedBox(part, warnings);
   if (!action && node.kind === 'text') inner = wrapChrome(node.part, model, use, animated, inner, node);
   let condition = node.when ? whenTest(node.when, model) : null;
@@ -6191,12 +6208,16 @@ function slidingMarkLinks(node, model, use) {
   return links;
 }
 
-function nestedBoxLines(node, model, use, warnings, animated, provided, centered = false) {
+function nestedBoxLines(node, model, use, warnings, animated, provided, centered = false, stretched = false) {
   const equalRow = model.ir.staticRole === 'group' && node.axis === 'horizontal';
   const kind = equalRow ? 'WerewolfEqualRow' : containerKind(node);
   use(equalRow ? 'dev.werewolfui.runtime.WerewolfEqualRow' : `androidx.compose.foundation.layout.${kind}`);
   const part = node.part;
   const chain = part ? modifierLines(model, use, animated, { pressed: false, hover: false, focus: false }, part, false) : [];
+  if (stretched && kind === 'Column' && node.align === 'start') {
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    if (!chain.includes('.fillMaxWidth()')) chain.push('.fillMaxWidth()');
+  }
   if (model.step && model.field && part === 'stepButtons') {
     use('androidx.compose.foundation.layout.fillMaxHeight');
     if (!chain.includes('.fillMaxHeight()')) chain.push('.fillMaxHeight()');
@@ -6248,7 +6269,7 @@ function nestedBoxLines(node, model, use, warnings, animated, provided, centered
   const boxCentered = centered || (Boolean(model.ir.staticRole === 'item' && model.ir.props?.orientation) && node.axis === 'vertical' && node.align === 'center');
   children.forEach((child, index) => {
     const leading = firstText > -1 && index < firstText;
-    const inner = flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading, boxCentered, part), use);
+    const inner = flushLines(children, index, () => childLines(child, model, use, warnings, animated, provided, leading, boxCentered, part, stretchesChildren(node)), use);
     const pad = colorPart ? 2 : 1;
     for (const line of inner) lines.push(`${indent(pad)}${line}`);
   });
@@ -6760,6 +6781,7 @@ function emitChecklist(ir, version) {
     'dev.werewolfui.runtime.LocalWerewolfStrings',
     'dev.werewolfui.runtime.LocalWerewolfTextStyle',
     'dev.werewolfui.runtime.WerewolfFontRole',
+    'dev.werewolfui.runtime.WerewolfText',
     'dev.werewolfui.runtime.rememberReduceMotion',
     'dev.werewolfui.runtime.toCubicBezierEasing',
     'dev.werewolfui.runtime.werewolfFontWeight',
@@ -6863,7 +6885,7 @@ function emitChecklist(ir, version) {
     `${indent(6)}max = totalCount.toFloat(),`,
     `${indent(6)}size = WerewolfProgressSize.Sm,`,
     `${indent(6)}value = completedCount.toFloat(),`,
-    `${indent(6)}label = if (progressLabel.isNotEmpty()) { { BasicText(progressLabel) } } else null,`,
+    `${indent(6)}label = if (progressLabel.isNotEmpty()) { { WerewolfText(progressLabel) } } else null,`,
     `${indent(5)})`,
     `${indent(4)}}`,
     `${indent(3)}}`,

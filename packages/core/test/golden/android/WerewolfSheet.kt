@@ -42,6 +42,7 @@ import dev.werewolfui.runtime.WerewolfLayer
 import dev.werewolfui.runtime.WerewolfPresent
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -141,6 +142,7 @@ fun WerewolfSheet(
                     .fillMaxWidth()
                     .werewolfShadow(contentBoxShadow, contentShape)
                     .background(contentBackgroundColor, contentShape)
+                    .werewolfInsetShadow(contentBoxShadow, contentShape)
                     .drawBehind {
                         val edge = contentBorderTopWidth.toPx()
                         drawRect(color = contentBorderColor, topLeft = Offset(0f, 0f), size = Size(this.size.width, edge))
