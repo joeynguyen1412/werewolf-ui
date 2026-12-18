@@ -102,13 +102,17 @@ for (const [name, tokens] of Object.entries(ladders)) {
       }
     });
 
-    test(`${name} ladder, size ${size}: thumb offsets match the translate calcs in switch.tsx`, () => {
+    test(`${name} ladder, size ${size}: thumb positions match from the outer track edge`, () => {
+      // CSS translates the thumb from inside the border. Native lays it out from the outer edge.
+      assert.match(trackBlock.split('const switchThumbCva')[0], /\sborder\s/);
+      const border = tokens['border-width'];
       const webChecked = evaluateCalc(calcOf(sizeLine(thumbBlock, size), 'data-[state=checked]:translate-x-[calc('), tokens);
       const webRest = evaluateCalc(calcOf(thumbBlock, 'translate-x-[calc('), tokens);
       const nativeChecked = evaluate(exprOf(spec.tokens.states.checked.thumb['offset-inline-start'], 'checked offset'), { tokens, props: { size } });
       const nativeRest = evaluate(exprOf(spec.tokens.base.thumb['offset-inline-start'], 'rest offset'), { tokens, props: { size } });
-      assert.equal(nativeChecked, webChecked);
-      assert.equal(nativeRest, webRest);
+      assert.equal(nativeChecked, border + webChecked);
+      assert.equal(nativeRest, border + webRest);
+      assert.equal(nativeChecked - nativeRest, webChecked - webRest);
     });
   }
 }
@@ -131,6 +135,8 @@ test('the thumb stays inside the track at every size on both ladders', () => {
       assert.ok(thumb > 0 && thumb < track - 2 * border, `${size} thumb fits the inside height`);
       assert.ok(checked + thumb <= width - 2 * border + 0.0001, `${size} checked thumb stays inside the width`);
       assert.ok(checked > rest, `${size} moves toward the end`);
+      assert.equal(rest - border, tokens['spacing-xs'] / 2);
+      assert.equal(width - checked - thumb, rest);
     }
   }
 });
