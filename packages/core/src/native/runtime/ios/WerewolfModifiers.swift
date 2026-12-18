@@ -198,7 +198,7 @@ private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
             // The Liquid Glass call is only in the iOS 26 SDK; #available alone still fails to compile on Xcode 15 and 16.
             #if compiler(>=6.2)
             if #available(iOS 26.0, *) {
-                content.glassEffect(.regular, in: shape)
+                chromeFinish(content.glassEffect(.regular, in: shape).background(shape.fill(fill)))
             } else {
                 material(content)
             }
@@ -209,6 +209,14 @@ private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
     }
 
     private func material(_ content: Content) -> some View {
+        chromeFinish(
+            content
+                .background(shape.fill(fill))
+                .background(shape.fill(.ultraThinMaterial))
+        )
+    }
+
+    private func chromeFinish<V: View>(_ base: V) -> some View {
         let isDark = colorScheme == .dark
         let rim = LinearGradient(
             stops: [
@@ -220,9 +228,7 @@ private struct WerewolfGlassModifier<S: InsettableShape>: ViewModifier {
             startPoint: .top,
             endPoint: .bottom
         )
-        return content
-            .background(shape.fill(fill))
-            .background(shape.fill(.ultraThinMaterial))
+        return base
             .overlay(shape.strokeBorder(rim, lineWidth: 1.25))
             .overlay(shape.strokeBorder(theme.colorBorderMaterialEdge, lineWidth: 0.5))
             .shadow(
