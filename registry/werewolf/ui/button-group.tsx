@@ -71,7 +71,8 @@ const SECONDARY_SEAM: Record<"horizontal" | "vertical", string> = {
 }
 
 // A 1px line between two solid Buttons, which have no border of their own to show where one ends. It follows the
-// group: a vertical line in a row, a horizontal line in a column. Bordered Buttons (secondary) need none.
+// group: a vertical line in a row, a horizontal line in a column. Attached secondary Buttons get SECONDARY_SEAM instead,
+// so a separator between them draws a second line.
 const buttonGroupSeparatorClassName = cn(
   "shrink-0 self-stretch border-s border-border-strong",
   "group-data-[orientation=vertical]/buttongroup:border-s-0 group-data-[orientation=vertical]/buttongroup:border-t"

@@ -27,8 +27,8 @@
   },
   "anatomy": {
     "root": "The named group. It draws no fill: the Buttons keep their own fill, border and motion. Attached, the Buttons drop their own shadows and the group draws one shadow (the variant's step) around the whole block.",
-    "item": "A Button inside the group. Attached, only the outer corners stay round and neighbouring borders collapse into one line.",
-    "separator": "An optional 1px line between two solid Buttons, which have no border to show where one ends.",
+    "item": "A Button inside the group. Attached, only the outer corners stay round and neighbouring borders collapse into one line. Secondary Buttons have a transparent border, so attached ones are split by a 1px seam in color-border instead.",
+    "separator": "An optional 1px line between two solid Buttons, which have no border to show where one ends. Attached secondary Buttons already have their seam, so a separator there draws a second line.",
     "row": "Native only: the row of Buttons when orientation is horizontal, spaced with spacing-sm. On the web the root is the row.",
     "column": "Native only: the column of Buttons when orientation is vertical, spaced with spacing-sm. On the web the root is the column."
   },
