@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -328,7 +329,8 @@ fun WerewolfTextarea(
                 onValueChange = { next -> if (!readOnly) onValueChange(next) },
                 modifier = Modifier
                     .werewolfInvalid(invalid)
-                    .weight(1f)
+                    .fillMaxWidth()
+                    .heightIn(min = rootMinHeight)
                     .focusRequester(fieldFocus),
                 enabled = enabled,
                 readOnly = readOnly,

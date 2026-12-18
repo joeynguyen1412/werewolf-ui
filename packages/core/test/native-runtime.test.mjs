@@ -136,11 +136,15 @@ test('SwiftUI fonts scale with Dynamic Type in all three steps, and line height 
 
 test('SwiftUI icons: SF Symbol defaults, every glyph replaceable, delivered through the environment', () => {
   const code = sources.ios.WerewolfIcons;
-  const glyphs = { clear: 'xmark.circle.fill', eye: 'eye', eyeOff: 'eye.slash', chevronDown: 'chevron.down', chevronEnd: 'chevron.forward', check: 'checkmark', minus: 'minus', plus: 'plus' };
+  const glyphs = { clear: 'xmark.circle.fill', eye: 'eye', eyeOff: 'eye.slash', chevronDown: 'chevron.down', chevronEnd: 'chevron.forward', plus: 'plus' };
   for (const [glyph, symbol] of Object.entries(glyphs)) {
     assert.match(code, new RegExp(`public var ${glyph}: Image`), `${glyph} is replaceable`);
     assert.ok(code.includes(`Image(systemName: "${symbol}")`), `${glyph} defaults to ${symbol}`);
   }
+  assert.match(code, /public var check: Image/);
+  assert.match(code, /public var minus: Image/);
+  assert.match(code, /check: Image = WerewolfTablerGlyph\.image\(/);
+  assert.match(code, /minus: Image = WerewolfTablerGlyph\.image\(/);
   assert.match(code, /struct WerewolfIcons: Equatable/);
   assert.match(code, /public static let `default` = WerewolfIcons\(\)/);
   assert.match(code, /EnvironmentKey/);

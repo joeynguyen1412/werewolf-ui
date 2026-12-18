@@ -5438,7 +5438,16 @@ function fieldLines(node, model, use, animated) {
     lines.push(`${indent(1)}onValueChange = { next -> if (!readOnly) onValueChange(next) },`);
   }
   lines.push(`${indent(1)}modifier = Modifier`);
-  lines.push(`${indent(2)}.weight(1f)`);
+  if (multiline) {
+    use('androidx.compose.foundation.layout.fillMaxWidth');
+    lines.push(`${indent(2)}.fillMaxWidth()`);
+    if (has(model, node.part ?? 'root', 'min-height')) {
+      use('androidx.compose.foundation.layout.heightIn');
+      lines.push(`${indent(2)}.heightIn(min = ${value(node.part ?? 'root', 'min-height')})`);
+    }
+  } else {
+    lines.push(`${indent(2)}.weight(1f)`);
+  }
   if (stepField) {
     use('dev.werewolfui.runtime.werewolfVerticalControlPadding');
     lines.push(`${indent(2)}.werewolfVerticalControlPadding()`);

@@ -66,7 +66,7 @@ test('the icon runtime has a minus glyph on both platforms', () => {
   const swift = readFileSync(new URL('../src/native/runtime/ios/WerewolfIcons.swift', import.meta.url), 'utf8');
   const kotlin = readFileSync(new URL('../src/native/runtime/android/WerewolfIcons.kt', import.meta.url), 'utf8');
   assert.match(swift, /public var minus: Image/);
-  assert.ok(swift.includes('Image(systemName: "minus")'));
+  assert.ok(swift.includes('minus: Image = WerewolfTablerGlyph.image('));
   assert.match(kotlin, /val minus: ImageVector/);
   assert.match(kotlin, /val LocalWerewolfIcons/);
 });
