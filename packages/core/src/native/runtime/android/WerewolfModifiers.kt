@@ -784,7 +784,9 @@ fun WerewolfButtonGroupContainer(
                     if (isVertical) {
                         drawRect(theme.colorBorder, topLeft = Offset(0f, pos - strokePx / 2f), size = Size(length, strokePx))
                     } else {
-                        drawRect(theme.colorBorder, topLeft = Offset(pos - strokePx / 2f, 0f), size = Size(strokePx, length))
+                        // Seams are measured left to right; placeRelative mirrors the buttons in RTL, so mirror the seam too.
+                        val x = if (layoutDirection == LayoutDirection.Rtl) size.width - pos else pos
+                        drawRect(theme.colorBorder, topLeft = Offset(x - strokePx / 2f, 0f), size = Size(strokePx, length))
                     }
                 }
             }
