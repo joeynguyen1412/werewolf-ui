@@ -48,6 +48,7 @@ import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
@@ -73,6 +74,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
+import dev.werewolfui.tokens.WerewolfTokens
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.roundToInt
@@ -101,6 +103,9 @@ fun Modifier.werewolfShadow(layers: List<WerewolfShadowLayer>?, shape: Shape): M
     }
     return modifier
 }
+
+fun Modifier.werewolfSeatBackground(color: Color, seated: Boolean, tokens: WerewolfTokens, shape: Shape): Modifier =
+    if (seated) background(Brush.verticalGradient(listOf(color, tokens.colorBackgroundSeatBottom)), shape) else background(color, shape)
 
 @Composable
 fun rememberReduceMotion(): Boolean {

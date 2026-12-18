@@ -541,7 +541,7 @@ class WerewolfComponentSnapshotsTest {
     @Test
     fun checklist() = paparazzi.snapshotDarkScales {
         WerewolfChecklist(
-            title = { BasicText("Set up your workspace") },
+            title = { WerewolfText("Set up your workspace") },
             description = "Finish these to get the most out of your dashboard.",
             progressLabel = "1 of 2 done",
             completedCount = 1,
@@ -553,18 +553,18 @@ class WerewolfComponentSnapshotsTest {
                 onCheckedChange = {},
                 itemDescription = "Helps your team recognize you.",
             ) {
-                BasicText("Add a profile photo")
+                WerewolfText("Add a profile photo")
             }
             WerewolfChecklistItem(
                 checked = false,
                 onCheckedChange = {},
                 action = {
                     WerewolfButton(size = WerewolfButtonSize.Sm, variant = WerewolfButtonVariant.Secondary, onClick = {}) {
-                        BasicText("Invite")
+                        WerewolfText("Invite")
                     }
                 },
             ) {
-                BasicText("Invite your team")
+                WerewolfText("Invite your team")
             }
         }
     }

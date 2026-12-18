@@ -120,6 +120,8 @@ fun WerewolfAlertDialog(
                     }
                 }
                 Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(headerGap, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.Start,
                 ) {

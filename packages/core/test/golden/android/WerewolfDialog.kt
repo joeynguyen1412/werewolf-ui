@@ -95,6 +95,8 @@ fun WerewolfDialog(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Column(
+                    modifier = Modifier
+                        .fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(headerGap, Alignment.CenterVertically),
                     horizontalAlignment = Alignment.Start,
                 ) {

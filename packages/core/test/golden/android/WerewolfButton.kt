@@ -53,6 +53,7 @@ import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfOverlay
+import dev.werewolfui.runtime.werewolfSeatBackground
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -676,7 +677,7 @@ fun WerewolfButton(
                 .then(if (iconOnly) Modifier.width(rootHeight) else Modifier)
                 .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
                 .werewolfShadow(rootBoxShadow, rootShape)
-                .background(animatedRootBackgroundColor, rootShape)
+                .werewolfSeatBackground(animatedRootBackgroundColor, rootBackgroundColor == t.colorBackgroundSeatTop, t, rootShape)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
                 .then(if (iconOnly) Modifier else Modifier.werewolfVerticalControlPadding())

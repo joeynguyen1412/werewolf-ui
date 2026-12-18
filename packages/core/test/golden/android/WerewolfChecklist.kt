@@ -33,6 +33,7 @@ import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfFontWeight
@@ -112,7 +113,7 @@ fun WerewolfChecklist(
                         max = totalCount.toFloat(),
                         size = WerewolfProgressSize.Sm,
                         value = completedCount.toFloat(),
-                        label = if (progressLabel.isNotEmpty()) { { BasicText(progressLabel) } } else null,
+                        label = if (progressLabel.isNotEmpty()) { { WerewolfText(progressLabel) } } else null,
                     )
                 }
             }
