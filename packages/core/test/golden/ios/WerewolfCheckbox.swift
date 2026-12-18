@@ -415,11 +415,11 @@ private struct WerewolfCheckboxRendering: View {
         // werewolf:property=root.box-shadow
         // werewolf:state=checked+disabled
         if checked && !isEnabled {
-            return t.shadowGlowAccent
+            return nil
         }
         // werewolf:state=indeterminate+disabled
         if indeterminate && !isEnabled {
-            return t.shadowGlowAccent
+            return nil
         }
         // werewolf:state=checked+pressed
         if checked && isPressed {

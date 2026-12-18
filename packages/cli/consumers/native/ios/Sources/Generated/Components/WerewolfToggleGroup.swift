@@ -308,7 +308,7 @@ private struct WerewolfToggleGroupItemRendering: View {
         case .default:
             // werewolf:state=selected+disabled
             if selected && !isEnabled {
-                return t.shadowSeat
+                return nil
             }
             // werewolf:state=selected
             if selected {
@@ -320,7 +320,7 @@ private struct WerewolfToggleGroupItemRendering: View {
         case .outline:
             // werewolf:state=selected+disabled
             if selected && !isEnabled {
-                return t.shadowSeat
+                return t.shadowPanel
             }
             // werewolf:state=selected
             if selected {

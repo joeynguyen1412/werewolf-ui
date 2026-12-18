@@ -147,11 +147,11 @@ fun WerewolfCheckbox(
     val rootBoxShadow: List<WerewolfShadowLayer>? = run {
         // werewolf:state=checked+disabled
         if (checked && !enabled) {
-            return@run t.shadowGlowAccent
+            return@run null
         }
         // werewolf:state=indeterminate+disabled
         if (indeterminate && !enabled) {
-            return@run t.shadowGlowAccent
+            return@run null
         }
         // werewolf:state=checked+pressed
         if (checked && pressed) {

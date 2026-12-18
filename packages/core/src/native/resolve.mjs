@@ -5,6 +5,11 @@ function stateLayers(state) {
   return atoms.length > 1 ? [...atoms, state] : [state];
 }
 
+function withoutShadow(bindings) {
+  if (!bindings) return bindings;
+  return Object.fromEntries(Object.entries(bindings).map(([part, properties]) => [part, Object.fromEntries(Object.entries(properties ?? {}).filter(([property]) => property !== 'box-shadow'))]));
+}
+
 export function resolveSpec(spec, { bindingProperties, tokens }) {
   const deferredVariants = new Set(spec.native?.deferred?.variant ?? []);
   const deferredProps = new Set(spec.native?.deferred?.props ?? []);
@@ -37,8 +42,10 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
       }
       // A compound state such as checked+pressed holds both of its states, as the web's selectors do: each part
       // applies first, then the compound entry overrides it.
+      const disabledCompound = state.includes('+') && state.split('+').includes('disabled');
       for (const layer of stateLayers(state)) {
-        if (spec.tokens?.states?.[layer]) collect(spec.tokens.states[layer], selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
+        const layerBindings = disabledCompound && layer !== 'disabled' && layer !== state ? withoutShadow(spec.tokens?.states?.[layer]) : spec.tokens?.states?.[layer];
+        if (layerBindings) collect(layerBindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
         for (const prop of Object.keys(spec.tokens?.variantStates ?? {}).sort()) {
           const value = selection[prop] ?? defaultValue(spec, prop);
           const forState = spec.tokens.variantStates[prop][value]?.[layer];

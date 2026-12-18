@@ -221,7 +221,7 @@ fun WerewolfToggleGroupItem(
         WerewolfToggleGroupVariant.Default -> run {
             // werewolf:state=selected+disabled
             if (selected && !isEnabled) {
-                return@run t.shadowSeat
+                return@run null
             }
             // werewolf:state=selected
             if (selected) {
@@ -234,7 +234,7 @@ fun WerewolfToggleGroupItem(
         WerewolfToggleGroupVariant.Outline -> run {
             // werewolf:state=selected+disabled
             if (selected && !isEnabled) {
-                return@run t.shadowSeat
+                return@run t.shadowPanel
             }
             // werewolf:state=selected
             if (selected) {
