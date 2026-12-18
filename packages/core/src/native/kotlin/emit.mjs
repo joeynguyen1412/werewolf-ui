@@ -5530,9 +5530,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     } else add(`background(${color}, ${shape})`);
     for (const property of ['box-shadow', 'inset-shadow']) {
       if (!has(model, part, property)) continue;
-      const layers = model.ir.name === 'switch' && part === 'root' && property === 'inset-shadow'
-        ? 'if (enabled && !checked) rootInsetShadow else null'
-        : value(part, property);
+      const layers = value(part, property);
       use('dev.werewolfui.runtime.werewolfInsetShadow');
       const edge = has(model, part, 'border-width') ? `, ${guarded(model, part, 'border-width', '0.dp', use)}` : '';
       add(`werewolfInsetShadow(${layers}, ${shape}${edge})`);
@@ -6510,7 +6508,7 @@ function shapeNodeLines(node, model, use, animated = new Map()) {
   const fillProperty = has(model, part, 'background-color') ? 'background-color' : has(model, part, 'color') ? 'color' : null;
   const color = fillProperty ? paint(model, part, fillProperty, model.ir.name === 'switch' ? animated : undefined) : 'Color.Transparent';
   if (color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
-  const shadow = model.ir.name === 'switch' && part === 'thumb' ? 'if (enabled) thumbBoxShadow else null' : value(part, 'box-shadow');
+  const shadow = value(part, 'box-shadow');
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
     chain.push(`.werewolfShadow(${shadow}, ${camel(part)}Shape)`);

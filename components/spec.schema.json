@@ -555,6 +555,20 @@
           "uniqueItems": true,
           "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
         },
+        "stateDrops": {
+          "description": "Bindings that native leaves out of every combination holding `state`, where the web takes them off in that state (a checked box has no border or inset: aria-checked:border-transparent).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["state", "part", "properties"],
+            "properties": {
+              "state": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "part": { "type": "string", "pattern": "^[a-z][a-zA-Z0-9]*$" },
+              "properties": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } }
+            }
+          }
+        },
         "disabledDashed": {
           "description": "Parts whose border native dashes in the disabled state, as the web's disabled:border-dashed on a field surface.",
           "type": "array",

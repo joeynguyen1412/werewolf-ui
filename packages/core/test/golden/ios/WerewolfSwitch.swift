@@ -300,14 +300,14 @@ private struct WerewolfSwitchRendering: View {
                     .fill(thumbColor ?? .clear)
                     .applying(thumbWidth) { $0.frame(width: $1) }
                     .applying(thumbHeight) { $0.frame(height: $1) }
-                    .applying(isEnabled ? thumbBoxShadow : nil) { $0.applyingShadows($1) }
+                    .applying(thumbBoxShadow) { $0.applyingShadows($1) }
                     .applying(thumbOffsetInlineStart) { $0.offset(x: layoutDirection == .rightToLeft ? -$1 : $1) }
             }
             .applying(rootColor) { $0.foregroundStyle($1) }
             .applying(rootWidth) { $0.frame(width: $1, alignment: .leading) }
             .applying(rootHeight) { $0.frame(height: $1) }
             .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
-            .applying(isEnabled && !checked ? rootInsetShadow : nil) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
+            .applying(rootInsetShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
             .werewolfTrackBackground(rootShape, color: rootBackgroundColor ?? .clear, heat: checked && isEnabled, theme: t)
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
@@ -440,6 +440,27 @@ private struct WerewolfSwitchRendering: View {
 
     private var rootInsetShadow: [WerewolfShadowLayer]? {
         // werewolf:property=root.inset-shadow
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return nil
+        }
+        // werewolf:state=checked+pressed
+        if checked && isPressed {
+            return nil
+        }
+        // werewolf:state=checked+hover
+        if checked && isHovered {
+            return nil
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
+        // werewolf:state=checked
+        if checked {
+            return nil
+        }
+        // werewolf:state=default
         return t.shadowInset
     }
 
@@ -538,7 +559,7 @@ private struct WerewolfSwitchRendering: View {
         // werewolf:property=thumb.box-shadow
         // werewolf:state=checked+disabled
         if checked && !isEnabled {
-            return t.shadowLow
+            return nil
         }
         // werewolf:state=checked+pressed
         if checked && isPressed {
@@ -547,6 +568,10 @@ private struct WerewolfSwitchRendering: View {
         // werewolf:state=checked+hover
         if checked && isHovered {
             return t.shadowMed
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
         }
         // werewolf:state=checked
         if checked {

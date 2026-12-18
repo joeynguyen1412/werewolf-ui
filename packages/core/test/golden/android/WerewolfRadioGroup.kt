@@ -262,11 +262,33 @@ fun WerewolfRadioGroupItem(
     // werewolf:property=item.width
     val itemWidth = t.spacingXl
     // werewolf:property=indicator.background-color
-    val indicatorBackgroundColor = t.colorAccentHot
+    val indicatorBackgroundColor: Color = run {
+        // werewolf:state=checked+disabled
+        if (checked && !isEnabled) {
+            return@run t.colorIconDisabled
+        }
+        // werewolf:state=disabled
+        if (!isEnabled) {
+            return@run t.colorIconDisabled
+        }
+        // werewolf:state=default
+        t.colorAccentHot
+    }
     // werewolf:property=indicator.border-radius
     val indicatorBorderRadius = t.radiusFull
     // werewolf:property=indicator.box-shadow
-    val indicatorBoxShadow = t.shadowGlowAccent
+    val indicatorBoxShadow: List<WerewolfShadowLayer>? = run {
+        // werewolf:state=checked+disabled
+        if (checked && !isEnabled) {
+            return@run null
+        }
+        // werewolf:state=disabled
+        if (!isEnabled) {
+            return@run null
+        }
+        // werewolf:state=default
+        t.shadowGlowAccent
+    }
     // werewolf:property=indicator.height
     val indicatorHeight = t.spacingSm + t.spacing2xs
     // werewolf:property=indicator.transition-duration

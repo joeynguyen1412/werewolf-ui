@@ -307,6 +307,13 @@
       "ios": "stable",
       "android": "stable"
     },
+    "stateDrops": [
+      { "state": "checked", "part": "root", "properties": ["border-color", "inset-shadow"] },
+      { "state": "indeterminate", "part": "root", "properties": ["border-color", "inset-shadow"] }
+    ],
+    "disabledDrops": [
+      { "when": {}, "part": "root", "properties": ["inset-shadow"] }
+    ],
     "deferred": {
       "props": [
         "name",

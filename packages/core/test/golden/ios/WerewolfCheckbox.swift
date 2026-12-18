@@ -391,13 +391,21 @@ private struct WerewolfCheckboxRendering: View {
         if indeterminate && !isEnabled {
             return nil
         }
+        // werewolf:state=checked+pressed
+        if checked && isPressed {
+            return nil
+        }
+        // werewolf:state=indeterminate+pressed
+        if indeterminate && isPressed {
+            return nil
+        }
         // werewolf:state=checked+hover
         if checked && isHovered {
-            return t.colorBorderStrong
+            return nil
         }
         // werewolf:state=indeterminate+hover
         if indeterminate && isHovered {
-            return t.colorBorderStrong
+            return nil
         }
         // werewolf:state=disabled
         if !isEnabled {
@@ -410,6 +418,14 @@ private struct WerewolfCheckboxRendering: View {
         // werewolf:state=hover
         if isHovered {
             return t.colorBorderStrong
+        }
+        // werewolf:state=checked
+        if checked {
+            return nil
+        }
+        // werewolf:state=indeterminate
+        if indeterminate {
+            return nil
         }
         // werewolf:state=default
         return t.colorBorderControl
@@ -470,6 +486,43 @@ private struct WerewolfCheckboxRendering: View {
 
     private var rootInsetShadow: [WerewolfShadowLayer]? {
         // werewolf:property=root.inset-shadow
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return nil
+        }
+        // werewolf:state=indeterminate+disabled
+        if indeterminate && !isEnabled {
+            return nil
+        }
+        // werewolf:state=checked+pressed
+        if checked && isPressed {
+            return nil
+        }
+        // werewolf:state=indeterminate+pressed
+        if indeterminate && isPressed {
+            return nil
+        }
+        // werewolf:state=checked+hover
+        if checked && isHovered {
+            return nil
+        }
+        // werewolf:state=indeterminate+hover
+        if indeterminate && isHovered {
+            return nil
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
+        // werewolf:state=checked
+        if checked {
+            return nil
+        }
+        // werewolf:state=indeterminate
+        if indeterminate {
+            return nil
+        }
+        // werewolf:state=default
         return t.shadowInset
     }
 

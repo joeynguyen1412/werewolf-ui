@@ -4895,9 +4895,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'background-color') && !isShape) {
     for (const property of ['box-shadow', 'inset-shadow']) {
       if (!has(model, part, property)) continue;
-      const layers = model.ir.name === 'switch' && part === 'root' && property === 'inset-shadow'
-        ? 'isEnabled && !checked ? rootInsetShadow : nil'
-        : value(part, property);
+      const layers = value(part, property);
       const edge = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
       out.push(`.applying(${layers}) { $0.werewolfInsetShadow($1, in: ${shape}, edge: ${edge}) }`);
     }
@@ -4943,7 +4941,9 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     out.push('.werewolfButtonGroupItemBounds(buttonGroup?.attached == true)');
     if (has(model, part, 'outline-color')) out.push(`.werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && ${value(part, 'outline-color')} != nil)`);
   }
-  if (model.ir.name === 'switch' && part === 'thumb') out.push('.applying(isEnabled ? thumbBoxShadow : nil) { $0.applyingShadows($1) }');
+  if (model.ir.name === 'switch' && part === 'thumb' && has(model, part, 'box-shadow')) {
+    out.push(`.applying(${value(part, 'box-shadow')}) { $0.applyingShadows($1) }`);
+  }
   else if (has(model, part, 'box-shadow')) {
     if (joinsButtonGroup(model) && part === 'root') {
       out.push(`.applying((buttonGroup?.attached == true || ${value(part, 'background-color')} == t.colorBackgroundMaterialChrome) ? nil : ${value(part, 'box-shadow')}) { $0.applyingShadows($1) }`);

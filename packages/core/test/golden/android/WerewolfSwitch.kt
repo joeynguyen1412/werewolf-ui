@@ -164,7 +164,30 @@ fun WerewolfSwitch(
         WerewolfSwitchSize.Xl -> t.sizeElementXl / 2 + 2 * t.borderWidth
     }
     // werewolf:property=root.inset-shadow
-    val rootInsetShadow = t.shadowInset
+    val rootInsetShadow: List<WerewolfShadowLayer>? = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run null
+        }
+        // werewolf:state=checked+pressed
+        if (checked && pressed) {
+            return@run null
+        }
+        // werewolf:state=checked+hover
+        if (checked && hovered) {
+            return@run null
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
+        // werewolf:state=checked
+        if (checked) {
+            return@run null
+        }
+        // werewolf:state=default
+        t.shadowInset
+    }
     // werewolf:property=root.outline-color
     val rootOutlineColor: Color? = run {
         // werewolf:state=focus-visible
@@ -240,10 +263,10 @@ fun WerewolfSwitch(
         WerewolfSwitchSize.Xl -> t.sizeElementXl
     }
     // werewolf:property=thumb.box-shadow
-    val thumbBoxShadow: List<WerewolfShadowLayer> = run {
+    val thumbBoxShadow: List<WerewolfShadowLayer>? = run {
         // werewolf:state=checked+disabled
         if (checked && !enabled) {
-            return@run t.shadowLow
+            return@run null
         }
         // werewolf:state=checked+pressed
         if (checked && pressed) {
@@ -252,6 +275,10 @@ fun WerewolfSwitch(
         // werewolf:state=checked+hover
         if (checked && hovered) {
             return@run t.shadowMed
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
         }
         // werewolf:state=checked
         if (checked) {
@@ -435,7 +462,7 @@ fun WerewolfSwitch(
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .werewolfTrackBackground(animatedRootBackgroundColor, checked && enabled, t, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
-                .werewolfInsetShadow(if (enabled && !checked) rootInsetShadow else null, rootShape, rootBorderWidth)
+                .werewolfInsetShadow(rootInsetShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
@@ -450,9 +477,9 @@ fun WerewolfSwitch(
                         .width(thumbWidth)
                         .height(thumbHeight)
                         .offset(x = animatedThumbOffsetInlineStart)
-                        .werewolfShadow(if (enabled) thumbBoxShadow else null, thumbShape)
+                        .werewolfShadow(thumbBoxShadow, thumbShape)
                         .background(animatedThumbColor, thumbShape)
-                        .werewolfInsetShadow(if (enabled) thumbBoxShadow else null, thumbShape),
+                        .werewolfInsetShadow(thumbBoxShadow, thumbShape),
                 )
             }
         }

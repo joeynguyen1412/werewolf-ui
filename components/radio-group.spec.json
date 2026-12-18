@@ -208,6 +208,9 @@
         "item": {
           "background-color": "color-background-disabled",
           "color": "color-icon-disabled"
+        },
+        "indicator": {
+          "background-color": "color-icon-disabled"
         }
       },
       "checked+disabled": {
@@ -276,6 +279,9 @@
   },
   "native": {
     "status": { "ios": "stable", "android": "stable" },
+    "disabledDrops": [
+      { "when": {}, "part": "indicator", "properties": ["box-shadow"] }
+    ],
     "deferred": {
       "props": ["name", "required", "variant"],
       "variant": ["card"],

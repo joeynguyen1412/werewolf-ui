@@ -266,6 +266,13 @@
   },
   "native": {
     "status": { "ios": "stable", "android": "stable" },
+    "stateDrops": [
+      { "state": "checked", "part": "root", "properties": ["inset-shadow"] }
+    ],
+    "disabledDrops": [
+      { "when": {}, "part": "root", "properties": ["inset-shadow"] },
+      { "when": {}, "part": "thumb", "properties": ["box-shadow"] }
+    ],
     "deferred": { "props": ["name", "value"] },
     "a11y": {
       "ios": { "traits": [], "label": "label", "hint": "description" },

@@ -91,3 +91,40 @@ test('a disabled field dashes its border and drops its fill on iOS and Android',
   assert.match(await read('ios/WerewolfOtpInput.swift'), /\.werewolfBorder\(borderPaint, width: slotBorderWidth \?\? 0, dashed: !isEnabled, in: cellShape\)/);
   assert.match(await read('android/WerewolfOtpInput.kt'), /\.werewolfBorder\(slotBorderWidth, borderPaint, cellShape, dashed = !enabled\)/);
 });
+
+// Read one computed property's state chain as [condition, value] pairs, from `// werewolf:property=` to the next one.
+function chain(source, property) {
+  const start = source.indexOf(`werewolf:property=${property}\n`);
+  assert.ok(start > 0, `missing ${property}`);
+  const end = source.indexOf('werewolf:property=', start + 1);
+  const block = source.slice(start, end < 0 ? undefined : end);
+  return [...block.matchAll(/werewolf:state=(\S+)\n[^\n]*\n\s+return(?:@run)? ([^\n]+)/g)].map(m => [m[1], m[2].trim()]);
+}
+
+// On the web a checked or mixed box is a solid accent fill: the field border and the seat inset go away
+// (border-transparent, shadow-none in the checked: variants), and a disabled box or switch track loses its inset too.
+test('a checked box drops its border and inset, and a disabled radio dot dims', async () => {
+  for (const [file, properties] of [
+    ['ios/WerewolfCheckbox.swift', ['root.border-color', 'root.inset-shadow']],
+    ['android/WerewolfCheckbox.kt', ['root.border-color', 'root.inset-shadow']],
+  ]) {
+    const source = await read(file);
+    for (const property of properties) {
+      const states = chain(source, property).filter(([state]) => /checked|indeterminate/.test(state) && !/invalid/.test(state));
+      assert.ok(states.length >= 4, `${file} ${property} has checked states`);
+      for (const [state, value] of states) assert.match(value, /^(nil|null)$/, `${file} ${property} ${state}`);
+    }
+    for (const [state, value] of chain(source, 'root.inset-shadow').filter(([s]) => s === 'disabled')) assert.match(value, /^(nil|null)$/, `${file} disabled inset`);
+  }
+  for (const file of ['ios/WerewolfSwitch.swift', 'android/WerewolfSwitch.kt']) {
+    const source = await read(file);
+    assert.doesNotMatch(source, /isEnabled && !checked|enabled && !checked/, `${file} no hand-coded inset rule`);
+    for (const [state, value] of chain(source, 'root.inset-shadow').filter(([s]) => /checked|disabled/.test(s))) assert.match(value, /^(nil|null)$/, `${file} track inset ${state}`);
+    for (const [state, value] of chain(source, 'thumb.box-shadow').filter(([s]) => /disabled/.test(s))) assert.match(value, /^(nil|null)$/, `${file} thumb shadow ${state}`);
+  }
+  for (const file of ['ios/WerewolfRadioGroup.swift', 'android/WerewolfRadioGroup.kt']) {
+    const source = await read(file);
+    for (const [state, value] of chain(source, 'indicator.background-color').filter(([s]) => /disabled/.test(s))) assert.match(value, /colorIconDisabled|ColorIconDisabled/, `${file} dot ${state}`);
+    for (const [state, value] of chain(source, 'indicator.box-shadow').filter(([s]) => /disabled/.test(s))) assert.match(value, /^(nil|null)$/, `${file} dot shadow ${state}`);
+  }
+});

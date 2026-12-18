@@ -129,13 +129,21 @@ fun WerewolfCheckbox(
         if (indeterminate && !enabled) {
             return@run null
         }
+        // werewolf:state=checked+pressed
+        if (checked && pressed) {
+            return@run null
+        }
+        // werewolf:state=indeterminate+pressed
+        if (indeterminate && pressed) {
+            return@run null
+        }
         // werewolf:state=checked+hover
         if (checked && hovered) {
-            return@run t.colorBorderStrong
+            return@run null
         }
         // werewolf:state=indeterminate+hover
         if (indeterminate && hovered) {
-            return@run t.colorBorderStrong
+            return@run null
         }
         // werewolf:state=disabled
         if (!enabled) {
@@ -148,6 +156,14 @@ fun WerewolfCheckbox(
         // werewolf:state=hover
         if (hovered) {
             return@run t.colorBorderStrong
+        }
+        // werewolf:state=checked
+        if (checked) {
+            return@run null
+        }
+        // werewolf:state=indeterminate
+        if (indeterminate) {
+            return@run null
         }
         // werewolf:state=default
         t.colorBorderControl
@@ -196,7 +212,46 @@ fun WerewolfCheckbox(
     // werewolf:property=root.height
     val rootHeight = t.spacingLg + t.spacingXs
     // werewolf:property=root.inset-shadow
-    val rootInsetShadow = t.shadowInset
+    val rootInsetShadow: List<WerewolfShadowLayer>? = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run null
+        }
+        // werewolf:state=indeterminate+disabled
+        if (indeterminate && !enabled) {
+            return@run null
+        }
+        // werewolf:state=checked+pressed
+        if (checked && pressed) {
+            return@run null
+        }
+        // werewolf:state=indeterminate+pressed
+        if (indeterminate && pressed) {
+            return@run null
+        }
+        // werewolf:state=checked+hover
+        if (checked && hovered) {
+            return@run null
+        }
+        // werewolf:state=indeterminate+hover
+        if (indeterminate && hovered) {
+            return@run null
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
+        // werewolf:state=checked
+        if (checked) {
+            return@run null
+        }
+        // werewolf:state=indeterminate
+        if (indeterminate) {
+            return@run null
+        }
+        // werewolf:state=default
+        t.shadowInset
+    }
     // werewolf:property=root.outline-color
     val rootOutlineColor: Color? = run {
         // werewolf:state=focus-visible

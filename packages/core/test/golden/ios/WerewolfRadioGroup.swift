@@ -372,6 +372,15 @@ private struct WerewolfRadioGroupItemRendering: View {
 
     private var indicatorBackgroundColor: Color? {
         // werewolf:property=indicator.background-color
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return t.colorIconDisabled
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorIconDisabled
+        }
+        // werewolf:state=default
         return t.colorAccentHot
     }
 
@@ -382,6 +391,15 @@ private struct WerewolfRadioGroupItemRendering: View {
 
     private var indicatorBoxShadow: [WerewolfShadowLayer]? {
         // werewolf:property=indicator.box-shadow
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return nil
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
+        // werewolf:state=default
         return t.shadowGlowAccent
     }
 
