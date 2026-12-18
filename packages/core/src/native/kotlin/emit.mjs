@@ -5455,6 +5455,35 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       add(`werewolfShadow(${value(part, 'box-shadow')}, ${shape})`);
     }
   }
+  // A part that clips its content draws its focus ring first: Compose draws every later modifier inside the clip, and
+  // the ring sits outside the box, as the web's outline and box-shadow halo sit outside overflow-hidden.
+  const ringBeforeClip = has(model, part, 'background-color')
+    && ((part === 'root' && clipsContent(model, part)) || (model.addons && part !== 'root' && part !== 'addon' && has(model, part, 'border-radius')));
+  const emitRing = () => {
+    if (has(model, part, 'ring-color')) {
+      use('dev.werewolfui.runtime.werewolfFocusRing');
+      add('werewolfFocusRing(');
+      lines.push(`${indent(1)}${value(part, 'ring-color')},`);
+      lines.push(`${indent(1)}${shape},`);
+      lines.push(')');
+    } else if (has(model, part, 'outline-color')) {
+      use('dev.werewolfui.runtime.werewolfFocusRing');
+      add('werewolfFocusRing(');
+      const grouped = joinsButtonGroup(model) && part === 'root';
+      lines.push(`${indent(1)}${value(part, 'outline-color')} != null${grouped ? ' && buttonGroup?.attached != true' : ''},`);
+      lines.push(`${indent(1)}${shape},`);
+      if (model.ir.itemsRole === 'item' && model.ir.props?.variant) {
+        const fallback = model.ir.props.variant.default ?? model.ir.props.variant.values[0];
+        lines.push(`${indent(1)}inside = variant == ${enumTypeName(model, 'variant')}.${kotlinEnumCase(String(fallback))},`);
+      }
+      lines.push(')');
+      if (grouped) {
+        use('dev.werewolfui.runtime.werewolfButtonGroupFocusBounds');
+        add(`werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && ${value(part, 'outline-color')} != null)`);
+      }
+    }
+  };
+  if (ringBeforeClip) emitRing();
   const usesGlass = paintsGlass(model, part);
   if (has(model, part, 'background-color')) {
     use('androidx.compose.foundation.background');
@@ -5560,28 +5589,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     }
     lines.push('}');
   }
-  if (has(model, part, 'ring-color')) {
-    use('dev.werewolfui.runtime.werewolfFocusRing');
-    add('werewolfFocusRing(');
-    lines.push(`${indent(1)}${value(part, 'ring-color')},`);
-    lines.push(`${indent(1)}${shape},`);
-    lines.push(')');
-  } else if (has(model, part, 'outline-color')) {
-    use('dev.werewolfui.runtime.werewolfFocusRing');
-    add('werewolfFocusRing(');
-    const grouped = joinsButtonGroup(model) && part === 'root';
-    lines.push(`${indent(1)}${value(part, 'outline-color')} != null${grouped ? ' && buttonGroup?.attached != true' : ''},`);
-    lines.push(`${indent(1)}${shape},`);
-    if (model.ir.itemsRole === 'item' && model.ir.props?.variant) {
-      const fallback = model.ir.props.variant.default ?? model.ir.props.variant.values[0];
-      lines.push(`${indent(1)}inside = variant == ${enumTypeName(model, 'variant')}.${kotlinEnumCase(String(fallback))},`);
-    }
-    lines.push(')');
-    if (grouped) {
-      use('dev.werewolfui.runtime.werewolfButtonGroupFocusBounds');
-      add(`werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && ${value(part, 'outline-color')} != null)`);
-    }
-  }
+  if (!ringBeforeClip) emitRing();
   if (has(model, part, 'opacity')) {
     use('androidx.compose.ui.draw.alpha');
     add(`alpha(${value(part, 'opacity')})`);

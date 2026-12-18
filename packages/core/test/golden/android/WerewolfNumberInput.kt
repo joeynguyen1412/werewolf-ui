@@ -313,14 +313,14 @@ fun WerewolfNumberInput(
                 .heightIn(min = rootHeight)
                 .height(IntrinsicSize.Min)
                 .werewolfShadow(rootBoxShadow, rootShape)
-                .background(animatedRootBackgroundColor, rootShape)
-                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
-                .clip(rootShape)
-                .border(rootBorderWidth, rootBorderColor, rootShape)
                 .werewolfFocusRing(
                     rootRingColor,
                     rootShape,
                 )
+                .background(animatedRootBackgroundColor, rootShape)
+                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
+                .clip(rootShape)
+                .border(rootBorderWidth, rootBorderColor, rootShape)
                 .padding(start = rootPaddingInline, end = rootPaddingInline),
             horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,

@@ -229,14 +229,14 @@ fun WerewolfCounter(
                 .werewolfHitArea()
                 .heightIn(min = rootHeight)
                 .werewolfShadow(rootBoxShadow, rootShape)
-                .background(animatedRootBackgroundColor, rootShape)
-                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
-                .clip(rootShape)
-                .border(rootBorderWidth, rootBorderColor, rootShape)
                 .werewolfFocusRing(
                     rootRingColor,
                     rootShape,
-                ),
+                )
+                .background(animatedRootBackgroundColor, rootShape)
+                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
+                .clip(rootShape)
+                .border(rootBorderWidth, rootBorderColor, rootShape),
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically,
         ) {

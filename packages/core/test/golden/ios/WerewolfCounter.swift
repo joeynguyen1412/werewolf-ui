@@ -135,10 +135,10 @@ private struct WerewolfCounterRendering: View {
         .applying(rootHeight) { $0.frame(minHeight: $1) }
         .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
+        .clipShape(rootShape)
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
         .werewolfFocusRing(rootRingColor, in: rootShape)
-        .clipShape(rootShape)
         .onHover { isHovered = $0 }
         .keyboardFocus($isFocused)
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)

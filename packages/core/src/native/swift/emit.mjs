@@ -4910,6 +4910,9 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
       ? `.werewolfSeatBackground(${shape}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == t.colorBackgroundSeatTop, theme: t)`
       : `.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);
     if (model.addons && part !== 'root' && part !== 'addon') out.push(`.clipShape(${shape})`);
+    // A field with step buttons clips them to its corners right after its fill, before the border, the glow and the
+    // focus halo, which sit outside the box as the web's box-shadow does past overflow-hidden.
+    if (model.step && part === 'root' && has(model, part, 'border-radius')) out.push(`.clipShape(${shape})`);
   }
   if (has(model, part, 'border-width') || has(model, part, 'border-color')) {
     const color = has(model, part, 'border-color') ? `${value(part, 'border-color')} ?? .clear` : '.clear';
@@ -5335,7 +5338,8 @@ function emitMeter(writer, model, node, part) {
 
 function clipsContent(model, node, part) {
   if (model.ir.itemsRole === 'group' && node.kind === 'box') return has(model, part, 'border-radius') && has(model, part, 'background-color');
-  if (model.step && node.kind === 'box') return has(model, part, 'border-radius');
+  // The step field clips right after its fill (partModifiers), so its focus halo and glow stay outside the clip.
+  if (model.step && node.kind === 'box') return has(model, part, 'border-radius') && !has(model, part, 'background-color');
   return node.kind === 'box' && node.axis === 'overlay' && (node.children ?? []).some(child => child.kind === 'slot') && has(model, part, 'border-radius') && has(model, part, 'background-color');
 }
 

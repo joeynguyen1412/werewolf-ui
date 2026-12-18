@@ -454,14 +454,14 @@ fun WerewolfInput(
                 .heightIn(min = groupHeight)
                 .height(IntrinsicSize.Min)
                 .werewolfShadow(groupBoxShadow, groupShape)
-                .background(animatedGroupBackgroundColor, groupShape)
-                .werewolfInsetShadow(groupBoxShadow, groupShape, groupBorderWidth)
-                .clip(groupShape)
-                .border(groupBorderWidth, groupBorderColor, groupShape)
                 .werewolfFocusRing(
                     groupRingColor,
                     groupShape,
-                ),
+                )
+                .background(animatedGroupBackgroundColor, groupShape)
+                .werewolfInsetShadow(groupBoxShadow, groupShape, groupBorderWidth)
+                .clip(groupShape)
+                .border(groupBorderWidth, groupBorderColor, groupShape),
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically,
         ) {
