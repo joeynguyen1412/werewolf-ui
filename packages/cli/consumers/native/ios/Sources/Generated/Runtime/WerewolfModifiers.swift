@@ -368,3 +368,15 @@ public struct WerewolfCluster<TileContent: View, MoreContent: View>: View {
         }
     }
 }
+
+extension View {
+    public func werewolfSeatBackground<S: Shape>(_ shape: S, color: Color?, seated: Bool, theme: WerewolfTokens) -> some View {
+        background {
+            if seated, let color {
+                shape.fill(LinearGradient(colors: [color, theme.colorBackgroundSeatBottom], startPoint: .top, endPoint: .bottom))
+            } else {
+                shape.fill(color ?? .clear)
+            }
+        }
+    }
+}

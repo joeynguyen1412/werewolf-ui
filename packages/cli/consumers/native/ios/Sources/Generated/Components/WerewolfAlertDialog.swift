@@ -66,6 +66,7 @@ private struct WerewolfAlertDialogRendering<ActionContent: View, CancelContent: 
                     .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                     .applying(descriptionColor) { $0.foregroundStyle($1) }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             VStack(alignment: .center, spacing: footerGap ?? 0) {
                 action
                 cancel

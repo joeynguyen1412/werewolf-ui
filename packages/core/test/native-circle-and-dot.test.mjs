@@ -36,7 +36,7 @@ test('swift: a circle is a true circle with no corner smoothing, used by fill, b
   const { swift } = emitted('button');
   assert.match(swift, /isCircle \? RoundedRectangle\(cornerRadius: \(rootHeight \?\? 0\) \/ 2, style: \.circular\) : RoundedRectangle\(cornerRadius: rootBorderRadius \?\? 0, theme: t\)/);
   assert.match(swift, /iconOnly && shape == \.circle/);
-  for (const use of ['rootShape.fill(', 'rootShape.strokeBorder(', 'in: rootShape, active:', 'werewolfFocusRing(rootOutlineColor != nil, in: rootShape)']) {
+  for (const use of ['werewolfSeatBackground(rootShape,', 'rootShape.strokeBorder(', 'in: rootShape, active:', 'werewolfFocusRing(rootOutlineColor != nil, in: rootShape)']) {
     assert.ok(swift.includes(use), use);
   }
 });

@@ -51,6 +51,7 @@ private struct WerewolfDialogRendering: View {
                         .applying(descriptionColor) { $0.foregroundStyle($1) }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
             if let content {
                 content
             }
