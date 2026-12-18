@@ -415,6 +415,18 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDrops": [
+      {
+        "when": {
+          "variant": "default"
+        },
+        "part": "mark",
+        "properties": [
+          "background-color",
+          "box-shadow"
+        ]
+      }
+    ],
     "deferred": {
       "props": [
         "type",

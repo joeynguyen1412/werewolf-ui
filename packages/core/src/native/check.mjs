@@ -674,7 +674,7 @@ function checkEnumValues({ spec }, groups) {
 function checkParts({ spec, deferred }, groups) {
   const known = structureParts(spec);
   for (const name of Array.isArray(deferred.parts) ? deferred.parts : []) known.add(name);
-  if (spec.name === 'button-group') known.add('separator');
+  for (const name of spec.native?.parts ?? []) known.add(name);
   if (spec.behavior?.mark?.ringPart) known.add(spec.behavior.mark.ringPart);
   for (const group of groups) {
     if (group.skipped) continue;

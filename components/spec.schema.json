@@ -544,6 +544,31 @@
           "uniqueItems": true,
           "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
         },
+        "groupedBy": {
+          "description": "The group component this one can sit in on native. Generated code reads that group's context: its size, its variant and whether it is attached.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "parts": {
+          "description": "Parts that native draws outside the structure, as their own view, such as ButtonGroupSeparator. Their bindings are checked like structure parts.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" }
+        },
+        "disabledDrops": {
+          "description": "Bindings that native leaves out of the disabled state for one selection, where the web drops them too (a variant with no fill keeps none when disabled). `when` names the props that must match; the listed properties of `part` are removed from every disabled state.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["when", "part", "properties"],
+            "properties": {
+              "when": { "type": "object", "additionalProperties": { "type": "string" } },
+              "part": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "properties": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string" } }
+            }
+          }
+        },
         "deferred": {
           "description": "Prop name -> the values left out, plus `props`: whole props left out.",
           "type": "object",

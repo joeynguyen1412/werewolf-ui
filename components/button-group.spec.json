@@ -214,6 +214,9 @@
       "ios": "stable",
       "android": "stable"
     },
+    "parts": [
+      "separator"
+    ],
     "deferred": {
       "variant": [
         "glossy",

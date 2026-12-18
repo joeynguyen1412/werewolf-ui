@@ -2,6 +2,7 @@ import { emit as emitExpr } from '../expr.mjs';
 import { ariaRoles } from '../mapping/a11y.mjs';
 import { behaviorWarnings, clearOf, colorOf, discloseOf, markOf, navigateOf, pageOf, paginateOf, presentOf, pulseOf, rangeOf, rateOf, recordsOf, runtimeOwned, revealOf, sortOf, tipOf, toggleOf, tokenizeOf, withStateBooleans } from '../mapping/behaviors.mjs';
 import { withoutPressStates } from '../mapping/press.mjs';
+import { joinsButtonGroup } from '../mapping/group.mjs';
 import { stackOf } from '../mapping/stack.mjs';
 import { clusterOf } from '../mapping/cluster.mjs';
 import { cellsOf } from '../mapping/cells.mjs';
@@ -4174,7 +4175,7 @@ function functionLines(model, use, warnings) {
   if (model.present) return presentLines(model, use, warnings);
   if (!model.toggle) {
     const omit = new Set(model.mark ? [model.mark.label, model.mark.ring].filter(Boolean) : []);
-    const optionalButtonOverrides = model.ir.name === 'button' ? new Set(['size', 'variant']) : new Set();
+    const optionalButtonOverrides = joinsButtonGroup(model) ? new Set(['size', 'variant']) : new Set();
     const params = parameterLines(model, use, omit, optionalButtonOverrides);
     const lines = composable(model, params, functionBody(model, use, warnings));
     if (model.mark) return [...lines, '', ...markLines(model, use)];
@@ -4436,7 +4437,7 @@ function iconOnlyWrapper(model, params) {
 
 function functionBody(model, use, warnings) {
   const lines = ['val t = LocalWerewolf.current'];
-  if (model.ir.name === 'button') {
+  if (joinsButtonGroup(model)) {
     use('dev.werewolfui.runtime.LocalWerewolfButtonGroup');
     use('dev.werewolfui.runtime.WerewolfGroupButtonSize');
     use('dev.werewolfui.runtime.WerewolfGroupButtonVariant');
@@ -4997,7 +4998,7 @@ function shapeLines(model, use) {
       if (corner !== name) {
         use('androidx.compose.foundation.shape.CircleShape');
         lines.push(`val ${name} = if (iconOnly && shape == ${enumTypeName(model, 'shape')}.Circle) CircleShape else ${corner}`);
-        if (model.ir.name === 'button' && part === 'root') {
+        if (joinsButtonGroup(model) && part === 'root') {
           use('androidx.compose.ui.graphics.RectangleShape');
           lines.push('val buttonShape = if (buttonGroup?.attached == true) RectangleShape else rootShape');
         }
@@ -5374,7 +5375,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       // selectable to the platform's 48dp minimum touch target, so the hit area holds without growing the layout.
     } else if (model.ir.stepInField) {
       // No werewolfHitArea: the stacked step buttons split the field's height, and the field meets the hit area.
-    } else if (model.ir.name === 'button') {
+    } else if (joinsButtonGroup(model)) {
       use('dev.werewolfui.runtime.werewolfHitArea');
       use('androidx.compose.ui.Modifier');
       add('then(if (buttonGroup?.attached == true) Modifier.werewolfHitArea(horizontal = buttonGroup.isVertical, vertical = !buttonGroup.isVertical) else Modifier.werewolfHitArea())');
@@ -5425,14 +5426,14 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   }
   if (interactive && model.ir.props?.fullWidth?.type === 'boolean' && !fillProps(model.ir.structure.root).has('fullWidth')) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
-    const cond = model.ir.name === 'button' ? 'fullWidth || buttonGroup?.fillsWidth == true || buttonGroup?.isVertical == true' : 'fullWidth';
+    const cond = joinsButtonGroup(model) ? 'fullWidth || buttonGroup?.fillsWidth == true || buttonGroup?.isVertical == true' : 'fullWidth';
     add(`then(if (${cond}) Modifier.fillMaxWidth() else Modifier)`);
   }
   if (model.present && part === (model.ir.structure.root.part ?? 'root')) {
     use('androidx.compose.foundation.layout.fillMaxWidth');
     add('fillMaxWidth()');
   }
-  const shape = model.ir.name === 'button' && part === 'root' ? 'buttonShape' : `${camel(part)}Shape`;
+  const shape = joinsButtonGroup(model) && part === 'root' ? 'buttonShape' : `${camel(part)}Shape`;
   if (part === 'addon') {
     use('androidx.compose.foundation.layout.fillMaxHeight');
     add('fillMaxHeight()');
@@ -5448,7 +5449,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   }
   if (has(model, part, 'box-shadow')) {
     use('dev.werewolfui.runtime.werewolfShadow');
-    if (model.ir.name === 'button' && part === 'root') {
+    if (joinsButtonGroup(model) && part === 'root') {
       add(`werewolfShadow(if (buttonGroup?.attached == true || ${value(part, 'background-color')} == t.colorBackgroundMaterialChrome) null else ${value(part, 'box-shadow')}, ${shape})`);
     } else {
       add(`werewolfShadow(${value(part, 'box-shadow')}, ${shape})`);
@@ -5566,7 +5567,7 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   } else if (has(model, part, 'outline-color')) {
     use('dev.werewolfui.runtime.werewolfFocusRing');
     add('werewolfFocusRing(');
-    const grouped = model.ir.name === 'button' && part === 'root';
+    const grouped = joinsButtonGroup(model) && part === 'root';
     lines.push(`${indent(1)}${value(part, 'outline-color')} != null${grouped ? ' && buttonGroup?.attached != true' : ''},`);
     lines.push(`${indent(1)}${shape},`);
     if (model.ir.itemsRole === 'item' && model.ir.props?.variant) {
@@ -6755,7 +6756,7 @@ function enumLines(model) {
     if (model.ir.staticRole === 'item' && (model.ir.itemsInherited ?? []).includes(prop)) continue;
     if (lines.length > 0) lines.push('');
     lines.push(`enum class ${enumTypeName(model, prop)} {`);
-    const hasCompanion = model.ir.name === 'button' && (prop === 'size' || prop === 'variant');
+    const hasCompanion = joinsButtonGroup(model) && (prop === 'size' || prop === 'variant');
     definition.values.forEach((enumValue, index) => {
       const terminator = hasCompanion && index === definition.values.length - 1 ? ';' : ',';
       lines.push(`${indent(1)}${kotlinEnumCase(enumValue)}${terminator}`);

@@ -517,6 +517,18 @@
       "ios": "stable",
       "android": "stable"
     },
+    "groupedBy": "button-group",
+    "disabledDrops": [
+      {
+        "when": {
+          "variant": "link"
+        },
+        "part": "root",
+        "properties": [
+          "background-color"
+        ]
+      }
+    ],
     "deferred": {
       "variant": [
         "glossy",
