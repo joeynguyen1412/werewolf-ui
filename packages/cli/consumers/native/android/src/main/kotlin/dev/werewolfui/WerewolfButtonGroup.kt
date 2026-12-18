@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -17,8 +18,10 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfButtonGroup
 import dev.werewolfui.runtime.WerewolfButtonGroupContainer
 import dev.werewolfui.runtime.WerewolfButtonGroupContext
+import dev.werewolfui.runtime.WerewolfButtonGroupFocus
 import dev.werewolfui.runtime.WerewolfGroupButtonSize
 import dev.werewolfui.runtime.WerewolfGroupButtonVariant
+import dev.werewolfui.runtime.werewolfButtonGroupFocusRing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -95,15 +98,17 @@ fun WerewolfButtonGroup(
     val rootShape = werewolfCornerShape(rootBorderRadius)
     val isVertical = orientation == WerewolfButtonGroupOrientation.Vertical
     val groupSpacing = if (isVertical) columnGap else rowGap
+    val focus = remember { WerewolfButtonGroupFocus() }
     val context = WerewolfButtonGroupContext(
         attached = attached,
         isVertical = isVertical,
         fillsWidth = fullWidth,
         size = size.toGroupSize(),
         variant = variant.toGroupVariant(),
+        focus = focus,
     )
     val groupModifier = if (attached) {
-        modifier.werewolfShadow(rootBoxShadow, rootShape).clip(rootShape)
+        modifier.werewolfShadow(rootBoxShadow, rootShape).werewolfButtonGroupFocusRing(focus, rootBorderRadius).clip(rootShape)
     } else {
         modifier
     }

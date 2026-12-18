@@ -271,10 +271,13 @@ function emitButtonGroup(source, version) {
     'dev.werewolfui.runtime.LocalWerewolfButtonGroup',
     'dev.werewolfui.runtime.WerewolfButtonGroupContainer',
     'dev.werewolfui.runtime.WerewolfButtonGroupContext',
+    'dev.werewolfui.runtime.WerewolfButtonGroupFocus',
     'dev.werewolfui.runtime.WerewolfGroupButtonSize',
     'dev.werewolfui.runtime.WerewolfGroupButtonVariant',
     'dev.werewolfui.runtime.werewolfCornerShape',
     'dev.werewolfui.runtime.werewolfShadow',
+    'dev.werewolfui.runtime.werewolfButtonGroupFocusRing',
+    'androidx.compose.runtime.remember',
     'androidx.compose.foundation.background',
     'androidx.compose.foundation.layout.Box',
     'androidx.compose.foundation.layout.fillMaxHeight',
@@ -321,15 +324,17 @@ function emitButtonGroup(source, version) {
     `${indent(1)}val rootShape = werewolfCornerShape(rootBorderRadius)`,
     `${indent(1)}val isVertical = orientation == WerewolfButtonGroupOrientation.Vertical`,
     `${indent(1)}val groupSpacing = if (isVertical) columnGap else rowGap`,
+    `${indent(1)}val focus = remember { WerewolfButtonGroupFocus() }`,
     `${indent(1)}val context = WerewolfButtonGroupContext(`,
     `${indent(2)}attached = attached,`,
     `${indent(2)}isVertical = isVertical,`,
     `${indent(2)}fillsWidth = fullWidth,`,
     `${indent(2)}size = size.toGroupSize(),`,
     `${indent(2)}variant = variant.toGroupVariant(),`,
+    `${indent(2)}focus = focus,`,
     `${indent(1)})`,
     `${indent(1)}val groupModifier = if (attached) {`,
-    `${indent(2)}modifier.werewolfShadow(rootBoxShadow, rootShape).clip(rootShape)`,
+    `${indent(2)}modifier.werewolfShadow(rootBoxShadow, rootShape).werewolfButtonGroupFocusRing(focus, rootBorderRadius).clip(rootShape)`,
     `${indent(1)}} else {`,
     `${indent(2)}modifier`,
     `${indent(1)}}`,
@@ -5561,13 +5566,18 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   } else if (has(model, part, 'outline-color')) {
     use('dev.werewolfui.runtime.werewolfFocusRing');
     add('werewolfFocusRing(');
-    lines.push(`${indent(1)}${value(part, 'outline-color')} != null,`);
+    const grouped = model.ir.name === 'button' && part === 'root';
+    lines.push(`${indent(1)}${value(part, 'outline-color')} != null${grouped ? ' && buttonGroup?.attached != true' : ''},`);
     lines.push(`${indent(1)}${shape},`);
     if (model.ir.itemsRole === 'item' && model.ir.props?.variant) {
       const fallback = model.ir.props.variant.default ?? model.ir.props.variant.values[0];
       lines.push(`${indent(1)}inside = variant == ${enumTypeName(model, 'variant')}.${kotlinEnumCase(String(fallback))},`);
     }
     lines.push(')');
+    if (grouped) {
+      use('dev.werewolfui.runtime.werewolfButtonGroupFocusBounds');
+      add(`werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && ${value(part, 'outline-color')} != null)`);
+    }
   }
   if (has(model, part, 'opacity')) {
     use('androidx.compose.ui.draw.alpha');

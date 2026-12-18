@@ -316,8 +316,9 @@ function emitButtonGroup(source, version) {
       });
       writer.line('.frame(maxWidth: fullWidth ? .infinity : nil)');
       writer.line('.werewolfButtonGroupSeams(attached && variant == .secondary, isVertical: isVertical)');
-      writer.line('.clipShape(rootShape)');
+      writer.line('.applying(attached ? rootShape : nil) { $0.clipShape($1) }');
       writer.line('.applying(attached ? rootBoxShadow : nil) { $0.applyingShadows($1) }');
+      writer.line('.werewolfButtonGroupFocusRing(attached, cornerRadius: rootBorderRadius ?? t.radiusElement)');
       writer.line('.environment(\\.werewolfButtonGroup, WerewolfButtonGroupContext(attached: attached, isVertical: isVertical, fillsWidth: fullWidth, size: groupSize, variant: groupVariant))');
     });
     writer.blank();
@@ -4921,6 +4922,7 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   }
   if (model.ir.name === 'button' && part === 'root') {
     out.push('.werewolfButtonGroupItemBounds(buttonGroup?.attached == true)');
+    if (has(model, part, 'outline-color')) out.push(`.werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && ${value(part, 'outline-color')} != nil)`);
   }
   if (model.ir.name === 'switch' && part === 'thumb') out.push('.applying(isEnabled ? thumbBoxShadow : nil) { $0.applyingShadows($1) }');
   else if (has(model, part, 'box-shadow')) {
@@ -4937,7 +4939,8 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'scale')) out.push(`.werewolfPressScale(${value(part, 'scale')} != nil)`);
   if (has(model, part, 'outline-color')) {
     const inside = model.ir.itemsRole === 'item' && model.ir.props?.variant ? `, inside: variant == .${swiftEnumCase(String(model.ir.props.variant.default ?? model.ir.props.variant.values[0]))}` : '';
-    out.push(`.werewolfFocusRing(${value(part, 'outline-color')} != nil, in: ${shape}${inside})`);
+    const grouped = model.ir.name === 'button' && part === 'root' ? ' && buttonGroup?.attached != true' : '';
+    out.push(`.werewolfFocusRing(${value(part, 'outline-color')} != nil${grouped}, in: ${shape}${inside})`);
   }
   if (has(model, part, 'ring-color')) out.push(`.werewolfFocusRing(${value(part, 'ring-color')}, in: ${shape})`);
   if (model.pulse?.part === part) out.push(`.werewolfPulse(duration: t.${camel(model.pulse.duration)})`);

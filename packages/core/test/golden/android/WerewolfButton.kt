@@ -55,6 +55,7 @@ import dev.werewolfui.runtime.WerewolfSpinnerArc
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfButtonGroupFocusBounds
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfGlass
@@ -730,9 +731,10 @@ fun WerewolfButton(
                 .border(rootBorderWidth, (if (rootBackgroundColor == t.colorBackgroundMaterialChrome) Color.Transparent else rootBorderColor ?: Color.Transparent), buttonShape)
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, buttonShape, rootOverlay != null)
                 .werewolfFocusRing(
-                    rootOutlineColor != null,
+                    rootOutlineColor != null && buttonGroup?.attached != true,
                     buttonShape,
                 )
+                .werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && rootOutlineColor != null)
                 .padding(start = if (iconOnly || variant == WerewolfButtonVariant.Link) 0.dp else rootPaddingInline, end = if (iconOnly || variant == WerewolfButtonVariant.Link) 0.dp else rootPaddingInline)
                 .then(if (iconOnly || variant == WerewolfButtonVariant.Link) Modifier else Modifier.werewolfVerticalControlPadding()),
             contentAlignment = Alignment.Center,

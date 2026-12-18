@@ -166,7 +166,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
         buttonSurface
             .applying((buttonGroup?.attached == true || rootBackgroundColor == t.colorBackgroundMaterialChrome) ? nil : rootBoxShadow) { $0.applyingShadows($1) }
             .werewolfPressScale(rootScale != nil)
-            .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
+            .werewolfFocusRing(rootOutlineColor != nil && buttonGroup?.attached != true, in: rootShape)
             .onHover { isHovered = $0 }
             .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
             .applying(buttonGroup?.attached == true ? buttonGroup : nil) { $0.werewolfHitArea(horizontal: $1.isVertical, vertical: !$1.isVertical) }
@@ -184,6 +184,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
             .overlay(rootShape.strokeBorder(rootBackgroundColor == t.colorBackgroundMaterialChrome ? .clear : (rootBorderColor ?? .clear), lineWidth: rootBackgroundColor == t.colorBackgroundMaterialChrome ? 0 : (rootBorderWidth ?? 0)))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
             .werewolfButtonGroupItemBounds(buttonGroup?.attached == true)
+            .werewolfButtonGroupFocusBounds(buttonGroup?.attached == true && rootOutlineColor != nil)
     }
 
     @ViewBuilder

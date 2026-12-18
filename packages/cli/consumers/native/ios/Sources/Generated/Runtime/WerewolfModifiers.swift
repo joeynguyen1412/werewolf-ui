@@ -523,6 +523,13 @@ private struct WerewolfButtonGroupItemBoundsKey: PreferenceKey {
     }
 }
 
+private struct WerewolfButtonGroupFocusKey: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
+    }
+}
+
 extension EnvironmentValues {
     public var werewolfButtonGroup: WerewolfButtonGroupContext? {
         get { self[WerewolfButtonGroupKey.self] }
@@ -565,7 +572,78 @@ private struct WerewolfButtonGroupSeamsModifier: ViewModifier {
     }
 }
 
+// A rectangle whose four corners each take their own radius, in physical corners so a right-to-left layout keeps the
+// group's rounded corners where the group draws them.
+private struct WerewolfCornerRect: Shape {
+    let topLeft: CGFloat
+    let topRight: CGFloat
+    let bottomRight: CGFloat
+    let bottomLeft: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let limit = min(rect.width, rect.height) / 2
+        let tl = min(topLeft, limit), tr = min(topRight, limit), br = min(bottomRight, limit), bl = min(bottomLeft, limit)
+        var path = Path()
+        path.move(to: CGPoint(x: rect.minX + tl, y: rect.minY))
+        path.addLine(to: CGPoint(x: rect.maxX - tr, y: rect.minY))
+        path.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.minY), tangent2End: CGPoint(x: rect.maxX, y: rect.minY + tr), radius: tr)
+        path.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - br))
+        path.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.maxY), tangent2End: CGPoint(x: rect.maxX - br, y: rect.maxY), radius: br)
+        path.addLine(to: CGPoint(x: rect.minX + bl, y: rect.maxY))
+        path.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.maxY), tangent2End: CGPoint(x: rect.minX, y: rect.maxY - bl), radius: bl)
+        path.addLine(to: CGPoint(x: rect.minX, y: rect.minY + tl))
+        path.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.minY), tangent2End: CGPoint(x: rect.minX + tl, y: rect.minY), radius: tl)
+        path.closeSubpath()
+        return path
+    }
+}
+
+// An attached group clips its buttons to its own rounded outline, which would cut the focused button's ring and let the
+// next button cover it. The group draws that ring itself, above the clip and every button, as the web lifts the
+// focused button. Corners on the group's edge follow the group's radius; inner corners stay square like the button.
+private struct WerewolfButtonGroupFocusRingModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    let active: Bool
+    let cornerRadius: CGFloat
+
+    func body(content: Content) -> some View {
+        content.overlayPreferenceValue(WerewolfButtonGroupFocusKey.self) { anchor in
+            GeometryReader { proxy in
+                if active, let anchor {
+                    let item = proxy[anchor]
+                    let grow = theme.outlineOffsetFocusRing + theme.outlineWidthFocusRing / 2
+                    let edge: CGFloat = 0.5
+                    let left = item.minX <= edge
+                    let right = item.maxX >= proxy.size.width - edge
+                    let top = item.minY <= edge
+                    let bottom = item.maxY >= proxy.size.height - edge
+                    let radius = cornerRadius + grow
+                    WerewolfCornerRect(
+                        topLeft: top && left ? radius : 0,
+                        topRight: top && right ? radius : 0,
+                        bottomRight: bottom && right ? radius : 0,
+                        bottomLeft: bottom && left ? radius : 0
+                    )
+                    .stroke(theme.colorFocusRing, lineWidth: theme.outlineWidthFocusRing)
+                    .frame(width: item.width + 2 * grow, height: item.height + 2 * grow)
+                    .offset(x: item.minX - grow, y: item.minY - grow)
+                }
+            }
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
 extension View {
+    public func werewolfButtonGroupFocusBounds(_ active: Bool) -> some View {
+        anchorPreference(key: WerewolfButtonGroupFocusKey.self, value: .bounds) { active ? $0 : nil }
+    }
+
+    public func werewolfButtonGroupFocusRing(_ active: Bool, cornerRadius: CGFloat) -> some View {
+        modifier(WerewolfButtonGroupFocusRingModifier(active: active, cornerRadius: cornerRadius))
+    }
+
     public func werewolfButtonGroupItemBounds(_ active: Bool = true) -> some View {
         anchorPreference(key: WerewolfButtonGroupItemBoundsKey.self, value: .bounds) { active ? [$0] : [] }
     }

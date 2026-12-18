@@ -80,8 +80,9 @@ private struct WerewolfButtonGroupRendering<ChildrenContent: View>: View {
         }
         .frame(maxWidth: fullWidth ? .infinity : nil)
         .werewolfButtonGroupSeams(attached && variant == .secondary, isVertical: isVertical)
-        .clipShape(rootShape)
+        .applying(attached ? rootShape : nil) { $0.clipShape($1) }
         .applying(attached ? rootBoxShadow : nil) { $0.applyingShadows($1) }
+        .werewolfButtonGroupFocusRing(attached, cornerRadius: rootBorderRadius ?? t.radiusElement)
         .environment(\.werewolfButtonGroup, WerewolfButtonGroupContext(attached: attached, isVertical: isVertical, fillsWidth: fullWidth, size: groupSize, variant: groupVariant))
     }
 
