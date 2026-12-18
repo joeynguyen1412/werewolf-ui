@@ -214,7 +214,7 @@ private struct WerewolfRadioGroupItemRendering: View {
             .werewolfFocusRing(itemOutlineColor != nil, in: itemShape)
             .animation(itemTransitionTimingFunction.flatMap { easing in itemTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
             if let label {
-                VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: textGap ?? 0) {
                     label
                         .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                         .applying(labelColor) { $0.foregroundStyle($1) }
@@ -223,6 +223,7 @@ private struct WerewolfRadioGroupItemRendering: View {
                             .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                             .applying(descriptionColor) { $0.foregroundStyle($1) }
                     }
+                    Spacer(minLength: 0)
                 }
             }
         }
@@ -423,8 +424,22 @@ private struct WerewolfRadioGroupItemRendering: View {
         return t.spacingSm + t.spacing2xs
     }
 
+    private var textGap: CGFloat? {
+        // werewolf:property=text.gap
+        return t.spacingXs
+    }
+
     private var labelColor: Color? {
         // werewolf:property=label.color
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return t.colorTextDisabled
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorTextDisabled
+        }
+        // werewolf:state=default
         return t.colorTextPrimary
     }
 

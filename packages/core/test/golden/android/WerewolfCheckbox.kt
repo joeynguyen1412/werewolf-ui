@@ -352,8 +352,25 @@ fun WerewolfCheckbox(
     val iconHeight = t.sizeIconMd
     // werewolf:property=icon.width
     val iconWidth = t.sizeIconMd
+    // werewolf:property=text.gap
+    val textGap = t.spacingXs
     // werewolf:property=label.color
-    val labelColor = t.colorTextPrimary
+    val labelColor: Color = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=indeterminate+disabled
+        if (indeterminate && !enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=default
+        t.colorTextPrimary
+    }
     // werewolf:property=label.font-family
     val labelFontFamily = t.fontFamilySans
     // werewolf:property=label.font-size
@@ -447,7 +464,7 @@ fun WerewolfCheckbox(
         }
         if (label != null) {
             Column(
-                verticalArrangement = Arrangement.Top,
+                verticalArrangement = Arrangement.spacedBy(textGap, Alignment.Top),
                 horizontalAlignment = Alignment.Start,
             ) {
                 CompositionLocalProvider(

@@ -316,14 +316,16 @@ private struct WerewolfSwitchRendering: View {
             .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
             .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
             if let label {
-                VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: textGap ?? 0) {
                     label
-                        .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
+                        .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
+                        .applying(labelColor) { $0.foregroundStyle($1) }
                     if let description {
                         description
                             .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                             .applying(descriptionColor) { $0.foregroundStyle($1) }
                     }
+                    Spacer(minLength: 0)
                 }
             }
         }
@@ -703,9 +705,38 @@ private struct WerewolfSwitchRendering: View {
         }
     }
 
+    private var textGap: CGFloat? {
+        // werewolf:property=text.gap
+        return t.spacingXs
+    }
+
+    private var labelColor: Color? {
+        // werewolf:property=label.color
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return t.colorTextDisabled
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorTextDisabled
+        }
+        // werewolf:state=default
+        return t.colorTextPrimary
+    }
+
+    private var labelFontFamily: String? {
+        // werewolf:property=label.font-family
+        return t.fontFamilySans
+    }
+
     private var labelFontSize: CGFloat? {
         // werewolf:property=label.font-size
         return t.fontSizeSm
+    }
+
+    private var labelFontWeight: Double? {
+        // werewolf:property=label.font-weight
+        return t.fontWeightMedium
     }
 
     private var descriptionColor: Color? {

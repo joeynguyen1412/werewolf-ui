@@ -313,7 +313,7 @@ private struct WerewolfCheckboxRendering: View {
             .werewolfFocusRing(rootOutlineColor != nil, in: rootShape)
             .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
             if let label {
-                VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: textGap ?? 0) {
                     label
                         .applying(labelFontSize) { $0.werewolfFont(.sans, size: $1, weight: labelFontWeight.map(WerewolfFonts.weight(forToken:)) ?? .regular) }
                         .applying(labelColor) { $0.foregroundStyle($1) }
@@ -322,6 +322,7 @@ private struct WerewolfCheckboxRendering: View {
                             .applying(descriptionFontSize) { $0.werewolfFont(.sans, size: $1, weight: .regular) }
                             .applying(descriptionColor) { $0.foregroundStyle($1) }
                     }
+                    Spacer(minLength: 0)
                 }
             }
         }
@@ -647,8 +648,26 @@ private struct WerewolfCheckboxRendering: View {
         return t.sizeIconMd
     }
 
+    private var textGap: CGFloat? {
+        // werewolf:property=text.gap
+        return t.spacingXs
+    }
+
     private var labelColor: Color? {
         // werewolf:property=label.color
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return t.colorTextDisabled
+        }
+        // werewolf:state=indeterminate+disabled
+        if indeterminate && !isEnabled {
+            return t.colorTextDisabled
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorTextDisabled
+        }
+        // werewolf:state=default
         return t.colorTextPrimary
     }
 

@@ -35,6 +35,7 @@
     "indicator": "The lit dot in a picked circle: 10px, bg-accent-hot with glow-accent. Disabled, it takes color-icon-disabled and no glow.",
     "hitArea": "Transparent ::before centered on the circle, never smaller than size-target-min (24px on mouse, 44px on touch).",
     "row": "With label: the row that holds the circle, then the Label and the description, gap-sm. Shared with Checkbox and Switch.",
+    "text": "With label: the column that holds the Label and the description, gap-xs between them.",
     "label": "With label: a Label after the circle, level with it on its first line.",
     "description": "With description: 14px secondary text under the label, gap-xs.",
     "tile": "With variant card: grouped inside a radius-shell panel (bg-background-surface, shadow-panel, p-sm). Unselected rows stay borderless and flush; only the picked row lifts into a concentric surface-seat."
@@ -140,6 +141,9 @@
       "row": {
         "gap": "spacing-sm"
       },
+      "text": {
+        "gap": "spacing-xs"
+      },
       "description": {
         "font-family": "font-family-sans",
         "font-size": "font-size-sm",
@@ -205,6 +209,9 @@
         }
       },
       "disabled": {
+        "label": {
+          "color": "color-text-disabled"
+        },
         "item": {
           "background-color": "color-background-disabled",
           "color": "color-icon-disabled"
@@ -262,9 +269,11 @@
           "children": [{ "part": "indicator", "kind": "shape", "shape": "circle", "when": "checked" }]
         },
         {
+          "part": "text",
           "kind": "box",
           "axis": "vertical",
           "align": "start",
+          "justify": "start",
           "when": "label",
           "children": [
             { "part": "label", "kind": "text", "slot": "label" },

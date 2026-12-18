@@ -18,9 +18,9 @@ function emitted(name) {
 for (const name of ['switch', 'checkbox']) {
   test(`${name}: the label and description sit at the start of their column`, () => {
     const { swift, kotlin } = emitted(name);
-    assert.match(swift, /VStack\(alignment: \.leading\) \{\n\s+if let label \{|VStack\(alignment: \.leading\) \{\n\s+label/);
+    assert.match(swift, /VStack\(alignment: \.leading, spacing: textGap \?\? 0\) \{\n\s+label/);
     assert.doesNotMatch(swift, /VStack\(alignment: \.center\)/);
-    assert.match(kotlin, /Column\(\n\s+verticalArrangement = Arrangement\.Top,\n\s+horizontalAlignment = Alignment\.Start,/);
+    assert.match(kotlin, /Column\(\n\s+verticalArrangement = Arrangement\.spacedBy\(textGap, Alignment\.Top\),\n\s+horizontalAlignment = Alignment\.Start,/);
     assert.doesNotMatch(kotlin, /horizontalAlignment = Alignment\.CenterHorizontally/);
   });
 }

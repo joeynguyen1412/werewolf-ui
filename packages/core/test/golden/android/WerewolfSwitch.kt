@@ -45,6 +45,7 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfFocusRing
+import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
@@ -396,8 +397,27 @@ fun WerewolfSwitch(
         // werewolf:size=xl
         WerewolfSwitchSize.Xl -> t.sizeElementXl / 2 - t.spacingXs
     }
+    // werewolf:property=text.gap
+    val textGap = t.spacingXs
+    // werewolf:property=label.color
+    val labelColor: Color = run {
+        // werewolf:state=checked+disabled
+        if (checked && !enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=default
+        t.colorTextPrimary
+    }
+    // werewolf:property=label.font-family
+    val labelFontFamily = t.fontFamilySans
     // werewolf:property=label.font-size
     val labelFontSize = t.fontSizeSm
+    // werewolf:property=label.font-weight
+    val labelFontWeight = t.fontWeightMedium
     // werewolf:property=description.color
     val descriptionColor = t.colorTextSecondary
     // werewolf:property=description.font-family
@@ -420,6 +440,11 @@ fun WerewolfSwitch(
         targetValue = thumbColor,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "thumbColor",
+    )
+    val animatedLabelColor by animateColorAsState(
+        targetValue = labelColor,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "labelColor",
     )
     val animatedDescriptionColor by animateColorAsState(
         targetValue = descriptionColor,
@@ -485,11 +510,11 @@ fun WerewolfSwitch(
         }
         if (label != null) {
             Column(
-                verticalArrangement = Arrangement.Top,
+                verticalArrangement = Arrangement.spacedBy(textGap, Alignment.Top),
                 horizontalAlignment = Alignment.Start,
             ) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontSize = labelFontSize),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedLabelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
                 ) {
                     label?.invoke()
                 }

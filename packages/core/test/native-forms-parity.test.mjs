@@ -128,3 +128,21 @@ test('a checked box drops its border and inset, and a disabled radio dot dims', 
     for (const [state, value] of chain(source, 'indicator.box-shadow').filter(([s]) => /disabled/.test(s))) assert.match(value, /^(nil|null)$/, `${file} dot shadow ${state}`);
   }
 });
+
+// On the web a choice label is font-medium text-primary, dims with data-disabled, and sits gap-xs above its description.
+test('a choice label is medium weight, dims when disabled, and keeps gap-xs to its description', async () => {
+  for (const name of ['Checkbox', 'Switch', 'RadioGroup']) {
+    const swift = await read(`ios/Werewolf${name}.swift`);
+    assert.match(swift, /VStack\(alignment: \.leading, spacing: textGap \?\? 0\) \{\n\s+label\n\s+\.applying\(labelFontSize\) \{ \$0\.werewolfFont\(\.sans, size: \$1, weight: labelFontWeight\.map/, `iOS ${name}`);
+    assert.match(swift, /private var textGap: CGFloat\? \{\n.*\n\s+return t\.spacingXs/, `iOS ${name} gap`);
+    const kotlin = await read(`android/Werewolf${name}.kt`);
+    assert.match(kotlin, /val textGap = t\.spacingXs/, `Android ${name} gap`);
+    assert.match(kotlin, /verticalArrangement = Arrangement\.spacedBy\(textGap, Alignment\.Top\)/, `Android ${name} column`);
+    assert.match(kotlin, /copy\(color = (animatedL|l)abelColor, .*fontWeight = werewolfFontWeight\(labelFontWeight\)\)/, `Android ${name} label style`);
+    for (const source of [swift, kotlin]) {
+      const states = chain(source, 'label.color');
+      assert.ok(states.some(([s]) => s === 'disabled'), `${name} has a disabled label`);
+      for (const [state, value] of states.filter(([s]) => s.includes('disabled'))) assert.match(value, /colorTextDisabled/, `${name} ${state}`);
+    }
+  }
+});

@@ -297,8 +297,21 @@ fun WerewolfRadioGroupItem(
     val indicatorTransitionTimingFunction = t.easeTactile
     // werewolf:property=indicator.width
     val indicatorWidth = t.spacingSm + t.spacing2xs
+    // werewolf:property=text.gap
+    val textGap = t.spacingXs
     // werewolf:property=label.color
-    val labelColor = t.colorTextPrimary
+    val labelColor: Color = run {
+        // werewolf:state=checked+disabled
+        if (checked && !isEnabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=disabled
+        if (!isEnabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=default
+        t.colorTextPrimary
+    }
     // werewolf:property=label.font-family
     val labelFontFamily = t.fontFamilySans
     // werewolf:property=label.font-size
@@ -365,7 +378,7 @@ fun WerewolfRadioGroupItem(
         }
         if (label != null) {
             Column(
-                verticalArrangement = Arrangement.Top,
+                verticalArrangement = Arrangement.spacedBy(textGap, Alignment.Top),
                 horizontalAlignment = Alignment.Start,
             ) {
                 CompositionLocalProvider(
