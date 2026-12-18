@@ -411,7 +411,6 @@ fun WerewolfSwitch(
     )
     Row(
         modifier = modifier
-            .werewolfHitArea()
             .toggleable(
                 value = checked,
                 interactionSource = interactionSource,
@@ -420,7 +419,8 @@ fun WerewolfSwitch(
                 role = Role.Switch,
                 onValueChange = onCheckedChange,
             )
-            .hoverable(interactionSource = interactionSource),
+            .hoverable(interactionSource = interactionSource)
+            .werewolfHitArea(),
         horizontalArrangement = Arrangement.spacedBy(rowGap, Alignment.CenterHorizontally),
         verticalAlignment = Alignment.Top,
     ) {
@@ -462,13 +462,13 @@ fun WerewolfSwitch(
                 horizontalAlignment = Alignment.Start,
             ) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides TextStyle(fontSize = labelFontSize),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontSize = labelFontSize),
                 ) {
                     label?.invoke()
                 }
                 if (description != null) {
                     CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides TextStyle(color = animatedDescriptionColor, fontFamily = LocalWerewolfFonts.current.resolve(when (descriptionFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = descriptionFontSize),
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedDescriptionColor, fontFamily = LocalWerewolfFonts.current.resolve(when (descriptionFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = descriptionFontSize),
                     ) {
                         description?.invoke()
                     }

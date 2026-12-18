@@ -307,9 +307,9 @@ fun WerewolfNumberInput(
     CompositionLocalProvider(LocalWerewolfContentColor provides animatedRootColor) {
         Row(
             modifier = modifier
-                .werewolfHitArea()
                 .fillMaxWidth()
                 .hoverable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .heightIn(min = rootHeight)
                 .height(IntrinsicSize.Min)
                 .werewolfShadow(rootBoxShadow, rootShape)
@@ -317,11 +317,11 @@ fun WerewolfNumberInput(
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .clip(rootShape)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
-                .padding(start = rootPaddingInline, end = rootPaddingInline)
                 .werewolfFocusRing(
                     rootRingColor,
                     rootShape,
-                ),
+                )
+                .padding(start = rootPaddingInline, end = rootPaddingInline),
             horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {

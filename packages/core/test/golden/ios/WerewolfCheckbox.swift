@@ -383,6 +383,14 @@ private struct WerewolfCheckboxRendering: View {
 
     private var rootBorderColor: Color? {
         // werewolf:property=root.border-color
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return nil
+        }
+        // werewolf:state=indeterminate+disabled
+        if indeterminate && !isEnabled {
+            return nil
+        }
         // werewolf:state=checked+hover
         if checked && isHovered {
             return t.colorBorderStrong
@@ -390,6 +398,10 @@ private struct WerewolfCheckboxRendering: View {
         // werewolf:state=indeterminate+hover
         if indeterminate && isHovered {
             return t.colorBorderStrong
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
         }
         // werewolf:state=invalid
         if invalid {

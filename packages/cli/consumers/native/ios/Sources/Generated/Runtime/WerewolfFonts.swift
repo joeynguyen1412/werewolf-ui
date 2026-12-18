@@ -136,8 +136,24 @@ private struct WerewolfFontModifier: ViewModifier {
     }
 }
 
+private struct WerewolfFontFamilyModifier: ViewModifier {
+    @Environment(\.werewolfTheme) private var theme
+    @Environment(\.werewolfFonts) private var fonts
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    let role: WerewolfFontRole
+    let weight: Font.Weight
+
+    func body(content: Content) -> some View {
+        content.font(fonts.font(role, size: theme.fontSizeMd, weight: weight, theme: theme, dynamicTypeSize: dynamicTypeSize))
+    }
+}
+
 extension View {
     public func werewolfFont(_ role: WerewolfFontRole, size: CGFloat, weight: Font.Weight, lineHeight: CGFloat? = nil) -> some View {
         modifier(WerewolfFontModifier(role: role, size: size, weight: weight, lineHeight: lineHeight))
+    }
+
+    public func werewolfFont(_ role: WerewolfFontRole, weight: Font.Weight = .regular) -> some View {
+        modifier(WerewolfFontFamilyModifier(role: role, weight: weight))
     }
 }

@@ -130,8 +130,14 @@ fun WerewolfList(
         WerewolfListVariant.Cards -> t.spacingSm
     }
     val rootShape = werewolfCornerShape(rootBorderRadius ?: 0.dp)
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
     WerewolfListScope(cards = variant == WerewolfListVariant.Cards, selectionMode = selectionMode) {
-        CompositionLocalProvider(LocalWerewolfListInherited provides WerewolfListInherited(variant)) {
+        CompositionLocalProvider(
+            LocalWerewolfTextStyle provides rootTextStyle,
+            LocalWerewolfListInherited provides WerewolfListInherited(variant),
+        ) {
             Column(
                 modifier = modifier
                     .werewolfListClosesOnScroll()
@@ -251,7 +257,14 @@ fun WerewolfListItem(
         // werewolf:variant=grouped
         WerewolfListVariant.Grouped -> null
         // werewolf:variant=cards
-        WerewolfListVariant.Cards -> t.colorBorder
+        WerewolfListVariant.Cards -> run {
+            // werewolf:state=selected
+            if (selected) {
+                return@run null
+            }
+            // werewolf:state=default
+            t.colorBorder
+        }
     }
     // werewolf:property=listItem.border-radius
     val listItemBorderRadius: Dp? = when (variant) {
@@ -431,9 +444,9 @@ fun WerewolfListItem(
         ) { swipe ->
             Column(
                 modifier = modifier.then(swipe)
-                    .then(if (pressable) Modifier.werewolfHitArea() else Modifier)
                     .then(rowInteraction)
-                    .then(if (pressable) Modifier.hoverable(interactionSource = interactionSource) else Modifier),
+                    .then(if (pressable) Modifier.hoverable(interactionSource = interactionSource) else Modifier)
+                    .then(if (pressable) Modifier.werewolfHitArea() else Modifier),
                 verticalArrangement = Arrangement.Top,
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
@@ -451,14 +464,14 @@ fun WerewolfListItem(
                         .werewolfSeatBackground(animatedListItemBackgroundColor, listItemBackgroundColor == t.colorBackgroundSeatTop, t, listItemShape)
                         .werewolfInsetShadow(listItemBoxShadow, listItemShape, (listItemBorderWidth ?: 0.dp))
                         .border(listItemBorderWidth ?: 0.dp, listItemBorderColor ?: Color.Transparent, listItemShape)
-                        .padding(start = listItemPaddingInline, end = listItemPaddingInline)
-                        .padding(top = listItemPaddingBlock, bottom = listItemPaddingBlock)
                         .werewolfOverlay(listItemOverlay ?: Color.Transparent, listItemShape, listItemOverlay != null)
                         .werewolfFocusRing(
                             listItemOutlineColor != null,
                             listItemShape,
                             inside = variant == WerewolfListVariant.Grouped,
                         )
+                        .padding(start = listItemPaddingInline, end = listItemPaddingInline)
+                        .padding(top = listItemPaddingBlock, bottom = listItemPaddingBlock)
                         .fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(listItemGap, Alignment.CenterHorizontally),
                     verticalAlignment = Alignment.CenterVertically,
@@ -466,7 +479,7 @@ fun WerewolfListItem(
                     if (markedLeading != null) {
                         Box(
                         ) {
-                            CompositionLocalProvider(LocalWerewolfContentColor provides leadingColor) {
+                            CompositionLocalProvider(LocalWerewolfContentColor provides animatedLeadingColor) {
                                 markedLeading()
                             }
                         }
@@ -477,13 +490,13 @@ fun WerewolfListItem(
                             horizontalAlignment = Alignment.Start,
                         ) {
                             CompositionLocalProvider(
-                                LocalWerewolfTextStyle provides TextStyle(color = animatedTitleColor, fontFamily = LocalWerewolfFonts.current.resolve(when (titleFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                                LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedTitleColor, fontFamily = LocalWerewolfFonts.current.resolve(when (titleFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
                             ) {
                                 title()
                             }
                             if (supporting != null) {
                                 CompositionLocalProvider(
-                                    LocalWerewolfTextStyle provides TextStyle(color = animatedSupportingColor, fontFamily = LocalWerewolfFonts.current.resolve(when (supportingFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = supportingFontSize),
+                                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedSupportingColor, fontFamily = LocalWerewolfFonts.current.resolve(when (supportingFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = supportingFontSize),
                                 ) {
                                     supporting?.invoke()
                                 }
@@ -493,7 +506,7 @@ fun WerewolfListItem(
                     if (trailing != null) {
                         Box(
                         ) {
-                            CompositionLocalProvider(LocalWerewolfContentColor provides trailingColor) {
+                            CompositionLocalProvider(LocalWerewolfContentColor provides animatedTrailingColor) {
                                 trailing()
                             }
                         }

@@ -317,7 +317,6 @@ private fun WerewolfComboboxTrigger(
         Row(
             modifier = modifier
                 .semantics { role = Role.DropdownList }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -325,17 +324,18 @@ private fun WerewolfComboboxTrigger(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .heightIn(min = groupHeight)
                 .werewolfShadow(groupBoxShadow, groupShape)
                 .background(animatedGroupBackgroundColor, groupShape)
                 .werewolfInsetShadow(groupBoxShadow, groupShape, groupBorderWidth)
                 .border(groupBorderWidth, groupBorderColor, groupShape)
-                .padding(start = groupPaddingInline, end = groupPaddingInline)
-                .werewolfVerticalControlPadding()
                 .werewolfFocusRing(
                     groupRingColor,
                     groupShape,
-                ),
+                )
+                .padding(start = groupPaddingInline, end = groupPaddingInline)
+                .werewolfVerticalControlPadding(),
             horizontalArrangement = Arrangement.spacedBy(groupGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
@@ -29,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -36,21 +38,26 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfButtonGroup
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.WerewolfGroupButtonSize
+import dev.werewolfui.runtime.WerewolfGroupButtonVariant
 import dev.werewolfui.runtime.WerewolfSpinnerArc
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
+import dev.werewolfui.runtime.werewolfGlass
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfOverlay
@@ -69,7 +76,16 @@ enum class WerewolfButtonSize {
     Sm,
     Md,
     Lg,
-    Xl,
+    Xl;
+
+    companion object {
+        internal fun fromGroup(value: WerewolfGroupButtonSize): WerewolfButtonSize = when (value) {
+            WerewolfGroupButtonSize.Sm -> Sm
+            WerewolfGroupButtonSize.Md -> Md
+            WerewolfGroupButtonSize.Lg -> Lg
+            WerewolfGroupButtonSize.Xl -> Xl
+        }
+    }
 }
 
 enum class WerewolfButtonVariant {
@@ -80,7 +96,18 @@ enum class WerewolfButtonVariant {
     Link,
     Destructive,
     DestructiveSoft,
-    Glass,
+    Glass;
+
+    companion object {
+        internal fun fromGroup(value: WerewolfGroupButtonVariant): WerewolfButtonVariant = when (value) {
+            WerewolfGroupButtonVariant.Secondary -> Secondary
+            WerewolfGroupButtonVariant.Solid -> Solid
+            WerewolfGroupButtonVariant.Soft -> Soft
+            WerewolfGroupButtonVariant.Ghost -> Ghost
+            WerewolfGroupButtonVariant.Destructive -> Destructive
+            WerewolfGroupButtonVariant.DestructiveSoft -> DestructiveSoft
+        }
+    }
 }
 
 @Composable
@@ -91,8 +118,8 @@ fun WerewolfButton(
     fullWidth: Boolean = false,
     loading: Boolean = false,
     loadingText: String = "",
-    size: WerewolfButtonSize = WerewolfButtonSize.Md,
-    variant: WerewolfButtonVariant = WerewolfButtonVariant.Solid,
+    size: WerewolfButtonSize? = null,
+    variant: WerewolfButtonVariant? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     label: @Composable () -> Unit,
@@ -126,13 +153,18 @@ fun WerewolfButton(
     loading: Boolean = false,
     loadingText: String = "",
     shape: WerewolfButtonShape = WerewolfButtonShape.Default,
-    size: WerewolfButtonSize = WerewolfButtonSize.Md,
-    variant: WerewolfButtonVariant = WerewolfButtonVariant.Solid,
+    size: WerewolfButtonSize? = null,
+    variant: WerewolfButtonVariant? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
     trailingIcon: (@Composable () -> Unit)? = null,
     label: @Composable () -> Unit,
 ) {
     val t = LocalWerewolf.current
+    val buttonGroup = LocalWerewolfButtonGroup.current
+    val resolvedSize = size ?: buttonGroup?.size?.let { WerewolfButtonSize.fromGroup(it) } ?: WerewolfButtonSize.Md
+    val resolvedVariant = variant ?: buttonGroup?.variant?.let { WerewolfButtonVariant.fromGroup(it) } ?: WerewolfButtonVariant.Solid
+    @Suppress("NAME_SHADOWING") val size = resolvedSize
+    @Suppress("NAME_SHADOWING") val variant = resolvedVariant
     val reduced = rememberReduceMotion()
     val busyLabel = LocalWerewolfStrings.current.busy
     val interactionSource = remember { MutableInteractionSource() }
@@ -178,14 +210,7 @@ fun WerewolfButton(
             null
         }
         // werewolf:variant=link
-        WerewolfButtonVariant.Link -> run {
-            // werewolf:state=disabled
-            if (!enabled) {
-                return@run t.colorBackgroundDisabled
-            }
-            // werewolf:state=default
-            null
-        }
+        WerewolfButtonVariant.Link -> null
         // werewolf:variant=destructive
         WerewolfButtonVariant.Destructive -> run {
             // werewolf:state=disabled
@@ -229,7 +254,14 @@ fun WerewolfButton(
         // werewolf:variant=destructive
         WerewolfButtonVariant.Destructive -> null
         // werewolf:variant=destructive-soft
-        WerewolfButtonVariant.DestructiveSoft -> t.colorBorderDanger
+        WerewolfButtonVariant.DestructiveSoft -> run {
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run null
+            }
+            // werewolf:state=default
+            t.colorBorderDanger
+        }
         // werewolf:variant=glass
         WerewolfButtonVariant.Glass -> null
     }
@@ -240,9 +272,23 @@ fun WerewolfButton(
     // werewolf:property=root.box-shadow
     val rootBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
         // werewolf:variant=solid
-        WerewolfButtonVariant.Solid -> t.shadowLow
+        WerewolfButtonVariant.Solid -> run {
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run null
+            }
+            // werewolf:state=default
+            t.shadowLow
+        }
         // werewolf:variant=secondary
-        WerewolfButtonVariant.Secondary -> t.shadowSeat
+        WerewolfButtonVariant.Secondary -> run {
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run null
+            }
+            // werewolf:state=default
+            t.shadowSeat
+        }
         // werewolf:variant=soft
         WerewolfButtonVariant.Soft -> null
         // werewolf:variant=ghost
@@ -622,6 +668,7 @@ fun WerewolfButton(
     }
     val rootCornerShape = werewolfCornerShape(rootBorderRadius)
     val rootShape = if (iconOnly && shape == WerewolfButtonShape.Circle) CircleShape else rootCornerShape
+    val buttonShape = if (buttonGroup?.attached == true) RectangleShape else rootShape
     val animatedRootBackgroundColor by animateColorAsState(
         targetValue = rootBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
@@ -650,19 +697,18 @@ fun WerewolfButton(
         rootFontSize,
         rootFontWeight,
         TextUnit.Unspecified,
-    )
+    ).let { if (variant == WerewolfButtonVariant.Link) it.copy(textDecoration = TextDecoration.Underline) else it }
     CompositionLocalProvider(
         LocalWerewolfContentColor provides animatedRootColor,
         LocalWerewolfTextStyle provides rootTextStyle,
     ) {
-        Row(
+        Box(
             modifier = modifier
                 .semantics {
                     role = Role.Button
                     if (accessibilityLabel.isNotEmpty()) contentDescription = accessibilityLabel
                     if (loading) stateDescription = busyLabel
                 }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -670,47 +716,50 @@ fun WerewolfButton(
                     onClick = { if (!loading) onClick() },
                 )
                 .hoverable(interactionSource = interactionSource)
+                .then(if (buttonGroup?.attached == true) Modifier.werewolfHitArea(horizontal = buttonGroup.isVertical, vertical = !buttonGroup.isVertical) else Modifier.werewolfHitArea())
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
                 }
-                .heightIn(min = rootHeight)
-                .then(if (iconOnly) Modifier.width(rootHeight) else Modifier)
-                .then(if (fullWidth) Modifier.fillMaxWidth() else Modifier)
-                .werewolfShadow(rootBoxShadow, rootShape)
-                .werewolfSeatBackground(animatedRootBackgroundColor, rootBackgroundColor == t.colorBackgroundSeatTop, t, rootShape)
-                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
-                .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
-                .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
-                .then(if (iconOnly) Modifier else Modifier.werewolfVerticalControlPadding())
-                .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
+                .then(if (variant == WerewolfButtonVariant.Link && !iconOnly) Modifier else Modifier.heightIn(min = rootHeight))
+                .then(if (iconOnly && variant != WerewolfButtonVariant.Link) Modifier.width(rootHeight) else Modifier)
+                .then(if (fullWidth || buttonGroup?.fillsWidth == true || buttonGroup?.isVertical == true) Modifier.fillMaxWidth() else Modifier)
+                .werewolfShadow(if (buttonGroup?.attached == true || rootBackgroundColor == t.colorBackgroundMaterialChrome) null else rootBoxShadow, buttonShape)
+                .then(if (rootBackgroundColor == t.colorBackgroundMaterialChrome) Modifier.werewolfGlass(buttonShape, animatedRootBackgroundColor) else Modifier.werewolfSeatBackground(animatedRootBackgroundColor, rootBackgroundColor == t.colorBackgroundSeatTop, t, buttonShape))
+                .werewolfInsetShadow(rootBoxShadow, buttonShape, rootBorderWidth)
+                .border(rootBorderWidth, (if (rootBackgroundColor == t.colorBackgroundMaterialChrome) Color.Transparent else rootBorderColor ?: Color.Transparent), buttonShape)
+                .werewolfOverlay(rootOverlay ?: Color.Transparent, buttonShape, rootOverlay != null)
                 .werewolfFocusRing(
                     rootOutlineColor != null,
-                    rootShape,
-                ),
-            horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
+                    buttonShape,
+                )
+                .padding(start = if (iconOnly || variant == WerewolfButtonVariant.Link) 0.dp else rootPaddingInline, end = if (iconOnly || variant == WerewolfButtonVariant.Link) 0.dp else rootPaddingInline)
+                .then(if (iconOnly || variant == WerewolfButtonVariant.Link) Modifier else Modifier.werewolfVerticalControlPadding()),
+            contentAlignment = Alignment.Center,
         ) {
-            if (loading) {
-                CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-                    WerewolfSpinnerArc(size = iconWidth)
-                }
-            }
-            if ((leadingIcon != null) && !loading) {
-                Box(
-                    modifier = Modifier
-                        .width(iconWidth)
-                        .height(iconHeight),
-                ) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (loading && !(iconOnly || (leadingIcon == null && loadingText.isEmpty()))) {
                     CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-                        leadingIcon()
+                        WerewolfSpinnerArc(size = iconWidth)
                     }
                 }
-            }
-            if (!(iconOnly && loading)) {
+                if ((leadingIcon != null) && !loading) {
+                    Box(
+                        modifier = Modifier
+                            .width(iconWidth)
+                            .height(iconHeight),
+                    ) {
+                        CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
+                            leadingIcon()
+                        }
+                    }
+                }
                 Box {
                     val labelAlpha by animateFloatAsState(
-                        targetValue = if (loading && loadingText.isNotEmpty()) 0f else 1f,
+                        targetValue = if (loading && (loadingText.isNotEmpty() || iconOnly || leadingIcon == null)) 0f else 1f,
                         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
                         label = "labelAlpha",
                     )
@@ -719,7 +768,15 @@ fun WerewolfButton(
                             .graphicsLayer { alpha = labelAlpha }
                             .semantics { if (loading && loadingText.isNotEmpty()) hideFromAccessibility() },
                     ) {
-                        label()
+                        if (iconOnly) {
+                            CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
+                                Box(modifier = Modifier.size(width = iconWidth, height = iconHeight), contentAlignment = Alignment.Center) {
+                                    label()
+                                }
+                            }
+                        } else {
+                            label()
+                        }
                     }
                     if (loadingText.isNotEmpty()) {
                         val loadingAlpha by animateFloatAsState(
@@ -735,16 +792,21 @@ fun WerewolfButton(
                         )
                     }
                 }
-            }
-            if (trailingIcon != null) {
-                Box(
-                    modifier = Modifier
-                        .width(iconWidth)
-                        .height(iconHeight),
-                ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-                        trailingIcon()
+                if (trailingIcon != null) {
+                    Box(
+                        modifier = Modifier
+                            .width(iconWidth)
+                            .height(iconHeight),
+                    ) {
+                        CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
+                            trailingIcon()
+                        }
                     }
+                }
+            }
+            if (loading && (iconOnly || (leadingIcon == null && loadingText.isEmpty()))) {
+                CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
+                    WerewolfSpinnerArc(size = iconWidth)
                 }
             }
         }

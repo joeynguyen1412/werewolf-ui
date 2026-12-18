@@ -31,9 +31,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
@@ -165,7 +167,13 @@ fun WerewolfToast(
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "closeIconColor",
     )
-    CompositionLocalProvider(LocalWerewolfContentColor provides animatedRootColor) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides animatedRootColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Row(
             modifier = modifier
                 .werewolfShadow(rootBoxShadow, rootShape)
@@ -182,7 +190,7 @@ fun WerewolfToast(
                     modifier = Modifier
                         .clearAndSetSemantics {},
                 ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides (iconColor ?: Color.Transparent)) {
+                    CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
                         icon()
                     }
                 }
@@ -192,13 +200,13 @@ fun WerewolfToast(
                 horizontalAlignment = Alignment.Start,
             ) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides TextStyle(color = animatedTitleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedTitleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
                 ) {
                     title()
                 }
                 if (description != null) {
                     CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides TextStyle(color = animatedDescriptionColor, fontSize = descriptionFontSize),
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedDescriptionColor, fontSize = descriptionFontSize),
                     ) {
                         description?.invoke()
                     }

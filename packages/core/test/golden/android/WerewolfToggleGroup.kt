@@ -16,8 +16,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -38,20 +40,24 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.WerewolfMarkSlide
 import dev.werewolfui.runtime.rememberReduceMotion
+import dev.werewolfui.runtime.rememberWerewolfMarkSlide
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
-import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
+import dev.werewolfui.runtime.werewolfMarkBounds
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfSeatBackground
 import dev.werewolfui.runtime.werewolfShadow
+import dev.werewolfui.runtime.werewolfSlidingMark
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -79,9 +85,10 @@ internal class WerewolfToggleGroupSelection(
     val enabled: Boolean,
     val size: WerewolfToggleGroupSize,
     val variant: WerewolfToggleGroupVariant,
+    val markSlide: WerewolfMarkSlide?,
 )
 
-internal val LocalWerewolfToggleGroup = staticCompositionLocalOf { WerewolfToggleGroupSelection(null, {}, true, WerewolfToggleGroupSize.Md, WerewolfToggleGroupVariant.Default) }
+internal val LocalWerewolfToggleGroup = staticCompositionLocalOf { WerewolfToggleGroupSelection(null, {}, true, WerewolfToggleGroupSize.Md, WerewolfToggleGroupVariant.Default, null) }
 
 @Composable
 fun WerewolfToggleGroup(
@@ -97,7 +104,7 @@ fun WerewolfToggleGroup(
     val t = LocalWerewolf.current
     // werewolf:property=wrapper.gap
     val wrapperGap = t.spacingXs
-    CompositionLocalProvider(LocalWerewolfToggleGroup provides WerewolfToggleGroupSelection(value, { onValueChange(if (it == value) "" else it) }, enabled, size, variant)) {
+    CompositionLocalProvider(LocalWerewolfToggleGroup provides WerewolfToggleGroupSelection(value, { onValueChange(if (it == value) "" else it) }, enabled, size, variant, rememberWerewolfMarkSlide())) {
         Column(
             modifier = modifier
                 .selectableGroup(),
@@ -154,6 +161,8 @@ fun WerewolfToggleGroupItem(
     accessibilityLabel: String = "",
     enabled: Boolean = true,
     iconOnly: Boolean = false,
+    size: WerewolfToggleGroupSize? = null,
+    variant: WerewolfToggleGroupVariant? = null,
     icon: (@Composable () -> Unit)? = null,
     label: (@Composable () -> Unit)? = null,
 ) {
@@ -161,8 +170,8 @@ fun WerewolfToggleGroupItem(
     val group = LocalWerewolfToggleGroup.current
     val checked = group.value == value
     val isEnabled = enabled && group.enabled
-    val size = group.size
-    val variant = group.variant
+    val size = size ?: group.size
+    val variant = variant ?: group.variant
     val selected = checked
     val reduced = rememberReduceMotion()
     val interactionSource = remember { MutableInteractionSource() }
@@ -180,10 +189,6 @@ fun WerewolfToggleGroupItem(
             // werewolf:state=disabled
             if (!isEnabled) {
                 return@run t.colorBackgroundDisabled
-            }
-            // werewolf:state=selected
-            if (selected) {
-                return@run t.colorBackgroundSeatTop
             }
             // werewolf:state=default
             null
@@ -211,7 +216,22 @@ fun WerewolfToggleGroupItem(
         // werewolf:variant=default
         WerewolfToggleGroupVariant.Default -> null
         // werewolf:variant=outline
-        WerewolfToggleGroupVariant.Outline -> t.colorBorder
+        WerewolfToggleGroupVariant.Outline -> run {
+            // werewolf:state=selected+disabled
+            if (selected && !isEnabled) {
+                return@run null
+            }
+            // werewolf:state=disabled
+            if (!isEnabled) {
+                return@run null
+            }
+            // werewolf:state=selected
+            if (selected) {
+                return@run null
+            }
+            // werewolf:state=default
+            t.colorBorder
+        }
     }
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusElement
@@ -220,23 +240,16 @@ fun WerewolfToggleGroupItem(
     // werewolf:property=root.box-shadow
     val rootBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
         // werewolf:variant=default
-        WerewolfToggleGroupVariant.Default -> run {
-            // werewolf:state=selected+disabled
-            if (selected && !isEnabled) {
-                return@run null
-            }
-            // werewolf:state=selected
-            if (selected) {
-                return@run t.shadowSeat
-            }
-            // werewolf:state=default
-            null
-        }
+        WerewolfToggleGroupVariant.Default -> null
         // werewolf:variant=outline
         WerewolfToggleGroupVariant.Outline -> run {
             // werewolf:state=selected+disabled
             if (selected && !isEnabled) {
-                return@run t.shadowPanel
+                return@run null
+            }
+            // werewolf:state=disabled
+            if (!isEnabled) {
+                return@run null
             }
             // werewolf:state=selected
             if (selected) {
@@ -368,6 +381,44 @@ fun WerewolfToggleGroupItem(
     val rootTransitionDuration = t.durationFastMs
     // werewolf:property=root.transition-timing-function
     val rootTransitionTimingFunction = t.easeStandard
+    // werewolf:property=mark.background-color
+    val markBackgroundColor: Color? = when (variant) {
+        // werewolf:variant=default
+        WerewolfToggleGroupVariant.Default -> run {
+            // werewolf:state=selected+disabled
+            if (selected && !isEnabled) {
+                return@run null
+            }
+            // werewolf:state=selected
+            if (selected) {
+                return@run t.colorBackgroundSeatTop
+            }
+            // werewolf:state=default
+            null
+        }
+        // werewolf:variant=outline
+        WerewolfToggleGroupVariant.Outline -> null
+    }
+    // werewolf:property=mark.border-radius
+    val markBorderRadius = t.radiusElement
+    // werewolf:property=mark.box-shadow
+    val markBoxShadow: List<WerewolfShadowLayer>? = when (variant) {
+        // werewolf:variant=default
+        WerewolfToggleGroupVariant.Default -> run {
+            // werewolf:state=selected+disabled
+            if (selected && !isEnabled) {
+                return@run null
+            }
+            // werewolf:state=selected
+            if (selected) {
+                return@run t.shadowSeat
+            }
+            // werewolf:state=default
+            null
+        }
+        // werewolf:variant=outline
+        WerewolfToggleGroupVariant.Outline -> null
+    }
     // werewolf:property=icon.color
     val iconColor: Color = run {
         // werewolf:state=selected+disabled
@@ -385,7 +436,36 @@ fun WerewolfToggleGroupItem(
         // werewolf:state=default
         t.colorIconSecondary
     }
+    // werewolf:property=icon.height
+    val iconHeight: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfToggleGroupSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfToggleGroupSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfToggleGroupSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfToggleGroupSize.Xl -> t.sizeIconLg
+    }
+    // werewolf:property=icon.width
+    val iconWidth: Dp = when (size) {
+        // werewolf:size=sm
+        WerewolfToggleGroupSize.Sm -> t.sizeIconMd
+        // werewolf:size=md
+        WerewolfToggleGroupSize.Md -> t.sizeIconMd
+        // werewolf:size=lg
+        WerewolfToggleGroupSize.Lg -> t.sizeIconMd
+        // werewolf:size=xl
+        WerewolfToggleGroupSize.Xl -> t.sizeIconLg
+    }
+    // werewolf:property=indicator.border-radius
+    val indicatorBorderRadius = t.radiusElement
+    // werewolf:property=indicator.transition-duration
+    val indicatorTransitionDuration = t.durationSeatMs
+    // werewolf:property=indicator.transition-timing-function
+    val indicatorTransitionTimingFunction = t.easeSeat
     val rootShape = werewolfCornerShape(rootBorderRadius)
+    val markShape = werewolfCornerShape(markBorderRadius)
     val animatedRootBackgroundColor by animateColorAsState(
         targetValue = rootBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
@@ -395,6 +475,11 @@ fun WerewolfToggleGroupItem(
         targetValue = rootColor,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "rootColor",
+    )
+    val animatedMarkBackgroundColor by animateColorAsState(
+        targetValue = markBackgroundColor ?: Color.Transparent,
+        animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
+        label = "markBackgroundColor",
     )
     val animatedIconColor by animateColorAsState(
         targetValue = iconColor,
@@ -419,10 +504,11 @@ fun WerewolfToggleGroupItem(
         LocalWerewolfContentColor provides animatedRootColor,
         LocalWerewolfTextStyle provides rootTextStyle,
     ) {
-        Row(
+        Box(
             modifier = modifier
                 .semantics { if (accessibilityLabel.isNotEmpty()) contentDescription = accessibilityLabel }
-                .werewolfHitArea()
+                .zIndex(if (checked) 0f else 1f)
+                .werewolfMarkBounds(group.markSlide, value)
                 .selectable(
                     selected = checked,
                     interactionSource = interactionSource,
@@ -431,36 +517,62 @@ fun WerewolfToggleGroupItem(
                     role = Role.RadioButton,
                     onClick = { group.onValueChange(value) },
                 )
-                .hoverable(interactionSource = interactionSource)
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                }
-                .heightIn(min = rootHeight)
-                .then(if (iconOnly) Modifier.width(rootHeight) else Modifier)
-                .werewolfShadow(rootBoxShadow, rootShape)
-                .werewolfSeatBackground(animatedRootBackgroundColor, rootBackgroundColor == t.colorBackgroundSeatTop, t, rootShape)
-                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
-                .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
-                .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
-                .then(if (iconOnly) Modifier else Modifier.werewolfVerticalControlPadding())
-                .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
-                .werewolfFocusRing(
-                    rootOutlineColor != null,
-                    rootShape,
-                ),
-            horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
-            verticalAlignment = Alignment.CenterVertically,
+                .hoverable(interactionSource = interactionSource),
+            contentAlignment = Alignment.Center,
         ) {
-            if (icon != null) {
+            if (selected) {
                 Box(
-                ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
-                        icon()
+                    modifier = Modifier
+                        .matchParentSize()
+                        .werewolfSlidingMark(group.markSlide, value, if (reduced) null else indicatorTransitionDuration, indicatorTransitionTimingFunction.toCubicBezierEasing())
+                        .werewolfShadow(markBoxShadow, markShape)
+                        .werewolfSeatBackground(markBackgroundColor ?: Color.Transparent, markBackgroundColor == t.colorBackgroundSeatTop, t, markShape)
+                        .werewolfInsetShadow(markBoxShadow, markShape),
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                    }
+                    .heightIn(min = rootHeight)
+                    .then(if (iconOnly) Modifier.width(rootHeight) else Modifier)
+                    .werewolfShadow(rootBoxShadow, rootShape)
+                    .werewolfSeatBackground(animatedRootBackgroundColor, rootBackgroundColor == t.colorBackgroundSeatTop, t, rootShape)
+                    .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
+                    .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
+                    .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
+                    .werewolfFocusRing(
+                        rootOutlineColor != null,
+                        rootShape,
+                    )
+                    .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
+                    .then(if (iconOnly) Modifier else Modifier.werewolfVerticalControlPadding()),
+                horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (icon != null) {
+                    Box(
+                        modifier = Modifier
+                            .width(iconWidth)
+                            .height(iconHeight),
+                    ) {
+                        CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
+                            icon()
+                        }
                     }
                 }
+                if (iconOnly) {
+                    CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
+                        Box(modifier = Modifier.size(width = iconWidth, height = iconHeight), contentAlignment = Alignment.Center) {
+                            label?.invoke()
+                        }
+                    }
+                } else {
+                    label?.invoke()
+                }
             }
-            label?.invoke()
         }
     }
 }

@@ -353,19 +353,18 @@ test('button: iconOnly requires an accessibility label, and loading drops the ac
   assert.match(content, /enabled = enabled,/);
   assert.match(content, /val busyLabel = LocalWerewolfStrings\.current\.busy/);
   assert.match(content, /if \(loading\) stateDescription = busyLabel/);
-  assert.match(content, /if \(loading\) \{\n\s+CompositionLocalProvider\(LocalWerewolfContentColor provides iconColor\) \{\n\s+WerewolfSpinnerArc\(size = iconWidth\)/);
+  assert.match(content, /if \(loading && !\(iconOnly \|\| \(leadingIcon == null && loadingText\.isEmpty\(\)\)\)\) \{\n\s+CompositionLocalProvider\(LocalWerewolfContentColor provides iconColor\) \{\n\s+WerewolfSpinnerArc\(size = iconWidth\)/);
   assert.match(content, /\(leadingIcon != null\) && !loading/);
-  assert.match(content, /!\(iconOnly && loading\)/);
   assert.doesNotMatch(content, /enabled = enabled && !loading/);
-  assert.match(content, /if \(fullWidth\) Modifier\.fillMaxWidth\(\)/);
-  assert.match(content, /if \(iconOnly\) Modifier\.width\(rootHeight\)/);
-  assert.match(content, /if \(iconOnly\) 0\.dp else rootPaddingInline/);
-  assert.match(content, /werewolfShadow\(rootBoxShadow, rootShape\)/);
+  assert.match(content, /if \(fullWidth \|\| buttonGroup\?\.fillsWidth == true \|\| buttonGroup\?\.isVertical == true\) Modifier\.fillMaxWidth\(\)/);
+  assert.match(content, /if \(iconOnly && variant != WerewolfButtonVariant\.Link\) Modifier\.width\(rootHeight\)/);
+  assert.match(content, /if \(iconOnly \|\| variant == WerewolfButtonVariant\.Link\) 0\.dp else rootPaddingInline/);
+  assert.match(content, /werewolfShadow\(if \(buttonGroup\?\.attached == true \|\| rootBackgroundColor == t\.colorBackgroundMaterialChrome\) null else rootBoxShadow, buttonShape\)/);
 });
 
 test('button: loadingText cross-fades with the label over duration-fast', () => {
   const { content } = emitButton().file;
-  assert.match(content, /targetValue = if \(loading && loadingText\.isNotEmpty\(\)\) 0f else 1f/);
+  assert.match(content, /targetValue = if \(loading && \(loadingText\.isNotEmpty\(\) \|\| iconOnly \|\| leadingIcon == null\)\) 0f else 1f/);
   assert.match(content, /WerewolfText\(\n\s+text = loadingText/);
   assert.match(content, /if \(reduced\) snap\(\) else tween\(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction\.toCubicBezierEasing\(\)\)/);
   assert.equal(evaluate(propertyBlocks(content, 'kotlin').get('root.transition-duration'), { variant: 'solid', size: 'md' }, 'default'), 't.durationFastMs');

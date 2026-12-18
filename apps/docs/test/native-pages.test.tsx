@@ -398,17 +398,17 @@ describe("platform support section", () => {
     expect(rowOf("title")).toContain("|No|Yes|Yes|")
   })
 
-  test("a native ButtonGroup lists attached, size and variant as deferred and the separator as not generated", () => {
+  test("a native ButtonGroup supports attached, size, variant, orientation and fullWidth and lists glossy variants as deferred", () => {
     const html = markup("button-group")
-    expect(html).toContain("Not generated: ButtonGroupSeparator.")
+    expect(html).not.toContain("Not generated: ButtonGroupSeparator.")
     const table = html.slice(html.indexOf('data-slot="platform-support"'), html.indexOf("</table>", html.indexOf('data-slot="platform-support"')))
     const rowOf = (key: string) => {
       const start = table.indexOf(`data-support-row="${key}"`)
       expect(start, key).toBeGreaterThan(-1)
       return table.slice(start, table.indexOf("</tr>", start)).replace(/<[^>]+>/g, "|").replace(/\|+/g, "|")
     }
-    for (const key of ["attached", "size", "variant"]) expect(rowOf(key)).toContain("|Yes|Deferred|Deferred|")
-    for (const key of ["orientation", "fullWidth"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    for (const key of ["attached", "size", "orientation", "fullWidth"]) expect(rowOf(key)).toContain("|Yes|Yes|Yes|")
+    expect(rowOf("variant")).toContain("|Yes|Yes|Yes|Deferred on iOS and Android: glossy, destructive-glossy.|")
   })
 
   test("a native AvatarStack marks children as web only, keeps max and size, and adds count and onPress", () => {

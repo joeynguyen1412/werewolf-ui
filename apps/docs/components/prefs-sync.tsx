@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect } from "react"
 
 import { writeLangCookie, type Lang } from "@/lib/i18n"
 import { PREFS_KEY, applyStoredPrefs } from "@/lib/site-prefs"
+import { observeMaterialRefraction } from "@/registry/werewolf/lib/material"
 
 /** Keeps theme and the language cookie aligned when a navigation recreates the document element. */
 export function PrefsSync({ lang }: { lang: Lang }) {
@@ -12,6 +13,9 @@ export function PrefsSync({ lang }: { lang: Lang }) {
   useLayoutEffect(() => {
     applyStoredPrefs()
   }, [pathname])
+  useEffect(() => {
+    return observeMaterialRefraction()
+  }, [])
   useEffect(() => {
     writeLangCookie(lang)
     const onPageShow = (event: PageTransitionEvent) => {

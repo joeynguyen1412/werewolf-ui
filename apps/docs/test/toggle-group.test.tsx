@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest"
 import spec from "../../../components/toggle-group.spec.json"
 import { bindingsFor, type ComponentSpec } from "@/lib/spec"
 import { toggleVariants } from "@/registry/werewolf/ui/toggle"
-import { ToggleGroup, ToggleGroupItem } from "@/registry/werewolf/ui/toggle-group"
+import { ToggleGroup, ToggleGroupItem, toggleGroupIndicatorClassName } from "@/registry/werewolf/ui/toggle-group"
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 const groupSpec = spec as ComponentSpec
@@ -37,16 +37,30 @@ describe("ToggleGroup markup", () => {
   })
 
   test("item styles and root spacing match spec bindings", () => {
+    const indicatorClasses = new Set(toggleGroupIndicatorClassName.split(/\s+/))
+    const normalizeMark = (className: string) => className.replace(/^data-\[state=on\]:/, "").replace(/^after:/, "")
     for (const size of ["sm", "md", "lg", "xl"] as const) {
       for (const variant of ["default", "outline"] as const) {
         const out = renderToStaticMarkup(<ToggleGroup type="multiple" aria-label="Format" size={size} variant={variant}><ToggleGroupItem value="bold">Bold</ToggleGroupItem></ToggleGroup>)
         const rootClasses = new Set(out.match(/class="([^"]*)"/)?.[1].split(/\s+/))
         const itemClasses = new Set(toggleVariants({ size, variant }).split(/\s+/))
-        const missing = bindingsFor(groupSpec, { size, variant }).filter((binding) => !(binding.part === "wrapper" ? rootClasses : itemClasses).has(binding.className))
+        const bindings = bindingsFor(groupSpec, { size, variant })
+        const missing = bindings.filter((binding) => {
+          if (binding.part === "wrapper") return !rootClasses.has(binding.className)
+          if (binding.part === "indicator") return !indicatorClasses.has(binding.className)
+          if (binding.part === "mark") return !indicatorClasses.has(normalizeMark(binding.className))
+          return !itemClasses.has(binding.className)
+        })
         expect(missing).toEqual([])
-        const bound = new Set(bindingsFor(groupSpec, { size, variant }).map(binding => binding.className))
+        const bound = new Set(
+          bindings.flatMap((binding) =>
+            binding.part === "mark" ? [binding.className, normalizeMark(binding.className)] : [binding.className]
+          )
+        )
         const tokenUtility = /^(?:bg-(?:background|accent)|text-(?:text|icon|xs|sm|md|lg)|border(?:$|-border)|rounded-|font-(?:sans|medium)|(?:px|py|gap)-(?:xs|sm|md|lg|xl)|h-element|overlay-|focus-ring|duration-|ease-|scale-pressed|min-[hw]-\(--size-target-min\))/
-        const undocumented = [...rootClasses, ...itemClasses].filter(utility => tokenUtility.test(utility.split(":").at(-1) ?? "") && !bound.has(utility))
+        const undocumented = [...rootClasses, ...itemClasses, ...indicatorClasses].filter(
+          (utility) => tokenUtility.test(utility.split(":").at(-1) ?? "") && !bound.has(utility)
+        )
         expect(undocumented).toEqual([])
       }
     }

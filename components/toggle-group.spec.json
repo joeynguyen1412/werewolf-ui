@@ -43,7 +43,8 @@
     "icon": "An optional decorative icon, 16px in sm, md and lg and 20px in xl.",
     "hitArea": "A transparent pseudo-element that extends the button target to size-target-min.",
     "wrapper": "The named group with token spacing, horizontal by default and vertical when requested.",
-    "indicator": "Web, in a single-choice group of the default variant: one seat, the same raised fill as an item that is on, that slides to the item the user turns on (translate, width and height over duration-seat with ease-seat, only when the user allows motion). Until it has measured, in outline and multiple-choice groups, and on a disabled item that is on, the item draws its own fill."
+    "indicator": "Web, in a single-choice group of the default variant: one seat, the same raised fill as an item that is on, that slides to the item the user turns on (translate, width and height over duration-seat with ease-seat, only when the user allows motion). Until it has measured, in outline and multiple-choice groups, and on a disabled item that is on, the item draws its own fill.",
+    "mark": "Native: the raised seat behind a selected item in the default variant, sliding from item to item in a single-choice group."
   },
   "props": {
     "variant": {
@@ -181,6 +182,14 @@
       },
       "wrapper": {
         "gap": "spacing-xs"
+      },
+      "indicator": {
+        "border-radius": "radius-element",
+        "transition-duration": "duration-seat",
+        "transition-timing-function": "ease-seat"
+      },
+      "mark": {
+        "border-radius": "radius-element"
       }
     },
     "variants": {
@@ -201,6 +210,10 @@
             "font-size": "font-size-sm",
             "gap": "spacing-xs",
             "padding-inline": "spacing-md"
+          },
+          "icon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
           }
         },
         "md": {
@@ -209,6 +222,10 @@
             "font-size": "font-size-sm",
             "gap": "spacing-sm",
             "padding-inline": "spacing-md"
+          },
+          "icon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
           }
         },
         "lg": {
@@ -217,6 +234,10 @@
             "font-size": "font-size-sm",
             "gap": "spacing-sm",
             "padding-inline": "spacing-lg"
+          },
+          "icon": {
+            "height": "size-icon-md",
+            "width": "size-icon-md"
           }
         },
         "xl": {
@@ -225,6 +246,10 @@
             "font-size": "font-size-md",
             "gap": "spacing-sm",
             "padding-inline": "spacing-xl"
+          },
+          "icon": {
+            "height": "size-icon-lg",
+            "width": "size-icon-lg"
           }
         }
       }
@@ -251,9 +276,7 @@
       },
       "selected": {
         "root": {
-          "background-color": "color-background-seat-top",
-          "color": "color-text-primary",
-          "box-shadow": "shadow-seat"
+          "color": "color-text-primary"
         },
         "icon": {
           "color": "color-icon-accent"
@@ -275,6 +298,26 @@
         },
         "icon": {
           "color": "color-icon-disabled"
+        }
+      }
+    },
+    "variantStates": {
+      "variant": {
+        "default": {
+          "selected": {
+            "mark": {
+              "background-color": "color-background-seat-top",
+              "box-shadow": "shadow-seat"
+            }
+          }
+        },
+        "outline": {
+          "selected": {
+            "root": {
+              "background-color": "color-background-seat-top",
+              "box-shadow": "shadow-seat"
+            }
+          }
         }
       }
     }
@@ -325,22 +368,35 @@
       ]
     },
     "item": {
-      "part": "root",
       "kind": "box",
-      "axis": "horizontal",
-      "align": "center",
-      "justify": "center",
+      "axis": "overlay",
       "children": [
         {
-          "part": "icon",
-          "kind": "slot",
-          "slot": "icon",
-          "when": "icon"
+          "part": "mark",
+          "kind": "shape",
+          "shape": "rect",
+          "when": "selected",
+          "slides": "indicator"
         },
         {
-          "part": "label",
-          "kind": "text",
-          "slot": "label"
+          "part": "root",
+          "kind": "box",
+          "axis": "horizontal",
+          "align": "center",
+          "justify": "center",
+          "children": [
+            {
+              "part": "icon",
+              "kind": "slot",
+              "slot": "icon",
+              "when": "icon"
+            },
+            {
+              "part": "label",
+              "kind": "text",
+              "slot": "label"
+            }
+          ]
         }
       ]
     }

@@ -22,6 +22,17 @@ extension WerewolfComponentSnapshotTests {
                     }
                     WerewolfButton(size: .md, variant: .solid, action: {}) { Text("Disabled") }
                         .disabled(true)
+                    WerewolfButton(size: .md, variant: .destructiveSoft, action: {}) { Text("Off soft") }
+                        .disabled(true)
+                    WerewolfButton(size: .md, variant: .link, action: {}) { Text("Off link") }
+                        .disabled(true)
+                }
+                HStack(spacing: 8) {
+                    WerewolfButton(loading: true, variant: .solid, action: {}) { Text("Save") }
+                    WerewolfButton(loading: true, loadingText: "Saving", variant: .secondary, action: {}) { Text("Save") }
+                    WerewolfButton(iconOnly: true, accessibilityLabel: "Loading", loading: true, variant: .secondary, action: {}) {
+                        Image(systemName: "plus")
+                    }
                 }
             }
         }
@@ -31,11 +42,22 @@ extension WerewolfComponentSnapshotTests {
         assertWerewolfSnapshot {
             VStack(alignment: .leading, spacing: 12) {
                 WerewolfButtonGroup {
-                    WerewolfButton(variant: .secondary, action: {}) { Text("Copy") }
-                    WerewolfButton(variant: .secondary, action: {}) { Text("Paste") }
+                    WerewolfButton(action: {}) { Text("Copy") }
+                    WerewolfButton(action: {}) { Text("Paste") }
+                }
+                WerewolfButtonGroup(variant: .solid) {
+                    WerewolfButton(action: {}) { Text("Publish") }
+                    WerewolfButtonGroupSeparator()
+                    WerewolfButton(iconOnly: true, accessibilityLabel: "More", action: {}) {
+                        Image(systemName: "chevron.down")
+                    }
+                }
+                WerewolfButtonGroup(attached: false) {
+                    WerewolfButton(action: {}) { Text("Previous") }
+                    WerewolfButton(action: {}) { Text("Next") }
                 }
                 WerewolfButtonGroup(orientation: .vertical) {
-                    WerewolfButton(variant: .secondary, action: {}) { Text("Rename") }
+                    WerewolfButton(action: {}) { Text("Rename") }
                     WerewolfButton(variant: .destructive, action: {}) { Text("Delete") }
                 }
             }
@@ -316,6 +338,8 @@ extension WerewolfComponentSnapshotTests {
                 WerewolfToggle(defaultPressed: true, label: Text("Bold"), size: .md, variant: .default)
                 WerewolfToggle(defaultPressed: false, label: Text("Italic"), size: .lg, variant: .outline)
                 WerewolfToggle(defaultPressed: true, label: Text("Underline"), size: .xl, variant: .outline)
+                WerewolfToggle(defaultPressed: true, label: Text("Disabled on"), size: .md, variant: .outline)
+                    .disabled(true)
                 WerewolfToggle(pressed: true, onPressedChange: { _ in }, label: Image(systemName: "bold"), accessibilityLabel: "Bold", iconOnly: true)
             }
         }
@@ -333,6 +357,10 @@ extension WerewolfComponentSnapshotTests {
                 WerewolfToggleGroup(value: "center", onValueChange: { _ in }, orientation: .horizontal, size: .lg, variant: .outline) {
                     WerewolfToggleGroupItem(value: "left", label: Text("Left"))
                     WerewolfToggleGroupItem(value: "center", label: Text("Center"))
+                }
+                WerewolfToggleGroup(value: "left", onValueChange: { _ in }, orientation: .horizontal, size: .md, variant: .default) {
+                    WerewolfToggleGroupItem(value: "left", label: Image(systemName: "text.alignleft"), accessibilityLabel: "Left", iconOnly: true)
+                    WerewolfToggleGroupItem(value: "center", label: Image(systemName: "text.aligncenter"), accessibilityLabel: "Center", iconOnly: true)
                 }
                 WerewolfToggleGroup(defaultValue: "list", orientation: .vertical) {
                     WerewolfToggleGroupItem(value: "list", label: Text("List"))

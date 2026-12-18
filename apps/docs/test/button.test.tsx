@@ -21,7 +21,7 @@ const nameOf = (el: Element): string =>
     .map((n) => (n.nodeType === 3 ? n.textContent : n instanceof Element && n.getAttribute("aria-hidden") !== "true" ? nameOf(n) : ""))
     .join("")
 const buttonSpec = spec as ComponentSpec
-const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "soft" | "ghost" | "link" | "destructive" | "destructive-soft" | "glossy" | "destructive-glossy")[]
+const variants = buttonSpec.props.variant.values as ("solid" | "secondary" | "soft" | "ghost" | "link" | "destructive" | "destructive-soft" | "glossy" | "destructive-glossy" | "glass")[]
 type Size = "sm" | "md" | "lg" | "xl"
 const sizes = buttonSpec.props.size.values as Size[]
 

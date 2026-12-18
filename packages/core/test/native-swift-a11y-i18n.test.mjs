@@ -230,8 +230,8 @@ test('Dynamic Type: text-bearing SwiftUI controls use minHeight instead of fixed
   assert.match(emittedByName.get('input').content, /\.fixedSize\(horizontal: false, vertical: true\)/);
   assert.match(emittedByName.get('number-input').content, /\.fixedSize\(horizontal: false, vertical: true\)/);
 
-  // Button adds vertical breathing room for non-iconOnly labels.
-  assert.match(emittedByName.get('button').content, /\.werewolfDynamicVerticalPadding\(!iconOnly\)/);
+  // Button adds vertical breathing room for non-iconOnly, non-link labels.
+  assert.match(emittedByName.get('button').content, /\.werewolfDynamicVerticalPadding\(!iconOnly && variant != \.link\)/);
 });
 
 test('Dynamic Type: pure geometric non-text shapes keep fixed height', () => {

@@ -24,6 +24,7 @@ import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfStrings
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfFontWeight
 
@@ -125,7 +126,13 @@ fun WerewolfDataTrend(
     val descriptionColor = t.colorTextSecondary
     // werewolf:property=description.font-size
     val descriptionFontSize = t.fontSizeSm
-    CompositionLocalProvider(LocalWerewolfContentColor provides labelColor) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides labelColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Column(
             modifier = modifier,
             verticalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterVertically),

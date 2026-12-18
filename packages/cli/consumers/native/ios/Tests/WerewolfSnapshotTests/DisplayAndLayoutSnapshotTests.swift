@@ -299,6 +299,7 @@ extension WerewolfComponentSnapshotTests {
         assertWerewolfSnapshot {
             VStack(alignment: .leading, spacing: 10) {
                 WerewolfLink(variant: .default, action: {}) { Text("Read the docs") }
+                WerewolfLink(icon: AnyView(Image(systemName: "arrow.up.right")), variant: .default, action: {}) { Text("External docs") }
                 WerewolfLink(variant: .subtle, action: {}) { Text("Terms of service") }
             }
         }

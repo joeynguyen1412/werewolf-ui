@@ -41,6 +41,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -62,6 +63,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativePaint
@@ -257,6 +259,20 @@ fun Modifier.werewolfHitArea(): Modifier {
 }
 
 @Composable
+fun Modifier.werewolfHitArea(horizontal: Boolean, vertical: Boolean): Modifier {
+    val theme = LocalWerewolf.current
+    return this.layout { measurable, constraints ->
+        val target = theme.sizeTargetMin.roundToPx()
+        val placeable = measurable.measure(constraints)
+        val width = if (horizontal) maxOf(placeable.width, minOf(target, constraints.maxWidth)).coerceIn(constraints.minWidth, constraints.maxWidth) else placeable.width
+        val height = if (vertical) maxOf(placeable.height, minOf(target, constraints.maxHeight)).coerceIn(constraints.minHeight, constraints.maxHeight) else placeable.height
+        layout(width, height) {
+            placeable.place((width - placeable.width) / 2, (height - placeable.height) / 2)
+        }
+    }
+}
+
+@Composable
 fun Modifier.werewolfVerticalControlPadding(): Modifier {
     val theme = LocalWerewolf.current
     return this.padding(vertical = theme.spacing2xs)
@@ -293,12 +309,39 @@ fun Modifier.werewolfPulse(durationMs: Int): Modifier {
     return this.graphicsLayer { this.alpha = alpha }
 }
 
-// Android draws the solid surface until backdrop blur passes its device spike; the token fill is kept in the signature for that switch.
-@Suppress("UNUSED_PARAMETER")
+// Android draws the solid surface until backdrop blur passes its device spike, layered with the chrome rim and hairline.
 @Composable
 fun Modifier.werewolfGlass(shape: Shape, fill: Color): Modifier {
     val theme = LocalWerewolf.current
-    return this.background(theme.colorBackgroundSurface, shape)
+    val isDark = theme.colorBackgroundPage.luminance() < 0.5f
+    val base = if (fill == Color.Transparent) theme.colorBackgroundSurface else fill
+    val rim = Brush.verticalGradient(
+        0f to theme.colorOverlayHighlightOnMaterial,
+        0.35f to Color.Transparent,
+        0.65f to Color.Transparent,
+        1f to theme.colorOverlayHighlightOnMaterial.copy(alpha = theme.colorOverlayHighlightOnMaterial.alpha * 0.7f),
+    )
+    return this
+        .dropShadow(
+            shape,
+            Shadow(
+                radius = if (isDark) 4.dp else 2.dp,
+                color = Color.Black.copy(alpha = if (isDark) 0.28f else 0.06f),
+                spread = 0.dp,
+                offset = DpOffset(0.dp, 1.dp),
+            ),
+        )
+        .background(theme.colorBackgroundSurface, shape)
+        .background(base, shape)
+        .drawWithContent {
+            drawContent()
+            val outline = shape.createOutline(size, layoutDirection, this)
+            val clip = Path().apply { addOutline(outline) }
+            clipPath(clip) {
+                drawOutline(outline, rim, style = Stroke(width = 2.5f * density))
+            }
+            drawOutline(outline, theme.colorBorderMaterialEdge, style = Stroke(width = 0.5.dp.toPx()))
+        }
 }
 
 fun werewolfRequireBarItems(count: Int) {
@@ -601,25 +644,171 @@ fun Modifier.werewolfSlidingMark(slide: WerewolfMarkSlide?, key: String, duratio
     val start = remember(key) {
         val from = slide.shown?.let { slide.bounds[it] }
         val to = slide.bounds[key]
-        if (from == null || to == null || durationMillis == null || from == to) null else Pair(from.left - to.left, from.width - to.width)
+        if (from == null || to == null || durationMillis == null || from == to) null
+        else floatArrayOf(from.left - to.left, from.top - to.top, from.width - to.width, from.height - to.height)
     }
     SideEffect { slide.shown = key }
-    val shift = remember(key) { Animatable(start?.first ?: 0f) }
-    val grow = remember(key) { Animatable(start?.second ?: 0f) }
+    val shiftX = remember(key) { Animatable(start?.get(0) ?: 0f) }
+    val shiftY = remember(key) { Animatable(start?.get(1) ?: 0f) }
+    val growX = remember(key) { Animatable(start?.get(2) ?: 0f) }
+    val growY = remember(key) { Animatable(start?.get(3) ?: 0f) }
     LaunchedEffect(key) {
         if (start != null && durationMillis != null) {
-            launch { shift.animateTo(0f, tween(durationMillis = durationMillis, easing = easing)) }
-            grow.animateTo(0f, tween(durationMillis = durationMillis, easing = easing))
+            launch { shiftX.animateTo(0f, tween(durationMillis = durationMillis, easing = easing)) }
+            launch { shiftY.animateTo(0f, tween(durationMillis = durationMillis, easing = easing)) }
+            launch { growX.animateTo(0f, tween(durationMillis = durationMillis, easing = easing)) }
+            growY.animateTo(0f, tween(durationMillis = durationMillis, easing = easing))
         }
     }
     return layout { measurable, constraints ->
-        val width = (constraints.maxWidth + grow.value).roundToInt().coerceAtLeast(0)
-        val placeable = measurable.measure(constraints.copy(minWidth = width, maxWidth = width))
-        layout(constraints.maxWidth, placeable.height) {
-            placeable.place(shift.value.roundToInt(), 0)
+        val width = (constraints.maxWidth + growX.value).roundToInt().coerceAtLeast(0)
+        val height = if (constraints.hasBoundedHeight) (constraints.maxHeight + growY.value).roundToInt().coerceAtLeast(0) else null
+        val placeable = measurable.measure(
+            if (height != null) constraints.copy(minWidth = width, maxWidth = width, minHeight = height, maxHeight = height)
+            else constraints.copy(minWidth = width, maxWidth = width),
+        )
+        layout(constraints.maxWidth, if (constraints.hasBoundedHeight) constraints.maxHeight else placeable.height) {
+            placeable.place(shiftX.value.roundToInt(), shiftY.value.roundToInt())
         }
     }
 }
 
 fun Modifier.werewolfTrackBackground(color: Color, heat: Boolean, tokens: WerewolfTokens, shape: Shape): Modifier =
     if (heat) background(Brush.horizontalGradient(listOf(color, tokens.colorAccent)), shape) else background(color, shape)
+
+enum class WerewolfGroupButtonSize {
+    Sm,
+    Md,
+    Lg,
+    Xl,
+}
+
+enum class WerewolfGroupButtonVariant {
+    Secondary,
+    Solid,
+    Soft,
+    Ghost,
+    Destructive,
+    DestructiveSoft,
+}
+
+data class WerewolfButtonGroupContext(
+    val attached: Boolean = false,
+    val isVertical: Boolean = false,
+    val fillsWidth: Boolean = false,
+    val size: WerewolfGroupButtonSize = WerewolfGroupButtonSize.Lg,
+    val variant: WerewolfGroupButtonVariant = WerewolfGroupButtonVariant.Secondary,
+)
+
+val LocalWerewolfButtonGroup = staticCompositionLocalOf<WerewolfButtonGroupContext?> { null }
+
+@Composable
+fun WerewolfButtonGroupContainer(
+    attached: Boolean,
+    isVertical: Boolean,
+    fullWidth: Boolean,
+    spacing: Dp,
+    showSeam: Boolean,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit,
+) {
+    val theme = LocalWerewolf.current
+    val seams = remember { ArrayList<Pair<Float, Float>>() }
+    Layout(
+        content = content,
+        modifier = modifier.drawWithContent {
+            drawContent()
+            if (attached && showSeam) {
+                val strokePx = theme.borderWidth.toPx()
+                for ((pos, length) in seams) {
+                    if (isVertical) {
+                        drawRect(theme.colorBorder, topLeft = Offset(0f, pos - strokePx / 2f), size = Size(length, strokePx))
+                    } else {
+                        drawRect(theme.colorBorder, topLeft = Offset(pos - strokePx / 2f, 0f), size = Size(strokePx, length))
+                    }
+                }
+            }
+        },
+    ) { measurables, constraints ->
+        if (measurables.isEmpty()) {
+            seams.clear()
+            return@Layout layout(constraints.minWidth, constraints.minHeight) {}
+        }
+        val gap = if (attached) 0 else spacing.roundToPx().coerceAtLeast(0)
+        val seamPx = theme.borderWidth.roundToPx().coerceAtLeast(1)
+        if (!isVertical) {
+            val rowHeightHint = measurables.maxOfOrNull { it.minIntrinsicHeight(constraints.maxWidth) } ?: 0
+            val placeables = if (fullWidth && constraints.hasBoundedWidth) {
+                val gaps = gap * (measurables.size - 1)
+                val isSep = measurables.map { it.maxIntrinsicWidth(rowHeightHint) <= seamPx * 2 }
+                val sepWidth = measurables.indices.filter { isSep[it] }.sumOf { measurables[it].maxIntrinsicWidth(rowHeightHint).coerceAtLeast(seamPx) }
+                val btnCount = isSep.count { !it }.coerceAtLeast(1)
+                val available = (constraints.maxWidth - gaps - sepWidth).coerceAtLeast(0)
+                val colWidth = available / btnCount
+                var rem = available - colWidth * btnCount
+                measurables.mapIndexed { idx, m ->
+                    if (isSep[idx]) {
+                        val w = m.maxIntrinsicWidth(rowHeightHint).coerceAtLeast(seamPx)
+                        m.measure(constraints.copy(minWidth = w, maxWidth = w, minHeight = rowHeightHint, maxHeight = rowHeightHint.coerceAtLeast(constraints.minHeight)))
+                    } else {
+                        val extra = if (rem > 0) { rem--; 1 } else 0
+                        val w = colWidth + extra
+                        m.measure(constraints.copy(minWidth = w, maxWidth = w, minHeight = 0))
+                    }
+                }
+            } else {
+                measurables.map { m ->
+                    val isSep = m.maxIntrinsicWidth(rowHeightHint) <= seamPx * 2
+                    if (isSep) {
+                        m.measure(constraints.copy(minWidth = 0, minHeight = rowHeightHint, maxHeight = rowHeightHint.coerceAtLeast(constraints.minHeight)))
+                    } else {
+                        m.measure(constraints.copy(minWidth = 0, minHeight = 0))
+                    }
+                }
+            }
+            val totalWidth = if (fullWidth && constraints.hasBoundedWidth) constraints.maxWidth else placeables.sumOf { it.width } + gap * (placeables.size - 1)
+            val totalHeight = placeables.maxOfOrNull { it.height } ?: 0
+            seams.clear()
+            var x = 0
+            for (i in placeables.indices) {
+                val p = placeables[i]
+                if (i < placeables.size - 1 && attached && p.width > seamPx * 2 && placeables[i + 1].width > seamPx * 2) {
+                    seams.add((x + p.width).toFloat() to totalHeight.toFloat())
+                }
+                x += p.width + gap
+            }
+            layout(totalWidth.coerceIn(constraints.minWidth, constraints.maxWidth), totalHeight.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+                var px = 0
+                for (p in placeables) {
+                    p.placeRelative(px, (totalHeight - p.height) / 2)
+                    px += p.width + gap
+                }
+            }
+        } else {
+            val columnWidth = if (fullWidth && constraints.hasBoundedWidth) {
+                constraints.maxWidth
+            } else {
+                val intrinsic = measurables.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
+                intrinsic.coerceIn(constraints.minWidth, constraints.maxWidth)
+            }
+            val placeables = measurables.map { it.measure(constraints.copy(minWidth = columnWidth, maxWidth = columnWidth, minHeight = 0)) }
+            val totalHeight = placeables.sumOf { it.height } + gap * (placeables.size - 1)
+            seams.clear()
+            var y = 0
+            for (i in placeables.indices) {
+                val p = placeables[i]
+                if (i < placeables.size - 1 && attached && p.height > seamPx * 2 && placeables[i + 1].height > seamPx * 2) {
+                    seams.add((y + p.height).toFloat() to columnWidth.toFloat())
+                }
+                y += p.height + gap
+            }
+            layout(columnWidth, totalHeight.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+                var py = 0
+                for (p in placeables) {
+                    p.placeRelative(0, py)
+                    py += p.height + gap
+                }
+            }
+        }
+    }
+}

@@ -52,6 +52,7 @@ import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfStrings
+import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
@@ -214,12 +215,18 @@ fun WerewolfCounter(
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "inputColor",
     )
-    CompositionLocalProvider(LocalWerewolfContentColor provides animatedRootColor) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides animatedRootColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Row(
             modifier = modifier
-                .werewolfHitArea()
                 .hoverable(interactionSource = interactionSource)
                 .focusable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .heightIn(min = rootHeight)
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
@@ -454,7 +461,6 @@ private fun WerewolfCounterDecrement(
         Row(
             modifier = modifier
                 .semantics { role = Role.Button }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -462,6 +468,7 @@ private fun WerewolfCounterDecrement(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
@@ -634,7 +641,6 @@ private fun WerewolfCounterIncrement(
         Row(
             modifier = modifier
                 .semantics { role = Role.Button }
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -642,6 +648,7 @@ private fun WerewolfCounterIncrement(
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale

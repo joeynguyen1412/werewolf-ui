@@ -256,6 +256,14 @@ private struct WerewolfRadioGroupItemRendering: View {
 
     private var itemBorderColor: Color? {
         // werewolf:property=item.border-color
+        // werewolf:state=checked+disabled
+        if checked && !isEnabled {
+            return nil
+        }
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=invalid
         if invalid {
             return t.colorBorderDanger

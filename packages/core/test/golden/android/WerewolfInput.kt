@@ -438,13 +438,19 @@ fun WerewolfInput(
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "placeholderColor",
     )
-    CompositionLocalProvider(LocalWerewolfContentColor provides animatedGroupColor) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides animatedGroupColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Row(
             modifier = modifier
                 .semantics { if (loading) stateDescription = loadingLabel }
-                .werewolfHitArea()
                 .fillMaxWidth()
                 .hoverable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .heightIn(min = groupHeight)
                 .height(IntrinsicSize.Min)
                 .werewolfShadow(groupBoxShadow, groupShape)
@@ -464,15 +470,15 @@ fun WerewolfInput(
                     modifier = Modifier
                         .fillMaxHeight()
                         .background(animatedAddonBackgroundColor, addonShape)
-                        .padding(start = addonPaddingInline, end = addonPaddingInline)
                         .drawBehind {
                             val trailing = addonBorderInlineEndWidth.toPx()
                             val trailingAtEnd = layoutDirection != LayoutDirection.Rtl
                             if (trailing > 0f) drawRect(addonBorderColor, topLeft = Offset(if (trailingAtEnd) this.size.width - trailing else 0f, 0f), size = Size(trailing, this.size.height))
-                        },
+                        }
+                        .padding(start = addonPaddingInline, end = addonPaddingInline),
                 ) {
                     CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides TextStyle(color = animatedAddonColor, fontFamily = LocalWerewolfFonts.current.resolve(when (addonFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = addonFontSize),
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedAddonColor, fontFamily = LocalWerewolfFonts.current.resolve(when (addonFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = addonFontSize),
                     ) {
                         leadingText?.invoke()
                     }
@@ -492,7 +498,7 @@ fun WerewolfInput(
                             .width(groupIconWidth)
                             .height(groupIconHeight),
                     ) {
-                        CompositionLocalProvider(LocalWerewolfContentColor provides groupIconColor) {
+                        CompositionLocalProvider(LocalWerewolfContentColor provides animatedGroupIconColor) {
                             leadingIcon()
                         }
                     }
@@ -621,7 +627,7 @@ fun WerewolfInput(
                             .width(groupIconWidth)
                             .height(groupIconHeight),
                     ) {
-                        CompositionLocalProvider(LocalWerewolfContentColor provides groupIconColor) {
+                        CompositionLocalProvider(LocalWerewolfContentColor provides animatedGroupIconColor) {
                             trailingIcon()
                         }
                     }
@@ -632,15 +638,15 @@ fun WerewolfInput(
                     modifier = Modifier
                         .fillMaxHeight()
                         .background(animatedAddonBackgroundColor, addonShape)
-                        .padding(start = addonPaddingInline, end = addonPaddingInline)
                         .drawBehind {
                             val leading = addonBorderInlineStartWidth.toPx()
                             val leadingAtStart = layoutDirection != LayoutDirection.Rtl
                             if (leading > 0f) drawRect(addonBorderColor, topLeft = Offset(if (leadingAtStart) 0f else this.size.width - leading, 0f), size = Size(leading, this.size.height))
-                        },
+                        }
+                        .padding(start = addonPaddingInline, end = addonPaddingInline),
                 ) {
                     CompositionLocalProvider(
-                        LocalWerewolfTextStyle provides TextStyle(color = animatedAddonColor, fontFamily = LocalWerewolfFonts.current.resolve(when (addonFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = addonFontSize),
+                        LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedAddonColor, fontFamily = LocalWerewolfFonts.current.resolve(when (addonFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = addonFontSize),
                     ) {
                         trailingText?.invoke()
                     }

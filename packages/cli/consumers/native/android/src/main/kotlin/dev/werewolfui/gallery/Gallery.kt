@@ -83,6 +83,9 @@ import dev.werewolfui.WerewolfBottomNav
 import dev.werewolfui.WerewolfBottomNavItem
 import dev.werewolfui.WerewolfButtonGroup
 import dev.werewolfui.WerewolfButtonGroupOrientation
+import dev.werewolfui.WerewolfButtonGroupSeparator
+import dev.werewolfui.WerewolfButtonGroupSize
+import dev.werewolfui.WerewolfButtonGroupVariant
 import dev.werewolfui.WerewolfCarousel
 import dev.werewolfui.WerewolfButtonShape
 import dev.werewolfui.WerewolfButtonSize
@@ -343,6 +346,12 @@ private fun ButtonGallery() {
         WerewolfButton(onClick = {}, iconOnly = true, accessibilityLabel = "Back", shape = WerewolfButtonShape.Circle, variant = WerewolfButtonVariant.Ghost) {
             WerewolfText("<")
         }
+        WerewolfButton(onClick = {}, enabled = false, variant = WerewolfButtonVariant.DestructiveSoft) {
+            WerewolfText("Off")
+        }
+        WerewolfButton(onClick = {}, loading = true, variant = WerewolfButtonVariant.Solid) {
+            WerewolfText("Save")
+        }
     }
 }
 
@@ -582,6 +591,7 @@ private fun LinkGallery() {
         GalleryHeading("Link")
         Row(horizontalArrangement = Arrangement.spacedBy(theme.spacingMd)) {
             WerewolfLink(variant = WerewolfLinkVariant.Default, onClick = {}) { WerewolfText("Read the docs") }
+            WerewolfLink(icon = { WerewolfText("↗") }, variant = WerewolfLinkVariant.Default, onClick = {}) { WerewolfText("External") }
             WerewolfLink(variant = WerewolfLinkVariant.Subtle, onClick = {}) { WerewolfText("Terms") }
         }
     }
@@ -904,14 +914,45 @@ private fun DataTrendGallery() {
 @Composable
 private fun ButtonGroupGallery() {
     val theme = LocalWerewolf.current
+    val variants = listOf(
+        "Secondary" to WerewolfButtonGroupVariant.Secondary,
+        "Solid" to WerewolfButtonGroupVariant.Solid,
+        "Soft" to WerewolfButtonGroupVariant.Soft,
+        "Ghost" to WerewolfButtonGroupVariant.Ghost,
+        "Destructive" to WerewolfButtonGroupVariant.Destructive,
+        "Destructive Soft" to WerewolfButtonGroupVariant.DestructiveSoft,
+    )
+    val sizes = listOf(
+        "sm" to WerewolfButtonGroupSize.Sm,
+        "md" to WerewolfButtonGroupSize.Md,
+        "lg" to WerewolfButtonGroupSize.Lg,
+        "xl" to WerewolfButtonGroupSize.Xl,
+    )
     Column(verticalArrangement = Arrangement.spacedBy(theme.spacingSm)) {
         GalleryHeading("ButtonGroup")
-        WerewolfButtonGroup {
-            WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Copy") }
-            WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Paste") }
+        variants.forEach { (label, variant) ->
+            WerewolfButtonGroup(variant = variant) {
+                WerewolfButton(onClick = {}) { WerewolfText(label) }
+                WerewolfButton(onClick = {}) { WerewolfText("Action") }
+            }
+        }
+        sizes.forEach { (label, size) ->
+            WerewolfButtonGroup(size = size) {
+                WerewolfButton(onClick = {}) { WerewolfText(label) }
+                WerewolfButton(onClick = {}) { WerewolfText("Item") }
+            }
+        }
+        WerewolfButtonGroup(variant = WerewolfButtonGroupVariant.Solid) {
+            WerewolfButton(onClick = {}) { WerewolfText("Publish") }
+            WerewolfButtonGroupSeparator()
+            WerewolfButton(onClick = {}, iconOnly = true, accessibilityLabel = "More") { WerewolfText("v") }
+        }
+        WerewolfButtonGroup(attached = false) {
+            WerewolfButton(onClick = {}) { WerewolfText("Previous") }
+            WerewolfButton(onClick = {}) { WerewolfText("Next") }
         }
         WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) {
-            WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Secondary) { WerewolfText("Rename") }
+            WerewolfButton(onClick = {}) { WerewolfText("Rename") }
             WerewolfButton(onClick = {}, variant = WerewolfButtonVariant.Destructive) { WerewolfText("Delete") }
         }
     }
@@ -951,7 +992,7 @@ private fun DialogGallery() {
             title = "Rename project",
             description = "Pick a name your team will recognize.",
             footer = {
-                WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) {
+                WerewolfButtonGroup(attached = false, orientation = WerewolfButtonGroupOrientation.Vertical) {
                     WerewolfButton(onClick = { renaming = false }, variant = WerewolfButtonVariant.Solid, fullWidth = true) { WerewolfText("Save") }
                     WerewolfButton(onClick = { renaming = false }, variant = WerewolfButtonVariant.Secondary, fullWidth = true) { WerewolfText("Cancel") }
                 }

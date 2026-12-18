@@ -215,46 +215,31 @@
       "android": "stable"
     },
     "deferred": {
-      "props": [
-        "attached",
-        "size",
-        "variant"
-      ],
-      "size": [
-        "sm",
-        "md",
-        "lg",
-        "xl"
-      ],
       "variant": [
-        "secondary",
-        "solid",
-        "soft",
-        "ghost",
-        "destructive",
-        "destructive-soft",
         "glossy",
         "destructive-glossy"
-      ],
-      "parts": [
-        "root",
-        "item",
-        "separator"
-      ],
-      "components": [
-        "ButtonGroupSeparator"
       ]
     },
     "examples": [
       {
-        "title": "Actions",
-        "swift": "WerewolfButtonGroup { WerewolfButton(action: {}) { Text(\"Copy\") }; WerewolfButton(action: {}) { Text(\"Paste\") } }",
-        "kotlin": "WerewolfButtonGroup { WerewolfButton(onClick = {}) { Text(\"Copy\") }; WerewolfButton(onClick = {}) { Text(\"Paste\") } }"
+        "title": "Attached actions",
+        "swift": "WerewolfButtonGroup {\n    WerewolfButton(action: {}) { Text(\"Rename\") }\n    WerewolfButton(action: {}) { Text(\"Duplicate\") }\n    WerewolfButton(action: {}) { Text(\"Archive\") }\n}",
+        "kotlin": "WerewolfButtonGroup {\n    WerewolfButton(onClick = {}) { Text(\"Rename\") }\n    WerewolfButton(onClick = {}) { Text(\"Duplicate\") }\n    WerewolfButton(onClick = {}) { Text(\"Archive\") }\n}"
+      },
+      {
+        "title": "Split button",
+        "swift": "WerewolfButtonGroup(variant: .solid) {\n    WerewolfButton(action: {}) { Text(\"Publish\") }\n    WerewolfButtonGroupSeparator()\n    WerewolfButton(action: {}, iconOnly: true, accessibilityLabel: \"More publish options\") { Image(systemName: \"chevron.down\") }\n}",
+        "kotlin": "WerewolfButtonGroup(variant = WerewolfButtonGroupVariant.Solid) {\n    WerewolfButton(onClick = {}) { Text(\"Publish\") }\n    WerewolfButtonGroupSeparator()\n    WerewolfButton(onClick = {}, iconOnly = true, accessibilityLabel = \"More publish options\") { Icon(chevronDownIcon, contentDescription = null) }\n}"
+      },
+      {
+        "title": "Spaced apart",
+        "swift": "WerewolfButtonGroup(attached: false) {\n    WerewolfButton(action: {}) { Text(\"Previous\") }\n    WerewolfButton(action: {}) { Text(\"Next\") }\n}",
+        "kotlin": "WerewolfButtonGroup(attached = false) {\n    WerewolfButton(onClick = {}) { Text(\"Previous\") }\n    WerewolfButton(onClick = {}) { Text(\"Next\") }\n}"
       },
       {
         "title": "Vertical",
-        "swift": "WerewolfButtonGroup(orientation: .vertical) { WerewolfButton(action: {}) { Text(\"Rename\") }; WerewolfButton(action: {}) { Text(\"Delete\") } }",
-        "kotlin": "WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) { WerewolfButton(onClick = {}) { Text(\"Rename\") }; WerewolfButton(onClick = {}) { Text(\"Delete\") } }"
+        "swift": "WerewolfButtonGroup(orientation: .vertical) {\n    WerewolfButton(action: {}) { Text(\"Rename\") }\n    WerewolfButton(action: {}) { Text(\"Delete\") }\n}",
+        "kotlin": "WerewolfButtonGroup(orientation = WerewolfButtonGroupOrientation.Vertical) {\n    WerewolfButton(onClick = {}) { Text(\"Rename\") }\n    WerewolfButton(onClick = {}) { Text(\"Delete\") }\n}"
       }
     ]
   }

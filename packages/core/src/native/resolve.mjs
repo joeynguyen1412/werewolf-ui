@@ -42,8 +42,17 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
       }
       // A compound state such as checked+pressed holds both of its states, as the web's selectors do: each part
       // applies first, then the compound entry overrides it.
-      const disabledCompound = state.includes('+') && state.split('+').includes('disabled');
+      const stateParts = state.split('+');
+      const isDisabled = stateParts.includes('disabled');
+      const isSelected = stateParts.includes('selected');
+      const disabledCompound = state.includes('+') && isDisabled;
+      const disabledBgParts = new Set();
+      const disabledExplicitShadow = new Set();
+      const disabledExplicitBorder = new Set();
+      const selectedSeatParts = new Set();
+      const selectedExplicitBorder = new Set();
       for (const layer of stateLayers(state)) {
+        const layerStart = bindings.length;
         const layerBindings = disabledCompound && layer !== 'disabled' && layer !== state ? withoutShadow(spec.tokens?.states?.[layer]) : spec.tokens?.states?.[layer];
         if (layerBindings) collect(layerBindings, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
         for (const prop of Object.keys(spec.tokens?.variantStates ?? {}).sort()) {
@@ -51,11 +60,41 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
           const forState = spec.tokens.variantStates[prop][value]?.[layer];
           if (forState) collect(forState, selection, bindings, skipped, seenSkips, bindingProperties, tokens.defaults, darkNumbers, lightNumbers, types, hidden);
         }
+        const layerParts = layer.split('+');
+        const layerIsDisabled = layerParts.includes('disabled');
+        const layerIsSelected = layerParts.includes('selected');
+        for (let i = layerStart; i < bindings.length; i++) {
+          const entry = bindings[i];
+          if (layerIsDisabled) {
+            if (entry.property === 'background-color' && entry.token === 'color-background-disabled') disabledBgParts.add(entry.part);
+            if (entry.property === 'box-shadow') disabledExplicitShadow.add(entry.part);
+            if (entry.property === 'border-color') disabledExplicitBorder.add(entry.part);
+          }
+          if (layerIsSelected) {
+            if (entry.property === 'background-color' && entry.token === 'color-background-seat-top') selectedSeatParts.add(entry.part);
+            if (entry.property === 'border-color') selectedExplicitBorder.add(entry.part);
+          }
+        }
       }
+      const stripLinkDisabledBg = spec.name === 'button' && selection.variant === 'link' && isDisabled;
+      const stripDefaultGroupDisabledMark = spec.name === 'toggle-group' && selection.variant === 'default' && isDisabled;
+      const cleaned = bindings.filter(binding => {
+        if (deferredParts.has(binding.part)) return false;
+        if (isDisabled && disabledBgParts.has(binding.part)) {
+          if (binding.property === 'box-shadow' && !disabledExplicitShadow.has(binding.part)) return false;
+          if (binding.property === 'border-color' && !disabledExplicitBorder.has(binding.part)) return false;
+        }
+        if (isSelected && selectedSeatParts.has(binding.part) && binding.property === 'border-color' && !selectedExplicitBorder.has(binding.part)) {
+          return false;
+        }
+        if (stripLinkDisabledBg && binding.part === 'root' && binding.property === 'background-color') return false;
+        if (stripDefaultGroupDisabledMark && binding.part === 'mark' && (binding.property === 'background-color' || binding.property === 'box-shadow')) return false;
+        return true;
+      });
       const combination = {};
       for (const name of Object.keys(selection).sort()) combination[name] = selection[name];
       combination.state = state;
-      combination.bindings = bindings.filter(binding => !deferredParts.has(binding.part));
+      combination.bindings = cleaned;
       combinations.push(combination);
     }
   }

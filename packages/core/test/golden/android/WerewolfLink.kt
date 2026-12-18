@@ -12,6 +12,8 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -24,7 +26,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.Dp
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
@@ -115,6 +119,10 @@ fun WerewolfLink(
         // werewolf:variant=subtle
         WerewolfLinkVariant.Subtle -> t.colorIconSecondary
     }
+    // werewolf:property=icon.height
+    val iconHeight = t.sizeIconMd
+    // werewolf:property=icon.width
+    val iconWidth = t.sizeIconMd
     val rootShape = werewolfCornerShape(rootBorderRadius)
     val animatedRootColor by animateColorAsState(
         targetValue = rootColor,
@@ -126,16 +134,22 @@ fun WerewolfLink(
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "iconColor",
     )
-    CompositionLocalProvider(LocalWerewolfContentColor provides animatedRootColor) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides animatedRootColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Row(
             modifier = modifier
-                .werewolfHitArea()
                 .clickable(
                     interactionSource = interactionSource,
                     indication = null,
                     onClick = onClick,
                 )
                 .hoverable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .werewolfFocusRing(
                     rootOutlineColor != null,
                     rootShape,
@@ -144,14 +158,17 @@ fun WerewolfLink(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             CompositionLocalProvider(
-                LocalWerewolfTextStyle provides TextStyle(textDecoration = TextDecoration.Underline),
+                LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(textDecoration = TextDecoration.Underline),
             ) {
                 children()
             }
             if (icon != null) {
                 Box(
+                    modifier = Modifier
+                        .width(iconWidth)
+                        .height(iconHeight),
                 ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+                    CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
                         icon()
                     }
                 }

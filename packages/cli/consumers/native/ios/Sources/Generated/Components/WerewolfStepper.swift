@@ -233,7 +233,7 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
                                     if let icon {
                                         icon
                                             .applying(iconColor) { $0.foregroundStyle($1) }
-                                            .applying(iconWidth) { $0.frame(width: $1) }
+                                            .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
                                             .applying(iconHeight) { $0.frame(height: $1) }
                                     }
                                     if icon == nil {
@@ -249,7 +249,7 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
                                     if let icon {
                                         icon
                                             .applying(iconColor) { $0.foregroundStyle($1) }
-                                            .applying(iconWidth) { $0.frame(width: $1) }
+                                            .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
                                             .applying(iconHeight) { $0.frame(height: $1) }
                                     }
                                     if icon == nil {
@@ -317,7 +317,7 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
                                     if let icon {
                                         icon
                                             .applying(iconColor) { $0.foregroundStyle($1) }
-                                            .applying(iconWidth) { $0.frame(width: $1) }
+                                            .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
                                             .applying(iconHeight) { $0.frame(height: $1) }
                                     }
                                     if icon == nil {
@@ -333,7 +333,7 @@ private struct WerewolfStepperItemRendering<TitleContent: View>: View {
                                     if let icon {
                                         icon
                                             .applying(iconColor) { $0.foregroundStyle($1) }
-                                            .applying(iconWidth) { $0.frame(width: $1) }
+                                            .applying(iconWidth) { $0.font(.system(size: $1)).frame(width: $1) }
                                             .applying(iconHeight) { $0.frame(height: $1) }
                                     }
                                     if icon == nil {

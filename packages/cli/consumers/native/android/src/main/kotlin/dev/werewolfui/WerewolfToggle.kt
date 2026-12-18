@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.runtime.Composable
@@ -128,7 +129,22 @@ fun WerewolfToggle(
         // werewolf:variant=default
         WerewolfToggleVariant.Default -> null
         // werewolf:variant=outline
-        WerewolfToggleVariant.Outline -> t.colorBorder
+        WerewolfToggleVariant.Outline -> run {
+            // werewolf:state=selected+disabled
+            if (selected && !enabled) {
+                return@run null
+            }
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run null
+            }
+            // werewolf:state=selected
+            if (selected) {
+                return@run null
+            }
+            // werewolf:state=default
+            t.colorBorder
+        }
     }
     // werewolf:property=root.border-radius
     val rootBorderRadius = t.radiusElement
@@ -153,7 +169,11 @@ fun WerewolfToggle(
         WerewolfToggleVariant.Outline -> run {
             // werewolf:state=selected+disabled
             if (selected && !enabled) {
-                return@run t.shadowPanel
+                return@run null
+            }
+            // werewolf:state=disabled
+            if (!enabled) {
+                return@run null
             }
             // werewolf:state=selected
             if (selected) {
@@ -361,7 +381,6 @@ fun WerewolfToggle(
         Row(
             modifier = modifier
                 .semantics { if (accessibilityLabel.isNotEmpty()) contentDescription = accessibilityLabel }
-                .werewolfHitArea()
                 .toggleable(
                     value = pressed,
                     interactionSource = interactionSource,
@@ -371,6 +390,7 @@ fun WerewolfToggle(
                     onValueChange = onPressedChange,
                 )
                 .hoverable(interactionSource = interactionSource)
+                .werewolfHitArea()
                 .graphicsLayer {
                     scaleX = scale
                     scaleY = scale
@@ -381,13 +401,13 @@ fun WerewolfToggle(
                 .werewolfSeatBackground(animatedRootBackgroundColor, rootBackgroundColor == t.colorBackgroundSeatTop, t, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
-                .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
-                .then(if (iconOnly) Modifier else Modifier.werewolfVerticalControlPadding())
                 .werewolfOverlay(rootOverlay ?: Color.Transparent, rootShape, rootOverlay != null)
                 .werewolfFocusRing(
                     rootOutlineColor != null,
                     rootShape,
-                ),
+                )
+                .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
+                .then(if (iconOnly) Modifier else Modifier.werewolfVerticalControlPadding()),
             horizontalArrangement = Arrangement.spacedBy(rootGap, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -397,12 +417,20 @@ fun WerewolfToggle(
                         .width(iconWidth)
                         .height(iconHeight),
                 ) {
-                    CompositionLocalProvider(LocalWerewolfContentColor provides iconColor) {
+                    CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
                         icon()
                     }
                 }
             }
-            label?.invoke()
+            if (iconOnly) {
+                CompositionLocalProvider(LocalWerewolfContentColor provides animatedIconColor) {
+                    Box(modifier = Modifier.size(width = iconWidth, height = iconHeight), contentAlignment = Alignment.Center) {
+                        label?.invoke()
+                    }
+                }
+            } else {
+                label?.invoke()
+            }
         }
     }
 }

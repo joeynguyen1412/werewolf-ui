@@ -418,7 +418,7 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   // ring utilities on the same element still add up.
   const boxShadow = 'box-shadow: var(--werewolf-focus-gap, 0 0 #0000), var(--tw-inset-shadow), var(--tw-inset-ring-shadow, 0 0 #0000), var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000);';
   // The solid fallback hides the material border, so it hands the edge back to shadow-* (initial: the mode's edge).
-  const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, '--werewolf-material-rim: none;', 'border-color: transparent;', 'border-top-color: transparent;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--werewolf-shadow-edge: initial;'];
+  const solid = (level) => [`--ring-offset-color: var(--color-${MATERIAL_LEVELS[level]});`, `background-color: var(--color-${MATERIAL_LEVELS[level]});`, '--werewolf-material-rim: none;', '--werewolf-glass-rim: 0 0 #0000;', 'border-color: transparent;', 'border-top-color: transparent;', '-webkit-backdrop-filter: none;', 'backdrop-filter: none;', '--werewolf-shadow-edge: initial;'];
   const nest = (head, lines) => `  ${head} {\n${lines.map((l) => `    ${l}`).join('\n')}\n  }`;
   // Per-mode optics of material-chrome: the lit top and bottom rim (painted by material.ts), a faint outside hairline,
   // a side shade and a small brightness gain in dark.
@@ -427,7 +427,7 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
       '--werewolf-glass-gain: 1.1;',
       '--werewolf-glass-inner: transparent;',
       '--werewolf-glass-shade: rgb(0 0 0 / 0.2);',
-      '--werewolf-glass-drop: transparent;',
+      '--werewolf-glass-drop: rgb(0 0 0 / 0.28);',
     ]
     : [
       '--werewolf-glass-gain: 1;',
@@ -468,8 +468,11 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
       `  backdrop-filter: ${filter};`,
       ...(isChrome
         ? [
-          '  --tw-inset-shadow: inset 0 4px 10px var(--werewolf-glass-inner, transparent);',
+          '  --tw-inset-shadow: var(--werewolf-glass-rim, inset 0 1px 0 var(--color-overlay-highlight-on-material), inset 0 -1px 0 color-mix(in srgb, var(--color-overlay-highlight-on-material) 70%, transparent)), inset 0 4px 10px var(--werewolf-glass-inner, transparent);',
           '  --tw-shadow: 0 0 0 0.5px var(--color-border-material-edge), 1.5px 0 0 -0.5px var(--werewolf-glass-shade, transparent), -1.5px 0 0 -0.5px var(--werewolf-glass-shade, transparent), 0 1px 3px var(--werewolf-glass-drop, transparent);',
+          '  &[data-material-rim] {',
+          '    --werewolf-glass-rim: 0 0 #0000;',
+          '  }',
         ]
         : [
           '  --tw-inset-shadow: 0 0 #0000;',
@@ -503,7 +506,7 @@ export function tailwindCss({ dark, light, touch = {}, colorMode = 'dark' }) {
   // hard ends. Only with material-thin, -thick, -refract or -clear; the solid fallbacks and forced colors still win.
   const materialEvenEdge = '@utility material-even-edge {\n  --werewolf-material-top-edge: var(--color-border-material-edge);\n}';
   // Neutral until a component sets url(#its-filter), so material-refract never loses its blur when no map is present.
-  const materialProperty = `@property --werewolf-refract-filter {\n  syntax: "*";\n  inherits: false;\n  initial-value: blur(0px);\n}\n@property --werewolf-material-rim {\n  syntax: "*";\n  inherits: false;\n}\n@property --werewolf-material-top-edge {\n  syntax: "*";\n  inherits: false;\n}`;
+  const materialProperty = `@property --werewolf-refract-filter {\n  syntax: "*";\n  inherits: false;\n  initial-value: blur(0px);\n}\n@property --werewolf-material-rim {\n  syntax: "*";\n  inherits: false;\n}\n@property --werewolf-glass-rim {\n  syntax: "*";\n  inherits: false;\n}\n@property --werewolf-material-top-edge {\n  syntax: "*";\n  inherits: false;\n}`;
 
   // One class for the whole focus ring, so nobody has to remember style + width + offset + color.
   const focusGapProperty = `@property --werewolf-focus-gap {\n  syntax: "*";\n  inherits: false;\n}`;

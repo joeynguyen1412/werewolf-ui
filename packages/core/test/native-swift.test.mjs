@@ -342,28 +342,28 @@ test('button: an icon-only button needs an accessibility label in its initialize
   assert.match(iconOnly, /iconOnly: Bool,\n\s+accessibilityLabel: String,/);
   assert.doesNotMatch(regular, /accessibilityLabel|iconOnly/);
   assert.match(content, /\.applying\(accessibilityLabel\.isEmpty \? nil : accessibilityLabel\) \{ \$0\.accessibilityLabel\(\$1\) \}/);
-  assert.match(content, /\.applying\(iconOnly \? nil : rootPaddingInline\)/);
-  assert.match(content, /\.applying\(iconOnly \? rootHeight : nil\) \{ \$0\.frame\(width: \$1\) \}/);
+  assert.match(content, /\.applying\(iconOnly \|\| variant == \.link \? nil : rootPaddingInline\)/);
+  assert.match(content, /\.applying\(iconOnly && variant != \.link \? rootHeight : nil\) \{ \$0\.frame\(width: \$1\) \}/);
 });
 
 test('button: full width stretches the root', () => {
-  assert.match(emitted(button).content, /\.frame\(maxWidth: fullWidth \? \.infinity : nil\)/);
+  assert.match(emitted(button).content, /\.frame\(maxWidth: \(fullWidth \|\| \(buttonGroup\?\.fillsWidth \?\? false\) \|\| \(buttonGroup\?\.isVertical \?\? false\)\) \? \.infinity : nil\)/);
 });
 
 test('button: loading keeps the element and focus, drops the action, swaps the icon for the spinner and reads as busy', () => {
   const { content } = emitted(button);
   assert.match(content, /Button\(action: loading \? \{\} : action\)/);
   assert.match(content, /\.accessibilityValue\(loading \? strings\.busy : ""\)/);
-  assert.match(content, /if loading \{\n\s+WerewolfSpinnerArc\(size: iconWidth \?\? 0\)/);
+  assert.match(content, /if loading && !\(iconOnly \|\| \(leadingIcon == nil && loadingText\.isEmpty\)\) \{\n\s+WerewolfSpinnerArc\(size: iconWidth \?\? 0\)/);
+  assert.match(content, /if loading && \(iconOnly \|\| \(leadingIcon == nil && loadingText\.isEmpty\)\) \{\n\s+WerewolfSpinnerArc\(size: iconWidth \?\? 0\)/);
   assert.match(content, /if let leadingIcon, !loading \{/);
   assert.match(content, /if let trailingIcon \{/);
-  assert.match(content, /if !\(iconOnly && loading\) \{/);
   assert.doesNotMatch(content, /\.disabled\(loading\)/);
 });
 
 test('button: loadingText cross-fades with the label over the root transition', () => {
   const { content } = emitted(button);
-  assert.match(content, /\.opacity\(loading && !loadingText\.isEmpty \? 0 : 1\)/);
+  assert.match(content, /\.opacity\(\(loading && \(!loadingText\.isEmpty \|\| iconOnly \|\| leadingIcon == nil\)\) \? 0 : 1\)/);
   assert.match(content, /Text\(loadingText\)/);
   assert.match(content, /\.opacity\(loading \? 1 : 0\)/);
   assert.match(content, /\.accessibilityHidden\(loading && !loadingText\.isEmpty\)/);

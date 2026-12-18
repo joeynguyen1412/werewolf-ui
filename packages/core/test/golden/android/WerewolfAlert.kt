@@ -25,7 +25,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfContentColor
+import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
+import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.tokens.WerewolfEasing
@@ -167,7 +169,13 @@ fun WerewolfAlert(
     val closeTransitionTimingFunction = t.easeStandard
     val rootShape = werewolfCornerShape(rootBorderRadius)
     val closeShape = werewolfCornerShape(closeBorderRadius)
-    CompositionLocalProvider(LocalWerewolfContentColor provides rootColor) {
+    val rootTextStyle = LocalWerewolfTextStyle.current.copy(
+        fontFamily = LocalWerewolfFonts.current.resolve(when (rootFontFamily) {     t.fontFamilySans -> WerewolfFontRole.Sans     else -> WerewolfFontRole.Mono }),
+    )
+    CompositionLocalProvider(
+        LocalWerewolfContentColor provides rootColor,
+        LocalWerewolfTextStyle provides rootTextStyle,
+    ) {
         Row(
             modifier = modifier
                 .background(rootBackgroundColor, rootShape)
@@ -192,12 +200,12 @@ fun WerewolfAlert(
                 horizontalAlignment = Alignment.Start,
             ) {
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides TextStyle(fontWeight = werewolfFontWeight(titleFontWeight)),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontWeight = werewolfFontWeight(titleFontWeight)),
                 ) {
                     title()
                 }
                 CompositionLocalProvider(
-                    LocalWerewolfTextStyle provides TextStyle(fontSize = bodyFontSize),
+                    LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(fontSize = bodyFontSize),
                 ) {
                     children?.invoke()
                 }
