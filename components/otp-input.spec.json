@@ -320,6 +320,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["slot"],
+    "disabledDrops": [
+      { "when": {}, "part": "slot", "properties": ["background-color"] }
+    ],
     "deferred": {
       "props": [
         "defaultValue",

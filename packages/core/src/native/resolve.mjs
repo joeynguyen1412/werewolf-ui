@@ -124,6 +124,7 @@ export function resolveSpec(spec, { bindingProperties, tokens }) {
     name: spec.name,
     status: spec.native?.status ?? {},
     ...(spec.native?.groupedBy ? { groupedBy: spec.native.groupedBy } : {}),
+    ...(spec.native?.disabledDashed ? { disabledDashed: spec.native.disabledDashed } : {}),
     props: nativeProps(spec, deferredProps, deferredVariants),
     deferred: {
       variant: [...deferredVariants],

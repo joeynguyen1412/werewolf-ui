@@ -500,6 +500,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["root"],
+    "disabledDrops": [
+      { "when": {}, "part": "root", "properties": ["background-color"] }
+    ],
     "deferred": {
       "props": [
         "formatOptions",

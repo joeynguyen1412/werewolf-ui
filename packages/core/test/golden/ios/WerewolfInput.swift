@@ -167,7 +167,7 @@ private struct WerewolfInputRendering: View {
         .applying(groupBoxShadow) { $0.werewolfInsetShadow($1, in: groupShape, edge: groupBorderWidth ?? 0) }
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
         .clipShape(groupShape)
-        .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
+        .werewolfBorder(groupBorderColor ?? .clear, width: groupBorderWidth ?? 0, dashed: !isEnabled, in: groupShape)
         .applying(groupBoxShadow) { $0.applyingShadows($1) }
         .werewolfRing(groupRingColor, width: groupRingWidth, in: groupShape)
         .onHover { isHovered = $0 }
@@ -183,6 +183,10 @@ private struct WerewolfInputRendering: View {
 
     private var groupBackgroundColor: Color? {
         // werewolf:property=group.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised
@@ -335,6 +339,11 @@ private struct WerewolfInputRendering: View {
 
     private var addonBackgroundColor: Color? {
         // werewolf:property=addon.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
+        // werewolf:state=default
         return t.colorBackgroundSunken
     }
 
@@ -355,6 +364,11 @@ private struct WerewolfInputRendering: View {
 
     private var addonColor: Color? {
         // werewolf:property=addon.color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return t.colorTextDisabled
+        }
+        // werewolf:state=default
         return t.colorTextSecondary
     }
 
@@ -434,6 +448,10 @@ private struct WerewolfInputRendering: View {
 
     private var rootBackgroundColor: Color? {
         // werewolf:property=root.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised

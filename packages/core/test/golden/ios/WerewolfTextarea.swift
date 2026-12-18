@@ -67,7 +67,7 @@ private struct WerewolfTextareaRendering: View {
         .applying(groupPaddingBlock) { $0.padding(.vertical, $1) }
         .applying(groupBoxShadow) { $0.werewolfInsetShadow($1, in: groupShape, edge: groupBorderWidth ?? 0) }
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
-        .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
+        .werewolfBorder(groupBorderColor ?? .clear, width: groupBorderWidth ?? 0, dashed: !isEnabled, in: groupShape)
         .applying(groupBoxShadow) { $0.applyingShadows($1) }
         .werewolfRing(groupRingColor, width: groupRingWidth, in: groupShape)
         .onHover { isHovered = $0 }
@@ -82,6 +82,10 @@ private struct WerewolfTextareaRendering: View {
 
     private var groupBackgroundColor: Color? {
         // werewolf:property=group.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised
@@ -221,6 +225,10 @@ private struct WerewolfTextareaRendering: View {
 
     private var rootBackgroundColor: Color? {
         // werewolf:property=root.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised

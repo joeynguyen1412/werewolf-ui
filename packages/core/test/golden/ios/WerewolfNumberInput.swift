@@ -182,7 +182,7 @@ private struct WerewolfNumberInputRendering: View {
         .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .clipShape(rootShape)
-        .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
+        .werewolfBorder(rootBorderColor ?? .clear, width: rootBorderWidth ?? 0, dashed: !isEnabled, in: rootShape)
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
         .werewolfRing(rootRingColor, width: rootRingWidth, in: rootShape)
         .onHover { isHovered = $0 }
@@ -200,6 +200,10 @@ private struct WerewolfNumberInputRendering: View {
 
     private var rootBackgroundColor: Color? {
         // werewolf:property=root.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised

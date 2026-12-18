@@ -6,7 +6,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -68,6 +67,7 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfSpinnerArc
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfBorder
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
@@ -150,7 +150,11 @@ fun WerewolfInput(
     val pressedLabel = LocalWerewolfStrings.current.pressed
     val fieldFocus = remember { FocusRequester() }
     // werewolf:property=group.background-color
-    val groupBackgroundColor: Color = run {
+    val groupBackgroundColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorBackgroundRaised
@@ -257,7 +261,14 @@ fun WerewolfInput(
     // werewolf:property=group.transition-timing-function
     val groupTransitionTimingFunction = t.easeStandard
     // werewolf:property=addon.background-color
-    val addonBackgroundColor = t.colorBackgroundSunken
+    val addonBackgroundColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
+        // werewolf:state=default
+        t.colorBackgroundSunken
+    }
     // werewolf:property=addon.border-color
     val addonBorderColor = t.colorBorder
     // werewolf:property=addon.border-inline-end-width
@@ -265,7 +276,14 @@ fun WerewolfInput(
     // werewolf:property=addon.border-inline-start-width
     val addonBorderInlineStartWidth = t.borderWidth
     // werewolf:property=addon.color
-    val addonColor = t.colorTextSecondary
+    val addonColor: Color = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run t.colorTextDisabled
+        }
+        // werewolf:state=default
+        t.colorTextSecondary
+    }
     // werewolf:property=addon.font-family
     val addonFontFamily = t.fontFamilySans
     // werewolf:property=addon.font-size
@@ -313,7 +331,11 @@ fun WerewolfInput(
         WerewolfInputSize.Xl -> t.sizeIconLg
     }
     // werewolf:property=root.background-color
-    val rootBackgroundColor: Color = run {
+    val rootBackgroundColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorBackgroundRaised
@@ -417,7 +439,7 @@ fun WerewolfInput(
     val groupShape = werewolfCornerShape(groupBorderRadius)
     val addonShape = RectangleShape
     val animatedGroupBackgroundColor by animateColorAsState(
-        targetValue = groupBackgroundColor,
+        targetValue = groupBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "groupBackgroundColor",
     )
@@ -427,7 +449,7 @@ fun WerewolfInput(
         label = "groupColor",
     )
     val animatedAddonBackgroundColor by animateColorAsState(
-        targetValue = addonBackgroundColor,
+        targetValue = addonBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "addonBackgroundColor",
     )
@@ -442,7 +464,7 @@ fun WerewolfInput(
         label = "groupIconColor",
     )
     val animatedRootBackgroundColor by animateColorAsState(
-        targetValue = rootBackgroundColor,
+        targetValue = rootBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "rootBackgroundColor",
     )
@@ -480,7 +502,7 @@ fun WerewolfInput(
                 .background(animatedGroupBackgroundColor, groupShape)
                 .werewolfInsetShadow(groupBoxShadow, groupShape, groupBorderWidth)
                 .clip(groupShape)
-                .border(groupBorderWidth, groupBorderColor, groupShape),
+                .werewolfBorder(groupBorderWidth, groupBorderColor, groupShape, dashed = !enabled),
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically,
         ) {

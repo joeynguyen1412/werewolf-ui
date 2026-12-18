@@ -2,7 +2,6 @@
 package dev.werewolfui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -37,6 +36,7 @@ import dev.werewolfui.runtime.LocalWerewolf
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
+import dev.werewolfui.runtime.werewolfBorder
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInvalid
@@ -89,7 +89,11 @@ fun WerewolfOtpInput(
     // werewolf:property=group.border-radius
     val groupBorderRadius = t.radiusElement
     // werewolf:property=slot.background-color
-    val slotBackgroundColor: Color = run {
+    val slotBackgroundColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorBackgroundRaised
@@ -225,8 +229,8 @@ fun WerewolfOtpInput(
                                 .zIndex(if (isActive) 1f else 0f)
                                 .defaultMinSize(minWidth = slotWidth, minHeight = slotHeight)
                                 .werewolfRing(if (isActive) slotRingColor else null, slotRingWidth, cellShape)
-                                .background(if (enabled) slotBackgroundColor else Color.Transparent, cellShape)
-                                .border(slotBorderWidth, borderPaint, cellShape),
+                                .background(if (enabled) (slotBackgroundColor ?: Color.Transparent) else Color.Transparent, cellShape)
+                                .werewolfBorder(slotBorderWidth, borderPaint, cellShape, dashed = !enabled),
                             contentAlignment = Alignment.Center,
                         ) {
                             if (index < current.length) {

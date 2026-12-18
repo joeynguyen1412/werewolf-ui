@@ -421,6 +421,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["trigger"],
+    "disabledDrops": [
+      { "when": {}, "part": "trigger", "properties": ["background-color"] }
+    ],
     "requires": [
       "sheet",
       "list"

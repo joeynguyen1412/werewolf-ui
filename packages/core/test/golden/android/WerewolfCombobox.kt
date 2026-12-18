@@ -6,7 +6,6 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -46,6 +45,7 @@ import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfBorder
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
@@ -183,7 +183,11 @@ private fun WerewolfComboboxTrigger(
     val hovered by interactionSource.collectIsHoveredAsState()
     val focusVisible by interactionSource.collectIsFocusedAsState()
     // werewolf:property=group.background-color
-    val groupBackgroundColor: Color = run {
+    val groupBackgroundColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorBackgroundRaised
@@ -308,7 +312,7 @@ private fun WerewolfComboboxTrigger(
     val groupIconWidth = t.sizeIconMd
     val groupShape = werewolfCornerShape(groupBorderRadius)
     val animatedGroupBackgroundColor by animateColorAsState(
-        targetValue = groupBackgroundColor,
+        targetValue = groupBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = groupTransitionDuration, easing = groupTransitionTimingFunction.toCubicBezierEasing()),
         label = "groupBackgroundColor",
     )
@@ -338,7 +342,7 @@ private fun WerewolfComboboxTrigger(
                 .werewolfShadow(groupBoxShadow, groupShape)
                 .background(animatedGroupBackgroundColor, groupShape)
                 .werewolfInsetShadow(groupBoxShadow, groupShape, groupBorderWidth)
-                .border(groupBorderWidth, groupBorderColor, groupShape)
+                .werewolfBorder(groupBorderWidth, groupBorderColor, groupShape, dashed = !enabled)
                 .werewolfRing(
                     groupRingColor,
                     groupRingWidth,

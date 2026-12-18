@@ -77,3 +77,17 @@ test('a focused field keeps its focus border under the pointer, and invalid stil
     }
   }
 });
+
+// A disabled field on the web is a dashed outline with no fill (disabled:border-dashed, disabled:bg-transparent).
+test('a disabled field dashes its border and drops its fill on iOS and Android', async () => {
+  for (const [name, part] of [['Input', 'group'], ['Textarea', 'group'], ['NumberInput', 'root'], ['Counter', 'root'], ['Select', 'trigger'], ['Combobox', 'group'], ['DatePicker', 'root'], ['TimePicker', 'root']]) {
+    const swift = await read(`ios/Werewolf${name}.swift`);
+    assert.match(swift, new RegExp(`\\.werewolfBorder\\(${part}BorderColor \\?\\? \\.clear, width: ${part}BorderWidth \\?\\? 0, dashed: !isEnabled, in: ${part}Shape\\)`), `iOS ${name}`);
+    assert.match(swift, new RegExp(`var ${part}BackgroundColor: Color\\? \\{\\n.*\\n.*state=disabled\\n\\s+if !isEnabled \\{\\n\\s+return nil`), `iOS ${name} fill`);
+    const kotlin = await read(`android/Werewolf${name}.kt`);
+    assert.match(kotlin, new RegExp(`\\.werewolfBorder\\(${part}BorderWidth, ${part}BorderColor, ${part}Shape, dashed = !enabled\\)`), `Android ${name}`);
+    assert.match(kotlin, new RegExp(`val ${part}BackgroundColor: Color\\? = run \\{\\n.*state=disabled\\n\\s+if \\(!enabled\\) \\{\\n\\s+return@run null`), `Android ${name} fill`);
+  }
+  assert.match(await read('ios/WerewolfOtpInput.swift'), /\.werewolfBorder\(borderPaint, width: slotBorderWidth \?\? 0, dashed: !isEnabled, in: cellShape\)/);
+  assert.match(await read('android/WerewolfOtpInput.kt'), /\.werewolfBorder\(slotBorderWidth, borderPaint, cellShape, dashed = !enabled\)/);
+});

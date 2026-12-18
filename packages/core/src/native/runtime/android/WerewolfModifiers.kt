@@ -21,6 +21,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -59,6 +60,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
@@ -230,6 +232,23 @@ fun Modifier.werewolfFocusRing(color: Color?, shape: Shape, inside: Boolean = fa
         val outline = shape.createOutline(Size(size.width + 2 * grow, size.height + 2 * grow), layoutDirection, this)
         translate(left = -grow, top = -grow) {
             drawOutline(outline, stroke, style = Stroke(width = width))
+        }
+    }
+}
+
+/**
+ * The border of a field, drawn inside the shape. A disabled field dashes it, as the web's disabled:border-dashed, so the
+ * box reads as unavailable even where its color barely changes.
+ */
+fun Modifier.werewolfBorder(width: Dp, color: Color, shape: Shape, dashed: Boolean): Modifier {
+    if (!dashed) return this.border(width, color, shape)
+    return this.drawWithContent {
+        drawContent()
+        val stroke = width.toPx()
+        if (stroke <= 0f) return@drawWithContent
+        val outline = shape.createOutline(Size(size.width - stroke, size.height - stroke), layoutDirection, this)
+        translate(left = stroke / 2, top = stroke / 2) {
+            drawOutline(outline, color, style = Stroke(width = stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(stroke * 4, stroke * 4))))
         }
     }
 }

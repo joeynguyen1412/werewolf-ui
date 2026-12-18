@@ -239,7 +239,7 @@ private struct WerewolfComboboxTriggerRendering: View {
         .applying(groupHeight) { $0.frame(minHeight: $1) }
         .applying(groupBoxShadow) { $0.werewolfInsetShadow($1, in: groupShape, edge: groupBorderWidth ?? 0) }
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
-        .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
+        .werewolfBorder(groupBorderColor ?? .clear, width: groupBorderWidth ?? 0, dashed: !isEnabled, in: groupShape)
         .applying(groupBoxShadow) { $0.applyingShadows($1) }
         .werewolfRing(groupRingColor, width: groupRingWidth, in: groupShape)
         .onHover { isHovered = $0 }
@@ -253,6 +253,10 @@ private struct WerewolfComboboxTriggerRendering: View {
 
     private var groupBackgroundColor: Color? {
         // werewolf:property=group.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised

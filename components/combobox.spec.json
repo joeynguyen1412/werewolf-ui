@@ -362,6 +362,10 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["group"],
+    "disabledDrops": [
+      { "when": {}, "part": "group", "properties": ["background-color"] }
+    ],
     "requires": [
       "sheet",
       "list",

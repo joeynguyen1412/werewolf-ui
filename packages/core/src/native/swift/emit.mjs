@@ -3020,7 +3020,9 @@ function emitCells(source, version) {
                   }
                   const cellBg = hasGroup(cell, 'background-color') ? `${propVar(cell, 'background-color')} ?? .clear` : 't.colorBackgroundRaised';
                   writer.line(`.background(isEnabled ? (${cellBg}) : .clear, in: cellShape)`);
-                  writer.line(`.overlay { cellShape.strokeBorder(borderPaint, style: StrokeStyle(lineWidth: ${cellBorderWidth}, dash: isEnabled ? [] : [(${cellBorderWidth}) * 4, (${cellBorderWidth}) * 4])) }`);
+                  writer.line(model.ir.disabledDashed?.includes(cell)
+                    ? `.werewolfBorder(borderPaint, width: ${cellBorderWidth}, dashed: !isEnabled, in: cellShape)`
+                    : `.overlay { cellShape.strokeBorder(borderPaint, lineWidth: ${cellBorderWidth}) }`);
                   if (hasGroup(cell, 'ring-color')) {
                     writer.line(hasGroup(cell, 'ring-width')
                       ? `.werewolfRing(isActive ? ${propVar(cell, 'ring-color')} : nil, width: ${propVar(cell, 'ring-width')}, in: cellShape)`
@@ -4925,6 +4927,8 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     if (usesGlass && has(model, part, 'background-color')) {
       const bgVal = value(part, 'background-color');
       out.push(`.overlay(${shape}.strokeBorder(${bgVal} == t.colorBackgroundMaterialChrome ? .clear : (${color}), lineWidth: ${bgVal} == t.colorBackgroundMaterialChrome ? 0 : (${width})))`);
+    } else if (model.ir.disabledDashed?.includes(part)) {
+      out.push(`.werewolfBorder(${color}, width: ${width}, dashed: !isEnabled, in: ${shape})`);
     } else {
       out.push(`.overlay(${shape}.strokeBorder(${color}, lineWidth: ${width}))`);
     }

@@ -285,6 +285,11 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["root", "group"],
+    "disabledDrops": [
+      { "when": {}, "part": "root", "properties": ["background-color"] },
+      { "when": {}, "part": "group", "properties": ["background-color"] }
+    ],
     "deferred": {
       "props": [
         "countLabel",

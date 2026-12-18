@@ -203,7 +203,7 @@ private struct WerewolfSelectTriggerRendering: View {
         .applying(triggerHeight) { $0.frame(minHeight: $1) }
         .applying(triggerBoxShadow) { $0.werewolfInsetShadow($1, in: triggerShape, edge: triggerBorderWidth ?? 0) }
         .background(triggerShape.fill(triggerBackgroundColor ?? .clear))
-        .overlay(triggerShape.strokeBorder(triggerBorderColor ?? .clear, lineWidth: triggerBorderWidth ?? 0))
+        .werewolfBorder(triggerBorderColor ?? .clear, width: triggerBorderWidth ?? 0, dashed: !isEnabled, in: triggerShape)
         .applying(triggerBoxShadow) { $0.applyingShadows($1) }
         .werewolfRing(triggerRingColor, width: triggerRingWidth, in: triggerShape)
         .onHover { isHovered = $0 }
@@ -217,6 +217,10 @@ private struct WerewolfSelectTriggerRendering: View {
 
     private var triggerBackgroundColor: Color? {
         // werewolf:property=trigger.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised

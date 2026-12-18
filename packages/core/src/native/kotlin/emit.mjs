@@ -2245,7 +2245,7 @@ function cellsLines(model, use, warnings) {
   const hasGroup = (part, property) => model.groups.some((entry) => entry.part === part && entry.property === property);
   const propVar = (part, property) => `${camel(part)}${pascal(property)}`;
   use('androidx.compose.foundation.background');
-  use('androidx.compose.foundation.border');
+  use(model.ir.disabledDashed?.includes(cell) ? 'dev.werewolfui.runtime.werewolfBorder' : 'androidx.compose.foundation.border');
   use('androidx.compose.foundation.interaction.MutableInteractionSource');
   use('androidx.compose.foundation.interaction.collectIsFocusedAsState');
   use('androidx.compose.foundation.layout.Arrangement');
@@ -2328,7 +2328,12 @@ function cellsLines(model, use, warnings) {
   const cellBorderWidth = hasGroup(cell, 'border-width') ? propVar(cell, 'border-width') : '0.dp';
   const cellRadius = hasGroup(cell, 'border-radius') ? propVar(cell, 'border-radius') : '0.dp';
   const cellBorder = hasGroup(cell, 'border-color') ? propVar(cell, 'border-color') : 't.colorBorderStrong';
-  const cellBg = hasGroup(cell, 'background-color') ? propVar(cell, 'background-color') : 't.colorBackgroundRaised';
+  const cellBgGroup = model.groups.find((entry) => entry.part === cell && entry.property === 'background-color');
+  const cellBg = !cellBgGroup
+    ? 't.colorBackgroundRaised'
+    : treeHasNull(groupTree(model, cellBgGroup))
+      ? `(${propVar(cell, 'background-color')} ?: Color.Transparent)`
+      : propVar(cell, 'background-color');
   const invalidCond = model.ir.props?.invalid ? ' || invalid' : '';
   const cellFontFamily = hasGroup(cell, 'font-family') ? fontFamilyExpression(model, cell) : 'LocalWerewolfFonts.current.resolve(WerewolfFontRole.Sans)';
   const fieldFontFamily = field && hasGroup(field, 'font-family') ? fontFamilyExpression(model, field) : cellFontFamily;
@@ -2372,7 +2377,9 @@ function cellsLines(model, use, warnings) {
       : `${indent(7)}.werewolfFocusRing(if (isActive) ${propVar(cell, 'ring-color')} else null, cellShape)`);
   }
   body.push(`${indent(7)}.background(if (enabled) ${cellBg} else Color.Transparent, cellShape)`);
-  body.push(`${indent(7)}.border(${cellBorderWidth}, borderPaint, cellShape),`);
+  body.push(model.ir.disabledDashed?.includes(cell)
+    ? `${indent(7)}.werewolfBorder(${cellBorderWidth}, borderPaint, cellShape, dashed = !enabled),`
+    : `${indent(7)}.border(${cellBorderWidth}, borderPaint, cellShape),`);
   body.push(`${indent(6)}contentAlignment = Alignment.Center,`);
   body.push(`${indent(5)}) {`);
   body.push(`${indent(6)}if (index < current.length) {`);
@@ -5564,7 +5571,6 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
     lines.push('}');
   }
   if (has(model, part, 'border-width') && has(model, part, 'border-color')) {
-    use('androidx.compose.foundation.border');
     const width = paint(model, part, 'border-width', animated).replace('?: Color.Transparent', '?: 0.dp');
     const rawColor = paint(model, part, 'border-color', animated);
     const color = usesGlass && has(model, part, 'background-color')
@@ -5572,7 +5578,13 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       : rawColor;
     if (width.includes('0.dp')) use('androidx.compose.ui.unit.dp');
     if (width.includes('Color.') || color.includes('Color.')) use('androidx.compose.ui.graphics.Color');
-    add(`border(${width}, ${color}, ${shape})`);
+    if (model.ir.disabledDashed?.includes(part)) {
+      use('dev.werewolfui.runtime.werewolfBorder');
+      add(`werewolfBorder(${width}, ${color}, ${shape}, dashed = !enabled)`);
+    } else {
+      use('androidx.compose.foundation.border');
+      add(`border(${width}, ${color}, ${shape})`);
+    }
   }
   if (has(model, part, 'overlay')) {
     use('dev.werewolfui.runtime.werewolfOverlay');

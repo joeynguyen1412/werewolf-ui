@@ -397,6 +397,9 @@
         },
         "groupIcon": {
           "color": "color-icon-disabled"
+        },
+        "addon": {
+          "color": "color-text-disabled"
         }
       },
       "invalid": {
@@ -496,6 +499,12 @@
       "ios": "stable",
       "android": "stable"
     },
+    "disabledDashed": ["root", "group"],
+    "disabledDrops": [
+      { "when": {}, "part": "root", "properties": ["background-color"] },
+      { "when": {}, "part": "group", "properties": ["background-color"] },
+      { "when": {}, "part": "addon", "properties": ["background-color"] }
+    ],
     "deferred": {
       "props": [
         "type"

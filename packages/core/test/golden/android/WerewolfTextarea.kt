@@ -5,7 +5,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -41,6 +40,7 @@ import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
+import dev.werewolfui.runtime.werewolfBorder
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
@@ -76,7 +76,11 @@ fun WerewolfTextarea(
     val focusVisible by interactionSource.collectIsFocusedAsState()
     val fieldFocus = remember { FocusRequester() }
     // werewolf:property=group.background-color
-    val groupBackgroundColor: Color = run {
+    val groupBackgroundColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorBackgroundRaised
@@ -174,7 +178,11 @@ fun WerewolfTextarea(
     // werewolf:property=group.transition-timing-function
     val groupTransitionTimingFunction = t.easeStandard
     // werewolf:property=root.background-color
-    val rootBackgroundColor: Color = run {
+    val rootBackgroundColor: Color? = run {
+        // werewolf:state=disabled
+        if (!enabled) {
+            return@run null
+        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorBackgroundRaised
@@ -292,7 +300,7 @@ fun WerewolfTextarea(
     val countFontSize = t.fontSizeXs
     val groupShape = werewolfCornerShape(groupBorderRadius)
     val animatedGroupBackgroundColor by animateColorAsState(
-        targetValue = groupBackgroundColor,
+        targetValue = groupBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "groupBackgroundColor",
     )
@@ -302,7 +310,7 @@ fun WerewolfTextarea(
         label = "groupColor",
     )
     val animatedRootBackgroundColor by animateColorAsState(
-        targetValue = rootBackgroundColor,
+        targetValue = rootBackgroundColor ?: Color.Transparent,
         animationSpec = if (reduced) snap() else tween(durationMillis = rootTransitionDuration, easing = rootTransitionTimingFunction.toCubicBezierEasing()),
         label = "rootBackgroundColor",
     )
@@ -336,7 +344,7 @@ fun WerewolfTextarea(
                 .werewolfShadow(groupBoxShadow, groupShape)
                 .background(animatedGroupBackgroundColor, groupShape)
                 .werewolfInsetShadow(groupBoxShadow, groupShape, groupBorderWidth)
-                .border(groupBorderWidth, groupBorderColor, groupShape)
+                .werewolfBorder(groupBorderWidth, groupBorderColor, groupShape, dashed = !enabled)
                 .werewolfRing(
                     groupRingColor,
                     groupRingWidth,
