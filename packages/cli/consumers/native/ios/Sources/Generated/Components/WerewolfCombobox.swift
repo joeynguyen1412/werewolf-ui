@@ -239,9 +239,9 @@ private struct WerewolfComboboxTriggerRendering: View {
         .applying(groupHeight) { $0.frame(minHeight: $1) }
         .applying(groupBoxShadow) { $0.werewolfInsetShadow($1, in: groupShape, edge: groupBorderWidth ?? 0) }
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
-        .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
+        .werewolfBorder(groupBorderColor ?? .clear, width: groupBorderWidth ?? 0, dashed: !isEnabled, in: groupShape)
         .applying(groupBoxShadow) { $0.applyingShadows($1) }
-        .werewolfFocusRing(groupRingColor, in: groupShape)
+        .werewolfRing(groupRingColor, width: groupRingWidth, in: groupShape)
         .onHover { isHovered = $0 }
         .animation(groupTransitionTimingFunction.flatMap { easing in groupTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
@@ -253,6 +253,10 @@ private struct WerewolfComboboxTriggerRendering: View {
 
     private var groupBackgroundColor: Color? {
         // werewolf:property=group.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised
@@ -267,13 +271,13 @@ private struct WerewolfComboboxTriggerRendering: View {
         if invalid {
             return t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if isHovered {
-            return t.colorBorderControl
-        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorFocusRing
+        }
+        // werewolf:state=hover
+        if isHovered {
+            return t.colorBorderControl
         }
         // werewolf:state=default
         return t.colorBorderStrong
@@ -387,6 +391,16 @@ private struct WerewolfComboboxTriggerRendering: View {
         return nil
     }
 
+    private var groupRingWidth: CGFloat? {
+        // werewolf:property=group.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        return nil
+    }
+
     private var groupTransitionDuration: TimeInterval? {
         // werewolf:property=group.transition-duration
         return t.durationFast
@@ -409,12 +423,38 @@ private struct WerewolfComboboxTriggerRendering: View {
 
     private var groupIconHeight: CGFloat? {
         // werewolf:property=groupIcon.height
-        return t.sizeIconMd
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var groupIconWidth: CGFloat? {
         // werewolf:property=groupIcon.width
-        return t.sizeIconMd
+        switch size {
+        // werewolf:size=sm
+        case .sm:
+            return t.sizeIconMd
+        // werewolf:size=md
+        case .md:
+            return t.sizeIconMd
+        // werewolf:size=lg
+        case .lg:
+            return t.sizeIconMd
+        // werewolf:size=xl
+        case .xl:
+            return t.sizeIconLg
+        }
     }
 
     private var groupShape: some InsettableShape {

@@ -110,8 +110,8 @@ private struct WerewolfOtpInputRendering: View {
                                 .werewolfDynamicVerticalPadding()
                                 .frame(minWidth: slotWidth, minHeight: slotHeight)
                                 .background(isEnabled ? (slotBackgroundColor ?? .clear) : .clear, in: cellShape)
-                                .overlay { cellShape.strokeBorder(borderPaint, style: StrokeStyle(lineWidth: slotBorderWidth ?? 0, dash: isEnabled ? [] : [(slotBorderWidth ?? 0) * 4, (slotBorderWidth ?? 0) * 4])) }
-                                .werewolfFocusRing(isActive ? slotRingColor : nil, in: cellShape)
+                                .werewolfBorder(borderPaint, width: slotBorderWidth ?? 0, dashed: !isEnabled, in: cellShape)
+                                .werewolfRing(isActive ? slotRingColor : nil, width: slotRingWidth, in: cellShape)
                                 .zIndex(isActive ? 1 : 0)
                         }
                     }
@@ -168,6 +168,10 @@ private struct WerewolfOtpInputRendering: View {
 
     private var slotBackgroundColor: Color? {
         // werewolf:property=slot.background-color
+        // werewolf:state=disabled
+        if !isEnabled {
+            return nil
+        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBackgroundRaised
@@ -250,6 +254,16 @@ private struct WerewolfOtpInputRendering: View {
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBorder
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var slotRingWidth: CGFloat? {
+        // werewolf:property=slot.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
         }
         // werewolf:state=default
         return nil

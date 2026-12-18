@@ -128,6 +128,23 @@ extension View {
         modifier(WerewolfFocusRingModifier(shape: shape, color: color, visible: color != nil))
     }
 
+    /// The border of a field, drawn inside the shape. A disabled field dashes it, as the web's disabled:border-dashed,
+    /// so the box reads as unavailable even where its color barely changes.
+    public func werewolfBorder<S: InsettableShape>(_ color: Color, width: CGFloat, dashed: Bool, in shape: S) -> some View {
+        overlay(shape.strokeBorder(color, style: StrokeStyle(lineWidth: width, dash: dashed ? [width * 4, width * 4] : [])))
+    }
+
+    /// A ring drawn flush outside the shape, as the web's ring-N box-shadow: the soft halo of a focused field, or the
+    /// one-point edge of a raised surface. Unlike the focus ring it leaves no gap, so it reads as part of the box.
+    public func werewolfRing<S: InsettableShape>(_ color: Color?, width: CGFloat?, in shape: S) -> some View {
+        overlay(
+            shape
+                .inset(by: -(width ?? 0) / 2)
+                .stroke(color ?? Color.clear, lineWidth: width ?? 0)
+                .allowsHitTesting(false)
+        )
+    }
+
     public func werewolfHitArea() -> some View {
         modifier(WerewolfHitAreaModifier())
     }
