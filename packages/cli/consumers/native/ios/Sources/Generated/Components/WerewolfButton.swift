@@ -197,6 +197,7 @@ private struct WerewolfButtonRendering<LabelContent: View>: View {
             .applying(variant == .link && !iconOnly ? nil : rootHeight) { $0.frame(minHeight: $1) }
             .applying(iconOnly && variant != .link ? rootHeight : nil) { $0.frame(width: $1) }
             .frame(maxWidth: (fullWidth || (buttonGroup?.fillsWidth ?? false) || (buttonGroup?.isVertical ?? false)) ? .infinity : nil)
+            .frame(maxHeight: (buttonGroup?.attached == true && !(buttonGroup?.isVertical ?? false)) ? .infinity : nil)
             .overlay(overlayLoadingSpinner)
     }
 

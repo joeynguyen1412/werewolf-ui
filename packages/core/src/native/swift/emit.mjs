@@ -1761,6 +1761,7 @@ function emitBarItemRendering(writer, model, select, dot) {
           });
         });
       });
+      writer.line('.dynamicTypeSize(...DynamicTypeSize.xxxLarge)');
       writer.line('.applying(itemPaddingInline) { $0.padding(.horizontal, $1) }');
       writer.line('.applying(itemPaddingBlock) { $0.padding(.vertical, $1) }');
       writer.line('.frame(maxWidth: .infinity)');
@@ -4872,6 +4873,9 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (part === 'root' && model.ir.props?.fullWidth?.type === 'boolean' && !fillProps(model.ir.structure.root).has('fullWidth')) {
     if (joinsButtonGroup(model)) out.push('.frame(maxWidth: (fullWidth || (buttonGroup?.fillsWidth ?? false) || (buttonGroup?.isVertical ?? false)) ? .infinity : nil)');
     else out.push('.frame(maxWidth: fullWidth ? .infinity : nil)');
+  }
+  if (part === 'root' && joinsButtonGroup(model)) {
+    out.push('.frame(maxHeight: (buttonGroup?.attached == true && !(buttonGroup?.isVertical ?? false)) ? .infinity : nil)');
   }
   if (model.ir.name === 'button' && part === 'root') {
     out.push('.overlay(overlayLoadingSpinner)');

@@ -270,7 +270,7 @@ private struct WerewolfIconFrameModifier: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
 
     func body(content: Content) -> some View {
-        content.frame(width: theme.sizeIconLg, height: theme.sizeIconLg)
+        content.dynamicTypeSize(.large).frame(width: theme.sizeIconLg, height: theme.sizeIconLg)
     }
 }
 
@@ -601,9 +601,8 @@ private struct WerewolfCornerRect: Shape {
     }
 }
 
-// An attached group clips its buttons to its own rounded outline, which would cut the focused button's ring and let the
-// next button cover it. The group draws that ring itself, above the clip and every button, as the web lifts the
-// focused button. Corners on the group's edge follow the group's radius; inner corners stay square like the button.
+// The group's clip would cut a focused button's ring, so the group draws the ring itself above the clip, as the web lifts
+// the focused button. Edge corners follow the group radius; inner corners stay square.
 private struct WerewolfButtonGroupFocusRingModifier: ViewModifier {
     @Environment(\.werewolfTheme) private var theme
     let active: Bool
