@@ -181,13 +181,13 @@ private fun WerewolfTimePickerTrigger(
         if (invalid) {
             return@run t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if (hovered) {
-            return@run t.colorBorderControl
-        }
         // werewolf:state=focus-visible
         if (focusVisible) {
             return@run t.colorFocusRing
+        }
+        // werewolf:state=hover
+        if (hovered) {
+            return@run t.colorBorderControl
         }
         // werewolf:state=default
         t.colorBorderStrong

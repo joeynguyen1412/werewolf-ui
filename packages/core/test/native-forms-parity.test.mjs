@@ -57,3 +57,23 @@ test('a form field that binds a ring color also binds its width, and native draw
   assert.match(await read('ios/WerewolfOtpInput.swift'), /\.werewolfRing\(isActive \? slotRingColor : nil, width: slotRingWidth, in: cellShape\)/);
   assert.match(await read('android/WerewolfOtpInput.kt'), /\.werewolfRing\(if \(isActive\) slotRingColor else null, slotRingWidth, cellShape\)/);
 });
+
+// On the web focus-visible: comes after hover: in the variant order, so a focused field keeps its focus border while
+// the pointer rests on it. Invalid still wins over both, as the web keeps border-danger while focused.
+test('a focused field keeps its focus border under the pointer, and invalid still wins', async () => {
+  for (const name of ['Input', 'Textarea', 'Select', 'Combobox', 'NumberInput', 'Counter', 'DatePicker', 'TimePicker']) {
+    for (const [platform, file, focus, hover] of [
+      ['iOS', `ios/Werewolf${name}.swift`, 'if isFocused {', 'if isHovered {'],
+      ['Android', `android/Werewolf${name}.kt`, 'if (focusVisible', 'if (hovered'],
+    ]) {
+      const source = await read(file);
+      const start = source.search(/property=\w+\.border-color\n/);
+      const block = source.slice(start, source.indexOf('state=default', start));
+      const f = block.indexOf(focus);
+      const h = block.indexOf(hover);
+      assert.ok(f > 0 && h > 0 && f < h, `${platform} ${name}: focus before hover`);
+      const invalid = block.search(/invalid/);
+      if (invalid > 0) assert.ok(invalid < f, `${platform} ${name}: invalid before focus`);
+    }
+  }
+});

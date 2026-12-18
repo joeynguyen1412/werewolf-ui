@@ -162,7 +162,9 @@ const STATE_CONDITIONS = {
   pressed: 'isPressed',
   'focus-visible': 'isFocused',
 };
-const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, hover: 2, 'focus-visible': 3 };
+// The order a state's value wins in, as the web's variant order has it: pressed (active:) after focus-visible after
+// hover, so a focused field keeps its focus border under the pointer.
+const STATE_WEIGHT = { disabled: 0, invalid: 1, pressed: 1, 'focus-visible': 2, hover: 3 };
 
 const ANY_TOKEN = new Proxy({}, {
   has: () => true,

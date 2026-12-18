@@ -218,13 +218,13 @@ private struct WerewolfNumberInputRendering: View {
         if effectiveInvalid {
             return t.colorBorderDanger
         }
-        // werewolf:state=hover
-        if isHovered {
-            return t.colorBorderControl
-        }
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorFocusRing
+        }
+        // werewolf:state=hover
+        if isHovered {
+            return t.colorBorderControl
         }
         // werewolf:state=default
         return t.colorBorderStrong
