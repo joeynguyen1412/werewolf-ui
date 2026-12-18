@@ -281,8 +281,6 @@ internal fun WerewolfColorPickerControl(
         }
     }
 
-    // The panel opens in a sheet over the screen, as on iOS, instead of being laid out after the trigger, where it
-    // pushed the content below it down, or sat beside the trigger inside a row.
     WerewolfPresent(
         open = isOpen && enabled,
         layer = WerewolfLayer.Sheet,

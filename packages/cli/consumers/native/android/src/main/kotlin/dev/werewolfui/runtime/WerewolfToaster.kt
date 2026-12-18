@@ -77,7 +77,6 @@ class WerewolfToaster(
     private val waiting = mutableListOf<WerewolfToastItem>()
     private var revisions = 0
 
-    // Set to draw each toast with the generated WerewolfToast surface instead of the built-in card.
     var surface: (@Composable (WerewolfToastItem, () -> Unit) -> Unit)? = null
 
     fun show(

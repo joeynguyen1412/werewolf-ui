@@ -94,7 +94,6 @@ struct WerewolfSortableListControl: View {
     @State private var internalOrder: [String]
     @State private var drag: WerewolfSortableDrag?
     @State private var rowHeights: [String: CGFloat] = [:]
-    // Resets when the system cancels the gesture, which never calls onEnded.
     @GestureState private var gestureActive = false
 
     init(

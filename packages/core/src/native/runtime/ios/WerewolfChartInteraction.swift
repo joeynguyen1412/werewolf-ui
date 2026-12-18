@@ -108,9 +108,7 @@ struct WerewolfScrubModifier: ViewModifier {
             }
     }
 
-    // A vertical drag is the one the scroll view takes, and a taken drag never reaches onEnded. Its gesture
-    // state still resets, so on the next run loop, after any onEnded has run, the flags clear and the
-    // next drag scrubs again.
+    // The scroll view takes a vertical drag, so onEnded never runs for it; the gesture state still resets.
     private func endCancelledDrag() {
         DispatchQueue.main.async {
             guard engaged || ignoring else { return }
