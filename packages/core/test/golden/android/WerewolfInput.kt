@@ -69,10 +69,10 @@ import dev.werewolfui.runtime.WerewolfSpinnerArc
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
-import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
+import dev.werewolfui.runtime.werewolfRing
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -243,6 +243,15 @@ fun WerewolfInput(
         // werewolf:state=default
         null
     }
+    // werewolf:property=group.ring-width
+    val groupRingWidth: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=group.transition-duration
     val groupTransitionDuration = t.durationFastMs
     // werewolf:property=group.transition-timing-function
@@ -386,6 +395,15 @@ fun WerewolfInput(
         // werewolf:state=default
         null
     }
+    // werewolf:property=root.ring-width
+    val rootRingWidth: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=root.transition-duration
     val rootTransitionDuration = t.durationFastMs
     // werewolf:property=root.transition-timing-function
@@ -454,8 +472,9 @@ fun WerewolfInput(
                 .heightIn(min = groupHeight)
                 .height(IntrinsicSize.Min)
                 .werewolfShadow(groupBoxShadow, groupShape)
-                .werewolfFocusRing(
+                .werewolfRing(
                     groupRingColor,
+                    groupRingWidth,
                     groupShape,
                 )
                 .background(animatedGroupBackgroundColor, groupShape)

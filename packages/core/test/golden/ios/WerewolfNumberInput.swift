@@ -184,7 +184,7 @@ private struct WerewolfNumberInputRendering: View {
         .clipShape(rootShape)
         .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
         .applying(rootBoxShadow) { $0.applyingShadows($1) }
-        .werewolfFocusRing(rootRingColor, in: rootShape)
+        .werewolfRing(rootRingColor, width: rootRingWidth, in: rootShape)
         .onHover { isHovered = $0 }
         .animation(rootTransitionTimingFunction.flatMap { easing in rootTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -306,6 +306,16 @@ private struct WerewolfNumberInputRendering: View {
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBorder
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var rootRingWidth: CGFloat? {
+        // werewolf:property=root.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
         }
         // werewolf:state=default
         return nil

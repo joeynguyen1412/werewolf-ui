@@ -119,6 +119,7 @@ const TYPES = {
   'padding-inline': 'Dp',
   'padding-top': 'Dp',
   'ring-color': 'Color',
+  'ring-width': 'Dp',
   scale: 'Float',
   stroke: 'Color',
   'box-shadow': 'List<WerewolfShadowLayer>',
@@ -2274,7 +2275,7 @@ function cellsLines(model, use, warnings) {
   use('dev.werewolfui.runtime.LocalWerewolfFonts');
   use('dev.werewolfui.runtime.LocalWerewolfStrings');
   use('dev.werewolfui.runtime.WerewolfFontRole');
-  use('dev.werewolfui.runtime.werewolfFocusRing');
+  if (hasGroup(cell, 'ring-color')) use(hasGroup(cell, 'ring-width') ? 'dev.werewolfui.runtime.werewolfRing' : 'dev.werewolfui.runtime.werewolfFocusRing');
   use('dev.werewolfui.runtime.werewolfHitArea');
   use('androidx.compose.ui.semantics.contentDescription');
   if (hasGroup(group, 'box-shadow')) use('dev.werewolfui.runtime.werewolfShadow');
@@ -2364,7 +2365,9 @@ function cellsLines(model, use, warnings) {
     body.push(`${indent(7)}.defaultMinSize(minWidth = ${propVar(cell, 'width')}, minHeight = ${propVar(cell, 'height')})`);
   }
   if (hasGroup(cell, 'ring-color')) {
-    body.push(`${indent(7)}.werewolfFocusRing(if (isActive) ${propVar(cell, 'ring-color')} else null, cellShape)`);
+    body.push(hasGroup(cell, 'ring-width')
+      ? `${indent(7)}.werewolfRing(if (isActive) ${propVar(cell, 'ring-color')} else null, ${propVar(cell, 'ring-width')}, cellShape)`
+      : `${indent(7)}.werewolfFocusRing(if (isActive) ${propVar(cell, 'ring-color')} else null, cellShape)`);
   }
   body.push(`${indent(7)}.background(if (enabled) ${cellBg} else Color.Transparent, cellShape)`);
   body.push(`${indent(7)}.border(${cellBorderWidth}, borderPaint, cellShape),`);
@@ -5460,7 +5463,15 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
   const ringBeforeClip = has(model, part, 'background-color')
     && ((part === 'root' && clipsContent(model, part)) || (model.addons && part !== 'root' && part !== 'addon' && has(model, part, 'border-radius')));
   const emitRing = () => {
-    if (has(model, part, 'ring-color')) {
+    if (has(model, part, 'ring-color') && has(model, part, 'ring-width')) {
+      // A spec that gives the ring its width draws it flush, as the web's ring-N; without one it is a focus ring.
+      use('dev.werewolfui.runtime.werewolfRing');
+      add('werewolfRing(');
+      lines.push(`${indent(1)}${value(part, 'ring-color')},`);
+      lines.push(`${indent(1)}${value(part, 'ring-width')},`);
+      lines.push(`${indent(1)}${shape},`);
+      lines.push(')');
+    } else if (has(model, part, 'ring-color')) {
       use('dev.werewolfui.runtime.werewolfFocusRing');
       add('werewolfFocusRing(');
       lines.push(`${indent(1)}${value(part, 'ring-color')},`);

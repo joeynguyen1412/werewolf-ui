@@ -38,9 +38,9 @@ import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfStrings
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
-import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInvalid
+import dev.werewolfui.runtime.werewolfRing
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -154,6 +154,15 @@ fun WerewolfOtpInput(
         // werewolf:state=default
         null
     }
+    // werewolf:property=slot.ring-width
+    val slotRingWidth: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=slot.transition-duration
     val slotTransitionDuration = t.durationFastMs
     // werewolf:property=slot.transition-timing-function
@@ -215,7 +224,7 @@ fun WerewolfOtpInput(
                             modifier = Modifier
                                 .zIndex(if (isActive) 1f else 0f)
                                 .defaultMinSize(minWidth = slotWidth, minHeight = slotHeight)
-                                .werewolfFocusRing(if (isActive) slotRingColor else null, cellShape)
+                                .werewolfRing(if (isActive) slotRingColor else null, slotRingWidth, cellShape)
                                 .background(if (enabled) slotBackgroundColor else Color.Transparent, cellShape)
                                 .border(slotBorderWidth, borderPaint, cellShape),
                             contentAlignment = Alignment.Center,

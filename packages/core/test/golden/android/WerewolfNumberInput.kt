@@ -70,6 +70,7 @@ import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfOverlay
+import dev.werewolfui.runtime.werewolfRing
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -248,6 +249,15 @@ fun WerewolfNumberInput(
         // werewolf:state=default
         null
     }
+    // werewolf:property=root.ring-width
+    val rootRingWidth: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=root.transition-duration
     val rootTransitionDuration = t.durationFastMs
     // werewolf:property=root.transition-timing-function
@@ -313,8 +323,9 @@ fun WerewolfNumberInput(
                 .heightIn(min = rootHeight)
                 .height(IntrinsicSize.Min)
                 .werewolfShadow(rootBoxShadow, rootShape)
-                .werewolfFocusRing(
+                .werewolfRing(
                     rootRingColor,
+                    rootRingWidth,
                     rootShape,
                 )
                 .background(animatedRootBackgroundColor, rootShape)

@@ -49,10 +49,10 @@ import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
-import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
+import dev.werewolfui.runtime.werewolfRing
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -270,6 +270,15 @@ private fun WerewolfDatePickerTrigger(
         // werewolf:state=default
         null
     }
+    // werewolf:property=root.ring-width
+    val rootRingWidth: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=root.transition-duration
     val rootTransitionDuration = t.durationFastMs
     // werewolf:property=root.transition-timing-function
@@ -326,8 +335,9 @@ private fun WerewolfDatePickerTrigger(
                 .background(animatedRootBackgroundColor, rootShape)
                 .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
-                .werewolfFocusRing(
+                .werewolfRing(
                     rootRingColor,
+                    rootRingWidth,
                     rootShape,
                 )
                 .padding(start = rootPaddingInline, end = rootPaddingInline)

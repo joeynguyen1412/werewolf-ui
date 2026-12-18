@@ -234,6 +234,21 @@ fun Modifier.werewolfFocusRing(color: Color?, shape: Shape, inside: Boolean = fa
     }
 }
 
+/**
+ * A ring drawn flush outside the shape, as the web's ring-N box-shadow: the soft halo of a focused field, or the
+ * one-dp edge of a raised surface. Unlike the focus ring it leaves no gap, so it reads as part of the box.
+ */
+fun Modifier.werewolfRing(color: Color?, width: Dp?, shape: Shape): Modifier = this.drawWithContent {
+    drawContent()
+    val stroke = color ?: return@drawWithContent
+    val ring = width?.toPx() ?: return@drawWithContent
+    val grow = ring / 2
+    val outline = shape.createOutline(Size(size.width + 2 * grow, size.height + 2 * grow), layoutDirection, this)
+    translate(left = -grow, top = -grow) {
+        drawOutline(outline, stroke, style = Stroke(width = ring))
+    }
+}
+
 // An invalid control says so to TalkBack, as aria-invalid does on the web. Put it on the node TalkBack focuses: the
 // clickable or toggleable root, or the text field itself.
 @Composable

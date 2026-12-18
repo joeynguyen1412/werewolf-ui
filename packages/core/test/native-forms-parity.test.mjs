@@ -4,6 +4,17 @@ import fs from 'node:fs/promises';
 
 const golden = new URL('./golden/', import.meta.url);
 const read = file => fs.readFile(new URL(file, golden), 'utf8');
+const components = new URL('../../../components/', import.meta.url);
+const spec = async name => JSON.parse(await fs.readFile(new URL(`${name}.spec.json`, components), 'utf8'));
+const registry = JSON.parse(await fs.readFile(new URL('../../../registry.json', import.meta.url), 'utf8'));
+const forms = registry.items.filter(item => item.categories?.[0] === 'Forms').map(item => item.name);
+
+// Every binding block of a spec, with where it sits, so a test can look at one property across states and variants.
+function blocks(node, path = []) {
+  if (!node || typeof node !== 'object') return [];
+  const own = Object.values(node).some(value => typeof value === 'string' || value?.expr) ? [{ path, bindings: node }] : [];
+  return [...own, ...Object.entries(node).flatMap(([key, value]) => blocks(value, [...path, key]))];
+}
 
 // The web draws a field's focus halo and glow as box-shadow, which overflow-hidden never clips. Natively the clip that
 // keeps step buttons and addons inside the corners must come before the halo: SwiftUI clips what it wraps, and Compose
@@ -11,7 +22,7 @@ const read = file => fs.readFile(new URL(file, golden), 'utf8');
 test('a clipping field keeps its focus halo outside the clip on iOS and Android', async () => {
   for (const [name, part] of [['Input', 'group'], ['NumberInput', 'root'], ['Counter', 'root']]) {
     const swift = await read(`ios/Werewolf${name}.swift`);
-    const ring = swift.indexOf(`.werewolfFocusRing(${part}RingColor, in: ${part}Shape)`);
+    const ring = swift.indexOf(`.werewolfRing(${part}RingColor, width: ${part}RingWidth, in: ${part}Shape)`);
     const clip = swift.indexOf(`.clipShape(${part}Shape)`);
     assert.ok(ring > 0 && clip > 0 && clip < ring, `iOS ${name}: clip before the halo`);
     const kotlin = await read(`android/Werewolf${name}.kt`);
@@ -19,4 +30,30 @@ test('a clipping field keeps its focus halo outside the clip on iOS and Android'
     const kClip = kotlin.indexOf(`.clip(${part}Shape)`);
     assert.ok(kRing > 0 && kClip > 0 && kRing < kClip, `Android ${name}: halo before the clip`);
   }
+});
+
+// A focused field wears a ring-4 halo flush against its border on the web. The spec gives that width beside the color,
+// so iOS and Android draw the same 4-point halo instead of the 2-point focus ring with its gap.
+test('a form field that binds a ring color also binds its width, and native draws it flush', async () => {
+  for (const name of forms) {
+    let found;
+    try {
+      found = await spec(name);
+    } catch {
+      continue;
+    }
+    for (const { path, bindings } of blocks(found.tokens)) {
+      if (!('ring-color' in bindings)) continue;
+      assert.deepEqual(bindings['ring-width'], { expr: 'outline-offset-focus-ring + outline-width-focus-ring' }, `${name} ${path.join('.')}`);
+    }
+  }
+  for (const [name, part] of [['Input', 'group'], ['Textarea', 'group'], ['Select', 'trigger'], ['Combobox', 'group'], ['DatePicker', 'root'], ['TimePicker', 'root']]) {
+    const swift = await read(`ios/Werewolf${name}.swift`);
+    assert.match(swift, new RegExp(`\\.werewolfRing\\(${part}RingColor, width: ${part}RingWidth, in: ${part}Shape\\)`), `iOS ${name}`);
+    assert.doesNotMatch(swift, /werewolfFocusRing\(\w+RingColor/, `iOS ${name}`);
+    const kotlin = await read(`android/Werewolf${name}.kt`);
+    assert.match(kotlin, new RegExp(`werewolfRing\\(\\n\\s+${part}RingColor,\\n\\s+${part}RingWidth,`), `Android ${name}`);
+  }
+  assert.match(await read('ios/WerewolfOtpInput.swift'), /\.werewolfRing\(isActive \? slotRingColor : nil, width: slotRingWidth, in: cellShape\)/);
+  assert.match(await read('android/WerewolfOtpInput.kt'), /\.werewolfRing\(if \(isActive\) slotRingColor else null, slotRingWidth, cellShape\)/);
 });

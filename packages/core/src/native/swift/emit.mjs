@@ -130,6 +130,7 @@ const PROPERTIES = {
   'padding-top': 'CGFloat',
   'padding-inline': 'CGFloat',
   'ring-color': 'Color',
+  'ring-width': 'CGFloat',
   scale: 'Double',
   stroke: 'Color',
   'transition-duration': 'TimeInterval',
@@ -3019,7 +3020,9 @@ function emitCells(source, version) {
                   writer.line(`.background(isEnabled ? (${cellBg}) : .clear, in: cellShape)`);
                   writer.line(`.overlay { cellShape.strokeBorder(borderPaint, style: StrokeStyle(lineWidth: ${cellBorderWidth}, dash: isEnabled ? [] : [(${cellBorderWidth}) * 4, (${cellBorderWidth}) * 4])) }`);
                   if (hasGroup(cell, 'ring-color')) {
-                    writer.line(`.werewolfFocusRing(isActive ? ${propVar(cell, 'ring-color')} : nil, in: cellShape)`);
+                    writer.line(hasGroup(cell, 'ring-width')
+                      ? `.werewolfRing(isActive ? ${propVar(cell, 'ring-color')} : nil, width: ${propVar(cell, 'ring-width')}, in: cellShape)`
+                      : `.werewolfFocusRing(isActive ? ${propVar(cell, 'ring-color')} : nil, in: cellShape)`);
                   }
                   writer.line('.zIndex(isActive ? 1 : 0)');
                 });
@@ -4952,7 +4955,12 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
     const grouped = joinsButtonGroup(model) && part === 'root' ? ' && buttonGroup?.attached != true' : '';
     out.push(`.werewolfFocusRing(${value(part, 'outline-color')} != nil${grouped}, in: ${shape}${inside})`);
   }
-  if (has(model, part, 'ring-color')) out.push(`.werewolfFocusRing(${value(part, 'ring-color')}, in: ${shape})`);
+  if (has(model, part, 'ring-color')) {
+    // A spec that gives the ring its width draws it flush, as the web's ring-N; without one it is a focus ring.
+    out.push(has(model, part, 'ring-width')
+      ? `.werewolfRing(${value(part, 'ring-color')}, width: ${value(part, 'ring-width')}, in: ${shape})`
+      : `.werewolfFocusRing(${value(part, 'ring-color')}, in: ${shape})`);
+  }
   if (model.pulse?.part === part) out.push(`.werewolfPulse(duration: t.${camel(model.pulse.duration)})`);
   if (has(model, part, 'margin-bottom')) apply('margin-bottom', '$0.padding(.bottom, $1)');
   return out;

@@ -47,7 +47,7 @@ test('swift: TextField and SecureField map keyboard and secure, with labeled cle
   assert.match(content, /\.onSubmit \{ if !readOnly \{ onSubmit\(\) \} \}/);
   assert.match(content, /leadingIcon: LeadingIconSlot\? = nil as WerewolfAbsentSlot\?/);
   assert.match(content, /if readOnly \{\n\s+return \.constant\(value\)/);
-  assert.match(content, /\.werewolfFocusRing\(groupRingColor, in: groupShape\)/);
+  assert.match(content, /\.werewolfRing\(groupRingColor, width: groupRingWidth, in: groupShape\)/);
   assert.match(content, /if let leadingText \{\n(?:.*\n)*?\s+\.overlay\(alignment: \.trailing\)/);
   assert.match(content, /if let trailingText \{\n(?:.*\n)*?\s+\.overlay\(alignment: \.leading\)/);
   assert.match(content, /\.phonePad/);
@@ -92,7 +92,7 @@ test('kotlin: BasicTextField maps keyboard and secure, with labeled clear and re
   assert.match(content, /WerewolfKeyboard\.Number -> KeyboardType\.Decimal/);
   assert.match(content, /WerewolfKeyboard\.Phone -> KeyboardType\.Phone/);
   assert.match(content, /WerewolfKeyboard\.Url -> KeyboardType\.Uri/);
-  assert.match(content, /werewolfFocusRing\(\s*groupRingColor,/);
+  assert.match(content, /werewolfRing\(\s*groupRingColor,\s*groupRingWidth,/);
   assert.match(content, /if \(leadingText != null\) \{[\s\S]*?trailingAtEnd/);
   assert.match(content, /if \(trailingText != null\) \{[\s\S]*?leadingAtStart/);
   assert.match(content, /if \(obscured\) PasswordVisualTransformation\(\) else VisualTransformation\.None/);

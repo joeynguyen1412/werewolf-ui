@@ -347,6 +347,7 @@
         "trigger": {
           "border-color": "color-focus-ring",
           "ring-color": "color-border",
+          "ring-width": { "expr": "outline-offset-focus-ring + outline-width-focus-ring" },
           "background-color": "color-background-raised",
           "box-shadow": "shadow-glow-accent"
         },
@@ -363,7 +364,8 @@
       },
       "open": {
         "trigger": {
-          "ring-color": "color-border"
+          "ring-color": "color-border",
+          "ring-width": { "expr": "outline-offset-focus-ring + outline-width-focus-ring" }
         }
       },
       "disabled": {

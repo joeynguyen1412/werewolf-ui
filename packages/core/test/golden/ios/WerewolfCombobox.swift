@@ -241,7 +241,7 @@ private struct WerewolfComboboxTriggerRendering: View {
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
         .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
         .applying(groupBoxShadow) { $0.applyingShadows($1) }
-        .werewolfFocusRing(groupRingColor, in: groupShape)
+        .werewolfRing(groupRingColor, width: groupRingWidth, in: groupShape)
         .onHover { isHovered = $0 }
         .animation(groupTransitionTimingFunction.flatMap { easing in groupTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
@@ -382,6 +382,16 @@ private struct WerewolfComboboxTriggerRendering: View {
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBorder
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var groupRingWidth: CGFloat? {
+        // werewolf:property=group.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
         }
         // werewolf:state=default
         return nil

@@ -169,7 +169,7 @@ private struct WerewolfInputRendering: View {
         .clipShape(groupShape)
         .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
         .applying(groupBoxShadow) { $0.applyingShadows($1) }
-        .werewolfFocusRing(groupRingColor, in: groupShape)
+        .werewolfRing(groupRingColor, width: groupRingWidth, in: groupShape)
         .onHover { isHovered = $0 }
         .animation(groupTransitionTimingFunction.flatMap { easing in groupTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -308,6 +308,16 @@ private struct WerewolfInputRendering: View {
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBorder
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var groupRingWidth: CGFloat? {
+        // werewolf:property=group.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
         }
         // werewolf:state=default
         return nil
@@ -531,6 +541,16 @@ private struct WerewolfInputRendering: View {
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBorder
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var rootRingWidth: CGFloat? {
+        // werewolf:property=root.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
         }
         // werewolf:state=default
         return nil

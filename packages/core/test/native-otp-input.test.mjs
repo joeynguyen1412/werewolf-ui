@@ -40,7 +40,7 @@ test('swift: emits WerewolfOtpInput with joined/split cells, oneTimeCode, keyboa
   assert.match(content, /\.keyboardType\(pattern == \.numeric \? \.numberPad : \.asciiCapable\)/);
   assert.match(content, /UnevenRoundedRectangle/);
   assert.match(content, /onComplete\?\(next\)/);
-  assert.match(content, /\.werewolfFocusRing\(/);
+  assert.match(content, /\.werewolfRing\(/);
   assert.match(content, /\.werewolfHitArea\(\)/);
   assert.equal(content.match(/^import .+$/gm).join('\n'), 'import SwiftUI');
   assert.deepEqual(checkOutputRules(content, ir, 'swift'), []);
@@ -60,7 +60,7 @@ test('kotlin: emits WerewolfOtpInput with joined/split cells, SmsOtpCode autofil
   assert.match(content, /KeyboardType\.Number/);
   assert.match(content, /KeyboardType\.Ascii/);
   assert.match(content, /onComplete\?\.invoke\(next\)/);
-  assert.match(content, /\.werewolfFocusRing\(/);
+  assert.match(content, /\.werewolfRing\(/);
   assert.match(content, /\.werewolfHitArea\(\)/);
   assert.deepEqual(checkOutputRules(content, ir, 'kotlin'), []);
   assert.doesNotMatch(content, /\u2014/);

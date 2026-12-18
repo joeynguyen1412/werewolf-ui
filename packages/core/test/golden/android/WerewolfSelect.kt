@@ -45,10 +45,10 @@ import dev.werewolfui.runtime.WerewolfText
 import dev.werewolfui.runtime.rememberReduceMotion
 import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
-import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
 import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
+import dev.werewolfui.runtime.werewolfRing
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfEasing
@@ -239,6 +239,15 @@ private fun WerewolfSelectTrigger(
         // werewolf:state=default
         null
     }
+    // werewolf:property=trigger.ring-width
+    val triggerRingWidth: Dp? = run {
+        // werewolf:state=focus-visible
+        if (focusVisible) {
+            return@run t.outlineOffsetFocusRing + t.outlineWidthFocusRing
+        }
+        // werewolf:state=default
+        null
+    }
     // werewolf:property=trigger.transition-duration
     val triggerTransitionDuration = t.durationFastMs
     // werewolf:property=trigger.transition-timing-function
@@ -289,8 +298,9 @@ private fun WerewolfSelectTrigger(
                 .background(animatedTriggerBackgroundColor, triggerShape)
                 .werewolfInsetShadow(triggerBoxShadow, triggerShape, triggerBorderWidth)
                 .border(triggerBorderWidth, triggerBorderColor, triggerShape)
-                .werewolfFocusRing(
+                .werewolfRing(
                     triggerRingColor,
+                    triggerRingWidth,
                     triggerShape,
                 )
                 .padding(start = triggerPaddingInline, end = triggerPaddingInline)

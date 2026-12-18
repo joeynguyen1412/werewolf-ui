@@ -205,7 +205,7 @@ private struct WerewolfSelectTriggerRendering: View {
         .background(triggerShape.fill(triggerBackgroundColor ?? .clear))
         .overlay(triggerShape.strokeBorder(triggerBorderColor ?? .clear, lineWidth: triggerBorderWidth ?? 0))
         .applying(triggerBoxShadow) { $0.applyingShadows($1) }
-        .werewolfFocusRing(triggerRingColor, in: triggerShape)
+        .werewolfRing(triggerRingColor, width: triggerRingWidth, in: triggerShape)
         .onHover { isHovered = $0 }
         .animation(triggerTransitionTimingFunction.flatMap { easing in triggerTransitionDuration.flatMap { motion.animation(easing, duration: $0) } }, value: stateKey)
         .werewolfHitArea()
@@ -333,6 +333,16 @@ private struct WerewolfSelectTriggerRendering: View {
         // werewolf:state=focus-visible
         if isFocused {
             return t.colorBorder
+        }
+        // werewolf:state=default
+        return nil
+    }
+
+    private var triggerRingWidth: CGFloat? {
+        // werewolf:property=trigger.ring-width
+        // werewolf:state=focus-visible
+        if isFocused {
+            return t.outlineOffsetFocusRing + t.outlineWidthFocusRing
         }
         // werewolf:state=default
         return nil
