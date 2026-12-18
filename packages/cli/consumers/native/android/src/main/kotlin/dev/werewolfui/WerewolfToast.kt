@@ -39,6 +39,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfEasing
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -169,6 +170,7 @@ fun WerewolfToast(
             modifier = modifier
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
+                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
                 .padding(start = rootPaddingInline, end = rootPaddingInline)
                 .padding(top = rootPaddingBlock, bottom = rootPaddingBlock),

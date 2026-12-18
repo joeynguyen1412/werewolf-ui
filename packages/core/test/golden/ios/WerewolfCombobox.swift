@@ -237,6 +237,7 @@ private struct WerewolfComboboxTriggerRendering: View {
         .applying(groupPaddingInline) { $0.padding(.horizontal, $1) }
         .werewolfDynamicVerticalPadding()
         .applying(groupHeight) { $0.frame(minHeight: $1) }
+        .applying(groupBoxShadow) { $0.werewolfInsetShadow($1, in: groupShape, edge: groupBorderWidth ?? 0) }
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
         .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
         .applying(groupBoxShadow) { $0.applyingShadows($1) }

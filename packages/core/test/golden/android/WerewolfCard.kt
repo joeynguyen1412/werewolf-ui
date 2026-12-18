@@ -19,6 +19,7 @@ import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFontWeight
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.tokens.WerewolfShadowLayer
 
@@ -83,7 +84,8 @@ fun WerewolfCard(
         Column(
             modifier = modifier
                 .werewolfShadow(rootBoxShadow, rootShape)
-                .background(rootBackgroundColor, rootShape),
+                .background(rootBackgroundColor, rootShape)
+                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth),
             verticalArrangement = Arrangement.Top,
             horizontalAlignment = Alignment.Start,
         ) {

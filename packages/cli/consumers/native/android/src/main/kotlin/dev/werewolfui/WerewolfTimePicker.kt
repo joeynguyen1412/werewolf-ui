@@ -52,6 +52,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
@@ -301,6 +302,7 @@ private fun WerewolfTimePickerTrigger(
                 .heightIn(min = rootHeight)
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
+                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
                 .padding(start = rootPaddingInline, end = rootPaddingInline)
                 .werewolfVerticalControlPadding()

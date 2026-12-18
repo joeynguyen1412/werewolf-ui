@@ -58,6 +58,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfShadow
@@ -222,6 +223,7 @@ fun WerewolfCounter(
                 .heightIn(min = rootHeight)
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .background(animatedRootBackgroundColor, rootShape)
+                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .clip(rootShape)
                 .border(rootBorderWidth, rootBorderColor, rootShape)
                 .werewolfFocusRing(

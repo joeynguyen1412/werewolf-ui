@@ -201,6 +201,7 @@ private struct WerewolfSelectTriggerRendering: View {
         .applying(triggerPaddingInline) { $0.padding(.horizontal, $1) }
         .werewolfDynamicVerticalPadding()
         .applying(triggerHeight) { $0.frame(minHeight: $1) }
+        .applying(triggerBoxShadow) { $0.werewolfInsetShadow($1, in: triggerShape, edge: triggerBorderWidth ?? 0) }
         .background(triggerShape.fill(triggerBackgroundColor ?? .clear))
         .overlay(triggerShape.strokeBorder(triggerBorderColor ?? .clear, lineWidth: triggerBorderWidth ?? 0))
         .applying(triggerBoxShadow) { $0.applyingShadows($1) }

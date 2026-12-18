@@ -309,6 +309,7 @@ private struct WerewolfListItemRendering<TitleContent: View>: View {
             .applying(listItemPaddingInline) { $0.padding(.horizontal, $1) }
             .applying(listItemPaddingBlock) { $0.padding(.vertical, $1) }
             .applying(listItemMinHeight) { $0.frame(minHeight: $1) }
+            .applying(listItemBoxShadow) { $0.werewolfInsetShadow($1, in: listItemShape, edge: listItemBorderWidth ?? 0) }
             .werewolfSeatBackground(listItemShape, color: listItemBackgroundColor, seated: listItemBackgroundColor == t.colorBackgroundSeatTop, theme: t)
             .overlay(listItemShape.strokeBorder(listItemBorderColor ?? .clear, lineWidth: listItemBorderWidth ?? 0))
             .werewolfOverlay(listItemOverlay ?? .clear, in: listItemShape, active: listItemOverlay != nil)

@@ -4644,6 +4644,10 @@ function partModifiers(model, part, { isShape = false, textOnly = false, filled 
   if (has(model, part, 'min-height')) apply('min-height', '$0.frame(minHeight: $1)');
   const shape = `${camel(part)}Shape`;
   if (has(model, part, 'background-color') && !isShape) {
+    if (has(model, part, 'box-shadow')) {
+      const edge = has(model, part, 'border-width') ? `${value(part, 'border-width')} ?? 0` : '0';
+      out.push(`.applying(${value(part, 'box-shadow')}) { $0.werewolfInsetShadow($1, in: ${shape}, edge: ${edge}) }`);
+    }
     out.push(paintsSeat(model, part)
       ? `.werewolfSeatBackground(${shape}, color: ${value(part, 'background-color')}, seated: ${value(part, 'background-color')} == t.colorBackgroundSeatTop, theme: t)`
       : `.background(${shape}.fill(${value(part, 'background-color')} ?? .clear))`);

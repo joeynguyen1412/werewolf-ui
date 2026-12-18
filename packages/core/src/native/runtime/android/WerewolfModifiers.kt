@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.geometry.Offset
@@ -52,7 +53,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.translate
@@ -102,6 +105,29 @@ fun Modifier.werewolfShadow(layers: List<WerewolfShadowLayer>?, shape: Shape): M
         )
     }
     return modifier
+}
+
+// Apply right after the background so the rim sits over it and under the content. Layers with a blur are skipped.
+fun Modifier.werewolfInsetShadow(layers: List<WerewolfShadowLayer>?, shape: Shape, edge: Dp = 0.dp): Modifier {
+    val rims = layers?.filter { it.inset && it.blur == 0.dp }.orEmpty()
+    if (rims.isEmpty()) return this
+    return drawBehind {
+        val edgePx = edge.toPx()
+        val box = Size(size.width - edgePx * 2, size.height - edgePx * 2)
+        if (box.width <= 0f || box.height <= 0f) return@drawBehind
+        val outline = shape.createOutline(box, layoutDirection, this)
+        val outer = Path().apply {
+            addOutline(outline)
+            translate(Offset(edgePx, edgePx))
+        }
+        for (layer in rims.asReversed()) {
+            val shifted = Path().apply {
+                addOutline(outline)
+                translate(Offset(edgePx + layer.x.toPx(), edgePx + layer.y.toPx()))
+            }
+            drawPath(Path.combine(PathOperation.Difference, outer, shifted), layer.color)
+        }
+    }
 }
 
 fun Modifier.werewolfSeatBackground(color: Color, seated: Boolean, tokens: WerewolfTokens, shape: Shape): Modifier =

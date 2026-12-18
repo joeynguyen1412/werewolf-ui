@@ -5233,6 +5233,11 @@ function modifierLines(model, use, animated, needs, part = 'root', interactive =
       use('dev.werewolfui.runtime.werewolfSeatBackground');
       add(`werewolfSeatBackground(${color}, ${value(part, 'background-color')} == t.colorBackgroundSeatTop, t, ${shape})`);
     } else add(`background(${color}, ${shape})`);
+    if (has(model, part, 'box-shadow')) {
+      use('dev.werewolfui.runtime.werewolfInsetShadow');
+      const edge = has(model, part, 'border-width') ? `, ${guarded(model, part, 'border-width', '0.dp', use)}` : '';
+      add(`werewolfInsetShadow(${value(part, 'box-shadow')}, ${shape}${edge})`);
+    }
     if (part === 'root' && clipsContent(model, part)) {
       use('androidx.compose.ui.draw.clip');
       add(`clip(${shape})`);

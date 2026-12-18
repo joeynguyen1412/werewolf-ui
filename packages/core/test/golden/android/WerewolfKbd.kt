@@ -21,6 +21,7 @@ import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
 import dev.werewolfui.runtime.werewolfCornerShape
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
 import dev.werewolfui.tokens.WerewolfShadowLayer
@@ -95,6 +96,7 @@ fun WerewolfKbd(
                     .widthIn(min = rootMinWidth)
                     .werewolfShadow(rootBoxShadow, rootShape)
                     .background(rootBackgroundColor, rootShape)
+                    .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                     .border(rootBorderWidth, rootBorderColor, rootShape)
                     .padding(start = rootPaddingInline, end = rootPaddingInline)
                     .werewolfVerticalControlPadding(),

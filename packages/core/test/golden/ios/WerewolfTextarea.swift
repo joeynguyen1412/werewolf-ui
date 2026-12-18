@@ -65,6 +65,7 @@ private struct WerewolfTextareaRendering: View {
         .applying(groupColor) { $0.foregroundStyle($1) }
         .applying(groupPaddingInline) { $0.padding(.horizontal, $1) }
         .applying(groupPaddingBlock) { $0.padding(.vertical, $1) }
+        .applying(groupBoxShadow) { $0.werewolfInsetShadow($1, in: groupShape, edge: groupBorderWidth ?? 0) }
         .background(groupShape.fill(groupBackgroundColor ?? .clear))
         .overlay(groupShape.strokeBorder(groupBorderColor ?? .clear, lineWidth: groupBorderWidth ?? 0))
         .applying(groupBoxShadow) { $0.applyingShadows($1) }

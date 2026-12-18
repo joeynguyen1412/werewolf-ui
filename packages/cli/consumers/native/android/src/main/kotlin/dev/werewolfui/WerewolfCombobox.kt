@@ -49,6 +49,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfInvalid
 import dev.werewolfui.runtime.werewolfShadow
 import dev.werewolfui.runtime.werewolfVerticalControlPadding
@@ -327,6 +328,7 @@ private fun WerewolfComboboxTrigger(
                 .heightIn(min = groupHeight)
                 .werewolfShadow(groupBoxShadow, groupShape)
                 .background(animatedGroupBackgroundColor, groupShape)
+                .werewolfInsetShadow(groupBoxShadow, groupShape, groupBorderWidth)
                 .border(groupBorderWidth, groupBorderColor, groupShape)
                 .padding(start = groupPaddingInline, end = groupPaddingInline)
                 .werewolfVerticalControlPadding()

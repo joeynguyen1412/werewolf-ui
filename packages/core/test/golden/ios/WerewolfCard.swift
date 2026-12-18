@@ -71,6 +71,7 @@ private struct WerewolfCardRendering<ContentContent: View>: View {
             }
         }
         .applying(rootColor) { $0.foregroundStyle($1) }
+        .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
         .background(rootShape.fill(rootBackgroundColor ?? .clear))
         .overlay(rootShape.strokeBorder(.clear, lineWidth: rootBorderWidth ?? 0))
         .applying(rootBoxShadow) { $0.applyingShadows($1) }

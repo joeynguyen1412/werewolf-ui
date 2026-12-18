@@ -46,6 +46,7 @@ import dev.werewolfui.runtime.toCubicBezierEasing
 import dev.werewolfui.runtime.werewolfCornerShape
 import dev.werewolfui.runtime.werewolfFocusRing
 import dev.werewolfui.runtime.werewolfHitArea
+import dev.werewolfui.runtime.werewolfInsetShadow
 import dev.werewolfui.runtime.werewolfOverlay
 import dev.werewolfui.runtime.werewolfSeatBackground
 import dev.werewolfui.runtime.werewolfShadow
@@ -378,6 +379,7 @@ fun WerewolfToggle(
                 .then(if (iconOnly) Modifier.width(rootHeight) else Modifier)
                 .werewolfShadow(rootBoxShadow, rootShape)
                 .werewolfSeatBackground(animatedRootBackgroundColor, rootBackgroundColor == t.colorBackgroundSeatTop, t, rootShape)
+                .werewolfInsetShadow(rootBoxShadow, rootShape, rootBorderWidth)
                 .border(rootBorderWidth, rootBorderColor ?: Color.Transparent, rootShape)
                 .padding(start = if (iconOnly) 0.dp else rootPaddingInline, end = if (iconOnly) 0.dp else rootPaddingInline)
                 .then(if (iconOnly) Modifier else Modifier.werewolfVerticalControlPadding())

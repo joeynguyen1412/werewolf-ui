@@ -303,6 +303,7 @@ private struct WerewolfCheckboxRendering: View {
             .applying(rootWidth) { $0.frame(width: $1) }
             .applying(rootHeight) { $0.frame(height: $1) }
             .frame(maxWidth: rootWidth == nil ? .infinity : nil)
+            .applying(rootBoxShadow) { $0.werewolfInsetShadow($1, in: rootShape, edge: rootBorderWidth ?? 0) }
             .background(rootShape.fill(rootBackgroundColor ?? .clear))
             .overlay(rootShape.strokeBorder(rootBorderColor ?? .clear, lineWidth: rootBorderWidth ?? 0))
             .werewolfOverlay(rootOverlay ?? .clear, in: rootShape, active: rootOverlay != nil)
