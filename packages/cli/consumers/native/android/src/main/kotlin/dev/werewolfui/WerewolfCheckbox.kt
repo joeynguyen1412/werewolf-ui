@@ -39,6 +39,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfIcons
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
@@ -469,12 +470,14 @@ fun WerewolfCheckbox(
             ) {
                 CompositionLocalProvider(
                     LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedLabelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
+                    LocalWerewolfContentColor provides animatedLabelColor,
                 ) {
                     label?.invoke()
                 }
                 if (description != null) {
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedDescriptionColor, fontFamily = LocalWerewolfFonts.current.resolve(when (descriptionFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = descriptionFontSize),
+                        LocalWerewolfContentColor provides animatedDescriptionColor,
                     ) {
                         description?.invoke()
                     }

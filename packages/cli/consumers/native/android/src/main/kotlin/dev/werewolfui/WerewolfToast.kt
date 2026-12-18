@@ -201,12 +201,14 @@ fun WerewolfToast(
             ) {
                 CompositionLocalProvider(
                     LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedTitleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                    LocalWerewolfContentColor provides animatedTitleColor,
                 ) {
                     title()
                 }
                 if (description != null) {
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedDescriptionColor, fontSize = descriptionFontSize),
+                        LocalWerewolfContentColor provides animatedDescriptionColor,
                     ) {
                         description?.invoke()
                     }

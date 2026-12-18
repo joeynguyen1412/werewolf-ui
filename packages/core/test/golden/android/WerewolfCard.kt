@@ -122,12 +122,14 @@ fun WerewolfCard(
                 ) {
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                        LocalWerewolfContentColor provides titleColor,
                     ) {
                         title?.invoke()
                     }
                     if (description != null) {
                         CompositionLocalProvider(
                             LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
+                            LocalWerewolfContentColor provides descriptionColor,
                         ) {
                             description?.invoke()
                         }

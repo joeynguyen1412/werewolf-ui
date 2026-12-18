@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import dev.werewolfui.runtime.LocalWerewolf
+import dev.werewolfui.runtime.LocalWerewolfContentColor
 import dev.werewolfui.runtime.LocalWerewolfFonts
 import dev.werewolfui.runtime.LocalWerewolfTextStyle
 import dev.werewolfui.runtime.WerewolfFontRole
@@ -215,6 +216,7 @@ fun WerewolfProgress(
             ) {
                 CompositionLocalProvider(
                     LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
+                    LocalWerewolfContentColor provides labelColor,
                 ) {
                     label?.invoke()
                 }

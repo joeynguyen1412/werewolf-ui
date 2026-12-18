@@ -198,6 +198,7 @@ fun WerewolfLabel(
                     Box(modifier = Modifier.clearAndSetSemantics {}) {
                         CompositionLocalProvider(
                             LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = markerColor, fontSize = markerFontSize, fontWeight = werewolfFontWeight(markerFontWeight)),
+                            LocalWerewolfContentColor provides markerColor,
                         ) {
                             requiredText()
                         }
@@ -218,6 +219,7 @@ fun WerewolfLabel(
                 if (optionalText != null) {
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = optionalColor, fontSize = optionalFontSize, fontWeight = werewolfFontWeight(optionalFontWeight)),
+                        LocalWerewolfContentColor provides optionalColor,
                     ) {
                         optionalText()
                     }

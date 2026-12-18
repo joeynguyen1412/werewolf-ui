@@ -365,12 +365,14 @@ fun WerewolfTimelineItem(
             ) {
                 CompositionLocalProvider(
                     LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = titleColor, fontSize = titleFontSize, fontWeight = werewolfFontWeight(titleFontWeight)),
+                    LocalWerewolfContentColor provides titleColor,
                 ) {
                     title()
                 }
                 if (time != null) {
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = timeColor, fontSize = timeFontSize),
+                        LocalWerewolfContentColor provides timeColor,
                     ) {
                         time?.invoke()
                     }
@@ -379,6 +381,7 @@ fun WerewolfTimelineItem(
             if (description != null) {
                 CompositionLocalProvider(
                     LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
+                    LocalWerewolfContentColor provides descriptionColor,
                 ) {
                     description?.invoke()
                 }

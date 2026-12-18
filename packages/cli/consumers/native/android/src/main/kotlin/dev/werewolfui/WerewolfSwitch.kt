@@ -515,12 +515,14 @@ fun WerewolfSwitch(
             ) {
                 CompositionLocalProvider(
                     LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedLabelColor, fontFamily = LocalWerewolfFonts.current.resolve(when (labelFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = labelFontSize, fontWeight = werewolfFontWeight(labelFontWeight)),
+                    LocalWerewolfContentColor provides animatedLabelColor,
                 ) {
                     label?.invoke()
                 }
                 if (description != null) {
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedDescriptionColor, fontFamily = LocalWerewolfFonts.current.resolve(when (descriptionFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = descriptionFontSize),
+                        LocalWerewolfContentColor provides animatedDescriptionColor,
                     ) {
                         description?.invoke()
                     }

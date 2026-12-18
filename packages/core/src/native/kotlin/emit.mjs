@@ -6144,9 +6144,11 @@ function textStyleProvider(part, model, use, animated, invoke, underline = false
   use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
   use('androidx.compose.ui.text.TextStyle');
   const fields = [];
+  let contentColor = null;
   if (has(model, part, 'color')) {
     use('androidx.compose.ui.graphics.Color');
-    fields.push(`color = ${animated.get(`${part}\u0000color`) ?? value(part, 'color')}`);
+    contentColor = animated.get(`${part}\u0000color`) ?? value(part, 'color');
+    fields.push(`color = ${contentColor}`);
   }
   if (has(model, part, 'font-family')) {
     use('dev.werewolfui.runtime.LocalWerewolfFonts');
@@ -6171,9 +6173,12 @@ function textStyleProvider(part, model, use, animated, invoke, underline = false
     fields.push('textAlign = TextAlign.Center');
   }
   use('dev.werewolfui.runtime.LocalWerewolfTextStyle');
+  // WerewolfText paints LocalWerewolfContentColor over the style color, and the theme always provides one.
+  if (contentColor) use('dev.werewolfui.runtime.LocalWerewolfContentColor');
   return [
     'CompositionLocalProvider(',
     `${indent(1)}LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(${fields.join(', ')}),`,
+    ...(contentColor ? [`${indent(1)}LocalWerewolfContentColor provides ${contentColor},`] : []),
     ') {',
     `${indent(1)}${invoke}`,
     '}',

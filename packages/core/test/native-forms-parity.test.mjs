@@ -138,7 +138,8 @@ test('a choice label is medium weight, dims when disabled, and keeps gap-xs to i
     const kotlin = await read(`android/Werewolf${name}.kt`);
     assert.match(kotlin, /val textGap = t\.spacingXs/, `Android ${name} gap`);
     assert.match(kotlin, /verticalArrangement = Arrangement\.spacedBy\(textGap, Alignment\.Top\)/, `Android ${name} column`);
-    assert.match(kotlin, /copy\(color = (animatedL|l)abelColor, .*fontWeight = werewolfFontWeight\(labelFontWeight\)\)/, `Android ${name} label style`);
+    assert.match(kotlin, /copy\(color = (animatedL|l)abelColor, .*fontWeight = werewolfFontWeight\(labelFontWeight\)\),\n\s+LocalWerewolfContentColor provides (animatedL|l)abelColor,/, `Android ${name} label color reaches WerewolfText`);
+    assert.match(kotlin, /copy\(color = (animatedD|d)escriptionColor, .*\),\n\s+LocalWerewolfContentColor provides (animatedD|d)escriptionColor,/, `Android ${name} description color reaches WerewolfText`);
     for (const source of [swift, kotlin]) {
       const states = chain(source, 'label.color');
       assert.ok(states.some(([s]) => s === 'disabled'), `${name} has a disabled label`);

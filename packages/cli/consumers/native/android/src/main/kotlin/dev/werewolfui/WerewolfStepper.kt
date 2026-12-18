@@ -538,12 +538,14 @@ fun WerewolfStepperItem(
                 ) {
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontSize = labelFontSize, fontWeight = labelFontWeight?.let { werewolfFontWeight(it) }, textAlign = TextAlign.Center),
+                        LocalWerewolfContentColor provides labelColor,
                     ) {
                         title()
                     }
                     if (description != null) {
                         CompositionLocalProvider(
                             LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize, textAlign = TextAlign.Center),
+                            LocalWerewolfContentColor provides descriptionColor,
                         ) {
                             description?.invoke()
                         }
@@ -673,6 +675,7 @@ fun WerewolfStepperItem(
                     ) {
                         CompositionLocalProvider(
                             LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = labelColor, fontSize = labelFontSize, fontWeight = labelFontWeight?.let { werewolfFontWeight(it) }),
+                            LocalWerewolfContentColor provides labelColor,
                         ) {
                             title()
                         }
@@ -680,6 +683,7 @@ fun WerewolfStepperItem(
                     if (description != null) {
                         CompositionLocalProvider(
                             LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = descriptionColor, fontSize = descriptionFontSize),
+                            LocalWerewolfContentColor provides descriptionColor,
                         ) {
                             description?.invoke()
                         }

@@ -520,6 +520,7 @@ fun WerewolfInput(
                 ) {
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedAddonColor, fontFamily = LocalWerewolfFonts.current.resolve(when (addonFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = addonFontSize),
+                        LocalWerewolfContentColor provides animatedAddonColor,
                     ) {
                         leadingText?.invoke()
                     }
@@ -688,6 +689,7 @@ fun WerewolfInput(
                 ) {
                     CompositionLocalProvider(
                         LocalWerewolfTextStyle provides LocalWerewolfTextStyle.current.copy(color = animatedAddonColor, fontFamily = LocalWerewolfFonts.current.resolve(when (addonFontFamily) { t.fontFamilySans -> WerewolfFontRole.Sans; else -> WerewolfFontRole.Mono }), fontSize = addonFontSize),
+                        LocalWerewolfContentColor provides animatedAddonColor,
                     ) {
                         trailingText?.invoke()
                     }
